@@ -1,0 +1,154 @@
+"""Build and verify PowerSlave / Exhumed using three pinned reference images."""
+import argparse
+import hashlib
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+import zlib
+
+from le import encode_loader, read_image
+from runtime import link_clib, read_clib
+from watcom_debug import encode_debug, read_debug
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+INPUTS = TOOLS / "inputs"
+STUB_SHA256 = "b852ae395b9ad04503fc907ad03fa28ea6a17bf5f6c2be045bf96f7177592699"
+TARGETS = (
+    ("powerslave-us-retail", "PS.EXE", 818966, 0xBEBF9963,
+     "208a361e339369cc04a57e8c1a0358a688e797231a2be06fba7fb94d526ef718", 0x7070, 0x36B51),
+    ("exhumed-eu-retail", "EX.EXE", 825341, 0x08B4E9A2,
+     "83ed7fb7a440e5364409516c9ff1798e29e00aa438a9de0348e1277c73e6691a", 0x6FA8, 0x36C5F),
+    ("powerslave-1996-09-24-modified", "PS.EXE", 812009, 0xD5E90245,
+     "1d4cd21ac8b37f6208584ff01d455cf75295268d962f2e1872c1a00ebbee7ac2", 0x7278, 0x356EF),
+)
+
+
+def select_nasm(override=None):
+    if override:
+        candidate = Path(override)
+        return str(candidate.resolve()) if candidate.is_file() else override
+    if os.name != "nt":
+        return "nasm"
+    for line in (TOOLS / "inputs.sha256").read_text(encoding="ascii").splitlines():
+        expected, relative = line.split("  ", maxsplit=1)
+        if hashlib.sha256((INPUTS / relative).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Bundled NASM input failed SHA-256 verification: {relative}")
+    return str(INPUTS / "nasm" / "nasm.exe")
+
+
+def assemble(nasm, scratch, filename, **bindings):
+    dest = scratch / "span.bin"
+    defines = [f"-D{name}={value}" for name, value in bindings.items()]
+    subprocess.run([nasm, "-f", "bin", *defines, "-o", str(dest), filename],
+                   cwd=ROOT / "src", check=True)
+    return dest.read_bytes()
+
+
+def replace_span(payload, name, offset, size, generated):
+    if len(generated) != size:
+        raise ValueError(f"{name}: expected {size} bytes, generated {len(generated)}")
+    old = payload[offset:offset + size]
+    if old != generated:
+        difference = next(i for i, pair in enumerate(zip(old, generated)) if pair[0] != pair[1])
+        raise ValueError(f"{name}: first mismatch at span offset {difference:#x}")
+    payload[offset:offset + size] = generated
+
+
+def verify(blob, size, crc, sha, name):
+    if (len(blob), zlib.crc32(blob), hashlib.sha256(blob).hexdigest()) != (size, crc, sha):
+        raise ValueError(f"{name} failed length, CRC32 or SHA-256 verification")
+
+
+def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, library):
+    image = read_image(reference, stub)
+    debug = read_debug(image.debug)
+    payload = bytearray(image.payload)
+    random_at = debug.symbol("random.c", "InitRandom_", 1)
+    angle_at = debug.symbol("trigdat.c", "GetMyAngle_", 1)
+    angle_table = debug.symbol("trigdat.c", "_AngTable", 3)
+    sqrt_table = debug.symbol("engine.c", "_sqrtable", 3)
+    random_code = assemble(nasm, scratch, "random.asm", SEED_A=seed, SEED_B=seed + 4, SEED_C=seed + 8)
+    angle_code = assemble(nasm, scratch, "angle.asm", ANG_TABLE=angle_table)
+    table = assemble(nasm, scratch, "angle_table.asm")
+    math_at = debug.symbol("engine.c", "ksqrt_", 1)
+    engine_math = assemble(
+        nasm, scratch, "engine_math.asm", CODE_ORG=math_at, SHARED_RETURN=shared_return,
+        SQRT_TABLE=sqrt_table,
+        SQRT_BIAS=sqrt_table - 2,
+        RECIP_TABLE=debug.symbol("engine.c", "_reciptable", 3),
+        FPU_TEMP=debug.symbol("engine.c", "_fpuasm", 3),
+    )
+    replace_span(payload, "Build Engine math", math_at, 270, engine_math)
+    replace_span(payload, "DOS game PRNG", random_at, 370, random_code)
+    replace_span(payload, "GetMyAngle", angle_at, 383, angle_code)
+    replace_span(payload, "AngTable", image.object_offset(3) + angle_table, 4096, table)
+
+    padding = 0
+    for index, obj in enumerate(image.objects[:-1]):
+        start = image.object_offset(index + 1) + obj[0]
+        end = image.object_offset(index + 2)
+        pad = bytes(end - start)
+        replace_span(payload, f"object {index + 1} page padding", start, len(pad), pad)
+        padding += len(pad)
+
+    runtime_bytes = 0
+    if library is not None:
+        manifest = INPUTS / "clib-code.json"
+        for name, offset, code in link_clib(image, debug, library, manifest, release):
+            replace_span(payload, f"Watcom {name}", offset, len(code), code)
+            runtime_bytes += len(code)
+
+    loader = encode_loader(stub, image, payload)
+    trailer = encode_debug(debug)
+    result = loader + payload + trailer
+    stats = dict(source=len(random_code) + len(angle_code) + len(table) + len(engine_math), padding=padding,
+                 runtime=runtime_bytes, fixups=sum(map(len, image.fixup_pages)), loader=len(loader) - len(stub),
+                 debug=len(trailer), debug_demand=len(debug.demand_data),
+                 modules=len(debug.modules), symbols=len(debug.globals))
+    return result, stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("references", type=Path, help="archive binaries/powerslave-exhumed directory")
+    parser.add_argument("--nasm", help="NASM executable or absolute path")
+    parser.add_argument("--out", type=Path, default=ROOT / "out")
+    parser.add_argument("--clib", type=Path, help="Watcom C/C++ 10.0a DOS LIB386/DOS/CLIB3R.LIB")
+    args = parser.parse_args()
+    library = read_clib(args.clib) if args.clib else None
+    nasm = select_nasm(args.nasm)
+
+    stub = (INPUTS / "dos-stub.bin").read_bytes()
+    if hashlib.sha256(stub).hexdigest() != STUB_SHA256:
+        raise ValueError("Fate DOS stub failed SHA-256 verification")
+
+    originals = []
+    for release, name, size, crc, sha, _, _ in TARGETS:
+        path = args.references / release / name
+        original = path.read_bytes()
+        verify(original, size, crc, sha, str(path))
+        originals.append(path.resolve())
+
+    built = []
+    with tempfile.TemporaryDirectory(prefix="ps-re-", dir=Path.cwd()) as temporary:
+        for original_path, (release, name, size, crc, sha, seed, shared_return) in zip(originals, TARGETS):
+            target = args.out / release / name
+            if target.resolve() in originals:
+                raise ValueError(f"Output overlaps a historical reference: {target}")
+            original = original_path.read_bytes()
+            result, stats = rebuild(original, stub, nasm, Path(temporary), seed, shared_return, release, library)
+            verify(result, size, crc, sha, f"{release}/{name}")
+            if result != original:
+                raise ValueError(f"{release}/{name}: direct comparison failed")
+            built.append((target, result, crc, stats))
+    for target, result, crc, stats in built:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(result)
+        print(f"{target}  {len(result):,} bytes  CRC32 {crc:08X}")
+        print("  " + ", ".join(f"{key}={value:,}" for key, value in stats.items()))
+
+
+if __name__ == "__main__":
+    main()

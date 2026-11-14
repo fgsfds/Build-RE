@@ -1,0 +1,89 @@
+{
+  "powerslave-us-retail": {
+    "random.asm": [
+      104909,
+      370,
+      "082cebd8204d31b09715f16a9a03ac7ab29143cc6f6cc691ddafa83c16751a09"
+    ],
+    "angle.asm": [
+      127516,
+      383,
+      "b73a055964532d226aba2d197ff4125b1c8ba055a7d160f402e12db56a8a9c10"
+    ],
+    "angle_table.asm": [
+      488476,
+      4096,
+      "66f765a629355f72c475bffe2895f6f11bc442183059524e3d9af8db10e08a97"
+    ],
+    "engine_math.asm": [
+      232007,
+      270,
+      "2cd8e6ce6f29fa1ab1ea99bbcbf40b616088012d6019beeb93c2236d9c52df93"
+    ],
+    "bindings": {
+      "ANG_TABLE": 37916,
+      "CODE_ORG": 232007,
+      "SQRT_TABLE": 1547268,
+      "RECIP_TABLE": 1567748,
+      "FPU_TEMP": 2245816
+    }
+  },
+  "exhumed-eu-retail": {
+    "random.asm": [
+      105115,
+      370,
+      "2cc0c728e9c079322c6223b967891b49ede743983977ceab46837b4a528c9903"
+    ],
+    "angle.asm": [
+      127722,
+      383,
+      "7eb9642e8757d7c4a15445b3b07635ad38a0dec45fdcc77e67003fba429e4b4f"
+    ],
+    "angle_table.asm": [
+      492372,
+      4096,
+      "66f765a629355f72c475bffe2895f6f11bc442183059524e3d9af8db10e08a97"
+    ],
+    "engine_math.asm": [
+      232277,
+      270,
+      "fdfb43f3870139653c5927177401144830f96e1b1bf1b278ea478e1411dafd6b"
+    ],
+    "bindings": {
+      "ANG_TABLE": 37716,
+      "CODE_ORG": 232277,
+      "SQRT_TABLE": 1547224,
+      "RECIP_TABLE": 1567704,
+      "FPU_TEMP": 2245772
+    }
+  },
+  "powerslave-1996-09-24-modified": {
+    "random.asm": [
+      101969,
+      370,
+      "a68f7c7ca5a8749546591cad1eb61122700575a89144170fafe7c39c3b2293fe"
+    ],
+    "angle.asm": [
+      124361,
+      383,
+      "1aa7455d1cb57992fb20248e5d38f3b0d34410cf52a807beadbecb728fe41f8d"
+    ],
+    "angle_table.asm": [
+      484896,
+      4096,
+      "66f765a629355f72c475bffe2895f6f11bc442183059524e3d9af8db10e08a97"
+    ],
+    "engine_math.asm": [
+      226789,
+      270,
+      "2b8f11b780f31c1f3f6d8612edb1bc76e0adc8d0aaff4c86ff9b02eda11d9a75"
+    ],
+    "bindings": {
+      "ANG_TABLE": 38432,
+      "CODE_ORG": 226789,
+      "SQRT_TABLE": 1508448,
+      "RECIP_TABLE": 1528928,
+      "FPU_TEMP": 2206996
+    }
+  }
+}

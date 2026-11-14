@@ -1,0 +1,5 @@
+/out/
+/reference/
+/work/
+__pycache__/
+*.pyc

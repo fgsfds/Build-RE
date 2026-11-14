@@ -1,0 +1,51 @@
+name: Build and verify PowerSlave / Exhumed
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      full_rebuild:
+        description: Verify the full executables against the private DOS archive
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-source:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Assemble and verify reconstructed spans for all three releases
+        run: python -B tools/verify_source.py
+
+  verify-executables:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_rebuild
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check out the three historical references
+        uses: actions/checkout@v4
+        with:
+          repository: fgsfds/dos-build-exe-archive
+          ref: 3e80a423c6048ced9f042f59ec1fd99a2ac90809
+          token: ${{ secrets.DOS_ARCHIVE_READ_TOKEN }}
+          path: reference/dos-build-exe-archive
+          persist-credentials: false
+          sparse-checkout: binaries/powerslave-exhumed
+      - name: Verify all three complete DOS executables
+        run: python -B tools/build_powerslave.py reference/dos-build-exe-archive/binaries/powerslave-exhumed

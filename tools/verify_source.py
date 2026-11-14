@@ -1,0 +1,42 @@
+"""Assemble and verify the reconstructed spans without the historical executables."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--nasm", help="NASM executable or absolute path")
+    nasm = select_nasm(parser.parse_args().nasm)
+    manifest = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
+    with TemporaryDirectory(prefix="ps-source-", dir=Path.cwd()) as temporary:
+        scratch = Path(temporary)
+        for release, _, _, _, _, seed, shared_return in TARGETS:
+            spans = manifest[release]
+            symbols = spans["bindings"]
+            bindings = {
+                "random.asm": dict(SEED_A=seed, SEED_B=seed + 4, SEED_C=seed + 8),
+                "angle.asm": dict(ANG_TABLE=symbols["ANG_TABLE"]),
+                "angle_table.asm": {},
+                "engine_math.asm": dict(
+                    CODE_ORG=symbols["CODE_ORG"], SHARED_RETURN=shared_return,
+                    SQRT_TABLE=symbols["SQRT_TABLE"], SQRT_BIAS=symbols["SQRT_TABLE"] - 2,
+                    RECIP_TABLE=symbols["RECIP_TABLE"], FPU_TEMP=symbols["FPU_TEMP"],
+                ),
+            }
+            total = 0
+            for source, defines in bindings.items():
+                offset, size, digest = spans[source]
+                code = assemble(nasm, scratch, source, **defines)
+                if (len(code), sha256(code).hexdigest()) != (size, digest):
+                    raise ValueError(f"{release}/{source} at payload offset {offset:#x} failed verification")
+                total += len(code)
+            print(f"{release}: verified {total:,} assembled bytes")
+
+
+if __name__ == "__main__":
+    main()
