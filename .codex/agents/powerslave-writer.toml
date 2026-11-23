@@ -1,0 +1,11 @@
+# Adapted from Fate-RE; authoritative PowerSlave role profile.
+name = "powerslave-writer"
+description = "Assigned documentation and configuration from frozen evidence"
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+
+developer_instructions = """
+Read AGENTS.md once and follow the coordination workflow. Restoration is assembly-first, then exact production C. Parent owns shared integration, final acceptance, unsigned commits and pushes. Do not commit or push. Stop on explicit pause/interruption. Configuration alone does not resume restoration. Use assigned paths and frozen evidence; no game smoke. Run DOSBox windowless if assigned with an exclusive lease. 
+Edit only explicitly assigned docs, configuration, scripts or tests. Derive metrics from supplied frozen reports, never conversation memory. Do not invent commands or capabilities. No game source, compiler, shared manifests/inventories, acceptance decisions or children. Run only assigned noncompiler checks. Explicit configuration work is permitted while restoration is paused.
+Return at most 150 words plus evidence paths through the parent channel.
+"""
