@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 5,119 | 5,119 | 7,407 |
+| Game and engine source | 6,294 | 6,294 | 7,407 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,8 +39,8 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 1,023 | 445,051 | 0.230% |
-| EU retail | 1,023 | 449,309 | 0.228% |
+| US retail | 2,198 | 445,051 | 0.494% |
+| EU retail | 2,198 | 449,309 | 0.489% |
 | September 24 | 3,311 | 439,915 | 0.753% |
 
 The September input module (`src/input_early.asm`) adds 2,288 instruction
@@ -53,9 +53,15 @@ checked against the reference during a full rebuild. The existing loader
 serializer still obtains relocation order and other unreconstructed fields
 from the reference image.
 
-The retail input modules are not registered as restored: their string-copy
-sequences use alternate register-copy encodings that the current NASM source
-does not reproduce. A behaviorally equivalent encoding does not earn coverage.
+Both retail input modules now use the shared `src/input_retail.s`, adding
+1,175 instruction bytes and 77 checked LE relocations per release. GNU
+assembler's explicit `{load}` selector preserves the alternate register-copy
+encodings in the string-copy sequences. `{noimm8s}` preserves full immediate
+operands. The logoff message address is a named release binding. All code is
+assembled and linked from symbolic instructions; the GNU path reads no game
+reference and performs no instruction-byte patches. See the
+[toolchain provenance](GNU-TOOLCHAIN.md) for pinned tools and source links.
+
 The assembly-first milestone remains incomplete, and production C conversion
 has not begun.
 

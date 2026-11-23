@@ -1,7 +1,11 @@
 # Exact build and verification
 
 Use Python 3.10 or later. On Windows the scripts verify and use the bundled
-NASM 3.02. On other platforms, install NASM or pass `--nasm /path/to/nasm`.
+NASM 3.02 and GNU Binutils 2.45. On other platforms, install NASM and GNU
+Binutils 2.45 or later. Pass `--nasm /path/to/nasm` to select NASM and set
+`POWERSLAVE_GNU_BIN` to a directory containing GNU `as`, `ld`, `objcopy`, and
+`nm` to select those tools. Without an override, non-Windows builds find GNU
+tools on PATH. See [GNU toolchain provenance](GNU-TOOLCHAIN.md).
 
 ## Verify the reconstructed source
 
@@ -11,7 +15,7 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 5,119 bytes for each retail target and 7,407 bytes for the
+This assembles 6,294 bytes for each retail target and 7,407 bytes for the
 September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the

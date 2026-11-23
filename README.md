@@ -13,6 +13,7 @@ PowerSlave / Exhumed DOS game executables.
 - [Exact build and verification](docs/EXACT-BUILD.md)
 - [Executable layout and reconstruction](docs/RECONSTRUCTION.md)
 - [Bundled NASM checksums](tools/inputs.sha256)
+- [Bundled GNU toolchain and provenance](docs/GNU-TOOLCHAIN.md)
 
 Each build takes the corresponding original executable as an input. The
 current assembly, loader serializer, and optional Watcom library relink

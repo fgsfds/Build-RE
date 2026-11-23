@@ -9,6 +9,7 @@ import tempfile
 import zlib
 
 from angle_table import nasm_source
+from gnu_assembly import assemble_gnu
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
 from source_modules import verify_module_relocations
@@ -42,6 +43,8 @@ def select_nasm(override=None):
 
 
 def assemble(nasm, scratch, filename, **bindings):
+    if filename.endswith(".s"):
+        return assemble_gnu(ROOT / "src" / filename, scratch, bindings)
     dest = scratch / "span.bin"
     includes = []
     if filename == "angle_table.asm":

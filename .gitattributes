@@ -1,4 +1,5 @@
 *.asm text eol=lf
+*.s text eol=lf
 *.inc text eol=lf
 *.json text eol=lf
 *.md text eol=lf
@@ -7,4 +8,6 @@
 *.yml text eol=lf
 *.bin binary
 *.exe binary
+*.dll binary
 /tools/inputs/nasm/LICENSE -text
+/tools/inputs/gnu/licenses/** -text -whitespace
