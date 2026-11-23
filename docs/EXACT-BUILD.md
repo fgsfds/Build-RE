@@ -11,7 +11,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 5,119 bytes per target and checks the resulting spans
+This assembles 5,119 bytes for each retail target and 7,407 bytes for the
+September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
 same command on pushes. This check needs only this repository.
@@ -22,6 +23,13 @@ table dump. To inspect the generated NASM source independently, run
 `python -B tools/angle_table.py`. Its values remain covered by the pinned
 source hashes, so changes in floating-point math cannot silently alter
 an accepted reconstruction.
+
+Additional complete modules are registered in `extra_sources` in the source
+manifest. The source check validates their sizes, hashes and relocation
+operands without historical executables. Full rebuilds additionally compare
+their pinned LE relocation descriptors against the verified reference.
+Run `python -B -m unittest discover -s tools/tests` for relocation rejection
+checks and `python -B tools/restoration_coverage.py` for instruction coverage.
 
 
 ## Build and compare the full executables

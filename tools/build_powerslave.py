@@ -1,6 +1,7 @@
 """Build and verify PowerSlave / Exhumed using three pinned reference images."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import os
 import subprocess
@@ -10,6 +11,7 @@ import zlib
 from angle_table import nasm_source
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
+from source_modules import verify_module_relocations
 from watcom_debug import encode_debug, read_debug
 
 TOOLS = Path(__file__).resolve().parent
@@ -91,6 +93,19 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
     replace_span(payload, "GetMyAngle", angle_at, 383, angle_code)
     replace_span(payload, "AngTable", image.object_offset(3) + angle_table, 4096, table)
 
+    # Additional complete symbolic modules have release-specific registrations.
+    registrations = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
+    if image.objects[0][0] != registrations[release]["code_object_size"]:
+        raise ValueError("Code object size differs from the coverage denominator")
+    extra_source_bytes = 0
+    for span in registrations[release].get("extra_sources", []):
+        generated = assemble(nasm, scratch, span["source"], **span["bindings"])
+        if hashlib.sha256(generated).hexdigest() != span["sha256"]:
+            raise ValueError(f"{release}/{span['source']} failed pinned source verification")
+        verify_module_relocations(generated, span, image)
+        replace_span(payload, span["source"], span["offset"], span["size"], generated)
+        extra_source_bytes += len(generated)
+
     padding = 0
     for index, obj in enumerate(image.objects[:-1]):
         start = image.object_offset(index + 1) + obj[0]
@@ -109,7 +124,7 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
     loader = encode_loader(stub, image, payload)
     trailer = encode_debug(debug)
     result = loader + payload + trailer
-    stats = dict(source=len(random_code) + len(angle_code) + len(table) + len(engine_math), padding=padding,
+    stats = dict(source=len(random_code) + len(angle_code) + len(table) + len(engine_math) + extra_source_bytes, padding=padding,
                  runtime=runtime_bytes, fixups=sum(map(len, image.fixup_pages)), loader=len(loader) - len(stub),
                  debug=len(trailer), debug_demand=len(debug.demand_data),
                  modules=len(debug.modules), symbols=len(debug.globals))

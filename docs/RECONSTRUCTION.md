@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 5,119 | 5,119 | 5,119 |
+| Game and engine source | 5,119 | 5,119 | 7,407 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -30,6 +30,34 @@ uses only Python's standard library and reads no original executable.
 This is incremental restoration: the complete executable builder still
 initializes its payload from a reference image. Its output must not be
 described as a self-contained source build of the game.
+
+## Instruction restoration progress
+
+`python -B tools/restoration_coverage.py` derives these figures from the
+source-span registrations and pinned code-object sizes. Generated table
+data, library relinking, loader/debug serialization, and padding are excluded.
+
+| Release | Symbolic instruction bytes | Code object bytes | Coverage |
+| --- | ---: | ---: | ---: |
+| US retail | 1,023 | 445,051 | 0.230% |
+| EU retail | 1,023 | 449,309 | 0.228% |
+| September 24 | 3,311 | 439,915 | 0.753% |
+
+The September input module (`src/input_early.asm`) adds 2,288 instruction
+bytes, from `PushInput_` through `WaitAnyKey_`. It includes stack management,
+local and network input, `SyncUp_`, player logoff, update dispatch, and key
+waits. External calls and data references use named Watcom symbols with
+release-specific address bindings. Its 115 LE relocation sites, record
+kinds/flags, target objects, and generated target operands are pinned and
+checked against the reference during a full rebuild. The existing loader
+serializer still obtains relocation order and other unreconstructed fields
+from the reference image.
+
+The retail input modules are not registered as restored: their string-copy
+sequences use alternate register-copy encodings that the current NASM source
+does not reproduce. A behaviorally equivalent encoding does not earn coverage.
+The assembly-first milestone remains incomplete, and production C conversion
+has not begun.
 
 [PCExhumed source](https://github.com/NBlood/NBlood/tree/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src)
 

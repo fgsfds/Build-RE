@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
+from source_modules import verify_module_relocations
 
 
 def main():
@@ -34,6 +35,12 @@ def main():
                 code = assemble(nasm, scratch, source, **defines)
                 if (len(code), sha256(code).hexdigest()) != (size, digest):
                     raise ValueError(f"{release}/{source} at payload offset {offset:#x} failed verification")
+                total += len(code)
+            for span in spans.get("extra_sources", []):
+                code = assemble(nasm, scratch, span["source"], **span["bindings"])
+                if (len(code), sha256(code).hexdigest()) != (span["size"], span["sha256"]):
+                    raise ValueError(f"{release}/{span['source']} failed verification")
+                verify_module_relocations(code, span)
                 total += len(code)
             print(f"{release}: verified {total:,} assembled bytes")
 
