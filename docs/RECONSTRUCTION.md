@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 6,294 | 6,294 | 7,407 |
+| Game and engine source | 31,611 | 31,638 | 30,496 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,38 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 2,198 | 445,051 | 0.494% |
-| EU retail | 2,198 | 449,309 | 0.489% |
-| September 24 | 3,311 | 439,915 | 0.753% |
+| US retail | 27,515 | 445,051 | 6.182% |
+| EU retail | 27,542 | 449,309 | 6.130% |
+| September 24 | 26,400 | 439,915 | 6.001% |
+
+Eight further complete game modules are assembled from symbolic instructions
+in every release. File suffixes `_eu` and `_early` retain source differences;
+identical source is shared where possible. External code and data addresses
+come from named symbol bindings rather than copied instruction bytes.
+
+| Module | US instruction bytes | EU instruction bytes | September instruction bytes |
+| --- | ---: | ---: | ---: |
+| Palette and fades (`light`) | 1,816 | 1,816 | 1,816 |
+| View and screen settings (`view`) | 2,716 | 2,716 | 2,644 |
+| Sequence/frame access and playback (`sequence`) | 4,245 | 4,245 | 4,300 |
+| Movement and collision helpers (`move`) | 8,936 | 8,951 | 8,683 |
+| Map display (`map`) | 2,133 | 2,133 | 2,172 |
+| Input recording (`record`) | 637 | 637 | 637 |
+| Save/load entry points (`save`) | 1,079 | 1,079 | 1,079 |
+| Networking (`net`) | 3,755 | 3,767 | 1,758 |
+
+The complete spans were checked against independently fingerprinted references.
+A control-flow traversal from named routine entries and direct branch/call
+targets reached every decoded instruction in these spans, with no unclassified
+unreachable bytes. Other candidates (`lighting`, `init`, and `runlist`) still
+contain unclassified table/data regions and remain unregistered. `object` remains
+unregistered because its noncanonical accumulator encoding does not yet match.
+
+Module relocation descriptors now include the LE record's page index. A
+four-byte operand crossing a page boundary can have a record on both pages:
+September's map module has 71 operand sites and 72 records. Both are retained
+and compared, including kind, flags, object, and target. Missing replicas,
+unrelated pages, conflicting targets, and duplicate records are rejected.
 
 The September input module (`src/input_early.asm`) adds 2,288 instruction
 bytes, from `PushInput_` through `WaitAnyKey_`. It includes stack management,

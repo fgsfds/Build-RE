@@ -39,6 +39,28 @@ class ModuleRelocations(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "operand mismatch"):
             verify_module_relocations(self.code[:4], self.span)
 
+    def test_cross_page_operand_preserves_both_le_records(self):
+        span = deepcopy(self.span)
+        span["offset"] = 4094
+        span["relocations"] = [[1, 7, 16, 3, 0x1234, 0], [1, 7, 16, 3, 0x1234, 1]]
+        image = SimpleNamespace(payload=bytes(4094) + self.code,
+                                fixup_pages=(((7, 16, 4095, 3),), ((7, 16, -1, 3),)))
+        verify_module_relocations(self.code, span, image)
+        for mutation in ("drop_record", "wrong_page", "duplicate_record", "conflicting_object"):
+            with self.subTest(mutation=mutation):
+                candidate = deepcopy(span)
+                if mutation == "drop_record":
+                    candidate["relocations"].pop()
+                elif mutation == "wrong_page":
+                    candidate["relocations"][1][5] = 2
+                elif mutation == "duplicate_record":
+                    candidate["relocations"][1][5] = 0
+                else:
+                    candidate["relocations"][1][3] = 2
+                    candidate["relocations"].sort()
+                with self.assertRaises(ValueError):
+                    verify_module_relocations(self.code, candidate, image)
+
 
 if __name__ == "__main__":
     unittest.main()

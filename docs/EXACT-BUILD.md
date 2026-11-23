@@ -15,8 +15,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 6,294 bytes for each retail target and 7,407 bytes for the
-September target, and checks the resulting spans
+This assembles 31,611 bytes for US retail, 31,638 for EU retail, and 30,496 for
+the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
 same command on pushes. This check needs only this repository.
@@ -32,6 +32,9 @@ Additional complete modules are registered in `extra_sources` in the source
 manifest. The source check validates their sizes, hashes and relocation
 operands without historical executables. Full rebuilds additionally compare
 their pinned LE relocation descriptors against the verified reference.
+New descriptors store `[relative_operand_site, kind, flags, target_object,
+target_offset, record_page]`. Cross-page operands retain both page records;
+older five-field descriptors remain accepted for existing callers.
 Run `python -B -m unittest discover -s tools/tests` for relocation rejection
 checks and `python -B tools/restoration_coverage.py` for instruction coverage.
 
