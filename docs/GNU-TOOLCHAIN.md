@@ -7,6 +7,18 @@ NASM register moves select a different, behaviorally equivalent encoding.
 uses a full operand. These are documented GNU assembler
 [encoding selectors](https://sourceware.org/binutils/docs/as/i386_002dMnemonics.html).
 
+`{load}` also selects the general ModRM form of accumulator/immediate ALU
+operations where the original compiler did not use the shorter accumulator
+opcode. For example, the fixture for `{load} sub eax, 900` checks that choice
+independently of any game executable.
+
+Serial code needs an operand-size prefix before GS. The adjacent lines
+`data16` and `mov eax, dword ptr gs:[eax]` encode the original
+`mov ax, word ptr gs:[eax]` operation, including its partial-register write.
+Keep them adjacent with no label or instruction between them. GNU assembler
+warns about the intentional standalone prefix; exact source hashes and a
+dedicated prefix-order fixture verify the resulting instruction.
+
 `tools/gnu_assembly.py` assembles fresh 32-bit objects, links external symbolic
 addresses at the requested DOS code origin, and extracts the text between
 source-defined `ps_module_start` and `ps_module_end` symbols. Linker `SUBALIGN(1)`

@@ -15,7 +15,7 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 93,796 bytes for US retail, 93,823 for EU retail, and 92,666 for
+This assembles 189,272 bytes for US retail, 189,585 for EU retail, and 184,110 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the

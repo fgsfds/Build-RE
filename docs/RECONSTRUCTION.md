@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 93,796 | 93,823 | 92,666 |
+| Game and engine source | 189,272 | 189,585 | 184,110 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 88,906 | 445,051 | 19.977% |
-| EU retail | 88,933 | 449,309 | 19.793% |
-| September 24 | 87,781 | 439,915 | 19.954% |
+| US retail | 183,781 | 445,051 | 41.294% |
+| EU retail | 184,092 | 449,309 | 40.972% |
+| September 24 | 178,605 | 439,915 | 40.600% |
 
 Eight further complete game modules are assembled from symbolic instructions
 in every release. File suffixes `_eu` and `_early` retain source differences;
@@ -83,10 +83,24 @@ Relocation operands cannot intersect alignment or partially overlap a dispatch
 slot, so load-time fixups cannot invalidate the inert-byte classification.
 The ordinary relocation checks also cover every generated table pointer.
 
+Another seventeen complete modules are restored: `gun`, `bullet`, `config`,
+`mono`, `anims`, `items`, `paul`, `cdrom`, `stream`, `timer`, `ruins`, `player`,
+`switch`, `object`, `sound`, `status`, and `serial`. Their instruction spans
+add 94,875 / 95,159 / 90,824 bytes for US / EU / September respectively.
+Total embedded dispatch data is now 1,360 / 1,360 / 1,376 bytes, and total
+alignment is 35 / 37 / 33 bytes. Both remain excluded from instruction coverage.
+
+GNU `{load}` also preserves the general ModRM accumulator form used by object,
+sound, and status code. Serial uses an adjacent standalone `data16` prefix
+where operand-size must precede a GS override. The following instruction uses
+32-bit source spelling to avoid an extra automatically generated prefix; the
+CPU operation remains the original 16-bit partial-register load. Prefix order
+and the accumulator form have independent assembler regression fixtures.
+
 `init` and `lion` still contain unclassified table/data regions and remain
-unregistered. `object` remains unregistered because its noncanonical
-accumulator encoding does not yet match. These unresolved spans receive no
-restoration credit.
+unregistered. CD audio remains unregistered because operand-size/segment-prefix
+ordering with full word immediates does not yet match. These unresolved spans
+receive no restoration credit.
 
 Module relocation descriptors now include the LE record's page index. A
 four-byte operand crossing a page boundary can have a record on both pages:

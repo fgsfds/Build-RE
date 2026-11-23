@@ -47,6 +47,40 @@ ps_module_end:
             with self.subTest(listing=listing), self.assertRaises(ValueError):
                 module_bounds(listing, 0x10)
 
+    def test_explicit_general_accumulator_form(self):
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    {load} sub eax, 900
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-gnu-accumulator-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "accumulator.s"
+            path.write_text(source, encoding="ascii")
+            code = assemble_gnu(path, scratch, dict(CODE_ORG=0x12345))
+        self.assertEqual(code, b"\x81\xe8" + struct.pack("<I", 900))
+
+    def test_explicit_operand_prefix_before_segment(self):
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    # Together these lines encode MOV AX, word ptr GS:[EAX].
+    data16
+    mov eax, dword ptr gs:[eax]
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-gnu-prefix-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "prefix.s"
+            path.write_text(source, encoding="ascii")
+            code = assemble_gnu(path, scratch, dict(CODE_ORG=0x12345))
+        self.assertEqual(code, b"\x66\x65\x8b\x00")
+
 
 if __name__ == "__main__":
     unittest.main()
