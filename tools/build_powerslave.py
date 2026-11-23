@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import zlib
 
+from angle_table import nasm_source
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
 from watcom_debug import encode_debug, read_debug
@@ -40,8 +41,13 @@ def select_nasm(override=None):
 
 def assemble(nasm, scratch, filename, **bindings):
     dest = scratch / "span.bin"
+    includes = []
+    if filename == "angle_table.asm":
+        # Generate from the quantization rule; never read a reference image.
+        (scratch / "angle_table.generated.inc").write_text(nasm_source(), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
     defines = [f"-D{name}={value}" for name, value in bindings.items()]
-    subprocess.run([nasm, "-f", "bin", *defines, "-o", str(dest), filename],
+    subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],
                    cwd=ROOT / "src", check=True)
     return dest.read_bytes()
 

@@ -1,2 +1,3 @@
 bits 32
-%include "angle_table.inc"
+; The build generates this include from tools/angle_table.py.
+%include "angle_table.generated.inc"

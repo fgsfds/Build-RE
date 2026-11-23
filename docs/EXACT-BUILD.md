@@ -16,6 +16,14 @@ against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.jso
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
 same command on pushes. This check needs only this repository.
 
+The angle table is calculated during assembly from
+[`tools/angle_table.py`](../tools/angle_table.py); there is no checked-in
+table dump. To inspect the generated NASM source independently, run
+`python -B tools/angle_table.py`. Its values remain covered by the pinned
+source hashes, so changes in floating-point math cannot silently alter
+an accepted reconstruction.
+
+
 ## Build and compare the full executables
 
 Supply the `binaries/powerslave-exhumed` folder from the
