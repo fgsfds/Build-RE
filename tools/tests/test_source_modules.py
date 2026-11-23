@@ -61,6 +61,17 @@ class ModuleRelocations(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_module_relocations(self.code, candidate, image)
 
+    def test_external_code_pointer_cannot_target_zero_alignment(self):
+        code = b"\xc3\x00\x00"
+        span = dict(source="fixture.asm", offset=1, size=3, relocations=[],
+                    data_ranges=[dict(offset=1, size=2, kind="zero_alignment", boundary=4)])
+        image = SimpleNamespace(payload=b"\x00" + code + bytes(4) + b"\x02\x00\x00\x00",
+                                fixup_pages=(((7, 16, 8, 1),),))
+        with self.assertRaisesRegex(ValueError, "code pointer targets"):
+            verify_module_relocations(code, span, image)
+        image.fixup_pages = (((7, 16, 8, 3),),)
+        verify_module_relocations(code, span, image)
+
 
 if __name__ == "__main__":
     unittest.main()

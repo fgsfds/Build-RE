@@ -81,6 +81,43 @@ ps_module_end:
             code = assemble_gnu(path, scratch, dict(CODE_ORG=0x12345))
         self.assertEqual(code, b"\x66\x65\x8b\x00")
 
+    def test_legacy_alignment_lea_encodings(self):
+        source = """.intel_syntax noprefix
+.allow_index_reg
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    {disp32} lea eax, [eax]
+    {disp8} lea edx, [edx + eiz*1]
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-gnu-lea-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "lea.s"
+            path.write_text(source, encoding="ascii")
+            code = assemble_gnu(path, scratch, dict(CODE_ORG=0x12345))
+        self.assertEqual(code, b"\x8d\x80" + bytes(4) + b"\x8d\x54\x22\x00")
+
+    def test_zero_alignment_uses_absolute_code_origin(self):
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    ret
+    .zero (-(CODE_ORG + (. - ps_module_start))) & 15
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-gnu-zero-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "zero.s"
+            path.write_text(source, encoding="ascii")
+            for origin, padding in ((1, 14), (0x12345, 10)):
+                with self.subTest(origin=origin):
+                    code = assemble_gnu(path, scratch, dict(CODE_ORG=origin))
+                    self.assertEqual(code, b"\xc3" + bytes(padding))
+
 
 if __name__ == "__main__":
     unittest.main()

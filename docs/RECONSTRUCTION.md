@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 294,567 | 294,880 | 289,405 |
+| Game and engine source | 345,658 | 345,973 | 340,617 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 289,025 | 445,051 | 64.942% |
-| EU retail | 289,336 | 449,309 | 64.396% |
-| September 24 | 283,849 | 439,915 | 64.524% |
+| US retail | 339,166 | 445,051 | 76.208% |
+| EU retail | 339,477 | 449,309 | 75.555% |
+| September 24 | 334,109 | 439,915 | 75.949% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -59,9 +59,29 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 1,408 / 1,408 / 1,424 bytes, and total
-alignment is 38 / 40 / 36 bytes for US / EU / September. Both remain excluded
+Total embedded dispatch data is now 1,484 / 1,484 / 1,500 bytes, and total
+code/link alignment is 912 / 916 / 912 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Thirteen library/support modules are also restored: `scriplib`, `profile`,
+`netbios`, `ipx`, `ailxdig`, `aistuff`, `control`, `zone`, `cache1d`, `keyboard`,
+`dllload`, `ailxmidi`, and `ailss`. Their instruction spans add 50,141 / 50,141 /
+50,260 bytes for US / EU / September. Original register and stack calling
+sequences are preserved, without assuming that every library entry uses the
+game's register ABI.
+
+The audio libraries use long zero-displacement LEAs and no-index SIB forms
+for alignment. GNU `{disp32}` and `.allow_index_reg` with `eiz*1` preserve those
+encodings explicitly. The alignment checker recognizes zero displacements at
+their encoded widths and requires the destination to equal the base register
+with no effective index. Independent fixtures verify these encoding choices.
+
+Short unreachable zero-filled link gaps are regenerated from the absolute code
+origin and the next four- or sixteen-byte boundary. They have the distinct
+`zero_alignment` attribution, are excluded from instruction coverage, and must
+contain only zero bytes with exactly the minimum alignment length. Relocation
+operands cannot intersect them, and full reference checks reject object-1 code
+pointers targeting them. No zero-filled gap is disassembled into fake code.
 
 Eight further complete game modules are assembled from symbolic instructions
 in every release. File suffixes `_eu` and `_early` retain source differences;

@@ -56,13 +56,20 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
-                if kind == "alignment":
+                if kind in ("alignment", "zero_alignment"):
                     raise ValueError("Relocation operand intersects alignment instructions")
                 if kind == "dispatch_targets" and (site < start or site + 4 > end or (site - start) % 4 or relocation[3] != 1):
                     raise ValueError("Relocation operand must match a complete dispatch slot with a code-pointer target")
         if kind == "dispatch_targets":
             if size % 4 or any(site not in relocation_sites for site in range(start, end, 4)):
                 raise ValueError("Dispatch data must contain relocated code-pointer entries")
+        elif kind == "zero_alignment":
+            boundary = row.get("boundary")
+            absolute = span["offset"] + start
+            if boundary not in (4, 16) or size != (-absolute) % boundary:
+                raise ValueError("Zero alignment must minimally reach its declared boundary")
+            if code is not None and any(code[start:end]):
+                raise ValueError("Nonzero bytes in declared zero alignment")
         elif kind == "alignment":
             if code is not None:
                 cursor = start
@@ -75,11 +82,19 @@ def module_data_ranges(span, code=None):
                         if modrm >> 6 != 3 or ((modrm >> 3) & 7) != (modrm & 7):
                             raise ValueError("Alignment MOV changes a register")
                         cursor += 2
-                    elif opcode == 0x8d and cursor + 3 <= end:
+                    elif opcode == 0x8d and cursor + 2 <= end:
                         modrm = code[cursor + 1]
-                        if modrm >> 6 != 1 or (modrm & 7) == 4 or ((modrm >> 3) & 7) != (modrm & 7) or code[cursor + 2] != 0:
+                        mode, base, register = modrm >> 6, modrm & 7, (modrm >> 3) & 7
+                        length = 2
+                        if base == 4:
+                            if cursor + 3 > end or (code[cursor + 2] >> 3) & 7 != 4:
+                                raise ValueError("Alignment LEA has a nonzero index")
+                            base = code[cursor + 2] & 7
+                            length += 1
+                        displacement = {0: 0, 1: 1, 2: 4}.get(mode)
+                        if displacement is None or (mode == 0 and base == 5) or register != base or cursor + length + displacement > end or any(code[cursor + length:cursor + length + displacement]):
                             raise ValueError("Alignment LEA changes a register")
-                        cursor += 3
+                        cursor += length + displacement
                     else:
                         raise ValueError("Unrecognized module alignment instruction")
         else:
@@ -111,11 +126,15 @@ def verify_module_relocations(code, span, image=None):
             if row[5] not in (absolute // 4096, (absolute + 3) // 4096):
                 raise ValueError("Module relocation record belongs to an unrelated page")
     if image is not None:
+        zero_ranges = [(span["offset"] + row["offset"], span["offset"] + row["offset"] + row["size"])
+                       for row in span.get("data_ranges", []) if row["kind"] == "zero_alignment"]
         actual = []
         start, end = span["offset"], span["offset"] + span["size"]
         for page, records in enumerate(image.fixup_pages):
             for kind, flags, offset, obj in records:
                 site = page * 4096 + offset
+                if kind == 7 and obj == 1 and any(left <= target_operand(image.payload, site) < right for left, right in zero_ranges):
+                    raise ValueError("Reference code pointer targets declared zero alignment")
                 if start <= site < end:
                     row = [site - start, kind, flags, obj, target_operand(image.payload, site)]
                     actual.append(row + [page] if arity == 6 else row)
