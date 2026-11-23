@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 31,611 | 31,638 | 30,496 |
+| Game and engine source | 93,796 | 93,823 | 92,666 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 27,515 | 445,051 | 6.182% |
-| EU retail | 27,542 | 449,309 | 6.130% |
-| September 24 | 26,400 | 439,915 | 6.001% |
+| US retail | 88,906 | 445,051 | 19.977% |
+| EU retail | 88,933 | 449,309 | 19.793% |
+| September 24 | 87,781 | 439,915 | 19.954% |
 
 Eight further complete game modules are assembled from symbolic instructions
 in every release. File suffixes `_eu` and `_early` retain source differences;
@@ -62,9 +62,31 @@ come from named symbol bindings rather than copied instruction bytes.
 The complete spans were checked against independently fingerprinted references.
 A control-flow traversal from named routine entries and direct branch/call
 targets reached every decoded instruction in these spans, with no unclassified
-unreachable bytes. Other candidates (`lighting`, `init`, and `runlist`) still
-contain unclassified table/data regions and remain unregistered. `object` remains
-unregistered because its noncanonical accumulator encoding does not yet match.
+unreachable bytes.
+
+Seventeen further modules now include explicitly reconstructed dispatch tables:
+`lighting`, `runlist`, `anubis`, `spider`, `mummy`, `grenade`, `snake`, `fish`,
+`bubbles`, `lavadude`, `scorp`, `rex`, `set`, `queen`, `roach`, `wasp`, and `rat`.
+Their three release variants add 61,391 / 61,391 / 61,381 instruction bytes
+respectively. Each release also regenerates 772 bytes of embedded code-pointer
+tables. Retail variants contain 22 bytes of inert alignment instructions;
+September contains 17. Tables and alignment are excluded from the instruction
+coverage figures above.
+
+Dispatch entries are `.long` expressions naming the destination labels, not
+numeric instruction/data dumps. They were identified from indirect dispatch
+consumers and LE object-1 pointer records; their targets seed the control-flow
+traversal. Every remaining byte is a reachable instruction or a classified
+alignment instruction. Alignment MOVs must preserve their register and LEAs
+must compute the unchanged address; the source check rejects non-inert forms.
+Relocation operands cannot intersect alignment or partially overlap a dispatch
+slot, so load-time fixups cannot invalidate the inert-byte classification.
+The ordinary relocation checks also cover every generated table pointer.
+
+`init` and `lion` still contain unclassified table/data regions and remain
+unregistered. `object` remains unregistered because its noncanonical
+accumulator encoding does not yet match. These unresolved spans receive no
+restoration credit.
 
 Module relocation descriptors now include the LE record's page index. A
 four-byte operand crossing a page boundary can have a record on both pages:
