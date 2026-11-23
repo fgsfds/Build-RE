@@ -2,7 +2,7 @@
 import json
 
 from build_powerslave import INPUTS, TARGETS
-from source_modules import module_data_ranges
+from source_modules import BASE_INSTRUCTION_SOURCES, covered_source_spans, module_data_ranges
 
 
 def coverage():
@@ -10,13 +10,9 @@ def coverage():
     result = {}
     for release, *_ in TARGETS:
         spans = manifest[release]
-        code_spans = [spans[source][:2] for source in ("random.asm", "angle.asm", "engine_math.asm")]
+        covered = covered_source_spans(spans)
+        code_spans = [spans[source][:2] for source in BASE_INSTRUCTION_SOURCES if source not in covered]
         code_spans += [[row["offset"], row["size"]] for row in spans.get("extra_sources", [])]
-        end = 0
-        for offset, size in sorted(code_spans):
-            if offset < end or size <= 0 or offset + size > spans["code_object_size"]:
-                raise ValueError(f"{release}: overlapping or out-of-bounds code coverage")
-            end = offset + size
         data_ranges = [row for span in spans.get("extra_sources", []) for row in module_data_ranges(span)]
         dispatch = sum(row["size"] for row in data_ranges if row["kind"] == "dispatch_targets")
         alignment = sum(row["size"] for row in data_ranges if row["kind"] == "alignment")

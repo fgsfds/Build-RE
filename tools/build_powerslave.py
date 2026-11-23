@@ -12,7 +12,7 @@ from angle_table import nasm_source
 from gnu_assembly import assemble_gnu
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
-from source_modules import verify_module_relocations
+from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 from watcom_debug import encode_debug, read_debug
 
 TOOLS = Path(__file__).resolve().parent
@@ -76,28 +76,32 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
     image = read_image(reference, stub)
     debug = read_debug(image.debug)
     payload = bytearray(image.payload)
+    registrations = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
+    covered = covered_source_spans(registrations[release])
     random_at = debug.symbol("random.c", "InitRandom_", 1)
     angle_at = debug.symbol("trigdat.c", "GetMyAngle_", 1)
     angle_table = debug.symbol("trigdat.c", "_AngTable", 3)
     sqrt_table = debug.symbol("engine.c", "_sqrtable", 3)
-    random_code = assemble(nasm, scratch, "random.asm", SEED_A=seed, SEED_B=seed + 4, SEED_C=seed + 8)
-    angle_code = assemble(nasm, scratch, "angle.asm", ANG_TABLE=angle_table)
+    random_code = b"" if "random.asm" in covered else assemble(nasm, scratch, "random.asm", SEED_A=seed, SEED_B=seed + 4, SEED_C=seed + 8)
+    angle_code = b"" if "angle.asm" in covered else assemble(nasm, scratch, "angle.asm", ANG_TABLE=angle_table)
     table = assemble(nasm, scratch, "angle_table.asm")
     math_at = debug.symbol("engine.c", "ksqrt_", 1)
-    engine_math = assemble(
+    engine_math = b"" if "engine_math.asm" in covered else assemble(
         nasm, scratch, "engine_math.asm", CODE_ORG=math_at, SHARED_RETURN=shared_return,
         SQRT_TABLE=sqrt_table,
         SQRT_BIAS=sqrt_table - 2,
         RECIP_TABLE=debug.symbol("engine.c", "_reciptable", 3),
         FPU_TEMP=debug.symbol("engine.c", "_fpuasm", 3),
     )
-    replace_span(payload, "Build Engine math", math_at, 270, engine_math)
-    replace_span(payload, "DOS game PRNG", random_at, 370, random_code)
-    replace_span(payload, "GetMyAngle", angle_at, 383, angle_code)
+    if "engine_math.asm" not in covered:
+        replace_span(payload, "Build Engine math", math_at, 270, engine_math)
+    if "random.asm" not in covered:
+        replace_span(payload, "DOS game PRNG", random_at, 370, random_code)
+    if "angle.asm" not in covered:
+        replace_span(payload, "GetMyAngle", angle_at, 383, angle_code)
     replace_span(payload, "AngTable", image.object_offset(3) + angle_table, 4096, table)
 
     # Additional complete symbolic modules have release-specific registrations.
-    registrations = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
     if image.objects[0][0] != registrations[release]["code_object_size"]:
         raise ValueError("Code object size differs from the coverage denominator")
     extra_source_bytes = 0
@@ -106,6 +110,7 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
         if hashlib.sha256(generated).hexdigest() != span["sha256"]:
             raise ValueError(f"{release}/{span['source']} failed pinned source verification")
         verify_module_relocations(generated, span, image)
+        verify_covered_subspans(registrations[release], span, generated)
         replace_span(payload, span["source"], span["offset"], span["size"], generated)
         extra_source_bytes += len(generated)
 

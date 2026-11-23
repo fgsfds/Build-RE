@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 189,272 | 189,585 | 184,110 |
+| Game and engine source | 294,567 | 294,880 | 289,405 |
 | Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,29 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 183,781 | 445,051 | 41.294% |
-| EU retail | 184,092 | 449,309 | 40.972% |
-| September 24 | 178,605 | 439,915 | 40.600% |
+| US retail | 289,025 | 445,051 | 64.942% |
+| EU retail | 289,336 | 449,309 | 64.396% |
+| September 24 | 283,849 | 439,915 | 64.524% |
+
+The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
+`engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
+symbolic dispatch targets and three bytes of inert alignment, leaving 105,514
+instruction bytes. Its 4,779 / 4,781 / 4,782 LE records are checked against the
+respective reference layouts.
+
+This module replaces the previous 270-byte `engine_math.asm` production span.
+The manifest's `covered_sources` mapping names that relationship. Production
+assembly and coverage use the complete module once; the source verifier still
+assembles the legacy math fixture independently and verifies its pinned hash.
+The corresponding bytes inside the full module must also match that hash.
+Missing or ambiguous replacements, uncovered overlap, containment failures,
+and overlap with embedded data/alignment are rejected. The net increase in
+instruction coverage is 105,244 bytes per release, rather than counting the
+existing math routines again.
+
+Total embedded dispatch data is now 1,408 / 1,408 / 1,424 bytes, and total
+alignment is 38 / 40 / 36 bytes for US / EU / September. Both remain excluded
+from instruction coverage.
 
 Eight further complete game modules are assembled from symbolic instructions
 in every release. File suffixes `_eu` and `_early` retain source differences;

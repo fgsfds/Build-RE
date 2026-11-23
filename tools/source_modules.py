@@ -1,5 +1,46 @@
 """Check symbolic module operands and their pinned LE relocation descriptors."""
+from hashlib import sha256
+
 from le import target_operand
+
+BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
+
+
+def covered_source_spans(registration):
+    """Validate whole-module replacements and their unique production layout."""
+    result = {}
+    for source, target in registration.get("covered_sources", {}).items():
+        if source not in BASE_INSTRUCTION_SOURCES:
+            raise ValueError("Only legacy instruction spans can be covered by a module")
+        matches = [span for span in registration.get("extra_sources", []) if span["source"] == target]
+        if len(matches) != 1:
+            raise ValueError("Covered source needs exactly one production module")
+        span = matches[0]
+        offset, size, _ = registration[source]
+        relative = offset - span["offset"]
+        if size <= 0 or relative < 0 or relative + size > span["size"]:
+            raise ValueError("Covered source is not contained in its production module")
+        for row in module_data_ranges(span):
+            if row["offset"] < relative + size and row["offset"] + row["size"] > relative:
+                raise ValueError("Covered instruction source overlaps module data or alignment")
+        result[source] = span
+    extents = [registration[source][:2] for source in BASE_INSTRUCTION_SOURCES if source not in result]
+    extents += [[span["offset"], span["size"]] for span in registration.get("extra_sources", [])]
+    end = 0
+    for offset, size in sorted(extents):
+        if offset < end or size <= 0 or offset + size > registration["code_object_size"]:
+            raise ValueError("Overlapping or out-of-bounds production instruction spans")
+        end = offset + size
+    return result
+
+
+def verify_covered_subspans(registration, span, code):
+    for source, target in registration.get("covered_sources", {}).items():
+        if target == span["source"]:
+            offset, size, digest = registration[source]
+            relative = offset - span["offset"]
+            if relative < 0 or relative + size > len(code) or sha256(code[relative:relative + size]).hexdigest() != digest:
+                raise ValueError(f"{span['source']}: covered {source} failed pinned subspan verification")
 
 
 def module_data_ranges(span, code=None):

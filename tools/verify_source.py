@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
-from source_modules import verify_module_relocations
+from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 
 
 def main():
@@ -18,6 +18,7 @@ def main():
         scratch = Path(temporary)
         for release, _, _, _, _, seed, shared_return in TARGETS:
             spans = manifest[release]
+            covered = covered_source_spans(spans)
             symbols = spans["bindings"]
             bindings = {
                 "random.asm": dict(SEED_A=seed, SEED_B=seed + 4, SEED_C=seed + 8),
@@ -35,12 +36,14 @@ def main():
                 code = assemble(nasm, scratch, source, **defines)
                 if (len(code), sha256(code).hexdigest()) != (size, digest):
                     raise ValueError(f"{release}/{source} at payload offset {offset:#x} failed verification")
-                total += len(code)
+                if source not in covered:
+                    total += len(code)
             for span in spans.get("extra_sources", []):
                 code = assemble(nasm, scratch, span["source"], **span["bindings"])
                 if (len(code), sha256(code).hexdigest()) != (span["size"], span["sha256"]):
                     raise ValueError(f"{release}/{span['source']} failed verification")
                 verify_module_relocations(code, span)
+                verify_covered_subspans(spans, span, code)
                 total += len(code)
             print(f"{release}: verified {total:,} assembled bytes")
 
