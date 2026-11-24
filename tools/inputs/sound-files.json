@@ -1,0 +1,839 @@
+{
+  "format_version": 1,
+  "symbol": "_SoundFiles",
+  "slot_role": "sound_name",
+  "targets": [
+    {
+      "text": "spl_big",
+      "symbol": "sound_file_spl_big",
+      "offsets": {
+        "powerslave-us-retail": 3412,
+        "exhumed-eu-retail": 3420,
+        "powerslave-1996-09-24-modified": 3304
+      }
+    },
+    {
+      "text": "spl_smal",
+      "symbol": "sound_file_spl_smal",
+      "offsets": {
+        "powerslave-us-retail": 3420,
+        "exhumed-eu-retail": 3428,
+        "powerslave-1996-09-24-modified": 3312
+      }
+    },
+    {
+      "text": "bubble_l",
+      "symbol": "sound_file_bubble_l",
+      "offsets": {
+        "powerslave-us-retail": 3429,
+        "exhumed-eu-retail": 3437,
+        "powerslave-1996-09-24-modified": 3321
+      }
+    },
+    {
+      "text": "grn_drop",
+      "symbol": "sound_file_grn_drop",
+      "offsets": {
+        "powerslave-us-retail": 3438,
+        "exhumed-eu-retail": 3446,
+        "powerslave-1996-09-24-modified": 3330
+      }
+    },
+    {
+      "text": "p_click",
+      "symbol": "sound_file_p_click",
+      "offsets": {
+        "powerslave-us-retail": 3447,
+        "exhumed-eu-retail": 3455,
+        "powerslave-1996-09-24-modified": 3339
+      }
+    },
+    {
+      "text": "grn_roll",
+      "symbol": "sound_file_grn_roll",
+      "offsets": {
+        "powerslave-us-retail": 3455,
+        "exhumed-eu-retail": 3463,
+        "powerslave-1996-09-24-modified": 3347
+      }
+    },
+    {
+      "text": "cosprite",
+      "symbol": "sound_file_cosprite",
+      "offsets": {
+        "powerslave-us-retail": 3464,
+        "exhumed-eu-retail": 3472,
+        "powerslave-1996-09-24-modified": 3356
+      }
+    },
+    {
+      "text": "m_chant0",
+      "symbol": "sound_file_m_chant0",
+      "offsets": {
+        "powerslave-us-retail": 3473,
+        "exhumed-eu-retail": 3481,
+        "powerslave-1996-09-24-modified": 3365
+      }
+    },
+    {
+      "text": "anu_icu",
+      "symbol": "sound_file_anu_icu",
+      "offsets": {
+        "powerslave-us-retail": 3482,
+        "exhumed-eu-retail": 3490,
+        "powerslave-1996-09-24-modified": 3374
+      }
+    },
+    {
+      "text": "item_reg",
+      "symbol": "sound_file_item_reg",
+      "offsets": {
+        "powerslave-us-retail": 3490,
+        "exhumed-eu-retail": 3498,
+        "powerslave-1996-09-24-modified": 3382
+      }
+    },
+    {
+      "text": "item_spe",
+      "symbol": "sound_file_item_spe",
+      "offsets": {
+        "powerslave-us-retail": 3499,
+        "exhumed-eu-retail": 3507,
+        "powerslave-1996-09-24-modified": 3391
+      }
+    },
+    {
+      "text": "item_key",
+      "symbol": "sound_file_item_key",
+      "offsets": {
+        "powerslave-us-retail": 3508,
+        "exhumed-eu-retail": 3516,
+        "powerslave-1996-09-24-modified": 3400
+      }
+    },
+    {
+      "text": "torch_on",
+      "symbol": "sound_file_torch_on",
+      "offsets": {
+        "powerslave-us-retail": 3517,
+        "exhumed-eu-retail": 3525,
+        "powerslave-1996-09-24-modified": 3409
+      }
+    },
+    {
+      "text": "jon_bnst",
+      "symbol": "sound_file_jon_bnst",
+      "offsets": {
+        "powerslave-us-retail": 3526,
+        "exhumed-eu-retail": 3534,
+        "powerslave-1996-09-24-modified": 3418
+      }
+    },
+    {
+      "text": "jon_gasp",
+      "symbol": "sound_file_jon_gasp",
+      "offsets": {
+        "powerslave-us-retail": 3535,
+        "exhumed-eu-retail": 3543,
+        "powerslave-1996-09-24-modified": 3427
+      }
+    },
+    {
+      "text": "jon_land",
+      "symbol": "sound_file_jon_land",
+      "offsets": {
+        "powerslave-us-retail": 3544,
+        "exhumed-eu-retail": 3552,
+        "powerslave-1996-09-24-modified": 3436
+      }
+    },
+    {
+      "text": "jon_gags",
+      "symbol": "sound_file_jon_gags",
+      "offsets": {
+        "powerslave-us-retail": 3553,
+        "exhumed-eu-retail": 3561,
+        "powerslave-1996-09-24-modified": 3445
+      }
+    },
+    {
+      "text": "jon_fall",
+      "symbol": "sound_file_jon_fall",
+      "offsets": {
+        "powerslave-us-retail": 3562,
+        "exhumed-eu-retail": 3570,
+        "powerslave-1996-09-24-modified": 3454
+      }
+    },
+    {
+      "text": "jon_drwn",
+      "symbol": "sound_file_jon_drwn",
+      "offsets": {
+        "powerslave-us-retail": 3571,
+        "exhumed-eu-retail": 3579,
+        "powerslave-1996-09-24-modified": 3463
+      }
+    },
+    {
+      "text": "jon_air1",
+      "symbol": "sound_file_jon_air1",
+      "offsets": {
+        "powerslave-us-retail": 3580,
+        "exhumed-eu-retail": 3588,
+        "powerslave-1996-09-24-modified": 3472
+      }
+    },
+    {
+      "text": "jon_glp1",
+      "symbol": "sound_file_jon_glp1",
+      "offsets": {
+        "powerslave-us-retail": 3589,
+        "exhumed-eu-retail": 3597,
+        "powerslave-1996-09-24-modified": 3481
+      }
+    },
+    {
+      "text": "jon_bbwl",
+      "symbol": "sound_file_jon_bbwl",
+      "offsets": {
+        "powerslave-us-retail": 3598,
+        "exhumed-eu-retail": 3606,
+        "powerslave-1996-09-24-modified": 3490
+      }
+    },
+    {
+      "text": "jon_pois",
+      "symbol": "sound_file_jon_pois",
+      "offsets": {
+        "powerslave-us-retail": 3607,
+        "exhumed-eu-retail": 3615,
+        "powerslave-1996-09-24-modified": 3499
+      }
+    },
+    {
+      "text": "amb_ston",
+      "symbol": "sound_file_amb_ston",
+      "offsets": {
+        "powerslave-us-retail": 3616,
+        "exhumed-eu-retail": 3624,
+        "powerslave-1996-09-24-modified": 3508
+      }
+    },
+    {
+      "text": "cat_icu",
+      "symbol": "sound_file_cat_icu",
+      "offsets": {
+        "powerslave-us-retail": 3625,
+        "exhumed-eu-retail": 3633,
+        "powerslave-1996-09-24-modified": 3517
+      }
+    },
+    {
+      "text": "bubble_h",
+      "symbol": "sound_file_bubble_h",
+      "offsets": {
+        "powerslave-us-retail": 3633,
+        "exhumed-eu-retail": 3641,
+        "powerslave-1996-09-24-modified": 3525
+      }
+    },
+    {
+      "text": "set_land",
+      "symbol": "sound_file_set_land",
+      "offsets": {
+        "powerslave-us-retail": 3642,
+        "exhumed-eu-retail": 3650,
+        "powerslave-1996-09-24-modified": 3534
+      }
+    },
+    {
+      "text": "jon_hlnd",
+      "symbol": "sound_file_jon_hlnd",
+      "offsets": {
+        "powerslave-us-retail": 3651,
+        "exhumed-eu-retail": 3659,
+        "powerslave-1996-09-24-modified": 3543
+      }
+    },
+    {
+      "text": "jon_laf2",
+      "symbol": "sound_file_jon_laf2",
+      "offsets": {
+        "powerslave-us-retail": 3660,
+        "exhumed-eu-retail": 3668,
+        "powerslave-1996-09-24-modified": 3552
+      }
+    },
+    {
+      "text": "spi_jump",
+      "symbol": "sound_file_spi_jump",
+      "offsets": {
+        "powerslave-us-retail": 3669,
+        "exhumed-eu-retail": 3677,
+        "powerslave-1996-09-24-modified": 3561
+      }
+    },
+    {
+      "text": "jon_scub",
+      "symbol": "sound_file_jon_scub",
+      "offsets": {
+        "powerslave-us-retail": 3678,
+        "exhumed-eu-retail": 3686,
+        "powerslave-1996-09-24-modified": 3570
+      }
+    },
+    {
+      "text": "item_use",
+      "symbol": "sound_file_item_use",
+      "offsets": {
+        "powerslave-us-retail": 3687,
+        "exhumed-eu-retail": 3695,
+        "powerslave-1996-09-24-modified": 3579
+      }
+    },
+    {
+      "text": "tr_arrow",
+      "symbol": "sound_file_tr_arrow",
+      "offsets": {
+        "powerslave-us-retail": 3696,
+        "exhumed-eu-retail": 3704,
+        "powerslave-1996-09-24-modified": 3588
+      }
+    },
+    {
+      "text": "swi_foot",
+      "symbol": "sound_file_swi_foot",
+      "offsets": {
+        "powerslave-us-retail": 3705,
+        "exhumed-eu-retail": 3713,
+        "powerslave-1996-09-24-modified": 3597
+      }
+    },
+    {
+      "text": "swi_ston",
+      "symbol": "sound_file_swi_ston",
+      "offsets": {
+        "powerslave-us-retail": 3714,
+        "exhumed-eu-retail": 3722,
+        "powerslave-1996-09-24-modified": 3606
+      }
+    },
+    {
+      "text": "swi_wtr1",
+      "symbol": "sound_file_swi_wtr1",
+      "offsets": {
+        "powerslave-us-retail": 3723,
+        "exhumed-eu-retail": 3731,
+        "powerslave-1996-09-24-modified": 3615
+      }
+    },
+    {
+      "text": "tr_fire",
+      "symbol": "sound_file_tr_fire",
+      "offsets": {
+        "powerslave-us-retail": 3732,
+        "exhumed-eu-retail": 3740,
+        "powerslave-1996-09-24-modified": 3624
+      }
+    },
+    {
+      "text": "m_skull5",
+      "symbol": "sound_file_m_skull5",
+      "offsets": {
+        "powerslave-us-retail": 3740,
+        "exhumed-eu-retail": 3748,
+        "powerslave-1996-09-24-modified": 3632
+      }
+    },
+    {
+      "text": "spi_atak",
+      "symbol": "sound_file_spi_atak",
+      "offsets": {
+        "powerslave-us-retail": 3749,
+        "exhumed-eu-retail": 3757,
+        "powerslave-1996-09-24-modified": 3641
+      }
+    },
+    {
+      "text": "anu_hit",
+      "symbol": "sound_file_anu_hit",
+      "offsets": {
+        "powerslave-us-retail": 3758,
+        "exhumed-eu-retail": 3766,
+        "powerslave-1996-09-24-modified": 3650
+      }
+    },
+    {
+      "text": "fishdies",
+      "symbol": "sound_file_fishdies",
+      "offsets": {
+        "powerslave-us-retail": 3766,
+        "exhumed-eu-retail": 3774,
+        "powerslave-1996-09-24-modified": 3658
+      }
+    },
+    {
+      "text": "scrp_icu",
+      "symbol": "sound_file_scrp_icu",
+      "offsets": {
+        "powerslave-us-retail": 3775,
+        "exhumed-eu-retail": 3783,
+        "powerslave-1996-09-24-modified": 3667
+      }
+    },
+    {
+      "text": "jon_wade",
+      "symbol": "sound_file_jon_wade",
+      "offsets": {
+        "powerslave-us-retail": 3784,
+        "exhumed-eu-retail": 3792,
+        "powerslave-1996-09-24-modified": 3676
+      }
+    },
+    {
+      "text": "amb_watr",
+      "symbol": "sound_file_amb_watr",
+      "offsets": {
+        "powerslave-us-retail": 3793,
+        "exhumed-eu-retail": 3801,
+        "powerslave-1996-09-24-modified": 3685
+      }
+    },
+    {
+      "text": "tele_1",
+      "symbol": "sound_file_tele_1",
+      "offsets": {
+        "powerslave-us-retail": 3802,
+        "exhumed-eu-retail": 3810,
+        "powerslave-1996-09-24-modified": 3694
+      }
+    },
+    {
+      "text": "wasp_stg",
+      "symbol": "sound_file_wasp_stg",
+      "offsets": {
+        "powerslave-us-retail": 3809,
+        "exhumed-eu-retail": 3817,
+        "powerslave-1996-09-24-modified": 3701
+      }
+    },
+    {
+      "text": "res",
+      "symbol": "sound_file_res",
+      "offsets": {
+        "powerslave-us-retail": 3818,
+        "exhumed-eu-retail": 3826,
+        "powerslave-1996-09-24-modified": 3710
+      }
+    },
+    {
+      "text": "drum4",
+      "symbol": "sound_file_drum4",
+      "offsets": {
+        "powerslave-us-retail": 3822,
+        "exhumed-eu-retail": 3830,
+        "powerslave-1996-09-24-modified": 3714
+      }
+    },
+    {
+      "text": "rex_icu",
+      "symbol": "sound_file_rex_icu",
+      "offsets": {
+        "powerslave-us-retail": 3828,
+        "exhumed-eu-retail": 3836,
+        "powerslave-1996-09-24-modified": 3720
+      }
+    },
+    {
+      "text": "m_hits_u",
+      "symbol": "sound_file_m_hits_u",
+      "offsets": {
+        "powerslave-us-retail": 3836,
+        "exhumed-eu-retail": 3844,
+        "powerslave-1996-09-24-modified": 3728
+      }
+    },
+    {
+      "text": "q_tail",
+      "symbol": "sound_file_q_tail",
+      "offsets": {
+        "powerslave-us-retail": 3845,
+        "exhumed-eu-retail": 3853,
+        "powerslave-1996-09-24-modified": 3737
+      }
+    },
+    {
+      "text": "vatr_mov",
+      "symbol": "sound_file_vatr_mov",
+      "offsets": {
+        "powerslave-us-retail": 3852,
+        "exhumed-eu-retail": 3860
+      }
+    },
+    {
+      "text": "jon_hit3",
+      "symbol": "sound_file_jon_hit3",
+      "offsets": {
+        "powerslave-us-retail": 3861,
+        "exhumed-eu-retail": 3869,
+        "powerslave-1996-09-24-modified": 3753
+      }
+    },
+    {
+      "text": "jon_t_2",
+      "symbol": "sound_file_jon_t_2",
+      "offsets": {
+        "powerslave-us-retail": 3870,
+        "exhumed-eu-retail": 3878,
+        "powerslave-1996-09-24-modified": 3762
+      }
+    },
+    {
+      "text": "jon_t_1",
+      "symbol": "sound_file_jon_t_1",
+      "offsets": {
+        "powerslave-us-retail": 3878,
+        "exhumed-eu-retail": 3886,
+        "powerslave-1996-09-24-modified": 3770
+      }
+    },
+    {
+      "text": "jon_t_5",
+      "symbol": "sound_file_jon_t_5",
+      "offsets": {
+        "powerslave-us-retail": 3886,
+        "exhumed-eu-retail": 3894,
+        "powerslave-1996-09-24-modified": 3778
+      }
+    },
+    {
+      "text": "jon_t_6",
+      "symbol": "sound_file_jon_t_6",
+      "offsets": {
+        "powerslave-us-retail": 3894,
+        "exhumed-eu-retail": 3902,
+        "powerslave-1996-09-24-modified": 3786
+      }
+    },
+    {
+      "text": "jon_t_8",
+      "symbol": "sound_file_jon_t_8",
+      "offsets": {
+        "powerslave-us-retail": 3902,
+        "exhumed-eu-retail": 3910,
+        "powerslave-1996-09-24-modified": 3794
+      }
+    },
+    {
+      "text": "jon_t_4",
+      "symbol": "sound_file_jon_t_4",
+      "offsets": {
+        "powerslave-us-retail": 3910,
+        "exhumed-eu-retail": 3918,
+        "powerslave-1996-09-24-modified": 3802
+      }
+    },
+    {
+      "text": "rasprit1",
+      "symbol": "sound_file_rasprit1",
+      "offsets": {
+        "powerslave-us-retail": 3918,
+        "exhumed-eu-retail": 3926,
+        "powerslave-1996-09-24-modified": 3810
+      }
+    },
+    {
+      "text": "jon_fdie",
+      "symbol": "sound_file_jon_fdie",
+      "offsets": {
+        "powerslave-us-retail": 3927,
+        "exhumed-eu-retail": 3935,
+        "powerslave-1996-09-24-modified": 3819
+      }
+    },
+    {
+      "text": "wijaf1",
+      "symbol": "sound_file_wijaf1",
+      "offsets": {
+        "powerslave-us-retail": 3936,
+        "exhumed-eu-retail": 3944,
+        "powerslave-1996-09-24-modified": 3828
+      }
+    },
+    {
+      "text": "ship_1",
+      "symbol": "sound_file_ship_1",
+      "offsets": {
+        "powerslave-us-retail": 3943,
+        "exhumed-eu-retail": 3951,
+        "powerslave-1996-09-24-modified": 3835
+      }
+    },
+    {
+      "text": "saw_on",
+      "symbol": "sound_file_saw_on",
+      "offsets": {
+        "powerslave-us-retail": 3950,
+        "exhumed-eu-retail": 3958,
+        "powerslave-1996-09-24-modified": 3842
+      }
+    },
+    {
+      "text": "ra_on",
+      "symbol": "sound_file_ra_on",
+      "offsets": {
+        "powerslave-us-retail": 3957,
+        "exhumed-eu-retail": 3965,
+        "powerslave-1996-09-24-modified": 3849
+      }
+    },
+    {
+      "text": "vatr_stp",
+      "symbol": "sound_file_vatr_stp",
+      "offsets": {
+        "powerslave-us-retail": 3963,
+        "exhumed-eu-retail": 3971,
+        "powerslave-1996-09-24-modified": 3855
+      }
+    },
+    {
+      "text": "mana1",
+      "symbol": "sound_file_mana1",
+      "offsets": {
+        "powerslave-us-retail": 3972,
+        "exhumed-eu-retail": 3980,
+        "powerslave-1996-09-24-modified": 3864
+      }
+    },
+    {
+      "text": "mana2",
+      "symbol": "sound_file_mana2",
+      "offsets": {
+        "powerslave-us-retail": 3978,
+        "exhumed-eu-retail": 3986,
+        "powerslave-1996-09-24-modified": 3870
+      }
+    },
+    {
+      "text": "ammo",
+      "symbol": "sound_file_ammo",
+      "offsets": {
+        "powerslave-us-retail": 3984,
+        "exhumed-eu-retail": 3992,
+        "powerslave-1996-09-24-modified": 3876
+      }
+    },
+    {
+      "text": "pot_pc1",
+      "symbol": "sound_file_pot_pc1",
+      "offsets": {
+        "powerslave-us-retail": 3989,
+        "exhumed-eu-retail": 3997,
+        "powerslave-1996-09-24-modified": 3881
+      }
+    },
+    {
+      "text": "pot_pc2",
+      "symbol": "sound_file_pot_pc2",
+      "offsets": {
+        "powerslave-us-retail": 3997,
+        "exhumed-eu-retail": 4005,
+        "powerslave-1996-09-24-modified": 3889
+      }
+    },
+    {
+      "text": "weapon",
+      "symbol": "sound_file_weapon",
+      "offsets": {
+        "powerslave-us-retail": 4005,
+        "exhumed-eu-retail": 4013,
+        "powerslave-1996-09-24-modified": 3897
+      }
+    },
+    {
+      "text": "alarm",
+      "symbol": "sound_file_alarm",
+      "offsets": {
+        "powerslave-us-retail": 4012,
+        "exhumed-eu-retail": 4020,
+        "powerslave-1996-09-24-modified": 3904
+      }
+    },
+    {
+      "text": "tick1",
+      "symbol": "sound_file_tick1",
+      "offsets": {
+        "powerslave-us-retail": 4018,
+        "exhumed-eu-retail": 4026,
+        "powerslave-1996-09-24-modified": 3910
+      }
+    },
+    {
+      "text": "scrp_zap",
+      "symbol": "sound_file_scrp_zap",
+      "offsets": {
+        "powerslave-us-retail": 4024,
+        "exhumed-eu-retail": 4032,
+        "powerslave-1996-09-24-modified": 3916
+      }
+    },
+    {
+      "text": "jon_t_3",
+      "symbol": "sound_file_jon_t_3",
+      "offsets": {
+        "powerslave-us-retail": 4033,
+        "exhumed-eu-retail": 4041
+      }
+    },
+    {
+      "text": "jon_laf1",
+      "symbol": "sound_file_jon_laf1",
+      "offsets": {
+        "powerslave-us-retail": 4041,
+        "exhumed-eu-retail": 4049
+      }
+    },
+    {
+      "text": "blasted",
+      "symbol": "sound_file_blasted",
+      "offsets": {
+        "powerslave-us-retail": 4050,
+        "exhumed-eu-retail": 4058
+      }
+    },
+    {
+      "text": "jon_air2",
+      "symbol": "sound_file_jon_air2",
+      "offsets": {
+        "powerslave-us-retail": 4058,
+        "exhumed-eu-retail": 4066
+      }
+    },
+    {
+      "text": "dr_alin1",
+      "symbol": "sound_file_dr_alin1",
+      "offsets": {
+        "powerslave-1996-09-24-modified": 3744
+      }
+    }
+  ],
+  "segments": [
+    {
+      "slots": [
+        "sound_file_spl_big",
+        "sound_file_spl_smal",
+        "sound_file_bubble_l",
+        "sound_file_grn_drop",
+        "sound_file_p_click",
+        "sound_file_grn_roll",
+        "sound_file_cosprite",
+        "sound_file_m_chant0",
+        "sound_file_anu_icu",
+        "sound_file_item_reg",
+        "sound_file_item_spe",
+        "sound_file_item_key",
+        "sound_file_torch_on",
+        "sound_file_jon_bnst",
+        "sound_file_jon_gasp",
+        "sound_file_jon_land",
+        "sound_file_jon_gags",
+        "sound_file_jon_fall",
+        "sound_file_jon_drwn",
+        "sound_file_jon_air1",
+        "sound_file_jon_glp1",
+        "sound_file_jon_bbwl",
+        "sound_file_jon_pois",
+        "sound_file_amb_ston",
+        "sound_file_cat_icu",
+        "sound_file_bubble_h",
+        "sound_file_set_land",
+        "sound_file_jon_hlnd",
+        "sound_file_jon_laf2",
+        "sound_file_spi_jump",
+        "sound_file_jon_scub",
+        "sound_file_item_use",
+        "sound_file_tr_arrow",
+        "sound_file_swi_foot",
+        "sound_file_swi_ston",
+        "sound_file_swi_wtr1",
+        "sound_file_tr_fire",
+        "sound_file_m_skull5",
+        "sound_file_spi_atak",
+        "sound_file_anu_hit",
+        "sound_file_fishdies",
+        "sound_file_scrp_icu",
+        "sound_file_jon_wade",
+        "sound_file_amb_watr",
+        "sound_file_tele_1",
+        "sound_file_wasp_stg",
+        "sound_file_res",
+        "sound_file_drum4",
+        "sound_file_rex_icu",
+        "sound_file_m_hits_u",
+        "sound_file_q_tail"
+      ]
+    },
+    {
+      "retail": [
+        "sound_file_vatr_mov"
+      ],
+      "september": [
+        "sound_file_dr_alin1"
+      ]
+    },
+    {
+      "slots": [
+        "sound_file_jon_hit3",
+        "sound_file_jon_t_2",
+        "sound_file_jon_t_1",
+        "sound_file_jon_t_5",
+        "sound_file_jon_t_6",
+        "sound_file_jon_t_8",
+        "sound_file_jon_t_4",
+        "sound_file_rasprit1",
+        "sound_file_jon_fdie",
+        "sound_file_wijaf1",
+        "sound_file_ship_1",
+        "sound_file_saw_on",
+        "sound_file_ra_on",
+        "sound_file_amb_ston",
+        "sound_file_vatr_stp",
+        "sound_file_mana1",
+        "sound_file_mana2",
+        "sound_file_ammo",
+        "sound_file_pot_pc1",
+        "sound_file_pot_pc2",
+        "sound_file_weapon",
+        "sound_file_alarm",
+        "sound_file_tick1",
+        "sound_file_scrp_zap"
+      ]
+    },
+    {
+      "retail": [
+        "sound_file_jon_t_3",
+        "sound_file_jon_laf1",
+        "sound_file_blasted",
+        "sound_file_jon_air2"
+      ],
+      "september": []
+    }
+  ],
+  "releases": {
+    "powerslave-us-retail": {
+      "offset": 28426,
+      "size": 320,
+      "sha256": "956e4d60f32c929f5ad789d553592d95781cc9779d44cbba8c915dea039811b6"
+    },
+    "exhumed-eu-retail": {
+      "offset": 28226,
+      "size": 320,
+      "sha256": "251590a65603642c16e168e064e9de0931346868e429a80b968129f720ca0156"
+    },
+    "powerslave-1996-09-24-modified": {
+      "offset": 28962,
+      "size": 304,
+      "sha256": "8f2c10ef7d60504b6b1d77dec2a7f44d62f7decb2c692740ce9201eba98c496c"
+    }
+  }
+}
