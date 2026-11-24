@@ -252,6 +252,27 @@ The source-only ASCII model pins both the field bodies and ordered origins.
 Its existing assembly, mutation and isolated-generation checks now cover
 these nine additional fields.
 
+## Bounded command prefixes and the EU pause label
+
+`command_literals.s` restores three prefixes per release: `null` (four bytes),
+`ATDT` (four bytes), and `AT` (two bytes). Original callers set EBX to those
+counts, EDX to the initializer and EAX to the input before calling strncmp_.
+Its original loop checks the count before loading bytes, compares EAX/EDX
+characters, then advances both pointers and decrements the count. The three
+prefix declarations use `.ascii`; their following NUL bytes remain excluded.
+
+The same source separately declares the EU-only `PAUSED` label as seven bytes
+including NUL. The original pause path sets EDI to its stack buffer and copies
+one dword, one word and one byte from object-3 offset 0x34. That explicit
+seven-byte copy establishes the complete initializer independently of rendering.
+
+Each of these ten fields has one original LE reference at its start, no
+interior target and no outgoing operand. `command_literal_data.py` models
+their differing termination rules, original bodies and release-specific origins
+without binary input. Assembly and isolated-generation checks cover all ten
+fields; classification checks reject appended NULs, tails, changed origins,
+boolean selectors and bindings, incorrect release bindings and fixups.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII

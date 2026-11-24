@@ -50316,6 +50316,69 @@
             "field": 2
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 232,
+        "size": 4,
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bindings": {
+          "CODE_ORG": 232,
+          "COMMAND_LITERAL_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 14264,
+        "size": 4,
+        "sha256": "0b6cece4b25e3daa5274adef8dba8b293d09319d3af9e888cff9bfcd91b33cd3",
+        "bindings": {
+          "CODE_ORG": 14264,
+          "COMMAND_LITERAL_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 14338,
+        "size": 2,
+        "sha256": "eb5442705969dc8da5dfac8f9658dc68acdab5bb7635ba7cc551e389416ac34e",
+        "bindings": {
+          "CODE_ORG": 14338,
+          "COMMAND_LITERAL_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "command_literal_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101878,6 +101941,90 @@
             "field": 2
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 239,
+        "size": 4,
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bindings": {
+          "CODE_ORG": 239,
+          "COMMAND_LITERAL_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 13772,
+        "size": 4,
+        "sha256": "0b6cece4b25e3daa5274adef8dba8b293d09319d3af9e888cff9bfcd91b33cd3",
+        "bindings": {
+          "CODE_ORG": 13772,
+          "COMMAND_LITERAL_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 13846,
+        "size": 2,
+        "sha256": "eb5442705969dc8da5dfac8f9658dc68acdab5bb7635ba7cc551e389416ac34e",
+        "bindings": {
+          "CODE_ORG": 13846,
+          "COMMAND_LITERAL_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "command_literal_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 52,
+        "size": 7,
+        "sha256": "7a85f7e844693efb2379074383b66e0207d1317238e825583e77a446906bb411",
+        "bindings": {
+          "CODE_ORG": 52,
+          "COMMAND_LITERAL_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 7,
+            "kind": "command_literal_fields",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152605,6 +152752,69 @@
             "offset": 0,
             "size": 5,
             "kind": "filename_extension_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 216,
+        "size": 4,
+        "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "bindings": {
+          "CODE_ORG": 216,
+          "COMMAND_LITERAL_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 14140,
+        "size": 4,
+        "sha256": "0b6cece4b25e3daa5274adef8dba8b293d09319d3af9e888cff9bfcd91b33cd3",
+        "bindings": {
+          "CODE_ORG": 14140,
+          "COMMAND_LITERAL_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "command_literal_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "command_literals.s",
+        "offset": 14214,
+        "size": 2,
+        "sha256": "eb5442705969dc8da5dfac8f9658dc68acdab5bb7635ba7cc551e389416ac34e",
+        "bindings": {
+          "CODE_ORG": 14214,
+          "COMMAND_LITERAL_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "command_literal_fields",
             "release": "powerslave-1996-09-24-modified",
             "field": 2
           }
