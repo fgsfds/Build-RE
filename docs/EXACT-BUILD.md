@@ -13,6 +13,11 @@ platforms must build that variant and set `POWERSLAVE_NASM_LEGACY`.
 
 ## Verify the reconstructed source
 
+The [independent constructor](INDEPENDENT-BUILD.md) accepts no original binary
+input and writes accepted EXEs only after all three complete-file pins match.
+It currently fails that gate because restoration is incomplete. Its optional
+diagnostic `.bin` outputs are separate from accepted executables.
+
 From the repository root, run:
 
 ```sh

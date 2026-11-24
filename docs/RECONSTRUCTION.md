@@ -43,6 +43,12 @@ This is incremental restoration: the complete executable builder still
 initializes its payload from a reference image. Its output must not be
 described as a self-contained source build of the game.
 
+`tools/build_source_only.py` now separately constructs candidates without
+original EXE/raw-stub input. It overlays assembly on source-defined zero-backed
+storage and gates accepted output on all three whole-file pins. It currently
+fails that gate; default zeros add no restoration credit. See
+[independent construction and its input/output guards](INDEPENDENT-BUILD.md).
+
 The LE loader now generates from `tools/inputs/le-layout.json`, including object
 extents and ordered fixup pages. Header/table positions, counts, widths and
 alignment derive from those typed fields. The source-only check reproduces all
