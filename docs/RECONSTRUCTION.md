@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 448,846 | 450,455 | 443,647 |
+| Symbolic source and generated tables | 449,049 | 450,658 | 443,850 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 437,124 | 445,051 | 98.219% |
-| EU retail | 438,729 | 449,309 | 97.645% |
-| September 24 | 431,903 | 439,915 | 98.179% |
+| US retail | 437,327 | 445,051 | 98.264% |
+| EU retail | 438,932 | 449,309 | 97.690% |
+| September 24 | 432,106 | 439,915 | 98.225% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -62,6 +62,14 @@ existing math routines again.
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
 code/link alignment is 1,265 / 1,269 / 1,283 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The protected-mode serial interrupt handler (`bimo`) now assembles from 203
+symbolic instruction bytes per release. Its 16-bit effective addresses and
+address-before-ES prefix order use explicit NASM address-mode directives.
+Three LE records are preserved: two absolute offsets and a selector-only record.
+The latter patches the initial zero word in `MOV BX` with object 3's selector;
+it is validated as a two-byte field, separately from four-byte offset operands.
+No opcode arrays or assembled-byte patches are used.
 
 The Watcom startup and BEGTEXT contributions now assemble from two shared GNU
 sources: 744 bytes per release, including 607 instruction bytes, 117 named data

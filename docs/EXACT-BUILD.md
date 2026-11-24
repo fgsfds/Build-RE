@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 448,846 unique production bytes for US retail, 450,455 for EU
-retail, and 443,647 for
+This assembles 449,049 unique production bytes for US retail, 450,658 for EU
+retail, and 443,850 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -49,6 +49,11 @@ their pinned LE relocation descriptors against the verified reference.
 New descriptors store `[relative_operand_site, kind, flags, target_object,
 target_offset, record_page]`. Cross-page operands retain both page records;
 older five-field descriptors remain accepted for existing callers.
+Kind 7 descriptors validate four-byte offset operands. Kind 2/flags 0 describes
+an LE selector-only relocation: its target field records the initial two-byte
+selector word, rather than an object-relative address. The object and page are
+still checked against the original LE record; the loader stores no target offset
+for this relocation kind. Data overlap and cross-page checks use operand widths.
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated
 `midi_pitch_table` data, `nullable_dispatch_targets` sparse pointer tables,

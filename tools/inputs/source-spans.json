@@ -28073,6 +28073,23 @@
             "boundary": 4
           }
         ]
+      },
+      {
+        "source": "bimo.legacy.asm",
+        "offset": 192437,
+        "size": 203,
+        "sha256": "a94d660508035bb839c36a0cef51d08a9faa22109a9b01100f629b1d523b4464",
+        "bindings": {
+          "CODE_ORG": 192437,
+          "_lowmem_seg": 44554,
+          "_Open_Port": 1271126,
+          "DATA_SELECTOR_INITIAL": 0
+        },
+        "relocations": [
+          [4, 2, 0, 3, 0, 46],
+          [15, 7, 0, 3, 44554, 46],
+          [25, 7, 16, 3, 1271126, 46]
+        ]
       }
     ],
     "covered_sources": {
@@ -56194,6 +56211,23 @@
             "boundary": 4
           }
         ]
+      },
+      {
+        "source": "bimo.legacy.asm",
+        "offset": 192704,
+        "size": 203,
+        "sha256": "8daa726cc038c3e9adfdc161fd4fd4ab6f63b4a3260ca72929021783ba955e05",
+        "bindings": {
+          "CODE_ORG": 192704,
+          "_lowmem_seg": 44122,
+          "_Open_Port": 1271082,
+          "DATA_SELECTOR_INITIAL": 0
+        },
+        "relocations": [
+          [4, 2, 0, 3, 0, 47],
+          [15, 7, 0, 3, 44122, 47],
+          [25, 7, 16, 3, 1271082, 47]
+        ]
       }
     ],
     "covered_sources": {
@@ -83855,6 +83889,23 @@
             "kind": "zero_alignment",
             "boundary": 4
           }
+        ]
+      },
+      {
+        "source": "bimo.legacy.asm",
+        "offset": 187237,
+        "size": 203,
+        "sha256": "7965f6aa953fa38dd3c6ffd00982ded19bfa28fa48f7eb23ee28612ec8095869",
+        "bindings": {
+          "CODE_ORG": 187237,
+          "_lowmem_seg": 45060,
+          "_Open_Port": 1258748,
+          "DATA_SELECTOR_INITIAL": 0
+        },
+        "relocations": [
+          [4, 2, 0, 3, 0, 45],
+          [15, 7, 0, 3, 45060, 45],
+          [25, 7, 16, 3, 1258748, 45]
         ]
       }
     ],

@@ -51,7 +51,7 @@ def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
     ranges = span.get("data_ranges", [])
     end = 0
-    relocation_sites = {row[0] for row in span["relocations"] if row[3] == 1}
+    relocation_sites = {row[0] for row in span["relocations"] if row[1] == 7 and row[3] == 1}
     for row in ranges:
         start, size, kind = row["offset"], row["size"], row["kind"]
         if start < end or size <= 0 or start + size > span["size"]:
@@ -59,7 +59,8 @@ def module_data_ranges(span, code=None):
         end = start + size
         for relocation in span["relocations"]:
             site = relocation[0]
-            if site < end and site + 4 > start:
+            width = 2 if relocation[1] == 2 else 4
+            if site < end and site + width > start:
                 if kind in ("watcom_startup_notice", "watcom_console_name", "watcom_saved_ds"):
                     raise ValueError("Relocation operand intersects startup data fields")
                 if kind == "watcom_begtext_anchor" and (site != start or relocation[1:5] != [7, 0, 1, 3]):
@@ -78,7 +79,7 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects immutable MIDI pitch data")
                 if kind in ("alignment", "zero_alignment"):
                     raise ValueError("Relocation operand intersects alignment instructions")
-                if kind in ("dispatch_targets", "nullable_dispatch_targets") and (site < start or site + 4 > end or (site - start) % 4 or relocation[3] != 1):
+                if kind in ("dispatch_targets", "nullable_dispatch_targets") and (site < start or site + 4 > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 1):
                     raise ValueError("Relocation operand must match a complete dispatch slot with a code-pointer target")
         if kind == "dispatch_targets":
             if size % 4 or any(site not in relocation_sites for site in range(start, end, 4)):
@@ -188,16 +189,17 @@ def verify_module_relocations(code, span, image=None):
     operands = {}
     for row in expected:
         site, kind, flags, obj, target = row[:5]
-        if kind != 7 or flags not in (0, 16) or obj not in (1, 2, 3):
+        if not ((kind == 7 and flags in (0, 16)) or (kind == 2 and flags == 0)) or obj not in (1, 2, 3):
             raise ValueError("Unsupported module relocation")
-        if not 0 <= site <= len(code) - 4 or target_operand(code, site) != target:
+        width = 2 if kind == 2 else 4
+        if not 0 <= site <= len(code) - width or int.from_bytes(code[site:site + width], "little") != target:
             raise ValueError(f"{span['source']}: generated relocation operand mismatch at {site:#x}")
         if site in operands and operands[site] != row[1:5]:
             raise ValueError("Conflicting module relocation operands")
         operands[site] = row[1:5]
         if arity == 6:
             absolute = span["offset"] + site
-            if row[5] not in (absolute // 4096, (absolute + 3) // 4096):
+            if row[5] not in (absolute // 4096, (absolute + width - 1) // 4096):
                 raise ValueError("Module relocation record belongs to an unrelated page")
     if image is not None:
         zero_ranges = [(span["offset"] + row["offset"], span["offset"] + row["offset"] + row["size"])
@@ -210,7 +212,9 @@ def verify_module_relocations(code, span, image=None):
                 if kind == 7 and obj == 1 and any(left <= target_operand(image.payload, site) < right for left, right in zero_ranges):
                     raise ValueError("Reference code pointer targets declared zero alignment")
                 if start <= site < end:
-                    row = [site - start, kind, flags, obj, target_operand(image.payload, site)]
+                    width = 2 if kind == 2 else 4
+                    operand = int.from_bytes(image.payload[site:site + width], "little")
+                    row = [site - start, kind, flags, obj, operand]
                     actual.append(row + [page] if arity == 6 else row)
         if sorted(actual) != expected:
             raise ValueError(f"{span['source']}: reference LE relocation sites/targets differ")

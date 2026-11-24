@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from source_modules import verify_module_relocations
+from source_modules import module_data_ranges, verify_module_relocations
 
 
 class ModuleRelocations(unittest.TestCase):
@@ -71,6 +71,51 @@ class ModuleRelocations(unittest.TestCase):
             verify_module_relocations(code, span, image)
         image.fixup_pages = (((7, 16, 8, 3),),)
         verify_module_relocations(code, span, image)
+
+    def test_selector_operand_has_two_bytes_and_no_target_offset(self):
+        span = dict(source="selector.asm", offset=10, size=4,
+                    relocations=[[0, 2, 0, 3, 0, 0]])
+        code = b"\0\0\x8e\xdb"
+        image = SimpleNamespace(payload=bytes(10) + code,
+                                fixup_pages=(((2, 0, 10, 3),),))
+        verify_module_relocations(code, span, image)
+        verify_module_relocations(code[:2], span)
+        with self.assertRaisesRegex(ValueError, "operand mismatch"):
+            verify_module_relocations(code[:1], span)
+        with self.assertRaisesRegex(ValueError, "operand mismatch"):
+            verify_module_relocations(b"\1\0\x8e\xdb", span)
+        image.fixup_pages = (((2, 0, 10, 2),),)
+        with self.assertRaisesRegex(ValueError, "sites/targets differ"):
+            verify_module_relocations(code, span, image)
+        span["relocations"][0][2] = 16
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            verify_module_relocations(code, span)
+
+    def test_selector_cross_page_uses_two_byte_extent(self):
+        span = dict(source="selector.asm", offset=4095, size=2,
+                    relocations=[[0, 2, 0, 3, 0, 0], [0, 2, 0, 3, 0, 1]])
+        image = SimpleNamespace(payload=bytes(4097),
+                                fixup_pages=(((2, 0, 4095, 3),), ((2, 0, -1, 3),)))
+        verify_module_relocations(bytes(2), span, image)
+        span["offset"] = 4094
+        with self.assertRaisesRegex(ValueError, "unrelated page"):
+            verify_module_relocations(bytes(2), span)
+
+    def test_selector_width_does_not_overlap_next_data_field(self):
+        span = dict(source="selector.asm", offset=0, size=4,
+                    relocations=[[0, 2, 0, 3, 0, 0]],
+                    data_ranges=[dict(offset=2, size=2, kind="watcom_saved_ds")])
+        verify_module_relocations(bytes(4), span)
+        span["relocations"][0][0] = 1
+        with self.assertRaisesRegex(ValueError, "startup data fields"):
+            module_data_ranges(span)
+
+    def test_selector_is_not_a_dispatch_pointer(self):
+        span = dict(source="selector.asm", offset=0, size=4,
+                    relocations=[[0, 2, 0, 1, 0, 0]],
+                    data_ranges=[dict(offset=0, size=4, kind="dispatch_targets")])
+        with self.assertRaisesRegex(ValueError, "dispatch slot"):
+            module_data_ranges(span)
 
 
 if __name__ == "__main__":
