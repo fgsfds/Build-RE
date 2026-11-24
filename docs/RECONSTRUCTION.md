@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 445,474 | 447,079 | 440,275 |
+| Symbolic source and generated tables | 446,406 | 448,011 | 441,207 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -62,6 +62,16 @@ existing math routines again.
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
 code/link alignment is 1,224 / 1,226 / 1,242 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The Paul module now includes its complete 932-byte map-menu data prefix.
+Named signed-byte level offsets and packed signed-word plaque/fire records are
+serialized by `tools/map_menu_data.py`, with no executable input. All 476 fields
+match the DOS records and the [pinned PCExhumed initializers](https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/menu.cpp#L564-L654).
+Their GPL-2.0 notices and license are retained. The four copy-loop operands now
+name the corresponding tables; their physical LE sites and targets are unchanged.
+The prefix has no outgoing relocations and is excluded from instruction credit.
+A pinned independent 932-byte digest checks the serializer; the complete expanded
+module hashes check its placement and the unchanged instruction suffix.
 
 The formatted-input runtime (`scnf`) now assembles from symbolic NASM in all
 three releases: 2,891 / 3,121 / 2,891 bytes and 18 LE records each. US and

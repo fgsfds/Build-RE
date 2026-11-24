@@ -5,6 +5,7 @@
 .text
 .globl ps_module_start, ps_module_end
 ps_module_start:
+    .include "map_menu.generated.inc"
 ClearCinemaSeen_:
     push ebx
     push edx
@@ -617,21 +618,21 @@ DrawTheMap_:
     mov eax, dword ptr [_totalclock]
     {noimm8s} mov ecx, 5
     lea edi, [esp + 0x39c]
-    {noimm8s} mov esi, OFFSET FLAT:FuncLion_ + 3068
+    {noimm8s} mov esi, OFFSET FLAT:MapLevelOffsets
     rep movsd dword ptr es:[edi], dword ptr [esi]
     {noimm8s} mov ecx, 0x6e
     lea edi, [esp + 0xc]
-    {noimm8s} mov esi, OFFSET FLAT:FuncLion_ + 3088
+    {noimm8s} mov esi, OFFSET FLAT:mapNamePlaques
     rep movsd dword ptr es:[edi], dword ptr [esi]
     {noimm8s} mov ecx, 0x12
     lea edi, [esp + 0x354]
-    {noimm8s} mov esi, OFFSET FLAT:FuncLion_ + 3528
+    {noimm8s} mov esi, OFFSET FLAT:FireTiles
     mov dword ptr [esp + 0x3b8], eax
     rep movsd dword ptr es:[edi], dword ptr [esi]
     xor edx, edx
     {noimm8s} mov ecx, 0x64
     lea edi, [esp + 0x1c4]
-    {noimm8s} mov esi, OFFSET FLAT:FuncLion_ + 3600
+    {noimm8s} mov esi, OFFSET FLAT:MapLevelFires
     mov dword ptr [esp + 0x3e4], edx
     xor edx, edx
     rep movsd dword ptr es:[edi], dword ptr [esi]

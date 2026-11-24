@@ -3,6 +3,7 @@ from hashlib import sha256
 
 from le import target_operand
 from midi_pitch import packed_table
+from map_menu_data import packed_records
 from emu387_data import layout_bytes
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
@@ -58,6 +59,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "map_menu_data":
+                    raise ValueError("Relocation operand intersects immutable map records")
                 if kind == "radix_digits":
                     raise ValueError("Relocation operand intersects immutable radix digits")
                 if kind == "emu387_data":
@@ -81,6 +84,10 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "map_menu_data":
+            expected = packed_records()
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Map records differ from the typed layout")
         elif kind == "radix_digits":
             expected = ("".join(chr(i) for i in range(48,58)) +
                         "".join(chr(i) for i in range(97,123)) + "\0").encode("ascii")

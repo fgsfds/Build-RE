@@ -10,6 +10,7 @@ import re
 import subprocess
 
 from midi_pitch import gas_source
+from map_menu_data import gas_source as map_menu_source
 
 INPUTS = Path(__file__).resolve().parent / "inputs"
 PROGRAMS = ("as", "ld", "objcopy", "nm")
@@ -58,6 +59,8 @@ def assemble_gnu(source, scratch, bindings):
     source_text = source.read_text(encoding="ascii")
     if '.include "midi_pitch.generated.inc"' in source_text:
         (scratch / "midi_pitch.generated.inc").write_text(gas_source(), encoding="ascii")
+    if '.include "map_menu.generated.inc"' in source_text:
+        (scratch / "map_menu.generated.inc").write_text(map_menu_source(), encoding="ascii")
     bound.write_text("\n".join(definitions) + "\n" + source_text, encoding="ascii")
     obj, linked, binary = (scratch / name for name in ("gnu-module.o", "gnu-module.linked", "gnu-module.bin"))
     script = scratch / "gnu-module.ld"
