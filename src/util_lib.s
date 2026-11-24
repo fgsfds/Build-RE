@@ -5,6 +5,10 @@
 .text
 .globl ps_module_start, ps_module_end
 ps_module_start:
+check_parm_delimiters:
+    # Three strtok delimiter characters; the caller copies exactly three bytes.
+    .ascii "\\-/"
+    nop
 Error_:
     push ebx
     push ecx
@@ -49,7 +53,7 @@ CheckParm_:
     sub esp, 4
     mov ecx, eax
     mov edi, esp
-    {noimm8s} mov esi, OFFSET FLAT:WAD_CacheLumpHex_ + 196
+    {noimm8s} mov esi, OFFSET FLAT:check_parm_delimiters
     mov bl, 1
     movsw word ptr es:[edi], word ptr [esi]
     movsb byte ptr es:[edi], byte ptr [esi]

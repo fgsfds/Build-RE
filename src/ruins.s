@@ -2728,7 +2728,7 @@ DoTitle_:
     sub esp, 0x38
     {noimm8s} mov ecx, 6
     lea edi, [ebp - 0x38]
-    {noimm8s} mov esi, OFFSET FLAT:___begtext + 13
+    {noimm8s} mov esi, OFFSET FLAT:skullDurations
     xor edx, edx
     rep movsd dword ptr es:[edi], dword ptr [esi]
     movsw word ptr es:[edi], word ptr [esi]

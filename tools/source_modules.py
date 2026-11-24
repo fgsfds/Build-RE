@@ -61,6 +61,8 @@ def module_data_ranges(span, code=None):
             site = relocation[0]
             width = 2 if relocation[1] == 2 else 4
             if site < end and site + width > start:
+                if kind in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"):
+                    raise ValueError("Relocation operand intersects named static fields")
                 if kind == "debugger_signature":
                     raise ValueError("Relocation operand intersects debugger signature")
                 if kind in ("watcom_startup_notice", "watcom_console_name", "watcom_saved_ds"):
@@ -94,6 +96,15 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"):
+            if kind == "command_line_prefixes":
+                expected = "\\-/".encode("ascii")
+            elif kind == "dll_lx_signature_defaults":
+                expected = b"  \0\0" * 2
+            else:
+                expected = pack("<13h", 6, 25, 43, 50, 68, 78, 101, 111, 134, 158, 173, 230, 6000)
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Static data differs from its named fields")
         elif kind == "debugger_signature":
             if size != 6 or (code is not None and code[start:end] != b"WVIDEO"):
                 raise ValueError("Debugger signature must be the WVIDEO identifier")

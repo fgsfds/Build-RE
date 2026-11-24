@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 449,095 | 453,353 | 443,959 |
+| Symbolic source and generated tables | 449,133 | 453,391 | 443,997 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -60,8 +60,25 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,265 / 1,269 / 1,284 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,266 / 1,270 / 1,285 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Three small initializers now assemble as named data, adding 38 source bytes
+per release without instruction credit. `check_parm_delimiters` is exactly three
+ASCII argument introducers followed by separate NOP alignment. CheckParm copies
+only those three bytes into its local delimiter buffer; its fourth local byte
+remains unwritten as in the original. Two independent LX signature defaults in
+`dllload` initialize two spaces followed by NUL/padding. Each consumer overwrites
+only the first two bytes from the LX header and compares the terminated result.
+Their code operands now name these fields, preserving absolute LE sites/targets.
+
+`skullDurations` contains the 13 signed-word title-animation deadlines from the
+[pinned PCExhumed initializer](https://github.com/NBlood/NBlood/blob/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src/exhumed.cpp#L2932-L2935).
+DoTitle copies exactly its 26 bytes and uses them for jaw-animation deadlines.
+The GPL notices/license are retained. The following 14 bytes still have no
+proven declaration or consumer and remain outside registered source spans.
+These are now the only unregistered bytes in each code object; other executable
+objects, metadata and the DOS stub still prevent a self-contained build.
 
 The stack selector initializer and `__EnterWVIDEO_` now assemble from shared
 GNU sources: 46 bytes and two checked LE records per release. The initializer
@@ -175,8 +192,8 @@ They contain 2,221 / 2,263 / 2,221 instruction bytes, 36 alignment bytes and
 44 checked LE records per release. Explicit operand-size and DS prefixes retain
 redundant original encodings without changing byte-string or register semantics.
 The EU source documents `IF_DLOG10` as a GNU-safe alias for Watcom intrinsic
-`IF@DLOG10`, preserving its original call address. The four-byte data prefix of
-`util_lib` remains outside this registration and still depends on the reference.
+`IF@DLOG10`, preserving its original call address. The command-line delimiter prefix of `util_lib` is now included as separately
+classified named data and alignment.
 
 Nine further runtime units now assemble symbolically: `cmain386`, `initargv`,
 `cvt`, `nan_inf`, `floor`, `setefg`, `chk8087`, `tell`, and `cnvs2d`. Their
@@ -214,8 +231,8 @@ installer patches six named instruction fields, including a continuation offset 
 from local labels. The constructed interrupt frame returns through the restored
 11-byte thunk epilogue, which switches back to the saved stack and restores the
 caller. Explicit symbolic operand-size prefixes preserve the original far return
-and segment-selector operations. The following module's eight data bytes remain
-outside this registration; they are not decoded or counted as instructions.
+and segment-selector operations. The following module's eight bytes are now
+restored separately as LX signature defaults and earn no instruction credit.
 
 The joystick port reader and DOS interrupt network wrappers now assemble from
 shared `src/joystick.s` and `src/netasm.s`. Their 321 bytes per release include

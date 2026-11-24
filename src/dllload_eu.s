@@ -5,6 +5,12 @@
 .text
 .globl ps_module_start, ps_module_end
 ps_module_start:
+dll_size_lx_signature_buffer_init:
+    .asciz "  "
+    .zero 1
+dll_load_lx_signature_buffer_init:
+    .asciz "  "
+    .zero 1
 _DLL_read:
     push esi
     push edi
@@ -214,7 +220,7 @@ _DLL_size:
     push edi
     push ebp
     {noimm8s} sub esp, 0xcc
-    mov eax, dword ptr [_AILA_VMM_lock + 37]
+    mov eax, dword ptr [dll_size_lx_signature_buffer_init]
     mov dword ptr [esp + 0xc8], eax
     xor edi, edi
     test byte ptr [esp + 0xe0], 1
@@ -313,7 +319,7 @@ _DLL_load:
     push ebp
     {noimm8s} sub esp, 0x2c0
     mov edx, dword ptr [esp + 0x2d0]
-    mov eax, dword ptr [_AILA_VMM_lock + 41]
+    mov eax, dword ptr [dll_load_lx_signature_buffer_init]
     mov dword ptr [esp + 0x290], eax
     xor ebx, ebx
     mov dword ptr [esp + 0x2a4], ebx
