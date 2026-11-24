@@ -35678,6 +35678,41 @@
             "part": 28
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_stdio.s",
+        "offset": 52224,
+        "size": 532,
+        "sha256": "ceac00cb0ddb91f443ada1fcb136f1198877d19b85715a5a205923f344fb437c",
+        "bindings": {
+          "CODE_ORG": 52224,
+          "OPEN_STREAMS": 2583444
+        },
+        "relocations": [
+          [
+            525,
+            7,
+            16,
+            3,
+            2583444,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 529,
+            "kind": "watcom_stdio_fields",
+            "release": "powerslave-us-retail"
+          },
+          {
+            "offset": 529,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -72134,6 +72169,41 @@
             "part": 28
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_stdio.s",
+        "offset": 51784,
+        "size": 532,
+        "sha256": "6294d3fdac4a151dc828c76c409e4876f27b9fc8ace61c1d859532054219ac67",
+        "bindings": {
+          "CODE_ORG": 51784,
+          "OPEN_STREAMS": 2583404
+        },
+        "relocations": [
+          [
+            525,
+            7,
+            16,
+            3,
+            2583404,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 529,
+            "kind": "watcom_stdio_fields",
+            "release": "exhumed-eu-retail"
+          },
+          {
+            "offset": 529,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -107591,6 +107661,41 @@
             "kind": "player_gun_fields",
             "unit": 1,
             "part": 28
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_stdio.s",
+        "offset": 52716,
+        "size": 532,
+        "sha256": "cac38341e721febe85fd824916fdd14e2759b2c37f54f291c0446e17a8a71ca6",
+        "bindings": {
+          "CODE_ORG": 52716,
+          "OPEN_STREAMS": 2544624
+        },
+        "relocations": [
+          [
+            525,
+            7,
+            16,
+            3,
+            2544624,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 529,
+            "kind": "watcom_stdio_fields",
+            "release": "powerslave-1996-09-24-modified"
+          },
+          {
+            "offset": 529,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
           }
         ]
       }

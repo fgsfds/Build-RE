@@ -15,6 +15,7 @@ from keyboard_data import packed_part as keyboard_bytes
 from keyboard_names import restored_names, selected_text
 from ctype_data import packed_table as ctype_bytes
 from player_gun_data import selected_group as player_gun_group
+from stdio_data import verify_stdio_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -185,6 +186,8 @@ def module_data_ranges(span, code=None):
             if (span.get("object") != 3 or span.get("object_relative_offset", span["offset"]) + start != origin or
                     size != len(expected) or (code is not None and code[start:end] != expected)):
                 raise ValueError("Keyboard name data differs from text layout and alias order")
+        elif kind == "watcom_stdio_fields":
+            verify_stdio_fields(span, row, code)
         elif kind == "watcom_init_records":
             expected, pointers = runtime_records(span.get("bindings", {}))
             origin = span.get("object_relative_offset", span["offset"])
