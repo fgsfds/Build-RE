@@ -50190,6 +50190,69 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 19541,
+        "size": 2,
+        "sha256": "37133560d1c3a56cc32bdc7367716b6f5f12879610677b2bc29017e1b2db9374",
+        "bindings": {
+          "CODE_ORG": 19541,
+          "MILES_DEBUG_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "miles_debug_text_fields",
+            "field": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 19652,
+        "size": 5,
+        "sha256": "54888debb3b9e7092f5af37b3f19da87de25a9c2059475575b3f1bfaa569ca3c",
+        "bindings": {
+          "CODE_ORG": 19652,
+          "MILES_DEBUG_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "miles_debug_text_fields",
+            "field": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 24426,
+        "size": 4,
+        "sha256": "752d6dd39f20334809de04df6a1913d0b9a59285ec4f28688e7202409cdc13ac",
+        "bindings": {
+          "CODE_ORG": 24426,
+          "MILES_DEBUG_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_debug_text_fields",
+            "field": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101626,6 +101689,69 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 19049,
+        "size": 2,
+        "sha256": "37133560d1c3a56cc32bdc7367716b6f5f12879610677b2bc29017e1b2db9374",
+        "bindings": {
+          "CODE_ORG": 19049,
+          "MILES_DEBUG_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "miles_debug_text_fields",
+            "field": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 19160,
+        "size": 5,
+        "sha256": "54888debb3b9e7092f5af37b3f19da87de25a9c2059475575b3f1bfaa569ca3c",
+        "bindings": {
+          "CODE_ORG": 19160,
+          "MILES_DEBUG_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "miles_debug_text_fields",
+            "field": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 23934,
+        "size": 4,
+        "sha256": "752d6dd39f20334809de04df6a1913d0b9a59285ec4f28688e7202409cdc13ac",
+        "bindings": {
+          "CODE_ORG": 23934,
+          "MILES_DEBUG_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_debug_text_fields",
+            "field": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152228,6 +152354,69 @@
             "size": 15,
             "kind": "torch_cd_text_fields",
             "field": 5,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 20097,
+        "size": 2,
+        "sha256": "37133560d1c3a56cc32bdc7367716b6f5f12879610677b2bc29017e1b2db9374",
+        "bindings": {
+          "CODE_ORG": 20097,
+          "MILES_DEBUG_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "miles_debug_text_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 20208,
+        "size": 5,
+        "sha256": "54888debb3b9e7092f5af37b3f19da87de25a9c2059475575b3f1bfaa569ca3c",
+        "bindings": {
+          "CODE_ORG": 20208,
+          "MILES_DEBUG_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "miles_debug_text_fields",
+            "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_debug_text.s",
+        "offset": 24982,
+        "size": 4,
+        "sha256": "752d6dd39f20334809de04df6a1913d0b9a59285ec4f28688e7202409cdc13ac",
+        "bindings": {
+          "CODE_ORG": 24982,
+          "MILES_DEBUG_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_debug_text_fields",
+            "field": 2,
             "release": "powerslave-1996-09-24-modified"
           }
         ]

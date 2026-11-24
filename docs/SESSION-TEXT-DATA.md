@@ -200,13 +200,48 @@ to _fsopen_. Retail instead copies the already registered eleven-byte
 excluded. These declarations derive from the original fixed copies and
 consumers; their source-only model reads no executable or saved payload.
 
+## Miles debug text and IRQ key
+
+`miles_debug_text.s` adds three fields totaling eleven bytes per release:
+
+| Selector | Field | Bytes | US origin | EU origin | September origin |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | Indentation marker and NUL | 2 | 0x4c55 | 0x4a69 | 0x4e81 |
+| 1 | Reported version 3.02 | 5 | 0x4cc4 | 0x4ad8 | 0x4ef0 |
+| 2 | IRQ configuration key | 4 | 0x5f6a | 0x5d7e | 0x6196 |
+
+The indentation format consists of the named byte constant
+`AIL_TRACE_INDENT_MARKER = 0xfa` and a terminating NUL. All sixty original
+references per release push it as fprintf_'s format, then push the original
+FILE pointer. The verified first loop counts up to `_indent`. The marker is
+an observed library output byte; its source does not assume a Unicode encoding.
+The formatter reads that literal byte and then the NUL.
+
+The original version call pushes 3.02 as the sole `%s` argument of an already
+registered banner format. The near-byte string formatter establishes its
+first-NUL extent. September's single push operand straddles an LE page boundary;
+both original relocation records remain intact.
+
+The INI reader passes the IRQ pointer in EDX, the input token in EAX and count
+four in EBX to the live strnicmp_ variant. Its original byte loop folds case,
+stops on NUL and advances within that count. All nine fields have original
+incoming references, no interior targets and no outgoing operands. Unrelated
+storage and tail bytes remain excluded.
+
+`miles_debug_data.py` separately models the named byte and the two ASCII fields.
+It preserves their original body and origin pins and strict complete-field
+classification. This keeps the general ASCII text model unchanged. Tests
+assemble all nine fields, reject changed bytes, selectors, boolean bindings,
+extents and fixups, and run the model without originals, catalogs or sources.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII
 strings without originals, assembly files or ignored catalogs. Group body and
 ordered-origin hashes pin each release. Guards enforce exact source, bindings,
 release membership, selector, physical mapping and whole-span classification,
-with no outgoing fixups. Tests assemble all forty-seven original spans, reject
+with no outgoing fixups. Tests assemble all forty-seven session/text spans, reject
 changed extents and classifications, preserve EU/September-only membership,
 and run the models in isolation. Complete executable reconstruction still
-depends on the separately reported reference gaps.
+depends on the separately reported reference gaps. The Miles tests separately
+cover the nine fields described above.
