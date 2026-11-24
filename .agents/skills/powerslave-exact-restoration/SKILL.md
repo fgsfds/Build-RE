@@ -23,7 +23,9 @@ reference-assisted; do not label a matching output a self-contained build.
 5. Record exact restored bytes with an explicit denominator and remaining copied
    payload/debug/stub dependencies in docs/RECONSTRUCTION.md. Do not include
    loader reserialization or opaque data in instruction-restoration percentages.
-6. After complete independent assembly exists, probe exact C with a separately
+6. After complete independent assembly exists, create a separate C-conversion
+   branch from the completed assembly and push C work there. Keep assembly
+   restoration on `main`. Probe exact C with a separately
    established historical compiler pin. Compare full code and LE relocations;
    integrate into the real production path only after whole-file acceptance.
    Preserve assembly until its replacement qualifies. Behavior-only C is scratch.

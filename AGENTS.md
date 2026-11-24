@@ -6,6 +6,8 @@ Adapted from the Fate-RE restoration workflow at the user's request.
 - First restore a complete symbolic assembly build that needs no original
   executable. Only then convert assembly to C that replaces it in the production
   build and preserves exact executable bytes and LE relocation sites/targets.
+- Keep assembly restoration on `main`. Once independent assembly is complete,
+  start and push the C conversion on a separate branch, as requested by the user.
 - Use [exact restoration](.agents/skills/powerslave-exact-restoration/SKILL.md)
   for acceptance, [coordination](.agents/skills/powerslave-restoration-coordination/SKILL.md)
   for delegation, and [compiler research](.agents/skills/powerslave-compiler-research/SKILL.md)

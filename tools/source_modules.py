@@ -16,6 +16,8 @@ from keyboard_names import restored_names, selected_text
 from ctype_data import packed_table as ctype_bytes
 from player_gun_data import selected_group as player_gun_group
 from stdio_data import verify_stdio_fields
+from pointer_bank_data import verify_pointer_bank
+from pointer_bank_text import verify_pointer_text
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -72,6 +74,12 @@ def verify_covered_subspans(registration, span, code):
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
     ranges = span.get("data_ranges", [])
+    required_kind = {"config_defaults.s": "config_pointer_bank",
+                     "sequence_names.s": "sequence_name_pointers",
+                     "pointer_bank_text.s": "pointer_bank_text_literals",
+                     "watcom_stdio.s": "watcom_stdio_fields"}.get(span.get("source"))
+    if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
+        raise ValueError("Named data source requires its typed data classification")
     end = 0
     terminal = terminal_high_zero(span)
     relocation_sites = {row[0] for row in span["relocations"] if row[1] == 7 and row[3] == 1}
@@ -186,6 +194,10 @@ def module_data_ranges(span, code=None):
             if (span.get("object") != 3 or span.get("object_relative_offset", span["offset"]) + start != origin or
                     size != len(expected) or (code is not None and code[start:end] != expected)):
                 raise ValueError("Keyboard name data differs from text layout and alias order")
+        elif kind in ("config_pointer_bank", "sequence_name_pointers"):
+            verify_pointer_bank(span, row, code)
+        elif kind == "pointer_bank_text_literals":
+            verify_pointer_text(span, row, code)
         elif kind == "watcom_stdio_fields":
             verify_stdio_fields(span, row, code)
         elif kind == "watcom_init_records":
