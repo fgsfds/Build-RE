@@ -58,6 +58,7 @@ from file_input_data import verify_fields as verify_file_input_fields
 from miles_protocol_data import verify_fields as verify_miles_protocol_fields
 from object_private_state import verify_fields as verify_object_private_fields
 from retained_key_state_data import verify_fields as verify_retained_key_state_fields
+from retained_typed_data import verify_fields as verify_retained_typed_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -167,6 +168,7 @@ def module_data_ranges(span, code=None):
                      "miles_protocol_text.s": "miles_protocol_text_fields",
                      "object_private_state.s": "object_private_state_fields",
                      "retained_key_state.s": "retained_key_state_fields",
+                     "retained_typed_fields.s": "retained_typed_initializers",
                      "file_util_fields.s": "file_util_fields",
                      "input_state_fields.s": "input_state_fields",
                      "engine_scalar_fields.s": "engine_scalar_fields",
@@ -349,6 +351,8 @@ def module_data_ranges(span, code=None):
             verify_file_input_fields(span, row, code)
         elif kind == "miles_protocol_text_fields":
             verify_miles_protocol_fields(span, row, code)
+        elif kind == "retained_typed_initializers":
+            verify_retained_typed_fields(span, row, code)
         elif kind == "retained_key_state_fields":
             verify_retained_key_state_fields(span, row, code)
         elif kind == "object_private_state_fields":

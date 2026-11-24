@@ -50417,6 +50417,720 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 25936,
+        "size": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 25936,
+          "RETAINED_TYPED_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 28746,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 28746,
+          "RETAINED_TYPED_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 28760,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 28760,
+          "RETAINED_TYPED_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44620,
+        "size": 2,
+        "sha256": "c0ba8a33ac67f44abff5984dfbb6f56c46b880ac2b86e1f23e7fa9c402c53ae7",
+        "bindings": {
+          "CODE_ORG": 44620,
+          "RETAINED_TYPED_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44622,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44622,
+          "RETAINED_TYPED_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44630,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44630,
+          "RETAINED_TYPED_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44632,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44632,
+          "RETAINED_TYPED_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44634,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44634,
+          "RETAINED_TYPED_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44636,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44636,
+          "RETAINED_TYPED_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44638,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44638,
+          "RETAINED_TYPED_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44640,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44640,
+          "RETAINED_TYPED_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44642,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44642,
+          "RETAINED_TYPED_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44644,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44644,
+          "RETAINED_TYPED_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44646,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44646,
+          "RETAINED_TYPED_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44648,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44648,
+          "RETAINED_TYPED_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44650,
+        "size": 2,
+        "sha256": "ceb827ad3d3884fd4d50ae6099d6d50c09a21e72ebd309708e8b69d93df19e55",
+        "bindings": {
+          "CODE_ORG": 44650,
+          "RETAINED_TYPED_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44652,
+        "size": 2,
+        "sha256": "89389ee14c6495d62c5c4d1ab627f415099e5101e21cc66af492011f88adf1c4",
+        "bindings": {
+          "CODE_ORG": 44652,
+          "RETAINED_TYPED_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44654,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44654,
+          "RETAINED_TYPED_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44656,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44656,
+          "RETAINED_TYPED_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44658,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44658,
+          "RETAINED_TYPED_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44660,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44660,
+          "RETAINED_TYPED_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44662,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44662,
+          "RETAINED_TYPED_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44664,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44664,
+          "RETAINED_TYPED_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44666,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44666,
+          "RETAINED_TYPED_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44668,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44668,
+          "RETAINED_TYPED_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44670,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44670,
+          "RETAINED_TYPED_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44672,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44672,
+          "RETAINED_TYPED_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44674,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44674,
+          "RETAINED_TYPED_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44676,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44676,
+          "RETAINED_TYPED_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44680,
+        "size": 16,
+        "sha256": "ddbed61cd87e0c0943e74d8b0442de641605fe74a19bf1e2bec545ba1b193211",
+        "bindings": {
+          "CODE_ORG": 44680,
+          "RETAINED_TYPED_FIELD": 29
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44696,
+        "size": 16,
+        "sha256": "a7fd684e6c5e8095e779834c5c191701a7562506f6957172d5caa5d6ce4a0096",
+        "bindings": {
+          "CODE_ORG": 44696,
+          "RETAINED_TYPED_FIELD": 30
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44712,
+        "size": 16,
+        "sha256": "efddf8e1f39d9d4a8e56bac641731e7fb5a45e73f644a71dd1a4cd5d51db6ca0",
+        "bindings": {
+          "CODE_ORG": 44712,
+          "RETAINED_TYPED_FIELD": 31
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44728,
+        "size": 16,
+        "sha256": "d4dbf88dae0b6ae4f20e06e35a51401ad45e6a4d5128f30c973444ce49068edc",
+        "bindings": {
+          "CODE_ORG": 44728,
+          "RETAINED_TYPED_FIELD": 32
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44744,
+        "size": 42,
+        "sha256": "cb079655e31a819b2cbacbdd0865693b9c60ed5edd49c0b804ce7255950d9ea9",
+        "bindings": {
+          "CODE_ORG": 44744,
+          "RETAINED_TYPED_FIELD": 33
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-us-retail",
+            "field": 33
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -102101,6 +102815,720 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 25736,
+        "size": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 25736,
+          "RETAINED_TYPED_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 28546,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 28546,
+          "RETAINED_TYPED_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 28560,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 28560,
+          "RETAINED_TYPED_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44188,
+        "size": 2,
+        "sha256": "c0ba8a33ac67f44abff5984dfbb6f56c46b880ac2b86e1f23e7fa9c402c53ae7",
+        "bindings": {
+          "CODE_ORG": 44188,
+          "RETAINED_TYPED_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44190,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44190,
+          "RETAINED_TYPED_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44198,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44198,
+          "RETAINED_TYPED_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44200,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44200,
+          "RETAINED_TYPED_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44202,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44202,
+          "RETAINED_TYPED_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44204,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44204,
+          "RETAINED_TYPED_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44206,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44206,
+          "RETAINED_TYPED_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44208,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44208,
+          "RETAINED_TYPED_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44210,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44210,
+          "RETAINED_TYPED_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44212,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44212,
+          "RETAINED_TYPED_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44214,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44214,
+          "RETAINED_TYPED_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44216,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44216,
+          "RETAINED_TYPED_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44218,
+        "size": 2,
+        "sha256": "ceb827ad3d3884fd4d50ae6099d6d50c09a21e72ebd309708e8b69d93df19e55",
+        "bindings": {
+          "CODE_ORG": 44218,
+          "RETAINED_TYPED_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44220,
+        "size": 2,
+        "sha256": "89389ee14c6495d62c5c4d1ab627f415099e5101e21cc66af492011f88adf1c4",
+        "bindings": {
+          "CODE_ORG": 44220,
+          "RETAINED_TYPED_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44222,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44222,
+          "RETAINED_TYPED_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44224,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44224,
+          "RETAINED_TYPED_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44226,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44226,
+          "RETAINED_TYPED_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44228,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44228,
+          "RETAINED_TYPED_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44230,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44230,
+          "RETAINED_TYPED_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44232,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44232,
+          "RETAINED_TYPED_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44234,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44234,
+          "RETAINED_TYPED_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44236,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44236,
+          "RETAINED_TYPED_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44238,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44238,
+          "RETAINED_TYPED_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44240,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44240,
+          "RETAINED_TYPED_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44242,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44242,
+          "RETAINED_TYPED_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44244,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44244,
+          "RETAINED_TYPED_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44248,
+        "size": 16,
+        "sha256": "ddbed61cd87e0c0943e74d8b0442de641605fe74a19bf1e2bec545ba1b193211",
+        "bindings": {
+          "CODE_ORG": 44248,
+          "RETAINED_TYPED_FIELD": 29
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44264,
+        "size": 16,
+        "sha256": "a7fd684e6c5e8095e779834c5c191701a7562506f6957172d5caa5d6ce4a0096",
+        "bindings": {
+          "CODE_ORG": 44264,
+          "RETAINED_TYPED_FIELD": 30
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44280,
+        "size": 16,
+        "sha256": "efddf8e1f39d9d4a8e56bac641731e7fb5a45e73f644a71dd1a4cd5d51db6ca0",
+        "bindings": {
+          "CODE_ORG": 44280,
+          "RETAINED_TYPED_FIELD": 31
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44296,
+        "size": 16,
+        "sha256": "d4dbf88dae0b6ae4f20e06e35a51401ad45e6a4d5128f30c973444ce49068edc",
+        "bindings": {
+          "CODE_ORG": 44296,
+          "RETAINED_TYPED_FIELD": 32
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 44312,
+        "size": 42,
+        "sha256": "cb079655e31a819b2cbacbdd0865693b9c60ed5edd49c0b804ce7255950d9ea9",
+        "bindings": {
+          "CODE_ORG": 44312,
+          "RETAINED_TYPED_FIELD": 33
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "retained_typed_initializers",
+            "release": "exhumed-eu-retail",
+            "field": 33
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152931,6 +154359,720 @@
             "size": 24,
             "kind": "retained_key_state_fields",
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 26492,
+        "size": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 26492,
+          "RETAINED_TYPED_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 29266,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 29266,
+          "RETAINED_TYPED_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 29280,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 29280,
+          "RETAINED_TYPED_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45124,
+        "size": 2,
+        "sha256": "c0ba8a33ac67f44abff5984dfbb6f56c46b880ac2b86e1f23e7fa9c402c53ae7",
+        "bindings": {
+          "CODE_ORG": 45124,
+          "RETAINED_TYPED_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45126,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45126,
+          "RETAINED_TYPED_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45134,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45134,
+          "RETAINED_TYPED_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45136,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45136,
+          "RETAINED_TYPED_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45138,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45138,
+          "RETAINED_TYPED_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45140,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45140,
+          "RETAINED_TYPED_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45142,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45142,
+          "RETAINED_TYPED_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45144,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45144,
+          "RETAINED_TYPED_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45146,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45146,
+          "RETAINED_TYPED_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45148,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45148,
+          "RETAINED_TYPED_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45150,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45150,
+          "RETAINED_TYPED_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45152,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45152,
+          "RETAINED_TYPED_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45154,
+        "size": 2,
+        "sha256": "ceb827ad3d3884fd4d50ae6099d6d50c09a21e72ebd309708e8b69d93df19e55",
+        "bindings": {
+          "CODE_ORG": 45154,
+          "RETAINED_TYPED_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45156,
+        "size": 2,
+        "sha256": "89389ee14c6495d62c5c4d1ab627f415099e5101e21cc66af492011f88adf1c4",
+        "bindings": {
+          "CODE_ORG": 45156,
+          "RETAINED_TYPED_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45158,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45158,
+          "RETAINED_TYPED_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45160,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45160,
+          "RETAINED_TYPED_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45162,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45162,
+          "RETAINED_TYPED_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45164,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45164,
+          "RETAINED_TYPED_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45166,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45166,
+          "RETAINED_TYPED_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45168,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45168,
+          "RETAINED_TYPED_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45170,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45170,
+          "RETAINED_TYPED_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45172,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45172,
+          "RETAINED_TYPED_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45174,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45174,
+          "RETAINED_TYPED_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45176,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45176,
+          "RETAINED_TYPED_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45178,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45178,
+          "RETAINED_TYPED_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45180,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45180,
+          "RETAINED_TYPED_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45184,
+        "size": 16,
+        "sha256": "ddbed61cd87e0c0943e74d8b0442de641605fe74a19bf1e2bec545ba1b193211",
+        "bindings": {
+          "CODE_ORG": 45184,
+          "RETAINED_TYPED_FIELD": 29
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45200,
+        "size": 16,
+        "sha256": "a7fd684e6c5e8095e779834c5c191701a7562506f6957172d5caa5d6ce4a0096",
+        "bindings": {
+          "CODE_ORG": 45200,
+          "RETAINED_TYPED_FIELD": 30
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45216,
+        "size": 16,
+        "sha256": "efddf8e1f39d9d4a8e56bac641731e7fb5a45e73f644a71dd1a4cd5d51db6ca0",
+        "bindings": {
+          "CODE_ORG": 45216,
+          "RETAINED_TYPED_FIELD": 31
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45232,
+        "size": 16,
+        "sha256": "d4dbf88dae0b6ae4f20e06e35a51401ad45e6a4d5128f30c973444ce49068edc",
+        "bindings": {
+          "CODE_ORG": 45232,
+          "RETAINED_TYPED_FIELD": 32
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 16,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "source": "retained_typed_fields.s",
+        "object": 3,
+        "offset": 45248,
+        "size": 42,
+        "sha256": "cb079655e31a819b2cbacbdd0865693b9c60ed5edd49c0b804ce7255950d9ea9",
+        "bindings": {
+          "CODE_ORG": 45248,
+          "RETAINED_TYPED_FIELD": 33
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "retained_typed_initializers",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 33
           }
         ]
       }
