@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 482,357 unique production bytes for US retail, 485,851 for EU
-retail, and 476,220 for
+This assembles 484,480 unique production bytes for US retail, 488,264 for EU
+retail, and 478,343 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -81,6 +81,13 @@ an LE selector-only relocation: its target field records the initial two-byte
 selector word, rather than an object-relative address. The object and page are
 still checked against the original LE record; the loader stores no target offset
 for this relocation kind. Data overlap and cross-page checks use operand widths.
+An explicit `terminal_implicit_high_zero` source registration permits exactly
+one final three-byte stored code pointer at validated object-3 EOF. Its target
+must have a zero high byte; the byte is never appended. Ordinary operands and
+dispatch slots retain their full-width checks. See [runtime data](RUNTIME-DATA.md).
+`watcom_init_records`, `chipd32_constants`, `terminal_dispatch_targets`, and
+`game_prng_state` validate the typed runtime fields. `apogee_random_data` verifies
+the published source-backed table and sound index. See [Apogee pins](APOGEE-RANDOM.md).
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated
 `midi_pitch_table` data, `nullable_dispatch_targets` sparse pointer tables,

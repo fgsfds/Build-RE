@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 482,357 | 485,851 | 476,220 |
+| Symbolic source and generated tables | 484,480 | 488,264 | 478,343 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -48,9 +48,25 @@ an incoming LE reference, debug module ownership and same-module corroboration
 in another release. Gaps between accepted groups remain unregistered. The NASM
 source uses quoted text and explicit NUL terminators, with no copied instructions
 or arbitrary byte arrays. Their data kind validates placement/content and rejects
-relocation overlap. Object-3 coverage is now 35,080 / 53,423, 34,316 / 53,379 and
-34,079 / 53,915 stored bytes; primary instruction coverage is unchanged.
+relocation overlap. These fields earn data coverage; primary instruction
+coverage is unchanged.
 See [text field evidence and checks](PLAIN-TEXT.md).
+
+Watcom init/fini records now assemble from named state, priority and routine
+fields, restoring 59 / 66 / 59 stored bytes and 31 checked code-pointer fixups.
+EU additionally restores 283 stored bytes of typed FDIV constants and 64 symbolic
+dispatch pointers. An explicit EOF rule validates the final three-byte stored
+offset and its implicit high zero without extending the payload or weakening
+ordinary operand checks. The three game PRNG seed dwords add 12 source bytes
+per release. See [runtime data and EOF validation](RUNTIME-DATA.md).
+
+The 2,048-byte MACT random table comes from Apogee's published GPL source
+declaration, not a binary extraction. Its named zero-initialized sound cursor
+adds four bytes. Source pins, original notices and independent output hashes
+are preserved; following unexplained zeros remain outside the source spans.
+See [Apogee provenance](APOGEE-RANDOM.md). Combined object-3 coverage is now
+37,203 / 53,423 (69.639%), 36,729 / 53,379 (68.808%), and 36,202 / 53,915
+(67.146%). These contributions add no instruction credit.
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.
@@ -192,8 +208,9 @@ instruction bytes and 20 checked LE records. `chipd32` uses an object-3 table of
 entry points accounts for all 612 instructions / 1,820 code bytes. Its [pinned
 Watcom source](https://github.com/open-watcom/open-watcom-v2/blob/ea9d6d3f47b163555dc12174dd367316c18a168b/bld/clib/fpu/a/chipd32.asm)
 confirms the risk lookup, scale factors and dispatch names. The 284-byte object-3
-data contribution remains reference-assisted, including its final implicit high
-zero beyond the stored LE payload. No data restoration credit is claimed here.
+logical data contribution now has its 283 stored bytes restored separately from
+typed fields and named dispatch targets, as described above. Its final
+high zero remains implicit beyond the stored LE payload.
 GNU-safe `IF_AT_*` aliases in `log387` name the original Watcom `IF@*` intrinsics.
 
 September's `vfprintf`, `isalpha`, `isdigit` and `getch` add another 63 assembled

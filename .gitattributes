@@ -19,3 +19,5 @@
 /tools/legacy-nasm-build/nasm-3.02-prefix-order.patch -text -whitespace
 
 /licenses/GPL-2.0.txt -text -whitespace
+
+/tools/inputs/apogee-random/* -text -whitespace

@@ -9,8 +9,22 @@ from fixed_tables import packed_fixed_sine, packed_crc16
 from midi_pitch import packed_table
 from map_menu_data import packed_records
 from emu387_data import layout_bytes
+from runtime_initializers import records as runtime_records
+from audio_random_data import packed_data as audio_random_bytes
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
+
+
+def terminal_high_zero(span):
+    """Require source-derived stored extent before allowing one missing high byte."""
+    if "terminal_implicit_high_zero" not in span:
+        return False
+    stored = span.get("object_stored_size")
+    origin = span.get("object_relative_offset", span["offset"])
+    if (span["terminal_implicit_high_zero"] is not True or span.get("object") != 3 or
+            type(stored) is not int or stored <= 0 or origin + span["size"] != stored):
+        raise ValueError("Implicit high zero requires validated object-3 EOF context")
+    return True
 
 
 def covered_source_spans(registration):
@@ -54,6 +68,7 @@ def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
     ranges = span.get("data_ranges", [])
     end = 0
+    terminal = terminal_high_zero(span)
     relocation_sites = {row[0] for row in span["relocations"] if row[1] == 7 and row[3] == 1}
     for row in ranges:
         start, size, kind = row["offset"], row["size"], row["kind"]
@@ -68,6 +83,12 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects complemented text")
                 if kind == "plain_text_literals":
                     raise ValueError("Relocation operand intersects plain-text fields")
+                if kind == "chipd32_constants":
+                    raise ValueError("Relocation operand intersects FDIV constants")
+                if kind == "apogee_random_data":
+                    raise ValueError("Relocation operand intersects Apogee random fields")
+                if kind == "game_prng_state":
+                    raise ValueError("Relocation operand intersects game PRNG state")
                 if kind == "text2_pointers" and (site < start or site + width > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 3):
                     raise ValueError("Text2 relocation must match a full object-3 pointer slot")
                 if kind in ("fixed_sine_table", "crc16_lookup"):
@@ -96,11 +117,42 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects immutable MIDI pitch data")
                 if kind in ("alignment", "zero_alignment"):
                     raise ValueError("Relocation operand intersects alignment instructions")
-                if kind in ("dispatch_targets", "nullable_dispatch_targets") and (site < start or site + 4 > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 1):
+                if kind in ("dispatch_targets", "nullable_dispatch_targets", "terminal_dispatch_targets") and (site < start or site + 4 > end + (kind == "terminal_dispatch_targets" and terminal) or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 1):
                     raise ValueError("Relocation operand must match a complete dispatch slot with a code-pointer target")
         if kind == "dispatch_targets":
             if size % 4 or any(site not in relocation_sites for site in range(start, end, 4)):
                 raise ValueError("Dispatch data must contain relocated code-pointer entries")
+        elif kind == "terminal_dispatch_targets":
+            if not terminal or end != span["size"] or size % 4 != 3 or any(site not in relocation_sites for site in range(start, end, 4)):
+                raise ValueError("Terminal dispatch requires complete slots and one EOF high zero")
+        elif kind == "chipd32_constants":
+            expected = bytes(i if i in range(1, 14, 3) else 0 for i in range(16)) + pack("<3f", 0.9375, 1.0625, 2**63)
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("FDIV constants differ from typed scale factors and risk indices")
+        elif kind == "apogee_random_data":
+            expected = audio_random_bytes()
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Random data differs from the published Apogee declaration")
+        elif kind == "game_prng_state":
+            expected = pack("<3I", 0, 0x11111111, 0x01010101)
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Game PRNG state differs from its three named initializers")
+        elif kind == "watcom_init_records":
+            expected, pointers = runtime_records(span.get("bindings", {}))
+            origin = span.get("object_relative_offset", span["offset"])
+            if (span.get("object") != 3 or origin + start != span["bindings"].get("CODE_ORG") or
+                    size != len(expected) or bool(span["bindings"]["TERMINAL_HIGH_ZERO"]) != terminal or
+                    (code is not None and code[start:end] != expected)):
+                raise ValueError("Runtime initializer fields or placement differ")
+            allowed = {start + site: [7, 16, 1, target] for site, target in pointers}
+            actual_sites = set()
+            for reloc in span["relocations"]:
+                if start <= reloc[0] < end:
+                    if reloc[0] not in allowed or reloc[1:5] != allowed[reloc[0]]:
+                        raise ValueError("Runtime record needs its exact code-pointer relocation")
+                    actual_sites.add(reloc[0])
+            if actual_sites != set(allowed):
+                raise ValueError("Runtime record is missing its code-pointer relocation")
         elif kind == "nullable_dispatch_targets":
             if size % 4:
                 raise ValueError("Nullable dispatch must contain whole pointer slots")
@@ -250,13 +302,19 @@ def verify_module_relocations(code, span, image=None):
     if expected != sorted(expected) or len(set(keys)) != len(expected):
         raise ValueError("Unsorted or duplicate module relocation sites")
     operands = {}
+    terminal = terminal_high_zero(span)
+    short_sites = set()
     for row in expected:
         site, kind, flags, obj, target = row[:5]
         if not ((kind == 7 and flags in (0, 16)) or (kind == 2 and flags == 0)) or obj not in (1, 2, 3):
             raise ValueError("Unsupported module relocation")
         width = 2 if kind == 2 else 4
-        if not 0 <= site <= len(code) - width or int.from_bytes(code[site:site + width], "little") != target:
+        short = (terminal and len(code) == span["size"] and site >= 0 and site == len(code) - 3 and
+                 (kind, flags, obj) == (7, 16, 1) and 0 <= target < (1 << 24))
+        if not (0 <= site <= len(code) - width or short) or int.from_bytes(code[site:site + width], "little") != target:
             raise ValueError(f"{span['source']}: generated relocation operand mismatch at {site:#x}")
+        if short:
+            short_sites.add(site)
         if site in operands and operands[site] != row[1:5]:
             raise ValueError("Conflicting module relocation operands")
         operands[site] = row[1:5]
@@ -264,7 +322,11 @@ def verify_module_relocations(code, span, image=None):
             absolute = span["offset"] + site
             if row[5] not in (absolute // 4096, (absolute + width - 1) // 4096):
                 raise ValueError("Module relocation record belongs to an unrelated page")
+    if terminal and len(short_sites) != 1:
+        raise ValueError("Implicit high zero must describe exactly one three-byte EOF operand")
     if image is not None:
+        if terminal and span["offset"] + len(code) != len(image.payload):
+            raise ValueError("Implicit high zero is not at physical payload EOF")
         zero_ranges = [(span["offset"] + row["offset"], span["offset"] + row["offset"] + row["size"])
                        for row in span.get("data_ranges", []) if row["kind"] == "zero_alignment"]
         actual = []

@@ -7,7 +7,7 @@ fields, grouped only where their storage is contiguous within one Watcom module.
 tab/CR/LF controls use numeric character declarations; the remaining characters
 stay quoted text. There are no executable slices or opaque encoded fields.
 
-| Release | Contiguous blocks | String fields | Source bytes | Stored object-3 bytes now restored |
+| Release | Contiguous blocks | String fields | Source bytes | Stored object-3 bytes after text checkpoint |
 | --- | ---: | ---: | ---: | ---: |
 | US retail | 140 | 705 | 14,928 | 35,080 / 53,423 (65.665%) |
 | EU retail | 141 | 705 | 14,928 | 34,316 / 53,379 (64.287%) |
