@@ -48,6 +48,7 @@ from object_initial_data import verify_fields as verify_object_initial_fields
 from scan_stack_data import verify_fields as verify_scan_stack_fields
 from final_scalar_data import verify_fields as verify_final_scalar_fields
 from hmi_hex_data import verify_fields as verify_hmi_hex_fields
+from slot_control_data import SOURCE_KINDS as SLOT_CONTROL_KINDS, verify_fields as verify_slot_control_fields
 from session_text_data import SOURCE_KINDS as SESSION_TEXT_KINDS, verify_fields as verify_session_text_fields
 from remaining_state_data import SOURCE_KINDS as REMAINING_STATE_KINDS, verify_fields as verify_remaining_state_fields
 from engine_network_data import verify_fields as verify_engine_network_fields
@@ -167,7 +168,7 @@ def module_data_ranges(span, code=None):
                      "engine_scalar_fields.s": "engine_scalar_fields",
                      "engine_cache_lock_fields.s": "engine_cache_lock_fields",
                      "network_scalar_fields.s": "network_scalar_fields",
-                     "serial_net_counters.s": "serial_net_counter_fields"}.get(span.get("source")) or REMAINING_STATE_KINDS.get(span.get("source")) or SESSION_TEXT_KINDS.get(span.get("source"))
+                     "serial_net_counters.s": "serial_net_counter_fields"}.get(span.get("source")) or REMAINING_STATE_KINDS.get(span.get("source")) or SESSION_TEXT_KINDS.get(span.get("source")) or SLOT_CONTROL_KINDS.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -328,6 +329,8 @@ def module_data_ranges(span, code=None):
             verify_final_scalar_fields(span, row, code)
         elif kind == "hmi_hex_fields":
             verify_hmi_hex_fields(span, row, code)
+        elif kind in SLOT_CONTROL_KINDS.values():
+            verify_slot_control_fields(span, row, code)
         elif kind in SESSION_TEXT_KINDS.values():
             verify_session_text_fields(span, row, code)
         elif kind in REMAINING_STATE_KINDS.values():

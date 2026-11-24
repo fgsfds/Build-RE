@@ -43,12 +43,14 @@ The 29 maximal contiguous groups total 750 bytes. Their concatenation, with gaps
 omitted, has SHA-256
 `33a51acaf71a4f6cc72f2e9b8cdd36ffc020d31ef32b04028d2e5aca7c3be0cd`.
 Each group also has a separate pin from its original executable range.
-The 534 remaining zero bytes in the record tails have unproven DOS declarations;
-they are not labeled standard struct padding and receive no source credit.
+The historical C declarations for the 534 remaining zero bytes are unknown.
+A subsequent independent assembly allocation proof restores them as initialized
+slot storage in a separate source and classification. See
+[slot allocation evidence](GUN-STORAGE-CONTROL-DATA.md).
 
 Across the player and gun ranges, 157 / 158 / 158 incoming LE records match the
 registered code operands. No fixup originates in an accepted data span or targets
-an excluded tail. The byte widths, offsets, bounds and values match all three
+a slot remainder. The byte widths, offsets, bounds and values match all three
 independently fingerprinted originals. The `player_gun_fields` data kind verifies
 contents and object-relative placement and rejects relocation overlap. All
 1,086 newly accepted bytes per release are data.

@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 497,129 unique game-object production bytes for US retail, 501,338 for EU
-retail, and 492,019 for
+This assembles 497,760 unique game-object production bytes for US retail, 501,969 for EU
+retail, and 492,650 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -103,7 +103,10 @@ key-name fields, aliases and exact pointer slots; reused text and unknown gaps
 are excluded from new coverage. See [keyboard data](KEYBOARD-DATA.md).
 `watcom_ctype_table` validates the semantic default-locale character flags.
 `player_gun_fields` validates named player/weapon fields with DOS widths,
-offsets and explicit holes for unproven record tails. See
+offsets and separate typed prefixes. `gun_record_storage_fields` validates the
+independently proved initialized slot remainders; `control_diagnostic_fields`
+validates complete consumer-bound text. See
+[slot storage and control diagnostics](GUN-STORAGE-CONTROL-DATA.md),
 [character data](CTYPE-DATA.md) and [game fields](PLAYER-GUN-DATA.md).
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated

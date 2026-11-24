@@ -1,4 +1,4 @@
-"""Typed player/weapon initializers; unproven record tails are never emitted."""
+"""Typed player/weapon prefixes; initialized slot remainders are emitted separately."""
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256

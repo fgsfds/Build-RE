@@ -49387,6 +49387,664 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27166,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27166,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27198,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27198,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27230,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27230,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27262,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27262,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27294,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27294,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27326,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27326,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27358,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27358,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27390,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27390,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27422,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27422,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27454,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27454,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27486,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27486,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27518,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27518,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27550,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27550,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27582,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27582,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27614,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27614,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27646,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27646,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27678,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27678,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 0,
+            "row": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27724,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27724,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27788,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27788,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27852,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27852,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27916,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27916,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27980,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27980,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28044,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28044,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28108,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28108,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28172,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28172,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28236,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28236,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28300,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28300,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28364,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28364,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-us-retail",
+            "class": 1,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 19372,
+        "size": 65,
+        "sha256": "699f477b460fd61e209a663ce111caab803505ccef21a6b54da3a69e43eba330",
+        "bindings": {
+          "CODE_ORG": 19372,
+          "CONTROL_DIAGNOSTIC_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "control_diagnostic_fields",
+            "field": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 19440,
+        "size": 32,
+        "sha256": "829624b5b4fae34f6a092c146dc18c9f7b2db66a661c69813cbe34ac96eea58b",
+        "bindings": {
+          "CODE_ORG": 19440,
+          "CONTROL_DIAGNOSTIC_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "control_diagnostic_fields",
+            "field": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -100020,6 +100678,664 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 26966,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 26966,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 26998,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 26998,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27030,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27030,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27062,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27062,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27094,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27094,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27126,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27126,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27158,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27158,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27190,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27190,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27222,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27222,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27254,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27254,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27286,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27286,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27318,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27318,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27350,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27350,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27382,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27382,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27414,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27414,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27446,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27446,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27478,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27478,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 0,
+            "row": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27524,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27524,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27588,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27588,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27652,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27652,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27716,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27716,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27780,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27780,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27844,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27844,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27908,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27908,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27972,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 27972,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28036,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28036,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28100,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28100,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28164,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28164,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "exhumed-eu-retail",
+            "class": 1,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 18880,
+        "size": 65,
+        "sha256": "699f477b460fd61e209a663ce111caab803505ccef21a6b54da3a69e43eba330",
+        "bindings": {
+          "CODE_ORG": 18880,
+          "CONTROL_DIAGNOSTIC_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "control_diagnostic_fields",
+            "field": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 18948,
+        "size": 32,
+        "sha256": "829624b5b4fae34f6a092c146dc18c9f7b2db66a661c69813cbe34ac96eea58b",
+        "bindings": {
+          "CODE_ORG": 18948,
+          "CONTROL_DIAGNOSTIC_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "control_diagnostic_fields",
+            "field": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -149617,6 +150933,664 @@
             "size": 57,
             "kind": "september_input_constant_fields",
             "field": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27702,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27702,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27734,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27734,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27766,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27766,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27798,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27798,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27830,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27830,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27862,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27862,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27894,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27894,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27926,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27926,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27958,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27958,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 27990,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 27990,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28022,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28022,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28054,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28054,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28086,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28086,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28118,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28118,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28150,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28150,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28182,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28182,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28214,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 28214,
+          "GUN_STORAGE_CLASS": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 0,
+            "row": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28260,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28260,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28324,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28324,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28388,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28388,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28452,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28452,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28516,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28516,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28580,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28580,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28644,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28644,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28708,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28708,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28772,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28772,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28836,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28836,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gun_record_storage.s",
+        "offset": 28900,
+        "size": 30,
+        "sha256": "0679246d6c4216de0daa08e5523fb2674db2b6599c3b72ff946b488a15290b62",
+        "bindings": {
+          "CODE_ORG": 28900,
+          "GUN_STORAGE_CLASS": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "gun_record_storage_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "class": 1,
+            "row": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 19928,
+        "size": 65,
+        "sha256": "699f477b460fd61e209a663ce111caab803505ccef21a6b54da3a69e43eba330",
+        "bindings": {
+          "CODE_ORG": 19928,
+          "CONTROL_DIAGNOSTIC_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "control_diagnostic_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "control_diagnostics.s",
+        "offset": 19996,
+        "size": 32,
+        "sha256": "829624b5b4fae34f6a092c146dc18c9f7b2db66a661c69813cbe34ac96eea58b",
+        "bindings": {
+          "CODE_ORG": 19996,
+          "CONTROL_DIAGNOSTIC_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "control_diagnostic_fields",
+            "field": 1,
             "release": "powerslave-1996-09-24-modified"
           }
         ]
