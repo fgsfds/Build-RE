@@ -1,0 +1,4579 @@
+{
+  "powerslave-us-retail": {
+    "strings": [
+      {
+        "id": "gstring_000",
+        "text": "CINEMAS"
+      },
+      {
+        "id": "gstring_001",
+        "text": "The ancient Egyptian city"
+      },
+      {
+        "id": "gstring_002",
+        "text": "of Karnak has been seized"
+      },
+      {
+        "id": "gstring_003",
+        "text": "by unknown powers, and great"
+      },
+      {
+        "id": "gstring_004",
+        "text": "turmoil is spreading into"
+      },
+      {
+        "id": "gstring_005",
+        "text": "neighboring lands, posing"
+      },
+      {
+        "id": "gstring_006",
+        "text": "a grave threat to planet"
+      },
+      {
+        "id": "gstring_007",
+        "text": "Earth. Militant forces from"
+      },
+      {
+        "id": "gstring_008",
+        "text": "all parts of the globe have"
+      },
+      {
+        "id": "gstring_009",
+        "text": "entered the Karnak Valley,"
+      },
+      {
+        "id": "gstring_010",
+        "text": "but none have returned. The"
+      },
+      {
+        "id": "gstring_011",
+        "text": "only known information"
+      },
+      {
+        "id": "gstring_012",
+        "text": "regarding this crisis came"
+      },
+      {
+        "id": "gstring_013",
+        "text": "from a dying Karnak villager"
+      },
+      {
+        "id": "gstring_014",
+        "text": "who managed to wander out of"
+      },
+      {
+        "id": "gstring_015",
+        "text": "the valley to safety."
+      },
+      {
+        "id": "gstring_016",
+        "text": "'They've stolen the great"
+      },
+      {
+        "id": "gstring_017",
+        "text": "king's Mummy...', murmured"
+      },
+      {
+        "id": "gstring_018",
+        "text": "the dying villager, but the"
+      },
+      {
+        "id": "gstring_019",
+        "text": "villager died before he"
+      },
+      {
+        "id": "gstring_020",
+        "text": "could say more. With no"
+      },
+      {
+        "id": "gstring_021",
+        "text": "other options, world"
+      },
+      {
+        "id": "gstring_022",
+        "text": "leaders have chosen to drop"
+      },
+      {
+        "id": "gstring_023",
+        "text": "you into the valley via"
+      },
+      {
+        "id": "gstring_024",
+        "text": "helicopter in an attempt"
+      },
+      {
+        "id": "gstring_025",
+        "text": "to find and destroy the"
+      },
+      {
+        "id": "gstring_026",
+        "text": "threatening forces and"
+      },
+      {
+        "id": "gstring_027",
+        "text": "resolve the mystery that"
+      },
+      {
+        "id": "gstring_028",
+        "text": "has engulfed this once"
+      },
+      {
+        "id": "gstring_029",
+        "text": "peaceful land. Flying at"
+      },
+      {
+        "id": "gstring_030",
+        "text": "high altitude to avoid"
+      },
+      {
+        "id": "gstring_031",
+        "text": "being shot down like others"
+      },
+      {
+        "id": "gstring_032",
+        "text": "before you, your copter"
+      },
+      {
+        "id": "gstring_033",
+        "text": "mysteriously explodes in the"
+      },
+      {
+        "id": "gstring_034",
+        "text": "air as you barely escape,"
+      },
+      {
+        "id": "gstring_035",
+        "text": "with no possible contact"
+      },
+      {
+        "id": "gstring_036",
+        "text": "with the outside world."
+      },
+      {
+        "id": "gstring_037",
+        "text": "Scared as hell, you descend"
+      },
+      {
+        "id": "gstring_038",
+        "text": "into the heart of Karnak..."
+      },
+      {
+        "id": "gstring_039",
+        "text": "home to the celebrated"
+      },
+      {
+        "id": "gstring_040",
+        "text": "burial crypt of the great"
+      },
+      {
+        "id": "gstring_041",
+        "text": "King Ramses."
+      },
+      {
+        "id": "gstring_042",
+        "text": "END"
+      },
+      {
+        "id": "gstring_043",
+        "text": "An evil force known as the"
+      },
+      {
+        "id": "gstring_044",
+        "text": "Kilmaat has besieged the"
+      },
+      {
+        "id": "gstring_045",
+        "text": "sanctity of my palace and"
+      },
+      {
+        "id": "gstring_046",
+        "text": "is pulling at the very"
+      },
+      {
+        "id": "gstring_047",
+        "text": "tendrils of my existence."
+      },
+      {
+        "id": "gstring_048",
+        "text": "These forces intend to"
+      },
+      {
+        "id": "gstring_049",
+        "text": "enslave me by reanimating"
+      },
+      {
+        "id": "gstring_050",
+        "text": "my preserved corpse. I have"
+      },
+      {
+        "id": "gstring_051",
+        "text": "protected my corpse with a"
+      },
+      {
+        "id": "gstring_052",
+        "text": "genetic key.  If you are"
+      },
+      {
+        "id": "gstring_053",
+        "text": "unsuccessful I cannot"
+      },
+      {
+        "id": "gstring_054",
+        "text": "protect civilization, and"
+      },
+      {
+        "id": "gstring_055",
+        "text": "chaos will prevail. I am"
+      },
+      {
+        "id": "gstring_056",
+        "text": "being torn between worlds"
+      },
+      {
+        "id": "gstring_057",
+        "text": "and this insidious"
+      },
+      {
+        "id": "gstring_058",
+        "text": "experiment must be stopped."
+      },
+      {
+        "id": "gstring_060",
+        "text": "I have hidden a mystical"
+      },
+      {
+        "id": "gstring_061",
+        "text": "gauntlet at El Kab that will"
+      },
+      {
+        "id": "gstring_062",
+        "text": "channel my energy through"
+      },
+      {
+        "id": "gstring_063",
+        "text": "your hands. Find the"
+      },
+      {
+        "id": "gstring_064",
+        "text": "gauntlet and cross the Aswan"
+      },
+      {
+        "id": "gstring_065",
+        "text": "High Dam to defeat the evil"
+      },
+      {
+        "id": "gstring_066",
+        "text": "beast Set."
+      },
+      {
+        "id": "gstring_068",
+        "text": "Set was a formidable foe."
+      },
+      {
+        "id": "gstring_069",
+        "text": "No mortal has even conquered"
+      },
+      {
+        "id": "gstring_070",
+        "text": "their own fear, much less"
+      },
+      {
+        "id": "gstring_071",
+        "text": "entered mortal battle and"
+      },
+      {
+        "id": "gstring_072",
+        "text": "taken his life."
+      },
+      {
+        "id": "gstring_074",
+        "text": "You've made it halfway toward"
+      },
+      {
+        "id": "gstring_075",
+        "text": "fullfilling your destiny."
+      },
+      {
+        "id": "gstring_076",
+        "text": "The Kilmaat are growing"
+      },
+      {
+        "id": "gstring_077",
+        "text": "restless with your progress."
+      },
+      {
+        "id": "gstring_078",
+        "text": "Seek out a temple in this"
+      },
+      {
+        "id": "gstring_079",
+        "text": "citadel where I will provide"
+      },
+      {
+        "id": "gstring_080",
+        "text": "more information"
+      },
+      {
+        "id": "gstring_082",
+        "text": "The Kilmaat race has"
+      },
+      {
+        "id": "gstring_083",
+        "text": "continued their monsterous"
+      },
+      {
+        "id": "gstring_084",
+        "text": "animal-human experiments in"
+      },
+      {
+        "id": "gstring_085",
+        "text": "an effort to solve the key of"
+      },
+      {
+        "id": "gstring_086",
+        "text": "animating my corpse. The"
+      },
+      {
+        "id": "gstring_087",
+        "text": "victory defeating Set didn't"
+      },
+      {
+        "id": "gstring_088",
+        "text": "slow you down as much as"
+      },
+      {
+        "id": "gstring_089",
+        "text": "they had planned. They are"
+      },
+      {
+        "id": "gstring_090",
+        "text": "actively robbing a slave"
+      },
+      {
+        "id": "gstring_091",
+        "text": "girl of her life to create"
+      },
+      {
+        "id": "gstring_092",
+        "text": "another monsterous"
+      },
+      {
+        "id": "gstring_093",
+        "text": "abomination, combining human"
+      },
+      {
+        "id": "gstring_094",
+        "text": "and insect intent on slaying"
+      },
+      {
+        "id": "gstring_095",
+        "text": "you.  Prepare yourself for"
+      },
+      {
+        "id": "gstring_096",
+        "text": "battle as she will be waiting"
+      },
+      {
+        "id": "gstring_097",
+        "text": "for you at the Luxor Temple. "
+      },
+      {
+        "id": "gstring_099",
+        "text": "You've done well to defeat"
+      },
+      {
+        "id": "gstring_100",
+        "text": "Selkis. You have distracted"
+      },
+      {
+        "id": "gstring_101",
+        "text": "the Kilmaat with your"
+      },
+      {
+        "id": "gstring_102",
+        "text": "presence and they have"
+      },
+      {
+        "id": "gstring_103",
+        "text": "temporarily abandoned"
+      },
+      {
+        "id": "gstring_104",
+        "text": "animation of my corpse."
+      },
+      {
+        "id": "gstring_105",
+        "text": "The alien Queen Kilmaatikhan"
+      },
+      {
+        "id": "gstring_106",
+        "text": "has a personal vendetta"
+      },
+      {
+        "id": "gstring_107",
+        "text": "against you. Arrogance is"
+      },
+      {
+        "id": "gstring_108",
+        "text": "her weakness, and if you can"
+      },
+      {
+        "id": "gstring_109",
+        "text": "defeat Kilmaatikhan, the"
+      },
+      {
+        "id": "gstring_110",
+        "text": "battle will be won."
+      },
+      {
+        "id": "gstring_112",
+        "text": "The Kilmaat have been"
+      },
+      {
+        "id": "gstring_113",
+        "text": "destroyed. Unfortunately,"
+      },
+      {
+        "id": "gstring_114",
+        "text": "your recklessness has"
+      },
+      {
+        "id": "gstring_115",
+        "text": "destroyed the earth and all"
+      },
+      {
+        "id": "gstring_116",
+        "text": "of its inhabitants.  All that"
+      },
+      {
+        "id": "gstring_117",
+        "text": "remains is a smoldering hunk"
+      },
+      {
+        "id": "gstring_118",
+        "text": "of rock."
+      },
+      {
+        "id": "gstring_121",
+        "text": "defeated and you single"
+      },
+      {
+        "id": "gstring_122",
+        "text": "handedly saved the Earth"
+      },
+      {
+        "id": "gstring_123",
+        "text": "from destruction."
+      },
+      {
+        "id": "gstring_124",
+        "text": " "
+      },
+      {
+        "id": "gstring_127",
+        "text": "Your bravery and heroism"
+      },
+      {
+        "id": "gstring_128",
+        "text": "are legendary."
+      },
+      {
+        "id": "gstring_130",
+        "text": "ITEMS"
+      },
+      {
+        "id": "gstring_131",
+        "text": "Life Blood"
+      },
+      {
+        "id": "gstring_132",
+        "text": "Life"
+      },
+      {
+        "id": "gstring_133",
+        "text": "Venom"
+      },
+      {
+        "id": "gstring_134",
+        "text": "You're losing your grip"
+      },
+      {
+        "id": "gstring_135",
+        "text": "Full Life"
+      },
+      {
+        "id": "gstring_136",
+        "text": "Invincibility"
+      },
+      {
+        "id": "gstring_137",
+        "text": "Invisibility"
+      },
+      {
+        "id": "gstring_138",
+        "text": "Torch"
+      },
+      {
+        "id": "gstring_139",
+        "text": "Sobek Mask"
+      },
+      {
+        "id": "gstring_140",
+        "text": "Increased weapon power!"
+      },
+      {
+        "id": "gstring_141",
+        "text": "The Map!"
+      },
+      {
+        "id": "gstring_142",
+        "text": "An extra life!"
+      },
+      {
+        "id": "gstring_143",
+        "text": ".357 Magnum!"
+      },
+      {
+        "id": "gstring_144",
+        "text": "Grenade"
+      },
+      {
+        "id": "gstring_145",
+        "text": "M-60"
+      },
+      {
+        "id": "gstring_146",
+        "text": "Flame Thrower!"
+      },
+      {
+        "id": "gstring_147",
+        "text": "Cobra Staff!"
+      },
+      {
+        "id": "gstring_148",
+        "text": "The Eye of Rah Gauntlet!"
+      },
+      {
+        "id": "gstring_149",
+        "text": "Speed Loader"
+      },
+      {
+        "id": "gstring_150",
+        "text": "Ammo"
+      },
+      {
+        "id": "gstring_151",
+        "text": "Fuel"
+      },
+      {
+        "id": "gstring_152",
+        "text": "Cobra!"
+      },
+      {
+        "id": "gstring_153",
+        "text": "Raw Energy"
+      },
+      {
+        "id": "gstring_154",
+        "text": "Power Key"
+      },
+      {
+        "id": "gstring_155",
+        "text": "Time Key"
+      },
+      {
+        "id": "gstring_156",
+        "text": "War Key"
+      },
+      {
+        "id": "gstring_157",
+        "text": "Earth Key"
+      },
+      {
+        "id": "gstring_158",
+        "text": "Magic"
+      },
+      {
+        "id": "gstring_159",
+        "text": "Location Preserved"
+      },
+      {
+        "id": "gstring_160",
+        "text": "COPYRIGHT"
+      },
+      {
+        "id": "gstring_161",
+        "text": "Lobotomy Software, Inc."
+      },
+      {
+        "id": "gstring_162",
+        "text": "3D engine by 3D Realms"
+      },
+      {
+        "id": "gstring_163",
+        "text": ""
+      },
+      {
+        "id": "gstring_164",
+        "text": "LASTLEVEL"
+      },
+      {
+        "id": "gstring_165",
+        "text": "INCOMING MESSAGE"
+      },
+      {
+        "id": "gstring_167",
+        "text": "OUR LATEST SCANS SHOW"
+      },
+      {
+        "id": "gstring_168",
+        "text": "THAT THE ALIEN CRAFT IS"
+      },
+      {
+        "id": "gstring_169",
+        "text": "POWERING UP, APPARENTLY"
+      },
+      {
+        "id": "gstring_170",
+        "text": "IN AN EFFORT TO LEAVE."
+      },
+      {
+        "id": "gstring_171",
+        "text": "THE BAD NEWS IS THAT THEY"
+      },
+      {
+        "id": "gstring_172",
+        "text": "SEEM TO HAVE LEFT A DEVICE"
+      },
+      {
+        "id": "gstring_173",
+        "text": "BEHIND, AND ALL EVIDENCE"
+      },
+      {
+        "id": "gstring_174",
+        "text": "SAYS ITS GOING TO BLOW A"
+      },
+      {
+        "id": "gstring_175",
+        "text": "BIG HOLE IN OUR FINE PLANET."
+      },
+      {
+        "id": "gstring_176",
+        "text": "A SQUAD IS TRYING TO DISMANTLE"
+      },
+      {
+        "id": "gstring_177",
+        "text": "IT RIGHT NOW, BUT NO LUCK SO"
+      },
+      {
+        "id": "gstring_178",
+        "text": "FAR, AND TIME IS RUNNING OUT."
+      },
+      {
+        "id": "gstring_180",
+        "text": "GET ABOARD THAT CRAFT NOW"
+      },
+      {
+        "id": "gstring_181",
+        "text": "BEFORE IT LEAVES, THEN FIND"
+      },
+      {
+        "id": "gstring_182",
+        "text": "AND SHOOT ALL THE ENERGY"
+      },
+      {
+        "id": "gstring_183",
+        "text": "TOWERS TO GAIN ACCESS TO THE"
+      },
+      {
+        "id": "gstring_184",
+        "text": "CONTROL ROOM. THERE YOU NEED TO"
+      },
+      {
+        "id": "gstring_185",
+        "text": "TAKE OUT THE CONTROL PANELS AND"
+      },
+      {
+        "id": "gstring_186",
+        "text": "THE CENTRAL POWER SOURCE.  THIS"
+      },
+      {
+        "id": "gstring_187",
+        "text": "IS THE BIG ONE BUDDY, BEST OF"
+      },
+      {
+        "id": "gstring_188",
+        "text": "LUCK... FOR ALL OF US."
+      },
+      {
+        "id": "gstring_191",
+        "text": "CREDITS"
+      },
+      {
+        "id": "gstring_192",
+        "text": "Powerslave"
+      },
+      {
+        "id": "gstring_194",
+        "text": "Executive Producers"
+      },
+      {
+        "id": "gstring_196",
+        "text": "Brian McNeely"
+      },
+      {
+        "id": "gstring_197",
+        "text": "Paul Lange"
+      },
+      {
+        "id": "gstring_199",
+        "text": "Game Concept"
+      },
+      {
+        "id": "gstring_203",
+        "text": "Game Design"
+      },
+      {
+        "id": "gstring_207",
+        "text": "Additional Design"
+      },
+      {
+        "id": "gstring_209",
+        "text": "Paul Knutzen"
+      },
+      {
+        "id": "gstring_211",
+        "text": "John Van Deusen"
+      },
+      {
+        "id": "gstring_212",
+        "text": "Kurt Pfeifer"
+      },
+      {
+        "id": "gstring_213",
+        "text": "Dominick Meissner"
+      },
+      {
+        "id": "gstring_214",
+        "text": "Dane Emerson"
+      },
+      {
+        "id": "gstring_216",
+        "text": "Game Programming"
+      },
+      {
+        "id": "gstring_219",
+        "text": "John Yuill"
+      },
+      {
+        "id": "gstring_221",
+        "text": "Additional Programming"
+      },
+      {
+        "id": "gstring_223",
+        "text": "Paul Haugerud"
+      },
+      {
+        "id": "gstring_225",
+        "text": "Additional Technical Support"
+      },
+      {
+        "id": "gstring_229",
+        "text": "Jeff Blazier"
+      },
+      {
+        "id": "gstring_231",
+        "text": "Level Design"
+      },
+      {
+        "id": "gstring_235",
+        "text": "Additional Levels"
+      },
+      {
+        "id": "gstring_239",
+        "text": "Monsters and Weapons "
+      },
+      {
+        "id": "gstring_243",
+        "text": "Artists"
+      },
+      {
+        "id": "gstring_248",
+        "text": "Troy Jacobson"
+      },
+      {
+        "id": "gstring_249",
+        "text": "Kevin Chung"
+      },
+      {
+        "id": "gstring_250",
+        "text": "Eric Klokstad"
+      },
+      {
+        "id": "gstring_251",
+        "text": "Richard Nichols"
+      },
+      {
+        "id": "gstring_252",
+        "text": "Joe Kresoja"
+      },
+      {
+        "id": "gstring_253",
+        "text": "Jason Wiggin"
+      },
+      {
+        "id": "gstring_255",
+        "text": "Music and Sound Effects"
+      },
+      {
+        "id": "gstring_257",
+        "text": "Scott Branston"
+      },
+      {
+        "id": "gstring_259",
+        "text": "Product Testing"
+      },
+      {
+        "id": "gstring_262",
+        "text": "Tom Kristensen"
+      },
+      {
+        "id": "gstring_264",
+        "text": "Mark Coates"
+      },
+      {
+        "id": "gstring_266",
+        "text": "Instruction Manual"
+      },
+      {
+        "id": "gstring_270",
+        "text": "Playmates Interactive"
+      },
+      {
+        "id": "gstring_271",
+        "text": "Entertainment"
+      },
+      {
+        "id": "gstring_273",
+        "text": "Executive Producer"
+      },
+      {
+        "id": "gstring_275",
+        "text": "David Luehmann"
+      },
+      {
+        "id": "gstring_277",
+        "text": "Producer"
+      },
+      {
+        "id": "gstring_279",
+        "text": "Chris Archer"
+      },
+      {
+        "id": "gstring_281",
+        "text": "Associate Producer"
+      },
+      {
+        "id": "gstring_283",
+        "text": "Carlos Rodriguez"
+      },
+      {
+        "id": "gstring_285",
+        "text": "QA Manager"
+      },
+      {
+        "id": "gstring_287",
+        "text": "Rich Frey"
+      },
+      {
+        "id": "gstring_289",
+        "text": "Lead Tester"
+      },
+      {
+        "id": "gstring_291",
+        "text": "Leland Mah"
+      },
+      {
+        "id": "gstring_293",
+        "text": "Testers"
+      },
+      {
+        "id": "gstring_295",
+        "text": "Art Datangel"
+      },
+      {
+        "id": "gstring_296",
+        "text": "David Ontiveros"
+      },
+      {
+        "id": "gstring_297",
+        "text": "Lee Jones"
+      },
+      {
+        "id": "gstring_298",
+        "text": "David Arranaga"
+      },
+      {
+        "id": "gstring_299",
+        "text": "Andy Brown"
+      },
+      {
+        "id": "gstring_300",
+        "text": "James Martinez"
+      },
+      {
+        "id": "gstring_301",
+        "text": "Anthony Vasquez"
+      },
+      {
+        "id": "gstring_303",
+        "text": "Sales and Marketing"
+      },
+      {
+        "id": "gstring_305",
+        "text": "David Localio"
+      },
+      {
+        "id": "gstring_306",
+        "text": "Kelly Frey"
+      },
+      {
+        "id": "gstring_308",
+        "text": "Technical Support"
+      },
+      {
+        "id": "gstring_310",
+        "text": "Jose Zatarain"
+      },
+      {
+        "id": "gstring_312",
+        "text": "PR"
+      },
+      {
+        "id": "gstring_314",
+        "text": "Ron Antonette"
+      },
+      {
+        "id": "gstring_315",
+        "text": "Nicole Rosenberg"
+      },
+      {
+        "id": "gstring_316",
+        "text": "Karen Trachtenberg"
+      },
+      {
+        "id": "gstring_318",
+        "text": "Special Thanks"
+      },
+      {
+        "id": "gstring_320",
+        "text": "Richard Sallis"
+      },
+      {
+        "id": "gstring_321",
+        "text": "Thomas Chan"
+      },
+      {
+        "id": "gstring_322",
+        "text": "Sue Lucchino"
+      },
+      {
+        "id": "gstring_323",
+        "text": "David L. Hoffman"
+      },
+      {
+        "id": "gstring_324",
+        "text": "Scott Herrington"
+      },
+      {
+        "id": "gstring_325",
+        "text": "Playmates Toys"
+      },
+      {
+        "id": "gstring_326",
+        "text": "XXCAL Testing Laboratories, Inc."
+      },
+      {
+        "id": "gstring_330",
+        "text": "Jacqui Lyons"
+      },
+      {
+        "id": "gstring_331",
+        "text": "Marjacq Micro, Ltd."
+      },
+      {
+        "id": "gstring_332",
+        "text": "Mike Brown"
+      },
+      {
+        "id": "gstring_333",
+        "text": "Ian Mathias"
+      },
+      {
+        "id": "gstring_334",
+        "text": "Cheryl Luschei"
+      },
+      {
+        "id": "gstring_335",
+        "text": "3D Realms"
+      },
+      {
+        "id": "gstring_336",
+        "text": "Kenneth Silverman"
+      },
+      {
+        "id": "gstring_337",
+        "text": "Greg Malone"
+      },
+      {
+        "id": "gstring_338",
+        "text": "Miles Design"
+      },
+      {
+        "id": "gstring_339",
+        "text": "REDMOND AM/PM MINI MART"
+      },
+      {
+        "id": "gstring_340",
+        "text": "7-11 Double Gulp"
+      },
+      {
+        "id": "gstring_342",
+        "text": "Thanks for playing"
+      },
+      {
+        "id": "gstring_344",
+        "text": "The end"
+      },
+      {
+        "id": "gstring_346",
+        "text": "Guess youre stuck here"
+      },
+      {
+        "id": "gstring_347",
+        "text": "until the song ends"
+      },
+      {
+        "id": "gstring_349",
+        "text": "Maybe this is a good"
+      },
+      {
+        "id": "gstring_350",
+        "text": "time to think about all"
+      },
+      {
+        "id": "gstring_351",
+        "text": "the things you can do"
+      },
+      {
+        "id": "gstring_352",
+        "text": "after the music is over."
+      },
+      {
+        "id": "gstring_354",
+        "text": "Or you could just stare"
+      },
+      {
+        "id": "gstring_355",
+        "text": "at this screen"
+      },
+      {
+        "id": "gstring_357",
+        "text": "and watch these messages"
+      },
+      {
+        "id": "gstring_358",
+        "text": "go by..."
+      },
+      {
+        "id": "gstring_360",
+        "text": "...and wonder just how long"
+      },
+      {
+        "id": "gstring_361",
+        "text": "we will drag this out..."
+      },
+      {
+        "id": "gstring_363",
+        "text": "and believe me, we can drag"
+      },
+      {
+        "id": "gstring_364",
+        "text": "it out for quite a while."
+      },
+      {
+        "id": "gstring_366",
+        "text": "should be over soon..."
+      },
+      {
+        "id": "gstring_368",
+        "text": "any moment now..."
+      },
+      {
+        "id": "gstring_372",
+        "text": "See ya"
+      },
+      {
+        "id": "gstring_375",
+        "text": "PASSWORDS"
+      },
+      {
+        "id": "gstring_376",
+        "text": "HOLLY"
+      },
+      {
+        "id": "gstring_377",
+        "text": "KIMBERLY"
+      },
+      {
+        "id": "gstring_378",
+        "text": "LOBOCOP"
+      },
+      {
+        "id": "gstring_379",
+        "text": "LOBODEITY"
+      },
+      {
+        "id": "gstring_380",
+        "text": "LOBOLITE"
+      },
+      {
+        "id": "gstring_381",
+        "text": "LOBOPICK"
+      },
+      {
+        "id": "gstring_382",
+        "text": "LOBOSLIP"
+      },
+      {
+        "id": "gstring_383",
+        "text": "LOBOSNAKE"
+      },
+      {
+        "id": "gstring_384",
+        "text": "LOBOSPHERE"
+      },
+      {
+        "id": "gstring_385",
+        "text": "LOBOSWAG"
+      },
+      {
+        "id": "gstring_386",
+        "text": "LOBOXY"
+      },
+      {
+        "id": "gstring_388",
+        "text": "PASSINFO"
+      },
+      {
+        "id": "gstring_390",
+        "text": "HI SWEETIE, I LOVE YOU"
+      },
+      {
+        "id": "gstring_393",
+        "text": "SNAKE CAM ENABLED"
+      },
+      {
+        "id": "gstring_394",
+        "text": "FLASHES TOGGLED"
+      },
+      {
+        "id": "gstring_395",
+        "text": "FULL MAP"
+      },
+      {
+        "id": "gstring_401",
+        "text": "EOF"
+      }
+    ],
+    "entries": [
+      "gstring_000",
+      "gstring_001",
+      "gstring_002",
+      "gstring_003",
+      "gstring_004",
+      "gstring_005",
+      "gstring_006",
+      "gstring_007",
+      "gstring_008",
+      "gstring_009",
+      "gstring_010",
+      "gstring_011",
+      "gstring_012",
+      "gstring_013",
+      "gstring_014",
+      "gstring_015",
+      "gstring_016",
+      "gstring_017",
+      "gstring_018",
+      "gstring_019",
+      "gstring_020",
+      "gstring_021",
+      "gstring_022",
+      "gstring_023",
+      "gstring_024",
+      "gstring_025",
+      "gstring_026",
+      "gstring_027",
+      "gstring_028",
+      "gstring_029",
+      "gstring_030",
+      "gstring_031",
+      "gstring_032",
+      "gstring_033",
+      "gstring_034",
+      "gstring_035",
+      "gstring_036",
+      "gstring_037",
+      "gstring_038",
+      "gstring_039",
+      "gstring_040",
+      "gstring_041",
+      "gstring_042",
+      "gstring_043",
+      "gstring_044",
+      "gstring_045",
+      "gstring_046",
+      "gstring_047",
+      "gstring_048",
+      "gstring_049",
+      "gstring_050",
+      "gstring_051",
+      "gstring_052",
+      "gstring_053",
+      "gstring_054",
+      "gstring_055",
+      "gstring_056",
+      "gstring_057",
+      "gstring_058",
+      "gstring_042",
+      "gstring_060",
+      "gstring_061",
+      "gstring_062",
+      "gstring_063",
+      "gstring_064",
+      "gstring_065",
+      "gstring_066",
+      "gstring_042",
+      "gstring_068",
+      "gstring_069",
+      "gstring_070",
+      "gstring_071",
+      "gstring_072",
+      "gstring_042",
+      "gstring_074",
+      "gstring_075",
+      "gstring_076",
+      "gstring_077",
+      "gstring_078",
+      "gstring_079",
+      "gstring_080",
+      "gstring_042",
+      "gstring_082",
+      "gstring_083",
+      "gstring_084",
+      "gstring_085",
+      "gstring_086",
+      "gstring_087",
+      "gstring_088",
+      "gstring_089",
+      "gstring_090",
+      "gstring_091",
+      "gstring_092",
+      "gstring_093",
+      "gstring_094",
+      "gstring_095",
+      "gstring_096",
+      "gstring_097",
+      "gstring_042",
+      "gstring_099",
+      "gstring_100",
+      "gstring_101",
+      "gstring_102",
+      "gstring_103",
+      "gstring_104",
+      "gstring_105",
+      "gstring_106",
+      "gstring_107",
+      "gstring_108",
+      "gstring_109",
+      "gstring_110",
+      "gstring_042",
+      "gstring_112",
+      "gstring_113",
+      "gstring_114",
+      "gstring_115",
+      "gstring_116",
+      "gstring_117",
+      "gstring_118",
+      "gstring_042",
+      "gstring_112",
+      "gstring_121",
+      "gstring_122",
+      "gstring_123",
+      "gstring_124",
+      "gstring_124",
+      "gstring_124",
+      "gstring_127",
+      "gstring_128",
+      "gstring_042",
+      "gstring_130",
+      "gstring_131",
+      "gstring_132",
+      "gstring_133",
+      "gstring_134",
+      "gstring_135",
+      "gstring_136",
+      "gstring_137",
+      "gstring_138",
+      "gstring_139",
+      "gstring_140",
+      "gstring_141",
+      "gstring_142",
+      "gstring_143",
+      "gstring_144",
+      "gstring_145",
+      "gstring_146",
+      "gstring_147",
+      "gstring_148",
+      "gstring_149",
+      "gstring_150",
+      "gstring_151",
+      "gstring_152",
+      "gstring_153",
+      "gstring_154",
+      "gstring_155",
+      "gstring_156",
+      "gstring_157",
+      "gstring_158",
+      "gstring_159",
+      "gstring_160",
+      "gstring_161",
+      "gstring_162",
+      "gstring_163",
+      "gstring_164",
+      "gstring_165",
+      "gstring_163",
+      "gstring_167",
+      "gstring_168",
+      "gstring_169",
+      "gstring_170",
+      "gstring_171",
+      "gstring_172",
+      "gstring_173",
+      "gstring_174",
+      "gstring_175",
+      "gstring_176",
+      "gstring_177",
+      "gstring_178",
+      "gstring_163",
+      "gstring_180",
+      "gstring_181",
+      "gstring_182",
+      "gstring_183",
+      "gstring_184",
+      "gstring_185",
+      "gstring_186",
+      "gstring_187",
+      "gstring_188",
+      "gstring_163",
+      "gstring_163",
+      "gstring_191",
+      "gstring_192",
+      "gstring_163",
+      "gstring_194",
+      "gstring_124",
+      "gstring_196",
+      "gstring_197",
+      "gstring_163",
+      "gstring_199",
+      "gstring_124",
+      "gstring_197",
+      "gstring_163",
+      "gstring_203",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_207",
+      "gstring_124",
+      "gstring_209",
+      "gstring_197",
+      "gstring_211",
+      "gstring_212",
+      "gstring_213",
+      "gstring_214",
+      "gstring_163",
+      "gstring_216",
+      "gstring_124",
+      "gstring_212",
+      "gstring_219",
+      "gstring_163",
+      "gstring_221",
+      "gstring_124",
+      "gstring_223",
+      "gstring_163",
+      "gstring_225",
+      "gstring_124",
+      "gstring_219",
+      "gstring_223",
+      "gstring_229",
+      "gstring_163",
+      "gstring_231",
+      "gstring_124",
+      "gstring_209",
+      "gstring_163",
+      "gstring_235",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_239",
+      "gstring_124",
+      "gstring_211",
+      "gstring_163",
+      "gstring_243",
+      "gstring_124",
+      "gstring_196",
+      "gstring_209",
+      "gstring_211",
+      "gstring_248",
+      "gstring_249",
+      "gstring_250",
+      "gstring_251",
+      "gstring_252",
+      "gstring_253",
+      "gstring_163",
+      "gstring_255",
+      "gstring_124",
+      "gstring_257",
+      "gstring_163",
+      "gstring_259",
+      "gstring_124",
+      "gstring_213",
+      "gstring_262",
+      "gstring_253",
+      "gstring_264",
+      "gstring_163",
+      "gstring_266",
+      "gstring_124",
+      "gstring_262",
+      "gstring_163",
+      "gstring_270",
+      "gstring_271",
+      "gstring_163",
+      "gstring_273",
+      "gstring_124",
+      "gstring_275",
+      "gstring_163",
+      "gstring_277",
+      "gstring_124",
+      "gstring_279",
+      "gstring_163",
+      "gstring_281",
+      "gstring_124",
+      "gstring_283",
+      "gstring_163",
+      "gstring_285",
+      "gstring_124",
+      "gstring_287",
+      "gstring_163",
+      "gstring_289",
+      "gstring_124",
+      "gstring_291",
+      "gstring_163",
+      "gstring_293",
+      "gstring_124",
+      "gstring_295",
+      "gstring_296",
+      "gstring_297",
+      "gstring_298",
+      "gstring_299",
+      "gstring_300",
+      "gstring_301",
+      "gstring_163",
+      "gstring_303",
+      "gstring_124",
+      "gstring_305",
+      "gstring_306",
+      "gstring_163",
+      "gstring_308",
+      "gstring_124",
+      "gstring_310",
+      "gstring_163",
+      "gstring_312",
+      "gstring_124",
+      "gstring_314",
+      "gstring_315",
+      "gstring_316",
+      "gstring_163",
+      "gstring_318",
+      "gstring_124",
+      "gstring_320",
+      "gstring_321",
+      "gstring_322",
+      "gstring_323",
+      "gstring_324",
+      "gstring_325",
+      "gstring_326",
+      "gstring_163",
+      "gstring_318",
+      "gstring_124",
+      "gstring_330",
+      "gstring_331",
+      "gstring_332",
+      "gstring_333",
+      "gstring_334",
+      "gstring_335",
+      "gstring_336",
+      "gstring_337",
+      "gstring_338",
+      "gstring_339",
+      "gstring_340",
+      "gstring_163",
+      "gstring_342",
+      "gstring_163",
+      "gstring_344",
+      "gstring_163",
+      "gstring_346",
+      "gstring_347",
+      "gstring_163",
+      "gstring_349",
+      "gstring_350",
+      "gstring_351",
+      "gstring_352",
+      "gstring_163",
+      "gstring_354",
+      "gstring_355",
+      "gstring_163",
+      "gstring_357",
+      "gstring_358",
+      "gstring_163",
+      "gstring_360",
+      "gstring_361",
+      "gstring_163",
+      "gstring_363",
+      "gstring_364",
+      "gstring_163",
+      "gstring_366",
+      "gstring_163",
+      "gstring_368",
+      "gstring_163",
+      "gstring_124",
+      "gstring_163",
+      "gstring_372",
+      "gstring_163",
+      "gstring_042",
+      "gstring_375",
+      "gstring_376",
+      "gstring_377",
+      "gstring_378",
+      "gstring_379",
+      "gstring_380",
+      "gstring_381",
+      "gstring_382",
+      "gstring_383",
+      "gstring_384",
+      "gstring_385",
+      "gstring_386",
+      "gstring_163",
+      "gstring_388",
+      "gstring_163",
+      "gstring_390",
+      "gstring_163",
+      "gstring_163",
+      "gstring_393",
+      "gstring_394",
+      "gstring_395",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_401",
+      "gstring_163"
+    ]
+  },
+  "exhumed-eu-retail": {
+    "strings": [
+      {
+        "id": "gstring_000",
+        "text": "CINEMAS"
+      },
+      {
+        "id": "gstring_001",
+        "text": "The ancient Egyptian city"
+      },
+      {
+        "id": "gstring_002",
+        "text": "of Karnak has been seized"
+      },
+      {
+        "id": "gstring_003",
+        "text": "by unknown powers, and great"
+      },
+      {
+        "id": "gstring_004",
+        "text": "turmoil is spreading into"
+      },
+      {
+        "id": "gstring_005",
+        "text": "neighboring lands, posing"
+      },
+      {
+        "id": "gstring_006",
+        "text": "a grave threat to planet"
+      },
+      {
+        "id": "gstring_007",
+        "text": "Earth. Militant forces from"
+      },
+      {
+        "id": "gstring_008",
+        "text": "all parts of the globe have"
+      },
+      {
+        "id": "gstring_009",
+        "text": "entered the Karnak Valley,"
+      },
+      {
+        "id": "gstring_010",
+        "text": "but none have returned. The"
+      },
+      {
+        "id": "gstring_011",
+        "text": "only known information"
+      },
+      {
+        "id": "gstring_012",
+        "text": "regarding this crisis came"
+      },
+      {
+        "id": "gstring_013",
+        "text": "from a dying Karnak villager"
+      },
+      {
+        "id": "gstring_014",
+        "text": "who managed to wander out of"
+      },
+      {
+        "id": "gstring_015",
+        "text": "the valley to safety."
+      },
+      {
+        "id": "gstring_016",
+        "text": "'They've stolen the great"
+      },
+      {
+        "id": "gstring_017",
+        "text": "king's Mummy...', murmured"
+      },
+      {
+        "id": "gstring_018",
+        "text": "the dying villager, but the"
+      },
+      {
+        "id": "gstring_019",
+        "text": "villager died before he"
+      },
+      {
+        "id": "gstring_020",
+        "text": "could say more. With no"
+      },
+      {
+        "id": "gstring_021",
+        "text": "other options, world"
+      },
+      {
+        "id": "gstring_022",
+        "text": "leaders have chosen to drop"
+      },
+      {
+        "id": "gstring_023",
+        "text": "you into the valley via"
+      },
+      {
+        "id": "gstring_024",
+        "text": "helicopter in an attempt"
+      },
+      {
+        "id": "gstring_025",
+        "text": "to find and destroy the"
+      },
+      {
+        "id": "gstring_026",
+        "text": "threatening forces and"
+      },
+      {
+        "id": "gstring_027",
+        "text": "resolve the mystery that"
+      },
+      {
+        "id": "gstring_028",
+        "text": "has engulfed this once"
+      },
+      {
+        "id": "gstring_029",
+        "text": "peaceful land. Flying at"
+      },
+      {
+        "id": "gstring_030",
+        "text": "high altitude to avoid"
+      },
+      {
+        "id": "gstring_031",
+        "text": "being shot down like others"
+      },
+      {
+        "id": "gstring_032",
+        "text": "before you, your copter"
+      },
+      {
+        "id": "gstring_033",
+        "text": "mysteriously explodes in the"
+      },
+      {
+        "id": "gstring_034",
+        "text": "air as you barely escape,"
+      },
+      {
+        "id": "gstring_035",
+        "text": "with no possible contact"
+      },
+      {
+        "id": "gstring_036",
+        "text": "with the outside world."
+      },
+      {
+        "id": "gstring_037",
+        "text": "Scared as hell, you descend"
+      },
+      {
+        "id": "gstring_038",
+        "text": "into the heart of Karnak..."
+      },
+      {
+        "id": "gstring_039",
+        "text": "home to the celebrated"
+      },
+      {
+        "id": "gstring_040",
+        "text": "burial crypt of the great"
+      },
+      {
+        "id": "gstring_041",
+        "text": "King Ramses."
+      },
+      {
+        "id": "gstring_042",
+        "text": "END"
+      },
+      {
+        "id": "gstring_043",
+        "text": "An evil force known as the"
+      },
+      {
+        "id": "gstring_044",
+        "text": "Kilmaat has besieged the"
+      },
+      {
+        "id": "gstring_045",
+        "text": "sanctity of my palace and"
+      },
+      {
+        "id": "gstring_046",
+        "text": "is pulling at the very"
+      },
+      {
+        "id": "gstring_047",
+        "text": "tendrils of my existence."
+      },
+      {
+        "id": "gstring_048",
+        "text": "These forces intend to"
+      },
+      {
+        "id": "gstring_049",
+        "text": "enslave me by reanimating"
+      },
+      {
+        "id": "gstring_050",
+        "text": "my preserved corpse. I have"
+      },
+      {
+        "id": "gstring_051",
+        "text": "protected my corpse with a"
+      },
+      {
+        "id": "gstring_052",
+        "text": "genetic key.  If you are"
+      },
+      {
+        "id": "gstring_053",
+        "text": "unsuccessful I cannot"
+      },
+      {
+        "id": "gstring_054",
+        "text": "protect civilization, and"
+      },
+      {
+        "id": "gstring_055",
+        "text": "chaos will prevail. I am"
+      },
+      {
+        "id": "gstring_056",
+        "text": "being torn between worlds"
+      },
+      {
+        "id": "gstring_057",
+        "text": "and this insidious"
+      },
+      {
+        "id": "gstring_058",
+        "text": "experiment must be stopped."
+      },
+      {
+        "id": "gstring_060",
+        "text": "I have hidden a mystical"
+      },
+      {
+        "id": "gstring_061",
+        "text": "gauntlet at El Kab that will"
+      },
+      {
+        "id": "gstring_062",
+        "text": "channel my energy through"
+      },
+      {
+        "id": "gstring_063",
+        "text": "your hands. Find the"
+      },
+      {
+        "id": "gstring_064",
+        "text": "gauntlet and cross the Aswan"
+      },
+      {
+        "id": "gstring_065",
+        "text": "High Dam to defeat the evil"
+      },
+      {
+        "id": "gstring_066",
+        "text": "beast Set."
+      },
+      {
+        "id": "gstring_068",
+        "text": "Set was a formidable foe."
+      },
+      {
+        "id": "gstring_069",
+        "text": "No mortal has even conquered"
+      },
+      {
+        "id": "gstring_070",
+        "text": "their own fear, much less"
+      },
+      {
+        "id": "gstring_071",
+        "text": "entered mortal battle and"
+      },
+      {
+        "id": "gstring_072",
+        "text": "taken his life."
+      },
+      {
+        "id": "gstring_074",
+        "text": "You've made it halfway toward"
+      },
+      {
+        "id": "gstring_075",
+        "text": "fullfilling your destiny."
+      },
+      {
+        "id": "gstring_076",
+        "text": "The Kilmaat are growing"
+      },
+      {
+        "id": "gstring_077",
+        "text": "restless with your progress."
+      },
+      {
+        "id": "gstring_078",
+        "text": "Seek out a temple in this"
+      },
+      {
+        "id": "gstring_079",
+        "text": "citadel where I will provide"
+      },
+      {
+        "id": "gstring_080",
+        "text": "more information"
+      },
+      {
+        "id": "gstring_082",
+        "text": "The Kilmaat race has"
+      },
+      {
+        "id": "gstring_083",
+        "text": "continued their monsterous"
+      },
+      {
+        "id": "gstring_084",
+        "text": "animal-human experiments in"
+      },
+      {
+        "id": "gstring_085",
+        "text": "an effort to solve the key of"
+      },
+      {
+        "id": "gstring_086",
+        "text": "animating my corpse. The"
+      },
+      {
+        "id": "gstring_087",
+        "text": "victory defeating Set didn't"
+      },
+      {
+        "id": "gstring_088",
+        "text": "slow you down as much as"
+      },
+      {
+        "id": "gstring_089",
+        "text": "they had planned. They are"
+      },
+      {
+        "id": "gstring_090",
+        "text": "actively robbing a slave"
+      },
+      {
+        "id": "gstring_091",
+        "text": "girl of her life to create"
+      },
+      {
+        "id": "gstring_092",
+        "text": "another monsterous"
+      },
+      {
+        "id": "gstring_093",
+        "text": "abomination, combining human"
+      },
+      {
+        "id": "gstring_094",
+        "text": "and insect intent on slaying"
+      },
+      {
+        "id": "gstring_095",
+        "text": "you.  Prepare yourself for"
+      },
+      {
+        "id": "gstring_096",
+        "text": "battle as she will be waiting"
+      },
+      {
+        "id": "gstring_097",
+        "text": "for you at the Luxor Temple. "
+      },
+      {
+        "id": "gstring_099",
+        "text": "You've done well to defeat"
+      },
+      {
+        "id": "gstring_100",
+        "text": "Selkis. You have distracted"
+      },
+      {
+        "id": "gstring_101",
+        "text": "the Kilmaat with your"
+      },
+      {
+        "id": "gstring_102",
+        "text": "presence and they have"
+      },
+      {
+        "id": "gstring_103",
+        "text": "temporarily abandoned"
+      },
+      {
+        "id": "gstring_104",
+        "text": "animation of my corpse."
+      },
+      {
+        "id": "gstring_105",
+        "text": "The alien Queen Kilmaatikhan"
+      },
+      {
+        "id": "gstring_106",
+        "text": "has a personal vendetta"
+      },
+      {
+        "id": "gstring_107",
+        "text": "against you. Arrogance is"
+      },
+      {
+        "id": "gstring_108",
+        "text": "her weakness, and if you can"
+      },
+      {
+        "id": "gstring_109",
+        "text": "defeat Kilmaatikhan, the"
+      },
+      {
+        "id": "gstring_110",
+        "text": "battle will be won."
+      },
+      {
+        "id": "gstring_112",
+        "text": "The Kilmaat have been"
+      },
+      {
+        "id": "gstring_113",
+        "text": "destroyed. Unfortunately,"
+      },
+      {
+        "id": "gstring_114",
+        "text": "your recklessness has"
+      },
+      {
+        "id": "gstring_115",
+        "text": "destroyed the earth and all"
+      },
+      {
+        "id": "gstring_116",
+        "text": "of its inhabitants.  All that"
+      },
+      {
+        "id": "gstring_117",
+        "text": "remains is a smoldering hunk"
+      },
+      {
+        "id": "gstring_118",
+        "text": "of rock."
+      },
+      {
+        "id": "gstring_121",
+        "text": "defeated and you single"
+      },
+      {
+        "id": "gstring_122",
+        "text": "handedly saved the Earth"
+      },
+      {
+        "id": "gstring_123",
+        "text": "from destruction."
+      },
+      {
+        "id": "gstring_124",
+        "text": " "
+      },
+      {
+        "id": "gstring_127",
+        "text": "Your bravery and heroism"
+      },
+      {
+        "id": "gstring_128",
+        "text": "are legendary."
+      },
+      {
+        "id": "gstring_130",
+        "text": "ITEMS"
+      },
+      {
+        "id": "gstring_131",
+        "text": "Life Blood"
+      },
+      {
+        "id": "gstring_132",
+        "text": "Life"
+      },
+      {
+        "id": "gstring_133",
+        "text": "Venom"
+      },
+      {
+        "id": "gstring_134",
+        "text": "You're losing your grip"
+      },
+      {
+        "id": "gstring_135",
+        "text": "Full Life"
+      },
+      {
+        "id": "gstring_136",
+        "text": "Invincibility"
+      },
+      {
+        "id": "gstring_137",
+        "text": "Invisibility"
+      },
+      {
+        "id": "gstring_138",
+        "text": "Torch"
+      },
+      {
+        "id": "gstring_139",
+        "text": "Sobek Mask"
+      },
+      {
+        "id": "gstring_140",
+        "text": "Increased weapon power!"
+      },
+      {
+        "id": "gstring_141",
+        "text": "The Map!"
+      },
+      {
+        "id": "gstring_142",
+        "text": "An extra life!"
+      },
+      {
+        "id": "gstring_143",
+        "text": ".357 Magnum!"
+      },
+      {
+        "id": "gstring_144",
+        "text": "Grenade"
+      },
+      {
+        "id": "gstring_145",
+        "text": "M-60"
+      },
+      {
+        "id": "gstring_146",
+        "text": "Flame Thrower!"
+      },
+      {
+        "id": "gstring_147",
+        "text": "Cobra Staff!"
+      },
+      {
+        "id": "gstring_148",
+        "text": "The Eye of Rah Gauntlet!"
+      },
+      {
+        "id": "gstring_149",
+        "text": "Speed Loader"
+      },
+      {
+        "id": "gstring_150",
+        "text": "Ammo"
+      },
+      {
+        "id": "gstring_151",
+        "text": "Fuel"
+      },
+      {
+        "id": "gstring_152",
+        "text": "Cobra!"
+      },
+      {
+        "id": "gstring_153",
+        "text": "Raw Energy"
+      },
+      {
+        "id": "gstring_154",
+        "text": "Power Key"
+      },
+      {
+        "id": "gstring_155",
+        "text": "Time Key"
+      },
+      {
+        "id": "gstring_156",
+        "text": "War Key"
+      },
+      {
+        "id": "gstring_157",
+        "text": "Earth Key"
+      },
+      {
+        "id": "gstring_158",
+        "text": "Magic"
+      },
+      {
+        "id": "gstring_159",
+        "text": "Location Preserved"
+      },
+      {
+        "id": "gstring_160",
+        "text": "COPYRIGHT"
+      },
+      {
+        "id": "gstring_161",
+        "text": "Lobotomy Software, Inc."
+      },
+      {
+        "id": "gstring_162",
+        "text": "3D engine by 3D Realms"
+      },
+      {
+        "id": "gstring_163",
+        "text": ""
+      },
+      {
+        "id": "gstring_164",
+        "text": "LASTLEVEL"
+      },
+      {
+        "id": "gstring_165",
+        "text": "INCOMING MESSAGE"
+      },
+      {
+        "id": "gstring_167",
+        "text": "OUR LATEST SCANS SHOW"
+      },
+      {
+        "id": "gstring_168",
+        "text": "THAT THE ALIEN CRAFT IS"
+      },
+      {
+        "id": "gstring_169",
+        "text": "POWERING UP, APPARENTLY"
+      },
+      {
+        "id": "gstring_170",
+        "text": "IN AN EFFORT TO LEAVE."
+      },
+      {
+        "id": "gstring_171",
+        "text": "THE BAD NEWS IS THAT THEY"
+      },
+      {
+        "id": "gstring_172",
+        "text": "SEEM TO HAVE LEFT A DEVICE"
+      },
+      {
+        "id": "gstring_173",
+        "text": "BEHIND, AND ALL EVIDENCE"
+      },
+      {
+        "id": "gstring_174",
+        "text": "SAYS ITS GOING TO BLOW A"
+      },
+      {
+        "id": "gstring_175",
+        "text": "BIG HOLE IN OUR FINE PLANET."
+      },
+      {
+        "id": "gstring_176",
+        "text": "A SQUAD IS TRYING TO DISMANTLE"
+      },
+      {
+        "id": "gstring_177",
+        "text": "IT RIGHT NOW, BUT NO LUCK SO"
+      },
+      {
+        "id": "gstring_178",
+        "text": "FAR, AND TIME IS RUNNING OUT."
+      },
+      {
+        "id": "gstring_180",
+        "text": "GET ABOARD THAT CRAFT NOW"
+      },
+      {
+        "id": "gstring_181",
+        "text": "BEFORE IT LEAVES, THEN FIND"
+      },
+      {
+        "id": "gstring_182",
+        "text": "AND SHOOT ALL THE ENERGY"
+      },
+      {
+        "id": "gstring_183",
+        "text": "TOWERS TO GAIN ACCESS TO THE"
+      },
+      {
+        "id": "gstring_184",
+        "text": "CONTROL ROOM. THERE YOU NEED TO"
+      },
+      {
+        "id": "gstring_185",
+        "text": "TAKE OUT THE CONTROL PANELS AND"
+      },
+      {
+        "id": "gstring_186",
+        "text": "THE CENTRAL POWER SOURCE.  THIS"
+      },
+      {
+        "id": "gstring_187",
+        "text": "IS THE BIG ONE BUDDY, BEST OF"
+      },
+      {
+        "id": "gstring_188",
+        "text": "LUCK... FOR ALL OF US."
+      },
+      {
+        "id": "gstring_191",
+        "text": "CREDITS"
+      },
+      {
+        "id": "gstring_192",
+        "text": "Exhumed"
+      },
+      {
+        "id": "gstring_194",
+        "text": "Executive Producers"
+      },
+      {
+        "id": "gstring_196",
+        "text": "Brian McNeely"
+      },
+      {
+        "id": "gstring_197",
+        "text": "Paul Lange"
+      },
+      {
+        "id": "gstring_199",
+        "text": "Game Concept"
+      },
+      {
+        "id": "gstring_203",
+        "text": "Game Design"
+      },
+      {
+        "id": "gstring_207",
+        "text": "Additional Design"
+      },
+      {
+        "id": "gstring_209",
+        "text": "Paul Knutzen"
+      },
+      {
+        "id": "gstring_211",
+        "text": "John Van Deusen"
+      },
+      {
+        "id": "gstring_212",
+        "text": "Kurt Pfeifer"
+      },
+      {
+        "id": "gstring_213",
+        "text": "Dominick Meissner"
+      },
+      {
+        "id": "gstring_214",
+        "text": "Dane Emerson"
+      },
+      {
+        "id": "gstring_216",
+        "text": "Game Programming"
+      },
+      {
+        "id": "gstring_219",
+        "text": "John Yuill"
+      },
+      {
+        "id": "gstring_221",
+        "text": "Additional Programming"
+      },
+      {
+        "id": "gstring_223",
+        "text": "Paul Haugerud"
+      },
+      {
+        "id": "gstring_225",
+        "text": "Additional Technical Support"
+      },
+      {
+        "id": "gstring_229",
+        "text": "Jeff Blazier"
+      },
+      {
+        "id": "gstring_231",
+        "text": "Level Design"
+      },
+      {
+        "id": "gstring_235",
+        "text": "Additional Levels"
+      },
+      {
+        "id": "gstring_239",
+        "text": "Monsters and Weapons "
+      },
+      {
+        "id": "gstring_243",
+        "text": "Artists"
+      },
+      {
+        "id": "gstring_248",
+        "text": "Troy Jacobson"
+      },
+      {
+        "id": "gstring_249",
+        "text": "Kevin Chung"
+      },
+      {
+        "id": "gstring_250",
+        "text": "Eric Klokstad"
+      },
+      {
+        "id": "gstring_251",
+        "text": "Richard Nichols"
+      },
+      {
+        "id": "gstring_252",
+        "text": "Joe Kresoja"
+      },
+      {
+        "id": "gstring_253",
+        "text": "Jason Wiggin"
+      },
+      {
+        "id": "gstring_255",
+        "text": "Music and Sound Effects"
+      },
+      {
+        "id": "gstring_257",
+        "text": "Scott Branston"
+      },
+      {
+        "id": "gstring_259",
+        "text": "Product Testing"
+      },
+      {
+        "id": "gstring_262",
+        "text": "Tom Kristensen"
+      },
+      {
+        "id": "gstring_264",
+        "text": "Mark Coates"
+      },
+      {
+        "id": "gstring_266",
+        "text": "Instruction Manual"
+      },
+      {
+        "id": "gstring_270",
+        "text": "Special Thanks"
+      },
+      {
+        "id": "gstring_272",
+        "text": "Jacqui Lyons"
+      },
+      {
+        "id": "gstring_273",
+        "text": "Marjacq Micro, Ltd."
+      },
+      {
+        "id": "gstring_274",
+        "text": "Mike Brown"
+      },
+      {
+        "id": "gstring_275",
+        "text": "Ian Mathias"
+      },
+      {
+        "id": "gstring_276",
+        "text": "Cheryl Luschei"
+      },
+      {
+        "id": "gstring_277",
+        "text": "3D Realms"
+      },
+      {
+        "id": "gstring_278",
+        "text": "Kenneth Silverman"
+      },
+      {
+        "id": "gstring_279",
+        "text": "Greg Malone"
+      },
+      {
+        "id": "gstring_280",
+        "text": "Miles Design"
+      },
+      {
+        "id": "gstring_281",
+        "text": "REDMOND AM/PM MINI MART"
+      },
+      {
+        "id": "gstring_282",
+        "text": "7-11 Double Gulp"
+      },
+      {
+        "id": "gstring_284",
+        "text": "Thanks for playing"
+      },
+      {
+        "id": "gstring_286",
+        "text": "The end"
+      },
+      {
+        "id": "gstring_288",
+        "text": "Guess youre stuck here"
+      },
+      {
+        "id": "gstring_289",
+        "text": "until the song ends"
+      },
+      {
+        "id": "gstring_291",
+        "text": "Maybe this is a good"
+      },
+      {
+        "id": "gstring_292",
+        "text": "time to think about all"
+      },
+      {
+        "id": "gstring_293",
+        "text": "the things you can do"
+      },
+      {
+        "id": "gstring_294",
+        "text": "after the music is over."
+      },
+      {
+        "id": "gstring_296",
+        "text": "Or you could just stare"
+      },
+      {
+        "id": "gstring_297",
+        "text": "at this screen"
+      },
+      {
+        "id": "gstring_299",
+        "text": "and watch these messages"
+      },
+      {
+        "id": "gstring_300",
+        "text": "go by..."
+      },
+      {
+        "id": "gstring_302",
+        "text": "...and wonder just how long"
+      },
+      {
+        "id": "gstring_303",
+        "text": "we will drag this out..."
+      },
+      {
+        "id": "gstring_305",
+        "text": "and believe me, we can drag"
+      },
+      {
+        "id": "gstring_306",
+        "text": "it out for quite a while."
+      },
+      {
+        "id": "gstring_308",
+        "text": "should be over soon..."
+      },
+      {
+        "id": "gstring_310",
+        "text": "any moment now..."
+      },
+      {
+        "id": "gstring_314",
+        "text": "See ya"
+      },
+      {
+        "id": "gstring_317",
+        "text": "PASSWORDS"
+      },
+      {
+        "id": "gstring_318",
+        "text": "HOLLY"
+      },
+      {
+        "id": "gstring_319",
+        "text": "KIMBERLY"
+      },
+      {
+        "id": "gstring_320",
+        "text": "LOBOCOP"
+      },
+      {
+        "id": "gstring_321",
+        "text": "LOBODEITY"
+      },
+      {
+        "id": "gstring_322",
+        "text": "LOBOLITE"
+      },
+      {
+        "id": "gstring_323",
+        "text": "LOBOPICK"
+      },
+      {
+        "id": "gstring_324",
+        "text": "LOBOSLIP"
+      },
+      {
+        "id": "gstring_325",
+        "text": "LOBOSNAKE"
+      },
+      {
+        "id": "gstring_326",
+        "text": "LOBOSPHERE"
+      },
+      {
+        "id": "gstring_327",
+        "text": "LOBOSWAG"
+      },
+      {
+        "id": "gstring_328",
+        "text": "LOBOXY"
+      },
+      {
+        "id": "gstring_330",
+        "text": "PASSINFO"
+      },
+      {
+        "id": "gstring_332",
+        "text": "HI SWEETIE, I LOVE YOU"
+      },
+      {
+        "id": "gstring_335",
+        "text": "SNAKE CAM ENABLED"
+      },
+      {
+        "id": "gstring_336",
+        "text": "FLASHES TOGGLED"
+      },
+      {
+        "id": "gstring_337",
+        "text": "FULL MAP"
+      },
+      {
+        "id": "gstring_343",
+        "text": "EOF"
+      }
+    ],
+    "entries": [
+      "gstring_000",
+      "gstring_001",
+      "gstring_002",
+      "gstring_003",
+      "gstring_004",
+      "gstring_005",
+      "gstring_006",
+      "gstring_007",
+      "gstring_008",
+      "gstring_009",
+      "gstring_010",
+      "gstring_011",
+      "gstring_012",
+      "gstring_013",
+      "gstring_014",
+      "gstring_015",
+      "gstring_016",
+      "gstring_017",
+      "gstring_018",
+      "gstring_019",
+      "gstring_020",
+      "gstring_021",
+      "gstring_022",
+      "gstring_023",
+      "gstring_024",
+      "gstring_025",
+      "gstring_026",
+      "gstring_027",
+      "gstring_028",
+      "gstring_029",
+      "gstring_030",
+      "gstring_031",
+      "gstring_032",
+      "gstring_033",
+      "gstring_034",
+      "gstring_035",
+      "gstring_036",
+      "gstring_037",
+      "gstring_038",
+      "gstring_039",
+      "gstring_040",
+      "gstring_041",
+      "gstring_042",
+      "gstring_043",
+      "gstring_044",
+      "gstring_045",
+      "gstring_046",
+      "gstring_047",
+      "gstring_048",
+      "gstring_049",
+      "gstring_050",
+      "gstring_051",
+      "gstring_052",
+      "gstring_053",
+      "gstring_054",
+      "gstring_055",
+      "gstring_056",
+      "gstring_057",
+      "gstring_058",
+      "gstring_042",
+      "gstring_060",
+      "gstring_061",
+      "gstring_062",
+      "gstring_063",
+      "gstring_064",
+      "gstring_065",
+      "gstring_066",
+      "gstring_042",
+      "gstring_068",
+      "gstring_069",
+      "gstring_070",
+      "gstring_071",
+      "gstring_072",
+      "gstring_042",
+      "gstring_074",
+      "gstring_075",
+      "gstring_076",
+      "gstring_077",
+      "gstring_078",
+      "gstring_079",
+      "gstring_080",
+      "gstring_042",
+      "gstring_082",
+      "gstring_083",
+      "gstring_084",
+      "gstring_085",
+      "gstring_086",
+      "gstring_087",
+      "gstring_088",
+      "gstring_089",
+      "gstring_090",
+      "gstring_091",
+      "gstring_092",
+      "gstring_093",
+      "gstring_094",
+      "gstring_095",
+      "gstring_096",
+      "gstring_097",
+      "gstring_042",
+      "gstring_099",
+      "gstring_100",
+      "gstring_101",
+      "gstring_102",
+      "gstring_103",
+      "gstring_104",
+      "gstring_105",
+      "gstring_106",
+      "gstring_107",
+      "gstring_108",
+      "gstring_109",
+      "gstring_110",
+      "gstring_042",
+      "gstring_112",
+      "gstring_113",
+      "gstring_114",
+      "gstring_115",
+      "gstring_116",
+      "gstring_117",
+      "gstring_118",
+      "gstring_042",
+      "gstring_112",
+      "gstring_121",
+      "gstring_122",
+      "gstring_123",
+      "gstring_124",
+      "gstring_124",
+      "gstring_124",
+      "gstring_127",
+      "gstring_128",
+      "gstring_042",
+      "gstring_130",
+      "gstring_131",
+      "gstring_132",
+      "gstring_133",
+      "gstring_134",
+      "gstring_135",
+      "gstring_136",
+      "gstring_137",
+      "gstring_138",
+      "gstring_139",
+      "gstring_140",
+      "gstring_141",
+      "gstring_142",
+      "gstring_143",
+      "gstring_144",
+      "gstring_145",
+      "gstring_146",
+      "gstring_147",
+      "gstring_148",
+      "gstring_149",
+      "gstring_150",
+      "gstring_151",
+      "gstring_152",
+      "gstring_153",
+      "gstring_154",
+      "gstring_155",
+      "gstring_156",
+      "gstring_157",
+      "gstring_158",
+      "gstring_159",
+      "gstring_160",
+      "gstring_161",
+      "gstring_162",
+      "gstring_163",
+      "gstring_164",
+      "gstring_165",
+      "gstring_163",
+      "gstring_167",
+      "gstring_168",
+      "gstring_169",
+      "gstring_170",
+      "gstring_171",
+      "gstring_172",
+      "gstring_173",
+      "gstring_174",
+      "gstring_175",
+      "gstring_176",
+      "gstring_177",
+      "gstring_178",
+      "gstring_163",
+      "gstring_180",
+      "gstring_181",
+      "gstring_182",
+      "gstring_183",
+      "gstring_184",
+      "gstring_185",
+      "gstring_186",
+      "gstring_187",
+      "gstring_188",
+      "gstring_163",
+      "gstring_163",
+      "gstring_191",
+      "gstring_192",
+      "gstring_163",
+      "gstring_194",
+      "gstring_124",
+      "gstring_196",
+      "gstring_197",
+      "gstring_163",
+      "gstring_199",
+      "gstring_124",
+      "gstring_197",
+      "gstring_163",
+      "gstring_203",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_207",
+      "gstring_124",
+      "gstring_209",
+      "gstring_197",
+      "gstring_211",
+      "gstring_212",
+      "gstring_213",
+      "gstring_214",
+      "gstring_163",
+      "gstring_216",
+      "gstring_124",
+      "gstring_212",
+      "gstring_219",
+      "gstring_163",
+      "gstring_221",
+      "gstring_124",
+      "gstring_223",
+      "gstring_163",
+      "gstring_225",
+      "gstring_124",
+      "gstring_219",
+      "gstring_223",
+      "gstring_229",
+      "gstring_163",
+      "gstring_231",
+      "gstring_124",
+      "gstring_209",
+      "gstring_163",
+      "gstring_235",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_239",
+      "gstring_124",
+      "gstring_211",
+      "gstring_163",
+      "gstring_243",
+      "gstring_124",
+      "gstring_196",
+      "gstring_209",
+      "gstring_211",
+      "gstring_248",
+      "gstring_249",
+      "gstring_250",
+      "gstring_251",
+      "gstring_252",
+      "gstring_253",
+      "gstring_163",
+      "gstring_255",
+      "gstring_124",
+      "gstring_257",
+      "gstring_163",
+      "gstring_259",
+      "gstring_124",
+      "gstring_213",
+      "gstring_262",
+      "gstring_253",
+      "gstring_264",
+      "gstring_163",
+      "gstring_266",
+      "gstring_124",
+      "gstring_262",
+      "gstring_163",
+      "gstring_270",
+      "gstring_124",
+      "gstring_272",
+      "gstring_273",
+      "gstring_274",
+      "gstring_275",
+      "gstring_276",
+      "gstring_277",
+      "gstring_278",
+      "gstring_279",
+      "gstring_280",
+      "gstring_281",
+      "gstring_282",
+      "gstring_163",
+      "gstring_284",
+      "gstring_163",
+      "gstring_286",
+      "gstring_163",
+      "gstring_288",
+      "gstring_289",
+      "gstring_163",
+      "gstring_291",
+      "gstring_292",
+      "gstring_293",
+      "gstring_294",
+      "gstring_163",
+      "gstring_296",
+      "gstring_297",
+      "gstring_163",
+      "gstring_299",
+      "gstring_300",
+      "gstring_163",
+      "gstring_302",
+      "gstring_303",
+      "gstring_163",
+      "gstring_305",
+      "gstring_306",
+      "gstring_163",
+      "gstring_308",
+      "gstring_163",
+      "gstring_310",
+      "gstring_163",
+      "gstring_124",
+      "gstring_163",
+      "gstring_314",
+      "gstring_163",
+      "gstring_042",
+      "gstring_317",
+      "gstring_318",
+      "gstring_319",
+      "gstring_320",
+      "gstring_321",
+      "gstring_322",
+      "gstring_323",
+      "gstring_324",
+      "gstring_325",
+      "gstring_326",
+      "gstring_327",
+      "gstring_328",
+      "gstring_163",
+      "gstring_330",
+      "gstring_163",
+      "gstring_332",
+      "gstring_163",
+      "gstring_163",
+      "gstring_335",
+      "gstring_336",
+      "gstring_337",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_343",
+      "gstring_163"
+    ]
+  },
+  "powerslave-1996-09-24-modified": {
+    "strings": [
+      {
+        "id": "gstring_000",
+        "text": "CINEMAS"
+      },
+      {
+        "id": "gstring_001",
+        "text": "The ancient Egyptian city"
+      },
+      {
+        "id": "gstring_002",
+        "text": "of Karnak has been seized"
+      },
+      {
+        "id": "gstring_003",
+        "text": "by unknown powers, and great"
+      },
+      {
+        "id": "gstring_004",
+        "text": "turmoil is spreading into"
+      },
+      {
+        "id": "gstring_005",
+        "text": "neighboring lands, posing"
+      },
+      {
+        "id": "gstring_006",
+        "text": "a grave threat to planet"
+      },
+      {
+        "id": "gstring_007",
+        "text": "Earth. Militant forces from"
+      },
+      {
+        "id": "gstring_008",
+        "text": "all parts of the globe have"
+      },
+      {
+        "id": "gstring_009",
+        "text": "entered the Karnak Valley,"
+      },
+      {
+        "id": "gstring_010",
+        "text": "but none have returned. The"
+      },
+      {
+        "id": "gstring_011",
+        "text": "only known information"
+      },
+      {
+        "id": "gstring_012",
+        "text": "regarding this crisis came"
+      },
+      {
+        "id": "gstring_013",
+        "text": "from a dying Karnak villager"
+      },
+      {
+        "id": "gstring_014",
+        "text": "who managed to wander out of"
+      },
+      {
+        "id": "gstring_015",
+        "text": "the valley to safety."
+      },
+      {
+        "id": "gstring_016",
+        "text": "'They've stolen the great"
+      },
+      {
+        "id": "gstring_017",
+        "text": "king's Mummy...', murmured"
+      },
+      {
+        "id": "gstring_018",
+        "text": "the dying villager, but the"
+      },
+      {
+        "id": "gstring_019",
+        "text": "villager died before he"
+      },
+      {
+        "id": "gstring_020",
+        "text": "could say more. With no"
+      },
+      {
+        "id": "gstring_021",
+        "text": "other options, world"
+      },
+      {
+        "id": "gstring_022",
+        "text": "leaders have chosen to drop"
+      },
+      {
+        "id": "gstring_023",
+        "text": "you into the valley via"
+      },
+      {
+        "id": "gstring_024",
+        "text": "helicopter in an attempt"
+      },
+      {
+        "id": "gstring_025",
+        "text": "to find and destroy the"
+      },
+      {
+        "id": "gstring_026",
+        "text": "threatening forces and"
+      },
+      {
+        "id": "gstring_027",
+        "text": "resolve the mystery that"
+      },
+      {
+        "id": "gstring_028",
+        "text": "has engulfed this once"
+      },
+      {
+        "id": "gstring_029",
+        "text": "peaceful land. Flying at"
+      },
+      {
+        "id": "gstring_030",
+        "text": "high altitude to avoid"
+      },
+      {
+        "id": "gstring_031",
+        "text": "being shot down like others"
+      },
+      {
+        "id": "gstring_032",
+        "text": "before you, your copter"
+      },
+      {
+        "id": "gstring_033",
+        "text": "mysteriously explodes in the"
+      },
+      {
+        "id": "gstring_034",
+        "text": "air as you barely escape,"
+      },
+      {
+        "id": "gstring_035",
+        "text": "with no possible contact"
+      },
+      {
+        "id": "gstring_036",
+        "text": "with the outside world."
+      },
+      {
+        "id": "gstring_037",
+        "text": "Scared as hell, you descend"
+      },
+      {
+        "id": "gstring_038",
+        "text": "into the heart of Karnak..."
+      },
+      {
+        "id": "gstring_039",
+        "text": "home to the celebrated"
+      },
+      {
+        "id": "gstring_040",
+        "text": "burial crypt of the great"
+      },
+      {
+        "id": "gstring_041",
+        "text": "King Ramses."
+      },
+      {
+        "id": "gstring_042",
+        "text": "END"
+      },
+      {
+        "id": "gstring_043",
+        "text": "An evil force known as the"
+      },
+      {
+        "id": "gstring_044",
+        "text": "Kilmaat has besieged the"
+      },
+      {
+        "id": "gstring_045",
+        "text": "sanctity of my palace and"
+      },
+      {
+        "id": "gstring_046",
+        "text": "is pulling at the very"
+      },
+      {
+        "id": "gstring_047",
+        "text": "tendrils of my existence."
+      },
+      {
+        "id": "gstring_048",
+        "text": "These forces intend to"
+      },
+      {
+        "id": "gstring_049",
+        "text": "enslave me by reanimating"
+      },
+      {
+        "id": "gstring_050",
+        "text": "my preserved corpse. I have"
+      },
+      {
+        "id": "gstring_051",
+        "text": "protected my corpse with a"
+      },
+      {
+        "id": "gstring_052",
+        "text": "genetic key.  If you are"
+      },
+      {
+        "id": "gstring_053",
+        "text": "unsuccessful I cannot"
+      },
+      {
+        "id": "gstring_054",
+        "text": "protect civilization, and"
+      },
+      {
+        "id": "gstring_055",
+        "text": "chaos will prevail. I am"
+      },
+      {
+        "id": "gstring_056",
+        "text": "being torn between worlds"
+      },
+      {
+        "id": "gstring_057",
+        "text": "and this insidious"
+      },
+      {
+        "id": "gstring_058",
+        "text": "experiment must be stopped."
+      },
+      {
+        "id": "gstring_060",
+        "text": "I have hidden a mystical"
+      },
+      {
+        "id": "gstring_061",
+        "text": "gauntlet at El Kab that will"
+      },
+      {
+        "id": "gstring_062",
+        "text": "channel my energy through"
+      },
+      {
+        "id": "gstring_063",
+        "text": "your hands. Find the"
+      },
+      {
+        "id": "gstring_064",
+        "text": "gauntlet and cross the Aswan"
+      },
+      {
+        "id": "gstring_065",
+        "text": "High Dam to defeat the evil"
+      },
+      {
+        "id": "gstring_066",
+        "text": "beast Set."
+      },
+      {
+        "id": "gstring_068",
+        "text": "Set was a formidable foe."
+      },
+      {
+        "id": "gstring_069",
+        "text": "No mortal has even conquered"
+      },
+      {
+        "id": "gstring_070",
+        "text": "their own fear, much less"
+      },
+      {
+        "id": "gstring_071",
+        "text": "entered mortal battle and"
+      },
+      {
+        "id": "gstring_072",
+        "text": "taken his life."
+      },
+      {
+        "id": "gstring_074",
+        "text": "You've made it halfway toward"
+      },
+      {
+        "id": "gstring_075",
+        "text": "fullfilling your destiny."
+      },
+      {
+        "id": "gstring_076",
+        "text": "The Kilmaat are growing"
+      },
+      {
+        "id": "gstring_077",
+        "text": "restless with your progress."
+      },
+      {
+        "id": "gstring_078",
+        "text": "Seek out a temple in this"
+      },
+      {
+        "id": "gstring_079",
+        "text": "citadel where I will provide"
+      },
+      {
+        "id": "gstring_080",
+        "text": "more information"
+      },
+      {
+        "id": "gstring_082",
+        "text": "The Kilmaat race has"
+      },
+      {
+        "id": "gstring_083",
+        "text": "continued their monsterous"
+      },
+      {
+        "id": "gstring_084",
+        "text": "animal-human experiments in"
+      },
+      {
+        "id": "gstring_085",
+        "text": "an effort to solve the key of"
+      },
+      {
+        "id": "gstring_086",
+        "text": "animating my corpse. The"
+      },
+      {
+        "id": "gstring_087",
+        "text": "victory defeating Set didn't"
+      },
+      {
+        "id": "gstring_088",
+        "text": "slow you down as much as"
+      },
+      {
+        "id": "gstring_089",
+        "text": "they had planned. They are"
+      },
+      {
+        "id": "gstring_090",
+        "text": "actively robbing a slave"
+      },
+      {
+        "id": "gstring_091",
+        "text": "girl of her life to create"
+      },
+      {
+        "id": "gstring_092",
+        "text": "another monsterous"
+      },
+      {
+        "id": "gstring_093",
+        "text": "abomination, combining human"
+      },
+      {
+        "id": "gstring_094",
+        "text": "and insect intent on slaying"
+      },
+      {
+        "id": "gstring_095",
+        "text": "you.  Prepare yourself for"
+      },
+      {
+        "id": "gstring_096",
+        "text": "battle as she will be waiting"
+      },
+      {
+        "id": "gstring_097",
+        "text": "for you at the Luxor Temple. "
+      },
+      {
+        "id": "gstring_099",
+        "text": "You've done well to defeat"
+      },
+      {
+        "id": "gstring_100",
+        "text": "Selkis. You have distracted"
+      },
+      {
+        "id": "gstring_101",
+        "text": "the Kilmaat with your"
+      },
+      {
+        "id": "gstring_102",
+        "text": "presence and they have"
+      },
+      {
+        "id": "gstring_103",
+        "text": "temporarily abandoned"
+      },
+      {
+        "id": "gstring_104",
+        "text": "animation of my corpse."
+      },
+      {
+        "id": "gstring_105",
+        "text": "The alien Queen Kilmaatikhan"
+      },
+      {
+        "id": "gstring_106",
+        "text": "has a personal vendetta"
+      },
+      {
+        "id": "gstring_107",
+        "text": "against you. Arrogance is"
+      },
+      {
+        "id": "gstring_108",
+        "text": "her weakness, and if you can"
+      },
+      {
+        "id": "gstring_109",
+        "text": "defeat Kilmaatikhan, the"
+      },
+      {
+        "id": "gstring_110",
+        "text": "battle will be won."
+      },
+      {
+        "id": "gstring_112",
+        "text": "The Kilmaat have been"
+      },
+      {
+        "id": "gstring_113",
+        "text": "destroyed. Unfortunately,"
+      },
+      {
+        "id": "gstring_114",
+        "text": "your recklessness has"
+      },
+      {
+        "id": "gstring_115",
+        "text": "destroyed the earth and all"
+      },
+      {
+        "id": "gstring_116",
+        "text": "of its inhabitants.  All that"
+      },
+      {
+        "id": "gstring_117",
+        "text": "remains is a smoldering hunk"
+      },
+      {
+        "id": "gstring_118",
+        "text": "of rock."
+      },
+      {
+        "id": "gstring_121",
+        "text": "defeated and you single"
+      },
+      {
+        "id": "gstring_122",
+        "text": "handedly saved the Earth"
+      },
+      {
+        "id": "gstring_123",
+        "text": "from destruction."
+      },
+      {
+        "id": "gstring_124",
+        "text": " "
+      },
+      {
+        "id": "gstring_127",
+        "text": "Your bravery and heroism"
+      },
+      {
+        "id": "gstring_128",
+        "text": "are legendary."
+      },
+      {
+        "id": "gstring_130",
+        "text": "ITEMS"
+      },
+      {
+        "id": "gstring_131",
+        "text": "Life Blood"
+      },
+      {
+        "id": "gstring_132",
+        "text": "Life"
+      },
+      {
+        "id": "gstring_133",
+        "text": "Venom"
+      },
+      {
+        "id": "gstring_134",
+        "text": "You're losing your grip"
+      },
+      {
+        "id": "gstring_135",
+        "text": "Full Life"
+      },
+      {
+        "id": "gstring_136",
+        "text": "Invincibility"
+      },
+      {
+        "id": "gstring_137",
+        "text": "Invisibility"
+      },
+      {
+        "id": "gstring_138",
+        "text": "Torch"
+      },
+      {
+        "id": "gstring_139",
+        "text": "Sobek Mask"
+      },
+      {
+        "id": "gstring_140",
+        "text": "Increased weapon power!"
+      },
+      {
+        "id": "gstring_141",
+        "text": "The Map!"
+      },
+      {
+        "id": "gstring_142",
+        "text": "An extra life!"
+      },
+      {
+        "id": "gstring_143",
+        "text": ".357 Magnum!"
+      },
+      {
+        "id": "gstring_144",
+        "text": "Grenade"
+      },
+      {
+        "id": "gstring_145",
+        "text": "M-60"
+      },
+      {
+        "id": "gstring_146",
+        "text": "Flame Thrower!"
+      },
+      {
+        "id": "gstring_147",
+        "text": "Cobra Staff!"
+      },
+      {
+        "id": "gstring_148",
+        "text": "The Eye of Rah Gauntlet!"
+      },
+      {
+        "id": "gstring_149",
+        "text": "Speed Loader"
+      },
+      {
+        "id": "gstring_150",
+        "text": "Ammo"
+      },
+      {
+        "id": "gstring_151",
+        "text": "Fuel"
+      },
+      {
+        "id": "gstring_152",
+        "text": "Cobra!"
+      },
+      {
+        "id": "gstring_153",
+        "text": "Raw Energy"
+      },
+      {
+        "id": "gstring_154",
+        "text": "Power Key"
+      },
+      {
+        "id": "gstring_155",
+        "text": "Time Key"
+      },
+      {
+        "id": "gstring_156",
+        "text": "War Key"
+      },
+      {
+        "id": "gstring_157",
+        "text": "Earth Key"
+      },
+      {
+        "id": "gstring_158",
+        "text": "Magic"
+      },
+      {
+        "id": "gstring_159",
+        "text": "Location Preserved"
+      },
+      {
+        "id": "gstring_160",
+        "text": "COPYRIGHT"
+      },
+      {
+        "id": "gstring_161",
+        "text": "Lobotomy Software, Inc."
+      },
+      {
+        "id": "gstring_162",
+        "text": "3D engine by 3D Realms"
+      },
+      {
+        "id": "gstring_163",
+        "text": ""
+      },
+      {
+        "id": "gstring_164",
+        "text": "LASTLEVEL"
+      },
+      {
+        "id": "gstring_165",
+        "text": "INCOMING MESSAGE"
+      },
+      {
+        "id": "gstring_167",
+        "text": "OUR LATEST SCANS SHOW"
+      },
+      {
+        "id": "gstring_168",
+        "text": "THAT THE ALIEN CRAFT IS"
+      },
+      {
+        "id": "gstring_169",
+        "text": "POWERING UP, APPARENTLY"
+      },
+      {
+        "id": "gstring_170",
+        "text": "IN AN EFFORT TO LEAVE."
+      },
+      {
+        "id": "gstring_171",
+        "text": "THE BAD NEWS IS THAT THEY"
+      },
+      {
+        "id": "gstring_172",
+        "text": "SEEM TO HAVE LEFT A DEVICE"
+      },
+      {
+        "id": "gstring_173",
+        "text": "BEHIND, AND ALL EVIDENCE"
+      },
+      {
+        "id": "gstring_174",
+        "text": "SAYS ITS GOING TO BLOW A"
+      },
+      {
+        "id": "gstring_175",
+        "text": "BIG HOLE IN OUR FINE PLANET."
+      },
+      {
+        "id": "gstring_176",
+        "text": "A SQUAD IS TRYING TO DISMANTLE"
+      },
+      {
+        "id": "gstring_177",
+        "text": "IT RIGHT NOW, BUT NO LUCK SO"
+      },
+      {
+        "id": "gstring_178",
+        "text": "FAR, AND TIME IS RUNNING OUT."
+      },
+      {
+        "id": "gstring_180",
+        "text": "GET ABOARD THAT CRAFT NOW"
+      },
+      {
+        "id": "gstring_181",
+        "text": "BEFORE IT LEAVES, AND FIND"
+      },
+      {
+        "id": "gstring_182",
+        "text": "THE CONTROL ROOM.  BLAST"
+      },
+      {
+        "id": "gstring_183",
+        "text": "ANYTHING THAT LOOKS LIKE IT"
+      },
+      {
+        "id": "gstring_184",
+        "text": "MIGHT BE USED TO CONTROL"
+      },
+      {
+        "id": "gstring_185",
+        "text": "THE DEVICE BEFORE ITS TOO"
+      },
+      {
+        "id": "gstring_186",
+        "text": "LATE.  THIS IS THE BIG ONE"
+      },
+      {
+        "id": "gstring_187",
+        "text": "BUDDY, BEST OF LUCK -- FOR"
+      },
+      {
+        "id": "gstring_188",
+        "text": "ALL OF US..."
+      },
+      {
+        "id": "gstring_191",
+        "text": "CREDITS"
+      },
+      {
+        "id": "gstring_192",
+        "text": "Powerslave"
+      },
+      {
+        "id": "gstring_194",
+        "text": "Executive Producers"
+      },
+      {
+        "id": "gstring_196",
+        "text": "Brian McNeely"
+      },
+      {
+        "id": "gstring_197",
+        "text": "Paul Lange"
+      },
+      {
+        "id": "gstring_199",
+        "text": "Game Concept"
+      },
+      {
+        "id": "gstring_203",
+        "text": "Game Design"
+      },
+      {
+        "id": "gstring_207",
+        "text": "Additional Design"
+      },
+      {
+        "id": "gstring_209",
+        "text": "Paul Knutzen"
+      },
+      {
+        "id": "gstring_211",
+        "text": "John Van Deusen"
+      },
+      {
+        "id": "gstring_212",
+        "text": "Kurt Pfeifer"
+      },
+      {
+        "id": "gstring_213",
+        "text": "Dominick Meissner"
+      },
+      {
+        "id": "gstring_214",
+        "text": "Dane Emerson"
+      },
+      {
+        "id": "gstring_216",
+        "text": "Game Programming"
+      },
+      {
+        "id": "gstring_219",
+        "text": "John Yuill"
+      },
+      {
+        "id": "gstring_221",
+        "text": "Additional Programming"
+      },
+      {
+        "id": "gstring_223",
+        "text": "Paul Haugerud"
+      },
+      {
+        "id": "gstring_225",
+        "text": "Additional Technical Support"
+      },
+      {
+        "id": "gstring_229",
+        "text": "Jeff Blazier"
+      },
+      {
+        "id": "gstring_231",
+        "text": "Level Design"
+      },
+      {
+        "id": "gstring_235",
+        "text": "Additional Levels"
+      },
+      {
+        "id": "gstring_239",
+        "text": "Monsters and Weapons "
+      },
+      {
+        "id": "gstring_243",
+        "text": "Artists"
+      },
+      {
+        "id": "gstring_248",
+        "text": "Troy Jacobson"
+      },
+      {
+        "id": "gstring_249",
+        "text": "Kevin Chung"
+      },
+      {
+        "id": "gstring_250",
+        "text": "Eric Klokstad"
+      },
+      {
+        "id": "gstring_251",
+        "text": "Richard Nichols"
+      },
+      {
+        "id": "gstring_252",
+        "text": "Joe Kresoja"
+      },
+      {
+        "id": "gstring_253",
+        "text": "Jason Wiggin"
+      },
+      {
+        "id": "gstring_255",
+        "text": "Music and Sound Effects"
+      },
+      {
+        "id": "gstring_257",
+        "text": "Scott Branston"
+      },
+      {
+        "id": "gstring_259",
+        "text": "Product Testing"
+      },
+      {
+        "id": "gstring_262",
+        "text": "Tom Kristensen"
+      },
+      {
+        "id": "gstring_264",
+        "text": "Mark Coates"
+      },
+      {
+        "id": "gstring_266",
+        "text": "Instruction Manual"
+      },
+      {
+        "id": "gstring_270",
+        "text": "Playmates Interactive"
+      },
+      {
+        "id": "gstring_271",
+        "text": "Entertainment"
+      },
+      {
+        "id": "gstring_273",
+        "text": "Executive Producer"
+      },
+      {
+        "id": "gstring_275",
+        "text": "David Luehmann"
+      },
+      {
+        "id": "gstring_277",
+        "text": "Producer"
+      },
+      {
+        "id": "gstring_279",
+        "text": "Chris Archer"
+      },
+      {
+        "id": "gstring_281",
+        "text": "Associate Producer"
+      },
+      {
+        "id": "gstring_283",
+        "text": "Carlos Rodriguez"
+      },
+      {
+        "id": "gstring_285",
+        "text": "QA Manager"
+      },
+      {
+        "id": "gstring_287",
+        "text": "Rich Frey"
+      },
+      {
+        "id": "gstring_289",
+        "text": "Lead Tester"
+      },
+      {
+        "id": "gstring_291",
+        "text": "Leland Mah"
+      },
+      {
+        "id": "gstring_293",
+        "text": "Testers"
+      },
+      {
+        "id": "gstring_295",
+        "text": "Art Datangel"
+      },
+      {
+        "id": "gstring_296",
+        "text": "David Ontiveros"
+      },
+      {
+        "id": "gstring_297",
+        "text": "Lee Jones"
+      },
+      {
+        "id": "gstring_298",
+        "text": "David Arranaga"
+      },
+      {
+        "id": "gstring_299",
+        "text": "Andy Brown"
+      },
+      {
+        "id": "gstring_300",
+        "text": "James Martinez"
+      },
+      {
+        "id": "gstring_301",
+        "text": "Anthony Vasquez"
+      },
+      {
+        "id": "gstring_303",
+        "text": "Sales and Marketing"
+      },
+      {
+        "id": "gstring_305",
+        "text": "David Localio"
+      },
+      {
+        "id": "gstring_306",
+        "text": "Kelly Frey"
+      },
+      {
+        "id": "gstring_308",
+        "text": "Technical Support"
+      },
+      {
+        "id": "gstring_310",
+        "text": "Jose Zatarain"
+      },
+      {
+        "id": "gstring_312",
+        "text": "PR"
+      },
+      {
+        "id": "gstring_314",
+        "text": "Ron Antonette"
+      },
+      {
+        "id": "gstring_315",
+        "text": "Nicole Rosenberg"
+      },
+      {
+        "id": "gstring_316",
+        "text": "Karen Trachtenberg"
+      },
+      {
+        "id": "gstring_318",
+        "text": "Special Thanks"
+      },
+      {
+        "id": "gstring_320",
+        "text": "Richard Sallis"
+      },
+      {
+        "id": "gstring_321",
+        "text": "Thomas Chan"
+      },
+      {
+        "id": "gstring_322",
+        "text": "Sue Lucchino"
+      },
+      {
+        "id": "gstring_323",
+        "text": "David L. Hoffman"
+      },
+      {
+        "id": "gstring_324",
+        "text": "Scott Herrington"
+      },
+      {
+        "id": "gstring_325",
+        "text": "Playmates Toys"
+      },
+      {
+        "id": "gstring_326",
+        "text": "XXCAL Testing Laboratories, Inc."
+      },
+      {
+        "id": "gstring_330",
+        "text": "Jacqui Lyons"
+      },
+      {
+        "id": "gstring_331",
+        "text": "Marjacq Micro, Ltd."
+      },
+      {
+        "id": "gstring_332",
+        "text": "Mike Brown"
+      },
+      {
+        "id": "gstring_333",
+        "text": "Ian Mathias"
+      },
+      {
+        "id": "gstring_334",
+        "text": "Cheryl Luschei"
+      },
+      {
+        "id": "gstring_335",
+        "text": "3D Realms"
+      },
+      {
+        "id": "gstring_336",
+        "text": "Kenneth Silverman"
+      },
+      {
+        "id": "gstring_337",
+        "text": "Greg Malone"
+      },
+      {
+        "id": "gstring_338",
+        "text": "Miles Design"
+      },
+      {
+        "id": "gstring_339",
+        "text": "REDMOND AM/PM MINI MART"
+      },
+      {
+        "id": "gstring_340",
+        "text": "7-11 Double Gulp"
+      },
+      {
+        "id": "gstring_342",
+        "text": "Thanks for playing"
+      },
+      {
+        "id": "gstring_344",
+        "text": "The end"
+      },
+      {
+        "id": "gstring_346",
+        "text": "Guess youre stuck here"
+      },
+      {
+        "id": "gstring_347",
+        "text": "until the song ends"
+      },
+      {
+        "id": "gstring_349",
+        "text": "Maybe this is a good"
+      },
+      {
+        "id": "gstring_350",
+        "text": "time to think about all"
+      },
+      {
+        "id": "gstring_351",
+        "text": "the things you can do"
+      },
+      {
+        "id": "gstring_352",
+        "text": "after the music is over."
+      },
+      {
+        "id": "gstring_354",
+        "text": "Or you could just stare"
+      },
+      {
+        "id": "gstring_355",
+        "text": "at this screen"
+      },
+      {
+        "id": "gstring_357",
+        "text": "and watch these messages"
+      },
+      {
+        "id": "gstring_358",
+        "text": "go by..."
+      },
+      {
+        "id": "gstring_360",
+        "text": "...and wonder just how long"
+      },
+      {
+        "id": "gstring_361",
+        "text": "we will drag this out..."
+      },
+      {
+        "id": "gstring_363",
+        "text": "and believe me, we can drag"
+      },
+      {
+        "id": "gstring_364",
+        "text": "it out for quite a while."
+      },
+      {
+        "id": "gstring_366",
+        "text": "should be over soon..."
+      },
+      {
+        "id": "gstring_368",
+        "text": "any moment now..."
+      },
+      {
+        "id": "gstring_372",
+        "text": "See ya"
+      },
+      {
+        "id": "gstring_375",
+        "text": "PASSWORDS"
+      },
+      {
+        "id": "gstring_376",
+        "text": "HOLLY"
+      },
+      {
+        "id": "gstring_377",
+        "text": "KIMBERLY"
+      },
+      {
+        "id": "gstring_378",
+        "text": "LOBOCOP"
+      },
+      {
+        "id": "gstring_379",
+        "text": "LOBODEITY"
+      },
+      {
+        "id": "gstring_380",
+        "text": "LOBOLITE"
+      },
+      {
+        "id": "gstring_381",
+        "text": "LOBOPICK"
+      },
+      {
+        "id": "gstring_382",
+        "text": "LOBOSLIP"
+      },
+      {
+        "id": "gstring_383",
+        "text": "LOBOSNAKE"
+      },
+      {
+        "id": "gstring_384",
+        "text": "LOBOSPHERE"
+      },
+      {
+        "id": "gstring_385",
+        "text": "LOBOSWAG"
+      },
+      {
+        "id": "gstring_386",
+        "text": "LOBOXY"
+      },
+      {
+        "id": "gstring_388",
+        "text": "PASSINFO"
+      },
+      {
+        "id": "gstring_390",
+        "text": "HI SWEETIE, I LOVE YOU"
+      },
+      {
+        "id": "gstring_393",
+        "text": "SNAKE CAM ENABLED"
+      },
+      {
+        "id": "gstring_394",
+        "text": "FLASHES TOGGLED"
+      },
+      {
+        "id": "gstring_395",
+        "text": "FULL MAP"
+      },
+      {
+        "id": "gstring_401",
+        "text": "EOF"
+      }
+    ],
+    "entries": [
+      "gstring_000",
+      "gstring_001",
+      "gstring_002",
+      "gstring_003",
+      "gstring_004",
+      "gstring_005",
+      "gstring_006",
+      "gstring_007",
+      "gstring_008",
+      "gstring_009",
+      "gstring_010",
+      "gstring_011",
+      "gstring_012",
+      "gstring_013",
+      "gstring_014",
+      "gstring_015",
+      "gstring_016",
+      "gstring_017",
+      "gstring_018",
+      "gstring_019",
+      "gstring_020",
+      "gstring_021",
+      "gstring_022",
+      "gstring_023",
+      "gstring_024",
+      "gstring_025",
+      "gstring_026",
+      "gstring_027",
+      "gstring_028",
+      "gstring_029",
+      "gstring_030",
+      "gstring_031",
+      "gstring_032",
+      "gstring_033",
+      "gstring_034",
+      "gstring_035",
+      "gstring_036",
+      "gstring_037",
+      "gstring_038",
+      "gstring_039",
+      "gstring_040",
+      "gstring_041",
+      "gstring_042",
+      "gstring_043",
+      "gstring_044",
+      "gstring_045",
+      "gstring_046",
+      "gstring_047",
+      "gstring_048",
+      "gstring_049",
+      "gstring_050",
+      "gstring_051",
+      "gstring_052",
+      "gstring_053",
+      "gstring_054",
+      "gstring_055",
+      "gstring_056",
+      "gstring_057",
+      "gstring_058",
+      "gstring_042",
+      "gstring_060",
+      "gstring_061",
+      "gstring_062",
+      "gstring_063",
+      "gstring_064",
+      "gstring_065",
+      "gstring_066",
+      "gstring_042",
+      "gstring_068",
+      "gstring_069",
+      "gstring_070",
+      "gstring_071",
+      "gstring_072",
+      "gstring_042",
+      "gstring_074",
+      "gstring_075",
+      "gstring_076",
+      "gstring_077",
+      "gstring_078",
+      "gstring_079",
+      "gstring_080",
+      "gstring_042",
+      "gstring_082",
+      "gstring_083",
+      "gstring_084",
+      "gstring_085",
+      "gstring_086",
+      "gstring_087",
+      "gstring_088",
+      "gstring_089",
+      "gstring_090",
+      "gstring_091",
+      "gstring_092",
+      "gstring_093",
+      "gstring_094",
+      "gstring_095",
+      "gstring_096",
+      "gstring_097",
+      "gstring_042",
+      "gstring_099",
+      "gstring_100",
+      "gstring_101",
+      "gstring_102",
+      "gstring_103",
+      "gstring_104",
+      "gstring_105",
+      "gstring_106",
+      "gstring_107",
+      "gstring_108",
+      "gstring_109",
+      "gstring_110",
+      "gstring_042",
+      "gstring_112",
+      "gstring_113",
+      "gstring_114",
+      "gstring_115",
+      "gstring_116",
+      "gstring_117",
+      "gstring_118",
+      "gstring_042",
+      "gstring_112",
+      "gstring_121",
+      "gstring_122",
+      "gstring_123",
+      "gstring_124",
+      "gstring_124",
+      "gstring_124",
+      "gstring_127",
+      "gstring_128",
+      "gstring_042",
+      "gstring_130",
+      "gstring_131",
+      "gstring_132",
+      "gstring_133",
+      "gstring_134",
+      "gstring_135",
+      "gstring_136",
+      "gstring_137",
+      "gstring_138",
+      "gstring_139",
+      "gstring_140",
+      "gstring_141",
+      "gstring_142",
+      "gstring_143",
+      "gstring_144",
+      "gstring_145",
+      "gstring_146",
+      "gstring_147",
+      "gstring_148",
+      "gstring_149",
+      "gstring_150",
+      "gstring_151",
+      "gstring_152",
+      "gstring_153",
+      "gstring_154",
+      "gstring_155",
+      "gstring_156",
+      "gstring_157",
+      "gstring_158",
+      "gstring_159",
+      "gstring_160",
+      "gstring_161",
+      "gstring_162",
+      "gstring_163",
+      "gstring_164",
+      "gstring_165",
+      "gstring_163",
+      "gstring_167",
+      "gstring_168",
+      "gstring_169",
+      "gstring_170",
+      "gstring_171",
+      "gstring_172",
+      "gstring_173",
+      "gstring_174",
+      "gstring_175",
+      "gstring_176",
+      "gstring_177",
+      "gstring_178",
+      "gstring_163",
+      "gstring_180",
+      "gstring_181",
+      "gstring_182",
+      "gstring_183",
+      "gstring_184",
+      "gstring_185",
+      "gstring_186",
+      "gstring_187",
+      "gstring_188",
+      "gstring_163",
+      "gstring_163",
+      "gstring_191",
+      "gstring_192",
+      "gstring_163",
+      "gstring_194",
+      "gstring_124",
+      "gstring_196",
+      "gstring_197",
+      "gstring_163",
+      "gstring_199",
+      "gstring_124",
+      "gstring_197",
+      "gstring_163",
+      "gstring_203",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_207",
+      "gstring_124",
+      "gstring_209",
+      "gstring_197",
+      "gstring_211",
+      "gstring_212",
+      "gstring_213",
+      "gstring_214",
+      "gstring_163",
+      "gstring_216",
+      "gstring_124",
+      "gstring_212",
+      "gstring_219",
+      "gstring_163",
+      "gstring_221",
+      "gstring_124",
+      "gstring_223",
+      "gstring_163",
+      "gstring_225",
+      "gstring_124",
+      "gstring_219",
+      "gstring_223",
+      "gstring_229",
+      "gstring_163",
+      "gstring_231",
+      "gstring_124",
+      "gstring_209",
+      "gstring_163",
+      "gstring_235",
+      "gstring_124",
+      "gstring_196",
+      "gstring_163",
+      "gstring_239",
+      "gstring_124",
+      "gstring_211",
+      "gstring_163",
+      "gstring_243",
+      "gstring_124",
+      "gstring_196",
+      "gstring_209",
+      "gstring_211",
+      "gstring_248",
+      "gstring_249",
+      "gstring_250",
+      "gstring_251",
+      "gstring_252",
+      "gstring_253",
+      "gstring_163",
+      "gstring_255",
+      "gstring_124",
+      "gstring_257",
+      "gstring_163",
+      "gstring_259",
+      "gstring_124",
+      "gstring_213",
+      "gstring_262",
+      "gstring_253",
+      "gstring_264",
+      "gstring_163",
+      "gstring_266",
+      "gstring_124",
+      "gstring_262",
+      "gstring_163",
+      "gstring_270",
+      "gstring_271",
+      "gstring_163",
+      "gstring_273",
+      "gstring_124",
+      "gstring_275",
+      "gstring_163",
+      "gstring_277",
+      "gstring_124",
+      "gstring_279",
+      "gstring_163",
+      "gstring_281",
+      "gstring_124",
+      "gstring_283",
+      "gstring_163",
+      "gstring_285",
+      "gstring_124",
+      "gstring_287",
+      "gstring_163",
+      "gstring_289",
+      "gstring_124",
+      "gstring_291",
+      "gstring_163",
+      "gstring_293",
+      "gstring_124",
+      "gstring_295",
+      "gstring_296",
+      "gstring_297",
+      "gstring_298",
+      "gstring_299",
+      "gstring_300",
+      "gstring_301",
+      "gstring_163",
+      "gstring_303",
+      "gstring_124",
+      "gstring_305",
+      "gstring_306",
+      "gstring_163",
+      "gstring_308",
+      "gstring_124",
+      "gstring_310",
+      "gstring_163",
+      "gstring_312",
+      "gstring_124",
+      "gstring_314",
+      "gstring_315",
+      "gstring_316",
+      "gstring_163",
+      "gstring_318",
+      "gstring_124",
+      "gstring_320",
+      "gstring_321",
+      "gstring_322",
+      "gstring_323",
+      "gstring_324",
+      "gstring_325",
+      "gstring_326",
+      "gstring_163",
+      "gstring_318",
+      "gstring_124",
+      "gstring_330",
+      "gstring_331",
+      "gstring_332",
+      "gstring_333",
+      "gstring_334",
+      "gstring_335",
+      "gstring_336",
+      "gstring_337",
+      "gstring_338",
+      "gstring_339",
+      "gstring_340",
+      "gstring_163",
+      "gstring_342",
+      "gstring_163",
+      "gstring_344",
+      "gstring_163",
+      "gstring_346",
+      "gstring_347",
+      "gstring_163",
+      "gstring_349",
+      "gstring_350",
+      "gstring_351",
+      "gstring_352",
+      "gstring_163",
+      "gstring_354",
+      "gstring_355",
+      "gstring_163",
+      "gstring_357",
+      "gstring_358",
+      "gstring_163",
+      "gstring_360",
+      "gstring_361",
+      "gstring_163",
+      "gstring_363",
+      "gstring_364",
+      "gstring_163",
+      "gstring_366",
+      "gstring_163",
+      "gstring_368",
+      "gstring_163",
+      "gstring_124",
+      "gstring_163",
+      "gstring_372",
+      "gstring_163",
+      "gstring_042",
+      "gstring_375",
+      "gstring_376",
+      "gstring_377",
+      "gstring_378",
+      "gstring_379",
+      "gstring_380",
+      "gstring_381",
+      "gstring_382",
+      "gstring_383",
+      "gstring_384",
+      "gstring_385",
+      "gstring_386",
+      "gstring_163",
+      "gstring_388",
+      "gstring_163",
+      "gstring_390",
+      "gstring_163",
+      "gstring_163",
+      "gstring_393",
+      "gstring_394",
+      "gstring_395",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_163",
+      "gstring_401",
+      "gstring_163"
+    ]
+  }
+}

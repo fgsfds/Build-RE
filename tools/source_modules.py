@@ -3,6 +3,7 @@ from hashlib import sha256
 from struct import pack
 
 from le import target_operand
+from text2_data import restored_text2
 from fixed_tables import packed_fixed_sine, packed_crc16
 from midi_pitch import packed_table
 from map_menu_data import packed_records
@@ -62,6 +63,10 @@ def module_data_ranges(span, code=None):
             site = relocation[0]
             width = 2 if relocation[1] == 2 else 4
             if site < end and site + width > start:
+                if kind == "text2_pool":
+                    raise ValueError("Relocation operand intersects complemented text")
+                if kind == "text2_pointers" and (site < start or site + width > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 3):
+                    raise ValueError("Text2 relocation must match a full object-3 pointer slot")
                 if kind in ("fixed_sine_table", "crc16_lookup"):
                     raise ValueError("Relocation operand intersects generated lookup data")
                 if kind == "realmode_serial_storage":
@@ -101,6 +106,17 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind in ("text2_pool", "text2_pointers"):
+            text = restored_text2(row.get("release"))
+            expected = text.pool[:text.text_size] if kind == "text2_pool" else text.pointers
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Text2 field differs from decoded strings and alias order")
+            if kind == "text2_pointers":
+                for relative in range(0, size, 4):
+                    target = int.from_bytes(expected[relative:relative + 4], "little")
+                    matches = [reloc for reloc in span["relocations"] if reloc[0] == start + relative]
+                    if not matches or any(reloc[1:5] != [7, 0, 3, target] for reloc in matches):
+                        raise ValueError("Text2 pointer needs its exact object-3 relocation")
         elif kind in ("fixed_sine_table", "crc16_lookup"):
             expected = packed_fixed_sine() if kind == "fixed_sine_table" else packed_crc16()
             if size != len(expected) or (code is not None and code[start:end] != expected):
@@ -246,8 +262,12 @@ def verify_module_relocations(code, span, image=None):
         for page, records in enumerate(image.fixup_pages):
             for kind, flags, offset, obj in records:
                 site = page * 4096 + offset
-                if kind == 7 and obj == 1 and any(left <= target_operand(image.payload, site) < right for left, right in zero_ranges):
-                    raise ValueError("Reference code pointer targets declared zero alignment")
+                if kind == 7 and obj == span.get("object", 1):
+                    target = target_operand(image.payload, site)
+                    if obj != 1:
+                        target += image.object_offset(obj)
+                    if any(left <= target < right for left, right in zero_ranges):
+                        raise ValueError("Reference code pointer targets declared zero alignment")
                 if start <= site < end:
                     width = 2 if kind == 2 else 4
                     operand = int.from_bytes(image.payload[site:site + width], "little")

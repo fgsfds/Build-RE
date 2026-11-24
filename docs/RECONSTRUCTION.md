@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 460,077 | 464,335 | 454,941 |
+| Symbolic source and generated tables | 467,429 | 470,923 | 462,261 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -46,6 +46,22 @@ and byte identity against the verified debug trailer. This removes the opaque
 demand-data dependency, but other debug fields still come from the reference.
 These are metadata bytes, so instruction-restoration percentages do not increase.
 See [demand format and provenance](WATCOM-DEMAND.md).
+
+The `text2.c` pool and `_gString` table now regenerate from decoded text in
+`tools/inputs/text2.json`. Each non-NUL ASCII byte is complemented with `0xff`,
+matching the restored main-loop decoder; NUL terminators remain unencoded.
+Physical string order and logical slot order are separate. The catalog retains
+296 / 260 / 296 string fields, including one empty string, and 403 / 345 / 403
+pointer slots with their original aliases. The pool includes only minimal
+four-byte zero alignment. The two ranges add 7,352 / 6,588 / 7,320 source bytes,
+with no instruction credit, and 403 / 345 / 403 checked LE descriptors.
+
+Other-object descriptor pages are object-relative for source-only verification.
+The full builder translates both the span origin and descriptor pages through
+the LE object page base. Cross-page operands retain both records. Alignment
+checks also resolve pointer targets within the correct object, including object 3.
+All generated text and pointer ranges have independent pinned hashes; no source
+catalog entry contains an opaque encoded payload or copied instruction bytes.
 
 Two additional object-3 tables now generate from formulas: `_MySinTable`
 (8,192 bytes) and `_crc16tab` (512 bytes). The sine rule is

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from object_sources import object_source_spans, physical_object_span
-from source_modules import module_data_ranges
+from source_modules import module_data_ranges, verify_module_relocations
 import restoration_coverage
 
 
@@ -59,6 +59,33 @@ class ObjectSources(unittest.TestCase):
         candidate["extra_object_sources"][0]["offset"] = 25
         with self.assertRaisesRegex(ValueError, "Overlapping"):
             object_source_spans(candidate)
+
+    def test_cross_page_fixups_translate_to_physical_pages_without_mutation(self):
+        code = b"\0\x34\x12\0\0\0"
+        span = dict(object=3, source="fixture.asm", offset=4094, size=6,
+                    relocations=[[1, 7, 16, 1, 0x1234, 0], [1, 7, 16, 1, 0x1234, 1]])
+        registration = dict(other_object_sizes={"3": 8192})
+        image = SimpleNamespace(objects=[(100,), (2240,), (8192,)],
+                                object_offset=lambda obj: 8192,
+                                payload=bytes(12286) + code,
+                                fixup_pages=((), (), ((7, 16, 4095, 1),), ((7, 16, -1, 1),)))
+        verify_module_relocations(code, span)
+        physical = physical_object_span(span, registration, image)
+        self.assertEqual([row[5] for row in physical["relocations"]], [2, 3])
+        self.assertEqual([row[5] for row in span["relocations"]], [0, 1])
+        verify_module_relocations(code, physical, image)
+
+    def test_data_pointer_cannot_target_object_three_zero_alignment(self):
+        code = b"\xc3\0\0"
+        span = dict(object=3, source="fixture.asm", offset=4097, size=3, relocations=[],
+                    data_ranges=[dict(offset=1, size=2, kind="zero_alignment", boundary=4)])
+        image = SimpleNamespace(payload=b"\2\0\0\0" + bytes(4093) + code,
+                                object_offset=lambda obj: 4096,
+                                fixup_pages=(((7, 0, 0, 3),),))
+        with self.assertRaisesRegex(ValueError, "pointer targets declared zero alignment"):
+            verify_module_relocations(code, span, image)
+        image.fixup_pages = (((7, 0, 0, 1),),)
+        verify_module_relocations(code, span, image)
 
     def test_zero_storage_and_named_offset_exports(self):
         code = bytes(2224) + pack("<8H", 158, 160, 162, 163, 1191, 1193, 1195, 1196)

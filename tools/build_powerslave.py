@@ -11,6 +11,7 @@ import zlib
 
 from angle_table import nasm_source
 from fixed_tables import sine_nasm_source
+from text2_data import nasm_source as text2_nasm_source
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le import encode_loader, read_image
@@ -60,6 +61,10 @@ def assemble(nasm, scratch, filename, **bindings):
         includes = ["-I", str(scratch.resolve()) + os.sep]
     if filename == "fixed_sine_table.asm":
         (scratch / "fixed_sine.generated.inc").write_text(sine_nasm_source(), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename in ("text2_pool.asm", "text2_pointers.asm"):
+        part = "pool" if filename == "text2_pool.asm" else "pointers"
+        (scratch / ("text2_" + part + ".generated.inc")).write_text(text2_nasm_source(bindings["TEXT_VARIANT"], part), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     defines = [f"-D{name}={value}" for name, value in bindings.items()]
     subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],

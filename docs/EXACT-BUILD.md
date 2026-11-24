@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 460,077 unique production bytes for US retail, 464,335 for EU
-retail, and 454,941 for
+This assembles 467,429 unique production bytes for US retail, 470,923 for EU
+retail, and 462,261 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -58,6 +58,10 @@ credit. Other-object coverage is reported separately from the primary code objec
 `other_object_stored_sizes` separately bounds the initialized payload extent;
 other-object coverage uses this stored size rather than virtual BSS. Generated
 `fixed_sine_table` and `crc16_lookup` ranges are immutable data with no fixups.
+Other-object descriptor pages are object-relative; physical mapping translates
+them along with the span origin before comparison against LE records.
+`text2_pool` and `text2_pointers` validate complemented decoded text and its
+object-3 string-pointer slots, including alias order and exact relocation fields.
 New descriptors store `[relative_operand_site, kind, flags, target_object,
 target_offset, record_page]`. Cross-page operands retain both page records;
 older five-field descriptors remain accepted for existing callers.
