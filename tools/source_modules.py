@@ -61,6 +61,8 @@ def module_data_ranges(span, code=None):
             site = relocation[0]
             width = 2 if relocation[1] == 2 else 4
             if site < end and site + width > start:
+                if kind == "debugger_signature":
+                    raise ValueError("Relocation operand intersects debugger signature")
                 if kind in ("watcom_startup_notice", "watcom_console_name", "watcom_saved_ds"):
                     raise ValueError("Relocation operand intersects startup data fields")
                 if kind == "watcom_begtext_anchor" and (site != start or relocation[1:5] != [7, 0, 1, 3]):
@@ -92,6 +94,9 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "debugger_signature":
+            if size != 6 or (code is not None and code[start:end] != b"WVIDEO"):
+                raise ValueError("Debugger signature must be the WVIDEO identifier")
         elif kind == "watcom_begtext_anchor":
             matching = [reloc for reloc in span["relocations"] if reloc[0] == start]
             if size != 4 or len(matching) != 1 or matching[0][1:5] != [7, 0, 1, 3]:

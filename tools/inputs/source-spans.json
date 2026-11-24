@@ -28090,6 +28090,39 @@
           [15, 7, 0, 3, 44554, 46],
           [25, 7, 16, 3, 1271126, 46]
         ]
+      },
+      {
+        "source": "stack_selector.s",
+        "offset": 416614,
+        "size": 8,
+        "sha256": "289220d05176d814ea115b8a001f731b32e866b52ea63646c21858c269fa6355",
+        "bindings": {
+          "CODE_ORG": 416614,
+          "SAVED_STACK_SELECTOR": 52940
+        },
+        "relocations": [
+          [3, 7, 0, 3, 52940, 101]
+        ]
+      },
+      {
+        "source": "enterdb.s",
+        "offset": 439785,
+        "size": 38,
+        "sha256": "dd22a217919385e07e604a99a096248c59b9f90601dbe93e9d55b136502b513e",
+        "bindings": {
+          "CODE_ORG": 439785,
+          "WVIDEO_INSTALLED": 53356
+        },
+        "relocations": [
+          [2, 7, 0, 3, 53356, 107]
+        ],
+        "data_ranges": [
+          {
+            "offset": 20,
+            "size": 6,
+            "kind": "debugger_signature"
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -56391,6 +56424,39 @@
           "__log87_err_": 445140
         },
         "relocations": []
+      },
+      {
+        "source": "stack_selector.s",
+        "offset": 417610,
+        "size": 8,
+        "sha256": "3f2f890adcb47e38626411367860c444b92f325d7429acb21cd39035885c2bc1",
+        "bindings": {
+          "CODE_ORG": 417610,
+          "SAVED_STACK_SELECTOR": 52500
+        },
+        "relocations": [
+          [3, 7, 0, 3, 52500, 101]
+        ]
+      },
+      {
+        "source": "enterdb.s",
+        "offset": 443167,
+        "size": 38,
+        "sha256": "b9105492ca37121af7fcae29347da228d9ed2826d5deb7bd6527714e897a3124",
+        "bindings": {
+          "CODE_ORG": 443167,
+          "WVIDEO_INSTALLED": 52924
+        },
+        "relocations": [
+          [2, 7, 0, 3, 52924, 108]
+        ],
+        "data_ranges": [
+          {
+            "offset": 20,
+            "size": 6,
+            "kind": "debugger_signature"
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -84127,6 +84193,39 @@
             "size": 1,
             "kind": "zero_alignment",
             "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "stack_selector.s",
+        "offset": 411478,
+        "size": 8,
+        "sha256": "5beca0dd0c212ad1b2016190749e2b0b1ffa0e5297655d41f2d69356d33ef79d",
+        "bindings": {
+          "CODE_ORG": 411478,
+          "SAVED_STACK_SELECTOR": 53432
+        },
+        "relocations": [
+          [3, 7, 0, 3, 53432, 100]
+        ]
+      },
+      {
+        "source": "enterdb.s",
+        "offset": 434649,
+        "size": 38,
+        "sha256": "08d7a7ecfa01c6928b6ba5428ceee40e8c542d977ef17c4f6977aefd5ea4a46f",
+        "bindings": {
+          "CODE_ORG": 434649,
+          "WVIDEO_INSTALLED": 53848
+        },
+        "relocations": [
+          [2, 7, 0, 3, 53848, 106]
+        ],
+        "data_ranges": [
+          {
+            "offset": 20,
+            "size": 6,
+            "kind": "debugger_signature"
           }
         ]
       }

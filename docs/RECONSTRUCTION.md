@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 449,049 | 453,307 | 443,913 |
+| Symbolic source and generated tables | 449,095 | 453,353 | 443,959 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 437,327 | 445,051 | 98.264% |
-| EU retail | 441,581 | 449,309 | 98.280% |
-| September 24 | 432,168 | 439,915 | 98.239% |
+| US retail | 437,367 | 445,051 | 98.273% |
+| EU retail | 441,621 | 449,309 | 98.289% |
+| September 24 | 432,208 | 439,915 | 98.248% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -62,6 +62,13 @@ existing math routines again.
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
 code/link alignment is 1,265 / 1,269 / 1,284 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The stack selector initializer and `__EnterWVIDEO_` now assemble from shared
+GNU sources: 46 bytes and two checked LE records per release. The initializer
+stores SS for the later stack-overflow selector check. The debugger routine
+preserves its INT3 protocol, stack arguments and branch around the six-byte
+`WVIDEO` identifier. That identifier is validated as data and excluded, leaving
+40 instruction bytes of new coverage per release.
 
 The remaining EU floating-point library contributions now assemble from symbolic
 GNU source: `chipd32`, `chipbug`, `leadzero`, `log387`, `log87e`, `math2err`,
