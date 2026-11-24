@@ -234,6 +234,24 @@ classification. This keeps the general ASCII text model unchanged. Tests
 assemble all nine fields, reject changed bytes, selectors, boolean bindings,
 extents and fixups, and run the model without originals, catalogs or sources.
 
+## Filename extensions
+
+`filename_extensions.s` restores the complete `.map`, `.xmi`, and `.voc`
+suffixes, each five bytes including its NUL. Their object-3 origins are
+0x296 / 0x29b / 0x10f0 in US, 0x29e / 0x2a3 / 0x10f8 in EU, and
+0x25a / 0x25f / 0x1037 in September.
+
+The original LoadLevel_ code appends the first two suffixes to its stack
+buffer; LoadSound_ appends the third. Each pointer has one original LE
+reference at its start. The original inline byte-copy loop tests each copied
+byte for NUL and branches back after advancing both pointers, establishing
+the complete five-byte extent. No interior targets or outgoing operands
+intersect these fields. Neighboring storage remains excluded.
+
+The source-only ASCII model pins both the field bodies and ordered origins.
+Its existing assembly, mutation and isolated-generation checks now cover
+these nine additional fields.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII

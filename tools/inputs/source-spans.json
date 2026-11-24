@@ -50253,6 +50253,69 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 662,
+        "size": 5,
+        "sha256": "c4ae7cc704827c37c396c1b0909e96475577f09760c575a94b7cd2e3453ecef6",
+        "bindings": {
+          "CODE_ORG": 662,
+          "FILENAME_EXTENSION_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 667,
+        "size": 5,
+        "sha256": "d1272f2c7432de8a2a63b8c489224920d7dffaa14f7cf39709195490ed537b76",
+        "bindings": {
+          "CODE_ORG": 667,
+          "FILENAME_EXTENSION_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 4336,
+        "size": 5,
+        "sha256": "c25efdc0f7e3ca7ed88e7fed5f629ea1210edbf6269303f8864799406c4096c1",
+        "bindings": {
+          "CODE_ORG": 4336,
+          "FILENAME_EXTENSION_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101752,6 +101815,69 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 670,
+        "size": 5,
+        "sha256": "c4ae7cc704827c37c396c1b0909e96475577f09760c575a94b7cd2e3453ecef6",
+        "bindings": {
+          "CODE_ORG": 670,
+          "FILENAME_EXTENSION_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 675,
+        "size": 5,
+        "sha256": "d1272f2c7432de8a2a63b8c489224920d7dffaa14f7cf39709195490ed537b76",
+        "bindings": {
+          "CODE_ORG": 675,
+          "FILENAME_EXTENSION_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 4344,
+        "size": 5,
+        "sha256": "c25efdc0f7e3ca7ed88e7fed5f629ea1210edbf6269303f8864799406c4096c1",
+        "bindings": {
+          "CODE_ORG": 4344,
+          "FILENAME_EXTENSION_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152418,6 +152544,69 @@
             "kind": "miles_debug_text_fields",
             "field": 2,
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 602,
+        "size": 5,
+        "sha256": "c4ae7cc704827c37c396c1b0909e96475577f09760c575a94b7cd2e3453ecef6",
+        "bindings": {
+          "CODE_ORG": 602,
+          "FILENAME_EXTENSION_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 607,
+        "size": 5,
+        "sha256": "d1272f2c7432de8a2a63b8c489224920d7dffaa14f7cf39709195490ed537b76",
+        "bindings": {
+          "CODE_ORG": 607,
+          "FILENAME_EXTENSION_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "filename_extensions.s",
+        "offset": 4151,
+        "size": 5,
+        "sha256": "c25efdc0f7e3ca7ed88e7fed5f629ea1210edbf6269303f8864799406c4096c1",
+        "bindings": {
+          "CODE_ORG": 4151,
+          "FILENAME_EXTENSION_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "filename_extension_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
           }
         ]
       }
