@@ -10,8 +10,8 @@ Adapted from the Fate-RE restoration workflow at the user's request.
   This supersedes the earlier instruction to start C on a separate branch.
 - Keep assembly restoration on `main` and push verified progress unsigned.
 - Use [exact restoration](.agents/skills/powerslave-exact-restoration/SKILL.md)
-  for acceptance, [coordination](.agents/skills/powerslave-restoration-coordination/SKILL.md)
-  for delegation, and [compiler research](.agents/skills/powerslave-compiler-research/SKILL.md)
+  for acceptance, [workflow](.agents/skills/powerslave-restoration-coordination/SKILL.md)
+  for validation and checkpoints, and [compiler research](.agents/skills/powerslave-compiler-research/SKILL.md)
   only for novel compiler/ABI questions.
 - Never substitute binary slices, incbin payloads, opaque byte arrays, or
   instruction bytes disguised as data for restored code. Reference executables
@@ -28,20 +28,20 @@ Adapted from the Fate-RE restoration workflow at the user's request.
 - Report source restoration and reference dependency separately. Use explicit
   denominators and measured inventories for percentages; behavior, matching
   prefixes, or a stale output hash do not earn exact restoration credit.
-- Keep probes and logs under ignored `work/`. Assign disjoint routines and
-  scratch paths. The integrator owns shared builds, bindings, inventories,
-  acceptance, commits, and pushes. Freeze source during verification.
-- Use [role profiles](docs/RESTORATION-AGENTS.md) for bounded useful work, usually
-  zero to two children, within host limits. Use fresh context and supported
-  model/effort settings. No worker quota or speculative research assignments.
+- Keep probes and logs under ignored `work/`. The primary assistant owns builds,
+  bindings, inventories, review, acceptance, commits and pushes. Freeze source
+  during verification.
+- Work without subagents, as the user requested. Custom agent profiles have
+  been removed. Do not spawn or resume subagents. Follow the
+  [restoration workflow](docs/RESTORATION-WORKFLOW.md).
 - Push focused progress regularly on the current restoration branch. Use
   `fgsfds <4870330+fgsfds@users.noreply.github.com>` and **unsigned commits**
   (`git -c commit.gpgsign=false commit`). Do not enable signing inherited from Fate.
-- Delegate exact-SHA CI monitoring after active-work pushes. Pending, skipped,
+- Monitor exact-SHA CI directly after active-work pushes. Pending, skipped,
   absent, or inaccessible checks are unverified. Fix failures and watch the
   correction SHA. Never post comments or dispatch/retry CI without authorization.
-- Stop restoration workers on explicit pause. Configuration alone does not
-  resume paused work. Run DOSBox windowless if needed; skip game smoke for this task.
+- Stop restoration on explicit pause. Configuration alone does not resume
+  paused work. Run DOSBox windowless if needed; skip game smoke for this task.
 - This checkout has no `restore.py`, pinned C compiler, or C registration suite.
   Do not invent those capabilities or reuse Fate's Watcom 10.5 pin. Establish
   PowerSlave-specific compiler evidence for historical layout questions; no C

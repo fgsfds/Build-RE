@@ -29,5 +29,6 @@ reference-assisted; do not label a matching output a self-contained build.
    intervals. Then pause the goal as the user requested. Keep assembly on `main`.
    Do not create a C-conversion branch or begin a C rewrite.
 
-Use the coordination skill for delegation and compiler-research for novel ABI
-questions. Parent owns production acceptance and unsigned progress pushes.
+Use the workflow skill for serialized validation and direct CI monitoring,
+and compiler-research for novel ABI questions. Work without subagents.
+The primary assistant owns acceptance and unsigned progress pushes.
