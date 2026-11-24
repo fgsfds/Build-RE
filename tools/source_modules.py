@@ -58,6 +58,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "radix_digits":
+                    raise ValueError("Relocation operand intersects immutable radix digits")
                 if kind == "emu387_data":
                     raise ValueError("Relocation operand intersects immutable emulator data")
                 if kind == "switch_values":
@@ -79,6 +81,11 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "radix_digits":
+            expected = ("".join(chr(i) for i in range(48,58)) +
+                        "".join(chr(i) for i in range(97,123)) + "\0").encode("ascii")
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Radix digit table differs from the lowercase base-36 alphabet")
         elif kind == "emu387_data":
             expected = layout_bytes(row.get("layout"))
             if size != len(expected) or (code is not None and code[start:end] != expected):

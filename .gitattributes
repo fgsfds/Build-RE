@@ -13,3 +13,7 @@
 /tools/inputs/gnu/licenses/** -text -whitespace
 
 /licenses/SYBASE-OPEN-WATCOM.txt -text -whitespace
+
+/tools/inputs/nasm-legacy/LICENSE -text -whitespace
+
+/tools/legacy-nasm-build/nasm-3.02-prefix-order.patch -text -whitespace

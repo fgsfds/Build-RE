@@ -10,6 +10,7 @@ import zlib
 
 from angle_table import nasm_source
 from gnu_assembly import assemble_gnu
+from legacy_nasm import select_legacy_nasm
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
@@ -45,6 +46,8 @@ def select_nasm(override=None):
 def assemble(nasm, scratch, filename, **bindings):
     if filename.endswith(".s"):
         return assemble_gnu(ROOT / "src" / filename, scratch, bindings)
+    if filename.endswith(".legacy.asm"):
+        nasm = select_legacy_nasm()
     dest = scratch / "span.bin"
     includes = []
     if filename == "angle_table.asm":

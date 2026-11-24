@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 437,437 | 438,786 | 432,235 |
+| Symbolic source and generated tables | 441,593 | 442,968 | 436,394 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 427,057 | 445,051 | 95.957% |
-| EU retail | 428,403 | 449,309 | 95.347% |
-| September 24 | 421,833 | 439,915 | 95.890% |
+| US retail | 431,139 | 445,051 | 96.874% |
+| EU retail | 432,511 | 449,309 | 96.261% |
+| September 24 | 425,918 | 439,915 | 96.818% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -62,6 +62,22 @@ existing math routines again.
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
 code/link alignment is 1,222 / 1,225 / 1,240 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The complete CD-audio module now assembles from `src/cdaudio*.legacy.asm`:
+3,881 / 3,906 / 3,884 instruction bytes with 185 / 186 / 185 checked LE records.
+The source-built [legacy-prefix NASM backend](LEGACY-NASM.md) retains the
+operand-size-before-GS order and the original repeat-prefix order. No original
+bytes, raw opcode directives or post-assembly patches are used. Ordinary source
+checks need only this repository and its pinned tools.
+
+The `itoa` and `ltoa` modules now include typed base-36 digit alphabets followed
+by their conversion routines. The two 37-byte strings are independently defined
+as decimal digits, lowercase letters and a terminator. Their `radix_digits`
+classification validates those fields, rejects relocation overlap and excludes
+all 74 bytes from instruction credit. Together the modules add 275 / 276 / 275
+assembled bytes and 201 / 202 / 201 instruction bytes, with two LE records per
+release. Debug metadata's code flag on the static alphabet is not treated as
+evidence that its characters are instructions.
 
 Floating formatting (`ftos`), `memmove`, runtime initialization (`inirt386`),
 and the executable part of `util_lib` add 2,257 / 2,299 / 2,257 assembled bytes.
@@ -247,9 +263,8 @@ where operand-size must precede a GS override. The following instruction uses
 CPU operation remains the original 16-bit partial-register load. Prefix order
 and the accumulator form have independent assembler regression fixtures.
 
-CD audio remains unregistered because operand-size/segment-prefix
-ordering with full word immediates does not yet match. These unresolved spans
-receive no restoration credit.
+CD audio uses the legacy-prefix NASM backend described above, which resolves
+its operand-size/segment-prefix order without instruction-byte patches.
 
 Module relocation descriptors now include the LE record's page index. A
 four-byte operand crossing a page boundary can have a record on both pages:
