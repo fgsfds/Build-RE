@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 401,534 | 402,886 | 396,510 |
+| Symbolic source and generated tables | 404,991 | 406,343 | 399,967 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 394,326 | 445,051 | 88.602% |
-| EU retail | 395,673 | 449,309 | 88.063% |
-| September 24 | 389,269 | 439,915 | 88.487% |
+| US retail | 397,643 | 445,051 | 89.348% |
+| EU retail | 398,990 | 449,309 | 88.801% |
+| September 24 | 392,586 | 439,915 | 89.241% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,17 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 1,588 / 1,588 / 1,604 bytes, and total
-code/link alignment is 1,012 / 1,017 / 1,029 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,152 / 1,157 / 1,169 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The original Build renderer assembly module is restored in `src/a.s`, shared
+across all releases. Its 3,457 bytes include 3,317 instruction bytes and 140
+bytes of separately classified inert alignment. The `mvlineasm4` computed jump
+selects fixed-stride drawing tails: all sixteen 32-byte entries are reconstructed
+as instructions with symbolic branches, and their unused NOPs earn no instruction
+credit. Original self-modifying instruction operands remain symbolic references
+to code locations; their placeholder immediates and setup routines are preserved.
+All 226 / 225 / 225 LE records match their release-specific operands and targets.
 
 The complete `lion`, `netnow`, and `trigdat` module ranges now assemble from
 symbolic source in all three releases (5,488 bytes and 297 LE records each).
