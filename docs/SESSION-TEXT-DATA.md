@@ -273,13 +273,41 @@ without binary input. Assembly and isolated-generation checks cover all ten
 fields; classification checks reject appended NULs, tails, changed origins,
 boolean selectors and bindings, incorrect release bindings and fixups.
 
+## Retained mono opening banner
+
+`mono_open_banner.s` emits the 25-byte initializer `Mono screen on the air!`
+followed by newline and NUL. It occurs at object-3 offsets 0x17f4 / 0x17fc /
+0x1868 in the three targets. Each retained copy lies in the original `mono.c`
+contribution and matches the complete initializer in the 0.90 beta. Its three
+following zero bytes remain excluded.
+
+The beta original is pinned by size 774,614, CRC32 934A9E23 and SHA-256
+bf0bdf29cf45c7c7f03342470c29c6a0a878e30edecacda8723cbc372b9d18da.
+Its `MonoOpen_` loads the banner at object-2 offset 0x12b4, pushes the pointer,
+calls `MonoOut_` and removes four argument bytes. The receiver saves six dword
+registers and sets EBP, so its format load from `[ebp+0x1c]` reads that exact
+incoming stack argument. It passes the format in EDX to vsprintf_, which
+forwards the cursor to __prtf_. The original literal loop reads each byte,
+advances the cursor and stops on NUL; this banner contains no conversion.
+Its checked output callback preserves the format cursor.
+
+That earlier valid consumer establishes the complete initializer, including
+newline and first NUL. The later copies have no incoming references or outgoing
+operands and are restored as retained data. Their code and calling conventions
+retain the historical behavior. The other excluded MonoOut formats still need
+their own evidence; this banner does not repair or validate those calls.
+
+The independent ASCII model pins all three bodies and origins. Existing tests
+now assemble 59 session/text spans and reject extra tails, altered fields,
+incorrect releases and fixups, including the retained banner copies.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII
 strings without originals, assembly files or ignored catalogs. Group body and
 ordered-origin hashes pin each release. Guards enforce exact source, bindings,
 release membership, selector, physical mapping and whole-span classification,
-with no outgoing fixups. Tests assemble all forty-seven session/text spans, reject
+with no outgoing fixups. Tests assemble all 59 session/text spans, reject
 changed extents and classifications, preserve EU/September-only membership,
 and run the models in isolation. Complete executable reconstruction still
 depends on the separately reported reference gaps. The Miles tests separately

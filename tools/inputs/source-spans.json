@@ -50379,6 +50379,25 @@
             "field": 2
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "mono_open_banner.s",
+        "offset": 6132,
+        "size": 25,
+        "sha256": "c2bc16f52b5000d6c4996fefe94adb7590298f0300fea05c7a71f70f6f13b95c",
+        "bindings": {
+          "CODE_ORG": 6132
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "mono_open_banner_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -102025,6 +102044,25 @@
             "field": 3
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "mono_open_banner.s",
+        "offset": 6140,
+        "size": 25,
+        "sha256": "c2bc16f52b5000d6c4996fefe94adb7590298f0300fea05c7a71f70f6f13b95c",
+        "bindings": {
+          "CODE_ORG": 6140
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "mono_open_banner_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152817,6 +152855,25 @@
             "kind": "command_literal_fields",
             "release": "powerslave-1996-09-24-modified",
             "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "mono_open_banner.s",
+        "offset": 6248,
+        "size": 25,
+        "sha256": "c2bc16f52b5000d6c4996fefe94adb7590298f0300fea05c7a71f70f6f13b95c",
+        "bindings": {
+          "CODE_ORG": 6248
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "mono_open_banner_fields",
+            "release": "powerslave-1996-09-24-modified"
           }
         ]
       }
