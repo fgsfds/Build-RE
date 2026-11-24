@@ -4,6 +4,7 @@ import json
 from build_powerslave import INPUTS, TARGETS
 from object_sources import object_source_spans
 from source_modules import BASE_INSTRUCTION_SOURCES, covered_source_spans, module_data_ranges
+from dos_stub_sources import STUB_SIZE, stub_source_spans
 
 
 def coverage():
@@ -59,6 +60,9 @@ def coverage():
                                named_static_field_bytes=prefixes,
                                code_alignment_bytes=alignment,
                                other_object_sources=objects,
+                               dos_stub_sources=dict(stored_bytes=STUB_SIZE,
+                                   source_bytes=sum(span["size"] for span in stub_source_spans()),
+                                   instruction_source_bytes=sum(span["instruction_bytes"] for span in stub_source_spans())),
                                self_contained_executable=False)
     return result
 

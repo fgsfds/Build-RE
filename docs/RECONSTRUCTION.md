@@ -4,10 +4,11 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 485,708 | 489,492 | 479,571 |
+| Game-object symbolic source and generated tables | 487,054 | 490,838 | 480,917 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
-| Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
+| Symbolic DOS-stub source (separate from game objects) | 774 | 774 | 774 |
+| Remaining raw DOS-stub input | 10,058 | 10,058 | 10,058 |
 | LE loader generated from typed layout and relocation catalogs | 175,024 | 176,048 | 172,464 |
 | Watcom debug trailer generated completely from typed catalogs | 129,127 | 130,426 | 128,334 |
 
@@ -74,8 +75,24 @@ preserving aliases and reusing 14 existing plain-text bytes. Published source
 declarations and named PC Set-1 key rules generate the fields. The two unknown
 bytes after Pause and 180 unknown inter-string bytes remain excluded.
 See [keyboard provenance and checks](KEYBOARD-DATA.md). Combined object-3
-coverage is now 38,431 / 53,423 (71.937%), 37,957 / 53,379 (71.108%), and
-37,430 / 53,915 (69.424%). Primary instruction coverage is unchanged.
+coverage is measured below alongside the latest accepted fields. Primary
+instruction coverage is unchanged.
+
+The Watcom character table now assembles from named ASCII classes: one EOF byte,
+256 flag bytes, and three bytes of minimal alignment, totaling 260 bytes per
+release. Player fields add 336 bytes and gun-record prefixes add 750, preserving
+the DOS field widths and strides while leaving 534 unproven record-tail bytes
+unregistered. Object-3 coverage is now 39,777 / 53,423 (74.457%),
+39,303 / 53,379 (73.630%), and 38,776 / 53,915 (71.921%). These additions are
+data only. See [character classes](CTYPE-DATA.md) and
+[player/weapon fields](PLAYER-GUN-DATA.md).
+
+The first DOS-stub source span restores 774 bytes and 362 instructions in the
+launcher and near runtime helpers. The source-only check assembles it without
+the raw stub; the full builder checks and replaces that span from source before
+building each executable. The remaining 10,058 stub bytes are raw input. This
+does not change primary-object instruction coverage or complete the independent
+assembly milestone. See [DOS-stub source and dependency checks](DOS-STUB-SOURCE.md).
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.

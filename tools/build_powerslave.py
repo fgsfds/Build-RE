@@ -15,6 +15,8 @@ from plain_text_data import nasm_source as plain_text_nasm_source
 from audio_random_data import nasm_source as audio_random_nasm_source
 from keyboard_data import nasm_source as keyboard_nasm_source
 from keyboard_names import nasm_source as keyboard_names_nasm_source
+from player_gun_data import nasm_source as player_gun_nasm_source
+from dos_stub_sources import LOAD_BASE, stub_source_spans, verify_stub_code, verify_stub_relocations
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le_metadata import restored_image, restored_layout
@@ -84,6 +86,10 @@ def assemble(nasm, scratch, filename, **bindings):
         (scratch / "keyboard_names.generated.inc").write_text(
             keyboard_names_nasm_source(bindings["TEXT_VARIANT"], bindings["KEY_NAME_PART"]), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "player_gun_data.asm":
+        (scratch / "player_gun_data.generated.inc").write_text(
+            player_gun_nasm_source(bindings["DATA_UNIT"], bindings["DATA_PART"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
     subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],
                    cwd=ROOT / "src", check=True)
     return dest.read_bytes()
@@ -97,6 +103,17 @@ def replace_span(payload, name, offset, size, generated):
         difference = next(i for i, pair in enumerate(zip(old, generated)) if pair[0] != pair[1])
         raise ValueError(f"{name}: first mismatch at span offset {difference:#x}")
     payload[offset:offset + size] = generated
+
+
+def restore_dos_stub(stub, nasm, scratch):
+    spans = stub_source_spans()
+    verify_stub_relocations(stub, spans)
+    restored = bytearray(stub)
+    for span in spans:
+        code = assemble(nasm, scratch, span["source"], **span["bindings"])
+        verify_stub_code(code, span)
+        replace_span(restored, span["source"], LOAD_BASE + span["load_offset"], span["size"], code)
+    return bytes(restored)
 
 
 def verify(blob, size, crc, sha, name):
@@ -205,12 +222,16 @@ def main():
 
     built = []
     with tempfile.TemporaryDirectory(prefix="ps-re-", dir=Path.cwd()) as temporary:
+        stub = restore_dos_stub(stub, nasm, Path(temporary))
+        if hashlib.sha256(stub).hexdigest() != STUB_SHA256:
+            raise ValueError("Source-restored DOS stub failed SHA-256 verification")
         for original_path, (release, name, size, crc, sha, seed, shared_return) in zip(originals, TARGETS):
             target = args.out / release / name
             if target.resolve() in originals:
                 raise ValueError(f"Output overlaps a historical reference: {target}")
             original = original_path.read_bytes()
             result, stats = rebuild(original, stub, nasm, Path(temporary), seed, shared_return, release, library)
+            stats["stub_source"] = sum(span["size"] for span in stub_source_spans())
             verify(result, size, crc, sha, f"{release}/{name}")
             if result != original:
                 raise ValueError(f"{release}/{name}: direct comparison failed")

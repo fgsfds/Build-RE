@@ -1,0 +1,11 @@
+[
+  {
+    "source": "dos_launcher.s",
+    "load_offset": 8,
+    "size": 774,
+    "sha256": "423026cb9a9c5c64c1842555663ea249f80fba1fb65be088f0b238065d59dea6",
+    "bindings": {"CODE_ORG": 8},
+    "mz_relocations": [],
+    "instruction_bytes": 774
+  }
+]

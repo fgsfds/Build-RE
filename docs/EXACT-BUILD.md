@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 485,708 unique production bytes for US retail, 489,492 for EU
-retail, and 479,571 for
+This assembles 487,054 unique game-object production bytes for US retail, 490,838 for EU
+retail, and 480,917 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -28,6 +28,11 @@ same command on pushes. This check needs only this repository. It also generates
 129,127 / 130,426 / 128,334-byte Watcom debug trailers. These are metadata, not
 instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
 [demand format](WATCOM-DEMAND.md).
+
+It separately assembles the shared 774-byte DOS launcher span from symbolic
+16-bit instructions. That check reads no raw stub. The full builder verifies
+and replaces the span in the bundled stub; the other 10,058 bytes remain a raw
+dependency. See [DOS-stub source](DOS-STUB-SOURCE.md).
 
 It also generates the complete 175,024 / 176,048 / 172,464-byte LE metadata
 intervals from typed layout and ordered relocation catalogs, without an original
@@ -92,6 +97,10 @@ the published source-backed table and sound index. See [Apogee pins](APOGEE-RAND
 Set-1 mapping rules. `keyboard_name_text` and `keyboard_name_pointers` validate
 key-name fields, aliases and exact pointer slots; reused text and unknown gaps
 are excluded from new coverage. See [keyboard data](KEYBOARD-DATA.md).
+`watcom_ctype_table` validates the semantic default-locale character flags.
+`player_gun_fields` validates named player/weapon fields with DOS widths,
+offsets and explicit holes for unproven record tails. See
+[character data](CTYPE-DATA.md) and [game fields](PLAYER-GUN-DATA.md).
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated
 `midi_pitch_table` data, `nullable_dispatch_targets` sparse pointer tables,

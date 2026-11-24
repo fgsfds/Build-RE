@@ -34964,6 +34964,720 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "ctype_table.asm",
+        "offset": 25424,
+        "size": 260,
+        "sha256": "aa7c475e5906c860179043f51f1a7ff5272a28ed3526889b098ed8bcfafa41ce",
+        "bindings": {
+          "CODE_ORG": 25424
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 257,
+            "kind": "watcom_ctype_table"
+          },
+          {
+            "offset": 257,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 26148,
+        "size": 336,
+        "sha256": "e7e2a4ccf32baa769c0cf592eab6a7ef89b7c05cb6b7191c7f5bc7c2455ab45a",
+        "bindings": {
+          "CODE_ORG": 26148,
+          "MODULE_ORG": 26148,
+          "DATA_UNIT": 0,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 336,
+            "kind": "player_gun_fields",
+            "unit": 0,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27132,
+        "size": 34,
+        "sha256": "4089d39de2179ed0f00ce8d1a8bf37dac490d6bd0b4db52b2c5e0780d80c3b66",
+        "bindings": {
+          "CODE_ORG": 27132,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27178,
+        "size": 20,
+        "sha256": "368cf456d7124f85fd8c31c286f37e5946b7af7e0f2f9b94b84f7a342781fa8a",
+        "bindings": {
+          "CODE_ORG": 27178,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27210,
+        "size": 20,
+        "sha256": "8de4667a4016d3495fb3cd272d1c3fa2a60836f972930e0c04d2484962192c0b",
+        "bindings": {
+          "CODE_ORG": 27210,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27242,
+        "size": 20,
+        "sha256": "a637d96b5b338ee4412e5d93f6f498ab791c9c664601ab0f847afd93833f90df",
+        "bindings": {
+          "CODE_ORG": 27242,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27274,
+        "size": 20,
+        "sha256": "e817d30d20c9b987d4896a16e56ee2cb2163f07082b75c8e3f5bf256107e3724",
+        "bindings": {
+          "CODE_ORG": 27274,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27306,
+        "size": 20,
+        "sha256": "8fa0176d32d2a084bf8e1e2df57c3eb496daf4ba5b9454159d4b0ead3dc92611",
+        "bindings": {
+          "CODE_ORG": 27306,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27338,
+        "size": 20,
+        "sha256": "d406b0ad3c7baca8b5bf7cd521d78458cbb43b56cb1dea8910bd1a1bb11a0a6a",
+        "bindings": {
+          "CODE_ORG": 27338,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27370,
+        "size": 20,
+        "sha256": "6100fb3bb641d2b82f37f5cb57f05cc4e2e46d6b052f3480fb855a61963ef4cb",
+        "bindings": {
+          "CODE_ORG": 27370,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27402,
+        "size": 20,
+        "sha256": "75da67d9d91baf2bd172cb21c87a9633c94925644244927301f3e77543afd0c7",
+        "bindings": {
+          "CODE_ORG": 27402,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27434,
+        "size": 20,
+        "sha256": "c13f5381a352e5c0e3e49e72310b44ee867c8178a3de27521da4fcfde21290ed",
+        "bindings": {
+          "CODE_ORG": 27434,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27466,
+        "size": 20,
+        "sha256": "726fb3dc3334c16e8a07f0d626abf59be0cdbc8f633370541ebf4f1d7cc3b11f",
+        "bindings": {
+          "CODE_ORG": 27466,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27498,
+        "size": 20,
+        "sha256": "122f33b2dc9780d189d4dffe5492e1b998935a891e7e6731b2eb17f4ff5b5aac",
+        "bindings": {
+          "CODE_ORG": 27498,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27530,
+        "size": 20,
+        "sha256": "49fb227f5eade500950689f1ebf6e655b5e414c4943afeff567c3d3775e0e3f8",
+        "bindings": {
+          "CODE_ORG": 27530,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27562,
+        "size": 20,
+        "sha256": "feb42d7a9ce3e85b7f90907aee8fae523f7e4ca336aad57422e1f49c343ed232",
+        "bindings": {
+          "CODE_ORG": 27562,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27594,
+        "size": 20,
+        "sha256": "9d7c6e4230c9daf4666274a5c9571e0dbff34f2421f562a890e0d63e18270252",
+        "bindings": {
+          "CODE_ORG": 27594,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27626,
+        "size": 20,
+        "sha256": "099ad4b9a59f621f5e51e49dbe2c7743d71f64c01b4f37c48d731633a4406437",
+        "bindings": {
+          "CODE_ORG": 27626,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27658,
+        "size": 20,
+        "sha256": "7296bf356223f41c8be91351eaa607602c77a57937b75f30301a937dd5c4ddb8",
+        "bindings": {
+          "CODE_ORG": 27658,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27690,
+        "size": 34,
+        "sha256": "a628b1c5289eded8e0137488d1ac0b449f79541ab1ba653f63b159de4f418f2b",
+        "bindings": {
+          "CODE_ORG": 27690,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27754,
+        "size": 34,
+        "sha256": "550932c0f1c183685b4a81da72e2946bccb6c7823d756d717b1466dd1553bf06",
+        "bindings": {
+          "CODE_ORG": 27754,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27818,
+        "size": 34,
+        "sha256": "134a44b3a0ded397dd917b4a3b1700ee317598b2dac2eb2f9493d36cefd37356",
+        "bindings": {
+          "CODE_ORG": 27818,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27882,
+        "size": 34,
+        "sha256": "1da08fdb8f420ecfb192068707a11e94ba80340cc90452d9ee19e02cd64f764f",
+        "bindings": {
+          "CODE_ORG": 27882,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27946,
+        "size": 34,
+        "sha256": "d63d198b8215bc4d17a8fe8971a7087235cbbea7336d6771052d6d1e2fa6c6fd",
+        "bindings": {
+          "CODE_ORG": 27946,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28010,
+        "size": 34,
+        "sha256": "f1628b4a43b4d76e1a91750f7fd528352d7f65592e5c7ecf1eec3ea1cf6c2148",
+        "bindings": {
+          "CODE_ORG": 28010,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28074,
+        "size": 34,
+        "sha256": "b2d4db409f8a1a8c61a285f0674473419a87c8b9529b7d67001fe39ae962fe16",
+        "bindings": {
+          "CODE_ORG": 28074,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28138,
+        "size": 34,
+        "sha256": "d34d3aab4ef72c0f55f1c7489c4de217b148811a5af681c3a0b068a213bf45b5",
+        "bindings": {
+          "CODE_ORG": 28138,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28202,
+        "size": 34,
+        "sha256": "1a77b0276ce4de16e9a48334718679c1aa78e17f8280ff94fe0920e6e1d1c2ee",
+        "bindings": {
+          "CODE_ORG": 28202,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28266,
+        "size": 34,
+        "sha256": "0fd7ceaac1aef2351b490b2185e4a07e576a8a78e8ce897e6c42f67f2e69291f",
+        "bindings": {
+          "CODE_ORG": 28266,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28330,
+        "size": 34,
+        "sha256": "cce928170dca8d46cd55a0c78213153bbb5986994a0927553be2bc9bfac5d650",
+        "bindings": {
+          "CODE_ORG": 28330,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28394,
+        "size": 22,
+        "sha256": "591ddc2b19e169e6d258d5734e80fd021ed917e0d86a6b3790b435563ef3d1ad",
+        "bindings": {
+          "CODE_ORG": 28394,
+          "MODULE_ORG": 27132,
+          "DATA_UNIT": 1,
+          "DATA_PART": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 28
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -70706,6 +71420,720 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "ctype_table.asm",
+        "offset": 25196,
+        "size": 260,
+        "sha256": "aa7c475e5906c860179043f51f1a7ff5272a28ed3526889b098ed8bcfafa41ce",
+        "bindings": {
+          "CODE_ORG": 25196
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 257,
+            "kind": "watcom_ctype_table"
+          },
+          {
+            "offset": 257,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 25948,
+        "size": 336,
+        "sha256": "e7e2a4ccf32baa769c0cf592eab6a7ef89b7c05cb6b7191c7f5bc7c2455ab45a",
+        "bindings": {
+          "CODE_ORG": 25948,
+          "MODULE_ORG": 25948,
+          "DATA_UNIT": 0,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 336,
+            "kind": "player_gun_fields",
+            "unit": 0,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 26932,
+        "size": 34,
+        "sha256": "4089d39de2179ed0f00ce8d1a8bf37dac490d6bd0b4db52b2c5e0780d80c3b66",
+        "bindings": {
+          "CODE_ORG": 26932,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 26978,
+        "size": 20,
+        "sha256": "368cf456d7124f85fd8c31c286f37e5946b7af7e0f2f9b94b84f7a342781fa8a",
+        "bindings": {
+          "CODE_ORG": 26978,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27010,
+        "size": 20,
+        "sha256": "8de4667a4016d3495fb3cd272d1c3fa2a60836f972930e0c04d2484962192c0b",
+        "bindings": {
+          "CODE_ORG": 27010,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27042,
+        "size": 20,
+        "sha256": "a637d96b5b338ee4412e5d93f6f498ab791c9c664601ab0f847afd93833f90df",
+        "bindings": {
+          "CODE_ORG": 27042,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27074,
+        "size": 20,
+        "sha256": "e817d30d20c9b987d4896a16e56ee2cb2163f07082b75c8e3f5bf256107e3724",
+        "bindings": {
+          "CODE_ORG": 27074,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27106,
+        "size": 20,
+        "sha256": "8fa0176d32d2a084bf8e1e2df57c3eb496daf4ba5b9454159d4b0ead3dc92611",
+        "bindings": {
+          "CODE_ORG": 27106,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27138,
+        "size": 20,
+        "sha256": "d406b0ad3c7baca8b5bf7cd521d78458cbb43b56cb1dea8910bd1a1bb11a0a6a",
+        "bindings": {
+          "CODE_ORG": 27138,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27170,
+        "size": 20,
+        "sha256": "6100fb3bb641d2b82f37f5cb57f05cc4e2e46d6b052f3480fb855a61963ef4cb",
+        "bindings": {
+          "CODE_ORG": 27170,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27202,
+        "size": 20,
+        "sha256": "75da67d9d91baf2bd172cb21c87a9633c94925644244927301f3e77543afd0c7",
+        "bindings": {
+          "CODE_ORG": 27202,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27234,
+        "size": 20,
+        "sha256": "c13f5381a352e5c0e3e49e72310b44ee867c8178a3de27521da4fcfde21290ed",
+        "bindings": {
+          "CODE_ORG": 27234,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27266,
+        "size": 20,
+        "sha256": "726fb3dc3334c16e8a07f0d626abf59be0cdbc8f633370541ebf4f1d7cc3b11f",
+        "bindings": {
+          "CODE_ORG": 27266,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27298,
+        "size": 20,
+        "sha256": "122f33b2dc9780d189d4dffe5492e1b998935a891e7e6731b2eb17f4ff5b5aac",
+        "bindings": {
+          "CODE_ORG": 27298,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27330,
+        "size": 20,
+        "sha256": "49fb227f5eade500950689f1ebf6e655b5e414c4943afeff567c3d3775e0e3f8",
+        "bindings": {
+          "CODE_ORG": 27330,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27362,
+        "size": 20,
+        "sha256": "feb42d7a9ce3e85b7f90907aee8fae523f7e4ca336aad57422e1f49c343ed232",
+        "bindings": {
+          "CODE_ORG": 27362,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27394,
+        "size": 20,
+        "sha256": "9d7c6e4230c9daf4666274a5c9571e0dbff34f2421f562a890e0d63e18270252",
+        "bindings": {
+          "CODE_ORG": 27394,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27426,
+        "size": 20,
+        "sha256": "099ad4b9a59f621f5e51e49dbe2c7743d71f64c01b4f37c48d731633a4406437",
+        "bindings": {
+          "CODE_ORG": 27426,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27458,
+        "size": 20,
+        "sha256": "7296bf356223f41c8be91351eaa607602c77a57937b75f30301a937dd5c4ddb8",
+        "bindings": {
+          "CODE_ORG": 27458,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27490,
+        "size": 34,
+        "sha256": "a628b1c5289eded8e0137488d1ac0b449f79541ab1ba653f63b159de4f418f2b",
+        "bindings": {
+          "CODE_ORG": 27490,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27554,
+        "size": 34,
+        "sha256": "550932c0f1c183685b4a81da72e2946bccb6c7823d756d717b1466dd1553bf06",
+        "bindings": {
+          "CODE_ORG": 27554,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27618,
+        "size": 34,
+        "sha256": "134a44b3a0ded397dd917b4a3b1700ee317598b2dac2eb2f9493d36cefd37356",
+        "bindings": {
+          "CODE_ORG": 27618,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27682,
+        "size": 34,
+        "sha256": "1da08fdb8f420ecfb192068707a11e94ba80340cc90452d9ee19e02cd64f764f",
+        "bindings": {
+          "CODE_ORG": 27682,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27746,
+        "size": 34,
+        "sha256": "d63d198b8215bc4d17a8fe8971a7087235cbbea7336d6771052d6d1e2fa6c6fd",
+        "bindings": {
+          "CODE_ORG": 27746,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27810,
+        "size": 34,
+        "sha256": "f1628b4a43b4d76e1a91750f7fd528352d7f65592e5c7ecf1eec3ea1cf6c2148",
+        "bindings": {
+          "CODE_ORG": 27810,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27874,
+        "size": 34,
+        "sha256": "b2d4db409f8a1a8c61a285f0674473419a87c8b9529b7d67001fe39ae962fe16",
+        "bindings": {
+          "CODE_ORG": 27874,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27938,
+        "size": 34,
+        "sha256": "d34d3aab4ef72c0f55f1c7489c4de217b148811a5af681c3a0b068a213bf45b5",
+        "bindings": {
+          "CODE_ORG": 27938,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28002,
+        "size": 34,
+        "sha256": "1a77b0276ce4de16e9a48334718679c1aa78e17f8280ff94fe0920e6e1d1c2ee",
+        "bindings": {
+          "CODE_ORG": 28002,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28066,
+        "size": 34,
+        "sha256": "0fd7ceaac1aef2351b490b2185e4a07e576a8a78e8ce897e6c42f67f2e69291f",
+        "bindings": {
+          "CODE_ORG": 28066,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28130,
+        "size": 34,
+        "sha256": "cce928170dca8d46cd55a0c78213153bbb5986994a0927553be2bc9bfac5d650",
+        "bindings": {
+          "CODE_ORG": 28130,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28194,
+        "size": 22,
+        "sha256": "591ddc2b19e169e6d258d5734e80fd021ed917e0d86a6b3790b435563ef3d1ad",
+        "bindings": {
+          "CODE_ORG": 28194,
+          "MODULE_ORG": 26932,
+          "DATA_UNIT": 1,
+          "DATA_PART": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 28
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -105449,6 +106877,720 @@
             "size": 424,
             "kind": "keyboard_name_pointers",
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "ctype_table.asm",
+        "offset": 26040,
+        "size": 260,
+        "sha256": "aa7c475e5906c860179043f51f1a7ff5272a28ed3526889b098ed8bcfafa41ce",
+        "bindings": {
+          "CODE_ORG": 26040
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 257,
+            "kind": "watcom_ctype_table"
+          },
+          {
+            "offset": 257,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 26700,
+        "size": 336,
+        "sha256": "e7e2a4ccf32baa769c0cf592eab6a7ef89b7c05cb6b7191c7f5bc7c2455ab45a",
+        "bindings": {
+          "CODE_ORG": 26700,
+          "MODULE_ORG": 26700,
+          "DATA_UNIT": 0,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 336,
+            "kind": "player_gun_fields",
+            "unit": 0,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27668,
+        "size": 34,
+        "sha256": "4089d39de2179ed0f00ce8d1a8bf37dac490d6bd0b4db52b2c5e0780d80c3b66",
+        "bindings": {
+          "CODE_ORG": 27668,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27714,
+        "size": 20,
+        "sha256": "368cf456d7124f85fd8c31c286f37e5946b7af7e0f2f9b94b84f7a342781fa8a",
+        "bindings": {
+          "CODE_ORG": 27714,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27746,
+        "size": 20,
+        "sha256": "8de4667a4016d3495fb3cd272d1c3fa2a60836f972930e0c04d2484962192c0b",
+        "bindings": {
+          "CODE_ORG": 27746,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27778,
+        "size": 20,
+        "sha256": "a637d96b5b338ee4412e5d93f6f498ab791c9c664601ab0f847afd93833f90df",
+        "bindings": {
+          "CODE_ORG": 27778,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27810,
+        "size": 20,
+        "sha256": "e817d30d20c9b987d4896a16e56ee2cb2163f07082b75c8e3f5bf256107e3724",
+        "bindings": {
+          "CODE_ORG": 27810,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27842,
+        "size": 20,
+        "sha256": "8fa0176d32d2a084bf8e1e2df57c3eb496daf4ba5b9454159d4b0ead3dc92611",
+        "bindings": {
+          "CODE_ORG": 27842,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27874,
+        "size": 20,
+        "sha256": "d406b0ad3c7baca8b5bf7cd521d78458cbb43b56cb1dea8910bd1a1bb11a0a6a",
+        "bindings": {
+          "CODE_ORG": 27874,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27906,
+        "size": 20,
+        "sha256": "6100fb3bb641d2b82f37f5cb57f05cc4e2e46d6b052f3480fb855a61963ef4cb",
+        "bindings": {
+          "CODE_ORG": 27906,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27938,
+        "size": 20,
+        "sha256": "75da67d9d91baf2bd172cb21c87a9633c94925644244927301f3e77543afd0c7",
+        "bindings": {
+          "CODE_ORG": 27938,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 27970,
+        "size": 20,
+        "sha256": "c13f5381a352e5c0e3e49e72310b44ee867c8178a3de27521da4fcfde21290ed",
+        "bindings": {
+          "CODE_ORG": 27970,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28002,
+        "size": 20,
+        "sha256": "726fb3dc3334c16e8a07f0d626abf59be0cdbc8f633370541ebf4f1d7cc3b11f",
+        "bindings": {
+          "CODE_ORG": 28002,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28034,
+        "size": 20,
+        "sha256": "122f33b2dc9780d189d4dffe5492e1b998935a891e7e6731b2eb17f4ff5b5aac",
+        "bindings": {
+          "CODE_ORG": 28034,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28066,
+        "size": 20,
+        "sha256": "49fb227f5eade500950689f1ebf6e655b5e414c4943afeff567c3d3775e0e3f8",
+        "bindings": {
+          "CODE_ORG": 28066,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28098,
+        "size": 20,
+        "sha256": "feb42d7a9ce3e85b7f90907aee8fae523f7e4ca336aad57422e1f49c343ed232",
+        "bindings": {
+          "CODE_ORG": 28098,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28130,
+        "size": 20,
+        "sha256": "9d7c6e4230c9daf4666274a5c9571e0dbff34f2421f562a890e0d63e18270252",
+        "bindings": {
+          "CODE_ORG": 28130,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28162,
+        "size": 20,
+        "sha256": "099ad4b9a59f621f5e51e49dbe2c7743d71f64c01b4f37c48d731633a4406437",
+        "bindings": {
+          "CODE_ORG": 28162,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28194,
+        "size": 20,
+        "sha256": "7296bf356223f41c8be91351eaa607602c77a57937b75f30301a937dd5c4ddb8",
+        "bindings": {
+          "CODE_ORG": 28194,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28226,
+        "size": 34,
+        "sha256": "a628b1c5289eded8e0137488d1ac0b449f79541ab1ba653f63b159de4f418f2b",
+        "bindings": {
+          "CODE_ORG": 28226,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28290,
+        "size": 34,
+        "sha256": "550932c0f1c183685b4a81da72e2946bccb6c7823d756d717b1466dd1553bf06",
+        "bindings": {
+          "CODE_ORG": 28290,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28354,
+        "size": 34,
+        "sha256": "134a44b3a0ded397dd917b4a3b1700ee317598b2dac2eb2f9493d36cefd37356",
+        "bindings": {
+          "CODE_ORG": 28354,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28418,
+        "size": 34,
+        "sha256": "1da08fdb8f420ecfb192068707a11e94ba80340cc90452d9ee19e02cd64f764f",
+        "bindings": {
+          "CODE_ORG": 28418,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28482,
+        "size": 34,
+        "sha256": "d63d198b8215bc4d17a8fe8971a7087235cbbea7336d6771052d6d1e2fa6c6fd",
+        "bindings": {
+          "CODE_ORG": 28482,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28546,
+        "size": 34,
+        "sha256": "f1628b4a43b4d76e1a91750f7fd528352d7f65592e5c7ecf1eec3ea1cf6c2148",
+        "bindings": {
+          "CODE_ORG": 28546,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28610,
+        "size": 34,
+        "sha256": "b2d4db409f8a1a8c61a285f0674473419a87c8b9529b7d67001fe39ae962fe16",
+        "bindings": {
+          "CODE_ORG": 28610,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28674,
+        "size": 34,
+        "sha256": "d34d3aab4ef72c0f55f1c7489c4de217b148811a5af681c3a0b068a213bf45b5",
+        "bindings": {
+          "CODE_ORG": 28674,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28738,
+        "size": 34,
+        "sha256": "1a77b0276ce4de16e9a48334718679c1aa78e17f8280ff94fe0920e6e1d1c2ee",
+        "bindings": {
+          "CODE_ORG": 28738,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28802,
+        "size": 34,
+        "sha256": "0fd7ceaac1aef2351b490b2185e4a07e576a8a78e8ce897e6c42f67f2e69291f",
+        "bindings": {
+          "CODE_ORG": 28802,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28866,
+        "size": 34,
+        "sha256": "cce928170dca8d46cd55a0c78213153bbb5986994a0927553be2bc9bfac5d650",
+        "bindings": {
+          "CODE_ORG": 28866,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_gun_data.asm",
+        "offset": 28930,
+        "size": 22,
+        "sha256": "591ddc2b19e169e6d258d5734e80fd021ed917e0d86a6b3790b435563ef3d1ad",
+        "bindings": {
+          "CODE_ORG": 28930,
+          "MODULE_ORG": 27668,
+          "DATA_UNIT": 1,
+          "DATA_PART": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "player_gun_fields",
+            "unit": 1,
+            "part": 28
           }
         ]
       }

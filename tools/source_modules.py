@@ -13,6 +13,8 @@ from runtime_initializers import records as runtime_records
 from audio_random_data import packed_data as audio_random_bytes
 from keyboard_data import packed_part as keyboard_bytes
 from keyboard_names import restored_names, selected_text
+from ctype_data import packed_table as ctype_bytes
+from player_gun_data import selected_group as player_gun_group
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -95,6 +97,10 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects keyboard fields")
                 if kind == "keyboard_name_text":
                     raise ValueError("Relocation operand intersects keyboard name text")
+                if kind == "watcom_ctype_table":
+                    raise ValueError("Relocation operand intersects character classification data")
+                if kind == "player_gun_fields":
+                    raise ValueError("Relocation operand intersects player/gun fields")
                 if kind == "text2_pointers" and (site < start or site + width > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 3):
                     raise ValueError("Text2 relocation must match a full object-3 pointer slot")
                 if kind in ("fixed_sine_table", "crc16_lookup"):
@@ -147,6 +153,18 @@ def module_data_ranges(span, code=None):
             expected = keyboard_bytes(row.get("part"))
             if size != len(expected) or (code is not None and code[start:end] != expected):
                 raise ValueError("Keyboard fields differ from published declarations and key semantics")
+        elif kind == "watcom_ctype_table":
+            expected = ctype_bytes()
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Character table differs from default-locale ASCII rules")
+        elif kind == "player_gun_fields":
+            bindings = span.get("bindings", {})
+            group = player_gun_group(row.get("unit"), row.get("part"))
+            expected = b"".join(field.body for field in group)
+            origin = span.get("object_relative_offset", span["offset"])
+            if (span.get("object") != 3 or origin + start != bindings.get("MODULE_ORG", -1) + group[0].offset or
+                    size != len(expected) or (code is not None and code[start:end] != expected)):
+                raise ValueError("Player/gun fields differ from typed initializer layout")
         elif kind in ("keyboard_name_text", "keyboard_name_pointers"):
             model = restored_names(row.get("release"))
             if kind == "keyboard_name_text":
