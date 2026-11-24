@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 448,102 | 449,711 | 442,903 |
+| Symbolic source and generated tables | 448,846 | 450,455 | 443,647 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 436,517 | 445,051 | 98.082% |
-| EU retail | 438,122 | 449,309 | 97.510% |
-| September 24 | 431,296 | 439,915 | 98.041% |
+| US retail | 437,124 | 445,051 | 98.219% |
+| EU retail | 438,729 | 449,309 | 97.645% |
+| September 24 | 431,903 | 439,915 | 98.179% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,19 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,245 / 1,249 / 1,263 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,265 / 1,269 / 1,283 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The Watcom startup and BEGTEXT contributions now assemble from two shared GNU
+sources: 744 bytes per release, including 607 instruction bytes, 117 named data
+bytes and 20 alignment bytes. Startup skips the runtime notice, the relocated
+BEGTEXT anchor and `con` string, initializes DOS extender state, and stores the
+selector read by `__GETDS`. The notice uses 1994 for US/September and 1995 for EU.
+All 31 LE records, including the code-section saved-selector reference, are
+verified independently. Data fields are validated separately and earn no
+instruction credit. The [pinned Open Watcom source](https://github.com/open-watcom/open-watcom-v2/blob/ea9d6d3f47b163555dc12174dd367316c18a168b/bld/clib/startup/a/cstrt386.asm)
+provides layout context; the retail instructions and prefix order are preserved.
+Its notices and dated modification notes accompany both sources.
 
 Five further contributions now assemble from symbolic source: `iomode`,
 `dosinite`, `strncat`, the IPX library's monochrome output, and the MACT library's

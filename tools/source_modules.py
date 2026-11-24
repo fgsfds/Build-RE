@@ -60,6 +60,10 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind in ("watcom_startup_notice", "watcom_console_name", "watcom_saved_ds"):
+                    raise ValueError("Relocation operand intersects startup data fields")
+                if kind == "watcom_begtext_anchor" and (site != start or relocation[1:5] != [7, 0, 1, 3]):
+                    raise ValueError("Startup anchor requires its relocated BEGTEXT pointer")
                 if kind == "bigint_powers":
                     raise ValueError("Relocation operand intersects immutable BigInt powers")
                 if kind == "map_menu_data":
@@ -87,6 +91,23 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "watcom_begtext_anchor":
+            matching = [reloc for reloc in span["relocations"] if reloc[0] == start]
+            if size != 4 or len(matching) != 1 or matching[0][1:5] != [7, 0, 1, 3]:
+                raise ValueError("Startup anchor requires its relocated BEGTEXT pointer")
+            if code is not None and code[start:end] != pack("<I", 3):
+                raise ValueError("Startup anchor differs from BEGTEXT offset")
+        elif kind in ("watcom_startup_notice", "watcom_console_name", "watcom_saved_ds"):
+            if kind == "watcom_startup_notice":
+                year = span.get("bindings", {}).get("WATCOM_COPYRIGHT_LAST_YEAR")
+                if year not in (1994, 1995):
+                    raise ValueError("Unsupported Watcom startup copyright year")
+                expected = ("WATCOM C/C++32 Run-Time system. (c) Copyright by "
+                            f"WATCOM International Corp. 1988-{year}. All rights reserved.").encode("ascii")
+            else:
+                expected = b"con\0" if kind == "watcom_console_name" else pack("<H", 0)
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Startup data differs from its named fields")
         elif kind == "bigint_powers":
             values = (0, *(10 ** exponent for exponent in range(20)), (1 << 64) - 1)
             expected = b"".join(pack("<II", value >> 32, value & 0xffffffff) for value in values)
