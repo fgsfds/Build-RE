@@ -67,13 +67,30 @@ after its frame setup and never forwards the initial EAX. Those 157 bytes
 remain unproved by these calls. Two CONST tail bytes and six unused global
 bytes also remain excluded. No string credit is inferred from appearance.
 
+## Serpent-camera title
+
+`status_camera_title.s` adds the complete 22-byte ASCIIZ title
+`S E R P E N T   C A M` in all three releases. Its Object 3 origins are
+0x3a84 / 0x3898 / 0x3cb0. Each has one incoming kind-7, flags-0 LE operand
+and no outgoing fixups. The common original field hash is
+`3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46`.
+
+The original DrawStatus_ checks `_nSnakeCam` and enters the camera path for
+a nonnegative value. It pushes color 255, loads the title address into EBX,
+preserves EBX across the join and calls the debug-named printext_. The renderer
+saves EBX, starts its character index at zero and reads one byte at a time
+until the first NUL. Its separate color stack argument is removed by RET 4.
+This original consumer path establishes the whole text field. No published
+source declaration is incorporated. The two following zero bytes in each
+status.c CONST contribution remain excluded; their declaration is unproved.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII
 strings without originals, assembly files or ignored catalogs. Group body and
 ordered-origin hashes pin each release. Guards enforce exact source, bindings,
 release membership, selector, physical mapping and whole-span classification,
-with no outgoing fixups. Tests assemble all sixteen original spans, reject
+with no outgoing fixups. Tests assemble all nineteen original spans, reject
 changed extents and classifications, preserve EU/September-only membership,
 and run the models in isolation. Complete executable reconstruction still
 depends on the separately reported reference gaps.

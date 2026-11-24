@@ -10,14 +10,16 @@ TEXTS = {'eu_cd_driver_text_fields': ('No MSCDEX driver installed!\n',),
                                      'drastically mismatched move numbers from '
                                      'node %d (mine=%d  theirs=%d)\n',
                                      'UpdateInputs(): Got an ACK from node %d '
-                                     'for old move %d\n')}
+                                     'for old move %d\n'),
+ 'status_camera_title_fields': ('S E R P E N T   C A M',)}
 SOURCES = {'anonymous_session_fields': ('anonymous_session_fields.s',
                               'ANONYMOUS_SESSION_GROUP',
                               'group'),
  'eu_cd_driver_text_fields': ('eu_cd_driver_text.s', None, None),
  'september_input_constant_fields': ('september_input_constants.s',
                                      'SEPTEMBER_INPUT_CONSTANT_FIELD',
-                                     'field')}
+                                     'field'),
+ 'status_camera_title_fields': ('status_camera_title.s', None, None)}
 ORIGINS = {'anonymous_session_fields': {'exhumed-eu-retail': {0: 25810,
                                                     1: 25830,
                                                     2: 44108,
@@ -37,7 +39,10 @@ ORIGINS = {'anonymous_session_fields': {'exhumed-eu-retail': {0: 25810,
                                      'powerslave-1996-09-24-modified': {0: 4443,
                                                                         1: 4484,
                                                                         2: 4555},
-                                     'powerslave-us-retail': {}}}
+                                     'powerslave-us-retail': {}},
+ 'status_camera_title_fields': {'exhumed-eu-retail': {0: 14488},
+                                'powerslave-1996-09-24-modified': {0: 15536},
+                                'powerslave-us-retail': {0: 14980}}}
 PINS = {'anonymous_session_fields': {'exhumed-eu-retail': (4,
                                                     13,
                                                     '1d24889312120e0e0eaa637d3b6f642c7d6f6d7ac671e2fb58145c065bc42954',
@@ -73,7 +78,19 @@ PINS = {'anonymous_session_fields': {'exhumed-eu-retail': (4,
                                      'powerslave-us-retail': (0,
                                                               0,
                                                               'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-                                                              'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')}}
+                                                              'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')},
+ 'status_camera_title_fields': {'exhumed-eu-retail': (1,
+                                                      22,
+                                                      '3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46',
+                                                      'c7e331ffac583108c48a261c18041026be6040976186b53e17ea508ee2573824'),
+                                'powerslave-1996-09-24-modified': (1,
+                                                                   22,
+                                                                   '3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46',
+                                                                   '5e688c84839e43dc08b987c0242086d52a959bae9f089d2ed8e720d689184f32'),
+                                'powerslave-us-retail': (1,
+                                                         22,
+                                                         '3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46',
+                                                         '807c0eb6310032be9723ca9ef7c276cecd3b8f231fea3867db957fa447306b47')}}
 SOURCE_KINDS = {source:kind for kind,(source,macro,key) in SOURCES.items()}
 
 

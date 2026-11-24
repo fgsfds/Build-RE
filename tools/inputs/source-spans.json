@@ -50045,6 +50045,25 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "status_camera_title.s",
+        "offset": 14980,
+        "size": 22,
+        "sha256": "3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46",
+        "bindings": {
+          "CODE_ORG": 14980
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "status_camera_title_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101336,6 +101355,25 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "status_camera_title.s",
+        "offset": 14488,
+        "size": 22,
+        "sha256": "3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46",
+        "bindings": {
+          "CODE_ORG": 14488
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "status_camera_title_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -151591,6 +151629,25 @@
             "size": 32,
             "kind": "control_diagnostic_fields",
             "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "status_camera_title.s",
+        "offset": 15536,
+        "size": 22,
+        "sha256": "3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46",
+        "bindings": {
+          "CODE_ORG": 15536
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "status_camera_title_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]
