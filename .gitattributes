@@ -21,3 +21,4 @@
 /licenses/GPL-2.0.txt -text -whitespace
 
 /tools/inputs/apogee-random/* -text -whitespace
+/tools/inputs/apogee-keyboard/* -text -whitespace

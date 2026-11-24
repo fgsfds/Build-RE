@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 484,480 unique production bytes for US retail, 488,264 for EU
-retail, and 478,343 for
+This assembles 485,708 unique production bytes for US retail, 489,492 for EU
+retail, and 479,571 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -88,6 +88,10 @@ dispatch slots retain their full-width checks. See [runtime data](RUNTIME-DATA.m
 `watcom_init_records`, `chipd32_constants`, `terminal_dispatch_targets`, and
 `game_prng_state` validate the typed runtime fields. `apogee_random_data` verifies
 the published source-backed table and sound index. See [Apogee pins](APOGEE-RANDOM.md).
+`keyboard_fields` validates the source-backed keyboard declarations and named
+Set-1 mapping rules. `keyboard_name_text` and `keyboard_name_pointers` validate
+key-name fields, aliases and exact pointer slots; reused text and unknown gaps
+are excluded from new coverage. See [keyboard data](KEYBOARD-DATA.md).
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated
 `midi_pitch_table` data, `nullable_dispatch_targets` sparse pointer tables,

@@ -1,0 +1,645 @@
+{
+  "format_version": 1,
+  "names": [
+    {
+      "id": "scan_name_00",
+      "text": "N/A",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_01",
+      "text": "Escape",
+      "plain_text": true
+    },
+    {
+      "id": "scan_name_02",
+      "text": "1",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_03",
+      "text": "2",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_04",
+      "text": "3",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_05",
+      "text": "4",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_06",
+      "text": "5",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_07",
+      "text": "6",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_08",
+      "text": "7",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_09",
+      "text": "8",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0a",
+      "text": "9",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0b",
+      "text": "0",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0c",
+      "text": "-",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0d",
+      "text": "=",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0e",
+      "text": "BakSpc",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_0f",
+      "text": "Tab",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_10",
+      "text": "Q",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_11",
+      "text": "W",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_12",
+      "text": "E",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_13",
+      "text": "R",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_14",
+      "text": "T",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_15",
+      "text": "Y",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_16",
+      "text": "U",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_17",
+      "text": "I",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_18",
+      "text": "O",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_19",
+      "text": "P",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1a",
+      "text": "[",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1b",
+      "text": "]",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1c",
+      "text": "Enter",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1d",
+      "text": "LCtrl",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1e",
+      "text": "A",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_1f",
+      "text": "S",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_20",
+      "text": "D",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_21",
+      "text": "F",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_22",
+      "text": "G",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_23",
+      "text": "H",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_24",
+      "text": "J",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_25",
+      "text": "K",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_26",
+      "text": "L",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_27",
+      "text": ";",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_28",
+      "text": "'",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_29",
+      "text": "`",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2a",
+      "text": "LShift",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2b",
+      "text": "\\",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2c",
+      "text": "Z",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2d",
+      "text": "X",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2e",
+      "text": "C",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_2f",
+      "text": "V",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_30",
+      "text": "B",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_31",
+      "text": "N",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_32",
+      "text": "M",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_33",
+      "text": ",",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_34",
+      "text": ".",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_35",
+      "text": "/",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_36",
+      "text": "RShift",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_37",
+      "text": "Kpad*",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_38",
+      "text": "LAlt",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_39",
+      "text": "Space",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3a",
+      "text": "CapLck",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3b",
+      "text": "F1",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3c",
+      "text": "F2",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3d",
+      "text": "F3",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3e",
+      "text": "F4",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_3f",
+      "text": "F5",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_40",
+      "text": "F6",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_41",
+      "text": "F7",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_42",
+      "text": "F8",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_43",
+      "text": "F9",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_44",
+      "text": "F10",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_45",
+      "text": "NumLck",
+      "plain_text": true
+    },
+    {
+      "id": "scan_name_46",
+      "text": "ScrLck",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_47",
+      "text": "KPad7",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_48",
+      "text": "KPad8",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_49",
+      "text": "Kpad9",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4a",
+      "text": "Kpad-",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4b",
+      "text": "Kpad4",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4c",
+      "text": "KPad5",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4d",
+      "text": "KPad6",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4e",
+      "text": "Kpad+",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_4f",
+      "text": "Kpad1",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_50",
+      "text": "Kpad2",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_51",
+      "text": "Kpad3",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_52",
+      "text": "Kpad0",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_53",
+      "text": "Kpad.",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_57",
+      "text": "F11",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_58",
+      "text": "F12",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_59",
+      "text": "Pause",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5a",
+      "text": "Up",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5b",
+      "text": "Down",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5c",
+      "text": "Left",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5d",
+      "text": "Right",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5e",
+      "text": "Insert",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_5f",
+      "text": "Delete",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_61",
+      "text": "Home",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_62",
+      "text": "End",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_63",
+      "text": "PgUp",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_64",
+      "text": "PgDn",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_65",
+      "text": "RAlt",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_66",
+      "text": "RCtrl",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_67",
+      "text": "Kpad/",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_68",
+      "text": "KpdEnt",
+      "plain_text": false
+    },
+    {
+      "id": "scan_name_69",
+      "text": "PrtScn",
+      "plain_text": false
+    }
+  ],
+  "slots": [
+    "scan_name_00",
+    "scan_name_01",
+    "scan_name_02",
+    "scan_name_03",
+    "scan_name_04",
+    "scan_name_05",
+    "scan_name_06",
+    "scan_name_07",
+    "scan_name_08",
+    "scan_name_09",
+    "scan_name_0a",
+    "scan_name_0b",
+    "scan_name_0c",
+    "scan_name_0d",
+    "scan_name_0e",
+    "scan_name_0f",
+    "scan_name_10",
+    "scan_name_11",
+    "scan_name_12",
+    "scan_name_13",
+    "scan_name_14",
+    "scan_name_15",
+    "scan_name_16",
+    "scan_name_17",
+    "scan_name_18",
+    "scan_name_19",
+    "scan_name_1a",
+    "scan_name_1b",
+    "scan_name_1c",
+    "scan_name_1d",
+    "scan_name_1e",
+    "scan_name_1f",
+    "scan_name_20",
+    "scan_name_21",
+    "scan_name_22",
+    "scan_name_23",
+    "scan_name_24",
+    "scan_name_25",
+    "scan_name_26",
+    "scan_name_27",
+    "scan_name_28",
+    "scan_name_29",
+    "scan_name_2a",
+    "scan_name_2b",
+    "scan_name_2c",
+    "scan_name_2d",
+    "scan_name_2e",
+    "scan_name_2f",
+    "scan_name_30",
+    "scan_name_31",
+    "scan_name_32",
+    "scan_name_33",
+    "scan_name_34",
+    "scan_name_35",
+    "scan_name_36",
+    "scan_name_37",
+    "scan_name_38",
+    "scan_name_39",
+    "scan_name_3a",
+    "scan_name_3b",
+    "scan_name_3c",
+    "scan_name_3d",
+    "scan_name_3e",
+    "scan_name_3f",
+    "scan_name_40",
+    "scan_name_41",
+    "scan_name_42",
+    "scan_name_43",
+    "scan_name_44",
+    "scan_name_45",
+    "scan_name_46",
+    "scan_name_47",
+    "scan_name_48",
+    "scan_name_49",
+    "scan_name_4a",
+    "scan_name_4b",
+    "scan_name_4c",
+    "scan_name_4d",
+    "scan_name_4e",
+    "scan_name_4f",
+    "scan_name_50",
+    "scan_name_51",
+    "scan_name_52",
+    "scan_name_53",
+    "scan_name_00",
+    "scan_name_00",
+    "scan_name_00",
+    "scan_name_57",
+    "scan_name_58",
+    "scan_name_59",
+    "scan_name_5a",
+    "scan_name_5b",
+    "scan_name_5c",
+    "scan_name_5d",
+    "scan_name_5e",
+    "scan_name_5f",
+    "scan_name_00",
+    "scan_name_61",
+    "scan_name_62",
+    "scan_name_63",
+    "scan_name_64",
+    "scan_name_65",
+    "scan_name_66",
+    "scan_name_67",
+    "scan_name_68",
+    "scan_name_69"
+  ],
+  "startup": {
+    "id": "keyboard_startup_message",
+    "text": "KB_Startup: Keyboard Started\n",
+    "plain_text": false
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "text_base": 18272,
+      "text_end": 18868,
+      "bank_offset": 47552
+    },
+    "exhumed-eu-retail": {
+      "text_base": 17780,
+      "text_end": 18376,
+      "bank_offset": 47112
+    },
+    "powerslave-1996-09-24-modified": {
+      "text_base": 18828,
+      "text_end": 19424,
+      "bank_offset": 48044
+    }
+  }
+}

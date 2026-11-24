@@ -11,6 +11,8 @@ from map_menu_data import packed_records
 from emu387_data import layout_bytes
 from runtime_initializers import records as runtime_records
 from audio_random_data import packed_data as audio_random_bytes
+from keyboard_data import packed_part as keyboard_bytes
+from keyboard_names import restored_names, selected_text
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -89,6 +91,10 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects Apogee random fields")
                 if kind == "game_prng_state":
                     raise ValueError("Relocation operand intersects game PRNG state")
+                if kind == "keyboard_fields":
+                    raise ValueError("Relocation operand intersects keyboard fields")
+                if kind == "keyboard_name_text":
+                    raise ValueError("Relocation operand intersects keyboard name text")
                 if kind == "text2_pointers" and (site < start or site + width > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 3):
                     raise ValueError("Text2 relocation must match a full object-3 pointer slot")
                 if kind in ("fixed_sine_table", "crc16_lookup"):
@@ -137,6 +143,30 @@ def module_data_ranges(span, code=None):
             expected = pack("<3I", 0, 0x11111111, 0x01010101)
             if size != len(expected) or (code is not None and code[start:end] != expected):
                 raise ValueError("Game PRNG state differs from its three named initializers")
+        elif kind == "keyboard_fields":
+            expected = keyboard_bytes(row.get("part"))
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Keyboard fields differ from published declarations and key semantics")
+        elif kind in ("keyboard_name_text", "keyboard_name_pointers"):
+            model = restored_names(row.get("release"))
+            if kind == "keyboard_name_text":
+                group = selected_text(model, row.get("part"))
+                expected, origin = b"".join(field.body for field in group), group[0].offset
+            else:
+                expected, origin = model.bank, model.bank_offset
+                allowed = {start + site: [7, 0, 3, int.from_bytes(expected[site:site + 4], "little")]
+                           for site in range(0, len(expected), 4)}
+                present = set()
+                for reloc in span["relocations"]:
+                    if start <= reloc[0] < end:
+                        if reloc[0] not in allowed or reloc[1:5] != allowed[reloc[0]]:
+                            raise ValueError("Keyboard name slot needs its exact object-3 pointer")
+                        present.add(reloc[0])
+                if present != set(allowed):
+                    raise ValueError("Keyboard name pointer slot is missing")
+            if (span.get("object") != 3 or span.get("object_relative_offset", span["offset"]) + start != origin or
+                    size != len(expected) or (code is not None and code[start:end] != expected)):
+                raise ValueError("Keyboard name data differs from text layout and alias order")
         elif kind == "watcom_init_records":
             expected, pointers = runtime_records(span.get("bindings", {}))
             origin = span.get("object_relative_offset", span["offset"])

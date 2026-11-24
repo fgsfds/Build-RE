@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 484,480 | 488,264 | 478,343 |
+| Symbolic source and generated tables | 485,708 | 489,492 | 479,571 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -64,9 +64,18 @@ The 2,048-byte MACT random table comes from Apogee's published GPL source
 declaration, not a binary extraction. Its named zero-initialized sound cursor
 adds four bytes. Source pins, original notices and independent output hashes
 are preserved; following unexplained zeros remain outside the source spans.
-See [Apogee provenance](APOGEE-RANDOM.md). Combined object-3 coverage is now
-37,203 / 53,423 (69.639%), 36,729 / 53,379 (68.808%), and 36,202 / 53,915
-(67.146%). These contributions add no instruction credit.
+See [Apogee provenance](APOGEE-RANDOM.md). These contributions add no
+instruction credit.
+
+Keyboard declarations add 402 data/alignment bytes per target: startup state,
+Pause, a null far ISR pointer, two character maps and an extended-key map.
+The 106-slot key-name bank and 97 new text groups add another 826 bytes,
+preserving aliases and reusing 14 existing plain-text bytes. Published source
+declarations and named PC Set-1 key rules generate the fields. The two unknown
+bytes after Pause and 180 unknown inter-string bytes remain excluded.
+See [keyboard provenance and checks](KEYBOARD-DATA.md). Combined object-3
+coverage is now 38,431 / 53,423 (71.937%), 37,957 / 53,379 (71.108%), and
+37,430 / 53,915 (69.424%). Primary instruction coverage is unchanged.
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.

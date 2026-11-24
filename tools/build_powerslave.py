@@ -13,6 +13,8 @@ from fixed_tables import sine_nasm_source
 from text2_data import nasm_source as text2_nasm_source
 from plain_text_data import nasm_source as plain_text_nasm_source
 from audio_random_data import nasm_source as audio_random_nasm_source
+from keyboard_data import nasm_source as keyboard_nasm_source
+from keyboard_names import nasm_source as keyboard_names_nasm_source
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le_metadata import restored_image, restored_layout
@@ -74,6 +76,13 @@ def assemble(nasm, scratch, filename, **bindings):
         includes = ["-I", str(scratch.resolve()) + os.sep]
     if filename == "mact_random_data.asm":
         (scratch / "mact_random_data.generated.inc").write_text(audio_random_nasm_source(), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "keyboard_data.asm":
+        (scratch / "keyboard_data.generated.inc").write_text(keyboard_nasm_source(bindings["KEYBOARD_PART"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "keyboard_names.asm":
+        (scratch / "keyboard_names.generated.inc").write_text(
+            keyboard_names_nasm_source(bindings["TEXT_VARIANT"], bindings["KEY_NAME_PART"]), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],
                    cwd=ROOT / "src", check=True)
