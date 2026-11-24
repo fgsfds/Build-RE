@@ -29,10 +29,13 @@ same command on pushes. This check needs only this repository. It also generates
 instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
 [demand format](WATCOM-DEMAND.md).
 
-It separately assembles the shared 774-byte DOS launcher span from symbolic
-16-bit instructions. That check reads no raw stub. The full builder verifies
-and replaces the span in the bundled stub; the other 10,058 bytes remain a raw
-dependency. See [DOS-stub source](DOS-STUB-SOURCE.md).
+It separately assembles 9,750 shared DOS load-image bytes and generates the
+96-byte MZ header from named fields and source relocation sites. That check
+reads no raw stub. The full builder verifies and replaces this source output
+in the bundled stub; the other 986 bytes remain a raw dependency. The stub
+sources contain 9,368 instruction bytes and 382 typed data/alignment bytes, reported
+separately from primary-object instruction coverage. See
+[DOS-stub source](DOS-STUB-SOURCE.md).
 
 It also generates the complete 175,024 / 176,048 / 172,464-byte LE metadata
 intervals from typed layout and ordered relocation catalogs, without an original

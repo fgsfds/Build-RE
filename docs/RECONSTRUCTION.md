@@ -7,8 +7,8 @@
 | Game-object symbolic source and generated tables | 487,054 | 490,838 | 480,917 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
-| Symbolic DOS-stub source (separate from game objects) | 774 | 774 | 774 |
-| Remaining raw DOS-stub input | 10,058 | 10,058 | 10,058 |
+| DOS-stub source including generated MZ header (separate from game objects) | 9,846 | 9,846 | 9,846 |
+| Remaining raw DOS-stub input | 986 | 986 | 986 |
 | LE loader generated from typed layout and relocation catalogs | 175,024 | 176,048 | 172,464 |
 | Watcom debug trailer generated completely from typed catalogs | 129,127 | 130,426 | 128,334 |
 
@@ -87,12 +87,17 @@ unregistered. Object-3 coverage is now 39,777 / 53,423 (74.457%),
 data only. See [character classes](CTYPE-DATA.md) and
 [player/weapon fields](PLAYER-GUN-DATA.md).
 
-The first DOS-stub source span restores 774 bytes and 362 instructions in the
-launcher and near runtime helpers. The source-only check assembles it without
-the raw stub; the full builder checks and replaces that span from source before
-building each executable. The remaining 10,058 stub bytes are raw input. This
-does not change primary-object instruction coverage or complete the independent
-assembly milestone. See [DOS-stub source and dependency checks](DOS-STUB-SOURCE.md).
+DOS-stub sources now restore 9,750 load-image bytes in the launcher, startup,
+string/stdio and allocation support, EXEC templates, interrupt bank and init/fini
+traversal. They contain 9,368 instruction bytes and 382 typed data/alignment
+bytes. All six MZ operands come from the startup source;
+a separate serializer generates the 96-byte MZ header and ordered fixup records.
+The source-only check uses no raw stub. The full builder compares and replaces
+the header and accepted spans before building each executable. The remaining
+986 stub bytes are raw input, including the unparsed two bytes after the far
+init/fini adapters. Primary-object instruction coverage is unchanged, and the
+independent assembly milestone remains incomplete. See
+[DOS-stub source and dependency checks](DOS-STUB-SOURCE.md).
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.

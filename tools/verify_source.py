@@ -11,7 +11,7 @@ from watcom_debug import encode_debug
 from le_metadata import restored_layout, STUB_SIZE
 from object_sources import object_source_spans
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
-from dos_stub_sources import stub_source_spans, verify_stub_code
+from dos_stub_sources import restored_mz_header, stub_source_spans, verify_stub_code
 
 
 def main():
@@ -59,12 +59,13 @@ def main():
             trailer = encode_debug(restored_debug(release))
             loader = restored_layout(release).loader(bytes(STUB_SIZE))
             print(f"{release}: verified {total:,} assembled bytes, {len(loader) - STUB_SIZE:,} generated LE bytes and {len(trailer):,} generated debug bytes")
-        stub_total = 0
-        for span in stub_source_spans():
+        stub_spans = stub_source_spans()
+        stub_total = len(restored_mz_header(stub_spans))
+        for span in stub_spans:
             code = assemble(nasm, scratch, span["source"], **span["bindings"])
             verify_stub_code(code, span)
             stub_total += len(code)
-        print(f"Shared DOS stub: verified {stub_total:,} assembled bytes without reading the raw stub")
+        print(f"Shared DOS stub: verified {stub_total:,} source bytes (including generated MZ header) without reading the raw stub")
 
 
 if __name__ == "__main__":

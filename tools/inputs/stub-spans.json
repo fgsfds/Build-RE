@@ -4,8 +4,131 @@
     "load_offset": 8,
     "size": 774,
     "sha256": "423026cb9a9c5c64c1842555663ea249f80fba1fb65be088f0b238065d59dea6",
-    "bindings": {"CODE_ORG": 8},
+    "bindings": {
+      "CODE_ORG": 8
+    },
     "mz_relocations": [],
-    "instruction_bytes": 774
+    "instruction_bytes": 774,
+    "data_ranges": []
+  },
+  {
+    "source": "dos_startup.s",
+    "load_offset": 782,
+    "size": 1709,
+    "sha256": "4caecc8a824eb07474963040adc31614f89947cc12ef59bc17e3d365e7f1c9bb",
+    "bindings": {
+      "CODE_ORG": 782
+    },
+    "instruction_bytes": 1506,
+    "mz_relocations": [
+      [
+        208,
+        0,
+        610
+      ],
+      [
+        348,
+        0,
+        610
+      ],
+      [
+        466,
+        0,
+        610
+      ],
+      [
+        543,
+        0,
+        610
+      ],
+      [
+        579,
+        0,
+        0
+      ],
+      [
+        624,
+        0,
+        610
+      ]
+    ],
+    "data_ranges": [
+      {
+        "offset": 3,
+        "size": 144,
+        "kind": "watcom_copyright"
+      },
+      {
+        "offset": 147,
+        "size": 33,
+        "kind": "null_assignment_message"
+      },
+      {
+        "offset": 180,
+        "size": 20,
+        "kind": "not_enough_memory_message"
+      },
+      {
+        "offset": 200,
+        "size": 4,
+        "kind": "console_device_name"
+      },
+      {
+        "offset": 204,
+        "size": 2,
+        "kind": "begtext_pointer"
+      }
+    ]
+  },
+  {
+    "source": "dos_runtime.s",
+    "load_offset": 2493,
+    "size": 7267,
+    "sha256": "1d8b5c335672a22134b76c3ff6083a7f6483cefdac2b4870f18c4de99db7ca03",
+    "bindings": {
+      "CODE_ORG": 2493
+    },
+    "mz_relocations": [],
+    "instruction_bytes": 7088,
+    "data_ranges": [
+      {
+        "offset": 2918,
+        "size": 1,
+        "kind": "zero_alignment",
+        "boundary": 2
+      },
+      {
+        "offset": 2958,
+        "size": 18,
+        "kind": "stack_overflow_message"
+      },
+      {
+        "offset": 4501,
+        "size": 75,
+        "kind": "exec_error_messages"
+      },
+      {
+        "offset": 4595,
+        "size": 8,
+        "kind": "exec_transfer_record"
+      },
+      {
+        "offset": 4653,
+        "size": 75,
+        "kind": "exec_error_messages"
+      },
+      {
+        "offset": 6258,
+        "size": 1,
+        "kind": "zero_alignment",
+        "boundary": 2
+      },
+      {
+        "offset": 7266,
+        "size": 1,
+        "kind": "zero_alignment",
+        "boundary": 16
+      }
+    ]
   }
 ]
