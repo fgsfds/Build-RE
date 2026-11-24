@@ -16,7 +16,7 @@ from audio_random_data import nasm_source as audio_random_nasm_source
 from keyboard_data import nasm_source as keyboard_nasm_source
 from keyboard_names import nasm_source as keyboard_names_nasm_source
 from player_gun_data import nasm_source as player_gun_nasm_source
-from dos_stub_sources import LOAD_BASE, restored_mz_header, stub_source_bytes, stub_source_spans, verify_stub_code, verify_stub_relocations
+from dos_stub_sources import LOAD_BASE, LOAD_SIZE, restored_le_padding, restored_mz_header, stub_source_bytes, stub_source_spans, verify_stub_code, verify_stub_relocations
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le_metadata import restored_image, restored_layout
@@ -111,6 +111,8 @@ def restore_dos_stub(stub, nasm, scratch):
     restored = bytearray(stub)
     header = restored_mz_header(spans)
     replace_span(restored, "source-defined MZ header", 0, LOAD_BASE, header)
+    padding = restored_le_padding()
+    replace_span(restored, "source-defined DOS-to-LE alignment", LOAD_BASE + LOAD_SIZE, len(padding), padding)
     for span in spans:
         code = assemble(nasm, scratch, span["source"], **span["bindings"])
         verify_stub_code(code, span)

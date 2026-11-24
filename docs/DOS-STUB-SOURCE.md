@@ -1,5 +1,13 @@
 # Symbolic DOS-stub source
 
+`src/dos_begtext.s` restores the first eight load bytes: INT3, a short jump
+back to the trap, four NOP instructions retaining the BEGTEXT marker at CS:3,
+and one zero byte of word alignment. The pinned Watcom `cstrt086.asm` declares
+this trap and marker. Startup stores a reference to the marker to keep the
+segment linked. The independently checked span SHA-256 is
+`1e8c03b3a7ba44220ba920d2bf347d76f3c4f45c2844e474f20072bfc6e6f966`.
+Source-family notices and license are linked from [DGROUP source](DOS-DGROUP.md).
+
 `src/dos_launcher.s` reconstructs the 774-byte DOS load-image range
 `[0x0008,0x030e)`, file offsets `[0x0068,0x036e)`. It contains 362 instructions
 for loader lookup, argument preparation, environment and path search, command-tail
@@ -86,11 +94,23 @@ with source output after exact comparisons. Empty assembly cannot inherit old
 bytes. The complete source-assisted stub remains identical to its original pin,
 `b852ae395b9ad04503fc907ad03fa28ea6a17bf5f6c2be045bf96f7177592699`.
 
-**9,846 stub bytes** receive source credit: 9,750 assembled load-image bytes and
-96 header bytes. The load-image sources contain 9,368 instruction bytes and
-382 data/alignment bytes. The remaining **986 bytes are still raw input**, so the
+Nine [DGROUP data modules](DOS-DGROUP.md) additionally restore 970 bytes through
+167 named fields, including paths, errno strings and pointers, FILE records,
+heap fields, DOS error indices, handle modes and XI/YI records. Their source
+contains no instructions or MZ operands. Four unresolved DGROUP bytes remain
+outside the accepted intervals.
+
+The two zero bytes after the stored DOS image are generated as minimal padding
+to the next 16-byte boundary, where the LE header starts. This generator derives
+the fill from the DOS length and checks its endpoint against the shared stub size.
+The full builder compares and replaces the fill, rejecting changed reference bytes.
+
+**10,826 stub bytes** receive source credit: 10,728 assembled load-image bytes,
+96 header bytes and two alignment bytes before LE. The load-image sources contain
+9,375 instruction bytes and 1,353 data/alignment bytes. The remaining
+**six bytes are still raw input**, so the
 complete stub and game build are not self-contained. The source catalog leaves
-the first eight load bytes, the two unparsed bytes at load `[0x09bb,0x09bd)`,
-the 974-byte DGROUP and two bytes before the LE header outside accepted spans.
+the two unparsed bytes at load `[0x09bb,0x09bd)` and four unresolved DGROUP
+bytes outside accepted spans.
 These figures are reported separately from the three game objects. No C
 conversion has begun.

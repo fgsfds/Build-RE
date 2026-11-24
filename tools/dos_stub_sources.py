@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from struct import pack, unpack_from
+from dos_dgroup_data import dgroup_data
 
 CATALOG = Path(__file__).resolve().parent / "inputs" / "stub-spans.json"
 STUB_SIZE, LOAD_BASE, LOAD_SIZE = 10832, 96, 10734
@@ -22,6 +23,7 @@ STUB_DATA = {
 
 
 def verify_stub_data(span, code=None):
+    named_data = STUB_DATA | dgroup_data(span)
     ranges = span["data_ranges"]
     if not isinstance(ranges, list):
         raise ValueError("Invalid DOS stub data ranges")
@@ -31,7 +33,7 @@ def verify_stub_data(span, code=None):
             raise ValueError("Unknown DOS stub data field")
         alignment = row.get("kind") == "zero_alignment"
         allowed = {"offset", "size", "kind"} | ({"boundary"} if alignment else set())
-        if set(row) != allowed or (not alignment and row["kind"] not in STUB_DATA):
+        if set(row) != allowed or (not alignment and row["kind"] not in named_data):
             raise ValueError("Unknown DOS stub data field")
         offset, size = row["offset"], row["size"]
         if alignment:
@@ -40,7 +42,7 @@ def verify_stub_data(span, code=None):
                 raise ValueError("DOS alignment must minimally reach its declared boundary")
             expected = bytes(size)
         else:
-            expected = STUB_DATA[row["kind"]]
+            expected = named_data[row["kind"]]
         if (type(offset) is not int or type(size) is not int or not end <= offset < offset + size <= span["size"] or
                 size != len(expected) or (code is not None and code[offset:offset + size] != expected)):
             raise ValueError("DOS stub data differs from its named fields")
@@ -118,7 +120,16 @@ def restored_mz_header(spans):
 
 
 def stub_source_bytes(spans):
-    return LOAD_BASE + sum(span["size"] for span in spans)
+    return LOAD_BASE + sum(span["size"] for span in spans) + len(restored_le_padding())
+
+
+def restored_le_padding():
+    """Zero-fill the gap from the DOS file end to the next 16-byte boundary."""
+    dos_end = LOAD_BASE + LOAD_SIZE
+    padding = bytes((-dos_end) % 16)
+    if dos_end + len(padding) != STUB_SIZE:
+        raise ValueError("DOS-to-LE alignment disagrees with the LE header position")
+    return padding
 
 
 def verify_stub_relocations(stub, spans):

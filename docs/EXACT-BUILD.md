@@ -29,11 +29,12 @@ same command on pushes. This check needs only this repository. It also generates
 instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
 [demand format](WATCOM-DEMAND.md).
 
-It separately assembles 9,750 shared DOS load-image bytes and generates the
-96-byte MZ header from named fields and source relocation sites. That check
+It separately assembles 10,728 shared DOS load-image bytes and generates the
+96-byte MZ header from named fields and source relocation sites, plus two bytes
+of DOS-to-LE alignment. That check
 reads no raw stub. The full builder verifies and replaces this source output
-in the bundled stub; the other 986 bytes remain a raw dependency. The stub
-sources contain 9,368 instruction bytes and 382 typed data/alignment bytes, reported
+in the bundled stub; the other six bytes remain a raw dependency. The load-image
+sources contain 9,375 instruction bytes and 1,353 typed data/alignment bytes, reported
 separately from primary-object instruction coverage. See
 [DOS-stub source](DOS-STUB-SOURCE.md).
 

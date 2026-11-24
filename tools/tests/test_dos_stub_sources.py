@@ -17,9 +17,19 @@ import dos_stub_sources as sources
 
 class DosStubSources(unittest.TestCase):
     def test_symbolic_stub_assembly_matches_independent_pins(self):
-        expected = {"dos_launcher.s": (774, "423026cb9a9c5c64c1842555663ea249f80fba1fb65be088f0b238065d59dea6", 774),
+        expected = {"dos_begtext.s": (8, "1e8c03b3a7ba44220ba920d2bf347d76f3c4f45c2844e474f20072bfc6e6f966", 7),
+                    "dos_launcher.s": (774, "423026cb9a9c5c64c1842555663ea249f80fba1fb65be088f0b238065d59dea6", 774),
                     "dos_startup.s": (1709, "4caecc8a824eb07474963040adc31614f89947cc12ef59bc17e3d365e7f1c9bb", 1506),
-                    "dos_runtime.s": (7267, "1d8b5c335672a22134b76c3ff6083a7f6483cefdac2b4870f18c4de99db7ca03", 7088)}
+                    "dos_runtime.s": (7267, "1d8b5c335672a22134b76c3ff6083a7f6483cefdac2b4870f18c4de99db7ca03", 7088),
+                    "dos_dgroup_strings.s": (450, "f4bb48df9061bcca60ad13ead1934c682ce2a90da5aff855f05aa69957b037b5", 0),
+                    "dos_dgroup_pointers.s": (42, "e539b69f3d7ee8e23b9dae1f175d96aa16f2fbcc807a389ee8e7d0c2682a4d0a", 0),
+                    "dos_dgroup_state.s": (326, "4fe203b53fca0d9524f33c1eb7c6c6dcd1de35288d561c73d231000cb299dd4b", 0),
+                    "dos_dgroup_file_mode.s": (2, "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2", 0),
+                    "dos_dgroup_heap.s": (50, "2413eb788e05a14e89381ae987f914b1f994d4b31328db7925ae3bf3ef235d09", 0),
+                    "dos_dgroup_exec.s": (94, "27417e34450374d26de14d07bd20f7e83e2cf1eae80e7539528eb5a793c5109a", 0),
+                    "dos_dgroup_errno_bound.s": (2, "46e04d129d7b45d054469ce34e24069a1426b3e34f1b68a3d1bff1e070aee192", 0),
+                    "dos_dgroup_tmpfile.s": (1, "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", 0),
+                    "dos_dgroup_stream_head.s": (3, "fe45c30e7c57d882e7ae12ae74eb6a77cc835dd709cae7c18b062f96f407723e", 0)}
         with TemporaryDirectory() as directory:
             for span in sources.stub_source_spans():
                 code = builder.assemble(builder.select_nasm(), Path(directory), span["source"], **span["bindings"])
@@ -41,10 +51,11 @@ class DosStubSources(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "independent span pin"):
                 builder.restore_dos_stub(original, "assembler", Path(directory))
         span = next(span for span in sources.stub_source_spans() if span["source"] == "dos_launcher.s")
-        code = original[sources.LOAD_BASE + span["load_offset"]:sources.LOAD_BASE + span["load_offset"] + span["size"]]
         changed = bytearray(original)
         changed[sources.LOAD_BASE + span["load_offset"]] ^= 1
-        with TemporaryDirectory() as directory, patch.object(builder, "assemble", return_value=code):
+        by_source = {row["source"]: original[sources.LOAD_BASE + row["load_offset"]:sources.LOAD_BASE + row["load_offset"] + row["size"]]
+                     for row in sources.stub_source_spans()}
+        with TemporaryDirectory() as directory, patch.object(builder, "assemble", side_effect=lambda nasm, scratch, filename, **bindings: by_source[filename]):
             with self.assertRaisesRegex(ValueError, "first mismatch"):
                 builder.restore_dos_stub(changed, "assembler", Path(directory))
 
@@ -118,6 +129,8 @@ class DosStubSources(unittest.TestCase):
             root = Path(directory)
             (root / "inputs").mkdir()
             shutil.copyfile(builder.TOOLS / "dos_stub_sources.py", root / "dos_stub_sources.py")
+            shutil.copyfile(builder.TOOLS / "dos_dgroup_data.py", root / "dos_dgroup_data.py")
+            shutil.copyfile(builder.INPUTS / "dos-dgroup.json", root / "inputs" / "dos-dgroup.json")
             shutil.copyfile(sources.CATALOG, root / "inputs" / sources.CATALOG.name)
             script = "import sys; sys.path.insert(0,'.'); import dos_stub_sources as d; h=d.restored_mz_header(d.stub_source_spans()); assert len(h)==96; print(d.HEADER_SHA256)"
             result = subprocess.run([sys.executable, "-B", "-I", "-c", script], cwd=root, capture_output=True, text=True)
@@ -142,6 +155,73 @@ class DosStubSources(unittest.TestCase):
                 candidate["data_ranges"][0]["kind"] = "raw_data"
             with self.subTest(change=change), self.assertRaises(ValueError):
                 sources.verify_stub_code(code, candidate)
+
+    def test_dgroup_cannot_claim_instructions_unknown_bytes_or_unbound_pointers(self):
+        spans = [span for span in sources.stub_source_spans() if span["source"].startswith("dos_dgroup_")]
+        self.assertEqual(sum(span["size"] for span in spans), 970)
+        self.assertEqual(sum(span["instruction_bytes"] for span in spans), 0)
+        for baseline in spans:
+            for change in ("instruction", "relocation", "offset", "field", "opaque", "bindings"):
+                candidate = deepcopy(baseline)
+                if change == "instruction":
+                    candidate["instruction_bytes"] = 1
+                elif change == "relocation":
+                    candidate["mz_relocations"] = [[0, 0, 0]]
+                elif change == "offset":
+                    candidate["load_offset"] += 1
+                elif change == "field":
+                    candidate["data_ranges"][0]["offset"] += 1
+                elif change == "opaque":
+                    candidate["data_ranges"][0]["kind"] = "raw_words"
+                else:
+                    candidate["bindings"]["cs_offset_fictional_entry"] = 0
+                with self.subTest(source=baseline["source"], change=change), self.assertRaisesRegex(ValueError, "named data layout"):
+                    sources.verify_stub_data(candidate)
+
+    def test_dgroup_typed_model_rejects_changed_fields_pointers_and_record_shapes(self):
+        import dos_dgroup_data as model
+        baseline = json.loads(model.CATALOG.read_text(encoding="ascii"))
+        span = next(span for span in sources.stub_source_spans() if span["source"] == "dos_dgroup_exec.s")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "dos-dgroup.json"
+            for change in ("field", "pointer", "far", "file", "priority", "unknown", "alignment"):
+                catalog = deepcopy(baseline)
+                fields = catalog["fields"]
+                if change == "field":
+                    fields[0]["value"]["count"] += 1
+                elif change == "pointer":
+                    catalog["code_symbols"]["empty_exit_hook"] += 1
+                elif change == "far":
+                    next(row for row in fields if row["kind"] == "far_pointer")["value"]["segment"] = 1
+                elif change == "file":
+                    next(row for row in fields if row["kind"] == "watcom_FILE")["value"]["_handle"] += 1
+                elif change == "priority":
+                    next(row for row in fields if row["kind"] == "watcom_priority_record")["value"]["kind"] = "far"
+                elif change == "unknown":
+                    fields[0]["kind"] = "raw_bytes"
+                else:
+                    next(row for row in fields if row["kind"] == "alignment")["size"] = 2
+                path.write_text(json.dumps(catalog), encoding="ascii")
+                with self.subTest(change=change), patch.object(model, "CATALOG", path), self.assertRaises(ValueError):
+                    sources.verify_stub_data(span)
+
+    def test_dos_to_le_padding_is_derived_and_bad_reference_fill_is_rejected(self):
+        self.assertEqual(sources.restored_le_padding(), b"\0\0")
+        self.assertEqual(sources.stub_source_bytes(sources.stub_source_spans()), 10826)
+        with patch.object(sources, "STUB_SIZE", 10833), self.assertRaisesRegex(ValueError, "LE header position"):
+            sources.restored_le_padding()
+        changed = bytearray((builder.INPUTS / "dos-stub.bin").read_bytes())
+        changed[-1] = 1
+        with TemporaryDirectory() as directory, patch.object(builder, "assemble") as assembler:
+            with self.assertRaisesRegex(ValueError, "DOS-to-LE alignment: first mismatch"):
+                builder.restore_dos_stub(changed, "assembler", Path(directory))
+            assembler.assert_not_called()
+
+    def test_dgroup_coverage_excludes_exactly_the_four_unresolved_bytes(self):
+        spans = [row for row in sources.stub_source_spans() if row["source"].startswith("dos_dgroup_")]
+        covered = [offset - 0x2620 for row in spans for offset in range(row["load_offset"], row["load_offset"] + row["size"])]
+        self.assertEqual(len(covered), len(set(covered)))
+        self.assertEqual(set(range(974)) - set(covered), {0x1ee, 0x1ef, 0x36e, 0x36f})
 
 
 if __name__ == "__main__":
