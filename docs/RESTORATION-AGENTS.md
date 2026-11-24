@@ -36,5 +36,7 @@ parent fixes and verifies each correction SHA separately.
 PowerSlave currently uses verify_source.py and build_powerslave.py, documented
 in [EXACT-BUILD.md](EXACT-BUILD.md). Fate's restore.py, C registries, attribution
 utilities and Watcom compiler pin are not present here. Assembly independence
-comes first; C must eventually replace production assembly with exact bytes and
-relocations. The existing reference-copying builder is an incremental oracle.
+is the current scope. Pause at 100% independent assembly recreation with all
+complete-file pins matched; do not proceed to C. This user instruction supersedes
+the earlier separate-branch C phase. The reference-copying builder remains an
+incremental oracle until all dependencies are removed.

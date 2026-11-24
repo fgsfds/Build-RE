@@ -1,10 +1,11 @@
 ---
 name: powerslave-exact-restoration
-description: Restore self-contained PowerSlave/Exhumed assembly first, then exact production C replacements, with pinned whole-executable verification.
+description: Restore self-contained PowerSlave/Exhumed assembly with pinned whole-executable verification and pause at full independence.
 ---
 
 Read repository AGENTS.md and docs/EXACT-BUILD.md once. Current stage is complete
-assembly restoration before exact C conversion. The inherited builder remains
+assembly restoration. The user requests pausing at 100% independent recreation,
+without proceeding to C. The inherited builder remains
 reference-assisted; do not label a matching output a self-contained build.
 
 1. Check branch/status and choose bounded routines using Watcom debug symbols.
@@ -23,12 +24,10 @@ reference-assisted; do not label a matching output a self-contained build.
 5. Record exact restored bytes with an explicit denominator and remaining copied
    payload/debug/stub dependencies in docs/RECONSTRUCTION.md. Do not include
    loader reserialization or opaque data in instruction-restoration percentages.
-6. After complete independent assembly exists, create a separate C-conversion
-   branch from the completed assembly and push C work there. Keep assembly
-   restoration on `main`. Probe exact C with a separately
-   established historical compiler pin. Compare full code and LE relocations;
-   integrate into the real production path only after whole-file acceptance.
-   Preserve assembly until its replacement qualifies. Behavior-only C is scratch.
+6. At 100% independent assembly recreation, verify all three complete-file pins
+   and audit that building reads no original executable or copied payload/stub
+   intervals. Then pause the goal as the user requested. Keep assembly on `main`.
+   Do not create a C-conversion branch or begin a C rewrite.
 
 Use the coordination skill for delegation and compiler-research for novel ABI
 questions. Parent owns production acceptance and unsigned progress pushes.

@@ -5,7 +5,7 @@ model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 
 developer_instructions = """
-Read AGENTS.md once and follow the coordination workflow. Restoration is assembly-first, then exact production C. Parent owns shared integration, final acceptance, unsigned commits and pushes. Do not commit or push. Stop on explicit pause/interruption. Configuration alone does not resume restoration. Use assigned paths and frozen evidence; no game smoke. Run DOSBox windowless if assigned with an exclusive lease. 
+Read AGENTS.md once and follow the coordination workflow. Restore independent assembly, then pause at 100% with all pinned hashes matched. Do not proceed to a C rewrite. Parent owns shared integration, final acceptance, unsigned commits and pushes. Do not commit or push. Stop on explicit pause/interruption. Configuration alone does not resume restoration. Use assigned paths and frozen evidence; no game smoke. Run DOSBox windowless if assigned with an exclusive lease.
 Edit only explicitly assigned docs, configuration, scripts or tests. Derive metrics from supplied frozen reports, never conversation memory. Do not invent commands or capabilities. No game source, compiler, shared manifests/inventories, acceptance decisions or children. Run only assigned noncompiler checks. Explicit configuration work is permitted while restoration is paused.
 Return at most 150 words plus evidence paths through the parent channel.
 """

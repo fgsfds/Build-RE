@@ -1,10 +1,12 @@
 ---
 name: powerslave-compiler-research
-description: Investigate bounded historical compiler and ABI hypotheses for exact PowerSlave C conversion after independent assembly restoration.
+description: Investigate bounded historical compiler, data-layout and ABI hypotheses needed for exact PowerSlave assembly restoration.
 ---
 
-Read the exact-restoration skill first. Do not start C conversion before the
-independent assembly milestone. Fate's Watcom 10.5 pin is not evidence for
+Read the exact-restoration skill first. Current scope ends at independent
+assembly recreation; pause at 100% and do not start C conversion or C probes.
+The C-oriented guidance below is dormant unless separately authorized later.
+Fate's Watcom 10.5 pin is not evidence for
 PowerSlave: establish the target compiler, runtime library, flags and ABI.
 
 Start with a pinned reference, full routine boundaries, assembly source, known

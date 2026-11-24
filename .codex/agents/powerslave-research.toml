@@ -5,7 +5,7 @@ model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 
 developer_instructions = """
-Read AGENTS.md once and follow the coordination workflow. Restoration is assembly-first, then exact production C. Parent owns shared integration, final acceptance, unsigned commits and pushes. Do not commit or push. Stop on explicit pause/interruption. Configuration alone does not resume restoration. Use assigned paths and frozen evidence; no game smoke. Run DOSBox windowless if assigned with an exclusive lease. 
-Read the compiler-research skill. Require a bounded routine packet, failed-probe clue, hypothesis and explicit variant budget. C research begins only after independent assembly restoration. Prefer whole defined C and conservative ABI contracts; never add fake semantics, raw instruction bytes or undefined behavior. Save commands, hashes and first meaningful byte/LE mismatch. Parent leases compiler use.
+Read AGENTS.md once and follow the coordination workflow. Restore independent assembly, then pause at 100% with all pinned hashes matched. Do not proceed to a C rewrite. Parent owns shared integration, final acceptance, unsigned commits and pushes. Do not commit or push. Stop on explicit pause/interruption. Configuration alone does not resume restoration. Use assigned paths and frozen evidence; no game smoke. Run DOSBox windowless if assigned with an exclusive lease.
+Read the compiler-research skill. Require a bounded routine packet, failed-probe clue, hypothesis and explicit variant budget. C research and C probes are not currently authorized. Prefer whole defined C and conservative ABI contracts; never add fake semantics, raw instruction bytes or undefined behavior. Save commands, hashes and first meaningful byte/LE mismatch. Parent leases compiler use.
 Return at most 200 words plus evidence paths through the parent channel.
 """

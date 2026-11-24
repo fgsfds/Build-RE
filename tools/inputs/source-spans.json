@@ -44705,6 +44705,550 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23540,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23540,
+          "MILES_PROTOCOL_TEXT_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23580,
+        "size": 22,
+        "sha256": "238a71e8c637c36296dbc246973f34b9ea200e09fbc21611a6980294f9e8877a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23580,
+          "MILES_PROTOCOL_TEXT_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23604,
+        "size": 34,
+        "sha256": "97b5ddc257993698d91be8cf2772aa8360db0151e676564af0602af862dbe507",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23604,
+          "MILES_PROTOCOL_TEXT_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "miles_protocol_text_fields",
+            "field": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23640,
+        "size": 32,
+        "sha256": "b91094aa1df01854cf63be40fe105825de0cdc211fb3f45a1d7a356f8c04e290",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23640,
+          "MILES_PROTOCOL_TEXT_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 3,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23708,
+        "size": 38,
+        "sha256": "5e98fbfad0fae9b5bc1b74ac6135ac33c397a8ecf3e13cddefaaa9393e5a0263",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23708,
+          "MILES_PROTOCOL_TEXT_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23748,
+        "size": 22,
+        "sha256": "e740c92c91dd5d28e0d73bc9def387dea5beb75c85a89d165bb1264e15d80736",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23748,
+          "MILES_PROTOCOL_TEXT_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 5,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23772,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23772,
+          "MILES_PROTOCOL_TEXT_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 6,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23796,
+        "size": 8,
+        "sha256": "b1782148e497a1cf75a786d3cab47404335ce4bc425b75ac6b3e319de9bc8fc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23796,
+          "MILES_PROTOCOL_TEXT_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 7,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23836,
+        "size": 23,
+        "sha256": "0e1cd15555c4c62fbf7da7bdfb6f5376f6bf827b84655715ac25d7078f7c8311",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23836,
+          "MILES_PROTOCOL_TEXT_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 8,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23868,
+        "size": 4,
+        "sha256": "d74f6d20795948f0890100618bd7af00973e2fe6e6093d115a6d4180346dd77a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23868,
+          "MILES_PROTOCOL_TEXT_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 9,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23876,
+        "size": 4,
+        "sha256": "4547926eebd5b750c00ab02e9a6937a6a25ac35737060ec1fed37fa48b7d92ac",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23876,
+          "MILES_PROTOCOL_TEXT_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 10,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23884,
+        "size": 30,
+        "sha256": "0d0ddd3d95b5326f3b970033f8590f655a2c84c2547636e85025ea99c4341953",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23884,
+          "MILES_PROTOCOL_TEXT_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "miles_protocol_text_fields",
+            "field": 11,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23916,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23916,
+          "MILES_PROTOCOL_TEXT_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 12,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23956,
+        "size": 22,
+        "sha256": "baff2542ef7e54508938937175d7a8c8a9d8e7d22b76d58f414fa3ea0c005372",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23956,
+          "MILES_PROTOCOL_TEXT_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 13,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23980,
+        "size": 32,
+        "sha256": "90bbb385b0120cec6211369b9a1daabc099118f813058847a6792fb3b9da0a06",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23980,
+          "MILES_PROTOCOL_TEXT_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 14,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24056,
+        "size": 40,
+        "sha256": "deee531b90038b91080805737f294b11ee32bb3bd15241aa8480b3e70562fc75",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24056,
+          "MILES_PROTOCOL_TEXT_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "miles_protocol_text_fields",
+            "field": 15,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24120,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24120,
+          "MILES_PROTOCOL_TEXT_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 16,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24144,
+        "size": 8,
+        "sha256": "57b8ccb2f92ceb18eb7c5e58a79f03dc114e8788f27171b4a3c21a5ade325343",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24144,
+          "MILES_PROTOCOL_TEXT_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 17,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24184,
+        "size": 25,
+        "sha256": "79aa2f4b0f56c9c90c86d63725592ccc8858770d6cbc37b2774bb604087b8d02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24184,
+          "MILES_PROTOCOL_TEXT_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "miles_protocol_text_fields",
+            "field": 18,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24212,
+        "size": 24,
+        "sha256": "3b70d8dd1b3e8b680e99a9cfd5ae876184d9c0ed91d2a9a0996c1c876c0ca278",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24212,
+          "MILES_PROTOCOL_TEXT_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "miles_protocol_text_fields",
+            "field": 19,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24244,
+        "size": 4,
+        "sha256": "f79fa1cbec88878009acc4da03bd147bb4939359812bc222cb9addf2e792af27",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24244,
+          "MILES_PROTOCOL_TEXT_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 20,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24252,
+        "size": 4,
+        "sha256": "f0f5ea47194e7386f620c8eb177dac74488dc311c38d805d88240ffc6327d2cb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24252,
+          "MILES_PROTOCOL_TEXT_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 21,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24260,
+        "size": 19,
+        "sha256": "81e59039c70cc80fb2e25aba2ddf027ccb356a319606a41930cf0c418d5e9fc8",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24260,
+          "MILES_PROTOCOL_TEXT_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 19,
+            "kind": "miles_protocol_text_fields",
+            "field": 22,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24280,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24280,
+          "MILES_PROTOCOL_TEXT_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 23,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24332,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24332,
+          "MILES_PROTOCOL_TEXT_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 24,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "object_private_state.s",
+        "offset": 26702,
+        "size": 6,
+        "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+        "bindings": {
+          "CODE_ORG": 26702
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 6,
+            "kind": "object_private_state_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -90637,6 +91181,550 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23048,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23048,
+          "MILES_PROTOCOL_TEXT_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23088,
+        "size": 22,
+        "sha256": "238a71e8c637c36296dbc246973f34b9ea200e09fbc21611a6980294f9e8877a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23088,
+          "MILES_PROTOCOL_TEXT_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23112,
+        "size": 34,
+        "sha256": "97b5ddc257993698d91be8cf2772aa8360db0151e676564af0602af862dbe507",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23112,
+          "MILES_PROTOCOL_TEXT_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "miles_protocol_text_fields",
+            "field": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23148,
+        "size": 32,
+        "sha256": "b91094aa1df01854cf63be40fe105825de0cdc211fb3f45a1d7a356f8c04e290",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23148,
+          "MILES_PROTOCOL_TEXT_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 3,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23216,
+        "size": 38,
+        "sha256": "5e98fbfad0fae9b5bc1b74ac6135ac33c397a8ecf3e13cddefaaa9393e5a0263",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23216,
+          "MILES_PROTOCOL_TEXT_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23256,
+        "size": 22,
+        "sha256": "e740c92c91dd5d28e0d73bc9def387dea5beb75c85a89d165bb1264e15d80736",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23256,
+          "MILES_PROTOCOL_TEXT_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23280,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23280,
+          "MILES_PROTOCOL_TEXT_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 6,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23304,
+        "size": 8,
+        "sha256": "b1782148e497a1cf75a786d3cab47404335ce4bc425b75ac6b3e319de9bc8fc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23304,
+          "MILES_PROTOCOL_TEXT_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 7,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23344,
+        "size": 23,
+        "sha256": "0e1cd15555c4c62fbf7da7bdfb6f5376f6bf827b84655715ac25d7078f7c8311",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23344,
+          "MILES_PROTOCOL_TEXT_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 8,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23376,
+        "size": 4,
+        "sha256": "d74f6d20795948f0890100618bd7af00973e2fe6e6093d115a6d4180346dd77a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23376,
+          "MILES_PROTOCOL_TEXT_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 9,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23384,
+        "size": 4,
+        "sha256": "4547926eebd5b750c00ab02e9a6937a6a25ac35737060ec1fed37fa48b7d92ac",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23384,
+          "MILES_PROTOCOL_TEXT_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 10,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23392,
+        "size": 30,
+        "sha256": "0d0ddd3d95b5326f3b970033f8590f655a2c84c2547636e85025ea99c4341953",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23392,
+          "MILES_PROTOCOL_TEXT_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "miles_protocol_text_fields",
+            "field": 11,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23424,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23424,
+          "MILES_PROTOCOL_TEXT_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 12,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23464,
+        "size": 22,
+        "sha256": "baff2542ef7e54508938937175d7a8c8a9d8e7d22b76d58f414fa3ea0c005372",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23464,
+          "MILES_PROTOCOL_TEXT_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 13,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23488,
+        "size": 32,
+        "sha256": "90bbb385b0120cec6211369b9a1daabc099118f813058847a6792fb3b9da0a06",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23488,
+          "MILES_PROTOCOL_TEXT_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 14,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23564,
+        "size": 40,
+        "sha256": "deee531b90038b91080805737f294b11ee32bb3bd15241aa8480b3e70562fc75",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23564,
+          "MILES_PROTOCOL_TEXT_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "miles_protocol_text_fields",
+            "field": 15,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23628,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23628,
+          "MILES_PROTOCOL_TEXT_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 16,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23652,
+        "size": 8,
+        "sha256": "57b8ccb2f92ceb18eb7c5e58a79f03dc114e8788f27171b4a3c21a5ade325343",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23652,
+          "MILES_PROTOCOL_TEXT_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 17,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23692,
+        "size": 25,
+        "sha256": "79aa2f4b0f56c9c90c86d63725592ccc8858770d6cbc37b2774bb604087b8d02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23692,
+          "MILES_PROTOCOL_TEXT_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "miles_protocol_text_fields",
+            "field": 18,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23720,
+        "size": 24,
+        "sha256": "3b70d8dd1b3e8b680e99a9cfd5ae876184d9c0ed91d2a9a0996c1c876c0ca278",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23720,
+          "MILES_PROTOCOL_TEXT_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "miles_protocol_text_fields",
+            "field": 19,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23752,
+        "size": 4,
+        "sha256": "f79fa1cbec88878009acc4da03bd147bb4939359812bc222cb9addf2e792af27",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23752,
+          "MILES_PROTOCOL_TEXT_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 20,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23760,
+        "size": 4,
+        "sha256": "f0f5ea47194e7386f620c8eb177dac74488dc311c38d805d88240ffc6327d2cb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23760,
+          "MILES_PROTOCOL_TEXT_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 21,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23768,
+        "size": 19,
+        "sha256": "81e59039c70cc80fb2e25aba2ddf027ccb356a319606a41930cf0c418d5e9fc8",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23768,
+          "MILES_PROTOCOL_TEXT_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 19,
+            "kind": "miles_protocol_text_fields",
+            "field": 22,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23788,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23788,
+          "MILES_PROTOCOL_TEXT_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 23,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 23840,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 23840,
+          "MILES_PROTOCOL_TEXT_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 24,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "object_private_state.s",
+        "offset": 26502,
+        "size": 6,
+        "sha256": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+        "bindings": {
+          "CODE_ORG": 26502
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 6,
+            "kind": "object_private_state_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -135697,6 +136785,531 @@
             "offset": 0,
             "size": 36,
             "kind": "hmi_hex_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24096,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24096,
+          "MILES_PROTOCOL_TEXT_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24136,
+        "size": 22,
+        "sha256": "238a71e8c637c36296dbc246973f34b9ea200e09fbc21611a6980294f9e8877a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24136,
+          "MILES_PROTOCOL_TEXT_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24160,
+        "size": 34,
+        "sha256": "97b5ddc257993698d91be8cf2772aa8360db0151e676564af0602af862dbe507",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24160,
+          "MILES_PROTOCOL_TEXT_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "miles_protocol_text_fields",
+            "field": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24196,
+        "size": 32,
+        "sha256": "b91094aa1df01854cf63be40fe105825de0cdc211fb3f45a1d7a356f8c04e290",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24196,
+          "MILES_PROTOCOL_TEXT_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 3,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24264,
+        "size": 38,
+        "sha256": "5e98fbfad0fae9b5bc1b74ac6135ac33c397a8ecf3e13cddefaaa9393e5a0263",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24264,
+          "MILES_PROTOCOL_TEXT_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24304,
+        "size": 22,
+        "sha256": "e740c92c91dd5d28e0d73bc9def387dea5beb75c85a89d165bb1264e15d80736",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24304,
+          "MILES_PROTOCOL_TEXT_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 5,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24328,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24328,
+          "MILES_PROTOCOL_TEXT_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 6,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24352,
+        "size": 8,
+        "sha256": "b1782148e497a1cf75a786d3cab47404335ce4bc425b75ac6b3e319de9bc8fc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24352,
+          "MILES_PROTOCOL_TEXT_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 7,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24392,
+        "size": 23,
+        "sha256": "0e1cd15555c4c62fbf7da7bdfb6f5376f6bf827b84655715ac25d7078f7c8311",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24392,
+          "MILES_PROTOCOL_TEXT_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 8,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24424,
+        "size": 4,
+        "sha256": "d74f6d20795948f0890100618bd7af00973e2fe6e6093d115a6d4180346dd77a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24424,
+          "MILES_PROTOCOL_TEXT_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 9,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24432,
+        "size": 4,
+        "sha256": "4547926eebd5b750c00ab02e9a6937a6a25ac35737060ec1fed37fa48b7d92ac",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24432,
+          "MILES_PROTOCOL_TEXT_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 10,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24440,
+        "size": 30,
+        "sha256": "0d0ddd3d95b5326f3b970033f8590f655a2c84c2547636e85025ea99c4341953",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24440,
+          "MILES_PROTOCOL_TEXT_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "miles_protocol_text_fields",
+            "field": 11,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24472,
+        "size": 38,
+        "sha256": "5b78079645dc972bb127809a2da71f73bcaa58a830e1b9ea91e7a0b2b2f95f04",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24472,
+          "MILES_PROTOCOL_TEXT_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "miles_protocol_text_fields",
+            "field": 12,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24512,
+        "size": 22,
+        "sha256": "baff2542ef7e54508938937175d7a8c8a9d8e7d22b76d58f414fa3ea0c005372",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24512,
+          "MILES_PROTOCOL_TEXT_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "miles_protocol_text_fields",
+            "field": 13,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24536,
+        "size": 32,
+        "sha256": "90bbb385b0120cec6211369b9a1daabc099118f813058847a6792fb3b9da0a06",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24536,
+          "MILES_PROTOCOL_TEXT_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "miles_protocol_text_fields",
+            "field": 14,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24612,
+        "size": 40,
+        "sha256": "deee531b90038b91080805737f294b11ee32bb3bd15241aa8480b3e70562fc75",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24612,
+          "MILES_PROTOCOL_TEXT_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "miles_protocol_text_fields",
+            "field": 15,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24676,
+        "size": 23,
+        "sha256": "70b08ba6c1dc0ceead3e90cf1f7f00307ba76420f948047c6ea37dddca41b4d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24676,
+          "MILES_PROTOCOL_TEXT_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 23,
+            "kind": "miles_protocol_text_fields",
+            "field": 16,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24700,
+        "size": 8,
+        "sha256": "57b8ccb2f92ceb18eb7c5e58a79f03dc114e8788f27171b4a3c21a5ade325343",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24700,
+          "MILES_PROTOCOL_TEXT_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "miles_protocol_text_fields",
+            "field": 17,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24740,
+        "size": 25,
+        "sha256": "79aa2f4b0f56c9c90c86d63725592ccc8858770d6cbc37b2774bb604087b8d02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24740,
+          "MILES_PROTOCOL_TEXT_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 25,
+            "kind": "miles_protocol_text_fields",
+            "field": 18,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24768,
+        "size": 24,
+        "sha256": "3b70d8dd1b3e8b680e99a9cfd5ae876184d9c0ed91d2a9a0996c1c876c0ca278",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24768,
+          "MILES_PROTOCOL_TEXT_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "miles_protocol_text_fields",
+            "field": 19,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24800,
+        "size": 4,
+        "sha256": "f79fa1cbec88878009acc4da03bd147bb4939359812bc222cb9addf2e792af27",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24800,
+          "MILES_PROTOCOL_TEXT_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 20,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24808,
+        "size": 4,
+        "sha256": "f0f5ea47194e7386f620c8eb177dac74488dc311c38d805d88240ffc6327d2cb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24808,
+          "MILES_PROTOCOL_TEXT_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "miles_protocol_text_fields",
+            "field": 21,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24816,
+        "size": 19,
+        "sha256": "81e59039c70cc80fb2e25aba2ddf027ccb356a319606a41930cf0c418d5e9fc8",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24816,
+          "MILES_PROTOCOL_TEXT_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 19,
+            "kind": "miles_protocol_text_fields",
+            "field": 22,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24836,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24836,
+          "MILES_PROTOCOL_TEXT_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 23,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "miles_protocol_text.s",
+        "offset": 24888,
+        "size": 51,
+        "sha256": "e7cd51022455fc9778d0f9892190e1509dce8a857a7f3c1c69cbbf0f9ab257d9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 24888,
+          "MILES_PROTOCOL_TEXT_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "miles_protocol_text_fields",
+            "field": 24,
             "release": "powerslave-1996-09-24-modified"
           }
         ]

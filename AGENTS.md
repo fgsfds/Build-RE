@@ -3,11 +3,12 @@
 Adapted from the Fate-RE restoration workflow at the user's request.
 
 - Keep instructions, skills, restoration notes, and reports in English.
-- First restore a complete symbolic assembly build that needs no original
-  executable. Only then convert assembly to C that replaces it in the production
-  build and preserves exact executable bytes and LE relocation sites/targets.
-- Keep assembly restoration on `main`. Once independent assembly is complete,
-  start and push the C conversion on a separate branch, as requested by the user.
+- Restore a complete symbolic assembly build that needs no original executable
+  and reproduces all three pinned complete files and LE relocation sites/targets.
+- Current user stop condition: pause the goal when independent assembly recreation
+  reaches 100% and the complete-file hashes match. Do not proceed to a C rewrite.
+  This supersedes the earlier instruction to start C on a separate branch.
+- Keep assembly restoration on `main` and push verified progress unsigned.
 - Use [exact restoration](.agents/skills/powerslave-exact-restoration/SKILL.md)
   for acceptance, [coordination](.agents/skills/powerslave-restoration-coordination/SKILL.md)
   for delegation, and [compiler research](.agents/skills/powerslave-compiler-research/SKILL.md)
@@ -43,4 +44,5 @@ Adapted from the Fate-RE restoration workflow at the user's request.
   resume paused work. Run DOSBox windowless if needed; skip game smoke for this task.
 - This checkout has no `restore.py`, pinned C compiler, or C registration suite.
   Do not invent those capabilities or reuse Fate's Watcom 10.5 pin. Establish
-  PowerSlave-specific compiler evidence when phase two begins.
+  PowerSlave-specific compiler evidence for historical layout questions; no C
+  phase is currently authorized.
