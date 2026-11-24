@@ -17,13 +17,15 @@ def coverage():
         dispatch = sum(row["size"] for row in data_ranges if row["kind"] in ("dispatch_targets", "nullable_dispatch_targets"))
         alignment = sum(row["size"] for row in data_ranges if row["kind"] in ("alignment", "zero_alignment"))
         pitch = sum(row["size"] for row in data_ranges if row["kind"] == "midi_pitch_table")
-        restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch
+        cases = sum(row["size"] for row in data_ranges if row["kind"] == "switch_values")
+        restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch - cases
         total = spans["code_object_size"]
         result[release] = dict(instruction_source_bytes=restored, code_object_bytes=total,
                                instruction_percent=100 * restored / total,
                                generated_table_bytes=spans["angle_table.asm"][1],
                                generated_dispatch_table_bytes=dispatch,
                                generated_pitch_table_bytes=pitch,
+                               generated_switch_value_bytes=cases,
                                code_alignment_bytes=alignment,
                                self_contained_executable=False)
     return result

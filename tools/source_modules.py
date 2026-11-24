@@ -57,6 +57,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "switch_values":
+                    raise ValueError("Relocation operand intersects immutable switch values")
                 if kind == "midi_pitch_table":
                     raise ValueError("Relocation operand intersects immutable MIDI pitch data")
                 if kind in ("alignment", "zero_alignment"):
@@ -74,6 +76,13 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "switch_values":
+            if size % 2:
+                raise ValueError("Switch values must be complete 16-bit case IDs")
+            if code is not None:
+                values = [int.from_bytes(code[site:site + 2], "little") for site in range(start, end, 2)]
+                if not values or values[-1] != 0 or values != sorted(set(values), reverse=True):
+                    raise ValueError("Switch case IDs must be distinct, descending, and end in zero")
         elif kind == "midi_pitch_table":
             expected = packed_table()
             if size != len(expected) or (code is not None and code[start:end] != expected):

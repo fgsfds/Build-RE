@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 416,047 | 417,399 | 411,023 |
+| Symbolic source and generated tables | 420,964 | 422,248 | 415,762 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 407,664 | 445,051 | 91.599% |
-| EU retail | 409,011 | 449,309 | 91.031% |
-| September 24 | 402,607 | 439,915 | 91.519% |
+| US retail | 412,343 | 445,051 | 92.651% |
+| EU retail | 413,622 | 449,309 | 92.057% |
+| September 24 | 407,119 | 439,915 | 92.545% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -59,9 +59,19 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 2,612 / 2,612 / 2,628 bytes, and total
-code/link alignment is 1,163 / 1,168 / 1,180 bytes for US / EU / September. Both remain excluded
+Total embedded dispatch data is now 2,772 / 2,772 / 2,780 bytes, and total
+code/link alignment is 1,163 / 1,168 / 1,181 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The full initialization module is restored in `src/init.s` and its release
+variants, covering 4,917 / 4,849 / 4,739 bytes. Its sparse sprite-tag switch
+scans a descending array of 16-bit case IDs before selecting a symbolic code
+pointer. The 78 / 78 / 74 bytes of case IDs and 160 / 160 / 152 dispatch bytes
+are classified as data and excluded from instruction credit. September also
+has one alignment byte. The net instruction addition is 4,679 / 4,611 / 4,512
+bytes, with 240 / 241 / 230 pinned LE records. The case-value check rejects
+partial words, duplicate or unordered IDs, a missing final zero, and relocation
+operands in immutable case data.
 
 The complete `aila.asm` module is restored in shared `src/aila.s`, adding
 2,551 instruction bytes and 89 checked LE records per release. The USE16 ISR
@@ -208,8 +218,7 @@ where operand-size must precede a GS override. The following instruction uses
 CPU operation remains the original 16-bit partial-register load. Prefix order
 and the accumulator form have independent assembler regression fixtures.
 
-`init` still contains an unclassified table/data region and remains
-unregistered. CD audio remains unregistered because operand-size/segment-prefix
+CD audio remains unregistered because operand-size/segment-prefix
 ordering with full word immediates does not yet match. These unresolved spans
 receive no restoration credit.
 
