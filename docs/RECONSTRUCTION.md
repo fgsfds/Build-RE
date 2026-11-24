@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 412,151 | 413,503 | 407,127 |
+| Symbolic source and generated tables | 413,175 | 414,527 | 408,151 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -59,16 +59,20 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 1,588 / 1,588 / 1,604 bytes, and total
+Total embedded dispatch data is now 2,612 / 2,612 / 2,628 bytes, and total
 code/link alignment is 1,154 / 1,159 / 1,171 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
 
 The executable portion of `ailssa.asm` is now restored in shared `src/ailssa.s`:
 7,160 bytes in every release, including 7,158 instruction bytes and two bytes of
 inert alignment. All 242 / 242 / 243 LE records preserve their original sites,
-flags, targets, and pages. The preceding 1,024-byte data region in its Watcom
-module range remains outside this registration and still depends on the
-reference image. It receives no source or instruction restoration credit.
+flags, targets, and pages. The preceding 1,024-byte region is now reconstructed as two 128-entry
+sample-format dispatch tables: 60 conversion and 72 mixing pointers, with null
+slots for unsupported formats. Each pointer names its original routine; no
+numeric code addresses or binary input are used to assemble the tables. The
+consumer calls and lock range use explicit table labels. Nullable pointer data
+requires complete code-pointer relocation slots for every nonzero entry and no
+relocation on a null entry. These 1,024 data bytes earn no instruction credit.
 
 The original Build renderer assembly module is restored in `src/a.s`, shared
 across all releases. Its 3,457 bytes include 3,317 instruction bytes and 140

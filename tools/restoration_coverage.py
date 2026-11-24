@@ -14,7 +14,7 @@ def coverage():
         code_spans = [spans[source][:2] for source in BASE_INSTRUCTION_SOURCES if source not in covered]
         code_spans += [[row["offset"], row["size"]] for row in spans.get("extra_sources", [])]
         data_ranges = [row for span in spans.get("extra_sources", []) for row in module_data_ranges(span)]
-        dispatch = sum(row["size"] for row in data_ranges if row["kind"] == "dispatch_targets")
+        dispatch = sum(row["size"] for row in data_ranges if row["kind"] in ("dispatch_targets", "nullable_dispatch_targets"))
         alignment = sum(row["size"] for row in data_ranges if row["kind"] in ("alignment", "zero_alignment"))
         pitch = sum(row["size"] for row in data_ranges if row["kind"] == "midi_pitch_table")
         restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch

@@ -61,11 +61,19 @@ def module_data_ranges(span, code=None):
                     raise ValueError("Relocation operand intersects immutable MIDI pitch data")
                 if kind in ("alignment", "zero_alignment"):
                     raise ValueError("Relocation operand intersects alignment instructions")
-                if kind == "dispatch_targets" and (site < start or site + 4 > end or (site - start) % 4 or relocation[3] != 1):
+                if kind in ("dispatch_targets", "nullable_dispatch_targets") and (site < start or site + 4 > end or (site - start) % 4 or relocation[3] != 1):
                     raise ValueError("Relocation operand must match a complete dispatch slot with a code-pointer target")
         if kind == "dispatch_targets":
             if size % 4 or any(site not in relocation_sites for site in range(start, end, 4)):
                 raise ValueError("Dispatch data must contain relocated code-pointer entries")
+        elif kind == "nullable_dispatch_targets":
+            if size % 4:
+                raise ValueError("Nullable dispatch must contain whole pointer slots")
+            if code is not None:
+                for site in range(start, end, 4):
+                    value = int.from_bytes(code[site:site + 4], "little")
+                    if (site in relocation_sites) != bool(value):
+                        raise ValueError("Nullable dispatch needs relocated targets or null slots")
         elif kind == "midi_pitch_table":
             expected = packed_table()
             if size != len(expected) or (code is not None and code[start:end] != expected):

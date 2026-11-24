@@ -5,6 +5,265 @@
 .text
 .globl ps_module_start, ps_module_end
 ps_module_start:
+# Two 128-entry dispatch tables indexed by sample-format flags.
+sample_conversion_dispatch:
+    .long _DC_0 # format 0
+    .long _DC_1 # format 1
+    .long 0 # format 2 (unsupported)
+    .long 0 # format 3 (unsupported)
+    .long 0 # format 4 (unsupported)
+    .long 0 # format 5 (unsupported)
+    .long 0 # format 6 (unsupported)
+    .long 0 # format 7 (unsupported)
+    .long 0 # format 8 (unsupported)
+    .long 0 # format 9 (unsupported)
+    .long 0 # format 10 (unsupported)
+    .long 0 # format 11 (unsupported)
+    .long 0 # format 12 (unsupported)
+    .long 0 # format 13 (unsupported)
+    .long 0 # format 14 (unsupported)
+    .long 0 # format 15 (unsupported)
+    .long _DC_16 # format 16
+    .long _DC_17 # format 17
+    .long _DC_18 # format 18
+    .long _DC_19 # format 19
+    .long 0 # format 20 (unsupported)
+    .long 0 # format 21 (unsupported)
+    .long 0 # format 22 (unsupported)
+    .long 0 # format 23 (unsupported)
+    .long _DC_24 # format 24
+    .long _DC_25 # format 25
+    .long _DC_26 # format 26
+    .long _DC_27 # format 27
+    .long 0 # format 28 (unsupported)
+    .long 0 # format 29 (unsupported)
+    .long 0 # format 30 (unsupported)
+    .long 0 # format 31 (unsupported)
+    .long _DC_32 # format 32
+    .long _DC_33 # format 33
+    .long 0 # format 34 (unsupported)
+    .long 0 # format 35 (unsupported)
+    .long _DC_36 # format 36
+    .long _DC_37 # format 37
+    .long 0 # format 38 (unsupported)
+    .long 0 # format 39 (unsupported)
+    .long 0 # format 40 (unsupported)
+    .long 0 # format 41 (unsupported)
+    .long 0 # format 42 (unsupported)
+    .long 0 # format 43 (unsupported)
+    .long 0 # format 44 (unsupported)
+    .long 0 # format 45 (unsupported)
+    .long 0 # format 46 (unsupported)
+    .long 0 # format 47 (unsupported)
+    .long _DC_48 # format 48
+    .long _DC_49 # format 49
+    .long _DC_50 # format 50
+    .long _DC_51 # format 51
+    .long _DC_52 # format 52
+    .long _DC_53 # format 53
+    .long _DC_54 # format 54
+    .long _DC_55 # format 55
+    .long _DC_56 # format 56
+    .long _DC_57 # format 57
+    .long _DC_58 # format 58
+    .long _DC_59 # format 59
+    .long _DC_60 # format 60
+    .long _DC_61 # format 61
+    .long _DC_62 # format 62
+    .long _DC_63 # format 63
+    .long _DC_64 # format 64
+    .long _DC_65 # format 65
+    .long 0 # format 66 (unsupported)
+    .long 0 # format 67 (unsupported)
+    .long 0 # format 68 (unsupported)
+    .long 0 # format 69 (unsupported)
+    .long 0 # format 70 (unsupported)
+    .long 0 # format 71 (unsupported)
+    .long 0 # format 72 (unsupported)
+    .long 0 # format 73 (unsupported)
+    .long 0 # format 74 (unsupported)
+    .long 0 # format 75 (unsupported)
+    .long 0 # format 76 (unsupported)
+    .long 0 # format 77 (unsupported)
+    .long 0 # format 78 (unsupported)
+    .long 0 # format 79 (unsupported)
+    .long _DC_80 # format 80
+    .long _DC_81 # format 81
+    .long _DC_82 # format 82
+    .long _DC_83 # format 83
+    .long 0 # format 84 (unsupported)
+    .long 0 # format 85 (unsupported)
+    .long 0 # format 86 (unsupported)
+    .long 0 # format 87 (unsupported)
+    .long _DC_88 # format 88
+    .long _DC_89 # format 89
+    .long _DC_90 # format 90
+    .long _DC_91 # format 91
+    .long 0 # format 92 (unsupported)
+    .long 0 # format 93 (unsupported)
+    .long 0 # format 94 (unsupported)
+    .long 0 # format 95 (unsupported)
+    .long _DC_96 # format 96
+    .long _DC_97 # format 97
+    .long 0 # format 98 (unsupported)
+    .long 0 # format 99 (unsupported)
+    .long _DC_100 # format 100
+    .long _DC_101 # format 101
+    .long 0 # format 102 (unsupported)
+    .long 0 # format 103 (unsupported)
+    .long 0 # format 104 (unsupported)
+    .long 0 # format 105 (unsupported)
+    .long 0 # format 106 (unsupported)
+    .long 0 # format 107 (unsupported)
+    .long 0 # format 108 (unsupported)
+    .long 0 # format 109 (unsupported)
+    .long 0 # format 110 (unsupported)
+    .long 0 # format 111 (unsupported)
+    .long _DC_112 # format 112
+    .long _DC_113 # format 113
+    .long _DC_114 # format 114
+    .long _DC_115 # format 115
+    .long _DC_116 # format 116
+    .long _DC_117 # format 117
+    .long _DC_118 # format 118
+    .long _DC_119 # format 119
+    .long _DC_120 # format 120
+    .long _DC_121 # format 121
+    .long _DC_122 # format 122
+    .long _DC_123 # format 123
+    .long _DC_124 # format 124
+    .long _DC_125 # format 125
+    .long _DC_126 # format 126
+    .long _DC_127 # format 127
+sample_mixing_dispatch:
+    .long _M_0 # format 0
+    .long _M_1 # format 1
+    .long _M_2 # format 2
+    .long _M_3 # format 3
+    .long 0 # format 4 (unsupported)
+    .long 0 # format 5 (unsupported)
+    .long _M_6 # format 6
+    .long _M_7 # format 7
+    .long _M_8 # format 8
+    .long _M_9 # format 9
+    .long _M_10 # format 10
+    .long _M_11 # format 11
+    .long 0 # format 12 (unsupported)
+    .long 0 # format 13 (unsupported)
+    .long _M_14 # format 14
+    .long _M_15 # format 15
+    .long _M_16 # format 16
+    .long _M_17 # format 17
+    .long _M_18 # format 18
+    .long _M_19 # format 19
+    .long 0 # format 20 (unsupported)
+    .long 0 # format 21 (unsupported)
+    .long _M_22 # format 22
+    .long _M_23 # format 23
+    .long _M_24 # format 24
+    .long _M_25 # format 25
+    .long _M_26 # format 26
+    .long _M_27 # format 27
+    .long 0 # format 28 (unsupported)
+    .long 0 # format 29 (unsupported)
+    .long _M_30 # format 30
+    .long _M_31 # format 31
+    .long _M_32 # format 32
+    .long _M_33 # format 33
+    .long _M_34 # format 34
+    .long _M_35 # format 35
+    .long 0 # format 36 (unsupported)
+    .long 0 # format 37 (unsupported)
+    .long _M_38 # format 38
+    .long _M_39 # format 39
+    .long _M_40 # format 40
+    .long _M_41 # format 41
+    .long _M_42 # format 42
+    .long _M_43 # format 43
+    .long 0 # format 44 (unsupported)
+    .long 0 # format 45 (unsupported)
+    .long _M_46 # format 46
+    .long _M_47 # format 47
+    .long _M_48 # format 48
+    .long _M_49 # format 49
+    .long _M_50 # format 50
+    .long _M_51 # format 51
+    .long 0 # format 52 (unsupported)
+    .long 0 # format 53 (unsupported)
+    .long _M_54 # format 54
+    .long _M_55 # format 55
+    .long _M_56 # format 56
+    .long _M_57 # format 57
+    .long _M_58 # format 58
+    .long _M_59 # format 59
+    .long 0 # format 60 (unsupported)
+    .long 0 # format 61 (unsupported)
+    .long _M_62 # format 62
+    .long _M_63 # format 63
+    .long _M_64 # format 64
+    .long _M_65 # format 65
+    .long _M_66 # format 66
+    .long _M_67 # format 67
+    .long 0 # format 68 (unsupported)
+    .long 0 # format 69 (unsupported)
+    .long _M_70 # format 70
+    .long _M_71 # format 71
+    .long _M_72 # format 72
+    .long _M_73 # format 73
+    .long _M_74 # format 74
+    .long _M_75 # format 75
+    .long 0 # format 76 (unsupported)
+    .long 0 # format 77 (unsupported)
+    .long _M_78 # format 78
+    .long _M_79 # format 79
+    .long 0 # format 80 (unsupported)
+    .long 0 # format 81 (unsupported)
+    .long 0 # format 82 (unsupported)
+    .long 0 # format 83 (unsupported)
+    .long 0 # format 84 (unsupported)
+    .long 0 # format 85 (unsupported)
+    .long 0 # format 86 (unsupported)
+    .long 0 # format 87 (unsupported)
+    .long 0 # format 88 (unsupported)
+    .long 0 # format 89 (unsupported)
+    .long 0 # format 90 (unsupported)
+    .long 0 # format 91 (unsupported)
+    .long 0 # format 92 (unsupported)
+    .long 0 # format 93 (unsupported)
+    .long 0 # format 94 (unsupported)
+    .long 0 # format 95 (unsupported)
+    .long _M_96 # format 96
+    .long _M_97 # format 97
+    .long _M_98 # format 98
+    .long _M_99 # format 99
+    .long 0 # format 100 (unsupported)
+    .long 0 # format 101 (unsupported)
+    .long _M_102 # format 102
+    .long _M_103 # format 103
+    .long _M_104 # format 104
+    .long _M_105 # format 105
+    .long _M_106 # format 106
+    .long _M_107 # format 107
+    .long 0 # format 108 (unsupported)
+    .long 0 # format 109 (unsupported)
+    .long _M_110 # format 110
+    .long _M_111 # format 111
+    .long 0 # format 112 (unsupported)
+    .long 0 # format 113 (unsupported)
+    .long 0 # format 114 (unsupported)
+    .long 0 # format 115 (unsupported)
+    .long 0 # format 116 (unsupported)
+    .long 0 # format 117 (unsupported)
+    .long 0 # format 118 (unsupported)
+    .long 0 # format 119 (unsupported)
+    .long 0 # format 120 (unsupported)
+    .long 0 # format 121 (unsupported)
+    .long 0 # format 122 (unsupported)
+    .long 0 # format 123 (unsupported)
+    .long 0 # format 124 (unsupported)
+    .long 0 # format 125 (unsupported)
+    .long 0 # format 126 (unsupported)
+    .long 0 # format 127 (unsupported)
 _DC_0:
     mov eax, dword ptr [esi]
     add esi, 4
@@ -2508,7 +2767,7 @@ ailssa_at_1a25:
     {noimm8s} mov ecx, 0x80000000
     push ebp
     mov ebp, dword ptr [_locked + 4]
-    call dword ptr [ebp*4 + AIL_end_ + 647]
+    call dword ptr [ebp*4 + sample_mixing_dispatch]
     pop ebp
     mov ecx, dword ptr [ebp + 8]
     mov ebx, dword ptr [ecx + 0x28]
@@ -2634,7 +2893,7 @@ ailssa_at_1b6f:
     {load} add ebx, eax
 ailssa_at_1b88:
     mov eax, dword ptr [_locked + 4]
-    call dword ptr [eax*4 + AIL_end_ + 135]
+    call dword ptr [eax*4 + sample_conversion_dispatch]
     pop es
     pop ds
     pop edi
@@ -2681,7 +2940,7 @@ _AILSSA_VMM_lock:
     call _VMM_lock_range
     add esp, 8
     {noimm8s} push OFFSET FLAT:_AILSSA_VMM_lock
-    {noimm8s} push OFFSET FLAT:AIL_end_ + 135
+    {noimm8s} push OFFSET FLAT:sample_conversion_dispatch
     call _VMM_lock_range
     add esp, 8
     pop es
