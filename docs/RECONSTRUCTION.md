@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 433,802 | 435,086 | 428,600 |
+| Symbolic source and generated tables | 435,180 | 436,487 | 429,978 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 423,467 | 445,051 | 95.150% |
-| EU retail | 424,746 | 449,309 | 94.533% |
-| September 24 | 418,243 | 439,915 | 95.074% |
+| US retail | 424,836 | 445,051 | 95.458% |
+| EU retail | 426,140 | 449,309 | 94.843% |
+| September 24 | 419,612 | 439,915 | 95.385% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,17 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,177 / 1,182 / 1,195 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,186 / 1,189 / 1,204 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Nine further runtime units now assemble symbolically: `cmain386`, `initargv`,
+`cvt`, `nan_inf`, `floor`, `setefg`, `chk8087`, `tell`, and `cnvs2d`. Their
+1,378 / 1,401 / 1,378 bytes add 1,369 / 1,394 / 1,369 instruction bytes and
+37 checked LE records per release. The remaining 9 / 7 / 9 bytes are alignment.
+Several Watcom contributions end with a single zero byte at a two-byte boundary;
+`zero_alignment` now supports two-byte alignment with the same exact minimum
+length, zero-content, relocation-overlap and code-pointer rejection checks used
+for four- and sixteen-byte boundaries. This padding earns no instruction credit.
 
 The complete Watcom `emu387` contribution is restored in shared
 `src/emu387.s`: 12,838 bytes per release, including 11,124 instruction bytes,
@@ -169,7 +178,7 @@ their encoded widths and requires the destination to equal the base register
 with no effective index. Independent fixtures verify these encoding choices.
 
 Short unreachable zero-filled link gaps are regenerated from the absolute code
-origin and the next four- or sixteen-byte boundary. They have the distinct
+origin and the next two-, four-, or sixteen-byte boundary. They have the distinct
 `zero_alignment` attribution, are excluded from instruction coverage, and must
 contain only zero bytes with exactly the minimum alignment length. Relocation
 operands cannot intersect them, and full reference checks reject object-1 code

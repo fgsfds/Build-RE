@@ -27034,6 +27034,231 @@
           [11739, 7, 16, 1, 437606, 106],
           [12355, 7, 16, 1, 438344, 107]
         ]
+      },
+      {
+        "source": "cmain386.s",
+        "offset": 413834,
+        "size": 80,
+        "sha256": "dffaed6d6e11e0e4b538d43f64510360b437413838a9205f2a0d9a08b6c2d01d",
+        "bindings": {
+          "CODE_ORG": 413834,
+          "__ASTACKSIZ": 52784,
+          "stackavail_": 406814,
+          "__ASTACKPTR": 52788,
+          "__CommonInit_": 425041,
+          "____Argv": 2583460,
+          "____Argc": 2583456,
+          "main_": 4580,
+          "exit_": 400364
+        },
+        "relocations": [
+          [6, 7, 0, 3, 52784, 101],
+          [37, 7, 0, 3, 52784, 101],
+          [44, 7, 0, 3, 52788, 101],
+          [55, 7, 16, 3, 2583460, 101],
+          [60, 7, 16, 3, 2583456, 101]
+        ],
+        "data_ranges": [
+          {
+            "offset": 79,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "initargv.s",
+        "offset": 414069,
+        "size": 423,
+        "sha256": "86d3f016c2e399def743d80f1721c96d1c2c8144cf04a4cf9813b45f01ea22f3",
+        "bindings": {
+          "CODE_ORG": 414069,
+          "__LpCmdLine": 52764,
+          "_nmalloc_": 403692,
+          "__argv": 52132,
+          "__LpPgmName": 52768,
+          "__argc": 52128,
+          "____Argc": 2583456,
+          "____Argv": 2583460
+        },
+        "relocations": [
+          [12, 7, 0, 3, 52764, 101],
+          [31, 7, 0, 3, 52764, 101],
+          [65, 7, 0, 3, 52764, 101],
+          [74, 7, 0, 3, 52132, 101],
+          [102, 7, 0, 3, 52132, 101],
+          [107, 7, 0, 3, 52768, 101],
+          [133, 7, 0, 3, 52132, 101],
+          [141, 7, 0, 3, 52128, 101],
+          [154, 7, 0, 3, 52132, 101],
+          [159, 7, 0, 3, 52128, 101],
+          [164, 7, 0, 3, 52132, 101],
+          [170, 7, 16, 3, 2583456, 101],
+          [175, 7, 16, 3, 2583460, 101]
+        ],
+        "data_ranges": [
+          {
+            "offset": 422,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "cvt.s",
+        "offset": 440971,
+        "size": 487,
+        "sha256": "ec54163cadabff2760d402007d54966af156ad308cc24691ff7528f491cbbfd8",
+        "bindings": {
+          "CODE_ORG": 440971,
+          "__Nan_Inf_": 440750,
+          "frexp_": 441483,
+          "modf_": 441458,
+          "_Scale_": 421602,
+          "__Bin2String": 425805
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 486,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "nan_inf.s",
+        "offset": 440750,
+        "size": 132,
+        "sha256": "a55c42f685818ba2e73793c6f08ae7f12c8b8f4cee08c73035bb5e2b3a9a3862",
+        "bindings": {
+          "CODE_ORG": 440750,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [101, 7, 0, 3, 25408, 107],
+          [109, 7, 0, 3, 25412, 107]
+        ]
+      },
+      {
+        "source": "floor.s",
+        "offset": 440882,
+        "size": 60,
+        "sha256": "13a9a864594428bf8cefc306e27adfb9c3e2006cb9616aedc86095f97676e9f0",
+        "bindings": {
+          "CODE_ORG": 440882,
+          "modf_": 441458,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [40, 7, 0, 3, 25416, 107]
+        ]
+      },
+      {
+        "source": "setefg.s",
+        "offset": 421898,
+        "size": 28,
+        "sha256": "721557d88df59410249181ada84e98053002207711ec3a0ec2dcc905eb9dabce",
+        "bindings": {
+          "CODE_ORG": 421898,
+          "_EFG_Format_": 426094,
+          "__cnvs2d_": 426387,
+          "___EFG_printf": 53200,
+          "___EFG_scanf": 53204
+        },
+        "relocations": [
+          [3, 7, 16, 1, 426094, 103],
+          [8, 7, 16, 1, 426387, 103],
+          [14, 7, 0, 3, 53200, 103],
+          [20, 7, 0, 3, 53204, 103]
+        ],
+        "data_ranges": [
+          {
+            "offset": 27,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "chk8087.s",
+        "offset": 422529,
+        "size": 133,
+        "sha256": "59043f57363b0a590afc48aabb964e9f2cd067bc47701396a421d3fa4527f514",
+        "bindings": {
+          "CODE_ORG": 422529,
+          "__real87": 52153,
+          "___Save8087": 53348,
+          "___Rest8087": 53352,
+          "__8087cw": 53344,
+          "__init_80x87": 439534,
+          "__8087": 52152,
+          "__no87": 52804
+        },
+        "relocations": [
+          [13, 7, 0, 3, 52153, 103],
+          [21, 7, 16, 1, 422529, 103],
+          [26, 7, 16, 1, 422534, 103],
+          [32, 7, 0, 3, 53348, 103],
+          [38, 7, 0, 3, 53352, 103],
+          [46, 7, 0, 3, 53344, 103],
+          [60, 7, 0, 3, 52153, 103],
+          [71, 7, 0, 3, 52152, 103],
+          [81, 7, 0, 3, 52153, 103],
+          [111, 7, 0, 3, 52804, 103],
+          [120, 7, 0, 3, 52152, 103],
+          [126, 7, 0, 3, 52153, 103]
+        ],
+        "data_ranges": [
+          {
+            "offset": 132,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "tell.s",
+        "offset": 416840,
+        "size": 18,
+        "sha256": "5a32dcc5c879f76d4e877e858608e7410cc641947a5995850653fe31a658fbd8",
+        "bindings": {
+          "CODE_ORG": 416840,
+          "_lseek_": 406688
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 17,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "cnvs2d.s",
+        "offset": 426387,
+        "size": 17,
+        "sha256": "18647462dcf383cd943aac2e5ed08d40cc6fc322d1f930e4a3e4d3adae754885",
+        "bindings": {
+          "CODE_ORG": 426387,
+          "strtod_": 407377
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 14,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -54122,6 +54347,223 @@
           [11739, 7, 16, 1, 440978, 107],
           [12355, 7, 16, 1, 441716, 107]
         ]
+      },
+      {
+        "source": "cmain386_eu.s",
+        "offset": 414799,
+        "size": 79,
+        "sha256": "6003f9aeac1bae3ba844a80df8fef3d3d08875c1c83a8d08be8190110b88ff23",
+        "bindings": {
+          "CODE_ORG": 414799,
+          "__ASTACKSIZ": 52344,
+          "stackavail_": 407248,
+          "__ASTACKPTR": 52348,
+          "__CommonInit_": 426505,
+          "____Argv": 2583420,
+          "____Argc": 2583416,
+          "main_": 4708,
+          "exit_": 400636
+        },
+        "relocations": [
+          [6, 7, 0, 3, 52344, 101],
+          [37, 7, 0, 3, 52344, 101],
+          [44, 7, 0, 3, 52348, 101],
+          [55, 7, 16, 3, 2583420, 101],
+          [60, 7, 16, 3, 2583416, 101]
+        ]
+      },
+      {
+        "source": "initargv_eu.s",
+        "offset": 415033,
+        "size": 437,
+        "sha256": "d1e96684c47dd51311df141d358b7b6a664a176aa1b2c53d59f5f77831c3f5fd",
+        "bindings": {
+          "CODE_ORG": 415033,
+          "__LpCmdLine": 52324,
+          "_nmalloc_": 404076,
+          "__argv": 51692,
+          "__LpPgmName": 52328,
+          "__argc": 51688,
+          "____Argc": 2583416,
+          "____Argv": 2583420
+        },
+        "relocations": [
+          [12, 7, 0, 3, 52324, 101],
+          [29, 7, 0, 3, 52324, 101],
+          [67, 7, 0, 3, 52324, 101],
+          [76, 7, 0, 3, 51692, 101],
+          [104, 7, 0, 3, 51692, 101],
+          [109, 7, 0, 3, 52328, 101],
+          [131, 7, 0, 3, 51692, 101],
+          [142, 7, 0, 3, 51688, 101],
+          [155, 7, 0, 3, 51692, 101],
+          [160, 7, 0, 3, 51688, 101],
+          [169, 7, 16, 3, 2583416, 101],
+          [174, 7, 0, 3, 51692, 101],
+          [179, 7, 16, 3, 2583420, 101]
+        ],
+        "data_ranges": [
+          {
+            "offset": 436,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "cvt_eu.s",
+        "offset": 444663,
+        "size": 477,
+        "sha256": "a30bb87f4444e78eb3c7193da1530b784bcbbeca4d9e7fcc0f7ab4327a89c62f",
+        "bindings": {
+          "CODE_ORG": 444663,
+          "__Nan_Inf_": 444315,
+          "frexp_": 445225,
+          "modf_": 445200,
+          "_Scale_": 422840,
+          "__Bin2String": 427289
+        },
+        "relocations": []
+      },
+      {
+        "source": "nan_inf_eu.s",
+        "offset": 444315,
+        "size": 147,
+        "sha256": "8abf6824b198a0339d6bf986038b942886509912ef3d5c275ad4b28c83426b9d",
+        "bindings": {
+          "CODE_ORG": 444315,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [115, 7, 0, 3, 24932, 108],
+          [123, 7, 0, 3, 24936, 108]
+        ],
+        "data_ranges": [
+          {
+            "offset": 146,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "floor_eu.s",
+        "offset": 444573,
+        "size": 61,
+        "sha256": "42eafcffbde5bacc4aac9f45c8f87adc80af4471faffa0d5c7c47f9465d7ba67",
+        "bindings": {
+          "CODE_ORG": 444573,
+          "modf_": 445200,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [40, 7, 0, 3, 24940, 108]
+        ],
+        "data_ranges": [
+          {
+            "offset": 60,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "setefg.s",
+        "offset": 423190,
+        "size": 28,
+        "sha256": "3bb4e89c4d2decd4b8d52841d7041aada84fe789660f51b82236d210d593c0fc",
+        "bindings": {
+          "CODE_ORG": 423190,
+          "_EFG_Format_": 429400,
+          "__cnvs2d_": 429760,
+          "___EFG_printf": 52764,
+          "___EFG_scanf": 52768
+        },
+        "relocations": [
+          [3, 7, 16, 1, 429400, 103],
+          [8, 7, 16, 1, 429760, 103],
+          [14, 7, 0, 3, 52764, 103],
+          [20, 7, 0, 3, 52768, 103]
+        ],
+        "data_ranges": [
+          {
+            "offset": 27,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "chk8087_eu.s",
+        "offset": 423821,
+        "size": 139,
+        "sha256": "d61a41d4f46fbf7ace2359dc13f5acc6d3994971d491ddbf7ff088372cc75c55",
+        "bindings": {
+          "CODE_ORG": 423821,
+          "__real87": 51713,
+          "___Save8087": 52916,
+          "___Rest8087": 52920,
+          "__8087cw": 52912,
+          "__init_80x87": 442916,
+          "__8087": 51712,
+          "__no87": 52364
+        },
+        "relocations": [
+          [13, 7, 0, 3, 51713, 103],
+          [21, 7, 16, 1, 423821, 103],
+          [26, 7, 16, 1, 423826, 103],
+          [32, 7, 0, 3, 52916, 103],
+          [38, 7, 0, 3, 52920, 103],
+          [46, 7, 0, 3, 52912, 103],
+          [60, 7, 0, 3, 51713, 103],
+          [71, 7, 0, 3, 51712, 103],
+          [81, 7, 0, 3, 51713, 103],
+          [117, 7, 0, 3, 52364, 103],
+          [126, 7, 0, 3, 51712, 103],
+          [132, 7, 0, 3, 51713, 103]
+        ],
+        "data_ranges": [
+          {
+            "offset": 138,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "tell_eu.s",
+        "offset": 417843,
+        "size": 17,
+        "sha256": "d05c30965ecf00643eaeee8824fb28bf592ca85f41b67b9c6b64496240462bde",
+        "bindings": {
+          "CODE_ORG": 417843,
+          "_lseek_": 407120
+        },
+        "relocations": []
+      },
+      {
+        "source": "cnvs2d_eu.s",
+        "offset": 429760,
+        "size": 16,
+        "sha256": "ea35d5ccac2272d9ac6629310d6dda23b1dd67157cd8b32312d82dad3f6a9c4b",
+        "bindings": {
+          "CODE_ORG": 429760,
+          "strtod_": 407820
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 14,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 16
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -80744,6 +81186,231 @@
           [11689, 7, 16, 1, 432560, 105],
           [11739, 7, 16, 1, 432470, 105],
           [12355, 7, 16, 1, 433208, 105]
+        ]
+      },
+      {
+        "source": "cmain386.s",
+        "offset": 408698,
+        "size": 80,
+        "sha256": "95352ff5eb3cb14f7242c808966379c881c058b65afa85c8d2151f572f23e51b",
+        "bindings": {
+          "CODE_ORG": 408698,
+          "__ASTACKSIZ": 53276,
+          "stackavail_": 401678,
+          "__ASTACKPTR": 53280,
+          "__CommonInit_": 419905,
+          "____Argv": 2544640,
+          "____Argc": 2544636,
+          "main_": 4472,
+          "exit_": 395777
+        },
+        "relocations": [
+          [6, 7, 0, 3, 53276, 99],
+          [37, 7, 0, 3, 53276, 99],
+          [44, 7, 0, 3, 53280, 99],
+          [55, 7, 16, 3, 2544640, 99],
+          [60, 7, 16, 3, 2544636, 99]
+        ],
+        "data_ranges": [
+          {
+            "offset": 79,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "initargv.s",
+        "offset": 408933,
+        "size": 423,
+        "sha256": "97258762647aafe2d32af53fb98d618823321e48c30441b103b4f1eab08bd4a7",
+        "bindings": {
+          "CODE_ORG": 408933,
+          "__LpCmdLine": 53256,
+          "_nmalloc_": 398524,
+          "__argv": 52624,
+          "__LpPgmName": 53260,
+          "__argc": 52620,
+          "____Argc": 2544636,
+          "____Argv": 2544640
+        },
+        "relocations": [
+          [12, 7, 0, 3, 53256, 99],
+          [31, 7, 0, 3, 53256, 99],
+          [65, 7, 0, 3, 53256, 99],
+          [74, 7, 0, 3, 52624, 99],
+          [102, 7, 0, 3, 52624, 99],
+          [107, 7, 0, 3, 53260, 99],
+          [133, 7, 0, 3, 52624, 99],
+          [141, 7, 0, 3, 52620, 99],
+          [154, 7, 0, 3, 52624, 99],
+          [159, 7, 0, 3, 52620, 99],
+          [164, 7, 0, 3, 52624, 99],
+          [170, 7, 16, 3, 2544636, 99],
+          [175, 7, 16, 3, 2544640, 99]
+        ],
+        "data_ranges": [
+          {
+            "offset": 422,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "cvt.s",
+        "offset": 435835,
+        "size": 487,
+        "sha256": "ec54163cadabff2760d402007d54966af156ad308cc24691ff7528f491cbbfd8",
+        "bindings": {
+          "CODE_ORG": 435835,
+          "__Nan_Inf_": 435614,
+          "frexp_": 436347,
+          "modf_": 436322,
+          "_Scale_": 416466,
+          "__Bin2String": 420669
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 486,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "nan_inf_early.s",
+        "offset": 435614,
+        "size": 132,
+        "sha256": "574a6b58360014ab21cb887f8c9def3dbbb729cb91ea65275c160d848efa38fd",
+        "bindings": {
+          "CODE_ORG": 435614,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [101, 7, 0, 3, 25964, 106],
+          [109, 7, 0, 3, 25968, 106]
+        ]
+      },
+      {
+        "source": "floor_early.s",
+        "offset": 435746,
+        "size": 60,
+        "sha256": "3cc2c97822a8ac4cfa799c84274bff8b2ff25631f9f1db490a359a79ccfab8f8",
+        "bindings": {
+          "CODE_ORG": 435746,
+          "modf_": 436322,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [40, 7, 0, 3, 25972, 106]
+        ]
+      },
+      {
+        "source": "setefg.s",
+        "offset": 416762,
+        "size": 28,
+        "sha256": "34dd5dd6093dee9577ebec1e5caf3700fbab5000bc9deb33fb3b27fbf3092706",
+        "bindings": {
+          "CODE_ORG": 416762,
+          "_EFG_Format_": 420958,
+          "__cnvs2d_": 421251,
+          "___EFG_printf": 53692,
+          "___EFG_scanf": 53696
+        },
+        "relocations": [
+          [3, 7, 16, 1, 420958, 101],
+          [8, 7, 16, 1, 421251, 101],
+          [14, 7, 0, 3, 53692, 101],
+          [20, 7, 0, 3, 53696, 101]
+        ],
+        "data_ranges": [
+          {
+            "offset": 27,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "chk8087.s",
+        "offset": 417393,
+        "size": 133,
+        "sha256": "59d89cc689156eb7e8c3f085aea86c201b8953cde4ab42780048449ed7dce156",
+        "bindings": {
+          "CODE_ORG": 417393,
+          "__real87": 52645,
+          "___Save8087": 53840,
+          "___Rest8087": 53844,
+          "__8087cw": 53836,
+          "__init_80x87": 434398,
+          "__8087": 52644,
+          "__no87": 53296
+        },
+        "relocations": [
+          [13, 7, 0, 3, 52645, 101],
+          [21, 7, 16, 1, 417393, 101],
+          [26, 7, 16, 1, 417398, 101],
+          [32, 7, 0, 3, 53840, 101],
+          [38, 7, 0, 3, 53844, 101],
+          [46, 7, 0, 3, 53836, 101],
+          [60, 7, 0, 3, 52645, 101],
+          [71, 7, 0, 3, 52644, 101],
+          [81, 7, 0, 3, 52645, 101],
+          [111, 7, 0, 3, 53296, 101],
+          [120, 7, 0, 3, 52644, 101],
+          [126, 7, 0, 3, 52645, 101]
+        ],
+        "data_ranges": [
+          {
+            "offset": 132,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "tell.s",
+        "offset": 411704,
+        "size": 18,
+        "sha256": "5a32dcc5c879f76d4e877e858608e7410cc641947a5995850653fe31a658fbd8",
+        "bindings": {
+          "CODE_ORG": 411704,
+          "_lseek_": 401552
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 17,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
+        ]
+      },
+      {
+        "source": "cnvs2d.s",
+        "offset": 421251,
+        "size": 17,
+        "sha256": "18647462dcf383cd943aac2e5ed08d40cc6fc322d1f930e4a3e4d3adae754885",
+        "bindings": {
+          "CODE_ORG": 421251,
+          "strtod_": 402241
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 14,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
         ]
       }
     ],

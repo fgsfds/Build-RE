@@ -12,6 +12,21 @@ import restoration_coverage
 
 
 class ModuleData(unittest.TestCase):
+    def test_two_byte_link_alignment_is_minimal_and_zero(self):
+        span = dict(offset=0, size=2, relocations=[],
+                    data_ranges=[dict(offset=1, size=1, kind="zero_alignment", boundary=2)])
+        module_data_ranges(span, b"\xc3\x00")
+        with self.assertRaisesRegex(ValueError, "Nonzero bytes"):
+            module_data_ranges(span, b"\xc3\x90")
+        span["relocations"] = [[0,7,16,1,1,0]]
+        with self.assertRaisesRegex(ValueError, "intersects alignment"):
+            module_data_ranges(span)
+        span["relocations"] = []
+        span["size"] = 4
+        span["data_ranges"][0]["size"] = 3
+        with self.assertRaisesRegex(ValueError, "minimally reach"):
+            module_data_ranges(span)
+
     def test_alignment_is_semantically_inert(self):
         for code in (b"\x90", b"\x8b\xc0", b"\x89\xc0", b"\x8d\x40\x00", b"\x90\x8b\xc0", b"\x8d\x00", b"\x8d\x80\x00\x00\x00\x00", b"\x8d\x54\x22\x00", b"\x8d\x24\x24"):
             span = dict(size=len(code), relocations=[], data_ranges=[dict(offset=0, size=len(code), kind="alignment")])

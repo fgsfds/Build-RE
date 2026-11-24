@@ -97,7 +97,7 @@ def module_data_ranges(span, code=None):
         elif kind == "zero_alignment":
             boundary = row.get("boundary")
             absolute = span["offset"] + start
-            if boundary not in (4, 16) or size != (-absolute) % boundary:
+            if boundary not in (2, 4, 16) or size != (-absolute) % boundary:
                 raise ValueError("Zero alignment must minimally reach its declared boundary")
             if code is not None and any(code[start:end]):
                 raise ValueError("Nonzero bytes in declared zero alignment")
