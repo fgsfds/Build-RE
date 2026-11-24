@@ -38356,6 +38356,69 @@
             "group": 19
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "ail_pan_graph.s",
+        "offset": 48740,
+        "size": 128,
+        "sha256": "9ab6e5b404c2fbcbf56dae4a1ca2889d7521636aab4bcca2f0ffd23528ebbb02",
+        "bindings": {
+          "CODE_ORG": 48740
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "ail_pan_graph"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_iomode.s",
+        "offset": 52852,
+        "size": 88,
+        "sha256": "8cb9c69d1bd737a2c8000e6d15f95ef4834be9481d91b95ff6faddcf21fa2fc4",
+        "bindings": {
+          "CODE_ORG": 52852
+        },
+        "relocations": [
+          [
+            84,
+            7,
+            0,
+            3,
+            52856,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 88,
+            "kind": "watcom_iomode_fields"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_pow10.s",
+        "offset": 25852,
+        "size": 80,
+        "sha256": "6387003cc27b73b7676f49b4892c606796268f52e101630f5cdcf390aa9790bd",
+        "bindings": {
+          "CODE_ORG": 25852
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "watcom_pow10_table"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -77490,6 +77553,69 @@
             "group": 19
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "ail_pan_graph.s",
+        "offset": 48300,
+        "size": 128,
+        "sha256": "9ab6e5b404c2fbcbf56dae4a1ca2889d7521636aab4bcca2f0ffd23528ebbb02",
+        "bindings": {
+          "CODE_ORG": 48300
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "ail_pan_graph"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_iomode.s",
+        "offset": 52412,
+        "size": 88,
+        "sha256": "4ac30bfbddfb3a5a69c07b711feb51cc0e2ba22202ec4b242e63763fe8e700a8",
+        "bindings": {
+          "CODE_ORG": 52412
+        },
+        "relocations": [
+          [
+            84,
+            7,
+            0,
+            3,
+            52416,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 88,
+            "kind": "watcom_iomode_fields"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_pow10.s",
+        "offset": 25624,
+        "size": 80,
+        "sha256": "6387003cc27b73b7676f49b4892c606796268f52e101630f5cdcf390aa9790bd",
+        "bindings": {
+          "CODE_ORG": 25624
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "watcom_pow10_table"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -115625,6 +115751,69 @@
             "kind": "pointer_bank_text_literals",
             "release": "powerslave-1996-09-24-modified",
             "group": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "ail_pan_graph.s",
+        "offset": 49232,
+        "size": 128,
+        "sha256": "9ab6e5b404c2fbcbf56dae4a1ca2889d7521636aab4bcca2f0ffd23528ebbb02",
+        "bindings": {
+          "CODE_ORG": 49232
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "ail_pan_graph"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_iomode.s",
+        "offset": 53344,
+        "size": 88,
+        "sha256": "8b27b473505fa1ba59f551b4f64ad9bc4a9b860b8a29764d2430aec9205dc4a2",
+        "bindings": {
+          "CODE_ORG": 53344
+        },
+        "relocations": [
+          [
+            84,
+            7,
+            0,
+            3,
+            53348,
+            13
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 88,
+            "kind": "watcom_iomode_fields"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_pow10.s",
+        "offset": 26408,
+        "size": 80,
+        "sha256": "6387003cc27b73b7676f49b4892c606796268f52e101630f5cdcf390aa9790bd",
+        "bindings": {
+          "CODE_ORG": 26408
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "watcom_pow10_table"
           }
         ]
       }

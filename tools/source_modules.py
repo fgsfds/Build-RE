@@ -18,6 +18,7 @@ from player_gun_data import selected_group as player_gun_group
 from stdio_data import verify_stdio_fields
 from pointer_bank_data import verify_pointer_bank
 from pointer_bank_text import verify_pointer_text
+from small_table_data import verify_small_table
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -77,7 +78,10 @@ def module_data_ranges(span, code=None):
     required_kind = {"config_defaults.s": "config_pointer_bank",
                      "sequence_names.s": "sequence_name_pointers",
                      "pointer_bank_text.s": "pointer_bank_text_literals",
-                     "watcom_stdio.s": "watcom_stdio_fields"}.get(span.get("source"))
+                     "watcom_stdio.s": "watcom_stdio_fields",
+                     "ail_pan_graph.s": "ail_pan_graph",
+                     "watcom_iomode.s": "watcom_iomode_fields",
+                     "watcom_pow10.s": "watcom_pow10_table"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -194,6 +198,8 @@ def module_data_ranges(span, code=None):
             if (span.get("object") != 3 or span.get("object_relative_offset", span["offset"]) + start != origin or
                     size != len(expected) or (code is not None and code[start:end] != expected)):
                 raise ValueError("Keyboard name data differs from text layout and alias order")
+        elif kind in ("ail_pan_graph", "watcom_iomode_fields", "watcom_pow10_table"):
+            verify_small_table(span, row, code)
         elif kind in ("config_pointer_bank", "sequence_name_pointers"):
             verify_pointer_bank(span, row, code)
         elif kind == "pointer_bank_text_literals":
