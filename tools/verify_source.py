@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
 from watcom_metadata import restored_debug
 from watcom_debug import encode_debug
+from le_metadata import restored_layout, STUB_SIZE
 from object_sources import object_source_spans
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 
@@ -55,7 +56,8 @@ def main():
                 verify_module_relocations(code, span)
                 total += len(code)
             trailer = encode_debug(restored_debug(release))
-            print(f"{release}: verified {total:,} assembled bytes and {len(trailer):,} generated debug bytes")
+            loader = restored_layout(release).loader(bytes(STUB_SIZE))
+            print(f"{release}: verified {total:,} assembled bytes, {len(loader) - STUB_SIZE:,} generated LE bytes and {len(trailer):,} generated debug bytes")
 
 
 if __name__ == "__main__":

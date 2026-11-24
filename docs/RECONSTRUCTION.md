@@ -8,7 +8,7 @@
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
-| LE loader re-encoded using reference layout and relocation order | 175,024 | 176,048 | 172,464 |
+| LE loader generated from typed layout and relocation catalogs | 175,024 | 176,048 | 172,464 |
 | Watcom debug trailer generated completely from typed catalogs | 129,127 | 130,426 | 128,334 |
 
 The source spans cover the six DOS game random routines, `GetMyAngle`,
@@ -30,6 +30,16 @@ uses only Python's standard library and reads no original executable.
 This is incremental restoration: the complete executable builder still
 initializes its payload from a reference image. Its output must not be
 described as a self-contained source build of the game.
+
+The LE loader now generates from `tools/inputs/le-layout.json`, including object
+extents and ordered fixup pages. Header/table positions, counts, widths and
+alignment derive from those typed fields. The source-only check reproduces all
+three independent LE interval hashes without a payload or original loader.
+The full builder uses source-defined payload boundaries, checks every generated
+operand against the catalog, and serializes targets by reading those operands;
+it never patches code to fit the metadata. Original layout and relocation-order
+parsing are no longer build dependencies. The raw MZ stub and unrestored payload
+remain dependencies. See [LE metadata](LE-METADATA.md).
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.
@@ -123,7 +133,7 @@ The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
 symbolic dispatch targets and three bytes of inert alignment, leaving 105,514
 instruction bytes. Its 4,779 / 4,781 / 4,782 LE records are checked against the
-respective reference layouts.
+respective source-defined layouts and verified references.
 
 This module replaces the previous 270-byte `engine_math.asm` production span.
 The manifest's `covered_sources` mapping names that relationship. Production
@@ -153,8 +163,8 @@ Their code operands now name these fields, preserving absolute LE sites/targets.
 DoTitle copies exactly its 26 bytes and uses them for jaw-animation deadlines.
 The GPL notices/license are retained. The following 14 bytes still have no
 proven declaration or consumer and remain outside registered source spans.
-These are now the only unregistered bytes in each code object; other executable
-objects, metadata and the DOS stub still prevent a self-contained build.
+These are now the only unregistered bytes in each primary code object;
+unrestored object-3 data and the raw DOS stub still prevent a self-contained build.
 
 The stack selector initializer and `__EnterWVIDEO_` now assemble from shared
 GNU sources: 46 bytes and two checked LE records per release. The initializer
@@ -461,9 +471,8 @@ local and network input, `SyncUp_`, player logoff, update dispatch, and key
 waits. External calls and data references use named Watcom symbols with
 release-specific address bindings. Its 115 LE relocation sites, record
 kinds/flags, target objects, and generated target operands are pinned and
-checked against the reference during a full rebuild. The existing loader
-serializer still obtains relocation order and other unreconstructed fields
-from the reference image.
+checked against the reference during a full rebuild. The loader now obtains
+its layout and relocation order from the typed source catalog described above.
 
 Both retail input modules now use the shared `src/input_retail.s`, adding
 1,175 instruction bytes and 77 checked LE relocations per release. GNU
@@ -482,9 +491,10 @@ has not begun.
 The originals use three LE objects with 4 KiB pages. The serializer
 regenerates the header, object and page tables, and name area. It writes
 20,378, 20,479, and 20,049 fixup records respectively. The target offsets
-come from the stored operands. Each image also has one selector-only fixup
-whose record has no offset. Watcom's debug trailer supplies the module
-names and original addresses for the verified spans and library bindings.
+come from the stored operands, checked against the source relocation catalog.
+Each image also has one selector-only fixup whose record has no offset. The
+source-generated Watcom debug trailer supplies module names and original
+addresses for the verified spans and library bindings.
 [Watcom debug format](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/watcom/h/wdbginfo.h)
 
 Fate-RE supplied the shared stub and the basis for `initksqrt`. EPB-RE

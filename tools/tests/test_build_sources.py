@@ -37,9 +37,10 @@ class BuildSources(unittest.TestCase):
         with TemporaryDirectory() as directory:
             path = Path(directory)
             (path / "source-spans.json").write_text(json.dumps({"fixture": registration}))
-            with patch.object(builder, "INPUTS", path), patch.object(builder, "read_image", return_value=image), \
+            with patch.object(builder, "INPUTS", path), patch.object(builder, "restored_image", return_value=image), \
                  patch.object(builder, "restored_debug", return_value=debug), patch.object(builder, "assemble", side_effect=assemble), \
-                 patch.object(builder, "encode_loader", return_value=b""), patch.object(builder, "encode_debug", return_value=generated_debug):
+                 patch.object(builder, "restored_layout", return_value=SimpleNamespace(loader=lambda stub, payload: b"")), \
+                 patch.object(builder, "encode_debug", return_value=generated_debug):
                 return builder.rebuild(b"reference", b"", "assembler", path, 0, 0, "fixture", None)
 
     def test_valid_fixture_builds_all_spans(self):

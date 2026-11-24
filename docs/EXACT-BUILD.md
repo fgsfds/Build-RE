@@ -29,6 +29,13 @@ same command on pushes. This check needs only this repository. It also generates
 instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
 [demand format](WATCOM-DEMAND.md).
 
+It also generates the complete 175,024 / 176,048 / 172,464-byte LE metadata
+intervals from typed layout and ordered relocation catalogs, without an original
+loader or game payload. These bytes receive no instruction credit. Full builds
+verify assembled operands against those catalogs before serializing fixup targets.
+See [LE metadata](LE-METADATA.md). The raw MZ stub and remaining reference payload
+are still dependencies of the complete build.
+
 The angle table is calculated during assembly from
 [`tools/angle_table.py`](../tools/angle_table.py); there is no checked-in
 table dump. To inspect the generated NASM source independently, run

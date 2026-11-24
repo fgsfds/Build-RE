@@ -13,7 +13,7 @@ from fixed_tables import sine_nasm_source
 from text2_data import nasm_source as text2_nasm_source
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
-from le import encode_loader, read_image
+from le_metadata import restored_image, restored_layout
 from runtime import link_clib, read_clib
 from object_sources import object_source_spans, physical_object_span
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
@@ -87,7 +87,7 @@ def verify(blob, size, crc, sha, name):
 
 
 def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, library):
-    image = read_image(reference, stub)
+    image = restored_image(reference, stub, release)
     debug = restored_debug(release)
     if encode_debug(debug) != image.debug:
         raise ValueError("Generated Watcom debug trailer differs from reference")
@@ -154,7 +154,7 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
             replace_span(payload, f"Watcom {name}", offset, len(code), code)
             runtime_bytes += len(code)
 
-    loader = encode_loader(stub, image, payload)
+    loader = restored_layout(release).loader(stub, payload)
     trailer = encode_debug(debug)
     result = loader + payload + trailer
     stats = dict(source=len(random_code) + len(angle_code) + len(table) + len(engine_math) + extra_source_bytes, padding=padding,

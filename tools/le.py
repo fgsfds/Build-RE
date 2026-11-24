@@ -84,7 +84,16 @@ def target_operand(payload, site):
 
 
 def encode_loader(stub, image, payload):
-    """Use the generated payload for fixup targets, preserving original order."""
+    """Use the generated payload for fixup targets, preserving declared order."""
+    return encode_loader_targets(stub, image, lambda site: target_operand(payload, site))
+
+
+def encode_loader_targets(stub, image, operand_at):
+    """Serialize named layout fields and an offset-target reader, never code bytes.
+
+    Metadata-only verification supplies declared targets directly. Production
+    supplies a reader over assembled payload operands through encode_loader.
+    """
     offsets = bytearray(4)
     records = bytearray()
     for index, page in enumerate(image.fixup_pages):
@@ -92,7 +101,7 @@ def encode_loader(stub, image, payload):
             width = target_width(kind, flags, source, obj)
             records.extend(pack("<BBhB", kind, flags, source, obj))
             if width:
-                operand = target_operand(payload, index * PAGE + source)
+                operand = operand_at(index * PAGE + source)
                 records.extend(operand.to_bytes(width, "little"))
         offsets.extend(pack("<I", len(records)))
 
