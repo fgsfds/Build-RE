@@ -39871,6 +39871,334 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49064,
+        "size": 60,
+        "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31",
+        "bindings": {
+          "CODE_ORG": 49064,
+          "AILA_DATA_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49128,
+        "size": 316,
+        "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67",
+        "bindings": {
+          "CODE_ORG": 49128,
+          "AILA_DATA_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 316,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49448,
+        "size": 40,
+        "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+        "bindings": {
+          "CODE_ORG": 49448,
+          "AILA_DATA_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49488,
+        "size": 512,
+        "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "bindings": {
+          "CODE_ORG": 49488,
+          "AILA_DATA_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 52048,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52048,
+          "AILA_DATA_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 52052,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52052,
+          "AILA_DATA_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gtl_prefix_data.s",
+        "offset": 48876,
+        "size": 128,
+        "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d",
+        "bindings": {
+          "CODE_ORG": 48876
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "gtl_prefix_buffer",
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "file_names_data.s",
+        "offset": 48112,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+        "bindings": {
+          "CODE_ORG": 48112
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "file_name_slots",
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_palette_pointers.s",
+        "offset": 44319,
+        "size": 64,
+        "sha256": "5619a5a80fb6f2f003862767d5d038d7f116d061f5ca8843d96ec7f4ee439e59",
+        "bindings": {
+          "CODE_ORG": 44319,
+          "cinema_palette_3454": 13092,
+          "cinema_palette_3452": 13101,
+          "cinema_palette_3449": 13110,
+          "cinema_palette_3445": 13119,
+          "cinema_palette_set": 13128,
+          "cinema_palette_3448": 13136,
+          "cinema_palette_3446": 13145,
+          "cinema_palette_hsc1": 13154,
+          "cinema_palette_2972": 13163,
+          "cinema_palette_2973": 13172,
+          "cinema_palette_2974": 13181,
+          "cinema_palette_2975": 13190,
+          "cinema_palette_2976": 13199,
+          "cinema_palette_heli": 13208,
+          "cinema_palette_2978": 13217,
+          "cinema_palette_terror": 13226
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            13092,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            13101,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            13110,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            13119,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            13128,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            13136,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            13145,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            13154,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            13163,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            13172,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            13181,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            13190,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            13199,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            13208,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            13217,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            13226,
+            10
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 64,
+            "kind": "cinema_palette_pointers",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -80512,6 +80840,334 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 48624,
+        "size": 60,
+        "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31",
+        "bindings": {
+          "CODE_ORG": 48624,
+          "AILA_DATA_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 48688,
+        "size": 316,
+        "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67",
+        "bindings": {
+          "CODE_ORG": 48688,
+          "AILA_DATA_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 316,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49008,
+        "size": 40,
+        "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+        "bindings": {
+          "CODE_ORG": 49008,
+          "AILA_DATA_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49048,
+        "size": 512,
+        "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "bindings": {
+          "CODE_ORG": 49048,
+          "AILA_DATA_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 51608,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 51608,
+          "AILA_DATA_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 51612,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 51612,
+          "AILA_DATA_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gtl_prefix_data.s",
+        "offset": 48436,
+        "size": 128,
+        "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d",
+        "bindings": {
+          "CODE_ORG": 48436
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "gtl_prefix_buffer",
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "file_names_data.s",
+        "offset": 47672,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+        "bindings": {
+          "CODE_ORG": 47672
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "file_name_slots",
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_palette_pointers.s",
+        "offset": 43887,
+        "size": 64,
+        "sha256": "ce14e7432c1344fe08b287e315c6434af0c101b5b37db6f02499c46759e1616a",
+        "bindings": {
+          "CODE_ORG": 43887,
+          "cinema_palette_3454": 12568,
+          "cinema_palette_3452": 12577,
+          "cinema_palette_3449": 12586,
+          "cinema_palette_3445": 12595,
+          "cinema_palette_set": 12604,
+          "cinema_palette_3448": 12612,
+          "cinema_palette_3446": 12621,
+          "cinema_palette_hsc1": 12630,
+          "cinema_palette_2972": 12639,
+          "cinema_palette_2973": 12648,
+          "cinema_palette_2974": 12657,
+          "cinema_palette_2975": 12666,
+          "cinema_palette_2976": 12675,
+          "cinema_palette_heli": 12684,
+          "cinema_palette_2978": 12693,
+          "cinema_palette_terror": 12702
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            12568,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            12577,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            12586,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            12595,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            12604,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            12612,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            12621,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            12630,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            12639,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            12648,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            12657,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            12666,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            12675,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            12684,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            12693,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            12702,
+            10
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 64,
+            "kind": "cinema_palette_pointers",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -120129,6 +120785,334 @@
             "offset": 0,
             "size": 68,
             "kind": "watcom_errno_data",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49556,
+        "size": 60,
+        "sha256": "5dcc1b5872dd9ff1c234501f1fefda01f664164e1583c3e1bb3dbea47588ab31",
+        "bindings": {
+          "CODE_ORG": 49556,
+          "AILA_DATA_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49620,
+        "size": 316,
+        "sha256": "7802c95d2f1ade746d97350a18ddbfdb9f5bee2803436917a3cf3d6a685a3a67",
+        "bindings": {
+          "CODE_ORG": 49620,
+          "AILA_DATA_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 316,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49940,
+        "size": 40,
+        "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb",
+        "bindings": {
+          "CODE_ORG": 49940,
+          "AILA_DATA_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 49980,
+        "size": 512,
+        "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "bindings": {
+          "CODE_ORG": 49980,
+          "AILA_DATA_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 52540,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52540,
+          "AILA_DATA_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "aila_runtime_data.s",
+        "offset": 52544,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52544,
+          "AILA_DATA_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "gtl_prefix_data.s",
+        "offset": 49368,
+        "size": 128,
+        "sha256": "826fbe21e883f19739b098a69cd3c5a8193b4dc2bbb07f2dfb922be8cdc6e19d",
+        "bindings": {
+          "CODE_ORG": 49368
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "gtl_prefix_buffer",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "file_names_data.s",
+        "offset": 48604,
+        "size": 80,
+        "sha256": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8",
+        "bindings": {
+          "CODE_ORG": 48604
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 80,
+            "kind": "file_name_slots",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_palette_pointers.s",
+        "offset": 44831,
+        "size": 64,
+        "sha256": "57b43bdfcfb2dc24991260f48f6c5ea562b9d3f42d2ad7cc6a527dda06406b0e",
+        "bindings": {
+          "CODE_ORG": 44831,
+          "cinema_palette_3454": 13176,
+          "cinema_palette_3452": 13185,
+          "cinema_palette_3449": 13194,
+          "cinema_palette_3445": 13203,
+          "cinema_palette_set": 13212,
+          "cinema_palette_3448": 13220,
+          "cinema_palette_3446": 13229,
+          "cinema_palette_hsc1": 13238,
+          "cinema_palette_2972": 13247,
+          "cinema_palette_2973": 13256,
+          "cinema_palette_2974": 13265,
+          "cinema_palette_2975": 13274,
+          "cinema_palette_2976": 13283,
+          "cinema_palette_heli": 13292,
+          "cinema_palette_2978": 13301,
+          "cinema_palette_terror": 13310
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            13176,
+            10
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            13185,
+            10
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            13194,
+            10
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            13203,
+            10
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            13212,
+            10
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            13220,
+            10
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            13229,
+            10
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            13238,
+            10
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            13247,
+            10
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            13256,
+            10
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            13265,
+            10
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            13274,
+            10
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            13283,
+            10
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            13292,
+            10
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            13301,
+            10
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            13310,
+            10
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 64,
+            "kind": "cinema_palette_pointers",
             "release": "powerslave-1996-09-24-modified"
           }
         ]
