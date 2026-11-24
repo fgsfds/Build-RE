@@ -1,0 +1,9 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_float_runtime_data.s derives field declarations and defaults from
+the Open Watcom Project, commit ea9d6d3f47b163555dc12174dd367316c18a168b.
+Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+The adaptations describe original DOS offsets, named GNU assembly fields,
+and release-specific relocation bindings. The original notices and source
+are retained under upstream/. See the pinned paths and fingerprints in
+float-runtime-catalog.json and licenses/SYBASE-OPEN-WATCOM.txt.
