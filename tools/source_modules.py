@@ -34,6 +34,7 @@ from variant_state_data import verify_fields as verify_variant_state_fields
 from crossversion_debug_data import verify_fields as verify_crossversion_debug_fields
 from actor_action_data import verify_fields as verify_actor_action_fields
 from actor_action_next_data import verify_fields as verify_actor_action_next_fields
+from calendar_status_data import verify_fields as verify_calendar_status_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -120,7 +121,9 @@ def module_data_ranges(span, code=None):
                      "variant_literals.s": "variant_literal_fields",
                      "crossversion_debug_text.s": "crossversion_debug_text_fields",
                      "actor_action_tables.s": "actor_action_table_fields",
-                     "actor_action_tables_next.s": "actor_action_next_fields"}.get(span.get("source"))
+                     "actor_action_tables_next.s": "actor_action_next_fields",
+                     "watcom_calendar_data.s": "watcom_calendar_fields",
+                     "status_runtime_data.s": "status_runtime_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -255,6 +258,8 @@ def module_data_ranges(span, code=None):
             verify_actor_action_fields(span, row, code)
         elif kind == "actor_action_next_fields":
             verify_actor_action_next_fields(span, row, code)
+        elif kind in ("watcom_calendar_fields", "status_runtime_fields"):
+            verify_calendar_status_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):
