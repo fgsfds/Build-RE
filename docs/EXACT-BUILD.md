@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 496,297 unique game-object production bytes for US retail, 500,477 for EU
-retail, and 491,038 for
+This assembles 496,589 unique game-object production bytes for US retail, 500,769 for EU
+retail, and 491,330 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -188,3 +188,7 @@ The ordinary push workflow runs the source check independently.
 | PowerSlave US retail | 818,966 | `BEBF9963` | `208a361e339369cc04a57e8c1a0358a688e797231a2be06fba7fb94d526ef718` |
 | Exhumed EU retail | 825,341 | `08B4E9A2` | `83ed7fb7a440e5364409516c9ff1798e29e00aa438a9de0348e1277c73e6691a` |
 | September 24, 1996, archived modified | 812,009 | `D5E90245` | `1d4cd21ac8b37f6208584ff01d455cf75295268d962f2e1872c1a00ebbee7ac2` |
+
+`file_util_fields` and `input_state_fields` validate the complete consumer-proved
+file-library fields and named input globals, with no outgoing fixups or gap
+coverage. See [file/input data](FILE-INPUT-DATA.md).
