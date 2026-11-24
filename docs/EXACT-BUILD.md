@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 496,589 unique game-object production bytes for US retail, 500,769 for EU
-retail, and 491,330 for
+This assembles 496,682 unique game-object production bytes for US retail, 500,862 for EU
+retail, and 491,413 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -192,3 +192,8 @@ The ordinary push workflow runs the source check independently.
 `file_util_fields` and `input_state_fields` validate the complete consumer-proved
 file-library fields and named input globals, with no outgoing fixups or gap
 coverage. See [file/input data](FILE-INPUT-DATA.md).
+
+The engine/network scalar sources validate exact initialized fields and sparse
+release membership; keyboard CONST alignment validates only the independently
+bounded terminal gap. See [engine/network fields](ENGINE-NETWORK-DATA.md) and
+[keyboard alignment](KEYBOARD-CONST-ALIGNMENT.md).

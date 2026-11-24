@@ -45564,6 +45564,761 @@
             "field": 6
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44852,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44852,
+          "ENGINE_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44853,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44853,
+          "ENGINE_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44858,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44858,
+          "ENGINE_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44862,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44862,
+          "ENGINE_SCALAR_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44866,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44866,
+          "ENGINE_SCALAR_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44870,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44870,
+          "ENGINE_SCALAR_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44874,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44874,
+          "ENGINE_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44878,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 44878,
+          "ENGINE_SCALAR_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44882,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44882,
+          "ENGINE_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44886,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44886,
+          "ENGINE_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44887,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44887,
+          "ENGINE_SCALAR_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44891,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44891,
+          "ENGINE_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44895,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44895,
+          "ENGINE_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44896,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44896,
+          "ENGINE_SCALAR_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45074,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45074,
+          "ENGINE_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45076,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 45076,
+          "ENGINE_SCALAR_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45082,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45082,
+          "ENGINE_SCALAR_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-us-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 45080,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45080,
+          "ENGINE_CACHE_LOCK_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 45081,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "bindings": {
+          "CODE_ORG": 45081,
+          "ENGINE_CACHE_LOCK_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44476,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44476,
+          "NETWORK_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44478,
+        "size": 2,
+        "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8",
+        "bindings": {
+          "CODE_ORG": 44478,
+          "NETWORK_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44480,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44480,
+          "NETWORK_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44482,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44482,
+          "NETWORK_SCALAR_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 3,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44484,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44484,
+          "NETWORK_SCALAR_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44486,
+        "size": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 44486,
+          "NETWORK_SCALAR_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 5,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44488,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44488,
+          "NETWORK_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 6,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44490,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44490,
+          "NETWORK_SCALAR_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 7,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44544,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44544,
+          "NETWORK_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 8,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44546,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44546,
+          "NETWORK_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 9,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44548,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44548,
+          "NETWORK_SCALAR_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 10,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44554,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44554,
+          "NETWORK_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 11,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44556,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44556,
+          "NETWORK_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 12,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44558,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44558,
+          "NETWORK_SCALAR_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 13,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44561,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 44561,
+          "NETWORK_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "network_scalar_fields",
+            "field": 14,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "serial_net_counters.s",
+        "offset": 44573,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44573,
+          "SERIAL_NET_COUNTER_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "serial_net_counter_fields",
+            "field": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "keyboard_const_alignment.s",
+        "offset": 18866,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18866
+        },
+        "data_ranges": [
+          {
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "offset": 0,
+            "size": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -92355,6 +93110,761 @@
             "field": 6
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44420,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44420,
+          "ENGINE_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44421,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44421,
+          "ENGINE_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44426,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44426,
+          "ENGINE_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44430,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44430,
+          "ENGINE_SCALAR_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44434,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44434,
+          "ENGINE_SCALAR_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44438,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44438,
+          "ENGINE_SCALAR_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44442,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44442,
+          "ENGINE_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44446,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 44446,
+          "ENGINE_SCALAR_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44450,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44450,
+          "ENGINE_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44454,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44454,
+          "ENGINE_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44455,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44455,
+          "ENGINE_SCALAR_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44459,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44459,
+          "ENGINE_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44463,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44463,
+          "ENGINE_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44464,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44464,
+          "ENGINE_SCALAR_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44642,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44642,
+          "ENGINE_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44644,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 44644,
+          "ENGINE_SCALAR_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 44650,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 44650,
+          "ENGINE_SCALAR_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "exhumed-eu-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 44648,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44648,
+          "ENGINE_CACHE_LOCK_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 44649,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "bindings": {
+          "CODE_ORG": 44649,
+          "ENGINE_CACHE_LOCK_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44044,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44044,
+          "NETWORK_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44046,
+        "size": 2,
+        "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8",
+        "bindings": {
+          "CODE_ORG": 44046,
+          "NETWORK_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44048,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44048,
+          "NETWORK_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44050,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44050,
+          "NETWORK_SCALAR_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 3,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44052,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44052,
+          "NETWORK_SCALAR_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44054,
+        "size": 2,
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 44054,
+          "NETWORK_SCALAR_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44056,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44056,
+          "NETWORK_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 6,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44058,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44058,
+          "NETWORK_SCALAR_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 7,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44112,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44112,
+          "NETWORK_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 8,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44114,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44114,
+          "NETWORK_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 9,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44116,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44116,
+          "NETWORK_SCALAR_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 10,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44122,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44122,
+          "NETWORK_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 11,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44124,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44124,
+          "NETWORK_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 12,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44126,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44126,
+          "NETWORK_SCALAR_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 13,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44129,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 44129,
+          "NETWORK_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "network_scalar_fields",
+            "field": 14,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "serial_net_counters.s",
+        "offset": 44141,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44141,
+          "SERIAL_NET_COUNTER_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "serial_net_counter_fields",
+            "field": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "keyboard_const_alignment.s",
+        "offset": 18374,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18374
+        },
+        "data_ranges": [
+          {
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "offset": 0,
+            "size": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -138256,6 +139766,656 @@
             "kind": "input_state_fields",
             "release": "powerslave-1996-09-24-modified",
             "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45356,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45356,
+          "ENGINE_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45357,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45357,
+          "ENGINE_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45362,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45362,
+          "ENGINE_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45366,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45366,
+          "ENGINE_SCALAR_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45370,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45370,
+          "ENGINE_SCALAR_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45374,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45374,
+          "ENGINE_SCALAR_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45378,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45378,
+          "ENGINE_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45382,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 45382,
+          "ENGINE_SCALAR_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45386,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45386,
+          "ENGINE_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45390,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45390,
+          "ENGINE_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45391,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45391,
+          "ENGINE_SCALAR_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45395,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45395,
+          "ENGINE_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45399,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45399,
+          "ENGINE_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45400,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45400,
+          "ENGINE_SCALAR_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45578,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45578,
+          "ENGINE_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45580,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 45580,
+          "ENGINE_SCALAR_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_scalar_fields.s",
+        "offset": 45586,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 45586,
+          "ENGINE_SCALAR_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "engine_scalar_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 45584,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45584,
+          "ENGINE_CACHE_LOCK_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "engine_cache_lock_fields.s",
+        "offset": 45585,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "bindings": {
+          "CODE_ORG": 45585,
+          "ENGINE_CACHE_LOCK_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "engine_cache_lock_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44988,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44988,
+          "NETWORK_SCALAR_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44990,
+        "size": 2,
+        "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8",
+        "bindings": {
+          "CODE_ORG": 44990,
+          "NETWORK_SCALAR_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44992,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44992,
+          "NETWORK_SCALAR_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 44994,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44994,
+          "NETWORK_SCALAR_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 6,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 45052,
+        "size": 2,
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 45052,
+          "NETWORK_SCALAR_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 8,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 45054,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45054,
+          "NETWORK_SCALAR_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 9,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 45060,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45060,
+          "NETWORK_SCALAR_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 11,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 45062,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 45062,
+          "NETWORK_SCALAR_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "network_scalar_fields",
+            "field": 12,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "network_scalar_fields.s",
+        "offset": 45065,
+        "size": 4,
+        "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "bindings": {
+          "CODE_ORG": 45065,
+          "NETWORK_SCALAR_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "network_scalar_fields",
+            "field": 14,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "serial_net_counters.s",
+        "offset": 45077,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45077,
+          "SERIAL_NET_COUNTER_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "serial_net_counter_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "serial_net_counters.s",
+        "offset": 44996,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44996,
+          "SERIAL_NET_COUNTER_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "serial_net_counter_fields",
+            "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "keyboard_const_alignment.s",
+        "offset": 19422,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 19422
+        },
+        "data_ranges": [
+          {
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "offset": 0,
+            "size": 2,
+            "release": "powerslave-1996-09-24-modified"
           }
         ]
       }

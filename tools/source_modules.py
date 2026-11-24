@@ -48,6 +48,7 @@ from object_initial_data import verify_fields as verify_object_initial_fields
 from scan_stack_data import verify_fields as verify_scan_stack_fields
 from final_scalar_data import verify_fields as verify_final_scalar_fields
 from hmi_hex_data import verify_fields as verify_hmi_hex_fields
+from engine_network_data import verify_fields as verify_engine_network_fields
 from file_input_data import verify_fields as verify_file_input_fields
 from miles_protocol_data import verify_fields as verify_miles_protocol_fields
 from object_private_state import verify_fields as verify_object_private_fields
@@ -106,7 +107,7 @@ def verify_covered_subspans(registration, span, code):
 
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
-    if span.get("source") == "watcom_data_alignment.s":
+    if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s"):
         verify_watcom_data_alignment(span, code)
     if span.get("source") == "watcom_math_runtime_data.s":
         verify_math_runtime_fields(span, code=code)
@@ -160,7 +161,11 @@ def module_data_ranges(span, code=None):
                      "miles_protocol_text.s": "miles_protocol_text_fields",
                      "object_private_state.s": "object_private_state_fields",
                      "file_util_fields.s": "file_util_fields",
-                     "input_state_fields.s": "input_state_fields"}.get(span.get("source"))
+                     "input_state_fields.s": "input_state_fields",
+                     "engine_scalar_fields.s": "engine_scalar_fields",
+                     "engine_cache_lock_fields.s": "engine_cache_lock_fields",
+                     "network_scalar_fields.s": "network_scalar_fields",
+                     "serial_net_counters.s": "serial_net_counter_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -321,6 +326,8 @@ def module_data_ranges(span, code=None):
             verify_final_scalar_fields(span, row, code)
         elif kind == "hmi_hex_fields":
             verify_hmi_hex_fields(span, row, code)
+        elif kind in ('engine_scalar_fields', 'engine_cache_lock_fields', 'network_scalar_fields', 'serial_net_counter_fields'):
+            verify_engine_network_fields(span, row, code)
         elif kind in ("file_util_fields", "input_state_fields"):
             verify_file_input_fields(span, row, code)
         elif kind == "miles_protocol_text_fields":
