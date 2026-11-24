@@ -42923,6 +42923,363 @@
             "field": 1
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 13325,
+        "size": 2,
+        "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 13325,
+          "CROSSVERSION_DEBUG_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 13327,
+        "size": 5,
+        "sha256": "15e0f48904c715e411c030299dae6d8134efff277be7db01a813b0879c96e515",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 13327,
+          "CROSSVERSION_DEBUG_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 14216,
+        "size": 2,
+        "sha256": "e79e418e48623569d75e2a7b09ae88ed9b77b126a445b9ff9dc6989a08efa079",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 14216,
+          "CROSSVERSION_DEBUG_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 14218,
+        "size": 2,
+        "sha256": "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 14218,
+          "CROSSVERSION_DEBUG_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 14220,
+        "size": 2,
+        "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 14220,
+          "CROSSVERSION_DEBUG_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 27036,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 27036,
+          "ACTOR_ACTION_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 44066,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44066,
+          "ACTOR_ACTION_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 100,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 44234,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44234,
+          "ACTOR_ACTION_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-us-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 27104,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 27104,
+          "ACTOR_ACTION_NEXT_GROUP": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 28806,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 28806,
+          "ACTOR_ACTION_NEXT_GROUP": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 29684,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 29684,
+          "ACTOR_ACTION_NEXT_GROUP": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43936,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43936,
+          "ACTOR_ACTION_NEXT_GROUP": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43978,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43978,
+          "ACTOR_ACTION_NEXT_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44014,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44014,
+          "ACTOR_ACTION_NEXT_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44176,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44176,
+          "ACTOR_ACTION_NEXT_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44204,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44204,
+          "ACTOR_ACTION_NEXT_GROUP": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44492,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44492,
+          "ACTOR_ACTION_NEXT_GROUP": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-us-retail",
+            "group": 5
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -86637,6 +86994,363 @@
             "field": 2
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 12801,
+        "size": 2,
+        "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 12801,
+          "CROSSVERSION_DEBUG_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 12803,
+        "size": 5,
+        "sha256": "15e0f48904c715e411c030299dae6d8134efff277be7db01a813b0879c96e515",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 12803,
+          "CROSSVERSION_DEBUG_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 5,
+            "kind": "crossversion_debug_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 13724,
+        "size": 2,
+        "sha256": "e79e418e48623569d75e2a7b09ae88ed9b77b126a445b9ff9dc6989a08efa079",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 13724,
+          "CROSSVERSION_DEBUG_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 13726,
+        "size": 2,
+        "sha256": "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 13726,
+          "CROSSVERSION_DEBUG_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 13728,
+        "size": 2,
+        "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 13728,
+          "CROSSVERSION_DEBUG_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 26836,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 26836,
+          "ACTOR_ACTION_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "actor_action_table_fields",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 43634,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43634,
+          "ACTOR_ACTION_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 100,
+            "kind": "actor_action_table_fields",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 43802,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43802,
+          "ACTOR_ACTION_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_table_fields",
+            "release": "exhumed-eu-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 26904,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 26904,
+          "ACTOR_ACTION_NEXT_GROUP": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 28606,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 28606,
+          "ACTOR_ACTION_NEXT_GROUP": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 29484,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 29484,
+          "ACTOR_ACTION_NEXT_GROUP": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43504,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43504,
+          "ACTOR_ACTION_NEXT_GROUP": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43546,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43546,
+          "ACTOR_ACTION_NEXT_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43582,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43582,
+          "ACTOR_ACTION_NEXT_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43744,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43744,
+          "ACTOR_ACTION_NEXT_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 43772,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 43772,
+          "ACTOR_ACTION_NEXT_GROUP": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44060,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44060,
+          "ACTOR_ACTION_NEXT_GROUP": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "actor_action_next_fields",
+            "release": "exhumed-eu-retail",
+            "group": 5
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -129979,6 +130693,300 @@
             "kind": "variant_literal_fields",
             "release": "powerslave-1996-09-24-modified",
             "field": 36
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 14092,
+        "size": 2,
+        "sha256": "e79e418e48623569d75e2a7b09ae88ed9b77b126a445b9ff9dc6989a08efa079",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 14092,
+          "CROSSVERSION_DEBUG_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crossversion_debug_text.s",
+        "offset": 14094,
+        "size": 2,
+        "sha256": "e4f60d0aa6d7f3d3b6a6494b1c861b99f649c6f9ec51abaf201b20f297327c95",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 14094,
+          "CROSSVERSION_DEBUG_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "crossversion_debug_text_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 27572,
+        "size": 60,
+        "sha256": "1e2075dd02d7f23f7030bbe4213682452336387fcbcc4db3d3d48be6321c5210",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 27572,
+          "ACTOR_ACTION_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 44578,
+        "size": 100,
+        "sha256": "05037a801487d843a565afea65e04f6db18774fd5bf0f1b0be427d785e439fc5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44578,
+          "ACTOR_ACTION_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 100,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables.s",
+        "offset": 44746,
+        "size": 48,
+        "sha256": "b5d8e94cf7d595de45b67c069d59092c490c5f3f4010772dd90f0b11ad4d48e9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44746,
+          "ACTOR_ACTION_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_table_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 27640,
+        "size": 28,
+        "sha256": "ce1fd3ee94d922d50e2d577dd7476ded07ee668b4a69780d1fcc0f33d3aa1cd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 27640,
+          "ACTOR_ACTION_NEXT_GROUP": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 29326,
+        "size": 32,
+        "sha256": "fbf678f9c404eb7d846958c243a3a907dad4128acd496506326d20ea2376666f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 29326,
+          "ACTOR_ACTION_NEXT_GROUP": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 30200,
+        "size": 40,
+        "sha256": "2a92c58b9dc395362ac4f1256e3b9517f800ceb5b9c73e47fe333a1f54827bc9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 30200,
+          "ACTOR_ACTION_NEXT_GROUP": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44448,
+        "size": 40,
+        "sha256": "435ed8149d383209f0ea6a723c43249cada4c391dca73641bc9b80c409e8d844",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44448,
+          "ACTOR_ACTION_NEXT_GROUP": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 40,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44490,
+        "size": 32,
+        "sha256": "df9ec7e134a33880fa2fe0d607606d59d8db3327c1ba55473c2f812e8c5716ba",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44490,
+          "ACTOR_ACTION_NEXT_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44526,
+        "size": 48,
+        "sha256": "8b34d69a5101e219f9626c19f9430b4efe565b7c50971fce472e5bacec3fdf5e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44526,
+          "ACTOR_ACTION_NEXT_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 48,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44688,
+        "size": 28,
+        "sha256": "f6bb9dc5af3b4b28a75288f84a036a81fe505dd5ce711d0fc07c7bd043754273",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44688,
+          "ACTOR_ACTION_NEXT_GROUP": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 44716,
+        "size": 28,
+        "sha256": "cf0a68f4d732fea013325b4c69570a6a621bc9db532eae345b4b0aa3cdf9c5b5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44716,
+          "ACTOR_ACTION_NEXT_GROUP": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "actor_action_tables_next.s",
+        "offset": 45000,
+        "size": 20,
+        "sha256": "06e37d3313f001b7bf051e09c0cd30e990d9f6fdc6a51f737272556c529120e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45000,
+          "ACTOR_ACTION_NEXT_GROUP": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "actor_action_next_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 5
           }
         ]
       }

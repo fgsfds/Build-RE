@@ -1,0 +1,39 @@
+PowerSlave-RE action table assembly reconstruction
+
+Reconstructed 2026-11-24 from PCExhumed initializers and the original
+DOS action table consumers. See licenses/GPL-2.0.txt for the license.
+
+NBlood/NBlood commit 497385d64b97f4fd13b6efb3929df0f2ab3adc87
+source/exhumed/src/rex.cpp blob 6b3d03f127ab0c3f5e3cc05d69e3428503ead76f
+source/exhumed/src/set.cpp blob eb532b8b2625439f32a4d1c6b108acf21330d5c9
+source/exhumed/src/roach.cpp blob 7e279f3edb4d5f762bf6570d279c069493b61d76
+source/exhumed/src/wasp.cpp blob d8143c014500e44d99b562bbcaf9208c44a2d2f5
+source/exhumed/src/spider.cpp blob 0c65fb90f51d9298df96e64fccc12f323bacb642
+source/exhumed/src/rat.cpp blob 13a76cf1129b4e749395c4a2fbdf83a17a431aad
+source/exhumed/src/scorp.cpp blob 425dabcecce6320cce3d26b69c80d419ce87ab5a
+source/exhumed/src/fish.cpp blob d873d5e2ec7699b58fa48e25dbdd17f720a37869
+source/exhumed/src/mummy.cpp blob ad18b09e55efce33d8d0a732499dbdf91ddb4ac0
+source/exhumed/src/sequence.h blob 8b69f4a5467bbae9f596f8945279f826a735fdce
+
+//-------------------------------------------------------------------------
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+//-------------------------------------------------------------------------

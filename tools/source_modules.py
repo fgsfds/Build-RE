@@ -31,6 +31,9 @@ from timezone_scene_data import verify_fields as verify_timezone_scene_fields
 from diagnostics_state_data import verify_fields as verify_diagnostics_state_fields
 from remaining_literal_data import verify_fields as verify_remaining_literal_fields
 from variant_state_data import verify_fields as verify_variant_state_fields
+from crossversion_debug_data import verify_fields as verify_crossversion_debug_fields
+from actor_action_data import verify_fields as verify_actor_action_fields
+from actor_action_next_data import verify_fields as verify_actor_action_next_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -114,7 +117,10 @@ def module_data_ranges(span, code=None):
                      "remaining_literals.s": "remaining_literal_fields",
                      "fixed_text_signatures.s": "fixed_text_signature_fields",
                      "subsystem_state.s": "subsystem_state_fields",
-                     "variant_literals.s": "variant_literal_fields"}.get(span.get("source"))
+                     "variant_literals.s": "variant_literal_fields",
+                     "crossversion_debug_text.s": "crossversion_debug_text_fields",
+                     "actor_action_tables.s": "actor_action_table_fields",
+                     "actor_action_tables_next.s": "actor_action_next_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -243,6 +249,12 @@ def module_data_ranges(span, code=None):
             verify_remaining_literal_fields(span, row, code)
         elif kind in ("subsystem_state_fields", "variant_literal_fields"):
             verify_variant_state_fields(span, row, code)
+        elif kind == "crossversion_debug_text_fields":
+            verify_crossversion_debug_fields(span, row, code)
+        elif kind == "actor_action_table_fields":
+            verify_actor_action_fields(span, row, code)
+        elif kind == "actor_action_next_fields":
+            verify_actor_action_next_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):
