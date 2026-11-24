@@ -40298,6 +40298,972 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15628,
+        "size": 55,
+        "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15628,
+          "DIAGNOSTIC_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15684,
+        "size": 30,
+        "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15684,
+          "DIAGNOSTIC_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15716,
+        "size": 44,
+        "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15716,
+          "DIAGNOSTIC_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15864,
+        "size": 51,
+        "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15864,
+          "DIAGNOSTIC_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15916,
+        "size": 60,
+        "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15916,
+          "DIAGNOSTIC_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16124,
+        "size": 21,
+        "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16124,
+          "DIAGNOSTIC_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16160,
+        "size": 29,
+        "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16160,
+          "DIAGNOSTIC_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 29,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16192,
+        "size": 21,
+        "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16192,
+          "DIAGNOSTIC_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16216,
+        "size": 44,
+        "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16216,
+          "DIAGNOSTIC_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16312,
+        "size": 49,
+        "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16312,
+          "DIAGNOSTIC_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16364,
+        "size": 36,
+        "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16364,
+          "DIAGNOSTIC_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16484,
+        "size": 55,
+        "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16484,
+          "DIAGNOSTIC_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16540,
+        "size": 42,
+        "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16540,
+          "DIAGNOSTIC_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16584,
+        "size": 31,
+        "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16584,
+          "DIAGNOSTIC_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16616,
+        "size": 4,
+        "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16616,
+          "DIAGNOSTIC_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16672,
+        "size": 34,
+        "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16672,
+          "DIAGNOSTIC_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16708,
+        "size": 49,
+        "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16708,
+          "DIAGNOSTIC_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16760,
+        "size": 41,
+        "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16760,
+          "DIAGNOSTIC_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 41,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16804,
+        "size": 30,
+        "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16804,
+          "DIAGNOSTIC_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16836,
+        "size": 49,
+        "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16836,
+          "DIAGNOSTIC_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16888,
+        "size": 39,
+        "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16888,
+          "DIAGNOSTIC_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16928,
+        "size": 33,
+        "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16928,
+          "DIAGNOSTIC_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17032,
+        "size": 30,
+        "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17032,
+          "DIAGNOSTIC_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17064,
+        "size": 31,
+        "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17064,
+          "DIAGNOSTIC_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17096,
+        "size": 43,
+        "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17096,
+          "DIAGNOSTIC_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 43,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17168,
+        "size": 34,
+        "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17168,
+          "DIAGNOSTIC_FIELD": 25
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17204,
+        "size": 59,
+        "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17204,
+          "DIAGNOSTIC_FIELD": 26
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17264,
+        "size": 59,
+        "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17264,
+          "DIAGNOSTIC_FIELD": 27
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17460,
+        "size": 35,
+        "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17460,
+          "DIAGNOSTIC_FIELD": 28
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 35,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17496,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17496,
+          "DIAGNOSTIC_FIELD": 29
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17532,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17532,
+          "DIAGNOSTIC_FIELD": 30
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17572,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17572,
+          "DIAGNOSTIC_FIELD": 31
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17612,
+        "size": 42,
+        "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17612,
+          "DIAGNOSTIC_FIELD": 32
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17656,
+        "size": 33,
+        "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17656,
+          "DIAGNOSTIC_FIELD": 33
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 33
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17692,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17692,
+          "DIAGNOSTIC_FIELD": 34
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 34
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17728,
+        "size": 60,
+        "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17728,
+          "DIAGNOSTIC_FIELD": 35
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 35
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17908,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17908,
+          "DIAGNOSTIC_FIELD": 36
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 36
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17940,
+        "size": 50,
+        "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17940,
+          "DIAGNOSTIC_FIELD": 37
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 50,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 37
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17992,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17992,
+          "DIAGNOSTIC_FIELD": 38
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 38
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18024,
+        "size": 56,
+        "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18024,
+          "DIAGNOSTIC_FIELD": 39
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 56,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 39
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18140,
+        "size": 57,
+        "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18140,
+          "DIAGNOSTIC_FIELD": 40
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 57,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 40
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18200,
+        "size": 3,
+        "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18200,
+          "DIAGNOSTIC_FIELD": 41
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 41
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18204,
+        "size": 4,
+        "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18204,
+          "DIAGNOSTIC_FIELD": 42
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 42
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18268,
+        "size": 2,
+        "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18268,
+          "DIAGNOSTIC_FIELD": 43
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-us-retail",
+            "field": 43
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 45112,
+        "size": 32,
+        "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45112,
+          "RUNTIME_STATE_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "zone_script_state_fields",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 45148,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45148,
+          "RUNTIME_STATE_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "zone_script_state_fields",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -81366,6 +82332,972 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15136,
+        "size": 55,
+        "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15136,
+          "DIAGNOSTIC_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15192,
+        "size": 30,
+        "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15192,
+          "DIAGNOSTIC_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15224,
+        "size": 44,
+        "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15224,
+          "DIAGNOSTIC_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15372,
+        "size": 51,
+        "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15372,
+          "DIAGNOSTIC_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15424,
+        "size": 60,
+        "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15424,
+          "DIAGNOSTIC_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15632,
+        "size": 21,
+        "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15632,
+          "DIAGNOSTIC_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15668,
+        "size": 29,
+        "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15668,
+          "DIAGNOSTIC_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 29,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15700,
+        "size": 21,
+        "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15700,
+          "DIAGNOSTIC_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15724,
+        "size": 44,
+        "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15724,
+          "DIAGNOSTIC_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15820,
+        "size": 49,
+        "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15820,
+          "DIAGNOSTIC_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15872,
+        "size": 36,
+        "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15872,
+          "DIAGNOSTIC_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 15992,
+        "size": 55,
+        "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 15992,
+          "DIAGNOSTIC_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16048,
+        "size": 42,
+        "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16048,
+          "DIAGNOSTIC_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16092,
+        "size": 31,
+        "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16092,
+          "DIAGNOSTIC_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16124,
+        "size": 4,
+        "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16124,
+          "DIAGNOSTIC_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16180,
+        "size": 34,
+        "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16180,
+          "DIAGNOSTIC_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16216,
+        "size": 49,
+        "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16216,
+          "DIAGNOSTIC_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16268,
+        "size": 41,
+        "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16268,
+          "DIAGNOSTIC_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 41,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16312,
+        "size": 30,
+        "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16312,
+          "DIAGNOSTIC_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16344,
+        "size": 49,
+        "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16344,
+          "DIAGNOSTIC_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16396,
+        "size": 39,
+        "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16396,
+          "DIAGNOSTIC_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16436,
+        "size": 33,
+        "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16436,
+          "DIAGNOSTIC_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16540,
+        "size": 30,
+        "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16540,
+          "DIAGNOSTIC_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16572,
+        "size": 31,
+        "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16572,
+          "DIAGNOSTIC_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16604,
+        "size": 43,
+        "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16604,
+          "DIAGNOSTIC_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 43,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16676,
+        "size": 34,
+        "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16676,
+          "DIAGNOSTIC_FIELD": 25
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16712,
+        "size": 59,
+        "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16712,
+          "DIAGNOSTIC_FIELD": 26
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16772,
+        "size": 59,
+        "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16772,
+          "DIAGNOSTIC_FIELD": 27
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16968,
+        "size": 35,
+        "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16968,
+          "DIAGNOSTIC_FIELD": 28
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 35,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17004,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17004,
+          "DIAGNOSTIC_FIELD": 29
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17040,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17040,
+          "DIAGNOSTIC_FIELD": 30
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17080,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17080,
+          "DIAGNOSTIC_FIELD": 31
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17120,
+        "size": 42,
+        "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17120,
+          "DIAGNOSTIC_FIELD": 32
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17164,
+        "size": 33,
+        "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17164,
+          "DIAGNOSTIC_FIELD": 33
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 33
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17200,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17200,
+          "DIAGNOSTIC_FIELD": 34
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 34
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17236,
+        "size": 60,
+        "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17236,
+          "DIAGNOSTIC_FIELD": 35
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 35
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17416,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17416,
+          "DIAGNOSTIC_FIELD": 36
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 36
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17448,
+        "size": 50,
+        "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17448,
+          "DIAGNOSTIC_FIELD": 37
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 50,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 37
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17500,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17500,
+          "DIAGNOSTIC_FIELD": 38
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 38
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17532,
+        "size": 56,
+        "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17532,
+          "DIAGNOSTIC_FIELD": 39
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 56,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 39
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17648,
+        "size": 57,
+        "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17648,
+          "DIAGNOSTIC_FIELD": 40
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 57,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 40
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17708,
+        "size": 3,
+        "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17708,
+          "DIAGNOSTIC_FIELD": 41
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 41
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17712,
+        "size": 4,
+        "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17712,
+          "DIAGNOSTIC_FIELD": 42
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 42
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17776,
+        "size": 2,
+        "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17776,
+          "DIAGNOSTIC_FIELD": 43
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "formatted_diagnostic_fields",
+            "release": "exhumed-eu-retail",
+            "field": 43
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 44680,
+        "size": 32,
+        "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44680,
+          "RUNTIME_STATE_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "zone_script_state_fields",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 44716,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44716,
+          "RUNTIME_STATE_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "zone_script_state_fields",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -121411,6 +123343,972 @@
             "size": 14,
             "kind": "status_item_sequence_offsets",
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16184,
+        "size": 55,
+        "sha256": "961ba057ba92c4cbe6ad12e4eeaf88a16fd3c360d0e3cd74fa250d5da04eec8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16184,
+          "DIAGNOSTIC_FIELD": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16240,
+        "size": 30,
+        "sha256": "d3310e469b1124427f15cbf9b02b5683c4e5d553c2b0fd0a1abc41f8f6364173",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16240,
+          "DIAGNOSTIC_FIELD": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16272,
+        "size": 44,
+        "sha256": "56b3d7063dca9891e86fda500d13d086264b90e9eb0d5ea5ce6c683aefe10110",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16272,
+          "DIAGNOSTIC_FIELD": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16420,
+        "size": 51,
+        "sha256": "1b4d48de864eb17ce403f9b5f91cd58225f7cb51daa9db22fc745a28ecd78f8e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16420,
+          "DIAGNOSTIC_FIELD": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 51,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16472,
+        "size": 60,
+        "sha256": "322ca982a99d3fffb20b6458fef37dfa49a2d95c35d67fcd5a33e59c161344c6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16472,
+          "DIAGNOSTIC_FIELD": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16680,
+        "size": 21,
+        "sha256": "0657f70c19ffbf4bf71a0c063961e6289417d4ed245f3f40cc19dffa341da7f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16680,
+          "DIAGNOSTIC_FIELD": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16716,
+        "size": 29,
+        "sha256": "13877b84ce2f19c76c038525dc77a3df7482a872f99c84a9b2541e77feb59942",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16716,
+          "DIAGNOSTIC_FIELD": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 29,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16748,
+        "size": 21,
+        "sha256": "6383f69bcf6dbbc7affd51e904ab98b2ff61c229dfd2b3f30f222bf354ba9501",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16748,
+          "DIAGNOSTIC_FIELD": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 21,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16772,
+        "size": 44,
+        "sha256": "edd484a2ae195ed691ea524374fda7ecf734e6acb869f2b02e8e1a659c9bbd02",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16772,
+          "DIAGNOSTIC_FIELD": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 44,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16868,
+        "size": 49,
+        "sha256": "cb5e3c6543263eb79e07524b7e6263103e596ad00b3241862ad6967cc28a53fe",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16868,
+          "DIAGNOSTIC_FIELD": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 16920,
+        "size": 36,
+        "sha256": "818c50763b58f133756f0263c7057a59e38a78d20875318a2a6f84d033c83f16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16920,
+          "DIAGNOSTIC_FIELD": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17040,
+        "size": 55,
+        "sha256": "37673258b6fe74bd16359803dbc6e8a01ebfc69522f5fe35787a67002332738a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17040,
+          "DIAGNOSTIC_FIELD": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 55,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17096,
+        "size": 42,
+        "sha256": "20c6824ea3311f54fbb7158017f367764f64c5e1ef3c3acfe0796c9a59bf5456",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17096,
+          "DIAGNOSTIC_FIELD": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17140,
+        "size": 31,
+        "sha256": "e789dddd2c6526e7a2649fada0c867d16d327a1adf8b49d7100c122e8ed9c60f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17140,
+          "DIAGNOSTIC_FIELD": 13
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17172,
+        "size": 4,
+        "sha256": "39b83536ba88c8cc9b14a39b50e9f2efd76dcebd87d490db30ef6e768958ebd0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17172,
+          "DIAGNOSTIC_FIELD": 14
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17228,
+        "size": 34,
+        "sha256": "5855637858a133f8c26a4421831ee9c4b4e6d5f0e3fc4d5dd32d00e1c472413e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17228,
+          "DIAGNOSTIC_FIELD": 15
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17264,
+        "size": 49,
+        "sha256": "604a6002e3720dc30a415ec623c9a02e299ff8c2ceaef407c57d451b86c48179",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17264,
+          "DIAGNOSTIC_FIELD": 16
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17316,
+        "size": 41,
+        "sha256": "74bdc10d398051a64592f6d9c8f3326e3c44ffb62b4144c0fb893b0e115d9a7b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17316,
+          "DIAGNOSTIC_FIELD": 17
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 41,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17360,
+        "size": 30,
+        "sha256": "a80db51a522001cb3dfb43a0bccb8f109978871ba9f3df442c21bafc7c3a7701",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17360,
+          "DIAGNOSTIC_FIELD": 18
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17392,
+        "size": 49,
+        "sha256": "3133d1fb08f8ecd21c3fa6253052268cf9ad2b4fdfc82ef086ad4901f7532f3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17392,
+          "DIAGNOSTIC_FIELD": 19
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 49,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17444,
+        "size": 39,
+        "sha256": "bbac19870ea02e7f3f3efbab7976edff9b027cdaf7b613555cc584b8c1b233be",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17444,
+          "DIAGNOSTIC_FIELD": 20
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17484,
+        "size": 33,
+        "sha256": "6626f976f50874b39c7fcb9cab385a163d522da71f718082793a2baf798ddb76",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17484,
+          "DIAGNOSTIC_FIELD": 21
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17588,
+        "size": 30,
+        "sha256": "0a0bce301b1b5f975960902a48842ef763acad4a8667d94876e5a0390608ad21",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17588,
+          "DIAGNOSTIC_FIELD": 22
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17620,
+        "size": 31,
+        "sha256": "92def271d149795b26abc622eea1f40807b6f5ad9a5aa1d133b9701512205943",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17620,
+          "DIAGNOSTIC_FIELD": 23
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17652,
+        "size": 43,
+        "sha256": "d7b276ab3349ad77174e9240b330e82f2ba8e3d63d08887b7decc475952f160f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17652,
+          "DIAGNOSTIC_FIELD": 24
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 43,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17724,
+        "size": 34,
+        "sha256": "947e62bbbf35abcf3f2d958a96463ed03e619f8ad2a01047a8a635032ab9850c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17724,
+          "DIAGNOSTIC_FIELD": 25
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17760,
+        "size": 59,
+        "sha256": "4f69bd4044cf5859567e3bf6a7645e8337782c9d0db8d2350da2032988beb1d7",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17760,
+          "DIAGNOSTIC_FIELD": 26
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 17820,
+        "size": 59,
+        "sha256": "8b738d48421bb78a3fe31f959cdd7c9f8960310bb9aae57abc42f28e9b1b1b15",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17820,
+          "DIAGNOSTIC_FIELD": 27
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 59,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18016,
+        "size": 35,
+        "sha256": "c33dde17ad71a9d67592cc153135f492f5f1561b602f64cff5cb9695efd8b39b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18016,
+          "DIAGNOSTIC_FIELD": 28
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 35,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 28
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18052,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18052,
+          "DIAGNOSTIC_FIELD": 29
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 29
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18088,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18088,
+          "DIAGNOSTIC_FIELD": 30
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 30
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18128,
+        "size": 39,
+        "sha256": "41120f304de67026806281133e37647ade73ff1900faffbab2ebf0efd85da567",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18128,
+          "DIAGNOSTIC_FIELD": 31
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 39,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 31
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18168,
+        "size": 42,
+        "sha256": "b428dc4649b4c7b3b971364f071daa880112341a5cc5373d168ac3c7e9c6bb64",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18168,
+          "DIAGNOSTIC_FIELD": 32
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 32
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18212,
+        "size": 33,
+        "sha256": "b335174688ad3d14f2655df01d4646244c74b91352a65a6d622619433280b250",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18212,
+          "DIAGNOSTIC_FIELD": 33
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 33
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18248,
+        "size": 34,
+        "sha256": "d9fcbf8259aab6b885b269102914c67f0ef52bf49d360f2dcdd5e8a1d9d5f9b1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18248,
+          "DIAGNOSTIC_FIELD": 34
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 34,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 34
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18284,
+        "size": 60,
+        "sha256": "79f98997a8f071018ae0ca8b8eebe1e5c1f83d9c40c395d42d21e086030f4824",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18284,
+          "DIAGNOSTIC_FIELD": 35
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 35
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18464,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18464,
+          "DIAGNOSTIC_FIELD": 36
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 36
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18496,
+        "size": 50,
+        "sha256": "3699b3d1c5bcf2dfb84abd38c6af1744abbed4c6a15edc72acfa0c7b178a56f5",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18496,
+          "DIAGNOSTIC_FIELD": 37
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 50,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 37
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18548,
+        "size": 31,
+        "sha256": "4fb8e117b2b220dc90f6aec1a2f75bd8ea148a43e59a19906208a1efb10d0f14",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18548,
+          "DIAGNOSTIC_FIELD": 38
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 31,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 38
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18580,
+        "size": 56,
+        "sha256": "7f76d22ae0c23311367bf6eebd60da284c405311a5c84f4f4e7059aa1b9ee208",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18580,
+          "DIAGNOSTIC_FIELD": 39
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 56,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 39
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18696,
+        "size": 57,
+        "sha256": "e4fe3a231232f38b86007138b01a5e437c849a2ea6d3e4d28d755b1de669e029",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18696,
+          "DIAGNOSTIC_FIELD": 40
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 57,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 40
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18756,
+        "size": 3,
+        "sha256": "4532be67ae090cecbcb788c686c7ae846a6b8a43b11464252d63440b2ca149e4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18756,
+          "DIAGNOSTIC_FIELD": 41
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 41
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18760,
+        "size": 4,
+        "sha256": "cb3ae3b5b3b5195ab842abdd24444d3a6d33cf21d7fe0d3e9301997c4b3bd533",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18760,
+          "DIAGNOSTIC_FIELD": 42
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 42
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "formatted_diagnostics.s",
+        "offset": 18824,
+        "size": 2,
+        "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18824,
+          "DIAGNOSTIC_FIELD": 43
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "formatted_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 43
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 45616,
+        "size": 32,
+        "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45616,
+          "RUNTIME_STATE_GROUP": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "zone_script_state_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "zone_script_state.s",
+        "offset": 45652,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45652,
+          "RUNTIME_STATE_GROUP": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "zone_script_state_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
           }
         ]
       }
