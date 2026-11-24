@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 441,593 | 442,968 | 436,394 |
+| Symbolic source and generated tables | 445,474 | 447,079 | 440,275 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 431,139 | 445,051 | 96.874% |
-| EU retail | 432,511 | 449,309 | 96.261% |
-| September 24 | 425,918 | 439,915 | 96.818% |
+| US retail | 435,018 | 445,051 | 97.746% |
+| EU retail | 436,621 | 449,309 | 97.176% |
+| September 24 | 429,797 | 439,915 | 97.700% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,23 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,222 / 1,225 / 1,240 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,224 / 1,226 / 1,242 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The formatted-input runtime (`scnf`) now assembles from symbolic NASM in all
+three releases: 2,891 / 3,121 / 2,891 bytes and 18 LE records each. US and
+September contain one separately classified zero-alignment byte; their 2,890
+instruction bytes and EU's 3,121 instruction bytes are credited independently.
+The legacy-prefix assembler preserves the original full-word segment stores.
+
+The 990-byte `intxa386` interrupt wrapper is also restored in shared GNU source.
+Its consumers multiply the interrupt vector by three and return into a bank of
+256 fixed-width stubs. The bank is generated with `INT n; RET` instructions;
+vector 3 instead emits short `INT3`, a NOP filler and `RET`. This preserves the
+common three-byte stride without opcode arrays. The filler is classified as
+alignment, leaving 989 instruction bytes and two checked LE records per release.
+Original CS prefixes on LEA are retained even though they do not affect the
+computed address. Assembler warnings about those prefixes are expected.
 
 The complete CD-audio module now assembles from `src/cdaudio*.legacy.asm`:
 3,881 / 3,906 / 3,884 instruction bytes with 185 / 186 / 185 checked LE records.
