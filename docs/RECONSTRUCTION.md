@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 396,429 | 397,781 | 391,405 |
+| Symbolic source and generated tables | 401,534 | 402,886 | 396,510 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 389,288 | 445,051 | 87.470% |
-| EU retail | 390,635 | 449,309 | 86.941% |
-| September 24 | 384,231 | 439,915 | 87.342% |
+| US retail | 394,326 | 445,051 | 88.602% |
+| EU retail | 395,673 | 449,309 | 88.063% |
+| September 24 | 389,269 | 439,915 | 88.487% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -59,9 +59,18 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 1,524 / 1,524 / 1,540 bytes, and total
-code/link alignment is 1,009 / 1,014 / 1,026 bytes for US / EU / September. Both remain excluded
+Total embedded dispatch data is now 1,588 / 1,588 / 1,604 bytes, and total
+code/link alignment is 1,012 / 1,017 / 1,029 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The complete `lion`, `netnow`, and `trigdat` module ranges now assemble from
+symbolic source in all three releases (5,488 bytes and 297 LE records each).
+`trigdat` contains the existing 383-byte `GetMyAngle` span plus the remaining
+angle helpers. Its explicit `covered_sources` entry replaces that legacy span;
+the legacy hash is checked inside the full module and earns no duplicate
+credit. The net addition is 5,038 instruction bytes, 64 symbolic dispatch bytes,
+and three alignment bytes per release. The CRC lookup now names `_crc16tab`
+directly while retaining the original operand address.
 
 Eight additional support modules (`wad`, `rgb`, `mathutil`, `file_lib`, `crc`,
 `ailsfile`, `ail`, and `vinit`) add 10,345 assembled bytes in each release.
@@ -163,7 +172,7 @@ where operand-size must precede a GS override. The following instruction uses
 CPU operation remains the original 16-bit partial-register load. Prefix order
 and the accumulator form have independent assembler regression fixtures.
 
-`init` and `lion` still contain unclassified table/data regions and remain
+`init` still contains an unclassified table/data region and remains
 unregistered. CD audio remains unregistered because operand-size/segment-prefix
 ordering with full word immediates does not yet match. These unresolved spans
 receive no restoration credit.

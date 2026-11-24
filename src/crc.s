@@ -8,7 +8,7 @@ ps_module_start:
 UpdateCRC_:
     xor edx, eax
     {noimm8s} and edx, 0xff
-    mov edx, dword ptr [edx*2 + _CONTROL_JoystickPort + 2]
+    mov edx, dword ptr [edx*2 + _crc16tab - 2]
     sar eax, 8
     sar edx, 0x10
     xor eax, edx
