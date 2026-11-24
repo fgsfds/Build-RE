@@ -39665,6 +39665,212 @@
             "group": 3
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "pcx_capture_data.s",
+        "offset": 44898,
+        "size": 176,
+        "sha256": "0cb1733a1e5bb52b091c61bcc0a510c0e675756f3a4cf35c6d21c045ca3e7f34",
+        "bindings": {
+          "CODE_ORG": 44898
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "pcx_capture_header"
+          },
+          {
+            "offset": 128,
+            "size": 48,
+            "kind": "vga16_capture_palette"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "setup_filename_data.s",
+        "offset": 29520,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387",
+        "bindings": {
+          "CODE_ORG": 29520
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "setup_filename_buffer",
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_errno_data.s",
+        "offset": 52156,
+        "size": 68,
+        "sha256": "dd8070e2e63572c4f8296a0cbf8c9180bba6957ab3708d7bc68db8957037a48d",
+        "bindings": {
+          "CODE_ORG": 52156,
+          "errno_ok_message": 24960,
+          "errno_enoent_message": 24968,
+          "errno_e2big_message": 24994,
+          "errno_enoexec_message": 25016,
+          "errno_ebadf_message": 25034,
+          "errno_enomem_message": 25050,
+          "errno_eacces_message": 25068,
+          "errno_eexist_message": 25086,
+          "errno_exdev_message": 25098,
+          "errno_einval_message": 25116,
+          "errno_enfile_message": 25133,
+          "errno_emfile_message": 25153,
+          "errno_enospc_message": 25173,
+          "errno_edom_message": 25197,
+          "errno_erange_message": 25216,
+          "errno_edeadlk_message": 25233
+        },
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            24960,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            24968,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            24994,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            25016,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            25034,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            25050,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            25068,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            25086,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            25098,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            25116,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            25133,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            25153,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            25173,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            25197,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            25216,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            25233,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 68,
+            "kind": "watcom_errno_data",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -80100,6 +80306,212 @@
             "group": 3
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "pcx_capture_data.s",
+        "offset": 44466,
+        "size": 176,
+        "sha256": "0cb1733a1e5bb52b091c61bcc0a510c0e675756f3a4cf35c6d21c045ca3e7f34",
+        "bindings": {
+          "CODE_ORG": 44466
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "pcx_capture_header"
+          },
+          {
+            "offset": 128,
+            "size": 48,
+            "kind": "vga16_capture_palette"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "setup_filename_data.s",
+        "offset": 29320,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387",
+        "bindings": {
+          "CODE_ORG": 29320
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "setup_filename_buffer",
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_errno_data.s",
+        "offset": 51716,
+        "size": 68,
+        "sha256": "cf7591f16b2df5566bfc493ca58a1011628b1d9a4c9eaa057d26765a4e4798c1",
+        "bindings": {
+          "CODE_ORG": 51716,
+          "errno_ok_message": 24468,
+          "errno_enoent_message": 24476,
+          "errno_e2big_message": 24502,
+          "errno_enoexec_message": 24524,
+          "errno_ebadf_message": 24542,
+          "errno_enomem_message": 24558,
+          "errno_eacces_message": 24576,
+          "errno_eexist_message": 24594,
+          "errno_exdev_message": 24606,
+          "errno_einval_message": 24624,
+          "errno_enfile_message": 24641,
+          "errno_emfile_message": 24661,
+          "errno_enospc_message": 24681,
+          "errno_edom_message": 24705,
+          "errno_erange_message": 24724,
+          "errno_edeadlk_message": 24741
+        },
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            24468,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            24476,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            24502,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            24524,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            24542,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            24558,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            24576,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            24594,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            24606,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            24624,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            24641,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            24661,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            24681,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            24705,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            24724,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            24741,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 68,
+            "kind": "watcom_errno_data",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -119512,6 +119924,212 @@
             "kind": "sound_file_text_literals",
             "release": "powerslave-1996-09-24-modified",
             "group": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "pcx_capture_data.s",
+        "offset": 45402,
+        "size": 176,
+        "sha256": "0cb1733a1e5bb52b091c61bcc0a510c0e675756f3a4cf35c6d21c045ca3e7f34",
+        "bindings": {
+          "CODE_ORG": 45402
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "pcx_capture_header"
+          },
+          {
+            "offset": 128,
+            "size": 48,
+            "kind": "vga16_capture_palette"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "setup_filename_data.s",
+        "offset": 30040,
+        "size": 128,
+        "sha256": "999956bd0727db389fcdd92707eb21cf2abc63cef3ca6086d666ac2721806387",
+        "bindings": {
+          "CODE_ORG": 30040
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 128,
+            "kind": "setup_filename_buffer",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_errno_data.s",
+        "offset": 52648,
+        "size": 68,
+        "sha256": "dc77b526b465550d8d2dc54da71683e92d36400ff96db0651c6295aa290c8dc7",
+        "bindings": {
+          "CODE_ORG": 52648,
+          "errno_ok_message": 25516,
+          "errno_enoent_message": 25524,
+          "errno_e2big_message": 25550,
+          "errno_enoexec_message": 25572,
+          "errno_ebadf_message": 25590,
+          "errno_enomem_message": 25606,
+          "errno_eacces_message": 25624,
+          "errno_eexist_message": 25642,
+          "errno_exdev_message": 25654,
+          "errno_einval_message": 25672,
+          "errno_enfile_message": 25689,
+          "errno_emfile_message": 25709,
+          "errno_enospc_message": 25729,
+          "errno_edom_message": 25753,
+          "errno_erange_message": 25772,
+          "errno_edeadlk_message": 25789
+        },
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            25516,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            25524,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            25550,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            25572,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            25590,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            25606,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            25624,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            25642,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            25654,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            25672,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            25689,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            25709,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            25729,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            25753,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            25772,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            25789,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 68,
+            "kind": "watcom_errno_data",
+            "release": "powerslave-1996-09-24-modified"
           }
         ]
       }
