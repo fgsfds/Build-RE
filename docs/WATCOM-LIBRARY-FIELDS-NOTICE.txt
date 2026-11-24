@@ -1,0 +1,15 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_library_fields.s derives named fields and translation meanings
+from the Open Watcom Project at commit ea9d6d3f47b163555dc12174dd367316c18a168b.
+Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+Copyright (c) 2002-2021 The Open Watcom Contributors. All Rights Reserved. (environ.c)
+Copyright (c) 2025-2026 The Open Watcom Contributors. All Rights Reserved. (argcv.c)
+Copyright (c) 2002-2025 The Open Watcom Contributors. All Rights Reserved. (cstrt386.asm, nmalloc.c, exit.c)
+Copyright (c) 2017-2025 The Open Watcom Contributors. All Rights Reserved. (dosret.c)
+Adaptations restore original DOS storage widths, symbolic callback
+targets, old defaults, errno meanings and GNU syntax.
+
+The source notice is retained in the assembly. Original source links
+and fingerprints are documented in WATCOM-LIBRARY-FIELDS.md.
+See licenses/SYBASE-OPEN-WATCOM.txt.

@@ -44064,6 +44064,345 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53036,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 53036,
+          "WATCOM_LIBRARY_FIELD_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52128,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 52128,
+          "WATCOM_LIBRARY_FIELD_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 0,
+        "size": 4,
+        "sha256": "f896c3a5f9841b6e1f0a22bd35a6a1bc5efb28aaa23b66301ec8098ce57cf99a",
+        "bindings": {
+          "CODE_ORG": 0,
+          "WATCOM_LIBRARY_FIELD_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52120,
+        "size": 8,
+        "sha256": "f976b84a6792a2ba0959787a04b09482a1b8c68d44c7aefe7751b1b66629e0dd",
+        "bindings": {
+          "CODE_ORG": 52120,
+          "WATCOM_LIBRARY_FIELD_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 3,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52136,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 52136,
+          "WATCOM_LIBRARY_FIELD_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53208,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 53208,
+          "WATCOM_LIBRARY_FIELD_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 5,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53212,
+        "size": 4,
+        "sha256": "097328e8c957de2428283954f6a1ee8ff7ad7def12e100a600178407f5decf24",
+        "bindings": {
+          "CODE_ORG": 53212,
+          "WATCOM_LIBRARY_FIELD_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 6,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52104,
+        "size": 12,
+        "sha256": "b837c1d91a8e3c46c679ef8d564373cbc3a8194a02bf3d6cb52555981546ead7",
+        "bindings": {
+          "CODE_ORG": 52104,
+          "WATCOM_LIBRARY_FIELD_GROUP": 7,
+          "_null_exit_rtn_": 400363,
+          "__null_int23_exit_": 400363
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            400363,
+            12
+          ],
+          [
+            4,
+            7,
+            16,
+            1,
+            400363,
+            12
+          ],
+          [
+            8,
+            7,
+            16,
+            1,
+            400363,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 7,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52828,
+        "size": 20,
+        "sha256": "c5b3f92d8220eb241a64032a663efed95f0b2d23ef126cbd3e22659c7d52f2b0",
+        "bindings": {
+          "CODE_ORG": 52828,
+          "WATCOM_LIBRARY_FIELD_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "watcom_library_fields",
+            "group": 8,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "light_palette_data.s",
+        "offset": 26072,
+        "size": 60,
+        "sha256": "40fc355b4263b297213b61d9c2bfadac007980b272482375176909bf4e6f85e0",
+        "bindings": {
+          "CODE_ORG": 26072,
+          "GRAD_normal_rmp": 832,
+          "GRAD_nodim_rmp": 843,
+          "GRAD_torch_rmp": 853,
+          "GRAD_notorch_rmp": 863,
+          "GRAD_brite_rmp": 875,
+          "GRAD_redbrite_rmp": 885,
+          "GRAD_grnbrite_rmp": 898
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            832,
+            6
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            843,
+            6
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            853,
+            6
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            863,
+            6
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            875,
+            6
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            885,
+            6
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            898,
+            6
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            832,
+            6
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            843,
+            6
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            853,
+            6
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            863,
+            6
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            875,
+            6
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "light_palette_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -88940,6 +89279,345 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52596,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 52596,
+          "WATCOM_LIBRARY_FIELD_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 51688,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 51688,
+          "WATCOM_LIBRARY_FIELD_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 0,
+        "size": 4,
+        "sha256": "f896c3a5f9841b6e1f0a22bd35a6a1bc5efb28aaa23b66301ec8098ce57cf99a",
+        "bindings": {
+          "CODE_ORG": 0,
+          "WATCOM_LIBRARY_FIELD_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 51680,
+        "size": 8,
+        "sha256": "f976b84a6792a2ba0959787a04b09482a1b8c68d44c7aefe7751b1b66629e0dd",
+        "bindings": {
+          "CODE_ORG": 51680,
+          "WATCOM_LIBRARY_FIELD_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 3,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 51696,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 51696,
+          "WATCOM_LIBRARY_FIELD_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52772,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 52772,
+          "WATCOM_LIBRARY_FIELD_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52776,
+        "size": 4,
+        "sha256": "097328e8c957de2428283954f6a1ee8ff7ad7def12e100a600178407f5decf24",
+        "bindings": {
+          "CODE_ORG": 52776,
+          "WATCOM_LIBRARY_FIELD_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 6,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 51664,
+        "size": 12,
+        "sha256": "7c111ed2c3093df0dc729baa0e994d519d7ceab2409a3b34334bb5684bb4b9f8",
+        "bindings": {
+          "CODE_ORG": 51664,
+          "WATCOM_LIBRARY_FIELD_GROUP": 7,
+          "_null_exit_rtn_": 400635,
+          "__null_int23_exit_": 400635
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            400635,
+            12
+          ],
+          [
+            4,
+            7,
+            16,
+            1,
+            400635,
+            12
+          ],
+          [
+            8,
+            7,
+            16,
+            1,
+            400635,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 7,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52388,
+        "size": 20,
+        "sha256": "c5b3f92d8220eb241a64032a663efed95f0b2d23ef126cbd3e22659c7d52f2b0",
+        "bindings": {
+          "CODE_ORG": 52388,
+          "WATCOM_LIBRARY_FIELD_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "watcom_library_fields",
+            "group": 8,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "light_palette_data.s",
+        "offset": 25872,
+        "size": 60,
+        "sha256": "92ecbc2d3ff8bea3a7d5cca97cf16b9c693f2fbd5d43034d065a760180cb5eaf",
+        "bindings": {
+          "CODE_ORG": 25872,
+          "GRAD_normal_rmp": 840,
+          "GRAD_nodim_rmp": 851,
+          "GRAD_torch_rmp": 861,
+          "GRAD_notorch_rmp": 871,
+          "GRAD_brite_rmp": 883,
+          "GRAD_redbrite_rmp": 893,
+          "GRAD_grnbrite_rmp": 906
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            840,
+            6
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            851,
+            6
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            861,
+            6
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            871,
+            6
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            883,
+            6
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            893,
+            6
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            906,
+            6
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            840,
+            6
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            851,
+            6
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            861,
+            6
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            871,
+            6
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            883,
+            6
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "light_palette_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -133359,6 +134037,345 @@
             "offset": 0,
             "size": 52,
             "kind": "ega_palette_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53528,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 53528,
+          "WATCOM_LIBRARY_FIELD_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52620,
+        "size": 8,
+        "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+        "bindings": {
+          "CODE_ORG": 52620,
+          "WATCOM_LIBRARY_FIELD_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 0,
+        "size": 4,
+        "sha256": "f896c3a5f9841b6e1f0a22bd35a6a1bc5efb28aaa23b66301ec8098ce57cf99a",
+        "bindings": {
+          "CODE_ORG": 0,
+          "WATCOM_LIBRARY_FIELD_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52612,
+        "size": 8,
+        "sha256": "f976b84a6792a2ba0959787a04b09482a1b8c68d44c7aefe7751b1b66629e0dd",
+        "bindings": {
+          "CODE_ORG": 52612,
+          "WATCOM_LIBRARY_FIELD_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_library_fields",
+            "group": 3,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52628,
+        "size": 12,
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 52628,
+          "WATCOM_LIBRARY_FIELD_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53700,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 53700,
+          "WATCOM_LIBRARY_FIELD_GROUP": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 5,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53704,
+        "size": 4,
+        "sha256": "097328e8c957de2428283954f6a1ee8ff7ad7def12e100a600178407f5decf24",
+        "bindings": {
+          "CODE_ORG": 53704,
+          "WATCOM_LIBRARY_FIELD_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_library_fields",
+            "group": 6,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 52596,
+        "size": 12,
+        "sha256": "fef8b838ad827092576a88b087c4bf46b83db5f0b28f42602cbeacfa16a30d6e",
+        "bindings": {
+          "CODE_ORG": 52596,
+          "WATCOM_LIBRARY_FIELD_GROUP": 7,
+          "_null_exit_rtn_": 395776,
+          "__null_int23_exit_": 395776
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            395776,
+            12
+          ],
+          [
+            4,
+            7,
+            16,
+            1,
+            395776,
+            12
+          ],
+          [
+            8,
+            7,
+            16,
+            1,
+            395776,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "watcom_library_fields",
+            "group": 7,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_library_fields.s",
+        "offset": 53320,
+        "size": 20,
+        "sha256": "c5b3f92d8220eb241a64032a663efed95f0b2d23ef126cbd3e22659c7d52f2b0",
+        "bindings": {
+          "CODE_ORG": 53320,
+          "WATCOM_LIBRARY_FIELD_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 20,
+            "kind": "watcom_library_fields",
+            "group": 8,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "light_palette_data.s",
+        "offset": 26624,
+        "size": 60,
+        "sha256": "d0499f76a567094f49ca492dfcf1cc31c100889312b2af6c2cea5788f30f08e2",
+        "bindings": {
+          "CODE_ORG": 26624,
+          "GRAD_normal_rmp": 772,
+          "GRAD_nodim_rmp": 783,
+          "GRAD_torch_rmp": 793,
+          "GRAD_notorch_rmp": 803,
+          "GRAD_brite_rmp": 815,
+          "GRAD_redbrite_rmp": 825,
+          "GRAD_grnbrite_rmp": 838
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            772,
+            6
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            783,
+            6
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            793,
+            6
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            803,
+            6
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            815,
+            6
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            825,
+            6
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            838,
+            6
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            772,
+            6
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            783,
+            6
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            793,
+            6
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            803,
+            6
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            815,
+            6
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 60,
+            "kind": "light_palette_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]

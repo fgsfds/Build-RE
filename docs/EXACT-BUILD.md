@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 495,408 unique game-object production bytes for US retail, 499,205 for EU
-retail, and 490,163 for
+This assembles 495,548 unique game-object production bytes for US retail, 499,345 for EU
+retail, and 490,303 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -130,6 +130,9 @@ per release, with exact bindings and no fixups.
 `watcom_dos_runtime_fields` validates the startup and saved-emulator state,
 including the exact callback descriptor and separately classified minimal fill.
 `ega_palette_fields` validates the weight-table flag and generated RGB triples.
+`watcom_library_fields` validates named startup, heap, exit and errno fields.
+`light_palette_fields` validates gradient filename pointers and three tint
+dwords, preserving every descriptor field and physical page adjustment.
 `covered_sources` maps a legacy instruction source to the full production module
 that replaces it. The legacy fixture is still assembled and hash-checked, and
 its bytes inside the replacement must match the same pinned hash. It is excluded
