@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 446,860 | 448,467 | 441,661 |
+| Symbolic source and generated tables | 448,102 | 449,711 | 442,903 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 435,296 | 445,051 | 97.808% |
-| EU retail | 436,899 | 449,309 | 97.238% |
-| September 24 | 430,075 | 439,915 | 97.763% |
+| US retail | 436,517 | 445,051 | 98.082% |
+| EU retail | 438,122 | 449,309 | 97.510% |
+| September 24 | 431,296 | 439,915 | 98.041% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,20 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,224 / 1,228 / 1,242 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,245 / 1,249 / 1,263 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Five further contributions now assemble from symbolic source: `iomode`,
+`dosinite`, `strncat`, the IPX library's monochrome output, and the MACT library's
+random generator. They add 1,242 / 1,244 / 1,242 assembled bytes, including
+1,221 / 1,223 / 1,221 instruction bytes, 21 alignment bytes and 52 checked LE
+records per release. The distinct IPX/MACT module names prevent confusion with
+the already restored game modules with the same original filenames.
+`dosinite` retains redundant operand-size prefixes on memory SMSW and segment
+loads. `strncat` preserves Watcom's overlapping instruction paths: failure edges
+enter `MOV EDI,ECX` inside the executed `TEST AX` immediate. A symbolic label
+names that alternate entry; no raw opcode directive or patched bytes are used.
+EU also preserves its different copy-loop registers and one zero-alignment byte.
 
 The 64-bit decimal runtime (`i64ts386`) now assembles from symbolic instructions:
 278 instruction bytes plus 176 generated table bytes in every release. EU adds
