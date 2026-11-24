@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 495,548 unique game-object production bytes for US retail, 499,345 for EU
-retail, and 490,303 for
+This assembles 495,594 unique game-object production bytes for US retail, 499,774 for EU
+retail, and 490,341 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -133,6 +133,10 @@ including the exact callback descriptor and separately classified minimal fill.
 `watcom_library_fields` validates named startup, heap, exit and errno fields.
 `light_palette_fields` validates gradient filename pointers and three tint
 dwords, preserving every descriptor field and physical page adjustment.
+The `watcom_math_runtime_data.s` source guard validates its complete typed
+ranges and alignment-only selector; `watcom_math_runtime_fields` preserves
+math text, binary64 values and pointer descriptors. `object_initial_fields`
+validates the release-specific object arrays and original DOS counter widths.
 `covered_sources` maps a legacy instruction source to the full production module
 that replaces it. The legacy fixture is still assembled and hash-checked, and
 its bytes inside the replacement must match the same pinned hash. It is excluded

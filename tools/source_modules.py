@@ -43,6 +43,8 @@ from dos_runtime_state_data import verify_fields as verify_dos_runtime_fields
 from ega_palette_data import verify_fields as verify_ega_palette_fields
 from watcom_library_data import verify_fields as verify_watcom_library_fields
 from light_palette_data import verify_fields as verify_light_palette_fields
+from math_runtime_data import verify_fields as verify_math_runtime_fields
+from object_initial_data import verify_fields as verify_object_initial_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -100,6 +102,8 @@ def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
     if span.get("source") == "watcom_data_alignment.s":
         verify_watcom_data_alignment(span, code)
+    if span.get("source") == "watcom_math_runtime_data.s":
+        verify_math_runtime_fields(span, code=code)
     ranges = span.get("data_ranges", [])
     required_kind = {"config_defaults.s": "config_pointer_bank",
                      "sequence_names.s": "sequence_name_pointers",
@@ -142,7 +146,8 @@ def module_data_ranges(span, code=None):
                      "watcom_dos_runtime_state.s": "watcom_dos_runtime_fields",
                      "ega_palette_data.s": "ega_palette_fields",
                      "watcom_library_fields.s": "watcom_library_fields",
-                     "light_palette_data.s": "light_palette_fields"}.get(span.get("source"))
+                     "light_palette_data.s": "light_palette_fields",
+                     "object_initial_data.s": "object_initial_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -293,6 +298,10 @@ def module_data_ranges(span, code=None):
             verify_watcom_library_fields(span, row, code)
         elif kind == "light_palette_fields":
             verify_light_palette_fields(span, row, code)
+        elif kind == "watcom_math_runtime_fields":
+            verify_math_runtime_fields(span, row, code)
+        elif kind == "object_initial_fields":
+            verify_object_initial_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):

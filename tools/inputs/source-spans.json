@@ -44403,6 +44403,68 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25408,
+        "size": 8,
+        "sha256": "08b2e8261a0f355685ce2b7ffe77898eb9eb660e1b10fa4a53643d435dd9b1a9",
+        "bindings": {
+          "CODE_ORG": 25408,
+          "WATCOM_MATH_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25416,
+        "size": 8,
+        "sha256": "e77817b649821c634355a917817c1224a360514b1244fe09e832bac4e8ea4440",
+        "bindings": {
+          "CODE_ORG": 25416,
+          "WATCOM_MATH_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "object_initial_data.s",
+        "offset": 26672,
+        "size": 30,
+        "sha256": "48efaa057fce77893fdaebe8074c503821df0ba42ef4dd0e68369f4b2e594adb",
+        "bindings": {
+          "CODE_ORG": 26672,
+          "OBJECT_EARLY": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "object_initial_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -89618,6 +89680,483 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 24932,
+        "size": 8,
+        "sha256": "08b2e8261a0f355685ce2b7ffe77898eb9eb660e1b10fa4a53643d435dd9b1a9",
+        "bindings": {
+          "CODE_ORG": 24932,
+          "WATCOM_MATH_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 24940,
+        "size": 8,
+        "sha256": "e77817b649821c634355a917817c1224a360514b1244fe09e832bac4e8ea4440",
+        "bindings": {
+          "CODE_ORG": 24940,
+          "WATCOM_MATH_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 24916,
+        "size": 8,
+        "sha256": "e972f4b445c8285197ecdc3f8831870d6eec67c062060c2aca46408dd58aefca",
+        "bindings": {
+          "CODE_ORG": 24916,
+          "WATCOM_MATH_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 24924,
+        "size": 8,
+        "sha256": "e77817b649821c634355a917817c1224a360514b1244fe09e832bac4e8ea4440",
+        "bindings": {
+          "CODE_ORG": 24924,
+          "WATCOM_MATH_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 3,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 24948,
+        "size": 108,
+        "sha256": "b01f3723c638e986f413e76cab55fcfcf1a946dd50c738c985f2c494a93ea0b2",
+        "bindings": {
+          "CODE_ORG": 24948,
+          "WATCOM_MATH_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 108,
+            "kind": "watcom_math_runtime_fields",
+            "group": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 52932,
+        "size": 92,
+        "sha256": "ac3e6cfb11a44f081ea02858c46dd195edb702f5624d326750b823f0aad9596b",
+        "bindings": {
+          "CODE_ORG": 52932,
+          "WATCOM_MATH_GROUP": 5,
+          "MATH_FUNC_TEXT": 24948
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            24948,
+            12
+          ],
+          [
+            4,
+            7,
+            0,
+            3,
+            24953,
+            12
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            24958,
+            12
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            24963,
+            12
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            24967,
+            12
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            24972,
+            12
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            24977,
+            12
+          ],
+          [
+            28,
+            7,
+            0,
+            3,
+            24981,
+            12
+          ],
+          [
+            32,
+            7,
+            0,
+            3,
+            24987,
+            12
+          ],
+          [
+            36,
+            7,
+            0,
+            3,
+            24992,
+            12
+          ],
+          [
+            40,
+            7,
+            0,
+            3,
+            24996,
+            12
+          ],
+          [
+            44,
+            7,
+            0,
+            3,
+            25002,
+            12
+          ],
+          [
+            48,
+            7,
+            0,
+            3,
+            25008,
+            12
+          ],
+          [
+            52,
+            7,
+            0,
+            3,
+            25014,
+            12
+          ],
+          [
+            56,
+            7,
+            0,
+            3,
+            25019,
+            12
+          ],
+          [
+            60,
+            7,
+            0,
+            3,
+            25025,
+            12
+          ],
+          [
+            64,
+            7,
+            0,
+            3,
+            25029,
+            12
+          ],
+          [
+            68,
+            7,
+            0,
+            3,
+            25033,
+            12
+          ],
+          [
+            72,
+            7,
+            0,
+            3,
+            25037,
+            12
+          ],
+          [
+            76,
+            7,
+            0,
+            3,
+            25040,
+            12
+          ],
+          [
+            80,
+            7,
+            0,
+            3,
+            25043,
+            12
+          ],
+          [
+            84,
+            7,
+            0,
+            3,
+            25046,
+            12
+          ],
+          [
+            88,
+            7,
+            0,
+            3,
+            25050,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 92,
+            "kind": "watcom_math_runtime_fields",
+            "group": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25056,
+        "size": 133,
+        "sha256": "7d45ab1aca8d6152e3c53b4a72723f90e1d79aab2ad1086157ba41e7c4672ae2",
+        "bindings": {
+          "CODE_ORG": 25056,
+          "WATCOM_MATH_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 133,
+            "kind": "watcom_math_runtime_fields",
+            "group": 6,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25704,
+        "size": 28,
+        "sha256": "63800f4155521ac4e97bb77ea44b00fbcf94b40eb1c7688ba74a408f33bc20c1",
+        "bindings": {
+          "CODE_ORG": 25704,
+          "WATCOM_MATH_GROUP": 7,
+          "MATH_ERROR_TEXT": 25056
+        },
+        "relocations": [
+          [
+            4,
+            7,
+            0,
+            3,
+            25056,
+            6
+          ],
+          [
+            8,
+            7,
+            0,
+            3,
+            25069,
+            6
+          ],
+          [
+            12,
+            7,
+            0,
+            3,
+            25090,
+            6
+          ],
+          [
+            16,
+            7,
+            0,
+            3,
+            25111,
+            6
+          ],
+          [
+            20,
+            7,
+            0,
+            3,
+            25133,
+            6
+          ],
+          [
+            24,
+            7,
+            0,
+            3,
+            25160,
+            6
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 28,
+            "kind": "watcom_math_runtime_fields",
+            "group": 7,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 53024,
+        "size": 4,
+        "sha256": "8ad6bc769b0353c7f45f42e10136220e45f2987d95471413649c524c2dd532c9",
+        "bindings": {
+          "CODE_ORG": 53024,
+          "WATCOM_MATH_GROUP": 8,
+          "__matherr": 445690
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            445690,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_math_runtime_fields",
+            "group": 8,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25194,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 25194,
+          "WATCOM_MATH_GROUP": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail",
+            "group": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "object_initial_data.s",
+        "offset": 26472,
+        "size": 30,
+        "sha256": "48efaa057fce77893fdaebe8074c503821df0ba42ef4dd0e68369f4b2e594adb",
+        "bindings": {
+          "CODE_ORG": 26472,
+          "OBJECT_EARLY": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 30,
+            "kind": "object_initial_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -134376,6 +134915,68 @@
             "offset": 0,
             "size": 60,
             "kind": "light_palette_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25964,
+        "size": 8,
+        "sha256": "08b2e8261a0f355685ce2b7ffe77898eb9eb660e1b10fa4a53643d435dd9b1a9",
+        "bindings": {
+          "CODE_ORG": 25964,
+          "WATCOM_MATH_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_math_runtime_data.s",
+        "offset": 25972,
+        "size": 8,
+        "sha256": "e77817b649821c634355a917817c1224a360514b1244fe09e832bac4e8ea4440",
+        "bindings": {
+          "CODE_ORG": 25972,
+          "WATCOM_MATH_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_math_runtime_fields",
+            "group": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "object_initial_data.s",
+        "offset": 27220,
+        "size": 22,
+        "sha256": "eddde20ca1d33b2f27ed205e475f7552ccd55f8e0faa8122277cb915253a1547",
+        "bindings": {
+          "CODE_ORG": 27220,
+          "OBJECT_EARLY": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 22,
+            "kind": "object_initial_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]
