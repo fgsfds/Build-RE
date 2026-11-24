@@ -29,6 +29,7 @@ from aila_data import verify_aila_fields
 from file_cinema_data import verify_storage
 from timezone_scene_data import verify_fields as verify_timezone_scene_fields
 from diagnostics_state_data import verify_fields as verify_diagnostics_state_fields
+from remaining_literal_data import verify_fields as verify_remaining_literal_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -108,7 +109,9 @@ def module_data_ranges(span, code=None):
                      "cinema_scene_data.s": "cinema_scene_fields",
                      "status_item_offsets.s": "status_item_sequence_offsets",
                      "formatted_diagnostics.s": "formatted_diagnostic_fields",
-                     "zone_script_state.s": "zone_script_state_fields"}.get(span.get("source"))
+                     "zone_script_state.s": "zone_script_state_fields",
+                     "remaining_literals.s": "remaining_literal_fields",
+                     "fixed_text_signatures.s": "fixed_text_signature_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -233,6 +236,8 @@ def module_data_ranges(span, code=None):
             verify_timezone_scene_fields(span, row, code)
         elif kind in ("formatted_diagnostic_fields", "zone_script_state_fields"):
             verify_diagnostics_state_fields(span, row, code)
+        elif kind in ("remaining_literal_fields", "fixed_text_signature_fields"):
+            verify_remaining_literal_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):

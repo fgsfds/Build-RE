@@ -1,0 +1,2527 @@
+{
+  "format_version": 1,
+  "asciiz": [
+    {
+      "field": 0,
+      "label": "command_word_delimiter",
+      "owner": "ruins.c",
+      "text": " ",
+      "consumers": [
+        "strtok_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 52,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strtok_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 59,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strtok_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 36,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strtok_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 1,
+      "label": "goto_command",
+      "owner": "ruins.c",
+      "text": "GOTO",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 54,
+          "size": 5,
+          "sha256": "f8e0f5cb335901efac1934560d508c0167ed036a53aa0e271255784db2987124",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 61,
+          "size": 5,
+          "sha256": "f8e0f5cb335901efac1934560d508c0167ed036a53aa0e271255784db2987124",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 38,
+          "size": 5,
+          "sha256": "f8e0f5cb335901efac1934560d508c0167ed036a53aa0e271255784db2987124",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 2,
+      "label": "goto_argument_delimiter",
+      "owner": "ruins.c",
+      "text": ",",
+      "consumers": [
+        "strtok_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 59,
+          "size": 2,
+          "sha256": "d8fa32dd40b181d8250a4ecde2f2f17bd7bfdf2793278d06ea5afc647f3d5762",
+          "consumers": [
+            "strtok_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 66,
+          "size": 2,
+          "sha256": "d8fa32dd40b181d8250a4ecde2f2f17bd7bfdf2793278d06ea5afc647f3d5762",
+          "consumers": [
+            "strtok_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 43,
+          "size": 2,
+          "sha256": "d8fa32dd40b181d8250a4ecde2f2f17bd7bfdf2793278d06ea5afc647f3d5762",
+          "consumers": [
+            "strtok_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 3,
+      "label": "level_command",
+      "owner": "ruins.c",
+      "text": "LEVEL",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 61,
+          "size": 6,
+          "sha256": "a0de028751dae7607997cf7883e097eeae36d56dde133f27c0c84484da81451a",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 68,
+          "size": 6,
+          "sha256": "a0de028751dae7607997cf7883e097eeae36d56dde133f27c0c84484da81451a",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 45,
+          "size": 6,
+          "sha256": "a0de028751dae7607997cf7883e097eeae36d56dde133f27c0c84484da81451a",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 4,
+      "label": "doors_command",
+      "owner": "ruins.c",
+      "text": "DOORS",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 67,
+          "size": 6,
+          "sha256": "b74c98642f489deba81bc94651dd3858a911ab86a348f98a64c6be215c419ced",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 74,
+          "size": 6,
+          "sha256": "b74c98642f489deba81bc94651dd3858a911ab86a348f98a64c6be215c419ced",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 51,
+          "size": 6,
+          "sha256": "b74c98642f489deba81bc94651dd3858a911ab86a348f98a64c6be215c419ced",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 5,
+      "label": "exit_command",
+      "owner": "ruins.c",
+      "text": "EXIT",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 73,
+          "size": 5,
+          "sha256": "4947c1f7d45b6b8567dffa3ddaed42c96823f3084ba01a17da5a6d24ea803e04",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 80,
+          "size": 5,
+          "sha256": "4947c1f7d45b6b8567dffa3ddaed42c96823f3084ba01a17da5a6d24ea803e04",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 57,
+          "size": 5,
+          "sha256": "4947c1f7d45b6b8567dffa3ddaed42c96823f3084ba01a17da5a6d24ea803e04",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 6,
+      "label": "credits_end_marker",
+      "owner": "ruins.c",
+      "text": "END",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 95,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 102,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 79,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 7,
+      "label": "playback_write_mode",
+      "owner": "ruins.c",
+      "text": "wb+",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 126,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 133,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 110,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 8,
+      "label": "playback_read_mode",
+      "owner": "ruins.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 184,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 191,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 168,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 9,
+      "label": "modem_argument",
+      "owner": "ruins.c",
+      "text": "modem",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 237,
+          "size": 6,
+          "sha256": "4cebb6bac1cb0fc6be883f64c0b7622aead31421e9e928d72d5feecace86e495",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 244,
+          "size": 6,
+          "sha256": "4cebb6bac1cb0fc6be883f64c0b7622aead31421e9e928d72d5feecace86e495",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 221,
+          "size": 6,
+          "sha256": "4cebb6bac1cb0fc6be883f64c0b7622aead31421e9e928d72d5feecace86e495",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 10,
+      "label": "startup_string_end_marker",
+      "owner": "ruins.c",
+      "text": "EOF",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 275,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 282,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 259,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 11,
+      "label": "startup_items_key",
+      "owner": "ruins.c",
+      "text": "ITEMS",
+      "consumers": [
+        "FindGString_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 279,
+          "size": 6,
+          "sha256": "1fbc527db3c2d525ef00a612ad96b6f9fc5d039a338d92ff0bbb6eee89f87813",
+          "consumers": [
+            "FindGString_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 286,
+          "size": 6,
+          "sha256": "1fbc527db3c2d525ef00a612ad96b6f9fc5d039a338d92ff0bbb6eee89f87813",
+          "consumers": [
+            "FindGString_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 263,
+          "size": 6,
+          "sha256": "1fbc527db3c2d525ef00a612ad96b6f9fc5d039a338d92ff0bbb6eee89f87813",
+          "consumers": [
+            "FindGString_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 12,
+      "label": "startup_query_response_hint",
+      "owner": "ruins.c",
+      "text": "Y/N",
+      "consumers": [
+        "Query_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 473,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 480,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 412,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 13,
+      "label": "level_basename_format",
+      "owner": "init.c",
+      "text": "lev%d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 656,
+          "size": 6,
+          "sha256": "063a9ea9e421b409d07911684e04955fc4c4fc59d24577507cce7583a4fa9a8f",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 664,
+          "size": 6,
+          "sha256": "063a9ea9e421b409d07911684e04955fc4c4fc59d24577507cce7583a4fa9a8f",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 596,
+          "size": 6,
+          "sha256": "063a9ea9e421b409d07911684e04955fc4c4fc59d24577507cce7583a4fa9a8f",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 14,
+      "label": "load_config_read_mode",
+      "owner": "init.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 695,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 703,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 635,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 15,
+      "label": "save_config_write_mode",
+      "owner": "init.c",
+      "text": "wb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 706,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 714,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 646,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 16,
+      "label": "default_player_name_format",
+      "owner": "player.c",
+      "text": "JOE%d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 1116,
+          "size": 6,
+          "sha256": "4fc332267e59f1677d904898683ce6b1aa4143d34ed4bd1927d0c962cc6e3003",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 1124,
+          "size": 6,
+          "sha256": "4fc332267e59f1677d904898683ce6b1aa4143d34ed4bd1927d0c962cc6e3003",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 1056,
+          "size": 6,
+          "sha256": "4fc332267e59f1677d904898683ce6b1aa4143d34ed4bd1927d0c962cc6e3003",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 17,
+      "label": "record_read_mode",
+      "owner": "record.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 1424,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 1432,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 1336,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 18,
+      "label": "record_write_mode",
+      "owner": "record.c",
+      "text": "wb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 1427,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 1435,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 1339,
+          "size": 3,
+          "sha256": "229b7c9a4f22005ef2af2aa0e5b226b59c93e9fe97ffd2a05019cb831eaa6121",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 19,
+      "label": "sequence_extension",
+      "owner": "sequence.c",
+      "text": ".seq",
+      "consumers": [
+        "strcat_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 2884,
+          "size": 5,
+          "sha256": "93a53d7a8807a95ab2bce8d249d3c3b98ec508a5105259f7cbec2275ee759027",
+          "consumers": [
+            "strcat_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 2892,
+          "size": 5,
+          "sha256": "93a53d7a8807a95ab2bce8d249d3c3b98ec508a5105259f7cbec2275ee759027",
+          "consumers": [
+            "strcat_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 2728,
+          "size": 5,
+          "sha256": "93a53d7a8807a95ab2bce8d249d3c3b98ec508a5105259f7cbec2275ee759027",
+          "consumers": [
+            "strcat_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 20,
+      "label": "song_read_mode",
+      "owner": "sound.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 4186,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 4194,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 4001,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 21,
+      "label": "config_list_separator",
+      "owner": "config.c",
+      "text": "========================================\n\n",
+      "consumers": [
+        "printf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 5334,
+          "size": 43,
+          "sha256": "7db9cc0e54c68fe84316610b3b3603d848b8c360e7dd75baec230f1406904ef1",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 5342,
+          "size": 43,
+          "sha256": "7db9cc0e54c68fe84316610b3b3603d848b8c360e7dd75baec230f1406904ef1",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 5450,
+          "size": 43,
+          "sha256": "7db9cc0e54c68fe84316610b3b3603d848b8c360e7dd75baec230f1406904ef1",
+          "consumers": [
+            "printf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 22,
+      "label": "config_list_entry_format",
+      "owner": "config.c",
+      "text": "%c. %s\n",
+      "consumers": [
+        "printf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 5555,
+          "size": 8,
+          "sha256": "35fe2035ee6580e54993e55d3b1313951c8b4716e71fcfca207daaba09cb1195",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 5563,
+          "size": 8,
+          "sha256": "35fe2035ee6580e54993e55d3b1313951c8b4716e71fcfca207daaba09cb1195",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 5671,
+          "size": 8,
+          "sha256": "35fe2035ee6580e54993e55d3b1313951c8b4716e71fcfca207daaba09cb1195",
+          "consumers": [
+            "printf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 23,
+      "label": "rex_assert_source_file",
+      "owner": "rex.c",
+      "text": "rex.c",
+      "consumers": [
+        "__assert_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 12472,
+          "size": 6,
+          "sha256": "0bc3a4c4a71ba92238b7bfc62fce951fdea05234cc106012b63afb32219ccd5e",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 11948,
+          "size": 6,
+          "sha256": "0bc3a4c4a71ba92238b7bfc62fce951fdea05234cc106012b63afb32219ccd5e",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 12556,
+          "size": 6,
+          "sha256": "0bc3a4c4a71ba92238b7bfc62fce951fdea05234cc106012b63afb32219ccd5e",
+          "consumers": [
+            "__assert_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 24,
+      "label": "set_assert_source_file",
+      "owner": "set.c",
+      "text": "set.c",
+      "consumers": [
+        "__assert_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 12552,
+          "size": 6,
+          "sha256": "d020f8b0cd05488986bdfb4269d0769a66ec0f3e350316c2f68be1dace5e971e",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12028,
+          "size": 6,
+          "sha256": "d020f8b0cd05488986bdfb4269d0769a66ec0f3e350316c2f68be1dace5e971e",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 12636,
+          "size": 6,
+          "sha256": "d020f8b0cd05488986bdfb4269d0769a66ec0f3e350316c2f68be1dace5e971e",
+          "consumers": [
+            "__assert_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 25,
+      "label": "saved_game_read_mode",
+      "owner": "paul.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13237,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12713,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13321,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 26,
+      "label": "new_game_write_mode",
+      "owner": "paul.c",
+      "text": "wb+",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13253,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12729,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13337,
+          "size": 4,
+          "sha256": "3fe05b100afce0cb35d8919354ffad380103dd654417f0582127fce4dd0be880",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 27,
+      "label": "new_game_query_response_hint",
+      "owner": "paul.c",
+      "text": "Y/N",
+      "consumers": [
+        "Query_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13259,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12735,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13343,
+          "size": 4,
+          "sha256": "6254e75ab0d6db10c0493ce6546069a3818a915f2ed1876e645056197b919b4d",
+          "consumers": [
+            "Query_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 28,
+      "label": "saved_game_update_mode",
+      "owner": "paul.c",
+      "text": "rb+",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13288,
+          "size": 4,
+          "sha256": "c690d7ce54d247429bfe6f5ead97cc11fa1574f1050ddab0ef07ffb2cf6713a0",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12764,
+          "size": 4,
+          "sha256": "c690d7ce54d247429bfe6f5ead97cc11fa1574f1050ddab0ef07ffb2cf6713a0",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13372,
+          "size": 4,
+          "sha256": "c690d7ce54d247429bfe6f5ead97cc11fa1574f1050ddab0ef07ffb2cf6713a0",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 29,
+      "label": "cinema_text_end_marker",
+      "owner": "paul.c",
+      "text": "END",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13292,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12768,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13376,
+          "size": 4,
+          "sha256": "f7c6ceace2be95b28f351ebcedbf6d0a5b5910960780c1525cc4134011e8d987",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 30,
+      "label": "string_search_end_marker",
+      "owner": "paul.c",
+      "text": "EOF",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13304,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 12780,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13388,
+          "size": 4,
+          "sha256": "8a88ca8a7b9ea56df53b6a3cf319ef8217b4e138a8ef9bb9e3256d8a76523f78",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 31,
+      "label": "cd_check_read_mode",
+      "owner": "cdrom.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13975,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 13451,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13851,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 32,
+      "label": "rat_assert_source_file",
+      "owner": "rat.c",
+      "text": "rat.c",
+      "consumers": [
+        "__assert_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 13980,
+          "size": 6,
+          "sha256": "fbeb51551aee61a4a04dd35879d89612c55e834088768c42fd6b39ff77f61853",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 13456,
+          "size": 6,
+          "sha256": "fbeb51551aee61a4a04dd35879d89612c55e834088768c42fd6b39ff77f61853",
+          "consumers": [
+            "__assert_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 13856,
+          "size": 6,
+          "sha256": "fbeb51551aee61a4a04dd35879d89612c55e834088768c42fd6b39ff77f61853",
+          "consumers": [
+            "__assert_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 33,
+      "label": "modem_reset_command",
+      "owner": "serial.c",
+      "text": "ATZ",
+      "consumers": [
+        "SendModemString_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14587,
+          "size": 4,
+          "sha256": "eb543fe8acf88c4c6ee0d909c6075aa3076ae4c9c1f8973ff5dcea442bfa4841",
+          "consumers": [
+            "SendModemString_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14095,
+          "size": 4,
+          "sha256": "eb543fe8acf88c4c6ee0d909c6075aa3076ae4c9c1f8973ff5dcea442bfa4841",
+          "consumers": [
+            "SendModemString_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 14523,
+          "size": 4,
+          "sha256": "eb543fe8acf88c4c6ee0d909c6075aa3076ae4c9c1f8973ff5dcea442bfa4841",
+          "consumers": [
+            "SendModemString_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 34,
+      "label": "modem_success_response",
+      "owner": "serial.c",
+      "text": "OK",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14591,
+          "size": 3,
+          "sha256": "70eb24fb108b03fd7fd900aa81be73330c22489f9c8df0829baa80966fff69d5",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14099,
+          "size": 3,
+          "sha256": "70eb24fb108b03fd7fd900aa81be73330c22489f9c8df0829baa80966fff69d5",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 14527,
+          "size": 3,
+          "sha256": "70eb24fb108b03fd7fd900aa81be73330c22489f9c8df0829baa80966fff69d5",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 35,
+      "label": "movie_default_path_format",
+      "owner": "stream.c",
+      "text": "C:\\PS\\%s",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14798,
+          "size": 9,
+          "sha256": "01c68f9d596d2119cccac140579daf3e24a81a884606ceddb95bc1b63a374fac",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14306,
+          "size": 9,
+          "sha256": "01c68f9d596d2119cccac140579daf3e24a81a884606ceddb95bc1b63a374fac",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15398,
+          "size": 9,
+          "sha256": "01c68f9d596d2119cccac140579daf3e24a81a884606ceddb95bc1b63a374fac",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 36,
+      "label": "movie_read_mode",
+      "owner": "stream.c",
+      "text": "rb",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14813,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14321,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15414,
+          "size": 3,
+          "sha256": "ef4a3d25250e72708f6f82d59e29b96880728d971ae0b4862d37c9cd927bb082",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 37,
+      "label": "status_integer_format",
+      "owner": "status.c",
+      "text": "%d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14939,
+          "size": 3,
+          "sha256": "0b782fc3030dbdf3756f17e7adf2ce5808dfc513ca7589adeb679c7d25eaef6f",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14447,
+          "size": 3,
+          "sha256": "0b782fc3030dbdf3756f17e7adf2ce5808dfc513ca7589adeb679c7d25eaef6f",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15495,
+          "size": 3,
+          "sha256": "0b782fc3030dbdf3756f17e7adf2ce5808dfc513ca7589adeb679c7d25eaef6f",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 38,
+      "label": "status_decimal_format",
+      "owner": "status.c",
+      "text": "%d.%02d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14942,
+          "size": 8,
+          "sha256": "62db83c9c555bb891a31d7e7e1f71fe04d0d52dd66b896e3f6284c130141c01d",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14450,
+          "size": 8,
+          "sha256": "62db83c9c555bb891a31d7e7e1f71fe04d0d52dd66b896e3f6284c130141c01d",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15498,
+          "size": 8,
+          "sha256": "62db83c9c555bb891a31d7e7e1f71fe04d0d52dd66b896e3f6284c130141c01d",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 39,
+      "label": "status_x_coordinate_format",
+      "owner": "status.c",
+      "text": "X %d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14960,
+          "size": 5,
+          "sha256": "66470bc7477f1810f6f8c20e137c873c629208055391d2df3e4b967315f77c69",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14468,
+          "size": 5,
+          "sha256": "66470bc7477f1810f6f8c20e137c873c629208055391d2df3e4b967315f77c69",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15516,
+          "size": 5,
+          "sha256": "66470bc7477f1810f6f8c20e137c873c629208055391d2df3e4b967315f77c69",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 40,
+      "label": "status_y_coordinate_format",
+      "owner": "status.c",
+      "text": "Y %d",
+      "consumers": [
+        "sprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14965,
+          "size": 5,
+          "sha256": "9c480685213cbf7dbb311d90505ea51202c2f30d9d740829689cea9399e53e4a",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14473,
+          "size": 5,
+          "sha256": "9c480685213cbf7dbb311d90505ea51202c2f30d9d740829689cea9399e53e4a",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 15521,
+          "size": 5,
+          "sha256": "9c480685213cbf7dbb311d90505ea51202c2f30d9d740829689cea9399e53e4a",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 41,
+      "label": "error_newline",
+      "owner": "util_lib.c",
+      "text": "\n",
+      "consumers": [
+        "printf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17324,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 16832,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "printf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17880,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "printf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 42,
+      "label": "invalid_hex_format",
+      "owner": "util_lib.c",
+      "text": "Bad hex number: %s",
+      "consumers": [
+        "Error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17328,
+          "size": 19,
+          "sha256": "b0c8f052a1841cb7f0316e559878c0e72ef96e64757e10e943ed5ab0f096e3d0",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 16836,
+          "size": 19,
+          "sha256": "b0c8f052a1841cb7f0316e559878c0e72ef96e64757e10e943ed5ab0f096e3d0",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17884,
+          "size": 19,
+          "sha256": "b0c8f052a1841cb7f0316e559878c0e72ef96e64757e10e943ed5ab0f096e3d0",
+          "consumers": [
+            "Error_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 43,
+      "label": "allocation_failure_format",
+      "owner": "util_lib.c",
+      "text": "SafeMalloc failure for %lu bytes",
+      "consumers": [
+        "Error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 17348,
+          "size": 33,
+          "sha256": "5046c23a0c004e73f082bc16923d7f80667af01b6c83efb1862b98e1e1b67d72",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 16856,
+          "size": 33,
+          "sha256": "5046c23a0c004e73f082bc16923d7f80667af01b6c83efb1862b98e1e1b67d72",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17904,
+          "size": 33,
+          "sha256": "5046c23a0c004e73f082bc16923d7f80667af01b6c83efb1862b98e1e1b67d72",
+          "consumers": [
+            "Error_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 44,
+      "label": "invalid_read_filetype",
+      "owner": "file_lib.c",
+      "text": "SafeOpenRead: Illegal filetype specified",
+      "consumers": [
+        "Error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18944,
+          "size": 41,
+          "sha256": "93da4a3723ed31f4bd906f7d9c1dc23c55490272764f285b13e6354e3bafdab8",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 18452,
+          "size": 41,
+          "sha256": "93da4a3723ed31f4bd906f7d9c1dc23c55490272764f285b13e6354e3bafdab8",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 19500,
+          "size": 41,
+          "sha256": "93da4a3723ed31f4bd906f7d9c1dc23c55490272764f285b13e6354e3bafdab8",
+          "consumers": [
+            "Error_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 45,
+      "label": "invalid_append_filetype",
+      "owner": "file_lib.c",
+      "text": "SafeOpenAppend: Illegal filetype specified",
+      "consumers": [
+        "Error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 18988,
+          "size": 43,
+          "sha256": "01b9200b5ff7991fdc67b7926a4ca402dadfbb35f713155fa8a7ad80d5ba4cd2",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 18496,
+          "size": 43,
+          "sha256": "01b9200b5ff7991fdc67b7926a4ca402dadfbb35f713155fa8a7ad80d5ba4cd2",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 19544,
+          "size": 43,
+          "sha256": "01b9200b5ff7991fdc67b7926a4ca402dadfbb35f713155fa8a7ad80d5ba4cd2",
+          "consumers": [
+            "Error_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 46,
+      "label": "file_close_error_format",
+      "owner": "file_lib.c",
+      "text": "Unable to close file %s\n",
+      "consumers": [
+        "Error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19032,
+          "size": 25,
+          "sha256": "ee4152fe90e866b1d495542f804e4b7a1bcb3662bf93feb21108c9173d82aee0",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 18540,
+          "size": 25,
+          "sha256": "ee4152fe90e866b1d495542f804e4b7a1bcb3662bf93feb21108c9173d82aee0",
+          "consumers": [
+            "Error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 19588,
+          "size": 25,
+          "sha256": "ee4152fe90e866b1d495542f804e4b7a1bcb3662bf93feb21108c9173d82aee0",
+          "consumers": [
+            "Error_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 47,
+      "label": "ail_debug_timestamp_format",
+      "owner": "aildebug.c",
+      "text": "[%.02u:%.02u:%.02u.%.02u] ",
+      "consumers": [
+        "fprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19512,
+          "size": 27,
+          "sha256": "b7f7365de51c38fba1ff906a6f9411b5e6a7fa4bf0d4cc8be00d824f33cff5d5",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19020,
+          "size": 27,
+          "sha256": "b7f7365de51c38fba1ff906a6f9411b5e6a7fa4bf0d4cc8be00d824f33cff5d5",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20068,
+          "size": 27,
+          "sha256": "b7f7365de51c38fba1ff906a6f9411b5e6a7fa4bf0d4cc8be00d824f33cff5d5",
+          "consumers": [
+            "fprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 48,
+      "label": "ail_debug_space",
+      "owner": "aildebug.c",
+      "text": " ",
+      "consumers": [
+        "fprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19539,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19047,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20095,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "fprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 49,
+      "label": "ail_debug_open_mode",
+      "owner": "aildebug.c",
+      "text": "w+t",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19567,
+          "size": 4,
+          "sha256": "771c00f72829f870cdf4be449c7256214cc0f195f530bcdd2b5f3de696404db9",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19075,
+          "size": 4,
+          "sha256": "771c00f72829f870cdf4be449c7256214cc0f195f530bcdd2b5f3de696404db9",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20123,
+          "size": 4,
+          "sha256": "771c00f72829f870cdf4be449c7256214cc0f195f530bcdd2b5f3de696404db9",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 50,
+      "label": "ail_debug_header_separator",
+      "owner": "aildebug.c",
+      "text": "-------------------------------------------------------------------------------\n",
+      "consumers": [
+        "fprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19571,
+          "size": 81,
+          "sha256": "668a40103a5a1a02fec09ffde4a9178429523fc9680f72be47534f9d30b4fdcf",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19079,
+          "size": 81,
+          "sha256": "668a40103a5a1a02fec09ffde4a9178429523fc9680f72be47534f9d30b4fdcf",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20127,
+          "size": 81,
+          "sha256": "668a40103a5a1a02fec09ffde4a9178429523fc9680f72be47534f9d30b4fdcf",
+          "consumers": [
+            "fprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 51,
+      "label": "ail_debug_header_end_separator",
+      "owner": "aildebug.c",
+      "text": "-------------------------------------------------------------------------------\n\n",
+      "consumers": [
+        "fprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 19744,
+          "size": 82,
+          "sha256": "a069233488cdb5f9f7851d09c49dec70334c627da78fe8867195344c7821d6f4",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19252,
+          "size": 82,
+          "sha256": "a069233488cdb5f9f7851d09c49dec70334c627da78fe8867195344c7821d6f4",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20300,
+          "size": 82,
+          "sha256": "a069233488cdb5f9f7851d09c49dec70334c627da78fe8867195344c7821d6f4",
+          "consumers": [
+            "fprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 52,
+      "label": "ail_debug_io_port_format",
+      "owner": "aildebug.c",
+      "text": "IO     = %X\n",
+      "consumers": [
+        "fprintf_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 20131,
+          "size": 13,
+          "sha256": "a2873fc317e88c470c9d1e48a188616a7ff01551e0b58e741c20ad3e176f9134",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 19639,
+          "size": 13,
+          "sha256": "a2873fc317e88c470c9d1e48a188616a7ff01551e0b58e741c20ad3e176f9134",
+          "consumers": [
+            "fprintf_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 20687,
+          "size": 13,
+          "sha256": "a2873fc317e88c470c9d1e48a188616a7ff01551e0b58e741c20ad3e176f9134",
+          "consumers": [
+            "fprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 53,
+      "label": "ail_ini_read_mode",
+      "owner": "ail.c",
+      "text": "rt",
+      "consumers": [
+        "fopen_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24401,
+          "size": 3,
+          "sha256": "f04a469196fadbe6f55ca596cbfc2ea7c7ff05ea257d50c1959b2bc00345280d",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 23909,
+          "size": 3,
+          "sha256": "f04a469196fadbe6f55ca596cbfc2ea7c7ff05ea257d50c1959b2bc00345280d",
+          "consumers": [
+            "fopen_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 24957,
+          "size": 3,
+          "sha256": "f04a469196fadbe6f55ca596cbfc2ea7c7ff05ea257d50c1959b2bc00345280d",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 54,
+      "label": "lx_module_signature_string",
+      "owner": "dllload.c",
+      "text": "LX",
+      "consumers": [
+        "strcmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24624,
+          "size": 3,
+          "sha256": "07bc509bb769d99cf4a1d4373f4b45b6dbfe0f56e871e728527ffbc7ae2235d8",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24132,
+          "size": 3,
+          "sha256": "07bc509bb769d99cf4a1d4373f4b45b6dbfe0f56e871e728527ffbc7ae2235d8",
+          "consumers": [
+            "strcmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25180,
+          "size": 3,
+          "sha256": "07bc509bb769d99cf4a1d4373f4b45b6dbfe0f56e871e728527ffbc7ae2235d8",
+          "consumers": [
+            "strcmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 55,
+      "label": "monochrome_decimal_blank",
+      "owner": "mono.c",
+      "text": "                ",
+      "consumers": [
+        "monoStringOut_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24628,
+          "size": 17,
+          "sha256": "1a77090282f45b834682ca7533bdb518c5580313879f4e0925922da7e4d6cb9a",
+          "consumers": [
+            "monoStringOut_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24136,
+          "size": 17,
+          "sha256": "1a77090282f45b834682ca7533bdb518c5580313879f4e0925922da7e4d6cb9a",
+          "consumers": [
+            "monoStringOut_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25184,
+          "size": 17,
+          "sha256": "1a77090282f45b834682ca7533bdb518c5580313879f4e0925922da7e4d6cb9a",
+          "consumers": [
+            "monoStringOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 56,
+      "label": "voice_quiet_key",
+      "owner": "vinit.c",
+      "text": "Quiet",
+      "consumers": [
+        "_hmiINIGetQuery"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24700,
+          "size": 6,
+          "sha256": "13e2a29e7e76cb6df8abf0dced974479d9a8484b592a2fd08ce9facd74130c59",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24208,
+          "size": 6,
+          "sha256": "13e2a29e7e76cb6df8abf0dced974479d9a8484b592a2fd08ce9facd74130c59",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25256,
+          "size": 6,
+          "sha256": "13e2a29e7e76cb6df8abf0dced974479d9a8484b592a2fd08ce9facd74130c59",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        }
+      }
+    },
+    {
+      "field": 57,
+      "label": "voice_async_key",
+      "owner": "vinit.c",
+      "text": "Async",
+      "consumers": [
+        "_hmiINIGetQuery"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24714,
+          "size": 6,
+          "sha256": "f86d6cde197665a4bb822322aa5a559c4d54e0f2212402ad73c0d092d2e0f623",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24222,
+          "size": 6,
+          "sha256": "f86d6cde197665a4bb822322aa5a559c4d54e0f2212402ad73c0d092d2e0f623",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25270,
+          "size": 6,
+          "sha256": "f86d6cde197665a4bb822322aa5a559c4d54e0f2212402ad73c0d092d2e0f623",
+          "consumers": [
+            "_hmiINIGetQuery"
+          ]
+        }
+      }
+    },
+    {
+      "field": 58,
+      "label": "voice_node_count_key",
+      "owner": "vinit.c",
+      "text": "Nodes",
+      "consumers": [
+        "_hmiINIGetItemDecimal"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24748,
+          "size": 6,
+          "sha256": "54aa10a147ae1f8fcf134c4c2424e886541eb2bf0742bf732afab912b6d200e5",
+          "consumers": [
+            "_hmiINIGetItemDecimal"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24256,
+          "size": 6,
+          "sha256": "54aa10a147ae1f8fcf134c4c2424e886541eb2bf0742bf732afab912b6d200e5",
+          "consumers": [
+            "_hmiINIGetItemDecimal"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25304,
+          "size": 6,
+          "sha256": "54aa10a147ae1f8fcf134c4c2424e886541eb2bf0742bf732afab912b6d200e5",
+          "consumers": [
+            "_hmiINIGetItemDecimal"
+          ]
+        }
+      }
+    },
+    {
+      "field": 59,
+      "label": "ini_true_comparison",
+      "owner": "profile.c",
+      "text": "YES",
+      "consumers": [
+        "_stricmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24897,
+          "size": 4,
+          "sha256": "6fee33318cb19fb9796cf1d8e24c8b381b566de1330c1cfb714d722d2b23a423",
+          "consumers": [
+            "_stricmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24405,
+          "size": 4,
+          "sha256": "6fee33318cb19fb9796cf1d8e24c8b381b566de1330c1cfb714d722d2b23a423",
+          "consumers": [
+            "_stricmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25453,
+          "size": 4,
+          "sha256": "6fee33318cb19fb9796cf1d8e24c8b381b566de1330c1cfb714d722d2b23a423",
+          "consumers": [
+            "_stricmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 60,
+      "label": "ini_true_output",
+      "owner": "profile.c",
+      "text": "Yes",
+      "consumers": [
+        "_hmiINIWriteString"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24901,
+          "size": 4,
+          "sha256": "03cb5fb3dd8f56aa60ba08fe532d55484ffaca42439a4ce03fd1db3bfe54a8aa",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24409,
+          "size": 4,
+          "sha256": "03cb5fb3dd8f56aa60ba08fe532d55484ffaca42439a4ce03fd1db3bfe54a8aa",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25457,
+          "size": 4,
+          "sha256": "03cb5fb3dd8f56aa60ba08fe532d55484ffaca42439a4ce03fd1db3bfe54a8aa",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        }
+      }
+    },
+    {
+      "field": 61,
+      "label": "ini_false_output",
+      "owner": "profile.c",
+      "text": "No",
+      "consumers": [
+        "_hmiINIWriteString"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24905,
+          "size": 3,
+          "sha256": "511a5d61e579e32d7a0329f681e54c26440084a69a7ce1c3c3f837a96e06aa29",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24413,
+          "size": 3,
+          "sha256": "511a5d61e579e32d7a0329f681e54c26440084a69a7ce1c3c3f837a96e06aa29",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25461,
+          "size": 3,
+          "sha256": "511a5d61e579e32d7a0329f681e54c26440084a69a7ce1c3c3f837a96e06aa29",
+          "consumers": [
+            "_hmiINIWriteString"
+          ]
+        }
+      }
+    },
+    {
+      "field": 62,
+      "label": "netbios_name_padding",
+      "owner": "netbios.c",
+      "text": " ",
+      "consumers": [
+        "strcat_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24908,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strcat_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24416,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strcat_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25464,
+          "size": 2,
+          "sha256": "869f1dfb999a452f497a4cf7f44db2d6ee661f74a9e7e05251bc1420e50672d4",
+          "consumers": [
+            "strcat_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 63,
+      "label": "network_node_search_progress",
+      "owner": "netnow.c",
+      "text": ".",
+      "consumers": [
+        "cputs_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24912,
+          "size": 2,
+          "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+          "consumers": [
+            "cputs_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24420,
+          "size": 2,
+          "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+          "consumers": [
+            "cputs_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25468,
+          "size": 2,
+          "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+          "consumers": [
+            "cputs_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 64,
+      "label": "timezone_environment_key",
+      "owner": "tzset",
+      "text": "TZ",
+      "consumers": [
+        "getenv_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 25304,
+          "size": 3,
+          "sha256": "c7248b7bc28cedf9bbe6b55e7affa854e3b714e64fd28ba1e927f0c5319010d9",
+          "consumers": [
+            "getenv_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 24812,
+          "size": 3,
+          "sha256": "c7248b7bc28cedf9bbe6b55e7affa854e3b714e64fd28ba1e927f0c5319010d9",
+          "consumers": [
+            "getenv_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 25860,
+          "size": 3,
+          "sha256": "c7248b7bc28cedf9bbe6b55e7affa854e3b714e64fd28ba1e927f0c5319010d9",
+          "consumers": [
+            "getenv_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 65,
+      "label": "stack_overflow_message",
+      "owner": "stk386",
+      "text": "Stack Overflow!\r\n",
+      "consumers": [
+        "__fatal_runtime_error_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 52942,
+          "size": 18,
+          "sha256": "f0e21d39675a51a047616dbc661fc1ec8344b8c87c297ebedda9224c3df3e26f",
+          "consumers": [
+            "__fatal_runtime_error_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 52502,
+          "size": 18,
+          "sha256": "f0e21d39675a51a047616dbc661fc1ec8344b8c87c297ebedda9224c3df3e26f",
+          "consumers": [
+            "__fatal_runtime_error_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 53434,
+          "size": 18,
+          "sha256": "f0e21d39675a51a047616dbc661fc1ec8344b8c87c297ebedda9224c3df3e26f",
+          "consumers": [
+            "__fatal_runtime_error_"
+          ]
+        }
+      }
+    }
+  ],
+  "fixed": [
+    {
+      "field": 0,
+      "label": "wad_iwad_header",
+      "owner": "wad.c",
+      "text": "IWAD",
+      "consumers": [
+        "strncmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 16664,
+          "size": 4,
+          "sha256": "a15a7a15ae37b75bb13e3d75aab292cb3d5172e99ceef3134ceb059a9fb6b203",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 16172,
+          "size": 4,
+          "sha256": "a15a7a15ae37b75bb13e3d75aab292cb3d5172e99ceef3134ceb059a9fb6b203",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 17220,
+          "size": 4,
+          "sha256": "a15a7a15ae37b75bb13e3d75aab292cb3d5172e99ceef3134ceb059a9fb6b203",
+          "consumers": [
+            "strncmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 1,
+      "label": "wave_format_chunk",
+      "owner": "ailsfile.c",
+      "text": "fmt ",
+      "consumers": [
+        "strnicmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 23332,
+          "size": 4,
+          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "consumers": [
+            "strnicmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 22840,
+          "size": 4,
+          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "consumers": [
+            "_strnicmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 23888,
+          "size": 4,
+          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "consumers": [
+            "strnicmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 2,
+      "label": "wave_data_chunk",
+      "owner": "ailsfile.c",
+      "text": "data",
+      "consumers": [
+        "strnicmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 23337,
+          "size": 4,
+          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "consumers": [
+            "strnicmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 22845,
+          "size": 4,
+          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "consumers": [
+            "_strnicmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 23893,
+          "size": 4,
+          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "consumers": [
+            "strnicmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 3,
+      "label": "wave_container_type",
+      "owner": "ailsfile.c",
+      "text": "WAVE",
+      "consumers": [
+        "strnicmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 23351,
+          "size": 4,
+          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "consumers": [
+            "strnicmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 22859,
+          "size": 4,
+          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "consumers": [
+            "_strnicmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 23907,
+          "size": 4,
+          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "consumers": [
+            "strnicmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 4,
+      "label": "xmi_form_group",
+      "owner": "ailxmidi.c",
+      "text": "FORM",
+      "consumers": [
+        "strncmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 23860,
+          "size": 4,
+          "sha256": "12bfcd8d63d7f480393ca68f46578da2b72a117bdda5924eb94ec5c02d54c620",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 23368,
+          "size": 4,
+          "sha256": "12bfcd8d63d7f480393ca68f46578da2b72a117bdda5924eb94ec5c02d54c620",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 24416,
+          "size": 4,
+          "sha256": "12bfcd8d63d7f480393ca68f46578da2b72a117bdda5924eb94ec5c02d54c620",
+          "consumers": [
+            "strncmp_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 5,
+      "label": "xmi_timbre_chunk",
+      "owner": "ailxmidi.c",
+      "text": "TIMB",
+      "consumers": [
+        "strncmp_"
+      ],
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 24236,
+          "size": 4,
+          "sha256": "cdae928a783e91a0fbf8cb58b6883ff6c0561c53a113c03a31dab9f39f8c6f0c",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 23744,
+          "size": 4,
+          "sha256": "cdae928a783e91a0fbf8cb58b6883ff6c0561c53a113c03a31dab9f39f8c6f0c",
+          "consumers": [
+            "strncmp_"
+          ]
+        },
+        "powerslave-1996-09-24-modified": {
+          "offset": 24792,
+          "size": 4,
+          "sha256": "cdae928a783e91a0fbf8cb58b6883ff6c0561c53a113c03a31dab9f39f8c6f0c",
+          "consumers": [
+            "strncmp_"
+          ]
+        }
+      }
+    }
+  ]
+}
