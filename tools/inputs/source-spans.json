@@ -44465,6 +44465,246 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 25744,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 25744,
+          "WATCOM_SCAN_STACK_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 0,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 25752,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 25752,
+          "WATCOM_SCAN_STACK_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 52940,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52940,
+          "WATCOM_SCAN_STACK_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_scan_stack_fields",
+            "group": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52152,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52152,
+          "WATCOM_FINAL_SCALAR_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_final_scalar_fields",
+            "group": 0,
+            "release": "powerslave-us-retail"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52116,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52116,
+          "WATCOM_FINAL_SCALAR_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52148,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 52148,
+          "WATCOM_FINAL_SCALAR_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52848,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52848,
+          "WATCOM_FINAL_SCALAR_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 3,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 53356,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 53356,
+          "WATCOM_FINAL_SCALAR_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "watcom_final_scalar_fields",
+            "group": 4,
+            "release": "powerslave-us-retail"
+          },
+          {
+            "offset": 1,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52824,
+        "size": 4,
+        "sha256": "c208a6869b30b0182ec498f29755303b4abb4a87207d9a794963132b9cd57e60",
+        "bindings": {
+          "CODE_ORG": 52824,
+          "WATCOM_FINAL_SCALAR_GROUP": 5,
+          "__terminate_": 416375
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            416375,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 5,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "hmi_hex_data.s",
+        "offset": 52068,
+        "size": 36,
+        "sha256": "9a5578f424aa220021b4a5ab5a23971390f2d620c7138496b21f40194405c2e9",
+        "bindings": {
+          "CODE_ORG": 52068,
+          "HMI_HEX_DIGITS": 24880
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            24880,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "hmi_hex_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -90157,6 +90397,246 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 25516,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 25516,
+          "WATCOM_SCAN_STACK_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 0,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 25524,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 25524,
+          "WATCOM_SCAN_STACK_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 52500,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52500,
+          "WATCOM_SCAN_STACK_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_scan_stack_fields",
+            "group": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 51712,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 51712,
+          "WATCOM_FINAL_SCALAR_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_final_scalar_fields",
+            "group": 0,
+            "release": "exhumed-eu-retail"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 51676,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 51676,
+          "WATCOM_FINAL_SCALAR_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 51708,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 51708,
+          "WATCOM_FINAL_SCALAR_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52408,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52408,
+          "WATCOM_FINAL_SCALAR_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 3,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52924,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52924,
+          "WATCOM_FINAL_SCALAR_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "watcom_final_scalar_fields",
+            "group": 4,
+            "release": "exhumed-eu-retail"
+          },
+          {
+            "offset": 1,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52384,
+        "size": 4,
+        "sha256": "1b12bb0bb98bb646f4d7e2dd1c988b69014ad0b8cd78d954443387e312e7bc06",
+        "bindings": {
+          "CODE_ORG": 52384,
+          "WATCOM_FINAL_SCALAR_GROUP": 5,
+          "__terminate_": 417362
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            417362,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "hmi_hex_data.s",
+        "offset": 51628,
+        "size": 36,
+        "sha256": "8f7ae3ece7c9056d72d09b490968998cedf2422c9d646442513e706edf8a6605",
+        "bindings": {
+          "CODE_ORG": 51628,
+          "HMI_HEX_DIGITS": 24388
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            24388,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "hmi_hex_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -134977,6 +135457,246 @@
             "offset": 0,
             "size": 22,
             "kind": "object_initial_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 26300,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 26300,
+          "WATCOM_SCAN_STACK_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 26308,
+        "size": 8,
+        "sha256": "5ac9831b2e30eb285ef34f8501620f878432d5c04331ad1ae47f977a83ba41a5",
+        "bindings": {
+          "CODE_ORG": 26308,
+          "WATCOM_SCAN_STACK_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8,
+            "kind": "watcom_scan_stack_fields",
+            "group": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_scan_stack_data.s",
+        "offset": 53432,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53432,
+          "WATCOM_SCAN_STACK_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_scan_stack_fields",
+            "group": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52644,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52644,
+          "WATCOM_FINAL_SCALAR_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "watcom_final_scalar_fields",
+            "group": 0,
+            "release": "powerslave-1996-09-24-modified"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52608,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 52608,
+          "WATCOM_FINAL_SCALAR_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 52640,
+        "size": 4,
+        "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+        "bindings": {
+          "CODE_ORG": 52640,
+          "WATCOM_FINAL_SCALAR_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 53340,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 53340,
+          "WATCOM_FINAL_SCALAR_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 3,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 53848,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 53848,
+          "WATCOM_FINAL_SCALAR_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "watcom_final_scalar_fields",
+            "group": 4,
+            "release": "powerslave-1996-09-24-modified"
+          },
+          {
+            "offset": 1,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_final_scalars.s",
+        "offset": 53316,
+        "size": 4,
+        "sha256": "972961158c709ae1bb8a4d235cfdb3c8ee99a9ae0e1cc74aaa20dfdce15203d4",
+        "bindings": {
+          "CODE_ORG": 53316,
+          "WATCOM_FINAL_SCALAR_GROUP": 5,
+          "__terminate_": 411239
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            16,
+            1,
+            411239,
+            13
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "watcom_final_scalar_fields",
+            "group": 5,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "hmi_hex_data.s",
+        "offset": 52560,
+        "size": 36,
+        "sha256": "7cebb1060215d7572a96853db0a51ec86b31b63919e2dcfa88dcf50dc554fcbd",
+        "bindings": {
+          "CODE_ORG": 52560,
+          "HMI_HEX_DIGITS": 25436
+        },
+        "relocations": [
+          [
+            0,
+            7,
+            0,
+            3,
+            25436,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "hmi_hex_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]

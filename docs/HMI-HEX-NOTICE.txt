@@ -1,0 +1,30 @@
+/****************************************************************************
+*
+*  File              : profile.c
+*  Date Created      : 10/14/94
+*  Description       :
+*
+*  Programmer(s)     : Nick Skrepetos
+*  Last Modification : 12/10/94 - 11:56:16 PM
+*  Additional Notes  :
+*
+*****************************************************************************
+*            Copyright (c) 1993-95,  HMI, Inc.  All Rights Reserved            *
+****************************************************************************/
+
+Reference type-header notice:
+/****************************************************************************
+
+   File              : sosdefs.h
+
+   Programmer(s)     : Don Fowler, Nick Skrepetos
+   Date              :
+
+   Purpose           :
+
+   Last Updated      :
+
+****************************************************************************
+               Copyright(c) 1993,1994 Human Machine Interfaces
+                            All Rights Reserved
+****************************************************************************/

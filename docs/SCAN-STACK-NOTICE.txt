@@ -1,0 +1,24 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_scan_stack_data.s expresses the matching original DOS tables
+as a character-bit mask generator and a named saved selector. The
+pinned Open Watcom commit is ea9d6d3f47b163555dc12174dd367316c18a168b.
+
+bld/clib/string/c/bits.c
+bld/clib/h/setbits.h
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+bld/clib/streamio/c/scnf.c
+  Copyright (c) 2002-2025 The Open Watcom Contributors. All Rights Reserved.
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+bld/clib/startup/a/stk386.asm
+  Copyright (c) 2023 The Open Watcom Contributors. All Rights Reserved.
+  Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+
+The complete source notices are retained in the assembly and the
+primary releases linked in RUNTIME-FIELDS-DATA.md. See
+licenses/SYBASE-OPEN-WATCOM.txt for the applicable
+Sybase Open Watcom Public License.
+
+Production source links and fingerprints: RUNTIME-FIELDS-DATA.md.
