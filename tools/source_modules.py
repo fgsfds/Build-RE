@@ -39,6 +39,8 @@ from xmidi_actor_data import verify_fields as verify_xmidi_actor_fields
 from float_runtime_data import verify_fields as verify_float_runtime_fields
 from lava_action_data import verify_fields as verify_lava_action_fields
 from watcom_data_alignment import verify_alignment as verify_watcom_data_alignment
+from dos_runtime_state_data import verify_fields as verify_dos_runtime_fields
+from ega_palette_data import verify_fields as verify_ega_palette_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -134,7 +136,9 @@ def module_data_ranges(span, code=None):
                      "actor_scalar_defaults.s": "actor_scalar_default_fields",
                      "actor_scalar_dos_defaults.s": "actor_scalar_dos_fields",
                      "watcom_float_runtime_data.s": "watcom_float_runtime_fields",
-                     "lava_action_data.s": "lava_action_fields"}.get(span.get("source"))
+                     "lava_action_data.s": "lava_action_fields",
+                     "watcom_dos_runtime_state.s": "watcom_dos_runtime_fields",
+                     "ega_palette_data.s": "ega_palette_fields"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -277,6 +281,10 @@ def module_data_ranges(span, code=None):
             verify_float_runtime_fields(span, row, code)
         elif kind == "lava_action_fields":
             verify_lava_action_fields(span, row, code)
+        elif kind == "watcom_dos_runtime_fields":
+            verify_dos_runtime_fields(span, row, code)
+        elif kind == "ega_palette_fields":
+            verify_ega_palette_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):

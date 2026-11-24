@@ -1,0 +1,13 @@
+PowerSlave-RE modifications (2026-11-24)
+
+watcom_dos_runtime_state.s derives named runtime fields from the
+Open Watcom Project, commit ea9d6d3f47b163555dc12174dd367316c18a168b.
+Portions Copyright (c) 1983-2002 Sybase, Inc. All Rights Reserved.
+Copyright (c) 2025 The Open Watcom Contributors. All Rights Reserved.
+The corroborating cstrt386 source also credits
+Copyright (c) 2002-2025 The Open Watcom Contributors. All Rights Reserved.
+The modifications restore the original DOS-specific type widths,
+symbol aliases, little-endian layout, link bindings and GNU syntax.
+The source notice is retained in the assembly. Original source links
+and Git blob hashes are identified in DOS-RUNTIME-STATE-DATA.md.
+See licenses/SYBASE-OPEN-WATCOM.txt.

@@ -43981,6 +43981,89 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 52756,
+        "size": 68,
+        "sha256": "d5432ea6718be6a761ce88a93887673f0ecf62a86e036149ec62edfe35573568",
+        "bindings": {
+          "CODE_ORG": 52756,
+          "WATCOM_DOS_RUNTIME_GROUP": 0,
+          "__null_FPE_rtn": 414068
+        },
+        "relocations": [
+          [
+            61,
+            7,
+            16,
+            1,
+            414068,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 0,
+            "release": "powerslave-us-retail"
+          },
+          {
+            "offset": 65,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 52960,
+        "size": 76,
+        "sha256": "f2c0d5456a983ecd12e314fcfa19879179fc8424343baeb1325457472ae85601",
+        "bindings": {
+          "CODE_ORG": 52960,
+          "WATCOM_DOS_RUNTIME_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 73,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 1,
+            "release": "powerslave-us-retail"
+          },
+          {
+            "offset": 73,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "ega_palette_data.s",
+        "offset": 45160,
+        "size": 52,
+        "sha256": "acf28c01038d2010df8b7d91332a3eb92fa729f05c169990bf564234e1f8f415",
+        "bindings": {
+          "CODE_ORG": 45160
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 52,
+            "kind": "ega_palette_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -88774,6 +88857,89 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 52316,
+        "size": 68,
+        "sha256": "a71df06815136e6b983ebf77eca1d4464265287d44d0ded94f8f90b6497b9743",
+        "bindings": {
+          "CODE_ORG": 52316,
+          "WATCOM_DOS_RUNTIME_GROUP": 0,
+          "__null_FPE_rtn": 415032
+        },
+        "relocations": [
+          [
+            61,
+            7,
+            16,
+            1,
+            415032,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 0,
+            "release": "exhumed-eu-retail"
+          },
+          {
+            "offset": 65,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 52520,
+        "size": 76,
+        "sha256": "f2c0d5456a983ecd12e314fcfa19879179fc8424343baeb1325457472ae85601",
+        "bindings": {
+          "CODE_ORG": 52520,
+          "WATCOM_DOS_RUNTIME_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 73,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 1,
+            "release": "exhumed-eu-retail"
+          },
+          {
+            "offset": 73,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "ega_palette_data.s",
+        "offset": 44728,
+        "size": 52,
+        "sha256": "acf28c01038d2010df8b7d91332a3eb92fa729f05c169990bf564234e1f8f415",
+        "bindings": {
+          "CODE_ORG": 44728
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 52,
+            "kind": "ega_palette_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -133110,6 +133276,89 @@
             "size": 2,
             "kind": "zero_alignment",
             "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 53248,
+        "size": 68,
+        "sha256": "3f15f3d6e4c98d17cc42da917c75cbfb7f97b2ddd2e34c2072a0435fbf56b39c",
+        "bindings": {
+          "CODE_ORG": 53248,
+          "WATCOM_DOS_RUNTIME_GROUP": 0,
+          "__null_FPE_rtn": 408932
+        },
+        "relocations": [
+          [
+            61,
+            7,
+            16,
+            1,
+            408932,
+            13
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 65,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 0,
+            "release": "powerslave-1996-09-24-modified"
+          },
+          {
+            "offset": 65,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_dos_runtime_state.s",
+        "offset": 53452,
+        "size": 76,
+        "sha256": "f2c0d5456a983ecd12e314fcfa19879179fc8424343baeb1325457472ae85601",
+        "bindings": {
+          "CODE_ORG": 53452,
+          "WATCOM_DOS_RUNTIME_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 73,
+            "kind": "watcom_dos_runtime_fields",
+            "group": 1,
+            "release": "powerslave-1996-09-24-modified"
+          },
+          {
+            "offset": 73,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "ega_palette_data.s",
+        "offset": 45664,
+        "size": 52,
+        "sha256": "acf28c01038d2010df8b7d91332a3eb92fa729f05c169990bf564234e1f8f415",
+        "bindings": {
+          "CODE_ORG": 45664
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 52,
+            "kind": "ega_palette_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]
