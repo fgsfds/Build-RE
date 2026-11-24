@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 386,084 | 387,436 | 381,060 |
+| Symbolic source and generated tables | 396,429 | 397,781 | 391,405 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 379,062 | 445,051 | 85.173% |
-| EU retail | 380,409 | 449,309 | 84.665% |
-| September 24 | 374,005 | 439,915 | 85.018% |
+| US retail | 389,288 | 445,051 | 87.470% |
+| EU retail | 390,635 | 449,309 | 86.941% |
+| September 24 | 384,231 | 439,915 | 87.342% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -59,9 +59,17 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 1,484 / 1,484 / 1,500 bytes, and total
-code/link alignment is 930 / 935 / 947 bytes for US / EU / September. Both remain excluded
+Total embedded dispatch data is now 1,524 / 1,524 / 1,540 bytes, and total
+code/link alignment is 1,009 / 1,014 / 1,026 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Eight additional support modules (`wad`, `rgb`, `mathutil`, `file_lib`, `crc`,
+`ailsfile`, `ail`, and `vinit`) add 10,345 assembled bytes in each release.
+Their module address ranges come from the Watcom segment inventory; in
+particular, the 1,024-byte leading region of the following `ailssa` module is
+excluded from `ail`. Of these new bytes, 10,226 are instructions, 40 are
+symbolic dispatch targets, and 79 are alignment. All 265 LE relocation records
+per release retain their original sites, kinds, flags, targets, and pages.
 
 A further 127 runtime units now assemble from symbolic instructions, including
 formatted and file I/O, allocation, strings, time conversion, and DOS helpers.
