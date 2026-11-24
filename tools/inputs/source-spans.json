@@ -43902,6 +43902,85 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "source": "lava_action_data.s",
+        "object": 3,
+        "offset": 42280,
+        "size": 36,
+        "sha256": "d8c20b379d9f0cbf178c59a29550757a30f337d2cf2b297995139853b93bb168",
+        "bindings": {
+          "CODE_ORG": 42280
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "lava_action_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53338,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53338
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53342,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53342
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53346,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53346
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -88616,6 +88695,85 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "source": "lava_action_data.s",
+        "object": 3,
+        "offset": 42080,
+        "size": 36,
+        "sha256": "d8c20b379d9f0cbf178c59a29550757a30f337d2cf2b297995139853b93bb168",
+        "bindings": {
+          "CODE_ORG": 42080
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "lava_action_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 52906,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52906
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 52910,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52910
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 52914,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52914
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -132873,6 +133031,85 @@
             "size": 4,
             "kind": "watcom_float_runtime_fields",
             "group": 7,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "lava_action_data.s",
+        "object": 3,
+        "offset": 42792,
+        "size": 36,
+        "sha256": "d8c20b379d9f0cbf178c59a29550757a30f337d2cf2b297995139853b93bb168",
+        "bindings": {
+          "CODE_ORG": 42792
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 36,
+            "kind": "lava_action_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53830,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53830
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53834,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53834
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "watcom_data_alignment.s",
+        "offset": 53838,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 53838
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
             "release": "powerslave-1996-09-24-modified"
           }
         ]

@@ -12,8 +12,8 @@ with the [Sybase Open Watcom license](../licenses/SYBASE-OPEN-WATCOM.txt).
 `watcom_float_runtime_data.s` emits the stored `my87` state as named
 fields: a 28-byte protected-mode x87 environment, eight ten-byte x87
 registers, a ten-byte floating temporary, and a null continuation dword.
-All stored fields start at zero. This is 122 bytes; the following two
-bytes remain excluded.
+All stored fields start at zero. This is 122 bytes. The following two
+bytes are separately proved [linker alignment](WATCOM-DATA-ALIGNMENT.md).
 
 The original save/restore operations establish the environment and
 register extents. The DOS continuation is at relative offset 118.
@@ -27,8 +27,8 @@ control word, and `_MaxPrec = 17` as a signed dword. The control word
 combines affine infinity mode, nearest rounding, 53-bit precision,
 exception masks and the fixed bit. EU additionally emits the published
 zero dword shared by `__chipbug` and `___chipbug`; byte accesses do not
-shorten its declared storage. Neighboring unproved bytes and the
-128-byte `_FPArea` BSS are excluded.
+shorten its declared storage. The two-byte hook/control-word tails are
+separately proved linker alignment. The 128-byte `_FPArea` BSS is excluded.
 
 ## Binary64 values and callbacks
 
