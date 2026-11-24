@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 404,991 | 406,343 | 399,967 |
+| Symbolic source and generated tables | 412,151 | 413,503 | 407,127 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 397,643 | 445,051 | 89.348% |
-| EU retail | 398,990 | 449,309 | 88.801% |
-| September 24 | 392,586 | 439,915 | 89.241% |
+| US retail | 404,801 | 445,051 | 90.956% |
+| EU retail | 406,148 | 449,309 | 90.394% |
+| September 24 | 399,744 | 439,915 | 90.868% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,15 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 1,588 / 1,588 / 1,604 bytes, and total
-code/link alignment is 1,152 / 1,157 / 1,169 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,154 / 1,159 / 1,171 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The executable portion of `ailssa.asm` is now restored in shared `src/ailssa.s`:
+7,160 bytes in every release, including 7,158 instruction bytes and two bytes of
+inert alignment. All 242 / 242 / 243 LE records preserve their original sites,
+flags, targets, and pages. The preceding 1,024-byte data region in its Watcom
+module range remains outside this registration and still depends on the
+reference image. It receives no source or instruction restoration credit.
 
 The original Build renderer assembly module is restored in `src/a.s`, shared
 across all releases. Its 3,457 bytes include 3,317 instruction bytes and 140
