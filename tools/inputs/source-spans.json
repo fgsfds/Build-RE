@@ -39558,6 +39558,113 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "item_data.s",
+        "offset": 42016,
+        "size": 256,
+        "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+        "bindings": {
+          "CODE_ORG": 42016
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 240,
+            "kind": "item_animation_info"
+          },
+          {
+            "offset": 240,
+            "size": 16,
+            "kind": "item_magic_costs"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3818,
+        "size": 10,
+        "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+        "bindings": {
+          "CODE_ORG": 3818,
+          "SOUND_TEXT_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 10,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3957,
+        "size": 6,
+        "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+        "bindings": {
+          "CODE_ORG": 3957,
+          "SOUND_TEXT_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 6,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3972,
+        "size": 17,
+        "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+        "bindings": {
+          "CODE_ORG": 3972,
+          "SOUND_TEXT_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 17,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-us-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 4012,
+        "size": 12,
+        "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+        "bindings": {
+          "CODE_ORG": 4012,
+          "SOUND_TEXT_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-us-retail",
+            "group": 3
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -79886,6 +79993,113 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "item_data.s",
+        "offset": 41816,
+        "size": 256,
+        "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+        "bindings": {
+          "CODE_ORG": 41816
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 240,
+            "kind": "item_animation_info"
+          },
+          {
+            "offset": 240,
+            "size": 16,
+            "kind": "item_magic_costs"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3826,
+        "size": 10,
+        "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+        "bindings": {
+          "CODE_ORG": 3826,
+          "SOUND_TEXT_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 10,
+            "kind": "sound_file_text_literals",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3965,
+        "size": 6,
+        "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+        "bindings": {
+          "CODE_ORG": 3965,
+          "SOUND_TEXT_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 6,
+            "kind": "sound_file_text_literals",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3980,
+        "size": 17,
+        "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+        "bindings": {
+          "CODE_ORG": 3980,
+          "SOUND_TEXT_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 17,
+            "kind": "sound_file_text_literals",
+            "release": "exhumed-eu-retail",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 4020,
+        "size": 12,
+        "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+        "bindings": {
+          "CODE_ORG": 4020,
+          "SOUND_TEXT_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "sound_file_text_literals",
+            "release": "exhumed-eu-retail",
+            "group": 3
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -119170,6 +119384,134 @@
             "size": 2,
             "kind": "runlist_radial_counter",
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "item_data.s",
+        "offset": 42528,
+        "size": 256,
+        "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+        "bindings": {
+          "CODE_ORG": 42528
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 240,
+            "kind": "item_animation_info"
+          },
+          {
+            "offset": 240,
+            "size": 16,
+            "kind": "item_magic_costs"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3710,
+        "size": 10,
+        "sha256": "b3e7fadc58a3a79bf440712ddab39b9b16fa8016392a8ce7b3c361fc3c5d5a12",
+        "bindings": {
+          "CODE_ORG": 3710,
+          "SOUND_TEXT_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 10,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3744,
+        "size": 9,
+        "sha256": "3fead97cf68683677a26850ca4dffffdcc27443dec8c68fc7b8f18b294ac96de",
+        "bindings": {
+          "CODE_ORG": 3744,
+          "SOUND_TEXT_GROUP": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 9,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3849,
+        "size": 6,
+        "sha256": "ee2267f894f1dba8d4799acf62aea42e92d74b56c4231376ed4e09ac66bb1f46",
+        "bindings": {
+          "CODE_ORG": 3849,
+          "SOUND_TEXT_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 6,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3864,
+        "size": 17,
+        "sha256": "a9add09aefd1e198c9c792f7ddfea00afc9de84e0025c87e45aa614a1882ab96",
+        "bindings": {
+          "CODE_ORG": 3864,
+          "SOUND_TEXT_GROUP": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 17,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "sound_file_text.s",
+        "offset": 3904,
+        "size": 12,
+        "sha256": "1efebf46d93732240624a1563609a898df540458e3fb733aa8e78c01c1f11e6f",
+        "bindings": {
+          "CODE_ORG": 3904,
+          "SOUND_TEXT_GROUP": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "sound_file_text_literals",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 3
           }
         ]
       }

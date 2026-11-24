@@ -25,8 +25,8 @@ offsets, aliasing and initializer order. The
 [model](../tools/sound_file_data.py) derives one record for every page
 touched by each dword. Generic relocation verification also checks unique,
 sorted page records and page ownership. No operand is patched. Referenced
-text still outside registered source totals 45/45/54 bytes and is excluded
-from this batch.
+text outside that pointer-only batch totaled 45/45/54 bytes. Those complete
+ASCIIZ fields now have [separate source registrations](ITEM-DATA.md).
 
 `runlist_function_pointers.s` declares `_funclist`, with 38 shared named
 code pointers and the additional retail `FuncSpark_` handler. The

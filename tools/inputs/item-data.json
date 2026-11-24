@@ -1,0 +1,433 @@
+{
+  "format_version": 1,
+  "upstream": {
+    "commit": "497385d64b97f4fd13b6efb3929df0f2ab3adc87",
+    "blob": "ea1f1fec7caa516e1e6f65ea7c64fef324bd0db7",
+    "path": "source/exhumed/src/items.cpp",
+    "excerpt_sha256": "17be6054e2eb81535661c199f093fc1a145799a828e482d954d7778fc4f334af",
+    "license": "GPL-2.0-only"
+  },
+  "animation": {
+    "symbol": "_nItemAnimInfo",
+    "stride": 4,
+    "fields": [
+      {
+        "type": "int16",
+        "offset": 0,
+        "role": "sequence"
+      },
+      {
+        "type": "int16",
+        "offset": 2,
+        "role": "sprite_repeat"
+      }
+    ],
+    "rows": [
+      {
+        "sprite_status": 906,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 907,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 908,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 909,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 910,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 911,
+        "sequence": 6,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 912,
+        "sequence": -1,
+        "repeat": 48
+      },
+      {
+        "sprite_status": 913,
+        "sequence": 0,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 914,
+        "sequence": 1,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 915,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 916,
+        "sequence": 4,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 917,
+        "sequence": 5,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 918,
+        "sequence": 16,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 919,
+        "sequence": 10,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 920,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 921,
+        "sequence": 8,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 922,
+        "sequence": 9,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 923,
+        "sequence": -1,
+        "repeat": 40
+      },
+      {
+        "sprite_status": 924,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 925,
+        "sequence": 7,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 926,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 927,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 928,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 929,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 930,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 931,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 932,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 933,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 934,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 935,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 936,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 937,
+        "sequence": 14,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 938,
+        "sequence": 15,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 939,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 940,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 941,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 942,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 943,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 944,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 945,
+        "sequence": 17,
+        "repeat": 48
+      },
+      {
+        "sprite_status": 946,
+        "sequence": 18,
+        "repeat": 48
+      },
+      {
+        "sprite_status": 947,
+        "sequence": 19,
+        "repeat": 48
+      },
+      {
+        "sprite_status": 948,
+        "sequence": 20,
+        "repeat": 48
+      },
+      {
+        "sprite_status": 949,
+        "sequence": 24,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 950,
+        "sequence": 21,
+        "repeat": 64
+      },
+      {
+        "sprite_status": 951,
+        "sequence": 23,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 952,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 953,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 954,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 955,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 956,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 957,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 958,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 959,
+        "sequence": 11,
+        "repeat": 30
+      },
+      {
+        "sprite_status": 960,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 961,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 962,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 963,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 964,
+        "sequence": -1,
+        "repeat": 32
+      },
+      {
+        "sprite_status": 965,
+        "sequence": -1,
+        "repeat": 32
+      }
+    ]
+  },
+  "magic": {
+    "symbol": "_nItemMagic",
+    "type": "int16",
+    "entries": [
+      {
+        "index": 0,
+        "symbol": "heart_magic_cost",
+        "cost": 500
+      },
+      {
+        "index": 1,
+        "symbol": "scarab_magic_cost",
+        "cost": 1000
+      },
+      {
+        "index": 2,
+        "symbol": "torch_magic_cost",
+        "cost": 100
+      },
+      {
+        "index": 3,
+        "symbol": "hand_magic_cost",
+        "cost": 500
+      },
+      {
+        "index": 4,
+        "symbol": "eye_magic_cost",
+        "cost": 400
+      },
+      {
+        "index": 5,
+        "symbol": "mask_magic_cost",
+        "cost": 200
+      },
+      {
+        "index": 6,
+        "symbol": "item_magic_cost_6",
+        "cost": 700
+      },
+      {
+        "index": 7,
+        "symbol": "item_magic_cost_7",
+        "cost": 0
+      }
+    ]
+  },
+  "releases": {
+    "powerslave-us-retail": {
+      "offset": 42016,
+      "size": 256,
+      "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+      "fields": [
+        {
+          "symbol": "_nItemAnimInfo",
+          "offset": 42016,
+          "size": 240,
+          "sha256": "88e7046d4481eae621d14f8e380aa13a1ad91188560857b7161e6f95d1ecac85"
+        },
+        {
+          "symbol": "_nItemMagic",
+          "offset": 42256,
+          "size": 16,
+          "sha256": "deb2a8ce407a62251458219f6792af08025fd35c56c76c174dc48ea19e6920fa"
+        }
+      ]
+    },
+    "exhumed-eu-retail": {
+      "offset": 41816,
+      "size": 256,
+      "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+      "fields": [
+        {
+          "symbol": "_nItemAnimInfo",
+          "offset": 41816,
+          "size": 240,
+          "sha256": "88e7046d4481eae621d14f8e380aa13a1ad91188560857b7161e6f95d1ecac85"
+        },
+        {
+          "symbol": "_nItemMagic",
+          "offset": 42056,
+          "size": 16,
+          "sha256": "deb2a8ce407a62251458219f6792af08025fd35c56c76c174dc48ea19e6920fa"
+        }
+      ]
+    },
+    "powerslave-1996-09-24-modified": {
+      "offset": 42528,
+      "size": 256,
+      "sha256": "16994ada2cad97049f644841705f73b742e040586179ab4ee110dedf2e6b6111",
+      "fields": [
+        {
+          "symbol": "_nItemAnimInfo",
+          "offset": 42528,
+          "size": 240,
+          "sha256": "88e7046d4481eae621d14f8e380aa13a1ad91188560857b7161e6f95d1ecac85"
+        },
+        {
+          "symbol": "_nItemMagic",
+          "offset": 42768,
+          "size": 16,
+          "sha256": "deb2a8ce407a62251458219f6792af08025fd35c56c76c174dc48ea19e6920fa"
+        }
+      ]
+    }
+  }
+}

@@ -21,6 +21,8 @@ from pointer_bank_text import verify_pointer_text
 from small_table_data import verify_small_table
 from sound_file_data import verify_sound_files
 from runlist_data import verify_runlist_data
+from item_data import verify_item_fields
+from sound_file_text import verify_sound_text
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -86,7 +88,9 @@ def module_data_ranges(span, code=None):
                      "watcom_pow10.s": "watcom_pow10_table",
                      "sound_file_pointers.s": "sound_file_pointers",
                      "runlist_function_pointers.s": "runlist_function_pointers",
-                     "runlist_radial_counter.s": "runlist_radial_counter"}.get(span.get("source"))
+                     "runlist_radial_counter.s": "runlist_radial_counter",
+                     "item_data.s": "item_animation_info",
+                     "sound_file_text.s": "sound_file_text_literals"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -203,6 +207,10 @@ def module_data_ranges(span, code=None):
             if (span.get("object") != 3 or span.get("object_relative_offset", span["offset"]) + start != origin or
                     size != len(expected) or (code is not None and code[start:end] != expected)):
                 raise ValueError("Keyboard name data differs from text layout and alias order")
+        elif kind == "sound_file_text_literals":
+            verify_sound_text(span, row, code)
+        elif kind in ("item_animation_info", "item_magic_costs"):
+            verify_item_fields(span, row, code)
         elif kind in ("runlist_function_pointers", "runlist_radial_counter"):
             verify_runlist_data(span, row, code)
         elif kind == "sound_file_pointers":
