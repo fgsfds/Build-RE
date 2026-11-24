@@ -1,0 +1,687 @@
+{
+  "format_version": 1,
+  "fields": [
+    {
+      "field": 0,
+      "label": "shutdown_newline",
+      "owner": "ruins.c",
+      "text": "\n",
+      "role": "shutdown_newline",
+      "family": "retail shutdown",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 509,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "bail2dos_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 516,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 1,
+      "label": "movie_drive_path_format_retail",
+      "owner": "stream.c",
+      "text": "%c:%s",
+      "role": "movie_drive_path_format",
+      "family": "changed format",
+      "releases": {
+        "powerslave-us-retail": {
+          "offset": 14807,
+          "size": 6,
+          "sha256": "0ce3b32e51e6b242b26eccb179232cf2b2b1958824dc200841eb7ae298af8e24",
+          "consumers": [
+            "sprintf_"
+          ]
+        },
+        "exhumed-eu-retail": {
+          "offset": 14315,
+          "size": 6,
+          "sha256": "0ce3b32e51e6b242b26eccb179232cf2b2b1958824dc200841eb7ae298af8e24",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 2,
+      "label": "math_error_separator",
+      "owner": "_matherr",
+      "text": " in ",
+      "role": "math_error_separator",
+      "family": "EU library",
+      "releases": {
+        "exhumed-eu-retail": {
+          "offset": 25189,
+          "size": 5,
+          "sha256": "e1b9a7473e158bd5f3f846984b69b782f01ff6ff5af06a094141c6a7891da3d2",
+          "consumers": [
+            "fputs_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 3,
+      "label": "debug_log_filename_format",
+      "owner": "ruins.c",
+      "text": "debug.%d",
+      "role": "debug_log_filename_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 4,
+          "size": 9,
+          "sha256": "8f6f63fa402d160a90492a1dd42927edd4b881ba9dfe855273202d4b9afacf10",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 4,
+      "label": "debug_log_open_mode",
+      "owner": "ruins.c",
+      "text": "w+",
+      "role": "debug_log_open_mode",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 13,
+          "size": 3,
+          "sha256": "9c4b0bfe173336ddd24a59f610996181423a77d0a7673c8ccdda23043e391e87",
+          "consumers": [
+            "fopen_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 5,
+      "label": "runlist_dispatch_assertion",
+      "owner": "runlist.c",
+      "text": "func>=0 && func<FUNC_MAX",
+      "role": "assertion_expression",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 1563,
+          "size": 25,
+          "sha256": "9051fe61002f85cc5b262043a94ffbdba2abe4e20ad10b09f0dc335e1b9525e5",
+          "consumers": [
+            "__assert_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 6,
+      "label": "runlist_nested_run_error",
+      "owner": "runlist.c",
+      "text": "run within a run\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 1625,
+          "size": 18,
+          "sha256": "4fe3f387eb9c92f16455faba80ddcbde68cd37da923f739e9c5bd87553906650",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 7,
+      "label": "runlist_damage_reentry_error",
+      "owner": "runlist.c",
+      "text": "RadialDamageEnemy called recursively!\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 1678,
+          "size": 39,
+          "sha256": "11f4f69f97700fa8ce28b4cdf7ac47c66cde1b1a5944c9d3e0453635110de083",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 8,
+      "label": "sequence_tile_animation_warning",
+      "owner": "sequence.c",
+      "text": "sequence '%s' tile %d has Ken animation attached!\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 2733,
+          "size": 51,
+          "sha256": "defe04878cd44ed2ffc13704018f726e5429610d516359cbc9e30bc2795ed3ce",
+          "consumers": [
+            "printf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 9,
+      "label": "network_hex_dump_newline",
+      "owner": "net.c",
+      "text": "\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 13409,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 10,
+      "label": "network_hex_dump_byte_format",
+      "owner": "net.c",
+      "text": "%02x",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 13411,
+          "size": 5,
+          "sha256": "15e0f48904c715e411c030299dae6d8134efff277be7db01a813b0879c96e515",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 11,
+      "label": "network_send_block_format",
+      "owner": "net.c",
+      "text": "SendToNode(): sending block data type %d of size %d\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 13438,
+          "size": 53,
+          "sha256": "cb3dbf3677997d23da03b1c4c28a9147c0a384e097db9a47364c402f840b6a72",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 12,
+      "label": "serial_register_dump_newline",
+      "owner": "serial.c",
+      "text": "\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14096,
+          "size": 2,
+          "sha256": "102b51b9765a56a3e899f7cf0ee38e5251f9c503b357b330a49183eb7b155604",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 13,
+      "label": "serial_opening_port",
+      "owner": "serial.c",
+      "text": "Opening serial port...\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14314,
+          "size": 24,
+          "sha256": "b92d17fb41426b62e22772f598d0bbe546c2d59b5b867644423d9082061f9c34",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 14,
+      "label": "serial_escape_abort",
+      "owner": "serial.c",
+      "text": "InitSerial(): ESC pressed, bailing\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14442,
+          "size": 36,
+          "sha256": "098f26419a9d4d5835951a77bb5b16b3bf87bc5b6dbe0b5e17ac29ee876f5e11",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 15,
+      "label": "serial_contact_format",
+      "owner": "serial.c",
+      "text": "InitSerial(): Contact made, I'm player %d\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14575,
+          "size": 43,
+          "sha256": "802ecfdcaa94061ddb000a14f37bc2a08af31e3a162f8780248c115a57b1f064",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 16,
+      "label": "serial_send_begin",
+      "owner": "serial.c",
+      "text": "SendSerialMove() start...\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14701,
+          "size": 27,
+          "sha256": "85856cdf3b34cc8b6a9224290c85c9e5c178ff421e23728afbad75f9a938a52c",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 17,
+      "label": "serial_send_level_time_format",
+      "owner": "serial.c",
+      "text": "sending levelnew %d and nNetTime %d\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14728,
+          "size": 37,
+          "sha256": "b0960aac11ecd1d6cabb4e7867156c4cd236daa6477cb5c270d844421e251f55",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 18,
+      "label": "serial_sent_move_format",
+      "owner": "serial.c",
+      "text": "#%d (tclk=%d) Sent:",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14765,
+          "size": 20,
+          "sha256": "61a646fdec2ee8b928dbc0af0d087af06d4e51ad13527e419cc79a2eb823647d",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 19,
+      "label": "serial_receive_begin",
+      "owner": "serial.c",
+      "text": "GetSerMove() start\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14785,
+          "size": 20,
+          "sha256": "4565fcbdb7f55d1b11722d5f76c5cba3d51d044b04064b6fee9827bbca7dc8e3",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 20,
+      "label": "serial_gotcha_second_fatal",
+      "owner": "serial.c",
+      "text": "gotcha 2\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14805,
+          "size": 10,
+          "sha256": "7385c3e992523cb3fdbcfef7bd432465c1d590f63246afbfc6ab6672fb63ab4d",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 21,
+      "label": "serial_receive_abort",
+      "owner": "serial.c",
+      "text": "GetSerMove(): Aborting...\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14815,
+          "size": 27,
+          "sha256": "c5f9d6c21627be1ba6566d0a7c34c7085b6713103c1d14938b99ac6c1ed6409d",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 22,
+      "label": "serial_receive_timeout",
+      "owner": "serial.c",
+      "text": "GetSerMove(): TIMEOUT!\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14842,
+          "size": 24,
+          "sha256": "20b35126a40723204ece679d7b60b9d08f2417eb280594be7db9ddbe6166b7b7",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 23,
+      "label": "serial_gotcha_fatal",
+      "owner": "serial.c",
+      "text": "gotcha\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14866,
+          "size": 8,
+          "sha256": "d30afc3bc666a70296563f39a61e87a0ac678f29eb2712b2913e640e2839d44e",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 24,
+      "label": "serial_received_move_format",
+      "owner": "serial.c",
+      "text": "#%d (tclk=%d) Rcvd:",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14874,
+          "size": 20,
+          "sha256": "d09ddc8c8ff14ae740405aaabfdf1d106433bc2ca1c65d6a16e6c75a8a9536fa",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 25,
+      "label": "serial_received_bye",
+      "owner": "serial.c",
+      "text": "Bye received\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14894,
+          "size": 14,
+          "sha256": "14ee1815b7b37fa07e9b48488231d03e219b02f25e70c426d04d5aefaab34a6f",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 26,
+      "label": "serial_bad_checksum",
+      "owner": "serial.c",
+      "text": "Messed up checksum... \n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14908,
+          "size": 24,
+          "sha256": "a90edf667dbb785680341e26d9be43e99370b92f64016d218064c4c4148d2de1",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 27,
+      "label": "serial_checksum_nak_format",
+      "owner": "serial.c",
+      "text": "Invalid checksum %d  (should be %d)... sending NAK\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14932,
+          "size": 52,
+          "sha256": "fcffbc3ed0abdc7f23bef5add95ee92ec811bbcf7c12117f1d5ecbcf37bacdfc",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 28,
+      "label": "serial_invalid_move_format",
+      "owner": "serial.c",
+      "text": "Invalid movenum (mine=%d  their=%d)\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 14984,
+          "size": 37,
+          "sha256": "7ef1f46e15755ad89d1eb6eede7e5bd54972100380b9a12265900f92269777f2",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 29,
+      "label": "serial_random_sync_error",
+      "owner": "serial.c",
+      "text": "GetSerialMove(): Random vals out of sync (mine=%02x, his=%02x)\n",
+      "role": "diagnostic_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15021,
+          "size": 64,
+          "sha256": "955f8545e7853d16bfc4eda5fa54c37e08e44effdcdb59f180eb288d758d3924",
+          "consumers": [
+            "bail2dos_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 30,
+      "label": "serial_receive_ok",
+      "owner": "serial.c",
+      "text": "OK...\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15085,
+          "size": 7,
+          "sha256": "e31bdc8e36865b6a804163ab82429c12213618b6fa6b34cad71d101a9f773d98",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 31,
+      "label": "serial_update_level_time_format",
+      "owner": "serial.c",
+      "text": "levelnew set to %d, nNetTime set to %d\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15092,
+          "size": 40,
+          "sha256": "2303eeac8bb051db9137fdfe2758823fb26cfe3144cdb5e320f813fd426539f2",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 32,
+      "label": "serial_update_begin_format",
+      "owner": "serial.c",
+      "text": "Starting UpdateSerialInputs()...(randval = %d)\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15132,
+          "size": 48,
+          "sha256": "c33251bcd066a0bc79a40235d59abfc88a3df959e37be484305f04ae704ec151",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 33,
+      "label": "serial_resend_packet",
+      "owner": "serial.c",
+      "text": "GetSerialMove(): Master wants last packet...\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15180,
+          "size": 46,
+          "sha256": "d07864dd1dbd883d691f375a5ddbe77460e56ac930609e0a0d48383823d8ec0c",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 34,
+      "label": "serial_receive_end",
+      "owner": "serial.c",
+      "text": "Out of GetSerialMove()\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15241,
+          "size": 24,
+          "sha256": "0d632510d353092fdf1b3b3981a4fa2a492fde1fd4fc0a8c492d26444c5e143e",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 35,
+      "label": "movie_drive_path_format_september",
+      "owner": "stream.c",
+      "text": "%c:\\%s",
+      "role": "movie_drive_path_format",
+      "family": "changed format",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15407,
+          "size": 7,
+          "sha256": "4ddecd9d5f44af956f907614fd67c305c7585066532367398ca75631c38e25de",
+          "consumers": [
+            "sprintf_"
+          ]
+        }
+      }
+    },
+    {
+      "field": 36,
+      "label": "movie_open_failure_format",
+      "owner": "stream.c",
+      "text": "Can't open movie file '%s'\n",
+      "role": "debug_format",
+      "family": "September diagnostics",
+      "releases": {
+        "powerslave-1996-09-24-modified": {
+          "offset": 15417,
+          "size": 28,
+          "sha256": "30a4e02b2a1b565e815239789521e3c1fa228a1800314ee4e7a36a8f49613e34",
+          "consumers": [
+            "DebugOut_"
+          ]
+        }
+      }
+    }
+  ]
+}
