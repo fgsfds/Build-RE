@@ -56228,6 +56228,169 @@
           [15, 7, 0, 3, 44122, 47],
           [25, 7, 16, 3, 1271082, 47]
         ]
+      },
+      {
+        "source": "chipd32.s",
+        "offset": 427580,
+        "size": 1820,
+        "sha256": "6ffa7c8bc7e061125f93495196c1874333717d048e63b3a2b2a106c2da99b8e5",
+        "bindings": {
+          "CODE_ORG": 427580,
+          "fdiv_risc_table": 53096,
+          "fdiv_scale_1": 53112,
+          "fdiv_scale_2": 53116,
+          "one_shl_63": 53120,
+          "dispatch_table": 53124
+        },
+        "relocations": [
+          [40, 7, 0, 3, 53096, 104],
+          [110, 7, 0, 3, 53112, 104],
+          [118, 7, 0, 3, 53112, 104],
+          [133, 7, 0, 3, 53116, 104],
+          [141, 7, 0, 3, 53116, 104],
+          [248, 7, 0, 3, 53120, 104],
+          [285, 7, 0, 3, 53124, 104]
+        ]
+      },
+      {
+        "source": "chipbug.s",
+        "offset": 443205,
+        "size": 85,
+        "sha256": "db45bc506d390b3b609b87b82817a4b004515494327f2cd260088be809cb4692",
+        "bindings": {
+          "CODE_ORG": 443205,
+          "__real87": 51713,
+          "__nullarea": 0,
+          "___chipbug": 52780
+        },
+        "relocations": [
+          [37, 7, 0, 3, 51713, 108],
+          [65, 7, 0, 3, 24916, 108],
+          [76, 7, 0, 3, 52780, 108]
+        ]
+      },
+      {
+        "source": "leadzero.s",
+        "offset": 443290,
+        "size": 57,
+        "sha256": "cf1cc64a8ea85e756b30e55f3c1693ea977dd93987b6df2c0744e972018529a8",
+        "bindings": {
+          "CODE_ORG": 443290,
+          "__nullarea": 0
+        },
+        "relocations": [
+          [21, 7, 0, 3, 24924, 108]
+        ]
+      },
+      {
+        "source": "log87e.s",
+        "offset": 445140,
+        "size": 60,
+        "sha256": "90ae6bd403f091ed072cf0870c4825b00bfcefac9a681fccf2129e28b127b6aa",
+        "bindings": {
+          "CODE_ORG": 445140,
+          "__math1err_": 445336
+        },
+        "relocations": []
+      },
+      {
+        "source": "math2err.s",
+        "offset": 445336,
+        "size": 229,
+        "sha256": "4b132c9ec4b7e124911a3795d75057ba39f253fced690a01afdf362e004c4587",
+        "bindings": {
+          "CODE_ORG": 445336,
+          "_MaxPrec": 52928,
+          "__HugeValue": 25532,
+          "_matherr_": 445643
+        },
+        "relocations": [
+          [120, 7, 0, 3, 52928, 108],
+          [137, 7, 0, 3, 25532, 108],
+          [189, 7, 0, 3, 25532, 108],
+          [197, 7, 0, 3, 25536, 108]
+        ]
+      },
+      {
+        "source": "_matherr.s",
+        "offset": 445565,
+        "size": 125,
+        "sha256": "9304299fd506e36adc5a52e8f2d12f1f833b2a032063aad06b9b3c6d052ba327",
+        "bindings": {
+          "CODE_ORG": 445565,
+          "__RWD_matherr": 53024,
+          "__get_std_stream_": 445695,
+          "_Msgs": 25704,
+          "fputs_": 445726,
+          "__nullarea": 0,
+          "fputc_": 413299,
+          "__set_EDOM_": 412795,
+          "__set_ERANGE_": 412812
+        },
+        "relocations": [
+          [1, 7, 0, 3, 53024, 108],
+          [32, 7, 0, 3, 25704, 108],
+          [42, 7, 0, 3, 25189, 108],
+          [84, 7, 0, 3, 53024, 108]
+        ]
+      },
+      {
+        "source": "__mtherr.s",
+        "offset": 445690,
+        "size": 5,
+        "sha256": "9c4ac24087e46081624837acb01eafc7ee92fc581ee5050f328362213183d969",
+        "bindings": {
+          "CODE_ORG": 445690,
+          "matherr_": 445849
+        },
+        "relocations": []
+      },
+      {
+        "source": "iobaddr.s",
+        "offset": 445695,
+        "size": 31,
+        "sha256": "d16aab60e32671fe7e82da347bf40791eb7b624c8451ecc237c814689c233782",
+        "bindings": {
+          "CODE_ORG": 445695,
+          "___iob": 51784
+        },
+        "relocations": [
+          [25, 7, 0, 3, 51784, 108]
+        ]
+      },
+      {
+        "source": "fputs.s",
+        "offset": 445726,
+        "size": 123,
+        "sha256": "e61541c693627ecd48057b1ee8e40a5706c38a3a036672649ffe0a2161687fd1",
+        "bindings": {
+          "CODE_ORG": 445726,
+          "__ioalloc_": 412847,
+          "fputc_": 413299,
+          "__flush_": 413082
+        },
+        "relocations": []
+      },
+      {
+        "source": "matherr.s",
+        "offset": 445849,
+        "size": 3,
+        "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+        "bindings": {
+          "CODE_ORG": 445849
+        },
+        "relocations": []
+      },
+      {
+        "source": "log387.s",
+        "offset": 444462,
+        "size": 111,
+        "sha256": "54c15032d8eb8e654d83e6afaaccc885efb69997e1f3e8fccc0e123fff57b099",
+        "bindings": {
+          "CODE_ORG": 444462,
+          "__log87_err_": 445140
+        },
+        "relocations": []
       }
     ],
     "covered_sources": {
@@ -83906,6 +84069,65 @@
           [4, 2, 0, 3, 0, 45],
           [15, 7, 0, 3, 45060, 45],
           [25, 7, 16, 3, 1258748, 45]
+        ]
+      },
+      {
+        "source": "vfprintf.s",
+        "offset": 395697,
+        "size": 5,
+        "sha256": "fcbcb73b5ad9e1b03a13942dc9e7df1c546c5c6f1c29d7f6a330358c38db2e23",
+        "bindings": {
+          "CODE_ORG": 395697,
+          "__fprtf_": 406999
+        },
+        "relocations": []
+      },
+      {
+        "source": "isalpha.s",
+        "offset": 396246,
+        "size": 14,
+        "sha256": "4f4d269d3437a554322f034cabba6b91bcbea88cf6fbf942441e89b28512f2c4",
+        "bindings": {
+          "CODE_ORG": 396246,
+          "__IsTable": 26040
+        },
+        "relocations": [
+          [2, 7, 0, 3, 26041, 96]
+        ]
+      },
+      {
+        "source": "isdigit.s",
+        "offset": 397703,
+        "size": 14,
+        "sha256": "d963c3d9380796d62b4c8922460959eb2fc63e0ae8fdef6b91200750bc37b746",
+        "bindings": {
+          "CODE_ORG": 397703,
+          "__IsTable": 26040
+        },
+        "relocations": [
+          [2, 7, 0, 3, 26041, 97]
+        ]
+      },
+      {
+        "source": "getch.s",
+        "offset": 400592,
+        "size": 30,
+        "sha256": "b50ec6fbcb32cfc794ecc284be4a9e9dc1df19d49b8af5eaeb12a601bca9e346",
+        "bindings": {
+          "CODE_ORG": 400592,
+          "__cbyte": 53284
+        },
+        "relocations": [
+          [4, 7, 0, 3, 53284, 97],
+          [10, 7, 0, 3, 53284, 97]
+        ],
+        "data_ranges": [
+          {
+            "offset": 29,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 2
+          }
         ]
       }
     ],

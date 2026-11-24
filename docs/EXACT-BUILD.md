@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 449,049 unique production bytes for US retail, 450,658 for EU
-retail, and 443,850 for
+This assembles 449,049 unique production bytes for US retail, 453,307 for EU
+retail, and 443,913 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
