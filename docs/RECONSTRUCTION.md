@@ -9,7 +9,7 @@
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
 | LE loader re-encoded using reference layout and relocation order | 175,024 | 176,048 | 172,464 |
-| Watcom debug trailer re-encoded from reference fields, including 48,342 bytes of opaque data | 129,127 | 130,426 | 128,334 |
+| Watcom debug trailer re-encoded; 48,342 demand bytes generated, other fields reference-assisted | 129,127 | 130,426 | 128,334 |
 
 The source spans cover the six DOS game random routines, `GetMyAngle`,
 the 2,048-word `AngTable`, and the Build Engine routines `ksqrt`,
@@ -30,6 +30,22 @@ uses only Python's standard library and reads no original executable.
 This is incremental restoration: the complete executable builder still
 initializes its payload from a reference image. Its output must not be
 described as a self-contained source build of the game.
+
+The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
+`tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.
+It contains 461 local records, 1,023 type records, 141 line segments and 4,946
+source-line entries. Location expressions use named operations, not opaque byte
+arrays. The serializer derives all record lengths, 36 block links and the end
+sentinel. Release bindings adjust 84 local addresses; all other catalog fields
+are shared. The source-only check verifies each release's independent demand
+hash without historical images. A regression test copies only the serializer
+and catalog to an isolated directory and reproduces all three pins there.
+
+Full rebuilds also check module names, demand descriptors, line-range ownership,
+and byte identity against the verified debug trailer. This removes the opaque
+demand-data dependency, but other debug fields still come from the reference.
+These are metadata bytes, so instruction-restoration percentages do not increase.
+See [demand format and provenance](WATCOM-DEMAND.md).
 
 ## Instruction restoration progress
 

@@ -24,7 +24,9 @@ retail, and 443,997 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
-same command on pushes. This check needs only this repository.
+same command on pushes. This check needs only this repository. It also generates and verifies 48,342
+structured Watcom demand-debug bytes for each release; these are metadata, not
+instruction-coverage credit. See [format and provenance](WATCOM-DEMAND.md).
 
 The angle table is calculated during assembly from
 [`tools/angle_table.py`](../tools/angle_table.py); there is no checked-in

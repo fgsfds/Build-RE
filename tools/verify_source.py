@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
+from watcom_demand import restored_demand
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 
 
@@ -45,7 +46,8 @@ def main():
                 verify_module_relocations(code, span)
                 verify_covered_subspans(spans, span, code)
                 total += len(code)
-            print(f"{release}: verified {total:,} assembled bytes")
+            demand = restored_demand(release)
+            print(f"{release}: verified {total:,} assembled bytes and {len(demand):,} typed debug-demand bytes")
 
 
 if __name__ == "__main__":
