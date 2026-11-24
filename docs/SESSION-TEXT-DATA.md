@@ -122,13 +122,65 @@ from these original consumers and Watcom ownership, without incorporating a
 published source declaration. September byte 0x537 remains excluded because
 its declaration is unproved.
 
+## Slip mode and September diagnostics
+
+`ruins_toggle_text.s` adds complete ON and OFF fields, totaling seven bytes
+per release. Their Object 3 origins are 0x4/0x7 in both retail releases and
+0x10/0x13 in September. DoPassword_ writes `_bSlipMode`, tests AX and selects
+the corresponding pointer. It pushes the pointer, existing `Slip mode %s`
+format and duration 300, calls StatusMessage_ and removes 12 bytes. The live
+formatter's near-byte `%s` path establishes each first NUL. The paired original
+initializer hash is
+`f85b710d7bf91269ec6437f4193af96f665fa59ddd4a70214597e9606809ddb8`.
+The separately placed player ON/OFF declarations corroborate these values.
+
+Four additional September-only fields add 133 bytes:
+
+| Source | Object 3 origin | Bytes | Field |
+| --- | ---: | ---: | --- |
+| september_net_prompt.s | 0x34d2 | 22 | Waiting for player... |
+| september_serial_completion.s | 0x3ba1 | 30 | UpdateSerialInputs() done... plus newline |
+| september_serial_contact_copy.s | 0x391a | 43 | Second placement of the existing serial-contact format |
+| september_switch_message.s | 0x6d7 | 38 | You do not have the key for this door |
+
+Each size includes the first NUL. Every new field has one original kind-7,
+flags-0 incoming LE operand and no outgoing fixups or interior targets.
+
+DoTimeoutQuery_ pushes the network prompt as Query_'s third stack argument,
+the first of its two line pointers. Query_ passes that pointer to `_strupr_`
+and MyGetStringWidth_, whose original loops establish the first-NUL extent.
+The retail paths instead format a countdown line in a stack buffer. The
+other 42 September net CONST bytes and ten DATA bytes remain excluded.
+
+The serial completion path pushes its diagnostic, stores the incremented
+`_nNetMoves` value and calls the live DebugOut_. Its formatter consumes the
+stack format through its NUL. The retail completion paths instead update
+`_nNetMoveFrames`. The following September byte at 0x3bbf stays excluded.
+
+The serial contact copy is a second assembly placement of the already
+verified `variant_literals.s` field-15 initializer,
+`InitSerial(): Contact made, I'm player %d` plus newline and NUL.
+The first copy occupies 0x38ef..0x391a and the second 0x391a..0x3945; the next
+registered field starts at 0x3945. Both have original hash
+`802ecfdcaa94061ddb000a14f37bc2a08af31e3a162f8780248c115a57b1f064`.
+Their separate LE references and exact consecutive boundaries establish two
+placements of the same complete initializer. The first copy reaches the live
+DebugOut_ formatter. The second is loaded in EAX before MonoOut_; that call
+does not prove format consumption, and its known ABI mismatch remains.
+The new source declares the known text again and reads no original payload.
+
+The sector-switch missing-key path pushes the September message and duration
+300 for StatusMessage_ after playing its sound. Its original formatter scans
+to NUL. Retail uppercase counterparts are already registered. Three trailing
+September CONST bytes and one byte after each retail counterpart stay excluded.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII
 strings without originals, assembly files or ignored catalogs. Group body and
 ordered-origin hashes pin each release. Guards enforce exact source, bindings,
 release membership, selector, physical mapping and whole-span classification,
-with no outgoing fixups. Tests assemble all twenty-nine original spans, reject
+with no outgoing fixups. Tests assemble all thirty-nine original spans, reject
 changed extents and classifications, preserve EU/September-only membership,
 and run the models in isolation. Complete executable reconstruction still
 depends on the separately reported reference gaps.
