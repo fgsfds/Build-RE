@@ -11,3 +11,5 @@
 *.dll binary
 /tools/inputs/nasm/LICENSE -text
 /tools/inputs/gnu/licenses/** -text -whitespace
+
+/licenses/SYBASE-OPEN-WATCOM.txt -text -whitespace

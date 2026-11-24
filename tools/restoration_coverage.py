@@ -18,7 +18,8 @@ def coverage():
         alignment = sum(row["size"] for row in data_ranges if row["kind"] in ("alignment", "zero_alignment"))
         pitch = sum(row["size"] for row in data_ranges if row["kind"] == "midi_pitch_table")
         cases = sum(row["size"] for row in data_ranges if row["kind"] == "switch_values")
-        restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch - cases
+        emulator = sum(row["size"] for row in data_ranges if row["kind"] == "emu387_data")
+        restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch - cases - emulator
         total = spans["code_object_size"]
         result[release] = dict(instruction_source_bytes=restored, code_object_bytes=total,
                                instruction_percent=100 * restored / total,
@@ -26,6 +27,7 @@ def coverage():
                                generated_dispatch_table_bytes=dispatch,
                                generated_pitch_table_bytes=pitch,
                                generated_switch_value_bytes=cases,
+                               generated_emulator_data_bytes=emulator,
                                code_alignment_bytes=alignment,
                                self_contained_executable=False)
     return result

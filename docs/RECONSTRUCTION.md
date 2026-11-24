@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 420,964 | 422,248 | 415,762 |
+| Symbolic source and generated tables | 433,802 | 435,086 | 428,600 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 412,343 | 445,051 | 92.651% |
-| EU retail | 413,622 | 449,309 | 92.057% |
-| September 24 | 407,119 | 439,915 | 92.545% |
+| US retail | 423,467 | 445,051 | 95.150% |
+| EU retail | 424,746 | 449,309 | 94.533% |
+| September 24 | 418,243 | 439,915 | 95.074% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -59,9 +59,20 @@ and overlap with embedded data/alignment are rejected. The net increase in
 instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
-Total embedded dispatch data is now 2,772 / 2,772 / 2,780 bytes, and total
-code/link alignment is 1,163 / 1,168 / 1,181 bytes for US / EU / September. Both remain excluded
+Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
+code/link alignment is 1,177 / 1,182 / 1,195 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The complete Watcom `emu387` contribution is restored in shared
+`src/emu387.s`: 12,838 bytes per release, including 11,124 instruction bytes,
+992 symbolic dispatch bytes, 708 typed data bytes, and 14 alignment bytes. Its
+400 LE records are checked for each release. Indirect calls, jumps and saved
+continuations establish the internal entries; historical Watcom source also
+identifies three retained procedures without incoming branches. All data and
+alignment are excluded from instruction coverage. Polynomial decimal literals
+assemble directly to 80-bit records; independent rational rounding verifies
+those records along with generated stack/tag/condition tables and masks.
+See [emulator provenance and data layouts](EMU387-PROVENANCE.md).
 
 The full initialization module is restored in `src/init.s` and its release
 variants, covering 4,917 / 4,849 / 4,739 bytes. Its sparse sprite-tag switch

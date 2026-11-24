@@ -3,6 +3,7 @@ from hashlib import sha256
 
 from le import target_operand
 from midi_pitch import packed_table
+from emu387_data import layout_bytes
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -57,6 +58,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "emu387_data":
+                    raise ValueError("Relocation operand intersects immutable emulator data")
                 if kind == "switch_values":
                     raise ValueError("Relocation operand intersects immutable switch values")
                 if kind == "midi_pitch_table":
@@ -76,6 +79,10 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "emu387_data":
+            expected = layout_bytes(row.get("layout"))
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Emulator data differs from its typed layout")
         elif kind == "switch_values":
             if size % 2:
                 raise ValueError("Switch values must be complete 16-bit case IDs")
@@ -101,10 +108,10 @@ def module_data_ranges(span, code=None):
                     opcode = code[cursor]
                     if opcode == 0x90:
                         cursor += 1
-                    elif opcode in (0x89, 0x8b) and cursor + 2 <= end:
+                    elif opcode in (0x89, 0x8b, 0x87) and cursor + 2 <= end:
                         modrm = code[cursor + 1]
                         if modrm >> 6 != 3 or ((modrm >> 3) & 7) != (modrm & 7):
-                            raise ValueError("Alignment MOV changes a register")
+                            raise ValueError("Alignment MOV/XCHG changes a register")
                         cursor += 2
                     elif opcode == 0x8d and cursor + 2 <= end:
                         modrm = code[cursor + 1]
