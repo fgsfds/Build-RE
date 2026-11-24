@@ -174,13 +174,39 @@ The sector-switch missing-key path pushes the September message and duration
 to NUL. Retail uppercase counterparts are already registered. Three trailing
 September CONST bytes and one byte after each retail counterpart stay excluded.
 
+## Torch text and CD marker
+
+`torch_cd_text.s` adds eight literal placements: eight bytes in each retail
+release and 33 in September. Selectors 1 and 2 are the retail LIT and OUT
+suffixes; September uses selector 0 for `Torch is `, 3 and 4 for lit and out,
+and 5 for `X:pwrslave.lid`. Every declaration includes its first NUL and has
+one original incoming LE operand with no interior target or outgoing fixup.
+
+SetTorch_ copies exactly ten prefix bytes with two MOVSD and one MOVSW.
+It selects the suffix from `_bTorch`, locates the stack prefix's NUL and
+appends characters through an explicit byte-and-NUL loop. It pushes the
+finished buffer and duration 150 for StatusMessage_. The existing uppercase
+retail prefix receives no new coverage. The torch suffix origins are
+0x3ee/0x3f2 in US, 0x3f6/0x3fa in EU, and 0x3b2/0x3b6 in September;
+the September prefix starts at 0x3a8. Two following bytes per release remain
+excluded.
+
+September checkcdrom_ copies the complete 15-byte marker initializer at
+0x360c with three MOVSD, one MOVSW and one MOVSB, then patches the drive
+letter in the stack copy. It passes that filename in EAX and the already
+registered `rb` mode in EDX to fopen_, whose wrapper forwards both registers
+to _fsopen_. Retail instead copies the already registered eleven-byte
+`X:demo.vcr` initializer. The two September bytes following the mode remain
+excluded. These declarations derive from the original fixed copies and
+consumers; their source-only model reads no executable or saved payload.
+
 ## Models and verification
 
 `tools/session_text_data.py` constructs typed words/bytes and complete ASCII
 strings without originals, assembly files or ignored catalogs. Group body and
 ordered-origin hashes pin each release. Guards enforce exact source, bindings,
 release membership, selector, physical mapping and whole-span classification,
-with no outgoing fixups. Tests assemble all thirty-nine original spans, reject
+with no outgoing fixups. Tests assemble all forty-seven original spans, reject
 changed extents and classifications, preserve EU/September-only membership,
 and run the models in isolation. Complete executable reconstruction still
 depends on the separately reported reference gaps.

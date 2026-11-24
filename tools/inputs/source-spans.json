@@ -50148,6 +50148,48 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 1006,
+        "size": 4,
+        "sha256": "bb8c7e2737538ecf619daad6e282c355826f641be2e8b3d33751c9e2428c0c5e",
+        "bindings": {
+          "CODE_ORG": 1006,
+          "TORCH_CD_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 1,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 1010,
+        "size": 4,
+        "sha256": "1bfb8504453f7ae9834a01a7a7b001a09062c6c052cf22fcc29bc2c935cac401",
+        "bindings": {
+          "CODE_ORG": 1010,
+          "TORCH_CD_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 2,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101542,6 +101584,48 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 1014,
+        "size": 4,
+        "sha256": "bb8c7e2737538ecf619daad6e282c355826f641be2e8b3d33751c9e2428c0c5e",
+        "bindings": {
+          "CODE_ORG": 1014,
+          "TORCH_CD_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 1,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 1018,
+        "size": 4,
+        "sha256": "1bfb8504453f7ae9834a01a7a7b001a09062c6c052cf22fcc29bc2c935cac401",
+        "bindings": {
+          "CODE_ORG": 1018,
+          "TORCH_CD_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 2,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152060,6 +152144,90 @@
             "size": 4,
             "kind": "ruins_toggle_text_fields",
             "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 936,
+        "size": 10,
+        "sha256": "906c8a2812c9be307485ec0cf030056c8a2413b8687c5151e4a66ace8ac00ad7",
+        "bindings": {
+          "CODE_ORG": 936,
+          "TORCH_CD_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 10,
+            "kind": "torch_cd_text_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 946,
+        "size": 4,
+        "sha256": "8f7f6ad89bf4b8c0013e89b73d25d45a93b80bacf4c7e3ecc6625510e6f96378",
+        "bindings": {
+          "CODE_ORG": 946,
+          "TORCH_CD_TEXT_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 3,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 950,
+        "size": 4,
+        "sha256": "9fa08a0adfa661d19d078477b29d287bd556130ddbb88d8204382802869d5cff",
+        "bindings": {
+          "CODE_ORG": 950,
+          "TORCH_CD_TEXT_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "torch_cd_text_fields",
+            "field": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "torch_cd_text.s",
+        "offset": 13836,
+        "size": 15,
+        "sha256": "763e4b0f44fcbb85e528792cc9725b22874284af45d6fae1e6125e2a4b794200",
+        "bindings": {
+          "CODE_ORG": 13836,
+          "TORCH_CD_TEXT_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 15,
+            "kind": "torch_cd_text_fields",
+            "field": 5,
             "release": "powerslave-1996-09-24-modified"
           }
         ]

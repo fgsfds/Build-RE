@@ -23,7 +23,13 @@ TEXTS = {'eu_cd_driver_text_fields': ('No MSCDEX driver installed!\n',),
  'september_serial_contact_copy_fields': ("InitSerial(): Contact made, I'm "
                                           'player %d\n',),
  'september_switch_message_fields': ('You do not have the key for this door',),
- 'status_camera_title_fields': ('S E R P E N T   C A M',)}
+ 'status_camera_title_fields': ('S E R P E N T   C A M',),
+ 'torch_cd_text_fields': ('Torch is ',
+                          'LIT',
+                          'OUT',
+                          'lit',
+                          'out',
+                          'X:pwrslave.lid')}
 SOURCES = {'anonymous_session_fields': ('anonymous_session_fields.s',
                               'ANONYMOUS_SESSION_GROUP',
                               'group'),
@@ -45,7 +51,8 @@ SOURCES = {'anonymous_session_fields': ('anonymous_session_fields.s',
                                           None,
                                           None),
  'september_switch_message_fields': ('september_switch_message.s', None, None),
- 'status_camera_title_fields': ('status_camera_title.s', None, None)}
+ 'status_camera_title_fields': ('status_camera_title.s', None, None),
+ 'torch_cd_text_fields': ('torch_cd_text.s', 'TORCH_CD_TEXT_FIELD', 'field')}
 ORIGINS = {'anonymous_session_fields': {'exhumed-eu-retail': {0: 25810,
                                                     1: 25830,
                                                     2: 44108,
@@ -91,7 +98,13 @@ ORIGINS = {'anonymous_session_fields': {'exhumed-eu-retail': {0: 25810,
                                      'powerslave-us-retail': {}},
  'status_camera_title_fields': {'exhumed-eu-retail': {0: 14488},
                                 'powerslave-1996-09-24-modified': {0: 15536},
-                                'powerslave-us-retail': {0: 14980}}}
+                                'powerslave-us-retail': {0: 14980}},
+ 'torch_cd_text_fields': {'exhumed-eu-retail': {1: 1014, 2: 1018},
+                          'powerslave-1996-09-24-modified': {0: 936,
+                                                             3: 946,
+                                                             4: 950,
+                                                             5: 13836},
+                          'powerslave-us-retail': {1: 1006, 2: 1010}}}
 PINS = {'anonymous_session_fields': {'exhumed-eu-retail': (4,
                                                     13,
                                                     '1d24889312120e0e0eaa637d3b6f642c7d6f6d7ac671e2fb58145c065bc42954',
@@ -211,7 +224,19 @@ PINS = {'anonymous_session_fields': {'exhumed-eu-retail': (4,
                                 'powerslave-us-retail': (1,
                                                          22,
                                                          '3b4575314df65f0b5cb64a17775fc7943b631aaa7ceaf392ea0bb6e53385da46',
-                                                         '807c0eb6310032be9723ca9ef7c276cecd3b8f231fea3867db957fa447306b47')}}
+                                                         '807c0eb6310032be9723ca9ef7c276cecd3b8f231fea3867db957fa447306b47')},
+ 'torch_cd_text_fields': {'exhumed-eu-retail': (2,
+                                                8,
+                                                '858589b0799ddc2b72ff625f2c6a134fbee4df4cdac428c8e81cdb2a283c0eac',
+                                                '59d60b10803fe41e877f32628b424122bf22915f3e52efeb4fee5794c43cc6a6'),
+                          'powerslave-1996-09-24-modified': (4,
+                                                             33,
+                                                             'd8ff396df8bb3b1d059770648fe96bbea82bfb57974430281be5b3308f05f34b',
+                                                             'b03a4d656b3c4279844260d61cdf0f3ef364856fd83bfc5dd0920c081df91c77'),
+                          'powerslave-us-retail': (2,
+                                                   8,
+                                                   '858589b0799ddc2b72ff625f2c6a134fbee4df4cdac428c8e81cdb2a283c0eac',
+                                                   '8d321fcf9f1748d423d43a0f9196a4bddcf19dcb5eca1995ab1417dbf9138250')}}
 SOURCE_KINDS = {source:kind for kind,(source,macro,key) in SOURCES.items()}
 
 
