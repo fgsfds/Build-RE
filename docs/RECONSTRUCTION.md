@@ -4,8 +4,8 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Game and engine source | 345,658 | 345,973 | 340,617 |
-| Code linked from Watcom 10.0a | 22,377 | 4,299 | 22,439 |
+| Symbolic source and generated tables | 386,084 | 387,436 | 381,060 |
+| Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
 | LE loader re-encoded using reference layout and relocation order | 175,024 | 176,048 | 172,464 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 339,166 | 445,051 | 76.208% |
-| EU retail | 339,477 | 449,309 | 75.555% |
-| September 24 | 334,109 | 439,915 | 75.949% |
+| US retail | 379,062 | 445,051 | 85.173% |
+| EU retail | 380,409 | 449,309 | 84.665% |
+| September 24 | 374,005 | 439,915 | 85.018% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,26 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 1,484 / 1,484 / 1,500 bytes, and total
-code/link alignment is 912 / 916 / 912 bytes for US / EU / September. Both remain excluded
+code/link alignment is 930 / 935 / 947 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+A further 127 runtime units now assemble from symbolic instructions, including
+formatted and file I/O, allocation, strings, time conversion, and DOS helpers.
+The audio debug module is restored over its documented module range. Together
+these add 39,896 / 40,932 / 39,896 instruction bytes. Unresolved runtime units,
+including code mixed with alphabet, interrupt-stub, and floating-point data,
+remain unregistered and receive no coverage credit.
+
+The following `ailxdig` module starts with a 512-byte scaled MIDI pitch table.
+Its three consumers index 32-bit values by MIDI note and use frequency ratios.
+`tools/midi_pitch.py` generates all 128 values from twelve octave anchors,
+integer octave shifts, and three preserved quantization exceptions. The
+historical generator is unknown; this inferred recipe exactly reproduces the
+released table in all three pinned images. No reference input is needed to
+generate or assemble it. The table is separately classified as
+`midi_pitch_table`, has no relocation operands, and earns no instruction credit.
+Its include and the instructions are covered by the full module hash; original
+code addresses and all three incoming reference operands remain unchanged.
 
 Thirteen library/support modules are also restored: `scriplib`, `profile`,
 `netbios`, `ipx`, `ailxdig`, `aistuff`, `control`, `zone`, `cache1d`, `keyboard`,

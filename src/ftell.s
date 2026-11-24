@@ -1,0 +1,36 @@
+# Reconstructed ftell module; preserves original register and stack calling sequences.
+.intel_syntax noprefix
+.intel_mnemonic
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+ftell_:
+    push ebx
+    push ecx
+    push edx
+    mov edx, eax
+    mov eax, dword ptr [eax + 0x10]
+    call tell_
+    mov ebx, eax
+    cmp eax, -1
+    je ftell_at_002c
+    mov ecx, dword ptr [edx + 4]
+    test ecx, ecx
+    je ftell_at_002c
+    test byte ptr [edx + 0xd], 0x10
+    je ftell_at_0028
+    lea eax, [ecx + ebx]
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+ftell_at_0028:
+    mov eax, ebx
+    sub eax, ecx
+ftell_at_002c:
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+ps_module_end:

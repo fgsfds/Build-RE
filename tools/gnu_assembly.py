@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from midi_pitch import gas_source
+
 INPUTS = Path(__file__).resolve().parent / "inputs"
 PROGRAMS = ("as", "ld", "objcopy", "nm")
 
@@ -53,7 +55,10 @@ def assemble_gnu(source, scratch, bindings):
             raise ValueError("Invalid symbolic GNU binding")
         definitions.append(f".equ {name}, {value}")
     bound = scratch / "gnu-module.s"
-    bound.write_text("\n".join(definitions) + "\n" + source.read_text(encoding="ascii"), encoding="ascii")
+    source_text = source.read_text(encoding="ascii")
+    if '.include "midi_pitch.generated.inc"' in source_text:
+        (scratch / "midi_pitch.generated.inc").write_text(gas_source(), encoding="ascii")
+    bound.write_text("\n".join(definitions) + "\n" + source_text, encoding="ascii")
     obj, linked, binary = (scratch / name for name in ("gnu-module.o", "gnu-module.linked", "gnu-module.bin"))
     script = scratch / "gnu-module.ld"
     # COFF input sections default to four-byte alignment. SUBALIGN preserves
@@ -61,7 +66,7 @@ def assemble_gnu(source, scratch, bindings):
     script.write_text(
         f"SECTIONS {{ .text {origin} : SUBALIGN(1) {{ *(.text) }} "
         "/DISCARD/ : { *(.data) *(.bss) *(.rdata*) *(.idata*) } }\n", encoding="ascii")
-    subprocess.run([tools["as"], "--32", "-o", str(obj), str(bound)], check=True)
+    subprocess.run([tools["as"], "--32", "-I", str(scratch), "-o", str(obj), str(bound)], check=True)
     target = ["-m", "i386pe", "--image-base=0", "--section-alignment=1", "--file-alignment=1"] if os.name == "nt" else ["-m", "elf_i386"]
     subprocess.run([tools["ld"], *target, "-T", str(script), "--entry=ps_module_start",
                     "-o", str(linked), str(obj)], check=True)

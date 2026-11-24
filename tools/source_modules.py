@@ -2,6 +2,7 @@
 from hashlib import sha256
 
 from le import target_operand
+from midi_pitch import packed_table
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -56,6 +57,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "midi_pitch_table":
+                    raise ValueError("Relocation operand intersects immutable MIDI pitch data")
                 if kind in ("alignment", "zero_alignment"):
                     raise ValueError("Relocation operand intersects alignment instructions")
                 if kind == "dispatch_targets" and (site < start or site + 4 > end or (site - start) % 4 or relocation[3] != 1):
@@ -63,6 +66,10 @@ def module_data_ranges(span, code=None):
         if kind == "dispatch_targets":
             if size % 4 or any(site not in relocation_sites for site in range(start, end, 4)):
                 raise ValueError("Dispatch data must contain relocated code-pointer entries")
+        elif kind == "midi_pitch_table":
+            expected = packed_table()
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("MIDI pitch data differs from the generated table")
         elif kind == "zero_alignment":
             boundary = row.get("boundary")
             absolute = span["offset"] + start

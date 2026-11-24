@@ -5,6 +5,9 @@
 .text
 .globl ps_module_start, ps_module_end
 ps_module_start:
+# Scaled MIDI pitch reference data; code entry remains at its original address.
+midi_note_pitch:
+    .include "midi_pitch.generated.inc"
 AILXDIG_start_:
     push ebx
     push ecx
@@ -337,11 +340,11 @@ ailxdig_at_02fe:
     {noimm8s} mov edx, 0x7f
 ailxdig_at_0308:
     mov ecx, dword ptr [esp]
-    mov ecx, dword ptr [ecx*4 + AILDEBUG_end_ + 42]
+    mov ecx, dword ptr [ecx*4 + midi_note_pitch]
     mov dword ptr [esp + 4], ecx
     mov ecx, dword ptr [esp + 8]
-    mov ecx, dword ptr [ecx*4 + AILDEBUG_end_ + 42]
-    mov edx, dword ptr [edx*4 + AILDEBUG_end_ + 42]
+    mov ecx, dword ptr [ecx*4 + midi_note_pitch]
+    mov edx, dword ptr [edx*4 + midi_note_pitch]
     sub edx, ecx
     imul edx, eax
     mov eax, edx
