@@ -46,7 +46,7 @@ def physical_object_span(span, registration, image):
         stored = min(image.objects[obj - 1][0], end - start)
         if stored != registration["other_object_stored_sizes"][str(obj)]:
             raise ValueError("Stored LE object size differs from registration")
-    mapped = dict(span, offset=start + span["offset"])
+    mapped = dict(span, offset=start + span["offset"], object_relative_offset=span["offset"])
     # Descriptor pages are object-relative in the source manifest.
     mapped["relocations"] = [row[:5] + [row[5] + start // 4096] if len(row) == 6 else list(row)
                              for row in span["relocations"]]

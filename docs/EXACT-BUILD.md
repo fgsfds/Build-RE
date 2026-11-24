@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 467,429 unique production bytes for US retail, 470,923 for EU
-retail, and 462,261 for
+This assembles 482,357 unique production bytes for US retail, 485,851 for EU
+retail, and 476,220 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -70,6 +70,9 @@ Other-object descriptor pages are object-relative; physical mapping translates
 them along with the span origin before comparison against LE records.
 `text2_pool` and `text2_pointers` validate complemented decoded text and its
 object-3 string-pointer slots, including alias order and exact relocation fields.
+`plain_text_literals` validates the ordinary referenced ASCII fields, their
+object-relative origins, and absence of overlapping relocation operands. It
+adds no padding between separately registered groups. See [plain text](PLAIN-TEXT.md).
 New descriptors store `[relative_operand_site, kind, flags, target_object,
 target_offset, record_page]`. Cross-page operands retain both page records;
 older five-field descriptors remain accepted for existing callers.

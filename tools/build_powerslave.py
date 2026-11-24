@@ -11,6 +11,7 @@ import zlib
 from angle_table import nasm_source
 from fixed_tables import sine_nasm_source
 from text2_data import nasm_source as text2_nasm_source
+from plain_text_data import nasm_source as plain_text_nasm_source
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le_metadata import restored_image, restored_layout
@@ -66,6 +67,10 @@ def assemble(nasm, scratch, filename, **bindings):
         (scratch / ("text2_" + part + ".generated.inc")).write_text(text2_nasm_source(bindings["TEXT_VARIANT"], part), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     defines = [f"-D{name}={value}" for name, value in bindings.items()]
+    if filename == "plain_text.asm":
+        (scratch / "plain_text.generated.inc").write_text(
+            plain_text_nasm_source(bindings["TEXT_VARIANT"], bindings["TEXT_BLOCK"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
     subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],
                    cwd=ROOT / "src", check=True)
     return dest.read_bytes()

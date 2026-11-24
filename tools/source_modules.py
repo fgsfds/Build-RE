@@ -4,6 +4,7 @@ from struct import pack
 
 from le import target_operand
 from text2_data import restored_text2
+from plain_text_data import restored_block
 from fixed_tables import packed_fixed_sine, packed_crc16
 from midi_pitch import packed_table
 from map_menu_data import packed_records
@@ -65,6 +66,8 @@ def module_data_ranges(span, code=None):
             if site < end and site + width > start:
                 if kind == "text2_pool":
                     raise ValueError("Relocation operand intersects complemented text")
+                if kind == "plain_text_literals":
+                    raise ValueError("Relocation operand intersects plain-text fields")
                 if kind == "text2_pointers" and (site < start or site + width > end or (site - start) % 4 or relocation[1] != 7 or relocation[3] != 3):
                     raise ValueError("Text2 relocation must match a full object-3 pointer slot")
                 if kind in ("fixed_sine_table", "crc16_lookup"):
@@ -106,6 +109,13 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "plain_text_literals":
+            block = restored_block(row.get("release"), row.get("block"))
+            origin = span.get("object_relative_offset", span["offset"])
+            if span.get("object") != 3 or origin + start != block.offset or size != len(block.body):
+                raise ValueError("Plain-text block extent differs from catalog")
+            if code is not None and code[start:end] != block.body:
+                raise ValueError("Plain-text fields differ from decoded catalog")
         elif kind in ("text2_pool", "text2_pointers"):
             text = restored_text2(row.get("release"))
             expected = text.pool[:text.text_size] if kind == "text2_pool" else text.pointers

@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 467,429 | 470,923 | 462,261 |
+| Symbolic source and generated tables | 482,357 | 485,851 | 476,220 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -40,6 +40,17 @@ operand against the catalog, and serializes targets by reading those operands;
 it never patches code to fit the metadata. Original layout and relocation-order
 parsing are no longer build dependencies. The raw MZ stub and unrestored payload
 remain dependencies. See [LE metadata](LE-METADATA.md).
+
+Ordinary referenced ASCII literals now regenerate from named text fields in
+`tools/inputs/plain-text.json`: 705 / 705 / 666 strings in 140 / 141 / 146
+contiguous groups, adding 14,928 / 14,928 / 13,959 source bytes. Every string has
+an incoming LE reference, debug module ownership and same-module corroboration
+in another release. Gaps between accepted groups remain unregistered. The NASM
+source uses quoted text and explicit NUL terminators, with no copied instructions
+or arbitrary byte arrays. Their data kind validates placement/content and rejects
+relocation overlap. Object-3 coverage is now 35,080 / 53,423, 34,316 / 53,379 and
+34,079 / 53,915 stored bytes; primary instruction coverage is unchanged.
+See [text field evidence and checks](PLAIN-TEXT.md).
 
 The 48,342-byte Watcom v3 demand-debug region now regenerates from the shared
 `tools/inputs/debug-demand.json` semantic catalog and `tools/watcom_demand.py`.
