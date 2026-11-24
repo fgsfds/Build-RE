@@ -1,5 +1,6 @@
 """Check symbolic module operands and their pinned LE relocation descriptors."""
 from hashlib import sha256
+from struct import pack
 
 from le import target_operand
 from midi_pitch import packed_table
@@ -59,6 +60,8 @@ def module_data_ranges(span, code=None):
         for relocation in span["relocations"]:
             site = relocation[0]
             if site < end and site + 4 > start:
+                if kind == "bigint_powers":
+                    raise ValueError("Relocation operand intersects immutable BigInt powers")
                 if kind == "map_menu_data":
                     raise ValueError("Relocation operand intersects immutable map records")
                 if kind == "radix_digits":
@@ -84,6 +87,11 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "bigint_powers":
+            values = (0, *(10 ** exponent for exponent in range(20)), (1 << 64) - 1)
+            expected = b"".join(pack("<II", value >> 32, value & 0xffffffff) for value in values)
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("BigInt powers differ from high/low dword records")
         elif kind == "map_menu_data":
             expected = packed_records()
             if size != len(expected) or (code is not None and code[start:end] != expected):

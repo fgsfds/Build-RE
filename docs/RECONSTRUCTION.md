@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 446,406 | 448,011 | 441,207 |
+| Symbolic source and generated tables | 446,860 | 448,467 | 441,661 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 435,018 | 445,051 | 97.746% |
-| EU retail | 436,621 | 449,309 | 97.176% |
-| September 24 | 429,797 | 439,915 | 97.700% |
+| US retail | 435,296 | 445,051 | 97.808% |
+| EU retail | 436,899 | 449,309 | 97.238% |
+| September 24 | 430,075 | 439,915 | 97.763% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,20 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,224 / 1,226 / 1,242 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,224 / 1,228 / 1,242 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The 64-bit decimal runtime (`i64ts386`) now assembles from symbolic instructions:
+278 instruction bytes plus 176 generated table bytes in every release. EU adds
+two zero-alignment bytes. The table is 22 big integers: zero, powers 10^0 through
+10^19, then UINT64_MAX, stored as high dword then low dword. A nested CALL places
+the table address on the stack; `POP EDI; RET` consumes it and returns directly
+to `__CmpBigInt`. This explains why sequential decoding of the table is invalid.
+The [pinned Watcom source](https://github.com/open-watcom/open-watcom-v2/blob/ea9d6d3f47b163555dc12174dd367316c18a168b/bld/clib/intel/a/i64ts386.asm)
+confirms the layout; its Sybase notice is retained. Retail `MOV AH,0` replaces
+upstream `XOR AH,AH` at two sites, preserving the reference instructions exactly.
+No LE relocation overlaps or targets this contribution. Only the 278 instruction
+bytes increase coverage; the complete 454 / 456 / 454 bytes have pinned hashes.
 
 The Paul module now includes its complete 932-byte map-menu data prefix.
 Named signed-byte level offsets and packed signed-word plaque/fire records are

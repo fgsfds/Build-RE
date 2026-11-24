@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 446,406 unique production bytes for US retail, 448,011 for EU
-retail, and 441,207 for
+This assembles 446,860 unique production bytes for US retail, 448,467 for EU
+retail, and 441,661 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -52,7 +52,7 @@ older five-field descriptors remain accepted for existing callers.
 `data_ranges` separately identifies embedded `dispatch_targets`, inert
 instruction `alignment`, `zero_alignment` link gaps, and generated
 `midi_pitch_table` data, `nullable_dispatch_targets` sparse pointer tables,
-immutable 16-bit `switch_values` case IDs, typed `emu387_data` records, `radix_digits` base-36 alphabets, and `map_menu_data` map-menu records. Dispatch entries
+immutable 16-bit `switch_values` case IDs, typed `emu387_data` records, `radix_digits` base-36 alphabets, `map_menu_data` map-menu records, and `bigint_powers` high/low power-of-ten pairs. Dispatch entries
 require code-pointer relocations for non-null entries; null entries have no
 relocation. Alignment instructions must be inert.
 All embedded data/alignment kinds are excluded from reported

@@ -27773,6 +27773,23 @@
             "kind": "alignment"
           }
         ]
+      },
+      {
+        "source": "i64ts386.s",
+        "offset": 425640,
+        "size": 454,
+        "sha256": "b09577749c19f0d346d747129a9f44a155ae30efcde384b6e5bb39403a508f1f",
+        "bindings": {
+          "CODE_ORG": 425640
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 276,
+            "size": 176,
+            "kind": "bigint_powers"
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -55588,6 +55605,29 @@
             "kind": "alignment"
           }
         ]
+      },
+      {
+        "source": "i64ts386_eu.s",
+        "offset": 427124,
+        "size": 456,
+        "sha256": "6ff9478f5215f515ee6c464852ebd9de6c1664c2713b179fe6f48e8b4e13928a",
+        "bindings": {
+          "CODE_ORG": 427124
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 276,
+            "size": 176,
+            "kind": "bigint_powers"
+          },
+          {
+            "offset": 454,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
       }
     ],
     "covered_sources": {
@@ -82948,6 +82988,23 @@
             "offset": 232,
             "size": 1,
             "kind": "alignment"
+          }
+        ]
+      },
+      {
+        "source": "i64ts386.s",
+        "offset": 420504,
+        "size": 454,
+        "sha256": "b09577749c19f0d346d747129a9f44a155ae30efcde384b6e5bb39403a508f1f",
+        "bindings": {
+          "CODE_ORG": 420504
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 276,
+            "size": 176,
+            "kind": "bigint_powers"
           }
         ]
       }
