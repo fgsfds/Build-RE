@@ -10,6 +10,25 @@ from gnu_assembly import assemble_gnu, module_bounds
 
 
 class GnuAssembly(unittest.TestCase):
+    def test_redundant_string_and_register_prefixes(self):
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    data16
+    rep movsb
+    ds
+    mov esi, OFFSET FLAT:DATA_ADDRESS
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-redundant-prefix-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "fixture.s"
+            path.write_text(source, encoding="ascii")
+            code = assemble_gnu(path,scratch,dict(CODE_ORG=0x123,DATA_ADDRESS=0x12345678))
+        self.assertEqual(code,bytes.fromhex("66f3a43ebe78563412"))
+
     def test_word_flags_and_memory_segment_store_prefix(self):
         source = """.intel_syntax noprefix
 .code32

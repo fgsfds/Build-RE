@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 435,180 | 436,487 | 429,978 |
+| Symbolic source and generated tables | 437,437 | 438,786 | 432,235 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 424,836 | 445,051 | 95.458% |
-| EU retail | 426,140 | 449,309 | 94.843% |
-| September 24 | 419,612 | 439,915 | 95.385% |
+| US retail | 427,057 | 445,051 | 95.957% |
+| EU retail | 428,403 | 449,309 | 95.347% |
+| September 24 | 421,833 | 439,915 | 95.890% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,17 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 3,764 / 3,764 / 3,772 bytes, and total
-code/link alignment is 1,186 / 1,189 / 1,204 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,222 / 1,225 / 1,240 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+Floating formatting (`ftos`), `memmove`, runtime initialization (`inirt386`),
+and the executable part of `util_lib` add 2,257 / 2,299 / 2,257 assembled bytes.
+They contain 2,221 / 2,263 / 2,221 instruction bytes, 36 alignment bytes and
+44 checked LE records per release. Explicit operand-size and DS prefixes retain
+redundant original encodings without changing byte-string or register semantics.
+The EU source documents `IF_DLOG10` as a GNU-safe alias for Watcom intrinsic
+`IF@DLOG10`, preserving its original call address. The four-byte data prefix of
+`util_lib` remains outside this registration and still depends on the reference.
 
 Nine further runtime units now assemble symbolically: `cmain386`, `initargv`,
 `cvt`, `nan_inf`, `floor`, `setefg`, `chk8087`, `tell`, and `cnvs2d`. Their
