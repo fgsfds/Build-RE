@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 451,373 | 455,631 | 446,237 |
+| Symbolic source and generated tables | 460,077 | 464,335 | 454,941 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -46,6 +46,21 @@ and byte identity against the verified debug trailer. This removes the opaque
 demand-data dependency, but other debug fields still come from the reference.
 These are metadata bytes, so instruction-restoration percentages do not increase.
 See [demand format and provenance](WATCOM-DEMAND.md).
+
+Two additional object-3 tables now generate from formulas: `_MySinTable`
+(8,192 bytes) and `_crc16tab` (512 bytes). The sine rule is
+`trunc(65536 * sin(2*pi*i/2048))` for 2,048 signed 16.16 samples; this is an
+inferred exact rule, not a claim about the historical generation program.
+The reflected CRC table uses polynomial `0xa001` over eight bits per entry.
+NASM generates the CRC words directly; Python generates a temporary typed sine
+include. Both match all three independently pinned table hashes. Neither needs
+an original executable, stored array or post-assembly patch.
+
+Object-3 coverage includes the previously generated AngTable exactly once and
+uses stored initialized bytes as its denominator. The separate virtual size
+still bounds the object; unstored BSS is not credited as source-built data.
+Other-object spans additionally validate `other_object_stored_sizes` against
+the real page payload and cannot write beyond the declared stored extent.
 
 LE object 2 now assembles completely from `src/bimo_real.asm`: 2,240 bytes
 shared by all three releases. Its 51 reachable 16-bit instructions occupy 140

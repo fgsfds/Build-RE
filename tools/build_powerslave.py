@@ -10,6 +10,7 @@ import tempfile
 import zlib
 
 from angle_table import nasm_source
+from fixed_tables import sine_nasm_source
 from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le import encode_loader, read_image
@@ -56,6 +57,9 @@ def assemble(nasm, scratch, filename, **bindings):
     if filename == "angle_table.asm":
         # Generate from the quantization rule; never read a reference image.
         (scratch / "angle_table.generated.inc").write_text(nasm_source(), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "fixed_sine_table.asm":
+        (scratch / "fixed_sine.generated.inc").write_text(sine_nasm_source(), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     defines = [f"-D{name}={value}" for name, value in bindings.items()]
     subprocess.run([nasm, "-f", "bin", *includes, *defines, "-o", str(dest), filename],

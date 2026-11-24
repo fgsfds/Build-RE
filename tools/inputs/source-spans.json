@@ -28160,7 +28160,8 @@
       "angle.asm": "trigdat.s"
     },
     "other_object_sizes": {
-      "2": 2240
+      "2": 2240,
+      "3": 2597600
     },
     "extra_object_sources": [
       {
@@ -28178,8 +28179,48 @@
             "kind": "realmode_serial_storage"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "fixed_sine_table.asm",
+        "offset": 29724,
+        "size": 8192,
+        "sha256": "84dfe6902e4c8947b75f4ff0a54d82fced478dd9682255eaa973a88cbf76cf3c",
+        "bindings": {
+          "CODE_ORG": 29724
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8192,
+            "kind": "fixed_sine_table"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crc16_table.asm",
+        "offset": 48216,
+        "size": 512,
+        "sha256": "961656eaf43bdf70937151a003627324be86c28ca32285f58edd5f5c73c51b79",
+        "bindings": {
+          "CODE_ORG": 48216
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "crc16_lookup"
+          }
+        ]
       }
-    ]
+    ],
+    "other_object_stored_sizes": {
+      "2": 2240,
+      "3": 53423
+    }
   },
   "exhumed-eu-retail": {
     "random.asm": [
@@ -56545,7 +56586,8 @@
       "angle.asm": "trigdat.s"
     },
     "other_object_sizes": {
-      "2": 2240
+      "2": 2240,
+      "3": 2597568
     },
     "extra_object_sources": [
       {
@@ -56563,8 +56605,48 @@
             "kind": "realmode_serial_storage"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "fixed_sine_table.asm",
+        "offset": 29524,
+        "size": 8192,
+        "sha256": "84dfe6902e4c8947b75f4ff0a54d82fced478dd9682255eaa973a88cbf76cf3c",
+        "bindings": {
+          "CODE_ORG": 29524
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8192,
+            "kind": "fixed_sine_table"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crc16_table.asm",
+        "offset": 47776,
+        "size": 512,
+        "sha256": "961656eaf43bdf70937151a003627324be86c28ca32285f58edd5f5c73c51b79",
+        "bindings": {
+          "CODE_ORG": 47776
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "crc16_lookup"
+          }
+        ]
       }
-    ]
+    ],
+    "other_object_stored_sizes": {
+      "2": 2240,
+      "3": 53379
+    }
   },
   "powerslave-1996-09-24-modified": {
     "random.asm": [
@@ -84368,7 +84450,8 @@
       "angle.asm": "trigdat.s"
     },
     "other_object_sizes": {
-      "2": 2240
+      "2": 2240,
+      "3": 2558784
     },
     "extra_object_sources": [
       {
@@ -84386,7 +84469,47 @@
             "kind": "realmode_serial_storage"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "fixed_sine_table.asm",
+        "offset": 30240,
+        "size": 8192,
+        "sha256": "84dfe6902e4c8947b75f4ff0a54d82fced478dd9682255eaa973a88cbf76cf3c",
+        "bindings": {
+          "CODE_ORG": 30240
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 8192,
+            "kind": "fixed_sine_table"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "crc16_table.asm",
+        "offset": 48708,
+        "size": 512,
+        "sha256": "961656eaf43bdf70937151a003627324be86c28ca32285f58edd5f5c73c51b79",
+        "bindings": {
+          "CODE_ORG": 48708
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 512,
+            "kind": "crc16_lookup"
+          }
+        ]
       }
-    ]
+    ],
+    "other_object_stored_sizes": {
+      "2": 2240,
+      "3": 53915
+    }
   }
 }

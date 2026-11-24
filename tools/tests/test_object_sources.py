@@ -45,8 +45,18 @@ class ObjectSources(unittest.TestCase):
         candidate["extra_object_sources"].append(dict(self.span, offset=140, size=1))
         with self.assertRaisesRegex(ValueError, "Overlapping"):
             object_source_spans(candidate)
-        candidate = dict(other_object_sizes={"3": 100}, **{"angle_table.asm": [20, 10, "hash"]},
+        candidate = dict(other_object_sizes={"3": 100}, bindings=dict(ANG_TABLE=20),
+                         **{"angle_table.asm": [20000, 10, "hash"]},
                          extra_object_sources=[dict(self.span, object=3, offset=25, size=10)])
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            object_source_spans(candidate)
+
+    def test_legacy_angle_physical_offset_is_not_object_relative(self):
+        candidate = dict(other_object_sizes={"3": 100}, bindings=dict(ANG_TABLE=20),
+                         **{"angle_table.asm": [20000, 10, "hash"]},
+                         extra_object_sources=[dict(self.span, object=3, offset=40, size=10)])
+        object_source_spans(candidate)
+        candidate["extra_object_sources"][0]["offset"] = 25
         with self.assertRaisesRegex(ValueError, "Overlapping"):
             object_source_spans(candidate)
 
@@ -85,3 +95,39 @@ class ObjectSources(unittest.TestCase):
         self.assertEqual(other["instruction_source_bytes"], 140)
         self.assertEqual(other["data_and_alignment_bytes"], 2100)
         self.assertEqual(other["source_percent"], 100)
+
+    def test_stored_extent_is_checked_separately_from_virtual_bss(self):
+        span = dict(self.span, object=3, offset=20, size=4)
+        registration = dict(other_object_sizes={"3": 1000}, other_object_stored_sizes={"3": 24}, bindings=dict(ANG_TABLE=0),
+                            extra_object_sources=[span], **{"angle_table.asm": [0, 8, "hash"]})
+        object_source_spans(registration)
+        image = SimpleNamespace(objects=[(100,), (2240,), (1000,)], payload=bytes(8192 + 24),
+                                object_offset=lambda obj: {2: 4096, 3: 8192}[obj])
+        self.assertEqual(physical_object_span(span, registration, image)["offset"], 8212)
+        image.payload += b"\0"
+        with self.assertRaisesRegex(ValueError, "Stored LE object size"):
+            physical_object_span(span, registration, image)
+        registration["other_object_stored_sizes"]["3"] = 23
+        with self.assertRaisesRegex(ValueError, "outside its LE object"):
+            object_source_spans(registration)
+
+    def test_angle_table_is_counted_once_against_stored_data_not_bss(self):
+        span = dict(self.span, object=3, offset=20, size=4,
+                    data_ranges=[dict(offset=0, size=4, kind="alignment")])
+        registration = dict(other_object_sizes={"3": 1000}, other_object_stored_sizes={"3": 24}, bindings=dict(ANG_TABLE=0),
+                            extra_object_sources=[span], **{
+            "random.asm": [0, 10, "hash"], "angle.asm": [10, 10, "hash"],
+            "engine_math.asm": [20, 10, "hash"], "angle_table.asm": [0, 8, "hash"],
+            "code_object_size": 100,
+        })
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "source-spans.json").write_text(json.dumps({"fixture": registration}))
+            with patch.object(restoration_coverage, "INPUTS", path), patch.object(
+                    restoration_coverage, "TARGETS", [("fixture",)]):
+                result = restoration_coverage.coverage()["fixture"]
+        other = result["other_object_sources"]["3"]
+        self.assertEqual(other["source_bytes"], 12)
+        self.assertEqual(other["data_and_alignment_bytes"], 12)
+        self.assertEqual(other["source_percent"], 50)
+        self.assertEqual(result["instruction_source_bytes"], 30)

@@ -3,6 +3,7 @@ from hashlib import sha256
 from struct import pack
 
 from le import target_operand
+from fixed_tables import packed_fixed_sine, packed_crc16
 from midi_pitch import packed_table
 from map_menu_data import packed_records
 from emu387_data import layout_bytes
@@ -61,6 +62,8 @@ def module_data_ranges(span, code=None):
             site = relocation[0]
             width = 2 if relocation[1] == 2 else 4
             if site < end and site + width > start:
+                if kind in ("fixed_sine_table", "crc16_lookup"):
+                    raise ValueError("Relocation operand intersects generated lookup data")
                 if kind == "realmode_serial_storage":
                     raise ValueError("Relocation operand intersects serial storage")
                 if kind in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"):
@@ -98,6 +101,10 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind in ("fixed_sine_table", "crc16_lookup"):
+            expected = packed_fixed_sine() if kind == "fixed_sine_table" else packed_crc16()
+            if size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Lookup data differs from its generated formula")
         elif kind == "realmode_serial_storage":
             capacity = 1024
             receive_head = 140 + 18

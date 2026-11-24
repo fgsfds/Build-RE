@@ -34,11 +34,16 @@ def coverage():
             rows = [row for row in other_spans if row["object"] == obj]
             source_bytes = sum(row["size"] for row in rows)
             data_bytes = sum(data["size"] for row in rows for data in module_data_ranges(row))
+            if obj == 3:
+                # Legacy AngTable is already source-built in this object.
+                source_bytes += spans["angle_table.asm"][1]
+                data_bytes += spans["angle_table.asm"][1]
             size = spans["other_object_sizes"][str(obj)]
-            objects[str(obj)] = dict(object_bytes=size, source_bytes=source_bytes,
+            stored = spans.get("other_object_stored_sizes", {}).get(str(obj), size)
+            objects[str(obj)] = dict(object_bytes=size, stored_bytes=stored, source_bytes=source_bytes,
                                     instruction_source_bytes=source_bytes - data_bytes,
                                     data_and_alignment_bytes=data_bytes,
-                                    source_percent=100 * source_bytes / size)
+                                    source_percent=100 * source_bytes / stored)
         result[release] = dict(instruction_source_bytes=restored, code_object_bytes=total,
                                instruction_percent=100 * restored / total,
                                generated_table_bytes=spans["angle_table.asm"][1],
