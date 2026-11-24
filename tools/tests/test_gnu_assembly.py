@@ -10,6 +10,24 @@ from gnu_assembly import assemble_gnu, module_bounds
 
 
 class GnuAssembly(unittest.TestCase):
+    def test_word_flags_and_memory_segment_store_prefix(self):
+        source = """.intel_syntax noprefix
+.code32
+.text
+.globl ps_module_start, ps_module_end
+ps_module_start:
+    pushfw
+    popfw
+    data16 mov word ptr [ebp - 2], ds
+ps_module_end:
+"""
+        with TemporaryDirectory(prefix="ps-word-abi-", dir=Path.cwd()) as directory:
+            scratch = Path(directory)
+            path = scratch / "fixture.s"
+            path.write_text(source, encoding="ascii")
+            code = assemble_gnu(path, scratch, dict(CODE_ORG=0x123))
+        self.assertEqual(code, bytes.fromhex("669c669d668c5dfe"))
+
     def test_symbolic_moves_and_external_call_at_unaligned_origins(self):
         source = """.intel_syntax noprefix
 .code32

@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 413,175 | 414,527 | 408,151 |
+| Symbolic source and generated tables | 416,047 | 417,399 | 411,023 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -39,9 +39,9 @@ data, library relinking, loader/debug serialization, and padding are excluded.
 
 | Release | Symbolic instruction bytes | Code object bytes | Coverage |
 | --- | ---: | ---: | ---: |
-| US retail | 404,801 | 445,051 | 90.956% |
-| EU retail | 406,148 | 449,309 | 90.394% |
-| September 24 | 399,744 | 439,915 | 90.868% |
+| US retail | 407,664 | 445,051 | 91.599% |
+| EU retail | 409,011 | 449,309 | 91.031% |
+| September 24 | 402,607 | 439,915 | 91.519% |
 
 The full Build Engine span is restored in `src/engine.s`, `engine_eu.s`, and
 `engine_early.s`: 105,565 assembled bytes per release. It contains 48 bytes of
@@ -60,8 +60,24 @@ instruction coverage is 105,244 bytes per release, rather than counting the
 existing math routines again.
 
 Total embedded dispatch data is now 2,612 / 2,612 / 2,628 bytes, and total
-code/link alignment is 1,154 / 1,159 / 1,171 bytes for US / EU / September. Both remain excluded
+code/link alignment is 1,163 / 1,168 / 1,180 bytes for US / EU / September. Both remain excluded
 from instruction coverage.
+
+The complete `aila.asm` module is restored in shared `src/aila.s`, adding
+2,551 instruction bytes and 89 checked LE records per release. The USE16 ISR
+installer patches six named instruction fields, including a continuation offset derived
+from local labels. The constructed interrupt frame returns through the restored
+11-byte thunk epilogue, which switches back to the saved stack and restores the
+caller. Explicit symbolic operand-size prefixes preserve the original far return
+and segment-selector operations. The following module's eight data bytes remain
+outside this registration; they are not decoded or counted as instructions.
+
+The joystick port reader and DOS interrupt network wrappers now assemble from
+shared `src/joystick.s` and `src/netasm.s`. Their 321 bytes per release include
+312 instruction bytes and nine bytes of inert alignment, with six checked LE
+records. Explicit `pushfw`/`popfw` preserve the 16-bit saved flags, while inline
+`data16` retains the original operand-size prefix on segment-register memory
+stores. A source-only assembler regression checks both encoding requirements.
 
 The executable portion of `ailssa.asm` is now restored in shared `src/ailssa.s`:
 7,160 bytes in every release, including 7,158 instruction bytes and two bytes of
