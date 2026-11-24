@@ -21,7 +21,7 @@ class FixtureDebug:
 
 
 class BuildSources(unittest.TestCase):
-    def run_rebuild(self, empty_source=None, generated_demand=b""):
+    def run_rebuild(self, empty_source=None, generated_debug=b""):
         sizes = {"random.asm": 370, "angle.asm": 383, "engine_math.asm": 270, "angle_table.asm": 4096}
         registration = {source: [offset, sizes[source], "hash"] for source, offset in
                         (("random.asm", 0), ("angle.asm", 400), ("engine_math.asm", 800), ("angle_table.asm", 1500))}
@@ -38,9 +38,8 @@ class BuildSources(unittest.TestCase):
             path = Path(directory)
             (path / "source-spans.json").write_text(json.dumps({"fixture": registration}))
             with patch.object(builder, "INPUTS", path), patch.object(builder, "read_image", return_value=image), \
-                 patch.object(builder, "read_debug", return_value=debug), patch.object(builder, "assemble", side_effect=assemble), \
-                 patch.object(builder, "restored_demand", return_value=generated_demand), \
-                 patch.object(builder, "encode_loader", return_value=b""), patch.object(builder, "encode_debug", return_value=b""):
+                 patch.object(builder, "restored_debug", return_value=debug), patch.object(builder, "assemble", side_effect=assemble), \
+                 patch.object(builder, "encode_loader", return_value=b""), patch.object(builder, "encode_debug", return_value=generated_debug):
                 return builder.rebuild(b"reference", b"", "assembler", path, 0, 0, "fixture", None)
 
     def test_valid_fixture_builds_all_spans(self):
@@ -53,9 +52,9 @@ class BuildSources(unittest.TestCase):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "generated 0"):
                 self.run_rebuild(empty_source=source)
 
-    def test_generated_demand_mismatch_does_not_fall_back_to_reference(self):
-        with self.assertRaisesRegex(ValueError, "demand records differ"):
-            self.run_rebuild(generated_demand=b"different generated records")
+    def test_generated_debug_mismatch_does_not_fall_back_to_reference(self):
+        with self.assertRaisesRegex(ValueError, "debug trailer differs"):
+            self.run_rebuild(generated_debug=b"different generated debug trailer")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
 | LE loader re-encoded using reference layout and relocation order | 175,024 | 176,048 | 172,464 |
-| Watcom debug trailer re-encoded; 48,342 demand bytes generated, other fields reference-assisted | 129,127 | 130,426 | 128,334 |
+| Watcom debug trailer generated completely from typed catalogs | 129,127 | 130,426 | 128,334 |
 
 The source spans cover the six DOS game random routines, `GetMyAngle`,
 the 2,048-word `AngTable`, and the Build Engine routines `ksqrt`,
@@ -42,8 +42,8 @@ hash without historical images. A regression test copies only the serializer
 and catalog to an isolated directory and reproduces all three pins there.
 
 Full rebuilds also check module names, demand descriptors, line-range ownership,
-and byte identity against the verified debug trailer. This removes the opaque
-demand-data dependency, but other debug fields still come from the reference.
+and byte identity against the verified debug trailer. The demand-data dependency
+is removed, and the remaining fields now come from a separate typed catalog.
 These are metadata bytes, so instruction-restoration percentages do not increase.
 See [demand format and provenance](WATCOM-DEMAND.md).
 
@@ -92,6 +92,20 @@ Assembly, hashes, data fields and source fixups are checked without references;
 full builds additionally check physical placement, object sizes and the actual
 LE descriptors. Coverage reports object 2 separately as 100% source-built, with
 140 instruction bytes. These bytes do not change the primary object's denominator.
+
+The entire Watcom debug trailer now generates without an original executable.
+`tools/inputs/debug-metadata.json` names languages, module paths, global symbols,
+address-range owners, static/code/data attributes and NonSect flags. The existing
+demand catalog supplies typed local/type/line records. `tools/watcom_metadata.py`
+derives language offsets, module indices, demand links, record counts and header
+positions, then checks independent full-trailer sizes and SHA-256 hashes.
+
+The executable builder uses these generated symbols for assembly bindings and
+compares the generated trailer with the reference only as a verification oracle;
+it no longer parses original debug metadata to build the output. Isolated tests
+copy only the serializers and two catalogs and forbid the reference parser while
+reproducing all three complete trailer hashes. This restores metadata and does
+not increase instruction coverage. See [full debug layout](WATCOM-DEBUG.md).
 
 ## Instruction restoration progress
 

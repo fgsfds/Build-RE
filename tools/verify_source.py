@@ -6,7 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
-from watcom_demand import restored_demand
+from watcom_metadata import restored_debug
+from watcom_debug import encode_debug
 from object_sources import object_source_spans
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 
@@ -53,8 +54,8 @@ def main():
                     raise ValueError(f"{release}/{span['source']} failed verification")
                 verify_module_relocations(code, span)
                 total += len(code)
-            demand = restored_demand(release)
-            print(f"{release}: verified {total:,} assembled bytes and {len(demand):,} typed debug-demand bytes")
+            trailer = encode_debug(restored_debug(release))
+            print(f"{release}: verified {total:,} assembled bytes and {len(trailer):,} generated debug bytes")
 
 
 if __name__ == "__main__":

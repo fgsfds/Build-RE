@@ -1,6 +1,5 @@
 """Build and verify PowerSlave / Exhumed using three pinned reference images."""
 import argparse
-from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -18,8 +17,8 @@ from le import encode_loader, read_image
 from runtime import link_clib, read_clib
 from object_sources import object_source_spans, physical_object_span
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
-from watcom_debug import encode_debug, read_debug
-from watcom_demand import restored_demand
+from watcom_debug import encode_debug
+from watcom_metadata import restored_debug
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -89,11 +88,9 @@ def verify(blob, size, crc, sha, name):
 
 def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, library):
     image = read_image(reference, stub)
-    debug = read_debug(image.debug)
-    demand = restored_demand(release, debug)
-    if demand != debug.demand_data:
-        raise ValueError("Generated Watcom demand records differ from reference")
-    debug = replace(debug, demand_data=demand)
+    debug = restored_debug(release)
+    if encode_debug(debug) != image.debug:
+        raise ValueError("Generated Watcom debug trailer differs from reference")
     payload = bytearray(image.payload)
     registrations = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
     covered = covered_source_spans(registrations[release])
