@@ -50398,6 +50398,25 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "source": "retained_key_state.s",
+        "object": 3,
+        "offset": 44596,
+        "size": 24,
+        "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+        "bindings": {
+          "CODE_ORG": 44596
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "retained_key_state_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -102063,6 +102082,25 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "source": "retained_key_state.s",
+        "object": 3,
+        "offset": 44164,
+        "size": 24,
+        "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+        "bindings": {
+          "CODE_ORG": 44164
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "retained_key_state_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -152873,6 +152911,25 @@
             "offset": 0,
             "size": 25,
             "kind": "mono_open_banner_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "retained_key_state.s",
+        "object": 3,
+        "offset": 45100,
+        "size": 24,
+        "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+        "bindings": {
+          "CODE_ORG": 45100
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "retained_key_state_fields",
             "release": "powerslave-1996-09-24-modified"
           }
         ]
