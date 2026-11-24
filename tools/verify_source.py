@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
 from watcom_demand import restored_demand
+from object_sources import object_source_spans
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 
 
@@ -45,6 +46,12 @@ def main():
                     raise ValueError(f"{release}/{span['source']} failed verification")
                 verify_module_relocations(code, span)
                 verify_covered_subspans(spans, span, code)
+                total += len(code)
+            for span in object_source_spans(spans):
+                code = assemble(nasm, scratch, span["source"], **span["bindings"])
+                if (len(code), sha256(code).hexdigest()) != (span["size"], span["sha256"]):
+                    raise ValueError(f"{release}/{span['source']} failed verification")
+                verify_module_relocations(code, span)
                 total += len(code)
             demand = restored_demand(release)
             print(f"{release}: verified {total:,} assembled bytes and {len(demand):,} typed debug-demand bytes")

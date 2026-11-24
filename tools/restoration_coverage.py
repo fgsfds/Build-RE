@@ -2,6 +2,7 @@
 import json
 
 from build_powerslave import INPUTS, TARGETS
+from object_sources import object_source_spans
 from source_modules import BASE_INSTRUCTION_SOURCES, covered_source_spans, module_data_ranges
 
 
@@ -27,6 +28,17 @@ def coverage():
         prefixes = sum(row["size"] for row in data_ranges if row["kind"] in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"))
         restored = sum(size for _, size in code_spans) - dispatch - alignment - pitch - cases - emulator - radix - maps - powers - startup - debugger - prefixes
         total = spans["code_object_size"]
+        other_spans = object_source_spans(spans)
+        objects = {}
+        for obj in sorted({row["object"] for row in other_spans}):
+            rows = [row for row in other_spans if row["object"] == obj]
+            source_bytes = sum(row["size"] for row in rows)
+            data_bytes = sum(data["size"] for row in rows for data in module_data_ranges(row))
+            size = spans["other_object_sizes"][str(obj)]
+            objects[str(obj)] = dict(object_bytes=size, source_bytes=source_bytes,
+                                    instruction_source_bytes=source_bytes - data_bytes,
+                                    data_and_alignment_bytes=data_bytes,
+                                    source_percent=100 * source_bytes / size)
         result[release] = dict(instruction_source_bytes=restored, code_object_bytes=total,
                                instruction_percent=100 * restored / total,
                                generated_table_bytes=spans["angle_table.asm"][1],
@@ -41,6 +53,7 @@ def coverage():
                                debugger_signature_bytes=debugger,
                                named_static_field_bytes=prefixes,
                                code_alignment_bytes=alignment,
+                               other_object_sources=objects,
                                self_contained_executable=False)
     return result
 

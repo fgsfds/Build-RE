@@ -61,6 +61,8 @@ def module_data_ranges(span, code=None):
             site = relocation[0]
             width = 2 if relocation[1] == 2 else 4
             if site < end and site + width > start:
+                if kind == "realmode_serial_storage":
+                    raise ValueError("Relocation operand intersects serial storage")
                 if kind in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"):
                     raise ValueError("Relocation operand intersects named static fields")
                 if kind == "debugger_signature":
@@ -96,6 +98,18 @@ def module_data_ranges(span, code=None):
                     value = int.from_bytes(code[site:site + 4], "little")
                     if (site in relocation_sites) != bool(value):
                         raise ValueError("Nullable dispatch needs relocated targets or null slots")
+        elif kind == "realmode_serial_storage":
+            capacity = 1024
+            receive_head = 140 + 18
+            receive_buffer = receive_head + 2 + 2 + 1
+            transmit_head = receive_buffer + capacity + 4
+            transmit_buffer = transmit_head + 2 + 2 + 1
+            exports = transmit_buffer + capacity + 4
+            expected = bytes(exports - 140) + pack("<8H", receive_head,
+                receive_head + 2, receive_head + 4, receive_buffer,
+                transmit_head, transmit_head + 2, transmit_head + 4, transmit_buffer)
+            if start != 140 or size != len(expected) or (code is not None and code[start:end] != expected):
+                raise ValueError("Serial storage differs from named ring buffers and offset exports")
         elif kind in ("command_line_prefixes", "dll_lx_signature_defaults", "title_skull_deadlines"):
             if kind == "command_line_prefixes":
                 expected = "\\-/".encode("ascii")

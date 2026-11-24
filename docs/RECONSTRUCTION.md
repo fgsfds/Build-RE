@@ -4,7 +4,7 @@
 
 | Rebuilt bytes | US retail | EU retail | September 24 |
 | --- | ---: | ---: | ---: |
-| Symbolic source and generated tables | 449,133 | 453,391 | 443,997 |
+| Symbolic source and generated tables | 451,373 | 455,631 | 446,237 |
 | Optional Watcom 10.0a matches (may overlap symbolic source) | 22,377 | 4,299 | 22,439 |
 | LE object page padding | 3,269 | 3,107 | 4,309 |
 | Shared Fate DOS stub | 10,832 | 10,832 | 10,832 |
@@ -46,6 +46,21 @@ and byte identity against the verified debug trailer. This removes the opaque
 demand-data dependency, but other debug fields still come from the reference.
 These are metadata bytes, so instruction-restoration percentages do not increase.
 See [demand format and provenance](WATCOM-DEMAND.md).
+
+LE object 2 now assembles completely from `src/bimo_real.asm`: 2,240 bytes
+shared by all three releases. Its 51 reachable 16-bit instructions occupy 140
+bytes; the other 2,100 bytes contain zero-initialized ring storage, reserved
+zeros and eight 16-bit offset exports. Each ring has 1,024 operational bytes.
+The historical declarations of the separate 18/4/4 reserved-zero regions are
+unknown; the source preserves their observed layout without assigning behavior.
+The port patch site is a symbolic alias inside the MOV BX immediate. There are
+no source LE fixups, and nine incoming Open_Serial references per release.
+
+`extra_object_sources` stores object-relative spans and explicit object sizes.
+Assembly, hashes, data fields and source fixups are checked without references;
+full builds additionally check physical placement, object sizes and the actual
+LE descriptors. Coverage reports object 2 separately as 100% source-built, with
+140 instruction bytes. These bytes do not change the primary object's denominator.
 
 ## Instruction restoration progress
 

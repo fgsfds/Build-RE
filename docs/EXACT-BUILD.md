@@ -19,8 +19,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 449,133 unique production bytes for US retail, 453,391 for EU
-retail, and 443,997 for
+This assembles 451,373 unique production bytes for US retail, 455,631 for EU
+retail, and 446,237 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
@@ -48,6 +48,13 @@ Additional complete modules are registered in `extra_sources` in the source
 manifest. The source check validates their sizes, hashes and relocation
 operands without historical executables. Full rebuilds additionally compare
 their pinned LE relocation descriptors against the verified reference.
+`extra_object_sources` describes spans in LE objects 2 and 3 using an explicit
+`object` number, object-relative offsets and `other_object_sizes` bounds. The
+source check rejects overlaps, including overlap with the angle table. The full
+builder maps these offsets through the LE page map and verifies object sizes.
+Object 2 is fully restored in `bimo_real.asm`; its ring-buffer storage and offset
+exports are validated as `realmode_serial_storage` and excluded from instruction
+credit. Other-object coverage is reported separately from the primary code object.
 New descriptors store `[relative_operand_site, kind, flags, target_object,
 target_offset, record_page]`. Cross-page operands retain both page records;
 older five-field descriptors remain accepted for existing callers.

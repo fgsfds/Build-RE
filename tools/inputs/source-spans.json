@@ -28158,7 +28158,28 @@
     "covered_sources": {
       "engine_math.asm": "engine.s",
       "angle.asm": "trigdat.s"
-    }
+    },
+    "other_object_sizes": {
+      "2": 2240
+    },
+    "extra_object_sources": [
+      {
+        "object": 2,
+        "source": "bimo_real.asm",
+        "offset": 0,
+        "size": 2240,
+        "sha256": "801c5a27edf15da4219dbd03f7c6bbe2300db1706e2b04aba70762d7c884ad08",
+        "bindings": {},
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 140,
+            "size": 2100,
+            "kind": "realmode_serial_storage"
+          }
+        ]
+      }
+    ]
   },
   "exhumed-eu-retail": {
     "random.asm": [
@@ -56522,7 +56543,28 @@
     "covered_sources": {
       "engine_math.asm": "engine_eu.s",
       "angle.asm": "trigdat.s"
-    }
+    },
+    "other_object_sizes": {
+      "2": 2240
+    },
+    "extra_object_sources": [
+      {
+        "object": 2,
+        "source": "bimo_real.asm",
+        "offset": 0,
+        "size": 2240,
+        "sha256": "801c5a27edf15da4219dbd03f7c6bbe2300db1706e2b04aba70762d7c884ad08",
+        "bindings": {},
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 140,
+            "size": 2100,
+            "kind": "realmode_serial_storage"
+          }
+        ]
+      }
+    ]
   },
   "powerslave-1996-09-24-modified": {
     "random.asm": [
@@ -84324,6 +84366,27 @@
     "covered_sources": {
       "engine_math.asm": "engine_early.s",
       "angle.asm": "trigdat.s"
-    }
+    },
+    "other_object_sizes": {
+      "2": 2240
+    },
+    "extra_object_sources": [
+      {
+        "object": 2,
+        "source": "bimo_real.asm",
+        "offset": 0,
+        "size": 2240,
+        "sha256": "801c5a27edf15da4219dbd03f7c6bbe2300db1706e2b04aba70762d7c884ad08",
+        "bindings": {},
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 140,
+            "size": 2100,
+            "kind": "realmode_serial_storage"
+          }
+        ]
+      }
+    ]
   }
 }

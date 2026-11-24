@@ -14,6 +14,7 @@ from gnu_assembly import assemble_gnu
 from legacy_nasm import select_legacy_nasm
 from le import encode_loader, read_image
 from runtime import link_clib, read_clib
+from object_sources import object_source_spans, physical_object_span
 from source_modules import covered_source_spans, verify_covered_subspans, verify_module_relocations
 from watcom_debug import encode_debug, read_debug
 from watcom_demand import restored_demand
@@ -121,6 +122,15 @@ def rebuild(reference, stub, nasm, scratch, seed, shared_return, release, librar
         verify_module_relocations(generated, span, image)
         verify_covered_subspans(registrations[release], span, generated)
         replace_span(payload, span["source"], span["offset"], span["size"], generated)
+        extra_source_bytes += len(generated)
+
+    for span in object_source_spans(registrations[release]):
+        generated = assemble(nasm, scratch, span["source"], **span["bindings"])
+        if (len(generated), hashlib.sha256(generated).hexdigest()) != (span["size"], span["sha256"]):
+            raise ValueError(f"{release}/{span['source']} failed pinned source verification")
+        physical = physical_object_span(span, registrations[release], image)
+        verify_module_relocations(generated, physical, image)
+        replace_span(payload, span["source"], physical["offset"], span["size"], generated)
         extra_source_bytes += len(generated)
 
     padding = 0
