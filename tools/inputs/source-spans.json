@@ -40199,6 +40199,105 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "timezone_runtime_data.s",
+        "offset": 53044,
+        "size": 154,
+        "sha256": "8d2ea1b3ce280075e997b5ed7e0e395400818a1b13b647a2e6ae88366c3886ee",
+        "bindings": {
+          "CODE_ORG": 53044,
+          "TZ_END_HOUR": 2,
+          "TZ_HAS_FLAG": 0
+        },
+        "relocations": [
+          [
+            146,
+            7,
+            0,
+            3,
+            53128,
+            12
+          ],
+          [
+            150,
+            7,
+            0,
+            3,
+            53159,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 154,
+            "kind": "timezone_runtime_fields",
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 44383,
+        "size": 38,
+        "sha256": "67f6bb8ff7769a9c32f9451f368dea15d20b9151879db42ffd459483d351c1cb",
+        "bindings": {
+          "CODE_ORG": 44383,
+          "CINEMA_SCENE_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "cinema_scene_fields",
+            "release": "powerslave-us-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 44423,
+        "size": 42,
+        "sha256": "e82ba651cfcf0e9e89a9b1eac1d7fa004d37451e8a779390c91b233af4d2c3a3",
+        "bindings": {
+          "CODE_ORG": 44423,
+          "CINEMA_SCENE_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "cinema_scene_fields",
+            "release": "powerslave-us-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "status_item_offsets.s",
+        "offset": 44790,
+        "size": 14,
+        "sha256": "9eccc2e187c9f0f1fd0cf79ffc0e1fd5288a2a47fd99eaf9ae3a677ba5df3683",
+        "bindings": {
+          "CODE_ORG": 44790
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 14,
+            "kind": "status_item_sequence_offsets",
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -81168,6 +81267,105 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "timezone_runtime_data.s",
+        "offset": 52604,
+        "size": 158,
+        "sha256": "4283fed755b72f69be7ee076f6ffbfa2fe674b9a13dea2033457cd2ace83642d",
+        "bindings": {
+          "CODE_ORG": 52604,
+          "TZ_END_HOUR": 1,
+          "TZ_HAS_FLAG": 1
+        },
+        "relocations": [
+          [
+            146,
+            7,
+            0,
+            3,
+            52688,
+            12
+          ],
+          [
+            150,
+            7,
+            0,
+            3,
+            52719,
+            12
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 158,
+            "kind": "timezone_runtime_fields",
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 43951,
+        "size": 38,
+        "sha256": "67f6bb8ff7769a9c32f9451f368dea15d20b9151879db42ffd459483d351c1cb",
+        "bindings": {
+          "CODE_ORG": 43951,
+          "CINEMA_SCENE_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "cinema_scene_fields",
+            "release": "exhumed-eu-retail",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 43991,
+        "size": 42,
+        "sha256": "e82ba651cfcf0e9e89a9b1eac1d7fa004d37451e8a779390c91b233af4d2c3a3",
+        "bindings": {
+          "CODE_ORG": 43991,
+          "CINEMA_SCENE_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "cinema_scene_fields",
+            "release": "exhumed-eu-retail",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "status_item_offsets.s",
+        "offset": 44358,
+        "size": 14,
+        "sha256": "9eccc2e187c9f0f1fd0cf79ffc0e1fd5288a2a47fd99eaf9ae3a677ba5df3683",
+        "bindings": {
+          "CODE_ORG": 44358
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 14,
+            "kind": "status_item_sequence_offsets",
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -121113,6 +121311,105 @@
             "offset": 0,
             "size": 64,
             "kind": "cinema_palette_pointers",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "timezone_runtime_data.s",
+        "offset": 53536,
+        "size": 154,
+        "sha256": "8749b1f93cd9f61e0a6c7f591b91e94f29401d3537017796c94a3ebb1c91332b",
+        "bindings": {
+          "CODE_ORG": 53536,
+          "TZ_END_HOUR": 2,
+          "TZ_HAS_FLAG": 0
+        },
+        "relocations": [
+          [
+            146,
+            7,
+            0,
+            3,
+            53620,
+            13
+          ],
+          [
+            150,
+            7,
+            0,
+            3,
+            53651,
+            13
+          ]
+        ],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 154,
+            "kind": "timezone_runtime_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 44895,
+        "size": 38,
+        "sha256": "67f6bb8ff7769a9c32f9451f368dea15d20b9151879db42ffd459483d351c1cb",
+        "bindings": {
+          "CODE_ORG": 44895,
+          "CINEMA_SCENE_GROUP": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "cinema_scene_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "cinema_scene_data.s",
+        "offset": 44935,
+        "size": 42,
+        "sha256": "e82ba651cfcf0e9e89a9b1eac1d7fa004d37451e8a779390c91b233af4d2c3a3",
+        "bindings": {
+          "CODE_ORG": 44935,
+          "CINEMA_SCENE_GROUP": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 42,
+            "kind": "cinema_scene_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "status_item_offsets.s",
+        "offset": 45294,
+        "size": 14,
+        "sha256": "9eccc2e187c9f0f1fd0cf79ffc0e1fd5288a2a47fd99eaf9ae3a677ba5df3683",
+        "bindings": {
+          "CODE_ORG": 45294
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 14,
+            "kind": "status_item_sequence_offsets",
             "release": "powerslave-1996-09-24-modified"
           }
         ]

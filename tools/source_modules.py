@@ -27,6 +27,7 @@ from pcx_capture_data import verify_capture_data
 from setup_errno_data import verify_runtime_data
 from aila_data import verify_aila_fields
 from file_cinema_data import verify_storage
+from timezone_scene_data import verify_fields as verify_timezone_scene_fields
 
 BASE_INSTRUCTION_SOURCES = ("random.asm", "angle.asm", "engine_math.asm")
 
@@ -101,7 +102,10 @@ def module_data_ranges(span, code=None):
                      "aila_runtime_data.s": "aila_runtime_fields",
                      "gtl_prefix_data.s": "gtl_prefix_buffer",
                      "file_names_data.s": "file_name_slots",
-                     "cinema_palette_pointers.s": "cinema_palette_pointers"}.get(span.get("source"))
+                     "cinema_palette_pointers.s": "cinema_palette_pointers",
+                     "timezone_runtime_data.s": "timezone_runtime_fields",
+                     "cinema_scene_data.s": "cinema_scene_fields",
+                     "status_item_offsets.s": "status_item_sequence_offsets"}.get(span.get("source"))
     if required_kind and (not ranges or ranges[0].get("kind") != required_kind):
         raise ValueError("Named data source requires its typed data classification")
     end = 0
@@ -222,6 +226,8 @@ def module_data_ranges(span, code=None):
             verify_aila_fields(span, row, code)
         elif kind in ("gtl_prefix_buffer", "file_name_slots", "cinema_palette_pointers"):
             verify_storage(span, row, code)
+        elif kind in ("timezone_runtime_fields", "cinema_scene_fields", "status_item_sequence_offsets"):
+            verify_timezone_scene_fields(span, row, code)
         elif kind in ("setup_filename_buffer", "watcom_errno_data"):
             verify_runtime_data(span, row, code)
         elif kind in ("pcx_capture_header", "vga16_capture_palette"):
