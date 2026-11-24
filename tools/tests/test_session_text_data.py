@@ -19,7 +19,7 @@ from source_modules import module_data_ranges,verify_module_relocations
 
 class SessionTextData(unittest.TestCase):
     def spans(self):
-        totals=dict(zip(RELEASES,((5,35),(6,64),(8,204))))
+        totals=dict(zip(RELEASES,((7,42),(8,71),(14,332))))
         for release,registration in json.loads((INPUTS/'source-spans.json').read_text()).items():
             spans=[s for s in object_source_spans(registration) if s['source'] in SOURCE_KINDS]
             self.assertEqual((len(spans),sum(s['size'] for s in spans)),totals[release])
@@ -27,7 +27,7 @@ class SessionTextData(unittest.TestCase):
                 row=span['data_ranges'][0]
                 yield release,span,fields(release,row['kind'])[row.get('field',row.get('group',0))]
 
-    def test_all_19_original_spans_assemble_as_data_without_fixups(self):
+    def test_all_29_original_spans_assemble_as_data_without_fixups(self):
         with TemporaryDirectory() as directory:
             for release,span,model in self.spans():
                 body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
@@ -87,7 +87,7 @@ class SessionTextData(unittest.TestCase):
             root=Path(directory)
             for name in ('session_text_data.py','pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent/name,root/name)
-            script="import sys;sys.path.insert(0,'.');from session_text_data import *;assert [sum(len(f.body) for k in SOURCES for f in fields(r,k).values()) for r in RELEASES]==[35,64,204];print('independent session and text')"
+            script="import sys;sys.path.insert(0,'.');from session_text_data import *;assert [sum(len(f.body) for k in SOURCES for f in fields(r,k).values()) for r in RELEASES]==[42,71,332];print('independent session and text')"
             result=subprocess.run([sys.executable,'-B','-I','-c',script],cwd=root,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn('independent session and text',result.stdout)

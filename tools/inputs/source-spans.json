@@ -50064,6 +50064,48 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1278,
+        "size": 4,
+        "sha256": "ddf50895b4b4e1f2d8874fd73a7146deac78cd64ae337981901a26b9d38c1cf6",
+        "bindings": {
+          "CODE_ORG": 1278,
+          "PLAYER_STATUS_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "player_status_literal_fields",
+            "field": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1282,
+        "size": 3,
+        "sha256": "311231c9e51d649db52eb8f6adadb3b7fccf55262985df7ae1657dacdc42a331",
+        "bindings": {
+          "CODE_ORG": 1282,
+          "PLAYER_STATUS_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "player_status_literal_fields",
+            "field": 5,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -101374,6 +101416,48 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1286,
+        "size": 4,
+        "sha256": "ddf50895b4b4e1f2d8874fd73a7146deac78cd64ae337981901a26b9d38c1cf6",
+        "bindings": {
+          "CODE_ORG": 1286,
+          "PLAYER_STATUS_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "player_status_literal_fields",
+            "field": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1290,
+        "size": 3,
+        "sha256": "311231c9e51d649db52eb8f6adadb3b7fccf55262985df7ae1657dacdc42a331",
+        "bindings": {
+          "CODE_ORG": 1290,
+          "PLAYER_STATUS_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "player_status_literal_fields",
+            "field": 5,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -151648,6 +151732,132 @@
             "offset": 0,
             "size": 22,
             "kind": "status_camera_title_fields",
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1092,
+        "size": 32,
+        "sha256": "017e9a05de513f9b02f56b62d635316d7fa5464f7808e62fc3681aac4f794090",
+        "bindings": {
+          "CODE_ORG": 1092,
+          "PLAYER_STATUS_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "player_status_literal_fields",
+            "field": 0,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1124,
+        "size": 32,
+        "sha256": "4ee80a275c3877e9965e015027560b49f4222cc022c58d3889f3f116fdbfb31a",
+        "bindings": {
+          "CODE_ORG": 1124,
+          "PLAYER_STATUS_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "player_status_literal_fields",
+            "field": 1,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1156,
+        "size": 33,
+        "sha256": "d686d0e2992a3dacebd8dfd4b70dd33d3ee48bb0a42d3c9b3d5943c4f5c0e1f9",
+        "bindings": {
+          "CODE_ORG": 1156,
+          "PLAYER_STATUS_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "player_status_literal_fields",
+            "field": 2,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1311,
+        "size": 24,
+        "sha256": "24e579d411dc3d34cd8f3f1832559b972562130df50c5141630a3fa510154543",
+        "bindings": {
+          "CODE_ORG": 1311,
+          "PLAYER_STATUS_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 24,
+            "kind": "player_status_literal_fields",
+            "field": 3,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1189,
+        "size": 4,
+        "sha256": "ddf50895b4b4e1f2d8874fd73a7146deac78cd64ae337981901a26b9d38c1cf6",
+        "bindings": {
+          "CODE_ORG": 1189,
+          "PLAYER_STATUS_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "player_status_literal_fields",
+            "field": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "source": "player_status_literals.s",
+        "offset": 1193,
+        "size": 3,
+        "sha256": "311231c9e51d649db52eb8f6adadb3b7fccf55262985df7ae1657dacdc42a331",
+        "bindings": {
+          "CODE_ORG": 1193,
+          "PLAYER_STATUS_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "player_status_literal_fields",
+            "field": 5,
             "release": "powerslave-1996-09-24-modified"
           }
         ]
