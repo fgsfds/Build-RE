@@ -51539,6 +51539,26 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "source": "zone_record_alignment.s",
+        "object": 3,
+        "offset": 16145,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 16145
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -104345,6 +104365,26 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "source": "zone_record_alignment.s",
+        "object": 3,
+        "offset": 15653,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 15653
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -156288,6 +156328,26 @@
         "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
         "bindings": {
           "CODE_ORG": 19349
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "zone_record_alignment.s",
+        "object": 3,
+        "offset": 16701,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 16701
         },
         "relocations": [],
         "data_ranges": [

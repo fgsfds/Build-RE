@@ -83,13 +83,24 @@ def keyboard_record_alignment_spans(release):
     return result
 
 
+def zone_record_alignment_spans(release):
+    require(release in RELEASES,'Unknown zone record release')
+    origins = [origin for owner,origin,extent in ARCHIVED_CONST_LAYOUTS[release] if owner == 'zone.c' and extent == 1207]
+    require(len(origins) == 1,'Zone contribution identity differs')
+    start = origins[0]+737  # First LEDATA range ends here; next begins at740.
+    require((-start)%4 == 3,'Zone record geometry differs')
+    return ((start,3),)
+
+
 def verify_alignment(span,code=None):
     rows = span.get('data_ranges',[])
     require(len(rows) == 1,'Runtime alignment requires exactly one classified gap')
     row = rows[0]
     release = row.get('release')
     source = span.get('source')
-    if source == 'keyboard_record_alignment.s':
+    if source == 'zone_record_alignment.s':
+        allowed = set(zone_record_alignment_spans(release))
+    elif source == 'keyboard_record_alignment.s':
         allowed = set(keyboard_record_alignment_spans(release))
     elif source == 'archived_const_alignment.s':
         allowed = {(start,size) for _,start,size in archived_const_alignment_spans(release)}
