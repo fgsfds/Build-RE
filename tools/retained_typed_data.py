@@ -1,4 +1,4 @@
-"""Retained status tables and scalar initializers from explicit historical types."""
+"""Retained typed initializers and configuration-selected serial word cells."""
 from dataclasses import dataclass
 from hashlib import sha256
 from struct import pack
@@ -61,7 +61,9 @@ DECLARATIONS = (('_bTintPal', 'h', (1,)),
    81,
    86,
    83,
-   85)))
+   85)),
+ ('serial_com_port_1_io_base', 'h', (1016,)),
+ ('serial_com_port_3_io_base', 'h', (1000,)))
 ORIGINS = {'exhumed-eu-retail': (25736,
                        28546,
                        28560,
@@ -95,7 +97,9 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                        44264,
                        44280,
                        44296,
-                       44312),
+                       44312,
+                       44133,
+                       44137),
  'powerslave-1996-09-24-modified': (26492,
                                     29266,
                                     29280,
@@ -129,7 +133,9 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                                     45200,
                                     45216,
                                     45232,
-                                    45248),
+                                    45248,
+                                    45069,
+                                    45073),
  'powerslave-us-retail': (25936,
                           28746,
                           28760,
@@ -163,19 +169,21 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                           44696,
                           44712,
                           44728,
-                          44744)}
-PINS = {'exhumed-eu-retail': (34,
-                       166,
-                       'c4a39e38151963383484382ffcbaef79ed0e19c1f48da640f17947a68154df2b',
-                       '8a17f00789fb3fbc706040b50f11485db529a705d744d9955bae8e277e872050'),
- 'powerslave-1996-09-24-modified': (34,
-                                    166,
-                                    'c4a39e38151963383484382ffcbaef79ed0e19c1f48da640f17947a68154df2b',
-                                    '34be45169a135c6b8d42715e9fd07b421def99fcf6d19ced57f63a7a2d3d3a11'),
- 'powerslave-us-retail': (34,
-                          166,
-                          'c4a39e38151963383484382ffcbaef79ed0e19c1f48da640f17947a68154df2b',
-                          '8b05f695cac316379de859713f17a659d1978f13a7945505176fe9ee25dcee72')}
+                          44744,
+                          44565,
+                          44569)}
+PINS = {'exhumed-eu-retail': (36,
+                       170,
+                       'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
+                       'dab8448465a1ba437c8aff4b676f8e97e2c69f26f8a536b342eb15d8d4b30de8'),
+ 'powerslave-1996-09-24-modified': (36,
+                                    170,
+                                    'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
+                                    '5341518f5e461a543ab938891fffed9cc2742ca84e399362a75c6719420e6f71'),
+ 'powerslave-us-retail': (36,
+                          170,
+                          'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
+                          '25cbbfe50334fd2ebd96d7b7027a48c6c41c5acb532558207d171d90c24620bc')}
 
 @dataclass(frozen=True)
 class Field:
@@ -189,7 +197,7 @@ class Field:
 
 def fields(release):
     require(release in RELEASES,'Unknown retained typed release')
-    require(len(DECLARATIONS)==34 and len(ORIGINS[release])==34,'Retained declaration count differs')
+    require(len(DECLARATIONS)==36 and len(ORIGINS[release])==36,'Retained declaration count differs')
     result={}
     for i,(name,fmt,initial) in enumerate(DECLARATIONS):
         require(fmt in ('h','i') and initial and all(type(v) is int for v in initial),
@@ -198,7 +206,7 @@ def fields(release):
     count,size,body_pin,origin_pin=PINS[release]
     require(len(result)==count and sum(len(f.body) for f in result.values())==size and
             sha256(b''.join(f.body for f in result.values())).hexdigest()==body_pin and
-            sha256(pack('<34I',*(f.origin for f in result.values()))).hexdigest()==origin_pin,
+            sha256(pack('<36I',*(f.origin for f in result.values()))).hexdigest()==origin_pin,
             'Retained declarations or placement differ from independent original pins')
     return result
 

@@ -1,8 +1,8 @@
-# Retained typed initializers, established by beta and January debug declarations.
+# Typed initializers from older declarations and explicit serial configuration cases.
 .code32
 .text
 .globl ps_module_start, ps_module_end
-.if RETAINED_TYPED_FIELD < 0 || RETAINED_TYPED_FIELD >= 34
+.if RETAINED_TYPED_FIELD < 0 || RETAINED_TYPED_FIELD >= 36
     .error "Invalid retained typed field selector"
 .endif
 ps_module_start:
@@ -147,5 +147,13 @@ _Select:
     .short 90, 87, 89 # item 4
     .short 82, 79, 81 # item 5
     .short 86, 83, 85 # item 6
+.endif
+.if RETAINED_TYPED_FIELD == 34
+serial_com_port_1_io_base:
+    .short 0x3f8 # Explicit configuration port 1 I/O base
+.endif
+.if RETAINED_TYPED_FIELD == 35
+serial_com_port_3_io_base:
+    .short 0x3e8 # Explicit configuration port 3 I/O base
 .endif
 ps_module_end:

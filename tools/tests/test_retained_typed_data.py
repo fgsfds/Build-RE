@@ -21,12 +21,12 @@ class RetainedTypedData(unittest.TestCase):
         manifest=json.loads((INPUTS/'source-spans.json').read_text(encoding='utf-8'))
         for release in data.RELEASES:
             spans=[s for s in object_source_spans(manifest[release]) if s['source']==data.SOURCE]
-            self.assertEqual((len(spans),sum(s['size'] for s in spans)),(34,166))
+            self.assertEqual((len(spans),sum(s['size'] for s in spans)),(36,170))
             models=data.fields(release)
             for span in spans:
                 yield release,span,models[span['data_ranges'][0]['field']]
 
-    def test_all_102_fields_assemble_to_original_hashes_without_fixups(self):
+    def test_all_108_fields_assemble_to_original_hashes_without_fixups(self):
         with TemporaryDirectory() as directory:
             for release,span,model in self.spans():
                 body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
@@ -42,7 +42,7 @@ class RetainedTypedData(unittest.TestCase):
                 if change=='tail':
                     span['size']+=2;span['data_ranges'][0]['size']+=2;body+=b'\0\0'
                 elif change=='origin':span['offset']+=2
-                elif change=='binding':span['bindings']['RETAINED_TYPED_FIELD']=34
+                elif change=='binding':span['bindings']['RETAINED_TYPED_FIELD']=36
                 elif change=='fixup':span['relocations']=[[0,7,0,3,1,0]]
                 elif change=='release':span['data_ranges'][0]['release']='unknown'
                 elif change=='boolean':span['data_ranges'][0]['field']=True
@@ -59,6 +59,8 @@ class RetainedTypedData(unittest.TestCase):
     def test_original_lookup_dimensions_and_scalar_widths(self):
         declaration={name:(fmt,values) for name,fmt,values in data.DECLARATIONS}
         self.assertEqual(declaration['_nModemPlayer'],('i',(-1,)))
+        self.assertEqual(declaration['serial_com_port_1_io_base'],('h',(0x3f8,)))
+        self.assertEqual(declaration['serial_com_port_3_io_base'],('h',(0x3e8,)))
         self.assertEqual(declaration['_lifepages'],('h',(4,)))
         self.assertEqual(declaration['_gundelay'],('h',(6,)))
         self.assertEqual(declaration['_guntimer'],('h',(90,)))
@@ -73,7 +75,7 @@ class RetainedTypedData(unittest.TestCase):
             root=Path(directory)
             for name in ('retained_typed_data.py','pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent/name,root/name)
-            script="import sys;sys.path.insert(0,'.');import retained_typed_data as d;assert [sum(len(f.body) for f in d.fields(r).values()) for r in d.RELEASES]==[166]*3;print('independent retained declarations')"
+            script="import sys;sys.path.insert(0,'.');import retained_typed_data as d;assert [sum(len(f.body) for f in d.fields(r).values()) for r in d.RELEASES]==[170]*3;print('independent retained declarations')"
             result=subprocess.run([sys.executable,'-B','-I','-c',script],cwd=root,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn('independent retained declarations',result.stdout)

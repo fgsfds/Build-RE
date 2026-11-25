@@ -24,8 +24,8 @@ From the repository root, run:
 python -B tools/verify_source.py
 ```
 
-This assembles 498,055 unique game-object production bytes for US retail, 502,271 for EU
-retail, and 493,224 for
+This assembles 498,059 unique game-object production bytes for US retail, 502,275 for EU
+retail, and 493,228 for
 the September target, and checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the

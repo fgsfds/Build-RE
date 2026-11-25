@@ -42,6 +42,22 @@ and within the owning `status.c`, `input.c`, `ruins.c` or `sound.c` contribution
 incoming targets or outgoing relocation operands in these fields. These are
 retained initializers; no claim is made that later game code still consumes them.
 
+## Configuration-selected serial cells
+
+Two additional word cells are established by explicit configuration cases.
+The original code reads `ComPort` into `_nCommPort` and singles out 1 and 3
+to select IRQ 4. The serial lookup reads a word at
+`_nComPorts + 2*(port-1)`, passes it to `Open_Serial_`, and stores it as the
+hardware I/O base in `_Open_Port`. This establishes the cells at table offsets
+0 and 4. They contain 0x3f8 and 0x3e8 respectively.
+
+The source uses descriptive `serial_com_port_1_io_base` and
+`serial_com_port_3_io_base` labels. These are two independently registered
+two-byte cells. The maximum table extent and the other two candidate slots
+remain unproved and unregistered. No table-wide range is inferred from the
+configuration comparisons. All original lookup instructions and LE operands
+remain unchanged, including their normalized displacement before the table.
+
 ## Independent construction and acceptance
 
 `tools/retained_typed_data.py` constructs the named signed integer fields using
@@ -49,10 +65,10 @@ explicit widths. It pins their concatenated body and ordered origins separately
 for each release. The verifier rejects wrong selectors, origins, bindings,
 extents, classifications, releases, fixups and changed values.
 
-Tests assemble all 102 release/field combinations against their original hashes,
+Tests assemble all 108 release/field combinations against their original hashes,
 check complete lookup dimensions and selection rows, reject extra neighbors,
 and run the models without original binaries, assembly files or research packets.
 
-The batch adds 166 source bytes per release, including 63 nonzero bytes. It adds
+The batch adds 170 source bytes per release, including 67 nonzero bytes. It adds
 no instruction coverage. Whole independent reconstruction remains incomplete;
 unproved padding and other remaining fields receive no credit.
