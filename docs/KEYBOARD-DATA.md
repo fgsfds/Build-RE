@@ -59,10 +59,12 @@ twice. The startup message is separately referenced by the restored keyboard
 startup routine. All 106 pointer sites, flags, objects, targets and pages match
 the original bank in every release.
 
-The 97 new text groups contain 402 bytes; the bank adds 424. The inter-string
-gaps contain 180 bytes of unproven content. Address alignment does not establish
-those byte values, so no gap is emitted or credited, even when a gap is zero.
-The source emits only complete strings and contiguous runs of complete strings.
+The 97 new text groups contain 402 bytes; the bank adds 424. The text generator
+emits only complete strings and contiguous runs of complete strings. Separate
+[record-gap](KEYBOARD-RECORD-ALIGNMENT.md) and
+[contribution-end](KEYBOARD-CONST-ALIGNMENT.md) sources establish seven and two
+alignment bytes. The remaining 171 interior bytes stay unproved; zero values
+alone do not earn restoration credit.
 
 | Release | Pointer-bank SHA-256 |
 | --- | --- |

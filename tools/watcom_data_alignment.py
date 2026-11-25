@@ -6,6 +6,8 @@ from pointer_bank_data import RELEASES, require
 DATA_EXTENTS = (('emu387',122),('hook387',2),('8087cw',2))
 KEYBOARD_CONST_ORIGINS = dict(zip(RELEASES,(0x4760,0x4574,0x498c)))
 KEYBOARD_CONST_SIZE = 594
+# OMF LEDATA records omit these three string-to-DWORD gaps.
+KEYBOARD_RECORD_ENDS = (170,346,521)
 
 # Original CONST extents and origins from pinned OMF contributions.
 ARCHIVED_CONST_LAYOUTS = {
@@ -73,13 +75,23 @@ def archived_const_alignment_spans(release):
     return result
 
 
+def keyboard_record_alignment_spans(release):
+    require(release in RELEASES,'Unknown keyboard record release')
+    result = tuple((KEYBOARD_CONST_ORIGINS[release]+end,(-(KEYBOARD_CONST_ORIGINS[release]+end))%4)
+                   for end in KEYBOARD_RECORD_ENDS)
+    require(tuple(size for _,size in result) == (2,2,3),'Keyboard record geometry differs')
+    return result
+
+
 def verify_alignment(span,code=None):
     rows = span.get('data_ranges',[])
     require(len(rows) == 1,'Runtime alignment requires exactly one classified gap')
     row = rows[0]
     release = row.get('release')
     source = span.get('source')
-    if source == 'archived_const_alignment.s':
+    if source == 'keyboard_record_alignment.s':
+        allowed = set(keyboard_record_alignment_spans(release))
+    elif source == 'archived_const_alignment.s':
         allowed = {(start,size) for _,start,size in archived_const_alignment_spans(release)}
     elif source == 'keyboard_const_alignment.s':
         allowed = {keyboard_alignment_span(release)}

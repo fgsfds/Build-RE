@@ -44,8 +44,10 @@ complete `zero_alignment` range with boundary four. Tests assemble every gap
 and reject interior placements, extended spans, fixups and altered fill.
 
 The archive does not establish whole-member identity: its keyboard code extent
-and initialized table order differ from the game. The 178 unproved interior
-constant bytes contain all 129 byte mismatches and remain excluded. The separate
+and initialized table order differ from the game. Seven unwritten internal
+record-gap bytes are [separately established](KEYBOARD-RECORD-ALIGNMENT.md).
+The remaining 171 interior bytes contain all 129 archive/target mismatches
+and stay excluded. The separate
 two-byte Pause tail also differs from the archive and remains excluded.
 Matching layout does not justify reproducing those bytes as padding. This adds
 only two alignment bytes per release and earns no instruction credit.

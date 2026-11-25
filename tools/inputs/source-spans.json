@@ -51479,6 +51479,66 @@
             "field": 37
           }
         ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18442,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18442
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18618,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18618
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18793,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 18793
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -104225,6 +104285,66 @@
             "field": 37
           }
         ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 17950,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 17950
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18126,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18126
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18301,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 18301
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -156117,6 +156237,66 @@
             "kind": "retained_typed_initializers",
             "release": "powerslave-1996-09-24-modified",
             "field": 37
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 18998,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18998
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 19174,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 19174
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_alignment.s",
+        "object": 3,
+        "offset": 19349,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 19349
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
           }
         ]
       }
