@@ -52,11 +52,12 @@ hardware I/O base in `_Open_Port`. This establishes the cells at table offsets
 0 and 4. They contain 0x3f8 and 0x3e8 respectively.
 
 The source uses descriptive `serial_com_port_1_io_base` and
-`serial_com_port_3_io_base` labels. These are two independently registered
-two-byte cells. The maximum table extent and the other two candidate slots
-remain unproved and unregistered. No table-wide range is inferred from the
-configuration comparisons. All original lookup instructions and LE operands
-remain unchanged, including their normalized displacement before the table.
+`serial_com_port_3_io_base` labels. Two more individual words, COM2/COM4 at
+offsets 2/6 with values 0x2f8/0x2e8, follow from [original setup producer
+evidence](SERIAL-SETUP-FIELDS.md). All four cells are independently registered.
+The maximum original table extent remains unproved. All original lookup
+instructions and LE operands remain unchanged, including their normalized
+displacement before the table.
 
 ## Independent construction and acceptance
 
@@ -65,10 +66,10 @@ explicit widths. It pins their concatenated body and ordered origins separately
 for each release. The verifier rejects wrong selectors, origins, bindings,
 extents, classifications, releases, fixups and changed values.
 
-Tests assemble all 108 release/field combinations against their original hashes,
+Tests assemble all 114 release/field combinations against their original hashes,
 check complete lookup dimensions and selection rows, reject extra neighbors,
 and run the models without original binaries, assembly files or research packets.
 
-The batch adds 170 source bytes per release, including 67 nonzero bytes. It adds
+The batch adds 174 source bytes per release, including 71 nonzero bytes. It adds
 no instruction coverage. Whole independent reconstruction remains incomplete;
 unproved padding and other remaining fields receive no credit.

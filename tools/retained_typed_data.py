@@ -63,7 +63,9 @@ DECLARATIONS = (('_bTintPal', 'h', (1,)),
    83,
    85)),
  ('serial_com_port_1_io_base', 'h', (1016,)),
- ('serial_com_port_3_io_base', 'h', (1000,)))
+ ('serial_com_port_3_io_base', 'h', (1000,)),
+ ('serial_com_port_2_io_base', 'h', (760,)),
+ ('serial_com_port_4_io_base', 'h', (744,)))
 ORIGINS = {'exhumed-eu-retail': (25736,
                        28546,
                        28560,
@@ -99,7 +101,9 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                        44296,
                        44312,
                        44133,
-                       44137),
+                       44137,
+                       44135,
+                       44139),
  'powerslave-1996-09-24-modified': (26492,
                                     29266,
                                     29280,
@@ -135,7 +139,9 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                                     45232,
                                     45248,
                                     45069,
-                                    45073),
+                                    45073,
+                                    45071,
+                                    45075),
  'powerslave-us-retail': (25936,
                           28746,
                           28760,
@@ -171,19 +177,21 @@ ORIGINS = {'exhumed-eu-retail': (25736,
                           44728,
                           44744,
                           44565,
-                          44569)}
-PINS = {'exhumed-eu-retail': (36,
-                       170,
-                       'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
-                       'dab8448465a1ba437c8aff4b676f8e97e2c69f26f8a536b342eb15d8d4b30de8'),
- 'powerslave-1996-09-24-modified': (36,
-                                    170,
-                                    'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
-                                    '5341518f5e461a543ab938891fffed9cc2742ca84e399362a75c6719420e6f71'),
- 'powerslave-us-retail': (36,
-                          170,
-                          'e1ce198fe0b47cbce6acd670bf3ec353d58f44e403f16243c7f583f73defb16e',
-                          '25cbbfe50334fd2ebd96d7b7027a48c6c41c5acb532558207d171d90c24620bc')}
+                          44569,
+                          44567,
+                          44571)}
+PINS = {'exhumed-eu-retail': (38,
+                       174,
+                       'd62585db38b857a219edd97d7b0f284468c9321ee1e0e3ffe6e0fbc07e656a10',
+                       'd6915de10bd087e5298cad89ad4a5dc244374c9f5189bcfbde6fb80c720c3c9f'),
+ 'powerslave-1996-09-24-modified': (38,
+                                    174,
+                                    'd62585db38b857a219edd97d7b0f284468c9321ee1e0e3ffe6e0fbc07e656a10',
+                                    'b7ae803bab095fb6ff66c085ceb5cd9d0bad827750c06cefb574a06eba624ac2'),
+ 'powerslave-us-retail': (38,
+                          174,
+                          'd62585db38b857a219edd97d7b0f284468c9321ee1e0e3ffe6e0fbc07e656a10',
+                          '4536300fcbc56125eb3accf5c403226f8ca03b472e25e710b75d901ace7452c9')}
 
 @dataclass(frozen=True)
 class Field:
@@ -197,7 +205,7 @@ class Field:
 
 def fields(release):
     require(release in RELEASES,'Unknown retained typed release')
-    require(len(DECLARATIONS)==36 and len(ORIGINS[release])==36,'Retained declaration count differs')
+    require(len(DECLARATIONS)==38 and len(ORIGINS[release])==38,'Retained declaration count differs')
     result={}
     for i,(name,fmt,initial) in enumerate(DECLARATIONS):
         require(fmt in ('h','i') and initial and all(type(v) is int for v in initial),
@@ -206,7 +214,7 @@ def fields(release):
     count,size,body_pin,origin_pin=PINS[release]
     require(len(result)==count and sum(len(f.body) for f in result.values())==size and
             sha256(b''.join(f.body for f in result.values())).hexdigest()==body_pin and
-            sha256(pack('<36I',*(f.origin for f in result.values()))).hexdigest()==origin_pin,
+            sha256(pack('<38I',*(f.origin for f in result.values()))).hexdigest()==origin_pin,
             'Retained declarations or placement differ from independent original pins')
     return result
 

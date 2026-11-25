@@ -1,8 +1,9 @@
-# Typed initializers from older declarations and explicit serial configuration cases.
+# Typed initializers from older declarations and proven serial configuration inputs.
+# Modified 2026-11-25: COM2/COM4; see docs/SERIAL-SETUP-FIELDS.md.
 .code32
 .text
 .globl ps_module_start, ps_module_end
-.if RETAINED_TYPED_FIELD < 0 || RETAINED_TYPED_FIELD >= 36
+.if RETAINED_TYPED_FIELD < 0 || RETAINED_TYPED_FIELD >= 38
     .error "Invalid retained typed field selector"
 .endif
 ps_module_start:
@@ -155,5 +156,13 @@ serial_com_port_1_io_base:
 .if RETAINED_TYPED_FIELD == 35
 serial_com_port_3_io_base:
     .short 0x3e8 # Explicit configuration port 3 I/O base
+.endif
+.if RETAINED_TYPED_FIELD == 36
+serial_com_port_2_io_base:
+    .short 0x2f8 # Original setup supports configuration port 2
+.endif
+.if RETAINED_TYPED_FIELD == 37
+serial_com_port_4_io_base:
+    .short 0x2e8 # Original setup supports configuration port 4
 .endif
 ps_module_end:

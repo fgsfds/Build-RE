@@ -68,9 +68,10 @@ and resets it on the data path. A second word, present only in September at
 `_nLastNode+2`, counts network receive retries, tests against five and resets
 on an accepted header. Descriptive labels record these roles because original
 local names are unavailable. These spans add 2 / 2 / 4 bytes, with 1 / 1 / 7
-incoming LE records and no outgoing fixups. The four apparent COM base-address
-words remain excluded: the biased signed-index lookup does not establish its
-intended bounds.
+incoming LE records and no outgoing fixups. The four COM base-address words
+are now separately established: explicit configuration cases prove COM1/COM3,
+and the [original setup producer](SERIAL-SETUP-FIELDS.md) proves COM2/COM4 inputs.
+No maximum table allocation is inferred from the biased lookup.
 
 ## Generation and checks
 
