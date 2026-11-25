@@ -114,7 +114,7 @@ def verify_covered_subspans(registration, span, code):
 
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
-    if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s"):
+    if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s", "archived_const_alignment.s"):
         verify_watcom_data_alignment(span, code)
     if span.get("source") == "watcom_math_runtime_data.s":
         verify_math_runtime_fields(span, code=code)
