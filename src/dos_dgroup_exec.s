@@ -1,6 +1,7 @@
 # PowerSlave-RE reconstruction of typed DOS DGROUP data.
 # Reconstructed 2026-11-24. See docs/DOS-DGROUP.md and DOS-DGROUP-NOTICE.txt.
 # Source-family license: licenses/SYBASE-OPEN-WATCOM.txt (Sybase Open Watcom Public License 1.0).
+# Modified 2026-11-25: ___p_overlay declaration; see DOS-RUNTIME-95-PROVENANCE.md.
 .code16
 .text
 
@@ -28,7 +29,10 @@
 .endm
 
 dg_exec_start:
-    # Load offset 0x2990.
+    # Load offset 0x298e. Historical ___p_overlay declaration precedes EXEC.
+
+dg_overlay_execution_mode:
+    .word 2
 
 dg_exec_reservation_paragraphs:
     .word 0x13

@@ -1,7 +1,7 @@
 """Validate named 16-bit DOS data fields without a historical executable.
 
 Layout evidence and upstream attribution: docs/DOS-DGROUP.md.
-Only the nine proved intervals are described; four stored bytes remain unknown.
+Nine named intervals cover the complete stored DGROUP allocation.
 """
 from hashlib import sha256
 import json
@@ -10,9 +10,9 @@ import re
 from struct import pack
 
 CATALOG = Path(__file__).resolve().parent / "inputs" / "dos-dgroup.json"
-PARTS = (("strings", 0x000, 0x1c2), ("pointers", 0x1c4, 0x1ee),
+PARTS = (("strings", 0x000, 0x1c2), ("pointers", 0x1c4, 0x1f0),
          ("state", 0x1f0, 0x336), ("file_mode", 0x337, 0x339),
-         ("heap", 0x33c, 0x36e), ("exec", 0x370, 0x3ce),
+         ("heap", 0x33c, 0x36e), ("exec", 0x36e, 0x3ce),
          ("errno_bound", 0x1c2, 0x1c4), ("tmpfile", 0x336, 0x337),
          ("stream_head", 0x339, 0x33c))
 FILE_KEYS = ("_ptr", "_cnt", "_base", "_flag", "_handle", "_bufsize", "_ungotten")
@@ -67,7 +67,7 @@ def dgroup_data(span):
     if span["source"] not in parts:
         return {}
     catalog = json.loads(CATALOG.read_text(encoding="ascii"))
-    if (catalog["dgroup_load_offset"], catalog["stored_size"], catalog["verified_size"]) != (0x2620, 974, 970):
+    if (catalog["dgroup_load_offset"], catalog["stored_size"], catalog["verified_size"]) != (0x2620, 974, 974):
         raise ValueError("DOS DGROUP extent changed")
     offsets = {row["symbol"]: row["offset"] for row in catalog["fields"]}
     if len(offsets) != len(catalog["fields"]):

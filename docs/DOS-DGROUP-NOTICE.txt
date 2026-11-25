@@ -1,5 +1,13 @@
 PowerSlave-RE symbolic DGROUP data reconstruction
 
+Modified 2026-11-25: restored historical argv reserved segment word and
+___p_overlay initializer. See DOS-RUNTIME-95-PROVENANCE.md. Additional
+source-family declarations at the same Open Watcom commit:
+bld/clib/process/a/doexec.asm  ae504a519d68049e9ecf41b048d9b2f0cb06bf36
+bld/clib/startup/a/seg086.asm  92cec820bbefef26275395605dbb3c9b3fee9449
+doexec.asm also carries Copyright (c) 2025-2026 The Open Watcom Contributors.
+All Rights Reserved. The license notice reproduced below applies.
+
 Source-family declarations and initializers were checked against Open Watcom v2.
 Commit ea9d6d3f47b163555dc12174dd367316c18a168b. See ../licenses/SYBASE-OPEN-WATCOM.txt.
 

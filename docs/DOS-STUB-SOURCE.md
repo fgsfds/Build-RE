@@ -94,23 +94,25 @@ with source output after exact comparisons. Empty assembly cannot inherit old
 bytes. The complete source-assisted stub remains identical to its original pin,
 `b852ae395b9ad04503fc907ad03fa28ea6a17bf5f6c2be045bf96f7177592699`.
 
-Nine [DGROUP data modules](DOS-DGROUP.md) additionally restore 970 bytes through
-167 named fields, including paths, errno strings and pointers, FILE records,
+Nine [DGROUP data modules](DOS-DGROUP.md) additionally restore 974 bytes through
+169 named fields, including paths, errno strings and pointers, FILE records,
 heap fields, DOS error indices, handle modes and XI/YI records. Their source
-contains no instructions or MZ operands. Four unresolved DGROUP bytes remain
-outside the accepted intervals.
+contains no instructions or MZ operands. The complete stored DGROUP is covered.
 
 The two zero bytes after the stored DOS image are generated as minimal padding
 to the next 16-byte boundary, where the LE header starts. This generator derives
 the fill from the DOS length and checks its endpoint against the shared stub size.
 The full builder compares and replaces the fill, rejecting changed reference bytes.
 
-**10,826 stub bytes** receive source credit: 10,728 assembled load-image bytes,
+**10,832 stub bytes** receive source credit: 10,734 assembled load-image bytes,
 96 header bytes and two alignment bytes before LE. The load-image sources contain
-9,375 instruction bytes and 1,353 data/alignment bytes. The remaining
-**six bytes are still raw input**, so the
-complete stub and game build are not self-contained. The source catalog leaves
-the two unparsed bytes at load `[0x09bb,0x09bd)` and four unresolved DGROUP
-bytes outside accepted spans.
+9,376 instruction bytes and 1,358 data/alignment bytes. The last six bytes are
+established by [historical Watcom member and declaration evidence](DOS-RUNTIME-95-PROVENANCE.md).
+`dos_dosseg.s` emits minimal word alignment followed by the actual `__DOSseg__`
+near return at load `09bc`; named DGROUP words restore the argv reserved segment
+and overlay mode. A regression check constructs the complete stub from source
+and compares its whole hash without reading the raw stub. The legacy full
+builder retains its reference comparison input; the independent constructor
+needs no stub binary. The game build remains incomplete.
 These figures are reported separately from the three game objects. No C
 conversion has begun.

@@ -20,13 +20,14 @@ class DosStubSources(unittest.TestCase):
         expected = {"dos_begtext.s": (8, "1e8c03b3a7ba44220ba920d2bf347d76f3c4f45c2844e474f20072bfc6e6f966", 7),
                     "dos_launcher.s": (774, "423026cb9a9c5c64c1842555663ea249f80fba1fb65be088f0b238065d59dea6", 774),
                     "dos_startup.s": (1709, "4caecc8a824eb07474963040adc31614f89947cc12ef59bc17e3d365e7f1c9bb", 1506),
+                    "dos_dosseg.s": (2, "96b193fd411f87dce674b30927ff71d65c01d74a6ae8f6bc38d1a4717e8587f8", 1),
                     "dos_runtime.s": (7267, "1d8b5c335672a22134b76c3ff6083a7f6483cefdac2b4870f18c4de99db7ca03", 7088),
                     "dos_dgroup_strings.s": (450, "f4bb48df9061bcca60ad13ead1934c682ce2a90da5aff855f05aa69957b037b5", 0),
-                    "dos_dgroup_pointers.s": (42, "e539b69f3d7ee8e23b9dae1f175d96aa16f2fbcc807a389ee8e7d0c2682a4d0a", 0),
+                    "dos_dgroup_pointers.s": (44, "6a0e7337a9a28ea3734953996d7ba40c133734f4aac652bb88c045f08663d51f", 0),
                     "dos_dgroup_state.s": (326, "4fe203b53fca0d9524f33c1eb7c6c6dcd1de35288d561c73d231000cb299dd4b", 0),
                     "dos_dgroup_file_mode.s": (2, "b413f47d13ee2fe6c845b2ee141af81de858df4ec549a58b7970bb96645bc8d2", 0),
                     "dos_dgroup_heap.s": (50, "2413eb788e05a14e89381ae987f914b1f994d4b31328db7925ae3bf3ef235d09", 0),
-                    "dos_dgroup_exec.s": (94, "27417e34450374d26de14d07bd20f7e83e2cf1eae80e7539528eb5a793c5109a", 0),
+                    "dos_dgroup_exec.s": (96, "bc172b0cfe6d35e129540e815c5d78a170bd0cf04c7bff17dabbe4d92acb847f", 0),
                     "dos_dgroup_errno_bound.s": (2, "46e04d129d7b45d054469ce34e24069a1426b3e34f1b68a3d1bff1e070aee192", 0),
                     "dos_dgroup_tmpfile.s": (1, "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", 0),
                     "dos_dgroup_stream_head.s": (3, "fe45c30e7c57d882e7ae12ae74eb6a77cc835dd709cae7c18b062f96f407723e", 0)}
@@ -158,7 +159,7 @@ class DosStubSources(unittest.TestCase):
 
     def test_dgroup_cannot_claim_instructions_unknown_bytes_or_unbound_pointers(self):
         spans = [span for span in sources.stub_source_spans() if span["source"].startswith("dos_dgroup_")]
-        self.assertEqual(sum(span["size"] for span in spans), 970)
+        self.assertEqual(sum(span["size"] for span in spans), 974)
         self.assertEqual(sum(span["instruction_bytes"] for span in spans), 0)
         for baseline in spans:
             for change in ("instruction", "relocation", "offset", "field", "opaque", "bindings"):
@@ -207,7 +208,7 @@ class DosStubSources(unittest.TestCase):
 
     def test_dos_to_le_padding_is_derived_and_bad_reference_fill_is_rejected(self):
         self.assertEqual(sources.restored_le_padding(), b"\0\0")
-        self.assertEqual(sources.stub_source_bytes(sources.stub_source_spans()), 10826)
+        self.assertEqual(sources.stub_source_bytes(sources.stub_source_spans()), 10832)
         with patch.object(sources, "STUB_SIZE", 10833), self.assertRaisesRegex(ValueError, "LE header position"):
             sources.restored_le_padding()
         changed = bytearray((builder.INPUTS / "dos-stub.bin").read_bytes())
@@ -217,11 +218,24 @@ class DosStubSources(unittest.TestCase):
                 builder.restore_dos_stub(changed, "assembler", Path(directory))
             assembler.assert_not_called()
 
-    def test_dgroup_coverage_excludes_exactly_the_four_unresolved_bytes(self):
+    def test_dgroup_coverage_is_complete_and_nonoverlapping(self):
         spans = [row for row in sources.stub_source_spans() if row["source"].startswith("dos_dgroup_")]
         covered = [offset - 0x2620 for row in spans for offset in range(row["load_offset"], row["load_offset"] + row["size"])]
         self.assertEqual(len(covered), len(set(covered)))
-        self.assertEqual(set(range(974)) - set(covered), {0x1ee, 0x1ef, 0x36e, 0x36f})
+        self.assertEqual(set(range(974)), set(covered))
+
+    def test_complete_stub_constructs_from_sources_without_reading_raw_stub(self):
+        spans = sources.stub_source_spans()
+        image = bytearray(sources.restored_mz_header(spans))
+        with TemporaryDirectory() as directory:
+            for span in spans:
+                self.assertEqual(len(image), sources.LOAD_BASE + span["load_offset"])
+                code = builder.assemble(builder.select_nasm(), Path(directory), span["source"], **span["bindings"])
+                sources.verify_stub_code(code, span)
+                image.extend(code)
+        self.assertEqual(len(image), sources.LOAD_BASE + sources.LOAD_SIZE)
+        image.extend(sources.restored_le_padding())
+        self.assertEqual((len(image), sha256(image).hexdigest()), (sources.STUB_SIZE, builder.STUB_SHA256))
 
 
 if __name__ == "__main__":

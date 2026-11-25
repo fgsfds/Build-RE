@@ -1,6 +1,7 @@
 # PowerSlave-RE reconstruction of typed DOS DGROUP data.
 # Reconstructed 2026-11-24. See docs/DOS-DGROUP.md and DOS-DGROUP-NOTICE.txt.
 # Source-family license: licenses/SYBASE-OPEN-WATCOM.txt (Sybase Open Watcom Public License 1.0).
+# Modified 2026-11-25: historical argv reserved segment word; see DOS-RUNTIME-95-PROVENANCE.md.
 .code16
 .text
 
@@ -72,6 +73,11 @@ dg_argv_entry_count:
     .word 0
 
 dg_argument_buffer_pointer:
+    .word 0
+
+dg_argument_buffer_reserved_segment:
+    # Historical argcargv shares a four-byte argv allocation across models.
+    # The small-model initializer uses its offset word only.
     .word 0
 
 dg_pointers_end:

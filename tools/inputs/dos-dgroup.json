@@ -4,7 +4,7 @@
   "dgroup_load_offset": 9760,
   "dgroup_file_offset": 9856,
   "stored_size": 974,
-  "verified_size": 970,
+  "verified_size": 974,
   "source_commit": "ea9d6d3f47b163555dc12174dd367316c18a168b",
   "source_git_blobs": {
     "bld/clib/startup/a/cstrt086.asm": "b8f47d5bda1d6ca12f5001887d8bd1d4b7964dfa",
@@ -561,6 +561,15 @@
       "value": 0,
       "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
       "evidence": "initialize_argv at 0x09f5"
+    },
+    {
+      "symbol": "argument_buffer_reserved_segment",
+      "offset": 494,
+      "size": 2,
+      "kind": "u16",
+      "value": 0,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "evidence": "Watcom9.5b argcargv DATA6; same allocation in small/large models; large initargv accesses __argv+2 as far-pointer segment. See DOS-RUNTIME-95-PROVENANCE.md."
     },
     {
       "symbol": "environ_pointer",
@@ -1523,6 +1532,15 @@
       "evidence": "Stack initializer 0x1524 and checker 0x1539"
     },
     {
+      "symbol": "overlay_execution_mode",
+      "offset": 878,
+      "size": 2,
+      "kind": "u16",
+      "value": 2,
+      "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8",
+      "evidence": "Watcom9.5b doexec ___p_overlay DATA+0; all11 CODE fixups match; published doexec.asm declares word2. See DOS-RUNTIME-95-PROVENANCE.md."
+    },
+    {
       "symbol": "exec_reservation_paragraphs",
       "offset": 880,
       "size": 2,
@@ -1875,8 +1893,8 @@
     },
     {
       "offset": 452,
-      "size": 42,
-      "sha256": "e539b69f3d7ee8e23b9dae1f175d96aa16f2fbcc807a389ee8e7d0c2682a4d0a"
+      "size": 44,
+      "sha256": "6a0e7337a9a28ea3734953996d7ba40c133734f4aac652bb88c045f08663d51f"
     },
     {
       "offset": 496,
@@ -1904,21 +1922,10 @@
       "sha256": "2413eb788e05a14e89381ae987f914b1f994d4b31328db7925ae3bf3ef235d09"
     },
     {
-      "offset": 880,
-      "size": 94,
-      "sha256": "27417e34450374d26de14d07bd20f7e83e2cf1eae80e7539528eb5a793c5109a"
+      "offset": 878,
+      "size": 96,
+      "sha256": "bc172b0cfe6d35e129540e815c5d78a170bd0cf04c7bff17dabbe4d92acb847f"
     }
   ],
-  "excluded": [
-    {
-      "offset": 494,
-      "size": 2,
-      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
-    },
-    {
-      "offset": 878,
-      "size": 2,
-      "sha256": "99be5efb88ca2013bd8e4eb035fd42d5245468fe9afa70d8ba9c1c419a48c4e8"
-    }
-  ]
+  "excluded": []
 }
