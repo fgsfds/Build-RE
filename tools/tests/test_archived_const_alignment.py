@@ -17,11 +17,11 @@ class ArchivedConstAlignment(unittest.TestCase):
     def registrations(self):
         for release,registration in json.loads((INPUTS/'source-spans.json').read_text()).items():
             spans=[s for s in object_source_spans(registration) if s['source']=='archived_const_alignment.s']
-            self.assertEqual((len(spans),sum(s['size'] for s in spans)),(5,8))
+            self.assertEqual((len(spans),sum(s['size'] for s in spans)),(9,16))
             self.assertEqual([(s['offset'],s['size']) for s in spans],[(at,n) for _,at,n in archived_const_alignment_spans(release)])
             yield release,spans
 
-    def test_all_fifteen_original_gap_pins_and_classification(self):
+    def test_all_twenty_seven_original_gap_pins_and_classification(self):
         with TemporaryDirectory() as directory:
             for release,spans in self.registrations():
                 for span in spans:
@@ -39,7 +39,13 @@ class ArchivedConstAlignment(unittest.TestCase):
                     if change=='body':body=b'\1'+body[1:]
                     elif change=='extent':
                         span['size']+=4;span['data_ranges'][0]['size']+=4;body+=bytes(4)
-                    elif change=='origin':span['offset']+=4;span['bindings']['CODE_ORG']+=4
+                    elif change=='origin':
+                        # Adjacent valid gaps can be four bytes apart. Move to
+                        # an actually unregistered placement of the same size.
+                        allowed={(at,n) for _,at,n in archived_const_alignment_spans(release)}
+                        shifted=span['offset']+4
+                        while (shifted,span['size']) in allowed:shifted+=4
+                        span['offset']=shifted;span['bindings']['CODE_ORG']=shifted
                     elif change=='source':span['source']='keyboard_const_alignment.s'
                     elif change=='binding':span['bindings']['CODE_ORG']+=4
                     elif change=='boundary':span['data_ranges'][0]['boundary']=16
@@ -62,7 +68,7 @@ class ArchivedConstAlignment(unittest.TestCase):
             root=Path(directory)
             for name in ('watcom_data_alignment.py','float_runtime_data.py','pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent/name,root/name)
-            script="import sys;sys.path.insert(0,'.');from watcom_data_alignment import RELEASES,archived_const_alignment_spans;assert all(sum(n for _,_,n in archived_const_alignment_spans(r))==8 for r in RELEASES);print('isolated archived alignment')"
+            script="import sys;sys.path.insert(0,'.');from watcom_data_alignment import RELEASES,archived_const_alignment_spans;assert all(sum(n for _,_,n in archived_const_alignment_spans(r))==16 for r in RELEASES);print('isolated archived alignment')"
             result=subprocess.run([sys.executable,'-B','-I','-c',script],cwd=root,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn('isolated archived alignment',result.stdout)

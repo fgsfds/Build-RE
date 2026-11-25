@@ -15,6 +15,10 @@ ARCHIVED_CONST_LAYOUTS = {
         ('ailss.c', 0x5bc8, 363),
         ('ail.c', 0x5f40, 238),
         ('zone.c', 0x3c30, 1207),
+        ('strerror', 0x6180, 317),
+        ('abort', 0x62c0, 23),
+        ('tzset', 0x62d8, 3),
+        ('asctime', 0x6454, 57),
     ),
     'exhumed-eu-retail': (
         ('ailxdig.c', 0x590c, 42),
@@ -22,6 +26,10 @@ ARCHIVED_CONST_LAYOUTS = {
         ('ailss.c', 0x59dc, 363),
         ('ail.c', 0x5d54, 238),
         ('zone.c', 0x3a44, 1207),
+        ('strerror', 0x5f94, 317),
+        ('abort', 0x60d4, 23),
+        ('tzset', 0x60ec, 3),
+        ('asctime', 0x6370, 57),
     ),
     'powerslave-1996-09-24-modified': (
         ('ailxdig.c', 0x5d24, 42),
@@ -29,6 +37,10 @@ ARCHIVED_CONST_LAYOUTS = {
         ('ailss.c', 0x5df4, 363),
         ('ail.c', 0x616c, 238),
         ('zone.c', 0x3e5c, 1207),
+        ('strerror', 0x63ac, 317),
+        ('abort', 0x64ec, 23),
+        ('tzset', 0x6504, 3),
+        ('asctime', 0x657c, 57),
     ),
 }
 
@@ -56,8 +68,8 @@ def archived_const_alignment_spans(release):
     require(release in RELEASES,'Unknown archived CONST release')
     result = tuple((owner,origin+extent,(-(origin+extent))%4)
                    for owner,origin,extent in ARCHIVED_CONST_LAYOUTS[release])
-    require(len(result) == 5 and sum(size for _,_,size in result) == 8 and
-            all(size in (1,2) for _,_,size in result),'Archived CONST geometry differs')
+    require(len(result) == 9 and sum(size for _,_,size in result) == 16 and
+            all(size in (1,2,3) for _,_,size in result),'Archived CONST geometry differs')
     return result
 
 

@@ -39,11 +39,12 @@ Conflicting overlaps and invalid bounds are errors. Every stored LE operand
 must belong to assembled source, and the loader verifies its actual value;
 the constructor never repairs an operand from relocation metadata.
 
-The MZ stub likewise overlays its named source spans on zero-backed storage.
-The remaining unclassified bytes receive no historical type, stack-capacity
-or padding interpretation. Default zero backing earns no source-restoration
-credit. It cannot replace a nonzero missing initializer, and the whole-file
-hash gate rejects such candidates.
+The complete MZ stub is generated from named source spans and typed metadata;
+its whole hash matches independently without reading the original stub.
+Remaining unclassified game-object bytes receive no historical type,
+stack-capacity or padding interpretation. Default zero backing earns no
+source-restoration credit. It cannot replace a nonzero missing initializer,
+and the whole-file hash gate rejects such candidates.
 
 All three complete results must pass before any accepted EXE is created or
 changed. A failure preserves existing output files. Diagnostics use separate

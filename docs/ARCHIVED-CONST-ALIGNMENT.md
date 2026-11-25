@@ -74,3 +74,8 @@ extended fill, altered values, bindings, boundaries and page contexts. An
 isolated model check requires no original library or ignored packet. These
 eight bytes earn alignment credit and no instruction credit. The complete
 reference-assisted builder remains dependent on the unrestored intervals.
+
+Four additional [runtime contribution boundaries](RUNTIME-CONST-ALIGNMENT.md)
+add eight alignment bytes per release. The shared validator and regression
+suite cover all nine accepted boundaries, 16 bytes per release, while retaining
+the original declarations and exclusions described above.
