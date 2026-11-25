@@ -224,6 +224,70 @@
           "size": 4
         }
       ]
+    },
+    {
+      "selector": 6,
+      "relative": 96,
+      "size": 4,
+      "fields": [
+        {
+          "name": "aila_reserved_callback_slot",
+          "type": "null_code_pointer32",
+          "width": 4,
+          "count": 1,
+          "relative": 96,
+          "size": 4,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 7,
+      "relative": 416,
+      "size": 4,
+      "fields": [
+        {
+          "name": "aila_reserved_callback_user_value",
+          "type": "uint32",
+          "width": 4,
+          "count": 1,
+          "relative": 416,
+          "size": 4,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 8,
+      "relative": 972,
+      "size": 2048,
+      "fields": [
+        {
+          "name": "aila_private_uninitialized_timer_reserve",
+          "type": "linker_reserved_byte",
+          "width": 1,
+          "count": 2048,
+          "relative": 972,
+          "size": 2048,
+          "initializer": 0
+        }
+      ]
+    },
+    {
+      "selector": 9,
+      "relative": 3022,
+      "size": 2,
+      "fields": [
+        {
+          "name": "aila_saved_timer_stack_alignment",
+          "type": "linker_alignment_byte",
+          "width": 1,
+          "count": 2,
+          "relative": 3022,
+          "size": 2,
+          "initializer": 0
+        }
+      ]
     }
   ],
   "releases": {
@@ -265,6 +329,30 @@
           "offset": 52052,
           "size": 4,
           "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 49124,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49444,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 50000,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 52050,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
         }
       ]
     },
@@ -306,6 +394,30 @@
           "offset": 51612,
           "size": 4,
           "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 48684,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49004,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 49560,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 51610,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
         }
       ]
     },
@@ -347,6 +459,30 @@
           "offset": 52544,
           "size": 4,
           "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 6,
+          "offset": 49616,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 7,
+          "offset": 49936,
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+        },
+        {
+          "selector": 8,
+          "offset": 50492,
+          "size": 2048,
+          "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad"
+        },
+        {
+          "selector": 9,
+          "offset": 52542,
+          "size": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
         }
       ]
     }

@@ -1,4 +1,4 @@
-"""Proved AILA fields, exact zero initializers, and explicit unproved gaps."""
+"""Proved AILA fields and bounded original OMF linker allocations."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -21,10 +21,10 @@ class AilaData(unittest.TestCase):
         manifest = json.loads((INPUTS / 'source-spans.json').read_text())
         for release, registration in manifest.items():
             spans = [span for span in object_source_spans(registration) if span['source'] == 'aila_runtime_data.s']
-            self.assertEqual((len(spans), sum(span['size'] for span in spans)), (6, 934))
+            self.assertEqual((len(spans), sum(span['size'] for span in spans)), (10, 2992))
             yield release, spans
 
-    def test_all_eighteen_groups_assemble_to_original_pins(self):
+    def test_all_thirty_groups_assemble_to_original_pins(self):
         with TemporaryDirectory() as directory:
             for release, spans in self.registrations():
                 models = data.aila_groups(release)
@@ -38,14 +38,14 @@ class AilaData(unittest.TestCase):
                 selected = {offset for group in models for offset in range(group.offset - data.ANCHORS[release], group.offset - data.ANCHORS[release] + len(group.body))}
                 excluded = {offset for left, right in data.EXCLUDED for offset in range(left, right)}
                 self.assertEqual(set(range(36, 3028)) - selected, excluded)
-                self.assertEqual(len(excluded), 2058)
+                self.assertEqual(len(excluded), 0)
                 stack_base = data.ANCHORS[release] + 460
                 rounded = stack_base & ~15
                 self.assertEqual(rounded + (stack_base - rounded + 0x200), stack_base + len(models[3].body))
 
-    def test_field_extents_cannot_absorb_bios_slots_or_unproved_stack(self):
+    def test_layout_and_linker_allocation_bounds_are_enforced(self):
         original = json.loads(data.CATALOG.read_text())
-        for change in ('bios_callback', 'bios_user', 'irq_stack', 'saved_ss_width', 'type', 'value', 'anchor', 'opaque'):
+        for change in ('bios_callback', 'bios_user', 'irq_stack', 'saved_ss_width', 'type', 'value', 'anchor', 'reserve_extent', 'reserve_type', 'alignment_extent', 'opaque'):
             catalog = deepcopy(original)
             if change == 'bios_callback':
                 catalog['groups'][0]['fields'][0]['count'] = 16
@@ -61,6 +61,12 @@ class AilaData(unittest.TestCase):
                 catalog['groups'][2]['fields'][0]['initializer'] = -1
             elif change == 'anchor':
                 catalog['releases'][next(iter(data.ANCHORS))]['locked_anchor'] += 16
+            elif change == 'reserve_extent':
+                catalog['groups'][8]['fields'][0]['count'] -= 1
+            elif change == 'reserve_type':
+                catalog['groups'][8]['fields'][0]['type'] = 'stack_byte'
+            elif change == 'alignment_extent':
+                catalog['groups'][9]['size'] += 2
             else:
                 catalog['groups'][0]['fields'][0]['raw_bytes'] = [0]
             with self.subTest(change=change), self.assertRaises(ValueError):
@@ -95,7 +101,7 @@ class AilaData(unittest.TestCase):
             for name in ('aila_data.py', 'pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent / name, root / name)
             shutil.copyfile(data.CATALOG, root / 'inputs' / data.CATALOG.name)
-            script = "import sys; sys.path.insert(0,'.'); from aila_data import ANCHORS,aila_groups; assert all(sum(len(g.body) for g in aila_groups(r))==934 for r in ANCHORS); print('independent typed AILA fields')"
+            script = "import sys; sys.path.insert(0,'.'); from aila_data import ANCHORS,aila_groups; assert all(sum(len(g.body) for g in aila_groups(r))==2992 for r in ANCHORS); print('independent typed AILA fields')"
             result = subprocess.run([sys.executable, '-B', '-I', '-c', script], cwd=root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('independent typed AILA fields', result.stdout)

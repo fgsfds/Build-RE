@@ -51173,6 +51173,90 @@
             "field": 35
           }
         ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49124,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 49124,
+          "AILA_DATA_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49444,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 49444,
+          "AILA_DATA_GROUP": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 50000,
+        "size": 2048,
+        "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+        "bindings": {
+          "CODE_ORG": 50000,
+          "AILA_DATA_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2048,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 52050,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52050,
+          "AILA_DATA_GROUP": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-us-retail",
+            "group": 9
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -103613,6 +103697,90 @@
             "field": 35
           }
         ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 48684,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 48684,
+          "AILA_DATA_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49004,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 49004,
+          "AILA_DATA_GROUP": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49560,
+        "size": 2048,
+        "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+        "bindings": {
+          "CODE_ORG": 49560,
+          "AILA_DATA_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2048,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 51610,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 51610,
+          "AILA_DATA_GROUP": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "exhumed-eu-retail",
+            "group": 9
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -155199,6 +155367,90 @@
             "kind": "retained_typed_initializers",
             "release": "powerslave-1996-09-24-modified",
             "field": 35
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49616,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 49616,
+          "AILA_DATA_GROUP": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 6
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 49936,
+        "size": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 49936,
+          "AILA_DATA_GROUP": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 50492,
+        "size": 2048,
+        "sha256": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+        "bindings": {
+          "CODE_ORG": 50492,
+          "AILA_DATA_GROUP": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2048,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 8
+          }
+        ]
+      },
+      {
+        "source": "aila_runtime_data.s",
+        "object": 3,
+        "offset": 52542,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 52542,
+          "AILA_DATA_GROUP": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "aila_runtime_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "group": 9
           }
         ]
       }

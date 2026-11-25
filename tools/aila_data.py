@@ -1,4 +1,4 @@
-"""Consumer-proved AILA fields; unidentified stack/padding bytes stay excluded."""
+"""Consumer and OMF-proved AILA fields with explicit linker-filled allocations."""
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
@@ -12,7 +12,8 @@ CATALOG = Path(__file__).resolve().parent / "inputs" / "aila-data.json"
 ANCHORS = dict(zip(RELEASES, (0xbf84, 0xbdcc, 0xc170)))
 FORMATS = {"null_code_pointer32": "<I", "uint32": "<I", "interrupt_offset32": "<I",
            "selector16": "<H", "far16_16": "<HH", "int32": "<i", "selector_in_uint32": "<I",
-           "stack_byte": "<B", "stack_offset32": "<I"}
+           "stack_byte": "<B", "stack_offset32": "<I",
+           "linker_reserved_byte": "<B", "linker_alignment_byte": "<B"}
 LAYOUT = (
     (36, 60, (("aila_timer_callbacks", "null_code_pointer32", 36, 15),)),
     (100, 316, (("aila_timer_status", "uint32", 100, 16),
@@ -34,8 +35,12 @@ LAYOUT = (
     (460, 512, (("aila_use16_thunk_stack", "stack_byte", 460, 512),)),
     (3020, 2, (("aila_saved_timer_stack_selector", "selector16", 3020, 1),)),
     (3024, 4, (("aila_saved_timer_stack_pointer", "stack_offset32", 3024, 1),)),
+    (96, 4, (('aila_reserved_callback_slot', 'null_code_pointer32', 96, 1),)),
+    (416, 4, (('aila_reserved_callback_user_value', 'uint32', 416, 1),)),
+    (972, 2048, (('aila_private_uninitialized_timer_reserve', 'linker_reserved_byte', 972, 2048),)),
+    (3022, 2, (('aila_saved_timer_stack_alignment', 'linker_alignment_byte', 3022, 2),)),
 )
-EXCLUDED = ((96, 100), (416, 420), (972, 3020), (3022, 3024))
+EXCLUDED = ()
 
 
 @dataclass(frozen=True)
@@ -64,7 +69,7 @@ def aila_groups(release, catalog=None):
     keys(catalog["releases"], RELEASES)
     placement = catalog["releases"][release]
     keys(placement, ("locked_anchor", "groups"))
-    require(placement["locked_anchor"] == ANCHORS[release] and len(placement["groups"]) == len(catalog["groups"]) == 6,
+    require(placement["locked_anchor"] == ANCHORS[release] and len(placement["groups"]) == len(catalog["groups"]) == 10,
             "AILA anchor or group count differs")
     result = []
     for selector, (relative, size, fields) in enumerate(LAYOUT):
@@ -85,7 +90,7 @@ def aila_groups(release, catalog=None):
         require(original == dict(selector=selector, offset=ANCHORS[release] + relative,
                                  size=size, sha256=sha256(body).hexdigest()), "AILA group failed independent placement/pin")
         result.append(AilaGroup(original["offset"], selector, bytes(body)))
-    require(sum(len(group.body) for group in result) == 934, "AILA inventory differs")
+    require(sum(len(group.body) for group in result) == 2992, "AILA inventory differs")
     return tuple(result)
 
 
