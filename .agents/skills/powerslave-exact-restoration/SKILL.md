@@ -27,8 +27,8 @@ reference-assisted; do not label a matching output a self-contained build.
 6. At 100% independent assembly recreation, verify all three complete-file pins
    and audit that building reads no original executable or copied payload/stub
    intervals. Then pause the goal as the user requested. Keep assembly on
-   `restoration/assembly`, the accepted separate branch after default-branch
-   push rejection.
+   `main`, following the user's explicit authorization to merge the assembly
+   branch and continue restoration there.
    Do not create a C-conversion branch or begin a C rewrite.
 
 Use the workflow skill for serialized validation and direct CI monitoring,

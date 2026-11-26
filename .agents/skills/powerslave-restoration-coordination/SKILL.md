@@ -4,6 +4,7 @@ description: Validate PowerSlave restoration with frozen evidence, serialized bu
 ---
 
 Read docs/RESTORATION-WORKFLOW.md once. Work only as the primary assistant.
+Continue assembly restoration on `main` after the explicitly requested merge.
 The user removed custom subagents; do not spawn or resume them.
 
 Keep research, probes and logs under ignored work/. Own source integration,

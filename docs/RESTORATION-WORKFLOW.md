@@ -1,5 +1,9 @@
 # Restoration workflow
 
+Assembly restoration continues on `main` following the user's explicit request
+to merge `restoration/assembly` and continue there. Push verified progress with
+unsigned commits. The earlier separate-branch restriction is superseded.
+
 Continue restoration with the primary assistant only. The user requested removal
 of the custom subagents. Do not spawn or resume restoration subagents.
 

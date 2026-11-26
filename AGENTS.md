@@ -8,9 +8,9 @@ Adapted from the Fate-RE restoration workflow at the user's request.
 - Current user stop condition: pause the goal when independent assembly recreation
   reaches 100% and the complete-file hashes match. Do not proceed to a C rewrite.
   This supersedes the earlier instruction to start C on a separate branch.
-- Keep assembly restoration on `restoration/assembly` and push verified progress
-  unsigned. Automatic approval review rejected a direct default-branch push;
-  the separate assembly branch is the accepted route. Do not retry `main`.
+- Continue assembly restoration on `main`, following the user's explicit
+  instruction to merge `restoration/assembly` into `main`. This supersedes the
+  earlier separate-branch restriction. Push verified progress unsigned.
 - Use [exact restoration](.agents/skills/powerslave-exact-restoration/SKILL.md)
   for acceptance, [workflow](.agents/skills/powerslave-restoration-coordination/SKILL.md)
   for validation and checkpoints, and [compiler research](.agents/skills/powerslave-compiler-research/SKILL.md)
