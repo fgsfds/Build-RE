@@ -54780,6 +54780,38 @@
             "kind": "utility_segment_metadata"
           }
         ]
+      },
+      {
+        "source": "serial_bimodal_defaults.asm",
+        "object": 3,
+        "offset": 44550,
+        "size": 4,
+        "sha256": "b5fa31d3927d1bc92592be15dd5656b6c1bb122acd17810e3cc452b25ec0c6ad",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44550,
+          "TEXT_VARIANT": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_id"
+          },
+          {
+            "offset": 1,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_int"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_port"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -110827,6 +110859,38 @@
             "kind": "utility_segment_metadata"
           }
         ]
+      },
+      {
+        "source": "serial_bimodal_defaults.asm",
+        "object": 3,
+        "offset": 44118,
+        "size": 4,
+        "sha256": "b5fa31d3927d1bc92592be15dd5656b6c1bb122acd17810e3cc452b25ec0c6ad",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 44118,
+          "TEXT_VARIANT": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_id"
+          },
+          {
+            "offset": 1,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_int"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_port"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -166020,6 +166084,38 @@
             "offset": 0,
             "size": 1,
             "kind": "utility_segment_metadata"
+          }
+        ]
+      },
+      {
+        "source": "serial_bimodal_defaults.asm",
+        "object": 3,
+        "offset": 45056,
+        "size": 4,
+        "sha256": "b5fa31d3927d1bc92592be15dd5656b6c1bb122acd17810e3cc452b25ec0c6ad",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 45056,
+          "TEXT_VARIANT": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_id"
+          },
+          {
+            "offset": 1,
+            "size": 1,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_int"
+          },
+          {
+            "offset": 2,
+            "size": 2,
+            "kind": "serial_bimodal_defaults",
+            "field": "_com_port"
           }
         ]
       }
