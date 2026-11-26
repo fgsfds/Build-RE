@@ -17,6 +17,8 @@ from keyboard_record_retention import verify_span as verify_keyboard_retention_s
 from sdk_record_retention import verify_span as verify_sdk_retention_span
 from script_record_retention import verify_span as verify_script_retention_span
 from wad_record_retention import verify_span as verify_wad_retention_span
+from xmidi_record_retention import verify_span as verify_xmidi_retention_span
+from file_record_retention import verify_span as verify_file_retention_span
 from ctype_data import packed_table as ctype_bytes
 from player_gun_data import selected_group as player_gun_group
 from stdio_data import verify_stdio_fields
@@ -118,6 +120,10 @@ def verify_covered_subspans(registration, span, code):
 
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
+    if span.get("source") == "file_record_retention.asm":
+        return verify_file_retention_span(span, code)
+    if span.get("source") == "xmidi_record_retention.asm":
+        return verify_xmidi_retention_span(span, code)
     if span.get("source") == "wad_record_retention.asm":
         return verify_wad_retention_span(span, code)
     if span.get("source") == "script_record_retention.asm":

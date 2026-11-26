@@ -71,3 +71,7 @@ catalogs. No historical source file, executable, SDK library, ignored report or
 raw tail array is a build input. Tests check assembly against original group
 pins, altered-context rejection, archived scheduling boundaries and generation
 in isolation. Independent whole-file matching remains incomplete.
+
+The [partial XMIDI model](XMIDI-RECORD-RETENTION.md) uses the same normal
+capacity rule while discarding entire bounded tag slots. It needs no inferred
+tag terminators or initial buffer contents to establish its retained bytes.
