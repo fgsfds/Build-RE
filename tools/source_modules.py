@@ -14,6 +14,7 @@ from audio_random_data import packed_data as audio_random_bytes
 from keyboard_data import packed_part as keyboard_bytes
 from keyboard_names import restored_names, selected_text
 from keyboard_record_retention import verify_span as verify_keyboard_retention_span
+from keyboard_header_retention import verify_span as verify_keyboard_header_span
 from sdk_record_retention import verify_span as verify_sdk_retention_span
 from script_record_retention import verify_span as verify_script_retention_span
 from wad_record_retention import verify_span as verify_wad_retention_span
@@ -130,6 +131,8 @@ def module_data_ranges(span, code=None):
         return verify_script_retention_span(span, code)
     if span.get("source") == "sdk_record_retention.asm":
         return verify_sdk_retention_span(span, code)
+    if span.get("source") == "keyboard_header_retention.asm":
+        return verify_keyboard_header_span(span, code)
     if span.get("source") == "keyboard_record_retention.asm":
         return verify_keyboard_retention_span(span, code)
     if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s", "archived_const_alignment.s", "keyboard_record_alignment.s", "zone_record_alignment.s"):

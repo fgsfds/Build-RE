@@ -16,6 +16,7 @@ from audio_random_data import nasm_source as audio_random_nasm_source
 from keyboard_data import nasm_source as keyboard_nasm_source
 from keyboard_names import nasm_source as keyboard_names_nasm_source
 from keyboard_record_retention import nasm_source as keyboard_retention_nasm_source
+from keyboard_header_retention import nasm_source as keyboard_header_nasm_source
 from sdk_record_retention import nasm_source as sdk_retention_nasm_source
 from script_record_retention import nasm_source as script_retention_nasm_source
 from wad_record_retention import nasm_source as wad_retention_nasm_source
@@ -91,6 +92,10 @@ def assemble(nasm, scratch, filename, **bindings):
     if filename == "keyboard_names.asm":
         (scratch / "keyboard_names.generated.inc").write_text(
             keyboard_names_nasm_source(bindings["TEXT_VARIANT"], bindings["KEY_NAME_PART"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "keyboard_header_retention.asm":
+        (scratch / "keyboard_header_retention.generated.inc").write_text(
+            keyboard_header_nasm_source(bindings["TEXT_VARIANT"], bindings["HEADER_RETENTION_PART"]), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     if filename == "keyboard_record_retention.asm":
         (scratch / "keyboard_record_retention.generated.inc").write_text(

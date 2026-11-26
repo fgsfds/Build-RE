@@ -65,3 +65,8 @@ computes these same four archived record boundaries from semantic literal
 positions, exact frontend chunks and the compiler's pre-emission reservation
 rule. That scheduling check adds no further keyboard credit or assumed initial
 state.
+
+The separate [header residue constructor](KEYBOARD-HEADER-RETENTION.md) now
+identifies those 134 positions from named historical source records. This
+literal-only model continues to leave them unknown and does not assume that
+initial state. Its archived object comparisons and outputs remain unchanged.
