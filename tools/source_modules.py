@@ -13,6 +13,7 @@ from runtime_initializers import records as runtime_records
 from audio_random_data import packed_data as audio_random_bytes
 from keyboard_data import packed_part as keyboard_bytes
 from keyboard_names import restored_names, selected_text
+from keyboard_record_retention import verify_span as verify_keyboard_retention_span
 from ctype_data import packed_table as ctype_bytes
 from player_gun_data import selected_group as player_gun_group
 from stdio_data import verify_stdio_fields
@@ -114,6 +115,8 @@ def verify_covered_subspans(registration, span, code):
 
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
+    if span.get("source") == "keyboard_record_retention.asm":
+        return verify_keyboard_retention_span(span, code)
     if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s", "archived_const_alignment.s", "keyboard_record_alignment.s", "zone_record_alignment.s"):
         verify_watcom_data_alignment(span, code)
     if span.get("source") == "watcom_math_runtime_data.s":

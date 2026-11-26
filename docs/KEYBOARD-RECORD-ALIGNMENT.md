@@ -2,8 +2,9 @@
 
 Three archive-omitted gaps establish seven alignment bytes per release.
 `keyboard_record_alignment.s` emits minimal DWORD fill using CODE_ORG. It
-requires no historical object, library or executable. The remaining 171
-interior bytes and separate two-byte Pause tail stay excluded.
+requires no historical object, library or executable. A separate
+[retention generator](KEYBOARD-RECORD-RETENTION.md) establishes 37 more bytes.
+The remaining 134 interior bytes and separate two-byte Pause tail stay excluded.
 
 ## Independent producer evidence
 
@@ -25,7 +26,7 @@ originals. Each proposed gap has zero original contents, is unregistered
 before this addition, and has no outgoing LE operand or incoming target.
 The archive's differing keyboard code and DATA order do not establish
 whole-member identity. The 129 archive/target CONST differences remain within
-the 171 explicitly stored, unproved interior bytes; none is reproduced here.
+the 134 still-unproved explicit interior bytes; none is reproduced here.
 
 ## Zero-fill mechanism
 

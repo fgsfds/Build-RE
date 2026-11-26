@@ -51559,6 +51559,426 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18446,
+        "size": 2,
+        "sha256": "e61c21ca716b3b1aefb7d1198f83679c4ca4d596e5792275dd6203b49216237d",
+        "bindings": {
+          "CODE_ORG": 18446,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18450,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 18450,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18454,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18454,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18506,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 18506,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18515,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18515,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18529,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18529,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18567,
+        "size": 1,
+        "sha256": "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea",
+        "bindings": {
+          "CODE_ORG": 18567,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18575,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 18575,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18626,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 18626,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18634,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 18634,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18682,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 18682,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18690,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18690,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18722,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18722,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18733,
+        "size": 2,
+        "sha256": "ac11339ffa8f270c4f781e0a3922bb1c80d9dee6e4b6911ca34538ed9ae03caa",
+        "bindings": {
+          "CODE_ORG": 18733,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18741,
+        "size": 3,
+        "sha256": "c25666e05b2ae8454ab0f07073cd8ebac7b0d4ec8ef6b8303277ee9f40516a82",
+        "bindings": {
+          "CODE_ORG": 18741,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18750,
+        "size": 2,
+        "sha256": "6a9997023a65253995105d37bf8f950a39d5e75667f1b8e0a65bf12f2ddf06c2",
+        "bindings": {
+          "CODE_ORG": 18750,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18767,
+        "size": 1,
+        "sha256": "72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa",
+        "bindings": {
+          "CODE_ORG": 18767,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18773,
+        "size": 3,
+        "sha256": "93481bff2b0b19df48ee7aea7f2e206b536ccf88ffa38b19cba55b75d997d056",
+        "bindings": {
+          "CODE_ORG": 18773,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18785,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18785,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18801,
+        "size": 3,
+        "sha256": "1ed014166a03fdf5e5d9c6c795b20a1aac25d4c7d5c23a6842e900e45286b83d",
+        "bindings": {
+          "CODE_ORG": 18801,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18810,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 18810,
+          "TEXT_VARIANT": 0,
+          "RETENTION_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -104385,6 +104805,426 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 17954,
+        "size": 2,
+        "sha256": "e61c21ca716b3b1aefb7d1198f83679c4ca4d596e5792275dd6203b49216237d",
+        "bindings": {
+          "CODE_ORG": 17954,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 17958,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 17958,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 17962,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 17962,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18014,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 18014,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18023,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18023,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18037,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18037,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18075,
+        "size": 1,
+        "sha256": "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea",
+        "bindings": {
+          "CODE_ORG": 18075,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18083,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 18083,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18134,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 18134,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18142,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 18142,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18190,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 18190,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18198,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 18198,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18230,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18230,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18241,
+        "size": 2,
+        "sha256": "ac11339ffa8f270c4f781e0a3922bb1c80d9dee6e4b6911ca34538ed9ae03caa",
+        "bindings": {
+          "CODE_ORG": 18241,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18249,
+        "size": 3,
+        "sha256": "c25666e05b2ae8454ab0f07073cd8ebac7b0d4ec8ef6b8303277ee9f40516a82",
+        "bindings": {
+          "CODE_ORG": 18249,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18258,
+        "size": 2,
+        "sha256": "6a9997023a65253995105d37bf8f950a39d5e75667f1b8e0a65bf12f2ddf06c2",
+        "bindings": {
+          "CODE_ORG": 18258,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18275,
+        "size": 1,
+        "sha256": "72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa",
+        "bindings": {
+          "CODE_ORG": 18275,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18281,
+        "size": 3,
+        "sha256": "93481bff2b0b19df48ee7aea7f2e206b536ccf88ffa38b19cba55b75d997d056",
+        "bindings": {
+          "CODE_ORG": 18281,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18293,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 18293,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18309,
+        "size": 3,
+        "sha256": "1ed014166a03fdf5e5d9c6c795b20a1aac25d4c7d5c23a6842e900e45286b83d",
+        "bindings": {
+          "CODE_ORG": 18309,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 18318,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 18318,
+          "TEXT_VARIANT": 1,
+          "RETENTION_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -156357,6 +157197,426 @@
             "kind": "zero_alignment",
             "boundary": 4,
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19002,
+        "size": 2,
+        "sha256": "e61c21ca716b3b1aefb7d1198f83679c4ca4d596e5792275dd6203b49216237d",
+        "bindings": {
+          "CODE_ORG": 19002,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19006,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 19006,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19010,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 19010,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19062,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 19062,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19071,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 19071,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19085,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 19085,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19123,
+        "size": 1,
+        "sha256": "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea",
+        "bindings": {
+          "CODE_ORG": 19123,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19131,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 19131,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19182,
+        "size": 2,
+        "sha256": "6959097001d10501ac7d54c0bdb8db61420f658f2922cc26e46d536119a31126",
+        "bindings": {
+          "CODE_ORG": 19182,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19190,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 19190,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19238,
+        "size": 2,
+        "sha256": "71dc0a0539afca35fa9d1dee96447c08890bd8e953794a8c4ef55157b539d5ce",
+        "bindings": {
+          "CODE_ORG": 19238,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19246,
+        "size": 2,
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 19246,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19278,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 19278,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19289,
+        "size": 2,
+        "sha256": "ac11339ffa8f270c4f781e0a3922bb1c80d9dee6e4b6911ca34538ed9ae03caa",
+        "bindings": {
+          "CODE_ORG": 19289,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19297,
+        "size": 3,
+        "sha256": "c25666e05b2ae8454ab0f07073cd8ebac7b0d4ec8ef6b8303277ee9f40516a82",
+        "bindings": {
+          "CODE_ORG": 19297,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19306,
+        "size": 2,
+        "sha256": "6a9997023a65253995105d37bf8f950a39d5e75667f1b8e0a65bf12f2ddf06c2",
+        "bindings": {
+          "CODE_ORG": 19306,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19323,
+        "size": 1,
+        "sha256": "72dfcfb0c470ac255cde83fb8fe38de8a128188e03ea5ba5b2a93adbea1062fa",
+        "bindings": {
+          "CODE_ORG": 19323,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19329,
+        "size": 3,
+        "sha256": "93481bff2b0b19df48ee7aea7f2e206b536ccf88ffa38b19cba55b75d997d056",
+        "bindings": {
+          "CODE_ORG": 19329,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19341,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 19341,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19357,
+        "size": 3,
+        "sha256": "1ed014166a03fdf5e5d9c6c795b20a1aac25d4c7d5c23a6842e900e45286b83d",
+        "bindings": {
+          "CODE_ORG": 19357,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "keyboard_record_retention.asm",
+        "object": 3,
+        "offset": 19366,
+        "size": 2,
+        "sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+        "bindings": {
+          "CODE_ORG": 19366,
+          "TEXT_VARIANT": 2,
+          "RETENTION_PART": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "keyboard_record_retention"
           }
         ]
       }
