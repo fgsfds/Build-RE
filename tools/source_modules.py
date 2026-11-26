@@ -20,6 +20,7 @@ from script_record_retention import verify_span as verify_script_retention_span
 from wad_record_retention import verify_span as verify_wad_retention_span
 from xmidi_record_retention import verify_span as verify_xmidi_retention_span
 from xmidi_tag_retention import verify_span as verify_xmidi_tag_span
+from utility_segment_metadata import verify_span as verify_utility_metadata_span
 from file_record_retention import verify_span as verify_file_retention_span
 from ctype_data import packed_table as ctype_bytes
 from player_gun_data import selected_group as player_gun_group
@@ -122,6 +123,8 @@ def verify_covered_subspans(registration, span, code):
 
 def module_data_ranges(span, code=None):
     """Validate separately attributed embedded data and alignment bytes."""
+    if span.get("source") == "utility_segment_metadata.asm":
+        return verify_utility_metadata_span(span, code)
     if span.get("source") == "file_record_retention.asm":
         return verify_file_retention_span(span, code)
     if span.get("source") == "xmidi_tag_retention.asm":

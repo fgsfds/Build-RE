@@ -54761,6 +54761,25 @@
             "kind": "xmidi_tag_retention"
           }
         ]
+      },
+      {
+        "source": "utility_segment_metadata.asm",
+        "object": 3,
+        "offset": 17326,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17326,
+          "TEXT_VARIANT": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "utility_segment_metadata"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -110789,6 +110808,25 @@
             "kind": "xmidi_tag_retention"
           }
         ]
+      },
+      {
+        "source": "utility_segment_metadata.asm",
+        "object": 3,
+        "offset": 16834,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16834,
+          "TEXT_VARIANT": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "utility_segment_metadata"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -165963,6 +166001,25 @@
             "offset": 0,
             "size": 4,
             "kind": "xmidi_tag_retention"
+          }
+        ]
+      },
+      {
+        "source": "utility_segment_metadata.asm",
+        "object": 3,
+        "offset": 17882,
+        "size": 1,
+        "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17882,
+          "TEXT_VARIANT": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "utility_segment_metadata"
           }
         ]
       }
