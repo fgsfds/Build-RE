@@ -19,6 +19,10 @@ Adapted from the Fate-RE restoration workflow at the user's request.
   instruction bytes disguised as data for restored code. Reference executables
   are analysis and verification inputs. Track remaining reference dependencies
   honestly: the inherited full builder still copies unrestored payload bytes.
+- For allocation-history research, use the verified distinctions in
+  [compiler buffer constraints](docs/COMPILER-BUFFER-MODEL.md): backing capacity,
+  record limit and source-read capacity are separate quantities. These facts
+  pin one research compiler, not the exact producer of every target object.
 - Preserve symbol names, calling conventions, shared returns, padding, licenses,
   and version-specific bindings. Restore data through named fields or justified
   algorithms. Do not count copied bytes as restoration.

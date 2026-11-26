@@ -54,3 +54,9 @@ differences from the target remain expected. This constructor describes the
 identified target-library source residue, not a universal compiler seed or a
 claim that the archived object's tails match. Coverage is data credit only.
 Independent whole-executable matching remains incomplete.
+
+The subsequent [compiler buffer analysis](COMPILER-BUFFER-MODEL.md) identifies
+a separate source-input buffer on the same raw heap. A short final header read
+can preserve this entire alphabetic group. It also distinguishes the 256-byte
+backing allocation from the 192-byte output limit. The precise transfer into
+the target record remains unproved; this adds no further coverage.

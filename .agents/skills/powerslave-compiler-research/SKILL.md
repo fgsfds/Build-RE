@@ -9,6 +9,13 @@ The C-oriented guidance below is dormant unless separately authorized later.
 Fate's Watcom 10.5 pin is not evidence for
 PowerSlave: establish the target compiler, runtime library, flags and ABI.
 
+For record or allocator questions, read
+[compiler buffer constraints](../../../docs/COMPILER-BUFFER-MODEL.md).
+The pinned research compiler allocates 256-byte main backing buffers while
+limiting normal records to 192 bytes. Its separate source-reader allocation
+is 4098 bytes with a 4096-byte read limit. Do not treat these as interchangeable
+or infer an allocation chronology from matching arithmetic or source windows.
+
 Start with a pinned reference, full routine boundaries, assembly source, known
 LE sites/targets and one unresolved hypothesis. Inspect callers and consumers
 before naming uncertain layouts. Consult historical Build/PCExhumed source with
