@@ -68,3 +68,8 @@ and absence of fixups, including valid physical-page rebasing. Tests check
 original assembly pins, rejection of altered contexts, independent archived
 schedules and generation in isolation. Independent whole-file matching remains
 incomplete.
+
+The [WAD generator](WAD-RECORD-RETENTION.md) applies this same scheduling rule
+to its complete semantic stream after an independent historical quoted literal
+establishes exactly one IWAD terminator. No scheduling parameter or initial
+buffer contents are adjusted to fit the new target.

@@ -52599,6 +52599,268 @@
             "kind": "script_record_retention"
           }
         ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16668,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16668,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_literal_terminator"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16801,
+        "size": 3,
+        "sha256": "706b94688020597e0312f7b8b164f4372fa6c1245fcf1b6990bbef093a9ee77f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16801,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16834,
+        "size": 2,
+        "sha256": "eb4bd64f7014f7d42e9d358035802242741b974e8dfcd37c59f9c21ce29d781e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16834,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16885,
+        "size": 3,
+        "sha256": "e0155ad9bb33317a2d65ec0fbb1cb1a0d0cffd90270603607534588d69f6ba16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16885,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16927,
+        "size": 1,
+        "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16927,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16961,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16961,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17031,
+        "size": 1,
+        "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17031,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17062,
+        "size": 2,
+        "sha256": "fb5467c7d5c25e69bbbe5f86b128133ddccdd3d2ddcf28c037f77b53aa8fcc3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17062,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17095,
+        "size": 1,
+        "sha256": "8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17095,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17139,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17139,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17166,
+        "size": 2,
+        "sha256": "80c0fcbbfa9d03d861b22230e67c380afb545c12de43094f3985128625858361",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17166,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17202,
+        "size": 2,
+        "sha256": "289c90decf40c8ec15f72f6080f2a4e7cd11d4128530dd5d290fc06ebadba620",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17202,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17263,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17263,
+          "TEXT_VARIANT": 0,
+          "WAD_RETENTION_PART": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -106465,6 +106727,268 @@
             "kind": "script_record_retention"
           }
         ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16176,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16176,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_literal_terminator"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16309,
+        "size": 3,
+        "sha256": "706b94688020597e0312f7b8b164f4372fa6c1245fcf1b6990bbef093a9ee77f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16309,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16342,
+        "size": 2,
+        "sha256": "eb4bd64f7014f7d42e9d358035802242741b974e8dfcd37c59f9c21ce29d781e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16342,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16393,
+        "size": 3,
+        "sha256": "e0155ad9bb33317a2d65ec0fbb1cb1a0d0cffd90270603607534588d69f6ba16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16393,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16435,
+        "size": 1,
+        "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16435,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16469,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16469,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16539,
+        "size": 1,
+        "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16539,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16570,
+        "size": 2,
+        "sha256": "fb5467c7d5c25e69bbbe5f86b128133ddccdd3d2ddcf28c037f77b53aa8fcc3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16570,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16603,
+        "size": 1,
+        "sha256": "8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16603,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16647,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16647,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16674,
+        "size": 2,
+        "sha256": "80c0fcbbfa9d03d861b22230e67c380afb545c12de43094f3985128625858361",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16674,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16710,
+        "size": 2,
+        "sha256": "289c90decf40c8ec15f72f6080f2a4e7cd11d4128530dd5d290fc06ebadba620",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16710,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 16771,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 16771,
+          "TEXT_VARIANT": 1,
+          "WAD_RETENTION_PART": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -159477,6 +160001,268 @@
             "offset": 0,
             "size": 2,
             "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17224,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17224,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_literal_terminator"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17357,
+        "size": 3,
+        "sha256": "706b94688020597e0312f7b8b164f4372fa6c1245fcf1b6990bbef093a9ee77f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17357,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17390,
+        "size": 2,
+        "sha256": "eb4bd64f7014f7d42e9d358035802242741b974e8dfcd37c59f9c21ce29d781e",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17390,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17441,
+        "size": 3,
+        "sha256": "e0155ad9bb33317a2d65ec0fbb1cb1a0d0cffd90270603607534588d69f6ba16",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17441,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17483,
+        "size": 1,
+        "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17483,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17517,
+        "size": 3,
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17517,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17587,
+        "size": 1,
+        "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17587,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17618,
+        "size": 2,
+        "sha256": "fb5467c7d5c25e69bbbe5f86b128133ddccdd3d2ddcf28c037f77b53aa8fcc3c",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17618,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17651,
+        "size": 1,
+        "sha256": "8de0b3c47f112c59745f717a626932264c422a7563954872e237b223af4ad643",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17651,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17695,
+        "size": 1,
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17695,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17722,
+        "size": 2,
+        "sha256": "80c0fcbbfa9d03d861b22230e67c380afb545c12de43094f3985128625858361",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17722,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17758,
+        "size": 2,
+        "sha256": "289c90decf40c8ec15f72f6080f2a4e7cd11d4128530dd5d290fc06ebadba620",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17758,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "wad_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "wad_record_retention.asm",
+        "object": 3,
+        "offset": 17819,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17819,
+          "TEXT_VARIANT": 2,
+          "WAD_RETENTION_PART": 12
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "wad_record_retention"
           }
         ]
       }
