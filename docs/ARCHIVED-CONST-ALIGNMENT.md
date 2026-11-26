@@ -45,7 +45,9 @@ the wad member SHA-256 is
 `88daee29c80cc8afb96dfaa1613ca2b93199370a1d8e0ffeb8b6ee7244f90e04`.
 All already registered zone constant bytes match at their original offsets.
 The final 31-byte diagnostic ends at the declared contribution end. One byte
-of minimal DWORD fill follows it. Interior zone tails remain unregistered.
+of minimal DWORD fill follows it. The [grouped retention generator](SDK-RECORD-RETENTION.md) separately
+establishes 28 interior zone bytes and eleven ailss.c bytes. The seven
+differing ailss.c positions remain unregistered.
 
 ## Original placement and fill
 

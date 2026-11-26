@@ -51979,6 +51979,386 @@
             "kind": "keyboard_record_retention"
           }
         ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15625,
+        "size": 3,
+        "sha256": "ba0850ca04c64d0c9e1c24ea261bdfa54793ce7c5a4ab527376d21da9b7f66f8",
+        "bindings": {
+          "CODE_ORG": 15625,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15683,
+        "size": 1,
+        "sha256": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+        "bindings": {
+          "CODE_ORG": 15683,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15714,
+        "size": 2,
+        "sha256": "08f94bbbc260eaf0fcda144172010e83a72d8a1f69b1491fb05dd1695b1edd72",
+        "bindings": {
+          "CODE_ORG": 15714,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15863,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "bindings": {
+          "CODE_ORG": 15863,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15915,
+        "size": 1,
+        "sha256": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+        "bindings": {
+          "CODE_ORG": 15915,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16123,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 16123,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16157,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 16157,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16189,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 16189,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16213,
+        "size": 3,
+        "sha256": "0a7cff28efd464095d4a00850f2fa4874e9beaadcf7ba5e4356034fc223d3f31",
+        "bindings": {
+          "CODE_ORG": 16213,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16309,
+        "size": 3,
+        "sha256": "5c2f9a3c71be0c2fa8f838c4ac8cf296f27620255e15299c8164282b4097deab",
+        "bindings": {
+          "CODE_ORG": 16309,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16361,
+        "size": 3,
+        "sha256": "7afe8506bd02e7d722af45fa8f45c1a099362d7e6b40b57ffb509c8a69c6a64c",
+        "bindings": {
+          "CODE_ORG": 16361,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16483,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 16483,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16539,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 16539,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16582,
+        "size": 2,
+        "sha256": "061f887bee8a8ffcff93e2faa68c461ffaa3302616dca0d8ad6a037b6f21c41f",
+        "bindings": {
+          "CODE_ORG": 16582,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23705,
+        "size": 3,
+        "sha256": "ecdcbd538ed7308a3068bde64d2543e7f4a28c0e5f7b5f25baa9417d4a103f6e",
+        "bindings": {
+          "CODE_ORG": 23705,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23746,
+        "size": 2,
+        "sha256": "4bd2c412ba70847f497a7adb5ccd527724bfd229fc9b24f755c32b270459464b",
+        "bindings": {
+          "CODE_ORG": 23746,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23770,
+        "size": 2,
+        "sha256": "3ac1ecbd2220c6757eb9f289fee88c4068c6791c5b0affef7644e77adfc97b45",
+        "bindings": {
+          "CODE_ORG": 23770,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23795,
+        "size": 1,
+        "sha256": "50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326",
+        "bindings": {
+          "CODE_ORG": 23795,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23833,
+        "size": 3,
+        "sha256": "7b7d5b446f52c077d723f53d22f508e15b78bce42d6315851b8ccd6aa873dfed",
+        "bindings": {
+          "CODE_ORG": 23833,
+          "TEXT_VARIANT": 0,
+          "SDK_RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -105225,6 +105605,386 @@
             "kind": "keyboard_record_retention"
           }
         ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15133,
+        "size": 3,
+        "sha256": "ba0850ca04c64d0c9e1c24ea261bdfa54793ce7c5a4ab527376d21da9b7f66f8",
+        "bindings": {
+          "CODE_ORG": 15133,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15191,
+        "size": 1,
+        "sha256": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+        "bindings": {
+          "CODE_ORG": 15191,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15222,
+        "size": 2,
+        "sha256": "08f94bbbc260eaf0fcda144172010e83a72d8a1f69b1491fb05dd1695b1edd72",
+        "bindings": {
+          "CODE_ORG": 15222,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15371,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "bindings": {
+          "CODE_ORG": 15371,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15423,
+        "size": 1,
+        "sha256": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+        "bindings": {
+          "CODE_ORG": 15423,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15631,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 15631,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15665,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 15665,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15697,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 15697,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15721,
+        "size": 3,
+        "sha256": "0a7cff28efd464095d4a00850f2fa4874e9beaadcf7ba5e4356034fc223d3f31",
+        "bindings": {
+          "CODE_ORG": 15721,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15817,
+        "size": 3,
+        "sha256": "5c2f9a3c71be0c2fa8f838c4ac8cf296f27620255e15299c8164282b4097deab",
+        "bindings": {
+          "CODE_ORG": 15817,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15869,
+        "size": 3,
+        "sha256": "7afe8506bd02e7d722af45fa8f45c1a099362d7e6b40b57ffb509c8a69c6a64c",
+        "bindings": {
+          "CODE_ORG": 15869,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 15991,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 15991,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16047,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 16047,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16090,
+        "size": 2,
+        "sha256": "061f887bee8a8ffcff93e2faa68c461ffaa3302616dca0d8ad6a037b6f21c41f",
+        "bindings": {
+          "CODE_ORG": 16090,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23213,
+        "size": 3,
+        "sha256": "ecdcbd538ed7308a3068bde64d2543e7f4a28c0e5f7b5f25baa9417d4a103f6e",
+        "bindings": {
+          "CODE_ORG": 23213,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23254,
+        "size": 2,
+        "sha256": "4bd2c412ba70847f497a7adb5ccd527724bfd229fc9b24f755c32b270459464b",
+        "bindings": {
+          "CODE_ORG": 23254,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23278,
+        "size": 2,
+        "sha256": "3ac1ecbd2220c6757eb9f289fee88c4068c6791c5b0affef7644e77adfc97b45",
+        "bindings": {
+          "CODE_ORG": 23278,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23303,
+        "size": 1,
+        "sha256": "50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326",
+        "bindings": {
+          "CODE_ORG": 23303,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 23341,
+        "size": 3,
+        "sha256": "7b7d5b446f52c077d723f53d22f508e15b78bce42d6315851b8ccd6aa873dfed",
+        "bindings": {
+          "CODE_ORG": 23341,
+          "TEXT_VARIANT": 1,
+          "SDK_RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -157617,6 +158377,386 @@
             "offset": 0,
             "size": 2,
             "kind": "keyboard_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16181,
+        "size": 3,
+        "sha256": "ba0850ca04c64d0c9e1c24ea261bdfa54793ce7c5a4ab527376d21da9b7f66f8",
+        "bindings": {
+          "CODE_ORG": 16181,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16239,
+        "size": 1,
+        "sha256": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d",
+        "bindings": {
+          "CODE_ORG": 16239,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16270,
+        "size": 2,
+        "sha256": "08f94bbbc260eaf0fcda144172010e83a72d8a1f69b1491fb05dd1695b1edd72",
+        "bindings": {
+          "CODE_ORG": 16270,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16419,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "bindings": {
+          "CODE_ORG": 16419,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16471,
+        "size": 1,
+        "sha256": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+        "bindings": {
+          "CODE_ORG": 16471,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16679,
+        "size": 1,
+        "sha256": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+        "bindings": {
+          "CODE_ORG": 16679,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16713,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 16713,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16745,
+        "size": 3,
+        "sha256": "04b2e04da4c68efe85d577bb6067a1dddaf7b739cf0757f22bb9ebf727c3436e",
+        "bindings": {
+          "CODE_ORG": 16745,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16769,
+        "size": 3,
+        "sha256": "0a7cff28efd464095d4a00850f2fa4874e9beaadcf7ba5e4356034fc223d3f31",
+        "bindings": {
+          "CODE_ORG": 16769,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16865,
+        "size": 3,
+        "sha256": "5c2f9a3c71be0c2fa8f838c4ac8cf296f27620255e15299c8164282b4097deab",
+        "bindings": {
+          "CODE_ORG": 16865,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 16917,
+        "size": 3,
+        "sha256": "7afe8506bd02e7d722af45fa8f45c1a099362d7e6b40b57ffb509c8a69c6a64c",
+        "bindings": {
+          "CODE_ORG": 16917,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 17039,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 17039,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 17095,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 17095,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 17138,
+        "size": 2,
+        "sha256": "061f887bee8a8ffcff93e2faa68c461ffaa3302616dca0d8ad6a037b6f21c41f",
+        "bindings": {
+          "CODE_ORG": 17138,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 24261,
+        "size": 3,
+        "sha256": "ecdcbd538ed7308a3068bde64d2543e7f4a28c0e5f7b5f25baa9417d4a103f6e",
+        "bindings": {
+          "CODE_ORG": 24261,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 24302,
+        "size": 2,
+        "sha256": "4bd2c412ba70847f497a7adb5ccd527724bfd229fc9b24f755c32b270459464b",
+        "bindings": {
+          "CODE_ORG": 24302,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 24326,
+        "size": 2,
+        "sha256": "3ac1ecbd2220c6757eb9f289fee88c4068c6791c5b0affef7644e77adfc97b45",
+        "bindings": {
+          "CODE_ORG": 24326,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 24351,
+        "size": 1,
+        "sha256": "50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326",
+        "bindings": {
+          "CODE_ORG": 24351,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "sdk_record_retention.asm",
+        "object": 3,
+        "offset": 24389,
+        "size": 3,
+        "sha256": "7b7d5b446f52c077d723f53d22f508e15b78bce42d6315851b8ccd6aa873dfed",
+        "bindings": {
+          "CODE_ORG": 24389,
+          "TEXT_VARIANT": 2,
+          "SDK_RETENTION_PART": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "sdk_record_retention"
           }
         ]
       }
