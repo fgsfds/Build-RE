@@ -59,3 +59,9 @@ constants. It reads no library, original executable, ignored report or copied
 payload. Tests assemble all 63 groups against original manifest pins and run
 the model with only its Python dependencies and two semantic catalogs present.
 Full independent binary matching remains incomplete.
+
+The [script retention generator](SCRIPT-RECORD-RETENTION.md) independently
+computes these same four archived record boundaries from semantic literal
+positions, exact frontend chunks and the compiler's pre-emission reservation
+rule. That scheduling check adds no further keyboard credit or assumed initial
+state.

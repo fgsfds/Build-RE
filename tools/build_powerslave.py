@@ -17,6 +17,7 @@ from keyboard_data import nasm_source as keyboard_nasm_source
 from keyboard_names import nasm_source as keyboard_names_nasm_source
 from keyboard_record_retention import nasm_source as keyboard_retention_nasm_source
 from sdk_record_retention import nasm_source as sdk_retention_nasm_source
+from script_record_retention import nasm_source as script_retention_nasm_source
 from player_gun_data import nasm_source as player_gun_nasm_source
 from dos_stub_sources import LOAD_BASE, LOAD_SIZE, restored_le_padding, restored_mz_header, stub_source_bytes, stub_source_spans, verify_stub_code, verify_stub_relocations
 from gnu_assembly import assemble_gnu
@@ -91,6 +92,10 @@ def assemble(nasm, scratch, filename, **bindings):
     if filename == "keyboard_record_retention.asm":
         (scratch / "keyboard_record_retention.generated.inc").write_text(
             keyboard_retention_nasm_source(bindings["TEXT_VARIANT"], bindings["RETENTION_PART"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "script_record_retention.asm":
+        (scratch / "script_record_retention.generated.inc").write_text(
+            script_retention_nasm_source(bindings["TEXT_VARIANT"], bindings["SCRIPT_RETENTION_PART"]), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     if filename == "sdk_record_retention.asm":
         (scratch / "sdk_record_retention.generated.inc").write_text(

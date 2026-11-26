@@ -52359,6 +52359,246 @@
             "kind": "sdk_record_retention"
           }
         ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17611,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17611,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17654,
+        "size": 2,
+        "sha256": "30a94516a5b4761e1ed0f17d170edc61af730b850d7e5d138bf41f13ee7009e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17654,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17689,
+        "size": 3,
+        "sha256": "50cbfd2536752d2bdec346d3f6dfd97a47461df465974b758a96223bb06df38d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17689,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17726,
+        "size": 2,
+        "sha256": "cb58e4600bf0142cbe4ad513de98b73c5c9da7f4023a393d13b395375fccaea6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17726,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17905,
+        "size": 3,
+        "sha256": "898cef1b49045fd8d4bcac0c8fe0034c5ed28f00ed4f617bb8fdc9ea457d2ea0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17905,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17939,
+        "size": 1,
+        "sha256": "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17939,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17990,
+        "size": 2,
+        "sha256": "7817bb812e82168bd48fe1ea6783078d42be37e8db9bdaafdac5c45804aca64f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17990,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18023,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18023,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18139,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18139,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18197,
+        "size": 3,
+        "sha256": "bed9952c236e4c7cebe95bd5569a72c373bcff1501659896697990d86dd200a9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18197,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18203,
+        "size": 1,
+        "sha256": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18203,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18266,
+        "size": 2,
+        "sha256": "20d8479229ae2132eded30fff7493c8e438ab05dd2ff722c59fdf7ea2a00ec3b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18266,
+          "TEXT_VARIANT": 0,
+          "SCRIPT_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -105985,6 +106225,246 @@
             "kind": "sdk_record_retention"
           }
         ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17119,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17119,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17162,
+        "size": 2,
+        "sha256": "30a94516a5b4761e1ed0f17d170edc61af730b850d7e5d138bf41f13ee7009e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17162,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17197,
+        "size": 3,
+        "sha256": "50cbfd2536752d2bdec346d3f6dfd97a47461df465974b758a96223bb06df38d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17197,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17234,
+        "size": 2,
+        "sha256": "cb58e4600bf0142cbe4ad513de98b73c5c9da7f4023a393d13b395375fccaea6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17234,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17413,
+        "size": 3,
+        "sha256": "898cef1b49045fd8d4bcac0c8fe0034c5ed28f00ed4f617bb8fdc9ea457d2ea0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17413,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17447,
+        "size": 1,
+        "sha256": "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17447,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17498,
+        "size": 2,
+        "sha256": "7817bb812e82168bd48fe1ea6783078d42be37e8db9bdaafdac5c45804aca64f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17498,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17531,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17531,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17647,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17647,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17705,
+        "size": 3,
+        "sha256": "bed9952c236e4c7cebe95bd5569a72c373bcff1501659896697990d86dd200a9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17705,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17711,
+        "size": 1,
+        "sha256": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17711,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 17774,
+        "size": 2,
+        "sha256": "20d8479229ae2132eded30fff7493c8e438ab05dd2ff722c59fdf7ea2a00ec3b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 17774,
+          "TEXT_VARIANT": 1,
+          "SCRIPT_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -158757,6 +159237,246 @@
             "offset": 0,
             "size": 3,
             "kind": "sdk_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18167,
+        "size": 1,
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18167,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 0
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18210,
+        "size": 2,
+        "sha256": "30a94516a5b4761e1ed0f17d170edc61af730b850d7e5d138bf41f13ee7009e1",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18210,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 1
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18245,
+        "size": 3,
+        "sha256": "50cbfd2536752d2bdec346d3f6dfd97a47461df465974b758a96223bb06df38d",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18245,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 2
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18282,
+        "size": 2,
+        "sha256": "cb58e4600bf0142cbe4ad513de98b73c5c9da7f4023a393d13b395375fccaea6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18282,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 3
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18461,
+        "size": 3,
+        "sha256": "898cef1b49045fd8d4bcac0c8fe0034c5ed28f00ed4f617bb8fdc9ea457d2ea0",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18461,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 4
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18495,
+        "size": 1,
+        "sha256": "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18495,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 5
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18546,
+        "size": 2,
+        "sha256": "7817bb812e82168bd48fe1ea6783078d42be37e8db9bdaafdac5c45804aca64f",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18546,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 6
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18579,
+        "size": 1,
+        "sha256": "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18579,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 7
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18695,
+        "size": 1,
+        "sha256": "1b16b1df538ba12dc3f97edbb85caa7050d46c148134290feba80f8236c83db9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18695,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 8
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18753,
+        "size": 3,
+        "sha256": "bed9952c236e4c7cebe95bd5569a72c373bcff1501659896697990d86dd200a9",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18753,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 9
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18759,
+        "size": 1,
+        "sha256": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18759,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 10
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "script_record_retention"
+          }
+        ]
+      },
+      {
+        "source": "script_record_retention.asm",
+        "object": 3,
+        "offset": 18822,
+        "size": 2,
+        "sha256": "20d8479229ae2132eded30fff7493c8e438ab05dd2ff722c59fdf7ea2a00ec3b",
+        "relocations": [],
+        "bindings": {
+          "CODE_ORG": 18822,
+          "TEXT_VARIANT": 2,
+          "SCRIPT_RETENTION_PART": 11
+        },
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "script_record_retention"
           }
         ]
       }
