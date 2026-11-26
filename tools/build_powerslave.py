@@ -21,6 +21,7 @@ from sdk_record_retention import nasm_source as sdk_retention_nasm_source
 from script_record_retention import nasm_source as script_retention_nasm_source
 from wad_record_retention import nasm_source as wad_retention_nasm_source
 from xmidi_record_retention import nasm_source as xmidi_retention_nasm_source
+from xmidi_tag_retention import nasm_source as xmidi_tag_nasm_source
 from file_record_retention import nasm_source as file_retention_nasm_source
 from player_gun_data import nasm_source as player_gun_nasm_source
 from dos_stub_sources import LOAD_BASE, LOAD_SIZE, restored_le_padding, restored_mz_header, stub_source_bytes, stub_source_spans, verify_stub_code, verify_stub_relocations
@@ -104,6 +105,10 @@ def assemble(nasm, scratch, filename, **bindings):
     if filename == "file_record_retention.asm":
         (scratch / "file_record_retention.generated.inc").write_text(
             file_retention_nasm_source(bindings["TEXT_VARIANT"], bindings["FILE_RETENTION_PART"]), encoding="ascii")
+        includes = ["-I", str(scratch.resolve()) + os.sep]
+    if filename == "xmidi_tag_retention.asm":
+        (scratch / "xmidi_tag_retention.generated.inc").write_text(
+            xmidi_tag_nasm_source(bindings["TEXT_VARIANT"], bindings["TAG_RETENTION_PART"]), encoding="ascii")
         includes = ["-I", str(scratch.resolve()) + os.sep]
     if filename == "xmidi_record_retention.asm":
         (scratch / "xmidi_record_retention.generated.inc").write_text(
