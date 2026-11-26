@@ -829,3 +829,9 @@ alignment per release. Their registered terminal literals, original OMF
 extents, following DWORD declarations and original boundaries agree.
 Interior literal tails remain excluded. See
 [archived contribution alignment](ARCHIVED-CONST-ALIGNMENT.md).
+
+The [historical binary and source-port review](HISTORICAL-PORT-REVIEW.md)
+checks eight DOS executables, eleven pinned source repositories and 109 relevant
+GDX file revisions. It adds no accepted bytes: port indexing, removed unused
+declarations and replacement MACT code do not establish the remaining target
+fields or compiler residue.

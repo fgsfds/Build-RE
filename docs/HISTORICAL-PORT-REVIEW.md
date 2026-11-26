@@ -1,0 +1,130 @@
+# Historical binaries and source-port review
+
+Review date: 2026-11-26. Assembly baseline: `8a7231aa21b97c0d036b860a6a0216af5c4d5792`.
+
+This review adds **zero accepted restoration bytes**. It checks older binaries,
+complete selected source trees, and relevant source history for evidence about
+the remaining fields and retained data. No target bytes were copied into source,
+and no third-party game code was executed.
+
+## Historical DOS builds
+
+All eight local executables were freshly verified by size, CRC32 and SHA-256
+against the existing inventory. The five historical builds supplement the three
+restoration targets; their values do not automatically establish retail declarations.
+
+| Build | Bytes | CRC32 | SHA-256 |
+| --- | ---: | --- | --- |
+| Beta 0.90 | 774614 | 934A9E23 | `bf0bdf29cf45c7c7f03342470c29c6a0a878e30edecacda8723cbc372b9d18da` |
+| Demo 1996-01-05 | 839528 | 97FDB8F3 | `44c76f522456b7eae988b2efe5d502af0bdc4f21c5bf467969c344d6a3c09851` |
+| Demo 1996-08-22 | 804358 | 13440E63 | `0fcf4fb0d8c15896a00d920811c05aa4934e0a98a62277f70c5155f9ac38ba25` |
+| Demo 1996-12-12 | 784019 | 1BA4FF0B | `9ad34c278dfd777dfd80d388e67e39dc640163637d9695a51e4da056871fe728` |
+| Exhumed demo 1997-04-11 | 790810 | F63DEA9C | `2ddf686f920738099994d675422f98a589da2e1fbcd2729ce371b60aabdb0143` |
+| US retail | 818966 | BEBF9963 | `208a361e339369cc04a57e8c1a0358a688e797231a2be06fba7fb94d526ef718` |
+| EU retail | 825341 | 08B4E9A2 | `83ed7fb7a440e5364409516c9ff1798e29e00aa438a9de0348e1277c73e6691a` |
+| September modified | 812009 | D5E90245 | `1d4cd21ac8b37f6208584ff01d455cf75295268d962f2e1872c1a00ebbee7ac2` |
+
+Demand-information availability was rechecked for fourteen modules owning relevant
+gaps. The beta has type information in `ruins.c` and `input.c`; the January demo
+also has it in `paul.c`. The later six files have no type blocks in these watched
+modules. A named global without a local/type record supplies an address, not a
+declaration or width. Earlier type and consumer investigations remain applicable:
+the old twenty-short pre-scene declaration does not prove the retail final word,
+and no earlier typed declaration was found for `ScorpSprite` or `bSyncNet`.
+
+The public demo list was checked against the existing versions. The May and
+September 1996 prototypes in the
+[Saturn prototype inventory](https://hiddenpalace.org/Project_Deluge_-_Sega_Saturn_%28List%29)
+belong to another engine/platform. This search did not locate an additional
+verified DOS alpha; it does not establish that none survives privately.
+
+## Pinned source scope
+
+The first pass covered 1,107 game/common-engine source files across seven
+snapshots. A second pass expanded NBlood to all selected source/text files and
+added four repositories. Together the passes contain **2,988 distinct files in
+eleven repositories**, after removing the overlapping 132-file NBlood game set.
+Every selected file was checked against its Git tree blob SHA-1 before scanning.
+Archives were read as data without running their contents.
+
+| Repository | Commit | Files in final scope |
+| --- | --- | ---: |
+| [NBlood / PCExhumed](https://github.com/NBlood/NBlood/tree/6f382f31050dcfe5b8337f70a1c4095468e0034b) | `6f382f31050dcfe5b8337f70a1c4095468e0034b` | 1419 |
+| [PowerslaveGDX](https://gitlab.com/m210/PowerslaveGDX/-/tree/d5e16962a40b312586c02e1bdfde2922bd24f0f4) | `d5e16962a40b312586c02e1bdfde2922bd24f0f4` | 143 |
+| [BuildGDX common engine](https://gitlab.com/m210/BuildGDX/-/tree/f196295065b80995931d5bce4e02de1024b7dcb5) | `f196295065b80995931d5bce4e02de1024b7dcb5` | 369 |
+| [NuBuildGDX Powerslave](https://github.com/atsb/NuBuildGDX/tree/5cbf4d17e41cf0887885925b64259b2fc0592968) | `5cbf4d17e41cf0887885925b64259b2fc0592968` | 129 |
+| [Raze Exhumed](https://github.com/ZDoom/Raze/tree/fa99ac62924d5b2cbb67f46b932bd6acf8952b63) | `fa99ac62924d5b2cbb67f46b932bd6acf8952b63` | 65 |
+| [PCExhumed Amiga](https://github.com/BSzili/PCExhumed-Amiga/tree/d0017c2bcd248b2afdbfa4abbfc900da2178a982) | `d0017c2bcd248b2afdbfa4abbfc900da2178a982` | 136 |
+| [vitaExhumed](https://github.com/Rinnegatamante/vitaExhumed/tree/82e628c739fa2caf36b62847ebe42de362c68d9a) | `82e628c739fa2caf36b62847ebe42de362c68d9a` | 133 |
+| [JFMACT](https://github.com/jonof/jfmact/tree/731c0cc4aabd3cc0f510c9322825f1b61b2e47b3) | `731c0cc4aabd3cc0f510c9322825f1b61b2e47b3` | 20 |
+| [JFBuild](https://github.com/jonof/jfbuild/tree/2847112eab9fd20606f5dd9f168c89a40e46df46) | `2847112eab9fd20606f5dd9f168c89a40e46df46` | 127 |
+| [Blood alpha source](https://github.com/videogamepreservation/blood/tree/c11a67fbd5d10604c89a8ec3b1b206ac64779105) | `c11a67fbd5d10604c89a8ec3b1b206ac64779105` | 129 |
+| [SlaveDriver Saturn source](https://github.com/Lobotomy-Software/SlaveDriver-Engine/tree/a8986591557b6e680550d3c23970284d3b38ff8f) | `a8986591557b6e680550d3c23970284d3b38ff8f` | 318 |
+
+The game-only scopes include C/C++/headers, Java or ZScript as appropriate.
+The expanded scopes select `.c`, `.cpp`, `.cc`, `.h`, `.hpp`, `.asm`, `.inc`,
+`.java`, `.txt`, `.md` and `.mak`. File counts describe these precise scopes,
+not every file in each repository. The
+[official PCExhumed page](https://pcex.retrohost.net/) identifies the DOS port;
+the [SlaveDriver README](https://github.com/Lobotomy-Software/SlaveDriver-Engine/blob/a8986591557b6e680550d3c23970284d3b38ff8f/README.md)
+identifies the Saturn engine. These are separate lineages.
+
+## Findings at the remaining gaps
+
+| Candidate | Evidence checked | Result |
+| --- | --- | --- |
+| Final pre-scene word | Current declarations and indexing in PCExhumed/Amiga and GDX; original January type | PCExhumed's 20 entries include a dummy level-zero entry. GDX's corresponding zero-based table has 19. This does not establish a twentieth zero-based DOS word. |
+| Retained title suffix | `skullDurations` / `loc_10010` declarations, complete suffix search and GDX history | Published title initializers have 13 entries. No seven-word retained suffix initializer was found. Raze also changes the final duration, demonstrating port-specific behavior. |
+| `ScorpSprite` | Whole selected corpora, GDX Scorp/Globals history, historical debug availability | No declaration found. Neighbor spacing alone cannot establish the missing field. |
+| `bSyncNet` | Whole selected corpora, GDX Globals/Input/Network history, historical debug availability | Occurs in PCExhumed-family commented original-symbol inventories, without a declaration. No new width/default evidence. |
+| Retained network formats | `NET_SYNC`, `Syncing...`, `Weird net packet`, `Attempting to Locate` searches | No matching diagnostic text in the selected corpora/history. Existing August binary copies retain the previously documented consumer ABI mismatch. |
+| Keyboard/utility tails | JFMACT keyboard, control, script and utility implementations; JFBuild; broader NBlood | JFMACT keyboard explicitly describes replacement glue written without the original MACT source. Ported utility/script implementations do not establish target object endings or compiler-buffer residue. |
+| Alternate engine / alpha source | Blood alpha and released Saturn engine source | No searched missing-symbol/diagnostic/title-suffix hits. These sources do not establish DOS PowerSlave declarations or Watcom allocation chronology. |
+
+Searches also covered `MonoOut`, scene-table names, socket constants and pause
+sequence names in the initial seven corpora. Commented `MonoOut` diagnostics
+are not evidence for the excluded network fields. Literal/symbol searches are
+bounded: they cannot rule out renamed or transformed equivalents. Hits were
+reviewed for declarations, indexing and consumer roles before drawing the
+conclusions above; an absent text match is not a global proof of absence.
+
+## GDX history
+
+The official repository was cloned as a bare history checkout after its file API
+was rate-limited. `git log --follow` was run separately for these paths up to
+`d5e16962a40b312586c02e1bdfde2922bd24f0f4`. Each historical file was read with
+`git show`, and its bytes independently checked against the Git blob identifier.
+
+| Path below `core/src/ru/m210projects/Powerslave/` | Revisions |
+| --- | ---: |
+| `Cinema.java` | 7 |
+| `Enemies/Scorp.java` | 14 |
+| `Factory/PSInput.java` | 24 |
+| `Factory/PSNetwork.java` | 3 |
+| `Globals.java` | 53 |
+| `Screens/LogoScreen2.java` | 8 |
+
+This is 109 file revisions, comprising 108 distinct blobs. Every parsed historical
+pre-scene initializer has 19 entries; every parsed historical title initializer
+has 13. No searched missing symbol, network diagnostic or full title suffix was
+found in these revisions. This is the complete followed history of these six
+paths at the pinned ref, not an exhaustive search of every repository's history.
+
+## Reproduction evidence and unchanged acceptance
+
+Ignored local evidence is under `work/port-review/`: pinned archive reports,
+Git tree manifests, decoded source corpora preserving original encodings,
+`github-source-scan.json`, `gitlab-source-scan.json`, `extended-source-scan.json`,
+`port-array-declarations.json`, `historical-build-matrix.json`, and
+`gdx-local-history-review.json`. The accompanying scripts define the selections
+and patterns. The partial API history report is superseded by the complete local
+Git history report. No third-party source was added to production.
+
+Production source and tooling are unchanged, so this documentation-only review
+does not rerun the assembly gate or claim a fresh executable build. The accepted
+baseline remains 818,693 / 818,966 (99.9667%) US, 825,070 / 825,341 (99.9672%) EU,
+and 811,549 / 812,009 (99.9434%) September source/generated whole-file bytes.
+Unproved extents remain 273 / 271 / 460 bytes; the diagnostic independent images
+still differ at 77 / 77 / 261 byte positions. Unproved zero placeholders do not
+earn source credit. No independent complete-file hash matches, and no C rewrite
+has begun.
