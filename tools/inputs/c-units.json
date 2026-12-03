@@ -569,6 +569,171 @@
           "EraseScreen_"
         ]
       }
+    },
+    {
+      "name": "paul",
+      "source": "paul.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 13237,
+          "3": 13240,
+          "12": 13288,
+          "16": 13292,
+          "20": 13296
+        },
+        "exhumed-eu-retail": {
+          "0": 12713,
+          "3": 12716,
+          "12": 12764,
+          "16": 12768,
+          "20": 12772
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 13321,
+          "3": 13324,
+          "12": 13372,
+          "16": 13376,
+          "20": 13380
+        }
+      },
+      "span": {
+        "powerslave-us-retail": "paul.s",
+        "exhumed-eu-retail": "paul_eu.s",
+        "powerslave-1996-09-24-modified": "paul_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_",
+          "DoFailedFinalScene_"
+        ],
+        "exhumed-eu-retail": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_",
+          "DoFailedFinalScene_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "ClearCinemaSeen_",
+          "RandomBit2_",
+          "RandomLong2_",
+          "InitEnergyTile_",
+          "ResetKeyTimer_",
+          "GameLoad_",
+          "GameSave_",
+          "StartCinemaFadeIn_",
+          "CinemaFadeIn_",
+          "ComputeCinemaText_",
+          "ReadyCinemaText_"
+        ]
+      }
+    },
+    {
+      "name": "net",
+      "source": "net.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 13332
+        },
+        "exhumed-eu-retail": {
+          "0": 12808
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 13416
+        }
+      },
+      "span": {
+        "powerslave-us-retail": "net.s",
+        "exhumed-eu-retail": "net_eu.s",
+        "powerslave-1996-09-24-modified": "net_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "SendACK_",
+          "SendGoodbye_",
+          "AbortNetworkPlay_",
+          "ClearPlayerInput_",
+          "ResetCommTimeout_",
+          "GetHeader_",
+          "GetBlock_",
+          "GetExtraPackets_",
+          "UnInitNet_"
+        ],
+        "exhumed-eu-retail": [
+          "SendACK_",
+          "SendGoodbye_",
+          "AbortNetworkPlay_",
+          "ClearPlayerInput_",
+          "ResetCommTimeout_",
+          "GetHeader_",
+          "GetBlock_",
+          "GetExtraPackets_",
+          "UnInitNet_"
+        ],
+        "powerslave-1996-09-24-modified": []
+      }
+    },
+    {
+      "name": "config",
+      "source": "config.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "config.s",
+        "exhumed-eu-retail": "config_eu.s",
+        "powerslave-1996-09-24-modified": "config_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "ShutDown_",
+          "CONFIG_FunctionNameToNum_",
+          "CONFIG_FunctionNumToName_",
+          "CONFIG_SetMouseDefaults_",
+          "CONFIG_SetJoystickDefaults_",
+          "CONFIG_SetDefaults_",
+          "GetTime_",
+          "SetupInput_",
+          "LoadConfig_"
+        ],
+        "exhumed-eu-retail": [
+          "ShutDown_",
+          "CONFIG_FunctionNameToNum_",
+          "CONFIG_FunctionNumToName_",
+          "CONFIG_SetMouseDefaults_",
+          "CONFIG_SetJoystickDefaults_",
+          "CONFIG_SetDefaults_",
+          "GetTime_",
+          "SetupInput_",
+          "LoadConfig_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "ShutDown_",
+          "CONFIG_FunctionNameToNum_",
+          "CONFIG_FunctionNumToName_",
+          "CONFIG_SetMouseDefaults_",
+          "CONFIG_SetJoystickDefaults_",
+          "GetTime_",
+          "SetupInput_"
+        ]
+      }
     }
   ]
 }

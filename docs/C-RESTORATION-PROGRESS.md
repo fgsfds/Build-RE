@@ -12,14 +12,15 @@
   `/5r /s /otexan /bt=dos` (`crc.c`), `/4r /s /ox /bt=dos` (`save.c`,
   `light.c`, `bubbles.c`, `items.c`, `anims.c`, `input.c`, `lighting.c`,
   `view.c`, `map.c`, `runlist.c`, `sequence.c`, `sound.c`, `status.c`,
-  `switch.c`, `move.c`, `gun.c`, `object.c`, `player.c`, `init.c`, `ruins.c`),
+  `switch.c`, `move.c`, `gun.c`, `object.c`, `player.c`, `init.c`, `ruins.c`,
+  `paul.c`, `net.c`, `config.c`),
   and `/4r /s /or /bt=dos` (`record.c`, `trigdat.c`, `mono.c`, `aistuff.c`).
-- **C-restored modules** (28 units — 5 whole modules + 23 per-function/per-release
+- **C-restored modules** (31 units — 5 whole modules + 26 per-function/per-release
   modules, 100% byte-identical + relocation-exact across all three releases via
   `tools/c_restoration.py`, 0 inline-asm bytes):
-  - `powerslave-us-retail`: native C `6,912 / 445,051` (`1.553%`), remaining
-    assembly (incl. inline) `438,139 / 445,051` (`98.447%`)
-  - `exhumed-eu-retail`: native C `6,912 / 449,309` (`1.538%`), remaining
-    assembly (incl. inline) `442,397 / 449,309` (`98.462%`)
-  - `powerslave-1996-09-24-modified`: native C `6,174 / 439,915` (`1.403%`),
-    remaining assembly (incl. inline) `433,741 / 439,915` (`98.597%`)
+  - `powerslave-us-retail`: native C `8,443 / 445,051` (`1.897%`), remaining
+    assembly (incl. inline) `436,608 / 445,051` (`98.103%`)
+  - `exhumed-eu-retail`: native C `8,443 / 449,309` (`1.879%`), remaining
+    assembly (incl. inline) `440,866 / 449,309` (`98.121%`)
+  - `powerslave-1996-09-24-modified`: native C `7,122 / 439,915` (`1.619%`),
+    remaining assembly (incl. inline) `432,793 / 439,915` (`98.381%`)
