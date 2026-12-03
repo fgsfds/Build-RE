@@ -1234,12 +1234,16 @@
         "_hmiINILocateSection",
         "_hmiINILocateItem",
         "_hmiINIGetRawString",
+        "_hmiINIWriteDecimal",
+        "_hmiINIWriteString",
         "_hmiINIGetQuery",
         "_hmiINIGetItemDecimal",
         "_hmiINIGetItemString",
         "_hmiINIWriteQuery",
         "_hmiINIDeleteItem",
-        "_hmiINIDeleteSection"
+        "_hmiINIDeleteSection",
+        "_hmiINIAddSection",
+        "hmiINIGetHexIndex_"
       ]
     },
     {
