@@ -734,6 +734,97 @@
           "SetupInput_"
         ]
       }
+    },
+    {
+      "name": "serial",
+      "source": "serial.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "serial.s",
+        "exhumed-eu-retail": "serial_eu.s",
+        "powerslave-1996-09-24-modified": "serial_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ClearSerialInbuf_",
+          "UnInitSerial_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "ClearBlock_",
+          "WaitForACK_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_"
+        ],
+        "exhumed-eu-retail": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ClearSerialInbuf_",
+          "UnInitSerial_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "ClearBlock_",
+          "WaitForACK_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "set_configuration_",
+          "GetRegisters_",
+          "Unread_Serial_",
+          "SendBuff_",
+          "SendHack_",
+          "Serial_Write_",
+          "ModemStatusMessage_",
+          "ResetPacket_",
+          "WriteSerialSettings_",
+          "InitSerialSettings_",
+          "ReadSerialSettings_"
+        ]
+      }
+    },
+    {
+      "name": "cdaudio",
+      "source": "cdaudio.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cdaudio.legacy.asm",
+        "exhumed-eu-retail": "cdaudio_eu.legacy.asm",
+        "powerslave-1996-09-24-modified": "cdaudio_early.legacy.asm"
+      },
+      "functions": [
+        "StartfadeCDaudio_",
+        "fadecdaudio_"
+      ]
+    },
+    {
+      "name": "engine",
+      "source": "engine.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "engine.s",
+        "exhumed-eu-retail": "engine_eu.s",
+        "powerslave-1996-09-24-modified": "engine_early.s"
+      },
+      "functions": [
+        "resettiming_",
+        "insertsprite_",
+        "deletesprite_",
+        "lastwall_",
+        "addclipline_",
+        "krand_"
+      ]
     }
   ]
 }
