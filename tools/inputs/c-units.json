@@ -317,6 +317,32 @@
       "functions": [
         "GrabMap_"
       ]
+    },
+    {
+      "name": "runlist",
+      "source": "runlist.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "runlist.s",
+        "exhumed-eu-retail": "runlist_eu.s",
+        "powerslave-1996-09-24-modified": "runlist_early.s"
+      },
+      "functions": [
+        "FindChannel_"
+      ]
+    },
+    {
+      "name": "sequence",
+      "source": "sequence.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sequence.s",
+        "exhumed-eu-retail": "sequence_eu.s",
+        "powerslave-1996-09-24-modified": "sequence_early.s"
+      },
+      "functions": [
+        "precacheanims_"
+      ]
     }
   ]
 }
