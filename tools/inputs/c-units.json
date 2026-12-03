@@ -825,6 +825,78 @@
         "addclipline_",
         "krand_"
       ]
+    },
+    {
+      "name": "queen",
+      "source": "queen.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "queen.s",
+        "exhumed-eu-retail": "queen_eu.s",
+        "powerslave-1996-09-24-modified": "queen_early.s"
+      },
+      "functions": [
+        "InitQueens_",
+        "GrabEgg_",
+        "DestroyAllEggs_"
+      ]
+    },
+    {
+      "name": "bullet",
+      "source": "bullet.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "bullet.s",
+        "exhumed-eu-retail": "bullet_eu.s",
+        "powerslave-1996-09-24-modified": "bullet_early.s"
+      },
+      "functions": [
+        "InitBullets_",
+        "GrabBullet_",
+        "BackUpBullet_",
+        "SetBulletEnemy_"
+      ]
+    },
+    {
+      "name": "snake",
+      "source": "snake.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "snake.s",
+        "exhumed-eu-retail": "snake_eu.s",
+        "powerslave-1996-09-24-modified": "snake_early.s"
+      },
+      "functions": [
+        "InitSnakes_",
+        "GrabSnake_"
+      ]
+    },
+    {
+      "name": "grenade",
+      "source": "grenade.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "grenade.s",
+        "exhumed-eu-retail": "grenade_eu.s",
+        "powerslave-1996-09-24-modified": "grenade_early.s"
+      },
+      "functions": [
+        "InitGrenades_",
+        "GrabGrenade_"
+      ]
+    },
+    {
+      "name": "roach",
+      "source": "roach.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "roach.s",
+        "exhumed-eu-retail": "roach_eu.s",
+        "powerslave-1996-09-24-modified": "roach_early.s"
+      },
+      "functions": [
+        "InitRoachs_"
+      ]
     }
   ]
 }
