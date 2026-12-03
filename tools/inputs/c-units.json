@@ -975,6 +975,71 @@
       "functions": [
         "InitRexs_"
       ]
+    },
+    {
+      "name": "scorp",
+      "source": "scorp.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "scorp.s",
+        "exhumed-eu-retail": "scorp_eu.s",
+        "powerslave-1996-09-24-modified": "scorp_early.s"
+      },
+      "functions": [
+        "InitScorp_"
+      ]
+    },
+    {
+      "name": "lavadude",
+      "source": "lavadude.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lavadude.s",
+        "exhumed-eu-retail": "lavadude_eu.s",
+        "powerslave-1996-09-24-modified": "lavadude_early.s"
+      },
+      "functions": [
+        "InitLava_"
+      ]
+    },
+    {
+      "name": "fish",
+      "source": "fish.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fish.s",
+        "exhumed-eu-retail": "fish_eu.s",
+        "powerslave-1996-09-24-modified": "fish_early.s"
+      },
+      "functions": [
+        "InitFishes_"
+      ]
+    },
+    {
+      "name": "lion",
+      "source": "lion.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lion.s",
+        "exhumed-eu-retail": "lion_eu.s",
+        "powerslave-1996-09-24-modified": "lion_early.s"
+      },
+      "functions": [
+        "InitLion_"
+      ]
+    },
+    {
+      "name": "set",
+      "source": "set.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "set.s",
+        "exhumed-eu-retail": "set_eu.s",
+        "powerslave-1996-09-24-modified": "set_early.s"
+      },
+      "functions": [
+        "InitSets_"
+      ]
     }
   ]
 }
