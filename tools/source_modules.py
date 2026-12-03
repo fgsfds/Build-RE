@@ -42,6 +42,9 @@ from diagnostics_state_data import verify_fields as verify_diagnostics_state_fie
 from remaining_literal_data import verify_fields as verify_remaining_literal_fields
 from variant_state_data import verify_fields as verify_variant_state_fields
 from crossversion_debug_data import verify_fields as verify_crossversion_debug_fields
+from retained_network_text_data import verify_fields as verify_retained_network_text_fields
+from retained_game_globals import verify_fields as verify_retained_game_global_fields
+from september_net_diagnostics import verify_fields as verify_september_net_diagnostic_fields
 from actor_action_data import verify_fields as verify_actor_action_fields
 from actor_action_next_data import verify_fields as verify_actor_action_next_fields
 from calendar_status_data import verify_fields as verify_calendar_status_fields
@@ -178,6 +181,9 @@ def module_data_ranges(span, code=None):
                      "subsystem_state.s": "subsystem_state_fields",
                      "variant_literals.s": "variant_literal_fields",
                      "crossversion_debug_text.s": "crossversion_debug_text_fields",
+                     "retained_network_text.s": "retained_network_text_fields",
+                     "retained_game_globals.s": "retained_game_global_fields",
+                     "september_net_diagnostics.s": "september_net_diagnostic_fields",
                      "actor_action_tables.s": "actor_action_table_fields",
                      "actor_action_tables_next.s": "actor_action_next_fields",
                      "watcom_calendar_data.s": "watcom_calendar_fields",
@@ -335,6 +341,12 @@ def module_data_ranges(span, code=None):
             verify_variant_state_fields(span, row, code)
         elif kind == "crossversion_debug_text_fields":
             verify_crossversion_debug_fields(span, row, code)
+        elif kind == "retained_network_text_fields":
+            verify_retained_network_text_fields(span, row, code)
+        elif kind == "retained_game_global_fields":
+            verify_retained_game_global_fields(span, row, code)
+        elif kind == "september_net_diagnostic_fields":
+            verify_september_net_diagnostic_fields(span, row, code)
         elif kind == "actor_action_table_fields":
             verify_actor_action_fields(span, row, code)
         elif kind == "actor_action_next_fields":
@@ -471,7 +483,8 @@ def module_data_ranges(span, code=None):
             elif kind == "dll_lx_signature_defaults":
                 expected = b"  \0\0" * 2
             else:
-                expected = pack("<13h", 6, 25, 43, 50, 68, 78, 101, 111, 134, 158, 173, 230, 6000)
+                expected = pack("<20h", 6, 25, 43, 50, 68, 78, 101, 111, 134, 158, 173, 230, 6000,
+                                1629, 2714, 3600, 4688, 6900, 8221, 9400)
             if size != len(expected) or (code is not None and code[start:end] != expected):
                 raise ValueError("Static data differs from its named fields")
         elif kind == "debugger_signature":

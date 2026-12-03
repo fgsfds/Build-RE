@@ -164017,8 +164017,8 @@
       {
         "source": "title_skull_durations.s",
         "offset": 16,
-        "size": 26,
-        "sha256": "8f47673d3a4b02581f960464cfb387d726fa7888e27044e1991b0757e6328438",
+        "size": 40,
+        "sha256": "01c28ddc6ba4def7d01e5b79fbd5e1c09f5f6a8f712eb2427895918b77cbfeb2",
         "bindings": {
           "CODE_ORG": 16
         },
@@ -164026,7 +164026,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 26,
+            "size": 40,
             "kind": "title_skull_deadlines"
           }
         ]
@@ -194928,6 +194928,318 @@
             "kind": "zero_alignment",
             "boundary": 4,
             "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13318,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 13318
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13962,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 13962
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44465,
+        "size": 3,
+        "source": "module_contribution_alignment.s",
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 44465
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-us-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13320,
+        "size": 2,
+        "source": "retained_network_text.s",
+        "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+        "bindings": {
+          "CODE_ORG": 13320,
+          "RETAINED_NETWORK_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13322,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "faeb8a8f471dc99d5b978ef558975ca4bb9c47e0ee7f47f889842a6a6240b2c6",
+        "bindings": {
+          "CODE_ORG": 13322,
+          "RETAINED_NETWORK_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13959,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "c1c91a7d882700051cb22bf907cfedf13b133deac2aa913eb68f5690146a9317",
+        "bindings": {
+          "CODE_ORG": 13959,
+          "RETAINED_NETWORK_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 26006,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 26006,
+          "RETAINED_GAME_GLOBAL": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 26018,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 26018,
+          "RETAINED_GAME_GLOBAL": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 28778,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 28778,
+          "RETAINED_GAME_GLOBAL": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 43932,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 43932,
+          "RETAINED_GAME_GLOBAL": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44421,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44421,
+          "RETAINED_GAME_GLOBAL": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44468,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44468,
+          "RETAINED_GAME_GLOBAL": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44470,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "b16ed434901735841d629b2f6a9a45e754dd2783c288434d0066b70dc86260d1",
+        "bindings": {
+          "CODE_ORG": 44470,
+          "RETAINED_GAME_GLOBAL": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44474,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44474,
+          "RETAINED_GAME_GLOBAL": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44857,
+        "size": 1,
+        "source": "retained_game_globals.s",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44857,
+          "RETAINED_GAME_GLOBAL": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-us-retail",
+            "field": 8
           }
         ]
       }
@@ -359613,8 +359925,8 @@
       {
         "source": "title_skull_durations.s",
         "offset": 16,
-        "size": 26,
-        "sha256": "8f47673d3a4b02581f960464cfb387d726fa7888e27044e1991b0757e6328438",
+        "size": 40,
+        "sha256": "01c28ddc6ba4def7d01e5b79fbd5e1c09f5f6a8f712eb2427895918b77cbfeb2",
         "bindings": {
           "CODE_ORG": 16
         },
@@ -359622,7 +359934,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 26,
+            "size": 40,
             "kind": "title_skull_deadlines"
           }
         ]
@@ -391214,6 +391526,318 @@
             "kind": "zero_alignment",
             "boundary": 4,
             "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 12794,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 12794
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13438,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 13438
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44033,
+        "size": 3,
+        "source": "module_contribution_alignment.s",
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 44033
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "exhumed-eu-retail"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 12796,
+        "size": 2,
+        "source": "retained_network_text.s",
+        "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+        "bindings": {
+          "CODE_ORG": 12796,
+          "RETAINED_NETWORK_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_network_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 12798,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "faeb8a8f471dc99d5b978ef558975ca4bb9c47e0ee7f47f889842a6a6240b2c6",
+        "bindings": {
+          "CODE_ORG": 12798,
+          "RETAINED_NETWORK_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13435,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "c1c91a7d882700051cb22bf907cfedf13b133deac2aa913eb68f5690146a9317",
+        "bindings": {
+          "CODE_ORG": 13435,
+          "RETAINED_NETWORK_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 25806,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 25806,
+          "RETAINED_GAME_GLOBAL": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 25818,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 25818,
+          "RETAINED_GAME_GLOBAL": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 28578,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 28578,
+          "RETAINED_GAME_GLOBAL": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 43500,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 43500,
+          "RETAINED_GAME_GLOBAL": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 43989,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 43989,
+          "RETAINED_GAME_GLOBAL": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44036,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44036,
+          "RETAINED_GAME_GLOBAL": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44038,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "b16ed434901735841d629b2f6a9a45e754dd2783c288434d0066b70dc86260d1",
+        "bindings": {
+          "CODE_ORG": 44038,
+          "RETAINED_GAME_GLOBAL": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44042,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44042,
+          "RETAINED_GAME_GLOBAL": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44425,
+        "size": 1,
+        "source": "retained_game_globals.s",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 44425,
+          "RETAINED_GAME_GLOBAL": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "retained_game_global_fields",
+            "release": "exhumed-eu-retail",
+            "field": 8
           }
         ]
       }
@@ -552620,8 +553244,8 @@
       {
         "source": "title_skull_durations.s",
         "offset": 16,
-        "size": 26,
-        "sha256": "8f47673d3a4b02581f960464cfb387d726fa7888e27044e1991b0757e6328438",
+        "size": 40,
+        "sha256": "01c28ddc6ba4def7d01e5b79fbd5e1c09f5f6a8f712eb2427895918b77cbfeb2",
         "bindings": {
           "CODE_ORG": 16
         },
@@ -552629,7 +553253,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 26,
+            "size": 40,
             "kind": "title_skull_deadlines"
           }
         ]
@@ -584318,6 +584942,484 @@
             "kind": "zero_alignment",
             "boundary": 4,
             "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4293,
+        "size": 3,
+        "source": "module_contribution_alignment.s",
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 4293
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4650,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 4650
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13402,
+        "size": 2,
+        "source": "module_contribution_alignment.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 13402
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13835,
+        "size": 1,
+        "source": "module_contribution_alignment.s",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 13835
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44977,
+        "size": 3,
+        "source": "module_contribution_alignment.s",
+        "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "bindings": {
+          "CODE_ORG": 44977
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "zero_alignment",
+            "boundary": 4,
+            "release": "powerslave-1996-09-24-modified"
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13404,
+        "size": 2,
+        "source": "retained_network_text.s",
+        "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+        "bindings": {
+          "CODE_ORG": 13404,
+          "RETAINED_NETWORK_TEXT_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13406,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "faeb8a8f471dc99d5b978ef558975ca4bb9c47e0ee7f47f889842a6a6240b2c6",
+        "bindings": {
+          "CODE_ORG": 13406,
+          "RETAINED_NETWORK_TEXT_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13832,
+        "size": 3,
+        "source": "retained_network_text.s",
+        "sha256": "c1c91a7d882700051cb22bf907cfedf13b133deac2aa913eb68f5690146a9317",
+        "bindings": {
+          "CODE_ORG": 13832,
+          "RETAINED_NETWORK_TEXT_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "retained_network_text_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 26554,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 26554,
+          "RETAINED_GAME_GLOBAL": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 26570,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 26570,
+          "RETAINED_GAME_GLOBAL": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 29298,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254",
+        "bindings": {
+          "CODE_ORG": 29298,
+          "RETAINED_GAME_GLOBAL": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44444,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "ca2fd00fa001190744c15c317643ab092e7048ce086a243e2be9437c898de1bb",
+        "bindings": {
+          "CODE_ORG": 44444,
+          "RETAINED_GAME_GLOBAL": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44933,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44933,
+          "RETAINED_GAME_GLOBAL": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44980,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44980,
+          "RETAINED_GAME_GLOBAL": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44982,
+        "size": 4,
+        "source": "retained_game_globals.s",
+        "sha256": "b16ed434901735841d629b2f6a9a45e754dd2783c288434d0066b70dc86260d1",
+        "bindings": {
+          "CODE_ORG": 44982,
+          "RETAINED_GAME_GLOBAL": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 44986,
+        "size": 2,
+        "source": "retained_game_globals.s",
+        "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+        "bindings": {
+          "CODE_ORG": 44986,
+          "RETAINED_GAME_GLOBAL": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 45361,
+        "size": 1,
+        "source": "retained_game_globals.s",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+        "bindings": {
+          "CODE_ORG": 45361,
+          "RETAINED_GAME_GLOBAL": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "retained_game_global_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4296,
+        "size": 12,
+        "source": "september_net_diagnostics.s",
+        "sha256": "2936d35594181fe1c794cb44e6342e1145f5ae7d3522f3aed382dd71f7d0116e",
+        "bindings": {
+          "CODE_ORG": 4296,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4308,
+        "size": 29,
+        "source": "september_net_diagnostics.s",
+        "sha256": "34aa0daf8e2ddf9617db2371543c87a09ea2e71d793ae98e487540a932380a49",
+        "bindings": {
+          "CODE_ORG": 4308,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 29,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4337,
+        "size": 46,
+        "source": "september_net_diagnostics.s",
+        "sha256": "ca3ba479c11d2b01f2964ef926445ee8e5e86a5f2730f517ed0d050c07d73f9b",
+        "bindings": {
+          "CODE_ORG": 4337,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 46,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4383,
+        "size": 32,
+        "source": "september_net_diagnostics.s",
+        "sha256": "9076196c8c86c86b60b79a5296272db94054267b729a5e643facbaae75394ee4",
+        "bindings": {
+          "CODE_ORG": 4383,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 32,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 4612,
+        "size": 38,
+        "source": "september_net_diagnostics.s",
+        "sha256": "f3aa5322b66cbf1ca85d68fc8b56c70d6281e1f25bf7bb84d64d2e917f7c83a4",
+        "bindings": {
+          "CODE_ORG": 4612,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 38,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 13719,
+        "size": 33,
+        "source": "september_net_diagnostics.s",
+        "sha256": "1e541c144508fd709845281cadcf3d1ce4406580bdaf99173f8a40d8306f046c",
+        "bindings": {
+          "CODE_ORG": 13719,
+          "SEPTEMBER_NET_DIAGNOSTIC_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 33,
+            "kind": "september_net_diagnostic_fields",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
           }
         ]
       }

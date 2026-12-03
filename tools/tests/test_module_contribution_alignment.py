@@ -18,14 +18,17 @@ from watcom_data_alignment import module_contribution_alignment_spans
 
 class ModuleContributionAlignment(unittest.TestCase):
     EXPECTED_TOTALS = {
-        'powerslave-us-retail': (71, 140),
-        'exhumed-eu-retail': (73, 144),
-        'powerslave-1996-09-24-modified': (72, 145),
+        'powerslave-us-retail': (74, 147),
+        'exhumed-eu-retail': (76, 151),
+        'powerslave-1996-09-24-modified': (77, 156),
     }
 
     def registrations(self):
         for release, registration in json.loads((INPUTS / 'source-spans.json').read_text()).items():
-            spans = [s for s in object_source_spans(registration) if s['source'] == 'module_contribution_alignment.s']
+            spans = sorted(
+                (s for s in object_source_spans(registration) if s['source'] == 'module_contribution_alignment.s'),
+                key=lambda s: s['offset'],
+            )
             self.assertEqual((len(spans), sum(s['size'] for s in spans)), self.EXPECTED_TOTALS[release])
             self.assertEqual([(s['offset'], s['size']) for s in spans],
                              [(at, n) for _, at, n in module_contribution_alignment_spans(release)])
@@ -97,7 +100,7 @@ class ModuleContributionAlignment(unittest.TestCase):
             script = (
                 "import sys; sys.path.insert(0, '.'); "
                 "from watcom_data_alignment import RELEASES, module_contribution_alignment_spans; "
-                "assert [sum(n for _, _, n in module_contribution_alignment_spans(r)) for r in RELEASES] == [140, 144, 145]; "
+                "assert [sum(n for _, _, n in module_contribution_alignment_spans(r)) for r in RELEASES] == [147, 151, 156]; "
                 "print('isolated module contribution alignment')"
             )
             result = subprocess.run([sys.executable, '-B', '-I', '-c', script], cwd=root, capture_output=True, text=True)

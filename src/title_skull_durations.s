@@ -25,4 +25,5 @@
 ps_module_start:
 skullDurations:
     .short 6, 25, 43, 50, 68, 78, 101, 111, 134, 158, 173, 230, 6000
+    .short 1629, 2714, 3600, 4688, 6900, 8221, 9400
 ps_module_end:

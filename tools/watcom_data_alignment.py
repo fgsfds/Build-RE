@@ -125,6 +125,8 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\wasp.c', 0x032b5, 3),
         ('C:\\PS\\lion.c', 0x03309, 3),
         ('C:\\PS\\version.c', 0x03321, 3),
+        ('C:\\PS\\paul.c', 0x03406, 2),
+        ('C:\\PS\\net.c', 0x0368a, 2),
         ('C:\\PS\\cdrom.c', 0x0369a, 2),
         ('C:\\PS\\rat.c', 0x036d7, 1),
         ('C:\\PS\\serial.c', 0x03966, 2),
@@ -160,6 +162,7 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\set.c', 0x0ac1e, 2),
         ('C:\\PS\\queen.c', 0x0ac8a, 2),
         ('C:\\PS\\lion.c', 0x0acfa, 2),
+        ('C:\\PS\\paul.c', 0x0adb1, 3),
         ('C:\\PS\\cdaudio.c', 0x0adfe, 2),
         ('C:\\PS\\serial.c', 0x0ae1f, 1),
         ('C:\\PS\\stream.c', 0x0ae32, 2),
@@ -199,6 +202,8 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\wasp.c', 0x030a9, 3),
         ('C:\\PS\\lion.c', 0x030fd, 3),
         ('C:\\PS\\version.c', 0x03115, 3),
+        ('C:\\PS\\paul.c', 0x031fa, 2),
+        ('C:\\PS\\net.c', 0x0347e, 2),
         ('C:\\PS\\cdrom.c', 0x0348e, 2),
         ('C:\\PS\\rat.c', 0x034cb, 1),
         ('C:\\PS\\cdaudio.c', 0x03599, 3),
@@ -235,6 +240,7 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\set.c', 0x0aa6e, 2),
         ('C:\\PS\\queen.c', 0x0aada, 2),
         ('C:\\PS\\lion.c', 0x0ab4a, 2),
+        ('C:\\PS\\paul.c', 0x0ac01, 3),
         ('C:\\PS\\cdaudio.c', 0x0ac4e, 2),
         ('C:\\PS\\serial.c', 0x0ac6f, 1),
         ('C:\\PS\\stream.c', 0x0ac82, 2),
@@ -256,6 +262,8 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\anubis.c', 0x00c5f, 1),
         ('C:\\PS\\spider.c', 0x00cbd, 3),
         ('C:\\PS\\gun.c', 0x00ce6, 2),
+        ('C:\\PS\\sound.c', 0x010c5, 3),
+        ('C:\\PS\\input.c', 0x0122a, 2),
         ('C:\\PS\\bullet.c', 0x0128b, 1),
         ('C:\\PS\\mummy.c', 0x012e5, 3),
         ('C:\\PS\\config.c', 0x017ef, 1),
@@ -273,6 +281,8 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\wasp.c', 0x03309, 3),
         ('C:\\PS\\lion.c', 0x0335d, 3),
         ('C:\\PS\\version.c', 0x03375, 3),
+        ('C:\\PS\\paul.c', 0x0345a, 2),
+        ('C:\\PS\\net.c', 0x0360b, 1),
         ('C:\\PS\\cdrom.c', 0x0361e, 2),
         ('C:\\PS\\rat.c', 0x0365b, 1),
         ('C:\\PS\\serial.c', 0x03bbf, 1),
@@ -308,6 +318,7 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('C:\\PS\\set.c', 0x0ae1e, 2),
         ('C:\\PS\\queen.c', 0x0ae8a, 2),
         ('C:\\PS\\lion.c', 0x0aefa, 2),
+        ('C:\\PS\\paul.c', 0x0afb1, 3),
         ('C:\\PS\\net.c', 0x0afc6, 2),
         ('C:\\PS\\cdaudio.c', 0x0affa, 2),
         ('C:\\PS\\serial.c', 0x0b017, 1),
@@ -316,7 +327,6 @@ MODULE_CONTRIBUTION_ALIGNMENTS = {
         ('tzset', 0x0d1ba, 2),
     ),
 }
-
 
 def module_contribution_alignment_spans(release):
     require(release in RELEASES, 'Unknown module contribution alignment release')
