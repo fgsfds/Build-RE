@@ -195,6 +195,80 @@
           "InitTimeSlot_"
         ]
       }
+    },
+    {
+      "name": "items",
+      "source": "items.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "items.s",
+        "exhumed-eu-retail": "items.s",
+        "powerslave-1996-09-24-modified": "items_early.s"
+      },
+      "functions": [
+        "DestroyItemAnim_",
+        "ItemFlash_",
+        "FillItems_",
+        "UseMask_",
+        "UseTorch_",
+        "UseHeart_",
+        "UseScarab_",
+        "InitItems_"
+      ]
+    },
+    {
+      "name": "anims",
+      "source": "anims.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "anims.s",
+        "exhumed-eu-retail": "anims_eu.s",
+        "powerslave-1996-09-24-modified": "anims_early.s"
+      },
+      "functions": [
+        "InitAnims_",
+        "SetAnimCallback_",
+        "GetAnimSprite_"
+      ]
+    },
+    {
+      "name": "input",
+      "source": "input.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "input_retail.s",
+        "exhumed-eu-retail": "input_retail.s",
+        "powerslave-1996-09-24-modified": "input_early.asm"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "PushInput_",
+          "PopInput_",
+          "InitInput_",
+          "ClearSpaceBar_",
+          "GetModemInput_",
+          "BackupInput_",
+          "UpdateInputs_",
+          "faketimerhandler_",
+          "ClearAllKeys_"
+        ],
+        "exhumed-eu-retail": [
+          "PushInput_",
+          "PopInput_",
+          "InitInput_",
+          "ClearSpaceBar_",
+          "GetModemInput_",
+          "BackupInput_",
+          "UpdateInputs_",
+          "faketimerhandler_",
+          "ClearAllKeys_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "GetModemInput_",
+          "faketimerhandler_",
+          "ClearAllKeys_"
+        ]
+      }
     }
   ]
 }
