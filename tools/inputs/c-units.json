@@ -1,0 +1,25 @@
+{
+  "compiler": {
+    "name": "Watcom C/C++32 10.0 GA",
+    "flags": "/5r /s /ox /bt=dos",
+    "wcc386_sha256": "a4f4da1b8b2cd4e38b2b041975fc6b1d131255ae5eb575828b02f927fbf9bf65",
+    "w32run_sha256": "d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf",
+    "dosbox_sha256": "dcfd46fa521f5ce89dce3bf026056f3a1d15533f80321ee887403e30d7949f5e"
+  },
+  "units": [
+    {
+      "name": "random",
+      "source": "random.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "span": "random.asm",
+      "bss_order": ["_randseedA", "_randseedB", "_randseedC"],
+      "bss_base": "seed"
+    },
+    {
+      "name": "crc",
+      "source": "crc.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": "crc.s"
+    }
+  ]
+}
