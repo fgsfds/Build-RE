@@ -1040,6 +1040,49 @@
       "functions": [
         "InitSets_"
       ]
+    },
+    {
+      "name": "cache1d",
+      "source": "cache1d.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cache1d.s",
+        "exhumed-eu-retail": "cache1d_eu.s",
+        "powerslave-1996-09-24-modified": "cache1d_early.s"
+      },
+      "functions": [
+        "initcache_",
+        "uninitgroupfile_",
+        "kfilelength_"
+      ]
+    },
+    {
+      "name": "file_lib",
+      "source": "file_lib.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "file_lib.s",
+        "exhumed-eu-retail": "file_lib_eu.s",
+        "powerslave-1996-09-24-modified": "file_lib_early.s"
+      },
+      "functions": [
+        "SafeFileExists_",
+        "LoadFile_"
+      ]
+    },
+    {
+      "name": "zone",
+      "source": "zone.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "zone.s",
+        "exhumed-eu-retail": "zone_eu.s",
+        "powerslave-1996-09-24-modified": "zone_early.s"
+      },
+      "functions": [
+        "Z_ShutDownZone_",
+        "Z_ShutDown_"
+      ]
     }
   ]
 }
