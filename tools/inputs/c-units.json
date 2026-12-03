@@ -488,6 +488,87 @@
         "InitWallFace_",
         "DropPoint_"
       ]
+    },
+    {
+      "name": "player",
+      "source": "player.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "player.s",
+        "exhumed-eu-retail": "player_eu.s",
+        "powerslave-1996-09-24-modified": "player_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "ShootStaff_",
+          "PlayAlert_"
+        ],
+        "exhumed-eu-retail": [
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "ShootStaff_",
+          "PlayAlert_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitPlayerKeys_",
+          "GetPlayerFromSprite_",
+          "ShootStaff_"
+        ]
+      }
+    },
+    {
+      "name": "init",
+      "source": "init.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "init.s",
+        "exhumed-eu-retail": "init_eu.s",
+        "powerslave-1996-09-24-modified": "init_early.s"
+      },
+      "functions": [
+        "USRHOOKS_GetMem_",
+        "USRHOOKS_FreeMem_",
+        "BuildWallCenters_",
+        "myprecache_"
+      ]
+    },
+    {
+      "name": "ruins",
+      "source": "ruins.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ruins.s",
+        "exhumed-eu-retail": "ruins_eu.s",
+        "powerslave-1996-09-24-modified": "ruins_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "DebugOut_",
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "LockEnergyTiles_",
+          "mychangespritesect_",
+          "EraseScreen_"
+        ],
+        "exhumed-eu-retail": [
+          "DebugOut_",
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "LockEnergyTiles_",
+          "mychangespritesect_",
+          "EraseScreen_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "GetStringWidth_",
+          "WritePlaybackInputs_",
+          "SetHiRes_",
+          "EraseScreen_"
+        ]
+      }
     }
   ]
 }
