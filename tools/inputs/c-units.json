@@ -1164,7 +1164,10 @@
         "_hmiIPXUnInitSystem",
         "_hmiIPXGetActiveNodes",
         "_hmiIPXGetConsoleNode",
-        "_hmiIPXGetNetworkAddr"
+        "_hmiIPXGetNetworkAddr",
+        "_hmiIPXRelinquishControl",
+        "_hmiIPXGetInternetworkAddr",
+        "_hmiIPXGetLocalTarget"
       ]
     }
   ]
