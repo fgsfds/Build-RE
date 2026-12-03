@@ -1053,7 +1053,8 @@
       "functions": [
         "initcache_",
         "uninitgroupfile_",
-        "kfilelength_"
+        "kfilelength_",
+        "kclose_"
       ]
     },
     {
@@ -1067,7 +1068,9 @@
       },
       "functions": [
         "SafeFileExists_",
-        "LoadFile_"
+        "SafeFileLength_",
+        "LoadFile_",
+        "SaveFile_"
       ]
     },
     {
@@ -1080,8 +1083,60 @@
         "powerslave-1996-09-24-modified": "zone_early.s"
       },
       "functions": [
+        "Z_Init_",
         "Z_ShutDownZone_",
         "Z_ShutDown_"
+      ]
+    },
+    {
+      "name": "wad",
+      "source": "wad.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "wad.s",
+        "exhumed-eu-retail": "wad_eu.s",
+        "powerslave-1996-09-24-modified": "wad_early.s"
+      },
+      "functions": [
+        "WAD_InitFile_",
+        "WAD_NumLumps_"
+      ]
+    },
+    {
+      "name": "control",
+      "source": "control.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "control.s",
+        "exhumed-eu-retail": "control_eu.s",
+        "powerslave-1996-09-24-modified": "control_early.s"
+      },
+      "functions": [
+        "CONTROL_ShutJoy_",
+        "CONTROL_ClearKeyboardFunction_",
+        "CONTROL_ClearFlags_",
+        "CONTROL_ClearAssignments_",
+        "CONTROL_ClearButton_",
+        "CONTROL_GetGameInput_",
+        "CONTROL_WaitRelease_"
+      ]
+    },
+    {
+      "name": "scriplib",
+      "source": "scriplib.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "scriplib.s",
+        "exhumed-eu-retail": "scriplib_eu.s",
+        "powerslave-1996-09-24-modified": "scriplib_early.s"
+      },
+      "functions": [
+        "ResetScript_",
+        "CloseSaveScript_",
+        "SafeWriteString_",
+        "GetSpecificToken_",
+        "GetInteger_",
+        "GetDouble_"
       ]
     }
   ]

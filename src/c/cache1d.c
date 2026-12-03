@@ -38,3 +38,10 @@ long kfilelength(long handle) {
     }
     return fileoffs[filehandle[handle] + 1] - fileoffs[filehandle[handle]];
 }
+
+void kclose(long handle) {
+    if (filepos[handle] < 0) {
+        close(filehandle[handle]);
+    }
+    filehandle[handle] = -1;
+}

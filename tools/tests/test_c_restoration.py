@@ -208,6 +208,42 @@ class CRestorationTests(unittest.TestCase):
             c_restoration.assemble = orig_assemble
             c_restoration.select_nasm = orig_nasm
 
+    def test_watcom_align_pad_trimming(self):
+        # fn_a (c3 + 3B lea eax,[eax+0] pad) + fn_b (c3) vs ref with 1B nop pad and 2B zero tail
+        raw_code = b"\xc3\x8d\x40\x00\xc3"
+        ref_code = b"\xc3\x90\xc3\x00\x00"
+        obj = build_synthetic_obj(raw_code, publics=(("fn_a_", 0), ("fn_b_", 4)))
+        debug = FakeDebug([(0x100, 1, 0, 0, b"fn_a_"), (0x102, 1, 0, 0, b"fn_b_")])
+        unit = {"name": "demo", "span": "demo.s", "functions": ["fn_a_", "fn_b_"]}
+        spans = {
+            "extra_sources": [
+                {
+                    "source": "demo.s",
+                    "offset": 0x100,
+                    "size": len(ref_code),
+                    "sha256": sha256(ref_code).hexdigest(),
+                }
+            ]
+        }
+        orig_assemble = c_restoration.assemble
+        orig_nasm = c_restoration.select_nasm
+        try:
+            c_restoration.select_nasm = lambda: Path("nasm")
+            c_restoration.assemble = lambda *args, **kwargs: ref_code
+            matched, sz = c_restoration.link_code_section(
+                obj, unit, "powerslave-us-retail", {}, spans, debug
+            )
+            self.assertEqual(sz, 2)
+            self.assertEqual(matched, b"\xc3\xc3")
+
+            # Non-NOP trailing byte must not be stripped
+            c_restoration.assemble = lambda *args, **kwargs: b"\xc3\xcc\xc3\x00\x00"
+            with self.assertRaisesRegex(ValueError, "size 4 != expected 2"):
+                c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, debug)
+        finally:
+            c_restoration.assemble = orig_assemble
+            c_restoration.select_nasm = orig_nasm
+
 
 if __name__ == "__main__":
     unittest.main()

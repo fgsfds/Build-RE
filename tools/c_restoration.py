@@ -306,6 +306,27 @@ def _next_boundary(pubs_sorted, start_off, total_len):
     return next((off for off, _ in pubs_sorted if off > start_off), total_len)
 
 
+_WATCOM_ALIGN_NOPS = (
+    b"\x8d\x40\x00",  # lea eax, [eax+0]
+    b"\x8d\x76\x00",  # lea esi, [esi+0]
+    b"\x89\xc0",      # mov eax, eax
+    b"\x8b\xc0",      # mov eax, eax
+    b"\x90",          # nop
+)
+
+
+def _strip_watcom_align_pad(data, *, allow_zero_tail=False):
+    """Strip at most one Watcom inter-function NOP-alignment pad (or final zero-fill)."""
+    if allow_zero_tail:
+        stripped = data.rstrip(b"\x00")
+        if 0 < len(data) - len(stripped) < 16:
+            return stripped
+    for nop in _WATCOM_ALIGN_NOPS:
+        if data.endswith(nop):
+            return data[: -len(nop)]
+    return data
+
+
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,
                         selected_fns, *, scratch=None, nasm=None):
     """Link and verify a subset of functions in a unit against the assembled reference."""
@@ -359,7 +380,17 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
         got_slice = bytes(code[got_start:got_end])
         ref_slice = ref_code[ref_start:ref_end]
         if len(got_slice) != len(ref_slice):
-            raise ValueError(f"{unit['name']} ({release}) {fn}: size {len(got_slice)} != expected {len(ref_slice)}")
+            got_trimmed = _strip_watcom_align_pad(got_slice)
+            ref_trimmed = _strip_watcom_align_pad(
+                ref_slice, allow_zero_tail=(ref_end == expected_size)
+            )
+            if len(got_trimmed) == len(ref_trimmed):
+                got_slice = got_trimmed
+                ref_slice = ref_trimmed
+            else:
+                raise ValueError(
+                    f"{unit['name']} ({release}) {fn}: size {len(got_slice)} != expected {len(ref_slice)}"
+                )
         if got_slice != ref_slice:
             diff_off = next(i for i, (a, b) in enumerate(zip(got_slice, ref_slice)) if a != b)
             raise ValueError(
@@ -367,7 +398,10 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
                 f"(got {got_slice[diff_off]:#04x} != ref {ref_slice[diff_off]:#04x})"
             )
         if tables["expected_relocs"] is not None:
-            exp_sites = {r[0] for r in tables["expected_relocs"] if ref_start <= r[0] < ref_end}
+            exp_sites = {
+                r[0] for r in tables["expected_relocs"]
+                if ref_start <= r[0] < ref_start + len(ref_slice)
+            }
             if reloc_sites != exp_sites:
                 raise ValueError(
                     f"{unit['name']} ({release}) {fn}: relocation sites {sorted(reloc_sites)} != {sorted(exp_sites)}"

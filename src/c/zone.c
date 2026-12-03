@@ -1,7 +1,16 @@
 extern void *Z_GetZonePtr(int zone);
 extern void Z_SetZonePtr(int zone, void *ptr);
+extern int Z_GetFreeZone(void);
+extern void *Z_AllocateZone(int zone, long size);
 extern void Z_FreeZone(int zone);
 extern void _nfree(void *ptr);
+
+int Z_Init(long size) {
+    int zone = Z_GetFreeZone();
+    void *ptr = Z_AllocateZone(zone, size);
+    Z_SetZonePtr(zone, ptr);
+    return zone;
+}
 
 void Z_ShutDownZone(int zone) {
     if (Z_GetZonePtr(zone) != 0) {
