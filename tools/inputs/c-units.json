@@ -1364,6 +1364,22 @@
         "_MEM_alloc_lock",
         "_MEM_free_lock"
       ]
+    },
+    {
+      "name": "ailsfile",
+      "source": "ailsfile.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailsfile.s",
+        "exhumed-eu-retail": "ailsfile_eu.s",
+        "powerslave-1996-09-24-modified": "ailsfile_early.s"
+      },
+      "functions": [
+        "AILSFILE_start_",
+        "_AIL_VOC_block_len",
+        "_AIL_VOC_EOS",
+        "AILSFILE_end_"
+      ]
     }
   ]
 }
