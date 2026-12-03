@@ -1348,6 +1348,22 @@
         "AILXDIG_start_",
         "AILXDIG_end_"
       ]
+    },
+    {
+      "name": "dllload",
+      "source": "dllload.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "dllload.s",
+        "exhumed-eu-retail": "dllload_eu.s",
+        "powerslave-1996-09-24-modified": "dllload_early.s"
+      },
+      "functions": [
+        "_MEM_use_malloc",
+        "_MEM_use_free",
+        "_MEM_alloc_lock",
+        "_MEM_free_lock"
+      ]
     }
   ]
 }
