@@ -27,13 +27,13 @@ under both `/5r` and `/4r` due to an extra `ebp` save/restore in `GrabTimeSlot_`
   and `MonoQuery_` (`6/6`) match 0 diffs; `MonoClear_`/`CACopy_`/`CAFill_` match
   structure; `MonoOut_` is `480/534` (`work/c-probe/batch2_b/`).
 - `rgb.c` (`/5r /s /otexan /bt=dos`): `792/832` (`work/c-probe/batch1_c/`).
-- `bubbles.c` (`/4r /s /ox /bt=dos`): `InitBubbles_` (`41/41`) and
-  `GetBubbleSprite_` (`10/10`) match 0 diffs and `DestroyBubble_` first 70 bytes
-  match with the verified 1995 `spritetype` layout in `src/c/build95.h`; next
-  hypothesis: increment `nFreeCount` after `nBubblesFree[nFreeCount]` store
-  (`work/c-probe/batch3_a/`).
-- `light.c` (`/4r /s /ox /bt=dos`): `1,802/1,816` (`20/22` functions matched/exact
-  structure including `SetOverscan_` first 65 bytes + `DoOverscanSet(short col)`
-  fix); remaining: `TintPalette_` (`316/329`, avoid `esi`/`edi` spill) and
-  `SetWhiteOverscan_` (`73/74`, `bestidx` local) (`work/c-probe/batch3_light/light7.c`).
+- `bubbles.c` (`/4r /s /ox /bt=dos`): `1,294/1,278` with `InitBubbles_` (`41/41`),
+  `DestroyBubble_` (`102/102`), `GetBubbleSprite_` (`10/10`),
+  `BuildBubbleMachine_` (`111/111`), and `DoBubbles_` (`78/78`) matched;
+  remaining: `BuildBubble_` (`427/426`), `FuncBubble_` (`414/415`), and
+  `DoBubbleMachines_` (`111/95`) (`work/c-probe/batch3_a/bub4.c`).
+- `light.c` (`/4r /s /ox /bt=dos`): `1,822/1,816` with `20/22` functions
+  matched (including `SetOverscan_` `82/82` with `DoOverscanSet(short col)`);
+  remaining: `TintPalette_` (`337/329`, avoid `ebp` spill) and
+  `SetWhiteOverscan_` (`72/74`) (`work/c-probe/batch3_light/light9.c`).
 - `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.
