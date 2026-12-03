@@ -1142,7 +1142,7 @@
     {
       "name": "netbios",
       "source": "netbios.c",
-      "flags": "/4r /s /od /bt=dos",
+      "flags": "/4r /s /od /d2 /bt=dos",
       "span": {
         "powerslave-us-retail": "netbios.s",
         "exhumed-eu-retail": "netbios_eu.s",
@@ -1152,21 +1152,30 @@
         "_hmiNETBIOSUnInitSystem",
         "_hmiNETBIOSGetActiveNodes",
         "_hmiNETBIOSGetConsoleNode",
+        "_hmiNETBIOSSortNodes",
         "_hmiNETBIOSGetNetworkAddr",
-        "_hmiNETBIOSInstalled"
+        "_hmiNETBIOSAddNode",
+        "_hmiNETBIOSInstalled",
+        "_hmiNETBIOSGetData",
+        "_hmiNETBIOSGetHeader"
       ]
     },
     {
       "name": "ipx",
       "source": "ipx.c",
-      "flags": "/4r /s /od /bt=dos",
+      "flags": "/4r /s /od /d2 /bt=dos",
       "span": "ipx.s",
       "functions": [
         "_hmiIPXUnInitSystem",
         "_hmiIPXGetActiveNodes",
         "_hmiIPXGetConsoleNode",
+        "_hmiIPXSortNodes",
         "_hmiIPXGetNetworkAddr",
+        "_hmiIPXAddNode",
+        "_hmiIPXGetData",
+        "_hmiIPXGetHeader",
         "_hmiIPXInstalled",
+        "_hmiIPXOpenSocket",
         "_hmiIPXCloseSocket",
         "_hmiIPXRelinquishControl",
         "_hmiIPXGetInternetworkAddr",
@@ -1176,14 +1185,63 @@
     {
       "name": "profile",
       "source": "profile.c",
-      "flags": "/4r /s /od /bt=dos",
+      "flags": "/4r /s /od /d2 /bt=dos",
       "span": {
         "powerslave-us-retail": "profile.s",
         "exhumed-eu-retail": "profile_eu.s",
         "powerslave-1996-09-24-modified": "profile_early.s"
       },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 24897,
+          "4": 24901,
+          "8": 24905
+        },
+        "exhumed-eu-retail": {
+          "0": 24405,
+          "4": 24409,
+          "8": 24413
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 25453,
+          "4": 25457,
+          "8": 25461
+        }
+      },
       "functions": [
-        "_hmiINIClose"
+        "_hmiINIClose",
+        "_hmiINIGetQuery",
+        "_hmiINIGetItemDecimal",
+        "_hmiINIGetItemString",
+        "_hmiINIWriteQuery",
+        "_hmiINIDeleteItem",
+        "_hmiINIDeleteSection"
+      ]
+    },
+    {
+      "name": "ipx_mono",
+      "source": "ipx_mono.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ipx_mono.s",
+        "exhumed-eu-retail": "ipx_mono_eu.s",
+        "powerslave-1996-09-24-modified": "ipx_mono_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 24628
+        },
+        "exhumed-eu-retail": {
+          "0": 24136
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 25184
+        }
+      },
+      "functions": [
+        "monoStringOut_",
+        "monoDecimalOut_",
+        "monoClearScreen_"
       ]
     }
   ]

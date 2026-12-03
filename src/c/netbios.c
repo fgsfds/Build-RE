@@ -2,16 +2,28 @@
 
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern void *memset(void *dst, int c, unsigned int n);
+extern int memcmp(const void *s1, const void *s2, unsigned int n);
 extern int __cdecl hmiNETBIOSCancelAll(void);
 extern int __cdecl hmiNETBIOSDeleteName(void *name);
+extern int __cdecl hmiNETBIOSPostListen(void);
 extern unsigned short __cdecl hmiGetDS(void);
 extern int __cdecl hmiINT386x(int inter, union REGS *inregs, union REGS *outregs, struct SREGS *segregs);
+
+typedef struct {
+    unsigned short wFlags;
+    unsigned char pad[66];
+    unsigned char *pPacket;
+    unsigned char pad2[6];
+} NETBIOSListenElem;
 
 extern void *pListenPacketPtr;
 extern void *pListenPacket;
 extern unsigned short wNCBOffset;
 extern unsigned char sNetworkAddr[16];
+extern unsigned char sNodes[16][16];
+extern NETBIOSListenElem pListenElements[24];
 extern unsigned long wActiveNodes;
+extern unsigned long wMaxNodes;
 extern unsigned long wConsoleNode;
 extern unsigned char sRMIRegs[52];
 extern unsigned short wListenSegment;
@@ -69,4 +81,133 @@ int __cdecl hmiNETBIOSInstalled(void) {
         return 1;
     }
     return 0;
+}
+
+int __cdecl hmiNETBIOSAddNode(void *pNode) {
+    unsigned long wIndex;
+    if (wActiveNodes == 0) {
+        memcpy(sNodes[0], pNode, 16);
+        wActiveNodes++;
+        return 0;
+    }
+    if (wActiveNodes == wMaxNodes) {
+        return 2;
+    }
+    for (wIndex = 0; wIndex < wActiveNodes; wIndex++) {
+        if (memcmp(sNodes[wIndex], pNode, 16) == 0) {
+            return 1;
+        }
+    }
+    memcpy(sNodes[wActiveNodes], pNode, 16);
+    wActiveNodes++;
+    return 0;
+}
+
+int __cdecl hmiNETBIOSGetData(void *pHeader, unsigned long wSize, void *pData, unsigned long wDataSize) {
+    unsigned long wIndex;
+    unsigned long wLowestSeq;
+    unsigned long wLowestIndex;
+    unsigned char *pPacket;
+
+    wLowestSeq = 0xffffffff;
+    wLowestIndex = 0xffffffff;
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        pPacket = pListenElements[wIndex].pPacket;
+        if (pPacket[0x31] != 0xff) {
+            if (*(unsigned long *)(pPacket + 0x40) < wLowestSeq) {
+                wLowestSeq = *(unsigned long *)(pPacket + 0x40);
+                wLowestIndex = wIndex;
+            }
+        }
+    }
+    if ((int)wLowestIndex == -1) {
+        return 0;
+    }
+    pPacket = pListenElements[wLowestIndex].pPacket;
+    memcpy(pHeader, pPacket + 0x40, wSize);
+    if (wDataSize > 0) {
+        memcpy(pData, pPacket + 0x40 + wSize, wDataSize);
+    }
+    pListenElements[wLowestIndex].wFlags = 0;
+    hmiNETBIOSPostListen();
+    return 1;
+}
+
+int __cdecl hmiNETBIOSGetHeader(void *pHeader, unsigned long wSize, unsigned char **pData) {
+    unsigned long wIndex;
+    unsigned long wLowestSeq;
+    unsigned long wLowestIndex;
+    unsigned char *pPacket;
+
+    wLowestSeq = 0xffffffff;
+    wLowestIndex = 0xffffffff;
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        pPacket = pListenElements[wIndex].pPacket;
+        if (pPacket[0x31] != 0xff) {
+            if (*(unsigned long *)(pPacket + 0x40) < wLowestSeq) {
+                wLowestSeq = *(unsigned long *)(pPacket + 0x40);
+                wLowestIndex = wIndex;
+            }
+        }
+    }
+    if ((int)wLowestIndex == -1) {
+        return 0;
+    }
+    pPacket = pListenElements[wLowestIndex].pPacket;
+    memcpy(pHeader, pPacket + 0x40, wSize);
+    *pData = pPacket + 0x40 + wSize;
+    pListenElements[wLowestIndex].wFlags = 0;
+    return 1;
+}
+
+void __cdecl hmiNETBIOSSortNodes(void) {
+    unsigned char sTemp[16];
+    unsigned long wIndex;
+    int wSwapped;
+
+    do {
+        wSwapped = 0;
+        for (wIndex = 0; wIndex < wActiveNodes - 1; wIndex++) {
+            if (memcmp(sNodes[wIndex], sNodes[wIndex + 1], 16) < 0) {
+                wSwapped = 1;
+                memcpy(sTemp, sNodes[wIndex], 16);
+                memcpy(sNodes[wIndex], sNodes[wIndex + 1], 16);
+                memcpy(sNodes[wIndex + 1], sTemp, 16);
+            }
+        }
+    } while (wSwapped);
+
+    for (wIndex = 0; wIndex < wActiveNodes; wIndex++) {
+        if (memcmp(sNodes[wIndex], sNetworkAddr, 16) == 0) {
+            wConsoleNode = wIndex;
+        }
+    }
+}
+
+void __cdecl hmiNETBIOSListenForPacket(void *pNCBIn, unsigned char **ppPacket) {
+    unsigned char *pNCB;
+    unsigned char *pData;
+    struct SREGS sSegs;
+    union REGS sRegs;
+
+    pNCB = (unsigned char *)pListenPacket;
+    pData = (unsigned char *)pListenPacket + 0x40;
+    *ppPacket = pNCB;
+    memcpy(pNCB, pNCBIn, 0x40);
+    *(unsigned short *)(pNCB + 4) = wNCBOffset + 0x40;
+    *(unsigned short *)(pNCB + 6) = wListenSegment;
+
+    memset(sRMIRegs, 0, sizeof(sRMIRegs));
+    memset(&sSegs, 0, sizeof(sSegs));
+
+    *(unsigned short *)&sRMIRegs[34] = wListenSegment;
+    *(unsigned long *)&sRMIRegs[16] = wNCBOffset;
+    *(unsigned long *)&sRMIRegs[28] = 0x100;
+
+    sRegs.w.ax = 0x300;
+    sRegs.w.bx = 0x5c;
+    sRegs.w.cx = 0;
+    sSegs.es = hmiGetDS();
+    sRegs.x.edi = (unsigned long)sRMIRegs;
+    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
 }
