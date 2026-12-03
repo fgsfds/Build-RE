@@ -32,6 +32,48 @@ int __cdecl hmiIPXGetNetworkAddr(void *addr) {
     return 1;
 }
 
+int __cdecl hmiIPXInstalled(void) {
+    union REGS sRegs;
+    struct SREGS sSegs;
+
+    memset(sRMIRegs, 0, sizeof(sRMIRegs));
+    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&sRegs, 0, sizeof(sRegs));
+
+    *(unsigned long *)&sRMIRegs[28] = 0x7a00;
+    sRegs.w.ax = 0x300;
+    sRegs.w.bx = 0x2f;
+    sRegs.w.cx = 0;
+    sSegs.es = hmiGetDS();
+    sRegs.x.edi = (unsigned long)sRMIRegs;
+    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+
+    if (sRMIRegs[28] != 0xff) {
+        return 0;
+    }
+    return 1;
+}
+
+int __cdecl hmiIPXCloseSocket(unsigned int socket) {
+    union REGS sRegs;
+    struct SREGS sSegs;
+
+    memset(sRMIRegs, 0, sizeof(sRMIRegs));
+    memset(&sSegs, 0, sizeof(sSegs));
+
+    *(unsigned long *)&sRMIRegs[16] = 1;
+    *(unsigned long *)&sRMIRegs[20] = socket;
+
+    sRegs.w.ax = 0x300;
+    sRegs.w.bx = 0x7a;
+    sRegs.w.cx = 0;
+    sSegs.es = hmiGetDS();
+    sRegs.x.edi = (unsigned long)sRMIRegs;
+    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+
+    return 1;
+}
+
 void __cdecl hmiIPXRelinquishControl(void) {
     union REGS sRegs;
     struct SREGS sSegs;

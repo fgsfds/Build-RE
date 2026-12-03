@@ -1152,7 +1152,8 @@
         "_hmiNETBIOSUnInitSystem",
         "_hmiNETBIOSGetActiveNodes",
         "_hmiNETBIOSGetConsoleNode",
-        "_hmiNETBIOSGetNetworkAddr"
+        "_hmiNETBIOSGetNetworkAddr",
+        "_hmiNETBIOSInstalled"
       ]
     },
     {
@@ -1165,9 +1166,24 @@
         "_hmiIPXGetActiveNodes",
         "_hmiIPXGetConsoleNode",
         "_hmiIPXGetNetworkAddr",
+        "_hmiIPXInstalled",
+        "_hmiIPXCloseSocket",
         "_hmiIPXRelinquishControl",
         "_hmiIPXGetInternetworkAddr",
         "_hmiIPXGetLocalTarget"
+      ]
+    },
+    {
+      "name": "profile",
+      "source": "profile.c",
+      "flags": "/4r /s /od /bt=dos",
+      "span": {
+        "powerslave-us-retail": "profile.s",
+        "exhumed-eu-retail": "profile_eu.s",
+        "powerslave-1996-09-24-modified": "profile_early.s"
+      },
+      "functions": [
+        "_hmiINIClose"
       ]
     }
   ]
