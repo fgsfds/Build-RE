@@ -1160,6 +1160,7 @@
         }
       },
       "functions": [
+        "_hmiNETBIOSInitSystem",
         "_hmiNETBIOSUnInitSystem",
         "_hmiNETBIOSGetActiveNodes",
         "_hmiNETBIOSGetConsoleNode",
@@ -1172,6 +1173,7 @@
         "_hmiNETBIOSPostListen",
         "_hmiNETBIOSAddName",
         "_hmiNETBIOSDeleteName",
+        "_hmiNETBIOSGetAdapterStatus",
         "_hmiNETBIOSCancelAll"
       ]
     },
@@ -1229,6 +1231,9 @@
       },
       "functions": [
         "_hmiINIClose",
+        "_hmiINILocateSection",
+        "_hmiINILocateItem",
+        "_hmiINIGetRawString",
         "_hmiINIGetQuery",
         "_hmiINIGetItemDecimal",
         "_hmiINIGetItemString",

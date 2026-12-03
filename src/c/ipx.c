@@ -32,6 +32,24 @@ typedef struct {
     unsigned char sDriverWorkspace[12];
     unsigned char sImmediateAddr[6];
     unsigned short wFragments;
+    unsigned short wHeaderOff;
+    unsigned short wHeaderSeg;
+    unsigned short wHeaderSize;
+    unsigned short wDataOff;
+    unsigned short wDataSeg;
+    unsigned short wDataSize;
+} IPXECB_RM;
+
+typedef struct {
+    unsigned char link[4];
+    unsigned char esr[4];
+    unsigned char bInUse;
+    unsigned char bCompletion;
+    unsigned short wSocket;
+    unsigned char sIPXWorkspace[4];
+    unsigned char sDriverWorkspace[12];
+    unsigned char sImmediateAddr[6];
+    unsigned short wFragments;
     void *pHeader;
     unsigned short wHeaderSize;
     void *pData;
@@ -313,19 +331,19 @@ void __cdecl hmiIPXSortNodes(void) {
 
 void __cdecl hmiIPXListenForPacket(IPXECB *pECBIn, unsigned char **ppPacket) {
     unsigned char *pHeader;
-    unsigned char *pECB;
+    IPXECB_RM *pECB;
     struct SREGS sSegs;
     union REGS sRegs;
 
-    pECB = pListenPacket;
+    pECB = (IPXECB_RM *)pListenPacket;
     pHeader = pListenPacket + 0x30;
-    *ppPacket = pECB;
+    *ppPacket = (unsigned char *)pECB;
     memcpy(pECB, pECBIn, 0x30);
     memset(pHeader, 0, 0x1e);
-    *(unsigned short *)(pECB + 0x24) = wECBOffset + 0x30;
-    *(unsigned short *)(pECB + 0x26) = wListenSegment;
-    *(unsigned short *)(pECB + 0x2a) = wECBOffset + 0x4e;
-    *(unsigned short *)(pECB + 0x2c) = wListenSegment;
+    pECB->wHeaderOff = wECBOffset + 0x30;
+    pECB->wHeaderSeg = wListenSegment;
+    pECB->wDataOff = wECBOffset + 0x4e;
+    pECB->wDataSeg = wListenSegment;
 
     memset(sRMIRegs, 0, sizeof(sRMIRegs));
     memset(&sSegs, 0, sizeof(sSegs));
@@ -359,15 +377,15 @@ void __cdecl hmiIPXGetListenData(IPXECB *pECB, void *pHeader, unsigned long wHea
 
 void __cdecl hmiIPXSendPacket(IPXECB *pECBIn, unsigned char **ppPacket, void *pHeader, unsigned long wHeaderSize) {
     unsigned char *pHeaderPtr;
-    unsigned char *pECB;
+    IPXECB_RM *pECB;
     unsigned char *pData;
     struct SREGS sSegs;
     union REGS sRegs;
 
-    pECB = pSendPacket;
+    pECB = (IPXECB_RM *)pSendPacket;
     pHeaderPtr = pSendPacket + 0x30;
     pData = pSendPacket + 0x4e;
-    *ppPacket = pECB;
+    *ppPacket = (unsigned char *)pECB;
     memcpy(pECB, pECBIn, 0x30);
     memcpy(pHeaderPtr, pECBIn->pHeader, pECBIn->wHeaderSize);
     if (pHeader) {
@@ -375,16 +393,16 @@ void __cdecl hmiIPXSendPacket(IPXECB *pECBIn, unsigned char **ppPacket, void *pH
         if (pECBIn->wDataSize > 0) {
             memcpy(pData + wHeaderSize, pECBIn->pData, pECBIn->wDataSize);
         }
-        *(unsigned short *)(pECB + 0x2e) += wHeaderSize;
+        pECB->wDataSize += wHeaderSize;
     } else {
         if (pECBIn->wDataSize > 0) {
             memcpy(pData, pECBIn->pData, pECBIn->wDataSize);
         }
     }
-    *(unsigned short *)(pECB + 0x24) = wECBOffset + 0x30;
-    *(unsigned short *)(pECB + 0x26) = wSendSegment;
-    *(unsigned short *)(pECB + 0x2a) = wECBOffset + 0x4e;
-    *(unsigned short *)(pECB + 0x2c) = wSendSegment;
+    pECB->wHeaderOff = wECBOffset + 0x30;
+    pECB->wHeaderSeg = wSendSegment;
+    pECB->wDataOff = wECBOffset + 0x4e;
+    pECB->wDataSeg = wSendSegment;
 
     memset(sRMIRegs, 0, sizeof(sRMIRegs));
     memset(&sSegs, 0, sizeof(sSegs));
