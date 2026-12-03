@@ -32,9 +32,8 @@ under both `/5r` and `/4r` due to an extra `ebp` save/restore in `GrabTimeSlot_`
   match with the verified 1995 `spritetype` layout in `src/c/build95.h`; next
   hypothesis: increment `nFreeCount` after `nBubblesFree[nFreeCount]` store
   (`work/c-probe/batch3_a/`).
-- `light.c` (`/4r /s /ox /bt=dos`): `1,815/1,816` (`15/22` functions at exact
-  size including `GrabPalette_` `81/81`, `RestorePalette_` `24/24`, `FadeIn_`
-  `30/30` without `<string.h>` inlining); next hypothesis: match
-  `LoadPaletteLookups_`, `GetCurPal_`, `FadeToWhite_`, `FixPalette_`,
-  `TintPalette_`, `SetWhiteOverscan_`, `SetOverscan_` (`work/c-probe/batch3_light/`).
+- `light.c` (`/4r /s /ox /bt=dos`): `1,802/1,816` (`20/22` functions matched/exact
+  structure including `SetOverscan_` first 65 bytes + `DoOverscanSet(short col)`
+  fix); remaining: `TintPalette_` (`316/329`, avoid `esi`/`edi` spill) and
+  `SetWhiteOverscan_` (`73/74`, `bestidx` local) (`work/c-probe/batch3_light/light7.c`).
 - `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.
