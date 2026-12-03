@@ -1,0 +1,76 @@
+#ifndef BUILD95_H
+#define BUILD95_H
+
+#pragma pack(1)
+
+typedef struct {
+    long wallptr, wallnum;
+    long ceilingz, floorz;
+    short ceilingstat, floorstat;
+    short ceilingpicnum, ceilingheinum;
+    signed char ceilingshade;
+    unsigned char ceilingpal, ceilingxpanning, ceilingypanning;
+    short floorpicnum, floorheinum;
+    signed char floorshade;
+    unsigned char floorpal, floorxpanning, floorypanning;
+    unsigned char visibility;
+    short lotag, hitag, extra;
+} sectortype; /* 37 bytes */
+
+typedef struct {
+    long x, y;
+    short point2, nextwall, nextsector, cstat;
+    short picnum, overpicnum;
+    signed char shade;
+    unsigned char pal, xrepeat, yrepeat, xpanning, ypanning;
+    short lotag, hitag, extra;
+} walltype; /* 32 bytes */
+
+typedef struct {
+    long x, y, z;
+    short cstat;
+    signed char shade;
+    unsigned char pal, clipdist;
+    unsigned char xrepeat, yrepeat;
+    signed char xoffset, yoffset;
+    short picnum, ang, xvel, yvel, zvel, owner;
+    short sectnum, statnum;
+    unsigned short lotag;
+    short hitag, extra;
+} spritetype; /* 43 bytes */
+
+typedef struct {
+    short nVal;
+    short f2, f4, f6;
+} RunRec;
+
+#pragma pack()
+
+extern void __assert(int expr, const char *exprstr, const char *file, int line);
+#define assert(e) ((e) ? (void)0 : __assert(0, #e, __FILE__, __LINE__))
+
+extern sectortype sector[];
+extern walltype wall[];
+extern spritetype sprite[];
+extern spritetype tsprite[];
+extern RunRec RunData[];
+extern short SeqOffsets[];
+extern short SeqSize[];
+extern short NewRun;
+
+extern short RandomSize(short n);
+extern unsigned short RandomWord(void);
+extern int insertsprite(short sectnum, short statnum);
+extern void mydeletesprite(short nSprite);
+extern int HeadRun(void);
+extern int AddRunRec(int nRun, int nVal);
+extern void DoSubRunRec(short nRun);
+extern void SubRunRec(short nRun);
+extern void MoveSequence(short nSprite, short nSeq, short nFrame);
+extern void PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);
+extern int BuildAnim(int a, int b, int c, int x, int y, int z, short sect, int scale, int flags);
+extern int GrabTimeSlot(short nSlot);
+extern void DebugOut(const char *fmt, ...);
+extern void bail2dos(const char *fmt, ...);
+
+#endif

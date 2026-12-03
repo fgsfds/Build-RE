@@ -84,12 +84,20 @@ def compile_targets_for_unit(unit):
     return [(None, unit["name"][:8], "")]
 
 
+def header_digests():
+    return {
+        p.name: digest(p)
+        for p in sorted(C_SRC.glob("*.h"))
+    }
+
+
 def unit_cache_key(unit, compiler_pin, extra_define=""):
     src_path = C_SRC / unit["source"]
     state = {
         "unit": unit,
         "extra_define": extra_define,
         "source_sha256": digest(src_path),
+        "headers": header_digests(),
         "compiler": compiler_pin,
     }
     return sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
@@ -153,6 +161,8 @@ def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=
                 shutil.copy2(h_src / header, h_dst / header)
 
         cmds = ["SET INCLUDE=C:\\H"]
+        for header in sorted(C_SRC.glob("*.h")):
+            shutil.copy2(header, build_dir / header.name)
         for unit, obj_stem, extra_define, _ in dirty:
             src_file = C_SRC / unit["source"]
             shutil.copy2(src_file, build_dir / unit["source"])
