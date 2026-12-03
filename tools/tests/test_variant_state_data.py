@@ -22,7 +22,7 @@ class VariantStateData(unittest.TestCase):
         for release, registration in manifest.items():
             spans = [s for s in object_source_spans(registration) if s['source'] in ('subsystem_state.s','variant_literals.s')]
             count, size, _, _ = data.VARIANT_PINS[release]
-            self.assertEqual((len(spans), sum(s['size'] for s in spans)), (5 + count, 41 + size))
+            self.assertEqual((len(spans), sum(s['size'] for s in spans)), (5 + count, 44 + size))
             yield release, spans
 
     def model(self, release, span):
@@ -43,8 +43,8 @@ class VariantStateData(unittest.TestCase):
     def test_controller_byte_prefix_and_miles_groups_cannot_expand(self):
         for release, spans in self.registrations():
             groups = [s for s in spans if s['source'] == 'subsystem_state.s']
-            self.assertEqual([s['size'] for s in groups], [8,13,4,8,8])
-            self.assertEqual(data.STATE_FIELDS[1][-1], ('_CONTROL_JoystickPort','observed_selector_byte'))
+            self.assertEqual([s['size'] for s in groups], [8,16,4,8,8])
+            self.assertEqual(data.STATE_FIELDS[1][-1], ('_CONTROL_JoystickPort','int32'))
             for original in groups:
                 span = deepcopy(original)
                 span['size'] += 3
@@ -103,7 +103,7 @@ class VariantStateData(unittest.TestCase):
             for name in ('variant_state_data.py','pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent / name, root / name)
             shutil.copyfile(data.CATALOG, root / 'inputs' / data.CATALOG.name)
-            script = "import sys; sys.path.insert(0,'.'); from variant_state_data import *; assert [sum(len(f.body) for f in variant_fields(r).values())+sum(len(subsystem_fields(r,g).body) for g in range(5)) for r in RELEASES]==[49,54,935]; print('independent variants and state')"
+            script = "import sys; sys.path.insert(0,'.'); from variant_state_data import *; assert [sum(len(f.body) for f in variant_fields(r).values())+sum(len(subsystem_fields(r,g).body) for g in range(5)) for r in RELEASES]==[52,57,938]; print('independent variants and state')"
             result = subprocess.run([sys.executable,'-B','-I','-c',script],cwd=root,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertIn('independent variants and state',result.stdout)

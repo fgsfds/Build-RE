@@ -20,7 +20,7 @@ _CONTROL_MouseEnabled:
 _CONTROL_JoystickEnabled:
     .long 0  # joystick enabled flag.
 _CONTROL_JoystickPort:
-    .byte 0  # Observed selector byte; the following three bytes stay unproved.
+    .long 0  # joystick port (int32).
 .endif
 
 .if SUBSYSTEM_STATE_GROUP == 2

@@ -181500,8 +181500,8 @@
         "object": 3,
         "source": "subsystem_state.s",
         "offset": 48200,
-        "size": 13,
-        "sha256": "dd46c3eebb1884ff3b5258c0a2fc9398e560a29e0780d4b53869b6254aa46a96",
+        "size": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
         "relocations": [],
         "bindings": {
           "CODE_ORG": 48200,
@@ -181510,7 +181510,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 13,
+            "size": 16,
             "kind": "subsystem_state_fields",
             "release": "powerslave-us-retail",
             "group": 1
@@ -195240,6 +195240,26 @@
             "kind": "retained_game_global_fields",
             "release": "powerslave-us-retail",
             "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 47264,
+        "size": 12,
+        "source": "mact_random_tail.s",
+        "sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+        "bindings": {
+          "CODE_ORG": 47264,
+          "MACT_RANDOM_TAIL_SIZE": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 12,
+            "kind": "mact_random_tail_fields",
+            "release": "powerslave-us-retail"
           }
         ]
       }
@@ -377561,8 +377581,8 @@
         "object": 3,
         "source": "subsystem_state.s",
         "offset": 47760,
-        "size": 13,
-        "sha256": "dd46c3eebb1884ff3b5258c0a2fc9398e560a29e0780d4b53869b6254aa46a96",
+        "size": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
         "relocations": [],
         "bindings": {
           "CODE_ORG": 47760,
@@ -377571,7 +377591,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 13,
+            "size": 16,
             "kind": "subsystem_state_fields",
             "release": "exhumed-eu-retail",
             "group": 1
@@ -391838,6 +391858,26 @@
             "kind": "retained_game_global_fields",
             "release": "exhumed-eu-retail",
             "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 46832,
+        "size": 4,
+        "source": "mact_random_tail.s",
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+        "bindings": {
+          "CODE_ORG": 46832,
+          "MACT_RANDOM_TAIL_SIZE": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 4,
+            "kind": "mact_random_tail_fields",
+            "release": "exhumed-eu-retail"
           }
         ]
       }
@@ -570828,8 +570868,8 @@
         "object": 3,
         "source": "subsystem_state.s",
         "offset": 48692,
-        "size": 13,
-        "sha256": "dd46c3eebb1884ff3b5258c0a2fc9398e560a29e0780d4b53869b6254aa46a96",
+        "size": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
         "relocations": [],
         "bindings": {
           "CODE_ORG": 48692,
@@ -570838,7 +570878,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 13,
+            "size": 16,
             "kind": "subsystem_state_fields",
             "release": "powerslave-1996-09-24-modified",
             "group": 1

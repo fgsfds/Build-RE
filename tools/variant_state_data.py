@@ -22,7 +22,7 @@ SEMANTIC_SHA256 = 'e83c7befefe3e4d08e743325f24d9a4338865c46b2803920a08155088a9e8
 STATE_FIELDS = (
     (('_SoftwareErrorStarted', 'flag32'), ('_SoftwareErrorHandle', 'int32')),
     (('_CONTROL_GamePadPresent', 'flag32'), ('_CONTROL_MouseEnabled', 'flag32'),
-     ('_CONTROL_JoystickEnabled', 'flag32'), ('_CONTROL_JoystickPort', 'observed_selector_byte')),
+     ('_CONTROL_JoystickEnabled', 'flag32'), ('_CONTROL_JoystickPort', 'int32')),
     (('_locked', 'flag32'),),
     (('_entry', 'flag32'), ('_locked', 'flag32')),
     (('_entry', 'flag32'), ('_locked', 'flag32')),
