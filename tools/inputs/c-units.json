@@ -1148,6 +1148,17 @@
         "exhumed-eu-retail": "netbios_eu.s",
         "powerslave-1996-09-24-modified": "netbios_early.s"
       },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 24908
+        },
+        "exhumed-eu-retail": {
+          "0": 24416
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 25464
+        }
+      },
       "functions": [
         "_hmiNETBIOSUnInitSystem",
         "_hmiNETBIOSGetActiveNodes",
@@ -1157,7 +1168,11 @@
         "_hmiNETBIOSAddNode",
         "_hmiNETBIOSInstalled",
         "_hmiNETBIOSGetData",
-        "_hmiNETBIOSGetHeader"
+        "_hmiNETBIOSGetHeader",
+        "_hmiNETBIOSPostListen",
+        "_hmiNETBIOSAddName",
+        "_hmiNETBIOSDeleteName",
+        "_hmiNETBIOSCancelAll"
       ]
     },
     {
@@ -1166,6 +1181,7 @@
       "flags": "/4r /s /od /d2 /bt=dos",
       "span": "ipx.s",
       "functions": [
+        "_hmiIPXInitSystem",
         "_hmiIPXUnInitSystem",
         "_hmiIPXGetActiveNodes",
         "_hmiIPXGetConsoleNode",
@@ -1174,10 +1190,13 @@
         "_hmiIPXAddNode",
         "_hmiIPXGetData",
         "_hmiIPXGetHeader",
+        "_hmiIPXSendData",
+        "_hmiIPXPostListen",
         "_hmiIPXInstalled",
         "_hmiIPXOpenSocket",
         "_hmiIPXCloseSocket",
         "_hmiIPXRelinquishControl",
+        "_hmiIPXGetListenData",
         "_hmiIPXGetInternetworkAddr",
         "_hmiIPXGetLocalTarget"
       ]

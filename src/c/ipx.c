@@ -5,26 +5,67 @@ extern void *memset(void *dst, int c, unsigned int n);
 extern int memcmp(const void *s1, const void *s2, unsigned int n);
 extern int __cdecl hmiIPXCloseSocket(unsigned int socket);
 extern int __cdecl hmiIPXPostListen(void);
+extern int __cdecl hmiNETNOWAllocateRealMem(unsigned long wSize, void **ppPtr, unsigned short *pwSeg);
 extern unsigned short __cdecl hmiGetDS(void);
 extern int __cdecl hmiINT386x(int inter, union REGS *inregs, union REGS *outregs, struct SREGS *segregs);
 
 typedef struct {
+    unsigned short wChecksum;
+    unsigned short wLength;
+    unsigned char bTransportControl;
+    unsigned char bPacketType;
+    unsigned char sDestNet[4];
+    unsigned char sDestNode[6];
+    unsigned short wDestSocket;
+    unsigned char sSrcNet[4];
+    unsigned char sSrcNode[6];
+    unsigned short wSrcSocket;
+} IPXHeader;
+
+typedef struct {
+    unsigned char link[4];
+    unsigned char esr[4];
+    unsigned char bInUse;
+    unsigned char bCompletion;
+    unsigned short wSocket;
+    unsigned char sIPXWorkspace[4];
+    unsigned char sDriverWorkspace[12];
+    unsigned char sImmediateAddr[6];
+    unsigned short wFragments;
+    void *pHeader;
+    unsigned short wHeaderSize;
+    void *pData;
+    unsigned short wDataSize;
+} IPXECB;
+
+typedef struct {
     unsigned short wFlags;
-    unsigned char pad[80];
+    unsigned short wOffset;
+    IPXHeader sHeader;
+    IPXECB sECB;
     unsigned char *pPacket;
-    unsigned char pad2[10];
+    unsigned char *pPacketHeader;
+    unsigned char pad2[6];
 } IPXListenElem;
 
 extern unsigned short wIPXSocket;
 extern unsigned long wActiveNodes;
 extern unsigned long wMaxNodes;
 extern unsigned long wConsoleNode;
+extern unsigned long wSendSequence;
 extern unsigned char sNetworkAddr[16];
-extern unsigned char sNodes[16][16];
+extern unsigned char sNetNOWAddr[16];
+extern unsigned char sNodes[18][16];
+extern IPXListenElem pSendElements[24];
 extern IPXListenElem pListenElements[24];
 extern unsigned char sRMIRegs[52];
+extern unsigned char *pSendPacketPtr;
+extern unsigned char *pSendPacket;
+extern unsigned char *pListenPacketPtr;
 extern unsigned char *pListenPacket;
+extern unsigned short wSendSegment;
 extern unsigned short wListenSegment;
+extern unsigned short wECBOffset;
 
 int __cdecl hmiIPXUnInitSystem(void) {
     hmiIPXCloseSocket(wIPXSocket);
@@ -268,4 +309,234 @@ void __cdecl hmiIPXSortNodes(void) {
             wConsoleNode = wIndex;
         }
     }
+}
+
+void __cdecl hmiIPXListenForPacket(IPXECB *pECBIn, unsigned char **ppPacket) {
+    unsigned char *pHeader;
+    unsigned char *pECB;
+    struct SREGS sSegs;
+    union REGS sRegs;
+
+    pECB = pListenPacket;
+    pHeader = pListenPacket + 0x30;
+    *ppPacket = pECB;
+    memcpy(pECB, pECBIn, 0x30);
+    memset(pHeader, 0, 0x1e);
+    *(unsigned short *)(pECB + 0x24) = wECBOffset + 0x30;
+    *(unsigned short *)(pECB + 0x26) = wListenSegment;
+    *(unsigned short *)(pECB + 0x2a) = wECBOffset + 0x4e;
+    *(unsigned short *)(pECB + 0x2c) = wListenSegment;
+
+    memset(sRMIRegs, 0, sizeof(sRMIRegs));
+    memset(&sSegs, 0, sizeof(sSegs));
+
+    *(unsigned long *)&sRMIRegs[16] = 4;
+    *(unsigned long *)&sRMIRegs[4] = wECBOffset;
+    *(unsigned short *)&sRMIRegs[34] = wListenSegment;
+
+    sRegs.w.ax = 0x300;
+    sRegs.w.bx = 0x7a;
+    sRegs.w.cx = 0;
+    sSegs.es = hmiGetDS();
+    sRegs.x.edi = (unsigned long)sRMIRegs;
+    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+}
+
+void __cdecl hmiIPXGetListenData(IPXECB *pECB, void *pHeader, unsigned long wHeaderSize) {
+    unsigned char *pHdr;
+    pHdr = pListenPacket + wECBOffset + 0x30;
+    if (pHeader) {
+        memcpy(pHeader, pListenPacket + wECBOffset + 0x4e, wHeaderSize);
+        if (pECB->wDataSize > 0) {
+            memcpy(pECB->pData, pListenPacket + wHeaderSize + wECBOffset + 0x4e, pECB->wDataSize - wHeaderSize);
+        }
+    } else {
+        if (pECB->wDataSize > 0) {
+            memcpy(pECB->pData, pListenPacket + wECBOffset + 0x4e, pECB->wDataSize);
+        }
+    }
+}
+
+void __cdecl hmiIPXSendPacket(IPXECB *pECBIn, unsigned char **ppPacket, void *pHeader, unsigned long wHeaderSize) {
+    unsigned char *pHeaderPtr;
+    unsigned char *pECB;
+    unsigned char *pData;
+    struct SREGS sSegs;
+    union REGS sRegs;
+
+    pECB = pSendPacket;
+    pHeaderPtr = pSendPacket + 0x30;
+    pData = pSendPacket + 0x4e;
+    *ppPacket = pECB;
+    memcpy(pECB, pECBIn, 0x30);
+    memcpy(pHeaderPtr, pECBIn->pHeader, pECBIn->wHeaderSize);
+    if (pHeader) {
+        memcpy(pData, pHeader, wHeaderSize);
+        if (pECBIn->wDataSize > 0) {
+            memcpy(pData + wHeaderSize, pECBIn->pData, pECBIn->wDataSize);
+        }
+        *(unsigned short *)(pECB + 0x2e) += wHeaderSize;
+    } else {
+        if (pECBIn->wDataSize > 0) {
+            memcpy(pData, pECBIn->pData, pECBIn->wDataSize);
+        }
+    }
+    *(unsigned short *)(pECB + 0x24) = wECBOffset + 0x30;
+    *(unsigned short *)(pECB + 0x26) = wSendSegment;
+    *(unsigned short *)(pECB + 0x2a) = wECBOffset + 0x4e;
+    *(unsigned short *)(pECB + 0x2c) = wSendSegment;
+
+    memset(sRMIRegs, 0, sizeof(sRMIRegs));
+    memset(&sSegs, 0, sizeof(sSegs));
+
+    *(unsigned long *)&sRMIRegs[16] = 3;
+    *(unsigned long *)&sRMIRegs[4] = wECBOffset;
+    *(unsigned short *)&sRMIRegs[34] = wSendSegment;
+
+    sRegs.w.ax = 0x300;
+    sRegs.w.bx = 0x7a;
+    sRegs.w.cx = 0;
+    sSegs.es = hmiGetDS();
+    sRegs.x.edi = (unsigned long)sRMIRegs;
+    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+}
+
+int __cdecl hmiIPXPostListen(void) {
+    unsigned long wIndex;
+    IPXListenElem *pElem;
+
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        if (!(pListenElements[wIndex].wFlags & 0x8000)) {
+            break;
+        }
+    }
+    if (wIndex == 0x18) {
+        return 0;
+    }
+    pElem = &pListenElements[wIndex];
+    pElem->wFlags = 0xa000;
+    pListenPacket = pListenPacketPtr + pElem->wOffset;
+    wECBOffset = pElem->wOffset;
+    memset(&pElem->sHeader, 0, 0x1e);
+    memset(&pElem->sECB, 0, 0x30);
+    pElem->sHeader.wChecksum = 0xffff;
+    pElem->sHeader.bPacketType = 4;
+    pElem->sHeader.wDestSocket = wIPXSocket;
+    pElem->sHeader.wSrcSocket = wIPXSocket;
+    memcpy(pElem->sHeader.sDestNet, sNetworkAddr, 4);
+    memcpy(pElem->sHeader.sSrcNet, sNetworkAddr, 4);
+    memset(pElem->sHeader.sDestNode, 0xff, 6);
+    memcpy(pElem->sHeader.sSrcNode, sNetworkAddr + 4, 6);
+    pElem->sECB.wSocket = wIPXSocket;
+    pElem->sECB.wFragments = 2;
+    pElem->sECB.bInUse = 0x1d;
+    pElem->sECB.pHeader = &pElem->sHeader;
+    pElem->sECB.wHeaderSize = 0x1e;
+    pElem->sECB.pData = 0;
+    pElem->sECB.wDataSize = 0x200;
+    memset(pElem->sECB.sImmediateAddr, 0xff, 6);
+    hmiIPXListenForPacket(&pElem->sECB, &pElem->pPacket);
+    pElem->pPacketHeader = pElem->pPacket + 0x30;
+    return 1;
+}
+
+int __cdecl hmiIPXInitSystem(unsigned long wNodes, unsigned long wSocket) {
+    unsigned long wSendOff;
+    unsigned long wListenOff;
+    unsigned long wPad1;
+    unsigned long wPad2;
+    unsigned long wIndex;
+
+    if (!hmiIPXInstalled()) {
+        return 2;
+    }
+    wActiveNodes = 0;
+    wIPXSocket = ((unsigned short)(wSocket << 8)) | (wSocket >> 8);
+    if (hmiIPXOpenSocket(wIPXSocket) != 0) {
+        return 3;
+    }
+    hmiIPXGetInternetworkAddr(sNetworkAddr);
+    hmiIPXGetLocalTarget(sNetworkAddr);
+    memcpy(sNetNOWAddr, sNetworkAddr, 0x10);
+    hmiIPXAddNode(sNetNOWAddr);
+    if (!hmiNETNOWAllocateRealMem(0x3750, (void **)&pSendPacketPtr, &wSendSegment)) {
+        return 1;
+    }
+    if (!hmiNETNOWAllocateRealMem(0x3750, (void **)&pListenPacketPtr, &wListenSegment)) {
+        return 1;
+    }
+    wSendSequence = 0;
+    wMaxNodes = wNodes;
+    pSendPacket = pSendPacketPtr;
+    pListenPacket = pListenPacketPtr;
+    wSendOff = 0;
+    wListenOff = 0;
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        pSendElements[wIndex].wFlags = 0;
+        pSendElements[wIndex].wOffset = wSendOff;
+        pSendElements[wIndex].pPacket = 0;
+        wSendOff += 0x24e;
+    }
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        pListenElements[wIndex].wFlags = 0;
+        pListenElements[wIndex].wOffset = wListenOff;
+        pListenElements[wIndex].pPacket = 0;
+        wListenOff += 0x24e;
+    }
+    memset(sNodes[17] + 10, 0xff, 6);
+    memset(sNodes[17] + 4, 0xff, 6);
+    memset(sNodes[17], 0, 4);
+    return 0;
+}
+
+int __cdecl hmiIPXSendData(void *pHeader, unsigned long wHeaderSize, void *pData, unsigned long wDataSize, unsigned long wNode) {
+    unsigned long wIndex;
+    IPXListenElem *pElem;
+    unsigned long *pSeq;
+
+    if (wNode >= wActiveNodes && wNode != 0x11) {
+        return 0;
+    }
+    for (wIndex = 0; wIndex < 0x18; wIndex++) {
+        if (!(pSendElements[wIndex].wFlags & 0x8000)) {
+            break;
+        }
+    }
+    if (wIndex == 0x18) {
+        for (wIndex = 0; wIndex < 0x18; wIndex++) {
+            if (pSendElements[wIndex].pPacket[8] == 0) {
+                break;
+            }
+        }
+        if (wIndex == 0x18) {
+            return 0;
+        }
+    }
+    pElem = &pSendElements[wIndex];
+    pElem->wFlags = 0x9000;
+    pSendPacket = pSendPacketPtr + pElem->wOffset;
+    wECBOffset = pElem->wOffset;
+    memset(&pElem->sHeader, 0, 0x1e);
+    memset(&pElem->sECB, 0, 0x30);
+    pElem->sHeader.wChecksum = 0xffff;
+    pElem->sHeader.bPacketType = 4;
+    pElem->sHeader.wDestSocket = wIPXSocket;
+    pElem->sHeader.wSrcSocket = wIPXSocket;
+    memcpy(pElem->sHeader.sDestNet, sNetworkAddr, 4);
+    memcpy(pElem->sHeader.sSrcNet, sNetworkAddr, 4);
+    memcpy(pElem->sHeader.sDestNode, sNodes[wNode] + 4, 6);
+    memcpy(pElem->sHeader.sSrcNode, sNetworkAddr + 4, 6);
+    pElem->sECB.wSocket = wIPXSocket;
+    pElem->sECB.wFragments = 2;
+    pElem->sECB.bInUse = 0x1d;
+    pElem->sECB.pHeader = &pElem->sHeader;
+    pElem->sECB.wHeaderSize = 0x1e;
+    pElem->sECB.pData = pData;
+    pElem->sECB.wDataSize = wDataSize;
+    memcpy(pElem->sECB.sImmediateAddr, sNodes[wNode] + 4, 6);
+    pSeq = (unsigned long *)pHeader;
+    *pSeq = wSendSequence++;
+    hmiIPXSendPacket(&pElem->sECB, &pElem->pPacket, pHeader, wHeaderSize);
+    pElem->pPacketHeader = pElem->pPacket + 0x30;
+    return 1;
 }
