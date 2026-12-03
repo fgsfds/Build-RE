@@ -119,6 +119,28 @@ class CRestorationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "relocation sites"):
             c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, FakeDebug())
 
+    def test_per_release_span_and_coverage_accounting(self):
+        unit = {
+            "name": "aistuff",
+            "span": {
+                "powerslave-us-retail": "aistuff.s",
+                "exhumed-eu-retail": "aistuff.s",
+                "powerslave-1996-09-24-modified": "aistuff_early.s",
+            },
+        }
+        self.assertEqual(c_restoration.resolve_span_name(unit, "powerslave-us-retail"), "aistuff.s")
+        self.assertEqual(
+            c_restoration.resolve_span_name(unit, "powerslave-1996-09-24-modified"),
+            "aistuff_early.s",
+        )
+        self.assertFalse(c_restoration.has_inline_asm("int f(int x) { return x + 1; }"))
+        self.assertTrue(c_restoration.has_inline_asm("void f(void) { __asm { nop } }"))
+        row = c_restoration.release_coverage_row([(370, False), (80, False), (20, True)], 1000)
+        self.assertEqual(row["c_bytes"], 450)
+        self.assertEqual(row["inline_asm_bytes"], 20)
+        self.assertEqual(row["remaining_asm_bytes"], 550)
+        self.assertAlmostEqual(row["remaining_asm_percent"], 55.0)
+
 
 if __name__ == "__main__":
     unittest.main()

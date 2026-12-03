@@ -26,6 +26,11 @@ from watcom_metadata import restored_debug
 
 DEFAULT_WATCOM = Path(r"E:\MyGames\RE\.build-scratch\duke-re-check\tool100")
 DEFAULT_DOSBOX = Path(r"E:\MyGames\RE\Fate-RE\tools\inputs\dosbox\DOSBox.exe")
+RELEASE_DEFINES = {
+    "powerslave-us-retail": ("us", "RELEASE_US"),
+    "exhumed-eu-retail": ("eu", "RELEASE_EU"),
+    "powerslave-1996-09-24-modified": ("sept", "RELEASE_SEPT"),
+}
 
 
 def digest(path):
@@ -55,14 +60,64 @@ def verify_toolchain(watcom_dir, dosbox_path, manifest):
     return wcc, w32, dosbox
 
 
-def unit_cache_key(unit, compiler_pin):
+def resolve_span_name(unit, release):
+    span = unit["span"]
+    if isinstance(span, dict):
+        if release not in span:
+            raise ValueError(f"{unit['name']}: missing span entry for {release}")
+        return span[release]
+    return span
+
+
+def has_inline_asm(source_text):
+    """Return True if C source contains inline assembly blocks or pragma aux."""
+    stripped = re.sub(r"//[^\n]*|/\*.*?\*/", "", source_text, flags=re.S)
+    return bool(re.search(r"\b(?:__asm|_asm)\b|#\s*pragma\s+aux\b", stripped))
+
+
+def compile_targets_for_unit(unit):
+    if unit.get("per_release"):
+        return [
+            (release, f"{unit['name'][:6]}_{tag[0]}", f"/d{macro}")
+            for release, (tag, macro) in RELEASE_DEFINES.items()
+        ]
+    return [(None, unit["name"][:8], "")]
+
+
+def unit_cache_key(unit, compiler_pin, extra_define=""):
     src_path = C_SRC / unit["source"]
     state = {
         "unit": unit,
+        "extra_define": extra_define,
         "source_sha256": digest(src_path),
         "compiler": compiler_pin,
     }
     return sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def run_dosbox_batch(dosbox, build_dir):
+    """Run windowless DOSBox and guarantee process termination before returning."""
+    done_file = build_dir / "done.txt"
+    if done_file.exists():
+        done_file.unlink()
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+    proc = subprocess.Popen(
+        [str(dosbox), "-conf", str(build_dir / "dosbox.conf"), "-noconsole"],
+        cwd=build_dir,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    try:
+        _, _ = proc.communicate(timeout=120)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+    if proc.returncode != 0 or not done_file.is_file():
+        raise RuntimeError(f"DOSBox compilation failed (rc={proc.returncode})")
 
 
 def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=False):
@@ -77,11 +132,14 @@ def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=
     prov = json.loads(prov_path.read_text(encoding="utf-8")) if prov_path.is_file() else {}
     pin = manifest["compiler"]
     dirty = []
+    obj_map = {}
     for unit in units:
-        key = unit_cache_key(unit, pin)
-        obj = build_dir / f"{unit['name']}.obj"
-        if prov.get(unit["name"]) != key or not obj.is_file():
-            dirty.append((unit, key))
+        for release, obj_stem, extra_define in compile_targets_for_unit(unit):
+            key = unit_cache_key(unit, pin, extra_define)
+            obj = build_dir / f"{obj_stem}.obj"
+            obj_map[(unit["name"], release)] = obj
+            if prov.get(obj_stem) != key or not obj.is_file():
+                dirty.append((unit, obj_stem, extra_define, key))
 
     if dirty:
         wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
@@ -95,10 +153,11 @@ def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=
                 shutil.copy2(h_src / header, h_dst / header)
 
         cmds = ["SET INCLUDE=C:\\H"]
-        for unit, _ in dirty:
+        for unit, obj_stem, extra_define, _ in dirty:
             src_file = C_SRC / unit["source"]
             shutil.copy2(src_file, build_dir / unit["source"])
-            cmds.append(f"wcc386 {unit['source']} {unit['flags']} /fo={unit['name']}.obj > {unit['name']}.log")
+            flags = f"{unit['flags']} {extra_define}".strip()
+            cmds.append(f"wcc386 {unit['source']} {flags} /fo={obj_stem}.obj > {obj_stem}.log")
         cmds.append("ECHO PASS>done.txt")
         (build_dir / "compile.bat").write_text("\r\n".join(cmds) + "\r\n", encoding="ascii", newline="")
         conf = (
@@ -110,26 +169,16 @@ def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=
             f"[autoexec]\nmount c \"{build_dir}\"\nc:\ncall compile.bat\nexit\n"
         )
         (build_dir / "dosbox.conf").write_text(conf, encoding="ascii")
-        done_file = build_dir / "done.txt"
-        if done_file.exists():
-            done_file.unlink()
-        env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-        res = subprocess.run(
-            [str(dosbox), "-conf", str(build_dir / "dosbox.conf"), "-noconsole"],
-            cwd=build_dir, env=env, capture_output=True, text=True, timeout=120,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        if res.returncode != 0 or not done_file.is_file():
-            raise RuntimeError(f"DOSBox compilation failed (rc={res.returncode})")
-        for unit, key in dirty:
-            obj = build_dir / f"{unit['name']}.obj"
+        run_dosbox_batch(dosbox, build_dir)
+        for unit, obj_stem, _, key in dirty:
+            obj = build_dir / f"{obj_stem}.obj"
             if not obj.is_file():
-                log = (build_dir / f"{unit['name']}.log").read_text(errors="replace")
-                raise RuntimeError(f"wcc386 failed for {unit['source']}:\n{log}")
-            prov[unit["name"]] = key
+                log = (build_dir / f"{obj_stem}.log").read_text(errors="replace")
+                raise RuntimeError(f"wcc386 failed for {unit['source']} ({obj_stem}):\n{log}")
+            prov[obj_stem] = key
         prov_path.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
 
-    return {unit["name"]: build_dir / f"{unit['name']}.obj" for unit in units}
+    return obj_map
 
 
 def link_code_section(obj_bytes, unit, release, target_info, release_spans, debug):
@@ -140,7 +189,7 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
     exts = read_externals(obj_bytes)
     pub_map = {name: off for sec, off, name in pubs if sec == code_idx}
 
-    span_name = unit["span"]
+    span_name = resolve_span_name(unit, release)
     if span_name in release_spans and isinstance(release_spans[span_name], list):
         offset, expected_size, expected_sha = release_spans[span_name]
         bindings = {}
@@ -160,6 +209,10 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
         for idx, sym in enumerate(unit["bss_order"]):
             bss_offsets[sym] = base_addr + idx * 4
 
+    symbol_map = unit.get("symbol_map", {})
+    const_offsets = unit.get("const_offsets", {})
+    if release in const_offsets and isinstance(const_offsets[release], dict):
+        const_offsets = const_offsets[release]
     debug_globals = {}
     for address, selector, _, _, name in debug.globals:
         debug_globals.setdefault(name.decode("ascii"), set()).add((selector, address))
@@ -169,10 +222,25 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
         if fixup.segment != code_idx:
             continue
         method, idx = fixup.target
+        addend = unpack_from("<i", code, fixup.offset)[0] + fixup.displacement
+        if method == 0 and idx == code_idx:
+            if fixup.relative:
+                pack_into("<i", code, fixup.offset, addend - (fixup.offset + 4))
+            else:
+                pack_into("<I", code, fixup.offset, (offset + addend) & 0xFFFFFFFF)
+                reloc_sites.add(fixup.offset)
+            continue
+        if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
+            if str(addend) not in const_offsets:
+                raise ValueError(f"{unit['name']} ({release}): unmapped CONST/DATA offset {addend}")
+            base = bindings["__nullarea"]
+            pack_into("<I", code, fixup.offset, (base + const_offsets[str(addend)]) & 0xFFFFFFFF)
+            reloc_sites.add(fixup.offset)
+            continue
         if method != 2:
             raise ValueError(f"{unit['name']}: unsupported OMF target method {method} at {fixup.offset:#x}")
-        sym = exts[idx]
-        addend = unpack_from("<i", code, fixup.offset)[0] + fixup.displacement
+        raw_sym = exts[idx]
+        sym = symbol_map.get(raw_sym, raw_sym)
         if sym in bss_offsets:
             pack_into("<I", code, fixup.offset, (bss_offsets[sym] + addend) & 0xFFFFFFFF)
             reloc_sites.add(fixup.offset)
@@ -199,7 +267,7 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
                 pack_into("<I", code, fixup.offset, (addr + addend) & 0xFFFFFFFF)
                 reloc_sites.add(fixup.offset)
         else:
-            raise ValueError(f"{unit['name']} ({release}): unresolved external symbol {sym!r}")
+            raise ValueError(f"{unit['name']} ({release}): unresolved external symbol {raw_sym!r}")
 
     if len(code) != expected_size:
         raise ValueError(f"{unit['name']} ({release}): size {len(code)} != expected {expected_size}")
@@ -213,29 +281,43 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
     return bytes(code), expected_size
 
 
+def release_coverage_row(unit_sizes, total_code_bytes):
+    native_c = sum(sz for sz, inline in unit_sizes if not inline)
+    inline_c = sum(sz for sz, inline in unit_sizes if inline)
+    remaining_asm = total_code_bytes - native_c
+    return {
+        "units": len(unit_sizes),
+        "c_bytes": native_c,
+        "inline_asm_bytes": inline_c,
+        "remaining_asm_bytes": remaining_asm,
+        "code_object_bytes": total_code_bytes,
+        "c_percent": 100.0 * native_c / total_code_bytes,
+        "remaining_asm_percent": 100.0 * remaining_asm / total_code_bytes,
+    }
+
+
 def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT_WATCOM,
                          dosbox_path=DEFAULT_DOSBOX, *, clean=False):
     manifest = load_manifest()
     units = manifest["units"]
-    objs = compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean=clean)
+    obj_map = compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean=clean)
     spans = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
+    inline_flags = {
+        unit["name"]: has_inline_asm((C_SRC / unit["source"]).read_text(encoding="utf-8"))
+        for unit in units
+    }
     summary = {}
     for release, _, _, _, _, seed, shared_return in TARGETS:
         target_info = {"seed": seed, "shared_return": shared_return}
         debug = restored_debug(release)
-        c_bytes = 0
+        unit_sizes = []
         for unit in units:
+            obj_path = obj_map.get((unit["name"], release)) or obj_map[(unit["name"], None)]
             _, sz = link_code_section(
-                objs[unit["name"]].read_bytes(), unit, release, target_info, spans[release], debug
+                obj_path.read_bytes(), unit, release, target_info, spans[release], debug
             )
-            c_bytes += sz
-        total_code = spans[release]["code_object_size"]
-        summary[release] = {
-            "units": len(units),
-            "c_bytes": c_bytes,
-            "code_object_bytes": total_code,
-            "percent": 100.0 * c_bytes / total_code,
-        }
+            unit_sizes.append((sz, inline_flags[unit["name"]]))
+        summary[release] = release_coverage_row(unit_sizes, spans[release]["code_object_size"])
     return summary
 
 
@@ -248,7 +330,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     summary = verify_c_restoration(args.build, args.watcom, args.dosbox, clean=args.clean)
     for release, row in summary.items():
-        print(f"{release}: {row['units']} C units, {row['c_bytes']}/{row['code_object_bytes']} bytes ({row['percent']:.3f}%) MATCH")
+        print(
+            f"{release}: {row['units']} C units, "
+            f"native C {row['c_bytes']}/{row['code_object_bytes']} ({row['c_percent']:.3f}%), "
+            f"remaining assembly (incl. inline) {row['remaining_asm_bytes']}/{row['code_object_bytes']} "
+            f"({row['remaining_asm_percent']:.3f}%) MATCH"
+        )
     return 0
 
 

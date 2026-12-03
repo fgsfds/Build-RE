@@ -20,6 +20,37 @@
       "source": "crc.c",
       "flags": "/5r /s /otexan /bt=dos",
       "span": "crc.s"
+    },
+    {
+      "name": "timer",
+      "source": "timer.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "timer.s",
+        "exhumed-eu-retail": "timer_eu.s",
+        "powerslave-1996-09-24-modified": "timer_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {"0": 6620},
+        "exhumed-eu-retail": {"0": 6628},
+        "powerslave-1996-09-24-modified": {"0": 6736}
+      }
+    },
+    {
+      "name": "cdrom",
+      "source": "cdrom.c",
+      "flags": "/5r /s /ox /bt=dos",
+      "per_release": true,
+      "span": {
+        "powerslave-us-retail": "cdrom.s",
+        "exhumed-eu-retail": "cdrom_eu.s",
+        "powerslave-1996-09-24-modified": "cdrom_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {"0": 13964, "11": 13975},
+        "exhumed-eu-retail": {"0": 13440, "11": 13451},
+        "powerslave-1996-09-24-modified": {"0": 13836, "15": 13851}
+      }
     }
   ]
 }
