@@ -1,26 +1,49 @@
-# Restoration workflow
+# Matching C restoration workflow
 
-Assembly restoration continues on `main` following the user's explicit request
-to merge `restoration/assembly` and continue there. Push verified progress with
-unsigned commits. The earlier separate-branch restriction is superseded.
+Continue C restoration on `c-restoration` using 64-bit Python and pinned tools.
+Use windowless DOSBox, serialize compiler launches owned by this checkout, and
+confirm exit before another launch. Leave isolated builds for other repos alone.
+Skip gameplay smoke for the current restoration goal.
 
-Continue restoration with the primary assistant only. The user requested removal
-of the custom subagents. Do not spawn or resume restoration subagents.
+Work with the primary assistant only; do not spawn or resume subagents.
 
-Use the [exact-restoration skill](../.agents/skills/powerslave-exact-restoration/SKILL.md)
-for acceptance and the [workflow skill](../.agents/skills/powerslave-restoration-coordination/SKILL.md)
-for frozen snapshots, serialized builds, checkpoints and CI monitoring.
+## Choosing a matching C implementation
 
-Keep probes and evidence under ignored `work/`. Freeze production inputs during
-validation. Reuse a confirmed live process handle; an observation timeout does
-not justify starting another build. Review provenance directly against pinned
-originals and readable declarations before adding restoration credit.
+Prefer historical source (such as PCExhumed in `work/refs/NBlood/source/exhumed/src/`
+or `work/refs/PowerslaveGDX`) and a readable whole routine. Recover types, widths,
+aliasing, ABI, and control flow before tuning registers. Decompilations and
+behavioral matches are hypotheses; production needs exact instructions and LE
+relocation classes, sites, and targets across all three releases
+(`powerslave-us-retail`, `exhumed-eu-retail`, `powerslave-1996-09-24-modified`).
 
-After each unsigned push, monitor all push-triggered workflows for that exact
-full SHA. Record run IDs, attempts and terminal job results. Pending, absent,
-skipped or inaccessible checks do not prove success. Do not retry or dispatch
-workflows or post comments without authorization.
+At the first mismatch check load width/promotion, preceding live registers,
+branch destinations, and OMF symbol/addend. Distinguish allocation, scheduling,
+and encoding failures. Read [Watcom techniques](WATCOM-IDIOMS.md) and
+[unresolved attempts](C-RESTORATION-ATTEMPTS.md) before another probe. Never use
+undefined C, false clobbers, or arbitrary opcode patches to force a match.
 
-The current scope ends at independent symbolic assembly that reproduces all
-three pinned complete executables without original payload inputs. At that
-point pause the goal as requested. Do not begin a C rewrite.
+## Discover and probe
+
+- Inspect target spans and relocations in `tools/inputs/source-spans.json` and
+  symbol addresses in `tools/inputs/debug-metadata.json`.
+- Keep C probes in ignored `work/` (e.g. `work/c-probe/`) and hash-verified
+  reference binaries separate from output.
+- Parse compiled `.obj` files with `tools/omf_sections.py` and `tools/omf_fixups.py`,
+  link against `tools/inputs/debug-metadata.json` for all three releases, and
+  compare every byte and relocation site/target against the pinned spans.
+- Update `docs/C-RESTORATION-PROGRESS.md` only when the C coverage snapshot or
+  compiler pin changes, and `docs/C-RESTORATION-ATTEMPTS.md` only for active
+  unresolved blockers.
+
+## Integrate and accept
+
+1. Register verified C modules in `src/c/` and `tools/c_restoration.py`.
+2. Run `tools/c_restoration.py` to compile and verify all registered C units
+   against all three releases.
+3. Run `tools/verify_source.py`, `tools/build_source_only.py --out work/source-only-executables`,
+   and `python -m unittest discover -s tools/tests`.
+4. Commit unsigned (`git -c commit.gpgsign=false commit`) as
+   `fgsfds <4870330+fgsfds@users.noreply.github.com>`, push to `origin/c-restoration`,
+   and monitor all push-triggered CI workflows for the exact full SHA.
+
+Follow the [documentation rules](../AGENTS.md#documentation-rules) when saving findings.
