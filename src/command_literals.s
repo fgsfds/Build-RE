@@ -5,13 +5,13 @@
 ps_module_start:
 .if COMMAND_LITERAL_FIELD == 0
 null_connection_prefix:
-    .ascii "null"
+    .asciz "null"
 .elseif COMMAND_LITERAL_FIELD == 1
 modem_dial_prefix:
-    .ascii "ATDT"
+    .asciz "ATDT"
 .elseif COMMAND_LITERAL_FIELD == 2
 modem_command_prefix:
-    .ascii "AT"
+    .asciz "AT"
 .elseif COMMAND_LITERAL_FIELD == 3
 pause_label_eu:
     .asciz "PAUSED"

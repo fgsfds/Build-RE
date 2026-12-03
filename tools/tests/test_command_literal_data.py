@@ -22,7 +22,7 @@ class CommandLiteralData(unittest.TestCase):
         for release, registration in manifest.items():
             spans = [s for s in object_source_spans(registration) if s['source'] == 'command_literals.s']
             self.assertEqual((len(spans), sum(s['size'] for s in spans)),
-                             (4, 17) if release == RELEASES[1] else (3, 10))
+                             (4, 20) if release == RELEASES[1] else (3, 13))
             for span in spans:
                 yield release, span, fields(release)[span['data_ranges'][0]['field']]
 
@@ -32,11 +32,10 @@ class CommandLiteralData(unittest.TestCase):
                 body = assemble(select_nasm(), Path(directory), span['source'], **span['bindings'])
                 self.assertEqual(body, model.body)
                 self.assertEqual((len(body), sha256(body).hexdigest()), (span['size'], span['sha256']))
-                if model.selector in TERMINATED:
-                    self.assertEqual(body, b'PAUSED\0')
-                else:
-                    self.assertNotIn(b'\0', body)
-                    self.assertEqual(len(body), (4, 4, 2)[model.selector])
+                self.assertIn(model.selector, TERMINATED)
+                self.assertEqual(body[-1:], b'\0')
+                self.assertNotIn(b'\0', body[:-1])
+                self.assertEqual(len(body), (5, 5, 3, 7)[model.selector])
                 verify_module_relocations(body, span)
                 self.assertEqual(module_data_ranges(span, body), span['data_ranges'])
 
@@ -72,7 +71,7 @@ class CommandLiteralData(unittest.TestCase):
             root = Path(directory)
             for name in ('command_literal_data.py', 'pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent / name, root / name)
-            script = "import sys;sys.path.insert(0,'.');from command_literal_data import *;assert [sum(len(f.body) for f in fields(r).values()) for r in RELEASES]==[10,17,10];assert 3 not in fields(RELEASES[0]);assert 3 not in fields(RELEASES[2]);print('independent command literals')"
+            script = "import sys;sys.path.insert(0,'.');from command_literal_data import *;assert [sum(len(f.body) for f in fields(r).values()) for r in RELEASES]==[13,20,13];assert 3 not in fields(RELEASES[0]);assert 3 not in fields(RELEASES[2]);print('independent command literals')"
             result = subprocess.run([sys.executable, '-B', '-I', '-c', script], cwd=root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('independent command literals', result.stdout)

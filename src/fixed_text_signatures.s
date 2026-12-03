@@ -12,17 +12,17 @@ wad_iwad_header:
 
 .if SIGNATURE_FIELD == 1
 wave_format_chunk:
-    .ascii "fmt "
+    .asciz "fmt "
 .endif
 
 .if SIGNATURE_FIELD == 2
 wave_data_chunk:
-    .ascii "data"
+    .asciz "data"
 .endif
 
 .if SIGNATURE_FIELD == 3
 wave_container_type:
-    .ascii "WAVE"
+    .asciz "WAVE"
 .endif
 
 .if SIGNATURE_FIELD == 4

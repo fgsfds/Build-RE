@@ -5,22 +5,22 @@ from struct import pack
 from pointer_bank_data import RELEASES, require
 
 TEXTS = ('null', 'ATDT', 'AT', 'PAUSED')
-TERMINATED = frozenset((3,))
+TERMINATED = frozenset((0, 1, 2, 3))
 SOURCE_KINDS = {'command_literals.s': 'command_literal_fields'}
 ORIGINS = {'exhumed-eu-retail': {0: 239, 1: 13772, 2: 13846, 3: 52},
  'powerslave-1996-09-24-modified': {0: 216, 1: 14140, 2: 14214},
  'powerslave-us-retail': {0: 232, 1: 14264, 2: 14338}}
 PINS = {'exhumed-eu-retail': (4,
-                       17,
-                       '3d619342d21597f3dab5e7ae43b91638f31d36bb649b9cb4c0c00c0cbe5cd883',
+                       20,
+                       '8508e2e26e33efcae21e677f09145fec35df8b4177cda275fccca04278b5606b',
                        '0ac2b13de822bcd7806f45f93ee3024c2775a6f6670ce955e8b724a72ea7835f'),
  'powerslave-1996-09-24-modified': (3,
-                                    10,
-                                    '05eff3221295e8f6ad3d01e65e8b3663faf527774754ac51b4adae6cb1b80cba',
+                                    13,
+                                    '765f99b38b8125ef854c93bf58861109fc567626748044a9a2b5038ca38792f6',
                                     '7b6b2fb24b093a098358a51965ef54cb9e1f6b2a78a6d3020b0ad8b4e7e67967'),
  'powerslave-us-retail': (3,
-                          10,
-                          '05eff3221295e8f6ad3d01e65e8b3663faf527774754ac51b4adae6cb1b80cba',
+                          13,
+                          '765f99b38b8125ef854c93bf58861109fc567626748044a9a2b5038ca38792f6',
                           '28369b965d43c979e3103cc93ce9f46282e558419bd05b9e32b3b5ce850d3a72')}
 
 

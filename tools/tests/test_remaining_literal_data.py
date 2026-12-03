@@ -22,7 +22,7 @@ class RemainingLiteralData(unittest.TestCase):
         for release, registration in manifest.items():
             spans = [s for s in object_source_spans(registration) if s['source'] in
                      ('remaining_literals.s', 'fixed_text_signatures.s')]
-            self.assertEqual((len(spans), sum(s['size'] for s in spans)), (72, 697))
+            self.assertEqual((len(spans), sum(s['size'] for s in spans)), (72, 700))
             yield release, spans
 
     def model(self, release, span):
@@ -39,9 +39,13 @@ class RemainingLiteralData(unittest.TestCase):
                     verify_module_relocations(body, span)
                     self.assertEqual(sum(r['size'] for r in module_data_ranges(span, body)), len(body))
                     self.assertEqual(span['relocations'], [])
-                    if span['source'] == 'fixed_text_signatures.s':
+                    if span['source'] == 'fixed_text_signatures.s' and span['bindings']['SIGNATURE_FIELD'] not in (1, 2, 3):
                         self.assertEqual(len(body), 4)
                         self.assertNotIn(b'\0', body)
+                    elif span['source'] == 'fixed_text_signatures.s':
+                        self.assertEqual(len(body), 5)
+                        self.assertEqual(body[-1:], b'\0')
+                        self.assertNotIn(b'\0', body[:-1])
                     else:
                         self.assertEqual(body[-1:], b'\0')
                         self.assertNotIn(b'\0', body[:-1])
@@ -119,7 +123,7 @@ class RemainingLiteralData(unittest.TestCase):
             for name in ('remaining_literal_data.py', 'pointer_bank_data.py'):
                 shutil.copyfile(INPUTS.parent / name, root / name)
             shutil.copyfile(data.CATALOG, root / 'inputs' / data.CATALOG.name)
-            script = "import sys; sys.path.insert(0,'.'); from remaining_literal_data import *; assert all(sum(len(f.body) for b in INVENTORY for f in literals(r,b))==697 for r in RELEASES); print('independent literal declarations')"
+            script = "import sys; sys.path.insert(0,'.'); from remaining_literal_data import *; assert all(sum(len(f.body) for b in INVENTORY for f in literals(r,b))==700 for r in RELEASES); print('independent literal declarations')"
             result = subprocess.run([sys.executable, '-B', '-I', '-c', script], cwd=root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('independent literal declarations', result.stdout)

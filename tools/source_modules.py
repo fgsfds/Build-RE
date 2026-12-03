@@ -144,7 +144,7 @@ def module_data_ranges(span, code=None):
         return verify_keyboard_header_span(span, code)
     if span.get("source") == "keyboard_record_retention.asm":
         return verify_keyboard_retention_span(span, code)
-    if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s", "archived_const_alignment.s", "keyboard_record_alignment.s", "zone_record_alignment.s"):
+    if span.get("source") in ("watcom_data_alignment.s", "keyboard_const_alignment.s", "archived_const_alignment.s", "keyboard_record_alignment.s", "zone_record_alignment.s", "module_contribution_alignment.s"):
         verify_watcom_data_alignment(span, code)
     if span.get("source") == "watcom_math_runtime_data.s":
         verify_math_runtime_fields(span, code=code)

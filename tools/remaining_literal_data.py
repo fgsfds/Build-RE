@@ -16,8 +16,8 @@ INVENTORY = {
                ('e679619c74420588abaefeea427a4227aaa8ccaed6291db5f1530427f9e7b294',
                 '947ece2b94fc722e4491ad5adcae6bd9d80bd5182a33b3ea14f272ab31c17247',
                 '13e1ca26658721e62892646df4d8f70d7a32b9e31d959ccfe2787b460b11c8b7')),
-    'fixed': (6, 24, 'fixed_text_signatures.s', 'SIGNATURE_FIELD', 'fixed_text_signature_fields',
-              '98fa95d8113546c1d1c550564ca03e94d9223b6d572ddfd4a19568befa0c49b1',
+    'fixed': (6, 27, 'fixed_text_signatures.s', 'SIGNATURE_FIELD', 'fixed_text_signature_fields',
+              '59c471039376252d22d3dc117f0f3f2fc9dda6e87eec8a1e1af521a30bfb0173',
               ('a5cad5a1b623784769ea381bb9a73c656fa993fa8e9ad299e2259f9751d19052',
                'a84b732f2825d6105c09f9c2946c350d9cb5fc63119bc6875512c0c2eec560a4',
                'a08fabd37607e5684faa246498e0eecaa13b76b8be8e4bd6ad78c66850d6b99a')),
@@ -77,7 +77,7 @@ def literals(release, bank, catalog=None):
         actual_consumers = ['_strnicmp_'] if bank == 'fixed' and index in (1, 2, 3) and release == 'exhumed-eu-retail' else consumers
         require(placement['consumers'] == actual_consumers, 'Literal release-specific consumer differs')
         origin = placement['offset']
-        body = text.encode('ascii') + (b'\0' if bank == 'asciiz' else b'')
+        body = text.encode('ascii') + (b'\0' if bank == 'asciiz' or index in (1, 2, 3) else b'')
         require(type(origin) is int and 0 < origin < 65536 and
                 (len(body), sha256(body).hexdigest()) == (placement['size'], placement['sha256']),
                 'Literal field failed its original placement/hash pin')

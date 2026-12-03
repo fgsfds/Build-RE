@@ -2359,24 +2359,24 @@
       "releases": {
         "powerslave-us-retail": {
           "offset": 23332,
-          "size": 4,
-          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "size": 5,
+          "sha256": "aeb65fd511e03ffb93d425ee0b2809e226827d1580b444dcfc4f03f22b4fc9b6",
           "consumers": [
             "strnicmp_"
           ]
         },
         "exhumed-eu-retail": {
           "offset": 22840,
-          "size": 4,
-          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "size": 5,
+          "sha256": "aeb65fd511e03ffb93d425ee0b2809e226827d1580b444dcfc4f03f22b4fc9b6",
           "consumers": [
             "_strnicmp_"
           ]
         },
         "powerslave-1996-09-24-modified": {
           "offset": 23888,
-          "size": 4,
-          "sha256": "99a51c59cc36e5e90efa185fc5c61c8db033a38909070d65cb64af04e2019b33",
+          "size": 5,
+          "sha256": "aeb65fd511e03ffb93d425ee0b2809e226827d1580b444dcfc4f03f22b4fc9b6",
           "consumers": [
             "strnicmp_"
           ]
@@ -2394,24 +2394,24 @@
       "releases": {
         "powerslave-us-retail": {
           "offset": 23337,
-          "size": 4,
-          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "size": 5,
+          "sha256": "0e8703afc36aec11160a11e1f9de65a07f4622274ff5197c273fb7ec7c75fcf8",
           "consumers": [
             "strnicmp_"
           ]
         },
         "exhumed-eu-retail": {
           "offset": 22845,
-          "size": 4,
-          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "size": 5,
+          "sha256": "0e8703afc36aec11160a11e1f9de65a07f4622274ff5197c273fb7ec7c75fcf8",
           "consumers": [
             "_strnicmp_"
           ]
         },
         "powerslave-1996-09-24-modified": {
           "offset": 23893,
-          "size": 4,
-          "sha256": "3a6eb0790f39ac87c94f3856b2dd2c5d110e6811602261a9a923d3bb23adc8b7",
+          "size": 5,
+          "sha256": "0e8703afc36aec11160a11e1f9de65a07f4622274ff5197c273fb7ec7c75fcf8",
           "consumers": [
             "strnicmp_"
           ]
@@ -2429,24 +2429,24 @@
       "releases": {
         "powerslave-us-retail": {
           "offset": 23351,
-          "size": 4,
-          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "size": 5,
+          "sha256": "b6311d00ba4d5cf0d9459a6fa59565888e6a2a9360eb07abb78778107e8a44ab",
           "consumers": [
             "strnicmp_"
           ]
         },
         "exhumed-eu-retail": {
           "offset": 22859,
-          "size": 4,
-          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "size": 5,
+          "sha256": "b6311d00ba4d5cf0d9459a6fa59565888e6a2a9360eb07abb78778107e8a44ab",
           "consumers": [
             "_strnicmp_"
           ]
         },
         "powerslave-1996-09-24-modified": {
           "offset": 23907,
-          "size": 4,
-          "sha256": "1caac5925309ee1c1fb96e921a80c0db3cc49b7d346a0259fa61bf9fcb062db5",
+          "size": 5,
+          "sha256": "b6311d00ba4d5cf0d9459a6fa59565888e6a2a9360eb07abb78778107e8a44ab",
           "consumers": [
             "strnicmp_"
           ]
