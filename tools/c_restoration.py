@@ -307,23 +307,37 @@ def _next_boundary(pubs_sorted, start_off, total_len):
 
 
 _WATCOM_ALIGN_NOPS = (
-    b"\x8d\x40\x00",  # lea eax, [eax+0]
-    b"\x8d\x76\x00",  # lea esi, [esi+0]
-    b"\x89\xc0",      # mov eax, eax
-    b"\x8b\xc0",      # mov eax, eax
-    b"\x90",          # nop
+    b"\x8d\x80\x00\x00\x00\x00",  # lea eax, [eax+0] (disp32)
+    b"\x8d\x92\x00\x00\x00\x00",  # lea edx, [edx+0] (disp32)
+    b"\x8d\xb6\x00\x00\x00\x00",  # lea esi, [esi+0] (disp32)
+    b"\x8d\x44\x20\x00",          # lea eax, [eax+0] (SIB)
+    b"\x8d\x40\x00",              # lea eax, [eax+0]
+    b"\x8d\x52\x00",              # lea edx, [edx+0]
+    b"\x8d\x76\x00",              # lea esi, [esi+0]
+    b"\x89\xc0",                  # mov eax, eax
+    b"\x8b\xc0",                  # mov eax, eax
+    b"\x8b\xdb",                  # mov ebx, ebx
+    b"\x90",                      # nop
 )
 
 
 def _strip_watcom_align_pad(data, *, allow_zero_tail=False):
-    """Strip at most one Watcom inter-function NOP-alignment pad (or final zero-fill)."""
+    """Strip Watcom inter-function NOP-alignment pad (<16 bytes) or final zero-fill."""
     if allow_zero_tail:
         stripped = data.rstrip(b"\x00")
         if 0 < len(data) - len(stripped) < 16:
             return stripped
-    for nop in _WATCOM_ALIGN_NOPS:
-        if data.endswith(nop):
-            return data[: -len(nop)]
+    stripped_bytes = 0
+    while stripped_bytes < 16:
+        matched = False
+        for nop in _WATCOM_ALIGN_NOPS:
+            if data.endswith(nop) and stripped_bytes + len(nop) < 16:
+                data = data[: -len(nop)]
+                stripped_bytes += len(nop)
+                matched = True
+                break
+        if not matched:
+            break
     return data
 
 

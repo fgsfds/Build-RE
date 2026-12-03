@@ -244,6 +244,18 @@ class CRestorationTests(unittest.TestCase):
             c_restoration.assemble = orig_assemble
             c_restoration.select_nasm = orig_nasm
 
+    def test_watcom_multi_nop_align_pad_trimming(self):
+        self.assertEqual(
+            c_restoration._strip_watcom_align_pad(b"\xc3\x8d\x80\x00\x00\x00\x00\x90"),
+            b"\xc3",
+        )
+        self.assertEqual(
+            c_restoration._strip_watcom_align_pad(
+                b"\xc3\x8d\x80\x00\x00\x00\x00\x8d\x92\x00\x00\x00\x00\x8d\x40\x00"
+            ),
+            b"\xc3",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
