@@ -51,6 +51,21 @@
         "exhumed-eu-retail": {"0": 13440, "11": 13451},
         "powerslave-1996-09-24-modified": {"0": 13836, "15": 13851}
       }
+    },
+    {
+      "name": "save",
+      "source": "save.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "save.s",
+        "exhumed-eu-retail": "save_eu.s",
+        "powerslave-1996-09-24-modified": "save_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {"0": 1432},
+        "exhumed-eu-retail": {"0": 1440},
+        "powerslave-1996-09-24-modified": {"0": 1344}
+      }
     }
   ]
 }
