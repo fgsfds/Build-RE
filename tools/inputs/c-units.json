@@ -897,6 +897,84 @@
       "functions": [
         "InitRoachs_"
       ]
+    },
+    {
+      "name": "rat",
+      "source": "rat.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "rat.s",
+        "exhumed-eu-retail": "rat_eu.s",
+        "powerslave-1996-09-24-modified": "rat_early.s"
+      },
+      "functions": [
+        "InitRats_"
+      ]
+    },
+    {
+      "name": "wasp",
+      "source": "wasp.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "wasp.s",
+        "exhumed-eu-retail": "wasp_eu.s",
+        "powerslave-1996-09-24-modified": "wasp_early.s"
+      },
+      "functions": [
+        "InitWasps_"
+      ]
+    },
+    {
+      "name": "spider",
+      "source": "spider.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "spider.s",
+        "exhumed-eu-retail": "spider_eu.s",
+        "powerslave-1996-09-24-modified": "spider_early.s"
+      },
+      "functions": [
+        "InitSpider_"
+      ]
+    },
+    {
+      "name": "anubis",
+      "source": "anubis.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "anubis.s",
+        "exhumed-eu-retail": "anubis_eu.s",
+        "powerslave-1996-09-24-modified": "anubis_early.s"
+      },
+      "functions": [
+        "InitAnubis_"
+      ]
+    },
+    {
+      "name": "mummy",
+      "source": "mummy.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "mummy.s",
+        "exhumed-eu-retail": "mummy_eu.s",
+        "powerslave-1996-09-24-modified": "mummy_early.s"
+      },
+      "functions": [
+        "InitMummy_"
+      ]
+    },
+    {
+      "name": "rex",
+      "source": "rex.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "rex.s",
+        "exhumed-eu-retail": "rex_eu.s",
+        "powerslave-1996-09-24-modified": "rex_early.s"
+      },
+      "functions": [
+        "InitRexs_"
+      ]
     }
   ]
 }

@@ -14,14 +14,15 @@
   `view.c`, `map.c`, `runlist.c`, `sequence.c`, `sound.c`, `status.c`,
   `switch.c`, `move.c`, `gun.c`, `object.c`, `player.c`, `init.c`, `ruins.c`,
   `paul.c`, `net.c`, `config.c`, `serial.c`, `engine.c`, `queen.c`, `bullet.c`,
-  `snake.c`, `grenade.c`, `roach.c`),
+  `snake.c`, `grenade.c`, `roach.c`, `rat.c`, `wasp.c`, `spider.c`, `anubis.c`,
+  `mummy.c`, `rex.c`),
   and `/4r /s /or /bt=dos` (`record.c`, `trigdat.c`, `mono.c`, `aistuff.c`).
-- **C-restored modules** (39 units — 5 whole modules + 34 per-function/per-release
+- **C-restored modules** (45 units — 5 whole modules + 40 per-function/per-release
   modules, 100% byte-identical + relocation-exact across all three releases via
   `tools/c_restoration.py`, 0 inline-asm bytes):
-  - `powerslave-us-retail`: native C `9,912 / 445,051` (`2.227%`), remaining
-    assembly (incl. inline) `435,139 / 445,051` (`97.773%`)
-  - `exhumed-eu-retail`: native C `9,912 / 449,309` (`2.206%`), remaining
-    assembly (incl. inline) `439,397 / 449,309` (`97.794%`)
-  - `powerslave-1996-09-24-modified`: native C `8,477 / 439,915` (`1.927%`),
-    remaining assembly (incl. inline) `431,438 / 439,915` (`98.073%`)
+  - `powerslave-us-retail`: native C `10,138 / 445,051` (`2.278%`), remaining
+    assembly (incl. inline) `434,913 / 445,051` (`97.722%`)
+  - `exhumed-eu-retail`: native C `10,138 / 449,309` (`2.256%`), remaining
+    assembly (incl. inline) `439,171 / 449,309` (`97.744%`)
+  - `powerslave-1996-09-24-modified`: native C `8,703 / 439,915` (`1.978%`),
+    remaining assembly (incl. inline) `431,212 / 439,915` (`98.022%`)
