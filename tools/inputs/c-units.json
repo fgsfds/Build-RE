@@ -1138,6 +1138,34 @@
         "GetInteger_",
         "GetDouble_"
       ]
+    },
+    {
+      "name": "netbios",
+      "source": "netbios.c",
+      "flags": "/4r /s /od /bt=dos",
+      "span": {
+        "powerslave-us-retail": "netbios.s",
+        "exhumed-eu-retail": "netbios_eu.s",
+        "powerslave-1996-09-24-modified": "netbios_early.s"
+      },
+      "functions": [
+        "_hmiNETBIOSUnInitSystem",
+        "_hmiNETBIOSGetActiveNodes",
+        "_hmiNETBIOSGetConsoleNode",
+        "_hmiNETBIOSGetNetworkAddr"
+      ]
+    },
+    {
+      "name": "ipx",
+      "source": "ipx.c",
+      "flags": "/4r /s /od /bt=dos",
+      "span": "ipx.s",
+      "functions": [
+        "_hmiIPXUnInitSystem",
+        "_hmiIPXGetActiveNodes",
+        "_hmiIPXGetConsoleNode",
+        "_hmiIPXGetNetworkAddr"
+      ]
     }
   ]
 }
