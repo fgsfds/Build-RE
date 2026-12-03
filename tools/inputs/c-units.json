@@ -66,6 +66,135 @@
         "exhumed-eu-retail": {"0": 1440},
         "powerslave-1996-09-24-modified": {"0": 1344}
       }
+    },
+    {
+      "name": "light",
+      "source": "light.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "light.s",
+        "exhumed-eu-retail": "light_eu.s",
+        "powerslave-1996-09-24-modified": "light_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {"0": 911, "12": 923, "49": 960},
+        "exhumed-eu-retail": {"0": 919, "12": 931, "49": 968},
+        "powerslave-1996-09-24-modified": {"0": 851, "12": 863, "49": 900}
+      },
+      "functions": [
+        "MyLoadPalette_",
+        "LoadPaletteLookups_",
+        "SetGreenPal_",
+        "RestoreGreenPal_",
+        "WaitVBL_",
+        "MySetPalette_",
+        "GetCurPal_",
+        "GrabPalette_",
+        "BlackOut_",
+        "RestorePalette_",
+        "WaitTicks_",
+        "DoFadeToRed_",
+        "FadeToWhite_",
+        "FadeOut_",
+        "StartFadeIn_",
+        "DoFadeIn_",
+        "FadeIn_",
+        "FixPalette_",
+        "DoOverscanSet_"
+      ]
+    },
+    {
+      "name": "bubbles",
+      "source": "bubbles.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "bubbles.s",
+        "exhumed-eu-retail": "bubbles_eu.s",
+        "powerslave-1996-09-24-modified": "bubbles_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {"91": 6494},
+        "exhumed-eu-retail": {"91": 6502},
+        "powerslave-1996-09-24-modified": {"91": 6610}
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "InitBubbles_",
+          "DestroyBubble_",
+          "GetBubbleSprite_",
+          "BuildBubbleMachine_",
+          "DoBubbles_"
+        ],
+        "exhumed-eu-retail": [
+          "InitBubbles_",
+          "DestroyBubble_",
+          "GetBubbleSprite_",
+          "BuildBubbleMachine_",
+          "DoBubbles_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitBubbles_",
+          "GetBubbleSprite_",
+          "BuildBubbleMachine_",
+          "DoBubbles_"
+        ]
+      }
+    },
+    {
+      "name": "record",
+      "source": "record.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": {
+        "powerslave-us-retail": "record.s",
+        "exhumed-eu-retail": "record_eu.s",
+        "powerslave-1996-09-24-modified": "record_early.s"
+      },
+      "functions": [
+        "GetRecord_",
+        "PutRecord_"
+      ]
+    },
+    {
+      "name": "trigdat",
+      "source": "trigdat.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "trigdat.s",
+      "functions": [
+        "AngleDiff_",
+        "AnglePick_",
+        "AngleDelta_"
+      ]
+    },
+    {
+      "name": "mono",
+      "source": "mono.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "mono.s",
+      "functions": [
+        "MonoClear_",
+        "MonoInUse_",
+        "MonoClose_",
+        "CACopy_",
+        "CAFill_",
+        "MonoQuery_"
+      ]
+    },
+    {
+      "name": "aistuff",
+      "source": "aistuff.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": {
+        "powerslave-us-retail": "aistuff.s",
+        "exhumed-eu-retail": "aistuff.s",
+        "powerslave-1996-09-24-modified": "aistuff_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": null,
+        "exhumed-eu-retail": null,
+        "powerslave-1996-09-24-modified": [
+          "InitTimeSlot_"
+        ]
+      }
     }
   ]
 }

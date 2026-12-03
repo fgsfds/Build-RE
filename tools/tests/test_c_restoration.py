@@ -24,9 +24,17 @@ def omf_name(text):
     return bytes([len(raw)]) + raw
 
 
-def build_synthetic_obj(code_bytes, externals=(), fixups=()):
+def build_synthetic_obj(code_bytes, externals=(), fixups=(), publics=()):
     lnames = omf_record(0x96, b"".join(omf_name(n) for n in ("_TEXT", "CODE")))
     segdef = omf_record(0x99, bytes([0x48]) + pack("<I", len(code_bytes)) + bytes([1, 2]))
+    pubdef = b""
+    if publics:
+        pub_payload = bytearray([0, 1])
+        for name, off in publics:
+            pub_payload.extend(omf_name(name))
+            pub_payload.extend(pack("<I", off))
+            pub_payload.append(0)
+        pubdef = omf_record(0x91, bytes(pub_payload))
     extdef = omf_record(0x8C, b"".join(omf_name(e) + b"\x00" for e in externals)) if externals else b""
     ledata = omf_record(0xA1, bytes([1]) + pack("<I", 0) + code_bytes)
     fixupp = b""
@@ -41,7 +49,7 @@ def build_synthetic_obj(code_bytes, externals=(), fixups=()):
             chunks.extend(bytes([op, off & 0xFF, flags, ext_idx]))
         fixupp = omf_record(0x9D, bytes(chunks))
     modend = omf_record(0x8A, b"\x00")
-    return lnames + segdef + extdef + ledata + fixupp + modend
+    return lnames + segdef + pubdef + extdef + ledata + fixupp + modend
 
 
 class FakeDebug:
@@ -140,6 +148,65 @@ class CRestorationTests(unittest.TestCase):
         self.assertEqual(row["inline_asm_bytes"], 20)
         self.assertEqual(row["remaining_asm_bytes"], 550)
         self.assertAlmostEqual(row["remaining_asm_percent"], 55.0)
+
+    def test_per_function_verification_pass_and_failures(self):
+        # fn_a (2 bytes, unmatched) + fn_b (6 bytes: mov eax, _sym; ret)
+        raw_code = b"\x90\xc3\xb8\x00\x00\x00\x00\xc3"
+        ref_code = b"\xcc\xc3\xb8\x78\x56\x34\x12\xc3"
+        obj = build_synthetic_obj(
+            raw_code,
+            externals=("_sym",),
+            fixups=((3, 1, False),),
+            publics=(("fn_a_", 0), ("fn_b_", 2)),
+        )
+        debug = FakeDebug([
+            (0x100, 1, 0, 0, b"fn_a_"),
+            (0x102, 1, 0, 0, b"fn_b_"),
+        ])
+        unit = {
+            "name": "demo",
+            "span": "demo.s",
+            "functions": {
+                "powerslave-us-retail": ["fn_b_"],
+                "exhumed-eu-retail": None,
+            },
+        }
+        self.assertEqual(c_restoration.resolve_functions_for_release(unit, "powerslave-us-retail"), ["fn_b_"])
+        self.assertIsNone(c_restoration.resolve_functions_for_release(unit, "exhumed-eu-retail"))
+        spans = {
+            "extra_sources": [
+                {
+                    "source": "demo.s",
+                    "offset": 0x100,
+                    "size": len(ref_code),
+                    "sha256": sha256(ref_code).hexdigest(),
+                    "bindings": {"_sym": 0x12345678},
+                    "relocations": [[3, 3, 0x12345678]],
+                }
+            ]
+        }
+        orig_assemble = c_restoration.assemble
+        orig_nasm = c_restoration.select_nasm
+        try:
+            c_restoration.select_nasm = lambda: Path("nasm")
+            c_restoration.assemble = lambda *args, **kwargs: ref_code
+            matched, sz = c_restoration.link_code_section(
+                obj, unit, "powerslave-us-retail", {}, spans, debug
+            )
+            self.assertEqual(sz, 6)
+            self.assertEqual(matched, ref_code[2:])
+
+            spans["extra_sources"][0]["relocations"] = [[4, 3, 0x12345678]]
+            with self.assertRaisesRegex(ValueError, "relocation sites"):
+                c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, debug)
+
+            c_restoration.assemble = lambda *args, **kwargs: b"\xcc\xc3\xb8\x78\x56\x34\x12\x90"
+            spans["extra_sources"][0]["relocations"] = [[3, 3, 0x12345678]]
+            with self.assertRaisesRegex(ValueError, "byte mismatch"):
+                c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, debug)
+        finally:
+            c_restoration.assemble = orig_assemble
+            c_restoration.select_nasm = orig_nasm
 
 
 if __name__ == "__main__":
