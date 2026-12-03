@@ -269,6 +269,54 @@
           "ClearAllKeys_"
         ]
       }
+    },
+    {
+      "name": "lighting",
+      "source": "lighting.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "lighting.s",
+        "exhumed-eu-retail": "lighting_eu.s",
+        "powerslave-1996-09-24-modified": "lighting_early.s"
+      },
+      "functions": [
+        "AddFlicker_",
+        "DoLights_"
+      ]
+    },
+    {
+      "name": "view",
+      "source": "view.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "view.s",
+        "exhumed-eu-retail": "view_eu.s",
+        "powerslave-1996-09-24-modified": "view_early.s"
+      },
+      "functions": [
+        "InitView_",
+        "ResetView_",
+        "SetView1_",
+        "SetView2_",
+        "PushScreenSettings_",
+        "PopScreenSettings_",
+        "MySetView_",
+        "NoClip_",
+        "Clip_"
+      ]
+    },
+    {
+      "name": "map",
+      "source": "map.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "map.s",
+        "exhumed-eu-retail": "map.s",
+        "powerslave-1996-09-24-modified": "map_early.s"
+      },
+      "functions": [
+        "GrabMap_"
+      ]
     }
   ]
 }
