@@ -28,7 +28,7 @@ class RuntimeTables(unittest.TestCase):
     def test_all_assembled_data_matches_independent_pins(self):
         expected = {
             "powerslave-us-retail": (59, "ba2ab5d31871503224ebff0a8deb2a183c3a959c895be07f75687dc530b0e15e"),
-            "exhumed-eu-retail": (66, "ffff82213372017900a8e55670f6a1c2ddded18d83c0b38cc29b2f9a0ee51977"),
+            "exhumed-eu-retail": (68, "a22bd45695e0676f0003d7ba96cfe8947bc9fbcbe97f0696c1b5d5c448589947"),
             "powerslave-1996-09-24-modified": (59, "2c28fd23ed5809001cc41e1cec82969fc0f57719f430e16433f581a638b46c6b"),
         }
         nasm = select_nasm()
@@ -50,11 +50,15 @@ class RuntimeTables(unittest.TestCase):
             span = rows["runtime_initializers.asm"]
             body, pointers = records(span["bindings"])
             self.assertEqual(len(pointers), 11 if release == "exhumed-eu-retail" else 10)
-            self.assertEqual(list(body[::6]), [0] * len(pointers))
+            rec_bytes = body[:6 * len(pointers)]
+            self.assertEqual(list(rec_bytes[::6]), [0] * len(pointers))
             priorities = [32, 32, 32, 1, 2, 32, 32, 32]
             if release == "exhumed-eu-retail":
                 priorities.append(3)
-            self.assertEqual(list(body[1::6]), priorities + [1, 32])
+                self.assertEqual(body[66:], b"\0\0")
+            else:
+                self.assertEqual(len(body), 59)
+            self.assertEqual(list(rec_bytes[1::6]), priorities + [1, 32])
             for site in (0, 1):
                 changed = bytearray(body)
                 changed[site] ^= 1

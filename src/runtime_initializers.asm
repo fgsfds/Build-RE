@@ -35,3 +35,7 @@ finalizers_begin:
     dd __full_io_exit_
 %endif
 finalizers_end:
+%if TERMINAL_HIGH_ZERO == 0
+    ; Minimal DWORD alignment after finalizers_end (___xibend) before chipd32_data.asm.
+    times ((-($ - $$ + CODE_ORG)) & 3) db 0
+%endif

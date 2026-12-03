@@ -23,4 +23,8 @@ def records(bindings):
         pointers.append((len(body) + 2, target))
         body.extend(pack("<BB", 0, priority))  # Initial near-procedure state, priority.
         body.extend(target.to_bytes(width, "little"))
+    if bindings["TERMINAL_HIGH_ZERO"] == 0:
+        if type(bindings.get("CODE_ORG")) is not int:
+            raise ValueError("Invalid runtime initializer CODE_ORG")
+        body.extend(bytes((-(bindings["CODE_ORG"] + len(body))) & 3))
     return bytes(body), tuple(pointers)

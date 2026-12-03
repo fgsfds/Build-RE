@@ -365929,8 +365929,8 @@
         "object": 3,
         "source": "runtime_initializers.asm",
         "offset": 53028,
-        "size": 66,
-        "sha256": "ffff82213372017900a8e55670f6a1c2ddded18d83c0b38cc29b2f9a0ee51977",
+        "size": 68,
+        "sha256": "a22bd45695e0676f0003d7ba96cfe8947bc9fbcbe97f0696c1b5d5c448589947",
         "bindings": {
           "__Init_Argv_": 415033,
           "__clock_init_": 417792,
@@ -366040,7 +366040,7 @@
         "data_ranges": [
           {
             "offset": 0,
-            "size": 66,
+            "size": 68,
             "kind": "watcom_init_records"
           }
         ]
