@@ -195262,6 +195262,615 @@
             "release": "powerslave-us-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "offset": 16669,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 16669,
+          "COMPILER_RESIDUE_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16706,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "87f633634cc4b02f628685651f0a29b7bfa22a0bd841f725c6772dd00a58d489",
+        "bindings": {
+          "CODE_ORG": 16706,
+          "COMPILER_RESIDUE_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16757,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "14834be3c947fd595cc05fcb9c1856e1dd939d8cddd2cce8f3814c59c7c00c9b",
+        "bindings": {
+          "CODE_ORG": 16757,
+          "COMPILER_RESIDUE_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17327,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71",
+        "bindings": {
+          "CODE_ORG": 17327,
+          "COMPILER_RESIDUE_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17347,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648",
+        "bindings": {
+          "CODE_ORG": 17347,
+          "COMPILER_RESIDUE_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17381,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 17381,
+          "COMPILER_RESIDUE_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17457,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8a0b6c56f6b05be4b8085e0c8ffd59e7d15c0636970a8a803b3621874d84108c",
+        "bindings": {
+          "CODE_ORG": 17457,
+          "COMPILER_RESIDUE_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17495,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+        "bindings": {
+          "CODE_ORG": 17495,
+          "COMPILER_RESIDUE_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17530,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "fcf0a6c700dd13e274b6fba8deea8dd9b26e4eedde3495717cac8408c9c5177f",
+        "bindings": {
+          "CODE_ORG": 17530,
+          "COMPILER_RESIDUE_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17571,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+        "bindings": {
+          "CODE_ORG": 17571,
+          "COMPILER_RESIDUE_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18942,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "eaf132c40462dd25ee5be6c7944953c92f544953f110bb3a6630b9cb34f13e17",
+        "bindings": {
+          "CODE_ORG": 18942,
+          "COMPILER_RESIDUE_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18985,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "70cfe9265c4b741b0d194e3f040e7a5b40525cae93abb5d5b39f5d69c67dcd01",
+        "bindings": {
+          "CODE_ORG": 18985,
+          "COMPILER_RESIDUE_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19031,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0",
+        "bindings": {
+          "CODE_ORG": 19031,
+          "COMPILER_RESIDUE_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19198,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "f5a06d3c52937089c51b7c6c1cc1948ccdc5581328b2ebb578e8cca66a7b5221",
+        "bindings": {
+          "CODE_ORG": 19198,
+          "COMPILER_RESIDUE_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19371,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 19371,
+          "COMPILER_RESIDUE_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19437,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "af16c887cf113e34f1e1115598baccad45da6911784048590dec085698752fc4",
+        "bindings": {
+          "CODE_ORG": 19437,
+          "COMPILER_RESIDUE_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23539,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b",
+        "bindings": {
+          "CODE_ORG": 23539,
+          "COMPILER_RESIDUE_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23578,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "d8d91b2e06df73d70eb998e274b63b433db68b4fa1cfd0904f21f139b14c5567",
+        "bindings": {
+          "CODE_ORG": 23578,
+          "COMPILER_RESIDUE_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23602,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "5577fe83a42b69378f5f341151c398fc3c70894d93fc7cd7a7207325aec0864b",
+        "bindings": {
+          "CODE_ORG": 23602,
+          "COMPILER_RESIDUE_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23638,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7a5443b6636713baa6350c1cf3ec620b2771a8d411ea3180c5d46b502b9ab77d",
+        "bindings": {
+          "CODE_ORG": 23638,
+          "COMPILER_RESIDUE_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23865,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7e7141f6a28cd2714e237e601413ea1f938e2e2c692fd95c2215db321fb34def",
+        "bindings": {
+          "CODE_ORG": 23865,
+          "COMPILER_RESIDUE_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23873,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "6983e434cc382a05f656841a990129913be50a9e9f9bf22690a276e6c9f4ab14",
+        "bindings": {
+          "CODE_ORG": 23873,
+          "COMPILER_RESIDUE_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23881,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "665f45c2eaee5e96a6683365bee170a26807982898dc10d5c58dec35c2c0f833",
+        "bindings": {
+          "CODE_ORG": 23881,
+          "COMPILER_RESIDUE_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23914,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "97cc252894654d521fdaa06ca7762f8e5634e13ad3843c0422c38b6c972afe71",
+        "bindings": {
+          "CODE_ORG": 23914,
+          "COMPILER_RESIDUE_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23954,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f98114b0f77b7da78bca527117c4f3126aafbba8b94b68b0bc3ccd13944258d",
+        "bindings": {
+          "CODE_ORG": 23954,
+          "COMPILER_RESIDUE_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23978,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "e01f7632e56c3c477121579dce46c91cfff1f928b6311de888723bc1e318a667",
+        "bindings": {
+          "CODE_ORG": 23978,
+          "COMPILER_RESIDUE_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24054,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 24054,
+          "COMPILER_RESIDUE_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24241,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 24241,
+          "COMPILER_RESIDUE_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 47286,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "0a2d3f8f9b727cf73e6c7e44f2feefc41855195b3010a3c4f6b05c33aeb484a9",
+        "bindings": {
+          "CODE_ORG": 47286,
+          "COMPILER_RESIDUE_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-us-retail",
+            "field": 28
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -391880,6 +392489,615 @@
             "release": "exhumed-eu-retail"
           }
         ]
+      },
+      {
+        "object": 3,
+        "offset": 16177,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 16177,
+          "COMPILER_RESIDUE_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16214,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "87f633634cc4b02f628685651f0a29b7bfa22a0bd841f725c6772dd00a58d489",
+        "bindings": {
+          "CODE_ORG": 16214,
+          "COMPILER_RESIDUE_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16265,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "14834be3c947fd595cc05fcb9c1856e1dd939d8cddd2cce8f3814c59c7c00c9b",
+        "bindings": {
+          "CODE_ORG": 16265,
+          "COMPILER_RESIDUE_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16835,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71",
+        "bindings": {
+          "CODE_ORG": 16835,
+          "COMPILER_RESIDUE_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16855,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648",
+        "bindings": {
+          "CODE_ORG": 16855,
+          "COMPILER_RESIDUE_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16889,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 16889,
+          "COMPILER_RESIDUE_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 16965,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8a0b6c56f6b05be4b8085e0c8ffd59e7d15c0636970a8a803b3621874d84108c",
+        "bindings": {
+          "CODE_ORG": 16965,
+          "COMPILER_RESIDUE_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17003,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+        "bindings": {
+          "CODE_ORG": 17003,
+          "COMPILER_RESIDUE_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17038,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "fcf0a6c700dd13e274b6fba8deea8dd9b26e4eedde3495717cac8408c9c5177f",
+        "bindings": {
+          "CODE_ORG": 17038,
+          "COMPILER_RESIDUE_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17079,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+        "bindings": {
+          "CODE_ORG": 17079,
+          "COMPILER_RESIDUE_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18450,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "eaf132c40462dd25ee5be6c7944953c92f544953f110bb3a6630b9cb34f13e17",
+        "bindings": {
+          "CODE_ORG": 18450,
+          "COMPILER_RESIDUE_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18493,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "70cfe9265c4b741b0d194e3f040e7a5b40525cae93abb5d5b39f5d69c67dcd01",
+        "bindings": {
+          "CODE_ORG": 18493,
+          "COMPILER_RESIDUE_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18539,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0",
+        "bindings": {
+          "CODE_ORG": 18539,
+          "COMPILER_RESIDUE_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18706,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "f5a06d3c52937089c51b7c6c1cc1948ccdc5581328b2ebb578e8cca66a7b5221",
+        "bindings": {
+          "CODE_ORG": 18706,
+          "COMPILER_RESIDUE_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18879,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 18879,
+          "COMPILER_RESIDUE_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18945,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "af16c887cf113e34f1e1115598baccad45da6911784048590dec085698752fc4",
+        "bindings": {
+          "CODE_ORG": 18945,
+          "COMPILER_RESIDUE_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23047,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b",
+        "bindings": {
+          "CODE_ORG": 23047,
+          "COMPILER_RESIDUE_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23086,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "d8d91b2e06df73d70eb998e274b63b433db68b4fa1cfd0904f21f139b14c5567",
+        "bindings": {
+          "CODE_ORG": 23086,
+          "COMPILER_RESIDUE_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23110,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "5577fe83a42b69378f5f341151c398fc3c70894d93fc7cd7a7207325aec0864b",
+        "bindings": {
+          "CODE_ORG": 23110,
+          "COMPILER_RESIDUE_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23146,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7a5443b6636713baa6350c1cf3ec620b2771a8d411ea3180c5d46b502b9ab77d",
+        "bindings": {
+          "CODE_ORG": 23146,
+          "COMPILER_RESIDUE_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23373,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7e7141f6a28cd2714e237e601413ea1f938e2e2c692fd95c2215db321fb34def",
+        "bindings": {
+          "CODE_ORG": 23373,
+          "COMPILER_RESIDUE_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23381,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "6983e434cc382a05f656841a990129913be50a9e9f9bf22690a276e6c9f4ab14",
+        "bindings": {
+          "CODE_ORG": 23381,
+          "COMPILER_RESIDUE_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23389,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "665f45c2eaee5e96a6683365bee170a26807982898dc10d5c58dec35c2c0f833",
+        "bindings": {
+          "CODE_ORG": 23389,
+          "COMPILER_RESIDUE_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23422,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "97cc252894654d521fdaa06ca7762f8e5634e13ad3843c0422c38b6c972afe71",
+        "bindings": {
+          "CODE_ORG": 23422,
+          "COMPILER_RESIDUE_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23462,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f98114b0f77b7da78bca527117c4f3126aafbba8b94b68b0bc3ccd13944258d",
+        "bindings": {
+          "CODE_ORG": 23462,
+          "COMPILER_RESIDUE_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23486,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "e01f7632e56c3c477121579dce46c91cfff1f928b6311de888723bc1e318a667",
+        "bindings": {
+          "CODE_ORG": 23486,
+          "COMPILER_RESIDUE_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23562,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 23562,
+          "COMPILER_RESIDUE_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 23749,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 23749,
+          "COMPILER_RESIDUE_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 46846,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "0a2d3f8f9b727cf73e6c7e44f2feefc41855195b3010a3c4f6b05c33aeb484a9",
+        "bindings": {
+          "CODE_ORG": 46846,
+          "COMPILER_RESIDUE_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "exhumed-eu-retail",
+            "field": 28
+          }
+        ]
       }
     ],
     "other_object_stored_sizes": {
@@ -585460,6 +586678,615 @@
             "kind": "september_net_diagnostic_fields",
             "release": "powerslave-1996-09-24-modified",
             "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17225,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 17225,
+          "COMPILER_RESIDUE_FIELD": 0
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 0
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17262,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "87f633634cc4b02f628685651f0a29b7bfa22a0bd841f725c6772dd00a58d489",
+        "bindings": {
+          "CODE_ORG": 17262,
+          "COMPILER_RESIDUE_FIELD": 1
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 1
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17313,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "14834be3c947fd595cc05fcb9c1856e1dd939d8cddd2cce8f3814c59c7c00c9b",
+        "bindings": {
+          "CODE_ORG": 17313,
+          "COMPILER_RESIDUE_FIELD": 2
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 2
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17883,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71",
+        "bindings": {
+          "CODE_ORG": 17883,
+          "COMPILER_RESIDUE_FIELD": 3
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 3
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17903,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "9defb0a9e163278be0e05aa01b312ec78cfa3726869503385e76e3a4b7950648",
+        "bindings": {
+          "CODE_ORG": 17903,
+          "COMPILER_RESIDUE_FIELD": 4
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 4
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 17937,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c8e57ac70fb63ce0043b3a056844de2691dca46f5130ae27a3022263915f6801",
+        "bindings": {
+          "CODE_ORG": 17937,
+          "COMPILER_RESIDUE_FIELD": 5
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 5
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18013,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8a0b6c56f6b05be4b8085e0c8ffd59e7d15c0636970a8a803b3621874d84108c",
+        "bindings": {
+          "CODE_ORG": 18013,
+          "COMPILER_RESIDUE_FIELD": 6
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 6
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18051,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+        "bindings": {
+          "CODE_ORG": 18051,
+          "COMPILER_RESIDUE_FIELD": 7
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 7
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18086,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "fcf0a6c700dd13e274b6fba8deea8dd9b26e4eedde3495717cac8408c9c5177f",
+        "bindings": {
+          "CODE_ORG": 18086,
+          "COMPILER_RESIDUE_FIELD": 8
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 8
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 18127,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f39d5c348e5b79d06e842c114e6cc571583bbf44e4b0ebfda1a01ec05745d43",
+        "bindings": {
+          "CODE_ORG": 18127,
+          "COMPILER_RESIDUE_FIELD": 9
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 9
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19498,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "eaf132c40462dd25ee5be6c7944953c92f544953f110bb3a6630b9cb34f13e17",
+        "bindings": {
+          "CODE_ORG": 19498,
+          "COMPILER_RESIDUE_FIELD": 10
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 10
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19541,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "70cfe9265c4b741b0d194e3f040e7a5b40525cae93abb5d5b39f5d69c67dcd01",
+        "bindings": {
+          "CODE_ORG": 19541,
+          "COMPILER_RESIDUE_FIELD": 11
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 11
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19587,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "c19a797fa1fd590cd2e5b42d1cf5f246e29b91684e2f87404b81dc345c7a56a0",
+        "bindings": {
+          "CODE_ORG": 19587,
+          "COMPILER_RESIDUE_FIELD": 12
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 12
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19754,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "f5a06d3c52937089c51b7c6c1cc1948ccdc5581328b2ebb578e8cca66a7b5221",
+        "bindings": {
+          "CODE_ORG": 19754,
+          "COMPILER_RESIDUE_FIELD": 13
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 13
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19927,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "36a9e7f1c95b82ffb99743e0c5c4ce95d83c9a430aac59f84ef3cbfab6145068",
+        "bindings": {
+          "CODE_ORG": 19927,
+          "COMPILER_RESIDUE_FIELD": 14
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 14
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 19993,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "af16c887cf113e34f1e1115598baccad45da6911784048590dec085698752fc4",
+        "bindings": {
+          "CODE_ORG": 19993,
+          "COMPILER_RESIDUE_FIELD": 15
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 15
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24095,
+        "size": 1,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b",
+        "bindings": {
+          "CODE_ORG": 24095,
+          "COMPILER_RESIDUE_FIELD": 16
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 1,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 16
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24134,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "d8d91b2e06df73d70eb998e274b63b433db68b4fa1cfd0904f21f139b14c5567",
+        "bindings": {
+          "CODE_ORG": 24134,
+          "COMPILER_RESIDUE_FIELD": 17
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 17
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24158,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "5577fe83a42b69378f5f341151c398fc3c70894d93fc7cd7a7207325aec0864b",
+        "bindings": {
+          "CODE_ORG": 24158,
+          "COMPILER_RESIDUE_FIELD": 18
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 18
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24194,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7a5443b6636713baa6350c1cf3ec620b2771a8d411ea3180c5d46b502b9ab77d",
+        "bindings": {
+          "CODE_ORG": 24194,
+          "COMPILER_RESIDUE_FIELD": 19
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 19
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24421,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "7e7141f6a28cd2714e237e601413ea1f938e2e2c692fd95c2215db321fb34def",
+        "bindings": {
+          "CODE_ORG": 24421,
+          "COMPILER_RESIDUE_FIELD": 20
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 20
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24429,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "6983e434cc382a05f656841a990129913be50a9e9f9bf22690a276e6c9f4ab14",
+        "bindings": {
+          "CODE_ORG": 24429,
+          "COMPILER_RESIDUE_FIELD": 21
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 21
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24437,
+        "size": 3,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "665f45c2eaee5e96a6683365bee170a26807982898dc10d5c58dec35c2c0f833",
+        "bindings": {
+          "CODE_ORG": 24437,
+          "COMPILER_RESIDUE_FIELD": 22
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 3,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 22
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24470,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "97cc252894654d521fdaa06ca7762f8e5634e13ad3843c0422c38b6c972afe71",
+        "bindings": {
+          "CODE_ORG": 24470,
+          "COMPILER_RESIDUE_FIELD": 23
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 23
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24510,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "3f98114b0f77b7da78bca527117c4f3126aafbba8b94b68b0bc3ccd13944258d",
+        "bindings": {
+          "CODE_ORG": 24510,
+          "COMPILER_RESIDUE_FIELD": 24
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 24
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24534,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "e01f7632e56c3c477121579dce46c91cfff1f928b6311de888723bc1e318a667",
+        "bindings": {
+          "CODE_ORG": 24534,
+          "COMPILER_RESIDUE_FIELD": 25
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 25
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24610,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 24610,
+          "COMPILER_RESIDUE_FIELD": 26
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 26
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 24797,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "b1d6b91b67c2afa5e322988d9462638d354ddf8a1ef79dba987f815c22b4baee",
+        "bindings": {
+          "CODE_ORG": 24797,
+          "COMPILER_RESIDUE_FIELD": 27
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 27
+          }
+        ]
+      },
+      {
+        "object": 3,
+        "offset": 47778,
+        "size": 2,
+        "source": "compiler_buffer_residue.s",
+        "sha256": "0a2d3f8f9b727cf73e6c7e44f2feefc41855195b3010a3c4f6b05c33aeb484a9",
+        "bindings": {
+          "CODE_ORG": 47778,
+          "COMPILER_RESIDUE_FIELD": 28
+        },
+        "relocations": [],
+        "data_ranges": [
+          {
+            "offset": 0,
+            "size": 2,
+            "kind": "compiler_buffer_residue",
+            "release": "powerslave-1996-09-24-modified",
+            "field": 28
           }
         ]
       }

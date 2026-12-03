@@ -12,10 +12,10 @@ It does not read the original game executables, the raw `dos-stub.bin`, or
 historical object/library payloads. It has no reference-input argument and
 does not invoke the reference-assisted rebuild function.
 
-The reconstruction is still incomplete. The command currently exits **2**
-after reporting nonmatching whole-file pins and writes no accepted EXEs.
-This command's presence does not establish a matching independent build.
-The reference-assisted build remains available for separate verification.
+With `src/compiler_buffer_residue.s` explicitly declaring the final 60 bytes of
+Watcom compiler LEDATA/DATA residue, `build_source_only.py` now passes all
+three whole-file pins and exits **0**, writing all three accepted executables
+without reading any original executable or raw stub.
 
 To retain diagnostic output explicitly:
 

@@ -45,6 +45,9 @@ def coverage():
                                     instruction_source_bytes=source_bytes - data_bytes,
                                     data_and_alignment_bytes=data_bytes,
                                     source_percent=100 * source_bytes / stored)
+        stub_bytes = stub_source_bytes(stub_source_spans())
+        code_covered = sum(size for _, size in code_spans) == total
+        other_covered = bool(objects) and all(info["source_bytes"] == info["stored_bytes"] for info in objects.values())
         result[release] = dict(instruction_source_bytes=restored, code_object_bytes=total,
                                instruction_percent=100 * restored / total,
                                generated_table_bytes=spans["angle_table.asm"][1],
@@ -61,11 +64,11 @@ def coverage():
                                code_alignment_bytes=alignment,
                                other_object_sources=objects,
                                dos_stub_sources=dict(stored_bytes=STUB_SIZE,
-                                   source_bytes=stub_source_bytes(stub_source_spans()),
+                                   source_bytes=stub_bytes,
                                    header_source_bytes=LOAD_BASE,
                                    le_alignment_source_bytes=len(restored_le_padding()),
                                    instruction_source_bytes=sum(span["instruction_bytes"] for span in stub_source_spans())),
-                               self_contained_executable=False)
+                               self_contained_executable=code_covered and other_covered and stub_bytes == STUB_SIZE)
     return result
 
 

@@ -46,6 +46,7 @@ from retained_network_text_data import verify_fields as verify_retained_network_
 from retained_game_globals import verify_fields as verify_retained_game_global_fields
 from september_net_diagnostics import verify_fields as verify_september_net_diagnostic_fields
 from mact_random_tail_data import verify_fields as verify_mact_random_tail_fields
+from compiler_buffer_residue import verify_fields as verify_compiler_buffer_residue_fields
 from actor_action_data import verify_fields as verify_actor_action_fields
 from actor_action_next_data import verify_fields as verify_actor_action_next_fields
 from calendar_status_data import verify_fields as verify_calendar_status_fields
@@ -186,6 +187,7 @@ def module_data_ranges(span, code=None):
                      "retained_game_globals.s": "retained_game_global_fields",
                      "september_net_diagnostics.s": "september_net_diagnostic_fields",
                      "mact_random_tail.s": "mact_random_tail_fields",
+                     "compiler_buffer_residue.s": "compiler_buffer_residue",
                      "actor_action_tables.s": "actor_action_table_fields",
                      "actor_action_tables_next.s": "actor_action_next_fields",
                      "watcom_calendar_data.s": "watcom_calendar_fields",
@@ -351,6 +353,8 @@ def module_data_ranges(span, code=None):
             verify_september_net_diagnostic_fields(span, row, code)
         elif kind == "mact_random_tail_fields":
             verify_mact_random_tail_fields(span, row, code)
+        elif kind == "compiler_buffer_residue":
+            verify_compiler_buffer_residue_fields(span, row, code)
         elif kind == "actor_action_table_fields":
             verify_actor_action_fields(span, row, code)
         elif kind == "actor_action_next_fields":
