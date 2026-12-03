@@ -1271,6 +1271,56 @@
         "monoDecimalOut_",
         "monoClearScreen_"
       ]
+    },
+    {
+      "name": "netnow",
+      "source": "netnow.c",
+      "flags": "/4r /s /od /d2 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "netnow.s",
+        "exhumed-eu-retail": "netnow_eu.s",
+        "powerslave-1996-09-24-modified": "netnow_early.s"
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 24912
+        },
+        "exhumed-eu-retail": {
+          "0": 24420
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 25468
+        }
+      },
+      "functions": [
+        "_hmiNETNOWUnInitSystem",
+        "_hmiNETNOWSendData",
+        "_hmiNETNOWGetData",
+        "_hmiNETNOWGetConsoleNode",
+        "_hmiNETNOWGetActiveNodes",
+        "_hmiNETNOWFindNodes",
+        "_hmiNETNOWAddNode",
+        "_hmiNETNOWSortNodes",
+        "_hmiNETNOWPostListen",
+        "_hmiNETNOWGetNetworkAddr",
+        "_hmiNETNOWAllocateRealMem",
+        "_hmiNETNOWGetNetworkType",
+        "_hmiNETNOWGetBlock",
+        "_hmiNETNOWGetHeader"
+      ]
+    },
+    {
+      "name": "ail",
+      "source": "ail.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ail.s",
+        "exhumed-eu-retail": "ail_eu.s",
+        "powerslave-1996-09-24-modified": "ail_early.s"
+      },
+      "functions": [
+        "_AIL_driver_server"
+      ]
     }
   ]
 }
