@@ -433,6 +433,61 @@
           "InitLink_"
         ]
       }
+    },
+    {
+      "name": "move",
+      "source": "move.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "move.s",
+        "exhumed-eu-retail": "move_eu.s",
+        "powerslave-1996-09-24-modified": "move_early.s"
+      },
+      "functions": [
+        "ResetMoveFifo_",
+        "MoveCreature_"
+      ]
+    },
+    {
+      "name": "gun",
+      "source": "gun.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "gun.s",
+        "exhumed-eu-retail": "gun_eu.s",
+        "powerslave-1996-09-24-modified": "gun_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "InitWeapons_",
+          "StopFiringWeapon_",
+          "FireWeapon_"
+        ],
+        "exhumed-eu-retail": [
+          "InitWeapons_",
+          "StopFiringWeapon_",
+          "FireWeapon_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "StopFiringWeapon_",
+          "FireWeapon_"
+        ]
+      }
+    },
+    {
+      "name": "object",
+      "source": "object.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "object.s",
+        "exhumed-eu-retail": "object_eu.s",
+        "powerslave-1996-09-24-modified": "object_early.s"
+      },
+      "functions": [
+        "InitElev_",
+        "InitWallFace_",
+        "DropPoint_"
+      ]
     }
   ]
 }

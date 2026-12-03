@@ -1,0 +1,197 @@
+#include "build95.h"
+
+extern short nFreeze;
+extern short levelnum;
+extern int lCountDown;
+extern short nDronePitch;
+extern int lFinaleStart;
+extern int totalclock;
+extern int localclock;
+extern int movefifoend;
+extern int movefifopos;
+extern short tilesizy[];
+extern unsigned short SectFlag[];
+
+extern void UndoFlashes(void);
+extern void DoLights(void);
+extern void DoSpiritHead(void);
+extern void ExecObjects(void);
+extern void CleanRunRecs(void);
+extern void MoveStatus(void);
+extern void DoBubbleMachines(void);
+extern void DoDrips(void);
+extern void DoMovingSects(void);
+extern void DoRegenerates(void);
+extern void DoFinale(void);
+extern void BendAmbientSound(void);
+extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
+
+int lsqrt(int a1) {
+    int v1 = a1;
+    int v2 = v1 - 0x40000000;
+    int result = 0;
+
+    if (v2 >= 0) {
+        result = 32768;
+        v1 = v2;
+    }
+    if (v1 - ((result << 15) + 0x10000000) >= 0) {
+        v1 -= (result << 15) + 0x10000000;
+        result += 16384;
+    }
+    if (v1 - ((result << 14) + 0x4000000) >= 0) {
+        v1 -= (result << 14) + 0x4000000;
+        result += 8192;
+    }
+    if (v1 - ((result << 13) + 0x1000000) >= 0) {
+        v1 -= (result << 13) + 0x1000000;
+        result += 4096;
+    }
+    if (v1 - ((result << 12) + 0x400000) >= 0) {
+        v1 -= (result << 12) + 0x400000;
+        result += 2048;
+    }
+    if (v1 - ((result << 11) + 0x100000) >= 0) {
+        v1 -= (result << 11) + 0x100000;
+        result += 1024;
+    }
+    if (v1 - ((result << 10) + 0x40000) >= 0) {
+        v1 -= (result << 10) + 0x40000;
+        result += 512;
+    }
+    if (v1 - ((result << 9) + 0x10000) >= 0) {
+        v1 -= (result << 9) + 0x10000;
+        result += 256;
+    }
+    if (v1 - ((result << 8) + 0x4000) >= 0) {
+        v1 -= (result << 8) + 0x4000;
+        result += 128;
+    }
+    if (v1 - ((result << 7) + 4096) >= 0) {
+        v1 -= (result << 7) + 4096;
+        result += 64;
+    }
+    if (v1 - ((result << 6) + 1024) >= 0) {
+        v1 -= (result << 6) + 1024;
+        result += 32;
+    }
+    if (v1 - (32 * result + 256) >= 0) {
+        v1 -= 32 * result + 256;
+        result += 16;
+    }
+    if (v1 - (16 * result + 64) >= 0) {
+        v1 -= 16 * result + 64;
+        result += 8;
+    }
+    if (v1 - (8 * result + 16) >= 0) {
+        v1 -= 8 * result + 16;
+        result += 4;
+    }
+    if (v1 - (4 * result + 4) >= 0) {
+        v1 -= 4 * result + 4;
+        result += 2;
+    }
+    if (v1 - (2 * result + 1) >= 0) {
+        result += 1;
+    }
+    return result;
+}
+
+int MoveThings(void) {
+    UndoFlashes();
+    DoLights();
+
+    if (nFreeze) {
+        if (nFreeze == 1 || nFreeze == 2) {
+            DoSpiritHead();
+        }
+    } else {
+        ExecObjects();
+        CleanRunRecs();
+    }
+
+    MoveStatus();
+    DoBubbleMachines();
+    DoDrips();
+    DoMovingSects();
+    DoRegenerates();
+
+    if (levelnum == 20) {
+        DoFinale();
+        if (lCountDown < 1800 && nDronePitch < 2400 && !lFinaleStart) {
+            nDronePitch += 64;
+            BendAmbientSound();
+        }
+    }
+    return 0;
+}
+
+void ResetMoveFifo(void) {
+    localclock = totalclock;
+    movefifoend = 0;
+    movefifopos = 0;
+}
+
+int clipwall(int x, int y, short nWall, int walldist) {
+    int half = walldist / 2;
+    int x1 = wall[nWall].x;
+    int y1 = wall[nWall].y;
+    int x2 = wall[wall[nWall].point2].x;
+    int y2 = wall[wall[nWall].point2].y;
+    int tmp;
+
+    if (x1 > x2) {
+        tmp = x1;
+        x1 = x2;
+        x2 = tmp;
+    }
+    if (y1 > y2) {
+        tmp = y1;
+        y1 = y2;
+        y2 = tmp;
+    }
+
+    return (x1 <= x + half && x - half <= x2 && y + half >= y1 && y - half <= y2);
+}
+
+int GetSpriteHeight(int nSprite) {
+    spritetype *pSprite = &sprite[nSprite];
+    return tilesizy[pSprite->picnum] * pSprite->yrepeat * 4;
+}
+
+void Gravity(short nSprite) {
+    short nSector = sprite[nSprite].sectnum;
+
+    if (SectFlag[nSector] & 0x2000) {
+        if (sprite[nSprite].statnum != 100) {
+            if (sprite[nSprite].zvel <= 1024) {
+                if (sprite[nSprite].zvel < 2048) {
+                    sprite[nSprite].zvel += 512;
+                }
+            } else {
+                sprite[nSprite].zvel -= 64;
+            }
+        } else {
+            if (sprite[nSprite].zvel > 0) {
+                sprite[nSprite].zvel -= 64;
+                if (sprite[nSprite].zvel < 0) {
+                    sprite[nSprite].zvel = 0;
+                }
+            } else if (sprite[nSprite].zvel < 0) {
+                sprite[nSprite].zvel += 64;
+                if (sprite[nSprite].zvel > 0) {
+                    sprite[nSprite].zvel = 0;
+                }
+            }
+        }
+    } else {
+        sprite[nSprite].zvel += 512;
+        if (sprite[nSprite].zvel > 16384) {
+            sprite[nSprite].zvel = 16384;
+        }
+    }
+}
+
+int MoveCreature(short nSprite) {
+    return movesprite(nSprite, sprite[nSprite].xvel << 8, sprite[nSprite].yvel << 8, sprite[nSprite].zvel, 15360, -5120, 0);
+}
