@@ -316,6 +316,7 @@ _WATCOM_ALIGN_NOPS = (
     b"\x8d\x76\x00",              # lea esi, [esi+0]
     b"\x89\xc0",                  # mov eax, eax
     b"\x8b\xc0",                  # mov eax, eax
+    b"\x8b\xd2",                  # mov edx, edx
     b"\x8b\xdb",                  # mov ebx, ebx
     b"\x90",                      # nop
 )

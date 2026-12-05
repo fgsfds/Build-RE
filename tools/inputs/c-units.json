@@ -1380,6 +1380,60 @@
         "_AIL_VOC_EOS",
         "AILSFILE_end_"
       ]
+    },
+    {
+      "name": "keyboard",
+      "source": "keyboard.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "keyboard.s",
+        "exhumed-eu-retail": "keyboard_eu.s",
+        "powerslave-1996-09-24-modified": "keyboard_early.s"
+      },
+      "functions": [
+        "KB_KeyWaiting_",
+        "KB_TurnKeypadOn_",
+        "KB_TurnKeypadOff_",
+        "KB_KeypadActive_",
+        "KB_FlushKeyboardQueue_"
+      ]
+    },
+    {
+      "name": "aildebug",
+      "source": "aildebug.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "aildebug.s",
+        "exhumed-eu-retail": "aildebug_eu.s",
+        "powerslave-1996-09-24-modified": "aildebug_early.s"
+      },
+      "functions": [
+        "AILDEBUG_start_",
+        "_AIL_lock",
+        "_AIL_unlock",
+        "_AIL_disable_interrupts",
+        "_AIL_restore_interrupts",
+        "_AIL_background",
+        "AILDEBUG_end_"
+      ]
+    },
+    {
+      "name": "ailss",
+      "source": "ailss.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailss.s",
+        "exhumed-eu-retail": "ailss_eu.s",
+        "powerslave-1996-09-24-modified": "ailss_early.s"
+      },
+      "functions": [
+        "_AIL_API_uninstall_DIG_driver",
+        "_AIL_API_release_sample_handle",
+        "_AIL_API_sample_status",
+        "_AIL_API_sample_playback_rate",
+        "_AIL_API_set_sample_playback_rate",
+        "_AIL_API_sample_volume"
+      ]
     }
   ]
 }
