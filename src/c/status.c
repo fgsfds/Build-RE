@@ -43,6 +43,9 @@ extern short nItemAltSeq;
 extern short nItemFrame;
 extern short nItemFrames;
 extern short nItemSeqOffset[];
+extern short nScreenHeight;
+extern short startdmost[];
+extern short statusmask[];
 extern short nItemMagic[];
 extern short nPlayerItem[];
 extern PlayerStatus PlayerList[];
@@ -250,5 +253,21 @@ void StatusMessage(short timer, const char *fmt, ...) {
     va_end(ap);
     if (screensize < nScreenWidth) {
         textpages = numpages;
+    }
+}
+
+void UnMaskStatus(void) {
+    short i;
+    for (i = 0; i < nScreenWidth; i++) {
+        startdmost[i] = nScreenHeight;
+    }
+}
+
+void MaskStatus(void) {
+    short i;
+    for (i = 0; i < nScreenWidth; i++) {
+        if (startdmost[i] > statusmask[i]) {
+            startdmost[i] = statusmask[i];
+        }
     }
 }

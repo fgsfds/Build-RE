@@ -37,6 +37,8 @@ extern int nNextFreq;
 extern short nSwirlyFrames;
 extern short nSoundsPlaying;
 extern short gMusicVolume;
+extern short gFXVolume;
+extern short nLocalChan;
 
 extern void __cdecl AIL_shutdown(void);
 extern void __cdecl AIL_end_sequence(void *S);
@@ -177,4 +179,38 @@ void SetMusicVolume(void) {
 
 int GetChunkhdr(void *fp, void *hdr) {
     return fread(hdr, 8, 1, fp) == 1;
+}
+
+short LocalSoundPlaying(void) {
+    if (!dig) {
+        return 0;
+    }
+    if (AIL_sample_status(sActiveSound[nLocalChan].hFX) == 4) {
+        return 1;
+    }
+    return 0;
+}
+
+short GetLocalSound(void) {
+    if (!LocalSoundPlaying()) {
+        return -1;
+    }
+    return sActiveSound[nLocalChan].nSound & 0x1ff;
+}
+
+void UpdateLocalSound(void) {
+    if (dig) {
+        AIL_set_sample_volume(sActiveSound[nLocalChan].hFX, gFXVolume >> 1);
+    }
+}
+
+void StopLocalSound(void) {
+    if (dig) {
+        if (nLocalChan == nAmbientChannel) {
+            nAmbientChannel = -1;
+        }
+        if (LocalSoundPlaying()) {
+            AIL_end_sample(sActiveSound[nLocalChan].hFX);
+        }
+    }
 }

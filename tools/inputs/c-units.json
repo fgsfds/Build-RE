@@ -408,7 +408,11 @@
           "Lock_",
           "UnLock_",
           "SetMusicVolume_",
-          "GetChunkhdr_"
+          "GetChunkhdr_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_",
+          "StopLocalSound_"
         ],
         "exhumed-eu-retail": [
           "SoundCardActive_",
@@ -421,7 +425,11 @@
           "Lock_",
           "UnLock_",
           "SetMusicVolume_",
-          "GetChunkhdr_"
+          "GetChunkhdr_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_",
+          "StopLocalSound_"
         ],
         "powerslave-1996-09-24-modified": [
           "UnInitFX_",
@@ -433,7 +441,10 @@
           "Lock_",
           "UnLock_",
           "SetMusicVolume_",
-          "GetChunkhdr_"
+          "GetChunkhdr_",
+          "LocalSoundPlaying_",
+          "GetLocalSound_",
+          "UpdateLocalSound_"
         ]
       }
     },
@@ -446,13 +457,33 @@
         "exhumed-eu-retail": "status_eu.s",
         "powerslave-1996-09-24-modified": "status_early.s"
       },
-      "functions": [
-        "SetHealthFrame_",
-        "SetAirFrame_",
-        "SetCounter_",
-        "SetCounterImmediate_",
-        "StatusMessage_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "StatusMessage_",
+          "UnMaskStatus_",
+          "MaskStatus_"
+        ],
+        "exhumed-eu-retail": [
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "StatusMessage_",
+          "UnMaskStatus_",
+          "MaskStatus_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "SetHealthFrame_",
+          "SetAirFrame_",
+          "SetCounter_",
+          "SetCounterImmediate_",
+          "StatusMessage_"
+        ]
+      }
     },
     {
       "name": "switch",
@@ -583,7 +614,9 @@
         "USRHOOKS_GetMem_",
         "USRHOOKS_FreeMem_",
         "BuildWallCenters_",
-        "myprecache_"
+        "myprecache_",
+        "SetBelow_",
+        "SetAbove_"
       ]
     },
     {
