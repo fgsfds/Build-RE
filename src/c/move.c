@@ -11,6 +11,7 @@ extern int movefifoend;
 extern int movefifopos;
 extern short tilesizy[];
 extern unsigned short SectFlag[];
+extern short nPushBlocks;
 
 extern void UndoFlashes(void);
 extern void DoLights(void);
@@ -194,4 +195,15 @@ void Gravity(short nSprite) {
 
 int MoveCreature(short nSprite) {
     return movesprite(nSprite, sprite[nSprite].xvel << 8, sprite[nSprite].yvel << 8, sprite[nSprite].zvel, 15360, -5120, 0);
+}
+
+void InitPushBlocks(void) {
+    nPushBlocks = 0;
+}
+
+int GrabPushBlock(void) {
+    if (nPushBlocks >= 100) {
+        return -1;
+    }
+    return nPushBlocks++;
 }

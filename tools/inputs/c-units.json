@@ -445,7 +445,8 @@
       },
       "functions": [
         "ResetMoveFifo_",
-        "MoveCreature_"
+        "MoveCreature_",
+        "InitPushBlocks_"
       ]
     },
     {
@@ -1477,6 +1478,29 @@
       },
       "functions": [
         "hmiVCHATInit_"
+      ]
+    },
+    {
+      "name": "ailxmidi",
+      "source": "ailxmidi.c",
+      "flags": "/4r /s /ot /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ailxmidi.s",
+        "exhumed-eu-retail": "ailxmidi_eu.s",
+        "powerslave-1996-09-24-modified": "ailxmidi_early.s"
+      },
+      "functions": [
+        "_AIL_API_uninstall_MDI_driver",
+        "_AIL_API_release_sequence_handle",
+        "_AIL_API_set_sequence_loop_count",
+        "_AIL_API_sequence_status",
+        "_AIL_API_sequence_loop_count",
+        "_AIL_API_sequence_tempo",
+        "_AIL_API_sequence_volume",
+        "_AIL_API_set_sequence_user_data",
+        "_AIL_API_sequence_user_data",
+        "_AIL_API_register_ICA_array",
+        "_AIL_API_true_sequence_channel"
       ]
     }
   ]

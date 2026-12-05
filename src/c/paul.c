@@ -163,3 +163,9 @@ void DoFailedFinalScene(void) {
     FadeToWhite();
     GoToTheCinema(nAfterScene[20]);
 }
+
+void DoAfterCinemaScene(short nLevel) {
+    if (nAfterScene[nLevel]) {
+        GoToTheCinema(nAfterScene[nLevel]);
+    }
+}
