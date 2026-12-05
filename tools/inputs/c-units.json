@@ -970,7 +970,8 @@
       },
       "functions": [
         "InitGrenades_",
-        "GrabGrenade_"
+        "GrabGrenade_",
+        "BounceGrenade_"
       ]
     },
     {
@@ -996,7 +997,8 @@
         "powerslave-1996-09-24-modified": "rat_early.s"
       },
       "functions": [
-        "InitRats_"
+        "InitRats_",
+        "SetRatVel_"
       ]
     },
     {
@@ -1100,7 +1102,8 @@
         "powerslave-1996-09-24-modified": "fish_early.s"
       },
       "functions": [
-        "InitFishes_"
+        "InitFishes_",
+        "BuildBlood_"
       ]
     },
     {

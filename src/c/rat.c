@@ -1,9 +1,12 @@
+#include "build95.h"
+
 extern short GetSeqPicnum(short nSeq, short nFrame, short nType);
 
 extern short nRatCount;
 extern short nMinChunk;
 extern short nMaxChunk;
 extern short nPlayerPic;
+extern short sintable[];
 
 void InitRats(void) {
     int i;
@@ -20,4 +23,10 @@ void InitRats(void) {
         }
     }
     nPlayerPic = GetSeqPicnum(0x19, 0x78, 0);
+}
+
+void SetRatVel(short nSprite) {
+    short ang = sprite[nSprite].ang;
+    sprite[nSprite].xvel = (short)(sintable[(ang + 512) & 0x7ff] >> 2);
+    sprite[nSprite].yvel = (short)(sintable[ang & 0x7ff] >> 2);
 }

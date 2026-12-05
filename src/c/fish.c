@@ -1,7 +1,26 @@
+#include "build95.h"
+
+typedef struct {
+    short f0;
+    short f2;
+    short f4;
+    short nSprite;
+    short f8;
+    short fa;
+    short fc;
+    short f14;
+} FishRec;
+
+extern void BuildAnim(int a1, int a2, int a3, int x, int y, int z, int nSect, int a8, int a9);
+extern void DoSubRunRec(int nRun);
+extern void FreeRun(int nRun);
+extern void SubRunRec(int nRun);
+
 extern short FishCount;
 extern short FishSprite;
 extern short nChunksFree;
 extern int nFreeChunk[];
+extern FishRec FishList[];
 
 void InitFishes(void) {
     int i;
@@ -11,4 +30,16 @@ void InitFishes(void) {
     for (i = 0; i < 128; i++) {
         nFreeChunk[i] = i;
     }
+}
+
+void BuildBlood(int x, int y, int z, short nSect) {
+    BuildAnim(-1, 19, 36, x, y, z, nSect, 75, 128);
+}
+
+void DestroyFish(short nFish) {
+    short nSprite = FishList[nFish].nSprite;
+    DoSubRunRec(sprite[nSprite].owner);
+    FreeRun((short)(sprite[nSprite].extra - 1));
+    SubRunRec(FishList[nFish].f14);
+    mydeletesprite(nSprite);
 }
