@@ -1611,7 +1611,8 @@
         "_AIL_API_set_sequence_user_data",
         "_AIL_API_sequence_user_data",
         "_AIL_API_register_ICA_array",
-        "_AIL_API_true_sequence_channel"
+        "_AIL_API_true_sequence_channel",
+        "_XMI_message_size"
       ]
     }
   ]

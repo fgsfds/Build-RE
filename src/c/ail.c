@@ -49,6 +49,7 @@ extern void __cdecl MEM_free_lock(void *ptr, unsigned long size);
 extern void __cdecl AIL_release_all_timers(void);
 extern int __cdecl AILA_startup(void);
 extern void __cdecl AILA_shutdown(void);
+extern void __cdecl AILA_shutdown(void);
 extern void __cdecl VMM_unlock_range(void *p1, void *p2);
 extern void __cdecl VMM_unlock(void *ptr, unsigned long size);
 
@@ -190,6 +191,17 @@ int __cdecl AIL_API_startup(void) {
     }
     AIL_error[0] = 0;
     return AILA_startup();
+}
+
+void __cdecl AIL_API_shutdown(void) {
+    int i;
+    for (i = 0xf; i >= 0; i--) {
+        if (AIL_driver[i] != 0) {
+            AIL_uninstall_driver(AIL_driver[i]);
+        }
+    }
+    AIL_release_all_timers();
+    AILA_shutdown();
 }
 
 void AIL_end(void) {

@@ -1,5 +1,10 @@
 typedef struct {
     void *drvr;
+    unsigned char pad0[4];
+    unsigned char *dst;
+    unsigned char pad1[0x19c];
+    long msg_cnt;
+    long msg_size;
 } MDI_DRIVER;
 
 typedef struct {
@@ -24,9 +29,80 @@ typedef struct {
     long user_data[8];
 } SEQUENCE;
 
+typedef struct {
+    short AX;
+    short BX;
+    short CX;
+    short DX;
+    short SI;
+    short DI;
+} VDI_CALL;
+
 extern void __cdecl AIL_uninstall_driver(void *drvr);
+extern long __cdecl AIL_call_driver(void *drvr, long fn, void *in, void *out);
+extern void *memmove(void *dst, const void *src, unsigned int n);
 extern void __cdecl XMI_init_sequence_state(SEQUENCE *S);
 extern void __cdecl AIL_stop_sequence(SEQUENCE *S);
+
+long __cdecl XMI_message_size(long status) {
+    switch (status & 0xf0) {
+        case 0x80:
+        case 0x90:
+        case 0xa0:
+        case 0xb0:
+        case 0xe0:
+            return 3;
+        case 0xc0:
+        case 0xd0:
+            return 2;
+        default:
+            return 0;
+    }
+}
+
+void __cdecl XMI_flush_buffer(MDI_DRIVER *mdi) {
+    VDI_CALL VDI;
+    if (mdi->msg_cnt > 0) {
+        VDI.CX = mdi->msg_cnt;
+        AIL_call_driver(mdi->drvr, 0x502, &VDI, 0);
+        mdi->msg_cnt = 0;
+        mdi->msg_size = 0;
+    }
+}
+
+void __cdecl XMI_MIDI_message(MDI_DRIVER *mdi, long status, long d1, long d2) {
+    long size = XMI_message_size(status);
+    if (mdi->msg_size + size > 0x200) {
+        XMI_flush_buffer(mdi);
+    }
+    mdi->dst[0x100 + mdi->msg_size++] = (unsigned char)status;
+    mdi->dst[0x100 + mdi->msg_size++] = (unsigned char)d1;
+    if (size == 3) {
+        mdi->dst[0x100 + mdi->msg_size++] = (unsigned char)d2;
+    }
+    mdi->msg_cnt++;
+}
+
+void __cdecl XMI_sysex_message(MDI_DRIVER *mdi, unsigned char *message, unsigned long size) {
+    XMI_flush_buffer(mdi);
+    memmove(mdi->dst + 0x100, message, (size > 0x200) ? 0x200 : size);
+    mdi->msg_cnt++;
+    XMI_flush_buffer(mdi);
+}
+
+unsigned long __cdecl XMI_read_VLN(unsigned char **ptr) {
+    unsigned long val = 0;
+    int i = 4;
+    unsigned char c;
+    do {
+        c = *(*ptr)++;
+        val = (val << 7) | (c & 0x7f);
+        if (!(c & 0x80)) {
+            break;
+        }
+    } while (--i);
+    return val;
+}
 
 unsigned long __cdecl XMI_swap(unsigned long val) {
     return ((val & 0xff) << 24) + ((val & 0xff00) << 8) + ((val & 0xff0000) >> 8) + ((val & 0xff000000) >> 24);
