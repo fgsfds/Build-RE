@@ -32,6 +32,8 @@ int StepFadeCDaudio(void);
 int CDplaying(void);
 extern void SetVolume(int vol);
 extern int GetQChannelInfo(void);
+extern void GetTrackInfo(int track, unsigned long *loc, unsigned char *attr);
+extern void playCDtrack(int track);
 
 extern short gMusicVolume;
 extern short nLastVolumeSet;
@@ -41,6 +43,8 @@ extern CD_CMD cmd;
 extern short curtrack;
 extern short lasttrack;
 extern short CDstatus;
+extern unsigned short selector;
+extern int nCDHighestTrack;
 
 void StartfadeCDaudio(void) {
     if (CDplaying()) {
@@ -168,6 +172,52 @@ int pauseCD(void) {
     }
     if (CDplaying()) {
         StopAudio();
+    }
+    return 1;
+}
+
+int PlayAudio(unsigned long start, unsigned long len) {
+    unsigned char __far *p = MK_FP(selector, 0);
+    _fmemset(p, 0, 0x16);
+    p[0] = 0x16;
+    p[2] = 0x84;
+    p[0xd] = 1;
+    p[1] = 0;
+    *(unsigned long __far *)(p + 0xe) = start;
+    *(unsigned long __far *)(p + 0x12) = len;
+    CallDevice();
+    return *(unsigned short __far *)(p + 3);
+}
+
+int DataTrackOnCD(void) {
+    unsigned long loc;
+    unsigned char attr;
+    int i;
+    int count = 0;
+    for (i = 0; i < nCDHighestTrack + 1; i++) {
+        GetTrackInfo(i, &loc, &attr);
+        if (attr & 0x40) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int setCDaudiovolume(short vol) {
+    short oldvol;
+    if (CDstatus == 1) {
+        return 0;
+    }
+    CDplaying();
+    oldvol = (short)GetVolume();
+    SetVolume(vol);
+    if (oldvol == 0 || vol == 0) {
+        StopAudio();
+    }
+    if (vol != 0 && oldvol == 0) {
+        if (lasttrack > -1) {
+            playCDtrack(lasttrack);
+        }
     }
     return 1;
 }

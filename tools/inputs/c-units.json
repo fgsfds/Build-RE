@@ -920,7 +920,8 @@
         "fadecdaudio_",
         "ResumeAudio_",
         "StopAudio_",
-        "Red2Sierra_"
+        "Red2Sierra_",
+        "PlayAudio_"
       ]
     },
     {
