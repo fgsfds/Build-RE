@@ -27,6 +27,10 @@ compiler experiment.
   [attempts](../../../docs/C-RESTORATION-ATTEMPTS.md), current C-restoration
   metrics and compiler pin in [progress](../../../docs/C-RESTORATION-PROGRESS.md),
   and detailed logs in ignored `work/`.
+- If GPG-backed Git signing is used, serialize signing operations (never run
+  signing jobs concurrently) and verify no `gpg`, `gpgconf`, Git signing client,
+  or DOSBox job is active before cleaning up idle `keyboxd.exe` daemons from
+  the same GnuPG installation; never stop a daemon while a client is active.
 
 Use the workflow skill for serialized validation and direct CI monitoring,
 and compiler-research for novel ABI questions. Work without subagents.

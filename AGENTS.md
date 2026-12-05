@@ -73,10 +73,13 @@ Adapted from the Fate-RE restoration workflow for the `c-restoration` branch.
 - Default to no tracked documentation change for a code batch. Add only the
   smallest durable rule or blocker delta; a request to report progress does not
   authorize storing the report in docs.
+- Apply these rules to READMEs, skills, generated docs, and code comments. Do
+  not hide batch reports in comments or script docstrings.
 - Keep commit messages to the change, its reason, and material validation or
   remaining limitations. Omit resolved failures, intermediate probes, repeated
   project rules, and previously reported accomplishments.
 - Before committing, review the docs diff for duplication, stale claims, and
   unnecessary growth; check affected links. Keep essential ABI/domain
   constraints, reproducible commands, pinned provenance, and licenses even when
-  shortening.
+  shortening. Delete any sentence whose removal would not change a future
+  action, constraint, or reproducible check.
