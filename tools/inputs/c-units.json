@@ -561,16 +561,40 @@
         "exhumed-eu-retail": "object_eu.s",
         "powerslave-1996-09-24-modified": "object_early.s"
       },
-      "functions": [
-        "InitElev_",
-        "InitWallFace_",
-        "DropPoint_",
-        "LongSeek_",
-        "InitSlide_",
-        "GrabSlide_",
-        "BuildArrow_",
-        "BuildFireBall_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "InitElev_",
+          "InitWallFace_",
+          "DropPoint_",
+          "LongSeek_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildArrow_",
+          "BuildFireBall_",
+          "ExplodeScreen_"
+        ],
+        "exhumed-eu-retail": [
+          "InitElev_",
+          "InitWallFace_",
+          "DropPoint_",
+          "LongSeek_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildArrow_",
+          "BuildFireBall_",
+          "ExplodeScreen_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitElev_",
+          "InitWallFace_",
+          "DropPoint_",
+          "LongSeek_",
+          "InitSlide_",
+          "GrabSlide_",
+          "BuildArrow_",
+          "BuildFireBall_"
+        ]
+      }
     },
     {
       "name": "player",
@@ -1176,7 +1200,8 @@
       "functions": [
         "Z_Init_",
         "Z_ShutDownZone_",
-        "Z_ShutDown_"
+        "Z_ShutDown_",
+        "Z_AvailHeap_"
       ]
     },
     {

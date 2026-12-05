@@ -28,6 +28,9 @@ extern short nextspritesect[];
 extern void *memset(void *dst, int c, unsigned int n);
 extern void D3PlayFX(int nSound, int nSprite);
 extern void BuildTrap(int nSprite, int nType, int a3, int a4);
+extern int GetSpriteHeight(int nSprite);
+extern void BuildSpark(int nSprite, int a2);
+extern void PlayFX2(int nSound, int nSprite);
 
 void InitObjects(void) {
     ObjectCount = 0;
@@ -129,4 +132,14 @@ void BuildArrow(short nSprite, short a2) {
 
 void BuildFireBall(short nSprite, short a2, short a3) {
     BuildTrap(nSprite, 1, a2, a3);
+}
+
+void ExplodeScreen(short nSprite) {
+    int i;
+    sprite[nSprite].z -= GetSpriteHeight(nSprite) / 2;
+    for (i = 0; i < 30; i++) {
+        BuildSpark(nSprite, 0);
+    }
+    sprite[nSprite].cstat = 0x8000;
+    PlayFX2(StaticSound[78], nSprite);
 }
