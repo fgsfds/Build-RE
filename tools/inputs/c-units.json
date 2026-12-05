@@ -1614,6 +1614,23 @@
         "_AIL_API_true_sequence_channel",
         "_XMI_message_size"
       ]
+    },
+    {
+      "name": "util_lib",
+      "source": "util_lib.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": {
+        "powerslave-us-retail": "util_lib.s",
+        "exhumed-eu-retail": "util_lib_eu.s",
+        "powerslave-1996-09-24-modified": "util_lib_early.s"
+      },
+      "functions": [
+        "GraphicsMode_",
+        "MotoShort_",
+        "IntelShort_",
+        "MotoLong_",
+        "IntelLong_"
+      ]
     }
   ]
 }

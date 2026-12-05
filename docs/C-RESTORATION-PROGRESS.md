@@ -17,16 +17,16 @@
   `snake.c`, `grenade.c`, `roach.c`, `rat.c`, `wasp.c`, `spider.c`, `anubis.c`,
   `mummy.c`, `rex.c`, `scorp.c`, `lavadude.c`, `fish.c`, `lion.c`, `set.c`,
   `cache1d.c`, `file_lib.c`, `zone.c`, `wad.c`, `control.c`, `scriplib.c`,
-  `keyboard.c`), `/4r /s /od /d2 /bt=dos` (`netbios.c`, `ipx.c`, `profile.c`,
+  `keyboard.c`, `util_lib.c`), `/4r /s /od /d2 /bt=dos` (`netbios.c`, `ipx.c`, `profile.c`,
   `ipx_mono.c`, `netnow.c`, `vinit.c`), `/4r /s /ot /bt=dos` (`ail.c`, `ailxdig.c`,
   `dllload.c`, `ailsfile.c`, `aildebug.c`, `ailss.c`, `ailxmidi.c`),
   and `/4r /s /or /bt=dos` (`record.c`, `trigdat.c`, `mono.c`, `aistuff.c`).
-- **C-restored modules** (70 units — 7 whole modules + 63 per-function/per-release
+- **C-restored modules** (71 units — 7 whole modules + 64 per-function/per-release
   modules, 100% byte-identical + relocation-exact across all three releases via
   `tools/c_restoration.py`, 0 inline-asm bytes):
-  - `powerslave-us-retail`: native C `25,141 / 445,051` (`5.649%`), remaining
-    assembly (incl. inline) `419,910 / 445,051` (`94.351%`)
-  - `exhumed-eu-retail`: native C `25,141 / 449,309` (`5.595%`), remaining
-    assembly (incl. inline) `424,168 / 449,309` (`94.405%`)
-  - `powerslave-1996-09-24-modified`: native C `23,706 / 439,915` (`5.389%`),
-    remaining assembly (incl. inline) `416,209 / 439,915` (`94.611%`)
+  - `powerslave-us-retail`: native C `25,274 / 445,051` (`5.679%`), remaining
+    assembly (incl. inline) `419,777 / 445,051` (`94.321%`)
+  - `exhumed-eu-retail`: native C `25,274 / 449,309` (`5.625%`), remaining
+    assembly (incl. inline) `424,035 / 449,309` (`94.375%`)
+  - `powerslave-1996-09-24-modified`: native C `23,839 / 439,915` (`5.419%`),
+    remaining assembly (incl. inline) `416,076 / 439,915` (`94.581%`)
