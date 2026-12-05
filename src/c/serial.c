@@ -24,6 +24,10 @@ extern int nPacketShift;
 extern long totalclock;
 extern char init_string[25];
 extern char szPhoneNumber[25];
+extern volatile char *Prec_lock;
+extern unsigned short *Prec_end;
+extern unsigned char __far *Prec_buffer;
+extern short ser_start;
 
 void set_configuration(unsigned char val) {
     outp(Open_Port + 3, val);
@@ -141,4 +145,68 @@ void ReadSerialSettings(void *fp) {
     fread(&Open_Port, 1, 2, fp);
     fread(&Open_Interrupt, 1, 2, fp);
     fread(&bSlowPort, 1, 2, fp);
+}
+
+int CharsInBuffer(void) {
+    unsigned short end = *Prec_end;
+    if (end == ser_start) {
+        return 0;
+    }
+    if (end < ser_start) {
+        return (1024 - ser_start + end) + 1;
+    }
+    return (end - ser_start) + 1;
+}
+
+int Serial_Peek(void) {
+    int pos;
+    while (*Prec_lock) {
+    }
+    if (*Prec_end != ser_start) {
+        pos = ser_start + 1;
+        if (pos > 0x3ff) {
+            pos = 0;
+        }
+        return Prec_buffer[pos];
+    }
+    return 0;
+}
+
+void ChartoBuff(unsigned char ch) {
+    while (*Ptrx_lock) {
+    }
+    Ptrx_buffer[*Ptrx_size] = ch;
+    (*Ptrx_size)++;
+    if (*Ptrx_size == 0x400) {
+        SendBuff();
+    }
+}
+
+int set_baud(int baud) {
+    unsigned short div;
+    unsigned char old;
+    if (baud == 0) {
+        return 0;
+    }
+    div = (unsigned short)(0x1c200 / baud);
+    _disable();
+    old = inp(Open_Port + 3);
+    outp(Open_Port + 3, old | 0x80);
+    outp(Open_Port, div & 0xff);
+    outp(Open_Port + 1, (div >> 8) & 0xff);
+    outp(Open_Port + 3, old);
+    _enable();
+    return 1;
+}
+
+int get_baud(void) {
+    unsigned char old;
+    unsigned int div;
+    _disable();
+    old = inp(Open_Port + 3);
+    outp(Open_Port + 3, old | 0x80);
+    div = (inp(Open_Port + 1) << 8) | inp(Open_Port);
+    outp(Open_Port + 3, old);
+    _enable();
+    return 0x1c200 / div;
 }

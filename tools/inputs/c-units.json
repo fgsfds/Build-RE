@@ -845,7 +845,8 @@
           "WaitForACK_",
           "WriteSerialSettings_",
           "InitSerialSettings_",
-          "ReadSerialSettings_"
+          "ReadSerialSettings_",
+          "Serial_Peek_"
         ],
         "exhumed-eu-retail": [
           "set_configuration_",
@@ -862,7 +863,8 @@
           "WaitForACK_",
           "WriteSerialSettings_",
           "InitSerialSettings_",
-          "ReadSerialSettings_"
+          "ReadSerialSettings_",
+          "Serial_Peek_"
         ],
         "powerslave-1996-09-24-modified": [
           "set_configuration_",
@@ -875,7 +877,8 @@
           "ResetPacket_",
           "WriteSerialSettings_",
           "InitSerialSettings_",
-          "ReadSerialSettings_"
+          "ReadSerialSettings_",
+          "Serial_Peek_"
         ]
       }
     },
