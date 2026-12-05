@@ -917,7 +917,10 @@
       },
       "functions": [
         "StartfadeCDaudio_",
-        "fadecdaudio_"
+        "fadecdaudio_",
+        "ResumeAudio_",
+        "StopAudio_",
+        "Red2Sierra_"
       ]
     },
     {
