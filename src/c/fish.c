@@ -43,3 +43,17 @@ void DestroyFish(short nFish) {
     SubRunRec(FishList[nFish].f14);
     mydeletesprite(nSprite);
 }
+
+int FishBitesEnemy(short nFishSprite, short nTargetSprite) {
+    int d;
+    d = sprite[nTargetSprite].x - sprite[nFishSprite].x;
+    if (d < 0) d = -d;
+    if (d > 0x500) return 0;
+    d = sprite[nTargetSprite].y - sprite[nFishSprite].y;
+    if (d < 0) d = -d;
+    if (d > 0x500) return 0;
+    d = sprite[nTargetSprite].z - sprite[nFishSprite].z;
+    if (d < 0) d = -d;
+    if (d > 0xa00) return 0;
+    return 1;
+}

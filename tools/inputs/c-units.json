@@ -980,7 +980,8 @@
       },
       "functions": [
         "InitSnakes_",
-        "GrabSnake_"
+        "GrabSnake_",
+        "ExplodeSnakeSprite_"
       ]
     },
     {
@@ -1185,7 +1186,8 @@
         "SafeFileExists_",
         "SafeFileLength_",
         "LoadFile_",
-        "SaveFile_"
+        "SaveFile_",
+        "SoftwareError_"
       ]
     },
     {
