@@ -20,9 +20,14 @@ extern unsigned short StaticSound[];
 extern short WallFaceCount;
 extern short PointCount;
 extern short PointFree[];
+extern int SlideCount;
+extern short SlideFree[];
+extern short headspritesect[];
+extern short nextspritesect[];
 
 extern void *memset(void *dst, int c, unsigned int n);
 extern void D3PlayFX(int nSound, int nSprite);
+extern void BuildTrap(int nSprite, int nType, int a3, int a4);
 
 void InitObjects(void) {
     ObjectCount = 0;
@@ -76,4 +81,52 @@ int GrabPoint(void) {
 
 void DropPoint(short nPoint) {
     PointFree[PointCount--] = nPoint;
+}
+
+int LongSeek(int *val, int target, int minStep, int maxStep) {
+    int diff = target - *val;
+    if (diff < 0) {
+        if (-minStep > diff) {
+            diff = -minStep;
+        }
+        *val += diff;
+    }
+    if (diff > 0) {
+        if (maxStep < diff) {
+            diff = maxStep;
+        }
+        *val += diff;
+    }
+    return diff;
+}
+
+void MoveSectorSprites(short nSector, int dz) {
+    short i = headspritesect[nSector];
+    while (i != -1) {
+        if (sprite[i].statnum != 200) {
+            sprite[i].z += dz;
+        }
+        i = nextspritesect[i];
+    }
+}
+
+void InitSlide(void) {
+    int i;
+    SlideCount = 128;
+    for (i = 0; i < 128; i++) {
+        SlideFree[i] = (short)i;
+    }
+}
+
+short GrabSlide(void) {
+    SlideCount--;
+    return SlideFree[SlideCount];
+}
+
+void BuildArrow(short nSprite, short a2) {
+    BuildTrap(nSprite, 0, -1, a2);
+}
+
+void BuildFireBall(short nSprite, short a2, short a3) {
+    BuildTrap(nSprite, 1, a2, a3);
 }

@@ -139,7 +139,3 @@ int GetSeqPicnum(short nSeq, short edx, short ebx) {
     ebx += SeqBase[edx];
     return ChunkPict[FrameBase[ebx]];
 }
-
-short GetFrameFlag(short val, short edx) {
-    return FrameFlag[SeqBase[val] + edx];
-}
