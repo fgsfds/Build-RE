@@ -18,6 +18,10 @@ typedef struct {
     unsigned char pad1[12];
     int playing;
     unsigned char pad2[0x7f0];
+    void *SOB;
+    void *EOB;
+    void *EOS;
+    long user_data[8];
     unsigned long system_data[8];
 } SAMPLE;
 
@@ -141,4 +145,102 @@ long __cdecl AIL_API_sample_volume(SAMPLE *S) {
         return 0;
     }
     return S->volume;
+}
+
+long __cdecl AIL_API_sample_pan(SAMPLE *S) {
+    if (S == 0) {
+        return 0;
+    }
+    return S->pan;
+}
+
+void __cdecl AIL_API_set_sample_pan(SAMPLE *S, long pan) {
+    if (S == 0) {
+        return;
+    }
+    if (pan != S->pan) {
+        S->pan = pan;
+        SS_build_amplitude_tables(S);
+    }
+}
+
+unsigned long __cdecl AIL_API_sample_position(SAMPLE *S) {
+    if (S == 0) {
+        return 0;
+    }
+    return S->pos[S->current_buffer];
+}
+
+void __cdecl AIL_API_set_sample_position(SAMPLE *S, unsigned long pos) {
+    if (S != 0) {
+        S->pos[S->current_buffer] = pos;
+    }
+}
+
+long __cdecl AIL_API_sample_loop_count(SAMPLE *S) {
+    if (S == 0) {
+        return -1;
+    }
+    return S->loop_start;
+}
+
+void __cdecl AIL_API_set_sample_loop_count(SAMPLE *S, long loop_count) {
+    if (S != 0) {
+        S->loop_start = loop_count;
+    }
+}
+
+void __cdecl AIL_API_stop_sample(SAMPLE *S) {
+    if (S != 0 && S->status == 4) {
+        S->status = 8;
+    }
+}
+
+void __cdecl AIL_API_resume_sample(SAMPLE *S) {
+    if (S != 0 && S->status == 8) {
+        S->status = 4;
+    }
+}
+
+void * __cdecl AIL_API_register_SOB_callback(SAMPLE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->SOB;
+    S->SOB = cb;
+    return old;
+}
+
+void * __cdecl AIL_API_register_EOB_callback(SAMPLE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->EOB;
+    S->EOB = cb;
+    return old;
+}
+
+void * __cdecl AIL_API_register_EOS_callback(SAMPLE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->EOS;
+    S->EOS = cb;
+    return old;
+}
+
+void __cdecl AIL_API_set_sample_user_data(SAMPLE *S, unsigned int index, long value) {
+    if (S != 0) {
+        S->user_data[index] = value;
+    }
+}
+
+long __cdecl AIL_API_sample_user_data(SAMPLE *S, unsigned int index) {
+    if (S == 0) {
+        return 0;
+    }
+    return S->user_data[index];
 }
