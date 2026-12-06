@@ -1,23 +1,72 @@
 #include <string.h>
 #include "build95.h"
 
+extern int _toupper(int c);
+
+typedef struct {
+    short field_0;
+    short field_2;
+    short nRun;
+    short nSprite;
+    short field_8;
+    short field_a;
+    short field_c;
+    short field_e;
+} RaStruct;
+
 extern int moveframes;
+extern int totalclock;
+extern short bInMove;
+extern void *debugfp;
+extern short fps;
+extern short lastfps;
+extern short nCDTrackLength;
 extern void *vcrfp;
+extern short bPlayback;
+extern short besttarget;
+extern RaStruct Ra[];
 extern int nLocalPlayer;
 extern char sPlayerInput[];
 extern short nScreenWidth;
 extern short nScreenHeight;
+extern short nViewLeft;
+extern short nViewTop;
+extern short nViewRight;
+extern short nViewBottom;
 extern short bHiRes;
 extern unsigned char loadtilelockmode;
 extern short overscanindex;
 extern int numpages;
+extern short tilesizx[];
+extern short tilesizy[];
+extern long waloff[];
+extern unsigned char cinemapal[];
+extern unsigned char kenpal[];
 
 extern int fwrite(const void *ptr, int size, int n, void *fp);
+extern int fread(void *ptr, int size, int n, void *fp);
+extern int fclose(void *fp);
 extern void loadtile(int tilenum);
 extern void DoKenTest(void);
 extern void changespritesect(short spr, short sect);
 extern void clearview(int color);
 extern void nextpage(void);
+extern void PlayerInterruptKeys(void);
+extern short GetSeqPicnum(int nSeq, int nFrame, int nDir);
+extern void setview(long x1, long y1, long x2, long y2);
+extern void BlackOut(void);
+extern void overwritesprite(long x, long y, short tilenum, signed char shade, unsigned char stat, unsigned char dapalnum);
+extern void FadeIn(void);
+extern void PlayGameOverSound(void);
+extern void ClearAllKeys(void);
+extern void WaitAnyKey(int nSeconds);
+extern void FadeOut(int bWait);
+extern void DoPlasma(void);
+extern int LoadCinemaPalette(int nPal);
+extern void SetOverscan(unsigned char *pal);
+extern void NoClip(void);
+extern void Clip(void);
+extern void CinemaFadeIn(void);
 
 void DebugOut(const char *fmt, ...) {
 }
@@ -60,4 +109,121 @@ void EraseScreen(short color) {
         clearview(color);
         nextpage();
     }
+}
+
+void timerhandler(void) {
+    totalclock++;
+    if ((totalclock & 3) == 0 && bInMove == 0 && moveframes < 4) {
+        moveframes++;
+    }
+    PlayerInterruptKeys();
+    (*((short *)&debugfp + 2))++;
+    if (*((short *)&debugfp + 2) == 120) {
+        *((short *)&debugfp + 2) = 0;
+        lastfps = fps;
+        fps = 0;
+        if (nCDTrackLength > 0) {
+            nCDTrackLength--;
+        }
+    }
+}
+
+int ReadPlaybackInputs(void) {
+    if (!fread(&moveframes, 1, 4, vcrfp)) {
+        fclose(vcrfp);
+        vcrfp = 0;
+        bPlayback = 0;
+        return 0;
+    }
+    fread(sPlayerInput + nLocalPlayer * 32, 1, 32, vcrfp);
+    besttarget = *(short *)(sPlayerInput + nLocalPlayer * 32 + 12);
+    Ra[nLocalPlayer].field_8 = besttarget;
+    return 1;
+}
+
+void DoEndTitle(void) {
+    short pic = GetSeqPicnum(0x3b, 0, 0);
+    setview(0, 0, nScreenWidth - 1, nScreenHeight - 1);
+    BlackOut();
+    overwritesprite(0, 0, pic, 0, 2, 0);
+    nextpage();
+    FadeIn();
+    PlayGameOverSound();
+    ClearAllKeys();
+    WaitAnyKey(0x3c);
+    FadeOut(0);
+    nextpage();
+    setview(nViewLeft, nViewTop, nViewRight, nViewBottom);
+}
+
+void KeyFn1(void) {
+    DoPlasma();
+    overwritesprite(0xa0, 0x64, 0xdfe, 0, 3, 0);
+    overwritesprite(0xa1, 0x82, 0xd6d, 0, 3, 0);
+    nextpage();
+}
+
+void DoGameOverScene(void) {
+    FadeOut(0);
+    ClearAllKeys();
+    if (LoadCinemaPalette(0x10) >= 0) {
+        SetOverscan(cinemapal);
+        NoClip();
+        overwritesprite(0, 0, 0xe07, 0, 2, 0);
+        Clip();
+        nextpage();
+        CinemaFadeIn();
+        PlayGameOverSound();
+        WaitAnyKey(3);
+        FadeOut(0);
+        SetOverscan(kenpal);
+    }
+}
+
+void CopyTileToBitmap(short nTile, short nDstTile, int x, int y) {
+    unsigned char *dst;
+    unsigned char *src;
+    short nStride;
+    short nH;
+    int i;
+    int j;
+
+    loadtile(nTile);
+    nStride = tilesizy[nDstTile];
+    dst = (unsigned char *)waloff[nDstTile] + x * nStride + y;
+    src = (unsigned char *)waloff[nTile];
+    nH = tilesizy[nTile];
+    for (i = 0; i < tilesizx[nTile]; i++) {
+        dst += nStride;
+        for (j = 0; j < nH; j++) {
+            unsigned char c = *src;
+            if (c != 0xff) {
+                *dst = c;
+            }
+            dst++;
+            src++;
+        }
+    }
+}
+
+int CopyCharToBitmap(int ch, short nDstTile, int x, int y) {
+    int pic;
+    if (ch == ' ') {
+        return 4;
+    }
+    pic = GetSeqPicnum(0x45, 0, (short)(_toupper(ch) - ' ')) + 0x66;
+    CopyTileToBitmap((short)pic, nDstTile, x, y);
+    return tilesizx[pic] + 1;
+}
+
+int myprintext(short x, short y, const char *s, signed char shade) {
+    if (y >= -15 && y < 200) {
+        while (*s != 0) {
+            int pic = GetSeqPicnum(0x45, 0, (short)(*s - ' '));
+            overwritesprite(x, y, (short)pic, shade, 2, 0);
+            x += tilesizx[pic] + 1;
+            s++;
+        }
+    }
+    return x;
 }

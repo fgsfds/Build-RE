@@ -660,6 +660,9 @@
           "SetHiRes_",
           "LockEnergyTiles_",
           "mychangespritesect_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
           "EraseScreen_"
         ],
         "exhumed-eu-retail": [
@@ -669,12 +672,18 @@
           "SetHiRes_",
           "LockEnergyTiles_",
           "mychangespritesect_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
           "EraseScreen_"
         ],
         "powerslave-1996-09-24-modified": [
           "GetStringWidth_",
           "WritePlaybackInputs_",
           "SetHiRes_",
+          "DoEndTitle_",
+          "KeyFn1_",
+          "DoGameOverScene_",
           "EraseScreen_"
         ]
       }
