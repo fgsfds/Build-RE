@@ -1317,7 +1317,7 @@
     {
       "name": "control",
       "source": "control.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "control.s",
         "exhumed-eu-retail": "control_eu.s",
@@ -1330,13 +1330,14 @@
         "CONTROL_ClearAssignments_",
         "CONTROL_ClearButton_",
         "CONTROL_GetGameInput_",
-        "CONTROL_WaitRelease_"
+        "CONTROL_WaitRelease_",
+        "CONTROL_FlagActive_"
       ]
     },
     {
       "name": "scriplib",
       "source": "scriplib.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "scriplib.s",
         "exhumed-eu-retail": "scriplib_eu.s",
@@ -1348,7 +1349,8 @@
         "SafeWriteString_",
         "GetSpecificToken_",
         "GetInteger_",
-        "GetDouble_"
+        "GetDouble_",
+        "InitScript_"
       ]
     },
     {

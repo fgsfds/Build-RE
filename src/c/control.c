@@ -11,6 +11,15 @@ extern volatile unsigned char KB_KeyDown[];
 extern long CONTROL_DeviceButtonMapping[16][2];
 extern unsigned long CONTROL_ButtonState1;
 extern unsigned long CONTROL_ButtonState2;
+extern int CONTROL_Started;
+
+typedef struct {
+    unsigned char used : 1;
+    unsigned char active : 1;
+    unsigned char toggle : 1;
+    unsigned char buttonheldstate : 1;
+    unsigned char cleared : 1;
+} controlflags;
 
 void CONTROL_ShutJoy(unsigned short joy) {
     CONTROL_JoysPresent[joy] = 0;
@@ -57,4 +66,40 @@ void CONTROL_WaitRelease(void) {
     do {
         CONTROL_GetUserInput(info);
     } while (info[8] != 8 || *(long *)&info[0] != 0 || *(long *)&info[4] != 0);
+}
+
+int CONTROL_KeyboardFunctionPressed(int whichfunction) {
+    int pressed = 0;
+    CONTROL_CheckRange(whichfunction);
+    if (CONTROL_Flags[whichfunction] & 2) {
+        pressed = (KB_KeyDown[CONTROL_KeyMapping[whichfunction][0]] != 0) |
+                  (KB_KeyDown[CONTROL_KeyMapping[whichfunction][1]] != 0);
+    }
+    return pressed;
+}
+
+void CONTROL_DefineFlag(int which, int toggle) {
+    controlflags *f;
+    CONTROL_CheckRange(which);
+    f = (controlflags *)&CONTROL_Flags[which];
+    f->toggle = (unsigned char)toggle;
+    f->active = 1;
+    f->used = 0;
+    f->buttonheldstate = 0;
+    f->cleared = 0;
+}
+
+int CONTROL_FlagActive(int which) {
+    CONTROL_CheckRange(which);
+    return ((controlflags *)&CONTROL_Flags[which])->active;
+}
+
+void CONTROL_Shutdown(void) {
+    unsigned short i;
+    if (CONTROL_Started) {
+        for (i = 0; i < 2; i++) {
+            CONTROL_JoysPresent[i] = 0;
+        }
+        CONTROL_Started = 0;
+    }
 }

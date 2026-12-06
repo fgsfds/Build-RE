@@ -18,6 +18,18 @@ extern int scriptsaveactive;
 extern int scripthandle;
 extern char token[];
 
+typedef struct ScriptSection {
+    int pad0;
+    int pad1;
+    struct ScriptSection *nextsection;
+    struct ScriptSection *prevsection;
+} ScriptSection;
+extern ScriptSection *script;
+extern ScriptSection *currentsection;
+extern int ScriptGrabbed;
+extern void FreeScript(void);
+extern void *_nmalloc(unsigned int size);
+
 void ResetScript(void) {
     script_p = scriptbuffer;
     scriptline = 1;
@@ -76,4 +88,15 @@ void WriteScriptMultiComment(const char *fmt, ...) {
         ch[0] = '\n';
         SafeWrite(scripthandle, ch, strlen(ch));
     }
+}
+
+void InitScript(void) {
+    if (ScriptGrabbed == 1) {
+        FreeScript();
+    }
+    script = (ScriptSection *)_nmalloc(16);
+    currentsection = 0;
+    script->prevsection = script;
+    ScriptGrabbed = 1;
+    script->nextsection = script;
 }
