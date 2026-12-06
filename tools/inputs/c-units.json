@@ -1455,8 +1455,27 @@
         "GetSpecificToken_",
         "GetInteger_",
         "GetDouble_",
-        "InitScript_"
-      ]
+        "InitScript_",
+        "UnGetToken_",
+        "CheckParseOverflow_",
+        "SectionExists_",
+        "EntryExists_",
+        "OpenSaveScript_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 17460,
+          "24": 18208
+        },
+        "exhumed-eu-retail": {
+          "0": 16968,
+          "24": 17716
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 18016,
+          "24": 18764
+        }
+      }
     },
     {
       "name": "netbios",

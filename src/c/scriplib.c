@@ -10,17 +10,31 @@ extern double strtod(const char *s, char **endptr);
 extern int TokenAvailable(int crossline);
 extern int vsprintf(char *buf, const char *fmt, va_list ap);
 
+extern void Error(const char *fmt, ...);
+extern int SafeOpenWrite(const char *filename, int filetype);
+extern void SafeFree(void *ptr);
+extern unsigned char *ReadScriptRaw(char *sectionname, char *entryname);
+extern int sscanf(const char *str, const char *fmt, ...);
+
 extern char *scriptbuffer;
 extern char *script_p;
+extern char *scriptend_p;
 extern int scriptline;
 extern int tokenready;
 extern int scriptsaveactive;
 extern int scripthandle;
 extern char token[];
 
+typedef struct ScriptEntry {
+    char *name;
+    char *value;
+    struct ScriptEntry *nextentry;
+    struct ScriptEntry *preventry;
+} ScriptEntry;
+
 typedef struct ScriptSection {
-    int pad0;
-    int pad1;
+    char *name;
+    ScriptEntry *entries;
     struct ScriptSection *nextsection;
     struct ScriptSection *prevsection;
 } ScriptSection;
@@ -99,4 +113,42 @@ void InitScript(void) {
     script->prevsection = script;
     ScriptGrabbed = 1;
     script->nextsection = script;
+}
+
+void UnGetToken(void) {
+    tokenready = 1;
+}
+
+void CheckParseOverflow(void) {
+    if (script_p >= scriptend_p) {
+        Error("Script buffer overflow");
+    }
+}
+
+ScriptSection *SectionExists(char *sectionname) {
+    ScriptSection *node;
+    for (node = script->nextsection; node != script; node = node->nextsection) {
+        if (stricmp(sectionname, node->name) == 0) {
+            return node;
+        }
+    }
+    return 0;
+}
+
+ScriptEntry *EntryExists(ScriptSection *section, char *entryname) {
+    ScriptEntry *node;
+    for (node = section->entries->nextentry; node != section->entries; node = node->nextentry) {
+        if (stricmp(entryname, node->name) == 0) {
+            return node;
+        }
+    }
+    return 0;
+}
+
+void OpenSaveScript(char *filename) {
+    if (scriptsaveactive) {
+        Error("OpenSaveScript: Script save already active");
+    }
+    scriptsaveactive = 1;
+    scripthandle = SafeOpenWrite(filename, 1);
 }
