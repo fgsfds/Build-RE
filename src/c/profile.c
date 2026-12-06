@@ -302,7 +302,8 @@ unsigned long hmiINIHex2Decimal(char *szHex) {
     wIndex = 0;
     do {
         wDecimal += hmiINIGetHexIndex(szHex[wIndex++]) * szHexNumbers[wDigits];
-    } while (--wDigits > 0);
+        wDigits--;
+    } while (wDigits > 0);
     return wDecimal;
 }
 
@@ -338,7 +339,7 @@ int __cdecl hmiINIGetDecimal(INIInstance *inst, int *pwValue) {
         pData++;
     }
     if (*pData == ',') {
-        pData++;
+        ++pData;
         inst->wItemSize = (unsigned long)pData;
     } else {
         inst->wItemSize = (unsigned long)pData;
@@ -378,7 +379,7 @@ int __cdecl hmiINIGetString(INIInstance *inst, char *szString, unsigned int wMax
         }
     }
     if (*pData == ',') {
-        pData++;
+        ++pData;
         inst->wItemSize = (unsigned long)pData;
     } else {
         inst->wItemSize = (unsigned long)pData;
@@ -511,7 +512,7 @@ int __cdecl hmiINIAddItemString(INIInstance *inst, char *szItem, char *szString,
         return 1;
     }
     pData = inst->pCurrent;
-    wSize = strlen(szString) + wJustify + 4;
+    wSize = strlen(szString) + (wJustify + 4);
     if (inst->wSize + wSize > inst->wMaxSize) {
         return 0;
     }
@@ -520,7 +521,7 @@ int __cdecl hmiINIAddItemString(INIInstance *inst, char *szItem, char *szString,
         *pData++ = *szItem++;
         wJustify--;
     }
-    while (wJustify--) {
+    while (wJustify-- != 0) {
         *pData++ = ' ';
     }
     *pData++ = '=';
@@ -553,7 +554,7 @@ int __cdecl hmiINIAddItemDecimal(INIInstance *inst, char *szItem, int wValue, in
         _itoa(wValue, szBuffer, 10);
     }
     pData = inst->pCurrent;
-    wSize = strlen(szBuffer) + wJustify + 4;
+    wSize = strlen(szBuffer) + (wJustify + 4);
     if (inst->wSize + wSize > inst->wMaxSize) {
         return 0;
     }
@@ -562,7 +563,7 @@ int __cdecl hmiINIAddItemDecimal(INIInstance *inst, char *szItem, int wValue, in
         *pData++ = *szItem++;
         wJustify--;
     }
-    while (wJustify--) {
+    while (wJustify-- != 0) {
         *pData++ = ' ';
     }
     *pData++ = '=';

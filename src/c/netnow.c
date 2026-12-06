@@ -85,12 +85,12 @@ int __cdecl hmiNETNOWInitSystem(unsigned long wNodes) {
         pfnNETNOWGetHeader = hmiIPXGetHeader;
         hmiNETNOWGetNetworkAddr(sNetworkAddr);
         return 0;
+    case 2:
+        break;
     case 1:
         return 3;
     case 3:
         return 2;
-    case 2:
-        break;
     }
 
     wStatus = hmiNETBIOSInitSystem(wNodes);

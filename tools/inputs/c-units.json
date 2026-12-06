@@ -1355,6 +1355,8 @@
         "_hmiINIClose",
         "_hmiINILocateSection",
         "_hmiINILocateItem",
+        "_hmiINIGetDecimal",
+        "_hmiINIGetString",
         "_hmiINIGetRawString",
         "_hmiINIWriteDecimal",
         "_hmiINIWriteString",
@@ -1365,6 +1367,7 @@
         "_hmiINIDeleteItem",
         "_hmiINIDeleteSection",
         "_hmiINIAddSection",
+        "hmiINIHex2Decimal_",
         "hmiINIGetHexIndex_"
       ]
     },
@@ -1387,12 +1390,7 @@
         "powerslave-1996-09-24-modified": {
           "0": 25184
         }
-      },
-      "functions": [
-        "monoStringOut_",
-        "monoDecimalOut_",
-        "monoClearScreen_"
-      ]
+      }
     },
     {
       "name": "netnow",
@@ -1413,23 +1411,7 @@
         "powerslave-1996-09-24-modified": {
           "0": 25468
         }
-      },
-      "functions": [
-        "_hmiNETNOWUnInitSystem",
-        "_hmiNETNOWSendData",
-        "_hmiNETNOWGetData",
-        "_hmiNETNOWGetConsoleNode",
-        "_hmiNETNOWGetActiveNodes",
-        "_hmiNETNOWFindNodes",
-        "_hmiNETNOWAddNode",
-        "_hmiNETNOWSortNodes",
-        "_hmiNETNOWPostListen",
-        "_hmiNETNOWGetNetworkAddr",
-        "_hmiNETNOWAllocateRealMem",
-        "_hmiNETNOWGetNetworkType",
-        "_hmiNETNOWGetBlock",
-        "_hmiNETNOWGetHeader"
-      ]
+      }
     },
     {
       "name": "ail",
