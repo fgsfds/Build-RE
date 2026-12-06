@@ -1420,8 +1420,24 @@
         "CONTROL_WaitRelease_",
         "CONTROL_FlagActive_",
         "CONTROL_KeyboardFunctionPressed_",
-        "CONTROL_SetFlag_"
-      ]
+        "CONTROL_SetFlag_",
+        "CONTROL_MapKey_",
+        "CONTROL_GetMouseButtons_",
+        "CONTROL_GetMouseDelta_",
+        "CONTROL_MapButton_",
+        "CONTROL_ButtonFunctionPressed_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 19372
+        },
+        "exhumed-eu-retail": {
+          "0": 18880
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 19928
+        }
+      }
     },
     {
       "name": "scriplib",

@@ -1,4 +1,9 @@
+#include <dos.h>
+#include <conio.h>
+#pragma intrinsic(inp)
+
 extern void *memset(void *dst, int c, unsigned int n);
+extern void Error(const char *fmt, ...);
 extern void CONTROL_CheckRange(int which);
 extern void CONTROL_GetDeviceMovement(void *info);
 extern void CONTROL_GetButtonInput(void);
@@ -12,6 +17,11 @@ extern long CONTROL_DeviceButtonMapping[16][2];
 extern unsigned long CONTROL_ButtonState1;
 extern unsigned long CONTROL_ButtonState2;
 extern int CONTROL_Started;
+extern int CONTROL_MouseEnabled;
+extern int CONTROL_MousePresent;
+extern int CONTROL_GamePadPresent;
+extern int CONTROL_ButtonClickedState[16];
+extern int CONTROL_DeviceButtonState[16];
 
 typedef struct {
     unsigned char used : 1;
@@ -118,4 +128,60 @@ void CONTROL_SetFlag(int which, int active) {
             ((controlflags *)&CONTROL_Flags[which])->buttonheldstate = 0;
         }
     }
+}
+
+void CONTROL_MapKey(int which, unsigned char key1, unsigned char key2) {
+    CONTROL_CheckRange(which);
+    CONTROL_KeyMapping[which][0] = key1;
+    CONTROL_KeyMapping[which][1] = key2;
+}
+
+unsigned char CONTROL_GetMouseButtons(void) {
+    union REGS inregs, outregs;
+    unsigned char buttons = 0;
+    if (CONTROL_MouseEnabled) {
+        inregs.w.ax = 3;
+        int386(0x33, &inregs, &outregs);
+        buttons = (unsigned char)outregs.w.bx;
+    }
+    return buttons;
+}
+
+void CONTROL_GetMouseDelta(int *x, int *y) {
+    union REGS inregs, outregs;
+    if (CONTROL_MousePresent) {
+        inregs.w.ax = 0xb;
+        int386(0x33, &inregs, &outregs);
+        *x = ((short)outregs.w.cx) << 5;
+        *y = ((short)outregs.w.dx) << 6;
+    }
+}
+
+void CONTROL_MapButton(int whichfunction, int whichbutton, int doubleclicked) {
+    CONTROL_CheckRange(whichfunction);
+    if (whichbutton < 0 || whichbutton >= 16) {
+        Error("CONTROL_MapButton: button %ld out of range (max %ld)", whichbutton, 16);
+    }
+    if (doubleclicked) {
+        CONTROL_DeviceButtonMapping[whichbutton][1] = whichfunction;
+    } else {
+        CONTROL_DeviceButtonMapping[whichbutton][0] = whichfunction;
+    }
+}
+
+int CONTROL_ButtonFunctionPressed(int whichfunction) {
+    int i;
+    int pressed = 0;
+    CONTROL_CheckRange(whichfunction);
+    if (CONTROL_Flags[whichfunction] & 2) {
+        for (i = 0; i < 16; i++) {
+            if (CONTROL_DeviceButtonMapping[i][1] == whichfunction) {
+                pressed |= CONTROL_ButtonClickedState[i];
+            }
+            if (CONTROL_DeviceButtonMapping[i][0] == whichfunction) {
+                pressed |= CONTROL_DeviceButtonState[i];
+            }
+        }
+    }
+    return pressed;
 }
