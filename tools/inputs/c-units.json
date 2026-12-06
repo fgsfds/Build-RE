@@ -1286,8 +1286,28 @@
         "SafeFileLength_",
         "LoadFile_",
         "SaveFile_",
-        "SoftwareError_"
-      ]
+        "SoftwareError_",
+        "SafeOpenWrite_",
+        "SafeOpenRead_",
+        "OpenSoftwareError_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 18900,
+          "32": 18944,
+          "64": 19288
+        },
+        "exhumed-eu-retail": {
+          "0": 18408,
+          "32": 18452,
+          "64": 18796
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 19456,
+          "32": 19500,
+          "64": 19844
+        }
+      }
     },
     {
       "name": "zone",
@@ -1341,8 +1361,37 @@
       },
       "functions": [
         "WAD_InitFile_",
-        "WAD_NumLumps_"
-      ]
+        "WAD_NumLumps_",
+        "WAD_GetWADCRC_",
+        "WAD_GetNumForName_",
+        "WAD_LumpLength_",
+        "WAD_GetNameForNum_",
+        "WAD_ReadLump_",
+        "WAD_WriteLump_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 16928,
+          "36": 16964,
+          "68": 16996,
+          "104": 17032,
+          "136": 17064
+        },
+        "exhumed-eu-retail": {
+          "0": 16436,
+          "36": 16472,
+          "68": 16504,
+          "104": 16540,
+          "136": 16572
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 17484,
+          "36": 17520,
+          "68": 17552,
+          "104": 17588,
+          "136": 17620
+        }
+      }
     },
     {
       "name": "control",

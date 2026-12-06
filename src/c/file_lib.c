@@ -4,16 +4,18 @@
 
 extern int _access(const char *path, int mode);
 extern long filelength(int fd);
-extern int SafeOpenRead(const char *filename, int mode);
-extern int SafeOpenWrite(const char *filename, int mode);
+extern int SafeOpen(const char *filename, int mode, int permission);
+extern int SafeOpenAppend(const char *filename, int filetype);
 extern void *SafeMalloc(long size);
 extern void SafeRead(int handle, void *buffer, long count);
 extern void SafeWrite(int handle, void *buffer, long count);
 extern void SafeClose(int handle);
 extern int vsprintf(char *buf, const char *fmt, va_list ap);
-extern void OpenSoftwareError(void);
+extern void Error(const char *fmt, ...);
+extern int _toupper(int c);
 
 extern int SoftwareErrorHandle;
+extern int SoftwareErrorStarted;
 
 int SafeFileExists(const char *filename) {
     return _access(filename, 0) == 0;
@@ -21,6 +23,28 @@ int SafeFileExists(const char *filename) {
 
 long SafeFileLength(int handle) {
     return filelength(handle);
+}
+
+int SafeOpenWrite(const char *filename, int filetype) {
+    if (filetype == 0) {
+        return SafeOpen(filename, 0x262, 0x180);
+    } else if (filetype == 1) {
+        return SafeOpen(filename, 0x162, 0x180);
+    } else {
+        Error("SafeOpenWrite: Illegal filetype");
+        return -1;
+    }
+}
+
+int SafeOpenRead(const char *filename, int filetype) {
+    if (filetype == 0) {
+        return SafeOpen(filename, 0x200, 0);
+    } else if (filetype == 1) {
+        return SafeOpen(filename, 0x100, 0);
+    } else {
+        Error("SafeOpenRead: Illegal filetype");
+        return -1;
+    }
 }
 
 long LoadFile(const char *filename, void **bufferptr) {
@@ -53,6 +77,15 @@ void DefaultExtension(char *path, const char *extension) {
         src--;
     }
     strcat(path, extension);
+}
+
+void OpenSoftwareError(void) {
+    if (SoftwareErrorStarted == 0) {
+        SoftwareErrorHandle = SafeOpenWrite("ERROR.TXT", 1);
+        SoftwareErrorStarted = 1;
+    } else {
+        SoftwareErrorHandle = SafeOpenAppend("ERROR.TXT", 1);
+    }
 }
 
 void SoftwareError(const char *fmt, ...) {
