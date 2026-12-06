@@ -244,3 +244,35 @@ long __cdecl AIL_API_sample_user_data(SAMPLE *S, unsigned int index) {
     }
     return S->user_data[index];
 }
+
+void __cdecl AIL_API_set_sample_volume(SAMPLE *S, long volume) {
+    if (S != 0 && volume != S->volume) {
+        S->volume = volume;
+        SS_build_amplitude_tables(S);
+    }
+}
+
+void __cdecl AIL_API_set_sample_address(SAMPLE *S, void *start, unsigned long len) {
+    if (S != 0) {
+        S->start[1] = 0;
+        S->len[1] = 0;
+        S->start[0] = start;
+        S->len[0] = len;
+    }
+}
+
+void __cdecl AIL_API_end_sample(SAMPLE *S) {
+    if (S == 0) {
+        return;
+    }
+    if (S->status == 1 || S->status == 2) {
+        return;
+    }
+    S->status = 2;
+    if (S->EOB != 0) {
+        ((void (__cdecl *)(SAMPLE *))S->EOB)(S);
+    }
+    if (S->EOS != 0) {
+        ((void (__cdecl *)(SAMPLE *))S->EOS)(S);
+    }
+}

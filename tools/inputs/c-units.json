@@ -1806,7 +1806,7 @@
     {
       "name": "ailss",
       "source": "ailss.c",
-      "flags": "/4r /s /ot /bt=dos",
+      "flags": "/4r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "ailss.s",
         "exhumed-eu-retail": "ailss_eu.s",
@@ -1826,7 +1826,17 @@
         "_AIL_API_set_sample_loop_count",
         "_AIL_API_stop_sample",
         "_AIL_API_resume_sample",
-        "_AIL_API_set_sample_user_data"
+        "_AIL_API_set_sample_user_data",
+        "_AIL_API_active_sample_count",
+        "_AIL_API_init_sample",
+        "_AIL_API_set_sample_type",
+        "_AIL_API_set_sample_pan",
+        "_AIL_API_register_SOB_callback",
+        "_AIL_API_register_EOB_callback",
+        "_AIL_API_register_EOS_callback",
+        "_AIL_API_set_sample_volume",
+        "_AIL_API_set_sample_address",
+        "_AIL_API_end_sample"
       ]
     },
     {
@@ -1925,7 +1935,7 @@
     {
       "name": "ailxmidi",
       "source": "ailxmidi.c",
-      "flags": "/4r /s /ot /bt=dos",
+      "flags": "/4r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "ailxmidi.s",
         "exhumed-eu-retail": "ailxmidi_eu.s",
@@ -1943,7 +1953,13 @@
         "_AIL_API_sequence_user_data",
         "_AIL_API_register_ICA_array",
         "_AIL_API_true_sequence_channel",
-        "_XMI_message_size"
+        "_XMI_message_size",
+        "_XMI_flush_buffer",
+        "_XMI_sysex_message",
+        "_XMI_swap",
+        "_XMI_rewind_sequence",
+        "_AIL_API_register_event_callback",
+        "_AIL_API_register_timbre_callback"
       ]
     },
     {
