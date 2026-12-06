@@ -1836,8 +1836,29 @@
         "_AIL_API_register_EOS_callback",
         "_AIL_API_set_sample_volume",
         "_AIL_API_set_sample_address",
-        "_AIL_API_end_sample"
-      ]
+        "_AIL_API_end_sample",
+        "_AIL_API_install_DIG_driver_image",
+        "_AIL_API_install_DIG_INI",
+        "_AIL_API_sample_buffer_ready",
+        "_AIL_API_allocate_sample_handle"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 23796,
+          "8": 23804,
+          "40": 23836
+        },
+        "exhumed-eu-retail": {
+          "0": 23304,
+          "8": 23312,
+          "40": 23344
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 24352,
+          "8": 24360,
+          "40": 24392
+        }
+      }
     },
     {
       "name": "vinit",
@@ -1967,8 +1988,32 @@
         "_AIL_API_controller_value",
         "_AIL_API_end_sequence",
         "_AIL_API_channel_notes",
-        "_AIL_API_install_MDI_driver_image"
-      ]
+        "_AIL_API_install_MDI_driver_image",
+        "_AIL_API_protect_timbre",
+        "_AIL_API_unprotect_timbre",
+        "_AIL_API_timbre_status",
+        "_AIL_API_start_sequence",
+        "_XMI_update_volume",
+        "_AIL_API_install_MDI_INI",
+        "_AIL_API_allocate_sequence_handle"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 24144,
+          "8": 24152,
+          "40": 24184
+        },
+        "exhumed-eu-retail": {
+          "0": 23652,
+          "8": 23660,
+          "40": 23692
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 24700,
+          "8": 24708,
+          "40": 24740
+        }
+      }
     },
     {
       "name": "util_lib",

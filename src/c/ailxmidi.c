@@ -1,4 +1,13 @@
+#include <string.h>
+#pragma intrinsic(strcpy)
+
 typedef struct _SEQUENCE SEQUENCE;
+
+typedef struct {
+    char device_name[128];
+    char driver_name[128];
+    unsigned char IO[24];
+} AIL_INI;
 
 typedef struct {
     void *drvr;
@@ -39,7 +48,9 @@ struct _SEQUENCE {
     unsigned char shadow[0xd0];
     void *event_trap;
     void *timbre_trap;
-    unsigned char pad6a[0x36c];
+    unsigned char pad6a1[0x1a8];
+    long vol_log[16];
+    unsigned char pad6a2[0x184];
     long note_chan[16];
     unsigned char pad6b[0x140];
     long user_data[8];
@@ -64,6 +75,12 @@ extern long __cdecl XMI_read_log(void *ctrl_log, long status, long num);
 extern void * __cdecl AIL_install_driver(void *driver_image, unsigned long n_bytes);
 extern MDI_DRIVER * __cdecl XMI_construct_MDI_driver(void *drvr, void *IO);
 extern void __cdecl XMI_update_volume(SEQUENCE *S);
+extern int __cdecl AIL_read_INI(AIL_INI *INI, char *filename);
+extern MDI_DRIVER * __cdecl AIL_install_MDI_driver_file(char *filename, void *IO);
+extern void __cdecl AIL_lock(void);
+extern void __cdecl AIL_unlock(void);
+extern void __cdecl XMI_send_channel_voice_message(SEQUENCE *S, long status, long d1, long d2, long flag);
+extern char AIL_error[];
 
 long __cdecl XMI_message_size(long status) {
     switch (status & 0xf0) {
@@ -301,4 +318,74 @@ MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_image(void *driver_image, unsign
         AIL_uninstall_driver(drvr);
     }
     return mdi;
+}
+
+
+long __cdecl AIL_API_protect_timbre(MDI_DRIVER *mdi, long bank, long patch) {
+    VDI_CALL VDI;
+    VDI.CX = (short)((bank << 8) | patch);
+    VDI.DX = 1;
+    return AIL_call_driver(mdi->drvr, 0x505, &VDI, 0);
+}
+
+long __cdecl AIL_API_unprotect_timbre(MDI_DRIVER *mdi, long bank, long patch) {
+    VDI_CALL VDI;
+    VDI.CX = (short)((bank << 8) | patch);
+    VDI.DX = 0;
+    return AIL_call_driver(mdi->drvr, 0x505, &VDI, 0);
+}
+
+long __cdecl AIL_API_timbre_status(MDI_DRIVER *mdi, long bank, long patch) {
+    VDI_CALL VDI;
+    VDI.CX = (short)((bank << 8) | patch);
+    return AIL_call_driver(mdi->drvr, 0x504, &VDI, 0);
+}
+
+void __cdecl AIL_API_start_sequence(SEQUENCE *S) {
+    if (S == 0 || S->status == 1) {
+        return;
+    }
+    AIL_stop_sequence(S);
+    XMI_init_sequence_state(S);
+    S->status = 4;
+    S->EVNT = (unsigned char *)S->TIMB + 8;
+}
+
+void __cdecl XMI_update_volume(SEQUENCE *S) {
+    long i;
+    for (i = 0; i < 16; i++) {
+        if (S->vol_log[i] != -1) {
+            XMI_send_channel_voice_message(S, i | 0xb0, 7, S->vol_log[i], 0);
+        }
+    }
+}
+
+MDI_DRIVER * __cdecl AIL_API_install_MDI_INI(void) {
+    AIL_INI INI;
+    if (!AIL_read_INI(&INI, "MDI.INI")) {
+        strcpy(AIL_error, "Unable to read MDI.INI file.");
+        return 0;
+    }
+    return AIL_install_MDI_driver_file(INI.driver_name, &INI.IO);
+}
+
+SEQUENCE * __cdecl AIL_API_allocate_sequence_handle(MDI_DRIVER *mdi) {
+    int i;
+    SEQUENCE *S;
+    AIL_lock();
+    for (i = 0; i < mdi->n_sequences; i++) {
+        if (mdi->sequences[i].status == 1) {
+            break;
+        }
+    }
+    if (i == mdi->n_sequences) {
+        strcpy(AIL_error, "No free sequence handles");
+        AIL_unlock();
+        return 0;
+    }
+    S = &mdi->sequences[i];
+    S->status = 2;
+    XMI_init_sequence_state(S);
+    AIL_unlock();
+    return S;
 }

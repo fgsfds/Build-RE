@@ -1,4 +1,13 @@
+#include <string.h>
+#pragma intrinsic(strcpy)
+
 typedef struct _DIG_DRIVER DIG_DRIVER;
+
+typedef struct {
+    char device_name[128];
+    char driver_name[128];
+    unsigned char IO[24];
+} AIL_INI;
 
 typedef struct {
     DIG_DRIVER *driver;
@@ -35,6 +44,14 @@ struct _DIG_DRIVER {
 extern void __cdecl AIL_uninstall_driver(void *drvr);
 extern int __cdecl AIL_call_driver(void *drvr, int fn, void *in, void *out);
 extern void __cdecl SS_build_amplitude_tables(SAMPLE *S);
+extern void * __cdecl AIL_install_driver(void *driver_image, unsigned long n_bytes);
+extern DIG_DRIVER * __cdecl SS_construct_DIG_driver(void *drvr, void *IO);
+extern int __cdecl AIL_read_INI(AIL_INI *INI, char *filename);
+extern DIG_DRIVER * __cdecl AIL_install_DIG_driver_file(char *filename, void *IO);
+extern void __cdecl AIL_lock(void);
+extern void __cdecl AIL_unlock(void);
+extern void __cdecl AIL_init_sample(SAMPLE *S);
+extern char AIL_error[];
 
 extern int AIL_preference[];
 
@@ -275,4 +292,69 @@ void __cdecl AIL_API_end_sample(SAMPLE *S) {
     if (S->EOS != 0) {
         ((void (__cdecl *)(SAMPLE *))S->EOS)(S);
     }
+}
+
+
+DIG_DRIVER * __cdecl AIL_API_install_DIG_driver_image(void *driver_image, unsigned long n_bytes, void *IO) {
+    void *drvr;
+    DIG_DRIVER *dig;
+    drvr = AIL_install_driver(driver_image, n_bytes);
+    if (drvr == 0) {
+        return 0;
+    }
+    dig = SS_construct_DIG_driver(drvr, IO);
+    if (dig == 0) {
+        AIL_uninstall_driver(drvr);
+    }
+    return dig;
+}
+
+DIG_DRIVER * __cdecl AIL_API_install_DIG_INI(void) {
+    AIL_INI INI;
+    if (!AIL_read_INI(&INI, "DIG.INI")) {
+        strcpy(AIL_error, "Unable to read DIG.INI file.");
+        return 0;
+    }
+    return AIL_install_DIG_driver_file(INI.driver_name, &INI.IO);
+}
+
+long __cdecl AIL_API_sample_buffer_ready(SAMPLE *S) {
+    if (S == 0) {
+        return -1;
+    }
+    switch (S->loop_count) {
+        case -2:
+            S->done[1] = 0;
+            S->loop_count = -1;
+            return 0;
+        case -1:
+            S->loop_count = S->current_buffer;
+            return 1;
+        default:
+            if (S->loop_count == S->current_buffer) {
+                return -1;
+            }
+            S->loop_count = S->current_buffer;
+            return S->current_buffer ^ 1;
+    }
+}
+
+SAMPLE * __cdecl AIL_API_allocate_sample_handle(DIG_DRIVER *dig) {
+    int i;
+    SAMPLE *S;
+    AIL_lock();
+    for (i = 0; i < dig->n_samples; i++) {
+        if (dig->samples[i].status == 1) {
+            break;
+        }
+    }
+    if (i == dig->n_samples) {
+        strcpy(AIL_error, "No free sample handles");
+        AIL_unlock();
+        return 0;
+    }
+    S = &dig->samples[i];
+    AIL_init_sample(S);
+    AIL_unlock();
+    return S;
 }
