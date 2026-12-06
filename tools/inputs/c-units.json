@@ -871,7 +871,8 @@
           "CONFIG_SetDefaults_",
           "GetTime_",
           "SetupInput_",
-          "LoadConfig_"
+          "LoadConfig_",
+          "SetupGameButtons_"
         ],
         "exhumed-eu-retail": [
           "ShutDown_",
@@ -882,7 +883,8 @@
           "CONFIG_SetDefaults_",
           "GetTime_",
           "SetupInput_",
-          "LoadConfig_"
+          "LoadConfig_",
+          "SetupGameButtons_"
         ],
         "powerslave-1996-09-24-modified": [
           "ShutDown_",

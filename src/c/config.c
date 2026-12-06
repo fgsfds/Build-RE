@@ -3,7 +3,7 @@ extern int _stricmp(const char *s1, const char *s2);
 extern void CONTROL_MapButton(int func, int btn, int clicked);
 extern void CONTROL_ClearAssignments(void);
 extern void CONTROL_Startup(unsigned char type, int (*gettime)(void), int tics);
-extern void SetupGameButtons(void);
+extern void CONTROL_DefineFlag(int flag, int val);
 extern void CONFIG_GetSetupFilename(void);
 extern void CONFIG_ReadSetup(void);
 extern void CONFIG_SetDefaultKeys(void);
@@ -28,6 +28,48 @@ extern char Joy_yb;
 
 void ShutDown(void) {
     KB_Shutdown();
+}
+
+void SetupGameButtons(void) {
+    CONTROL_DefineFlag(0, 0);
+    CONTROL_DefineFlag(1, 0);
+    CONTROL_DefineFlag(2, 0);
+    CONTROL_DefineFlag(3, 0);
+    CONTROL_DefineFlag(4, 0);
+    CONTROL_DefineFlag(5, 0);
+    CONTROL_DefineFlag(6, 0);
+    CONTROL_DefineFlag(8, 0);
+    CONTROL_DefineFlag(9, 0);
+    CONTROL_DefineFlag(10, 0);
+    CONTROL_DefineFlag(11, 0);
+    CONTROL_DefineFlag(15, 0);
+    CONTROL_DefineFlag(16, 0);
+    CONTROL_DefineFlag(12, 0);
+    CONTROL_DefineFlag(13, 0);
+    CONTROL_DefineFlag(14, 0);
+    CONTROL_DefineFlag(7, 0);
+    CONTROL_DefineFlag(17, 0);
+    CONTROL_DefineFlag(18, 0);
+    CONTROL_DefineFlag(19, 0);
+    CONTROL_DefineFlag(20, 0);
+    CONTROL_DefineFlag(21, 0);
+    CONTROL_DefineFlag(22, 0);
+    CONTROL_DefineFlag(23, 0);
+    CONTROL_DefineFlag(24, 0);
+    CONTROL_DefineFlag(26, 0);
+    CONTROL_DefineFlag(27, 0);
+    CONTROL_DefineFlag(30, 0);
+    CONTROL_DefineFlag(31, 0);
+    CONTROL_DefineFlag(32, 0);
+    CONTROL_DefineFlag(33, 0);
+    CONTROL_DefineFlag(28, 0);
+    CONTROL_DefineFlag(29, 0);
+    CONTROL_DefineFlag(35, 0);
+    CONTROL_DefineFlag(36, 0);
+    CONTROL_DefineFlag(25, 0);
+    CONTROL_DefineFlag(34, 0);
+    CONTROL_DefineFlag(37, 0);
+    CONTROL_DefineFlag(38, 0);
 }
 
 int CONFIG_FunctionNameToNum(const char *func) {
