@@ -39,7 +39,7 @@ void BuildBlood(int x, int y, int z, short nSect) {
 void DestroyFish(short nFish) {
     short nSprite = FishList[nFish].nSprite;
     DoSubRunRec(sprite[nSprite].owner);
-    FreeRun((short)(sprite[nSprite].extra - 1));
+    FreeRun((short)(sprite[nSprite].lotag - 1));
     SubRunRec(FishList[nFish].f14);
     mydeletesprite(nSprite);
 }

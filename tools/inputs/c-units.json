@@ -975,7 +975,8 @@
         "deletesprite_",
         "lastwall_",
         "addclipline_",
-        "krand_"
+        "krand_",
+        "stereoinit_"
       ]
     },
     {
@@ -1166,10 +1167,22 @@
         "exhumed-eu-retail": "fish_eu.s",
         "powerslave-1996-09-24-modified": "fish_early.s"
       },
-      "functions": [
-        "InitFishes_",
-        "BuildBlood_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "InitFishes_",
+          "DestroyFish_",
+          "BuildBlood_"
+        ],
+        "exhumed-eu-retail": [
+          "InitFishes_",
+          "DestroyFish_",
+          "BuildBlood_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitFishes_",
+          "BuildBlood_"
+        ]
+      }
     },
     {
       "name": "lion",

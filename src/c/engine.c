@@ -4,6 +4,9 @@ extern int insertspritesect(int sectnum);
 extern int insertspritestat(int statnum);
 extern int deletespritesect(int spritenum);
 extern int deletespritestat(int spritenum);
+extern void setverts(int a1, int a2, int a3, int a4, int a5, int a6);
+extern int outp(unsigned port, int val);
+extern int inp(unsigned port);
 
 extern long numframes;
 extern long totalclock;
@@ -62,4 +65,16 @@ void addclipline(long dax1, long day1, long dax2, long day2, short daoval) {
 unsigned long krand(void) {
     randomseed = (randomseed * 21 + 1) & 0xffff;
     return randomseed;
+}
+
+void stereoinit(void) {
+    setverts(0x1fe, 0x1e7, 0, 0x1df, 0xc, 0x1df);
+    outp(0x3d4, 0x38);
+    outp(0x3d5, 0x48);
+    outp(0x3d4, 0x39);
+    outp(0x3d5, 0xa5);
+    outp(0x3d4, 0x31);
+    outp(0x3d5, inp(0x3d5) | 9);
+    outp(0x3d4, 9);
+    outp(0x3d5, inp(0x3d5) & 0xfe);
 }
