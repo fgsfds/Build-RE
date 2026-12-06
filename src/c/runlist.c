@@ -25,6 +25,10 @@ extern RunChannel channel[];
 extern PlayerRun PlayerList[];
 extern int totalmoves;
 extern void (*funclist[])(int, int, int);
+extern int nRadialDamage;
+extern int nDamageRadius;
+extern int nRadialOwner;
+extern void ExplodeSignalRun(void);
 
 int GrabRun(void) {
     if (RunCount <= 0 || RunCount > 25600) {
@@ -323,4 +327,21 @@ int AllocChannel(short a) {
 void ExecObjects(void) {
     ProcessChannels();
     SignalRun(RunChain, 0x20000);
+}
+
+void RadialDamageEnemy(short nSprite, short nDamage, short nRadius) {
+    if (!nRadius) {
+        return;
+    }
+    (*(short *)(funclist + 39))++;
+    if (nRadialSpr != -1) {
+        return;
+    }
+    nRadialDamage = nDamage * 4;
+    nDamageRadius = nRadius;
+    nRadialSpr = nSprite;
+    nRadialOwner = sprite[nSprite].owner;
+    ExplodeSignalRun();
+    nRadialSpr = -1;
+    (*(short *)(funclist + 39))--;
 }

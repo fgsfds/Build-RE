@@ -394,9 +394,19 @@
         "exhumed-eu-retail": "runlist_eu.s",
         "powerslave-1996-09-24-modified": "runlist_early.s"
       },
-      "functions": [
-        "FindChannel_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "FindChannel_",
+          "RadialDamageEnemy_"
+        ],
+        "exhumed-eu-retail": [
+          "FindChannel_",
+          "RadialDamageEnemy_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "FindChannel_"
+        ]
+      }
     },
     {
       "name": "sequence",
