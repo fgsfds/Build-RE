@@ -12,7 +12,7 @@ extern int WeightBlue[];
 void RGB_FindEGAColors(void) {
     int i;
     for (i = 0; i < 16; i++) {
-        RGB_Lookup[262144 + i] = RGB_Lookup[((egargb[i * 3] >> 2) << 12) + ((egargb[i * 3 + 1] >> 2) << 6) + (egargb[i * 3 + 2] >> 2)];
+        RGB_Lookup[262144 + i] = RGB_Lookup[((egargb[i * 3 + 1] >> 2) << 6) + ((egargb[i * 3] >> 2) << 12) + (egargb[i * 3 + 2] >> 2)];
     }
 }
 
@@ -37,7 +37,7 @@ unsigned char RGB_FindBestColor(short r, short g, short b, unsigned char *palett
         RGB_MakeWeightTable();
     }
 
-    bestdist = WeightRed[r] + WeightGreen[g] + WeightBlue[b];
+    bestdist = WeightGreen[g] + WeightRed[r] + WeightBlue[b];
     best = 0;
     p = palette;
     for (i = 0; i <= 255; i++, p += 3) {
@@ -63,10 +63,20 @@ void RGB_GetPalette(unsigned char *pal) {
 
 unsigned char RGB_GetBestColor(short r, short g, short b) {
     unsigned char pal[768];
-    int i;
-    outp(0x3c7, 0);
-    for (i = 0; i < 768; i++) {
-        pal[i] = (unsigned char)(inp(0x3c9) << 2);
-    }
+    RGB_GetPalette(pal);
     return RGB_FindBestColor(r, g, b, pal);
+}
+
+void RGB_MakeColorTable(void) {
+    unsigned char pal[768];
+    int r, g, b;
+    RGB_GetPalette(pal);
+    for (r = 0; r < 64; r++) {
+        for (g = 0; g < 64; g++) {
+            for (b = 0; b < 64; b++) {
+                RGB_Lookup[(r << 12) + (g << 6) + b] = RGB_FindBestColor((short)(r << 2), (short)(g << 2), (short)(b << 2), pal);
+            }
+        }
+    }
+    RGB_FindEGAColors();
 }
