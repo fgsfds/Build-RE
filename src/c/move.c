@@ -10,8 +10,18 @@ extern int localclock;
 extern int movefifoend;
 extern int movefifopos;
 extern short tilesizy[];
-extern unsigned short SectFlag[];
+extern short SectFlag[];
 extern short nPushBlocks;
+extern short nCurChunkNum;
+extern short nChunkSprite[];
+extern short nBodyGunSprite[];
+extern short nBodySprite[];
+extern short nCurBodyNum;
+extern short nCurBodyGunNum;
+extern short nBodyTotal;
+extern short nChunkTotal;
+
+extern void *memset(void *dst, int c, unsigned int n);
 
 extern void UndoFlashes(void);
 extern void DoLights(void);
@@ -206,4 +216,15 @@ int GrabPushBlock(void) {
         return -1;
     }
     return nPushBlocks++;
+}
+
+void InitChunks(void) {
+    nCurChunkNum = 0;
+    memset(nChunkSprite, 0xff, 0x96);
+    memset(nBodyGunSprite, 0xff, 0x64);
+    memset(nBodySprite, 0xff, 0x64);
+    nCurBodyNum = 0;
+    nCurBodyGunNum = 0;
+    nBodyTotal = 0;
+    nChunkTotal = 0;
 }

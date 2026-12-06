@@ -41,7 +41,7 @@ void InitObjects(void) {
     nTrailPoints = 0;
     nMoveSects = 0;
 
-    memset(sTrail, -1, 160);
+    memset(sTrail, 0xff, 160);
 
     nEnergyBlocks = 0;
     nDronePitch = 0;

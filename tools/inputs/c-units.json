@@ -544,6 +544,7 @@
       "functions": [
         "ResetMoveFifo_",
         "MoveCreature_",
+        "InitChunks_",
         "InitPushBlocks_"
       ]
     },
@@ -587,6 +588,7 @@
       },
       "functions": {
         "powerslave-us-retail": [
+          "InitObjects_",
           "InitElev_",
           "InitWallFace_",
           "DropPoint_",
@@ -598,6 +600,7 @@
           "ExplodeScreen_"
         ],
         "exhumed-eu-retail": [
+          "InitObjects_",
           "InitElev_",
           "InitWallFace_",
           "DropPoint_",
