@@ -1331,7 +1331,8 @@
         "CONTROL_ClearButton_",
         "CONTROL_GetGameInput_",
         "CONTROL_WaitRelease_",
-        "CONTROL_FlagActive_"
+        "CONTROL_FlagActive_",
+        "CONTROL_KeyboardFunctionPressed_"
       ]
     },
     {

@@ -72,8 +72,8 @@ int CONTROL_KeyboardFunctionPressed(int whichfunction) {
     int pressed = 0;
     CONTROL_CheckRange(whichfunction);
     if (CONTROL_Flags[whichfunction] & 2) {
-        pressed = (KB_KeyDown[CONTROL_KeyMapping[whichfunction][0]] != 0) |
-                  (KB_KeyDown[CONTROL_KeyMapping[whichfunction][1]] != 0);
+        pressed = (KB_KeyDown[CONTROL_KeyMapping[whichfunction][0]] != 0);
+        pressed |= (KB_KeyDown[CONTROL_KeyMapping[whichfunction][1]] != 0);
     }
     return pressed;
 }
