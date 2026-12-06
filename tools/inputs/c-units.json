@@ -248,16 +248,40 @@
         "exhumed-eu-retail": "items.s",
         "powerslave-1996-09-24-modified": "items_early.s"
       },
-      "functions": [
-        "DestroyItemAnim_",
-        "ItemFlash_",
-        "FillItems_",
-        "UseMask_",
-        "UseTorch_",
-        "UseHeart_",
-        "UseScarab_",
-        "InitItems_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "DestroyItemAnim_",
+          "ItemFlash_",
+          "FillItems_",
+          "UseMask_",
+          "UseTorch_",
+          "UseHeart_",
+          "UseScarab_",
+          "DropMagic_",
+          "InitItems_"
+        ],
+        "exhumed-eu-retail": [
+          "DestroyItemAnim_",
+          "ItemFlash_",
+          "FillItems_",
+          "UseMask_",
+          "UseTorch_",
+          "UseHeart_",
+          "UseScarab_",
+          "DropMagic_",
+          "InitItems_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "DestroyItemAnim_",
+          "ItemFlash_",
+          "FillItems_",
+          "UseMask_",
+          "UseTorch_",
+          "UseHeart_",
+          "UseScarab_",
+          "InitItems_"
+        ]
+      }
     },
     {
       "name": "anims",

@@ -261,7 +261,7 @@ int GrabItem(short nPlayer, short nItem) {
 }
 
 void DropMagic(short nSprite) {
-    int nAnim;
+    short nAnim;
     short nAnimSprite;
 
     if (lFinaleStart) {

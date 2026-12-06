@@ -1,10 +1,16 @@
+#include "build95.h"
+
 extern void *memset(void *dst, int c, unsigned int n);
+extern int BuildAnim(int a, int b, int c, int x, int y, int z, int sect, int rep, int d);
+extern short GetAnimSprite(int nAnim);
 
 extern int nBulletCount;
 extern short BulletFree[500];
 extern int nBulletsFree;
 extern short nBulletEnemy[500];
 extern short sintable[];
+extern short tilesizy[];
+extern short nFlameHeight;
 
 void InitBullets(void) {
     short i;
@@ -30,4 +36,21 @@ void SetBulletEnemy(short nBullet, short nEnemy) {
     if (nBullet >= 0) {
         nBulletEnemy[nBullet] = nEnemy;
     }
+}
+
+void IgniteSprite(short nSprite) {
+    short nFlame;
+    short yrep;
+    short nAnim;
+
+    sprite[nSprite].hitag += 2;
+    nAnim = (short)BuildAnim(-1, 38, 0, sprite[nSprite].x, sprite[nSprite].y, sprite[nSprite].z, sprite[nSprite].sectnum, 40, 276);
+    nFlame = GetAnimSprite(nAnim);
+    sprite[nFlame].hitag = nSprite;
+    changespritestat(nFlame, 404);
+    yrep = (short)((tilesizy[sprite[nFlame].picnum] << 5) / nFlameHeight);
+    if (yrep < 1) {
+        yrep = 1;
+    }
+    sprite[nFlame].yrepeat = (unsigned char)yrep;
 }
