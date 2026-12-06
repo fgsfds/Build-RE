@@ -2,8 +2,8 @@
 
 typedef struct memblock_s {
     int pad0;
+    short zone;
     short tag;
-    short pad6;
     int size;
     void **user;
     struct memblock_s *next;
@@ -17,14 +17,43 @@ typedef struct {
 } memzone_t;
 
 extern void *memset(void *dst, int c, unsigned int n);
-extern void *Z_GetZonePtr(int zone);
-extern void Z_SetZonePtr(int zone, void *ptr);
-extern int Z_GetFreeZone(void);
 extern void *Z_AllocateZone(int zone, long size);
 extern void Z_FreeZone(int zone);
+extern void Z_Free(void *ptr);
+extern void Error(const char *fmt, ...);
 extern void _nfree(void *ptr);
 
+extern memzone_t *MemoryZone[8];
 extern int MemInfo[];
+
+void *Z_GetZonePtr(int zone) {
+    if (zone < 0 || zone >= 8) {
+        Error("Z_GetZonePtr: invalid zone");
+    }
+    return MemoryZone[zone];
+}
+
+void Z_SetZonePtr(int zone, void *ptr) {
+    if (zone < 0 || zone >= 8) {
+        Error("Z_SetZonePtr: invalid zone");
+    }
+    MemoryZone[zone] = (memzone_t *)ptr;
+}
+
+int Z_GetFreeZone(void) {
+    int freezone = -1;
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (Z_GetZonePtr(i) == 0) {
+            freezone = i;
+            break;
+        }
+    }
+    if (freezone == -1) {
+        Error("Z_GetFreeZone: no free zones");
+    }
+    return freezone;
+}
 
 int Z_Init(long size) {
     int zone = Z_GetFreeZone();
@@ -54,8 +83,8 @@ void Z_ShutDown(void) {
 
 void Z_ClearZone(int tag, memzone_t *zone) {
     memblock_t *block = (memblock_t *)(zone + 1);
-    zone->blocklist.pad6 = 1;
-    zone->blocklist.tag = (short)tag;
+    zone->blocklist.tag = 1;
+    zone->blocklist.zone = (short)tag;
     zone->blocklist.next = block;
     zone->blocklist.prev = block;
     zone->blocklist.user = (void **)zone;
@@ -63,8 +92,34 @@ void Z_ClearZone(int tag, memzone_t *zone) {
     block->user = 0;
     block->next = &zone->blocklist;
     block->prev = &zone->blocklist;
-    block->tag = (short)tag;
+    block->zone = (short)tag;
     block->size = zone->size - sizeof(memzone_t);
+}
+
+void Z_FreeTags(int zone, int lowtag, int hightag) {
+    memzone_t *z = (memzone_t *)Z_GetZonePtr(zone);
+    memblock_t *block;
+    memblock_t *next;
+    if (z == 0) {
+        return;
+    }
+    for (block = z->blocklist.next; block != &z->blocklist; block = next) {
+        next = block->next;
+        if (!block->user) {
+            continue;
+        }
+        if (block->tag >= lowtag && block->tag <= hightag) {
+            Z_Free((unsigned char *)block + sizeof(memblock_t));
+        }
+    }
+}
+
+int Z_ZoneSize(int zone) {
+    memzone_t *z = (memzone_t *)Z_GetZonePtr(zone);
+    if (z == 0) {
+        Error("Z_ZoneSize: invalid zone %d", zone);
+    }
+    return z->size;
 }
 
 int Z_AvailHeap(void) {

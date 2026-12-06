@@ -1302,8 +1302,33 @@
         "Z_Init_",
         "Z_ShutDownZone_",
         "Z_ShutDown_",
-        "Z_AvailHeap_"
-      ]
+        "Z_AvailHeap_",
+        "Z_GetZonePtr_",
+        "Z_SetZonePtr_",
+        "Z_GetFreeZone_",
+        "Z_FreeTags_",
+        "Z_ZoneSize_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 15408,
+          "28": 15444,
+          "56": 15532,
+          "88": 16040
+        },
+        "exhumed-eu-retail": {
+          "0": 14916,
+          "28": 14952,
+          "56": 15040,
+          "88": 15548
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 15964,
+          "28": 16000,
+          "56": 16088,
+          "88": 16596
+        }
+      }
     },
     {
       "name": "wad",
@@ -1599,7 +1624,10 @@
         "KB_TurnKeypadOn_",
         "KB_TurnKeypadOff_",
         "KB_KeypadActive_",
-        "KB_FlushKeyboardQueue_"
+        "KB_FlushKeyboardQueue_",
+        "KB_Addch_",
+        "KB_ClearKeysDown_",
+        "KB_ScanCodeToString_"
       ]
     },
     {

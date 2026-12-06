@@ -1,11 +1,11 @@
 extern void *memset(void *dst, int c, unsigned int n);
 extern int stricmp(const char *s1, const char *s2);
 
-extern int Keyhead;
-extern int Keytail;
+extern volatile int Keyhead;
+extern volatile int Keytail;
 extern unsigned char KeyboardQueue[256];
 extern int KeyPadActive;
-extern unsigned char KB_LastScan;
+extern volatile unsigned char KB_LastScan;
 extern unsigned char KB_KeyDown[128];
 extern char *ScanStrings[0x6a];
 
@@ -54,7 +54,7 @@ void KB_ClearKeysDown(void) {
 }
 
 char *KB_ScanCodeToString(unsigned char scancode) {
-    if (scancode >= 0x6a) {
+    if ((int)scancode >= 0x6a) {
         scancode = 0;
     }
     return ScanStrings[scancode];
