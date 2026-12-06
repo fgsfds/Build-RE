@@ -1846,6 +1846,16 @@
         "GetRandomNumberIndex_",
         "GameRandom_"
       ]
+    },
+    {
+      "name": "rgb",
+      "source": "rgb.c",
+      "span": "rgb.s",
+      "flags": "/5r /s /otexan /bt=dos",
+      "functions": [
+        "RGB_MakeWeightTable_",
+        "RGB_GetPalette_"
+      ]
     }
   ]
 }
