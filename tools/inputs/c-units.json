@@ -1003,7 +1003,9 @@
         "lastwall_",
         "addclipline_",
         "krand_",
-        "stereoinit_"
+        "stereoinit_",
+        "changespritesect_",
+        "changespritestat_"
       ]
     },
     {
