@@ -311,6 +311,7 @@ _WATCOM_ALIGN_NOPS = (
     b"\x8d\x92\x00\x00\x00\x00",  # lea edx, [edx+0] (disp32)
     b"\x8d\xb6\x00\x00\x00\x00",  # lea esi, [esi+0] (disp32)
     b"\x8d\x44\x20\x00",          # lea eax, [eax+0] (SIB)
+    b"\x8d\x54\x22\x00",          # lea edx, [edx+0] (SIB)
     b"\x8d\x40\x00",              # lea eax, [eax+0]
     b"\x8d\x52\x00",              # lea edx, [edx+0]
     b"\x8d\x76\x00",              # lea esi, [esi+0]
