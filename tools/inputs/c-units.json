@@ -1289,23 +1289,31 @@
         "SoftwareError_",
         "SafeOpenWrite_",
         "SafeOpenRead_",
-        "OpenSoftwareError_"
+        "OpenSoftwareError_",
+        "SafeRead_",
+        "SafeWrite_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
           "0": 18900,
           "32": 18944,
-          "64": 19288
+          "64": 19084,
+          "104": 19148,
+          "140": 19288
         },
         "exhumed-eu-retail": {
           "0": 18408,
           "32": 18452,
-          "64": 18796
+          "64": 18592,
+          "104": 18656,
+          "140": 18796
         },
         "powerslave-1996-09-24-modified": {
           "0": 19456,
           "32": 19500,
-          "64": 19844
+          "64": 19640,
+          "104": 19704,
+          "140": 19844
         }
       }
     },
@@ -1918,8 +1926,24 @@
         "IntelShort_",
         "MotoLong_",
         "IntelLong_",
-        "TextMode_"
-      ]
+        "TextMode_",
+        "SafeMalloc_",
+        "SafeFree_"
+      ],
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 17348,
+          "36": 17384
+        },
+        "exhumed-eu-retail": {
+          "0": 16856,
+          "36": 16892
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 17904,
+          "36": 17940
+        }
+      }
     },
     {
       "name": "mact_random",

@@ -6,6 +6,8 @@ extern int _access(const char *path, int mode);
 extern long filelength(int fd);
 extern int SafeOpen(const char *filename, int mode, int permission);
 extern int SafeOpenAppend(const char *filename, int filetype);
+extern int read(int handle, void *buffer, unsigned len);
+extern int write(int handle, void *buffer, unsigned len);
 extern void *SafeMalloc(long size);
 extern void SafeRead(int handle, void *buffer, long count);
 extern void SafeWrite(int handle, void *buffer, long count);
@@ -16,6 +18,7 @@ extern int _toupper(int c);
 
 extern int SoftwareErrorHandle;
 extern int SoftwareErrorStarted;
+extern char *FileNames[];
 
 int SafeFileExists(const char *filename) {
     return _access(filename, 0) == 0;
@@ -66,6 +69,32 @@ void SaveFile(const char *filename, void *ptr, long count) {
     handle = SafeOpenWrite(filename, 0);
     SafeWrite(handle, ptr, count);
     SafeClose(handle);
+}
+
+void SafeRead(int handle, void *buffer, long count) {
+    unsigned iocount;
+    int r;
+    while (count) {
+        iocount = count > 0x7fff ? 0x7fff : count;
+        r = read(handle, buffer, iocount);
+        if (r != iocount) {
+            Error("File read failure %ld of %ld on file %s", r, iocount, FileNames[handle]);
+        }
+        buffer = (void *)((unsigned char *)buffer + iocount);
+        count -= iocount;
+    }
+}
+
+void SafeWrite(int handle, void *buffer, long count) {
+    unsigned iocount;
+    while (count) {
+        iocount = count > 0x7fff ? 0x7fff : count;
+        if (write(handle, buffer, iocount) != iocount) {
+            Error("File write failure %ld on file %s", count, FileNames[handle]);
+        }
+        buffer = (void *)((unsigned char *)buffer + iocount);
+        count -= iocount;
+    }
 }
 
 void DefaultExtension(char *path, const char *extension) {

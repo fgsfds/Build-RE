@@ -4,6 +4,9 @@
 
 extern int ParseHex(char *hex);
 extern int atol(const char *str);
+extern void Error(const char *fmt, ...);
+extern void *_nmalloc(unsigned int size);
+extern void _nfree(void *ptr);
 
 extern char *Base;
 extern int Width;
@@ -116,4 +119,20 @@ void HeapSort(char *base, int nel, int width, int (*comp)(char *, char *), void 
         i -= Width;
         newsift_down(i, i);
     }
+}
+
+void *SafeMalloc(long size) {
+    void *ptr;
+    ptr = _nmalloc(size);
+    if (!ptr) {
+        Error("SafeMalloc failure for %lu bytes", size);
+    }
+    return ptr;
+}
+
+void SafeFree(void *ptr) {
+    if (ptr == 0) {
+        Error("SafeFree : Tried to free a freed pointer\n");
+    }
+    _nfree(ptr);
 }
