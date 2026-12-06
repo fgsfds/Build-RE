@@ -4,15 +4,15 @@
 #pragma pack(1)
 
 typedef struct {
-    long wallptr, wallnum;
+    short wallptr, wallnum;
+    short ceilingpicnum, floorpicnum;
+    short ceilingheinum, floorheinum;
     long ceilingz, floorz;
-    short ceilingstat, floorstat;
-    short ceilingpicnum, ceilingheinum;
-    signed char ceilingshade;
-    unsigned char ceilingpal, ceilingxpanning, ceilingypanning;
-    short floorpicnum, floorheinum;
-    signed char floorshade;
-    unsigned char floorpal, floorxpanning, floorypanning;
+    signed char ceilingshade, floorshade;
+    unsigned char ceilingxpanning, floorxpanning;
+    unsigned char ceilingypanning, floorypanning;
+    unsigned char ceilingstat, floorstat;
+    unsigned char ceilingpal, floorpal;
     unsigned char visibility;
     short lotag, hitag, extra;
 } sectortype; /* 37 bytes */
@@ -58,7 +58,7 @@ extern short SeqOffsets[];
 extern short SeqSize[];
 extern short NewRun;
 
-extern short RandomSize(short n);
+extern int RandomSize(short n);
 extern unsigned short RandomWord(void);
 extern int insertsprite(short sectnum, short statnum);
 extern void mydeletesprite(short nSprite);

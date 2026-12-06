@@ -103,3 +103,19 @@ void CONTROL_Shutdown(void) {
         CONTROL_Started = 0;
     }
 }
+
+void CONTROL_SetFlag(int which, int active) {
+    CONTROL_CheckRange(which);
+    if (!((controlflags *)&CONTROL_Flags[which])->toggle) {
+        ((controlflags *)&CONTROL_Flags[which])->used = (unsigned char)active;
+    } else {
+        if (active) {
+            if (!((controlflags *)&CONTROL_Flags[which])->buttonheldstate) {
+                ((controlflags *)&CONTROL_Flags[which])->used = !((controlflags *)&CONTROL_Flags[which])->used;
+                ((controlflags *)&CONTROL_Flags[which])->buttonheldstate = 1;
+            }
+        } else {
+            ((controlflags *)&CONTROL_Flags[which])->buttonheldstate = 0;
+        }
+    }
+}
