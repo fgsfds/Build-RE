@@ -1700,10 +1700,7 @@
           "210": 25414,
           "220": 25424
         }
-      },
-      "functions": [
-        "hmiVCHATInit_"
-      ]
+      }
     },
     {
       "name": "ailxmidi",
@@ -1744,6 +1741,19 @@
         "IntelShort_",
         "MotoLong_",
         "IntelLong_"
+      ]
+    },
+    {
+      "name": "mact_random",
+      "source": "mactrand.c",
+      "flags": "/4r /s /ox /bt=dos",
+      "span": "mact_random.s",
+      "functions": [
+        "GetRandomNumberSeed_",
+        "InitializeRandomNumberGenerator_",
+        "SetRandomNumberIndex_",
+        "GetRandomNumberIndex_",
+        "GameRandom_"
       ]
     }
   ]

@@ -44,16 +44,50 @@ extern int nLocalPlayer;
 extern short nCounterBullet;
 
 extern void *memset(void *dst, int c, unsigned int n);
-extern void SetNewWeapon(int nPlayer, short nWeapon);
+extern void SetNewWeapon(short nPlayer, int nWeapon);
 extern void SetCounterImmediate(short nVal);
+extern void SetPlayerMummified(short nPlayer, int bMummified);
 extern void SubRunRec(int nRun);
 extern void DoSubRunRec(int nRun);
 extern void FreeRun(int nRun);
 extern void mydeletesprite(int nSprite);
+extern short nPlayerOldWeapon[];
 
 void InitWeapons(void) {
     memset(nPlayerGrenade, 0, 16);
     memset(nGrenadePlayer, 0, 100);
+}
+
+void SetNewWeapon(short nPlayer, int nWeapon) {
+    if (nWeapon == 7) {
+        PlayerList[nPlayer].nLastWeapon = PlayerList[nPlayer].nCurrentWeapon;
+        PlayerList[nPlayer].bIsFiring = 0;
+        PlayerList[nPlayer].field_3a = 5;
+        SetPlayerMummified(nPlayer, 1);
+        PlayerList[nPlayer].nWeaponFrame = 0;
+    } else {
+        if (nWeapon < 0) {
+            nPlayerOldWeapon[nPlayer] = PlayerList[nPlayer].nCurrentWeapon;
+        } else if (nWeapon == 4) {
+            if (PlayerList[nPlayer].nAmmo[4] <= 0) {
+                return;
+            }
+        }
+        if (PlayerList[nPlayer].nCurrentWeapon == 7) {
+            PlayerList[nPlayer].nCurrentWeapon = (short)nWeapon;
+            PlayerList[nPlayer].nWeaponFrame = 0;
+        } else if (PlayerList[nPlayer].bIsFiring != 0 || nWeapon == PlayerList[nPlayer].nCurrentWeapon) {
+            return;
+        }
+    }
+    PlayerList[nPlayer].nWeaponState = (short)nWeapon;
+    if (nPlayer == nLocalPlayer) {
+        if (nWeapon < 0 || nWeapon > 6) {
+            SetCounterImmediate(0);
+        } else {
+            SetCounterImmediate(PlayerList[nPlayer].nAmmo[nWeapon]);
+        }
+    }
 }
 
 void SetNewWeaponImmediate(short nPlayer, short nWeapon) {

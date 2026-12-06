@@ -1,6 +1,8 @@
 #include <stdarg.h>
 #include "build95.h"
 
+extern void *memset(void *dst, int c, unsigned int n);
+
 typedef struct {
     short s1;
     short s2;
@@ -59,6 +61,53 @@ extern short textpages;
 extern int vsprintf(char *buf, const char *fmt, va_list ap);
 extern void SetItemSeq(void);
 extern void SetItemSeq2(int nSeqOffset);
+extern short GetSeqPicnum(int nSeq, int nFrame, int nDir);
+extern void SetCounter(short nVal);
+extern void SetHealthFrame(short nFrame);
+extern void SetMagicFrame(void);
+extern short nHealthFrames;
+extern short nMagicFrames;
+extern short nHealthFrame;
+extern short nMagicFrame;
+extern short tilesizy[];
+extern short statusx;
+extern short statusy;
+
+void InitStatus(void) {
+    int i;
+    short pic;
+
+    nStatusSeqOffset = SeqOffsets[26];
+    nHealthFrames = SeqSize[nStatusSeqOffset + 1];
+    pic = GetSeqPicnum(26, 1, 0);
+    nMagicFrames = SeqSize[nStatusSeqOffset + 129];
+    nHealthFrame = 0;
+    nMagicFrame = 0;
+    nHealthLevel = 0;
+    nMagicLevel = 0;
+    nMeterRange = tilesizy[pic];
+    magicperline = 1000 / nMeterRange;
+    healthperline = 800 / nMeterRange;
+    nAirFrames = SeqSize[nStatusSeqOffset + 133];
+    airperline = 100 / nAirFrames;
+    nCounter = 0;
+    nCounterDest = 0;
+    memset(nDigit, 0, 6);
+    SetCounter(0);
+    SetHealthFrame(0);
+    SetMagicFrame();
+    for (i = 0; i < 50; i++) {
+        StatusAnimsFree[i] = (unsigned char)i;
+    }
+    nLastAnim = -1;
+    nFirstAnim = -1;
+    nItemSeq = -1;
+    nAnimsFree = (short)i;
+    statusx = (short)(nScreenWidth - 320);
+    statusy = (short)(nScreenHeight - 200);
+    textpages = 0;
+    message_timer = 0;
+}
 
 int BuildStatusAnim(int val, int nFlags) {
     unsigned char nStatusAnim;
