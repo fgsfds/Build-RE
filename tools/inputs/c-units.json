@@ -715,7 +715,8 @@
           "DoEndTitle_",
           "KeyFn1_",
           "DoGameOverScene_",
-          "EraseScreen_"
+          "EraseScreen_",
+          "FinishLevel_"
         ],
         "exhumed-eu-retail": [
           "DebugOut_",
@@ -727,7 +728,8 @@
           "DoEndTitle_",
           "KeyFn1_",
           "DoGameOverScene_",
-          "EraseScreen_"
+          "EraseScreen_",
+          "FinishLevel_"
         ],
         "powerslave-1996-09-24-modified": [
           "GetStringWidth_",
@@ -1005,7 +1007,8 @@
         "krand_",
         "stereoinit_",
         "changespritesect_",
-        "changespritestat_"
+        "changespritestat_",
+        "animateoffs_"
       ]
     },
     {

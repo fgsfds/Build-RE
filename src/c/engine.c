@@ -20,6 +20,39 @@ extern short clipobjectval[];
 extern unsigned long randomseed;
 extern long picanm[];
 
+int lastwall(short point);
+
+void dragpoint(short pointhighlight, long dax, long day) {
+    short cnt, tempshort;
+
+    wall[pointhighlight].x = dax;
+    wall[pointhighlight].y = day;
+
+    cnt = 8192;
+    tempshort = pointhighlight;
+    do {
+        if (wall[tempshort].nextwall >= 0) {
+            tempshort = wall[wall[tempshort].nextwall].point2;
+            wall[tempshort].x = dax;
+            wall[tempshort].y = day;
+        } else {
+            tempshort = pointhighlight;
+            do {
+                if (wall[lastwall(tempshort)].nextwall >= 0) {
+                    tempshort = wall[lastwall(tempshort)].nextwall;
+                    wall[tempshort].x = dax;
+                    wall[tempshort].y = day;
+                } else {
+                    break;
+                }
+                cnt--;
+            } while ((tempshort != pointhighlight) && (cnt > 0));
+            break;
+        }
+        cnt--;
+    } while ((tempshort != pointhighlight) && (cnt > 0));
+}
+
 void resettiming(void) {
     numframes = 0;
     totalclock = 0;
@@ -114,38 +147,7 @@ int changespritestat(short spritenum, short newstatnum) {
     return 0;
 }
 
-void dragpoint(short pointhighlight, long dax, long day) {
-    short cnt, tempshort;
-
-    wall[pointhighlight].x = dax;
-    wall[pointhighlight].y = day;
-
-    cnt = 8192;
-    tempshort = pointhighlight;
-    do {
-        if (wall[tempshort].nextwall >= 0) {
-            tempshort = wall[wall[tempshort].nextwall].point2;
-            wall[tempshort].x = dax;
-            wall[tempshort].y = day;
-        } else {
-            tempshort = pointhighlight;
-            do {
-                if (wall[lastwall(tempshort)].nextwall >= 0) {
-                    tempshort = wall[lastwall(tempshort)].nextwall;
-                    wall[tempshort].x = dax;
-                    wall[tempshort].y = day;
-                } else {
-                    break;
-                }
-                cnt--;
-            } while ((tempshort != pointhighlight) && (cnt > 0));
-            break;
-        }
-        cnt--;
-    } while ((tempshort != pointhighlight) && (cnt > 0));
-}
-
-long animateoffs(short tilenum) {
+long animateoffs(short tilenum, short fakevar) {
     long i, k, offs;
 
     offs = 0;

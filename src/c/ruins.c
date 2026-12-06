@@ -67,6 +67,23 @@ extern void SetOverscan(unsigned char *pal);
 extern void NoClip(void);
 extern void Clip(void);
 extern void CinemaFadeIn(void);
+extern short levelnum;
+extern short nBestLevel;
+extern short levelnew;
+extern short bCamera;
+extern short bMapMode;
+extern unsigned short StaticSound[];
+extern short nPlayerLives;
+extern void StopAllSounds(void);
+extern void SetLocalChan(int ch);
+extern void PlayLocalSound(int nSound, int b);
+extern void WaitTicks(int n);
+extern void WaitVBL(void);
+extern void RefreshBackground(void);
+extern void RefreshStatus(void);
+extern void DrawView(void);
+extern void DoAfterCinemaScene(int nLevel);
+extern void DoCredits(void);
 
 void DebugOut(const char *fmt, ...) {
 }
@@ -226,4 +243,39 @@ int myprintext(short x, short y, const char *s, signed char shade) {
         }
     }
     return x;
+}
+
+void FinishLevel(void) {
+    if (levelnum > nBestLevel) {
+        nBestLevel = levelnum - 1;
+    }
+    levelnew = levelnum + 1;
+    StopAllSounds();
+    bCamera = 0;
+    bMapMode = 0;
+    if ((int)levelnum != 20) {
+        EraseScreen(4);
+        SetLocalChan(1);
+        PlayLocalSound(StaticSound[59], 0);
+        SetLocalChan(0);
+        nextpage();
+        WaitTicks(12);
+        WaitVBL();
+        RefreshBackground();
+        RefreshStatus();
+        DrawView();
+        nextpage();
+    }
+    FadeOut(1);
+    EraseScreen(overscanindex);
+    if (levelnum == 0) {
+        nPlayerLives = 0;
+        levelnew = 100;
+        return;
+    }
+    DoAfterCinemaScene(levelnum);
+    if ((int)levelnum == 20) {
+        DoCredits();
+        nPlayerLives = 0;
+    }
 }
