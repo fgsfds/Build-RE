@@ -1959,7 +1959,15 @@
         "_XMI_swap",
         "_XMI_rewind_sequence",
         "_AIL_API_register_event_callback",
-        "_AIL_API_register_timbre_callback"
+        "_AIL_API_register_timbre_callback",
+        "_AIL_API_register_prefix_callback",
+        "_AIL_API_register_trigger_callback",
+        "_AIL_API_register_sequence_callback",
+        "_AIL_API_active_sequence_count",
+        "_AIL_API_controller_value",
+        "_AIL_API_end_sequence",
+        "_AIL_API_channel_notes",
+        "_AIL_API_install_MDI_driver_image"
       ]
     },
     {

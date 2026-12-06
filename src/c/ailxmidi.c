@@ -1,33 +1,50 @@
+typedef struct _SEQUENCE SEQUENCE;
+
 typedef struct {
     void *drvr;
     unsigned char pad0[4];
     unsigned char *dst;
-    unsigned char pad1[0x19c];
+    unsigned char pad1a[8];
+    long lock_count;
+    SEQUENCE *sequences;
+    long n_sequences;
+    unsigned char pad1b[0x188];
     long msg_cnt;
     long msg_size;
 } MDI_DRIVER;
 
-typedef struct {
+struct _SEQUENCE {
     MDI_DRIVER *driver;
     unsigned long status;
     unsigned char pad0[8];
     void *TIMB;
     void *EVNT;
     unsigned char *ICA;
-    unsigned char pad1[12];
+    void *prefix_callback;
+    void *trigger_callback;
+    void *EOS;
     long loop_count;
     unsigned char pad2[8];
     long volume;
-    unsigned char pad3[12];
+    long volume_target;
+    long volume_accum;
+    long volume_period;
     long tempo_percent;
-    unsigned char pad4[0x44];
+    long tempo_target;
+    long tempo_accum;
+    long tempo_period;
+    unsigned char pad4[0x38];
     long chan_map[16];
-    unsigned char pad5[0xd4];
+    unsigned char pad5a[4];
+    unsigned char shadow[0xd0];
     void *event_trap;
     void *timbre_trap;
-    unsigned char pad6[0x4ec];
+    unsigned char pad6a[0x36c];
+    long note_chan[16];
+    unsigned char pad6b[0x140];
     long user_data[8];
-} SEQUENCE;
+    unsigned char pad7[0x20];
+};
 
 typedef struct {
     short AX;
@@ -43,6 +60,10 @@ extern long __cdecl AIL_call_driver(void *drvr, long fn, void *in, void *out);
 extern void *memmove(void *dst, const void *src, unsigned int n);
 extern void __cdecl XMI_init_sequence_state(SEQUENCE *S);
 extern void __cdecl AIL_stop_sequence(SEQUENCE *S);
+extern long __cdecl XMI_read_log(void *ctrl_log, long status, long num);
+extern void * __cdecl AIL_install_driver(void *driver_image, unsigned long n_bytes);
+extern MDI_DRIVER * __cdecl XMI_construct_MDI_driver(void *drvr, void *IO);
+extern void __cdecl XMI_update_volume(SEQUENCE *S);
 
 long __cdecl XMI_message_size(long status) {
     switch (status & 0xf0) {
@@ -196,4 +217,88 @@ long __cdecl AIL_API_true_sequence_channel(SEQUENCE *S, int channel) {
         return 0;
     }
     return S->chan_map[channel] + 1;
+}
+
+
+void * __cdecl AIL_API_register_prefix_callback(SEQUENCE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->prefix_callback;
+    S->prefix_callback = cb;
+    return old;
+}
+
+void * __cdecl AIL_API_register_trigger_callback(SEQUENCE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->trigger_callback;
+    S->trigger_callback = cb;
+    return old;
+}
+
+void * __cdecl AIL_API_register_sequence_callback(SEQUENCE *S, void *cb) {
+    void *old;
+    if (S == 0) {
+        return 0;
+    }
+    old = S->EOS;
+    S->EOS = cb;
+    return old;
+}
+
+int __cdecl AIL_API_active_sequence_count(MDI_DRIVER *mdi) {
+    int i, count = 0;
+    for (i = 0; i < mdi->n_sequences; i++) {
+        if (mdi->sequences[i].status == 4) {
+            count++;
+        }
+    }
+    return count;
+}
+
+long __cdecl AIL_API_controller_value(SEQUENCE *S, long channel, long controller_num) {
+    if (S == 0) {
+        return -1;
+    }
+    return XMI_read_log(&S->shadow[0], (channel - 1) | 0xb0, controller_num);
+}
+
+void __cdecl AIL_API_end_sequence(SEQUENCE *S) {
+    if (S == 0 || S->status == 1) {
+        return;
+    }
+    AIL_stop_sequence(S);
+    S->status = 2;
+}
+
+long __cdecl AIL_API_channel_notes(SEQUENCE *S, long channel) {
+    long i, count;
+    if (S == 0) {
+        return 0;
+    }
+    count = 0;
+    for (i = 0; i < 16; i++) {
+        if (S->note_chan[i] == channel - 1) {
+            count++;
+        }
+    }
+    return count;
+}
+
+MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_image(void *driver_image, unsigned long n_bytes, void *IO) {
+    void *drvr;
+    MDI_DRIVER *mdi;
+    drvr = AIL_install_driver(driver_image, n_bytes);
+    if (drvr == 0) {
+        return 0;
+    }
+    mdi = XMI_construct_MDI_driver(drvr, IO);
+    if (mdi == 0) {
+        AIL_uninstall_driver(drvr);
+    }
+    return mdi;
 }
