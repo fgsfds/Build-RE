@@ -94,19 +94,8 @@ IO_PARMS * __cdecl AIL_API_get_IO_environment(AIL_DRIVER *drvr) {
     if (AIL_call_driver(drvr, 0x303, 0, 0) == -1) {
         return 0;
     }
-    AIL_last_IO_attempt = drvr->VDI->default_IO;
-    return &AIL_last_IO_attempt;
-}
-
-void __cdecl AIL_API_shutdown(void) {
-    int i;
-    for (i = 15; i >= 0; i--) {
-        if (AIL_driver[i] != 0) {
-            AIL_uninstall_driver(AIL_driver[i]);
-        }
-    }
-    AIL_release_all_timers();
-    AILA_shutdown();
+    *(IO_PARMS *)(&flags + 1) = drvr->VDI->default_IO;
+    return (IO_PARMS *)(&flags + 1);
 }
 
 long __cdecl ASC_val(char *str, int base, char **end) {

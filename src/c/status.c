@@ -232,15 +232,6 @@ void SetItemSeq2(int nSeqOffset) {
     nItemFrames = SeqSize[nItemSeq + nStatusSeqOffset];
 }
 
-void SetItemSeq(void) {
-    short nItem = nPlayerItem[nLocalPlayer];
-    if (nItem < 0) {
-        nItemSeq = -1;
-        return;
-    }
-    SetItemSeq2(nItemSeqOffset[nItem]);
-}
-
 void SetPlayerItem(short nPlayer, short nItem) {
     nPlayerItem[nPlayer] = nItem;
     if (nPlayer == nLocalPlayer) {

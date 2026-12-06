@@ -102,9 +102,9 @@ void __cdecl AIL_API_init_sample(SAMPLE *S) {
     S->flags = 0;
     S->playback_rate = 0x2b11;
     S->pan = 0x40;
-    S->system_data[0] = 0;
-    S->system_data[1] = 0;
-    S->system_data[2] = 0;
+    S->SOB = 0;
+    S->EOB = 0;
+    S->EOS = 0;
     S->volume = AIL_preference[5];
     SS_build_amplitude_tables(S);
 }

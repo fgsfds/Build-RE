@@ -489,7 +489,8 @@
           "SetCounterImmediate_",
           "StatusMessage_",
           "UnMaskStatus_",
-          "MaskStatus_"
+          "MaskStatus_",
+          "SetMagicFrame_"
         ],
         "exhumed-eu-retail": [
           "SetHealthFrame_",
@@ -498,14 +499,16 @@
           "SetCounterImmediate_",
           "StatusMessage_",
           "UnMaskStatus_",
-          "MaskStatus_"
+          "MaskStatus_",
+          "SetMagicFrame_"
         ],
         "powerslave-1996-09-24-modified": [
           "SetHealthFrame_",
           "SetAirFrame_",
           "SetCounter_",
           "SetCounterImmediate_",
-          "StatusMessage_"
+          "StatusMessage_",
+          "SetMagicFrame_"
         ]
       }
     },
@@ -562,13 +565,15 @@
           "InitWeapons_",
           "StopFiringWeapon_",
           "FireWeapon_",
-          "ResetSwordSeqs_"
+          "ResetSwordSeqs_",
+          "FreeRa_"
         ],
         "exhumed-eu-retail": [
           "InitWeapons_",
           "StopFiringWeapon_",
           "FireWeapon_",
-          "ResetSwordSeqs_"
+          "ResetSwordSeqs_",
+          "FreeRa_"
         ],
         "powerslave-1996-09-24-modified": [
           "StopFiringWeapon_",
@@ -1019,11 +1024,25 @@
         "exhumed-eu-retail": "snake_eu.s",
         "powerslave-1996-09-24-modified": "snake_early.s"
       },
-      "functions": [
-        "InitSnakes_",
-        "GrabSnake_",
-        "ExplodeSnakeSprite_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "InitSnakes_",
+          "GrabSnake_",
+          "ExplodeSnakeSprite_",
+          "DestroySnake_"
+        ],
+        "exhumed-eu-retail": [
+          "InitSnakes_",
+          "GrabSnake_",
+          "ExplodeSnakeSprite_",
+          "DestroySnake_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitSnakes_",
+          "GrabSnake_",
+          "ExplodeSnakeSprite_"
+        ]
+      }
     },
     {
       "name": "grenade",
@@ -1485,7 +1504,8 @@
       "functions": [
         "_AIL_driver_server",
         "_AIL_API_set_preference",
-        "AIL_end_"
+        "AIL_end_",
+        "_AIL_API_get_IO_environment"
       ]
     },
     {

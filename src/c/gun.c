@@ -139,7 +139,7 @@ void FreeRa(short nPlayer) {
     short nSprite = Ra[nPlayer].nSprite;
     SubRunRec(Ra[nPlayer].nRun);
     DoSubRunRec(sprite[nSprite].owner);
-    FreeRun((short)(sprite[nSprite].extra - 1));
+    FreeRun((short)(sprite[nSprite].lotag - 1));
     mydeletesprite(nSprite);
 }
 

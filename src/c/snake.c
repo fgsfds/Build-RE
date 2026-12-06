@@ -56,7 +56,7 @@ void DestroySnake(short nSnake) {
     SubRunRec(SnakeList[nSnake].f14);
     for (i = 0; i < 8; i++) {
         short nSprite = SnakeList[nSnake].nSprites[i];
-        DoSubRunRec((short)(sprite[nSprite].extra - 1));
+        DoSubRunRec((short)(sprite[nSprite].lotag - 1));
         DoSubRunRec(sprite[nSprite].owner);
         mydeletesprite(nSprite);
     }
