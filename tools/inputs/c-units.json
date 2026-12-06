@@ -1855,7 +1855,8 @@
       "functions": [
         "RGB_MakeWeightTable_",
         "RGB_GetPalette_",
-        "RGB_GetBestColor_"
+        "RGB_GetBestColor_",
+        "RGB_FindEGAColors_"
       ]
     }
   ]

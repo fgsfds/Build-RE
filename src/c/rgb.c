@@ -2,7 +2,7 @@
 #pragma intrinsic(inp, outp)
 
 extern unsigned char egargb[];
-extern unsigned char RGB_Lookup[];
+extern unsigned char RGB_Lookup[64][64][64];
 extern unsigned char RGB_EGATable[];
 extern int WeightTable;
 extern int WeightRed[];
@@ -12,7 +12,7 @@ extern int WeightBlue[];
 void RGB_FindEGAColors(void) {
     int i;
     for (i = 0; i < 16; i++) {
-        RGB_Lookup[262144 + i] = RGB_Lookup[((egargb[i * 3 + 1] >> 2) << 6) + ((egargb[i * 3] >> 2) << 12) + (egargb[i * 3 + 2] >> 2)];
+        ((unsigned char *)RGB_Lookup)[262144 + i] = RGB_Lookup[egargb[i * 3] >> 2][egargb[i * 3 + 1] >> 2][egargb[i * 3 + 2] >> 2];
     }
 }
 
@@ -74,7 +74,7 @@ void RGB_MakeColorTable(void) {
     for (r = 0; r < 64; r++) {
         for (g = 0; g < 64; g++) {
             for (b = 0; b < 64; b++) {
-                RGB_Lookup[(r << 12) + (g << 6) + b] = RGB_FindBestColor((short)(r << 2), (short)(g << 2), (short)(b << 2), pal);
+                RGB_Lookup[r][g][b] = RGB_FindBestColor((short)(r << 2), (short)(g << 2), (short)(b << 2), pal);
             }
         }
     }
