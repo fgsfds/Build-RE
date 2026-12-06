@@ -1270,7 +1270,7 @@
     {
       "name": "file_lib",
       "source": "file_lib.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "file_lib.s",
         "exhumed-eu-retail": "file_lib_eu.s",
@@ -1287,7 +1287,7 @@
     {
       "name": "zone",
       "source": "zone.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "zone.s",
         "exhumed-eu-retail": "zone_eu.s",
@@ -1303,7 +1303,7 @@
     {
       "name": "wad",
       "source": "wad.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "wad.s",
         "exhumed-eu-retail": "wad_eu.s",
@@ -1581,7 +1581,7 @@
     {
       "name": "keyboard",
       "source": "keyboard.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "keyboard.s",
         "exhumed-eu-retail": "keyboard_eu.s",
@@ -1822,7 +1822,7 @@
     {
       "name": "util_lib",
       "source": "util_lib.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": {
         "powerslave-us-retail": "util_lib.s",
         "exhumed-eu-retail": "util_lib_eu.s",
@@ -1833,7 +1833,8 @@
         "MotoShort_",
         "IntelShort_",
         "MotoLong_",
-        "IntelLong_"
+        "IntelLong_",
+        "TextMode_"
       ]
     },
     {
