@@ -72,13 +72,10 @@ short GetPlayerFromSprite(short nSprite) {
 }
 
 int GrabPlayer(void) {
-    short nPlayer;
-    if (PlayerCount >= 8) {
-        return -1;
+    if ((int)PlayerCount < 8) {
+        return PlayerCount++;
     }
-    nPlayer = PlayerCount;
-    PlayerCount++;
-    return nPlayer;
+    return -1;
 }
 
 int AddAmmo(short nPlayer, short nWeapon, short nAmmo) {

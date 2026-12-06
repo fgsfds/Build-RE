@@ -58,44 +58,12 @@ void InitWeapons(void) {
     memset(nGrenadePlayer, 0, 100);
 }
 
-void SetNewWeapon(short nPlayer, int nWeapon) {
-    if (nWeapon == 7) {
-        PlayerList[nPlayer].nLastWeapon = PlayerList[nPlayer].nCurrentWeapon;
-        PlayerList[nPlayer].bIsFiring = 0;
-        PlayerList[nPlayer].field_3a = 5;
-        SetPlayerMummified(nPlayer, 1);
-        PlayerList[nPlayer].nWeaponFrame = 0;
-    } else {
-        if (nWeapon < 0) {
-            nPlayerOldWeapon[nPlayer] = PlayerList[nPlayer].nCurrentWeapon;
-        } else if (nWeapon == 4) {
-            if (PlayerList[nPlayer].nAmmo[4] <= 0) {
-                return;
-            }
-        }
-        if (PlayerList[nPlayer].nCurrentWeapon == 7) {
-            PlayerList[nPlayer].nCurrentWeapon = (short)nWeapon;
-            PlayerList[nPlayer].nWeaponFrame = 0;
-        } else if (PlayerList[nPlayer].bIsFiring != 0 || nWeapon == PlayerList[nPlayer].nCurrentWeapon) {
-            return;
-        }
-    }
-    PlayerList[nPlayer].nWeaponState = (short)nWeapon;
-    if (nPlayer == nLocalPlayer) {
-        if (nWeapon < 0 || nWeapon > 6) {
-            SetCounterImmediate(0);
-        } else {
-            SetCounterImmediate(PlayerList[nPlayer].nAmmo[nWeapon]);
-        }
-    }
-}
-
-void SetNewWeaponImmediate(short nPlayer, short nWeapon) {
+void SetNewWeaponImmediate(short nPlayer, int nWeapon) {
     SetNewWeapon(nPlayer, nWeapon);
-    PlayerList[nPlayer].nCurrentWeapon = nWeapon;
-    PlayerList[nPlayer].nNewWeapon = -1;
+    PlayerList[nPlayer].nCurrentWeapon = (short)nWeapon;
+    PlayerList[nPlayer].nWeaponState = -1;
     PlayerList[nPlayer].nWeaponFrame = 0;
-    PlayerList[nPlayer].nWeaponState = 0;
+    PlayerList[nPlayer].field_3a = 0;
 }
 
 void SetNewWeaponIfBetter(short nPlayer, short nWeapon) {

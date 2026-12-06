@@ -548,7 +548,8 @@
         "ResetMoveFifo_",
         "MoveCreature_",
         "InitChunks_",
-        "InitPushBlocks_"
+        "InitPushBlocks_",
+        "GrabPushBlock_"
       ]
     },
     {
@@ -566,19 +567,22 @@
           "StopFiringWeapon_",
           "FireWeapon_",
           "ResetSwordSeqs_",
-          "FreeRa_"
+          "FreeRa_",
+          "SetNewWeaponImmediate_"
         ],
         "exhumed-eu-retail": [
           "InitWeapons_",
           "StopFiringWeapon_",
           "FireWeapon_",
           "ResetSwordSeqs_",
-          "FreeRa_"
+          "FreeRa_",
+          "SetNewWeaponImmediate_"
         ],
         "powerslave-1996-09-24-modified": [
           "StopFiringWeapon_",
           "FireWeapon_",
-          "ResetSwordSeqs_"
+          "ResetSwordSeqs_",
+          "SetNewWeaponImmediate_"
         ]
       }
     },
@@ -602,7 +606,8 @@
           "GrabSlide_",
           "BuildArrow_",
           "BuildFireBall_",
-          "ExplodeScreen_"
+          "ExplodeScreen_",
+          "InitPoint_"
         ],
         "exhumed-eu-retail": [
           "InitObjects_",
@@ -614,7 +619,8 @@
           "GrabSlide_",
           "BuildArrow_",
           "BuildFireBall_",
-          "ExplodeScreen_"
+          "ExplodeScreen_",
+          "InitPoint_"
         ],
         "powerslave-1996-09-24-modified": [
           "InitElev_",
@@ -624,7 +630,8 @@
           "InitSlide_",
           "GrabSlide_",
           "BuildArrow_",
-          "BuildFireBall_"
+          "BuildFireBall_",
+          "InitPoint_"
         ]
       }
     },
@@ -642,18 +649,21 @@
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
           "ShootStaff_",
-          "PlayAlert_"
+          "PlayAlert_",
+          "GrabPlayer_"
         ],
         "exhumed-eu-retail": [
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
           "ShootStaff_",
-          "PlayAlert_"
+          "PlayAlert_",
+          "GrabPlayer_"
         ],
         "powerslave-1996-09-24-modified": [
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
-          "ShootStaff_"
+          "ShootStaff_",
+          "GrabPlayer_"
         ]
       }
     },

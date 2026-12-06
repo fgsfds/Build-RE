@@ -211,8 +211,8 @@ void InitPushBlocks(void) {
     nPushBlocks = 0;
 }
 
-int GrabPushBlock(void) {
-    if (nPushBlocks >= 100) {
+short GrabPushBlock(void) {
+    if ((int)nPushBlocks >= 100) {
         return -1;
     }
     return nPushBlocks++;

@@ -71,7 +71,7 @@ void InitWallFace(void) {
 void InitPoint(void) {
     short i;
     PointCount = 0;
-    for (i = 0; i < 1024; i++) {
+    for (i = 0; (int)i < 1024; i++) {
         PointFree[i] = i;
     }
 }
