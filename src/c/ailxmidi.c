@@ -1,5 +1,5 @@
 #include <string.h>
-#pragma intrinsic(strcpy)
+#pragma intrinsic(strcpy, strlen)
 
 typedef struct _SEQUENCE SEQUENCE;
 
@@ -13,13 +13,15 @@ typedef struct {
     void *drvr;
     unsigned char pad0[4];
     unsigned char *dst;
-    unsigned char pad1a[8];
+    long timer;
+    unsigned char pad1a[4];
     long lock_count;
     SEQUENCE *sequences;
     long n_sequences;
     unsigned char pad1b[0x188];
     long msg_cnt;
     long msg_size;
+    unsigned char pad2[0x20];
 } MDI_DRIVER;
 
 struct _SEQUENCE {
@@ -42,7 +44,14 @@ struct _SEQUENCE {
     long tempo_target;
     long tempo_accum;
     long tempo_period;
-    unsigned char pad4[0x38];
+    unsigned char pad4a[4];
+    long beat_count;
+    long measure_count;
+    long time_numerator;
+    long time_step;
+    long beat_accum;
+    long beat_period;
+    unsigned char pad4b[0x1c];
     long chan_map[16];
     unsigned char pad5a[4];
     unsigned char shadow[0xd0];
@@ -80,6 +89,14 @@ extern MDI_DRIVER * __cdecl AIL_install_MDI_driver_file(char *filename, void *IO
 extern void __cdecl AIL_lock(void);
 extern void __cdecl AIL_unlock(void);
 extern void __cdecl XMI_send_channel_voice_message(SEQUENCE *S, long status, long d1, long d2, long flag);
+extern void * __cdecl FILE_read(char *filename, void *dest);
+extern unsigned long __cdecl FILE_size(char *filename);
+extern void (*MEM_free)(void *ptr);
+extern void __cdecl AIL_end_sequence(SEQUENCE *S);
+extern void __cdecl AIL_release_timer_handle(long timer);
+extern void __cdecl MEM_free_lock(void *ptr, unsigned long size);
+extern int AIL_preference[];
+extern unsigned char GTL_prefix[];
 extern char AIL_error[];
 
 long __cdecl XMI_message_size(long status) {
@@ -388,4 +405,68 @@ SEQUENCE * __cdecl AIL_API_allocate_sequence_handle(MDI_DRIVER *mdi) {
     XMI_init_sequence_state(S);
     AIL_unlock();
     return S;
+}
+
+
+MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_file(char *filename, void *IO) {
+    void *image;
+    void *drvr;
+    MDI_DRIVER *mdi;
+    image = FILE_read(filename, 0);
+    if (image == 0) {
+        strcpy(AIL_error, "Driver file not found.");
+        return 0;
+    }
+    drvr = AIL_install_driver(image, FILE_size(filename));
+    MEM_free(image);
+    if (drvr == 0) {
+        return 0;
+    }
+    mdi = XMI_construct_MDI_driver(drvr, IO);
+    if (mdi == 0) {
+        AIL_uninstall_driver(drvr);
+    }
+    return mdi;
+}
+
+void __cdecl XMI_destroy_MDI_driver(MDI_DRIVER *mdi) {
+    int i;
+    for (i = 0; i < mdi->n_sequences; i++) {
+        AIL_end_sequence(&mdi->sequences[i]);
+    }
+    AIL_release_timer_handle(mdi->timer);
+    MEM_free_lock(mdi->sequences, mdi->n_sequences * sizeof(SEQUENCE));
+    MEM_free_lock(mdi, sizeof(MDI_DRIVER));
+}
+
+void __cdecl AIL_API_sequence_position(SEQUENCE *S, long *beat_out, long *measure_out) {
+    long i, beat, measure, accum;
+    if (S == 0) {
+        return;
+    }
+    S->driver->lock_count++;
+    beat = S->beat_count;
+    measure = S->measure_count;
+    accum = S->beat_accum;
+    for (i = 0; i < AIL_preference[13]; i++) {
+        accum += S->time_step;
+        if (accum >= S->beat_period) {
+            beat++;
+            accum -= S->beat_period;
+            if (beat >= S->time_numerator) {
+                measure++;
+                beat = 0;
+            }
+        }
+    }
+    if (measure < 0) {
+        measure = 0;
+    }
+    if (measure_out != 0) {
+        *measure_out = measure;
+    }
+    if (beat_out != 0) {
+        *beat_out = beat;
+    }
+    S->driver->lock_count--;
 }

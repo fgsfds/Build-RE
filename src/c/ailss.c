@@ -51,6 +51,9 @@ extern DIG_DRIVER * __cdecl AIL_install_DIG_driver_file(char *filename, void *IO
 extern void __cdecl AIL_lock(void);
 extern void __cdecl AIL_unlock(void);
 extern void __cdecl AIL_init_sample(SAMPLE *S);
+extern void * __cdecl FILE_read(char *filename, void *dest);
+extern unsigned long __cdecl FILE_size(char *filename);
+extern void (*MEM_free)(void *ptr);
 extern char AIL_error[];
 
 extern int AIL_preference[];
@@ -357,4 +360,26 @@ SAMPLE * __cdecl AIL_API_allocate_sample_handle(DIG_DRIVER *dig) {
     AIL_init_sample(S);
     AIL_unlock();
     return S;
+}
+
+
+DIG_DRIVER * __cdecl AIL_API_install_DIG_driver_file(char *filename, void *IO) {
+    void *image;
+    void *drvr;
+    DIG_DRIVER *dig;
+    image = FILE_read(filename, 0);
+    if (image == 0) {
+        strcpy(AIL_error, "Driver file not found.");
+        return 0;
+    }
+    drvr = AIL_install_driver(image, FILE_size(filename));
+    MEM_free(image);
+    if (drvr == 0) {
+        return 0;
+    }
+    dig = SS_construct_DIG_driver(drvr, IO);
+    if (dig == 0) {
+        AIL_uninstall_driver(drvr);
+    }
+    return dig;
 }
