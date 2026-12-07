@@ -32,20 +32,21 @@ int StepFadeCDaudio(void);
 int CDplaying(void);
 int SetVolume(int vol);
 extern int GetQChannelInfo(void);
-extern void GetTrackInfo(int track, unsigned long *loc, unsigned char *attr);
+int GetTrackInfo(int track, unsigned long *loc, unsigned char *attr);
 extern void playCDtrack(int track);
+extern int CheckCD(void);
 
 extern short gMusicVolume;
 extern short nLastVolumeSet;
 extern short CDunit;
-extern unsigned short dossegment;
+extern unsigned long dossegment;
 extern CD_CMD cmd;
 extern short curtrack;
 extern short lasttrack;
 extern short CDstatus;
-extern unsigned short selector;
+extern unsigned long selector;
 extern int nCDHighestTrack;
-extern unsigned short selectorb;
+extern unsigned long selectorb;
 extern unsigned long dossegmentb;
 
 void StartfadeCDaudio(void) {
@@ -278,4 +279,52 @@ int GetVolSize(unsigned long *out) {
     CallDevice();
     *out = *(unsigned long *)(buf + 1);
     return *(unsigned short *)(req + 3);
+}
+
+int GetTrackInfo(int track, unsigned long *loc, unsigned char *attr) {
+    unsigned char __far *p = MK_FP(selectorb, 0);
+    _fmemset(cmd.ptr, 0, 0x1a);
+    _fmemset(p, 0, 7);
+    cmd.ptr[0] = 0x1a;
+    cmd.ptr[1] = 0;
+    cmd.ptr[2] = 3;
+    cmd.ptr[0xd] = 0;
+    *(unsigned long __far *)(cmd.ptr + 0xe) = dossegmentb;
+    *(unsigned short __far *)(cmd.ptr + 0x12) = 7;
+    *(unsigned short __far *)(cmd.ptr + 0x14) = 0;
+    *(unsigned long __far *)(cmd.ptr + 0x16) = 0;
+    p[0] = 0xb;
+    p[1] = (unsigned char)track;
+    CallDevice();
+    *loc = *(unsigned long __far *)(p + 2);
+    *attr = p[6];
+    return *(unsigned short __far *)(cmd.ptr + 3);
+}
+
+int initcdaudio(void) {
+    union REGS regs;
+    if (!check_mscdex()) {
+        CDstatus = 1;
+        return 0;
+    }
+    regs.x.eax = 0x100;
+    regs.x.ebx = 2;
+    int386(0x31, &regs, &regs);
+    if (regs.x.cflag) {
+        return 0;
+    }
+    selector = regs.w.dx;
+    dossegment = regs.x.eax;
+    cmd.ptr = MK_FP(selector, 0);
+    regs.x.eax = 0x100;
+    regs.x.ebx = 1;
+    int386(0x31, &regs, &regs);
+    if (regs.x.cflag) {
+        return -1;
+    }
+    selectorb = regs.w.dx;
+    dossegmentb = regs.x.eax << 16;
+    CDunit = 0;
+    CheckCD();
+    return nCDHighestTrack;
 }

@@ -985,17 +985,46 @@
         "exhumed-eu-retail": "cdaudio_eu.legacy.asm",
         "powerslave-1996-09-24-modified": "cdaudio_early.legacy.asm"
       },
-      "functions": [
-        "StartfadeCDaudio_",
-        "fadecdaudio_",
-        "ResumeAudio_",
-        "StopAudio_",
-        "Red2Sierra_",
-        "PlayAudio_",
-        "GetCDDeviceStatus_",
-        "SetVolume_",
-        "GetVolSize_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "StartfadeCDaudio_",
+          "fadecdaudio_",
+          "ResumeAudio_",
+          "StopAudio_",
+          "Red2Sierra_",
+          "PlayAudio_",
+          "GetCDDeviceStatus_",
+          "SetVolume_",
+          "GetVolSize_",
+          "GetTrackInfo_",
+          "initcdaudio_"
+        ],
+        "exhumed-eu-retail": [
+          "StartfadeCDaudio_",
+          "fadecdaudio_",
+          "ResumeAudio_",
+          "StopAudio_",
+          "Red2Sierra_",
+          "PlayAudio_",
+          "GetCDDeviceStatus_",
+          "SetVolume_",
+          "GetVolSize_",
+          "GetTrackInfo_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "StartfadeCDaudio_",
+          "fadecdaudio_",
+          "ResumeAudio_",
+          "StopAudio_",
+          "Red2Sierra_",
+          "PlayAudio_",
+          "GetCDDeviceStatus_",
+          "SetVolume_",
+          "GetVolSize_",
+          "GetTrackInfo_",
+          "initcdaudio_"
+        ]
+      }
     },
     {
       "name": "engine",
