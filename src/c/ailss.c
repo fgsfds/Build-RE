@@ -4,6 +4,10 @@
 typedef struct _DIG_DRIVER DIG_DRIVER;
 
 typedef struct {
+    short AX, BX, CX, DX, SI, DI;
+} VDI_CALL;
+
+typedef struct {
     char device_name[128];
     char driver_name[128];
     unsigned char IO[24];
@@ -35,10 +39,27 @@ typedef struct {
 } SAMPLE;
 
 struct _DIG_DRIVER {
-    void *drvr;
-    unsigned char pad[0x58];
-    SAMPLE *samples;
-    int n_samples;
+    void *drvr;                  /* +0x00 */
+    unsigned char pad04[8];      /* +0x04 */
+    int timer;                   /* +0x0c */
+    long half_buffer_size;       /* +0x10 */
+    long DMA_rate;               /* +0x14 */
+    long hw_format;              /* +0x18 */
+    unsigned long pad1c;         /* +0x1c */
+    unsigned long DMA_seg;       /* +0x20 */
+    unsigned long DMA_sel;       /* +0x24 */
+    void *DMA_buf;               /* +0x28 */
+    unsigned char pad2c[0x10];   /* +0x2c */
+    long channels_per_sample;    /* +0x3c */
+    long bytes_per_channel;      /* +0x40 */
+    unsigned char pad44[8];      /* +0x44 */
+    unsigned long build_size;    /* +0x4c */
+    void *build_buffer;          /* +0x50 */
+    int playing;                 /* +0x54 */
+    int quiet;                   /* +0x58 */
+    SAMPLE *samples;             /* +0x5c */
+    int n_samples;               /* +0x60 */
+    unsigned char pad64[0x24];   /* +0x64..0x87 -> sizeof(DIG_DRIVER) == 0x88 */
 };
 
 extern void __cdecl AIL_uninstall_driver(void *drvr);
@@ -56,27 +77,28 @@ extern unsigned long __cdecl FILE_size(char *filename);
 extern void (*MEM_free)(void *ptr);
 extern char AIL_error[];
 
+extern void __cdecl MEM_free_DOS(void *ptr, unsigned long seg, unsigned long sel);
+extern void __cdecl MEM_free_lock(void *ptr, unsigned long size);
+extern void __cdecl AILSSA_flush_buffer(DIG_DRIVER *dig);
+extern void __cdecl AILSSA_DMA_copy(DIG_DRIVER *dig, int which);
+extern void __cdecl AIL_delay(int intervals);
+extern void __cdecl AIL_release_timer_handle(int timer);
 extern int AIL_preference[];
 
-void __cdecl SS_start_DIG_driver_playback(SAMPLE *S) {
-    struct {
-        unsigned short seg;
-        unsigned short off;
-    } in_parms;
-    unsigned char pad[8];
-
-    if (!S->playing) {
-        in_parms.off = (unsigned short)S->pos[0];
-        in_parms.seg = (unsigned short)S->len[0];
-        AIL_call_driver(S->driver->drvr, 0x401, &in_parms, 0);
-        S->playing = 1;
+void __cdecl SS_start_DIG_driver_playback(DIG_DRIVER *dig) {
+    VDI_CALL VDI;
+    if (!dig->playing) {
+        VDI.DX = (short)dig->hw_format;
+        VDI.CX = (short)dig->DMA_rate;
+        AIL_call_driver(dig->drvr, 0x401, &VDI, 0);
+        dig->playing = 1;
     }
 }
 
-void __cdecl SS_stop_DIG_driver_playback(SAMPLE *S) {
-    if (S->playing) {
-        AIL_call_driver(S->driver->drvr, 0x402, 0, 0);
-        S->playing = 0;
+void __cdecl SS_stop_DIG_driver_playback(DIG_DRIVER *dig) {
+    if (dig->playing) {
+        AIL_call_driver(dig->drvr, 0x402, 0, 0);
+        dig->playing = 0;
     }
 }
 
@@ -310,6 +332,31 @@ DIG_DRIVER * __cdecl AIL_API_install_DIG_driver_image(void *driver_image, unsign
         AIL_uninstall_driver(drvr);
     }
     return dig;
+}
+
+void __cdecl SS_destroy_DIG_driver(DIG_DRIVER *dig) {
+    if (dig->playing) {
+        SS_stop_DIG_driver_playback(dig);
+        AILSSA_flush_buffer(dig);
+        AILSSA_DMA_copy(dig, 0);
+        AILSSA_DMA_copy(dig, 1);
+        AIL_delay(10);
+    }
+    AIL_release_timer_handle(dig->timer);
+    MEM_free_DOS(dig->DMA_buf, dig->DMA_seg, dig->DMA_sel);
+    MEM_free_lock(dig->samples, dig->n_samples * sizeof(SAMPLE));
+    MEM_free_lock(dig->build_buffer, dig->build_size);
+    MEM_free_lock(dig, sizeof(DIG_DRIVER));
+}
+
+void __cdecl AIL_API_start_sample(SAMPLE *S) {
+    if (S == 0) return;
+    if (S->status == 1) return;
+    if (S->len[S->current_buffer] == 0) return;
+    if (S->start[S->current_buffer] == 0) return;
+    S->pos[S->current_buffer] = 0;
+    S->status = 4;
+    SS_start_DIG_driver_playback(S->driver);
 }
 
 DIG_DRIVER * __cdecl AIL_API_install_DIG_INI(void) {

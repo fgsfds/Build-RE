@@ -1845,7 +1845,11 @@
         "_AIL_API_install_DIG_INI",
         "_AIL_API_sample_buffer_ready",
         "_AIL_API_allocate_sample_handle",
-        "_AIL_API_install_DIG_driver_file"
+        "_AIL_API_install_DIG_driver_file",
+        "_SS_start_DIG_driver_playback",
+        "_SS_stop_DIG_driver_playback",
+        "_SS_destroy_DIG_driver",
+        "_AIL_API_start_sample"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
