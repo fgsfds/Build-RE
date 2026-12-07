@@ -1306,7 +1306,8 @@
         "initcache_",
         "uninitgroupfile_",
         "kfilelength_",
-        "kclose_"
+        "kclose_",
+        "klseek_"
       ]
     },
     {

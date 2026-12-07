@@ -2,6 +2,7 @@ extern void _nfree(void *ptr);
 extern int close(int fd);
 extern long filelength(int fd);
 extern void uninitcache(char dacachewait);
+extern long _lseek(int fd, long offset, int origin);
 
 extern long cachestart;
 extern long cachesize;
@@ -44,4 +45,25 @@ void kclose(long handle) {
         close(filehandle[handle]);
     }
     filehandle[handle] = -1;
+}
+
+long klseek(long handle, long offset, long whence) {
+    if (filepos[handle] < 0) {
+        return _lseek(filehandle[handle], offset, whence);
+    }
+    if (groupfil != -1) {
+        switch (whence) {
+            case 0:
+                filepos[handle] = offset;
+                break;
+            case 2:
+                filepos[handle] = fileoffs[filehandle[handle] + 1] - fileoffs[filehandle[handle]] + offset;
+                break;
+            case 1:
+                filepos[handle] += offset;
+                break;
+        }
+        return filepos[handle];
+    }
+    return -1;
 }
