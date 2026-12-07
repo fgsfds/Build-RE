@@ -1,5 +1,6 @@
 #include <conio.h>
 #include <dos.h>
+#include <stdarg.h>
 #pragma intrinsic(outp, inp)
 
 extern int ParseHex(char *hex);
@@ -7,6 +8,11 @@ extern int atol(const char *str);
 extern void Error(const char *fmt, ...);
 extern void *_nmalloc(unsigned int size);
 extern void _nfree(void *ptr);
+extern void ShutDown(void);
+extern int vprintf(const char *fmt, va_list arg);
+extern int printf(const char *fmt, ...);
+extern void exit(int status);
+extern int MemoryZone[];
 
 extern char *Base;
 extern int Width;
@@ -135,4 +141,20 @@ void SafeFree(void *ptr) {
         Error("SafeFree : Tried to free a freed pointer\n");
     }
     _nfree(ptr);
+}
+
+void Error(const char *error, ...) {
+    va_list argptr;
+    union REGS regs;
+    if (!MemoryZone[8]) {
+        MemoryZone[8] = 1;
+        ShutDown();
+        regs.w.ax = 3;
+        int386(0x10, &regs, &regs);
+        va_start(argptr, error);
+        vprintf(error, argptr);
+        va_end(argptr);
+        printf("\n");
+        exit(1);
+    }
 }

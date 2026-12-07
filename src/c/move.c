@@ -257,3 +257,10 @@ int PlotCourseToSprite(short nSprite1, short nSprite2) {
     pSprite1->ang = (short)GetMyAngle(dx, dy);
     return ksqrt(dx * dx + dy * dy);
 }
+
+short GetWallNormal(short nWall) {
+    short nWall2;
+    nWall &= 0x1fff;
+    nWall2 = wall[nWall].point2;
+    return (GetMyAngle(wall[nWall2].x - wall[nWall].x, wall[nWall2].y - wall[nWall].y) + 512) & 2047;
+}

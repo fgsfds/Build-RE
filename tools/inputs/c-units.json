@@ -561,7 +561,8 @@
         "InitPushBlocks_",
         "GrabPushBlock_",
         "PlotCourseToXY_",
-        "PlotCourseToSprite_"
+        "PlotCourseToSprite_",
+        "GetWallNormal_"
       ]
     },
     {
@@ -2185,20 +2186,24 @@
         "IntelLong_",
         "TextMode_",
         "SafeMalloc_",
-        "SafeFree_"
+        "SafeFree_",
+        "Error_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
           "0": 17348,
-          "36": 17384
+          "36": 17384,
+          "80": 17324
         },
         "exhumed-eu-retail": {
           "0": 16856,
-          "36": 16892
+          "36": 16892,
+          "80": 16832
         },
         "powerslave-1996-09-24-modified": {
           "0": 17904,
-          "36": 17940
+          "36": 17940,
+          "80": 17880
         }
       }
     },
