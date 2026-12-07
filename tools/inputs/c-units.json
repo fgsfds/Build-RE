@@ -1504,7 +1504,9 @@
         "CONTROL_GetMouseDelta_",
         "CONTROL_MapButton_",
         "CONTROL_ButtonFunctionPressed_",
-        "CONTROL_Ack_"
+        "CONTROL_Ack_",
+        "CONTROL_SetJoyScale_",
+        "CONTROL_SetupJoy_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
@@ -1827,7 +1829,8 @@
         "KB_FlushKeyboardQueue_",
         "KB_Addch_",
         "KB_ClearKeysDown_",
-        "KB_ScanCodeToString_"
+        "KB_ScanCodeToString_",
+        "KB_Shutdown_"
       ]
     },
     {

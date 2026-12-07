@@ -1,5 +1,11 @@
+#include <dos.h>
 extern void *memset(void *dst, int c, unsigned int n);
 extern int stricmp(const char *s1, const char *s2);
+
+extern int KeyboardStarted;
+extern int PauseCount;
+extern int ExtendedKeyFlag;
+extern void (__interrupt __far *oldkeyboardisr)(void);
 
 extern volatile int Keyhead;
 extern volatile int Keytail;
@@ -68,4 +74,17 @@ unsigned char KB_StringToScanCode(char *str) {
         }
     }
     return 0;
+}
+
+
+void KB_Shutdown(void) {
+    if (KeyboardStarted) {
+        _dos_setvect(9, oldkeyboardisr);
+        KeyboardStarted = 0;
+        PauseCount = 0;
+        ExtendedKeyFlag = 0;
+        KB_FlushKeyboardQueue();
+        KB_ClearKeysDown();
+        *(unsigned short *)0x41c = *(unsigned short *)0x41a;
+    }
 }

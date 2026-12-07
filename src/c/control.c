@@ -7,6 +7,23 @@ extern void Error(const char *fmt, ...);
 extern void CONTROL_CheckRange(int which);
 extern void CONTROL_GetDeviceMovement(void *info);
 extern void CONTROL_GetButtonInput(void);
+
+typedef struct {
+    unsigned short joyMinX;
+    unsigned short joyMinY;
+    unsigned short threshMinX;
+    unsigned short threshMinY;
+    unsigned short threshMaxX;
+    unsigned short threshMaxY;
+    unsigned short joyMaxX;
+    unsigned short joyMaxY;
+    unsigned short joyMultXL;
+    unsigned short joyMultYL;
+    unsigned short joyMultXH;
+    unsigned short joyMultYH;
+} JoystickDef;
+
+extern JoystickDef JoyDefs[];
 extern void CONTROL_GetUserInput(void *info);
 
 typedef struct {
@@ -210,4 +227,36 @@ void CONTROL_Ack(void) {
         b0 = (oldinfo.button0 == 0 && info.button0 != 0);
         b1 = (oldinfo.button1 == 0 && info.button1 != 0);
     } while (!b0 && !b1);
+}
+
+
+void CONTROL_SetJoyScale(unsigned short joy) {
+    JoystickDef *def;
+    def = &JoyDefs[joy];
+    def->joyMultXL = 0x8000 / (def->threshMinX - def->joyMinX);
+    def->joyMultXH = 0x8000 / (def->joyMaxX - def->threshMaxX);
+    def->joyMultYL = 0x8000 / (def->threshMinY - def->joyMinY);
+    def->joyMultYH = 0x8000 / (def->joyMaxY - def->threshMaxY);
+}
+
+void CONTROL_SetupJoy(unsigned short joy, unsigned short minx, unsigned short maxx, unsigned short miny, unsigned short maxy) {
+    unsigned short d, r;
+    JoystickDef *def;
+
+    def = &JoyDefs[joy];
+    def->joyMinX = minx;
+    def->joyMaxX = maxx;
+    r = maxx - minx;
+    d = r / 3;
+    def->threshMinX = (r / 2) - d + minx;
+    def->threshMaxX = (r / 2) + d + minx;
+
+    def->joyMinY = miny;
+    def->joyMaxY = maxy;
+    r = maxy - miny;
+    d = r / 3;
+    def->threshMinY = (r / 2) - d + miny;
+    def->threshMaxY = (r / 2) + d + miny;
+
+    CONTROL_SetJoyScale(joy);
 }
