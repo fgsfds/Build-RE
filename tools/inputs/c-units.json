@@ -1526,20 +1526,25 @@
         "CheckParseOverflow_",
         "SectionExists_",
         "EntryExists_",
-        "OpenSaveScript_"
+        "OpenSaveScript_",
+        "AddScriptSection_",
+        "AddScriptEntry_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
           "0": 17460,
-          "24": 18208
+          "24": 18208,
+          "68": 17428
         },
         "exhumed-eu-retail": {
           "0": 16968,
-          "24": 17716
+          "24": 17716,
+          "68": 16936
         },
         "powerslave-1996-09-24-modified": {
           "0": 18016,
-          "24": 18764
+          "24": 18764,
+          "68": 17984
         }
       }
     },

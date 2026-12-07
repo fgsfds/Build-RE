@@ -43,6 +43,7 @@ extern ScriptSection *currentsection;
 extern int ScriptGrabbed;
 extern void FreeScript(void);
 extern void *_nmalloc(unsigned int size);
+extern void *SafeMalloc(long size);
 
 void ResetScript(void) {
     script_p = scriptbuffer;
@@ -151,4 +152,37 @@ void OpenSaveScript(char *filename) {
     }
     scriptsaveactive = 1;
     scripthandle = SafeOpenWrite(filename, 1);
+}
+
+void AddScriptSection(char *sectionname) {
+    if (!SectionExists(sectionname)) {
+        ScriptSection *section = (ScriptSection *)SafeMalloc(sizeof(ScriptSection));
+        section->nextsection = script;
+        section->prevsection = script->prevsection;
+        script->prevsection->nextsection = section;
+        script->prevsection = section;
+        section->name = sectionname;
+        section->entries = (ScriptEntry *)_nmalloc(sizeof(ScriptEntry));
+        section->entries->preventry = section->entries;
+        section->entries->nextentry = section->entries;
+    }
+    currentsection = SectionExists(sectionname);
+}
+
+void AddScriptEntry(char *entryname, char *entryvalue) {
+    ScriptEntry *entry;
+    if (!currentsection) {
+        Error("AddScriptEntry: no current section", entryname);
+    }
+    if (!EntryExists(currentsection, entryname)) {
+        entry = (ScriptEntry *)SafeMalloc(sizeof(ScriptEntry));
+        entry->nextentry = currentsection->entries;
+        entry->preventry = currentsection->entries->preventry;
+        currentsection->entries->preventry->nextentry = entry;
+        currentsection->entries->preventry = entry;
+    } else {
+        entry = EntryExists(currentsection, entryname);
+    }
+    entry->name = entryname;
+    entry->value = entryvalue;
 }
