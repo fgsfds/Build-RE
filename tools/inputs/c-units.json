@@ -591,7 +591,8 @@
         "PlotCourseToXY_",
         "PlotCourseToSprite_",
         "GetWallNormal_",
-        "lsqrt_"
+        "lsqrt_",
+        "BuildNear_"
       ]
     },
     {

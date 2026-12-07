@@ -38,6 +38,9 @@ extern void BendAmbientSound(void);
 extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
 extern int GetMyAngle(int dx, int dy);
 extern int ksqrt(int n);
+extern short NearSector[];
+extern short NearCount;
+extern int clipinsidebox(int x, int y, short wallnum, int walldist);
 
 int lsqrt(int v1) {
     int result = 0;
@@ -262,4 +265,34 @@ short GetWallNormal(short nWall) {
     nWall &= 0x1fff;
     nWall2 = wall[nWall].point2;
     return (GetMyAngle(wall[nWall2].x - wall[nWall].x, wall[nWall2].y - wall[nWall].y) + 512) & 2047;
+}
+
+void BuildNear(int x, int y, int walldist, short nSector) {
+    short i, nWall, nCount, nNextSect, j;
+
+    NearSector[0] = nSector;
+    NearCount = 0;
+    i = 0;
+    NearCount = 1;
+    while (i < NearCount) {
+        nWall = sector[NearSector[i]].wallptr;
+        nCount = sector[NearSector[i]].wallnum;
+        while (--nCount >= 0) {
+            nNextSect = wall[nWall].nextwall;
+            if (nNextSect >= 0) {
+                for (j = 0; j < NearCount; j++) {
+                    if (NearSector[j] == nNextSect) {
+                        break;
+                    }
+                }
+                if (j >= NearCount) {
+                    if (clipinsidebox(x, y, nWall, walldist)) {
+                        NearSector[NearCount++] = wall[nWall].nextwall;
+                    }
+                }
+            }
+            nWall++;
+        }
+        i++;
+    }
 }
