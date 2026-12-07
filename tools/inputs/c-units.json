@@ -584,7 +584,8 @@
         "GrabPushBlock_",
         "PlotCourseToXY_",
         "PlotCourseToSprite_",
-        "GetWallNormal_"
+        "GetWallNormal_",
+        "lsqrt_"
       ]
     },
     {

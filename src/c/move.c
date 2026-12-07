@@ -39,10 +39,9 @@ extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int c
 extern int GetMyAngle(int dx, int dy);
 extern int ksqrt(int n);
 
-int lsqrt(int a1) {
-    int v1 = a1;
-    int v2 = v1 - 0x40000000;
+int lsqrt(int v1) {
     int result = 0;
+    int v2 = v1 - 0x40000000;
 
     if (v2 >= 0) {
         result = 32768;
