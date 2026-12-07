@@ -134,3 +134,10 @@ void PlayAlert(const char *str) {
     StatusMessage(300, str);
     PlayLocalSound(StaticSound[63], 0);
 }
+
+void InitPlayer(void) {
+    int i;
+    for (i = 0; i < 8; i++) {
+        PlayerList[i].nSprite = -1;
+    }
+}

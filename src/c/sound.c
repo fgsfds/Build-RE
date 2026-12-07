@@ -56,6 +56,7 @@ extern int fread(void *ptr, int size, int n, void *fp);
 extern char *SoundFiles[];
 extern short StaticSound[];
 extern short LoadSound(char *name);
+extern void PlayLocalSound(int nSound, int nRate);
 
 int SoundCardActive(void) {
     return dig != 0;
@@ -228,4 +229,12 @@ void LoadFX(void) {
             }
         }
     }
+}
+
+void SetLocalChan(short chan) {
+    nLocalChan = chan;
+}
+
+void PlayLogoSound(void) {
+    PlayLocalSound((unsigned short)StaticSound[28], 7000);
 }
