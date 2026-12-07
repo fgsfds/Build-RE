@@ -30,7 +30,7 @@ typedef struct {
 extern void WaitTicks(int ticks);
 int StepFadeCDaudio(void);
 int CDplaying(void);
-extern void SetVolume(int vol);
+int SetVolume(int vol);
 extern int GetQChannelInfo(void);
 extern void GetTrackInfo(int track, unsigned long *loc, unsigned char *attr);
 extern void playCDtrack(int track);
@@ -45,6 +45,8 @@ extern short lasttrack;
 extern short CDstatus;
 extern unsigned short selector;
 extern int nCDHighestTrack;
+extern unsigned short selectorb;
+extern unsigned long dossegmentb;
 
 void StartfadeCDaudio(void) {
     if (CDplaying()) {
@@ -220,4 +222,60 @@ int setCDaudiovolume(short vol) {
         }
     }
     return 1;
+}
+
+unsigned long GetCDDeviceStatus(void) {
+    unsigned char __far *p = MK_FP(selectorb, 0);
+    _fmemset(cmd.ptr, 0, 0x1a);
+    _fmemset(p, 0, 5);
+    cmd.ptr[0] = 0x1a;
+    cmd.ptr[1] = 0;
+    cmd.ptr[2] = 3;
+    cmd.ptr[0xd] = 0;
+    *(unsigned long __far *)(cmd.ptr + 0xe) = dossegmentb;
+    *(unsigned short __far *)(cmd.ptr + 0x12) = 5;
+    *(unsigned short __far *)(cmd.ptr + 0x14) = 0;
+    *(unsigned long __far *)(cmd.ptr + 0x16) = 0;
+    p[0] = 6;
+    CallDevice();
+    return *(unsigned long __far *)(p + 1);
+}
+
+int SetVolume(int vol) {
+    unsigned char __far *p = MK_FP(selectorb, 0);
+    _fmemset(cmd.ptr, 0, 0x1a);
+    _fmemset(p, 0, 9);
+    p[0] = 3;
+    p[3] = 1;
+    p[5] = 2;
+    p[7] = 3;
+    p[1] = 0;
+    p[2] = (unsigned char)vol;
+    p[4] = (unsigned char)vol;
+    p[6] = (unsigned char)vol;
+    p[8] = (unsigned char)vol;
+    cmd.ptr[0] = 0x1a;
+    cmd.ptr[2] = 0xc;
+    cmd.ptr[1] = 0;
+    *(unsigned long __far *)(cmd.ptr + 0xe) = dossegmentb;
+    *(unsigned short __far *)(cmd.ptr + 0x12) = 9;
+    CallDevice();
+    return *(unsigned short __far *)(cmd.ptr + 3);
+}
+
+int GetVolSize(unsigned long *out) {
+    unsigned char req[0x1c];
+    unsigned char buf[8];
+    req[0] = 0x1a;
+    req[1] = 0;
+    req[2] = 3;
+    req[0xd] = 0;
+    *(unsigned long *)(req + 0xe) = dossegmentb;
+    *(unsigned short *)(req + 0x12) = 5;
+    *(unsigned short *)(req + 0x14) = 0;
+    *(unsigned long *)(req + 0x16) = 0;
+    buf[0] = 8;
+    CallDevice();
+    *out = *(unsigned long *)(buf + 1);
+    return *(unsigned short *)(req + 3);
 }

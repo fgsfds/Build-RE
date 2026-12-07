@@ -991,7 +991,10 @@
         "ResumeAudio_",
         "StopAudio_",
         "Red2Sierra_",
-        "PlayAudio_"
+        "PlayAudio_",
+        "GetCDDeviceStatus_",
+        "SetVolume_",
+        "GetVolSize_"
       ]
     },
     {
