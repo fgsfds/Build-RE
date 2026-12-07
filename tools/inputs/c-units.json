@@ -1373,26 +1373,33 @@
         "Z_SetZonePtr_",
         "Z_GetFreeZone_",
         "Z_FreeTags_",
-        "Z_ZoneSize_"
+        "Z_ZoneSize_",
+        "Z_Free_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
           "0": 15408,
           "28": 15444,
           "56": 15532,
-          "88": 16040
+          "88": 16040,
+          "116": 15628,
+          "140": 15684
         },
         "exhumed-eu-retail": {
           "0": 14916,
           "28": 14952,
           "56": 15040,
-          "88": 15548
+          "88": 15548,
+          "116": 15136,
+          "140": 15192
         },
         "powerslave-1996-09-24-modified": {
           "0": 15964,
           "28": 16000,
           "56": 16088,
-          "88": 16596
+          "88": 16596,
+          "116": 16184,
+          "140": 16240
         }
       }
     },
@@ -2060,7 +2067,8 @@
         "_AIL_API_stop_sequence",
         "_AIL_API_send_sysex_message",
         "AILXMIDI_start_",
-        "AILXMIDI_end_"
+        "AILXMIDI_end_",
+        "_AIL_API_set_sequence_volume"
       ],
       "const_offsets": {
         "powerslave-us-retail": {

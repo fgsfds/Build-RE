@@ -1,5 +1,6 @@
 #include <string.h>
-#pragma intrinsic(strcpy, strlen)
+#include <stdlib.h>
+#pragma intrinsic(strcpy, strlen, abs)
 
 typedef struct _SEQUENCE SEQUENCE;
 
@@ -680,4 +681,24 @@ void AILXMIDI_end(void) {
         VMM_unlock(&ptr, 4);
         locked = 0;
     }
+}
+
+void __cdecl AIL_API_set_sequence_volume(SEQUENCE *S, long volume, long milliseconds) {
+    if (S == 0) {
+        return;
+    }
+    S->driver->lock_count++;
+    S->volume_target = volume;
+    if (S->volume == S->volume_target) {
+        S->driver->lock_count--;
+        return;
+    }
+    if (milliseconds == 0) {
+        S->volume = S->volume_target;
+    } else {
+        S->volume_period = (milliseconds * 1000) / abs(S->volume - S->volume_target);
+        S->volume_accum = 0;
+    }
+    XMI_update_volume(S);
+    S->driver->lock_count--;
 }

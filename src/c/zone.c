@@ -19,7 +19,7 @@ typedef struct {
 extern void *memset(void *dst, int c, unsigned int n);
 extern void *Z_AllocateZone(int zone, long size);
 extern void Z_FreeZone(int zone);
-extern void Z_Free(void *ptr);
+void Z_Free(void *ptr);
 extern void Error(const char *fmt, ...);
 extern void _nfree(void *ptr);
 
@@ -131,4 +131,42 @@ int Z_AvailHeap(void) {
     regs.x.edi = FP_OFF(MemInfo);
     int386x(0x31, &regs, &regs, &sregs);
     return MemInfo[0];
+}
+
+void Z_Free(void *ptr) {
+    memblock_t *block = (memblock_t *)((unsigned char *)ptr - sizeof(memblock_t));
+    memzone_t *zone = (memzone_t *)Z_GetZonePtr(block->zone);
+    memblock_t *other;
+
+    if (!zone) {
+        Error("Z_Free: invalid zone", block->zone);
+    }
+    if (!block->user) {
+        Error("Z_Free: freed a freed pointer");
+    }
+    if (block->user > (void **)0x100) {
+        *block->user = 0;
+    }
+    block->user = 0;
+
+    other = block->prev;
+    if (!other->user) {
+        other->size += block->size;
+        other->next = block->next;
+        other->next->prev = other;
+        if (block == zone->rover) {
+            zone->rover = other;
+        }
+        block = other;
+    }
+
+    other = block->next;
+    if (!other->user) {
+        block->size += other->size;
+        block->next = other->next;
+        block->next->prev = block;
+        if (other == zone->rover) {
+            zone->rover = block;
+        }
+    }
 }
