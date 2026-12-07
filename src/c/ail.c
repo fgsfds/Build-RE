@@ -35,7 +35,8 @@ extern char *getenv(const char *name);
 extern char *strncpy(char *dst, const char *src, unsigned int n);
 extern unsigned int strlen(const char *s);
 extern int _toupper(int c);
-extern void AIL_start(void);
+void AIL_start(void);
+void AIL_end(void);
 extern int __cdecl AIL_disable_interrupts(void);
 extern void __cdecl AIL_restore_interrupts(int flags);
 extern int __cdecl AIL_call_driver(AIL_DRIVER *drvr, int fn, void *in, void *out);
@@ -50,7 +51,9 @@ extern void __cdecl AIL_release_all_timers(void);
 extern int __cdecl AILA_startup(void);
 extern void __cdecl AILA_shutdown(void);
 extern void __cdecl AILA_shutdown(void);
+extern void __cdecl VMM_lock_range(void *p1, void *p2);
 extern void __cdecl VMM_unlock_range(void *p1, void *p2);
+extern void __cdecl VMM_lock(void *ptr, unsigned long size);
 extern void __cdecl VMM_unlock(void *ptr, unsigned long size);
 
 extern int entry;
@@ -191,6 +194,19 @@ void __cdecl AIL_API_shutdown(void) {
     }
     AIL_release_all_timers();
     AILA_shutdown();
+}
+
+void AIL_start(void) {
+    if (!locked) {
+        VMM_lock_range((void *)AIL_start, (void *)AIL_end);
+        VMM_lock(AIL_driver, 0x40);
+        VMM_lock(AIL_preference, 0x48);
+        VMM_lock(AIL_error, 0x100);
+        VMM_lock(&AIL_last_IO_attempt, 0x18);
+        VMM_lock(&entry, 4);
+        VMM_lock(&flags, 4);
+        locked = 1;
+    }
 }
 
 void AIL_end(void) {

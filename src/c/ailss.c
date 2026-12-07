@@ -430,3 +430,55 @@ DIG_DRIVER * __cdecl AIL_API_install_DIG_driver_file(char *filename, void *IO) {
     }
     return dig;
 }
+
+
+extern void __cdecl VMM_lock_range(void *p1, void *p2);
+extern void __cdecl VMM_unlock_range(void *p1, void *p2);
+extern void __cdecl VMM_lock(void *p, unsigned long size);
+extern void __cdecl VMM_unlock(void *p, unsigned long size);
+extern void __cdecl AILSSA_VMM_lock(void);
+extern int locked;
+extern unsigned char pan_graph[0x80];
+extern int entry;
+extern void *dig;
+extern unsigned char VDI[0xc];
+extern int flags;
+extern int cnt;
+extern int n;
+extern int current;
+extern void *S;
+
+void AILSS_end(void);
+
+void AILSS_start(void) {
+    if (!locked) {
+        VMM_lock_range((void *)AILSS_start, (void *)AILSS_end);
+        VMM_lock(pan_graph, 0x80);
+        VMM_lock(&entry, 4);
+        VMM_lock(&dig, 4);
+        VMM_lock(VDI, 0xc);
+        VMM_lock(&flags, 4);
+        VMM_lock(&cnt, 4);
+        VMM_lock(&n, 4);
+        VMM_lock(&current, 4);
+        VMM_lock(&S, 4);
+        AILSSA_VMM_lock();
+        locked = 1;
+    }
+}
+
+void AILSS_end(void) {
+    if (locked) {
+        VMM_unlock_range((void *)AILSS_start, (void *)AILSS_end);
+        VMM_unlock(pan_graph, 0x80);
+        VMM_unlock(&entry, 4);
+        VMM_unlock(&dig, 4);
+        VMM_unlock(VDI, 0xc);
+        VMM_unlock(&flags, 4);
+        VMM_unlock(&cnt, 4);
+        VMM_unlock(&n, 4);
+        VMM_unlock(&current, 4);
+        VMM_unlock(&S, 4);
+        locked = 0;
+    }
+}

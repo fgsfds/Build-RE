@@ -620,3 +620,64 @@ void __cdecl AIL_API_send_sysex_message(MDI_DRIVER *mdi, unsigned char *buffer) 
     XMI_sysex_message(mdi, buffer, len);
     mdi->lock_count--;
 }
+
+extern void __cdecl VMM_lock_range(void *p1, void *p2);
+extern void __cdecl VMM_unlock_range(void *p1, void *p2);
+extern void __cdecl VMM_lock(void *p, unsigned long size);
+extern void __cdecl VMM_unlock(void *p, unsigned long size);
+extern int locked;
+extern unsigned char GTL_prefix[0x80];
+extern int entry;
+extern void *S;
+extern int i;
+extern int n;
+extern int sequence_done;
+extern int q;
+extern int t;
+extern int channel;
+extern int status;
+extern int type;
+extern int len;
+extern void *ptr;
+
+void AILXMIDI_end(void);
+
+void AILXMIDI_start(void) {
+    if (!locked) {
+        VMM_lock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
+        VMM_lock(GTL_prefix, 0x80);
+        VMM_lock(&entry, 4);
+        VMM_lock(&S, 4);
+        VMM_lock(&i, 4);
+        VMM_lock(&n, 4);
+        VMM_lock(&sequence_done, 4);
+        VMM_lock(&q, 4);
+        VMM_lock(&t, 4);
+        VMM_lock(&channel, 4);
+        VMM_lock(&status, 4);
+        VMM_lock(&type, 4);
+        VMM_lock(&len, 4);
+        VMM_lock(&ptr, 4);
+        locked = 1;
+    }
+}
+
+void AILXMIDI_end(void) {
+    if (locked) {
+        VMM_unlock_range((void *)AILXMIDI_start, (void *)AILXMIDI_end);
+        VMM_unlock(GTL_prefix, 0x80);
+        VMM_unlock(&entry, 4);
+        VMM_unlock(&S, 4);
+        VMM_unlock(&i, 4);
+        VMM_unlock(&n, 4);
+        VMM_unlock(&sequence_done, 4);
+        VMM_unlock(&q, 4);
+        VMM_unlock(&t, 4);
+        VMM_unlock(&channel, 4);
+        VMM_unlock(&status, 4);
+        VMM_unlock(&type, 4);
+        VMM_unlock(&len, 4);
+        VMM_unlock(&ptr, 4);
+        locked = 0;
+    }
+}

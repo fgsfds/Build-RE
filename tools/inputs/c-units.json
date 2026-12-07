@@ -1691,7 +1691,8 @@
         "_AIL_driver_server",
         "_AIL_API_set_preference",
         "AIL_end_",
-        "_AIL_API_get_IO_environment"
+        "_AIL_API_get_IO_environment",
+        "AIL_start_"
       ]
     },
     {
@@ -1887,7 +1888,9 @@
         "_SS_start_DIG_driver_playback",
         "_SS_stop_DIG_driver_playback",
         "_SS_destroy_DIG_driver",
-        "_AIL_API_start_sample"
+        "_AIL_API_start_sample",
+        "AILSS_start_",
+        "AILSS_end_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
@@ -2055,7 +2058,9 @@
         "_XMI_flush_note_queue",
         "_XMI_init_sequence_state",
         "_AIL_API_stop_sequence",
-        "_AIL_API_send_sysex_message"
+        "_AIL_API_send_sysex_message",
+        "AILXMIDI_start_",
+        "AILXMIDI_end_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
