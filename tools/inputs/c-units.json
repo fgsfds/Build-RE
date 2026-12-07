@@ -559,7 +559,9 @@
         "MoveCreature_",
         "InitChunks_",
         "InitPushBlocks_",
-        "GrabPushBlock_"
+        "GrabPushBlock_",
+        "PlotCourseToXY_",
+        "PlotCourseToSprite_"
       ]
     },
     {
@@ -617,7 +619,8 @@
           "BuildArrow_",
           "BuildFireBall_",
           "ExplodeScreen_",
-          "InitPoint_"
+          "InitPoint_",
+          "SectIsMoving_"
         ],
         "exhumed-eu-retail": [
           "InitObjects_",
@@ -630,7 +633,8 @@
           "BuildArrow_",
           "BuildFireBall_",
           "ExplodeScreen_",
-          "InitPoint_"
+          "InitPoint_",
+          "SectIsMoving_"
         ],
         "powerslave-1996-09-24-modified": [
           "InitElev_",
@@ -641,7 +645,8 @@
           "GrabSlide_",
           "BuildArrow_",
           "BuildFireBall_",
-          "InitPoint_"
+          "InitPoint_",
+          "SectIsMoving_"
         ]
       }
     },

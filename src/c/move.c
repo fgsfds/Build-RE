@@ -36,6 +36,8 @@ extern void DoRegenerates(void);
 extern void DoFinale(void);
 extern void BendAmbientSound(void);
 extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
+extern int GetMyAngle(int dx, int dy);
+extern int ksqrt(int n);
 
 int lsqrt(int a1) {
     int v1 = a1;
@@ -227,4 +229,31 @@ void InitChunks(void) {
     nCurBodyGunNum = 0;
     nBodyTotal = 0;
     nChunkTotal = 0;
+}
+
+int PlotCourseToXY(short nSprite, int x, int y) {
+    spritetype *pSprite;
+    int dx, dy;
+    if (nSprite < 0) {
+        return -1;
+    }
+    pSprite = &sprite[nSprite];
+    dx = x - pSprite->x;
+    dy = y - pSprite->y;
+    pSprite->ang = (short)GetMyAngle(dx, dy);
+    return ksqrt(dx * dx + dy * dy);
+}
+
+int PlotCourseToSprite(short nSprite1, short nSprite2) {
+    spritetype *pSprite1, *pSprite2;
+    int dx, dy;
+    if (nSprite1 < 0 || nSprite2 < 0) {
+        return -1;
+    }
+    pSprite1 = &sprite[nSprite1];
+    pSprite2 = &sprite[nSprite2];
+    dx = pSprite2->x - pSprite1->x;
+    dy = pSprite2->y - pSprite1->y;
+    pSprite1->ang = (short)GetMyAngle(dx, dy);
+    return ksqrt(dx * dx + dy * dy);
 }

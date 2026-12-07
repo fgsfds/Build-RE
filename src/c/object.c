@@ -8,6 +8,7 @@ extern short nTrails;
 extern short nTrailPoints;
 extern short nMoveSects;
 extern short sTrail[];
+extern short sMoveSect[];
 extern short nEnergyBlocks;
 extern short nDronePitch;
 extern short nFinaleStage;
@@ -142,4 +143,14 @@ void ExplodeScreen(short nSprite) {
     }
     sprite[nSprite].cstat = 0x8000;
     PlayFX2(StaticSound[78], nSprite);
+}
+
+int SectIsMoving(short nSect) {
+    int i;
+    for (i = 0; i < nMoveSects; i++) {
+        if (sMoveSect[i * 8] == nSect) {
+            return 1;
+        }
+    }
+    return 0;
 }
