@@ -4,13 +4,33 @@ Restore on `c-restoration`. The existing production build must reproduce both pi
 
 Follow the repository [documentation policy](../AGENTS.md#documentation-policy) for note scope, brevity and evidence placement.
 
+## Choosing a matching C implementation
+
+Historical source and the pinned binary are complementary evidence; existing assembly is not a required starting point. Recover missing or misleading source directly from the binary, using callers and data consumers to establish boundaries, types and ABI. At the first mismatch distinguish load width/promotion, live-register allocation, scheduling, encoding and OMF symbol/addend errors. Read the relevant [stopped attempt](C-RESTORATION-ATTEMPTS.md) before another bounded probe.
+
+## Ghidra tools
+
+Prefer [ghidra-bundle](https://github.com/felipe-dos-santos81/ghidra-bundle) when available, with its LE/LX loader, DosToolbox and GhidraMCP/ReVa integrations. Check the installed components rather than assuming a bundle version or loader is present.
+
+1. Hash the original `GAME.EXE` and select retail/update against [versions.json](../tools/inputs/versions.json). A reconstructed executable is suitable only after independent verification against that pin; keep the analysis reference separate from changing build output.
+2. Import the executable with `lx-loader`, not BinaryLoader. Verify x86 little-endian32, object bases, permissions, entry point and relocated operands against the selected version. Use DosToolbox for DOS stub/interrupt context; do not mistake the stub's16-bit view for the32-bit LE program.
+3. For a registered unit or runtime source, run `python tools/restore.py context <source-or-unit> --details`. For an unregistered historical object, consult [OMF layout](../tools/inputs/omf/layout.json) and its pinned module. Distinguish virtual addresses from object-relative bindings; compare loaded references with the original on-disk bytes and typed LE fixups.
+4. Start with a string, filename, dispatch slot or interrupt and follow cross-references through callers and consumers before naming code or fields. Derive widths, strides, bounds and units from accesses; trace script continuations and timer reset/state transitions. Match versions by normalized signatures only as a lead, then verify each image's hash and call paths.
+5. Use GhidraMCP/ReVa for bounded function, caller, reference and data queries. Keep endpoints on localhost: script tools execute inside Ghidra. Export only relevant pseudocode, bytes and evidence to ignored `work/`; label inferred names/types as hypotheses.
+
+An installed Ghidra with an LE/LX loader is the fallback when the bundle is unavailable. BinaryLoader is only for extracted raw spans with a recorded load base and relocation state, never the complete LE executable; such spans may omit callers or continuations. Optional REA/LLM drafts follow the same evidence rules and require a supported input format.
+
+EPB currently has no `context --reference`, `--dependencies`, `--ghidra-dir`, mapped-image exporter or `FateContext.java`. Do not copy Fate's headless packet commands, image names or offsets into this checkout. Use the verified LE import above until an EPB exporter is separately implemented and validated.
+
+Treat pseudocode as a hypothesis; only the placement and whole-image gates below qualify a C replacement.
+
 ## Working loop
 
 1. Read `AGENTS.md`, the relevant repository skill, [stopped attempts](C-RESTORATION-ATTEMPTS.md), and the target's original callers/data consumers.
 2. Run `context`, derive the actual ABI/bounds/relocations, and keep a bounded hypothesis in ignored `work/<batch>/`. Retain source, flags, input/tool hashes, objects, logs and first meaningful differences. Stop after three failed variants per hypothesis or the first useful answer.
 3. Register only a complete runtime section or complete pinned historical CODE section. Prefer defined C and truthful register contracts; preserve returning error handlers, faults, alias/store order and partial-register state. Count necessary machine boundaries as assembly.
 4. Run the complete placement probe, then rebuild both production images for acceptance. A size match, matched prefix or old output hash is insufficient.
-5. Update the current coverage and brief unresolved notes. Commit/sign per `AGENTS.md`; after an authorized push, observe the exact SHA's CI run, jobs and checks through terminal status.
+5. Refresh measured coverage when attribution changes; save an unresolved note only if it changes the next probe. Follow the documentation policy rather than adding a batch report. Commit/sign per `AGENTS.md`; after an authorized push, follow [CI observation](RESTORATION-AGENTS.md#ci-observation).
 
 ```text
 python tools/restore.py context <source-or-unit> --details
@@ -21,7 +41,7 @@ python tools/restore.py doctor --build work/restoration-build
 python tools/restoration_coverage.py --build work/restoration-build
 ```
 
-`validate` always rebuilds/checks both golden sizes and SHA-256 values from `tools/inputs/versions.json`, plus LE records. `--full` also runs tooling tests; use it for tooling changes and periodic regression gates. `doctor` checks a passing report against current inputs/outputs. None runs gameplay smoke. Serialize compiler sessions; use the shared windowless DOSBox Staging runner and wait for its process to terminate before another launch. Routine setup does not resume a paused goal.
+`validate` always rebuilds/checks both golden sizes and SHA-256 values from `tools/inputs/versions.json`, plus LE records. `--full` also runs tooling tests; use it for tooling changes and periodic regression gates. `doctor` checks a passing report against current inputs/outputs. None runs gameplay smoke. Serialize compiler sessions owned by this checkout; use the shared windowless DOSBox Staging runner and wait for its process to terminate before another launch. Leave isolated builds in other repos alone. Routine setup does not resume a paused goal.
 
 ## Registration and storage
 
@@ -63,6 +83,8 @@ Coverage separates compiler C, standalone assembly, authored inline assembly, un
 - Compiler-widened loads do not alone prove a C overread: a valid halfword access within an eight-byte union can become a masked DWORD load. Conversely, early machine mismatch does not justify an oversized `memcmp` source span.
 
 ## Evidence and tools
+
+Coverage changes update the current snapshot, not a batch history. Timing estimates use recorded C totals and actual completion times, including zero-credit research, tests and CI overhead; subtract recorded pauses only. A docs-only update creates no restoration timing sample.
 
 The build cache checks transitive sources/headers, flags, compiler/runner identities, commands, timezone, logs and object hashes; failed compiles cannot reuse an earlier success. Inputs must stay stable through acceptance. Headers are flattened by DOS basename; conflicts and unresolved/computed includes fail. Compare code/relocations rather than assuming whole OMF files are timestamp-stable.
 

@@ -1,6 +1,6 @@
 # Current restoration state
 
-The restoration goal is active. Current production acceptance:88 tests and both pinned executable sizes/hashes/LE records passed.
+The restoration goal is paused. Coverage below is from the last verified production build.
 
 | Measure | Retail | Update |
 | --- | ---: | ---: |
@@ -13,11 +13,9 @@ The restoration goal is active. Current production acceptance:88 tests and both 
 
 135 registered units; 131/132 active placements; 271/272 compiled CODE definitions. Historical sections:97/98. Mixed placements:31/32. Total restored C:32,593 bytes across releases. Registry and attribution are authoritative in [restoration-units.json](../tools/data/restoration-units.json); regenerate counts with `tools/restoration_coverage.py` against a fresh verified build.
 
-Latest conversion: complete616-byte keyboard utility,581 C instruction bytes,19 authored bytes and16 padding bytes per release. The71-byte comparator is retained native pending its address contract; net C gain510 bytes per release. Current contracts and examples are indexed in [OMF notes](OMF-C-RESTORATION.md).
-
 ## Resume points
 
-- [Failed attempts](C-RESTORATION-ATTEMPTS.md): read before another compiler group. The Init/fini dispatcher still differs in save order and priority lifetimes; retained timer-entry handoffs need real post-entry dependencies before reduction.
-- [Shared engine](BUILD-SOURCE-REFERENCES.md): 148 source rewrites, exact research compile, **zero registered credit**. Main gates are native worklist overflow representation, remaining arithmetic/memory/caller/initialization review and complete authored-site accounting.
+- [Failed attempts](C-RESTORATION-ATTEMPTS.md): unresolved mismatches and evidenced next probes.
+- [Shared engine](BUILD-SOURCE-REFERENCES.md): source references and qualification evidence; unregistered research earns no C credit.
 
-[Timing history](C-RESTORATION-HISTORY.json) retains timestamps and C totals for future estimates. Use three completed intervals, including zero-credit research; if gain is zero, expand backward through the last positive conversion. Subtract recorded pauses only. The last estimate was 21.3 continuous active days, highly uncertain; recompute after completed restoration or research intervals rather than treating it as a deadline.
+[Timing history](C-RESTORATION-HISTORY.json) retains the measurements and pauses used for remaining-time estimates.

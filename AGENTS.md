@@ -10,23 +10,56 @@
 - C replacements must enter the existing production build and preserve both pinned `GAME.EXE` releases byte for byte, including LE relocation sites, classes, targets and ordering. Do not create a separate C-only production executable or change expected hashes to accept a mismatch.
 - The Watcom 10.5 compiler is a pinned research tool, not proof of the original compiler for all EPB game objects. Preserve the documented provenance and unknowns in [reconstruction](docs/reconstruction.md).
 - Run `python tools/restore.py validate --build work/restoration-build` for acceptance. It rebuilds current production sources and verifies both executables. Hashing old output alone is insufficient. Use `--full` for tooling changes and periodic regression checkpoints.
-- Use `context` and `probe` for bounded evidence. Focused probe success is not whole-image acceptance. See [workflow](docs/RESTORATION-WORKFLOW.md) for the current section-level registration format and limits.
+- Use `context` and `probe` for bounded evidence. If source is missing or misleading, follow the [Ghidra workflow](docs/RESTORATION-WORKFLOW.md#ghidra-tools) to recover a candidate from the verified binary. Drafts and focused probes are not whole-image acceptance; EPB still requires complete-section registration.
 - Follow the [documentation policy](#documentation-policy) when recording restoration evidence and progress.
 - Keep commits focused and include verification results.
 - Keep reusable skills under `.agents/skills/`. Use `epb-restoration-coordination` for delegation and `epb-compiler-research` for novel compiler/ABI hypotheses. Default to 0-2 useful children within host limits, with bounded fresh context and profile settings; no worker quota.
-- Serialize compiler sessions; run DOSBox windowlessly using DOSBox Staging and skip game smoke. Configuration work or bounded trials do not resume a paused open-ended restoration goal.
+- Serialize compiler sessions owned by this checkout; run DOSBox Staging windowlessly, confirm exit before another launch, and skip game smoke. Leave isolated builds in other repos alone. Bounded docs/configuration work does not resume a paused restoration goal.
 - After an authorized push, observe CI for its exact SHA through paginated push-run/job APIs. Pending or absent required checks are unverified. Report additional failures and resolve unknown required/optional policy before claiming overall success.
 
 ## Documentation policy
 
-- Keep only facts useful for the next restoration decision, reproducing a result, or understanding a correctness contract. If an addition changes none of these, omit it. Remove obsolete claims when replacing them; do not retain task narration, generic advice or exhaustive inventories.
-- Give each fact one home: module contracts beside source, identities/flags/ranges in the registry, process in the workflow. Link instead of copying code, tables or evidence between documents.
-- Update `docs/C-RESTORATION-PROGRESS.md` in place as one current snapshot when measured coverage changes. Distinguish C, standalone/inline assembly, opaque code and data; object provenance is not C credit. Do not append batch diaries, repeated test/CI reports, weekly usage or old estimates.
-- Keep one unresolved entry per target in `docs/C-RESTORATION-ATTEMPTS.md`, normally 2-4 sentences: relevant flags, best baseline path, meaningful mismatch and next hypothesis. Summarize findings rather than every variant; remove resolved blockers and success narratives. Label unverified ideas as hypotheses and state the evidence needed to resolve them.
-- Put full logs, generated AST inventories, disassembly and header-hash lists in ignored `work/`. Keep committed evidence compact while preserving necessary manual ABI/bounds/site/relocation proofs, pins and reproduction references.
-- Keep timing history to timestamps, C totals and pauses, with current metrics stored once. Do not repeat target tables or checkpoint prose in every sample.
-- A completed checkpoint alone does not warrant a documentation update. Record a failed attempt only when it rules out an approach or gives a concrete next research step; omit trial narration and unchanged findings.
-- Before committing, trim the documentation diff: replace existing notes rather than appending parallel reports, and ensure each addition supports future work and cannot be shortened without losing actionable evidence. Do not create another document for information an existing one already owns.
+- Default to no tracked docs change for a code batch. Save only facts that change
+  a future restoration decision, prevent a known failed probe, or are necessary
+  to reproduce/verify the build. Routine progress belongs in chat. A batch needs
+  no docs entry unless it changes such a fact or a required generated snapshot.
+- Give each fact one home: current metrics/evidence in
+  [progress](docs/C-RESTORATION-PROGRESS.md), unresolved failures in
+  [attempts](docs/C-RESTORATION-ATTEMPTS.md), reusable methods in the relevant guide,
+  and implementation/ABI contracts beside source or verifiers. Link instead of
+  repeating facts, including in skills. Prefer executable checks to prose that
+  restates tested behavior. Keep inventory schemas free of narrative.
+- Replace snapshots; never append batch histories. Keep plans, handoffs, session
+  chronology, temporary environment issues, probe sequences and full logs in
+  ignored `work/`; never copy chat transcripts or compaction summaries into tracked
+  docs. Omit generic advice, speculation, exhaustive case lists,
+  rolling test counts, per-batch byte totals and workflow benchmark narratives.
+- Record a failed attempt only if it rules out a plausible approach or provides
+  a reproducible mismatch and an evidenced next probe. Use 2-4 sentences: target,
+  nondefault flags/variant, first meaningful mismatch, next probe and one evidence
+  path if needed. Merge equivalent failures. Check current source/attribution
+  before retaining a gap; inconclusive trials and routine errors stay in `work/`.
+- Remove resolved blocker notes in the same change; do not archive success stories
+  or failed variants that are now solved. Preserve only still-relevant constraints
+  in their proper home. Update an unresolved note only when its next probe changes.
+- Edit existing sections before creating files or appendices. A new finding should
+  normally fit within 100 words; exceed this only for necessary commands, ABI/domain
+  constraints, pinned provenance or licenses. Never add per-batch reports, duplicate
+  checklists, summaries of summaries, or boilerplate entries saying nothing changed.
+- Apply these rules to READMEs, skills, generated docs, code comments and subagent
+  assignments/output. Do not hide batch reports in comments or script docstrings.
+  Request actionable findings and evidence paths; allow "no durable finding"
+  instead of requiring filler.
+  Distill useful findings instead of pasting handoffs. Commit messages
+  cover the change, reason, material validation and remaining limitations, without
+  intermediate probes, resolved failures, repeated rules or prior accomplishments.
+- Before committing, inspect the docs diff: every addition must answer a concrete
+  future question unavailable in existing source/tests/docs. Remove stale or
+  duplicate text and check affected links. Leave unchanged decisions and metrics
+  alone. Docs-only cleanup should reduce narrative text; any net growth must supply
+  missing actionable information, not additional policy or reporting ceremony.
+  Delete any sentence whose removal would not change a future action, constraint
+  or reproducible check.
 
 ## Historical source references
 
