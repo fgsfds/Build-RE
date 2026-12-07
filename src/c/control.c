@@ -9,6 +9,12 @@ extern void CONTROL_GetDeviceMovement(void *info);
 extern void CONTROL_GetButtonInput(void);
 extern void CONTROL_GetUserInput(void *info);
 
+typedef struct {
+    int button0;
+    int button1;
+    int dir;
+} UserInput;
+
 extern unsigned long CONTROL_JoysPresent[];
 extern unsigned char CONTROL_Flags[64];
 extern unsigned char CONTROL_KeyMapping[64][2];
@@ -184,4 +190,24 @@ int CONTROL_ButtonFunctionPressed(int whichfunction) {
         }
     }
     return pressed;
+}
+
+
+void CONTROL_Ack(void) {
+    UserInput info;
+    UserInput oldinfo;
+    int b0, b1;
+
+    CONTROL_GetUserInput(&oldinfo);
+    do {
+        CONTROL_GetUserInput(&info);
+        if (info.button0 == 0) {
+            oldinfo.button0 = 0;
+        }
+        if (info.button1 == 0) {
+            oldinfo.button1 = 0;
+        }
+        b0 = (oldinfo.button0 == 0 && info.button0 != 0);
+        b1 = (oldinfo.button1 == 0 && info.button1 != 0);
+    } while (!b0 && !b1);
 }

@@ -1,3 +1,6 @@
+#include <string.h>
+#pragma intrinsic(strlen, strcpy, strcat)
+
 typedef struct {
     char name[8];
     int handle;
@@ -15,6 +18,8 @@ extern void SafeWrite(int handle, void *buffer, long count);
 
 extern long numlumps;
 extern lumpinfo_t *lumpinfo;
+extern char *ultoa(unsigned long value, char *buf, int radix);
+extern void *WAD_CacheLumpNum(int lump, int zone, int tag);
 
 void WAD_InitFile(const char *filename) {
     const char *names[2];
@@ -71,4 +76,28 @@ void WAD_WriteLump(int lump, void *src) {
     l = &lumpinfo[lump];
     _lseek(l->handle, l->position, 0);
     SafeWrite(l->handle, src, l->size);
+}
+
+void *WAD_CacheLumpDec(const char *startname, int num, int zone, int tag) {
+    char str[10];
+    char name[8];
+    strcpy(name, startname);
+    ultoa(num, str, 10);
+    if (strlen(str) + strlen(name) > 8) {
+        Error("WAD_CacheLumpDec: >8 chars", name, str, 8);
+    }
+    strcat(name, str);
+    return WAD_CacheLumpNum(WAD_GetNumForName(name), zone, tag);
+}
+
+void *WAD_CacheLumpHex(const char *startname, int num, int zone, int tag) {
+    char str[10];
+    char name[8];
+    strcpy(name, startname);
+    ultoa(num, str, 16);
+    if (strlen(str) + strlen(name) > 8) {
+        Error("WAD_CacheLumpHex: >8 chars", name, str, 8);
+    }
+    strcat(name, str);
+    return WAD_CacheLumpNum(WAD_GetNumForName(name), zone, tag);
 }

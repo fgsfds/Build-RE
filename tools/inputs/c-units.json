@@ -1445,7 +1445,9 @@
         "WAD_LumpLength_",
         "WAD_GetNameForNum_",
         "WAD_ReadLump_",
-        "WAD_WriteLump_"
+        "WAD_WriteLump_",
+        "WAD_CacheLumpDec_",
+        "WAD_CacheLumpHex_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
@@ -1453,21 +1455,27 @@
           "36": 16964,
           "68": 16996,
           "104": 17032,
-          "136": 17064
+          "136": 17064,
+          "168": 17204,
+          "196": 17264
         },
         "exhumed-eu-retail": {
           "0": 16436,
           "36": 16472,
           "68": 16504,
           "104": 16540,
-          "136": 16572
+          "136": 16572,
+          "168": 16712,
+          "196": 16772
         },
         "powerslave-1996-09-24-modified": {
           "0": 17484,
           "36": 17520,
           "68": 17552,
           "104": 17588,
-          "136": 17620
+          "136": 17620,
+          "168": 17760,
+          "196": 17820
         }
       }
     },
@@ -1495,7 +1503,8 @@
         "CONTROL_GetMouseButtons_",
         "CONTROL_GetMouseDelta_",
         "CONTROL_MapButton_",
-        "CONTROL_ButtonFunctionPressed_"
+        "CONTROL_ButtonFunctionPressed_",
+        "CONTROL_Ack_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
