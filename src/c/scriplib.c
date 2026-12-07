@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdarg.h>
-#pragma intrinsic(strlen)
+#pragma intrinsic(strlen, strcpy, strcat)
 
 extern void SafeClose(int handle);
 extern void SafeWrite(int handle, void *buffer, long count);
@@ -44,6 +44,7 @@ extern int ScriptGrabbed;
 extern void FreeScript(void);
 extern void *_nmalloc(unsigned int size);
 extern void *SafeMalloc(long size);
+extern char *_ltoa(long value, char *buf, int radix);
 
 void ResetScript(void) {
     script_p = scriptbuffer;
@@ -239,4 +240,67 @@ char *ScriptEntry(char *sectionname, int which) {
         Error("ScriptEntry: bad index", NumberOfScriptEntries(sectionname), sectionname, which);
     }
     return node->name;
+}
+
+void WriteScript(char *str) {
+    SafeWriteString(scripthandle, str);
+}
+
+void WriteScriptRaw(char *entryname, char *entryvalue) {
+    char ch[10];
+    ch[1] = 0;
+    SafeWriteString(scripthandle, entryname);
+    ch[0] = ' ';
+    ch[1] = '=';
+    ch[2] = ' ';
+    ch[3] = 0;
+    SafeWriteString(scripthandle, ch);
+    SafeWriteString(scripthandle, entryvalue);
+    ch[0] = '\n';
+    ch[1] = 0;
+    SafeWriteString(scripthandle, ch);
+}
+
+void WriteScriptString(char *entryname, char *string) {
+    char text[80];
+    char ch[10];
+    ch[0] = '"';
+    ch[1] = 0;
+    strcpy(text, ch);
+    if (string) {
+        strcat(text, string);
+    }
+    strcat(text, ch);
+    WriteScriptRaw(entryname, text);
+}
+
+void WriteScriptNumber(char *entryname, long number, int hex, int blank) {
+    char text[80];
+    char num[20];
+    if (blank) {
+        text[0] = '~';
+        text[1] = 0;
+    } else if (hex) {
+        num[0] = '0';
+        num[1] = 'x';
+        num[2] = 0;
+        strcpy(text, num);
+        _ltoa(number, num, 16);
+        strcat(text, num);
+    } else {
+        _ltoa(number, num, 10);
+        strcpy(text, num);
+    }
+    WriteScriptRaw(entryname, text);
+}
+
+int CountLinesInFile(void) {
+    int count = 0;
+    ResetScript();
+    while (TokenAvailable(1)) {
+        GetToken(1, 1);
+        count++;
+    }
+    ResetScript();
+    return count;
 }

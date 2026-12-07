@@ -1532,7 +1532,12 @@
         "NumberOfScriptSections_",
         "ScriptSection_",
         "NumberOfScriptEntries_",
-        "ScriptEntry_"
+        "ScriptEntry_",
+        "WriteScript_",
+        "WriteScriptRaw_",
+        "WriteScriptString_",
+        "WriteScriptNumber_",
+        "CountLinesInFile_"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
