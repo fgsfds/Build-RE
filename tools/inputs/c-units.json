@@ -2002,7 +2002,10 @@
         "_AIL_API_allocate_sequence_handle",
         "_AIL_API_install_MDI_driver_file",
         "_XMI_destroy_MDI_driver",
-        "_AIL_API_sequence_position"
+        "_AIL_API_sequence_position",
+        "_AIL_API_resume_sequence",
+        "_AIL_API_send_channel_voice_message",
+        "_XMI_flush_channel_notes"
       ],
       "const_offsets": {
         "powerslave-us-retail": {
