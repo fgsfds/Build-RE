@@ -53,6 +53,9 @@ extern void __cdecl AIL_unlock(void);
 extern void _nfree(void *p);
 extern void StartSwirly(int ch);
 extern int fread(void *ptr, int size, int n, void *fp);
+extern char *SoundFiles[];
+extern short StaticSound[];
+extern short LoadSound(char *name);
 
 int SoundCardActive(void) {
     return dig != 0;
@@ -211,6 +214,18 @@ void StopLocalSound(void) {
         }
         if (LocalSoundPlaying()) {
             AIL_end_sample(sActiveSound[nLocalChan].hFX);
+        }
+    }
+}
+
+void LoadFX(void) {
+    int i;
+    if (dig) {
+        for (i = 0; i < 80; i++) {
+            StaticSound[i] = LoadSound(SoundFiles[i]);
+            if (StaticSound[i] < 0) {
+                bail2dos("Unable to load sound %d: %s", i, SoundFiles[i]);
+            }
         }
     }
 }

@@ -446,7 +446,8 @@
           "LocalSoundPlaying_",
           "GetLocalSound_",
           "UpdateLocalSound_",
-          "StopLocalSound_"
+          "StopLocalSound_",
+          "LoadFX_"
         ],
         "exhumed-eu-retail": [
           "SoundCardActive_",
@@ -463,7 +464,8 @@
           "LocalSoundPlaying_",
           "GetLocalSound_",
           "UpdateLocalSound_",
-          "StopLocalSound_"
+          "StopLocalSound_",
+          "LoadFX_"
         ],
         "powerslave-1996-09-24-modified": [
           "UnInitFX_",
@@ -480,6 +482,14 @@
           "GetLocalSound_",
           "UpdateLocalSound_"
         ]
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 4437
+        },
+        "exhumed-eu-retail": {
+          "0": 4445
+        }
       }
     },
     {
@@ -1089,12 +1099,28 @@
         "exhumed-eu-retail": "bullet_eu.s",
         "powerslave-1996-09-24-modified": "bullet_early.s"
       },
-      "functions": [
-        "InitBullets_",
-        "GrabBullet_",
-        "BackUpBullet_",
-        "SetBulletEnemy_"
-      ]
+      "functions": {
+        "powerslave-us-retail": [
+          "InitBullets_",
+          "GrabBullet_",
+          "BackUpBullet_",
+          "SetBulletEnemy_",
+          "DestroyBullet_"
+        ],
+        "exhumed-eu-retail": [
+          "InitBullets_",
+          "GrabBullet_",
+          "BackUpBullet_",
+          "SetBulletEnemy_",
+          "DestroyBullet_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "InitBullets_",
+          "GrabBullet_",
+          "BackUpBullet_",
+          "SetBulletEnemy_"
+        ]
+      }
     },
     {
       "name": "snake",
@@ -2146,7 +2172,8 @@
         "_AIL_API_send_sysex_message",
         "AILXMIDI_start_",
         "AILXMIDI_end_",
-        "_AIL_API_set_sequence_volume"
+        "_AIL_API_set_sequence_volume",
+        "_AIL_API_map_sequence_channel"
       ],
       "const_offsets": {
         "powerslave-us-retail": {

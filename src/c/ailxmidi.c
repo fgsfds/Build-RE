@@ -702,3 +702,14 @@ void __cdecl AIL_API_set_sequence_volume(SEQUENCE *S, long volume, long millisec
     XMI_update_volume(S);
     S->driver->lock_count--;
 }
+
+void __cdecl AIL_API_map_sequence_channel(SEQUENCE *S, int seq_channel, int new_channel)
+{
+    if (!S) {
+        return;
+    }
+    S->chan_map[seq_channel] = new_channel - 1;
+    if (S->driver->chan_state[new_channel - 1] == 1 && S->driver->chan_owner[new_channel - 1] != S) {
+        S->driver->chan_owner[new_channel - 1] = S;
+    }
+}

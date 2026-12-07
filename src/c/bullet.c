@@ -10,6 +10,19 @@ extern int nBulletsFree;
 extern short nBulletEnemy[500];
 extern short sintable[];
 extern short tilesizy[];
+typedef struct {
+    short f0;
+    short f2;
+    short nSprite;
+    short nRun;
+    short f8;
+    char pad[22];
+} BulletRec;
+
+extern BulletRec BulletList[];
+extern void DoSubRunRec(int nRun);
+extern void SubRunRec(int nRun);
+extern void StopSpriteSound(int nSprite);
 extern short nFlameHeight;
 
 void InitBullets(void) {
@@ -53,4 +66,14 @@ void IgniteSprite(short nSprite) {
         yrep = 1;
     }
     sprite[nFlame].yrepeat = (unsigned char)yrep;
+}
+
+void DestroyBullet(short nBullet) {
+    short nSprite = BulletList[nBullet].nSprite;
+    DoSubRunRec(BulletList[nBullet].nRun);
+    DoSubRunRec((short)(sprite[nSprite].lotag - 1));
+    SubRunRec(BulletList[nBullet].f8);
+    StopSpriteSound(nSprite);
+    mydeletesprite(nSprite);
+    BulletFree[nBulletsFree++] = nBullet;
 }
