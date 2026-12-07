@@ -170,3 +170,47 @@ void Z_Free(void *ptr) {
         }
     }
 }
+
+
+int Z_GetSize(void *ptr) {
+    memblock_t *block = (memblock_t *)((unsigned char *)ptr - sizeof(memblock_t));
+    if (!Z_GetZonePtr(block->zone)) {
+        Error("Z_GetSize: invalid zone", block->zone);
+    }
+    return block->size - sizeof(memblock_t);
+}
+
+void Z_ChangeTag(void *ptr, int tag) {
+    memblock_t *block = (memblock_t *)((unsigned char *)ptr - sizeof(memblock_t));
+    if (!Z_GetZonePtr(block->zone)) {
+        Error("Z_ChangeTag: invalid zone", block->zone);
+    }
+    block->tag = (short)tag;
+}
+
+void Z_CheckHeap(void) {
+    int i;
+    memzone_t *z;
+    memblock_t *block;
+
+    for (i = 0; i < 8; i++) {
+        z = (memzone_t *)Z_GetZonePtr(i);
+        if (!z) {
+            continue;
+        }
+        for (block = z->blocklist.next; block->next != &z->blocklist; block = block->next) {
+            if ((unsigned char *)block + block->size != (unsigned char *)block->next) {
+                Error("Z_CheckHeap: block size");
+            }
+            if (block->next->prev != block) {
+                Error("Z_CheckHeap: back link");
+            }
+            if (!block->user && !block->next->user) {
+                Error("Z_CheckHeap: two free");
+            }
+            if (block->tag > 0 && block->user > 0 && block->pad0 != 0x1a2b3c4d) {
+                Error("Z_CheckHeap: bad id");
+            }
+        }
+    }
+}
