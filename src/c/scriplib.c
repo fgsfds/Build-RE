@@ -25,21 +25,21 @@ extern int scriptsaveactive;
 extern int scripthandle;
 extern char token[];
 
-typedef struct ScriptEntry {
+typedef struct ScriptEntry_t {
     char *name;
     char *value;
-    struct ScriptEntry *nextentry;
-    struct ScriptEntry *preventry;
-} ScriptEntry;
+    struct ScriptEntry_t *nextentry;
+    struct ScriptEntry_t *preventry;
+} ScriptEntry_t;
 
-typedef struct ScriptSection {
+typedef struct ScriptSection_t {
     char *name;
-    ScriptEntry *entries;
-    struct ScriptSection *nextsection;
-    struct ScriptSection *prevsection;
-} ScriptSection;
-extern ScriptSection *script;
-extern ScriptSection *currentsection;
+    ScriptEntry_t *entries;
+    struct ScriptSection_t *nextsection;
+    struct ScriptSection_t *prevsection;
+} ScriptSection_t;
+extern ScriptSection_t *script;
+extern ScriptSection_t *currentsection;
 extern int ScriptGrabbed;
 extern void FreeScript(void);
 extern void *_nmalloc(unsigned int size);
@@ -109,7 +109,7 @@ void InitScript(void) {
     if (ScriptGrabbed == 1) {
         FreeScript();
     }
-    script = (ScriptSection *)_nmalloc(16);
+    script = (ScriptSection_t *)_nmalloc(16);
     currentsection = 0;
     script->prevsection = script;
     ScriptGrabbed = 1;
@@ -126,8 +126,8 @@ void CheckParseOverflow(void) {
     }
 }
 
-ScriptSection *SectionExists(char *sectionname) {
-    ScriptSection *node;
+ScriptSection_t *SectionExists(char *sectionname) {
+    ScriptSection_t *node;
     for (node = script->nextsection; node != script; node = node->nextsection) {
         if (stricmp(sectionname, node->name) == 0) {
             return node;
@@ -136,8 +136,8 @@ ScriptSection *SectionExists(char *sectionname) {
     return 0;
 }
 
-ScriptEntry *EntryExists(ScriptSection *section, char *entryname) {
-    ScriptEntry *node;
+ScriptEntry_t *EntryExists(ScriptSection_t *section, char *entryname) {
+    ScriptEntry_t *node;
     for (node = section->entries->nextentry; node != section->entries; node = node->nextentry) {
         if (stricmp(entryname, node->name) == 0) {
             return node;
@@ -156,13 +156,13 @@ void OpenSaveScript(char *filename) {
 
 void AddScriptSection(char *sectionname) {
     if (!SectionExists(sectionname)) {
-        ScriptSection *section = (ScriptSection *)SafeMalloc(sizeof(ScriptSection));
+        ScriptSection_t *section = (ScriptSection_t *)SafeMalloc(sizeof(ScriptSection_t));
         section->nextsection = script;
         section->prevsection = script->prevsection;
         script->prevsection->nextsection = section;
         script->prevsection = section;
         section->name = sectionname;
-        section->entries = (ScriptEntry *)_nmalloc(sizeof(ScriptEntry));
+        section->entries = (ScriptEntry_t *)_nmalloc(sizeof(ScriptEntry_t));
         section->entries->preventry = section->entries;
         section->entries->nextentry = section->entries;
     }
@@ -170,12 +170,12 @@ void AddScriptSection(char *sectionname) {
 }
 
 void AddScriptEntry(char *entryname, char *entryvalue) {
-    ScriptEntry *entry;
+    ScriptEntry_t *entry;
     if (!currentsection) {
         Error("AddScriptEntry: no current section", entryname);
     }
     if (!EntryExists(currentsection, entryname)) {
-        entry = (ScriptEntry *)SafeMalloc(sizeof(ScriptEntry));
+        entry = (ScriptEntry_t *)SafeMalloc(sizeof(ScriptEntry_t));
         entry->nextentry = currentsection->entries;
         entry->preventry = currentsection->entries->preventry;
         currentsection->entries->preventry->nextentry = entry;
@@ -185,4 +185,58 @@ void AddScriptEntry(char *entryname, char *entryvalue) {
     }
     entry->name = entryname;
     entry->value = entryvalue;
+}
+
+int NumberOfScriptSections(void) {
+    ScriptSection_t *node;
+    int count = 0;
+    for (node = script->nextsection; node != script; node = node->nextsection) {
+        count++;
+    }
+    return count;
+}
+
+char *ScriptSection(int which) {
+    ScriptSection_t *node;
+    int i = 0;
+    for (node = script->nextsection; node != script; node = node->nextsection) {
+        if (i == which) {
+            break;
+        }
+        i++;
+    }
+    if (node == script) {
+        Error("ScriptSection: bad index", NumberOfScriptSections(), which);
+    }
+    return node->name;
+}
+
+int NumberOfScriptEntries(char *sectionname) {
+    ScriptSection_t *section;
+    ScriptEntry_t *node;
+    int count = 0;
+    section = SectionExists(sectionname);
+    if (section) {
+        for (node = section->entries->nextentry; node != section->entries; node = node->nextentry) {
+            count++;
+        }
+    }
+    return count;
+}
+
+char *ScriptEntry(char *sectionname, int which) {
+    ScriptSection_t *section;
+    ScriptEntry_t *node;
+    int i = 0;
+    section = SectionExists(sectionname);
+    for (node = section->entries->nextentry; node != section->entries; node = node->nextentry) {
+        if (i == which) {
+            break;
+        }
+        i++;
+    }
+    if (node == section->entries) {
+        Error("ScriptEntry: bad index", NumberOfScriptEntries(sectionname), sectionname, which);
+    }
+    return node->name;
 }
