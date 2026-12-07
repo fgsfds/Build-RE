@@ -940,7 +940,9 @@
           "WriteSerialSettings_",
           "InitSerialSettings_",
           "ReadSerialSettings_",
-          "Serial_Peek_"
+          "Serial_Peek_",
+          "Close_Serial_",
+          "PacketTest_"
         ],
         "exhumed-eu-retail": [
           "set_configuration_",
@@ -958,7 +960,9 @@
           "WriteSerialSettings_",
           "InitSerialSettings_",
           "ReadSerialSettings_",
-          "Serial_Peek_"
+          "Serial_Peek_",
+          "Close_Serial_",
+          "PacketTest_"
         ],
         "powerslave-1996-09-24-modified": [
           "set_configuration_",
@@ -972,8 +976,20 @@
           "WriteSerialSettings_",
           "InitSerialSettings_",
           "ReadSerialSettings_",
-          "Serial_Peek_"
+          "Serial_Peek_",
+          "PacketTest_"
         ]
+      },
+      "const_offsets": {
+        "powerslave-us-retail": {
+          "0": 14662
+        },
+        "exhumed-eu-retail": {
+          "0": 14170
+        },
+        "powerslave-1996-09-24-modified": {
+          "0": 14684
+        }
       }
     },
     {

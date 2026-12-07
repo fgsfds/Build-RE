@@ -4,7 +4,7 @@
 extern void *memset(void *dst, int c, unsigned int n);
 extern unsigned int fread(void *ptr, unsigned int size, unsigned int n, void *fp);
 extern unsigned int fwrite(const void *ptr, unsigned int size, unsigned int n, void *fp);
-extern void Close_Serial(void);
+void Close_Serial(void);
 extern void EraseScreen(short color);
 extern int Query(int a, int b, ...);
 extern int Serial_Read(void);
@@ -28,6 +28,21 @@ extern volatile char *Prec_lock;
 extern unsigned short *Prec_end;
 extern unsigned char __far *Prec_buffer;
 extern short ser_start;
+extern void RaiseDTR(int val);
+extern short bSerialPlay;
+extern unsigned char old_int_mask;
+extern unsigned short Orig_pm_ISR_sel;
+extern unsigned long Orig_pm_ISR_off;
+extern unsigned short Orig_rm_ISR_seg;
+extern unsigned short Orig_rm_ISR_off;
+extern unsigned short lowmem_seg;
+extern int printf(const char *fmt, ...);
+extern int RandomSize(short nBits);
+extern int RandomBit(void);
+extern void PushPacket(int val, int nBits);
+extern int PopPacket(int nBits);
+extern void exit(int status);
+extern int kbhit(void);
 
 void set_configuration(unsigned char val) {
     outp(Open_Port + 3, val);
@@ -209,4 +224,53 @@ int get_baud(void) {
     outp(Open_Port + 3, old);
     _enable();
     return 0x1c200 / div;
+}
+
+
+void Close_Serial(void) {
+    union REGS regs;
+    if (bSerialPlay) {
+        RaiseDTR(0);
+    }
+    outp(Open_Port + 4, 0);
+    outp(Open_Port + 1, 0);
+    outp(0x21, old_int_mask);
+    regs.x.eax = 0x205;
+    regs.x.ebx = Open_Interrupt + 8;
+    regs.x.ecx = Orig_pm_ISR_sel;
+    regs.x.edx = Orig_pm_ISR_off;
+    int386(0x31, &regs, &regs);
+    regs.x.eax = 0x201;
+    regs.x.ebx = Open_Interrupt + 8;
+    regs.x.ecx = Orig_rm_ISR_seg;
+    regs.x.edx = Orig_rm_ISR_off;
+    int386(0x31, &regs, &regs);
+    regs.x.eax = 0x101;
+    regs.x.edx = lowmem_seg;
+    int386(0x31, &regs, &regs);
+}
+
+
+void PacketTest(void) {
+    int i;
+    int count = 0;
+    int vals[15];
+
+    do {
+        printf("PacketTest: %d\n", count++);
+        ResetPacket();
+        for (i = 1; i <= 10; i++) {
+            vals[i] = RandomSize((short)i);
+            if (RandomBit()) {
+                vals[i] = -vals[i];
+            }
+            PushPacket(vals[i], i + 1);
+        }
+        nPacketShift = 0;
+        for (i = 1; i < 10; i++) {
+            if (PopPacket(i + 1) != vals[i]) {
+                exit(0);
+            }
+        }
+    } while (!kbhit());
 }
