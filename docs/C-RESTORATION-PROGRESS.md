@@ -1,7 +1,7 @@
 # Restoration status
 
 Current checkpoint: mirror preparation
-(2026-12-03, Europe/Belgrade). Restoration is active.
+(2026-12-03, Europe/Belgrade). Restoration is paused.
 
 ## Measured coverage
 

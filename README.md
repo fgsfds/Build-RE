@@ -2,6 +2,7 @@
 
 Byte-identical reconstruction of Redneck Deer Huntin' 1.06 for DOS.
 
+- [C restoration and Ghidra workflow](docs/RESTORATION-WORKFLOW.md)
 - [Exact build and verification](docs/EXACT-BUILD.md)
 - [Executable layout and reconstruction](docs/RDH.md)
 - [Pinned build inputs](tools/inputs.sha256)

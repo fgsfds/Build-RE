@@ -1,59 +1,65 @@
 # Deer-RE agent instructions
 
-- Keep repository instructions, rewrite notes, and reports in English.
-- Work on the requested branch. Use `fgsfds <4870330+fgsfds@users.noreply.github.com>` for commits and sign them with key `141D19E46490A9B1`.
-- For exact C rewrites, read the [deer-exact-restoration skill](.agents/skills/deer-exact-restoration/SKILL.md) once per task and consult its references as needed.
-- Keep triage, ready probes, deterministic checks, CI observation, and small documentation edits with the integrator. Delegate only an independent compiler hypothesis or a concrete C, ABI, or verifier question. Follow the [routing guide](docs/RESTORATION-AGENTS.md) and the selected profile.
-- Keep experiments and logs under ignored `work/`. Give delegated work disjoint scratch directories and serialize windowless DOSBox compiler runs.
-- Prefer compiler-generated C and avoid hand-written inline assembly where possible. Integrate exact replacements into the production build. Preserve original bytes, LE relocation sites and targets, alignment, and reachable labels.
-- Follow the [documentation rules](#documentation-rules) for every tracked documentation edit.
-- Keep changes focused. Update the standalone span inventory when placement, source registration, or relocations change. Back coverage claims with measured attribution for compiler-generated code, inline assembly, and data.
-- From the repository root on Windows, run `python tools/verify_ci_build.py --dosbox work/dosbox-staging/dosbox.exe` for local acceptance with DOSBox Staging. Confirm this checkout’s previous compiler process has exited before launching another run. It verifies pinned inputs and rebuilds the complete production `RDH.EXE` to check the original size and SHA-256, including the LE loader and fixups. See [exact build and verification](docs/EXACT-BUILD.md) for comparisons against an original copy. Use DOSBox for windowless compilation and skip gameplay smoke.
-- After an authorized push, the integrator observes the `Build and verify Deer` workflow and its `build` job for the exact pushed SHA. Use the [CI observation procedure](docs/RESTORATION-AGENTS.md#ci-observation).
-
-- Use NBlood/Redneck-Rampage-RE as an active source reference for restoration. Compare candidate routines with the original Deer instructions before reuse, and preserve upstream attribution and licenses.
+- Keep code documentation and reports in English. Work on the requested branch;
+  never modify the default branch. Commit as
+  `fgsfds <4870330+fgsfds@users.noreply.github.com>`, signed with `141D19E46490A9B1`.
+- For exact C restoration, read [deer-exact-restoration](.agents/skills/deer-exact-restoration/SKILL.md)
+  once per task. Follow [workflow](docs/RESTORATION-WORKFLOW.md) for discovery,
+  Ghidra and integration; read only relevant source, ABI and unresolved notes.
+- Prefer readable C and truthful ABIs. Preserve exact instructions, LE relocation
+  classes/sites/targets, alignment and reachable entries. Behavior or source
+  similarity alone does not qualify a replacement. Account for inline ASM separately.
+- Use pinned Watcom in windowless DOSBox Staging for local restoration. Serialize
+  this checkout's compiler launches, confirm exit before another launch, and leave
+  other repos' jobs alone. Freeze source/tool inputs during gates. Skip game smoke.
+- Keep probes, projects and full logs in ignored `work/`. The integrator owns
+  production edits, registries, acceptance, attribution, small docs updates and
+  publication. Delegate only independent questions using [profiles](docs/RESTORATION-AGENTS.md).
+- Use [exact build and verification](docs/EXACT-BUILD.md) for acceptance commands
+  and pinned provenance. After an authorized push, observe all checks for the exact
+  SHA to completion using the [CI procedure](docs/RESTORATION-AGENTS.md#ci-observation).
+  Pending, missing or skipped expected checks are unverified; retain live handles.
+- A bounded documentation/configuration request does not resume a paused
+  restoration goal. Leave coverage and ETA checkpoints unchanged for docs-only work.
 
 ## Documentation rules
 
-- Add information only if it helps someone reproduce a build, avoid a known
-  mistake, choose the next restoration experiment, or understand an unresolved
-  constraint. Do not update docs merely because a batch finished.
-- Update the relevant existing note in place. Merge duplicates and remove
-  superseded conclusions; do not append dated progress reports or changelogs.
-  Do not create recap, handoff or summary documents for completed batches.
-- Keep [research notes](docs/C-REWRITE-ATTEMPTS.md) to one entry per unresolved
-  question or reusable finding. Failed attempts get at most three sentences:
-  routine and hypothesis/flags; meaningful byte/fixup mismatch and outcome;
-  next distinct hypothesis or a scratch path. Merge repeated failed variants;
-  retain only what rules out a plausible approach or guides a different retry.
-- For accepted work, document only a non-obvious invariant, retained workaround,
-  or useful retry clue. Source, verifier metadata and Git history already record
-  implementation details; link to them instead of restating them.
-- Keep [status](docs/C-RESTORATION-PROGRESS.md) to the current coverage, resume
-  points and estimate method. Retain at most the baseline and two recent
-  comparable ETA checkpoints; replace older measurements.
-- Keep raw logs, exhaustive flag matrices, disassembly, test counts, CI run/job
-  IDs, routine success reports, process-exit notices, account usage and session
-  narration in ignored `work/` or the chat. Do not copy them into tracked docs.
-  A diagnostic excerpt belongs in docs only when needed to explain a finding.
-- Keep build commands, provenance and license requirements in their canonical
-  documents. Link rather than repeat hashes, commands, ABI tables or policies.
-  Preserve copyright and license notices.
-- Default to no documentation change. Add the shortest useful finding, not an
-  experiment narrative or a per-routine inventory; put reproducible detail in
-  source, verifier metadata or ignored scratch files and link when needed.
-- Keep total documentation size stable or smaller when updating existing work.
-  Consolidate related findings before adding a section; retain detail only when
-  removing it would lose evidence needed for a future restoration decision.
-- Before committing, review the documentation diff as a pruning pass: remove
-  repetition, stale claims and details already recoverable from code or Git.
-  Every new paragraph must answer a specific future restoration question.
-  Verify retained facts and links; if an experiment produced no reusable
-  finding, make no documentation change.
+- Default to no tracked docs change for a code batch. Save only facts that change
+  a future restoration decision, prevent a known failed probe, or reproduce/verify
+  the build. Routine progress belongs in chat.
+- Give each fact one home: current coverage/resume points/ETA in
+  [status](docs/C-RESTORATION-PROGRESS.md), unresolved failures in
+  [attempts](docs/C-REWRITE-ATTEMPTS.md), methods in the relevant guide, and
+  implementation/ABI contracts beside source or verifiers. Link instead of repeating.
+- Replace snapshots; never append batch histories. Retain at most the ETA baseline
+  and two recent comparable checkpoints. Keep plans, handoffs, session chronology,
+  temporary environment problems, full logs, exhaustive matrices, disassembly,
+  rolling test counts and CI IDs in ignored `work/` or chat.
+- Keep a failed attempt only if it rules out a plausible approach or supplies a
+  reproducible mismatch and evidenced next probe. Use at most three sentences:
+  target/nondefault flags or variant; first meaningful mismatch; next hypothesis
+  and one evidence path. Merge equivalent failures; inconclusive trials stay in scratch.
+- Remove resolved blockers in the same change. Preserve still-relevant constraints
+  in their proper home, without success stories or solved probe sequences. Check
+  current source and attribution before retaining an alleged gap.
+- Edit existing sections first. New findings normally fit within 100 words; longer
+  text needs necessary commands, ABI/domain constraints, provenance or licenses.
+  Preserve copyright/license notices. Do not add recaps or boilerplate entries.
+- Apply these rules to READMEs, skills, generated docs, comments and agent output.
+  Do not hide reports in docstrings or schemas. Allow "no durable finding" instead
+  of requiring filler. Commit messages cover the change, reason, material validation
+  and limitations, not intermediate probes or prior accomplishments.
+- Before committing, prune stale/duplicate text and check affected facts and links.
+  Docs-only cleanup should shrink narrative; net growth must supply missing
+  actionable information. Delete sentences that would not change a future action,
+  constraint or reproducible check. Leave unchanged decisions and metrics alone.
 
 ## Source code references
 
-Consult historical Build Engine sources for algorithms, types, and compiler idioms. Start with the pinned Rides Again input revision in [build input provenance](docs/EXACT-BUILD.md#input-provenance). Preserve attribution and applicable licenses. Confirm any proposed match against Deer-RE's pinned executable and relocation evidence.
+Start with the [pinned Build input provenance](docs/EXACT-BUILD.md#input-provenance).
+Use NBlood/Redneck-Rampage-RE actively for algorithms, types and compiler idioms;
+verify every proposed match against Deer instructions and relocations. Preserve
+upstream attribution and licenses. Additional references:
 
 - <https://github.com/fabiensanglard/vanilla_duke3D>
 - <https://github.com/NBlood/Redneck-Rampage-RE/>

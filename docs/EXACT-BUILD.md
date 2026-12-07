@@ -1,5 +1,7 @@
 # Exact build and verification
 
+For discovery, Ghidra and integration, use the [restoration workflow](RESTORATION-WORKFLOW.md).
+
 On 64-bit Windows, run from the repository root with Python 3.10 or later on PATH.
 The build compiles C spans with the bundled Watcom 10.5 DOS compiler in DOSBox;
 DOSBox is used for compilation only.
