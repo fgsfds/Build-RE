@@ -20,7 +20,8 @@ supply goal state, absolute repo/runtime paths, one question, frozen inputs,
 owned scratch, a variant budget, required evidence and a stop rule. Give reviewers
 raw evidence without a preferred verdict. Verify the returned artifacts exist.
 
-Hold one exclusive compiler/DOSBox lease across the integrator and children.
+Hold one exclusive compiler/DOSBox lease across this checkout's integrator and
+children; leave other repos' isolated builds alone.
 Freeze shared inputs during gates, run jobs windowlessly, and reap each owned
 process before the next. On pause, stop new launches and observe any live handle
 until it exits; an observation timeout is not process completion. Documentation
@@ -39,6 +40,8 @@ CLI for the exact SHA:
 ```
 
 Follow pagination; verify run SHA/event and expected workflows/required checks.
+If a filtered list is unexpectedly empty, paginate unfiltered runs and compare
+`head_sha`; also inspect the commit checks/status routes.
 Retain run/attempt/job handles, polling live jobs every 30–60 seconds to a clocked
 deadline. No Actions workflows are currently tracked: empty lists are not a pass,
 and aggregate `pending` with zero contexts identifies no running check. Pending,

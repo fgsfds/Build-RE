@@ -57,7 +57,7 @@ Set `LOT7P_TEST_NASM` to enable isolated assembly builds in the test suite.
 C qualification, optional C integration tests and partial builders are documented
 in the [workflow](docs/RESTORATION-WORKFLOW.md).
 
-- [Restoration workflow and compiler profiles](docs/RESTORATION-WORKFLOW.md)
+- [Restoration workflow, Ghidra and compiler profiles](docs/RESTORATION-WORKFLOW.md)
 - [Executable layout, source references and porting pitfalls](docs/RECONSTRUCTION.md)
 - [Unresolved compiler attempts](docs/C-RESTORATION-ATTEMPTS.md)
 - [Research/review routing](docs/RESTORATION-AGENTS.md)

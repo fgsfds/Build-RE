@@ -4,6 +4,47 @@ The standalone assembly stage is complete. Continue C restoration on
 `c-restoration`, preserving exact bytes and loader behavior. Current coverage is
 in [README](../README.md); failed hypotheses are in [attempts](C-RESTORATION-ATTEMPTS.md).
 
+## Choosing a matching C implementation
+
+Use historical source and the pinned binary as complementary evidence. When
+source or assembly obscures the operation, decompile the original and recover
+ABI, types and control flow from callers and data. Keep accepted assembly for
+exact comparison; drafts remain hypotheses. Consult relevant
+[attempts](C-RESTORATION-ATTEMPTS.md) and
+[porting pitfalls](RECONSTRUCTION.md#c-porting-pitfalls) before another probe.
+
+## Ghidra tools
+
+Prefer [ghidra-bundle](https://github.com/felipe-dos-santos81/ghidra-bundle) when
+available: `lx-loader` handles LE/LX, GhidraDosToolbox supplies DOS context, and
+GhidraMCP/ReVa support bounded caller, reference and data queries. Keep bridge
+endpoints on localhost; script tools execute inside Ghidra. Save projects and
+exports in `work/ghidra/<release>/<program>/`.
+
+1. Identify the original by `tools/verify.py:TARGETS`. Import `LAART000.DAT` or
+   `LTART000.DAT` with the LE loader despite the `.DAT` extension. Check object
+   bases, permissions, BSS and relocation sites/targets against the
+   [layout](RECONSTRUCTION.md#executable-layout), `tools/le.py` and edition data.
+2. Locate spans in `tools/verify.py:ENGINE_HELPER_LAYOUTS` and
+   `tools/game_build_manifest.json`; existing C/profile bindings are in
+   `tools/build_c.py`. Distinguish file, object-relative and loaded addresses.
+3. Trace callers/consumers before assigning names or types. Verify widths,
+   stride, bounds, shared returns, partial registers, flags and memory order.
+   Compare on-disk operands with the relocated view; retain LE record typing.
+4. Use DosToolbox for DOS stub/interrupt context. The shared `75.EXE` is 16-bit
+   MZ and needs its matching loader/language rather than the games' LE map.
+
+Headless Ghidra can import the original through an installed LE loader.
+For extracted raw game spans, use BinaryLoader with `x86:LE:32:default` and
+an explicit loaded base; raw imports do not apply LE relocations. Lot7P supplies manifest/LE verification,
+not Fate's `restore.py` context exporter or `FateContext.java`; mapped-image
+automation needs a Lot7P-specific implementation.
+
+REA is optional and does not load LE/LX. Use supported inputs or extracted raw
+spans for a second static view. Its pseudocode/references establish neither
+boundaries nor relocation classes or byte equality. Watcom and the acceptance
+gates below decide production credit.
+
 ## Acceptance
 
 1. Check the branch and working tree. Identify references by `tools/verify.py:TARGETS`.
@@ -161,28 +202,4 @@ unclassified bytes separate. Report remaining assembly including the launcher
 and inline code. Time estimates use actual instruction-acceptance timestamps
 and active work intervals; data conversions do not enter instruction pace.
 
-## Documentation rules
-
-- Add text only when it helps a future restoration decision or reproduces a
-  necessary procedure. A successful checkpoint alone does not require a new note.
-- Keep one home for each fact: README for current coverage/build entry points;
-  this workflow for procedures/profiles; reconstruction notes for durable layout,
-  semantics and pitfalls; attempts for unresolved research blockers. Link instead
-  of repeating information across files.
-- Update or replace existing text. Do not append checkpoint journals, chronological
-  probe narratives, repeated acceptance summaries or lists of completed routines.
-- Keep one paragraph per unresolved attempt, normally 50–100 words plus evidence
-  links: target/span, tested profile or unusual flags, first useful mismatch,
-  ruled-out variants that affect the next step, and next hypothesis. Merge
-  duplicates. Remove the failed note when resolved; retain only a reusable finding.
-- Put probe command logs/results, test counts, compiler/object hashes, review transcripts,
-  timings, budgets and per-turn estimates in ignored `work/` or chat. Use Git
-  history for chronology. Keep input/tool pins and source attribution only where
-  needed to identify, recover or license an input.
-- Do not transcribe record dumps, offset inventories or invariants already clear
-  in code/tests. Link to their authoritative implementation; explain only the
-  non-obvious consequence for future work. Summarize commands/profiles once.
-- Before committing docs, remove stale or duplicate material, check links and
-  facts against current source, and ask whether each added paragraph changes the
-  reader's next action. If it does not, omit it. Preserve necessary provenance
-  and license notices.
+Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.

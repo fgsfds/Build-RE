@@ -1,10 +1,9 @@
 # Agent guidance origin
 
-Adapted from `E:/MyGames/RE/Fate-RE` at
-`9dd4423b3a8d3e52b331a05931a8610545725e67`; imported guidance was last changed at
-`519fcb028cbcccdab33e9f13a57eecb896babe4b`. Sources were its root instructions,
-three restoration skills, routing guide, and research/review profiles.
+Guidance is aligned with the user-designated `E:/MyGames/RE/Fate-RE` checkout at
+`eee5e2eb1ee2a224144ec6e778e2ed84778e5ebb`: root instructions, restoration workflow
+and research/review routing. Earlier skill/profile adaptations remain in Git history.
 
-Lot7P-RE uses its own compiler pins, builders and per-edition verification.
-Current user instructions govern attribution/signing. Earlier adaptations are
-recorded in Git history.
+Lot7P-RE retains its own compiler pins, per-edition LE verification, five-output
+builders and signed publication policy. Fate-specific context/headless commands
+require a Lot7P implementation; see the [Ghidra workflow](RESTORATION-WORKFLOW.md#ghidra-tools).
