@@ -65,7 +65,8 @@ struct _SEQUENCE {
     void *timbre_trap;
     unsigned char pad6a1[0x1a8];
     long vol_log[16];
-    unsigned char pad6a2[0x184];
+    unsigned char pad6a2[0x180];
+    long note_count;
     long note_chan[32];
     long note_num[32];
     unsigned char pad6b[0x80];
@@ -108,6 +109,31 @@ extern char AIL_error[];
 extern long __cdecl AIL_lock_channel(MDI_DRIVER *mdi);
 extern void __cdecl XMI_refresh_channel(SEQUENCE *S, long channel);
 extern void __cdecl XMI_MIDI_message(MDI_DRIVER *mdi, long status, long d1, long d2);
+extern long __cdecl AIL_background(void);
+extern void __cdecl AIL_delay(long intervals);
+
+#pragma pack(1)
+typedef struct {
+    short IO;
+    short IRQ;
+    short DMA_8_bit;
+    short DMA_16_bit;
+    long IO_reserved[4];
+} IO_PARMS;
+
+typedef struct {
+    unsigned char pad[0xc];
+    unsigned long factory_default;
+    unsigned short num_defaults;
+    unsigned char pad2[4];
+    IO_PARMS IO;
+} VDI_HDR;
+#pragma pack()
+
+typedef struct {
+    unsigned char pad[0xc];
+    VDI_HDR *VHDR;
+} AIL_DRIVER;
 
 long __cdecl XMI_message_size(long status) {
     switch (status & 0xf0) {
@@ -513,4 +539,21 @@ void __cdecl XMI_flush_channel_notes(SEQUENCE *S, long channel) {
         }
     }
     XMI_flush_buffer(S->driver);
+}
+
+
+void __cdecl XMI_flush_note_queue(SEQUENCE *S) {
+    long i, count = 0;
+    for (i = 0; i < 32; i++) {
+        if (S->note_chan[i] != -1) {
+            XMI_send_channel_voice_message(S, S->note_chan[i] | 0x80, S->note_num[i], 0, 0);
+            S->note_chan[i] = -1;
+            count++;
+        }
+    }
+    S->note_count = 0;
+    XMI_flush_buffer(S->driver);
+    if (count && !AIL_background()) {
+        AIL_delay(3);
+    }
 }
