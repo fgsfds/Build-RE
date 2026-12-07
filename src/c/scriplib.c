@@ -304,3 +304,22 @@ int CountLinesInFile(void) {
     ResetScript();
     return count;
 }
+
+void WriteScriptDoubleString(char *entryname, char *string1, char *string2) {
+    char text[80];
+    char ch[10];
+    ch[0] = '"';
+    ch[1] = 0;
+    strcpy(text, ch);
+    if (string1) {
+        strcat(text, string1);
+    }
+    strcat(text, ch);
+    strcat(text, " ");
+    strcat(text, ch);
+    if (string2) {
+        strcat(text, string2);
+    }
+    strcat(text, ch);
+    WriteScriptRaw(entryname, text);
+}

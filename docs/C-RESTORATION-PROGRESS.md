@@ -25,9 +25,9 @@
 - **C-restored modules** (73 units — 10 whole modules + 63 per-function/per-release
   modules, 100% byte-identical + relocation-exact across all three releases via
   `tools/c_restoration.py`, 0 inline-asm bytes):
-  - `powerslave-us-retail`: native C `42,371 / 445,051` (`9.520%`), remaining
-    assembly (incl. inline) `402,680 / 445,051` (`90.480%`)
-  - `exhumed-eu-retail`: native C `42,161 / 449,309` (`9.384%`), remaining
-    assembly (incl. inline) `407,148 / 449,309` (`90.616%`)
-  - `powerslave-1996-09-24-modified`: native C `39,257 / 439,915` (`8.924%`),
-    remaining assembly (incl. inline) `400,658 / 439,915` (`91.076%`)
+  - `powerslave-us-retail`: native C `42,848 / 445,051` (`9.628%`), remaining
+    assembly (incl. inline) `402,203 / 445,051` (`90.372%`)
+  - `exhumed-eu-retail`: native C `42,638 / 449,309` (`9.490%`), remaining
+    assembly (incl. inline) `406,671 / 449,309` (`90.510%`)
+  - `powerslave-1996-09-24-modified`: native C `39,734 / 439,915` (`9.032%`),
+    remaining assembly (incl. inline) `400,181 / 439,915` (`90.968%`)

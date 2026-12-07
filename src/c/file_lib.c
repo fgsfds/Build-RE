@@ -1,10 +1,15 @@
 #include <stdarg.h>
 #include <string.h>
-#pragma intrinsic(strlen, strcat)
+#pragma intrinsic(strlen, strcat, strcpy)
+extern int *__get_errno_ptr(void);
+#define errno (*__get_errno_ptr())
+extern char *strerror(int errnum);
 
 extern int _access(const char *path, int mode);
 extern long filelength(int fd);
-extern int SafeOpen(const char *filename, int mode, int permission);
+int SafeOpen(const char *filename, int mode, int permission);
+extern int open(const char *path, int oflag, ...);
+extern void SafeFree(void *ptr);
 extern int SafeOpenAppend(const char *filename, int filetype);
 extern int read(int handle, void *buffer, unsigned len);
 extern int write(int handle, void *buffer, unsigned len);
@@ -126,4 +131,24 @@ void SoftwareError(const char *fmt, ...) {
     OpenSoftwareError();
     SafeWrite(SoftwareErrorHandle, msg, strlen(msg));
     SafeClose(SoftwareErrorHandle);
+}
+
+int SafeOpen(const char *filename, int mode, int permission) {
+    int handle;
+    if (mode & 0x20) {
+        handle = open(filename, mode, permission);
+    } else {
+        handle = open(filename, mode);
+    }
+    if (handle == -1) {
+        Error("SafeOpen: error opening", filename, strerror(errno), mode);
+    }
+    if (handle < 20) {
+        if (FileNames[handle]) {
+            SafeFree(FileNames[handle]);
+        }
+        FileNames[handle] = (char *)SafeMalloc(strlen(filename) + 1);
+        strcpy(FileNames[handle], filename);
+    }
+    return handle;
 }
