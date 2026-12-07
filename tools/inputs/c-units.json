@@ -2014,7 +2014,10 @@
         "_AIL_API_resume_sequence",
         "_AIL_API_send_channel_voice_message",
         "_XMI_flush_channel_notes",
-        "_XMI_flush_note_queue"
+        "_XMI_flush_note_queue",
+        "_XMI_init_sequence_state",
+        "_AIL_API_stop_sequence",
+        "_AIL_API_send_sysex_message"
       ],
       "const_offsets": {
         "powerslave-us-retail": {

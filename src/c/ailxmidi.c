@@ -111,6 +111,8 @@ extern void __cdecl XMI_refresh_channel(SEQUENCE *S, long channel);
 extern void __cdecl XMI_MIDI_message(MDI_DRIVER *mdi, long status, long d1, long d2);
 extern long __cdecl AIL_background(void);
 extern void __cdecl AIL_delay(long intervals);
+extern void *memset(void *dst, int c, unsigned int n);
+extern void __cdecl AIL_release_channel(MDI_DRIVER *mdi, long channel);
 
 #pragma pack(1)
 typedef struct {
@@ -556,4 +558,65 @@ void __cdecl XMI_flush_note_queue(SEQUENCE *S) {
     if (count && !AIL_background()) {
         AIL_delay(3);
     }
+}
+
+void __cdecl XMI_init_sequence_state(SEQUENCE *S) {
+    long i;
+    for (i = 0; i < 16; i++) {
+        ((long *)((unsigned char *)S + 0x90))[i] = i;
+    }
+    memset((unsigned char *)S + 0xd0, -1, 0x440);
+    for (i = 0; i < 4; i++) {
+        ((long *)((unsigned char *)S + 0x80))[i] = -1;
+    }
+    for (i = 0; i < 32; i++) {
+        S->note_chan[i] = -1;
+    }
+    S->note_count = 0;
+    S->interval_count = 0;
+    S->beat_count = 0;
+    S->measure_count = -1;
+    S->beat_accum = 0;
+    S->time_step = 0;
+    S->time_numerator = 4;
+    S->beat_period = 0x7a1200;
+    *(long *)((unsigned char *)S + 0x30) = 0;
+    S->loop_count = 1;
+}
+
+void __cdecl AIL_API_stop_sequence(SEQUENCE *S) {
+    MDI_DRIVER *mdi;
+    long i, ch;
+    if (S == 0 || S->status != 4) {
+        return;
+    }
+    S->status = 8;
+    XMI_flush_note_queue(S);
+    mdi = S->driver;
+    for (i = 0; i < 16; i++) {
+        ch = ((long *)((unsigned char *)S + 0x90))[i];
+        if (((long *)((unsigned char *)S + 0x410))[i] >= 64) {
+            XMI_MIDI_message(mdi, 0xb0 | ch, 64, 0);
+        }
+        if (((long *)((unsigned char *)S + 0x1d0))[i] >= 64) {
+            mdi->chan_state[ch] = 0;
+        }
+        if (((long *)((unsigned char *)S + 0x210))[i] >= 64) {
+            XMI_MIDI_message(mdi, 0xb0 | ch, 112, 0);
+        }
+        if (((long *)((unsigned char *)S + 0x190))[i] >= 64) {
+            AIL_release_channel(mdi, ch + 1);
+        }
+    }
+}
+
+void __cdecl AIL_API_send_sysex_message(MDI_DRIVER *mdi, unsigned char *buffer) {
+    unsigned char *ptr;
+    unsigned long len;
+    mdi->lock_count++;
+    ptr = buffer + 1;
+    len = XMI_read_VLN(&ptr);
+    len += (unsigned long)(ptr - buffer);
+    XMI_sysex_message(mdi, buffer, len);
+    mdi->lock_count--;
 }
