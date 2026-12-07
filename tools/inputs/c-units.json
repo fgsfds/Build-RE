@@ -1683,7 +1683,11 @@
         "_MEM_use_malloc",
         "_MEM_use_free",
         "_MEM_alloc_lock",
-        "_MEM_free_lock"
+        "_MEM_free_lock",
+        "_MEM_free_DOS",
+        "_VMM_lock_range",
+        "_FILE_error",
+        "_FILE_size"
       ]
     },
     {
