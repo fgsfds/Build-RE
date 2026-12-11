@@ -291,6 +291,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   98-byte size, but 69 bytes and the final LE site differ. Shared-fill,
   inverted-branch and Watcom optimization variants did not improve it. Keep
   the original; probe: work/engine-drawalls-probe/.
+- **setvisualpage**: pinned VES2.H source compiles to 1,918/1,977 bytes, but
+  only 494 target bytes align; 75% would need guards. Ghidra raw-span import
+  used the recorded base and 61 LE relocations. Probe: work/engine-setvisualpage-probe/.
 - **setgamemode**: the Redneck body qualifies over 733 bytes with 418 guarded
   bytes and 33 verified inline bytes. Reuse ENGINE.OBJ CONST strings at object-3
   offsets `0x3ce0`/`0x3d02`; a probe's call audit must preserve LE kind-8
