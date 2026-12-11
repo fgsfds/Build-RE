@@ -279,6 +279,18 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## CACHE1D and ENGINE
 
+- **drawalls**: pinned Redneck C and Ghidra decompile cover the 5,197-byte
+  Deer span. A standalone candidate is 4,623 bytes; aligned wide_short
+  reads fix the first two relocation sites, but code and later fixups diverge.
+  Keep original bytes; probe: work/engine-drawalls-probe/.
+- **ceilspritescan**: its Deer entry is 0x4092f, found by matching the pinned
+  OMF entry bytes; the reference OMF public offset does not map directly here.
+  The candidate is 228/232 bytes and later relocation sites differ. Tune
+  register allocation before retrying; same probe directory.
+- **clear2dscreen**: the upstream body and inline fill produce the exact
+  98-byte size, but 69 bytes and the final LE site differ. Shared-fill,
+  inverted-branch and Watcom optimization variants did not improve it. Keep
+  the original; probe: work/engine-drawalls-probe/.
 - **setgamemode**: the Redneck body qualifies over 733 bytes with 418 guarded
   bytes and 33 verified inline bytes. Reuse ENGINE.OBJ CONST strings at object-3
   offsets `0x3ce0`/`0x3d02`; a probe's call audit must preserve LE kind-8

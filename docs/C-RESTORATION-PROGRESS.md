@@ -46,6 +46,8 @@ Time is active goal seconds, excluding requested pauses.
 | Runtime opcode 42 palette staging | 120,263 | 164,568 | 71.7 |
 | Redneck screen-capture C | 122,304 | 164,616 | 72.9 |
 | Redneck setgamemode C | 124,729 | 164,898 | 74.2 |
+| ENGINE renderer probes (no accepted span) | 127,702 | 164,898 | 75.9 |
+| ENGINE C layout probes (no accepted span) | 129,468 | 164,898 | 77.0 |
 
 Projection: `(513920 - C) * (seconds - 134) / (C - 1993) / 3600`.
 It extrapolates the cumulative measured rate through the entire remaining scope;
