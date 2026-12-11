@@ -170,14 +170,15 @@ long dmulscale16(long,long,long,long);
 #pragma aux dmulscale16 = "imul edx" "mov ebx,eax" "mov eax,esi" "mov esi,edx" "imul edi" "add eax,ebx" "adc edx,esi" "shrd eax,edx,16" parm nomemory [eax][edx][esi][edi] value [eax] modify exact [eax ebx edx esi];
 
 void draw_hunt_map(long playerx,long playery,long zoom,short angle) {
- long i,j,k,x1,y1,x2,y2,ox,oy,startwall,endwall,tile,found;
  long xvect,yvect,xvect2,yvect2,xdim,ydim;
- struct wall_record *wal,*wal2;
  volatile struct {long x,y;} origin;
  if(!map_enabled) return;
  xvect=sintable[(-angle)&2047]*zoom;yvect=sintable[(1536-angle)&2047]*zoom;
  xvect2=mulscale16(xvect,yxaspect);yvect2=mulscale16(yvect,yxaspect);
  xdim=windowx2-windowx1;ydim=windowy2-windowy1;origin.x=0;origin.y=0;
+ {
+ long i,j,k,x1,y1,x2,y2,ox,oy,startwall,endwall;
+ struct wall_record *wal,*wal2;
  for(i=0;i<numsectors;i++) {
   startwall=sectors[i].wallptr;endwall=startwall+sectors[i].wallnum;k=-1;
   for(j=startwall,wal=&walls[startwall];j<endwall;j++,wal++) {
@@ -196,6 +197,9 @@ void draw_hunt_map(long playerx,long playery,long zoom,short angle) {
    draw_line(x1,y1,x2,y2,74);
   }
  }
+ }
+ {
+ long i,tile,found,ox,oy,x1,y1;
  for(i=0;i<4096;i++) {
   tile=0;found=0;
   switch(sprites[i].picnum) {
@@ -210,7 +214,11 @@ void draw_hunt_map(long playerx,long playery,long zoom,short angle) {
    rotate_sprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),0x2000,0,tile,0,0,0,windowx1,windowy1,windowx2,windowy2);
   }
  }
+ }
+ {
+ long ox,oy,x1,y1;
  ox=playerx-origin.x;oy=playery-origin.y;
  x1=dmulscale16(ox,xvect,-oy,yvect);y1=dmulscale16(oy,xvect2,ox,yvect2);
  rotate_sprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),0x10000,(players[screenpeek].ang+512)&2047,7060,0,0,0,windowx1,windowy1,windowx2,windowy2);
+ }
 }
