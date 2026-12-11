@@ -196,7 +196,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Opcode 42 owner ordering and a staged palette byte reduced guards from
   4,007 to 3,652; saving opcode 48's selector before advancing `insptr` lowers
-  them to 3,607 with the same LE sites.
+  them to 3,607 with the same LE sites. Scoping opcode 51's `j/l/s` or rewriting
+  its ordered chain as `||` raises guards to 4,982/5,125; narrowing opcode 16's
+  `sphit` to `char` raises them to 5,202. Keep the opcode 51 branch order and
+  inspect its angle/position register allocation before another rewrite.
   `work/runtime-execute-probe/`.
 - **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
   stack angle. move_actors needs a sectnum local before tests. Overhead map
