@@ -474,11 +474,6 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   clears beat C clear loops and memset in total assembly. Speed shifts both
   voxel-array relocation targets by -4. Retry loop/register lifetimes:
   `work/engine-start-probe/`.
-- **Screen capture**: Redneck's `screencapture` C body compiles shorter than
-  Deer’s 1,365-byte routine. Palette writes through `tempbuf-1` with a
-  preincrement fix two relocation mismatches; `/ox` still omits a readpixel16
-  callsite, while the exact alternate profile guards 1,315 bytes. Do not
-  integrate: `work/engine-screencapture-probe/`.
 - **Pixel readback**: the 255-byte Redneck `readpixel16` rewrite needs 242
   guarded bytes; reject this standalone span. Evidence shares
   `work/engine-screencapture-probe/`.
