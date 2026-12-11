@@ -291,6 +291,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   98-byte size, but 69 bytes and the final LE site differ. Shared-fill,
   inverted-branch and Watcom optimization variants did not improve it. Keep
   the original; probe: work/engine-drawalls-probe/.
+- **stereonextpage**: pinned Redneck source gates both clear groups on
+  `stereomode == 1` and uses `koutp`/`kinp`. The candidate is 371/372 bytes,
+  with 72 byte differences and seven later LE sites displaced; standalone output
+  retains local exits where Deer jumps to shared epilogues. Branch inversion and
+  declaration variants do not help; retry with ENGINE.C context. Probe:
+  work/engine-drawalls-probe/.
 - **setgamemode**: the Redneck body qualifies over 733 bytes with 418 guarded
   bytes and 33 verified inline bytes. Reuse ENGINE.OBJ CONST strings at object-3
   offsets `0x3ce0`/`0x3d02`; a probe's call audit must preserve LE kind-8
