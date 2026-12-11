@@ -279,6 +279,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## CACHE1D and ENGINE
 
+- **setgamemode**: the Redneck body qualifies over 733 bytes with 418 guarded
+  bytes and 33 verified inline bytes. Reuse ENGINE.OBJ CONST strings at object-3
+  offsets `0x3ce0`/`0x3d02`; a probe's call audit must preserve LE kind-8
+  targets instead of treating them as local calls. `work/setgamemode-probe/`.
 - **Cache core/I/O**: explicit cold paths improve agecache/kfilelength/kclose.
   kread's reversed local order/native tail gives 43 guarded bytes; klseek's
   unsigned whence branches give 86. Preserve invalid-whence/missing-file

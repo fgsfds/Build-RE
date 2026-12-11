@@ -13,7 +13,7 @@ PREFIX = bytes.fromhex(
 
 class ScriptInterpreterContextTests(unittest.TestCase):
     def fixture(self):
-        code = bytearray(PREFIX + bytes(23114 - len(PREFIX)))
+        code = bytearray(PREFIX + bytes(23127 - len(PREFIX)))
         def fix(site, target=(0, 1), relative=False):
             return Fixup(segment=1, offset=site, width=4, location=9,
                          relative=relative, frame=(1, 2), target=target, displacement=0)
@@ -32,7 +32,7 @@ class ScriptInterpreterContextTests(unittest.TestCase):
     def test_rebases_every_internal_target_once_and_preserves_external_identity(self):
         args = self.fixture()
         code, fixes = split_script_interpreter_context(*args)
-        self.assertEqual(len(code), 23058)
+        self.assertEqual(len(code), 23071)
         self.assertEqual(len(fixes), 186)
         self.assertEqual([struct.unpack_from('<I', code, site)[0]
                           for site in range(0, 716, 4)], [716] * 179)
@@ -73,7 +73,7 @@ class ScriptInterpreterContextTests(unittest.TestCase):
                 split_script_interpreter_context(*args)
 
     def test_rejects_malformed_body_operand(self):
-        for change in ({'offset': -1}, {'offset': 23113}, {'frame': (1, 1)},
+        for change in ({'offset': -1}, {'offset': 23124}, {'frame': (1, 1)},
                        {'width': 2}, {'location': 13}, {'target': (1, 1)}):
             args = self.fixture()
             args[1][-1] = replace(args[1][-1], **change)

@@ -12,6 +12,7 @@ extern unsigned char tempbuf[8192],vgapal16[48];
 #define tempbuf_before ((unsigned char *)tempbuf - 1)
 int open(const char *,int,int);
 int write(int,const void *,unsigned);
+#pragma aux write modify exact [eax ebx edx]
 int close(int);
 int readpixel16(long);
 #pragma aux readpixel16 modify exact [eax]

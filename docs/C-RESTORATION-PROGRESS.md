@@ -1,25 +1,25 @@
 # Restoration status
 
 Current checkpoint: 2026-12-11, Europe/Belgrade. Restoration is active.
-The Redneck screen-capture adaptation adds 48 compiler bytes; all 72 LE sites
-and the exact image gate pass.
+Redneck screen-capture and `setgamemode` adaptations add 330 compiler bytes;
+all 67 `setgamemode` LE sites and the exact image gate pass.
 
 ## Measured coverage
 
 | Category | Code-bearing bytes |
 | --- | ---: |
-| Compiler-generated C, lower bound | 164,616 |
-| Guarded instruction replacements, upper bound | 56,457 |
-| Verified inline assembly | 3,610 |
+| Compiler-generated C, lower bound | 164,898 |
+| Guarded instruction replacements, upper bound | 56,875 |
+| Verified inline assembly | 3,643 |
 | Inline-containing code not yet classified | 56 |
 | Assembly source, upper bound | 2,612 |
-| Pinned engine/library code not yet attributed | 286,569 |
+| Pinned engine/library code not yet attributed | 285,836 |
 | Whole denominator | 513,920 |
 
-Remaining assembly **<=67.9686%**, including inline, guards and unattributed
+Remaining assembly **<=67.9137%**, including inline, guards and unattributed
 objects. The denominator excludes 2,229 verified C data bytes but can still
 include embedded data/alignment. Registered pinned-object replacements total
-35,376 bytes; registration as C does not make guarded bytes compiler-generated.
+36,109 bytes; registration as C does not make guarded bytes compiler-generated.
 
 Acceptance commands and attribution definitions are in [EXACT-BUILD.md](EXACT-BUILD.md);
 image layout and hashes are in [RDH.md](RDH.md).
@@ -45,6 +45,7 @@ Time is active goal seconds, excluding requested pauses.
 | Reaudited baseline | 134 | 1,993 | - |
 | Runtime opcode 42 palette staging | 120,263 | 164,568 | 71.7 |
 | Redneck screen-capture C | 122,304 | 164,616 | 72.9 |
+| Redneck setgamemode C | 124,729 | 164,898 | 74.2 |
 
 Projection: `(513920 - C) * (seconds - 134) / (C - 1993) / 3600`.
 It extrapolates the cumulative measured rate through the entire remaining scope;

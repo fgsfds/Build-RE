@@ -6,8 +6,9 @@ from pathlib import Path
 import re
 
 from link_enginera import MODULES
-from rdh import Image, ROOT, TARGET
-from verify_control import CODE, C_CODE_PATCHES, C_FRAME_SLOT_PATCHES, C_PADDING_SYMBOLS
+from rdh import Image, OBJECTS, ROOT, TARGET
+from verify_control import (CODE, C_CODE_PATCHES, C_FRAME_SLOT_PATCHES,
+                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS)
 
 
 # Native clear primitives and their overlap with already-guarded instructions.
@@ -316,6 +317,48 @@ def cache_copy_inline_bytes(text, payload, patches):
     if any(field < offset + 2 and offset < field + 4 for field in fields):
         raise ValueError("Cache inline instruction overlaps a relocation field")
     return len(sequence)
+
+
+def setgamemode_inline_bytes(text, payload, address):
+    """Verify the BIOS and allocator call primitives retained from ENGINE.C."""
+    pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
+    bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+    expected = ["xor eax,eax", "mov ecx,32",
+                "beg: mov edx,dword ptr [ebx+ecx*4-4]", "ror edx,cl",
+                "adc eax,edx", "bswap eax", "loop short beg", "int 0x10",
+                "call kmalloc", "call kfree"]
+    if (bodies != expected
+            or [len(re.findall(r"\b" + name + r"\s*\(", text))
+                for name in ("getkensmessagecrc", "setvmode", "kkmalloc", "kkfree")]
+            != [2, 3, 2, 2]):
+        raise ValueError("setgamemode inline source contract changed")
+
+    inline = [(0x51, bytes.fromhex("31c0b9200000008b548bfcd3ca11d00fc8e2f4")),
+              (0x70, bytes.fromhex("cd10")), (0x1dd, bytes.fromhex("cd10"))]
+    for symbol, offset in (("kfree_", 0xea), ("kmalloc_", 0x119)):
+        target_object, target_offset = C_SYMBOL_BINDINGS["setgamemode"][symbol]
+        target = OBJECTS[target_object - 1].base + target_offset
+        sites = [site for site in range(len(payload) - 4)
+                 if payload[site] == 0xe8
+                 and address + site + 5
+                 + int.from_bytes(payload[site + 1:site + 5], "little", signed=True)
+                 == target]
+        if sites != [offset]:
+            raise ValueError("setgamemode inline allocator call changed")
+        inline.append((offset, payload[offset:offset + 5]))
+
+    if any(payload[off:off + len(sequence)] != sequence for off, sequence in inline):
+        raise ValueError("setgamemode inline instruction bytes changed")
+    guards = ((0xe, 0x2c), (0x62, 0x6b), (0x86, 0xba), (0xbc, 0xd5),
+              (0x16b, 0x247), (0x255, 0x25d), (0x260, 0x269), (0x298, 0x2dd))
+    total = sum(len(sequence) for _, sequence in inline)
+    overlap = sum(max(0, min(off + len(sequence), stop) - max(off, start))
+                  for off, sequence in inline for start, stop in guards)
+    if (total != 33 or overlap != 4
+            or sum(stop - start for start, stop in guards) != 422
+            or payload.count(bytes.fromhex("cd10")) != 2):
+        raise ValueError("setgamemode inline byte accounting changed")
+    return total, overlap
 
 
 
@@ -701,6 +744,12 @@ def report(executable):
                 text, blob[start:start + size], C_CODE_PATCHES[name])
             # Reclassify these already-guarded bytes; do not count them twice.
             replacement_bytes -= inline_bytes
+            instruction_body = False
+        if name == "setgamemode" and instruction_body:
+            start = image.file_offset(address)
+            inline_bytes, overlap = setgamemode_inline_bytes(
+                text, blob[start:start + size], address)
+            replacement_bytes -= overlap
             instruction_body = False
         if name in ("find_player_distance", "find_other_player_distance", "palette_fade") and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
