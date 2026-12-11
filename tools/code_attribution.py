@@ -361,6 +361,27 @@ def setgamemode_inline_bytes(text, payload, address):
     return total, overlap
 
 
+def stereonextpage_inline_bytes(text, payload):
+    """Verify the port-I/O and REP clear primitives retained from ENGINE.C."""
+    pragmas = re.findall(r"#pragma\s+aux[^\r\n]*", text)
+    bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+    expected = ["out dx,al", "in al,dx", "rep stosd"]
+    if (bodies != expected
+            or [len(re.findall(r"\b" + name + r"\s*\(", text))
+                for name in ("koutp", "kinp", "clearbuf")] != [1, 1, 4]):
+        raise ValueError("stereonextpage inline source contract changed")
+    inline = ((0x10, bytes.fromhex("ee")), (0x16, bytes.fromhex("ec")),
+              (0x4e, bytes.fromhex("f3ab")), (0x88, bytes.fromhex("f3ab")),
+              (0xd6, bytes.fromhex("f3ab")), (0x113, bytes.fromhex("f3ab")))
+    if any(payload[offset:offset + len(sequence)] != sequence
+           for offset, sequence in inline):
+        raise ValueError("stereonextpage inline instruction bytes changed")
+    total = sum(len(sequence) for _, sequence in inline)
+    if total != 10:
+        raise ValueError("stereonextpage inline byte accounting changed")
+    return total, 0
+
+
 
 # Original allocache offsets, kept separate from both inline primitives.
 ALLOCACHE_GUARD_RANGES = (
@@ -749,6 +770,12 @@ def report(executable):
             start = image.file_offset(address)
             inline_bytes, overlap = setgamemode_inline_bytes(
                 text, blob[start:start + size], address)
+            replacement_bytes -= overlap
+            instruction_body = False
+        if name == "stereonextpage" and instruction_body:
+            start = image.file_offset(address)
+            inline_bytes, overlap = stereonextpage_inline_bytes(
+                text, blob[start:start + size])
             replacement_bytes -= overlap
             instruction_body = False
         if name in ("find_player_distance", "find_other_player_distance", "palette_fade") and instruction_body:
