@@ -194,17 +194,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   within opcode handlers; do not balance missing loads against unrelated
   handlers. Volatile pointer aliases can disable conditional-helper inlining;
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
-  loads. Opcode 42 owner ordering and a staged palette byte reduce guards from
-  4,007 to 3,652; full exact-image build passes.
+  loads. Opcode 42 owner ordering and a staged palette byte reduced guards from
+  4,007 to 3,652; saving opcode 48's selector before advancing `insptr` lowers
+  them to 3,607 with the same LE sites.
   `work/runtime-execute-probe/`.
 - **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
   stack angle. move_actors needs a sectnum local before tests. Overhead map
   includes Deer's extra status-1 loop and unusual picnum-as-sprite-index reads;
   twelve full-width draw arguments plus three-long coordinate struct reduced
-  guards 3,404 -> 3,130. Local renaming/int substitutions did not help.
-  `/os` cannot balance its LE relocations; `/ox` qualifies but increases guards
-  to 3,647. Retry with a source-level change around the status-1 loop, not
-  another global profile. `work/engine-overhead-scope-probe/`.
+  guards 3,404 -> 3,130. Separate tile index raised guards to 3,584; explicit
+  `while` raised them to 3,327. Keep the `for` loop and shared cursor/tile;
+  test another routine or compilation context. `/os` cannot balance LE fixups;
+  `/ox` raises guards to 3,647. `work/engine-overhead-status1-probe/`,
+  `work/engine-overhead-status1-while-probe/`.
   `work/actor-update-probe/`, `work/actor-movers-probe/`, `work/map-sector-probe/`.
 - **Player input/movement**: getinput keeps helper context, delayed bits store,
   volatile sneak declared first and long/short mulscale9 formals. Long/long

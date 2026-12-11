@@ -1532,8 +1532,12 @@ char parse(void)
             g_t[0] = 0;
             break;
         case 48:
-            insptr+=2;
-            switch(*(insptr-1))
+            {
+                long item;
+
+                item = *(insptr+1);
+                insptr+=2;
+                switch(item)
             {
                 case 0:
                     ps[g_p].steroids_amount = *insptr;
@@ -1580,6 +1584,7 @@ char parse(void)
             }
             insptr++;
             break;
+            }
         case 50:
             hitradius(g_i,*(insptr+1),*(insptr+2),*(insptr+3),*(insptr+4),*(insptr+5));
             insptr+=6;
