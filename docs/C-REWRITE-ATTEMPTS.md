@@ -472,9 +472,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   voxel-array relocation targets by -4. Retry loop/register lifetimes:
   `work/engine-start-probe/`.
 - **Screen capture**: Redneck's `screencapture` C body compiles shorter than
-  Deer’s 1,365-byte routine, but `_tempbuf` relocations use both adjacent base
-  addresses (1291431/1291432). A single C array alias cannot balance them;
-  model the shifted references separately: `work/engine-screencapture-probe/`.
+  Deer’s 1,365-byte routine. Palette writes through `tempbuf-1` with a
+  preincrement fix two relocation mismatches; `/ox` still omits a readpixel16
+  callsite, while the exact alternate profile guards 1,315 bytes. Do not
+  integrate: `work/engine-screencapture-probe/`.
+- **Pixel readback**: the 255-byte Redneck `readpixel16` rewrite needs 242
+  guarded bytes; reject this standalone span. Evidence shares
+  `work/engine-screencapture-probe/`.
 - **Collision geometry**: preserve wrapped signed products and cached wall
   geometry across output aliases. Segment bounds are half-open; rays include
   their origin and can divide-fault before stores. Raytrace scans backward,
