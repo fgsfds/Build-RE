@@ -479,6 +479,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Pixel readback**: the 255-byte Redneck `readpixel16` rewrite needs 242
   guarded bytes; reject this standalone span. Evidence shares
   `work/engine-screencapture-probe/`.
+- **Small engine routines**: Redneck `setactivepage` (170 bytes) and
+  `qloadkvx` (175 bytes) need 145 and 155 guarded bytes, respectively; hold
+  both. Evidence shares `work/engine-screencapture-probe/`.
 - **Collision geometry**: preserve wrapped signed products and cached wall
   geometry across output aliases. Segment bounds are half-open; rays include
   their origin and can divide-fault before stores. Raytrace scans backward,
