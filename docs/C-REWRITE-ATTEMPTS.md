@@ -471,6 +471,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   clears beat C clear loops and memset in total assembly. Speed shifts both
   voxel-array relocation targets by -4. Retry loop/register lifetimes:
   `work/engine-start-probe/`.
+- **Screen capture**: Redneck's `screencapture` C body compiles shorter than
+  Deer’s 1,365-byte routine, but relocation identities cannot be balanced into
+  exact guards (`_qsetmode` differs by one target byte). Revisit its global
+  aliases before integrating: `work/engine-screencapture-probe/`.
 - **Collision geometry**: preserve wrapped signed products and cached wall
   geometry across output aliases. Segment bounds are half-open; rays include
   their origin and can divide-fault before stores. Raytrace scans backward,
