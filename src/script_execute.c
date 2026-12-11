@@ -1434,21 +1434,23 @@ char parse(void)
             }
             else
             {
+                char respawn_pal;
                 pickrandomspot(g_p);
                 g_sp->x = hittype[g_i].bposx = ps[g_p].bobposx = ps[g_p].oposx = ps[g_p].posx;
                 g_sp->y = hittype[g_i].bposy = ps[g_p].bobposy = ps[g_p].oposy =ps[g_p].posy;
                 g_sp->z = hittype[g_i].bposy = ps[g_p].oposz =ps[g_p].posz;
                 updatesector(ps[g_p].posx,ps[g_p].posy,&ps[g_p].cursectnum);
                 setsprite(ps[g_p].i,ps[g_p].posx,ps[g_p].posy,ps[g_p].posz+PHEIGHT);
+                ((volatile spritetype *)g_sp)->owner = g_i;
+                respawn_pal = ps[g_p].palookup;
                 g_sp->cstat = 257;
 
                 g_sp->shade = -12;
                 g_sp->clipdist = 32;
                 g_sp->xrepeat = 24;
                 g_sp->yrepeat = 17;
-                g_sp->owner = g_i;
                 g_sp->xoffset = 0;
-                g_sp->pal = ps[g_p].palookup;
+                g_sp->pal = respawn_pal;
 
                 ps[g_p].last_extra = g_sp->extra = max_player_health;
                 ps[g_p].wantweaponfire = -1;

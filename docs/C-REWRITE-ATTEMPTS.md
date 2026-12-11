@@ -194,7 +194,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   within opcode handlers; do not balance missing loads against unrelated
   handlers. Volatile pointer aliases can disable conditional-helper inlining;
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
-  loads; current 4,007 instruction guard bytes remain a reduction target.
+  loads. Opcode 42 owner ordering and a staged palette byte reduce guards from
+  4,007 to 3,652; full exact-image build passes.
   `work/runtime-execute-probe/`.
 - **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
   stack angle. move_actors needs a sectnum local before tests. Overhead map
