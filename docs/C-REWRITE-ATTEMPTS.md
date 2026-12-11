@@ -225,8 +225,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   constant boar tile with redundant level test. Wide/pointer formals change
   original targets. Stepwise score arithmetic helps; volatile arrows/score
   regress. Arrow notice target is `0x5a250`, not `0x59304`. Direct map wall
-  coordinates reduce guards 902 -> 623; pointer loops change targets. Signed
-  short abs must preserve -32768. `work/hunt-world-probe/`,
+  coordinates reduce guards 902 -> 623; pointer loops change targets. `/os`
+  and `/ox` shift the `sintable` LE target by two bytes and fail qualification;
+  retry wall/sprite loop allocation. Signed short abs must preserve -32768.
+  `work/hunt-world-probe/`,
   `work/hunt-projectiles-probe/`, `work/hunt-map-hit-probe/`.
 - **Feedback/bait/mirrors**: draw_kill_info needs ordinary kill_icon for the
   original high-half read; other dead reads remain volatile. Feedback uses
