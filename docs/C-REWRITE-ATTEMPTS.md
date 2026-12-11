@@ -412,7 +412,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   and bunchfront's first-overlap selection.
   Native math and a cold same-position return help; full C arithmetic, forced
   casts, volatile counters and bunch size/speed profiles regress.
-  Next isolate cansee's frame/branch guard and wallfront allocation;
+  A `/4r` cansee profile ties the existing 579 guarded bytes. Next isolate
+  cansee's frame/branch guard and wallfront allocation;
   evidence: `work/engine-visibility-probe/`.
 - **2D line/text rendering**: preserve palette-mapped line colors, clipped
   exclusive endpoints, wide clip-limit loads, fontsize-dependent glyph shifts

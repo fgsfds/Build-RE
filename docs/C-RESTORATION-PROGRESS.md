@@ -1,7 +1,8 @@
 # Restoration status
 
-Current checkpoint: mirror preparation
-(2026-12-03, Europe/Belgrade). Restoration is paused.
+Current checkpoint: 2026-12-11, Europe/Belgrade. Restoration is active.
+No compiler-byte increase: the `/4r` cansee profile tied and the shared-context
+mirror probe has not produced an accepted replacement.
 
 ## Measured coverage
 
@@ -43,7 +44,8 @@ Time is active goal seconds, excluding requested pauses.
 | --- | ---: | ---: | ---: |
 | Reaudited baseline | 134 | 1,993 | - |
 | `38257c5` ray tracing | 110,903 | 164,071 | 66.4 |
-| Mirror preparation | 111,678 | 164,186 | 66.8 |
+| `a0b3c0f` resumed checkpoint | 112,175 | 164,186 | 67.1 |
+| Shared-context probe | 115,204 | 164,186 | 68.9 |
 
 Projection: `(513920 - C) * (seconds - 134) / (C - 1993) / 3600`.
 It extrapolates the cumulative measured rate through the entire remaining scope;
