@@ -45,7 +45,7 @@ Time is active goal seconds, excluding requested pauses.
 | Reaudited baseline | 134 | 1,993 | - |
 | `a0b3c0f` resumed checkpoint | 112,175 | 164,186 | 67.1 |
 | `draw_hunt_map` scoped locals | 116,236 | 164,213 | 69.5 |
-| `screencapture` candidate rejected | 117,711 | 164,213 | 70.4 |
+| `screencapture` relocation clue refined | 118,033 | 164,213 | 70.6 |
 
 Projection: `(513920 - C) * (seconds - 134) / (C - 1993) / 3600`.
 It extrapolates the cumulative measured rate through the entire remaining scope;
