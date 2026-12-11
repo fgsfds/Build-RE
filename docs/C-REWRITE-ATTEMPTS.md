@@ -201,9 +201,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `sphit` to `char` raises them to 5,202. Keep the opcode 51 branch order and
   inspect its angle/position register allocation before another rewrite.
   `work/runtime-execute-probe/`.
+- **Actor movement**: Ghidra reads `hitag` flags as unsigned, but changing
+  `move_actor`'s local to `unsigned short` with a 16-bit `-1` sentinel loses an
+  existing unique guard preimage before exact linking; inspect each affected
+  guard before retrying. `work/move-actor-u16-probe/`.
 - **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
-  stack angle. move_actors needs a sectnum local before tests. Overhead map
-  includes Deer's extra status-1 loop and unusual picnum-as-sprite-index reads;
+  stack angle. Overhead map includes Deer's extra status-1 loop and unusual
+  picnum-as-sprite-index reads;
   twelve full-width draw arguments plus three-long coordinate struct reduced
   guards 3,404 -> 3,130. Separate tile index raised guards to 3,584; explicit
   `while` raised them to 3,327. Keep the `for` loop and shared cursor/tile;
