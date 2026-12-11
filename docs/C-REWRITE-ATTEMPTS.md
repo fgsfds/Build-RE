@@ -365,7 +365,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   reduce guards to 199/68 under B. Local-short/cold-marker layouts were worse.
   Save opens cdecl with flags 0x261/mode 0x80. `work/engine-board-probe/`.
 - **Palette search**: initializer /os guards 439; getclosestcol /5r /otexan
-  guards 395. Explicit minimum locals regress; fast initializer profiles
+  guards 395. Narrow `k`/`retcol` variants exact-link only with 426/418 guarded
+  bytes; explicit minimum locals also regress. Fast initializer profiles
   reassociate distance-table targets and fail qualification. Keep unsigned
   palette/head bytes, signed next links, border offset 73 and swapped neighbor
   slots 13/26. `work/engine-color-probe/`.
