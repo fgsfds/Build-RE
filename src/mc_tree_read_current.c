@@ -393,3 +393,4 @@ int mc_tree_status(void);
 #pragma aux mc_tree_status modify exact [eax]
 
 uint32 mc_tree_read_current(void) {mc_tree_status_value=(short)update_handle_record(mc_tree_handle,&mc_tree_key);return mc_tree_status_value;}
+uint32 mc_tree_first(void) {mc_tree_status_value=(short)lookup_handle_entry(mc_tree_handle,(struct tree_key *)0);return mc_tree_status_value;}

@@ -7,7 +7,8 @@ import re
 
 from link_enginera import MODULES
 from rdh import Image, OBJECTS, ROOT, TARGET
-from verify_control import (CODE, C_CODE_PATCHES, C_FRAME_SLOT_PATCHES,
+from verify_control import (CODE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
+                            C_FRAME_SLOT_PATCHES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS)
 
 
@@ -727,7 +728,16 @@ def report(executable):
             embedded_data = len(table)
             data += embedded_data
         code_size = size - padding - embedded_data
-        replacement_bytes = sum(len(patch[1]) for patch in C_CODE_PATCHES.get(name, ()))
+        patches = C_CODE_PATCHES.get(name, ())
+        byte_counts = C_CODE_PATCH_ASSEMBLY_BYTES.get(name)
+        if byte_counts is None:
+            replacement_bytes = sum(len(patch[1]) for patch in patches)
+        else:
+            if (len(byte_counts) != len(patches)
+                    or any(count < 0 or count > len(patch[1])
+                           for count, patch in zip(byte_counts, patches))):
+                raise ValueError(f"Invalid C patch byte attribution for {name}")
+            replacement_bytes = sum(byte_counts)
         replacement_bytes += sum(len(old) * count
                                  for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
         if name in ("menus", "script_execute", "fire_hunt_shotgun", "hit_range_target"):
@@ -771,6 +781,24 @@ def report(executable):
             inline_bytes, overlap = setgamemode_inline_bytes(
                 text, blob[start:start + size], address)
             replacement_bytes -= overlap
+            instruction_body = False
+        if name == "ExitVBEBuf" and instruction_body:
+            bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+            start = image.file_offset(address)
+            sequences = ((bytes.fromhex("668c1d"), 1),
+                         (bytes.fromhex("668c05"), 1),
+                         (bytes.fromhex("668c15"), 1),
+                         (bytes.fromhex("668e1d"), 1),
+                         (bytes.fromhex("668e05"), 1),
+                         (bytes.fromhex("668e15"), 1))
+            if (bodies != ["mov ods, ds", "mov oes, es", "mov oss, ss",
+                           "mov ds, ods", "mov es, oes", "mov ss, oss"]
+                    or len(re.findall(r"\bbackupsegs\s*\(", text)) != 1
+                    or len(re.findall(r"\brestoresegs\s*\(", text)) != 1
+                    or any(blob[start:start + size].count(sequence) != count
+                           for sequence, count in sequences)):
+                raise ValueError("VBE buffer cleanup inline attribution no longer matches")
+            inline_bytes = 42
             instruction_body = False
         if name == "stereonextpage" and instruction_body:
             start = image.file_offset(address)

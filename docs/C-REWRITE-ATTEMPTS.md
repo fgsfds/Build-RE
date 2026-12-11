@@ -202,6 +202,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   includes Deer's extra status-1 loop and unusual picnum-as-sprite-index reads;
   twelve full-width draw arguments plus three-long coordinate struct reduced
   guards 3,404 -> 3,130. Local renaming/int substitutions did not help.
+  `/os` cannot balance its LE relocations; `/ox` qualifies but increases guards
+  to 3,647. Retry with a source-level change around the status-1 loop, not
+  another global profile. `work/engine-overhead-scope-probe/`.
   `work/actor-update-probe/`, `work/actor-movers-probe/`, `work/map-sector-probe/`.
 - **Player input/movement**: getinput keeps helper context, delayed bits store,
   volatile sneak declared first and long/short mulscale9 formals. Long/long
@@ -263,14 +266,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   parameters regress. `work/memcheck-settings-probe/`,
   `work/memcheck-trace-probe/`, `work/memcheck-heap-probe/`,
   `work/memcheck-tree-probe/`, `work/memcheck-register-probe/`.
-- **MemCheck residuals/metrics**: mc_log_detail (15 bytes) enters frame
-  `0x81745`; mc_slow_active (37) shares `0x6211c/0x620fa`; mc_tree_first (14)
-  cannot substitute a near helper call for its short tail. Keep these until a
-  context solution qualifies. Metrics need explicit local disabled Boolean to
-  preserve SETE/MOVZX/TEST and table targets; combined flag test shifts targets
-  eight bytes. Compatibility realloc `0x88ebf` differs from `0x73e4d` for
-  foreign pointers; volatile pointer parameters help its stack homes. calloc
-  keeps modulo product; operation name has far ABI and 19-character cap.
+- **MemCheck shared entries**: `mc_slow_active` (37 bytes) now compiles beside
+  `mc_is_checking`; 23 compiler bytes plus 14 guarded bytes preserve shared
+  targets `0x6211c`/`0x620fa`. `mc_log_detail` enters frame `0x81745`, and
+  `mc_tree_first` retains its short shared-tail jump. For `mc_stack_metric`, an
+  explicit local disabled Boolean preserves SETE/MOVZX/TEST and table targets;
+  combined flag test shifts targets eight bytes. Compatibility realloc `0x88ebf`
+  differs from `0x73e4d` for foreign pointers; volatile pointer parameters help
+  its stack homes. calloc keeps modulo product; operation name has far ABI and
+  19-character cap.
   `work/memcheck-report-probe/`, `work/memcheck-compat-probe/`,
   `work/memcheck-metric-probe/`.
 - **Config chooser**: `/of+ /5r /otexan` matches directly where
@@ -345,8 +349,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/engine-placement-probe/`.
 - **Collision/cleanup**: clipinsidebox/line need original wide point2 reads
   and unsigned product ties; explicit front/back phases help. uninitengine
-  keeps native open-resource conditions/order; uninitvesa C probe still needs
-  31/32 guarded bytes and was not integrated. `work/engine-helper-probe/`.
+  keeps native open-resource conditions/order. `work/engine-helper-probe/`.
 - **Board I/O**: preserve byte-255 filename marker, promoted group-open flag,
   mapversion=7 on open failure and unsupported-version return without close.
   Packed count/sprite high-half views and explicit 44-byte writer addressing
@@ -357,6 +360,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   reassociate distance-table targets and fail qualification. Keep unsigned
   palette/head bytes, signed next links, border offset 73 and swapped neighbor
   slots 13/26. `work/engine-color-probe/`.
+- **VBE_getPalette**: full VES2.H context with implicit-`int` return and `/os`
+  compiles to 132 bytes for the 129-byte span; global relocation sites still
+  differ. `/5r /otexan /zp1` worsens size. Retry condition/access ordering:
+  `work/engine-vbegetpalette-probe/`.
+- **clear2dscreen**: pinned ENGINE.C compiles to the 98-byte span with 69 byte
+  differences; single-count and reordered forms are worse. Retry qsetmode and
+  pageoffset register lifetimes: `work/engine-clear2dscreen-probe/`.
+- **Stereo handler install**: pinned ENGINE.C with manually declared far-pointer
+  helpers compiles to 284 bytes, but 265 bytes differ; register and far-pointer
+  ABI still needs the matching Watcom i86.h declarations. `work/engine-install-probe/`.
 - **Table/palette loaders**: tables B guards 103; palette /ox guards 337.
   Speed/frame tables shift radarang targets by two bytes. Ordinary quotient/
   remainder decomposition models scaled division; bounded dist 0..2550 and
@@ -510,3 +523,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Mirror preparation**: short-angle formals, explicit cached wall indices
   and size/speed profiles increase guarding. Retry stack lifetimes rather than
   changing the scale primitive: `work/engine-mirror-probe/`.
+- **VBE_callESDI**: upstream `VES2.H` logic compiled to 250 bytes versus the
+  257-byte span, with 20 rather than 15 relocations and 239 differing bytes.
+  Reusing the pinned allocation-error string removes the local CONST relocation;
+  remaining mismatch points to Watcom ABI/register allocation. Retry with exact
+  `i86.h` types and call conventions: `work/vesa-call-probe/`.
+- **Tree first entry**: binding the null-key lookup to `0x869EA` left one
+  mismatched call byte; the original `0x86AAA` target now matches exactly.

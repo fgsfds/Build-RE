@@ -57,10 +57,29 @@ UNINITVESA_FIXUPS = {
     0x333B9: (7, 0, 3, 41088), 0x333BF: (7, 0, 3, 41092),
     0x333C5: (7, 0, 3, 41100),
 }
+SETDACBITS_FIXUPS = {0x32B10: (7, 16, 3, 0x168EF2)}
 CODE = (
     ("setgamemode", 0x39bc5, 733, {237110: (7, 16, 3, 2191240), 237135: (7, 16, 3, 2137448), 237140: (7, 0, 3, 41143), 237151: (7, 0, 3, 41518), 237178: (7, 0, 3, 41305), 237195: (7, 16, 3, 2185212), 237200: (7, 0, 3, 41518), 237205: (7, 16, 3, 2181096), 237212: (7, 16, 3, 2179232), 236491: (7, 0, 3, 41305), 236503: (7, 16, 3, 2195550), 236511: (7, 16, 3, 2191240), 236519: (7, 16, 3, 2191236), 236530: (7, 16, 3, 2195550), 236536: (7, 16, 3, 2191240), 236542: (7, 16, 3, 2191236), 236547: (7, 0, 3, 15618), 236552: (7, 16, 3, 1273256), 236557: (7, 16, 3, 1273256), 236600: (7, 0, 3, 15584), 236621: (7, 0, 3, 41084), 236627: (7, 0, 3, 41084), 236644: (7, 16, 3, 2186348), 236649: (7, 16, 3, 2186348), 236654: (7, 16, 3, 2186340), 236659: (7, 16, 3, 2195550), 236681: (7, 16, 3, 2191240), 236688: (7, 16, 3, 2191236), 236694: (7, 16, 3, 2191236), 236699: (7, 0, 3, 41096), 236712: (7, 0, 3, 41527), 236726: (7, 0, 3, 41527), 236734: (7, 0, 3, 41096), 236747: (7, 0, 3, 41096), 236762: (7, 0, 3, 41527), 236772: (7, 0, 3, 41096), 236781: (7, 0, 3, 41147), 236786: (7, 0, 3, 41096), 236797: (7, 0, 3, 41527), 236803: (7, 0, 3, 41096), 236808: (7, 16, 3, 2186316), 236815: (7, 16, 3, 2181044), 236822: (7, 16, 3, 2181092), 236827: (7, 16, 3, 2191236), 236837: (7, 16, 3, 2181068), 236842: (7, 16, 3, 2195550), 236894: (7, 16, 3, 2191240), 236900: (7, 16, 3, 2191236), 236925: (7, 16, 3, 2191240), 236931: (7, 16, 3, 2191236), 236948: (7, 16, 3, 2191240), 236953: (7, 16, 3, 2186300), 236970: (7, 16, 3, 2186300), 236976: (7, 0, 3, 41135), 236982: (7, 0, 3, 41131), 236990: (7, 0, 3, 41139), 236995: (8, 0, 4, 224), 237005: (7, 16, 3, 2191236), 237013: (7, 16, 3, 2186300), 237020: (7, 16, 3, 2186400), 237040: (7, 16, 3, 2191236), 237045: (7, 16, 3, 2191240), 237070: (7, 16, 3, 2195550), 237075: (7, 16, 3, 2191220), 237086: (7, 16, 3, 2186320), 237098: (7, 16, 3, 2191220), 237104: (7, 16, 3, 2191236)}),
     ("stereonextpage", 0x50650, 372, STEREONEXTPAGE_FIXUPS),
     ("uninitvesa", 0x333AC, 32, UNINITVESA_FIXUPS),
+    ("setdacbits", 0x32B09, 64, SETDACBITS_FIXUPS),
+    ("vbe_getmodeinfo", 0x3222C, 62, {}),
+    ("ExitVBEBuf", 0x320D4, 87, {
+        0x320E2: (7, 0, 3, 41092),
+        0x320F2: (7, 16, 3, 2195398),
+        0x320F9: (7, 16, 3, 2195400),
+        0x32100: (7, 16, 3, 2195396),
+        0x32113: (7, 16, 3, 2195398),
+        0x3211A: (7, 16, 3, 2195400),
+        0x32121: (7, 16, 3, 2195396),
+    }),
+    ("engconvalloc32", 0x50AFA, 67, {}),
+    ("uninstallbistereohandlers", 0x50C59, 117, {
+        0x50C6B: (7, 16, 3, 2179176),
+        0x50C78: (7, 16, 3, 2195348),
+        0x50C9D: (7, 16, 3, 2195344),
+        0x50CB0: (7, 16, 3, 2195346),
+    }),
     # C replacements inside pinned Build modules.
     ('preparemirror', 318114, 221, {318138: (7, 16, 3, 1828206), 318150: (7, 16, 3, 1828200), 318156: (7, 16, 3, 1828200), 318162: (7, 16, 3, 1828204), 318170: (7, 16, 3, 1828204), 318325: (7, 0, 3, 41526)}),
 
@@ -9862,7 +9881,9 @@ CODE = (
     ("code_5abe9", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
     ("code_5abef", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
     ("code_5abf5", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
-    ("code_5aed8", 0x5AED8, 24, {}),
+    ("code_5aed8", 0x5AED8, 5, {}),
+    ("code_5aedd", 0x5AEDD, 16, {}),
+    ("code_5aeed_layout", 0x5AEED, 3, {}),
     ("code_5bf59", 0x5BF59, 55, {}),
     ("code_5d849", 0x5D849, 96,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
@@ -10029,6 +10050,20 @@ C_SYMBOL_BINDINGS = {
     "setgamemode": {'_activepage': (3, 2186340), '_bytesperline': (3, 2186300), '_curbrightness': (3, 41143), '_frameplace': (3, 2186316), '_halfxdimen': (3, 2185212), '_horizlookup': (3, 2181044), '_horizlookup2': (3, 2181092), '_horizycent': (3, 2181068), '_kensmessage': (3, 1273256), '_maxpages': (3, 2186320), '_numpages': (3, 2191220), '_oviewingrange': (3, 41135), '_oxdimen': (3, 41131), '_oxyaspect': (3, 41139), '_palette': (3, 2137448), '_permanentlock': (3, 41147), '_qsetmode': (3, 41305), '_screen': (3, 41096), '_screenalloctype': (3, 41527), '_searchx': (3, 41518), '_searchy': (3, 2179232), '_setgamemode_message': (3, 15618), '_setgamemode_nice_try': (3, 15584), '_stereomode': (3, 41084), '_vidoption': (3, 2195550), '_visualpage': (3, 2186348), '_xdim': (3, 2191240), '_ydim': (3, 2191236), '_ydimen': (3, 2181096), '_ylookup': (3, 2186400), 'allocache_': (1, 133212), 'clearallviews_': (1, 251304), 'exit_': (1, 321917), 'kfree_': (1, 145069), 'kmalloc_': (1, 145064), 'printf_': (1, 306180), 'setbrightness_': (1, 240170), 'setstereo_': (1, 264132), 'setvesa_': (1, 141154), 'setview_': (1, 228242), 'setvlinebpl_': (4, 224), 'strcpy_': (1, 335384), 'suckcache_': (1, 134091)},
     "stereonextpage": {'_xdim': (3, 2191240), '_activepage': (3, 2186340), '_stereomode': (3, 41084), '_whiteband': (3, 2186360), '_ydim': (3, 2191236), '_frameplace': (3, 2186316), '_ylookup': (3, 2186400), '_blackband': (3, 2186352), 'setactivepage_': (1, 142153), '_numpages': (3, 2191220), '_visualpage': (3, 2186348)},
     "uninitvesa": {'_VESABuf_len': (3, 41088), '_VESABuf_sel': (3, 41092), '_vesachecked': (3, 41100)},
+    "setdacbits": {'_vgaInfo': (3, 1478376), 'DPMI_int86_': (1, 138873)},
+    "vbe_getmodeinfo": {'VBE_callESDI_': (1, 139563)},
+    "code_5aedd": {'__flush__': (1, 0x52bae), 'flushall__': (1, 0x51ead)},
+    "ExitVBEBuf": {
+        '_VESABuf_sel': (3, 41092), '_ods': (3, 2195398),
+        '_oes': (3, 2195400), '_oss': (3, 2195396),
+        'int386_': (1, 332379),
+    },
+    "engconvalloc32": {'int386_': (1, 332379)},
+    "uninstallbistereohandlers": {
+        '_rtcopmoff': (3, 2179176), '_rtcopmsel': (3, 2195348),
+        '_rtcormseg': (3, 2195344), '_rtcormoff': (3, 2195346),
+        'int386_': (1, 332379), 'int386x_': (1, 332408),
+    },
 
     'preparemirror': {'_inpreparemirror': [3, 41526], '_wall': [3, 1828200], 'getangle_': [1, 177404]},
 
@@ -10763,6 +10798,11 @@ C_SYMBOL_BINDINGS = {
         '_mc_tree_status_value': (3, 54260),
         'update_handle_record_': (1, 485991),
     },
+    'mc_tree_first': {
+        '_mc_tree_handle': (3, 54252),
+        '_mc_tree_status_value': (3, 54260),
+        'lookup_handle_entry_': (1, 486058),
+    },
     'mc_tree_step': {
         '_mc_tree_handle': (3, 54252),
         '_mc_tree_key': (3, 2345676),
@@ -11030,6 +11070,11 @@ C_SYMBOL_BINDINGS = {
         '_mc_flags1': (3, 47111),
         '_mc_suppressed': (3, 47218),
     },
+    'mc_slow_active': {
+        '_mc_depth': (3, 47249),
+        '_mc_enabled': (3, 47248),
+        '_mc_flags0': (3, 47110),
+    },
     'mc_ensure_initialized': {
         '_mc_initialized': (3, 47250),
         'mc_initialize_runtime_': (1, 407749),
@@ -11140,6 +11185,12 @@ C_SYMBOL_BINDINGS = {
     'mc_log_indent': {
         '_mc_s_8568': (3, 34152),
         'mc_put_string_': (1, 344766),
+    },
+    'mc_log_detail': {
+        '_mc_s_856b': (3, 34155),
+    },
+    'mc_log_detail': {
+        '_mc_s_856b': (3, 34155),
     },
     'mc_log_open': {
         '_mc_flags1': (3, 47111),
@@ -17334,6 +17385,7 @@ C_COMPILE_OPTIONS = {
     'mc_is_active': ('/os', '/zp1'),
     'mc_is_logging': ('/os', '/zp1'),
     'mc_is_checking': ('/os', '/zp1'),
+    'mc_slow_active': ('/os', '/zp1'),
     'mc_ensure_initialized': ('/of+', '/os', '/zp1'),
     'mc_enter': ('/of+', '/zp1', '/5r', '/otexan'),
     'mc_leave': ('/os', '/zp1'),
@@ -17348,6 +17400,7 @@ C_COMPILE_OPTIONS = {
 
     'mc_log_noop': ('/os', '/zp1'),
     'mc_log_indent': ('/of+', '/os', '/zp1'),
+    'mc_log_detail': ('/of+', '/os', '/zp1'),
     'mc_log_open': ('/of+', '/zp1'),
     'mc_log_settings': ('/of+', '/os', '/zp1'),
     'mc_log_close': ('/of+', '/os', '/zp1'),
@@ -18009,6 +18062,13 @@ C_COMPILE_OPTIONS = {
     "code_5bf59": ("/of+", "/os"),
     "code_5e9ab": ("/of+", "/os"),
 }
+
+C_COMPILE_INCLUDE_FILES = {
+    "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
+    "mc_tree_first": (("mc_tree_read_current.c", "MCTREERC.C"),),
+    "mc_slow_active": (("mc_is_checking.c", "MCISCHEC.C"),),
+}
+
 C_FRAME_SLOT_PATCHES = {
     "get_packets": (
         (bytes.fromhex("8d45e8"), bytes.fromhex("8d45e4"), 1),
@@ -18070,6 +18130,25 @@ C_FRAME_SLOT_PATCHES = {
 
 
 C_CODE_PATCHES = {
+    "setdacbits": (
+        (bytes.fromhex("7507b806000000eb25"), bytes.fromhex("750bb80600000083c4105a5bc3")),
+        (bytes.fromhex("8a44240383c4105a5bc3"), bytes.fromhex("8a442403ebd3")),
+    ),
+    "vbe_getmodeinfo": (
+        (bytes.fromhex("750c"), bytes.fromhex("7505")),
+        (bytes.fromhex("7407b801000000eb0231c083c410595bc3"),
+         bytes.fromhex("750831c083c410595bc3b801000000ebf3")),
+    ),
+    "engconvalloc32": (
+        (bytes.fromhex("837c241800740431c0eb0b8b042425ffff0000c1e00483c41c5a5bc3"),
+         bytes.fromhex("837c241800740731c0e9f815feff8b042425ffff0000c1e004e9e815feff")),
+    ),
+    "uninstallbistereohandlers": (
+        (bytes.fromhex("bb0102000066a100000000"),
+         bytes.fromhex("66a100000000b901020000"), {7: 2}),
+        (bytes.fromhex("e28944240831c0891c2466a10000000089e38944240cb831000000"),
+         bytes.fromhex("44240831c089e366a10000000089e28944240cb831000000890c24"), {12: 9}),
+    ),
     "uninitvesa": (
         (bytes.fromhex("53"), bytes.fromhex("51")),
         (bytes.fromhex("31db"), bytes.fromhex("31c9")),
@@ -20237,6 +20316,15 @@ C_CODE_PATCHES = {
         (bytes.fromhex("7403b001c330c0c3"),
          bytes.fromhex("740cb80100000085c07407b001c331c0ebf530c0c3"), {}, {}, {}),
     ),
+    # mc_slow_active: retain its C gate and guardedly enter the shared checking tail.
+    'mc_slow_active': (
+        (bytes.fromhex("803d00000000007415"),
+         bytes.fromhex("803d000000000074f4"), {2: 2}, {}, {}),
+        (bytes.fromhex("803d0000000001750c"),
+         bytes.fromhex("803d000000000175eb"), {2: 2}, {}, {}),
+        (bytes.fromhex("7503b001c330c0c3"),
+         bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
+    ),
     # mc_enter: complete-instruction allocation, scheduling and stack layout.
     'mc_enter': (
         (bytes.fromhex("0fa8833d000000000074108b1d0000000085db750653"),
@@ -20354,6 +20442,10 @@ C_CODE_PATCHES = {
     'mc_log_indent': (
         (bytes.fromhex("b80000000089dae8000000008b450c89dae8000000005dc20800"),
          bytes.fromhex("89dab800000000e80000000089da8b450ce8000000005dc20800"), {1: 3, 8: 8, 18: 18}, {}, {}),
+    ),
+    'mc_log_detail': (
+        (bytes.fromhex("8b5d08b800000000ebde"),
+         bytes.fromhex("8b5d0889dab800000000ebde"), {4: 6}),
     ),
     # mc_log_open: complete-instruction allocation, scheduling and stack layout.
     'mc_log_open': (
@@ -24452,6 +24544,9 @@ def compile_c_spans(sources, compiler, runner, dosbox):
         for number, source in enumerate(sources, 1):
             short = f"c{number:05d}"
             shutil.copyfile(source.resolve(strict=True), work / f"{short}.c")
+            for include, alias in C_COMPILE_INCLUDE_FILES.get(source.stem, ()):
+                shutil.copyfile((ROOT / "src" / include).resolve(strict=True),
+                                work / alias)
             extra_options = " ".join(C_COMPILE_OPTIONS.get(source.stem, ()))
             batch.extend((
                 f"wcc386 {short}.c /4r /s /or {extra_options} /bt=dos /fo={short}.obj > {short}.log",
@@ -24629,6 +24724,12 @@ def apply_c_frame_slots(name, code, omf_fixups):
     for offset, end, new in edits:
         result[offset:end] = new
     return bytes(result)
+
+
+C_CODE_PATCH_ASSEMBLY_BYTES = {
+    "mc_log_detail": (2,),
+    "mc_slow_active": (1, 1, 12),
+}
 
 
 def apply_c_code_patches(name, code, omf_fixups):
@@ -24896,6 +24997,125 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
     return bytes(code[40:]), adjusted, externals
 
 
+def split_mc_log_shared_context(name, code, omf_fixups, externals, sections, publics):
+    """Select one entry from the shared mc_log_indent/detail C translation unit."""
+    segment = next(index for index, section in enumerate(sections)
+                   if section and section["cls"] == "CODE")
+    entries = [(offset, public) for seg, offset, public in publics
+               if seg == segment]
+    if (len(code) != 45 or entries != [(0, "MC_LOG_INDENT"),
+                                      (32, "MC_LOG_DETAIL")]):
+        raise ValueError("Unexpected MemCheck shared logging context")
+    bounds = {"mc_log_indent": (0, 32), "mc_log_detail": (32, 45)}
+    expected = {
+        "mc_log_indent": [(7, "_mc_s_8568", False),
+                          (14, "mc_put_string_", True),
+                          (24, "mc_put_string_", True)],
+        "mc_log_detail": [(39, "_mc_s_856b", False)],
+    }
+    if name not in bounds:
+        raise ValueError(f"Unknown MemCheck shared entry {name}")
+    start, stop = bounds[name]
+    actual = []
+    adjusted = []
+    for fix in omf_fixups:
+        if fix.segment != segment or fix.width != 4 or fix.location != 9:
+            raise ValueError(f"Unexpected MemCheck relocation in {name}")
+        if start <= fix.offset < stop:
+            if fix.target[0] != 2 or fix.target[1] >= len(externals):
+                raise ValueError(f"Unexpected MemCheck target in {name}")
+            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
+            adjusted.append(replace(fix, offset=fix.offset - start))
+        elif fix.offset < start and fix.offset + fix.width > start:
+            raise ValueError(f"MemCheck relocation crosses into {name}")
+        elif fix.offset < stop and fix.offset + fix.width > stop:
+            raise ValueError(f"MemCheck relocation crosses out of {name}")
+    if actual != expected[name]:
+        raise ValueError(f"Unexpected MemCheck relocation layout in {name}")
+    return bytes(code[start:stop]), adjusted
+
+
+def split_mc_tree_shared_context(name, code, omf_fixups, externals, sections, publics):
+    """Select one entry from the shared MemCheck tree-read translation unit."""
+    segment = next(index for index, section in enumerate(sections)
+                   if section and section["cls"] == "CODE")
+    entries = [(offset, public) for seg, offset, public in publics
+               if seg == segment]
+    if (len(code) != 36 or entries != [(0, "mc_tree_read_current_"),
+                                      (22, "mc_tree_first_")]):
+        raise ValueError("Unexpected MemCheck tree-read shared context")
+    bounds = {"mc_tree_read_current": (0, 22), "mc_tree_first": (22, 36)}
+    expected = {
+        "mc_tree_read_current": [(1, "_mc_tree_key", False),
+                                 (6, "_mc_tree_handle", False),
+                                 (11, "update_handle_record_", True),
+                                 (17, "_mc_tree_status_value", False)],
+        "mc_tree_first": [(23, "_mc_tree_handle", False),
+                          (30, "lookup_handle_entry_", True)],
+    }
+    if name not in bounds:
+        raise ValueError(f"Unknown MemCheck tree-read entry {name}")
+    start, stop = bounds[name]
+    actual = []
+    adjusted = []
+    for fix in omf_fixups:
+        if fix.segment != segment or fix.width != 4 or fix.location != 9:
+            raise ValueError(f"Unexpected MemCheck tree relocation in {name}")
+        if start <= fix.offset < stop:
+            if fix.target[0] != 2 or fix.target[1] >= len(externals):
+                raise ValueError(f"Unexpected MemCheck tree target in {name}")
+            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
+            adjusted.append(replace(fix, offset=fix.offset - start))
+        elif fix.offset < start and fix.offset + fix.width > start:
+            raise ValueError(f"MemCheck tree relocation crosses into {name}")
+        elif fix.offset < stop and fix.offset + fix.width > stop:
+            raise ValueError(f"MemCheck tree relocation crosses out of {name}")
+    if actual != expected[name]:
+        raise ValueError(f"Unexpected MemCheck tree relocation layout in {name}: {actual}")
+    return bytes(code[start:stop]), adjusted
+
+
+def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, publics):
+    """Select one entry from the shared mc_is_checking/slow-active C unit."""
+    segment = next(index for index, section in enumerate(sections)
+                   if section and section["cls"] == "CODE")
+    entries = [(offset, public) for seg, offset, public in publics
+               if seg == segment]
+    if (len(code) != 75 or entries != [(0, "mc_is_checking_"),
+                                      (42, "mc_slow_active_")]):
+        raise ValueError("Unexpected MemCheck slow-active shared context")
+    bounds = {"mc_is_checking": (0, 42), "mc_slow_active": (42, 75)}
+    expected = {
+        "mc_is_checking": [(2, "_mc_enabled", False),
+                           (11, "_mc_depth", False),
+                           (20, "_mc_flags1", False),
+                           (29, "_mc_suppressed", False)],
+        "mc_slow_active": [(44, "_mc_enabled", False),
+                           (53, "_mc_depth", False),
+                           (62, "_mc_flags0", False)],
+    }
+    if name not in bounds:
+        raise ValueError(f"Unknown MemCheck slow-active entry {name}")
+    start, stop = bounds[name]
+    actual = []
+    adjusted = []
+    for fix in omf_fixups:
+        if fix.segment != segment or fix.width != 4 or fix.location != 9:
+            raise ValueError(f"Unexpected MemCheck slow-active relocation in {name}")
+        if start <= fix.offset < stop:
+            if fix.target[0] != 2 or fix.target[1] >= len(externals):
+                raise ValueError(f"Unexpected MemCheck slow-active target in {name}")
+            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
+            adjusted.append(replace(fix, offset=fix.offset - start))
+        elif fix.offset < start and fix.offset + fix.width > start:
+            raise ValueError(f"MemCheck slow-active relocation crosses into {name}")
+        elif fix.offset < stop and fix.offset + fix.width > stop:
+            raise ValueError(f"MemCheck slow-active relocation crosses out of {name}")
+    if actual != expected[name]:
+        raise ValueError(f"Unexpected MemCheck slow-active relocation layout in {name}: {actual}")
+    return bytes(code[start:stop]), adjusted
+
+
 def verify(image, nasm, output, generated_fixups=None, *, collect=None,
            c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX):
     output.mkdir(parents=True, exist_ok=True)
@@ -24921,6 +25141,15 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
             if name == "game_input_timer":
                 code, omf_fixups, externals = split_input_timer_context(
                     code, omf_fixups, externals, sections, publics)
+            if name in ("mc_log_indent", "mc_log_detail"):
+                code, omf_fixups = split_mc_log_shared_context(
+                    name, code, omf_fixups, externals, sections, publics)
+            if name in ("mc_tree_read_current", "mc_tree_first"):
+                code, omf_fixups = split_mc_tree_shared_context(
+                    name, code, omf_fixups, externals, sections, publics)
+            if name == "mc_slow_active":
+                code, omf_fixups = split_mc_slow_shared_context(
+                    name, code, omf_fixups, externals, sections, publics)
             code, omf_fixups, padding = split_c_padding(
                 name, code, omf_fixups, sections, publics)
             code = apply_c_frame_slots(name, code, omf_fixups)

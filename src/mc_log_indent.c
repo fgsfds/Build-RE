@@ -127,3 +127,4 @@ void mc_log_summary(void);
 #pragma aux mc_log_summary modify exact [eax ebx ecx edx]
 
 void __pascal mc_log_indent(const char *text,void *stream) {mc_put_string(mc_s_8568,stream);mc_put_string(text,stream);}
+void __pascal mc_log_detail(const char *text,void *stream) {mc_put_string(mc_s_856b,stream);mc_put_string(text,stream);}
