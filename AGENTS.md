@@ -12,6 +12,12 @@
 - Use pinned Watcom in windowless DOSBox Staging for local restoration. Serialize
   this checkout's compiler launches, confirm exit before another launch, and leave
   other repos' jobs alone. Freeze source/tool inputs during gates. Skip game smoke.
+- Serialize GPG-backed Git operations with one signer/pusher. After the final
+  operation, confirm no `gpg`, `gpgconf`, `gpgsm`, Git signing client or DOSBox job
+  is active, then run `gpgconf --kill keyboxd` from its installation directory and
+  verify `keyboxd.exe` exited. If `gpgconf` cannot launch, stop `keyboxd.exe` only
+  after confirming no client is active. Never stop a daemon while a client runs;
+  leave `gpg-agent` running.
 - Keep probes, projects and full logs in ignored `work/`. The integrator owns
   production edits, registries, acceptance, attribution, small docs updates and
   publication. Delegate only independent questions using [profiles](docs/RESTORATION-AGENTS.md).
