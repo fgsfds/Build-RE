@@ -219,7 +219,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Weapons/tracks**: reload writes frame.next (+16), not duration. Keep
   unsigned rifle vs signed shotgun sector backups, all nine pellet cases,
   pistol RNG mask 0x2000 and bow equal-state return. Explicit shotgun X/Y
-  lowers guards; volatile rifle parameters regress. Snow head is status 801
+  lowers guards; volatile rifle parameters regress. A narrower shotgun angle
+  scope increases guards 687 -> 727 and lowers compiler attribution by 40 bytes;
+  reject `work/hunt-shotgun-spread-probe/`. Snow head is status 801
   (DWORD operand +2), not 800; volatile creation stores preserve order.
   `work/hunt-actions-probe/`, `work/hunt-weapons-probe/`, `work/hunt-tracks-probe/`.
 - **World/projectiles/map**: keep unwrapped wind tests, unsigned timers and
