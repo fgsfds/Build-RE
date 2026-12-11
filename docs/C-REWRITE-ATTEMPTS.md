@@ -261,7 +261,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   capacity 2024/record_size. Keep context tails `0x8a1d1`, `0x8a3f9`, `0x8a98e`,
   negative search slots, split 54 and 24/30, widths 2/3, depth limit 5 and
   left-merge parent restoration/right-sibling preference. Int-wide search and
-  cached-node variants regress; path pointers with short indexing improve
+  cached-node variants regress; short `find_handle_entry` width exact-links
+  with 398 guarded bytes vs 395. Path pointers with short indexing improve
   shift guards 60 -> 48. Search/deletion remain heavily guarded.
   `work/handle-runtime-probe/`, `work/handle-storage-probe/`,
   `work/handle-mutation-probe/`.
