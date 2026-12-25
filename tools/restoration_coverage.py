@@ -2,12 +2,12 @@
 import argparse
 from html import escape
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from code_attribution import report
 import engine110
 from link_enginera import MODULES, module_coverage
-from rdh import ROOT
+from rdh import OBJECTS, ROOT, TARGET
 from verify_control import CODE
 
 
@@ -43,7 +43,45 @@ def modules(data):
     return rows
 
 
-def chart(data, rows):
+def conventional_counts(trial=None):
+    """Recount the measured trial against the pinned CODE ranges and original LE page order."""
+    directory = ROOT / "tools/data"
+    if trial is None:
+        trial = json.loads((directory / "wlink-trial.json").read_bytes())
+    order = json.loads((directory / "relocation-order.json").read_bytes())
+    pages = [o.base + 4096 * p for o in OBJECTS for p in range(o.pages)]
+    sites = {base + off for base, offsets in zip(pages, order, strict=True) for off in offsets}
+    owners = (OBJECTS[0], OBJECTS[3])
+    sites = {p for p in sites if any(o.base <= p < o.base + o.size for o in owners)}
+    if trial["target"] != TARGET or len(sites) != trial["available_sites"]:
+        raise ValueError("WLINK trial reference or site count changed")
+    expected = {"RASTER" if m.assembly_source else m.name: (m.base, m.size) for m in MODULES}
+    audio = json.loads((directory / "library-layout.json").read_bytes())["audio"]
+    for row in audio["sections"]:
+        expected[PureWindowsPath(row["member"]).stem.upper()] = (int(row["address"], 16), row["size"])
+    made = linked = covered = units = last = 0
+    rows = sorted(trial["modules"].items(), key=lambda item: int(item[1]["start"], 16))
+    for name, row in rows:
+        start, size = int(row["start"], 16), row["bytes"]
+        end = start + size
+        if (expected.get(name) != (start, size) or start < last or size <= 0 or
+                not any(o.base <= start < end <= o.base + o.size for o in owners)):
+            raise ValueError(f"Invalid or overlapping WLINK range for {name}")
+        fields = [p for p in sites if start - 3 <= p < end]
+        if len(fields) != row["sites"] or any(p < start or p + 4 > end for p in fields):
+            raise ValueError(f"WLINK trial site mismatch in {name}")
+        if row["wmake"] is not (name != "RASTER"):
+            raise ValueError(f"Incorrect WMAKE source for {name}")
+        if row["wmake"]:
+            made += size
+            units += 1
+        linked += size
+        covered += len(fields)
+        last = end
+    return made, units, linked, len(rows), covered, len(sites)
+
+
+def chart(data, trial):
     """Use the same palette and dimensions as the Fate-RE progress chart."""
     values = counts(data)
     total = sum(values)
@@ -57,9 +95,9 @@ def chart(data, rows):
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"',
         '     role="img" aria-labelledby="title desc">',
-        '  <title id="title">Deer-RE source restoration and Build object replacements</title>',
+        '  <title id="title">Deer-RE source restoration, WMAKE and WLINK coverage</title>',
         f'  <desc id="desc">Of {total:,} code-bearing bytes, {escape(summary)}. '
-        'Build rows show the share supplied by local source in each object.</desc>',
+        'The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>',
         '  <rect width="960" height="552" rx="16" fill="#101b2b"/>',
         '  <g font-family="Segoe UI, Arial, sans-serif">',
     ]
@@ -94,17 +132,24 @@ def chart(data, rows):
         x += width
     label(36, 212, 'C is a lower bound. Precompiled code has no C credit.', 15, muted)
     bar(36, 304, 888, 1, line)
-    label(36, 348, 'Build engine source coverage', 24, weight=700)
-    label(924, 347, 'Local bytes / original CODE section', 17, muted, end=True)
-    for i, (name, restored, size) in enumerate(rows):
-        y = 391 + i * 42
-        color = mint if restored == size else blue
-        label(36, y, name + '.OBJ', 18, color, 700)
-        bar(212, y - 12, 420, 10, line)
-        bar(212, y - 12, 420 * restored / size, 10, color)
-        label(805, y, f'{restored:,} / {size:,} B', 16, end=True)
-        label(924, y, f'{restored / size:.3%}', 18, color, 700, end=True)
-    label(36, 524, 'Local source includes C, inline assembly, hand-written x86, tables and alignment.', 16, muted)
+    made, compiled, linked, placed, covered, sites = trial
+    if not (0 <= made <= linked <= total and 0 <= compiled <= placed and 0 <= covered <= sites and sites):
+        raise ValueError("Inconsistent conventional build coverage")
+    label(36, 348, 'Conventional build trials', 24, weight=700)
+    label(924, 347, 'Share of Deer CODE', 17, muted, end=True)
+    for y, name, caption, n, denominator, color in (
+        (390, 'WMAKE', f'{compiled} units', made, total, blue),
+        (432, 'WLINK', f'{placed} units', linked, total, mint),
+        (474, 'LE sites', 'covered', covered, sites, '#b5b1ff'),
+    ):
+        label(36, y, name, 18, color, 700)
+        label(150, y, caption, 17, muted)
+        bar(239, y - 12, 412, 10, line)
+        bar(239, y - 12, 412 * n / denominator, 10, color)
+        value = f'{n:,} / {denominator:,}' if name == 'LE sites' else f'{n:,} B'
+        label(805, y, value, 16, end=True)
+        label(924, y, f'{n / denominator:.3%}', 18, color, 700, end=True)
+    label(36, 524, 'WLINK includes the NASM rasterizer. The full executable still uses the Python linker.', 16, muted)
     return '\n'.join(svg + ['  </g>', '</svg>', ''])
 
 
@@ -118,7 +163,8 @@ def table(data):
     return '\n'.join(lines)
 
 
-def overview(data, rows, bundled):
+def overview(data, rows, bundled, trial):
+    made, compiled, linked, _, covered, sites = trial
     compiler, guards, inline, assembly, mixed, pinned = counts(data)
     total = data['whole_code_bearing_bytes']
     registered = total - pinned
@@ -149,7 +195,27 @@ def overview(data, rows, bundled):
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. All three original Build objects serve as verification inputs.
 
-![Deer-RE source restoration and Build object coverage](docs/restoration-progress.svg)
+![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
+
+<details>
+<summary>How the WMAKE and WLINK trials were counted</summary>
+
+WMAKE built **{made:,} bytes ({made / total:.3%})** in {compiled} source units.
+WLINK placed **{linked:,} bytes ({linked / total:.3%})** in an isolated DOS/4G image.
+The extra {linked - made:,} bytes are the rasterizer, assembled separately by NASM.
+
+The linker map and the emitted code and relocations were checked for the
+engine, cache, rasterizer and 24 Apogee audio modules. Together their ranges
+contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
+Deer's two code-bearing objects. Cross-page records count once per site.
+The test caller, runtime and other precompiled dependencies receive no credit.
+
+The trial measures native linking independently of the complete executable,
+which still uses the Python linker. The audio modules are part of the local
+trial only. CI checks the [measured ranges](tools/data/wlink-trial.json)
+against Deer's module sizes and original relocation order.
+
+</details>
 
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
@@ -167,9 +233,8 @@ Some spans contain embedded data or alignment. The total excludes {excluded:,}
 declared data bytes and separate alignment ranges.
 
 Within the {registered:,} local bytes alone, the assembly upper bound is
-{(registered - compiler) / registered:.3%}. The chart's lower panel counts each Build
-object's replaced bytes once, including replacements that still contain
-assembly. See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
+{(registered - compiler) / registered:.3%}. The separate WLINK trial does not change these counts.
+See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 </details>
 
@@ -220,13 +285,14 @@ def update(bundled, write=False):
     counts(bundled)
     data = engine110.coverage(bundled, engine110.read_ledger())
     rows = modules(data)
+    trial = conventional_counts()
     readme = ROOT / 'README.md'
     status = ROOT / 'docs/C-RESTORATION-PROGRESS.md'
-    targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled)),
+    targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled, trial)),
                status: block(status.read_text(encoding='utf-8'),
                              "### Complete Build sources with Watcom 11.0\n\n" + table(data)
                              + "\n\n### Bundled compiler and CI\n\n" + table(bundled)),
-               ROOT / 'docs/restoration-progress.svg': chart(data, rows)}
+               ROOT / 'docs/restoration-progress.svg': chart(data, trial)}
     for path, expected in targets.items():
         if not path.exists() or path.read_text(encoding='utf-8') != expected:
             if not write:

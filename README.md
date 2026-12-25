@@ -16,7 +16,27 @@ The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. All three original Build objects serve as verification inputs.
 
-![Deer-RE source restoration and Build object coverage](docs/restoration-progress.svg)
+![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
+
+<details>
+<summary>How the WMAKE and WLINK trials were counted</summary>
+
+WMAKE built **201,087 bytes (39.128%)** in 26 source units.
+WLINK placed **208,082 bytes (40.489%)** in an isolated DOS/4G image.
+The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
+
+The linker map and the emitted code and relocations were checked for the
+engine, cache, rasterizer and 24 Apogee audio modules. Together their ranges
+contain **10,469 of 24,136 unique LE sites (43.375%)** in
+Deer's two code-bearing objects. Cross-page records count once per site.
+The test caller, runtime and other precompiled dependencies receive no credit.
+
+The trial measures native linking independently of the complete executable,
+which still uses the Python linker. The audio modules are part of the local
+trial only. CI checks the [measured ranges](tools/data/wlink-trial.json)
+against Deer's module sizes and original relocation order.
+
+</details>
 
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
@@ -42,9 +62,8 @@ Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
 Within the 332,050 local bytes alone, the assembly upper bound is
-16.182%. The chart's lower panel counts each Build
-object's replaced bytes once, including replacements that still contain
-assembly. See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
+16.182%. The separate WLINK trial does not change these counts.
+See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 </details>
 

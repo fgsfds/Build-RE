@@ -65,15 +65,27 @@ class RestorationTests(unittest.TestCase):
     def test_chart_counts_include_guards_and_precompiled_only_once(self):
         data = {key: n for (_, key, _), n in zip(coverage.LABELS, (300, 61, 31, 5, 3, 600))}
         data.update(whole_code_bearing_bytes=1000, standalone_code_bearing_bytes=400)
-        root = ElementTree.fromstring(coverage.chart(data, [("ENGINE", 200, 800)]))
+        root = ElementTree.fromstring(coverage.chart(data, (200, 2, 250, 3, 10, 40)))
         labels = [node.text for node in root.findall(".//{*}text")]
-        for expected in ("30.000%", "6.100%", "3.100%", "60.000%", "25.000%"):
+        for expected in ("30.000%", "6.100%", "3.100%", "60.000%", "20.000%", "25.000%",
+                         "WMAKE", "WLINK", "LE sites", "10 / 40"):
             self.assertIn(expected, labels)
         for bad in (dict(whole_code_bearing_bytes=1001), dict(standalone_code_bearing_bytes=600),
                     dict(compiler_bytes_lower_bound=301, verified_inline_bytes=30,
                          patch_bytes_upper_bound=-1, assembly_source_bytes_upper_bound=67)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 coverage.counts(data | bad)
+
+    def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
+        self.assertEqual(coverage.conventional_counts(), (201087, 26, 208082, 27, 10469, 24136))
+        trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
+        trial["modules"]["RASTER"]["sites"] += 1
+        with self.assertRaisesRegex(ValueError, "site mismatch"):
+            coverage.conventional_counts(trial)
+        trial["modules"]["RASTER"]["sites"] -= 1
+        trial["modules"]["RASTER"]["wmake"] = True
+        with self.assertRaisesRegex(ValueError, "Incorrect WMAKE"):
+            coverage.conventional_counts(trial)
 
     def test_attribution_updates_only_one_block(self):
         before = "kept\n" + coverage.START + "\nold\n" + coverage.END + "\nlicense"
