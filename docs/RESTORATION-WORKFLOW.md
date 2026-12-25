@@ -1,22 +1,113 @@
 # Matching C restoration workflow
 
-A bounded docs/configuration request leaves a paused restoration goal paused.
-Use [exact build](EXACT-BUILD.md) for tool setup, commands and input provenance.
+Work from the repository root on `c-rewrite` with Python 3.12. Read
+[the exact build guide](EXACT-BUILD.md) for the pinned Watcom 10.5 inputs.
+Use matching-decomp on demand. Start with `match-binary` for source work and
+`verify-reconstruction` for ownership, OMF and LE comparisons. Keep the
+installed plugin outside the checkout. An independent original belongs
+only in ignored scratch. Never use a rebuilt image as its own reference.
 
-## Discover and probe
+## Plan a batch
 
-Start from historical source or the hash-verified original `RDH.EXE`; existing
-assembly is not a required starting point. For unfamiliar code, recover boundaries,
-ABI, types and control flow from callers and data consumers before naming it.
-Consult [unresolved attempts](C-REWRITE-ATTEMPTS.md) before repeating research.
+Put a verified original at `work/reference.exe` or pass `--reference <path>`.
+For local compiler runs install the full DOSBox Staging distribution under
+`work/dosbox-staging/`. The bundled runner is available with
+`--dosbox tools/inputs/dosbox/DOSBox.exe`. Both run windowlessly. Only one
+compiler launch may own this checkout at a time. Wait for process exit and a
+fresh PASS marker. Leave other projects alone. Skip game smoke.
 
-Locate the target in `src/` and `tools/verify_control.py` (`CODE`, bindings, flags
-and guards); pinned Build modules also use `tools/link_enginera.py` and
-`tools/data/enginera-bindings.json`. Record complete spans, reference identity,
-compiler flags and expected LE classes/sites/targets in ignored `work/<probe>/`.
-At the first mismatch distinguish load width/promotion, live registers, allocation,
-scheduling, branch targets and OMF symbol/addend. Budget distinct hypotheses and
-save the first useful candidate before another experiment.
+```powershell
+$plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
+$kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+$rekit = Join-Path $kit.FullName 'scripts/rekit.py'
+python tools/restore.py doctor --rekit $rekit
+python tools/restore.py plan --limit 10
+python tools/restore.py context getmousevalues
+python tools/restore.py context ENGINE:drawrooms_
+```
+
+The doctor checks the pins and compares the original's fixup summary with
+matching-decomp when supplied. The planner separates registered routines
+that still use guards or inline code from unclaimed Build public ranges.
+A public can include a private routine, a switch table or alignment. Treat
+its size as a search boundary. Inspect the original, the
+[pinned source](EXACT-BUILD.md#input-provenance), relevant callers and
+[prior attempts](C-REWRITE-ATTEMPTS.md) before assigning a span.
+
+Prefer complete Deer and Build units. Try the documented flags and ABI
+before introducing register constraints. Preserve the active stack frame,
+signedness, overflow, volatile reads, segment assumptions and incoming
+control transfers. Determine whether a mismatch comes from source types,
+register lifetimes, scheduling, branch width or binding. Never add byte
+patches, fake clobbers or undefined behavior just to improve the result.
+
+## Probe and integrate
+
+Use unique directories in ignored `work/`. Probe a private C candidate with
+the selected unit's flags and bindings. Inspect the raw object before any
+adjustments. Use the plugin for ordered symbol, frame, displacement and
+addend comparisons. For a new Build routine, use the original public name.
+
+```powershell
+python tools/restore.py probe ENGINE:drawrooms_ work/rooms.c --build work/rooms-probe
+python $rekit omf-layout work/rooms-probe/rooms.obj --segment _TEXT
+python $rekit omf-candidates work/reference.exe tools/inputs/rides-again/enginera/ENGINE.OBJ --segment _TEXT --public drawrooms_
+```
+
+For divergent probes, keep the first informative instruction and fixup in
+scratch. Test one hypothesis at a time. Review inline helper emissions with
+`scripts/audit_inline_assembly.py` from matching-decomp. A source scan alone
+cannot measure emitted assembly. Use an original-object comparison or an
+independent marker run for mixed functions. Keep original hand assembly
+when the evidence supports it.
+
+Register qualified C in `src/` and `tools/verify_control.py`. Use named
+bindings, per-unit compiler options and explicit data or padding declarations.
+Check the full compilation context before selecting shared tails. A new
+replacement inside a pinned object must pass the linker's original relocation
+check. No replacement may split an operand or overlap another owner.
+For disputed semantics, compare the original and rebuilt code in bounded
+fixtures with independently specified results, including boundary cases
+and mutations. Record any stubbed providers. Behavior cannot replace byte
+or relocation checks.
+
+## Check several changes together
+
+```powershell
+python tools/restore.py batch getmousevalues printscreeninterrupt --build work/inputs --reuse-checks
+python tools/restore.py batch loadvoxel --build work/inputs --reuse-checks
+python tools/restore.py batch --finish --build work/inputs --rekit $rekit
+python tools/restore.py doctor --build work/inputs
+```
+
+A focused batch checks the union of selected C units against the verified
+reference. Reuse applies only to unchanged compiler inputs. Recheck the
+linked bytes and LE fields every time. Failed trials and cached objects
+are development evidence only. Use a new build directory for a new batch.
+
+Aim for a coherent module, 500–1,000 new compiler bytes, a linker milestone
+or 60–90 minutes of productive work. Close earlier for risk, owner direction
+or a quota boundary. Freeze the source and tools before finishing. The final
+gate rebuilds without the development cache, runs the tests, checks the
+whole executable and regenerates the chart from current attribution.
+Use `python tools/restore.py validate` for a fresh single build. See
+[verification](EXACT-BUILD.md) for the independent CI path.
+
+Only publish authorized, tested source, tools and documentation. Keep local
+inputs, objects, executables and logs private. After an authorized push,
+[watch the exact commit](RESTORATION-AGENTS.md#ci-observation) while doing
+independent work. Resolve failures before the next push.
+
+## Historical linking
+
+Keep the exact Python linker as default. Spend about one fifth of restoration
+time investigating natural compiler units, symbol providers and conventional
+WMAKE, WLIB and WLINK builds. Start with independently linked subsystems.
+The native build must only use sources, pinned dependencies, a makefile and
+linker inputs. Keep the original and placement manifests on the verifier side.
+Check actual archive members, map providers, shared returns and native LE
+relocations. Count overlapping ranges once. Promote a new default only after
+clean builds reproduce the entire original and pass the same checks.
 
 ## Ghidra tools
 
@@ -42,35 +133,3 @@ compare on-disk operands with the loaded view before interpreting addresses.
 REA is optional and does not load LE/LX: passing `RDH.EXE` can analyze only the
 16-bit stub. Use it only for supported comparison inputs or extracted raw spans,
 never to establish LE boundaries, relocation classes or exact byte matches.
-
-Deer has no Fate `tools/restore.py`, `FateContext.java` or mapped-image exporter.
-Do not copy Fate's headless commands or claim a relocation-applied draft without
-an explicit verified export. Headless Ghidra is usable with the LE loader or
-properly prepared raw inputs; its output still requires the checks below.
-
-## Integrate and accept
-
-Follow [exact restoration](../.agents/skills/deer-exact-restoration/SKILL.md).
-Prefer whole readable C and defined arithmetic with truthful register/stack
-contracts. Keep original ASM until the replacement qualifies. Guard instruction
-corrections and every affected OMF fixup; prove independence before reordering.
-Preserve private frame ownership, shared returns, padding and incoming entries.
-Behavior-only comparisons help diagnose errors but do not qualify production code.
-
-The integrator owns production edits and gates. Use pinned Watcom and serialize
-windowless DOSBox Staging launches for this checkout; confirm exit before another
-launch and leave other repos' jobs alone. Freeze source/tool inputs during gates.
-
-```powershell
-python tools/verify_ci_build.py --dosbox work/dosbox-staging/dosbox.exe
-# After current sources pass exact acceptance:
-python tools/code_attribution.py work/ci-build/RDH.EXE
-# For tooling or verifier changes:
-python -m unittest discover -s tools -p 'test_*.py'
-```
-
-The build verifies the pinned whole image, including loader/fixups. Count native C,
-inline ASM, guarded instructions and unknown/data bytes separately; registration
-as C alone does not establish compiler-generated coverage. Skip gameplay smoke.
-After an authorized push, follow [exact-SHA CI observation](RESTORATION-AGENTS.md#ci-observation).
-Keep only durable findings under the [documentation rules](../AGENTS.md#documentation-rules).

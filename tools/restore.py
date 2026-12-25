@@ -1,0 +1,388 @@
+"""Deer-RE restoration entry point. Focused checks never qualify a release."""
+import argparse
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import code_attribution
+import link_enginera as engine
+from rdh import Image, ROOT, TARGET
+from restoration_coverage import update
+import verify_control as control
+from verify_ci_build import build_verified, verify_inputs
+
+
+WORK = ROOT / "work"
+TOOLS = ROOT / "tools"
+STAGING = WORK / "dosbox-staging/dosbox.exe"
+ORIGINAL = WORK / "reference.exe"
+REGISTERED = {name: (address, size, sites) for name, address, size, sites in control.CODE}
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def scratch(path):
+    path = path.resolve()
+    if WORK.resolve() not in path.parents:
+        raise ValueError("Choose a build directory under work/")
+    return path
+
+
+def inputs():
+    """Include discovery of added sources, verifier changes and every pinned input."""
+    paths = set(TOOLS.glob("*.py")) | {TOOLS / "inputs.sha256"}
+    paths.update((TOOLS / "data").glob("*.json"))
+    paths.update(p for p in (ROOT / "src").rglob("*") if p.is_file())
+    return {p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(paths)}
+
+
+def flags(name):
+    return ["/4r", "/s", "/or", *control.C_COMPILE_OPTIONS.get(name, ()), "/bt=dos"]
+
+
+def registered(name):
+    name = Path(name).stem.casefold()
+    matches = [k for k in REGISTERED if k.casefold() == name]
+    if not matches and name.endswith("_"):
+        matches = [k for k in REGISTERED if k.casefold() == name[:-1]]
+    if len(matches) != 1:
+        raise ValueError(f"Unknown unit {name}. For unregistered symbols use MODULE:public_")
+    return matches[0]
+
+
+@dataclass(frozen=True)
+class Public:
+    module: str
+    name: str
+    address: int
+    size: int
+
+    @property
+    def selector(self):
+        return self.module + ":" + self.name
+
+
+def publics(only=None):
+    """Report search bounds, including any private code before the next public."""
+    for module in engine.MODULES:
+        if only is not None and module.name != only:
+            continue
+        _, _, names, _ = engine.read_module(control.INPUTS / "rides-again/enginera", module)
+        stops = sorted({offset for offset, _ in names} | {module.size})
+        ends = dict(zip(stops, stops[1:]))
+        for offset, name in sorted(names):
+            if offset < module.size:
+                yield Public(module.name, name, module.base + offset, ends[offset] - offset)
+
+
+def find_public(selector):
+    module, name = selector.split(":", 1)
+    matches = [p for p in publics(module.upper()) if p.name.casefold() == name.casefold()]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one pinned public for {selector}")
+    return matches[0]
+
+
+def overlap(public):
+    return [name for name, (a, n, _) in REGISTERED.items()
+            if a < public.address + public.size and public.address < a + n]
+
+
+def ref_fields(image, address, size):
+    end = address + size
+    fields = {}
+    for site, value in image.fixups.items():
+        if site < end and address < site + 4:
+            if not address <= site <= end - 4:
+                raise ValueError(f"Range splits LE field at {site:#x}")
+            fields[site] = (value.kind, value.flags, value.target_object, value.target_offset)
+    return fields
+
+
+def context(selector, image):
+    if ":" in selector:
+        pub = find_public(selector)
+        name, address, size = pub.name.rstrip("_"), pub.address, pub.size
+        result = {"public": pub.selector, "overlapping_units": overlap(pub),
+                  "search_extent_only": True}
+    else:
+        name = registered(selector)
+        address, size, sites = REGISTERED[name]
+        if ref_fields(image, address, size) != sites:
+            raise ValueError(f"LE declarations differ for {name}")
+        source = ROOT / "src" / (name + ".c")
+        if not source.exists():
+            source = source.with_suffix(".asm")
+        result = {"source": source.relative_to(ROOT).as_posix(),
+                  "includes": control.C_COMPILE_INCLUDE_FILES.get(name, ()),
+                  "bindings": control.C_SYMBOL_BINDINGS.get(name, {}),
+                  "guards": len(control.C_CODE_PATCHES.get(name, ()))}
+    fields = ref_fields(image, address, size)
+    notes = ROOT / "docs/C-REWRITE-ATTEMPTS.md"
+    attempts = [i for i, line in enumerate(notes.read_text(encoding="utf-8").splitlines(), 1)
+                if name.casefold() in line.casefold() or hex(address) in line.lower()]
+    result.update(unit=name, address=hex(address), bytes=size,
+                  file_offset=hex(image.file_offset(address)), flags=flags(name),
+                  le_count=len(fields), le_fields={hex(k): v for k, v in fields.items()},
+                  attempt_lines=attempts)
+    return result
+
+
+def plan(reference, limit):
+    data = code_attribution.report(reference)
+    rows = []
+    for row in data["c_spans"]:
+        guarded = row["patch_bytes_upper_bound"]
+        uncertain = row["inline_containing_bytes_unattributed"]
+        if guarded or uncertain:
+            rows.append((guarded + uncertain, row["span"], guarded, uncertain))
+    print("Registered C     guarded   unclassified")
+    for _, name, guards, mixed in sorted(rows, reverse=True)[:limit]:
+        print(f"{name:28} {guards:6} {mixed:6}")
+    # Do not suggest original hand assembly from A.OBJ as a mechanical C conversion.
+    candidates = [p for p in publics("ENGINE") if not overlap(p)]
+    print("Unclaimed ENGINE public ranges (check private entries and data before use)")
+    for p in sorted(candidates, key=lambda p: (p.size, p.address))[:limit]:
+        print(f"{p.selector:36} {p.address:#08x} {p.size:6} B")
+
+
+def rekit_image(rekit, path, image):
+    if not rekit:
+        return
+    info = json.loads(subprocess.check_output([sys.executable, str(rekit), "le-summary", str(path)]))
+    expected = (TARGET, len(image.objects), image.page_count, len(image.records),
+                len(image.fixups), len(image.records) - len(image.fixups))
+    if (info["issues"] or (info["sha256"], info["objects"], info["pages"], info["records"],
+                           info["unique_sites"], info["cross_page_sites"]) != expected):
+        raise ValueError("matching-decomp LE report disagrees with RDH")
+    print(f"matching-decomp: {info['records']} LE records, {info['unique_sites']} sites")
+
+
+def check_runner(path):
+    verify_inputs()
+    if not path.is_file():
+        raise ValueError(f"Missing DOSBox runner {path}. See docs/EXACT-BUILD.md")
+    return digest(path)
+
+
+def fingerprint(name, runner):
+    """Reuse raw CODE only. Symbol and patch checks always run on the current metadata."""
+    paths = [ROOT / "src" / (name + ".c"), control.DEFAULT_C_COMPILER, control.DEFAULT_C_RUNNER,
+             Path(control.__file__), Path(__file__)]
+    includes = control.C_COMPILE_INCLUDE_FILES.get(name, ())
+    paths += [ROOT / "src" / src for src, _ in includes]
+    return sha256(json.dumps([name, flags(name), includes, runner,
+                              [digest(path) for path in paths]]).encode()).hexdigest()
+
+
+def compile_units(names, args, runner):
+    cache = args.build / "objects"
+    cache.mkdir(parents=True, exist_ok=True)
+    pending, blobs, keys = [], {}, {}
+    for name in names:
+        source = ROOT / "src" / (name + ".c")
+        if not source.exists() or source.with_suffix(".asm").exists():
+            raise ValueError(f"Expected one registered C source for {name}")
+        keys[name] = fingerprint(name, runner)
+        path, meta = cache / (name + ".obj"), cache / (name + ".json")
+        if (args.reuse_checks and meta.is_file() and path.is_file()
+                and read(meta) == {"inputs": keys[name], "object": digest(path)}):
+            blobs[name] = path.read_bytes()
+        else:
+            pending.append(source)
+    new = control.compile_c_objects(pending, control.DEFAULT_C_COMPILER,
+                                    control.DEFAULT_C_RUNNER, args.dosbox)
+    for name, blob in new.items():
+        if fingerprint(name, runner) != keys[name]:
+            raise ValueError(f"Changed compiler inputs for {name}")
+        (cache / (name + ".obj")).write_bytes(blob)
+        save(cache / (name + ".json"), {"inputs": keys[name], "object": sha256(blob).hexdigest()})
+    print(f"Compiled {len(new)} units, reused {len(blobs)} raw objects")
+    return {**blobs, **new}
+
+
+def focused(args):
+    runner = check_runner(args.dosbox)
+    image = Image(args.reference.read_bytes())
+    state = args.build / "units.json"
+    previous = read(state) if state.exists() else []
+    names = list(dict.fromkeys(registered(n) for n in [*previous, *args.units]))
+    raw = compile_units(names, args, runner)
+    totals = []
+    for name in names:
+        address, size, fields = REGISTERED[name]
+        compiled = control.parse_c_object(name, raw[name])
+        code = control.linked_c_payload(name, address, fields, compiled)
+        if len(code) != size:
+            raise ValueError(f"Wrong compiled length for {name}: {len(code)}, expected {size}")
+        engine.verify_span(image, name, address, code, fields)
+        totals.append((name, size, len(fields)))
+    save(state, names)
+    print(f"Focused only: {len(names)} units, {sum(r[1] for r in totals)} bytes, "
+          f"{sum(r[2] for r in totals)} LE sites. Run batch --finish before publishing.")
+
+
+def probe(args):
+    check_runner(args.dosbox)
+    image = Image(args.reference.read_bytes())
+    if args.source.suffix.lower() != ".c" or WORK.resolve() not in args.source.resolve().parents:
+        raise ValueError("Use a scratch C source under work/")
+    if ":" in args.unit:
+        pub = find_public(args.unit)
+        name, address, size = pub.name.rstrip("_"), pub.address, pub.size
+        bindings = read(TOOLS / "data/enginera-bindings.json")[pub.module]
+        fields = ref_fields(image, address, size)
+    else:
+        name = registered(args.unit)
+        address, size, fields = REGISTERED[name]
+        bindings = control.C_SYMBOL_BINDINGS.get(name, {})
+    stem = args.source.stem
+    args.build.mkdir(parents=True, exist_ok=True)
+    output = args.build / (stem + ".obj")
+    if output.exists():
+        raise ValueError("Use a fresh probe directory")
+    raw = control.compile_c_objects([args.source], control.DEFAULT_C_COMPILER, control.DEFAULT_C_RUNNER,
+                                    args.dosbox, flags={stem: control.C_COMPILE_OPTIONS.get(name, ())},
+                                    includes={stem: control.C_COMPILE_INCLUDE_FILES.get(name, ())})[stem]
+    output.write_bytes(raw)
+    code, fixes, externals, sections, symbols = control.parse_c_object(name, raw)
+    info = {"unit": args.unit, "address": hex(address), "flags": flags(name),
+            "reference": TARGET, "object": digest(output), "source": digest(args.source),
+            "expected_bytes": size, "code_bytes": len(code), "omf_fields": len(fixes),
+            "le_sites": len(fields), "publics": symbols}
+    save(args.build / "probe.json", info)
+    print(json.dumps(info))
+    if ":" in args.unit and (1, 0, pub.name) not in symbols:
+        raise ValueError("Candidate public is missing or moved")
+    linked = control.link_c_span(name, address, code, fixes, externals, fields, bindings=bindings)
+    start = image.file_offset(address)
+    expected = image.blob[start:start + size]
+    if linked != expected:
+        first = next((i for i, (a, b) in enumerate(zip(linked, expected)) if a != b),
+                     min(len(linked), size))
+        raise ValueError(f"First difference at {address + first:#x}, CODE+{first:#x}")
+    engine.verify_span(image, name, address, linked, fields)
+    print("Exact raw probe with resolved bindings. Check integration separately.")
+
+
+def doctor(args):
+    runner = check_runner(args.dosbox)
+    image = Image(args.reference.read_bytes())
+    rekit_image(args.rekit, args.reference, image)
+    print(f"Verified RDH 1.06, {len(REGISTERED)} registered spans, DOSBox SHA-256 {runner}")
+    if args.build:
+        receipt = read(args.build / "validation.json")
+        artifact = args.build / "RDH.EXE"
+        if (receipt["inputs"] != inputs() or receipt["runner"] != runner
+                or receipt["target"] != TARGET or digest(artifact) != TARGET
+                or receipt["coverage"] != digest(args.build / "coverage.json")):
+            raise ValueError("Validation is stale or an artifact has changed")
+        update(code_attribution.report(artifact))
+        print("Current full build and coverage verified")
+
+
+def finish(args):
+    runner = check_runner(args.dosbox)
+    snapshot = inputs()
+    reference = Image(args.reference.read_bytes())
+    rekit_image(args.rekit, args.reference, reference)
+    args.build.mkdir(parents=True, exist_ok=True)
+    receipt = args.build / "validation.json"
+    receipt.unlink(missing_ok=True)
+    print("Checking tooling and rebuilding all units from pinned inputs", flush=True)
+    subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
+                    "-p", "test_*.py"], check=True, cwd=ROOT)
+    blob = build_verified(args.dosbox)
+    if blob != reference.blob:
+        raise ValueError("Whole image differs from the independent original")
+    artifact = args.build / "RDH.EXE"
+    artifact.write_bytes(blob)
+    image = Image(artifact.read_bytes())
+    if image.records != reference.records:
+        raise ValueError("Ordered LE records differ from the independent original")
+    data = code_attribution.report(artifact)
+    if snapshot != inputs() or runner != check_runner(args.dosbox):
+        raise ValueError("Build inputs changed during acceptance")
+    update(data, write=True)
+    coverage = args.build / "coverage.json"
+    save(coverage, data)
+    save(receipt, {"inputs": snapshot, "runner": runner, "target": TARGET,
+                   "records": len(image.records), "sites": len(image.fixups),
+                   "coverage": digest(coverage), "smoke": "skipped"})
+    print(f"PASS: {len(blob)} bytes, {len(image.records)} LE records, SHA-256 {TARGET}")
+    print(f"Native C lower bound {data['compiler_bytes_lower_bound']:,} bytes, "
+          f"assembly upper bound {data['whole_assembly_percent_upper_bound']:.3f}%. "
+          "Gameplay smoke skipped.")
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for action in ("doctor", "context", "plan", "probe", "batch", "validate"):
+        cmd = commands.add_parser(action)
+        cmd.add_argument("--reference", type=Path, default=ORIGINAL)
+        if action not in ("context", "plan"):
+            cmd.add_argument("--dosbox", type=Path, default=STAGING)
+            cmd.add_argument("--build", type=Path, default=None if action == "doctor" else WORK / "batch",
+                             required=action == "probe")
+        if action in ("doctor", "batch", "validate"):
+            cmd.add_argument("--rekit", type=Path, help="Installed matching-decomp scripts/rekit.py")
+        if action in ("context", "probe"):
+            cmd.add_argument("unit")
+        if action == "probe":
+            cmd.add_argument("source", type=Path)
+        if action == "plan":
+            cmd.add_argument("--limit", type=int, default=8)
+        if action == "batch":
+            cmd.add_argument("units", nargs="*")
+            cmd.add_argument("--finish", action="store_true")
+            cmd.add_argument("--reuse-checks", action="store_true")
+    args = parser.parse_args(argv)
+    if getattr(args, "build", None):
+        args.build = scratch(args.build)
+        if args.reference.resolve() == (args.build / "RDH.EXE").resolve():
+            parser.error("Reference and output must be separate")
+    if args.command == "batch":
+        if args.finish and (args.units or args.reuse_checks):
+            parser.error("--finish is a full rebuild. Omit units and --reuse-checks")
+        if not args.finish and (not args.units or args.rekit):
+            parser.error("Select C units for a focused batch. Use --rekit with --finish")
+    if args.command == "plan" and args.limit <= 0:
+        parser.error("Use a positive limit")
+    return args
+
+
+def main():
+    args = parse_args()
+    if args.command == "context":
+        print(json.dumps(context(args.unit, Image(args.reference.read_bytes())), indent=2))
+    elif args.command == "plan":
+        plan(args.reference, args.limit)
+    elif args.command == "doctor":
+        doctor(args)
+    elif args.command == "probe":
+        probe(args)
+    elif args.command == "batch" and not args.finish:
+        focused(args)
+    else:
+        finish(args)
+
+
+if __name__ == "__main__":
+    main()

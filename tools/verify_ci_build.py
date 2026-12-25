@@ -23,16 +23,23 @@ def verify_inputs():
         if sha256((INPUTS / relative).read_bytes()).hexdigest() != expected:
             raise ValueError(f"SHA-256 mismatch: {relative}")
 
+
+def build_verified(dosbox=None):
+    """Rebuild all sources against the pinned inputs without any development cache."""
+    verify_inputs()
+    upstream = INPUTS / "rides-again"
+    result = build((upstream / "dos-stub.bin").read_bytes(), upstream,
+                   INPUTS / "watcom" / "LIB386", INPUTS / "nasm" / "nasm.exe",
+                   dosbox=dosbox)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dosbox", type=Path, help="DOSBox runner override, including DOSBox Staging")
     args = parser.parse_args()
-    verify_inputs()
-    upstream = INPUTS / "rides-again"
+    result = build_verified(args.dosbox)
     output = ROOT / "work" / "ci-build" / "RDH.EXE"
-    result = build((upstream / "dos-stub.bin").read_bytes(), upstream,
-                   INPUTS / "watcom" / "LIB386", INPUTS / "nasm" / "nasm.exe",
-                   dosbox=args.dosbox)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(result)
     print(f"{output}: verified {len(result)} bytes, SHA-256 {TARGET}")

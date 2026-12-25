@@ -80,12 +80,28 @@ After exact acceptance of current sources, run:
 python tools/code_attribution.py work/ci-build/RDH.EXE
 ```
 
-The report excludes declared C data and counts patch replacement bytes
-conservatively. Inline-containing C spans and pinned object code remain
-unattributed beyond known patches. The whole-program percentage is an upper
-bound that includes the pinned objects. Assembly spans may contain data and
-alignment. The report checks image identity. Fresh source acceptance still
-requires the build command above.
+The report separates generated instructions, guarded substitutions, verified
+inline assembly, mixed code awaiting classification, standalone assembly
+source and remaining precompiled code. The sum excludes declared data and
+separately placed alignment. Some registered bytes can contain additional
+data. Only verified compiler bytes contribute to the C lower bound. The
+complement is a conservative upper bound on assembly. The registered-only
+percentage uses a smaller denominator and excludes the remaining objects.
+
+`python tools/restoration_coverage.py work/ci-build/RDH.EXE --check` checks
+the README, SVG and status table against the measurements. Use `--write`
+after a verified build. These checks do not compile the current source.
+
+## Binary dependencies
+
+Keep pinned Build objects, Watcom runtimes and third-party libraries separate
+from recovered source. Check input digests, selected OMF sections, each
+symbolic binding and the loader records. Original hand-written routines
+remain assembly even when moved into a C file. Never classify a reused
+object or extracted byte range as recovered C. A redistributable source
+replacement needs provenance and license notices as well as the exact
+checks below. Do not add copied executables or new binary dependencies to
+the repository.
 
 ## C replacements inside pinned Build objects
 

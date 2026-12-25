@@ -5,7 +5,7 @@ description: Coordinate bounded Deer-RE compiler research and C, ABI, or verifie
 
 # Rewrite coordination
 
-Use the [routing guide](../../../docs/RESTORATION-AGENTS.md) and read the chosen profile once. Keep ready commands and CI observation with the integrator. Delegate a concrete question when independent judgment or useful overlap warrants it.
+Use the [routing guide](../../../docs/RESTORATION-AGENTS.md) and read the chosen profile once. Keep ready commands and CI observation with the integrator. When delegation is authorized, give each researcher one concrete question. Use the matching-decomp checks from the shared workflow.
 
 - Give each child one question, an absolute checkout and runtime path, frozen inputs, owned scratch where applicable, a variant budget, required evidence, and a stop rule. Give a reviewer the request and raw evidence without a proposed verdict.
 - Run one windowless DOSBox compiler job at a time across the integrator and children. Freeze shared inputs during acceptance. Keep the compiler slot assigned until the running process exits.

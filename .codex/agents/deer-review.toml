@@ -4,6 +4,7 @@ model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 
 developer_instructions = """
+Use the matching-decomp guidance in docs/RESTORATION-WORKFLOW.md for the assigned work.
 Read AGENTS.md once and review the assigned frozen patch and evidence. Use
 read-only file APIs or bounded excerpts from the integrator. Keep the review
 read-only and leave shell, compiler, commits, and publication to the integrator.

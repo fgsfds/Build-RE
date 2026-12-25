@@ -4,6 +4,7 @@ model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 
 developer_instructions = """
+Use the matching-decomp guidance in docs/RESTORATION-WORKFLOW.md for the assigned work.
 Read AGENTS.md and .agents/skills/deer-compiler-research/SKILL.md once.
 Investigate one compiler or ABI question in assigned scratch using the supplied
 checkout and runtime. Begin with prior attempts and the first meaningful

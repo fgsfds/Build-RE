@@ -1,5 +1,6 @@
 """Build and verify standalone RDH code and control data spans."""
 import argparse
+from contextlib import contextmanager
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -290,6 +291,9 @@ CODE = (
     # C replacements inside pinned Build modules.
     ('kread', 201217, 261, {201235: (7, 0, 3, 40813), 201247: (7, 16, 3, 849524), 201274: (7, 0, 3, 40797), 201291: (7, 16, 3, 849508), 201304: (7, 16, 3, 849620), 201317: (7, 16, 3, 849604), 201325: (7, 16, 3, 849876), 201342: (7, 0, 3, 40797), 201356: (7, 16, 3, 849604), 201374: (7, 16, 3, 849508), 201388: (7, 16, 3, 849620), 201408: (7, 0, 3, 40797), 201424: (7, 16, 3, 849620), 201431: (7, 16, 3, 849604), 201442: (7, 16, 3, 849620), 201449: (7, 16, 3, 849604)}),
     ('klseek', 201478, 125, {201486: (7, 16, 3, 849524), 201506: (7, 0, 3, 40797), 201526: (7, 16, 3, 849620), 201533: (7, 16, 3, 849620), 201545: (7, 0, 3, 40813), 201562: (7, 16, 3, 849620), 201575: (7, 0, 3, 40813), 201581: (7, 16, 3, 849508)}),
+    ('loadvoxel', 0x336A0, 1, {}),
+    ('getmousevalues', 0x45190, 68, {0x45198: (7, 0, 3, 41118)}),
+    ('printscreeninterrupt', 0x451D4, 3, {}),
     ('kmalloc', 210600, 5, {}),
     ('kfree', 210605, 5, {}),
 
@@ -10047,6 +10051,7 @@ CODE = (
 # Watcom OMF external names mapped to the original LE object address.  The
 # linker still checks every relocation site against the per-span fixup table.
 C_SYMBOL_BINDINGS = {
+    'getmousevalues': {'_moustat': (3, 41118)},
     "setgamemode": {'_activepage': (3, 2186340), '_bytesperline': (3, 2186300), '_curbrightness': (3, 41143), '_frameplace': (3, 2186316), '_halfxdimen': (3, 2185212), '_horizlookup': (3, 2181044), '_horizlookup2': (3, 2181092), '_horizycent': (3, 2181068), '_kensmessage': (3, 1273256), '_maxpages': (3, 2186320), '_numpages': (3, 2191220), '_oviewingrange': (3, 41135), '_oxdimen': (3, 41131), '_oxyaspect': (3, 41139), '_palette': (3, 2137448), '_permanentlock': (3, 41147), '_qsetmode': (3, 41305), '_screen': (3, 41096), '_screenalloctype': (3, 41527), '_searchx': (3, 41518), '_searchy': (3, 2179232), '_setgamemode_message': (3, 15618), '_setgamemode_nice_try': (3, 15584), '_stereomode': (3, 41084), '_vidoption': (3, 2195550), '_visualpage': (3, 2186348), '_xdim': (3, 2191240), '_ydim': (3, 2191236), '_ydimen': (3, 2181096), '_ylookup': (3, 2186400), 'allocache_': (1, 133212), 'clearallviews_': (1, 251304), 'exit_': (1, 321917), 'kfree_': (1, 145069), 'kmalloc_': (1, 145064), 'printf_': (1, 306180), 'setbrightness_': (1, 240170), 'setstereo_': (1, 264132), 'setvesa_': (1, 141154), 'setview_': (1, 228242), 'setvlinebpl_': (4, 224), 'strcpy_': (1, 335384), 'suckcache_': (1, 134091)},
     "stereonextpage": {'_xdim': (3, 2191240), '_activepage': (3, 2186340), '_stereomode': (3, 41084), '_whiteband': (3, 2186360), '_ydim': (3, 2191236), '_frameplace': (3, 2186316), '_ylookup': (3, 2186400), '_blackband': (3, 2186352), 'setactivepage_': (1, 142153), '_numpages': (3, 2191220), '_visualpage': (3, 2186348)},
     "uninitvesa": {'_VESABuf_len': (3, 41088), '_VESABuf_sel': (3, 41092), '_vesachecked': (3, 41100)},
@@ -24524,10 +24529,43 @@ def data_spans():
             ("hunt_status_strings", 0xA4F7C, hunt_status_strings, {}))
 
 
-def compile_c_spans(sources, compiler, runner, dosbox):
-    """Compile standalone C sources with the pinned Watcom 10.5 DOS compiler."""
+@contextmanager
+def compiler_slot():
+    """Keep DOSBox jobs for this checkout serial, including independent probes."""
+    path = ROOT / "work" / "compiler.lock"
+    path.parent.mkdir(exist_ok=True)
+    with path.open("a+b") as lock:
+        lock.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("Another Deer compiler job is active") from exc
+        # Closing the file releases the lock, including on compiler failure.
+        yield
+
+
+def compile_c_objects(sources, compiler, runner, dosbox, *, flags=None, includes=None):
+    """Return raw objects for a production build or an isolated probe."""
     if not sources:
         return {}
+    if len({p.stem.lower() for p in sources}) != len(sources):
+        raise ValueError("Duplicate compiler unit")
+    flags = C_COMPILE_OPTIONS if flags is None else flags
+    includes = C_COMPILE_INCLUDE_FILES if includes is None else includes
+    objects = {}
+    with compiler_slot():
+        for first in range(0, len(sources), 192):
+            objects.update(_compile_batch(sources[first:first + 192], compiler, runner,
+                                          dosbox, flags, includes))
+    return objects
+
+
+def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
     compiler = compiler.resolve(strict=True)
     runner = runner.resolve(strict=True)
     dosbox = dosbox.resolve(strict=True)
@@ -24540,11 +24578,12 @@ def compile_c_spans(sources, compiler, runner, dosbox):
         for number, source in enumerate(sources, 1):
             short = f"c{number:05d}"
             shutil.copyfile(source.resolve(strict=True), work / f"{short}.c")
-            for include, alias in C_COMPILE_INCLUDE_FILES.get(source.stem, ()):
+            for include, alias in includes.get(source.stem, ()):
                 shutil.copyfile((ROOT / "src" / include).resolve(strict=True),
                                 work / alias)
-            extra_options = " ".join(C_COMPILE_OPTIONS.get(source.stem, ()))
+            extra_options = " ".join(flags.get(source.stem, ()))
             batch.extend((
+                f"echo {short} > active.txt",
                 f"wcc386 {short}.c /4r /s /or {extra_options} /bt=dos /fo={short}.obj > {short}.log",
                 "if errorlevel 1 goto failed",
             ))
@@ -24567,34 +24606,44 @@ def compile_c_spans(sources, compiler, runner, dosbox):
             result = subprocess.run(
                 [str(dosbox), "-conf", str(config_path), "-noconsole"],
                 cwd=work, env=environment, capture_output=True, timeout=180, check=False,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except subprocess.TimeoutExpired as error:
             raise ValueError("Watcom C compilation exceeded three minutes") from error
         marker = work / "result.txt"
         if result.returncode or not marker.exists() or marker.read_text(errors="replace").strip() != "PASS":
-            logs = [path.read_text(errors="replace") for _, _, path in rows if path.exists()]
-            output = result.stdout.decode(errors="replace")
-            raise ValueError("Watcom C compilation failed: " + "\n".join((*logs, output)))
-        payloads = {}
-        for name, object_path, _ in rows:
-            blob = object_path.read_bytes()
-            sections, publics = read_object(blob)
-            code_sections = [(index, section) for index, section in enumerate(sections)
-                             if section and section["cls"] == "CODE"]
-            if len(code_sections) != 1:
-                raise ValueError(f"Expected one CODE section in {name}")
-            segment, section = code_sections[0]
-            fixups = read_fixups(blob)
-            if any(fix.segment != segment for fix in fixups):
-                raise ValueError(f"Unexpected non-CODE relocation in {name}")
-            payloads[name] = (bytes(section["data"]), fixups,
-                              read_externals(blob), sections, publics)
-        return payloads
+            active = work / "active.txt"
+            unit = active.read_text(errors="replace").strip() if active.exists() else ""
+            name, log = next(((n, log) for n, path, log in rows if path.stem == unit), ("?", None))
+            output = log.read_text(errors="replace") if log and log.exists() else ""
+            console = (result.stdout + result.stderr).decode(errors="replace")
+            raise ValueError(f"Watcom C compilation failed in {name}: {output[-2000:]} {console[-500:]}")
+        return {name: path.read_bytes() for name, path, _ in rows}
 
 
-def link_c_span(name, address, payload, omf_fixups, externals, expected_fixups):
+def parse_c_object(name, blob):
+    sections, publics = read_object(blob)
+    code_sections = [(index, section) for index, section in enumerate(sections)
+                     if section and section["cls"] == "CODE"]
+    if len(code_sections) != 1:
+        raise ValueError(f"Expected one CODE section in {name}")
+    segment, section = code_sections[0]
+    fixups = read_fixups(blob)
+    if any(fix.segment != segment for fix in fixups):
+        raise ValueError(f"Unexpected non-CODE relocation in {name}")
+    return bytes(section["data"]), fixups, read_externals(blob), sections, publics
+
+
+def compile_c_spans(sources, compiler, runner, dosbox):
+    """Compile standalone C sources with the pinned Watcom 10.5 DOS compiler."""
+    objects = compile_c_objects(sources, compiler, runner, dosbox)
+    return {name: parse_c_object(name, blob) for name, blob in objects.items()}
+
+
+def link_c_span(name, address, payload, omf_fixups, externals, expected_fixups, *, bindings=None):
     """Resolve Watcom relocations using explicit symbol bindings and LE fixups."""
-    bindings = C_SYMBOL_BINDINGS.get(name, {})
+    if bindings is None:
+        bindings = C_SYMBOL_BINDINGS.get(name, {})
     source_object = next((number for number, obj in enumerate(OBJECTS, 1)
                           if obj.base <= address < obj.base + obj.size), None)
     if source_object is None:
@@ -25112,6 +25161,39 @@ def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, pu
     return bytes(code[start:stop]), adjusted
 
 
+def linked_c_payload(name, address, fixups, compiled):
+    """Apply the same context, padding and binding checks in focused and full builds."""
+    code, omf_fixups, externals, sections, publics = compiled
+    if name == "script_execute":
+        code, omf_fixups = split_script_interpreter_context(
+            code, omf_fixups, externals, sections, publics)
+    if name == "get_packets":
+        code, omf_fixups = split_packet_receiver_context(
+            code, omf_fixups, externals, sections, publics)
+    if name == "game_input_timer":
+        code, omf_fixups, externals = split_input_timer_context(
+            code, omf_fixups, externals, sections, publics)
+    if name in ("mc_log_indent", "mc_log_detail"):
+        code, omf_fixups = split_mc_log_shared_context(
+            name, code, omf_fixups, externals, sections, publics)
+    if name in ("mc_tree_read_current", "mc_tree_first"):
+        code, omf_fixups = split_mc_tree_shared_context(
+            name, code, omf_fixups, externals, sections, publics)
+    if name == "mc_slow_active":
+        code, omf_fixups = split_mc_slow_shared_context(
+            name, code, omf_fixups, externals, sections, publics)
+    code, omf_fixups, padding = split_c_padding(
+        name, code, omf_fixups, sections, publics)
+    code = apply_c_frame_slots(name, code, omf_fixups)
+    code, omf_fixups = apply_c_code_patches(name, code, omf_fixups)
+    if name == "read_setup":
+        code, omf_fixups, externals = split_read_setup_data(
+            code, omf_fixups, externals, sections, publics)
+    payload = link_c_span(name, address, code, omf_fixups, externals, fixups)
+    payload += padding
+    return payload
+
+
 def verify(image, nasm, output, generated_fixups=None, *, collect=None,
            c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX):
     output.mkdir(parents=True, exist_ok=True)
@@ -25127,34 +25209,7 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         if source.exists():
             if assembly.exists():
                 raise ValueError(f"Ambiguous C and assembly sources for {name}")
-            code, omf_fixups, externals, sections, publics = c_payloads[name]
-            if name == "script_execute":
-                code, omf_fixups = split_script_interpreter_context(
-                    code, omf_fixups, externals, sections, publics)
-            if name == "get_packets":
-                code, omf_fixups = split_packet_receiver_context(
-                    code, omf_fixups, externals, sections, publics)
-            if name == "game_input_timer":
-                code, omf_fixups, externals = split_input_timer_context(
-                    code, omf_fixups, externals, sections, publics)
-            if name in ("mc_log_indent", "mc_log_detail"):
-                code, omf_fixups = split_mc_log_shared_context(
-                    name, code, omf_fixups, externals, sections, publics)
-            if name in ("mc_tree_read_current", "mc_tree_first"):
-                code, omf_fixups = split_mc_tree_shared_context(
-                    name, code, omf_fixups, externals, sections, publics)
-            if name == "mc_slow_active":
-                code, omf_fixups = split_mc_slow_shared_context(
-                    name, code, omf_fixups, externals, sections, publics)
-            code, omf_fixups, padding = split_c_padding(
-                name, code, omf_fixups, sections, publics)
-            code = apply_c_frame_slots(name, code, omf_fixups)
-            code, omf_fixups = apply_c_code_patches(name, code, omf_fixups)
-            if name == "read_setup":
-                code, omf_fixups, externals = split_read_setup_data(
-                    code, omf_fixups, externals, sections, publics)
-            payload = link_c_span(name, address, code, omf_fixups, externals, fixups)
-            payload += padding
+            payload = linked_c_payload(name, address, fixups, c_payloads[name])
         else:
             path = output / f"{name}.bin"
             subprocess.run([str(nasm.resolve(strict=True)), "-f", "bin", "-I", str(ROOT / "src") + "/",

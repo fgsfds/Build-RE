@@ -19,5 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Test restoration tools
+        run: python -m unittest discover -s tools -p "test_*.py"
       - name: Build and verify
         run: python tools/verify_ci_build.py
+      - name: Verify source coverage and chart
+        run: python tools/restoration_coverage.py work/ci-build/RDH.EXE --check

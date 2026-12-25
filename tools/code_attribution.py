@@ -769,6 +769,31 @@ def report(executable):
                 text, blob[start:start + size], C_CODE_PATCHES[name])
             # Both primitives are outside all guarded intervals.
             instruction_body = False
+        if name == "getmousevalues" and instruction_body:
+            bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+            start = image.file_offset(address)
+            sequences = (("66b80b00", 1), ("cd33", 2), ("66890e", 1),
+                         ("668917", 1), ("66b80500", 1), ("668906", 1))
+            if (bodies != ["mov ax, 11d", "int 33h", "mov [esi], cx",
+                           "mov [edi], dx", "mov ax, 5d", "int 33h",
+                           "mov [esi], ax"]
+                    or len(re.findall(r"\breadmousexy\s*\(", text)) != 1
+                    or len(re.findall(r"\breadmousebstatus\s*\(", text)) != 1
+                    or any(blob[start:start + size].count(bytes.fromhex(sequence)) != count
+                           for sequence, count in sequences)):
+                raise ValueError("Mouse value helper inline attribution no longer matches")
+            inline_bytes = sum(len(bytes.fromhex(sequence)) * count
+                               for sequence, count in sequences)
+            instruction_body = False
+        if name == "printscreeninterrupt" and instruction_body:
+            bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+            start = image.file_offset(address)
+            if (bodies != ["int 5"]
+                    or len(re.findall(r"\bissue_print_screen\s*\(", text)) != 1
+                    or blob[start:start + size].count(bytes.fromhex("cd05")) != 1):
+                raise ValueError("Screen interrupt inline attribution no longer matches")
+            inline_bytes = 2
+            instruction_body = False
         if name == "suckcache" and instruction_body:
             start = image.file_offset(address)
             inline_bytes = cache_copy_inline_bytes(

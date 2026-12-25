@@ -297,6 +297,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Deer span. A standalone candidate is 4,623 bytes; aligned wide_short
   reads fix the first two relocation sites, but code and later fixups diverge.
   Keep original bytes; probe: work/engine-drawalls-probe/.
+- **wallmost**: Ghidra shows ordinary narrow loads for heinum; fixed-address
+  reads let the 2,459-byte candidate match all 104 LE sites, but 2,528/2,549
+  bytes still require guards. Keep original; retry only with Deer-specific
+  control-flow/lifetime recovery: work/engine-drawalls-probe/.
 - **ceilspritescan**: its Deer entry is 0x4092f, found by matching the pinned
   OMF entry bytes; the reference OMF public offset does not map directly here.
   The candidate is 228/232 bytes and later relocation sites differ. Tune

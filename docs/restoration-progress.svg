@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Deer-RE source restoration and Build object replacements</title>
+  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 165,618 bytes • Guarded replacements 57,035 bytes • Verified inline ASM 3,718 bytes • Assembly source 2,530 bytes • Unclassified mixed code 56 bytes • Precompiled code 284,963 bytes. Build rows show the share supplied by registered replacements in each object.</desc>
+  <rect width="960" height="552" rx="16" fill="#101b2b"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="36" y="45" fill="#f4f8fc" font-size="26" font-weight="700">Source restoration</text>
+    <text x="924" y="44" fill="#b1c1d3" font-size="18" font-weight="400" text-anchor="end">513,920 code-bearing bytes</text>
+    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">32.226%</text>
+    <text x="36" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Compiler-generated C</text>
+    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">165,618 bytes</text>
+    <rect x="36.000" y="178" width="286.171" height="14" fill="#67e5c2"/>
+    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">11.098%</text>
+    <text x="332" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Guarded replacements</text>
+    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">57,035 bytes</text>
+    <rect x="322.171" y="178" width="98.551" height="14" fill="#b5b1ff"/>
+    <text x="628" y="103" fill="#75bdff" font-size="36" font-weight="700">55.449%</text>
+    <text x="628" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Precompiled code</text>
+    <text x="628" y="155" fill="#b1c1d3" font-size="16" font-weight="400">284,963 bytes</text>
+    <rect x="420.721" y="178" width="492.386" height="14" fill="#75bdff"/>
+    <rect x="36.000" y="232" width="10.000" height="10" fill="#ffc37c"/>
+    <text x="54" y="242" fill="#b1c1d3" font-size="17" font-weight="400">Verified inline ASM</text>
+    <text x="36" y="275" fill="#ffc37c" font-size="22" font-weight="600">3,718 B</text>
+    <text x="158" y="275" fill="#f4f8fc" font-size="18" font-weight="400">0.723%</text>
+    <rect x="913.107" y="178" width="6.424" height="14" fill="#ffc37c"/>
+    <rect x="332.000" y="232" width="10.000" height="10" fill="#ef9f79"/>
+    <text x="350" y="242" fill="#b1c1d3" font-size="17" font-weight="400">Assembly source</text>
+    <text x="332" y="275" fill="#ef9f79" font-size="22" font-weight="600">2,530 B</text>
+    <text x="454" y="275" fill="#f4f8fc" font-size="18" font-weight="400">0.492%</text>
+    <rect x="919.532" y="178" width="4.372" height="14" fill="#ef9f79"/>
+    <rect x="628.000" y="232" width="10.000" height="10" fill="#b1c1d3"/>
+    <text x="646" y="242" fill="#b1c1d3" font-size="17" font-weight="400">Unclassified mixed code</text>
+    <text x="628" y="275" fill="#b1c1d3" font-size="22" font-weight="600">56 B</text>
+    <text x="750" y="275" fill="#f4f8fc" font-size="18" font-weight="400">0.011%</text>
+    <rect x="923.903" y="178" width="0.097" height="14" fill="#b1c1d3"/>
+    <text x="36" y="212" fill="#b1c1d3" font-size="15" font-weight="400">C is a lower bound. Precompiled code has no C credit.</text>
+    <rect x="36.000" y="304" width="888.000" height="1" fill="#304056"/>
+    <text x="36" y="348" fill="#f4f8fc" font-size="24" font-weight="700">Build object replacements</text>
+    <text x="924" y="347" fill="#b1c1d3" font-size="17" font-weight="400" text-anchor="end">Local bytes / original CODE section</text>
+    <text x="36" y="391" fill="#67e5c2" font-size="18" font-weight="700">CACHE1D.OBJ</text>
+    <rect x="212.000" y="379" width="420.000" height="10" fill="#304056"/>
+    <rect x="212.000" y="379" width="420.000" height="10" fill="#67e5c2"/>
+    <text x="805" y="391" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">5,754 / 5,754 B</text>
+    <text x="924" y="391" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">100.000%</text>
+    <text x="36" y="433" fill="#75bdff" font-size="18" font-weight="700">ENGINE.OBJ</text>
+    <rect x="212.000" y="421" width="420.000" height="10" fill="#304056"/>
+    <rect x="212.000" y="421" width="93.753" height="10" fill="#75bdff"/>
+    <text x="805" y="433" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">28,422 / 127,326 B</text>
+    <text x="924" y="433" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">22.322%</text>
+    <text x="36" y="475" fill="#75bdff" font-size="18" font-weight="700">A.OBJ</text>
+    <rect x="212.000" y="463" width="420.000" height="10" fill="#304056"/>
+    <rect x="212.000" y="463" width="168.480" height="10" fill="#75bdff"/>
+    <text x="805" y="475" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">2,806 / 6,995 B</text>
+    <text x="924" y="475" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">40.114%</text>
+    <text x="36" y="524" fill="#b1c1d3" font-size="16" font-weight="400">Replacements can include inline assembly, guarded instructions, tables and alignment.</text>
+  </g>
+</svg>

@@ -5,6 +5,8 @@ description: Investigate Watcom C32 10.5 code generation and ABI questions for e
 
 # Compiler research
 
+Use matching-decomp `match-binary` for the ABI and `compiler-forensics` when comparing compiler profiles. Start with `python tools/restore.py context <unit>`.
+
 Use the [exact rewrite workflow](../deer-exact-restoration/SKILL.md) for the repository's compiler, verification commands, and production acceptance.
 
 - Start with the tracked source span, original instructions, caller and consumer evidence, and the [attempt log](../../../docs/C-REWRITE-ATTEMPTS.md). Record the reference hash, logical address, flags, complete span, and expected relocations. Treat uncertain names and layouts as hypotheses.

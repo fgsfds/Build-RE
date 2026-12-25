@@ -1,27 +1,12 @@
-# Restoration agents
+# Restoration work and CI
 
-| Profile | Model and reasoning | Assignment |
-| --- | --- | --- |
-| [deer-research](../.codex/agents/deer-research.toml) | GPT-6.2 Sol, high | One unresolved compiler/ABI hypothesis |
-| [deer-review](../.codex/agents/deer-review.toml) | GPT-6.2 Sol, medium | One focused C/ABI or verifier review |
-
-Delegate independent judgment or useful overlap. Keep ready probes, deterministic
-checks, triage, CI observation and small docs edits with the integrator.
-
-## Assignment and ownership
-
-Use fresh context (`fork_turns="none"`) and the selected profile's model/reasoning.
-Supply one question, absolute checkout/runtime, frozen inputs, owned scratch,
-variant budget, outputs and stop rule within 150 words plus paths. Give reviewers
-raw evidence without an intended verdict; use read-only APIs or bounded excerpts.
-Allow no durable finding instead of requiring a report entry.
-
-The integrator owns production edits, gates, attribution and authorized publication.
-Researchers edit assigned scratch only. Follow [coordination](../.agents/skills/deer-restoration-coordination/SKILL.md)
-for the compiler lease; freeze inputs during gates and stop at the first useful
-result. Confirm promised artifacts exist. On pause stop launches and observe a
-live compiler until exit, or return its handle. Bounded docs/config work leaves
-a paused restoration goal paused. Use [workflow](RESTORATION-WORKFLOW.md) for discovery and acceptance.
+Use the [batch workflow](RESTORATION-WORKFLOW.md) directly. The optional
+[research](../.codex/agents/deer-research.toml) and
+[review](../.codex/agents/deer-review.toml) profiles support independently
+assigned questions. Follow the same matching-decomp evidence requirements
+for all work. Keep production edits, compiler scheduling, acceptance and
+publication with the integrator. Give researchers isolated scratch. Share
+only frozen inputs during a review.
 
 ## CI observation
 

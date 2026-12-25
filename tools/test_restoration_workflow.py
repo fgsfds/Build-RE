@@ -1,0 +1,87 @@
+"""Exercise focused acceptance, metadata freshness and coverage accounting."""
+import contextlib
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+import restore
+import restoration_coverage as coverage
+import verify_control as control
+
+
+class RestorationTests(unittest.TestCase):
+    def test_full_and_focused_are_disjoint(self):
+        for argv in (["batch"], ["batch", "loadvoxel", "--finish"],
+                     ["batch", "--finish", "--reuse-checks"]):
+            with self.subTest(argv=argv), contextlib.redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                restore.parse_args(argv)
+        self.assertTrue(restore.parse_args(["batch", "--finish"]).finish)
+
+    def test_build_directory_cannot_replace_sources_or_reference(self):
+        for path in ("src", "work", "work/../tools"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                restore.scratch(restore.ROOT / path)
+        with contextlib.redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            restore.parse_args(["validate", "--reference", str(restore.WORK / "batch/RDH.EXE")])
+
+    def test_select_registered_and_original(self):
+        self.assertEqual(restore.registered("src/getmousevalues.c"), "getmousevalues")
+        self.assertEqual(restore.registered("GETMOUSEVALUES_"), "getmousevalues")
+        original = restore.find_public("ENGINE:getmousevalues_")
+        self.assertEqual((original.address, original.size), (0x45190, 68))
+        self.assertEqual(restore.overlap(original), ["getmousevalues"])
+
+    def test_cache_requires_matching_object_and_transitive_includes(self):
+        with TemporaryDirectory() as directory, patch.object(control, "compile_c_objects") as compiler:
+            args = restore.parse_args(["batch", "mc_tree_first", "--reuse-checks"])
+            args.build = Path(directory)
+            unit = args.units[0]
+            compiler.side_effect = lambda pending, *rest: {p.stem: b"object" for p in pending}
+            with contextlib.redirect_stdout(StringIO()):
+                for runner, expected in (("one", 1), ("one", 0), ("two", 1)):
+                    restore.compile_units(args.units, args, runner)
+                    self.assertEqual(len(compiler.call_args.args[0]), expected)
+                (args.build / "objects/mc_tree_first.obj").write_bytes(b"stale")
+                restore.compile_units(args.units, args, "two")
+                self.assertEqual(len(compiler.call_args.args[0]), 1)
+                with patch.dict(control.C_COMPILE_INCLUDE_FILES,
+                                {unit: (("mc_tree_read_current.c", "ALIAS.C"),)}):
+                    restore.compile_units(args.units, args, "two")
+                    self.assertEqual(len(compiler.call_args.args[0]), 1)
+
+    def test_compiler_serializes_bounded_groups(self):
+        sources = [Path(f"source{i}.c") for i in range(401)]
+        with patch.object(control, "_compile_batch", return_value={}) as batch, \
+                patch.object(control, "compiler_slot", contextlib.nullcontext):
+            control.compile_c_objects(sources, None, None, None)
+            self.assertEqual([len(call.args[0]) for call in batch.call_args_list], [192, 192, 17])
+            self.assertEqual([p for call in batch.call_args_list for p in call.args[0]], sources)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            control.compile_c_objects([Path("x.c"), Path("X.c")], None, None, None)
+
+    def test_chart_counts_include_guards_and_precompiled_only_once(self):
+        data = {key: n for (_, key, _), n in zip(coverage.LABELS, (300, 61, 31, 5, 3, 600))}
+        data.update(whole_code_bearing_bytes=1000, standalone_code_bearing_bytes=400)
+        root = ElementTree.fromstring(coverage.chart(data, [("ENGINE", 200, 800)]))
+        labels = [node.text for node in root.findall(".//{*}text")]
+        for expected in ("30.000%", "6.100%", "3.100%", "60.000%", "25.000%"):
+            self.assertIn(expected, labels)
+        for bad in (dict(whole_code_bearing_bytes=1001), dict(standalone_code_bearing_bytes=600),
+                    dict(compiler_bytes_lower_bound=301, verified_inline_bytes=30,
+                         patch_bytes_upper_bound=-1, assembly_source_bytes_upper_bound=67)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                coverage.counts(data | bad)
+
+    def test_attribution_updates_only_one_block(self):
+        before = "kept\n" + coverage.START + "\nold\n" + coverage.END + "\nlicense"
+        self.assertEqual(coverage.block(before, "new"), before.replace("old", "new"))
+        for bad in (before * 2, "none", coverage.END + coverage.START):
+            with self.assertRaises(ValueError):
+                coverage.block(bad, "new")
+
+
+if __name__ == "__main__":
+    unittest.main()
