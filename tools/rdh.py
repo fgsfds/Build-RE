@@ -38,10 +38,10 @@ OBJECTS = (
 )
 
 
-class Image:
+class LinkedImage:
+    """Parse WLINK's ordinary LE format for an isolated link trial or the original."""
+
     def __init__(self, blob):
-        if hashlib.sha256(blob).hexdigest() != TARGET:
-            raise ValueError("Expected the pinned RDH.EXE 1.06")
         self.blob = blob
         self.header = struct.unpack_from("<I", blob, 60)[0]
         if blob[self.header:self.header + 2] != b"LE":
@@ -88,6 +88,15 @@ class Image:
                     raise ValueError(f"Fixup exceeds page {page + 1}")
                 page_records.append((base + source, Fixup(kind, flags, target, operand)))
             yield page_records
+
+
+class Image(LinkedImage):
+    """Only the pinned Deer image may be used as restoration evidence."""
+
+    def __init__(self, blob):
+        if hashlib.sha256(blob).hexdigest() != TARGET:
+            raise ValueError("Expected the pinned RDH.EXE 1.06")
+        super().__init__(blob)
 
     def describe(self):
         kinds = Counter(f.kind for _, f in self.records)

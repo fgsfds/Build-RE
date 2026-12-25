@@ -2,12 +2,13 @@
 import argparse
 from html import escape
 import json
-from pathlib import Path, PureWindowsPath
+from pathlib import Path
 
 from code_attribution import report
+import conventional
 import engine110
 from link_enginera import MODULES, module_coverage
-from rdh import OBJECTS, ROOT, TARGET
+from rdh import ROOT
 from verify_control import CODE
 
 
@@ -44,41 +45,13 @@ def modules(data):
 
 
 def conventional_counts(trial=None):
-    """Recount the measured trial against the pinned CODE ranges and original LE page order."""
-    directory = ROOT / "tools/data"
-    if trial is None:
-        trial = json.loads((directory / "wlink-trial.json").read_bytes())
-    order = json.loads((directory / "relocation-order.json").read_bytes())
-    pages = [o.base + 4096 * p for o in OBJECTS for p in range(o.pages)]
-    sites = {base + off for base, offsets in zip(pages, order, strict=True) for off in offsets}
-    owners = (OBJECTS[0], OBJECTS[3])
-    sites = {p for p in sites if any(o.base <= p < o.base + o.size for o in owners)}
-    if trial["target"] != TARGET or len(sites) != trial["available_sites"]:
-        raise ValueError("WLINK trial reference or site count changed")
-    expected = {"RASTER" if m.assembly_source else m.name: (m.base, m.size) for m in MODULES}
-    audio = json.loads((directory / "library-layout.json").read_bytes())["audio"]
-    for row in audio["sections"]:
-        expected[PureWindowsPath(row["member"]).stem.upper()] = (int(row["address"], 16), row["size"])
-    made = linked = covered = units = last = 0
-    rows = sorted(trial["modules"].items(), key=lambda item: int(item[1]["start"], 16))
-    for name, row in rows:
-        start, size = int(row["start"], 16), row["bytes"]
-        end = start + size
-        if (expected.get(name) != (start, size) or start < last or size <= 0 or
-                not any(o.base <= start < end <= o.base + o.size for o in owners)):
-            raise ValueError(f"Invalid or overlapping WLINK range for {name}")
-        fields = [p for p in sites if start - 3 <= p < end]
-        if len(fields) != row["sites"] or any(p < start or p + 4 > end for p in fields):
-            raise ValueError(f"WLINK trial site mismatch in {name}")
-        if row["wmake"] is not (name != "RASTER"):
-            raise ValueError(f"Incorrect WMAKE source for {name}")
-        if row["wmake"]:
-            made += size
-            units += 1
-        linked += size
-        covered += len(fields)
-        last = end
-    return made, units, linked, len(rows), covered, len(sites)
+    """Count distinct areas of the verified native link, separating host assembly."""
+    measured = conventional.read_trial(trial)
+    rows = measured["modules"].values()
+    made = [row for row in rows if row["wmake"]]
+    return (sum(row["bytes"] for row in made), len(made),
+            sum(row["bytes"] for row in rows), len(rows),
+            sum(row["sites"] for row in rows), measured["available_sites"])
 
 
 def chart(data, trial):
@@ -110,7 +83,7 @@ def chart(data, trial):
     def bar(x, y, width, height, color):
         svg.append(f'    <rect x="{x:.3f}" y="{y}" width="{width:.3f}" height="{height}" fill="{color}"/>')
 
-    label(36, 45, 'Source restoration' + (' · Watcom 11.0' if data.get('compiled_modules') else ''),
+    label(36, 45, 'Source restoration' + (' · Build and audio' if data.get('audio_modules') else ''),
           26, weight=700)
     label(924, 44, f'{total:,} code-bearing bytes', 18, muted, end=True)
     x = 36
@@ -171,9 +144,17 @@ def overview(data, rows, bundled, trial):
     excluded = data['declared_c_data_bytes_excluded']
     build = sum(size - placed for _, placed, size in rows)
     libraries = json.loads((ROOT / 'tools/data/library-layout.json').read_text())
-    library = sum(s['size'] for entry in libraries.values() for s in entry['sections'])
-    if build + library != pinned:
+    library_names = {"audio": "AUDIO_WF.LIB", "mact": "MACT386.LIB", "watcom": "CLIB3R.LIB",
+                     "math": "MATH387R.LIB", "emu": "EMU387.LIB"}
+    remaining = {k: sum(row["size"] for row in entry["sections"]) for k, entry in libraries.items()}
+    audio = data["audio_modules"]
+    sources = sum(row["bytes"] for row in audio.values())
+    remaining["audio"] -= sources
+    library = sum(remaining.values())
+    if build + library != pinned or min(remaining.values()) < 0:
         raise ValueError('Precompiled CODE does not match the library and module manifests')
+    dependencies = "\n".join(f"| {library_names[k]} | {remaining[k]:,} | {remaining[k] / total:.3%} |"
+                              for k in sorted(remaining, key=remaining.get, reverse=True))
     by_name = {row['span']: row for row in data['c_spans']}
     details = []
     roles = {'CACHE1D': 'Asset cache, group files and compression',
@@ -193,7 +174,8 @@ def overview(data, rows, bundled, trial):
     return f"""The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
 [ENGINE.C](src/build/engine.c) and [CACHE1D.C](src/build/cache1d.c).
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
-replacements. All three original Build objects serve as verification inputs.
+replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
+and three assembly modules from the Apogee Sound System.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
 
@@ -210,10 +192,11 @@ contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 The test caller, runtime and other precompiled dependencies receive no credit.
 
-The trial measures native linking independently of the complete executable,
-which still uses the Python linker. The audio modules are part of the local
-trial only. CI checks the [measured ranges](tools/data/wlink-trial.json)
-against Deer's module sizes and original relocation order.
+The complete executable uses the same engine, cache and audio objects
+with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
+against Deer's module sizes and original relocation order. The
+[WLINK verifier](tools/conventional.py) checks each provider and relocation
+when the historical compilers are available.
 
 </details>
 
@@ -235,6 +218,15 @@ declared data bytes and separate alignment ranges.
 Within the {registered:,} local bytes alone, the assembly upper bound is
 {(registered - compiler) / registered:.3%}. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
+
+The three Build objects contribute zero precompiled bytes in this profile.
+The audio sources replace {sources:,} bytes of AUDIO_WF.LIB. The table counts
+only library CODE still supplied by binary dependencies.
+
+| Remaining library code | Bytes | Share of CODE |
+| --- | ---: | ---: |
+{dependencies}
+| **Total** | **{library:,}** | **{library / total:.3%}** |
 
 </details>
 
@@ -264,7 +256,8 @@ The original Redneck Rampage
 <summary>Bundled compiler and CI coverage</summary>
 
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
-With Watcom 10.5 it uses partial C replacements for ENGINE and CACHE1D.
+It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
+and links the precompiled sound library.
 Its assembly upper bound is **{bundled["whole_assembly_percent_upper_bound"]:.3f}%**.
 Both builds reproduce the same executable.
 
@@ -280,17 +273,18 @@ def block(text, body):
 
 
 def update(bundled, write=False):
-    # Both builds produce the same image. The measured source ledger pins
-    # which compiler supplied each original Build interval for this chart.
+    # All profiles recreate one image. Use measured, source-pinned intervals for the chart.
     counts(bundled)
-    data = engine110.coverage(bundled, engine110.read_ledger())
+    engine = engine110.coverage(bundled, engine110.read_ledger())
+    data = conventional.coverage(engine, conventional.read_measurements())
     rows = modules(data)
     trial = conventional_counts()
     readme = ROOT / 'README.md'
     status = ROOT / 'docs/C-RESTORATION-PROGRESS.md'
     targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled, trial)),
                status: block(status.read_text(encoding='utf-8'),
-                             "### Complete Build sources with Watcom 11.0\n\n" + table(data)
+                             "### Complete Build and Apogee sources\n\n" + table(data)
+                             + "\n\n### Watcom 11.0 Build only\n\n" + table(engine)
                              + "\n\n### Bundled compiler and CI\n\n" + table(bundled)),
                ROOT / 'docs/restoration-progress.svg': chart(data, trial)}
     for path, expected in targets.items():

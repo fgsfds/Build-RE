@@ -8,6 +8,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Reusable compiler and verifier findings
 
+- Watcom 10.0b reproduces Apogee 1.1 with the
+  [per-file options](../src/conventional/audio.mak). GUS and GUSMIDI
+  need default packing with `/d2`. A 32-bit DMA buffer size argument
+  shortens GUSMIDI by one byte. Preserve the unsigned 16-bit width.
+  Compare resolved external symbols in GUS. Debug names can reorder
+  EXTDEF records. The [link trial](CONVENTIONAL.md) separates confirmed
+  DATA gaps from instructions and operands.
+
 - The original Watcom C32 11.0 with `/5r /s /orb /bt=dos` reproduces
   both complete [Build C objects](BUILD110.md), including the shared
   returns. The ENGINE and CACHE1D constraints below apply to the bundled

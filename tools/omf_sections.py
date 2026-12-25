@@ -37,7 +37,7 @@ def index(data, offset):
     return value, offset+1
 
 
-def read_object(blob):
+def read_object(blob, *, include_static=False, track_data=False):
     names = ['']
     segments = [None]
     publics = []
@@ -72,6 +72,8 @@ def read_object(blob):
             cls, cursor = index(data, cursor)
             segments.append(dict(name=names[name], cls=names[cls], attributes=data[0],
                                  data=bytearray(size)))
+            if track_data:
+                segments[-1]['initialized'] = bytearray(size)
         elif kind in (0xa0, 0xa1, 0xa2, 0xa3):
             seg, cursor = index(data, 0)
             width = 4 if metaware_386 or kind & 1 else 2
@@ -82,7 +84,9 @@ def read_object(blob):
             if start+len(payload) > len(segments[seg]['data']):
                 raise ValueError('LEDATA exceeds segment')
             segments[seg]['data'][start:start+len(payload)] = payload
-        elif kind in (0x90, 0x91):
+            if track_data:
+                segments[seg]['initialized'][start:start+len(payload)] = b'\1' * len(payload)
+        elif kind in (0x90, 0x91) or (include_static and kind in (0xb6, 0xb7)):
             group, cursor = index(data, 0)
             seg, cursor = index(data, cursor)
             if seg == 0:

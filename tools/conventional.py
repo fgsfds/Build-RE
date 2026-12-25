@@ -1,0 +1,515 @@
+"""Isolated WMAKE and WLINK trial. The compiler stage has no Deer image or address map."""
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+from pathlib import Path, PureWindowsPath
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from audio_layout import AUDIO, AUDIO_C, AUDIO_ASM
+import engine110
+import link_enginera as link
+import staging
+import audio_layout
+import link_libraries
+from rdh import Image, LinkedImage, OBJECTS, ROOT, TARGET
+from verify_ci_build import INPUTS, verify_inputs
+
+
+RECIPES = ROOT / "src/conventional"
+SOUND = ROOT / "src/audio"
+WATCOM = ("BINW/WLINK.EXE", "BINW/WMAKE.EXE", "BINW/WLINK.LNK", "BINW/WLSYSTEM.LNK",
+          "BINW/WSTUB.EXE")
+LINK_SHA = "b86eff5b884c34774b8ea8cace00e94673d1b335ad22392f1d53ecfa55cb05e4"
+AUDIO_KIT = ("WCC386.EXE", "W32RUN.EXE", "TASM.EXE") + tuple(
+    "H/" + name + ".H" for name in
+    "CONIO CTYPE DOS FCNTL I86 IO STDARG STDDEF STDIO STDLIB STRING SYS/STAT SYS/TYPES TIME".split())
+AUDIO_SHA = "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d"
+AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO_ASM) + tuple(
+    n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GUSMIDI "
+                      "GUSWAVE INTERRUP IRQ LL_MAN MEMCHECK MIDI MPU401 MULTIVOC MUSIC PAS16 "
+                      "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
+                      "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split())
+BUILD = ("CACHE1D", "ENGINE", "RASTER")
+LEDGER = ROOT / "tools/data/audio11.json"
+TRIAL = ROOT / "tools/data/wlink-trial.json"
+MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
+             "AUDIO/MAKEFILE": "audio.mak"}
+
+
+def sources():
+    """The submitted sources and build recipes are the only text inputs."""
+    src = engine110.sources()
+    src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
+    src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
+    src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
+    return src
+
+
+def kit_files(watcom, audio):
+    kit = engine110.kit_files(watcom)
+    for tree, names, expected, prefix in [(watcom, WATCOM, LINK_SHA, ""),
+                                          (audio, AUDIO_KIT, AUDIO_SHA, "AUDIO/")]:
+        files = {n: (tree / n).read_bytes() for n in names}
+        if engine110.fingerprint(files) != expected:
+            raise ValueError(f"Unexpected conventional build tools at {tree}")
+        kit.update({prefix + n: body for n, body in files.items()})
+    return kit
+
+
+def prepare(work, src, kit):
+    """Use only public dependencies and source inputs for the producer."""
+    if any(work.iterdir()):
+        raise ValueError("Choose an empty WMAKE stage")
+    for name, data in kit.items():
+        path = work / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(data)
+    engine110.write_inputs(work, src)
+    for file in ("DOS/CLIB3R.LIB", "DOS/EMU387.LIB", "MATH387R.LIB"):
+        target = work / "LIB386" / file
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((INPUTS / "watcom/LIB386" / file).read_bytes())
+    for lib in ("mact/MACT386.LIB", "AUDIO_WF.LIB"):
+        (work / Path(lib).name).write_bytes((INPUTS / "rides-again" / lib).read_bytes())
+    subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
+                    "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)
+
+
+def audio_jobs(directory="AUDIO"):
+    return [("SETUP", cmd) for cmd in (
+        "set WATCOM=C:\\AUDIO", "set INCLUDE=C:\\AUDIO\\H", "set PATH=C:\\AUDIO;C:\\BINW;Z:\\",
+        "cd C:\\" + directory)]
+
+
+def produce(work, dosbox, src, kit, *, audit=False):
+    """Assemble the rasterizer on the host. Make the other 26 objects and link in DOS."""
+    prepare(work, src, kit)
+    jobs = audio_jobs() + [("SOUND", "wmake -h")]
+    if audit:
+        body = engine110.calibration(helpers(src)).replace('#include "ENGINE.C"', "")
+        engine110.write_inputs(work / "AUDIO", {"CAL.C": body})
+        jobs += [("CAL", "wcc386 /zq /w4 /d1 /omaxnet /zp4 /5r CAL.C /fo=CAL.OBJ")]
+    jobs += [("SETUP", cmd) for cmd in ("cd C:\\", "set WATCOM=C:\\", "set INCLUDE=C:\\H",
+                                        "set PATH=C:\\BINW;Z:\\")]
+    jobs += [("TRIAL", "wmake -h")]
+    staging.run(work, dosbox, jobs)
+    return {name: (work / ("AUDIO" if name in AUDIO else "") / (name + ".OBJ")).read_bytes()
+            for name in BUILD + AUDIO}
+
+
+
+INLINE = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=[ \t]*\\\n)((?:[ \t]*"[^"\n]*",?[ \t]*\\\n)+)')
+
+
+def helpers(src):
+    """Read assembly-bearing pragmas, ignoring ABI-only calling conventions."""
+    bodies = {}
+    for name in sorted(AUDIO_FILES):
+        if name.endswith(".ASM"):
+            continue
+        code = re.sub(r"/\*.*?\*/|//[^\n]*", "", src["AUDIO/" + name], flags=re.S)
+        for match in INLINE.finditer(code):
+            key, value = match[2], re.sub("[ \t]+", " ", match[3])
+            if bodies.setdefault(key, value) != value:
+                raise ValueError(f"Audio inline conflict in {name}: {key}")
+        if re.search(r"#\s*pragma\s+aux[^\n=]*=|\b(?:__asm|_asm|asm)\b", INLINE.sub("", code)):
+            raise ValueError("Unmeasured inline assembly in " + name)
+    if not 0 < len(bodies) < 128:
+        raise ValueError("Invalid audio helper count")
+    return bodies
+
+
+def measure(work, dosbox, src, normal):
+    """Use two independent marker compiles to locate expansions after optimization."""
+    patterns = engine110.helper_bytes((work / "AUDIO/CAL.OBJ").read_bytes(), helpers(src))
+    widths = {name: len(pattern) for name, pattern in patterns.items()}
+    jobs = []
+    for folder, mask in (("AUDITA", 0), ("AUDITB", 128)):
+        path = work / folder
+        path.mkdir()
+        files = {"MAKEFILE": src["AUDIO/MAKEFILE"]}
+        for name in AUDIO_FILES:
+            files[name] = engine110.mark(src["AUDIO/" + name], widths, mask, inline=INLINE)
+        engine110.write_inputs(path, files)
+        jobs += audio_jobs(folder) + [(folder, "wmake -h")]
+    staging.run(work, dosbox, jobs)
+    modules = {}
+    for name in AUDIO_C:
+        a, b = [(work / d / (name + ".OBJ")).read_bytes() for d in ("AUDITA", "AUDITB")]
+        sites = engine110.measure(normal[name], a, b, widths)
+        modules[name] = [[at, helper] for at, helper in sites]
+    return {"sources_sha256": engine110.source_id(src), "kit_sha256": AUDIO_SHA,
+            "patterns": {key: value.hex() for key, value in patterns.items()}, "modules": modules}
+
+
+
+DATA_HOLES = {
+    ("FX_MAN", "CONST"): (179,), ("BLASTER", "CONST"): (178, 179),
+    ("GUSWAVE", "CONST"): (902, 903), ("AWE32", "_DATA"): (42, 43),
+}
+
+def add_unique(table, key, value):
+    if key in table:
+        raise ValueError(f"Duplicate map definition: {key}")
+    table[key] = value
+
+
+def parse_map(text):
+    """Keep local names scoped to the owning module, including repeated static names."""
+    memory, tail = text.split("|   Memory Map   |", 1)[1].split("|   Module Segments   |", 1)
+    owners, addresses, exports = {}, {}, {}
+    module = None
+    for line in memory.splitlines():
+        match = re.fullmatch(r"Module: (.+?)\((.+)\)", line)
+        if match:
+            module, provider = match[1].lower(), match[2].lower()
+            if module.endswith(".obj"):
+                add_unique(owners, module, provider)
+                addresses[module] = {}
+            continue
+        item = re.fullmatch(r"([0-9a-f]{4}):([0-9a-f]{8})([s*+ ])\s+(\S+)", line)
+        if item and module:
+            addr = [int(item[1], 16), int(item[2], 16)]
+            if module in owners:
+                add_unique(addresses[module], item[4], addr)
+            if item[3] != "s":
+                add_unique(exports, item[4], addr)
+    segments = {key: {} for key in owners}
+    files = {name: key for key, name in owners.items()}
+    if len(files) != len(owners):
+        raise ValueError("Ambiguous WLINK module name")
+    segment = re.compile(r"(\S*)\s+(\S+)\s+(\S+)\s+([0-9a-f]{4}):([0-9a-f]{8})\s+!\s+([0-9a-f]{8})")
+    current = None
+    for line in tail.splitlines():
+        item = segment.fullmatch(line)
+        if item:
+            if item[1]:
+                current = files.get(item[1].lower())
+            if current:
+                add_unique(segments[current], item[2],
+                           (item[3], int(item[4], 16), int(item[5], 16), int(item[6], 16)))
+    return segments, addresses, exports
+
+
+def native_module(image, name, blob, tables):
+    """Reconstruct WLINK operands independently from OMF addends and the provider map."""
+    module = ("audio\\" if name in AUDIO else "") + name.lower() + ".obj"
+    placements, symbols, exports = tables
+    spans = placements[module]
+    segments, labels = link.read_object(blob, include_static=True, track_data=True)
+    wanted = {s["name"] for s in segments[1:] if s["cls"] in {"CODE", "DATA", "BSS"}}
+    if set(spans) != wanted:
+        raise ValueError(f"Incomplete WLINK layout for {name}: {set(spans) ^ wanted}")
+    names = dict(exports)
+    names.update(symbols[module])
+    for key, (kind, number, offset, size) in spans.items():
+        if not 1 <= number <= len(image.objects) or offset + size > image.objects[number - 1].size:
+            raise ValueError(f"Invalid WLINK extent for {name} {key}")
+        names["@segment:" + key] = [number, offset]
+    for index, at, label in labels:
+        kind, number, offset, size = spans[segments[index]["name"]]
+        if symbols[module].get(label) != [number, offset + at]:
+            raise ValueError(f"Wrong WLINK provider for {module} {label}")
+    for idx, desc in enumerate(segments[1:], 1):
+        if desc["cls"] not in ("CODE", "DATA", "BSS"):
+            continue
+        cls, number, offset, size = spans[desc["name"]]
+        if cls != desc["cls"] or size != len(desc["data"]):
+            raise ValueError(f"Wrong WLINK section size for {module}")
+        if not size or cls == "BSS":
+            continue
+        base = image.objects[number - 1].base + offset
+        data, fixups, publics, _ = link.read_section(blob, idx)
+        refs = link.apply_fixups(data, fixups, publics, number, base, names, objects=image.objects)
+        if idx != 1 and not all(desc["initialized"]):
+            # LEDATA and LIDATA can leave short gaps in the data layout.
+            # Validate only initialized bytes in this segment, never omit a fixup.
+            if cls != "DATA" or refs or any(base <= a < base + size for a in image.fixups):
+                raise ValueError(f"Unexpected hole in {module} {desc['name']}")
+            pos = image.file_offset(base)
+            gaps = []
+            for j, present in enumerate(desc["initialized"]):
+                if not present:
+                    gaps.append(j)
+                elif data[j] != image.blob[pos + j]:
+                    raise ValueError(f"Initialized data mismatch at {base + j:#x}")
+            if tuple(gaps) != DATA_HOLES.get((name, desc["name"])):
+                raise ValueError(f"Unknown data gap in {module} {desc['name']}: {gaps[:10]}")
+        else:
+            link.verify_span(image, module + " " + desc["name"], base, data, refs)
+        if idx == 1:
+            scope = (base, size, len(refs))
+    return scope
+
+
+
+def audio_layout_rows():
+    audio = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["audio"]
+    rows = {}
+    for row in audio["sections"]:
+        name = PureWindowsPath(row["member"]).stem.upper()
+        if name in AUDIO:
+            if row["section"] != 1 or row.get("object", 1) != 1:
+                raise ValueError("Unexpected Apogee CODE placement")
+            add_unique(rows, name, row)
+    if set(rows) != set(AUDIO):
+        raise ValueError("Incomplete Apogee layout")
+    return rows
+
+
+def placements():
+    """These verifier-side ranges never enter the conventional build."""
+    rows = {m.name if not m.assembly_source else "RASTER": (m.base, m.size)
+            for m in link.MODULES}
+    rows.update({name: (int(row["address"], 16), row["size"])
+                 for name, row in audio_layout_rows().items()})
+    return rows
+
+
+def check_disjoint(ranges):
+    end = 0
+    for start, size in sorted(ranges):
+        if size <= 0 or start < end:
+            raise ValueError("Overlapping or empty native contribution")
+        end = start + size
+
+
+def site_counts(spans, sites):
+    """Count a split-page relocation only once and reject split operands."""
+    owners = (OBJECTS[0], OBJECTS[3])
+    check_disjoint(spans.values())
+    sites = {p for p in sites if any(o.base <= p < o.base + o.size for o in owners)}
+    counts = {}
+    for name, (start, length) in spans.items():
+        if not any(o.base <= start < start + length <= o.base + o.size for o in owners):
+            raise ValueError("Contribution is outside Deer code")
+        selected = [p for p in sites if start - 3 <= p < start + length]
+        if any(p < start or p + 4 > start + length for p in selected):
+            raise ValueError("Contribution splits a Deer LE operand")
+        counts[name] = len(selected)
+    return len(sites), counts
+
+
+def scope(sites):
+    spans = placements()
+    available, counts = site_counts(spans, sites)
+    return {"available_sites": available, "modules": {
+        n: {"start": hex(start), "bytes": length, "sites": counts[n], "wmake": n != "RASTER"}
+        for n, (start, length) in spans.items()}}
+
+
+def expected_scope():
+    """CI checks the same distinct sites using the original page order."""
+    order = json.loads((ROOT / "tools/data/relocation-order.json").read_bytes())
+    pages = [obj.base + n * 4096 for obj in OBJECTS for n in range(obj.pages)]
+    return scope({base + off for base, offsets in zip(pages, order, strict=True) for off in offsets})
+
+
+def original_modules(objects):
+    """Rebase each freshly produced CODE section separately to its Deer location."""
+    directory = INPUTS / "rides-again"
+    bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
+    rows = audio_layout_rows()
+    members = dict(link_libraries.members((directory / "AUDIO_WF.LIB").read_bytes()))
+    for module in link.MODULES:
+        name = "RASTER" if module.assembly_source else module.name
+        blob = (directory / "enginera" / (module.name + ".OBJ")).read_bytes()
+        if sha256(blob).hexdigest() != module.sha256:
+            raise ValueError(f"Unexpected original Build object: {module.name}")
+        if module.assembly_source:
+            link.qualify_raster(blob, objects[name])
+        else:
+            link.qualify_compilation(blob, objects[name], name)
+        yield name, module.object_number, module.base, bindings[module.name]
+    for name, row in rows.items():
+        blob = members[row["member"]]
+        if sha256(blob).hexdigest() != row["sha256"]:
+            raise ValueError(f"Unexpected audio member: {name}")
+        audio_layout.qualify(name, blob, objects[name])
+        symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
+        yield name, 1, int(row["address"], 16), symbols
+
+
+def verify(work, original, objects, rekit=None):
+    """Require exact linked bytes, symbolic operands and LE targets at both layouts."""
+    if set(objects) != set(BUILD + AUDIO):
+        raise ValueError("Incomplete WMAKE trial")
+    tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
+    path = work / "DEERLE.EXE"
+    image = LinkedImage(path.read_bytes())
+    if rekit:
+        check_le(rekit, path, image)
+    report = scope(original.fixups)
+    native = []
+    for name, number, addr, symbols in original_modules(objects):
+        blob = objects[name]
+        start, size, count = native_module(image, name, blob, tables)
+        native.append((start, size))
+        code, fields, labels, _ = link.read_section(blob, 1)
+        expected = link.apply_fixups(code, fields, labels, number, addr, symbols)
+        link.verify_span(original, name, addr, code, expected)
+        row = report["modules"][name]
+        if size != row["bytes"] or count != row["sites"] or len(expected) != count:
+            raise ValueError(f"WLINK coverage differs for {name}")
+        if {a - addr for a in expected} != {a - start for a in image.fixups if start <= a < start + size}:
+            raise ValueError(f"WLINK relocation offsets differ for {name}")
+    check_disjoint(native)
+    return report
+
+
+def check_le(rekit, path, image):
+    if not rekit:
+        return
+    info = json.loads(subprocess.check_output([sys.executable, str(rekit), "le-summary", str(path)]))
+    expected = (sha256(image.blob).hexdigest(), len(image.objects), image.page_count, len(image.records),
+                len(image.fixups), len(image.records) - len(image.fixups))
+    if (info["issues"] or (info["sha256"], info["objects"], info["pages"], info["records"],
+                           info["unique_sites"], info["cross_page_sites"]) != expected):
+        raise ValueError("matching-decomp LE report disagrees with the linked image")
+    print(f"matching-decomp: {info['records']} LE records, {info['unique_sites']} sites")
+
+
+
+def read_trial(trial=None, src=None):
+    """Verify the published native ranges independently of the compiler installation."""
+    if trial is None:
+        trial = json.loads(TRIAL.read_bytes())
+    if src is None:
+        src = sources()
+    if (trial["target"] != TARGET or trial["sources_sha256"] != engine110.source_id(src)
+            or not re.fullmatch("[0-9a-f]{64}", trial["trial_sha256"])):
+        raise ValueError("Stale WLINK trial. Run conventional.py with --write")
+    expected = expected_scope()
+    if (trial["available_sites"] != expected["available_sites"] or
+            set(trial["modules"]) != set(expected["modules"])):
+        raise ValueError("Incomplete WLINK trial")
+    for name, row in expected["modules"].items():
+        item = trial["modules"][name]
+        if item["wmake"] is not row["wmake"]:
+            raise ValueError(f"Incorrect WMAKE source for {name}")
+        if item["sites"] != row["sites"]:
+            raise ValueError(f"WLINK trial site mismatch in {name}")
+        if item != row:
+            raise ValueError(f"Wrong WLINK extent for {name}")
+    return expected
+
+
+def inline_total(code, fields, sites, patterns):
+    """Only complete, nonoverlapping, relocation-free helper instructions qualify."""
+    total = end = 0
+    for pos, key in sites:
+        if not isinstance(pos, int) or pos < end or key not in patterns:
+            raise ValueError("Overlapping or unknown audio assembly helper")
+        insn = patterns[key]
+        end = pos + len(insn)
+        if not insn or code[pos:end] != insn:
+            raise ValueError(f"Audio helper bytes differ for {key} at {pos:#x}")
+        if any(pos < off + 4 and off < end for off, *_ in fields):
+            raise ValueError("Relocated operand in an audio helper")
+        total += len(insn)
+    return total
+
+
+def read_measurements(measurements=None, src=None):
+    """Verify recorded sites against the original library even on bundled-only CI."""
+    if src is None:
+        src = sources()
+    if measurements is None:
+        measurements = json.loads(LEDGER.read_bytes())
+    if (measurements["sources_sha256"] != engine110.source_id(src)
+            or measurements["kit_sha256"] != AUDIO_SHA
+            or set(measurements["modules"]) != set(AUDIO_C)
+            or set(measurements["patterns"]) != set(helpers(src))):
+        raise ValueError("Stale Apogee measurements. Run conventional.py with --write")
+    patterns = {key: bytes.fromhex(value) for key, value in measurements["patterns"].items()}
+    members = dict(link_libraries.members((INPUTS / "rides-again/AUDIO_WF.LIB").read_bytes()))
+    totals = {}
+    for name, row in audio_layout_rows().items():
+        blob = members[row["member"]]
+        if sha256(blob).hexdigest() != row["sha256"]:
+            raise ValueError(f"Unexpected audio object: {name}")
+        code, fields, _, _ = link.read_section(blob, 1)
+        if len(code) != row["size"]:
+            raise ValueError(f"Unexpected Apogee CODE size: {name}")
+        sites = measurements["modules"].get(name, [])
+        inline = inline_total(code, fields, sites, patterns)
+        assembly = len(code) if name in AUDIO_ASM else 0
+        totals[name] = {"bytes": len(code), "compiler": len(code) - assembly - inline,
+                        "assembly": assembly, "inline": inline, "expansions": len(sites)}
+    return totals
+
+
+def coverage(baseline, modules):
+    """Move 24 disjoint library contributions into source exactly once."""
+    if "audio_modules" in baseline or set(modules) != set(AUDIO):
+        raise ValueError("Invalid or already counted Apogee set")
+    data = dict(baseline)
+    for row in modules.values():
+        if row["bytes"] != row["compiler"] + row["inline"] + row["assembly"]:
+            raise ValueError("Inconsistent Apogee counts")
+        data["standalone_code_bearing_bytes"] += row["bytes"]
+        data["pinned_object_code_bytes_unattributed"] -= row["bytes"]
+        data["compiler_bytes_lower_bound"] += row["compiler"]
+        data["verified_inline_bytes"] += row["inline"]
+        data["assembly_source_bytes_upper_bound"] += row["assembly"]
+    data["audio_modules"] = modules
+    data["scope"] = "Complete Build and Apogee 1.1 source profile with remaining registered units"
+    for group in ("whole", "standalone"):
+        total = data[group + "_code_bearing_bytes"]
+        data[group + "_assembly_percent_upper_bound"] = (
+            100 * (total - data["compiler_bytes_lower_bound"]) / total)
+    return data
+
+
+def build(watcom, audio, original, dosbox, rekit, *, audit=False, write=False):
+    """Return the same verified objects for the full image. Never link marker objects."""
+    if write and not audit:
+        raise ValueError("Writing measurements requires the complete audit")
+    verify_inputs()
+    src = sources()
+    kit = kit_files(watcom, audio)
+    with TemporaryDirectory(prefix="deer-wlink-") as directory:
+        work = Path(directory)
+        objects = produce(work, dosbox, src, kit, audit=audit)
+        result = verify(work, original, objects, rekit)
+        result.update(target=TARGET, sources_sha256=engine110.source_id(src),
+                      trial_sha256=sha256((work / "DEERLE.EXE").read_bytes()).hexdigest())
+        read_trial(result, src)
+        print(f"Verified {len(objects)} native modules, "
+              f"{sum(r['sites'] for r in result['modules'].values()):,} original LE sites", flush=True)
+        measured = measure(work, dosbox, src, objects) if audit else None
+    if src != sources() or kit != kit_files(watcom, audio):
+        raise ValueError("Native trial inputs changed during compilation")
+    totals = read_measurements(measured, src)
+    if write:
+        for path, data in ((LEDGER, measured), (TRIAL, result)):
+            path.write_text(json.dumps(data, indent=2) + "\n", encoding="ascii", newline="\n")
+    else:
+        read_trial(src=src)
+        if audit and measured != json.loads(LEDGER.read_bytes()):
+            raise ValueError("Apogee inline audit differs from the recorded sites")
+    engine = {m.name: objects[m.name] for m in engine110.MODULES}
+    return engine, {k: objects[k] for k in AUDIO}, totals, result
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--watcom110", type=Path, required=True)
+    parser.add_argument("--apogee", type=Path, required=True, help="Watcom 10.0b and Turbo Assembler 3.1")
+    parser.add_argument("--reference", type=Path, default=ROOT / "work/reference.exe")
+    parser.add_argument("--dosbox", type=Path, default=engine110.STAGING)
+    parser.add_argument("--rekit", type=Path)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    original = Image(args.reference.read_bytes())
+    _, _, totals, _ = build(args.watcom110, args.apogee, original, args.dosbox,
+                            args.rekit, audit=True, write=args.write)
+    for key in ("compiler", "assembly", "inline", "expansions"):
+        print(f"{key}: {sum(row[key] for row in totals.values()):,}")
+
+
+if __name__ == "__main__":
+    main()

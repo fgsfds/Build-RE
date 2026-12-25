@@ -1,0 +1,95 @@
+# WMAKE, WLINK and the Apogee source build
+
+The extended profile compiles both full Build C modules and 24 Apogee
+modules. It uses the existing NASM rasterizer. WLINK first places these
+27 modules in an isolated DOS/4G executable. The full Deer build then
+uses the verified objects with the [exact linker](EXACT-BUILD.md).
+No test host or test executable contributes bytes to the game.
+
+## Local inputs
+
+Start with the [independent original, DOSBox Staging and matching-decomp](RESTORATION-WORKFLOW.md#plan-a-batch).
+Keep the compiler installations outside version control.
+
+- Add `WMAKE.EXE`, `WLINK.EXE`, `WLINK.LNK`, `WLSYSTEM.LNK` and
+  `WSTUB.EXE` to the `BINW` directory of the
+  [Watcom 11.0 kit](BUILD110.md#reproduce-the-build). Use the original
+  1997 tools.
+- In a separate directory put the DOS Watcom 10.0b `WCC386.EXE`,
+  `W32RUN.EXE`, Turbo Assembler 3.1 `TASM.EXE` and the Watcom
+  `H` tree including `H/SYS`. For a 10.0a installation use the
+  [historical 10.0b compiler update](https://github.com/second-impressions/watcom-compilers)
+  on a private copy. The compiler update is `PTCH23.B` from `c_b.zip`.
+  The [driver](../tools/conventional.py) verifies both complete tool and
+  header sets before running the build.
+
+| DOS tool | SHA-256 |
+| --- | --- |
+| 11.0 WMAKE | `059880f4a40a3e84987fbb10ec76bdb343cd8e358015fc5d41e23e555138e2dc` |
+| 11.0 WLINK | `d3277fa2c242b732b6f7220ee97648aea7578e118c0b224f4942d6ffce3e60fd` |
+| 10.0b WCC386 | `2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6` |
+| 10.0b W32RUN | `d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf` |
+| TASM 3.1 | `80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea` |
+
+## Run a full checkpoint
+
+Use the `$rekit` variable from the workflow. Replace the two example
+installation paths with the local directories.
+
+```powershell
+$wc = 'C:/Watcom110'
+$audio = 'C:/ApogeeTools'
+python tools/restore.py batch --finish --watcom110 $wc --apogee $audio --rekit $rekit --build work/full
+python tools/restore.py doctor --build work/full
+(Get-Content work/full/coverage.json -Raw | ConvertFrom-Json).apogee
+```
+
+The top-level report describes the bundled build. The `watcom110` key
+covers Build alone, `apogee` includes the audio sources and `wlink` records
+the independent link. Each profile counts a given CODE byte at most once.
+The game is never launched.
+
+For the SFX and MIDI drivers, see the [source notes](../src/audio/README.md).
+To repeat the independent inline experiment use the following command.
+Add `--write` only when refreshing the [inline sites](../tools/data/audio11.json)
+and [link measurements](../tools/data/wlink-trial.json) after changes to
+the participating sources or recipes. Recheck the full image afterward.
+
+```powershell
+python tools/conventional.py --watcom110 $wc --apogee $audio --rekit $rekit
+```
+
+## What the checks establish
+
+1. The [producer](../src/conventional/makefile) builds in an empty staging
+   directory. Only sources, recipes, compilers, headers and required libraries
+   enter that directory. NASM runs on the host. DOSBox Staging runs WMAKE
+   and WLINK windowlessly and exits before a new process starts.
+   The producer never reads the original game, placement lists or Build
+   objects. The [response file](../src/conventional/trial.rsp) lists the
+   restored modules explicitly before the remaining library providers.
+2. The verifier checks the provider of every public and static label, segment
+   extents and native operands against WLINK's map. Object references supply
+   the symbol names, frames, target methods and addends. Every linked code
+   byte and each LE field is validated. Seven bytes in four initialized-data
+   segments fall outside all LEDATA and LIDATA records. The map verifier
+   checks the exact positions of these gaps and permits no fixups in them.
+3. The same modules must also reproduce Deer's original CODE placements,
+   relative calls and LE sites. The verifier counts each original site once,
+   including cross-page fields. CODE spans use the restoration chart's
+   byte denominator. Site coverage uses unique relocations in LE objects
+   one and four. The [temporary host](../src/conventional/host.c) only
+   supplies an entry point and callbacks for this isolated link. Never run
+   this image.
+4. The [audio verifier](../tools/audio_layout.py) compares loaded sections,
+   statics, public labels, externals and ordered OMF fixups. It resolves
+   external declaration numbers to names. GUS debug information can reorder
+   the declarations. Historical Watcom data padding between string literals
+   and five pairs of fields is specified separately. Only DATA gaps are
+   eligible. No instructions or relocated fields are filled this way.
+   The exact build verifies the entire final payload, including padding.
+5. The inline audit first compiles every assembly helper in isolation.
+   Two marker builds locate the actual expansions in optimized code and
+   require unchanged entry points, unrelated instructions and references.
+   The verifier checks each measured instruction against its isolated bytes.
+   CI can replay the source and site checks with the pinned library alone.

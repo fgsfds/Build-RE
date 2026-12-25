@@ -1,35 +1,170 @@
 {
-  "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "trial_sha256": "3fdc797632c05486d1837937838c82568d71059c19f2076653159a37f3dc93bf",
-  "sources_sha256": "64b962fd802dd3390ccfa2c2906b6e6751a2c93b8fecf1107d2c57563da9667b",
   "available_sites": 24136,
   "modules": {
-    "CACHE1D": {"start": "0x307ff", "bytes": 5754, "sites": 291, "wmake": true},
-    "ENGINE": {"start": "0x31e79", "bytes": 127326, "sites": 6059, "wmake": true},
-    "RASTER": {"start": "0x300000", "bytes": 6995, "sites": 483, "wmake": false},
-    "FX_MAN": {"start": "0x5eac0", "bytes": 2648, "sites": 162, "wmake": true},
-    "MUSIC": {"start": "0x60aaf", "bytes": 1850, "sites": 130, "wmake": true},
-    "BLASTER": {"start": "0x643e0", "bytes": 7120, "sites": 402, "wmake": true},
-    "PAS16": {"start": "0x65fb0", "bytes": 6290, "sites": 350, "wmake": true},
-    "SNDSCAPE": {"start": "0x67850", "bytes": 5254, "sites": 317, "wmake": true},
-    "GUSWAVE": {"start": "0x68ce0", "bytes": 4950, "sites": 214, "wmake": true},
-    "SNDSRC": {"start": "0x6a040", "bytes": 1870, "sites": 143, "wmake": true},
-    "MULTIVOC": {"start": "0x6a78e", "bytes": 11352, "sites": 596, "wmake": true},
-    "USER": {"start": "0x6d3f0", "bytes": 195, "sites": 7, "wmake": true},
-    "LL_MAN": {"start": "0x6d4c0", "bytes": 185, "sites": 4, "wmake": true},
-    "AWE32": {"start": "0x6db60", "bytes": 2475, "sites": 118, "wmake": true},
-    "GUS": {"start": "0x6e50b", "bytes": 814, "sites": 48, "wmake": true},
-    "MIDI": {"start": "0x6e840", "bytes": 8939, "sites": 497, "wmake": true},
-    "AL_MIDI": {"start": "0x70b30", "bytes": 6019, "sites": 279, "wmake": true},
-    "MPU401": {"start": "0x722c0", "bytes": 605, "sites": 20, "wmake": true},
-    "GUSMIDI": {"start": "0x7251d", "bytes": 2076, "sites": 71, "wmake": true},
-    "DMA": {"start": "0x76140", "bytes": 931, "sites": 25, "wmake": true},
-    "DPMI": {"start": "0x764f0", "bytes": 410, "sites": 33, "wmake": true},
-    "IRQ": {"start": "0x76690", "bytes": 952, "sites": 91, "wmake": true},
-    "DEBUGIO": {"start": "0x76d60", "bytes": 761, "sites": 3, "wmake": true},
-    "PITCH": {"start": "0x783f0", "bytes": 288, "sites": 11, "wmake": true},
-    "MVREVERB": {"start": "0x78948", "bytes": 151, "sites": 2, "wmake": true},
-    "MV_MIX": {"start": "0x789e0", "bytes": 901, "sites": 56, "wmake": true},
-    "MV_MIX16": {"start": "0x78d68", "bytes": 971, "sites": 57, "wmake": true}
-  }
+    "CACHE1D": {
+      "start": "0x307ff",
+      "bytes": 5754,
+      "sites": 291,
+      "wmake": true
+    },
+    "ENGINE": {
+      "start": "0x31e79",
+      "bytes": 127326,
+      "sites": 6059,
+      "wmake": true
+    },
+    "RASTER": {
+      "start": "0x300000",
+      "bytes": 6995,
+      "sites": 483,
+      "wmake": false
+    },
+    "FX_MAN": {
+      "start": "0x5eac0",
+      "bytes": 2648,
+      "sites": 162,
+      "wmake": true
+    },
+    "MUSIC": {
+      "start": "0x60aaf",
+      "bytes": 1850,
+      "sites": 130,
+      "wmake": true
+    },
+    "BLASTER": {
+      "start": "0x643e0",
+      "bytes": 7120,
+      "sites": 402,
+      "wmake": true
+    },
+    "PAS16": {
+      "start": "0x65fb0",
+      "bytes": 6290,
+      "sites": 350,
+      "wmake": true
+    },
+    "SNDSCAPE": {
+      "start": "0x67850",
+      "bytes": 5254,
+      "sites": 317,
+      "wmake": true
+    },
+    "GUSWAVE": {
+      "start": "0x68ce0",
+      "bytes": 4950,
+      "sites": 214,
+      "wmake": true
+    },
+    "SNDSRC": {
+      "start": "0x6a040",
+      "bytes": 1870,
+      "sites": 143,
+      "wmake": true
+    },
+    "MULTIVOC": {
+      "start": "0x6a78e",
+      "bytes": 11352,
+      "sites": 596,
+      "wmake": true
+    },
+    "USER": {
+      "start": "0x6d3f0",
+      "bytes": 195,
+      "sites": 7,
+      "wmake": true
+    },
+    "LL_MAN": {
+      "start": "0x6d4c0",
+      "bytes": 185,
+      "sites": 4,
+      "wmake": true
+    },
+    "AWE32": {
+      "start": "0x6db60",
+      "bytes": 2475,
+      "sites": 118,
+      "wmake": true
+    },
+    "GUS": {
+      "start": "0x6e50b",
+      "bytes": 814,
+      "sites": 48,
+      "wmake": true
+    },
+    "MIDI": {
+      "start": "0x6e840",
+      "bytes": 8939,
+      "sites": 497,
+      "wmake": true
+    },
+    "AL_MIDI": {
+      "start": "0x70b30",
+      "bytes": 6019,
+      "sites": 279,
+      "wmake": true
+    },
+    "MPU401": {
+      "start": "0x722c0",
+      "bytes": 605,
+      "sites": 20,
+      "wmake": true
+    },
+    "GUSMIDI": {
+      "start": "0x7251d",
+      "bytes": 2076,
+      "sites": 71,
+      "wmake": true
+    },
+    "DMA": {
+      "start": "0x76140",
+      "bytes": 931,
+      "sites": 25,
+      "wmake": true
+    },
+    "DPMI": {
+      "start": "0x764f0",
+      "bytes": 410,
+      "sites": 33,
+      "wmake": true
+    },
+    "IRQ": {
+      "start": "0x76690",
+      "bytes": 952,
+      "sites": 91,
+      "wmake": true
+    },
+    "DEBUGIO": {
+      "start": "0x76d60",
+      "bytes": 761,
+      "sites": 3,
+      "wmake": true
+    },
+    "PITCH": {
+      "start": "0x783f0",
+      "bytes": 288,
+      "sites": 11,
+      "wmake": true
+    },
+    "MVREVERB": {
+      "start": "0x78948",
+      "bytes": 151,
+      "sites": 2,
+      "wmake": true
+    },
+    "MV_MIX": {
+      "start": "0x789e0",
+      "bytes": 901,
+      "sites": 56,
+      "wmake": true
+    },
+    "MV_MIX16": {
+      "start": "0x78d68",
+      "bytes": 971,
+      "sites": 57,
+      "wmake": true
+    }
+  },
+  "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
+  "sources_sha256": "64b962fd802dd3390ccfa2c2906b6e6751a2c93b8fecf1107d2c57563da9667b",
+  "trial_sha256": "3fdc797632c05486d1837937838c82568d71059c19f2076653159a37f3dc93bf"
 }

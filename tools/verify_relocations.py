@@ -48,7 +48,8 @@ def ordered_pages(order, known, reference):
 def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=None,
                       c_compiler=verify_control.DEFAULT_C_COMPILER,
                       c_runner=verify_control.DEFAULT_C_RUNNER,
-                      dosbox=verify_control.DEFAULT_DOSBOX, engine_units=(), build_objects=None):
+                      dosbox=verify_control.DEFAULT_DOSBOX, engine_units=(), build_objects=None,
+                      audio_objects=None):
     if build_objects and engine_units:
         raise ValueError("Choose only one engine compiler")
     complete = [m for m in link_enginera.MODULES if build_objects and m.name in build_objects]
@@ -67,7 +68,8 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
         "audio": upstream / "AUDIO_WF.LIB",
         "mact": upstream / "mact/MACT386.LIB",
     }
-    link_libraries.verify(image, libraries, manifest, work / "libraries", known, collect=collect)
+    link_libraries.verify(image, libraries, manifest, work / "libraries", known, collect=collect,
+                          audio_objects=audio_objects)
     if nasm:
         verify_control.verify(image, nasm, work / "control", known, collect=collect,
                               c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox,

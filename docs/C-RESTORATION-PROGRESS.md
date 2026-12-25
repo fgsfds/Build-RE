@@ -6,7 +6,19 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 ## Measured coverage
 
 <!-- code-attribution:start -->
-### Complete Build sources with Watcom 11.0
+### Complete Build and Apogee sources
+
+| Category | Bytes | Share |
+| --- | ---: | ---: |
+| Compiler-generated C | 343,730 | 66.884% |
+| Guarded replacements | 32,741 | 6.371% |
+| Verified inline ASM | 14,844 | 2.888% |
+| Assembly source | 8,742 | 1.701% |
+| Unclassified mixed code | 0 | 0.000% |
+| Precompiled code | 113,863 | 22.156% |
+| **Total** | **513,920** | **100%** |
+
+### Watcom 11.0 Build only
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |

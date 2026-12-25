@@ -97,8 +97,9 @@ percentage uses a smaller denominator and excludes the remaining objects.
 
 `python tools/restoration_coverage.py work/ci-build/RDH.EXE --check` checks
 the README, SVG and status tables for the full and bundled profiles.
-It validates the [full source measurement](BUILD110.md#reproduce-the-inline-measurement)
-against the current source files. Use `--write` after a verified build.
+It validates the [Build measurements](BUILD110.md#reproduce-the-inline-measurement)
+and [audio and linker measurements](CONVENTIONAL.md) against the current
+sources. Use `--write` after a verified build.
 This command checks the recorded measurements without compiling sources.
 
 ## Binary dependencies

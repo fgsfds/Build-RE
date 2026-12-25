@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import code_attribution
+import conventional
 import engine11
 import engine110
 import link_enginera as engine
@@ -146,8 +147,10 @@ def context(selector, image):
     return result
 
 
-def plan(reference, limit):
+def plan(reference, limit, *, bundled=False):
     data = code_attribution.report(reference)
+    if not bundled:
+        data = engine110.coverage(data, engine110.read_ledger())
     rows = []
     for row in data["c_spans"]:
         guarded = row["patch_bytes_upper_bound"]
@@ -157,6 +160,8 @@ def plan(reference, limit):
     print("Registered C     guarded   unclassified")
     for _, name, guards, mixed in sorted(rows, reverse=True)[:limit]:
         print(f"{name:28} {guards:6} {mixed:6}")
+    if not bundled:
+        return
     # Do not suggest original hand assembly from A.OBJ as a mechanical C conversion.
     candidates = [p for p in publics("ENGINE") if not overlap(p)]
     print("Unclaimed ENGINE public ranges (check private entries and data before use)")
@@ -165,15 +170,7 @@ def plan(reference, limit):
 
 
 def rekit_image(rekit, path, image):
-    if not rekit:
-        return
-    info = json.loads(subprocess.check_output([sys.executable, str(rekit), "le-summary", str(path)]))
-    expected = (TARGET, len(image.objects), image.page_count, len(image.records),
-                len(image.fixups), len(image.records) - len(image.fixups))
-    if (info["issues"] or (info["sha256"], info["objects"], info["pages"], info["records"],
-                           info["unique_sites"], info["cross_page_sites"]) != expected):
-        raise ValueError("matching-decomp LE report disagrees with RDH")
-    print(f"matching-decomp: {info['records']} LE records, {info['unique_sites']} sites")
+    conventional.check_le(rekit, path, image)
 
 
 def check_runner(path):
@@ -311,14 +308,19 @@ def finish(args):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
-    build_objects = None
-    if args.watcom110:
+    build_objects = audio_objects = None
+    if args.apogee:
+        ledger = engine110.read_ledger()
+        build_objects, audio_objects, audio, trial = conventional.build(
+            args.watcom110, args.apogee, reference, args.dosbox, args.rekit)
+    elif args.watcom110:
         build_objects, ledger = engine110.compile_sources(args.watcom110, args.dosbox)
         print("Compiled ENGINE and CACHE1D with Watcom 11.0", flush=True)
     elif args.watcom11:
         units = engine11.compile_units(args.watcom11, control.INPUTS / "rides-again/enginera")
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
-    blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects)
+    blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects,
+                          audio_objects=audio_objects)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"
@@ -337,6 +339,13 @@ def finish(args):
         print(f'Watcom 11.0 build: {profile["compiler_bytes_lower_bound"]:,} compiler bytes, '
               f'{profile["verified_inline_bytes"]:,} inline bytes, '
               f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
+        if audio_objects:
+            profile = conventional.coverage(profile, audio)
+            data["apogee"] = {k: v for k, v in profile.items() if k != "c_spans"}
+            data["wlink"] = trial
+            print(f'Full source profile: {profile["compiler_bytes_lower_bound"]:,} compiler bytes, '
+                  f'{profile["verified_inline_bytes"]:,} inline bytes, '
+                  f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
     elif units:
         engine11.check_kit(args.watcom11)
         profile = engine11.coverage(units, data)
@@ -368,6 +377,8 @@ def parse_args(argv=None):
         if action in ("doctor", "batch", "validate"):
             cmd.add_argument("--rekit", type=Path, help="Installed matching-decomp scripts/rekit.py")
         if action in ("batch", "validate"):
+            cmd.add_argument("--apogee", type=Path,
+                             help="Compile the Apogee 1.1 drivers and run WMAKE and WLINK")
             engine_compiler = cmd.add_mutually_exclusive_group()
             engine_compiler.add_argument("--watcom110", type=Path,
                                          help="Use this Watcom 11.0 root for complete Build sources")
@@ -379,6 +390,8 @@ def parse_args(argv=None):
             cmd.add_argument("source", type=Path)
         if action == "plan":
             cmd.add_argument("--limit", type=int, default=8)
+            cmd.add_argument("--bundled", action="store_true",
+                             help="Include engine and cache work specific to Watcom 10.5")
         if action == "batch":
             cmd.add_argument("units", nargs="*")
             cmd.add_argument("--finish", action="store_true")
@@ -388,6 +401,8 @@ def parse_args(argv=None):
         args.build = scratch(args.build)
         if args.reference.resolve() == (args.build / "RDH.EXE").resolve():
             parser.error("Reference and output must be separate")
+    if getattr(args, "apogee", None) and not args.watcom110:
+        parser.error("--apogee requires --watcom110 for the WMAKE and WLINK tools")
     if args.command == "batch":
         if (args.watcom110 or args.watcom11) and not args.finish:
             parser.error("Selecting an engine compiler requires batch --finish or validate")
@@ -405,7 +420,7 @@ def main():
     if args.command == "context":
         print(json.dumps(context(args.unit, Image(args.reference.read_bytes())), indent=2))
     elif args.command == "plan":
-        plan(args.reference, args.limit)
+        plan(args.reference, args.limit, bundled=args.bundled)
     elif args.command == "doctor":
         doctor(args)
     elif args.command == "probe":

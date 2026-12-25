@@ -26,8 +26,9 @@
 - Spend roughly 80% of effort on source recovery and 20% on compiler and
   [conventional build work](docs/RESTORATION-WORKFLOW.md#historical-linking).
   [ENGINE and CACHE1D](docs/BUILD110.md) compile in full under Watcom
-  11.0. Use `--watcom110` with that kit for full checkpoints. Prioritize
-  guarded Deer code. Treat the bundled and 11.0c variants separately.
+  11.0. For the [full source checkpoint](docs/CONVENTIONAL.md) include
+  `--watcom110` and `--apogee`. Prioritize guarded Deer code. Treat
+  the bundled and 11.0c variants separately.
   Keep the bundled build self-contained.
   Keep symbolic OMF fixups and the exact build as default. Independent WLINK
   trials must not read the reference or the placement inventories.
@@ -45,6 +46,11 @@ Keep reproducible commands in the workflow, durable unresolved evidence in
 or remove stale advice when a blocker is resolved.
 
 ## Source code references
+
+At each batch check the latest [Fate-RE](https://github.com/fgsfds/Fate-RE)
+changes for reusable sources, ABI findings and compiler contexts. Use the
+available local checkout read-only. Preserve provenance and independently
+verify each candidate against Deer.
 
 Consult the [pinned Rides Again and Build sources](docs/EXACT-BUILD.md#input-provenance)
 for algorithms, types and compiler idioms. Check each proposed match against

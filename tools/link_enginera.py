@@ -196,8 +196,8 @@ def link(directory, module, symbols, *, nasm=None, engine_units=(), source_objec
     return code, expected, len(fixups), data
 
 
-def apply_fixups(code, fixups, publics, object_number, base, symbols):
-    object_base = OBJECTS[object_number - 1].base
+def apply_fixups(code, fixups, publics, object_number, base, symbols, *, objects=OBJECTS):
+    object_base = objects[object_number - 1].base
     for offset, symbol in publics:
         if symbol in symbols and symbols[symbol] != [object_number, base + offset - object_base]:
             raise ValueError(f"Unexpected binding for {symbol} at {base:#x}")

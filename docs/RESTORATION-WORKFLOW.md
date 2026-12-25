@@ -30,9 +30,8 @@ The doctor checks the pins and compares the original's fixup summary with
 matching-decomp when supplied. [The rasterizer](EXACT-BUILD.md#build-rasterizer) is covered by NASM and
 existing C overlays. Preserve this original hand assembly.
 [ENGINE and CACHE1D](BUILD110.md) are complete in the 11.0 build.
-Prioritize Deer-specific guards. The planner's remaining Build intervals
-refer to the bundled compiler. It separates registered routines
-that still use guards or inline code from unclaimed Build public ranges.
+The planner lists remaining Deer guards by default. Use `plan --bundled`
+to see the fallback compiler's unresolved Build intervals and public ranges.
 A public can include a private routine, a switch table or alignment. Treat
 its size as a search boundary. Inspect the original, the
 [pinned source](EXACT-BUILD.md#input-provenance), relevant callers and
@@ -102,16 +101,21 @@ inputs, objects, executables and logs private. After an authorized push,
 [watch the exact commit](RESTORATION-AGENTS.md#ci-observation) while doing
 independent work. Resolve failures before the next push.
 
-## Optional engine source build
+## Source profiles
 
-Prefer the [complete Build profile](BUILD110.md) for restoration. Add
-`--watcom110 C:/Watcom110` to a full batch, substituting the local path.
-Routine builds reuse the pinned inline measurements. Run the independent
-marker audit only when changing those sources or checking the measurements.
-The [11.0c profile](ENGINE11.md) uses `--watcom11` for partial coverage.
-Keep these results and the bundled compiler measurements distinct.
-Work on standalone ENGINE or CACHE1D replacements only when improving
-the fallback build itself.
+With both historical kits add `--watcom110 C:/Watcom110 --apogee C:/ApogeeTools`
+to `batch --finish`. See the [WMAKE and WLINK build](CONVENTIONAL.md)
+for kit contents and the separate inline audit. The
+[Build-only profile](BUILD110.md) uses `--watcom110` alone. Use the
+[11.0c profile](ENGINE11.md) for partial replacements. The checkout
+alone still reproduces the executable through the bundled profile.
+Run the diagnostic marker builds after changes to their inputs.
+
+When selecting the next units, compare new Fate commits with the previous
+checkpoint in the sibling checkout. Check member identity first. For
+different modules, compare types, control flow and compiler idioms.
+Use Deer's calling conventions, semantics, addresses and bindings.
+Record any adopted source revision and carry forward the license.
 
 ## Historical linking
 

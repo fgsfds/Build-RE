@@ -3,14 +3,13 @@ from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import re
-import subprocess
 from tempfile import TemporaryDirectory
 
 import link_enginera as link
 from rdh import ROOT
+import staging
 import verify_control as control
 
 
@@ -48,36 +47,13 @@ def kit_files(root):
 
 
 def run(work, dosbox, names):
-    """One synchronous, windowless Staging process. Only the scratch tree is mounted."""
-    commands = ["@echo off", "set WATCOM=C:\\", "set INCLUDE=C:\\H", "set PATH=C:\\BINW;Z:\\"]
-    marker = work / "RESULT.TXT"
-    marker.unlink(missing_ok=True)
     for name in names:
         if not re.fullmatch("[A-Z0-9]{1,8}", name) or (work / f"{name}.OBJ").exists():
             raise ValueError("Invalid or stale Build compiler output")
-        commands += [f"echo {name} > ACTIVE.TXT",
-                     f"wcc386 {name}.C {FLAGS} /fo={name}.obj > {name}.log",
-                     "if errorlevel 1 goto failed"]
-    commands += ["echo PASS > RESULT.TXT", "goto done", ":failed", "echo FAIL > RESULT.TXT",
-                 ":done"]
-    (work / "COMPILE.BAT").write_text("\r\n".join(commands) + "\r\n", encoding="ascii", newline="")
-    conf = work / "build.conf"
-    conf.write_text("\n".join(("[sdl]", "fullscreen=false", "output=surface", "[dosbox]",
-                               "memsize=48", "[cpu]", "core=dynamic", "cycles=max",
-                               "[mixer]", "nosound=true", "[midi]", "mididevice=none",
-                               "[autoexec]", f'mount c "{work}"', "c:", "call compile.bat",
-                               "exit", "")), encoding="ascii")
-    environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-    with control.compiler_slot():
-        result = subprocess.run([str(dosbox.resolve(strict=True)), "-conf", str(conf), "-noconsole"],
-                                cwd=work, env=environment, capture_output=True, timeout=240,
-                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    if result.returncode or not marker.is_file() or marker.read_text().strip() != "PASS":
-        active = work / "ACTIVE.TXT"
-        unit = active.read_text().strip() if active.exists() else ""
-        log = work / f"{unit}.LOG" if unit in names else None
-        detail = log.read_text(errors="replace") if log and log.is_file() else ""
-        raise ValueError(f"Watcom 11.0 failed in {unit}: {detail[-900:]}")
+    jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\", "set INCLUDE=C:\\H",
+                                        "set PATH=C:\\BINW;Z:\\")]
+    jobs += [(n, f"wcc386 {n}.C {FLAGS} /fo={n}.obj") for n in names]
+    staging.run(work, dosbox, jobs)
     return {name: (work / f"{name}.OBJ").read_bytes() for name in names}
 
 
@@ -110,16 +86,20 @@ def calibration(bodies):
     return "\n".join(definitions + calls + ["}", ""])
 
 
-def widths(blob, bodies):
+def helper_bytes(blob, bodies):
     code, _, publics, _ = link.read_section(blob, 1)
     start, = [pos for pos, label in publics if label == "check_helper_sizes_"]
     parts = bytes(code[start:]).split(GAP)
     if len(parts) != len(bodies) + 2 or not all(parts[1:-1]):
         raise ValueError("Isolated inline calibration differs")
-    return dict(zip(bodies, map(len, parts[1:-1]), strict=True))
+    return dict(zip(bodies, parts[1:-1], strict=True))
 
 
-def mark(text, sizes, mask):
+def widths(blob, bodies):
+    return {k: len(v) for k, v in helper_bytes(blob, bodies).items()}
+
+
+def mark(text, sizes, mask, *, inline=INLINE):
     ids = {name: i for i, name in enumerate(sizes, 1)}
 
     def substitute(match):
@@ -127,7 +107,7 @@ def mark(text, sizes, mask):
         value = ids[name] ^ mask
         return match[1] + "    " + f"0x{value:02x} " * sizes[name] + "\\\n"
 
-    return INLINE.sub(substitute, text)
+    return inline.sub(substitute, text)
 
 
 def measure(normal, first, second, sizes):

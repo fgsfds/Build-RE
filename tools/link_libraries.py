@@ -3,9 +3,10 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import struct
 
+import audio_layout
 from link_enginera import MODULES, apply_fixups, read_section, verify_span
 from rdh import Image, OBJECTS, ROOT
 
@@ -34,14 +35,21 @@ def members(archive):
         cursor = (cursor + page - 1) // page * page
 
 
-def verify(image, libraries, manifest, output, generated_fixups=None, *, collect=None):
+def verify(image, libraries, manifest, output, generated_fixups=None, *, collect=None,
+           audio_objects=None):
+    pending = {} if audio_objects is None else dict(audio_objects)
+    if audio_objects is not None and set(pending) != set(audio_layout.AUDIO):
+        raise ValueError("Expected the complete Apogee driver and mixer set")
     spans = [(m.base, m.base + m.size, m.name) for m in MODULES]
     data_base = OBJECTS[2].base
     spans.extend((data_base + offset, data_base + offset + size, m.name)
                  for m in MODULES for _, offset, size in m.data_sections)
-    def link_data(row, blob):
+
+    def link_data(row, blob, source=None):
         section = row["section"]
-        payload, fixes, publics, sections = read_section(blob, section)
+        payload, fixes, publics, sections = (
+            audio_layout.data_section(blob, section, source) if source else read_section(blob, section)
+        )
         if sections[section]["cls"] != "DATA" or len(payload) != row["size"]:
             raise ValueError(f"Unexpected initialized DATA section: {row['member']}")
         address = data_base + int(row["offset"], 16)
@@ -76,6 +84,12 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
+            source = None
+            if library == "audio" and audio_objects is not None:
+                stem = PureWindowsPath(name).stem.upper()
+                if stem in audio_layout.AUDIO:
+                    source = stem
+                    blob = audio_layout.qualify(stem, blob, pending.pop(stem))
             payload, fixes, publics, sections = read_section(blob, row["section"])
             if len(payload) != row["size"]:
                 raise ValueError(f"Unexpected CODE size: {name}")
@@ -89,13 +103,15 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             emit(name, base, payload, expected)
             counts.update(sections=1, code_bytes=len(payload), le_fixups=len(expected))
             for data_row in row.get("data", []):
-                link_data(dict(data_row, member=name), blob)
+                link_data(dict(data_row, member=name), blob, source)
         for row in entry.get("data", []):
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
             link_data(row, blob)
         report[library] = dict(counts)
+    if pending:
+        raise ValueError(f"Unused audio objects: {sorted(pending)}")
     spans.sort()
     for previous, following in zip(spans, spans[1:]):
         if previous[1] > following[0]:
