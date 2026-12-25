@@ -56,6 +56,12 @@ also accepts `--compare $original` for a full byte comparison.
   [BSD license](../tools/inputs/nasm/LICENSE).
 
 
+## Optional compiler
+
+The [Watcom 11.0c source build](ENGINE11.md) uses a separate, local
+compiler for additional matching ENGINE routines. The standard checkout
+and CI continue to use the bundled tools.
+
 ## Local DOSBox Staging runner
 
 For restoration work using a local DOSBox Staging installation, stage its

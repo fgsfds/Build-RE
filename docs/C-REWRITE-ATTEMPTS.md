@@ -305,10 +305,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   OMF entry bytes; the reference OMF public offset does not map directly here.
   The candidate is 228/232 bytes and later relocation sites differ. Tune
   register allocation before retrying; same probe directory.
-- **clear2dscreen**: the upstream body and inline fill produce the exact
-  98-byte size, but 69 bytes and the final LE site differ. Shared-fill,
-  inverted-branch and Watcom optimization variants did not improve it. Keep
-  the original; probe: work/engine-drawalls-probe/.
+- **VGA modes** and **clear2dscreen** match as one 470-byte unit in the
+  [11.0c profile](ENGINE11.md). The bundled compiler emits a different
+  branch order, even when the clear body is exactly 98 bytes.
 - **setvisualpage**: pinned VES2.H source compiles to 1,918/1,977 bytes, but
   only 494 target bytes align; 75% would need guards. Ghidra raw-span import
   used the recorded base and 61 LE relocations. Probe: work/engine-setvisualpage-probe/.
@@ -379,14 +378,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   path at 0x336a1 jumps back to its epilogue. Compare the entire 137-byte
   context through 0x336a7. Watcom 10.5 with the loop condition at the top
   matched all LE sites but placed success before the shared return.
-  Watcom 11.0c /5r /s /orb reproduced the 137 bytes in ENGINE.C, with a
-  different loadvoxel public. Preserve the real public and both callers.
-- **clear2dscreen**: pinned ENGINE.C compiles to the 98-byte span with 69 byte
-  differences; single-count and reordered forms are worse. Retry qsetmode and
-  pageoffset register lifetimes: `work/engine-clear2dscreen-probe/`.
-- **Stereo handler install**: pinned ENGINE.C with manually declared far-pointer
-  helpers compiles to 284 bytes, but 265 bytes differ; register and far-pointer
-  ABI still needs the matching Watcom i86.h declarations. `work/engine-install-probe/`.
+  The [11.0c profile](ENGINE11.md) preserves the registered one-byte
+  loadvoxel_ overlay within the exact palette pair.
+- **Stereo handler install** reproduces all 284 bytes in the 11.0c profile
+  with the far-pointer register view in src/enginera/stereo_install.c.
+  The second interrupt handler shares code with the first. Compiling
+  both under 11.0c produces 354 bytes for the 271-byte combined range.
 - **Table/palette loaders**: tables B guards 103; palette /ox guards 337.
   Speed/frame tables shift radarang targets by two bytes. Ordinary quotient/
   remainder decomposition models scaled division; bounded dist 0..2550 and

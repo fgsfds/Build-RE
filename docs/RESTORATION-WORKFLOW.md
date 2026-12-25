@@ -100,6 +100,15 @@ inputs, objects, executables and logs private. After an authorized push,
 [watch the exact commit](RESTORATION-AGENTS.md#ci-observation) while doing
 independent work. Resolve failures before the next push.
 
+## Optional engine source build
+
+Use the [Watcom 11.0c profile](ENGINE11.md) for exact branches and register
+allocation specific to the Build engine. Pass the installed compiler root
+with --watcom11 on a full batch. The same checks apply to both builds.
+Keep the additional measurements separate from the bundled build.
+The planner lists ranges outside the default C registry. Check the
+[profile units](../tools/engine11.py) before choosing a new range.
+
 ## Historical linking
 
 Keep the exact Python linker as default. Spend about one fifth of restoration

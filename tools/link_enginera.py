@@ -111,9 +111,40 @@ def read_section(blob, section):
     return code, fixups, [(offset, symbol) for seg, offset, symbol in publics if seg == section], sections
 
 
-def link(directory, module, symbols, *, nasm=None):
+def compose_sources(code, fixups, units):
+    """Collect disjoint compiler OMF bodies and their own symbolic fixups."""
+    cursor = 0
+    output = bytearray()
+    refs = list(fixups)
+    for unit in units:
+        if not cursor <= unit.start < unit.stop <= len(code):
+            raise ValueError(f"Invalid compiler interval in {unit.stem}")
+        if any(off < unit.start < off + 4 or off < unit.stop < off + 4
+               for off, *_ in refs):
+            raise ValueError(f"Split relocation in {unit.stem}")
+        if any(not 0 <= off <= len(unit.code) - 4 for off, *_ in unit.fixups):
+            raise ValueError(f"Out-of-bounds compiler reference in {unit.stem}")
+        refs = [f for f in refs if not unit.start <= f[0] < unit.stop]
+        refs.extend((unit.start + off, relative, symbol, addend)
+                    for off, relative, symbol, addend in unit.fixups)
+        output.extend(code[cursor:unit.start])
+        output.extend(unit.code)
+        cursor = unit.stop
+    output.extend(code[cursor:])
+    return output, sorted(refs, key=lambda f: f[0])
+
+
+def link(directory, module, symbols, *, nasm=None, engine_units=()):
     code, fixups, publics, sections = read_module(directory, module, nasm=nasm)
-    expected = apply_fixups(code, fixups, publics, module.object_number, module.base, symbols)
+    if module.name == "ENGINE" and engine_units:
+        original = code
+        code, compiled = compose_sources(original, fixups, engine_units)
+        baseline = apply_fixups(original, fixups, publics, module.object_number, module.base, symbols)
+        expected = apply_fixups(code, compiled, publics, module.object_number, module.base, symbols)
+        if code != original or baseline != expected or len(compiled) != len(fixups):
+            raise ValueError("Source-built ENGINE bytes or LE relocations differ")
+    else:
+        expected = apply_fixups(code, fixups, publics, module.object_number, module.base, symbols)
     data = []
     for section, offset, size in module.data_sections:
         payload = sections[section]["data"]
@@ -196,13 +227,14 @@ def split_registered_code(module, code, fixups, replacements):
 
 
 def verify(image, directory, bindings, output, generated_fixups=None, *, collect=None,
-           replacements=(), nasm=None):
+           replacements=(), nasm=None, engine_units=()):
     if collect is not None and nasm is None:
         raise ValueError("Collecting rasterizer bytes requires NASM")
     output.mkdir(parents=True, exist_ok=True)
     reports = []
     for module in MODULES:
-        code, expected, count, data = link(directory, module, bindings[module.name], nasm=nasm)
+        code, expected, count, data = link(directory, module, bindings[module.name],
+                                           nasm=nasm, engine_units=engine_units)
         verify_span(image, module.name, module.base, code, expected)
         pieces, retained = split_registered_code(module, code, expected, replacements)
         if collect is not None:

@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import code_attribution
+import engine11
 import link_enginera as engine
 from rdh import Image, ROOT, TARGET
 from restoration_coverage import update
@@ -308,7 +309,12 @@ def finish(args):
     print("Checking tooling and rebuilding all units from pinned inputs", flush=True)
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
-    blob = build_verified(args.dosbox)
+    units = ()
+    if args.watcom11:
+        original = control.INPUTS / "rides-again/enginera/ENGINE.OBJ"
+        units = engine11.compile_units(args.watcom11, original.read_bytes())
+        print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
+    blob = build_verified(args.dosbox, engine_units=units)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"
@@ -321,12 +327,19 @@ def finish(args):
         raise ValueError("Build inputs changed during acceptance")
     update(data, write=True)
     coverage = args.build / "coverage.json"
+    if units:
+        engine11.check_kit(args.watcom11)
+        profile = engine11.coverage(units, data)
+        data["watcom11"] = profile
+        print(f'Watcom 11.0c build: {profile["extra_source_bytes"]:,} additional source bytes, '
+              f'{profile["compiler_bytes_lower_bound"]:,} total compiler bytes, '
+              f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
     save(coverage, data)
     save(receipt, {"inputs": snapshot, "runner": runner, "target": TARGET,
                    "records": len(image.records), "sites": len(image.fixups),
                    "coverage": digest(coverage), "smoke": "skipped"})
     print(f"PASS: {len(blob)} bytes, {len(image.records)} LE records, SHA-256 {TARGET}")
-    print(f"Native C lower bound {data['compiler_bytes_lower_bound']:,} bytes, "
+    print(f"Bundled build C lower bound {data['compiler_bytes_lower_bound']:,} bytes, "
           f"assembly upper bound {data['whole_assembly_percent_upper_bound']:.3f}%. "
           "Gameplay smoke skipped.")
 
@@ -343,6 +356,9 @@ def parse_args(argv=None):
                              required=action == "probe")
         if action in ("doctor", "batch", "validate"):
             cmd.add_argument("--rekit", type=Path, help="Installed matching-decomp scripts/rekit.py")
+        if action in ("batch", "validate"):
+            cmd.add_argument("--watcom11", type=Path,
+                             help="Also build matching ENGINE sources with this Watcom 11.0c root")
         if action in ("context", "probe"):
             cmd.add_argument("unit")
         if action == "probe":
@@ -359,6 +375,8 @@ def parse_args(argv=None):
         if args.reference.resolve() == (args.build / "RDH.EXE").resolve():
             parser.error("Reference and output must be separate")
     if args.command == "batch":
+        if args.watcom11 and not args.finish:
+            parser.error("--watcom11 requires batch --finish or validate")
         if args.finish and (args.units or args.reuse_checks):
             parser.error("--finish is a full rebuild. Omit units and --reuse-checks")
         if not args.finish and (not args.units or args.rekit):

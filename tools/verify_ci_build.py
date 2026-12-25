@@ -24,13 +24,13 @@ def verify_inputs():
             raise ValueError(f"SHA-256 mismatch: {relative}")
 
 
-def build_verified(dosbox=None):
+def build_verified(dosbox=None, *, engine_units=()):
     """Rebuild all sources against the pinned inputs without any development cache."""
     verify_inputs()
     upstream = INPUTS / "rides-again"
     result = build((upstream / "dos-stub.bin").read_bytes(), upstream,
                    INPUTS / "watcom" / "LIB386", INPUTS / "nasm" / "nasm.exe",
-                   dosbox=dosbox)
+                   dosbox=dosbox, engine_units=engine_units)
     return result
 
 

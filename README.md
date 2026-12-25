@@ -68,6 +68,10 @@ CACHE1D still supplies initialized data. The original Redneck Rampage
 </details>
 <!-- code-attribution:end -->
 
+The optional [Watcom 11.0c build](docs/ENGINE11.md) replaces another
+8,220 bytes of ENGINE.OBJ from source. This adds 7,186 compiler-generated
+bytes and 1,034 inline assembly bytes to the bundled build shown above.
+
 ## Project goals
 
 Recover readable C while preserving original hand-written assembly. Replace
