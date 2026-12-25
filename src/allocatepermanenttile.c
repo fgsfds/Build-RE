@@ -1,6 +1,10 @@
-/* Adapted from Ken Silverman's ENGINE.C (1993-1997), as distributed in
- * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
- * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
+// Adapted from enginera/ENGINE.C in NBlood/Redneck-Rampage-RE
+// revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
+
 #define MAXTILES 9216
 #define SEEK_CUR 1
 #define tile_size(a,i) ((*(long *)((char *)&a[i]-2))>>16)
@@ -44,9 +48,15 @@ long allocatepermanenttile(short tilenume, long xsiz, long ysiz)
 	tilesizy[tilenume] = ysiz;
 	picanm[tilenume] = 0;
 
+#if __WATCOMC__ >= 1100
+	j = 15; while ((j > 1) && (pow2long[j] > xsiz)) j--;
+	picsiz[tilenume] = (char)j;
+	j = 15; while ((j > 1) && (pow2long[j] > ysiz)) j--;
+#else
 	j = 15; while (pow2long[j] > xsiz) { --j; if(j<=1) break; }
 	picsiz[tilenume] = ((char)j);
 	j = 15; while (pow2long[j] > ysiz) { --j; if(j<=1) break; }
+#endif
 	picsiz[tilenume] += ((char)(j<<4));
 
 	return(waloff[tilenume]);

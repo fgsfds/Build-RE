@@ -1,6 +1,10 @@
-/* Adapted from Ken Silverman's Build sources (1993-1997), as distributed in
- * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
- * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
+// Adapted from enginera/CACHE1D.C in NBlood/Redneck-Rampage-RE
+// revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
+
 extern unsigned char filegrp[];
 extern long filehan[],filepos[],groupfil[],groupfilpos[],gnumfiles[];
 extern long *gfileoffs[];
@@ -20,11 +24,19 @@ long kread(long handle, void *buffer, long leng);
 #pragma aux kread modify exact [eax ebx edx]
 long kread(long handle, void *buffer, long leng)
 {
+#if __WATCOMC__ >= 1100
+	long i, j, filenum, groupnum;
+#else
 	long groupnum, filenum, j, i;
+#endif
 
 	filenum = filehan[handle];
 	groupnum = filegrp[handle];
+#if __WATCOMC__ >= 1100
+	if (groupnum == 255) return read(filenum,buffer,leng);
+#else
 	if (groupnum == 255) goto native_file;
+#endif
 
 	if (groupfil[groupnum] != -1)
 	{
@@ -42,5 +54,7 @@ long kread(long handle, void *buffer, long leng)
 	}
 
 	return(0);
+#if __WATCOMC__ < 1100
 native_file: return read(filenum,buffer,leng);
+#endif
 }

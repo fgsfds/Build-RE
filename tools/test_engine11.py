@@ -19,7 +19,9 @@ class Engine11Tests(unittest.TestCase):
         cls.baseline = link.read_module(ROOT / "tools/inputs/rides-again/enginera", engine.ENGINE)
 
     def test_source_list_and_original_ownership(self):
-        self.assertEqual(set(engine.UNITS), {p.stem for p in engine.SOURCES.glob("*.c")})
+        self.assertEqual(set(engine.UNITS) | set(engine.ALTERNATES),
+                         {p.stem for p in engine.SOURCES.glob("*.c")})
+        self.assertTrue(set(engine.ALTERNATES) <= engine.REGISTERED_NAMES)
         code, refs, entries, _ = self.baseline
         spans = set()
         overlaps = []
@@ -93,7 +95,7 @@ class Engine11Tests(unittest.TestCase):
             (folder / "wcc386.exe").write_bytes(b"wrong compiler")
             with patch.object(engine.subprocess, "run") as command:
                 with self.assertRaisesRegex(ValueError, "Unexpected Watcom"):
-                    engine.compile_units(folder.parent, b"")
+                    engine.compile_units(folder.parent, folder)
                 command.assert_not_called()
 
     def test_registered_public_bounds_and_markers(self):
@@ -105,7 +107,7 @@ class Engine11Tests(unittest.TestCase):
                 self.assertNotIn(stem, selected)
                 selected.add(stem)
                 start, stop, labels = engine.bounds(stem, publics, len(code))
-                self.assertEqual(labels, [(0, stem + "_")])
+                self.assertEqual(labels, [(0, engine.PUBLICS.get(stem, stem + "_"))])
                 self.assertIn((stem, module.base + start, stop - start),
                               [row[:3] for row in engine.CODE])
                 self.assertFalse(any(o < start < o + 4 or o < stop < o + 4 for o, *_ in refs))
@@ -145,6 +147,12 @@ class Engine11Tests(unittest.TestCase):
             self.assertEqual(result["extra_source_bytes"], 4)
             self.assertEqual(result["patch_bytes_upper_bound"], 0)
             self.assertEqual(result["whole_assembly_percent_upper_bound"], 30)
+            with patch.object(engine, "ALTERNATES", {"registered": 3}):
+                result = engine.coverage([replace(old, inline=3), new], before)
+                self.assertEqual(result["compiler_bytes_lower_bound"], 6)
+                self.assertEqual(result["verified_inline_bytes"], 4)
+                self.assertEqual(result["extra_source_bytes"], 4)
+                self.assertEqual(result["registered"][0]["compiler_gain"], 2)
             for units in ([old], [new, old, old], [new, replace(old, inline=3)],
                           [new, replace(old, linked=None)]):
                 with self.assertRaises(ValueError):

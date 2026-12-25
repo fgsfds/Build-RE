@@ -3,7 +3,7 @@
 The [bundled build](EXACT-BUILD.md) and GitHub Actions use Watcom 10.5.
 With a local 11.0c installation the same linker can take seven more units
 from [engine source](../src/enginera). The same compiler directly builds
-22 registered [C routines](../src) that need guarded substitutions under
+35 registered [C routines](../src) that need guarded substitutions under
 10.5. ENGINE.OBJ and CACHE1D.OBJ still supply the remaining code and
 initialized data and serve as comparison inputs.
 
@@ -54,17 +54,23 @@ They include only bytes that would otherwise come from the pinned engine.
 ## Previously guarded routines
 
 These [registered routines](../tools/engine11.py) already have C sources.
-The 11.0c build links their entire compiler outputs without substitutions.
-Each compiler gain below is limited to bytes that needed guards under 10.5.
-The existing 323 inline bytes count once.
+The 11.0c build links their full outputs without substitutions. Seven
+use separate implementations in [src/enginera](../src/enginera) to keep
+the original cache loops, lookup tables and inline primitives readable.
+The rest share sources with the bundled build.
 
-| Module | Routines | Bytes | Compiler | Inline ASM | OMF fixups | Guards removed |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ENGINE | 18 | 4,383 | 4,060 | 323 | 171 | 2,990 |
-| CACHE1D | 4 | 744 | 744 | 0 | 57 | 268 |
-| **Total** | **22** | **5,127** | **4,804** | **323** | **228** | **3,258** |
+| Module | Routines | Bytes | Compiler | Inline ASM | OMF fixups | Guards removed | Compiler gain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ENGINE | 25 | 7,080 | 6,540 | 540 | 406 | 4,515 | 4,359 |
+| CACHE1D | 10 | 3,008 | 2,939 | 69 | 165 | 1,779 | 1,773 |
+| **Total** | **35** | **10,088** | **9,479** | **609** | **571** | **6,294** | **6,132** |
 
-Both tables together add 10,444 compiler bytes, or 2.032 percentage
+Of the 609 inline bytes, the bundled build already counts 447. The
+additional 162 bytes include two copies of the 61-byte buffer transfer
+in `setviewtotile`, 34 bytes of fixed-point math in the lookup table
+loaders and six bytes of string operations in the compression routines.
+
+Both tables together add 13,318 compiler bytes, or 2.591 percentage
 points on the 513,920-byte denominator. The local report records per-unit
 counts under `watcom11.units` and `watcom11.registered`. The default chart
 remains reproducible on a checkout with only the bundled tools.
@@ -73,8 +79,8 @@ remains reproducible on a checkout with only the bundled tools.
 
 - The original object determines the expected public order, bounds and
   symbolic OMF references. Compare instructions, operand widths, frame,
-  target and addend before linking. Named error strings bind to unique
-  CONST entries at ENGINE offsets 0 and 340 and CACHE1D offset 315.
+  target and addend before linking. Named messages and filenames must
+  bind to unique CONST entries at their original module offsets.
   Resolve local names for C library functions and the previous wall field
   independently through the registered symbol bindings.
 - The palette pair spans 732 bytes. Its shared return at `0x336a0` also

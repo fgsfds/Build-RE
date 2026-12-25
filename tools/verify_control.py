@@ -17246,7 +17246,7 @@ C_COMPILE_OPTIONS = {
 
     'clearview': (),
     'clearallviews': (),
-    'plotpixel': (),
+    'plotpixel': ('/5r',),
     'getpixel': (),
 
     'makepalookup': (),
@@ -17404,7 +17404,7 @@ C_COMPILE_OPTIONS = {
 
     'mc_allocate': ('/of+', '/os', '/zp1'),
     'mc_free': ('/of+', '/os', '/zp1'),
-    'mc_checked_format': ('/of+', '/zp1', '/5r', '/otexan'),
+    'mc_checked_format': ('/of+', '/zp1', '/5r', '/oxs'),
     'mc_set_heap_mode': ('/of+', '/os', '/zp1'),
     'mc_set_heap_handler': ('/of+', '/os', '/zp1'),
     'mc_basename': ('/of+', '/os', '/zp1'),
@@ -18080,9 +18080,9 @@ C_COMPILE_OPTIONS = {
     "is_special": ("/of+", "/ot"),
     "get_inc_angle": ("/of+",),
     "code_88da6": ("/of+",),
-    "code_75f93": ("/of+",),
+    "code_75f93": ("/of+", "/os"),
     "code_5d849": ("/of+",),
-    "code_5d8a9": ("/of+",),
+    "code_5d8a9": ("/of+", "/os"),
     "code_5d8cc": ("/of+",),
     "code_61ee1": ("/of+",),
     "code_61f39": ("/os",),
@@ -18092,9 +18092,9 @@ C_COMPILE_OPTIONS = {
     "code_7349e": ("/of+", "/os"),
     "code_73490": ("/os",),
     "code_5abc7": ("/of+",),
-    "code_75ff0": ("/of+",),
+    "code_75ff0": ("/of+", "/os"),
     "code_76020": ("/of+",),
-    "code_5ab32": ("/of+",),
+    "code_5ab32": ("/of+", "/os"),
     "analog_lookup": ("/os",),
     "code_64231": ("/of+",),
     "code_88a03": ("/of+", "/os"),
@@ -18107,7 +18107,7 @@ C_COMPILE_OPTIONS = {
     "code_61915": ("/of+", "/os"),
     "code_8b313": ("/of+",),
     "code_88e92": ("/of+",),
-    "code_8b2ec": ("/of+",),
+    "code_8b2ec": ("/of+", "/os"),
     "code_5e403": ("/of+", "/os"),
     "code_5bf59": ("/of+", "/os"),
     "code_5e9ab": ("/of+", "/os"),
@@ -19004,13 +19004,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("736c"), {}, {}, {}),
         (bytes.fromhex("0f859100000031d2eb5389d0e8000000008b0d000000008b3d0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa423b15000000007ca5a100000000e800000000a1000000008b0d000000000fafc88b3d00000000c1f90231c0eb0bb9007d00008b3d00000000f3abe8000000000fa95f5a595bc3"),
          bytes.fromhex("0f857f00000031d23b15000000000f8d8d00000089d0e8000000008b0d000000008b3d0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa42eb9f77248b0d000000000faf0d000000008b3d0000000031c0c1f902f3abe8000000005f5a595bc380fa0675f1b9007d00008b3d00000000ebe2a100000000e800000000ebbe"), {13: 23, 19: 29, 25: 35, 95: 10, 102: 162, 107: 167, 112: 109, 118: 116, 127: 122, 145: 155, 152: 134}, {}, {}),
-    ),
-    # plotpixel: complete-instruction register allocation and branch layout.
-    'plotpixel': (
-        (bytes.fromhex("89d789d031d288da89d089fa8b1c9500000000"),
-         bytes.fromhex("89d031d288da8b1c8500000000"), {15: 9}, {}, {}),
-        (bytes.fromhex("01d901cf88075f59c3"),
-         bytes.fromhex("01d989d001cf88075f59c3"), {}, {}, {}),
     ),
     # getpixel: complete-instruction register allocation and branch layout.
     'getpixel': (
@@ -20160,17 +20153,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("7404b01ceb02b00f0fb6c08945e850e800000000e80000000084c0"), {22: 16, 27: 21}, {}, {}),
         (bytes.fromhex("8d65ec5f5e5a595b5dc3"),
          bytes.fromhex("e970ffffff"), {}, {}, {}),
-    ),
-    # mc_checked_format: complete-instruction allocation, scheduling and stack layout.
-    'mc_checked_format': (
-        (bytes.fromhex("83ec0889c689d7895df0"),
-         bytes.fromhex("505089c689d7895df0"), {}, {}, {}),
-        (bytes.fromhex("8b1500000000526a01"),
-         bytes.fromhex("ff35000000006a01"), {2: 2}, {}, {}),
-        (bytes.fromhex("8b1d00000000536a00"),
-         bytes.fromhex("ff35000000006a00"), {2: 2}, {}, {}),
-        (bytes.fromhex("8b4df051a10000000050"),
-         bytes.fromhex("ff75f0ff3500000000"), {5: 5}, {}, {}),
     ),
     # mc_set_heap_mode: complete-instruction allocation, scheduling and stack layout.
     'mc_set_heap_mode': (
@@ -23103,9 +23085,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("7507"), bytes.fromhex("0f94c00fb6c085c07407")),
         (bytes.fromhex("31c0"), bytes.fromhex("6a00")),
     ),
-    "code_5d8a9": (
-        (bytes.fromhex("8b5510528b5d0c53"), bytes.fromhex("ff7510ff750c")),
-    ),
     "code_5d8cc": (
         (bytes.fromhex("535657"), bytes.fromhex("5351525657")),
         (bytes.fromhex("8b7d08"), b""),
@@ -23162,20 +23141,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("c6050000000000"), ((4, 2),)),
         (bytes.fromhex("744e"), bytes.fromhex("744d")),
     ),
-    "code_75f93": (
-        (bytes.fromhex("31c9894dec31c966894df0"),
-         bytes.fromhex("66c745f00000c745ec00000000")),
-        (bytes.fromhex("668cd8"), bytes.fromhex("8cd8")),
-        (bytes.fromhex("85d2"), bytes.fromhex("8d58fc85d2")),
-        (bytes.fromhex("8b75ec8d53fc39f2"), bytes.fromhex("3b5dec")),
-        (bytes.fromhex("eb3f"), bytes.fromhex("eb3e")),
-        (bytes.fromhex("eb29"), bytes.fromhex("eb23")),
-        (bytes.fromhex("751b"), bytes.fromhex("7515")),
-        (bytes.fromhex("75e7"), bytes.fromhex("75ed")),
-        (bytes.fromhex("75e1"), bytes.fromhex("75e7")),
-        (bytes.fromhex("74db"), bytes.fromhex("74e1")),
-        (bytes.fromhex("ebd2"), bytes.fromhex("ebd8")),
-    ),
     "code_5abc7": ((
         bytes.fromhex("8b542404"),
         bytes.fromhex("5589e5"),
@@ -23196,13 +23161,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("240125ff00000040c3"),
         bytes.fromhex("010f95c00fb6c040c3"),
     )),
-    "code_5ab32": ((
-        bytes.fromhex("8b550c52"),
-        bytes.fromhex("ff750c"),
-    ), (
-        bytes.fromhex("8b5d0853"),
-        bytes.fromhex("ff7508"),
-    )),
     "code_76020": ((
         bytes.fromhex("742b"),
         bytes.fromhex("742d"),
@@ -23213,10 +23171,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("8d8530ffffff31d2508955f8"),
         bytes.fromhex("c745f8000000008d8530ffffff50"),
     )),
-    "code_75ff0": ((
-        bytes.fromhex("740c8b550852"),
-        bytes.fromhex("740bff7508"),
-    ),),
     "select_random": ((
         bytes.fromhex("53"),
         bytes.fromhex("5589e553"),
@@ -23338,10 +23292,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("89ec5dc3"),
         bytes.fromhex("8d65f45a595b5dc3"),
     )),
-    "code_8b2ec": ((
-        bytes.fromhex("31d26689c2"),
-        bytes.fromhex("0fb7d0"),
-    ),),
     "code_5e403": ((
         bytes.fromhex("89d689c7"),
         bytes.fromhex("89c789d6"),

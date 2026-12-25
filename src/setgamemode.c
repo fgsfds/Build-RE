@@ -1,13 +1,21 @@
-/* Adapted from NBlood/Redneck-Rampage-RE enginerr/ENGINE.C at
- * 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353. Message literals reuse the
- * pinned ENGINE.OBJ CONST section.
- */
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
+// Adapted from enginera/ENGINE.C in NBlood/Redneck-Rampage-RE
+// revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
+
 #define NULL ((void *)0)
 extern char *strcpy(char *,const char *);
 #pragma aux strcpy modify exact [eax edx]
 int printf(const char *,...);
 void exit(int);
-extern long qsetmode,xdim,ydim,ydimen,stereomode,activepage,visualpage;
+extern long qsetmode,xdim,ydim,ydimen;
+#if __WATCOMC__ >= 1100
+extern volatile long stereomode,activepage,visualpage;
+#else
+extern long stereomode,activepage,visualpage;
+#endif
 extern char vidoption,screenalloctype,*screen,kensmessage[128],permanentlock;
 extern long frameplace,*horizlookup,*horizlookup2,horizycent,bytesperline,ylookup[];
 extern long numpages,maxpages,oxyaspect,oxdimen,oviewingrange,searchx,searchy,halfxdimen;

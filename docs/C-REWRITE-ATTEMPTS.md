@@ -317,10 +317,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   targets instead of treating them as local calls. `work/setgamemode-probe/`.
 - **Watcom 11.0c register use**. The [optional build](ENGINE11.md) matches
   drawline256 and clearallviews with default register use. Keep explicit
-  clobbers on those entries for the bundled compiler. On the other 20
-  matching guarded routines the existing declarations work for both.
-  Removing all call declarations from other routines did not reproduce
-  the remaining guards.
+  clobbers on those entries for the bundled compiler. Preserve the
+  volatile stereo and page declarations in setview and setgamemode
+  under 11.0c. The unsigned flat-model FP_OFF conversion in loadpalette
+  changes register lifetimes in the palette loop. For the cache routines,
+  try the original structured control flow before copying any of the
+  bundled compiler's cold-path arrangements.
 - **Cache core/I/O**: explicit cold paths improve agecache/kfilelength/kclose.
   kread's reversed local order/native tail gives 43 guarded bytes; klseek's
   unsigned whence branches give 86. Preserve invalid-whence/missing-file
@@ -422,8 +424,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Scalar loops guard 379/194 bytes versus reference primitives at 321/193;
   the selected 246 inline bytes are already inside those guards and must be
   reclassified once, with pinned primitive/guard contracts.
-  Next target scalar fill register lifetimes and plotpixel's remaining
-  24-byte setup guard; evidence: `work/engine-clear-probe/`.
+  The original drawpixel helper and /5r remove both plotpixel guards
+  under 10.5. The store at offset 29 accounts for two inline bytes.
 - **Wall reordering**: B retains 144 compiler bytes and 542 guarded in
   setfirstwall, preserving checked copy calls, scratch-wall staging and paired
   nextwall repairs.

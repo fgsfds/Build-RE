@@ -1,10 +1,19 @@
-/* Adapted from Ken Silverman's ENGINE.C (1993-1997), as distributed in
- * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
- * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
+// Adapted from enginera/ENGINE.C in NBlood/Redneck-Rampage-RE
+// revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
+
 typedef char view_setup_long_is_32[(sizeof(long)==4)?1:-1];
 extern long windowx1,windowx2,windowy1,windowy2,wx1,wx2,wy1,wy2;
 extern long xdimen,halfxdimen,xdimenrecip,ydimen,xdim,ydim,bytesperline,viewoffset;
-extern long stereomode,stereopixelwidth,ostereopixelwidth,viewingrange,viewingrangerecip,yxaspect,xyaspect,xdimenscale,xdimscale;
+#if __WATCOMC__ >= 1100
+extern volatile long stereomode;
+#else
+extern long stereomode;
+#endif
+extern long stereopixelwidth,ostereopixelwidth,viewingrange,viewingrangerecip,yxaspect,xyaspect,xdimenscale,xdimscale;
 extern short startumost[],startdmost[];
 extern char vidoption;
 void setaspect(long,long);

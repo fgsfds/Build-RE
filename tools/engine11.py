@@ -42,17 +42,28 @@ INLINE_BYTES = {
     "clippoly4": 16, "drawmapview": 812,
     "stereo_interrupt": 8, "stereo_install": 0,
 }
-# The same registered C sources compile with no patched bytes under 11.0c.
+# Compile these registered C intervals without patched bytes under 11.0c.
 # Their bundled 10.5 counterparts remain an independent build check.
 REGISTERED = {
     ENGINE: ("uninitvesa", "setdacbits", "uninstallbistereohandlers",
              "raytrace", "lintersect", "getpalookup", "bunchfront",
              "getflorzofslope", "alignceilslope", "getclosestcol",
              "animateoffs", "inside", "lastwall", "loopnumofsector",
-             "deletespritesect", "deletespritestat", "drawline256", "clearallviews"),
-    CACHE: ("initgroupfile", "initcache", "kfilelength", "kclose"),
+             "deletespritesect", "deletespritestat", "drawline256", "clearallviews",
+             "setgamemode", "setview", "loadtables", "loadpalette", "setviewtotile",
+             "allocatepermanenttile", "vbe_getmodeinfo"),
+    CACHE: ("initgroupfile", "initcache", "kfilelength", "kclose", "allocache",
+            "compress", "uncompress", "kread", "klseek", "uninitgroupfile"),
 }
 REGISTERED_NAMES = {name for names in REGISTERED.values() for name in names}
+# Some 10.5 sources use different primitives or control flow. Keep the
+# 11.0c structured implementations alongside the other engine sources.
+# Pin their inline counts independently of the bundled measurement.
+ALTERNATES = {
+    "allocache": 63, "compress": 4, "uncompress": 2, "klseek": 0,
+    "loadtables": 10, "loadpalette": 24, "setviewtotile": 122,
+}
+PUBLICS = {"vbe_getmodeinfo": "VBE_getModeInfo_"}
 # Local declarations distinguish historical calls from runtime intrinsics.
 # Check the exact original spelling/addend and independently link each alias
 # through the registered C bindings and LE sites.
@@ -65,8 +76,23 @@ ALIASES = {
     "cache_alloc_": ("kmalloc_", 0),
     "cache_exit_": ("exit_", 0),
     "cache_filelength_": ("filelength_", 0),
+    "cache_report_": ("reportandexit_", 0),
+    "cache_free_": ("kfree_", 0),
+    "cache_lseek_": ("lseek_", 0),
+    "cache_min_": ("min_", 0),
 }
 MESSAGES = {
+    "_cache_size_format": b"Cachesize: %ld\n\0",
+    "_cache_request_format": b"*Newhandle: 0x%x, Newbytes: %ld, *Newlock: %d\n\0",
+    "_cache_too_big": b"BUFFER TOO BIG TO FIT IN CACHE!\0",
+    "_cache_zero_lock": b"ALLOCACHE CALLED WITH LOCK OF 0!\0",
+    "_cache_all_locked": b"CACHE SPACE ALL LOCKED UP!\0",
+    "_cache_too_many": b"Too many objects in cache! (cacnum > MAXCACHEOBJECTS)\0",
+    "_setgamemode_nice_try": b"Nice try.\n\0",
+    "_setgamemode_message": (b"!!!! BUILD engine&tools programmed by Ken Silverman of E.G. RI.  "
+                             b"(c) Copyright 1995 Ken Silverman.  Summary:  BUILD = Ken. !!!!\0"),
+    "_tables_path": b"tables.dat\0",
+    "_palette_path": b"palette.dat\0",
     "_cache_group_memory_error": b"Not enough memory for file grouping system\n\0",
     "_allocate_real_segment_message": b"DPMI_allocRealSeg failed!\n\0",
     "_low_memory_error": b"Couldn't allocate conventional memory.\n\0",
@@ -83,6 +109,9 @@ WIDTHS = {
     "kinp": 1, "koutpw": 2, "setvmode": 2, "fillscreen16": 27,
     "klabs": 6, "divscale24": 10, "mulscale24": 6, "dmulscale3": 18,
     "divscale12": 10, "drawpixel": 2, "clearbufbyte": 61,
+    "cache_high_product": 2, "copybuf": 2, "copybufbyte": 61,
+    "divscale32": 4, "divscale16": 10, "divscale30": 10,
+    "getkensmessagecrc": 19, "kkmalloc": 5, "kkfree": 5,
 }
 PRAGMA = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=\\\n)((?:[ \t]*"[^"\n]*",?\\\n)+)')
 
@@ -97,9 +126,9 @@ def check_kit(root):
 
 def source_text(stem):
     """Inline the shared declarations for the production and marker builds."""
-    directory = SOURCES.parent if stem in REGISTERED_NAMES else SOURCES
+    directory = SOURCES if stem in UNITS or stem in ALTERNATES else SOURCES.parent
     text = (directory / (stem + ".c")).read_text(encoding="ascii")
-    for name in ("../vesregs.h", "vga_io.h"):
+    for name in ("../vesregs.h", "vga_io.h", "copybufbyte.h"):
         token = '#include "' + name + '"'
         if token in text:
             text = text.replace(token, (SOURCES / name).read_text(encoding="ascii"))
@@ -215,7 +244,7 @@ def normalized_fixups(fixups, constants):
 def bounds(stem, publics, size):
     """Return original entry positions including secondary/shared labels."""
     points = sorted(publics)
-    names = (stem + "_",) if stem in REGISTERED_NAMES else UNITS[stem]
+    names = UNITS[stem] if stem in UNITS else (PUBLICS.get(stem, stem + "_"),)
     first = next(i for i, (_, name) in enumerate(points) if name == names[0])
     group = points[first:first + len(names)]
     if tuple(name for _, name in group) != names:
@@ -256,7 +285,8 @@ def qualify(stem, triple, original, module=ENGINE):
     if code[pos:] != original_code[start + pos:stop]:
         raise ValueError(f"Compiler instructions differ in {stem} at {pos:#x}")
     covered, counts = align_markers(blob, first, second)
-    if stem in INLINE_BYTES and len(covered) != INLINE_BYTES[stem]:
+    expected_inline = INLINE_BYTES.get(stem, ALTERNATES.get(stem))
+    if expected_inline is not None and len(covered) != expected_inline:
         raise ValueError(f"Unexpected inline coverage in {stem}")
     shared = 0
     address = module.base + start
@@ -328,6 +358,7 @@ def coverage(units, baseline):
     rows = []
     registered = []
     guards = 0
+    inline_delta = 0
     spans = {row["span"]: row for row in baseline["c_spans"]}
     for unit in units:
         row = unit.metrics()
@@ -338,16 +369,20 @@ def coverage(units, baseline):
             continue
         old = spans[unit.stem]
         previous = old["patch_bytes_upper_bound"]
+        old_inline = old["verified_inline_bytes"]
         if (unit.linked is None or len(unit.linked) != row["bytes"] or unit.shared
                 or old["inline_containing_bytes_unattributed"]
-                or old["verified_inline_bytes"] != row["inline"]
-                or previous + old["compiler_bytes_lower_bound"] != row["compiler"]):
+                or ALTERNATES.get(unit.stem, old_inline) != row["inline"]
+                or previous + old["compiler_bytes_lower_bound"] + old_inline != row["bytes"]):
             raise ValueError(f"Inconsistent registered coverage for {unit.stem}")
         row["removed_guard_bytes"] = previous
+        row["inline_change"] = row["inline"] - old_inline
+        row["compiler_gain"] = previous - row["inline_change"]
         guards += previous
+        inline_delta += row["inline_change"]
         registered.append(row)
     added = sum(r["compiler"] + r["inline"] for r in rows)
-    inline = sum(r["inline"] for r in rows)
+    inline = sum(r["inline"] for r in rows) + inline_delta
     extra = added - inline + guards
     total = baseline["whole_code_bearing_bytes"]
     compiler = baseline["compiler_bytes_lower_bound"] + extra

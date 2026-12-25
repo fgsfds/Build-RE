@@ -483,11 +483,17 @@ def attribution_source(name):
 
 
 def engine_helper_bytes(name, text, payload, patches):
-    """Verify the original DPMI segment saves or reciprocal before counting."""
+    """Verify the original engine primitives before counting their assembly."""
     if patches or re.search(r"\b(?:__asm|_asm)\b", text):
         raise ValueError(f"Unexpected instructions in {name}")
     pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
     bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
+    if name == "plotpixel":
+        if (bodies != ["mov byte ptr [edi], al"] or len(payload) != 34
+                or len(re.findall(r"\bdrawpixel\s*\(", text)) != 1
+                or payload[29:31] != b"\x88\x07" or payload.count(b"\x88\x07") != 1):
+            raise ValueError("Pixel store inline attribution no longer matches")
+        return 2
     if name == "krecip":
         expected = [
             "mov fpuasm, eax", "fild dword ptr fpuasm", "add eax, eax",
@@ -866,7 +872,7 @@ def report(executable):
                 text, blob[start:start + size], address)
             replacement_bytes -= overlap
             instruction_body = False
-        if name in ("ExitVBEBuf", "DPMI_int86", "DPMI_int86x", "krecip"):
+        if name in ("ExitVBEBuf", "DPMI_int86", "DPMI_int86x", "krecip", "plotpixel"):
             start = image.file_offset(address)
             inline_bytes = engine_helper_bytes(name, text, blob[start:start + size], patches)
             instruction_body = False
