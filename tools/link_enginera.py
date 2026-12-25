@@ -1,10 +1,12 @@
-"""Link pinned Rides Again OMF sections against the RDH symbol layout."""
+"""Link source and pinned Build OMF sections against the RDH symbol layout."""
 import argparse
 from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
 import struct
+import subprocess
+import tempfile
 
 from omf_fixups import read_externals, read_fixups
 from omf_sections import read_object
@@ -19,6 +21,7 @@ class Module:
     base: int
     size: int
     data_sections: tuple = ()
+    assembly_source: str | None = None
 
 
 MODULES = (
@@ -27,15 +30,61 @@ MODULES = (
     Module("ENGINE", "1465155528825ebc831a824bd9e206a43213b3ffbd4b6b1bcbee2d6a109557c8",
            1, 0x31E79, 127326, ((2, 0x3C38, 380), (4, 0xA070, 485))),
     Module("A", "5b790e4fa43991ab33766170137dda140b0e89467e43886f7c91ef715c96091e",
-           4, 0x300000, 6995),
+           4, 0x300000, 6995, assembly_source="enginera/raster.asm"),
 )
 
 
-def read_module(directory, module):
+def qualify_raster(original, candidate):
+    """Check the complete writable segment, including C-overlaid entry points."""
+    expected, entries = read_object(original)
+    sections, publics = read_object(candidate)
+    if (len(sections) != 2 or sections[1]["name"] != "CODE"
+            or sections[1]["cls"] != "DATA"
+            or sections[1]["attributes"] != expected[1]["attributes"]):
+        raise ValueError("Unexpected rasterizer segment layout")
+    if sections[1]["data"] != expected[1]["data"]:
+        raise ValueError("Rasterizer instructions or alignment differ")
+    if publics != entries:
+        raise ValueError("Rasterizer public entries differ")
+    if read_externals(candidate) != read_externals(original):
+        raise ValueError("Rasterizer external declarations differ")
+    # Compare the complete ordered fixups, including frames, target methods
+    # and displacements. Identical linked values alone can hide an alias.
+    if read_fixups(candidate) != read_fixups(original):
+        raise ValueError("Rasterizer OMF fixups differ")
+    return read_section(candidate, 1)
+
+
+def assemble_raster(nasm, source, original):
+    with tempfile.TemporaryDirectory(prefix="deer-raster-") as tmp:
+        path = Path(tmp) / "raster.obj"
+        subprocess.run([str(nasm), "-f", "obj", "-Ox", "-Werror",
+                        "-o", str(path), str(source)], check=True, timeout=30)
+        return qualify_raster(original, path.read_bytes())
+
+
+def module_coverage(module, replacements):
+    """Return disjoint counts for registered spans and the source ASM remainder."""
+    end = module.base + module.size
+    cursor, registered = module.base, 0
+    for start, size in sorted((address, size) for _, address, size, _ in replacements
+                              if address < end and address + size > module.base):
+        if start < cursor or size <= 0 or start + size > end:
+            raise ValueError(f"Invalid coverage interval in {module.name}")
+        cursor = start + size
+        registered += size
+    assembly = module.size - registered if module.assembly_source else 0
+    return registered, assembly
+
+
+def read_module(directory, module, *, nasm=None):
     path = directory / f"{module.name}.OBJ"
     blob = path.read_bytes()
     if hashlib.sha256(blob).hexdigest() != module.sha256:
         raise ValueError(f"Unexpected upstream object: {path}")
+    if nasm is not None and module.assembly_source:
+        # The original module is an independent comparison input only.
+        return assemble_raster(nasm, ROOT / "src" / module.assembly_source, blob)
     code, fixups, publics, sections = read_section(blob, 1)
     if len(code) != module.size:
         raise ValueError(f"Unexpected section size: {path}")
@@ -62,8 +111,8 @@ def read_section(blob, section):
     return code, fixups, [(offset, symbol) for seg, offset, symbol in publics if seg == section], sections
 
 
-def link(directory, module, symbols):
-    code, fixups, publics, sections = read_module(directory, module)
+def link(directory, module, symbols, *, nasm=None):
+    code, fixups, publics, sections = read_module(directory, module, nasm=nasm)
     expected = apply_fixups(code, fixups, publics, module.object_number, module.base, symbols)
     data = []
     for section, offset, size in module.data_sections:
@@ -147,11 +196,13 @@ def split_registered_code(module, code, fixups, replacements):
 
 
 def verify(image, directory, bindings, output, generated_fixups=None, *, collect=None,
-           replacements=()):
+           replacements=(), nasm=None):
+    if collect is not None and nasm is None:
+        raise ValueError("Collecting rasterizer bytes requires NASM")
     output.mkdir(parents=True, exist_ok=True)
     reports = []
     for module in MODULES:
-        code, expected, count, data = link(directory, module, bindings[module.name])
+        code, expected, count, data = link(directory, module, bindings[module.name], nasm=nasm)
         verify_span(image, module.name, module.base, code, expected)
         pieces, retained = split_registered_code(module, code, expected, replacements)
         if collect is not None:
@@ -168,6 +219,7 @@ def verify(image, directory, bindings, output, generated_fixups=None, *, collect
             (output / f"{module.name}-{offset:04x}.bin").write_bytes(payload)
         reports.append({"module": module.name, "object": module.object_number,
                         "address": hex(module.base), "bytes": len(code),
+                        "source": module.assembly_source if nasm else None,
                         "omf_fixups": count, "le_fixups": len(expected),
                         "data_bytes": sum(len(payload) for _, payload in data)})
     return reports

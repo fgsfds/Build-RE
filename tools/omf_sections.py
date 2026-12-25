@@ -70,7 +70,8 @@ def read_object(blob):
             cursor += width
             name, cursor = index(data, cursor)
             cls, cursor = index(data, cursor)
-            segments.append(dict(name=names[name], cls=names[cls], data=bytearray(size)))
+            segments.append(dict(name=names[name], cls=names[cls], attributes=data[0],
+                                 data=bytearray(size)))
         elif kind in (0xa0, 0xa1, 0xa2, 0xa3):
             seg, cursor = index(data, 0)
             width = 4 if metaware_386 or kind & 1 else 2

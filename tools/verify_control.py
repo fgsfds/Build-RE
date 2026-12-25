@@ -292,6 +292,7 @@ CODE = (
     ('kread', 201217, 261, {201235: (7, 0, 3, 40813), 201247: (7, 16, 3, 849524), 201274: (7, 0, 3, 40797), 201291: (7, 16, 3, 849508), 201304: (7, 16, 3, 849620), 201317: (7, 16, 3, 849604), 201325: (7, 16, 3, 849876), 201342: (7, 0, 3, 40797), 201356: (7, 16, 3, 849604), 201374: (7, 16, 3, 849508), 201388: (7, 16, 3, 849620), 201408: (7, 0, 3, 40797), 201424: (7, 16, 3, 849620), 201431: (7, 16, 3, 849604), 201442: (7, 16, 3, 849620), 201449: (7, 16, 3, 849604)}),
     ('klseek', 201478, 125, {201486: (7, 16, 3, 849524), 201506: (7, 0, 3, 40797), 201526: (7, 16, 3, 849620), 201533: (7, 16, 3, 849620), 201545: (7, 0, 3, 40813), 201562: (7, 16, 3, 849620), 201575: (7, 0, 3, 40813), 201581: (7, 16, 3, 849508)}),
     ('loadvoxel', 0x336A0, 1, {}),
+    ('initmouse', 0x4517A, 22, {0x45186: (7, 0, 3, 41118)}),
     ('getmousevalues', 0x45190, 68, {0x45198: (7, 0, 3, 41118)}),
     ('printscreeninterrupt', 0x451D4, 3, {}),
     ('kmalloc', 210600, 5, {}),
@@ -10051,6 +10052,7 @@ CODE = (
 # Watcom OMF external names mapped to the original LE object address.  The
 # linker still checks every relocation site against the per-span fixup table.
 C_SYMBOL_BINDINGS = {
+    'initmouse': {'_moustat': (3, 41118)},
     'getmousevalues': {'_moustat': (3, 41118)},
     "setgamemode": {'_activepage': (3, 2186340), '_bytesperline': (3, 2186300), '_curbrightness': (3, 41143), '_frameplace': (3, 2186316), '_halfxdimen': (3, 2185212), '_horizlookup': (3, 2181044), '_horizlookup2': (3, 2181092), '_horizycent': (3, 2181068), '_kensmessage': (3, 1273256), '_maxpages': (3, 2186320), '_numpages': (3, 2191220), '_oviewingrange': (3, 41135), '_oxdimen': (3, 41131), '_oxyaspect': (3, 41139), '_palette': (3, 2137448), '_permanentlock': (3, 41147), '_qsetmode': (3, 41305), '_screen': (3, 41096), '_screenalloctype': (3, 41527), '_searchx': (3, 41518), '_searchy': (3, 2179232), '_setgamemode_message': (3, 15618), '_setgamemode_nice_try': (3, 15584), '_stereomode': (3, 41084), '_vidoption': (3, 2195550), '_visualpage': (3, 2186348), '_xdim': (3, 2191240), '_ydim': (3, 2191236), '_ydimen': (3, 2181096), '_ylookup': (3, 2186400), 'allocache_': (1, 133212), 'clearallviews_': (1, 251304), 'exit_': (1, 321917), 'kfree_': (1, 145069), 'kmalloc_': (1, 145064), 'printf_': (1, 306180), 'setbrightness_': (1, 240170), 'setstereo_': (1, 264132), 'setvesa_': (1, 141154), 'setview_': (1, 228242), 'setvlinebpl_': (4, 224), 'strcpy_': (1, 335384), 'suckcache_': (1, 134091)},
     "stereonextpage": {'_xdim': (3, 2191240), '_activepage': (3, 2186340), '_stereomode': (3, 41084), '_whiteband': (3, 2186360), '_ydim': (3, 2191236), '_frameplace': (3, 2186316), '_ylookup': (3, 2186400), '_blackband': (3, 2186352), 'setactivepage_': (1, 142153), '_numpages': (3, 2191220), '_visualpage': (3, 2186348)},

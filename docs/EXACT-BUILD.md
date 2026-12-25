@@ -103,6 +103,25 @@ replacement needs provenance and license notices as well as the exact
 checks below. Do not add copied executables or new binary dependencies to
 the repository.
 
+## Build rasterizer
+
+The regular build uses NASM to assemble [raster.asm](../src/enginera/raster.asm)
+as 32-bit OMF. This is a source port of the supplied
+[A.ASM](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/A.ASM).
+Its writable CODE segment has class DATA because setup routines modify the
+drawing instructions. Preserve label-relative operands, zero alignment and
+branch widths. NASM 3.02 in the pinned inputs supports the two unused
+external declarations retained with `required`.
+
+A.OBJ serves as the comparison input. The linker checks all 6,995 bytes,
+50 public entries, 17 external declarations, segment attributes and 483
+ordered fixups before resolving the newly assembled segment. The OMF file
+headers and record packaging differ. Existing C replacements retain their
+own bytes and relocation sites. Count the remaining assembly and padding
+once under `module_assembly_bytes_upper_bound`. A missing or incorrect
+assembler fails a source build. Standalone object inspection without NASM
+can still read the pinned file.
+
 ## C replacements inside pinned Build objects
 
 Registered CODE entries may replace complete intervals inside CACHE1D, ENGINE
@@ -114,7 +133,7 @@ Overlapping spans, module-boundary crossings and partial relocation operands
 are rejected before collection. Final object coverage, loader order, size and
 SHA-256 checks still apply.
 
-The attribution report subtracts these registered bytes from the remaining
+The attribution report subtracts local C spans and source assembly from the remaining
 pinned-object bucket. Its registered/legacy standalone denominator includes
 them, while the whole-program denominator counts each byte once. The report's
 registered_pinned_object_bytes field records the transferred scope. Keep scratch

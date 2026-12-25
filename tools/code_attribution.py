@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from link_enginera import MODULES
+from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (CODE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
                             C_FRAME_SLOT_PATCHES,
@@ -769,6 +769,16 @@ def report(executable):
                 text, blob[start:start + size], C_CODE_PATCHES[name])
             # Both primitives are outside all guarded intervals.
             instruction_body = False
+        if name == "initmouse" and instruction_body:
+            bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
+            start = image.file_offset(address)
+            setup = bytes.fromhex("66b80000 cd33 25ffff0000")
+            if (bodies != ["mov ax, 0", "int 33h", "and eax, 0x0000ffff"]
+                    or len(re.findall(r"\bsetupmouse\s*\(", text)) != 1
+                    or not blob[start:start + size].startswith(setup) or patches):
+                raise ValueError("Mouse setup inline attribution no longer matches")
+            inline_bytes = len(setup)
+            instruction_body = False
         if name == "getmousevalues" and instruction_body:
             bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
             start = image.file_offset(address)
@@ -1225,9 +1235,10 @@ def report(executable):
         })
 
     manifest = json.loads((ROOT / "tools/data/library-layout.json").read_text())
-    restored_pinned = sum(size for _, address, size, _ in CODE
-                          if any(module.base <= address < address + size <= module.base + module.size
-                                 for module in MODULES))
+    owners = [module_coverage(module, CODE) for module in MODULES]
+    module_assembly = sum(asm for _, asm in owners)
+    assembly += module_assembly
+    restored_pinned = sum(registered + asm for registered, asm in owners)
     external = sum(module.size for module in MODULES) - restored_pinned
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
@@ -1240,6 +1251,7 @@ def report(executable):
         "declared_c_data_bytes_excluded": data,
         "standalone_code_bearing_bytes": standalone,
         "assembly_source_bytes_upper_bound": assembly,
+        "module_assembly_bytes_upper_bound": module_assembly,
         "compiler_bytes_lower_bound": compiler,
         "patch_bytes_upper_bound": patched,
         "inline_containing_bytes_unattributed": inline_uncertain,

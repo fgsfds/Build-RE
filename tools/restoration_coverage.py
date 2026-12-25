@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from code_attribution import report
-from link_enginera import MODULES
+from link_enginera import MODULES, module_coverage
 from rdh import ROOT
 from verify_control import CODE
 
@@ -34,10 +34,7 @@ def modules(data):
     """Count only the selected replacements within the original object extents."""
     rows = []
     for module in MODULES:
-        restored = sum(size for _, address, size, _ in CODE
-                       if module.base <= address < address + size <= module.base + module.size)
-        if not 0 <= restored <= module.size:
-            raise ValueError('Invalid replacement range in ' + module.name)
+        restored = sum(module_coverage(module, CODE))
         rows.append((module.name, restored, module.size))
     if sum(r for _, r, _ in rows) != data['registered_pinned_object_bytes']:
         raise ValueError('Pinned replacement totals disagree')
@@ -60,7 +57,7 @@ def chart(data, rows):
         '     role="img" aria-labelledby="title desc">',
         '  <title id="title">Deer-RE source restoration and Build object replacements</title>',
         f'  <desc id="desc">Of {total:,} code-bearing bytes, {escape(summary)}. '
-        'Build rows show the share supplied by registered replacements in each object.</desc>',
+        'Build rows show the share supplied by local source in each object.</desc>',
         '  <rect width="960" height="552" rx="16" fill="#101b2b"/>',
         '  <g font-family="Segoe UI, Arial, sans-serif">',
     ]
@@ -149,7 +146,7 @@ def overview(data, rows):
 
 **C generated at least {compiler:,} instruction bytes ({compiler / total:.3%}).**
 Verified inline assembly accounts for {inline:,} bytes ({inline / total:.3%}).
-Standalone assembly sources cover up to {assembly:,} bytes ({assembly / total:.3%}).
+Assembly sources cover up to {assembly:,} bytes ({assembly / total:.3%}).
 
 {table(data)}
 
@@ -160,7 +157,7 @@ mixed bytes and {pinned:,} bytes of precompiled code. Of the latter,
 Some spans contain embedded data or alignment. The total excludes {excluded:,}
 declared data bytes and separate alignment ranges.
 
-Within the {registered:,} registered bytes alone, the assembly upper bound is
+Within the {registered:,} local bytes alone, the assembly upper bound is
 {(registered - compiler) / registered:.3%}. The chart's lower panel counts each Build
 object's replaced bytes once, including replacements that still contain
 assembly. See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
@@ -171,7 +168,7 @@ assembly. See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 <summary>How to read the Build object percentages</summary>
 
 Each row uses the size of that object's original CODE section. Local
-replacements include guarded instructions and inline assembly. The last
+sources include hand-written assembly, guarded instructions and inline assembly. The last
 column counts only bytes verified as compiler-generated C.
 
 | Module | Purpose | Local bytes / original bytes | Verified C |
@@ -179,9 +176,11 @@ column counts only bytes verified as compiler-generated C.
 {breakdown}
 
 The [Rides Again link script](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/MAKEFIL2.LNK#L52-L55)
-links the existing Build objects. Deer checks the same three objects and
-substitutes verified local spans. CACHE1D still supplies initialized data
-even when all its CODE has been replaced. The original Redneck Rampage
+links the existing Build objects. Deer assembles the entire
+[rasterizer](src/enginera/raster.asm) and checks it against A.OBJ.
+The existing C replacements take priority, leaving
+{data["module_assembly_bytes_upper_bound"]:,} bytes of rasterizer assembly and padding.
+CACHE1D still supplies initialized data. The original Redneck Rampage
 [links BUILD.LIB](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/MAKEFILE.LNK#L13).
 
 </details>"""

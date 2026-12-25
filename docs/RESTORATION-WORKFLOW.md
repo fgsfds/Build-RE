@@ -27,7 +27,9 @@ python tools/restore.py context ENGINE:drawrooms_
 ```
 
 The doctor checks the pins and compares the original's fixup summary with
-matching-decomp when supplied. The planner separates registered routines
+matching-decomp when supplied. [The rasterizer](EXACT-BUILD.md#build-rasterizer) is covered by NASM and
+existing C overlays. Preserve this original hand assembly.
+The planner separates registered routines
 that still use guards or inline code from unclaimed Build public ranges.
 A public can include a private routine, a switch table or alignment. Treat
 its size as a search boundary. Inspect the original, the

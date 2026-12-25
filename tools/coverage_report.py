@@ -9,7 +9,11 @@ from verify_control import CODE, data_spans
 
 
 def object_spans(manifest):
+    # Whole Build intervals below already include both standalone C overlays
+    # and the NASM rasterizer. Count each interval under its real LE object.
     for _, address, size, _ in CODE:
+        if any(m.base <= address < address + size <= m.base + m.size for m in MODULES):
+            continue
         yield 1, address, size
     for _, address, data, _ in data_spans():
         yield (1 if address < OBJECTS[2].base else 3), address, len(data)

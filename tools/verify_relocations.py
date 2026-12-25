@@ -53,7 +53,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
     known = {}
     bindings = json.loads((data / "enginera-bindings.json").read_text(encoding="utf-8"))
     link_enginera.verify(image, upstream / "enginera", bindings, work / "enginera", known,
-                         collect=collect, replacements=verify_control.CODE)
+                         collect=collect, replacements=verify_control.CODE, nasm=nasm)
     manifest = json.loads((data / "library-layout.json").read_text(encoding="utf-8"))
     libraries = {
         "watcom": watcom_lib386 / "DOS/CLIB3R.LIB",
