@@ -375,10 +375,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   reassociate distance-table targets and fail qualification. Keep unsigned
   palette/head bytes, signed next links, border offset 73 and swapped neighbor
   slots 13/26. `work/engine-color-probe/`.
-- **VBE_getPalette**: full VES2.H context with implicit-`int` return and `/os`
-  compiles to 132 bytes for the 129-byte span; global relocation sites still
-  differ. `/5r /otexan /zp1` worsens size. Retry condition/access ordering:
-  `work/engine-vbegetpalette-probe/`.
+- **VBE_getPalette** shares its return with loadvoxel at 0x336a0. The success
+  path at 0x336a1 jumps back to its epilogue. Compare the entire 137-byte
+  context through 0x336a7. Watcom 10.5 with the loop condition at the top
+  matched all LE sites but placed success before the shared return.
+  Watcom 11.0c /5r /s /orb reproduced the 137 bytes in ENGINE.C, with a
+  different loadvoxel public. Preserve the real public and both callers.
 - **clear2dscreen**: pinned ENGINE.C compiles to the 98-byte span with 69 byte
   differences; single-count and reordered forms are worse. Retry qsetmode and
   pageoffset register lifetimes: `work/engine-clear2dscreen-probe/`.
@@ -538,10 +540,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Mirror preparation**: short-angle formals, explicit cached wall indices
   and size/speed profiles increase guarding. Retry stack lifetimes rather than
   changing the scale primitive: `work/engine-mirror-probe/`.
-- **VBE_callESDI**: upstream `VES2.H` logic compiled to 250 bytes versus the
-  257-byte span, with 20 rather than 15 relocations and 239 differing bytes.
-  Reusing the pinned allocation-error string removes the local CONST relocation;
-  remaining mismatch points to Watcom ABI/register allocation. Retry with exact
-  `i86.h` types and call conventions: `work/vesa-call-probe/`.
+- **VBE_callESDI** uses a variable VESABuf_len, the error string at object 3
+  offset 0x3c38 and the address of ExitVBEBuf at 0x320d4. The VESA register
+  layouts are in src/vesregs.h. Watcom 10.5 emits the allocation before the
+  transfer. The 11.0c /5r /s /orb probe puts that cold path after the return
+  and matches the original instructions and OMF references. Keep the two
+  paths intact when retrying the pinned compiler.
 - **Tree first entry**: binding the null-key lookup to `0x869EA` left one
   mismatched call byte; the original `0x86AAA` target now matches exactly.

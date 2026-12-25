@@ -8,7 +8,7 @@ import re
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (CODE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
-                            C_FRAME_SLOT_PATCHES,
+                            C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS)
 
 
@@ -468,6 +468,55 @@ def cache_report_inline_bytes(text, payload, patches):
     return 2
 
 
+def attribution_source(name):
+    """Include the shared headers staged by the Watcom driver."""
+    text = (ROOT / "src" / (name + ".c")).read_text(encoding="utf-8")
+    for include, alias in C_COMPILE_INCLUDE_FILES.get(name, ()):
+        if Path(include).suffix.lower() != ".h":
+            continue
+        header = (ROOT / "src" / include).read_text(encoding="utf-8")
+        pattern = r'^\s*#include\s+"' + re.escape(alias) + r'"'
+        text, count = re.subn(pattern, lambda _: header, text, flags=re.I | re.M)
+        if count != 1:
+            raise ValueError(f"Expected one include of {alias} in {name}")
+    return text
+
+
+def engine_helper_bytes(name, text, payload, patches):
+    """Verify the original DPMI segment saves or reciprocal before counting."""
+    if patches or re.search(r"\b(?:__asm|_asm)\b", text):
+        raise ValueError(f"Unexpected instructions in {name}")
+    pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
+    bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
+    if name == "krecip":
+        expected = [
+            "mov fpuasm, eax", "fild dword ptr fpuasm", "add eax, eax",
+            "fstp dword ptr fpuasm", "sbb ebx, ebx", "mov eax, fpuasm",
+            "mov ecx, eax", "and eax, 0x007ff000", "shr eax, 10",
+            "sub ecx, 0x3f800000", "shr ecx, 23",
+            "mov eax, dword ptr reciptable[eax]", "sar eax, cl", "xor eax, ebx",
+        ]
+        # The compiler saves/restores EBX and ECX and emits the return.
+        helper = bytes.fromhex(
+            "a30c582100 db050c582100 01c0 d91d0c582100 19db a10c582100 89c1 "
+            "2500f07f00 c1e80a 81e90000803f c1e917 8b80a8e91200 d3f8 31d8")
+        if (bodies != expected or len(re.findall(r"\bkrecipasm\s*\(", text)) != 1
+                or payload != b"\x53\x51" + helper + b"\x59\x5b\xc3"):
+            raise ValueError("Reciprocal inline attribution no longer matches")
+        return len(helper)
+
+    save = bytes.fromhex("668c1dc67f2100 668c05c87f2100 668c15c47f2100")
+    restore = bytes.fromhex("668e1dc67f2100 668e05c87f2100 668e15c47f2100")
+    if (bodies != ["mov ods, ds", "mov oes, es", "mov oss, ss",
+                   "mov ds, ods", "mov es, oes", "mov ss, oss"]
+            or len(re.findall(r"\bbackupsegs\s*\(", text)) != 1
+            or len(re.findall(r"\brestoresegs\s*\(", text)) != 1
+            or payload.count(save) != 1 or payload.count(restore) != 1
+            or payload.index(save) >= payload.index(restore)):
+        raise ValueError(f"Segment register inline attribution changed in {name}")
+    return len(save) + len(restore)
+
+
 def report(executable):
     blob = executable.read_bytes()
     if sha256(blob).hexdigest() != TARGET:
@@ -486,7 +535,7 @@ def report(executable):
         if not source.exists():
             assembly += size
             continue
-        text = source.read_text(encoding="utf-8")
+        text = attribution_source(name)
         padding = sum(C_PADDING_SYMBOLS.get(name, {}).values())
         # This registered span is a string and alignment, entirely data.
         if name == "code_start":
@@ -817,23 +866,9 @@ def report(executable):
                 text, blob[start:start + size], address)
             replacement_bytes -= overlap
             instruction_body = False
-        if name == "ExitVBEBuf" and instruction_body:
-            bodies = re.findall(r'"([^\"]*)"', " ".join(pragmas))
+        if name in ("ExitVBEBuf", "DPMI_int86", "DPMI_int86x", "krecip"):
             start = image.file_offset(address)
-            sequences = ((bytes.fromhex("668c1d"), 1),
-                         (bytes.fromhex("668c05"), 1),
-                         (bytes.fromhex("668c15"), 1),
-                         (bytes.fromhex("668e1d"), 1),
-                         (bytes.fromhex("668e05"), 1),
-                         (bytes.fromhex("668e15"), 1))
-            if (bodies != ["mov ods, ds", "mov oes, es", "mov oss, ss",
-                           "mov ds, ods", "mov es, oes", "mov ss, oss"]
-                    or len(re.findall(r"\bbackupsegs\s*\(", text)) != 1
-                    or len(re.findall(r"\brestoresegs\s*\(", text)) != 1
-                    or any(blob[start:start + size].count(sequence) != count
-                           for sequence, count in sequences)):
-                raise ValueError("VBE buffer cleanup inline attribution no longer matches")
-            inline_bytes = 42
+            inline_bytes = engine_helper_bytes(name, text, blob[start:start + size], patches)
             instruction_body = False
         if name == "stereonextpage" and instruction_body:
             start = image.file_offset(address)
