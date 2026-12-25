@@ -8,6 +8,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Reusable compiler and verifier findings
 
+- The original Watcom C32 11.0 with `/5r /s /orb /bt=dos` reproduces
+  both complete [Build C objects](BUILD110.md), including the shared
+  returns. The ENGINE and CACHE1D constraints below apply to the bundled
+  compiler or the separate 11.0c profile.
+- With the bundled compiler, `code_75f93` matches using a packed 14-byte
+  heap entry with a 16:32 far block pointer and `/of+ /os`. The compiler
+  supplies DS for the near allocation address. For `mc_checked_format`,
+  use `/of+ /zp1 /5r /oxs` to reproduce the original scheduling.
+
 - `B` means Watcom 10.5 `/4r /s /or`; `P` adds `/of+ /5r /otexan /zp1`.
   Check production overrides: ENGINE often prefers B; `/os` helps MemCheck
   and prevents constant hoisting in A's mode setters.
@@ -70,12 +79,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 ## Game, configuration and sound
 
 - **Early diagnostics** (`code_5d849`, `code_5d8a9`, `code_88d83`,
-  `code_5d8cc`, `code_629c5`, `code_88e27`, `code_88da6`, `code_75f93`):
+  `code_5d8cc`, `code_629c5`, `code_88e27`, `code_88da6`):
   remaining guards cover Boolean expansion, direct memory pushes, save/restore,
   segment values, immediate stores and scheduling. Preserve Pascal argument
   order and cdecl cleanup sharing. `code_629c5` starts after a 16-byte data
-  prefix. `code_75f93` needs early returns and native DS-to-EAX width;
-  binding nheapwal as an absolute offset added an erroneous `0x10000`.
+  prefix. Binding nheapwal as an absolute offset added an erroneous `0x10000`.
 - **Interpolation/configuration**: upstream assignment order and P removed
   early registration/sector-predicate guards. Config defaults needed the
   measured packed aggregate; early short drafts were superseded. Mouse,

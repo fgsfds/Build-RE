@@ -56,11 +56,12 @@ also accepts `--compare $original` for a full byte comparison.
   [BSD license](../tools/inputs/nasm/LICENSE).
 
 
-## Optional compiler
+## Optional compilers
 
-The [Watcom 11.0c source build](ENGINE11.md) uses a separate, local
-compiler for additional matching ENGINE and CACHE1D routines. The standard checkout
-and CI continue to use the bundled tools.
+The [complete Build source build](BUILD110.md) uses Watcom C32 11.0 for
+ENGINE and CACHE1D. This is the profile behind the main restoration chart.
+The [11.0c source build](ENGINE11.md) provides matching subsets. The
+standard checkout and CI continue to use the bundled tools.
 
 ## Local DOSBox Staging runner
 
@@ -95,8 +96,10 @@ complement is a conservative upper bound on assembly. The registered-only
 percentage uses a smaller denominator and excludes the remaining objects.
 
 `python tools/restoration_coverage.py work/ci-build/RDH.EXE --check` checks
-the README, SVG and status table against the measurements. Use `--write`
-after a verified build. These checks do not compile the current source.
+the README, SVG and status tables for the full and bundled profiles.
+It validates the [full source measurement](BUILD110.md#reproduce-the-inline-measurement)
+against the current source files. Use `--write` after a verified build.
+This command checks the recorded measurements without compiling sources.
 
 ## Binary dependencies
 

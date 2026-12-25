@@ -25,8 +25,10 @@
   Give no C credit to extracts, pinned objects, guards or unverified spans.
 - Spend roughly 80% of effort on source recovery and 20% on compiler and
   [conventional build work](docs/RESTORATION-WORKFLOW.md#historical-linking).
-  Check the [optional 11.0c sources](docs/ENGINE11.md) before claiming an
-  ENGINE interval. Keep the bundled build self-contained.
+  [ENGINE and CACHE1D](docs/BUILD110.md) compile in full under Watcom
+  11.0. Use `--watcom110` with that kit for full checkpoints. Prioritize
+  guarded Deer code. Treat the bundled and 11.0c variants separately.
+  Keep the bundled build self-contained.
   Keep symbolic OMF fixups and the exact build as default. Independent WLINK
   trials must not read the reference or the placement inventories.
 - Group transferable matching-decomp fixes separately from project changes.

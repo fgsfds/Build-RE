@@ -48,13 +48,17 @@ def ordered_pages(order, known, reference):
 def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=None,
                       c_compiler=verify_control.DEFAULT_C_COMPILER,
                       c_runner=verify_control.DEFAULT_C_RUNNER,
-                      dosbox=verify_control.DEFAULT_DOSBOX, engine_units=()):
+                      dosbox=verify_control.DEFAULT_DOSBOX, engine_units=(), build_objects=None):
+    if build_objects and engine_units:
+        raise ValueError("Choose only one engine compiler")
+    complete = [m for m in link_enginera.MODULES if build_objects and m.name in build_objects]
     data = ROOT / "tools/data"
     known = {}
     bindings = json.loads((data / "enginera-bindings.json").read_text(encoding="utf-8"))
     link_enginera.verify(image, upstream / "enginera", bindings, work / "enginera", known,
                          collect=collect, replacements=verify_control.CODE, nasm=nasm,
-                         engine_units=[u for u in engine_units if u.linked is None])
+                         engine_units=[u for u in engine_units if u.linked is None],
+                         build_objects=build_objects)
     manifest = json.loads((data / "library-layout.json").read_text(encoding="utf-8"))
     libraries = {
         "watcom": watcom_lib386 / "DOS/CLIB3R.LIB",
@@ -67,6 +71,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
     if nasm:
         verify_control.verify(image, nasm, work / "control", known, collect=collect,
                               c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox,
+                              complete_modules=complete,
                               registered_units={u.stem: u.linked for u in engine_units
                                                 if u.linked is not None})
     return known

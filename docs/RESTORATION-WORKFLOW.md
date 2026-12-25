@@ -29,7 +29,9 @@ python tools/restore.py context ENGINE:drawrooms_
 The doctor checks the pins and compares the original's fixup summary with
 matching-decomp when supplied. [The rasterizer](EXACT-BUILD.md#build-rasterizer) is covered by NASM and
 existing C overlays. Preserve this original hand assembly.
-The planner separates registered routines
+[ENGINE and CACHE1D](BUILD110.md) are complete in the 11.0 build.
+Prioritize Deer-specific guards. The planner's remaining Build intervals
+refer to the bundled compiler. It separates registered routines
 that still use guards or inline code from unclaimed Build public ranges.
 A public can include a private routine, a switch table or alignment. Treat
 its size as a search boundary. Inspect the original, the
@@ -102,14 +104,14 @@ independent work. Resolve failures before the next push.
 
 ## Optional engine source build
 
-Use the [Watcom 11.0c profile](ENGINE11.md) for exact branches and register
-allocation specific to the Build engine. Pass the installed compiler root
-with --watcom11 on a full batch. The same checks apply to both builds.
-Keep the additional measurements separate from the bundled build.
-The planner lists ranges outside the default C registry. Check both
-`UNITS` and `REGISTERED` in the [profile](../tools/engine11.py) before
-choosing a new range or working on guards. For an already registered
-source, measure gains against its bundled compiler and inline counts.
+Prefer the [complete Build profile](BUILD110.md) for restoration. Add
+`--watcom110 C:/Watcom110` to a full batch, substituting the local path.
+Routine builds reuse the pinned inline measurements. Run the independent
+marker audit only when changing those sources or checking the measurements.
+The [11.0c profile](ENGINE11.md) uses `--watcom11` for partial coverage.
+Keep these results and the bundled compiler measurements distinct.
+Work on standalone ENGINE or CACHE1D replacements only when improving
+the fallback build itself.
 
 ## Historical linking
 

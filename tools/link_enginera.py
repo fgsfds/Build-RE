@@ -77,11 +77,52 @@ def module_coverage(module, replacements):
     return registered, assembly
 
 
-def read_module(directory, module, *, nasm=None):
+def comparable_records(blob):
+    """Ignore only the build directory, dependency timestamps and DOS name case."""
+    records = []
+    cursor = 0
+    while cursor < len(blob):
+        if cursor + 3 > len(blob):
+            raise ValueError("Truncated Build OMF record header")
+        kind, size = struct.unpack_from("<BH", blob, cursor)
+        record = blob[cursor:cursor + 3 + size]
+        if not size or len(record) != size + 3 or sum(record) & 255:
+            raise ValueError(f"Invalid Build OMF record at {cursor:#x}")
+        body = record[3:-1]
+        # THEADR has only the source name. Watcom's class E9 dependency
+        # records also carry a four-byte timestamp. Keep the end marker.
+        if kind == 0x80 or (kind == 0x88 and body.startswith(b"\x80\xe9") and len(body) > 2):
+            start = 0 if kind == 0x80 else 6
+            if len(body) <= start or not body[start] or len(body) != start + 1 + body[start]:
+                raise ValueError("Malformed Build source or dependency name")
+            name = body[start + 1:].replace(b"/", b"\\").rsplit(b"\\", 1)[-1].lower()
+            body = (body[:2] if start else b"", name)
+        records.append((kind, body))
+        cursor += len(record)
+    return records
+
+
+def qualify_compilation(original, compiled, name):
+    """Require the same records, including every byte of every FIXUPP."""
+    expected = comparable_records(original)
+    actual = comparable_records(compiled)
+    if len(expected) != len(actual):
+        raise ValueError(f"OMF record count differs in {name}")
+    for index, (before, after) in enumerate(zip(expected, actual)):
+        if before != after:
+            raise ValueError(f"OMF record {index} ({before[0]:#x}) differs in {name}")
+    return compiled
+
+
+def read_module(directory, module, *, nasm=None, compiled=None):
     path = directory / f"{module.name}.OBJ"
     blob = path.read_bytes()
     if hashlib.sha256(blob).hexdigest() != module.sha256:
         raise ValueError(f"Unexpected upstream object: {path}")
+    if compiled is not None:
+        if module.assembly_source:
+            raise ValueError("Assembly module cannot use a compiled C provider")
+        blob = qualify_compilation(blob, compiled, module.name)
     if nasm is not None and module.assembly_source:
         # The original module is an independent comparison input only.
         return assemble_raster(nasm, ROOT / "src" / module.assembly_source, blob)
@@ -134,8 +175,9 @@ def compose_sources(code, fixups, units):
     return output, sorted(refs, key=lambda f: f[0])
 
 
-def link(directory, module, symbols, *, nasm=None, engine_units=()):
-    code, fixups, publics, sections = read_module(directory, module, nasm=nasm)
+def link(directory, module, symbols, *, nasm=None, engine_units=(), source_object=None):
+    code, fixups, publics, sections = read_module(directory, module, nasm=nasm,
+                                                 compiled=source_object)
     if module.name == "ENGINE" and engine_units:
         original = code
         code, compiled = compose_sources(original, fixups, engine_units)
@@ -227,16 +269,25 @@ def split_registered_code(module, code, fixups, replacements):
 
 
 def verify(image, directory, bindings, output, generated_fixups=None, *, collect=None,
-           replacements=(), nasm=None, engine_units=()):
+           replacements=(), nasm=None, engine_units=(), build_objects=None):
+    sources = build_objects or {}
+    if sources and (engine_units or set(sources) != {"ENGINE", "CACHE1D"}
+                    or any(not blob for blob in sources.values())):
+        raise ValueError("Require both complete C modules without partial overlays")
     if collect is not None and nasm is None:
         raise ValueError("Collecting rasterizer bytes requires NASM")
     output.mkdir(parents=True, exist_ok=True)
     reports = []
     for module in MODULES:
         code, expected, count, data = link(directory, module, bindings[module.name],
-                                           nasm=nasm, engine_units=engine_units)
+                                           nasm=nasm, engine_units=engine_units,
+                                           source_object=sources.get(module.name))
         verify_span(image, module.name, module.base, code, expected)
+        # Always validate the registered boundaries and identities. With a
+        # complete compiler provider the whole section has just one owner.
         pieces, retained = split_registered_code(module, code, expected, replacements)
+        if module.name in sources:
+            pieces, retained = [(module.base, code)], expected
         if collect is not None:
             for address, payload in pieces:
                 collect(address, payload)
@@ -251,7 +302,8 @@ def verify(image, directory, bindings, output, generated_fixups=None, *, collect
             (output / f"{module.name}-{offset:04x}.bin").write_bytes(payload)
         reports.append({"module": module.name, "object": module.object_number,
                         "address": hex(module.base), "bytes": len(code),
-                        "source": module.assembly_source if nasm else None,
+                        "source": (f"build/{module.name.lower()}.c" if module.name in sources
+                                   else module.assembly_source if nasm else None),
                         "omf_fixups": count, "le_fixups": len(expected),
                         "data_bytes": sum(len(payload) for _, payload in data)})
     return reports

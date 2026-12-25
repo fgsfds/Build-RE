@@ -1,5 +1,8 @@
 # Building additional engine routines with Watcom 11.0c
 
+Use [Watcom 11.0](BUILD110.md) for complete modules when available.
+This page describes the separate, partial 11.0c build.
+
 The [bundled build](EXACT-BUILD.md) and GitHub Actions use Watcom 10.5.
 With a local 11.0c installation the same linker can take seven more units
 from [engine source](../src/enginera). The same compiler directly builds
@@ -72,8 +75,8 @@ loaders and six bytes of string operations in the compression routines.
 
 Both tables together add 13,318 compiler bytes, or 2.591 percentage
 points on the 513,920-byte denominator. The local report records per-unit
-counts under `watcom11.units` and `watcom11.registered`. The default chart
-remains reproducible on a checkout with only the bundled tools.
+counts under `watcom11.units` and `watcom11.registered`. The README
+shows the complete 11.0 profile and the bundled baseline separately.
 
 ## What is checked
 

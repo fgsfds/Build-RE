@@ -25193,14 +25193,17 @@ def linked_c_payload(name, address, fixups, compiled):
 
 def verify(image, nasm, output, generated_fixups=None, *, collect=None,
            c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX,
-           registered_units=None):
+           registered_units=None, complete_modules=()):
     replacements = dict(registered_units or {})
     output.mkdir(parents=True, exist_ok=True)
     spans = []
-    c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in CODE
+    # The Build linker owns both code and LE sites for complete modules.
+    selected = [row for row in CODE if not any(
+        m.base <= row[1] < m.base + m.size for m in complete_modules)]
+    c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in selected
                  if (ROOT / "src" / f"{name}.c").exists()]
     c_payloads = compile_c_spans(c_sources, c_compiler, c_runner, dosbox)
-    for name, address, size, fixups in CODE:
+    for name, address, size, fixups in selected:
         if any(not address <= site < address + size for site in fixups):
             raise ValueError(f"Relocation outside registered span {name}")
         source = ROOT / "src" / f"{name}.c"

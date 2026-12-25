@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from code_attribution import report
+import engine110
 from link_enginera import MODULES, module_coverage
 from rdh import ROOT
 from verify_control import CODE
@@ -34,7 +35,8 @@ def modules(data):
     """Count only the selected replacements within the original object extents."""
     rows = []
     for module in MODULES:
-        restored = sum(module_coverage(module, CODE))
+        restored = (module.size if module.name in data.get("compiled_modules", {})
+                    else sum(module_coverage(module, CODE)))
         rows.append((module.name, restored, module.size))
     if sum(r for _, r, _ in rows) != data['registered_pinned_object_bytes']:
         raise ValueError('Pinned replacement totals disagree')
@@ -70,7 +72,8 @@ def chart(data, rows):
     def bar(x, y, width, height, color):
         svg.append(f'    <rect x="{x:.3f}" y="{y}" width="{width:.3f}" height="{height}" fill="{color}"/>')
 
-    label(36, 45, 'Source restoration', 26, weight=700)
+    label(36, 45, 'Source restoration' + (' · Watcom 11.0' if data.get('compiled_modules') else ''),
+          26, weight=700)
     label(924, 44, f'{total:,} code-bearing bytes', 18, muted, end=True)
     x = 36
     for column, index in enumerate((0, 1, 5, 2, 3, 4)):
@@ -91,7 +94,7 @@ def chart(data, rows):
         x += width
     label(36, 212, 'C is a lower bound. Precompiled code has no C credit.', 15, muted)
     bar(36, 304, 888, 1, line)
-    label(36, 348, 'Build object replacements', 24, weight=700)
+    label(36, 348, 'Build engine source coverage', 24, weight=700)
     label(924, 347, 'Local bytes / original CODE section', 17, muted, end=True)
     for i, (name, restored, size) in enumerate(rows):
         y = 391 + i * 42
@@ -101,7 +104,7 @@ def chart(data, rows):
         bar(212, y - 12, 420 * restored / size, 10, color)
         label(805, y, f'{restored:,} / {size:,} B', 16, end=True)
         label(924, y, f'{restored / size:.3%}', 18, color, 700, end=True)
-    label(36, 524, 'Replacements can include inline assembly, guarded instructions, tables and alignment.', 16, muted)
+    label(36, 524, 'Local source includes C, inline assembly, hand-written x86, tables and alignment.', 16, muted)
     return '\n'.join(svg + ['  </g>', '</svg>', ''])
 
 
@@ -115,7 +118,7 @@ def table(data):
     return '\n'.join(lines)
 
 
-def overview(data, rows):
+def overview(data, rows, bundled):
     compiler, guards, inline, assembly, mixed, pinned = counts(data)
     total = data['whole_code_bearing_bytes']
     registered = total - pinned
@@ -134,12 +137,19 @@ def overview(data, rows):
         native = sum(by_name[name]['compiler_bytes_lower_bound']
                      for name, address, _, _ in CODE
                      if name in by_name and module.base <= address < module.base + size)
+        if module.name in data["compiled_modules"]:
+            native = data["compiled_modules"][module.name]["compiler"]
         if not 0 <= native <= local:
             raise ValueError('Native C is outside the local replacement scope')
         details.append(f'| {module.name}.OBJ | {roles[module.name]} | {local:,} / {size:,} '
                        f'({local / size:.3%}) | {native:,} ({native / size:.3%}) |')
     breakdown = '\n'.join(details)
-    return f"""![Deer-RE source restoration and Build object coverage](docs/restoration-progress.svg)
+    return f"""The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
+[ENGINE.C](src/build/engine.c) and [CACHE1D.C](src/build/cache1d.c).
+The [rasterizer](src/enginera/raster.asm) builds from assembly with C
+replacements. All three original Build objects serve as verification inputs.
+
+![Deer-RE source restoration and Build object coverage](docs/restoration-progress.svg)
 
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
@@ -151,9 +161,8 @@ Assembly sources cover up to {assembly:,} bytes ({assembly / total:.3%}).
 {table(data)}
 
 The conservative upper bound on all remaining assembly is **{(total - compiler) / total:.3%}**.
-It includes {guards:,} bytes of guarded replacements, {mixed:,} unclassified
-mixed bytes and {pinned:,} bytes of precompiled code. Of the latter,
-{build:,} come from Build objects and {library:,} from libraries.
+This includes {guards:,} bytes of guarded replacements and {library:,}
+bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes {excluded:,}
 declared data bytes and separate alignment ranges.
 
@@ -180,8 +189,21 @@ links the existing Build objects. Deer assembles the entire
 [rasterizer](src/enginera/raster.asm) and checks it against A.OBJ.
 The existing C replacements take priority, leaving
 {data["module_assembly_bytes_upper_bound"]:,} bytes of rasterizer assembly and padding.
-CACHE1D still supplies initialized data. The original Redneck Rampage
+The full engine and cache objects supply their own initialized data.
+The original Redneck Rampage
 [links BUILD.LIB](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/MAKEFILE.LNK#L13).
+
+</details>
+
+<details>
+<summary>Bundled compiler and CI coverage</summary>
+
+The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
+With Watcom 10.5 it uses partial C replacements for ENGINE and CACHE1D.
+Its assembly upper bound is **{bundled["whole_assembly_percent_upper_bound"]:.3f}%**.
+Both builds reproduce the same executable.
+
+{table(bundled)}
 
 </details>"""
 
@@ -192,12 +214,18 @@ def block(text, body):
     return text[:text.index(START)] + START + '\n' + body + '\n' + text[text.index(END):]
 
 
-def update(data, write=False):
+def update(bundled, write=False):
+    # Both builds produce the same image. The measured source ledger pins
+    # which compiler supplied each original Build interval for this chart.
+    counts(bundled)
+    data = engine110.coverage(bundled, engine110.read_ledger())
     rows = modules(data)
     readme = ROOT / 'README.md'
     status = ROOT / 'docs/C-RESTORATION-PROGRESS.md'
-    targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows)),
-               status: block(status.read_text(encoding='utf-8'), table(data)),
+    targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled)),
+               status: block(status.read_text(encoding='utf-8'),
+                             "### Complete Build sources with Watcom 11.0\n\n" + table(data)
+                             + "\n\n### Bundled compiler and CI\n\n" + table(bundled)),
                ROOT / 'docs/restoration-progress.svg': chart(data, rows)}
     for path, expected in targets.items():
         if not path.exists() or path.read_text(encoding='utf-8') != expected:

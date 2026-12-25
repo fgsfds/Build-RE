@@ -6,6 +6,20 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 ## Measured coverage
 
 <!-- code-attribution:start -->
+### Complete Build sources with Watcom 11.0
+
+| Category | Bytes | Share |
+| --- | ---: | ---: |
+| Compiler-generated C | 278,318 | 54.156% |
+| Guarded replacements | 32,741 | 6.371% |
+| Verified inline ASM | 14,272 | 2.777% |
+| Assembly source | 6,719 | 1.307% |
+| Unclassified mixed code | 0 | 0.000% |
+| Precompiled code | 181,870 | 35.389% |
+| **Total** | **513,920** | **100%** |
+
+### Bundled compiler and CI
+
 | Category | Bytes | Share |
 | --- | ---: | ---: |
 | Compiler-generated C | 166,322 | 32.363% |
@@ -20,10 +34,10 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 ## Resume points
 
 - Run the [batch planner](RESTORATION-WORKFLOW.md#plan-a-batch) with the
-  independent original. Compare the Build public list against the existing
-  register of C spans before taking a whole public as a unit.
-- The [rasterizer](EXACT-BUILD.md#build-rasterizer) builds from source.
-  Prioritize the remaining ENGINE publics and existing guarded C spans.
+  independent original. Prioritize guarded game and library routines.
+- The [engine and cache](BUILD110.md) compile completely under Watcom
+  11.0. The [rasterizer](EXACT-BUILD.md#build-rasterizer) builds from source.
+  Keep measurements for the fallback compiler separate.
 - Work on whole compiler contexts for shared returns, the runtime interpreter,
   overhead map and movement. Check register lifetimes, overflow, aliasing
   and division faults before replacing existing guarded instructions.

@@ -9,6 +9,7 @@ import sys
 
 import code_attribution
 import engine11
+import engine110
 import link_enginera as engine
 from rdh import Image, ROOT, TARGET
 from restoration_coverage import update
@@ -310,10 +311,14 @@ def finish(args):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
-    if args.watcom11:
+    build_objects = None
+    if args.watcom110:
+        build_objects, ledger = engine110.compile_sources(args.watcom110, args.dosbox)
+        print("Compiled ENGINE and CACHE1D with Watcom 11.0", flush=True)
+    elif args.watcom11:
         units = engine11.compile_units(args.watcom11, control.INPUTS / "rides-again/enginera")
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
-    blob = build_verified(args.dosbox, engine_units=units)
+    blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"
@@ -326,7 +331,13 @@ def finish(args):
         raise ValueError("Build inputs changed during acceptance")
     update(data, write=True)
     coverage = args.build / "coverage.json"
-    if units:
+    if build_objects:
+        profile = engine110.coverage(data, ledger)
+        data["watcom110"] = {k: v for k, v in profile.items() if k != "c_spans"}
+        print(f'Watcom 11.0 build: {profile["compiler_bytes_lower_bound"]:,} compiler bytes, '
+              f'{profile["verified_inline_bytes"]:,} inline bytes, '
+              f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
+    elif units:
         engine11.check_kit(args.watcom11)
         profile = engine11.coverage(units, data)
         data["watcom11"] = profile
@@ -357,8 +368,11 @@ def parse_args(argv=None):
         if action in ("doctor", "batch", "validate"):
             cmd.add_argument("--rekit", type=Path, help="Installed matching-decomp scripts/rekit.py")
         if action in ("batch", "validate"):
-            cmd.add_argument("--watcom11", type=Path,
-                             help="Also build matching ENGINE sources with this Watcom 11.0c root")
+            engine_compiler = cmd.add_mutually_exclusive_group()
+            engine_compiler.add_argument("--watcom110", type=Path,
+                                         help="Use this Watcom 11.0 root for complete Build sources")
+            engine_compiler.add_argument("--watcom11", type=Path,
+                                         help="Use this Watcom 11.0c root for partial engine sources")
         if action in ("context", "probe"):
             cmd.add_argument("unit")
         if action == "probe":
@@ -375,8 +389,8 @@ def parse_args(argv=None):
         if args.reference.resolve() == (args.build / "RDH.EXE").resolve():
             parser.error("Reference and output must be separate")
     if args.command == "batch":
-        if args.watcom11 and not args.finish:
-            parser.error("--watcom11 requires batch --finish or validate")
+        if (args.watcom110 or args.watcom11) and not args.finish:
+            parser.error("Selecting an engine compiler requires batch --finish or validate")
         if args.finish and (args.units or args.reuse_checks):
             parser.error("--finish is a full rebuild. Omit units and --reuse-checks")
         if not args.finish and (not args.units or args.rekit):
