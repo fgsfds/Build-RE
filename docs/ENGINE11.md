@@ -2,8 +2,10 @@
 
 The [bundled build](EXACT-BUILD.md) and GitHub Actions use Watcom 10.5.
 With a local 11.0c installation the same linker can take seven more units
-from [engine source](../src/enginera). The original ENGINE.OBJ remains a
-comparison input and supplies its other code and initialized data.
+from [engine source](../src/enginera). The same compiler directly builds
+22 registered [C routines](../src) that need guarded substitutions under
+10.5. ENGINE.OBJ and CACHE1D.OBJ still supply the remaining code and
+initialized data and serve as comparison inputs.
 
 Ken Silverman's [build notes](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/SREADME.TXT)
 identify the 11.0 compiler family. The [engine makefile](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/MAKEFILE)
@@ -49,29 +51,47 @@ They include only bytes that would otherwise come from the pinned engine.
 | [Stereo installation](../src/enginera/stereo_install.c) | 284 | 284 | 0 | 14 |
 | **Total** | **8,220** | **7,186** | **1,034** | **408** |
 
-The gain in compiler-generated coverage is 1.398 percentage points on the
-513,920-byte denominator. See `watcom11` in the local coverage report for
-whole-program totals. The default chart remains reproducible on a checkout
-with only the bundled tools.
+## Previously guarded routines
+
+These [registered routines](../tools/engine11.py) already have C sources.
+The 11.0c build links their entire compiler outputs without substitutions.
+Each compiler gain below is limited to bytes that needed guards under 10.5.
+The existing 323 inline bytes count once.
+
+| Module | Routines | Bytes | Compiler | Inline ASM | OMF fixups | Guards removed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ENGINE | 18 | 4,383 | 4,060 | 323 | 171 | 2,990 |
+| CACHE1D | 4 | 744 | 744 | 0 | 57 | 268 |
+| **Total** | **22** | **5,127** | **4,804** | **323** | **228** | **3,258** |
+
+Both tables together add 10,444 compiler bytes, or 2.032 percentage
+points on the 513,920-byte denominator. The local report records per-unit
+counts under `watcom11.units` and `watcom11.registered`. The default chart
+remains reproducible on a checkout with only the bundled tools.
 
 ## What is checked
 
 - The original object determines the expected public order, bounds and
   symbolic OMF references. Compare instructions, operand widths, frame,
-  target and addend before linking. Two named error strings bind to unique
-  original CONST entries at offsets 0 and 340.
+  target and addend before linking. Named error strings bind to unique
+  CONST entries at ENGINE offsets 0 and 340 and CACHE1D offset 315.
+  Resolve local names for C library functions and the previous wall field
+  independently through the registered symbol bindings.
 - The palette pair spans 732 bytes. Its shared return at `0x336a0` also
   serves as `loadvoxel_`, already provided by a one-byte C replacement.
   The verifier requires this exact overlap. The palette success block at
   `0x336a1` stays reachable.
-- Two diagnostic compilations mark inline bodies at their measured widths.
+- For sources containing inline assembly, two diagnostic compilations
+  mark the bodies at their measured widths.
   Their public offsets, ordinary instructions and outside references must
   stay unchanged. The driver rejects split operands and unexpected counts.
   Only the unmarked compiler output is linked.
 - The linker takes the selected bytes and fixups from the new objects,
   then compares the entire 127,326-byte engine and its 6,059 LE sites
-  against the pinned module. The full gate checks the independent original,
-  including all ordered loader records.
+  against the pinned module. For registered intervals it checks both
+  compilers, then takes the unpatched 11.0c result. Any mismatch or unused
+  replacement fails the build. The full gate checks the independent
+  original, including all ordered loader records.
 
 Sources are adapted from the [pinned Rides Again checkout](https://github.com/NBlood/Redneck-Rampage-RE/tree/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera).
 See [BUILDLIC.TXT](../BUILDLIC.TXT) for the original license.

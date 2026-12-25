@@ -315,6 +315,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   bytes and 33 verified inline bytes. Reuse ENGINE.OBJ CONST strings at object-3
   offsets `0x3ce0`/`0x3d02`; a probe's call audit must preserve LE kind-8
   targets instead of treating them as local calls. `work/setgamemode-probe/`.
+- **Watcom 11.0c register use**. The [optional build](ENGINE11.md) matches
+  drawline256 and clearallviews with default register use. Keep explicit
+  clobbers on those entries for the bundled compiler. On the other 20
+  matching guarded routines the existing declarations work for both.
+  Removing all call declarations from other routines did not reproduce
+  the remaining guards.
 - **Cache core/I/O**: explicit cold paths improve agecache/kfilelength/kclose.
   kread's reversed local order/native tail gives 43 guarded bytes; klseek's
   unsigned whence branches give 86. Preserve invalid-whence/missing-file

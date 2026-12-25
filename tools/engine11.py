@@ -9,14 +9,15 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from link_enginera import MODULES, read_section
+from link_enginera import MODULES, Module, read_module, read_section
 from omf_fixups import read_fixups
 from omf_sections import read_object
 from rdh import ROOT
-from verify_control import CODE
+from verify_control import CODE, link_c_span, parse_c_object
 
 
 ENGINE = next(m for m in MODULES if m.name == "ENGINE")
+CACHE = next(m for m in MODULES if m.name == "CACHE1D")
 SOURCES = ROOT / "src/enginera"
 TOOLS = {
     "wcc386.exe": "61b3b0e0084522c8f9e9f9673f19a45b4f17fdd20cf06bbf39d11c9f9a187db2",
@@ -41,7 +42,32 @@ INLINE_BYTES = {
     "clippoly4": 16, "drawmapview": 812,
     "stereo_interrupt": 8, "stereo_install": 0,
 }
+# The same registered C sources compile with no patched bytes under 11.0c.
+# Their bundled 10.5 counterparts remain an independent build check.
+REGISTERED = {
+    ENGINE: ("uninitvesa", "setdacbits", "uninstallbistereohandlers",
+             "raytrace", "lintersect", "getpalookup", "bunchfront",
+             "getflorzofslope", "alignceilslope", "getclosestcol",
+             "animateoffs", "inside", "lastwall", "loopnumofsector",
+             "deletespritesect", "deletespritestat", "drawline256", "clearallviews"),
+    CACHE: ("initgroupfile", "initcache", "kfilelength", "kclose"),
+}
+REGISTERED_NAMES = {name for names in REGISTERED.values() for name in names}
+# Local declarations distinguish historical calls from runtime intrinsics.
+# Check the exact original spelling/addend and independently link each alias
+# through the registered C bindings and LE sites.
+ALIASES = {
+    "_previous_point2": ("_wall", -26),
+    "_cache_open": ("open_", 0),
+    "_cache_printf": ("printf_", 0),
+    "cache_read_": ("read_", 0),
+    "cache_close_": ("close_", 0),
+    "cache_alloc_": ("kmalloc_", 0),
+    "cache_exit_": ("exit_", 0),
+    "cache_filelength_": ("filelength_", 0),
+}
 MESSAGES = {
+    "_cache_group_memory_error": b"Not enough memory for file grouping system\n\0",
     "_allocate_real_segment_message": b"DPMI_allocRealSeg failed!\n\0",
     "_low_memory_error": b"Couldn't allocate conventional memory.\n\0",
 }
@@ -55,8 +81,12 @@ WIDTHS = {
     "nsqrtasm": 47, "setgotpic": 44, "swapshort": 12, "scale": 4,
     "backupsegs": 21, "restoresegs": 21, "vesasetpalette": 6, "koutp": 1,
     "kinp": 1, "koutpw": 2, "setvmode": 2, "fillscreen16": 27,
+    "klabs": 6, "divscale24": 10, "mulscale24": 6, "dmulscale3": 18,
+    "divscale12": 10, "drawpixel": 2, "clearbufbyte": 61,
 }
 PRAGMA = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=\\\n)((?:[ \t]*"[^"\n]*",?\\\n)+)')
+
+SINGLE_LINE = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=\s*)((?:"[^"\n]*"[ \t]*)+)(?=parm)')
 
 
 def check_kit(root):
@@ -67,7 +97,8 @@ def check_kit(root):
 
 def source_text(stem):
     """Inline the shared declarations for the production and marker builds."""
-    text = (SOURCES / (stem + ".c")).read_text(encoding="ascii")
+    directory = SOURCES.parent if stem in REGISTERED_NAMES else SOURCES
+    text = (directory / (stem + ".c")).read_text(encoding="ascii")
     for name in ("../vesregs.h", "vga_io.h"):
         token = '#include "' + name + '"'
         if token in text:
@@ -83,11 +114,13 @@ def mark(text, base):
         if key not in WIDTHS:
             raise ValueError(f"Unmeasured inline helper {key}")
         value = base + list(WIDTHS).index(key)
-        return match[1] + "    " + f"0x{value:02x} " * WIDTHS[key] + "\\\n"
+        end = "" if match.re is SINGLE_LINE else "\\\n"
+        return match[1] + "    " + f"0x{value:02x} " * WIDTHS[key] + end
 
-    marked = PRAGMA.sub(replace, text)
+    marked = PRAGMA.sub(replace, SINGLE_LINE.sub(replace, text))
     # FP_SEG is a register selection with no instruction body.
-    if re.search(r'^\s*#pragma\s+aux\s+\w+\s*=\s*\\?\s*"', marked, re.M):
+    bodies = PRAGMA.sub("", SINGLE_LINE.sub("", text))
+    if re.search(r'^\s*#pragma\s+aux\s+(?!FP_SEG\s*=\s*parm\b)[^\n=]*=', bodies, re.M):
         raise ValueError("Unmarked inline body")
     return marked
 
@@ -141,6 +174,8 @@ class Unit:
     shared: int
     inline: int
     counts: dict
+    module: Module = ENGINE
+    linked: bytes | None = None
 
     @property
     def stop(self):
@@ -149,7 +184,8 @@ class Unit:
     def metrics(self):
         return {
             "source": self.stem + ".c",
-            "address": hex(ENGINE.base + self.start),
+            "module": self.module.name,
+            "address": hex(self.module.base + self.start),
             "bytes": len(self.code),
             "shared": self.shared,
             "omf_fixups": len(self.fixups),
@@ -163,7 +199,11 @@ def normalized_fixups(fixups, constants):
     """Resolve the two named messages back to their proven CONST offsets."""
     result = []
     for offset, relative, symbol, addend in fixups:
-        if symbol in MESSAGES:
+        if symbol in ALIASES:
+            if addend:
+                raise ValueError(f"Unexpected alias addend for {symbol}")
+            symbol, addend = ALIASES[symbol]
+        elif symbol in MESSAGES:
             message = MESSAGES[symbol]
             if relative or addend or constants.count(message) != 1:
                 raise ValueError(f"Unexpected constant reference for {symbol}")
@@ -175,7 +215,7 @@ def normalized_fixups(fixups, constants):
 def bounds(stem, publics, size):
     """Return original entry positions including secondary/shared labels."""
     points = sorted(publics)
-    names = UNITS[stem]
+    names = (stem + "_",) if stem in REGISTERED_NAMES else UNITS[stem]
     first = next(i for i, (_, name) in enumerate(points) if name == names[0])
     group = points[first:first + len(names)]
     if tuple(name for _, name in group) != names:
@@ -185,7 +225,7 @@ def bounds(stem, publics, size):
     return start, stop, [(offset - start, name) for offset, name in group]
 
 
-def qualify(stem, triple, original):
+def qualify(stem, triple, original, module=ENGINE):
     original_code, original_refs, publics, sections = original
     start, stop, labels = bounds(stem, publics, len(original_code))
     blob, first, second = triple
@@ -216,13 +256,22 @@ def qualify(stem, triple, original):
     if code[pos:] != original_code[start + pos:stop]:
         raise ValueError(f"Compiler instructions differ in {stem} at {pos:#x}")
     covered, counts = align_markers(blob, first, second)
-    if len(covered) != INLINE_BYTES[stem]:
+    if stem in INLINE_BYTES and len(covered) != INLINE_BYTES[stem]:
         raise ValueError(f"Unexpected inline coverage in {stem}")
     shared = 0
-    overlaps = [(name, address - ENGINE.base - start, length, fields)
-                for name, address, length, fields in CODE
-                if address < ENGINE.base + stop and ENGINE.base + start < address + length]
-    if stem == "vbe_palette":
+    address = module.base + start
+    overlaps = [(name, pos - address, size, fields)
+                for name, pos, size, fields in CODE
+                if pos < module.base + stop and address < pos + size]
+    linked = None
+    if stem in REGISTERED_NAMES:
+        if (stem not in REGISTERED[module] or len(overlaps) != 1
+                or overlaps[0][:3] != (stem, 0, len(code))):
+            raise ValueError(f"Unowned registered interval in {stem}")
+        # Link the untouched compiler object. Never call the 10.5 patch path.
+        raw, fixes, externals, _, _ = parse_c_object(stem, blob)
+        linked = link_c_span(stem, address, raw, fixes, externals, overlaps[0][3])
+    elif stem == "vbe_palette":
         # Only this RET is owned by the registered loadvoxel C replacement.
         ret, entry = labels.pop()
         if (entry != "loadvoxel_" or code[ret] != 0xc3 or ret in covered
@@ -233,7 +282,8 @@ def qualify(stem, triple, original):
         raise ValueError(f"Overlapping registered unit in {stem}")
     if entries != labels:
         raise ValueError(f"Compiler public offsets differ in {stem}")
-    return Unit(stem, start, bytes(code), tuple(refs), shared, len(covered), counts)
+    return Unit(stem, start, bytes(code), tuple(refs), shared, len(covered), counts,
+                module, linked)
 
 
 def compile_one(root, directory, name, text):
@@ -248,32 +298,57 @@ def compile_one(root, directory, name, text):
     return output.read_bytes()
 
 
-def compile_units(root, original):
-    """Compile in isolation. Read the reference object only on the verifier side."""
+def compile_units(root, directory):
+    """Compile in isolation. Read the reference objects only on the verifier side."""
     root = root.resolve(strict=True)
     check_kit(root)
-    if sha256(original).hexdigest() != ENGINE.sha256:
-        raise ValueError("Unexpected original ENGINE.OBJ")
-    baseline = read_section(original, 1)
     units = []
     with TemporaryDirectory(prefix="deer-engine11-") as tmp:
-        for name in UNITS:
-            text = source_text(name)
-            triple = [compile_one(root, Path(tmp), name + suffix, source)
-                      for suffix, source in (("", text), ("_first", mark(text, 64)),
-                                             ("_second", mark(text, 192)))]
-            units.append(qualify(name, triple, baseline))
+        for module, registered in REGISTERED.items():
+            baseline = read_module(directory, module)
+            names = (*UNITS, *registered) if module == ENGINE else registered
+            for name in names:
+                text = source_text(name)
+                blob = compile_one(root, Path(tmp), name, text)
+                first = mark(text, 64)
+                if first == text:
+                    triple = (blob, blob, blob)
+                else:
+                    triple = (blob, compile_one(root, Path(tmp), name + "_first", first),
+                              compile_one(root, Path(tmp), name + "_second", mark(text, 192)))
+                units.append(qualify(name, triple, baseline, module))
     check_kit(root)
-    return tuple(sorted(units, key=lambda unit: unit.start))
+    return tuple(sorted(units, key=lambda unit: (unit.module.base, unit.start)))
 
 
 def coverage(units, baseline):
-    """Count only the bytes newly supplied by this precise source build."""
-    if Counter(u.stem for u in units) != Counter(UNITS.keys()):
+    """Replace each bundled measurement exactly once, after the full link."""
+    if Counter(u.stem for u in units) != Counter(set(UNITS) | REGISTERED_NAMES):
         raise ValueError("Incomplete Watcom 11.0c profile")
-    rows = [unit.metrics() for unit in units]
-    extra = sum(r["compiler"] for r in rows)
+    rows = []
+    registered = []
+    guards = 0
+    spans = {row["span"]: row for row in baseline["c_spans"]}
+    for unit in units:
+        row = unit.metrics()
+        if unit.stem in UNITS:
+            if unit.linked is not None:
+                raise ValueError(f"Unexpected registered payload for {unit.stem}")
+            rows.append(row)
+            continue
+        old = spans[unit.stem]
+        previous = old["patch_bytes_upper_bound"]
+        if (unit.linked is None or len(unit.linked) != row["bytes"] or unit.shared
+                or old["inline_containing_bytes_unattributed"]
+                or old["verified_inline_bytes"] != row["inline"]
+                or previous + old["compiler_bytes_lower_bound"] != row["compiler"]):
+            raise ValueError(f"Inconsistent registered coverage for {unit.stem}")
+        row["removed_guard_bytes"] = previous
+        guards += previous
+        registered.append(row)
+    added = sum(r["compiler"] + r["inline"] for r in rows)
     inline = sum(r["inline"] for r in rows)
+    extra = added - inline + guards
     total = baseline["whole_code_bearing_bytes"]
     compiler = baseline["compiler_bytes_lower_bound"] + extra
     return {
@@ -281,13 +356,16 @@ def coverage(units, baseline):
         "tools": TOOLS,
         "flags": list(FLAGS),
         "units": rows,
-        "extra_source_bytes": extra + inline,
+        "registered": registered,
+        "extra_source_bytes": added,
+        "removed_guard_bytes": guards,
+        "patch_bytes_upper_bound": baseline["patch_bytes_upper_bound"] - guards,
         "extra_compiler_bytes": extra,
         "extra_inline_bytes": inline,
         "compiler_bytes_lower_bound": compiler,
         "verified_inline_bytes": baseline["verified_inline_bytes"] + inline,
         "pinned_object_code_bytes_unattributed":
-            baseline["pinned_object_code_bytes_unattributed"] - extra - inline,
+            baseline["pinned_object_code_bytes_unattributed"] - added,
         "whole_code_bearing_bytes": total,
         "whole_assembly_percent_upper_bound": 100 * (total - compiler) / total,
     }

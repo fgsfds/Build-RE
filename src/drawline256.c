@@ -9,7 +9,10 @@ extern short startumost[],startdmost[];
 extern char *palookup[];
 extern char textfont[],smalltextfont[],pow2char[];
 void drawline256 (long x1, long y1, long x2, long y2, char col);
+/* Only the 10.5 build needs explicit clobbers for this entry. */
+#if __WATCOMC__ < 1100
 #pragma aux drawline256 modify exact [eax ebx ecx edx]
+#endif
 #pragma aux scale =\
 	"imul edx",\
 	"idiv ecx",\

@@ -96,6 +96,76 @@ class Engine11Tests(unittest.TestCase):
                     engine.compile_units(folder.parent, b"")
                 command.assert_not_called()
 
+    def test_registered_public_bounds_and_markers(self):
+        selected = set()
+        for module, names in engine.REGISTERED.items():
+            code, refs, publics, _ = link.read_module(ROOT / "tools/inputs/rides-again/enginera",
+                                                     module)
+            for stem in names:
+                self.assertNotIn(stem, selected)
+                selected.add(stem)
+                start, stop, labels = engine.bounds(stem, publics, len(code))
+                self.assertEqual(labels, [(0, stem + "_")])
+                self.assertIn((stem, module.base + start, stop - start),
+                              [row[:3] for row in engine.CODE])
+                self.assertFalse(any(o < start < o + 4 or o < stop < o + 4 for o, *_ in refs))
+                source = engine.source_text(stem)
+                self.assertIn("BUILDLIC.TXT", source)
+                self.assertEqual(engine.mark(source, 64) == engine.mark(source, 192),
+                                 not any(p.search(source) for p in (engine.SINGLE_LINE,
+                                                                   engine.PRAGMA)))
+        self.assertTrue(selected.isdisjoint(engine.UNITS))
+
+    def test_single_line_body_and_aliases(self):
+        text = '#pragma aux scale = "imul edx" "idiv ecx" parm [eax][edx][ecx]'
+        marked = engine.mark(text, 64)
+        self.assertEqual(marked.count("0x"), 4)
+        self.assertTrue(marked.endswith("parm [eax][edx][ecx]"))
+        with self.assertRaisesRegex(ValueError, "Unmarked"):
+            engine.mark('#pragma aux extra = 0x90 parm [eax]', 64)
+        self.assertEqual(engine.normalized_fixups([(3, False, "_previous_point2", 0)], b""),
+                         [(3, False, "_wall", -26)])
+        with self.assertRaisesRegex(ValueError, "alias addend"):
+            engine.normalized_fixups([(3, False, "_previous_point2", 1)], b"")
+
+    def test_registered_coverage_credits_only_removed_guards(self):
+        before = {"c_spans": [{"span": "registered", "compiler_bytes_lower_bound": 1,
+                               "verified_inline_bytes": 2, "patch_bytes_upper_bound": 3,
+                               "inline_containing_bytes_unattributed": 0}],
+                  "compiler_bytes_lower_bound": 1, "verified_inline_bytes": 2,
+                  "whole_code_bearing_bytes": 10, "patch_bytes_upper_bound": 3,
+                  "pinned_object_code_bytes_unattributed": 4}
+        old = engine.Unit("registered", 0, b"abcdef", (), 0, 2, {}, linked=b"abcdef")
+        new = engine.Unit("new", 6, b"ghij", (), 0, 1, {})
+        with patch.object(engine, "UNITS", {"new": ()}), \
+                patch.object(engine, "REGISTERED_NAMES", {"registered"}):
+            result = engine.coverage([old, new], before)
+            self.assertEqual(result["compiler_bytes_lower_bound"], 7)
+            self.assertEqual(result["verified_inline_bytes"], 3)
+            self.assertEqual(result["extra_source_bytes"], 4)
+            self.assertEqual(result["patch_bytes_upper_bound"], 0)
+            self.assertEqual(result["whole_assembly_percent_upper_bound"], 30)
+            for units in ([old], [new, old, old], [new, replace(old, inline=3)],
+                          [new, replace(old, linked=None)]):
+                with self.assertRaises(ValueError):
+                    engine.coverage(units, before)
+
+    def test_registered_replacements_must_agree_and_be_used(self):
+        import verify_control as control
+        payload = bytes(bytearray(b"abc"))
+        with TemporaryDirectory() as tmp, \
+                patch.object(control, "CODE", [("initcache", 16, 3, {})]), \
+                patch.object(control, "compile_c_spans", return_value={"initcache": None}), \
+                patch.object(control, "linked_c_payload", return_value=b"abc"), \
+                patch.object(control, "data_spans", return_value=[]):
+            seen = []
+            control.verify(None, None, Path(tmp), registered_units={"initcache": payload},
+                           collect=lambda _, data: seen.append(data))
+            self.assertIs(seen[0], payload)
+            for units in ({"initcache": b"bad"}, {"unknown": b"abc"}):
+                with self.assertRaises(ValueError):
+                    control.verify(None, None, Path(tmp), registered_units=units)
+
     def test_profile_requires_full_gate(self):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(StringIO()):
             restore.parse_args(["batch", "initmouse", "--watcom11", "D:/C11"])

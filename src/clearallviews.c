@@ -48,7 +48,10 @@ void setactivepage(long);
 	modify [ebx]\
 
 void clearallviews(long);
+/* Only the 10.5 build needs explicit clobbers for this entry. */
+#if __WATCOMC__ < 1100
 #pragma aux clearallviews modify exact [eax]
+#endif
 void clearallviews(long dacol)
 {
 	long i;

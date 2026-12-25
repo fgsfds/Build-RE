@@ -25242,7 +25242,9 @@ def linked_c_payload(name, address, fixups, compiled):
 
 
 def verify(image, nasm, output, generated_fixups=None, *, collect=None,
-           c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX):
+           c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX,
+           registered_units=None):
+    replacements = dict(registered_units or {})
     output.mkdir(parents=True, exist_ok=True)
     spans = []
     c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in CODE
@@ -25257,6 +25259,13 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
             if assembly.exists():
                 raise ValueError(f"Ambiguous C and assembly sources for {name}")
             payload = linked_c_payload(name, address, fixups, c_payloads[name])
+            if name in replacements:
+                # The default path still has to reproduce the same bytes.
+                # Only the independently linked 11.0c output supplies this interval.
+                compiled = replacements.pop(name)
+                if compiled != payload:
+                    raise ValueError(f"Registered compiler output differs for {name}")
+                payload = compiled
         else:
             path = output / f"{name}.bin"
             subprocess.run([str(nasm.resolve(strict=True)), "-f", "bin", "-I", str(ROOT / "src") + "/",
@@ -25267,6 +25276,8 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         (output / f"{name}.bin").write_bytes(payload)
         spans.append((name, address, payload, fixups))
 
+    if replacements:
+        raise ValueError(f"Unused registered replacements: {sorted(replacements)}")
     for name, address, payload, fixups in data_spans():
         (output / f"{name}.bin").write_bytes(payload)
         spans.append((name, address, payload, fixups))

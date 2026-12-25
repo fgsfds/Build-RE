@@ -311,8 +311,7 @@ def finish(args):
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
     if args.watcom11:
-        original = control.INPUTS / "rides-again/enginera/ENGINE.OBJ"
-        units = engine11.compile_units(args.watcom11, original.read_bytes())
+        units = engine11.compile_units(args.watcom11, control.INPUTS / "rides-again/enginera")
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
     blob = build_verified(args.dosbox, engine_units=units)
     if blob != reference.blob:
@@ -332,6 +331,7 @@ def finish(args):
         profile = engine11.coverage(units, data)
         data["watcom11"] = profile
         print(f'Watcom 11.0c build: {profile["extra_source_bytes"]:,} additional source bytes, '
+              f'{profile["removed_guard_bytes"]:,} guard bytes replaced, '
               f'{profile["compiler_bytes_lower_bound"]:,} total compiler bytes, '
               f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
     save(coverage, data)

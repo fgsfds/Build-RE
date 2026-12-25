@@ -106,8 +106,10 @@ Use the [Watcom 11.0c profile](ENGINE11.md) for exact branches and register
 allocation specific to the Build engine. Pass the installed compiler root
 with --watcom11 on a full batch. The same checks apply to both builds.
 Keep the additional measurements separate from the bundled build.
-The planner lists ranges outside the default C registry. Check the
-[profile units](../tools/engine11.py) before choosing a new range.
+The planner lists ranges outside the default C registry. Check both
+`UNITS` and `REGISTERED` in the [profile](../tools/engine11.py) before
+choosing a new range or working on guards. For an already registered
+source, measure gains against its bundled compiler and inline counts.
 
 ## Historical linking
 

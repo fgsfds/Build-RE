@@ -54,7 +54,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
     bindings = json.loads((data / "enginera-bindings.json").read_text(encoding="utf-8"))
     link_enginera.verify(image, upstream / "enginera", bindings, work / "enginera", known,
                          collect=collect, replacements=verify_control.CODE, nasm=nasm,
-                         engine_units=engine_units)
+                         engine_units=[u for u in engine_units if u.linked is None])
     manifest = json.loads((data / "library-layout.json").read_text(encoding="utf-8"))
     libraries = {
         "watcom": watcom_lib386 / "DOS/CLIB3R.LIB",
@@ -66,7 +66,9 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
     link_libraries.verify(image, libraries, manifest, work / "libraries", known, collect=collect)
     if nasm:
         verify_control.verify(image, nasm, work / "control", known, collect=collect,
-                              c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox)
+                              c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox,
+                              registered_units={u.stem: u.linked for u in engine_units
+                                                if u.linked is not None})
     return known
 
 
