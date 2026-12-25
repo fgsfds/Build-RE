@@ -23788,8 +23788,9 @@ def memcheck_report_data():
         b'GlobalDosAlloc',
         b'GlobalDosFree',
     )
-    start = 0xAB22C
-    payload = bytearray(struct.pack("<III", 1, 0, 0))
+    # The preceding seed and tokenizer state belong to rand and strtok.
+    start = 0xAB234
+    payload = bytearray(4)
     fixups = {}
 
     def append_strings(strings):

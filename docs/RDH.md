@@ -65,17 +65,20 @@ and its five relocations, plus 17 bytes of initialized data in object 3.
 
 | Input library | CODE sections | Code bytes | CODE fixups | Initialized data bytes | DATA fixups |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Watcom 10.5 DOS `CLIB3R.LIB` | 137 | 29,037 | 348 | 2,194 | 87 |
+| Watcom 10.5 DOS `CLIB3R.LIB` | 137 | 29,037 | 348 | 2,202 | 87 |
 | Rides Again `AUDIO_WF.LIB` | 49 | 113,385 | 5,054 | 40,115 | 2 |
 | Rides Again `MACT386.LIB` | 12 | 22,292 | 882 | 7,231 | 114 |
 | Watcom 10.5 `MATH387R.LIB` | 17 | 4,318 | 65 | 459 | 1 |
 | Watcom 10.5 DOS `EMU387.LIB` | 1 | 12,838 | 400 | 122 | 0 |
 
-The Watcom sections include the 727-byte startup code at `0x5fe60`.
+The table records original ownership. The [source runtime](../src/runtime/README.md)
+now supplies 35 Watcom CODE placements and the data for the random seed,
+tokenizer state and delimiter bit masks. The Watcom sections include
+the 727-byte startup code at `0x5fe60`.
 Discovery compared each complete CODE section outside the OMF operand fields.
 The verifier then applies the recorded symbol bindings and checks all emitted
 bytes and LE relocation sites, including the absence of unexpected relocations.
-The verifier also links and compares 114 initialized data sections in LE
+The verifier also links and compares 116 initialized data sections in LE
 object 3. Placements come from symbol references in matched code or a
 unique comparison of the section outside its OMF operand fields. The
 relocated sections include the floating-point dispatch table in

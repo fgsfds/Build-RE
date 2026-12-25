@@ -1,8 +1,6 @@
 """Qualify Apogee 1.1 link contributions independently of debug and source locations."""
-from collections import Counter
-from dataclasses import replace
-
 import link_enginera as link
+import omf_contributions
 
 
 AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC USER LL_MAN "
@@ -62,36 +60,7 @@ def data_section(blob, index, name):
     return payload, fixes, publics, sections
 
 
-def symbolic(fields, externals):
-    """Watcom can reorder external declarations. Preserve every symbolic operand."""
-    def resolve(item):
-        return (2, externals[item[1]]) if item[0] == 2 else item
-    return [replace(f, frame=resolve(f.frame), target=resolve(f.target)) for f in fields]
-
-
-def contributions(name, blob, *, compiled):
-    sections, labels = link.read_object(blob, include_static=True)
-    real = {i for i, seg in enumerate(sections) if i and seg["cls"] not in ("DEBSYM", "DEBTYP")}
-    if sections[1]["cls"] != "CODE" or any(sections[i]["cls"] not in ("DATA", "BSS")
-                                            for i in real - {1}):
-        raise ValueError(f"Unexpected loaded segment in {name}")
-    if compiled:
-        for i in real:
-            if sections[i]["cls"] == "DATA" and sections[i]["data"]:
-                sections[i]["data"] = data_section(blob, i, name)[0]
-    externals = link.read_externals(blob)
-    fields = [f for f in link.read_fixups(blob) if f.segment in real]
-    return ([sections[i] for i in sorted(real)], [row for row in labels if row[0] in real],
-            link.read_object(blob)[1], Counter(externals), symbolic(fields, externals))
-
-
 def qualify(name, original, candidate):
     if name not in AUDIO:
         raise ValueError(f"Unexpected Apogee module {name}")
-    before = contributions(name, original, compiled=False)
-    after = contributions(name, candidate, compiled=True)
-    for label, a, b in zip(("sections", "local labels", "publics", "externals", "fixups"),
-                           before, after, strict=True):
-        if a != b:
-            raise ValueError(f"Apogee {name} {label} differ")
-    return candidate
+    return omf_contributions.qualify(name, original, candidate, data_section=data_section)

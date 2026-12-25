@@ -1,0 +1,47 @@
+# Watcom runtime sources
+
+The bundled build and both Watcom 11 profiles compile these C files with
+the pinned WCC386 10.5 compiler. The file stems follow the original DOS
+`CLIB3R.LIB` members. The small model, register calling convention and
+one-byte structure packing matter here. The command line after the common
+`/4r /s /or` options is `/ms /r /zp1 /5r /bt=dos`. The last CPU switch wins.
+
+## Origin
+
+The starting point was the matching C reconstruction in
+[Fate-RE at 969ecd65](https://github.com/fgsfds/Fate-RE/tree/969ecd653a9a24c445f7f29fddac38516a4bc82f/src/runtime)
+by the same project owner. The files here were adapted for Deer's actual
+members, symbols and register conventions. The runtime archive supplies
+comparison objects and the members still awaiting source recovery.
+
+| Fate source | Deer members or declarations |
+| --- | --- |
+| `c_runtime_main.c`, `random.c`, `signed_division.c` | `cmain386`, `rand`, `div` |
+| `dos_descriptor_mode.c`, `library_helpers.c` | `filelen`, `getch`, `gtche`, `min`, `tell` |
+| `ascii_lowercase.c`, `stdio_helpers.c`, `stdio_write_character.c`, `rtstream.h` | `tolower`, `toupper`, `flushall`, `fputc` and stream types |
+| `memory_copy.c`, `far_memory_copy.c`, `string_length.c` | Intrinsic wrappers for `memcpy`, `fmemcpy`, `strlen` |
+| `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
+
+The additional string and far-memory wrappers, delimiter map, stream and
+heap routines were recovered by comparing Deer's library members with
+Watcom compiler output. Empty register bindings specify the Watcom ABI.
+The compiler expands intrinsic calls. The small instruction sequences
+needed for hardware access, stack allocation and register preservation
+are counted separately.
+
+## Verification
+
+[Runtime layout](../../tools/runtime_layout.py) selects complete members.
+[OMF checks](../../tools/omf_contributions.py) compare loaded segments,
+attributes, data, public and local labels, externals, relocation frames,
+targets and addends. The linker resolves three alternate public names at
+the same checked entry addresses. A difference fails the build.
+
+The far copy member appears twice at `0x61987` and `0x62a66`. Both ranges
+use a single newly compiled object and are checked at their own placements.
+The initial seed, tokenizer pointer and delimiter masks come from the
+compiled DATA sections. Only CODE contributes to the source percentages.
+
+Use the [normal exact gate](../../docs/RESTORATION-WORKFLOW.md#check-several-changes-together)
+to recompile and verify the complete executable. The independent WLINK trial
+has its own provider list. A match in this directory alone earns no WLINK credit.

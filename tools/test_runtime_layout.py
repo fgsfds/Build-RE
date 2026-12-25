@@ -1,0 +1,101 @@
+"""Contracts for the source-built Watcom runtime members."""
+from collections import Counter
+import json
+import struct
+import unittest
+
+import link_libraries
+import runtime_layout as runtime
+from rdh import ROOT
+from verify_ci_build import INPUTS
+
+
+def change_record(blob, record, edit, *, segment=None):
+    """Create a valid OMF record with an intentionally different payload."""
+    pos = 0
+    while pos < len(blob):
+        kind, size = struct.unpack_from("<BH", blob, pos)
+        end = pos + 3 + size
+        if kind == record and (segment is None or blob[pos + 3] == segment):
+            data = edit(blob[pos + 3:end - 1])
+            new = struct.pack("<BH", kind, len(data) + 1) + data
+            assert new != blob[pos:end - 1]
+            return blob[:pos] + new + bytes([-sum(new) & 255]) + blob[end:]
+        pos = end
+    raise AssertionError(f"Missing OMF record {record:#x}")
+
+
+class RuntimeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        archive = INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
+        cls.objects = dict(link_libraries.members(archive.read_bytes()))
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
+        cls.rows = runtime.placements(layout["watcom"]["sections"])
+
+    def test_complete_inventory_and_repeated_placement(self):
+        sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
+        self.assertEqual(sources, set(runtime.MEMBERS))
+        repeated = [r for r in self.rows if r["member"] == "fmemcpy"]
+        self.assertEqual([r["address"] for r in repeated], ["0x61987", "0x62a66"])
+        for invalid in (self.rows + [repeated[0]], [r for r in self.rows if r != repeated[0]],
+                        [repeated[0] if r == repeated[1] else r for r in self.rows]):
+            with self.assertRaisesRegex(ValueError, "placements"):
+                runtime.placements(invalid)
+        with self.assertRaisesRegex(ValueError, "complete"):
+            link_libraries.verify(None, {}, {}, None, runtime_objects={})
+
+    def test_member_contributions_and_state(self):
+        data = {}
+        for row in self.rows:
+            n = row["member"]
+            if n not in runtime.ALIASES:
+                blob = self.objects[n]
+                self.assertIs(runtime.qualify(n, blob, blob), blob)
+            for entry in row.get("data", []):
+                data[n] = (entry["offset"], entry["size"])
+        self.assertEqual(data["rand"], ("0xb22c", 4))
+        self.assertEqual(data["strtok"], ("0xb230", 4))
+        self.assertEqual(data["bits"], ("0x9254", 8))
+
+    def test_public_alias_is_checked_at_the_canonical_entry(self):
+        original = self.objects["toupper"]
+        alias = b"\x09_toupper_" + bytes(5)
+        candidate = change_record(original, 0x91, lambda b: b.removesuffix(alias))
+        self.assertIs(runtime.qualify("toupper", original, candidate), candidate)
+        moved = change_record(original, 0x91, lambda b: b[:-5] + b"\x01" + bytes(4))
+        with self.assertRaisesRegex(ValueError, "labels"):
+            runtime.qualify("toupper", moved, candidate)
+        with self.assertRaisesRegex(ValueError, "alias"):
+            runtime.qualify("toupper", original, original)
+
+    def test_reject_altered_code_data_symbols_and_fixup_class(self):
+        cases = (
+            ("getch", 0xa1, lambda d: d[:-1] + b"\x90", "sections"),
+            ("bits", 0xa1, lambda d: d[:-1] + bytes([d[-1] ^ 1]), "sections"),
+            ("getch", 0x8c, lambda d: d.replace(b"__cbyte", b"__dummy"), "externals"),
+            ("getch", 0x9d, lambda d: bytes([d[0] ^ 0x40]) + d[1:], "fixups"),
+        )
+        for n, kind, edit, error in cases:
+            original = self.objects[n]
+            changed = change_record(original, kind, edit, segment=3 if n == "bits" else None)
+            with self.subTest(n=n, kind=kind), self.assertRaisesRegex(ValueError, error):
+                runtime.qualify(n, original, changed)
+
+    def test_source_and_code_inline_agreement(self):
+        counts = Counter()
+        for n in runtime.MEMBERS:
+            source = (runtime.SOURCE / f"{n}.c").read_text(encoding="ascii")
+            code, *_ = link_libraries.read_section(self.objects[n], 1)
+            counts[n] = runtime.inline_bytes(n, source, code)
+            if n in runtime.INLINE:
+                code[runtime.INLINE[n][0][1]] ^= 1
+                with self.assertRaisesRegex(ValueError, "differ"):
+                    runtime.inline_bytes(n, source, code)
+        self.assertEqual(sum(counts.values()), 23)
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            runtime.inline_bytes("min", '#pragma aux foo = "nop" modify exact [];', b"\x90")
+
+
+if __name__ == "__main__":
+    unittest.main()

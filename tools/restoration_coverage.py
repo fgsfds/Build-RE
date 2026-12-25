@@ -150,6 +150,10 @@ def overview(data, rows, bundled, trial):
     audio = data["audio_modules"]
     sources = sum(row["bytes"] for row in audio.values())
     remaining["audio"] -= sources
+    runtime = data["runtime_sections"].values()
+    runtime_bytes = sum(row["bytes"] for row in runtime)
+    runtime_members = len({row["member"] for row in runtime})
+    remaining["watcom"] -= runtime_bytes
     library = sum(remaining.values())
     if build + library != pinned or min(remaining.values()) < 0:
         raise ValueError('Precompiled CODE does not match the library and module manifests')
@@ -175,7 +179,8 @@ def overview(data, rows, bundled, trial):
 [ENGINE.C](src/build/engine.c) and [CACHE1D.C](src/build/cache1d.c).
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
-and three assembly modules from the Apogee Sound System.
+and three assembly modules from the Apogee Sound System. All builds compile
+[{runtime_members} Watcom runtime members](src/runtime/README.md) from source.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
 
@@ -204,8 +209,9 @@ when the historical compilers are available.
 <summary>CODE attribution and precompiled libraries</summary>
 
 **C generated at least {compiler:,} instruction bytes ({compiler / total:.3%}).**
-Verified inline assembly accounts for {inline:,} bytes ({inline / total:.3%}).
-Assembly sources cover up to {assembly:,} bytes ({assembly / total:.3%}).
+Source assembly covers up to **{assembly + inline:,} bytes ({(assembly + inline) / total:.3%})**.
+This includes {inline:,} verified inline bytes ({inline / total:.3%}) and
+{assembly:,} bytes from assembly files ({assembly / total:.3%}).
 
 {table(data)}
 
@@ -220,8 +226,8 @@ Within the {registered:,} local bytes alone, the assembly upper bound is
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
-The audio sources replace {sources:,} bytes of AUDIO_WF.LIB. The table counts
-only library CODE still supplied by binary dependencies.
+Source builds replace {sources:,} bytes of AUDIO_WF.LIB and {runtime_bytes:,} bytes
+of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |

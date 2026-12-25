@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+import runtime_layout
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (CODE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
@@ -1283,6 +1284,10 @@ def report(executable):
     external = sum(module.size for module in MODULES) - restored_pinned
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
+    runtime = runtime_layout.measure(image, manifest["watcom"]["sections"])
+    compiler += sum(row["compiler"] for row in runtime.values())
+    verified_inline += sum(row["inline"] for row in runtime.values())
+    external -= sum(row["bytes"] for row in runtime.values())
     standalone = assembly + compiler + patched + inline_uncertain + verified_inline
     whole = standalone + external
     authored_upper = assembly + patched + inline_uncertain + verified_inline
@@ -1302,6 +1307,7 @@ def report(executable):
         "pinned_object_code_bytes_unattributed": external,
         "whole_code_bearing_bytes": whole,
         "whole_assembly_percent_upper_bound": 100 * (authored_upper + external) / whole,
+        "runtime_sections": runtime,
         "c_spans": rows,
     }
 

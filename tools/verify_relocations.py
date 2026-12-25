@@ -6,6 +6,7 @@ from pathlib import Path
 
 import link_enginera
 import link_libraries
+import runtime_layout
 import verify_control
 from rdh import Fixup, Image, OBJECTS, ROOT, build_loader
 
@@ -68,8 +69,9 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
         "audio": upstream / "AUDIO_WF.LIB",
         "mact": upstream / "mact/MACT386.LIB",
     }
+    runtime = runtime_layout.compile_sources(c_compiler, c_runner, dosbox) if nasm else None
     link_libraries.verify(image, libraries, manifest, work / "libraries", known, collect=collect,
-                          audio_objects=audio_objects)
+                          audio_objects=audio_objects, runtime_objects=runtime)
     if nasm:
         verify_control.verify(image, nasm, work / "control", known, collect=collect,
                               c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox,

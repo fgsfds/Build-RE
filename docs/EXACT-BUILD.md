@@ -113,6 +113,15 @@ replacement needs provenance and license notices as well as the exact
 checks below. Do not add copied executables or new binary dependencies to
 the repository.
 
+## Watcom runtime
+
+All exact builds compile the [recovered C runtime](../src/runtime/README.md)
+with the bundled compiler. They verify each rebuilt member against its
+pinned CLIB3R object before linking the compiler's sections. Remaining
+CLIB3R members still come from the archive. The source assembly figure
+combines standalone assembly and checked inline instructions. The broader
+upper bound also includes guarded replacements and unclassified libraries.
+
 ## Build rasterizer
 
 The regular build uses NASM to assemble [raster.asm](../src/enginera/raster.asm)

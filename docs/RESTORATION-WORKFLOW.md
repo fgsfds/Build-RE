@@ -103,6 +103,10 @@ independent work. Resolve failures before the next push.
 
 ## Source profiles
 
+All profiles rebuild the [selected Watcom runtime](../src/runtime/README.md).
+Evaluate new members against complete OMF sections with their original
+symbolic frames and DATA. Check every placement when a member is repeated.
+
 With both historical kits add `--watcom110 C:/Watcom110 --apogee C:/ApogeeTools`
 to `batch --finish`. See the [WMAKE and WLINK build](CONVENTIONAL.md)
 for kit contents and the separate inline audit. The

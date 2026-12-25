@@ -7,6 +7,7 @@ from pathlib import Path, PureWindowsPath
 import struct
 
 import audio_layout
+import runtime_layout
 from link_enginera import MODULES, apply_fixups, read_section, verify_span
 from rdh import Image, OBJECTS, ROOT
 
@@ -36,7 +37,11 @@ def members(archive):
 
 
 def verify(image, libraries, manifest, output, generated_fixups=None, *, collect=None,
-           audio_objects=None):
+           audio_objects=None, runtime_objects=None):
+    if runtime_objects is not None:
+        if set(runtime_objects) != set(runtime_layout.MEMBERS) or "watcom" not in libraries:
+            raise ValueError("Expected the complete source-built Watcom runtime set")
+        runtime_layout.placements(manifest["watcom"]["sections"])
     pending = {} if audio_objects is None else dict(audio_objects)
     if audio_objects is not None and set(pending) != set(audio_layout.AUDIO):
         raise ValueError("Expected the complete Apogee driver and mixer set")
@@ -85,6 +90,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
             source = None
+            if library == "watcom" and runtime_objects is not None and name in runtime_layout.MEMBERS:
+                blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             if library == "audio" and audio_objects is not None:
                 stem = PureWindowsPath(name).stem.upper()
                 if stem in audio_layout.AUDIO:
