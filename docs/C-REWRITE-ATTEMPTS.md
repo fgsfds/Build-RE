@@ -227,7 +227,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   inline Build copies in the raw object. `work/dec25/gtest486/`.
 - **Menu helpers/dispatcher**: promote shade/palette/tile arguments; narrow
   angle only. Volatile keys/clock restore input/reset order. Keep per-case
-  locals rather than one shared tile/angle slot. Dispatcher keeps 494 guarded
+  locals rather than one shared tile/angle slot. Dispatcher keeps 303 guarded
   instruction bytes plus separately verified tables. `work/menu-helper-probe/`,
   `work/menus-probe/`.
 - **Menu animation**: DX identities must wrap both raw RNG and full expressions
@@ -246,14 +246,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Opcode 42 owner ordering and a staged palette byte reduced guards from
   4,007 to 3,652; saving opcode 48's selector before advancing `insptr` lowers
-  them to 3,607 with the same LE sites. Keeping the actor pointer in ECX
-  for the single-player angle calculation and declaring the sector in
-  opcode 90 at function scope reduces this to 2,972. All four corner
-  probes share one address. The original slots for both 45 and 90 match.
-  In 115, the tag and wall temporaries still have different stack offsets.
-  Hoisting the short declarations from 115 or using one temporary for both
-  coordinate reads in 51 regresses. Keep the ordered chain in 51 and the
-  original width of `sphit` in 16. `work/dec25/gtest434/`.
+  them to 3,607 with the same LE sites. The sector in opcode 90 belongs
+  at function scope. All four corner probes share one address. In opcode
+  51 keep the Z test in EDX and constrain only the actor's Y read in ECX.
+  In opcode 75 compare the script operand first for steroids, holoduke
+  and first aid. The full inventory handler now matches without guards.
+  Keep independent replacements on either side of the return before 23.
+  The 179 table operands and six dispatch references still rebase once.
+  1,853 guarded instruction bytes remain. In 115 the tag and wall
+  temporaries still have different stack offsets. Hoisting the shorts
+  regresses. Preserve the width of `sphit` in 16. `work/dec25/gtest541/v0.c`.
 - **Actor movement**. Keep `hitag` signed through its -1 test in `move_actor`.
   The projected x coordinate lives in EBX across the second division by 768.
   Constrain the final classification test in DI, leave the AX return from
@@ -269,7 +271,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   parameters directly. Save the next status-1 sprite immediately before
   reusing the cursor as a tile index. Keep the marker scale in EDX for the
   clamp. All twelve draw arguments are promoted. This reduces the guarded
-  bytes from 3,130 to 2,101. Reading the next index first changes stack
+  bytes from 3,130 to 2,101. Retaining matching instructions at the
+  edges of these regions reduces this to 1,806. Reading the next index first changes stack
   assignments throughout the body. Splitting the sprite pointer also
   changes the relocation set. Compare `work/dec25/gtest535/v23.c` with the
   early-read and pointer candidates in `work/dec25/gtest533/`.
@@ -281,7 +284,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   4096 from that saved value. The lower-height path uses EAX for the target
   before subtracting the current Z. The sound and bait calls overwrite EDX,
   so reload the player index for the second call. These changes reduce
-  movement guards from 1,440 to 370 bytes, mostly stack slots. The spare
+  movement guards from 1,440 to 273 bytes, mostly stack slots. The spare
   wall comparison can be recovered in isolation by decoding the wall index,
   but doing so still shifts the other locals. Preserve both sector checks.
   `work/dec25/gtest442/`.

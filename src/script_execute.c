@@ -416,9 +416,12 @@ extern const char source_name[],integer_format[];
 void hunt_sprite_sound(unsigned short,short);
 #pragma aux hunt_sprite_sound modify exact [eax edx]
 
-/* Opcode 51 uses the same sprite pointer in ECX for both coordinate reads. */
+/* Opcode 51 uses EDX for the height test and ECX for the Y coordinate
+ * of the single-player angle. These register constraints emit no code. */
 extern spritetype *actor_in_ecx(spritetype *);
 #pragma aux actor_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+extern spritetype *actor_in_edx(spritetype *);
+#pragma aux actor_in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
 
 char parse(void)
 {
@@ -1618,7 +1621,7 @@ char parse(void)
                        j = 1;
                 else if( (l&4) && s >= 8 && sync[g_p].bits&(1<<5) )
                        j = 1;
-                else if( (l&64) && ps[g_p].posz < (g_sp->z-(48<<8)) )
+                else if( (l&64) && ps[g_p].posz < (actor_in_edx(g_sp)->z-(48<<8)) )
                        j = 1;
                 else if( (l&128) && s <= -8 && !(sync[g_p].bits&(1<<5)) )
                        j = 1;
@@ -1644,7 +1647,7 @@ char parse(void)
                         j = getincangle(ps[otherp].ang,getangle(ps[g_p].posx-ps[otherp].posx,ps[g_p].posy-ps[otherp].posy));
                     else
                         j = getincangle(ps[g_p].ang,
-                            getangle(actor_in_ecx(g_sp)->x - ps[g_p].posx,
+                            getangle(g_sp->x - ps[g_p].posx,
                                      actor_in_ecx(g_sp)->y - ps[g_p].posy));
 
                     if( j > -128 && j < 128 )
@@ -1783,40 +1786,67 @@ char parse(void)
             parseifelse( sprite[ps[g_p].i].extra < *insptr);
             break;
 
-        case 75:
-            {
-                insptr++;
-                j = 0;
-                switch(*(insptr++))
-                {
-                    case 0:if( ps[g_p].steroids_amount != *insptr)
-                           j = 1;
-                        break;
-                    case 1:if(ps[g_p].shield_amount != max_player_health )
-                            j = 1;
-                        break;
-                    case 2:if(ps[g_p].scuba_amount != *insptr) j = 1;break;
-                    case 3:if(ps[g_p].holoduke_amount != *insptr) j = 1;break;
-                    case 4:if(ps[g_p].jetpack_amount != *insptr) j = 1;break;
-                    case 6:
-                        switch(g_sp->lotag)
-                        {
-                            case 100: if(ps[g_p].keys[1]) j = 1;break;
-                            case 101: if(ps[g_p].keys[2]) j = 1;break;
-                            case 102: if(ps[g_p].keys[3]) j = 1;break;
-                            case 103: if(ps[g_p].keys[4]) j = 1;break;
-                        }
-                        break;
-                    case 7:if(ps[g_p].heat_amount != *insptr) j = 1;break;
-                    case 9:
-                        if(ps[g_p].firstaid_amount != *insptr) j = 1;break;
-                    case 10:
-                        if(ps[g_p].boot_amount != *insptr) j = 1;break;
-                }
-
-                parseifelse(j);
-                break;
+        case 75: {
+            insptr++;
+            j = 0;
+            switch (*(insptr++)) {
+                case 0:
+                    if (*insptr != ps[g_p].steroids_amount)
+                        j = 1;
+                    break;
+                case 1:
+                    if (ps[g_p].shield_amount != max_player_health)
+                        j = 1;
+                    break;
+                case 2:
+                    if (ps[g_p].scuba_amount != *insptr)
+                        j = 1;
+                    break;
+                case 3:
+                    if (*insptr != ps[g_p].holoduke_amount)
+                        j = 1;
+                    break;
+                case 4:
+                    if (ps[g_p].jetpack_amount != *insptr)
+                        j = 1;
+                    break;
+                case 6:
+                    switch (g_sp->lotag) {
+                        case 100:
+                            if (ps[g_p].keys[1])
+                                j = 1;
+                            break;
+                        case 101:
+                            if (ps[g_p].keys[2])
+                                j = 1;
+                            break;
+                        case 102:
+                            if (ps[g_p].keys[3])
+                                j = 1;
+                            break;
+                        case 103:
+                            if (ps[g_p].keys[4])
+                                j = 1;
+                            break;
+                    }
+                    break;
+                case 7:
+                    if (ps[g_p].heat_amount != *insptr)
+                        j = 1;
+                    break;
+                case 9:
+                    if (*insptr != ps[g_p].firstaid_amount)
+                        j = 1;
+                    break;
+                case 10:
+                    if (ps[g_p].boot_amount != *insptr)
+                        j = 1;
+                    break;
             }
+
+            parseifelse(j);
+            break;
+        }
         case 38:
             insptr++;
             if( ps[g_p].knee_incs == 0 && sprite[ps[g_p].i].xrepeat >= 9 )

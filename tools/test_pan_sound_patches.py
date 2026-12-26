@@ -11,7 +11,9 @@ class PanningPatchTests(unittest.TestCase):
         patches = C_CODE_PATCHES['pan_3d_sound']
         code = bytes(3).join(patch[0] for patch in patches)
         offset = code.index(patches[2][0])
-        sites = [15, 34, 44, 54, 67, 81]
+        # The compiler now owns the preceding three-byte stack load.
+        # Offsets start at the first instruction still requiring a change.
+        sites = [12, 31, 41, 51, 64, 78]
         fixes = [Fixup(segment=1, offset=offset + site, width=4, location=9,
                        relative=False, frame=(1, 2), target=(2, i + 1), displacement=i)
                  for i, site in enumerate(sites)]
@@ -25,16 +27,16 @@ class PanningPatchTests(unittest.TestCase):
         result, adjusted = apply_c_code_patches('pan_3d_sound', code, fixes)
         self.assertEqual(len(result), len(code) + 4)
         self.assertEqual([fix.offset for fix in adjusted[:-1]],
-                         [offset + site for site in (17, 36, 46, 56, 69, 83)])
+                         [offset + site for site in (14, 33, 43, 53, 66, 80)])
         self.assertEqual(adjusted[-1].offset, fixes[-1].offset + 4)
         for before, after in zip(fixes, adjusted):
             self.assertEqual(replace(before, offset=after.offset), after)
 
     def test_sector_lotag_is_relative_to_sector_base(self):
         old, new, moves = C_CODE_PATCHES["pan_3d_sound"][2]
-        self.assertEqual(moves[67], 69)
-        self.assertEqual(struct.unpack_from("<I", old, 67)[0], 34)
-        self.assertEqual(struct.unpack_from("<I", new, 69)[0], 34)
+        self.assertEqual(moves[64], 66)
+        self.assertEqual(struct.unpack_from("<I", old, 64)[0], 34)
+        self.assertEqual(struct.unpack_from("<I", new, 66)[0], 34)
 
     def test_unmapped_operand_or_changed_input_is_rejected(self):
         code, fixes, offset = self.fixture()

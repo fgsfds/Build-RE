@@ -6,7 +6,7 @@ from omf_fixups import Fixup
 from verify_control import split_script_interpreter_context
 
 
-COMPILED_SIZE = 23117
+COMPILED_SIZE = 23118
 PREFIX = bytes.fromhex(
     '5589e55285c0740983050000000008eb1ca1000000008b40048b10a300000000'
     '83fa0a750d83c008a300000000e8000000008d65fc5a5dc3')
