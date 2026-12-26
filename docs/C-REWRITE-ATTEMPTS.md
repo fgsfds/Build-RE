@@ -29,7 +29,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Check production overrides: ENGINE often prefers B; `/os` helps MemCheck
   and prevents constant hoisting in A's mode setters.
   P did not remove guards in `code_5d8cc`, `get_inc_angle` or `code_629c5`.
-- For MemCheck and the handle store, also try `/4r /s /of /os /zp1`
+- For MemCheck, also try `/4r /s /of /os /zp1`
   with instruction reordering omitted. Use `C_NO_REORDER` for whole units
   that verify this way. `/zgp` keeps GS fixed across calls and avoids extra
   PUSH/POP pairs. For `mc_log_summary`, `/ol` produces the separate loop
@@ -282,11 +282,18 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   request ECX/version in EBX. Callback offset `0x4a2f0` means logical `0x5a2f0`.
   int386 preserves ECX; pointer-segment identity modifies none. Audit semantics
   separately from guarded qualification. `work/hunt-mirror-cd-probe/`.
-- **Handle store/tree**: private pool did not match the pinned source search.
-  Packed layouts 300/252/6; blocks 2048 bytes, owner +240, free link +8,
-  capacity 2024/record_size. Keep context tails `0x8a1d1`, `0x8a3f9`, `0x8a98e`,
-  negative search slots, split 54 and 24/30, widths 2/3, depth limit 5 and
-  left-merge parent restoration/right-sibling preference. Int-wide search and
+- **Handle store/tree**. Use `/4r /s /of+ /os /ol /oa /zp1` without `/or`
+  for the node and record pools. See `src/handles.h` for the packed layouts.
+  Compiling all seven node entries together recovers the shared failure
+  path at `0x8a98e` and both returns. The free-list scan needs a pre-test
+  loop to keep the node in EBX. A local 16-bit free offset and the source
+  pointer in the load path let Watcom match the record copies.
+  The full nine-entry record unit still swaps EAX and EDX in
+  `allocate_handle_record_block`. Preserve the failure path at `0x8a3f9`
+  and check the returns into earlier entries when joining it. For traversal
+  keep the context tail at `0x8a1d1`, negative search slots, split 54 and
+  24/30, widths 2/3, depth limit 5, left-merge parent restoration and
+  right-sibling preference. Int-wide search and
   cached-node variants regress; short `find_handle_entry` width exact-links
   with 398 guarded bytes vs 395. Path pointers with short indexing improve
   shift guards 60 -> 48. Search/deletion remain heavily guarded.

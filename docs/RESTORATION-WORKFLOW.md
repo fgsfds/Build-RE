@@ -94,7 +94,7 @@ are development evidence only. Use a new build directory for a new batch.
 
 Following [Fate's grouped source objects](https://github.com/fgsfds/Fate-RE/blob/eb0533487c7b28ee64277fc43699abe078b5172f/src/fate/record_lookups.c),
 keep adjacent entries with shared returns in the same translation unit.
-In a joint MemCheck build each plain include can use its owner's object
+In the MemCheck and handle-store groups a wrapper can reuse its owner's object
 when the owner is selected with identical flags and dependencies. A lone
 wrapper or a private probe compiles independently. The verifier checks
 the complete public layout, direct transfers between entries and ordered

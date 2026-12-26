@@ -11500,7 +11500,6 @@ C_SYMBOL_BINDINGS = {
     'allocate_handle_node_block': {
         '_active_handle': (3, 85316),
         'allocate_handle_memory_': (1, 504556),
-        'handle_node_allocation_error_': (1, 502158),
     },
 
     'mark_handle_store': {
@@ -17152,6 +17151,15 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "allocate_handle_node",
+    "allocate_handle_node_block",
+    "configure_handle_nodes",
+    "configure_handle_records",
+    "create_handle_store",
+    "fetch_handle_node",
+    "grow_handle_root",
+    "insert_handle_entry",
+    "load_handle_record",
     "mc_adjust_allocation",
     "mc_allocate",
     "mc_allocate_compat",
@@ -17199,7 +17207,12 @@ C_NO_REORDER = frozenset({
     "mc_write_guard",
     "merge_handle_nodes",
     "open_handle_store",
+    "release_handle_node",
+    "release_handle_node_block",
+    "release_handle_nodes",
     "release_handle_records",
+    "replace_handle_record",
+    "store_handle_record",
 })
 C_COMPILE_OPTIONS = {
     "mc_tree_first": ("/os", "/zp1"),
@@ -17515,7 +17528,7 @@ C_COMPILE_OPTIONS = {
     "mc_log_summary": ("/of", "/os", "/ol", "/zp1", "/zgp"),
 
     'insert_handle_node': ('/of+', '/4r', '/otexan', '/zp1'),
-    'grow_handle_root': ('/of+', '/os', '/zp1'),
+    "grow_handle_root": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'shift_handle_path': ('/of+', '/os', '/zp1'),
     'split_handle_node': ('/of+', '/os', '/zp1'),
     'erase_handle_entry': ('/of+', '/os', '/zp1'),
@@ -17525,39 +17538,39 @@ C_COMPILE_OPTIONS = {
     'lookup_handle_entry': ('/of+', '/os', '/zp1'),
 
     'find_handle_entry': ('/of+', '/zp1'),
-    'store_handle_record': ('/of+', '/os', '/zp1'),
+    "store_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'allocate_handle_record_block': ('/of+', '/os', '/zp1'),
     'release_handle_record': ('/of+', '/5r', '/otexan', '/zp1'),
     'release_handle_record_block': ('/of+', '/os', '/zp1'),
-    'load_handle_record': ('/of+', '/zp1'),
-    'replace_handle_record': ('/of+', '/zp1'),
+    "load_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "replace_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'locate_handle_record': ('/of+', '/os', '/zp1'),
     'insert_handle_words': ('/of+', '/os', '/zp1'),
     'remove_handle_words': ('/of+', '/5r', '/otexan', '/zp1'),
-    'configure_handle_nodes': ('/of+', '/5r', '/otexan', '/zp1'),
-    'release_handle_nodes': ('/of+', '/os', '/zp1'),
-    'allocate_handle_node': ('/of+', '/5r', '/otexan', '/zp1'),
-    'release_handle_node': ('/of+', '/5r', '/otexan', '/zp1'),
-    'release_handle_node_block': ('/of+', '/os', '/zp1'),
-    'fetch_handle_node': ('/of+', '/5r', '/otexan', '/zp1'),
-    'allocate_handle_node_block': ('/of+', '/os', '/zp1'),
+    "configure_handle_nodes": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "release_handle_nodes": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "allocate_handle_node": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "release_handle_node": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "release_handle_node_block": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "fetch_handle_node": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "allocate_handle_node_block": ("/of+", "/os", "/ol", "/oa", "/zp1"),
 
     'mark_handle_store': ('/of+', '/os', '/zp1'),
     'open_handle_store': ('/of+', '/os', '/zp1'),
     'close_handle_store': ('/of+', '/os', '/zp1'),
-    'insert_handle_entry': ('/of+', '/zp1'),
+    "insert_handle_entry": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'update_handle_record': ('/of+', '/os', '/zp1'),
     'position_handle_store': ('/of+', '/os', '/zp1'),
     'step_handle_store': ('/of+', '/5r', '/otexan', '/zp1'),
     'handle_noop': ('/os', '/zp1'),
-    'create_handle_store': ('/of+', '/os', '/zp1'),
+    "create_handle_store": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'destroy_handle_store': ('/of+', '/os', '/zp1'),
     'next_handle_entry': ('/of+', '/zp1'),
     'previous_handle_entry': ('/of+', '/zp1'),
     'first_handle_entry': ('/of+', '/5r', '/otexan', '/zp1'),
     'last_handle_entry': ('/of+', '/os', '/zp1'),
-    'configure_handle_records': ('/of+', '/5r', '/otexan', '/zp1'),
-    'release_handle_records': ('/of+', '/os', '/zp1'),
+    "configure_handle_records": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "release_handle_records": ("/of+", "/os", "/ol", "/oa", "/zp1"),
 
     'render_hunt_mirrors': ('/of+', '/5r', '/otexan', '/zp1'),
     'cd_error_handler': ('/5r', '/otexan', '/zp1'),
@@ -18177,8 +18190,34 @@ CONFIG_TEXT_UNITS = (
 )
 
 
+HANDLE_STORE_UNITS = (
+    "allocate_handle_node", "allocate_handle_node_block", "allocate_handle_record_block",
+    "close_handle_store", "configure_handle_nodes", "configure_handle_records",
+    "create_handle_store", "destroy_handle_store", "erase_handle_entry", "erase_handle_node",
+    "fetch_handle_node", "find_handle_entry", "first_handle_entry", "grow_handle_root",
+    "insert_handle_entry", "insert_handle_node", "insert_handle_words", "last_handle_entry",
+    "load_handle_record", "locate_handle_record", "lookup_handle_entry", "mark_handle_store",
+    "merge_handle_nodes", "next_handle_entry", "open_handle_store", "position_handle_store",
+    "previous_handle_entry", "release_handle_node", "release_handle_node_block",
+    "release_handle_nodes", "release_handle_record", "release_handle_record_block",
+    "release_handle_records", "remove_handle_words", "replace_handle_record", "shift_handle_path",
+    "shrink_handle_root", "split_handle_node", "step_handle_store", "store_handle_record",
+    "update_handle_record",
+)
+
+
 C_COMPILE_INCLUDE_FILES = {
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
+    **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
+    "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "allocate_handle_node_block": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "fetch_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "release_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "release_handle_node_block": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "release_handle_nodes": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
+    "release_handle_records": (("configure_handle_records.c", "HSTORE.C"), ("handles.h", "HANDLES.H")),
+    "replace_handle_record": (("load_handle_record.c", "HLOAD.C"), ("handles.h", "HANDLES.H")),
+    "store_handle_record": (("configure_handle_records.c", "HSTORE.C"), ("handles.h", "HANDLES.H")),
     "DPMI_int86": (("vesregs.h", "VESREGS.H"),),
     "DPMI_int86x": (("vesregs.h", "VESREGS.H"),),
     "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
@@ -20305,15 +20344,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("e973ffffffa1000000008b586866897012438958688b45e48d65ec5f5e5a595b5dc3"),
          bytes.fromhex("eb80a10000000066897012ff406889f88d65ec5fe997000000"), {6: 3}, {}, {}),
     ),
-    # grow_handle_root: complete-instruction allocation, scheduling and stack layout.
-    'grow_handle_root': (
-        (bytes.fromhex("66ff406c8b48500fbf406c83f8077214a100000000ba0500000005a4000000e900000000a100000000"),
-         bytes.fromhex("8b485066ff406c0fbf506c83fa07720f05a4000000ba05000000e900000000a100000000"), {17: 32, 32: 27}, {37: 17}, {}),
-        (bytes.fromhex("668b41048049060266894604bbe40000008b41088d510c8946088d460ce800000000e800000000"),
-         bytes.fromhex("80490602668b4104668946048b41088946088d510c8d460cbbe4000000e800000000e800000000"), {30: 30, 35: 35}, {}, {}),
-        (bytes.fromhex("a1000000008b0089410ca1000000008b4004894110a1000000008b400866c741040300894114a10000000066c740180000"),
-         bytes.fromhex("a1000000008b1089510c8b50048951108b500889511466c74104030066c740180000"), {1: 1}, {11: 1, 22: 1, 39: 1}, {}),
-    ),
     # shift_handle_path: complete-instruction allocation, scheduling and stack layout.
     'shift_handle_path': (
         (bytes.fromhex("0fbf5b6c8d4bff6685db7429"),
@@ -20408,13 +20438,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("89d0c1fa1ff7f9d1f80fafc18d570c89c398c1e0028b0d0000000001c289f0ff514489c26685c07505895de8eb4d7d128b45dc895de48945e8f7d831db8945e8eb088b4ddc895de801cb663b5de47d2b8b0d000000000fbfd38d470cc1e20201c289f0ff514489c26685c07f04750cebb88b45dc895de801c3ebcf0fbf45e089c1c1e10229c1a1000000008b5de866895c48186685d2753ca1000000006689500c0fbfc3c1e00201f88b0d000000008b700c89318b0d000000008b7010897104f647060475698b0d000000008b4014894108eb5bf647060474378b4de86685c97c4d663b4f047d47a10000000066c7400c00000fbfc18b0d000000008b74870c89318b0d000000008b448710894104eb1e8b5de00fbf45e8438b5487140fbfc3895de0e80000000089c7e9b6feffffa1000000008b5de066895812a10000000089d189785489c8"),
          bytes.fromhex("980fbf7de899f7ffd1f80fafc789c18b3d0000000098c1e0028d530c01c28b45d8ff574489c76685c0750489ceeb1f7d0c8b75e8f7de894de431c9eb0589ce034de88d430c8945dc663b4de47c420fbf45e06bd006a10000000066897402186685ff75586689780c0fbfd6c1e20201da8b4a0c89088b4a10894804f64306040f857a0000008b5214895008e96f0000008b3d000000000fbfc1c1e0028b55dc01c28b45d8ff574489c76685c07f07759ee976ffffff89ce034de8eb8cf643060474236685f67c38663b73047d3266c7400c00000fbfd68b4c930c89088b549310895004eb1a0fbfc68b548314ff45e00fbf45e0e80000000089c3e9edfeffffa1000000008b55e06689501289585489f8"), {23: 17, 82: 86, 135: 146, 153: 256, 292: 244}, {171: 23, 182: 23, 200: 23, 233: 23, 248: 23, 260: 23, 304: 23, 316: 23}, {}),
     ),
-    # store_handle_record: complete-instruction allocation, scheduling and stack layout.
-    'store_handle_record': (
-        (bytes.fromhex("ba0300000005a4000000e900000000e800000000"),
-         bytes.fromhex("05a4000000ba03000000e900000000e800000000"), {11: 11, 16: 16}, {}, {}),
-        (bytes.fromhex("66837908007518a1000000000fb7710a668b809800000001ce6601410aeb0d0fb7710801ce668b0666894108a10000000089fa0fb7989800000089f0e80000000066ff410ca100000000668b590c663b989a000000"),
-         bytes.fromhex("668b41086685c0751d668b590a0fb7f301cea100000000668b809800000001c36689590aeb0c0fb7f001ce668b0666894108a1000000000fb7989800000089fa89f0e800000000a10000000066ff410c668b590c663b989a000000"), {8: 19, 45: 51, 61: 67, 70: 72}, {}, {}),
-    ),
     # allocate_handle_record_block: complete-instruction allocation, scheduling and stack layout.
     'allocate_handle_record_block': (
         (bytes.fromhex("85c075208b15000000008b8288000000c78288000000000000008b1500000000804a0f048b1500000000894278c740040000000066c7400810008b1500000000668b929800000083c2106689500a8b1d0000000083bb840000000075298980fc0700008980f80700008b150000000089828c0000008b1500000000898290000000"),
@@ -20454,18 +20477,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("7524bb0008000089c831d2e800000000a100000000898888000000a10000000080600ffbeb0789c8e8000000008d65f45a595b5dc3"),
          bytes.fromhex("7522bb0008000031d289c8e800000000a10000000089888800000080600ffbe99afcffff89c8e800000000e98efcffff"), {12: 12, 17: 17, 41: 39}, {28: 17}, {}),
     ),
-    # load_handle_record: complete-instruction allocation, scheduling and stack layout.
-    'load_handle_record': (
-        (bytes.fromhex("31db668b989800000081e2ffff00008b808400000001c2"),
-         bytes.fromhex("0fb7da8b908400000001da0fb79898000000"), {}, {}, {}),
-    ),
-    # replace_handle_record: complete-instruction allocation, scheduling and stack layout.
-    'replace_handle_record': (
-        (bytes.fromhex("89c231f6a1000000006689d68b9884000000"),
-         bytes.fromhex("89c3a1000000000fb7db8bb084000000"), {5: 3}, {}, {}),
-        (bytes.fromhex("31db89ca668b989800000089f0"),
-         bytes.fromhex("0fb7989800000089ca89f0"), {}, {}, {}),
-    ),
     # locate_handle_record: complete-instruction allocation, scheduling and stack layout.
     'locate_handle_record': (
         (bytes.fromhex("89d88d65f85a5b5dc3"),
@@ -20487,75 +20498,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("c1e30201ca29f001d3480fbfc883f9ff740d83c2048b0b83c304894afcebea8d65f85e595d"),
          bytes.fromhex("83c10c01d10fbfd3c1e20201ca29f048663dffff740c8b1a891983c20483c104ebed8d65f85e595d"), {}, {}, {}),
     ),
-    # configure_handle_nodes: complete-instruction allocation, scheduling and stack layout.
-    'configure_handle_nodes': (
-        (bytes.fromhex("5152a100000000c7404c40010000"),
-         bytes.fromhex("52a100000000c7404c40010000"), {3: 2}, {}, {}),
-        (bytes.fromhex("8a5306c7034000000080ca02885306895814"),
-         bytes.fromhex("804b0602c70340000000895814"), {}, {}, {}),
-        (bytes.fromhex("ba0400000005a4000000e900000000a100000000668b486c66c74074ffff6685c97504804b06048d65f45a595b5dc3"),
-         bytes.fromhex("05a4000000ba04000000e900000000a10000000066c74074ffff6683786c007504804b06048d65f85a5b5dc3"), {11: 11, 16: 16}, {}, {}),
-    ),
-    # release_handle_nodes: complete-instruction allocation, scheduling and stack layout.
-    'release_handle_nodes': (
-        (bytes.fromhex("8b150000000089d83b5a6075eba100000000"),
-         bytes.fromhex("89d88b15000000003b5a6075eba100000000"), {2: 4, 14: 14}, {}, {}),
-        (bytes.fromhex("74088b405ce8000000008d65f85a5b5dc3"),
-         bytes.fromhex("74c88b405ce800000000ebbe"), {6: 6}, {}, {}),
-    ),
-    # allocate_handle_node: complete-instruction allocation, scheduling and stack layout.
-    'allocate_handle_node': (
-        (bytes.fromhex("8b5a64438b4248895a6485c07512e800000000"),
-         bytes.fromhex("ff42648b424885c07512e800000000"), {15: 11}, {}, {}),
-        (bytes.fromhex("66c7400600008d65f85a5b5dc3"),
-         bytes.fromhex("66c740060000e969ffffff"), {}, {}, {}),
-    ),
-    # release_handle_node: complete-instruction allocation, scheduling and stack layout.
-    'release_handle_node': (
-        (bytes.fromhex("515266c740040000"),
-         bytes.fromhex("5266c740040000"), {}, {}, {}),
-        (bytes.fromhex("668b4b08664966894b08"),
-         bytes.fromhex("66ff4b08"), {}, {}, {}),
-        (bytes.fromhex("8b50644a895064750ac7404c400100008950488d65f45a595b5dc3"),
-         bytes.fromhex("ff48640f8525ffffffc7404800000000c7404c40010000e912ffffff"), {}, {}, {}),
-    ),
-    # release_handle_node_block: complete-instruction allocation, scheduling and stack layout.
-    'release_handle_node_block': (
-        (bytes.fromhex("8b0d000000008b49608b018b5104895004890239c1750ea100000000c7406000000000eb098b15000000008942608d512031f68b1d000000008b434839d0"),
-         bytes.fromhex("a1000000008b48608b198b5104895304891a39d97509c7406000000000eb038958608d592031f68b15000000008b424839d8"), {2: 1, 24: 41}, {39: 2, 53: 2}, {}),
-        (bytes.fromhex("8b4208894348eb16"),
-         bytes.fromhex("8b4308894248eb16"), {}, {}, {}),
-        (bytes.fromhex("3b500875088b5a08895808eb05"),
-         bytes.fromhex("3b580875088b5308895008eb05"), {}, {}, {}),
-        (bytes.fromhex("81c2fc0000006683fe08"),
-         bytes.fromhex("81c3fc0000006683fe08"), {}, {}, {}),
-        (bytes.fromhex("7521bb0008000089c831d2e800000000a10000000089485ca10000000080600ff7"),
-         bytes.fromhex("751cbb0008000031d289c8e800000000a10000000089485c80600ff7"), {12: 12, 17: 17}, {25: 17}, {}),
-    ),
-    # fetch_handle_node: complete-instruction allocation, scheduling and stack layout.
-    'fetch_handle_node': (
-        (bytes.fromhex("75098b15000000008b52500fbfc88d048d0000000029c88d0c00"),
-         bytes.fromhex("750b8b15000000008b4a50eb0289d10fbfd06bd206"), {4: 4}, {}, {}),
-        (bytes.fromhex("895c011489505489d0"),
-         bytes.fromhex("895c021489485489c8"), {}, {}, {}),
-    ),
-    # allocate_handle_node_block: complete-instruction allocation, scheduling and stack layout.
-    'allocate_handle_node_block': (
-        (bytes.fromhex("7525a1000000008b585c"),
-         bytes.fromhex("7520a1000000008b585c"), {3: 3}, {}, {}),
-        (bytes.fromhex("a10000000080480f088b1500000000"),
-         bytes.fromhex("80480f088b1500000000"), {1: 6}, {11: 1}, {}),
-        (bytes.fromhex("8b15000000008b4a4c8d43208db90008000031f6897a4c8d90fc0000008908468998f000000081c10001000089500889d06683fe0872e0c7820cffffff000000008d65ec5f5e5a595b5dc3"),
-         bytes.fromhex("8d43208b15000000008b4a4c31f68db900080000897a4c89088998f00000008d90fc00000089500881c1000100004689d06683fe0872e08d8204ffffffc74008000000008d65ec5fe91dffffff"), {2: 5}, {}, {}),
-    ),
-
-    # insert_handle_entry: complete-instruction allocation, scheduling and stack layout.
-    'insert_handle_entry': (
-        (bytes.fromhex("755889d0e800000000"),
-         bytes.fromhex("755389d0e800000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("eb45a1000000008b1a8918a100000000c7400800000000"),
-         bytes.fromhex("eb40a1000000008b1a8918c7400800000000"), {3: 3}, {12: 3}, {}),
-    ),
     # update_handle_record: complete-instruction allocation, scheduling and stack layout.
     'update_handle_record': (
         (bytes.fromhex("89c389d1a300000000"),
@@ -20569,13 +20511,6 @@ C_CODE_PATCHES = {
     'step_handle_store': (
         (bytes.fromhex("bb02000000a300000000e8000000006685c0"),
          bytes.fromhex("a300000000bb02000000e8000000006685c0"), {6: 1, 11: 11}, {}, {}),
-    ),
-    # create_handle_store: complete-instruction allocation, scheduling and stack layout.
-    'create_handle_store': (
-        (bytes.fromhex("eb5505a4000000e800000000"),
-         bytes.fromhex("eb4b05a4000000e800000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("7546a10000000030f666c7400c080080e202a10000000080ce806689500ea100000000f6400e02"),
-         bytes.fromhex("753ca10000000066c7400c080030f680e20280ce806689500ef6400e02"), {3: 3}, {19: 3, 31: 3}, {}),
     ),
     # next_handle_entry: complete-instruction allocation, scheduling and stack layout.
     'next_handle_entry': (
@@ -20628,15 +20563,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0fbfd28b549014430fbff389f0e800000000668b500429ca6bf6068b3d0000000001fe66895618"), {17: 14, 23: 29}, {}, {}),
         (bytes.fromhex("6bd2068b0d00000000668b40046689441118a10000000066895812a10000000066c7400c02008d65ec5f5e5a595b5dc3"),
          bytes.fromhex("6bf2068b1500000000668b4004668944321866895a1266c7420c0200e9d8fdffff"), {5: 5}, {19: 5, 28: 5}, {}),
-    ),
-    # configure_handle_records: complete-instruction allocation, scheduling and stack layout.
-    'configure_handle_records': (
-        (bytes.fromhex("ba040000008d83a4000000e9000000008b1d00000000"),
-         bytes.fromhex("8d83a4000000ba04000000e9000000008b1d00000000"), {12: 12, 18: 18}, {}, {}),
-        (bytes.fromhex("b8e807000081e1ffff0000"),
-         bytes.fromhex("0fb7c9"), {}, {}, {}),
-        (bytes.fromhex("f7f16689839a000000"),
-         bytes.fromhex("b8e8070000f7f16689839a000000"), {}, {}, {}),
     ),
 
     # render_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
@@ -24126,11 +24052,11 @@ def compiler_flags(name, options=None):
     return ["/4r", "/s", *order, *options.get(name, ()), "/bt=dos"]
 
 
-def shared_mc_objects(sources, flags, includes):
+def shared_c_objects(sources, flags, includes):
     """Use a selected owner only for a plain include of that exact translation unit."""
     selected = {p.stem: p for p in sources if p.parent == ROOT / "src" and p.suffix == ".c"}
     shared = {}
-    for group in MC_SHARED_GROUPS:
+    for group in SHARED_C_GROUPS:
         owner = group[0][0]
         if owner not in selected:
             continue
@@ -24159,7 +24085,7 @@ def compile_c_objects(sources, compiler, runner, dosbox, *, flags=None, includes
     flags = {key: compiler_flags(name, flags) for key, name in names.items()}
     includes = C_COMPILE_INCLUDE_FILES if includes is None else includes
     includes = {key: includes.get(name, ()) for key, name in names.items()}
-    shared = shared_mc_objects(sources, flags, includes) if production else {}
+    shared = shared_c_objects(sources, flags, includes) if production else {}
     sources = [path for path in sources if path.stem not in shared]
     objects = {}
     with compiler_slot():
@@ -24649,7 +24575,7 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
-MC_SHARED_GROUPS = (
+SHARED_C_GROUPS = (
     (("mc_log_indent", "MC_LOG_INDENT", 0),
      ("mc_log_detail", "MC_LOG_DETAIL", 32)),
     (("mc_log_printf", "_mc_log_printf", 0),
@@ -24677,8 +24603,20 @@ MC_SHARED_GROUPS = (
      ("mc_allocate_compat", "mc_allocate_compat_", 212),
      ("mc_pascal_free", "MC_PASCAL_FREE", 232),
      ("mc_free_compat", "mc_free_compat_", 362)),
+    (("configure_handle_nodes", "configure_handle_nodes_", 0),
+     ("release_handle_nodes", "release_handle_nodes_", 130),
+     ("allocate_handle_node", "allocate_handle_node_", 189),
+     ("release_handle_node", "release_handle_node_", 274),
+     ("release_handle_node_block", "release_handle_node_block_", 361),
+     ("fetch_handle_node", "fetch_handle_node_", 518),
+     ("allocate_handle_node_block", "allocate_handle_node_block_", 570)),
+    (("configure_handle_records", "configure_handle_records_", 0),
+     ("release_handle_records", "release_handle_records_", 106),
+     ("store_handle_record", "store_handle_record_", 185)),
+    (("load_handle_record", "load_handle_record_", 0),
+     ("replace_handle_record", "replace_handle_record_", 53)),
 )
-MC_SHARED_REFS = {
+SHARED_C_REFS = {
     "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
                       (24, "mc_put_string_", True)),
     "mc_log_detail": ((41, "_mc_s_856b", False),),
@@ -24749,12 +24687,55 @@ MC_SHARED_REFS = {
                        (313, "MC_REMOVE_ALLOCATION", True), (320, "_mc_guard_width", False),
                        (348, "mc_raw_free_", True), (353, "mc_leave_", True)),
     "mc_free_compat": ((370, "MC_PASCAL_FREE", True),),
+    "configure_handle_nodes": ((6, "_active_handle", False),
+                               (18, "allocate_handle_node_block_", True),
+                               (23, "_active_handle", False),
+                               (68, "allocate_handle_memory_", True),
+                               (75, "_active_handle", False),
+                               (97, "restore_handle_context_", True),
+                               (102, "_active_handle", False)),
+    "release_handle_nodes": ((136, "_active_handle", False),
+                             (151, "release_handle_memory_", True),
+                             (159, "_active_handle", False), (169, "_active_handle", False),
+                             (183, "release_handle_memory_", True)),
+    "allocate_handle_node": ((196, "_active_handle", False),
+                             (211, "allocate_handle_node_block_", True),
+                             (216, "_active_handle", False), (239, "_active_handle", False)),
+    "release_handle_node": ((293, "_active_handle", False),
+                            (313, "release_handle_node_block_", True),
+                            (329, "_active_handle", False)),
+    "release_handle_node_block": ((369, "_active_handle", False), (409, "_active_handle", False),
+                                  (464, "_active_handle", False),
+                                  (484, "handle_clear_memory_", True),
+                                  (489, "_active_handle", False),
+                                  (505, "release_handle_memory_", True)),
+    "fetch_handle_node": ((532, "_active_handle", False), (550, "_active_handle", False)),
+    "allocate_handle_node_block": ((584, "allocate_handle_memory_", True),
+                                   (595, "_active_handle", False), (611, "_active_handle", False),
+                                   (628, "_active_handle", False), (667, "_active_handle", False)),
+    "configure_handle_records": ((14, "allocate_handle_memory_", True),
+                                 (20, "_active_handle", False),
+                                 (46, "restore_handle_context_", True),
+                                 (52, "_active_handle", False)),
+    "release_handle_records": ((112, "_active_handle", False),
+                               (133, "release_handle_memory_", True),
+                               (141, "_active_handle", False), (154, "_active_handle", False),
+                               (174, "release_handle_memory_", True)),
+    "store_handle_record": ((196, "_active_handle", False),
+                            (232, "restore_handle_context_", True),
+                            (237, "allocate_handle_record_block_", True),
+                            (281, "_active_handle", False), (313, "_active_handle", False),
+                            (329, "handle_copy_memory_", True), (334, "_active_handle", False)),
+    "load_handle_record": ((10, "locate_handle_record_", True), (17, "_active_handle", False),
+                           (42, "handle_copy_memory_", True)),
+    "replace_handle_record": ((64, "locate_handle_record_", True), (71, "_active_handle", False),
+                              (98, "handle_copy_memory_", True)),
 }
 
 
 # Intra-object transfers are resolved by Watcom and carry no OMF fixup.
 # Offsets in each row are measured from the group's first entry.
-MC_SHARED_TRANSFERS = {
+SHARED_C_TRANSFERS = {
     "mc_log_indent": ((45, 0xeb, 13),),
     "mc_log_printf": ((122, 0xe8, 229), (220, 0xe8, 229), (244, 0x74, 145), (253, 0x74, 145)),
     "mc_tree_read_current": ((34, 0xeb, 15),),
@@ -24762,36 +24743,47 @@ MC_SHARED_TRANSFERS = {
     "mc_ensure_initialized": ((243, 0xe9, 20), (259, 0xe9, 20)),
     "mc_allocate": ((343, 0xe9, 204),),
     "mc_pascal_allocate": ((357, 0xe9, 203), (374, 0xe9, 224)),
+    "configure_handle_nodes": (
+        (177, 0x74, 123),
+        (187, 0xeb, 123),
+        (269, 0xe9, 123),
+        (336, 0xf85, 123),
+        (356, 0xe9, 123),
+        (604, 0xf84, 86),
+        (734, 0xe9, 512),
+    ),
 }
 
 
-def split_mc_shared_context(name, code, omf_fixups, externals, sections, publics):
+def split_shared_c_context(name, code, omf_fixups, externals, sections, publics):
     """Check the complete translation unit, including its internal transfers."""
-    group = next(g for g in MC_SHARED_GROUPS if any(n == name for n, _, _ in g))
+    group = next(g for g in SHARED_C_GROUPS if any(n == name for n, _, _ in g))
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
     entries = [(offset, public) for seg, offset, public in publics if seg == segment]
     if entries != [(offset, label) for _, label, offset in group]:
-        raise ValueError("Unexpected MemCheck entries")
-    spans = {n: (address, size) for n, address, size, _ in CODE if n in MC_SHARED_REFS}
+        raise ValueError("Unexpected shared C entries")
+    spans = {n: (address, size) for n, address, size, _ in CODE if n in SHARED_C_REFS}
     base = spans[group[0][0]][0]
     end = 0
     for member, _, offset in group:
         address, size = spans[member]
         if address != base + offset or offset != end:
-            raise ValueError("Non-contiguous MemCheck entries")
+            raise ValueError("Non-contiguous shared C entries")
         end += size
     if len(code) != end:
-        raise ValueError("Unexpected MemCheck unit size")
+        raise ValueError("Unexpected shared C unit size")
     lead = group[0][0]
     if lead == "mc_log_printf" and code[145] != 0xc3:
         raise ValueError("Missing shared MemCheck return")
-    for offset, opcode, destination in MC_SHARED_TRANSFERS.get(lead, ()):
-        width = 4 if opcode in (0xe8, 0xe9) else 1
-        after = offset + 1 + width
-        if (code[offset] != opcode or after + int.from_bytes(
-                code[offset + 1:after], "little", signed=True) != destination):
-            raise ValueError(f"Unexpected internal MemCheck transfer at {offset:#x}")
+    for offset, opcode, destination in SHARED_C_TRANSFERS.get(lead, ()):
+        # Watcom can fold a conditional straight into another entry's return.
+        prefix = opcode.to_bytes(2 if opcode > 0xff else 1, "big")
+        start = offset + len(prefix)
+        after = start + (4 if opcode in (0xe8, 0xe9) or len(prefix) == 2 else 1)
+        if (code[offset:start] != prefix or after + int.from_bytes(
+                code[start:after], "little", signed=True) != destination):
+            raise ValueError(f"Unexpected internal C transfer at {offset:#x}")
 
     start = spans[name][0] - base
     stop = start + spans[name][1]
@@ -24800,12 +24792,12 @@ def split_mc_shared_context(name, code, omf_fixups, externals, sections, publics
     for fix in omf_fixups:
         if (fix.segment != segment or fix.width != 4 or fix.location != 9
                 or fix.target[0] != 2 or fix.target[1] >= len(externals)):
-            raise ValueError(f"Unexpected MemCheck relocation in {name}")
+            raise ValueError(f"Unexpected shared C relocation in {name}")
         actual.append((fix.offset, externals[fix.target[1]], fix.relative))
         if start <= fix.offset < stop:
             adjusted.append(replace(fix, offset=fix.offset - start))
-    if actual != [row for n, _, _ in group for row in MC_SHARED_REFS[n]]:
-        raise ValueError(f"Unexpected MemCheck relocation layout in {name}")
+    if actual != [row for n, _, _ in group for row in SHARED_C_REFS[n]]:
+        raise ValueError(f"Unexpected shared C relocation layout in {name}")
     return bytes(code[start:stop]), adjusted
 
 
@@ -24862,8 +24854,8 @@ def linked_c_payload(name, address, fixups, compiled):
     if name == "game_input_timer":
         code, omf_fixups, externals = split_input_timer_context(
             code, omf_fixups, externals, sections, publics)
-    if name in MC_SHARED_REFS:
-        code, omf_fixups = split_mc_shared_context(
+    if name in SHARED_C_REFS:
+        code, omf_fixups = split_shared_c_context(
             name, code, omf_fixups, externals, sections, publics)
     if name == "mc_slow_active":
         code, omf_fixups = split_mc_slow_shared_context(
