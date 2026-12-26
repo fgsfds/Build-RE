@@ -872,6 +872,12 @@
       "sites": 0,
       "wmake": true
     },
+    "FREAD": {
+      "start": "0x6173a",
+      "bytes": 475,
+      "sites": 0,
+      "wmake": true
+    },
     "FMEMCPY": {
       "start": "0x61987",
       "bytes": 40,
@@ -936,6 +942,12 @@
       "start": "0x62b1f",
       "bytes": 142,
       "sites": 3,
+      "wmake": true
+    },
+    "FLUSH": {
+      "start": "0x62bae",
+      "bytes": 217,
+      "sites": 0,
       "wmake": true
     },
     "SSCANF": {
@@ -1240,6 +1252,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "5c812c34fc3b9203a037b7e138b53c93d72d0460d83eea2dac639c06b1241934",
-  "trial_sha256": "c68cfc95a9dec3cfbb29e596934a34683d3eb8f61f4046b20a501505bc5c8c2c"
+  "sources_sha256": "5af0e322998b3e98925f1560985cde140f4d66a5acb3512980bf3225bad74a59",
+  "trial_sha256": "a9353e6bf4bef2336f7be61c9099d96f8bf356aca3dd30b533a0a89dad811e1a"
 }

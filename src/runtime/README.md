@@ -22,14 +22,28 @@ comparison objects and the members still awaiting source recovery.
 | `memory_copy.c`, `far_memory_copy.c`, `string_length.c` | Intrinsic wrappers for `memcpy`, `fmemcpy`, `strlen` |
 | `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
 | `dos_interrupt.c` and its register definitions | Separate `int386` and `intx386` wrappers using [Deer's DPMI types](../dpmireg.h) |
+| `stdio_read_items.c` | `fread` with the DOS block and text paths |
+| `flush_stream.c` | `flush` with Deer's short-write handling |
 | `seek_stream.c`, `seek_within_buffer.c` | `fseek` with the private buffer adjustment entry |
 | `stdio_read_character.c`, `stdio_helpers.c`, `refill_stream_buffer.c` | `fgetc` with both refill entries |
 | `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
-The stream read, seek and device checks above use
+The stream read, flush, seek and device checks above use
 [Fate-RE at b9f8f57c](https://github.com/fgsfds/Fate-RE/tree/b9f8f57c4f0d746c0145f954b603f1208db7d1bd/src/runtime).
 Deer groups the three character-reading entries into a single object.
+The [flush routine](flush.c) advances the cursor after a partial write
+and retries the unwritten tail. A zero-length result sets error 12.
+On input, it rewinds by the unread byte count for a regular file and
+skips the seek for a device. Both paths reset the stream cursor and count.
+
+The [block reader](fread.c) consumes buffered input first. Large direct
+reads round down to a multiple of 512 bytes unless the buffer mode
+requires an immediate read. In text mode, CR consumes the following
+byte and Ctrl-Z sets EOF. The copy uses the register staging technique
+from [Fate's player status code](https://github.com/fgsfds/Fate-RE/blob/a7646b872fff3aebd25f34c8a8768206ad4cad8d/src/fate/adjust_player_status.c).
+The saved input pointer in ESI is the source of the intrinsic copy.
+
 The read-only seek path first tries to advance or rewind the buffered
 cursor. When that fails, a relative seek subtracts the unread byte count
 saved before the helper cleared the buffer.

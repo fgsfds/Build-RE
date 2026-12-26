@@ -46,6 +46,7 @@ file crt\div.obj
 file crt\fgetc.obj
 file crt\fgets.obj
 file crt\filelen.obj
+file crt\flush.obj
 file crt\flushall.obj
 file crt\fmemcmp.obj
 file crt\fmemcpy.obj
@@ -53,6 +54,7 @@ file crt\fmemset.obj
 file crt\fprintf.obj
 file crt\fputc.obj
 file crt\fputs.obj
+file crt\fread.obj
 file crt\fseek.obj
 file crt\fstrcpy.obj
 file crt\fstrlen.obj

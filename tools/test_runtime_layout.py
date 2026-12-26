@@ -84,10 +84,20 @@ class RuntimeTests(unittest.TestCase):
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
         self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
+        _, fields, publics, _ = link_libraries.read_section(self.objects["fread"], 1)
+        self.assertEqual(publics, [(0, "fread_")])
+        self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],
+                         [(22, "__set_errno_"), (65, "__ioalloc_"), (255, "__qread_"),
+                          (324, "__fill_buffer_"), (356, "__fill_buffer_"),
+                          (401, "__fill_buffer_")])
         _, fields, publics, _ = link_libraries.read_section(self.objects["fseek"], 1)
         self.assertEqual(publics, [(66, "fseek_")])
         self.assertEqual([at for at, relative, target, extra in fields
                           if relative and target == "__update_buffer_" and not extra], [198, 249])
+        _, fields, publics, _ = link_libraries.read_section(self.objects["flush"], 1)
+        self.assertEqual(publics, [(0, "__flush_")])
+        self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],
+                         [(82, "__qwrite_"), (116, "__set_errno_"), (176, "lseek_")])
         _, _, publics, _ = link_libraries.read_section(self.objects["lseek"], 1)
         self.assertEqual(publics, [(0, "lseek_"), (0, "_lseek_")])
 

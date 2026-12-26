@@ -415,9 +415,16 @@ void __pascal debug_line(unsigned,unsigned);
 extern const char source_name[],integer_format[];
 void hunt_sprite_sound(unsigned short,short);
 #pragma aux hunt_sprite_sound modify exact [eax edx]
+
+/* Opcode 51 uses the same sprite pointer in ECX for both coordinate reads. */
+extern spritetype *actor_in_ecx(spritetype *);
+#pragma aux actor_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+
 char parse(void)
 {
     long j, l, s, nextj;
+    /* Keep the four corner checks in one function-scope sector slot. */
+    short probe_sector;
 
     if(killit_flag) return 1;
 
@@ -1636,7 +1643,9 @@ char parse(void)
                     if(g_sp->picnum == APLAYER && ud.multimode > 1)
                         j = getincangle(ps[otherp].ang,getangle(ps[g_p].posx-ps[otherp].posx,ps[g_p].posy-ps[otherp].posy));
                     else
-                        j = getincangle(ps[g_p].ang,getangle(g_sp->x-ps[g_p].posx,g_sp->y-ps[g_p].posy));
+                        j = getincangle(ps[g_p].ang,
+                            getangle(actor_in_ecx(g_sp)->x - ps[g_p].posx,
+                                     actor_in_ecx(g_sp)->y - ps[g_p].posy));
 
                     if( j > -128 && j < 128 )
                         j = 1;
@@ -1820,31 +1829,24 @@ char parse(void)
             }
             break;
         case 90:
+            probe_sector = g_sp->sectnum;
+            j = 0;
+            updatesector(g_sp->x+108, g_sp->y+108, &probe_sector);
+            if (probe_sector == g_sp->sectnum)
             {
-                short s1;
-
-                s1 = g_sp->sectnum;
-
-                j = 0;
-
-                    updatesector(g_sp->x+108,g_sp->y+108,&s1);
-                    if( s1 == g_sp->sectnum )
+                updatesector(g_sp->x-108, g_sp->y-108, &probe_sector);
+                if (probe_sector == g_sp->sectnum)
+                {
+                    updatesector(g_sp->x+108, g_sp->y-108, &probe_sector);
+                    if (probe_sector == g_sp->sectnum)
                     {
-                        updatesector(g_sp->x-108,g_sp->y-108,&s1);
-                        if( s1 == g_sp->sectnum )
-                        {
-                            updatesector(g_sp->x+108,g_sp->y-108,&s1);
-                            if( s1 == g_sp->sectnum )
-                            {
-                                updatesector(g_sp->x-108,g_sp->y+108,&s1);
-                                if( s1 == g_sp->sectnum )
-                                    j = 1;
-                            }
-                        }
+                        updatesector(g_sp->x-108, g_sp->y+108, &probe_sector);
+                        if (probe_sector == g_sp->sectnum)
+                            j = 1;
                     }
-                    parseifelse( j );
+                }
             }
-
+            parseifelse(j);
             break;
         case 80:
             insptr++;

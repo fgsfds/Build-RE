@@ -288,12 +288,12 @@ void FTA(short,struct player_struct *);
 #pragma aux FTA modify exact [eax]
 char doincrements(struct player_struct *);
 #pragma aux doincrements modify exact [eax]
-void player_step_sound(short,short);
-#pragma aux player_step_sound modify exact [eax]
+void player_step_sound(short,int);
+#pragma aux player_step_sound modify exact [eax edx]
 void animal_call_sound(short,short);
-#pragma aux animal_call_sound modify exact [eax]
-void hunt_touch_sprite(short,short);
-#pragma aux hunt_touch_sprite modify exact [eax]
+#pragma aux animal_call_sound modify exact [eax edx]
+void pickup_hunt_bait(short,short);
+#pragma aux pickup_hunt_bait modify exact [eax edx]
 void updatesector(long,long,short *);
 #pragma aux updatesector modify exact [eax ebx edx]
 int changespritesect(short,short);
@@ -319,6 +319,12 @@ long mulscale(long,long,long);
 int abs(int);
 #pragma intrinsic(abs)
 
+/* The player pointer survives the three tracing calls. */
+extern struct player_struct *player_in_ecx(struct player_struct *);
+#pragma aux player_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+extern long target_z_in_eax(long);
+#pragma aux target_z_in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 void process_player_input(short snum)
 {
     long j,i,k,doubvel,fz,cz,hz,lz,truefdist,x,y;
@@ -327,7 +333,7 @@ void process_player_input(short snum)
     struct player_struct *p;
     spritetype *s;
     check_player(snum,input_player_label);
-    p=&ps[snum];
+    p = player_in_ecx(&ps[snum]);
     check_player_pointer(p,input_pointer_label);
     pi=p->i;
     check_sprite(pi,input_sprite_label);
@@ -410,10 +416,14 @@ void process_player_input(short snum)
     i=40;
     if(psectlotag!=2)
     {
+        long standing_z;
         p->scuba_on=0;
-        if(p->posz<fz-(40<<8))
+        standing_z = fz - PHEIGHT;
+        if(p->posz<standing_z)
         {
-            if((sb_snum&3)==0 && p->on_ground && (sector[psect].floorstat&2) && p->posz>=fz-(40<<8)-4096)p->posz=fz-(40<<8);
+            if ((sb_snum & 3) == 0 && p->on_ground && (sector[psect].floorstat & 2)
+                && p->posz >= standing_z - 4096)
+                p->posz = standing_z;
             else
             {
                 p->on_ground=0;p->poszv+=gc+80;if(p->poszv>=6144)p->poszv=6144;
@@ -433,7 +443,9 @@ void process_player_input(short snum)
             }
             else if(p->jumping_counter==0)
             {
-                p->posz+=((fz-(i<<7))-p->posz)>>1;
+                k = i << 7;
+                k = fz - k;
+                p->posz += (target_z_in_eax(k) - p->posz) >> 1;
                 if(p->on_warping_sector==0 && p->posz>fz-4096){p->posz=fz-4096;p->poszv>>=1;}
             }
             p->on_warping_sector=0;
@@ -491,8 +503,13 @@ void process_player_input(short snum)
         }
     }
     k=0;if(sector[p->cursectnum].hitag==2003){k=1;p->posz+=2048;}
-    if((j&49152)==32768){}
-    if((j&49152)==49152){x=j&4095;animal_call_sound(x,snum);hunt_touch_sprite(x,snum);}
+    /* The original compares the wall type and discards the result. */
+    if ((j & 0xc000) == 0x8000) {}
+    if ((j & 0xc000) == 0xc000) {
+        x = j & 4095;
+        animal_call_sound(x, snum);
+        pickup_hunt_bait(x, snum);
+    }
     if(p->jetpack_on==0)
     {
         if(sync[snum].fvel && p->on_ground)

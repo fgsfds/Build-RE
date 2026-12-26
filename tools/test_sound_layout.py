@@ -15,6 +15,19 @@ class SoundLayoutTests(TestCase):
         for unit in ("ambient_loop_poll", "player_step_sound"):
             self.assertNotIn(unit, control.C_CODE_PATCHES)
 
+    def test_movement_calls_skip_tables_and_reload_the_player(self):
+        addresses = {n: start for n, start, _, _ in control.CODE}
+        unit = "process_player_input"
+        calls = control.C_SYMBOL_BINDINGS[unit]
+        text = code_attribution.attribution_source(unit)
+        # One four-way switch precedes the animal call, three precede the footstep.
+        for name, prefix in (("animal_call_sound", 16), ("pickup_hunt_bait", 0),
+                             ("player_step_sound", 48)):
+            with self.subTest(name=name):
+                self.assertEqual(calls[name + "_"], (1, addresses[name] + prefix - 0x10000))
+                self.assertIn("#pragma aux " + name + " modify exact [eax edx]", text)
+        self.assertRegex(text, r"animal_call_sound\(x,\s*snum\);\s*pickup_hunt_bait\(x,\s*snum\);")
+
     def test_parser_and_playback_share_tables(self):
         parser = control.C_SYMBOL_BINDINGS["script_parser"]
         playback = control.C_SYMBOL_BINDINGS["play_sound"]

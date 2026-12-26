@@ -10,48 +10,48 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 385,326 | 74.978% |
-| Guarded replacements | 15,930 | 3.100% |
+| Compiler-generated C | 387,723 | 75.444% |
+| Guarded replacements | 14,225 | 2.768% |
 | Verified inline ASM | 15,878 | 3.090% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 87,956 | 17.115% |
+| Precompiled code | 87,264 | 16.980% |
 | **Total** | **513,920** | **100%** |
 
 ### Complete Build and Apogee sources
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 363,366 | 70.705% |
-| Guarded replacements | 15,930 | 3.100% |
+| Compiler-generated C | 365,763 | 71.171% |
+| Guarded replacements | 14,225 | 2.768% |
 | Verified inline ASM | 15,639 | 3.043% |
 | Assembly source | 8,737 | 1.700% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 110,248 | 21.452% |
+| Precompiled code | 109,556 | 21.318% |
 | **Total** | **513,920** | **100%** |
 
 ### Watcom 11.0 Build only
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 297,954 | 57.977% |
-| Guarded replacements | 15,930 | 3.100% |
+| Compiler-generated C | 300,351 | 58.443% |
+| Guarded replacements | 14,225 | 2.768% |
 | Verified inline ASM | 15,067 | 2.932% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 178,255 | 34.685% |
+| Precompiled code | 177,563 | 34.551% |
 | **Total** | **513,920** | **100%** |
 
 ### Bundled compiler and CI
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 185,958 | 36.184% |
-| Guarded replacements | 40,109 | 7.805% |
+| Compiler-generated C | 188,355 | 36.651% |
+| Guarded replacements | 38,404 | 7.473% |
 | Verified inline ASM | 4,665 | 0.908% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 276,474 | 53.797% |
+| Precompiled code | 275,782 | 53.662% |
 | **Total** | **513,920** | **100%** |
 <!-- code-attribution:end -->
 

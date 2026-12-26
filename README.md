@@ -18,20 +18,20 @@ replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
 also restores [all 12 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
-[61 Watcom runtime members](src/runtime/README.md) from source.
+[63 Watcom runtime members](src/runtime/README.md) from source.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
 
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **244,379 bytes (47.552%)** in 205 source units.
-WLINK placed **251,374 bytes (48.913%)** in an isolated DOS/4G image.
+WMAKE built **245,071 bytes (47.687%)** in 207 source units.
+WLINK placed **252,066 bytes (49.048%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
 engine, cache, rasterizer, 24 Apogee audio modules, 12 MACT modules,
-61 Watcom runtime members and
+63 Watcom runtime members and
 [106 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
@@ -52,42 +52,42 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 385,326 instruction bytes (74.978%).**
+**C generated at least 387,723 instruction bytes (75.444%).**
 Source assembly covers up to **24,708 bytes (4.808%)**.
 This includes 15,878 verified inline bytes (3.090%) and
 8,830 bytes from assembly files (1.718%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 385,326 | 74.978% |
-| Guarded replacements | 15,930 | 3.100% |
+| Compiler-generated C | 387,723 | 75.444% |
+| Guarded replacements | 14,225 | 2.768% |
 | Verified inline ASM | 15,878 | 3.090% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 87,956 | 17.115% |
+| Precompiled code | 87,264 | 16.980% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **25.022%**.
-This includes 15,930 bytes of guarded replacements and 87,956
+The conservative upper bound on all remaining assembly is **24.556%**.
+This includes 14,225 bytes of guarded replacements and 87,264
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
-Within the 425,964 local bytes alone, the assembly upper bound is
-9.540%. The separate WLINK trial does not change these counts.
+Within the 426,656 local bytes alone, the assembly upper bound is
+9.125%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 Source builds cover the three Build objects and all 22,292 bytes of MACT386.LIB
-used by Deer. They also replace 68,007 bytes of AUDIO_WF.LIB and 3,615
+used by Deer. They also replace 68,007 bytes of AUDIO_WF.LIB and 4,307
 bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |
 | AUDIO_WF.LIB | 45,378 | 8.830% |
-| CLIB3R.LIB | 25,422 | 4.947% |
+| CLIB3R.LIB | 24,730 | 4.812% |
 | EMU387.LIB | 12,838 | 2.498% |
 | MATH387R.LIB | 4,318 | 0.840% |
-| **Total** | **87,956** | **17.115%** |
+| **Total** | **87,264** | **16.980%** |
 
 </details>
 
@@ -121,17 +121,17 @@ The original Redneck Rampage
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
 and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **63.816%**.
+Its assembly upper bound is **63.349%**.
 Both builds reproduce the same executable.
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 185,958 | 36.184% |
-| Guarded replacements | 40,109 | 7.805% |
+| Compiler-generated C | 188,355 | 36.651% |
+| Guarded replacements | 38,404 | 7.473% |
 | Verified inline ASM | 4,665 | 0.908% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 276,474 | 53.797% |
+| Precompiled code | 275,782 | 53.662% |
 | **Total** | **513,920** | **100%** |
 
 </details>

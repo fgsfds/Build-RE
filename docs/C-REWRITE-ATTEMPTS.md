@@ -242,11 +242,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Opcode 42 owner ordering and a staged palette byte reduced guards from
   4,007 to 3,652; saving opcode 48's selector before advancing `insptr` lowers
-  them to 3,607 with the same LE sites. Scoping opcode 51's `j/l/s` or rewriting
-  its ordered chain as `||` raises guards to 4,982/5,125; narrowing opcode 16's
-  `sphit` to `char` raises them to 5,202. Keep the opcode 51 branch order and
-  inspect its angle/position register allocation before another rewrite.
-  `work/runtime-execute-probe/`.
+  them to 3,607 with the same LE sites. Keeping the actor pointer in ECX
+  for the single-player angle calculation and declaring the sector in
+  opcode 90 at function scope reduces this to 2,972. All four corner
+  probes share one address. The original slots for both 45 and 90 match.
+  In 115, the tag and wall temporaries still have different stack offsets.
+  Hoisting the short declarations from 115 or using one temporary for both
+  coordinate reads in 51 regresses. Keep the ordered chain in 51 and the
+  original width of `sphit` in 16. `work/dec25/gtest434/`.
 - **Actor movement**: Ghidra reads `hitag` flags as unsigned, but changing
   `move_actor`'s local to `unsigned short` with a 16-bit `-1` sentinel loses an
   existing unique guard preimage before exact linking; inspect each affected
@@ -264,8 +267,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Player input/movement**: getinput keeps helper context, delayed bits store,
   volatile sneak declared first and long/short mulscale9 formals. Long/long
   changes sine fixup bases. Movement ksgn formal must be signed char: long
-  changed byte-load targets and inflated guards 1,440 -> 2,412. Preserve Deer
-  health/shield, jump threshold, callbacks and both sector checks.
+  changed the byte-load targets. Keep the traced player pointer in ECX.
+  Store the standing height before the slope check. The original subtracts
+  4096 from that saved value. The lower-height path uses EAX for the target
+  before subtracting the current Z. The sound and bait calls overwrite EDX,
+  so reload the player index for the second call. These changes reduce
+  movement guards from 1,440 to 370 bytes, mostly stack slots. The spare
+  wall comparison can be recovered in isolation by decoding the wall index,
+  but doing so still shifts the other locals. Preserve both sector checks.
+  `work/dec25/gtest442/`.
   `work/player-input-probe/`, `work/player-move-probe/`.
 
 ## Hunting and runtime support
