@@ -1,7 +1,8 @@
 # WMAKE, WLINK and the extended source build
 
-The extended profile compiles both full Build C modules, 24 Apogee
-modules, nine [MACT modules](../src/mact/README.md) and the
+The extended profile compiles [Deer game units](#game-code), both full
+Build C modules, 24 Apogee modules, nine [MACT modules](../src/mact/README.md)
+and the
 [restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
 DOS/4G executable. The full Deer build then
@@ -54,6 +55,29 @@ of `fmemcpy` in Deer use the same archive member. The independent link
 uses a single object and receives credit for the first placement only.
 Both copies must still match in the full image.
 
+## Game code
+
+The [game makefile](../src/conventional/game.mak) uses Watcom 10.5 for
+gameplay, input, sprites, geometry and drawing. Each [DOS basename](../tools/game_layout.py)
+identifies one existing C source. Only whole units that need no code
+corrections or padding qualify. The full build passes these freshly
+verified objects to the exact linker. The bundled profile compiles the
+same sources directly.
+
+The [game response file](../src/conventional/game.rsp) uses WLINK aliases
+for the names found in each subsystem. For example, `_sprites` resolves
+to Build's `_sprite`, and `_last_scan` resolves to MACT's `_KB_LastScan`.
+The verifier checks the owning module and the exported address before
+resolving each operand. Two imported routines come from the original CONTROL and LTOA
+library members. Those providers receive no source credit.
+
+Following [Fate's keyboard and menu link](https://github.com/fgsfds/Fate-RE/blob/44ebec65f8076af4a49f71b2e03221e79362c3c5/experiments/conventional/check_menus.py),
+verify complete tables along with their code. In Deer, the initials
+reader starts after a 35-entry switch table. Its 64 relocation sites
+count toward the site total. Of the 657 linked bytes, 517 contribute
+to code coverage. The other 140 are data. Both text drawing entries in
+`TEXTPAIR` share a single object and count once.
+
 ## Run a full checkpoint
 
 Use the `$rekit` variable from the workflow. Replace the three example
@@ -71,7 +95,9 @@ python tools/restore.py doctor --build work/full
 The top-level report describes the bundled build. The `watcom110` key
 covers Build alone, `apogee` adds the audio sources, `mact` adds the MACT
 sources and `wlink` records the independent link. To run the smaller
-Build and Apogee trial, omit `--mact`. Each profile counts a given CODE byte at most once.
+Build and Apogee trial, omit `--mact`. The smaller trial leaves out the
+game units because some of them call MACT. Each profile counts a given
+CODE byte at most once.
 The game is never launched.
 
 For the SFX and MIDI drivers, see the [source notes](../src/audio/README.md).

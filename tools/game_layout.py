@@ -1,0 +1,169 @@
+"""Native Deer units and their external providers in the DOS/4G link."""
+from pathlib import PureWindowsPath
+
+import link_enginera as link
+import verify_control as control
+from rdh import OBJECTS, ROOT
+
+
+# DOS basename -> standalone source. The producer needs no game addresses.
+UNITS = {
+    "ACTOR": "actorfella",
+    "CLRSPR": "clear_sprites",
+    "FINDMARK": "find_actor_marker",
+    "FORCEANG": "force_player_angle",
+    "HITWALL": "hit_player_wall",
+    "INVENT": "inventory",
+    "FOOTSTEP": "is_footstep_sprite",
+    "HUNTPROP": "is_hunt_prop",
+    "NOANIMAL": "is_non_animal_sprite",
+    "RUSTLE": "is_rustle_sprite",
+    "TREE": "is_tree",
+    "MARKTILE": "mark_tile",
+    "SKIPDUMP": "play_run_skip_dump",
+    "INITIAL": "read_initial_key",
+    "VIEW": "scan_player_view",
+    "BUTTONS": "setup_game_buttons",
+    "DIST2D": "sprite_distance_2d",
+    "DIST3D": "sprite_distance_3d",
+    "SECTORZ": "update_sector_z",
+    "VALIDSEC": "valid_hunt_sector",
+    "SCREEN": "write_text_screen",
+    "DECIMAL": "draw_decimal_text",
+    "MENUBG": "draw_menu_background",
+    "RANGE": "draw_range_score",
+    "RETICLE": "draw_scope_reticle",
+    "SMALLTXT": "draw_small_uppercase_text",
+    "SMALLFLG": "draw_small_uppercase_text_with_flags",
+    "DIGITS": "draw_text_fixed_digits",
+    "TEXTPAIR": "draw_text_pair",
+    "GLYPH": "draw_text_through_selected_glyph",
+    "MENUTEXT": "menu_text",
+    "MYOSPAL": "myospal",
+    "MYOSPALS": "myospalsb",
+    "COUNTER": "next_counter",
+    "RD2PAL": "rd2myospal",
+    "RD3PAL": "rd3myospal",
+    "RDPAL": "rdmyospal",
+}
+ALIASES = {
+    "_sprites": "_sprite",
+    "_needed_tiles": "_gotpic",
+    "_last_scan": "_KB_LastScan",
+    "define_control_flag_": "CONTROL_DefineFlag_",
+    "get_zs_of_slope_": "getzsofslope_",
+    "_sectors": "_sector",
+    "_walls": "_wall",
+    "long_to_string_": "ltoa_",
+    "_screen_height": "_ydim",
+    "_screen_width": "_xdim",
+    "rotate_sprite_": "rotatesprite_",
+    "upper_character_": "toupper_",
+    "to_upper_": "toupper_",
+    "_tile_width": "_tilesizx",
+    "_view_x1": "_windowx1",
+    "_view_y1": "_windowy1",
+    "_view_x2": "_windowx2",
+    "_view_y2": "_windowy2",
+    "_window_x1": "_windowx1",
+    "_window_y1": "_windowy1",
+    "_window_x2": "_windowx2",
+    "_window_y2": "_windowy2",
+}
+CONTROL = r"mact386.lib(p:\libmact\control.c)"
+LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
+PROVIDERS = {
+    "engine.obj": (
+        "_gotpic", "_headspritestat", "_nextspritestat", "_numsectors", "_sector",
+        "_sintable", "_sprite", "_tilesizx", "_totalclock", "_wall", "_windowx1",
+        "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "getzsofslope_",
+        "hitscan_", "inside_", "krand_", "rotatesprite_",
+    ),
+    r"mact\keyboard.obj": ("_KB_LastScan",),
+    r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
+    r"crt\toupper.obj": ("toupper_",),
+    r"game\textpair.obj": ("draw_text_",),
+    CONTROL: ("CONTROL_DefineFlag_",),
+    LTOA: ("ltoa_",),
+}
+
+# The dispatch table precedes the entry and has one address per case.
+PREFIX_DATA = {"INITIAL": 35 * 4}
+
+
+def sources():
+    root = ROOT / "src"
+    files = {"GAME/" + tag + ".C": (root / (stem + ".c")).read_text(encoding="ascii")
+             for tag, stem in UNITS.items()}
+    files["GAME/MAKEFILE"] = (root / "conventional/game.mak").read_text(encoding="ascii")
+    files["GAME.RSP"] = (root / "conventional/game.rsp").read_text(encoding="ascii")
+    return files
+
+
+def placements():
+    """Resolve only registered game spans that require no correction or padding."""
+    spans = {name: (base, length) for name, base, length, _ in control.CODE}
+    result = {}
+    for tag, name in UNITS.items():
+        if (name in control.C_CODE_PATCHES or name in control.C_FRAME_SLOT_PATCHES
+                or name in control.C_PADDING_SYMBOLS or name in control.SHARED_C_REFS):
+            raise ValueError(f"Not a complete unpatched game unit: {name}")
+        result[tag] = spans[name]
+    return result
+
+
+def archive_provider(module, member):
+    """Retain the two library members needed for imports, without giving them credit."""
+    name = f"{PureWindowsPath(module)}({member})"
+    return name if name in (CONTROL, LTOA) else None
+
+
+def bind_imports(tables):
+    """Check canonical providers first. WLINK reports only the canonical spelling."""
+    _, symbols, exports = tables
+    for provider, names in PROVIDERS.items():
+        for name in names:
+            address = symbols.get(provider, {}).get(name)
+            if address is None or exports.get(name) != address:
+                raise ValueError(f"Wrong game provider for {name}: expected {provider}")
+    for alias, canonical in ALIASES.items():
+        address = exports[canonical]
+        if exports.setdefault(alias, address) != address:
+            raise ValueError(f"Wrong game alias: {alias}")
+
+
+def check_entry(tag, labels, fields):
+    """Qualify the two nontrivial public layouts and the raw switch operands."""
+    prefix = PREFIX_DATA.get(tag, 0)
+    wanted = [(prefix, UNITS[tag] + "_")]
+    if tag == "TEXTPAIR":
+        wanted = [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
+    if labels != wanted:
+        raise ValueError(f"Unexpected game entries: {tag}")
+    if prefix:
+        slots = [(site, relative, name) for site, relative, name, _ in fields if site < prefix]
+        if slots != [(site, False, "@segment:_TEXT") for site in range(0, prefix, 4)]:
+            raise ValueError(f"Unexpected game dispatch table: {tag}")
+
+
+def original_modules(objects):
+    """Use Deer's bindings only after the independent WMAKE and WLINK run."""
+    locations = placements()
+    used = set()
+    for tag, stem in UNITS.items():
+        start, size = locations[tag]
+        blob = objects[tag]
+        code, fields, labels, sections = link.read_section(blob, 1)
+        if (len(code) != size or sections[1]["name"] != "_TEXT" or sections[1]["cls"] != "CODE"
+                or any(row["data"] for row in sections[2:])):
+            raise ValueError(f"Unexpected game section: {stem}")
+        check_entry(tag, labels, fields)
+        symbols = {key: list(value) for key, value in control.C_SYMBOL_BINDINGS[stem].items()}
+        if tag in PREFIX_DATA:
+            symbols["@segment:_TEXT"] = [1, start - OBJECTS[0].base]
+        if {name for _, _, name, _ in fields} != set(symbols):
+            raise ValueError(f"Unexpected game imports: {stem}")
+        used.update(ALIASES.get(k, k) for k in control.C_SYMBOL_BINDINGS[stem])
+        yield tag, 1, start, symbols
+    if used != {key for group in PROVIDERS.values() for key in group}:
+        raise ValueError("Incomplete WLINK game provider map")

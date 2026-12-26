@@ -6,6 +6,7 @@ from pathlib import Path
 
 from code_attribution import report
 import conventional
+import game_layout
 import mact_layout
 import engine110
 from link_enginera import MODULES, module_coverage
@@ -198,15 +199,18 @@ WLINK placed **{linked:,} bytes ({linked / total:.3%})** in an isolated DOS/4G i
 The extra {linked - made:,} bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules and
-{len(conventional.RUNTIME)} Watcom runtime members. Together their ranges
+engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules,
+{len(conventional.RUNTIME)} Watcom runtime members and
+[{len(game_layout.UNITS)} Deer game units](docs/CONVENTIONAL.md#game-code).
+The byte counts exclude {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data.
+Together the verified ranges
 contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
 
-The complete executable uses the same engine, cache, audio, MACT and runtime objects
-with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
+The complete executable uses the same game, engine, cache, audio, MACT and
+runtime objects with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
 against Deer's module sizes and original relocation order. The
 [WLINK verifier](tools/conventional.py) checks each provider and relocation
 when the historical compilers are available.

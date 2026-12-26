@@ -19,6 +19,229 @@
       "sites": 483,
       "wmake": false
     },
+    "ACTOR": {
+      "start": "0x147e0",
+      "bytes": 52,
+      "sites": 0,
+      "wmake": true
+    },
+    "CLRSPR": {
+      "start": "0x51684",
+      "bytes": 105,
+      "sites": 1,
+      "wmake": true
+    },
+    "FINDMARK": {
+      "start": "0x24bd4",
+      "bytes": 84,
+      "sites": 4,
+      "wmake": true
+    },
+    "FORCEANG": {
+      "start": "0x2958c",
+      "bytes": 69,
+      "sites": 0,
+      "wmake": true
+    },
+    "HITWALL": {
+      "start": "0x29814",
+      "bytes": 131,
+      "sites": 2,
+      "wmake": true
+    },
+    "INVENT": {
+      "start": "0x14794",
+      "bytes": 66,
+      "sites": 0,
+      "wmake": true
+    },
+    "FOOTSTEP": {
+      "start": "0x5228c",
+      "bytes": 42,
+      "sites": 0,
+      "wmake": true
+    },
+    "HUNTPROP": {
+      "start": "0x52b58",
+      "bytes": 78,
+      "sites": 1,
+      "wmake": true
+    },
+    "NOANIMAL": {
+      "start": "0x52af0",
+      "bytes": 101,
+      "sites": 1,
+      "wmake": true
+    },
+    "RUSTLE": {
+      "start": "0x522b8",
+      "bytes": 30,
+      "sites": 0,
+      "wmake": true
+    },
+    "TREE": {
+      "start": "0x5151c",
+      "bytes": 108,
+      "sites": 0,
+      "wmake": true
+    },
+    "MARKTILE": {
+      "start": "0x2c994",
+      "bytes": 33,
+      "sites": 1,
+      "wmake": true
+    },
+    "SKIPDUMP": {
+      "start": "0x2f62c",
+      "bytes": 132,
+      "sites": 0,
+      "wmake": true
+    },
+    "INITIAL": {
+      "start": "0x54af4",
+      "bytes": 517,
+      "sites": 64,
+      "wmake": true,
+      "data_bytes": 140
+    },
+    "VIEW": {
+      "start": "0x295e8",
+      "bytes": 229,
+      "sites": 11,
+      "wmake": true
+    },
+    "BUTTONS": {
+      "start": "0x19c74",
+      "bytes": 631,
+      "sites": 0,
+      "wmake": true
+    },
+    "DIST2D": {
+      "start": "0x28c08",
+      "bytes": 42,
+      "sites": 0,
+      "wmake": true
+    },
+    "DIST3D": {
+      "start": "0x28c34",
+      "bytes": 52,
+      "sites": 0,
+      "wmake": true
+    },
+    "SECTORZ": {
+      "start": "0x15318",
+      "bytes": 341,
+      "sites": 5,
+      "wmake": true
+    },
+    "VALIDSEC": {
+      "start": "0x56cf0",
+      "bytes": 36,
+      "sites": 1,
+      "wmake": true
+    },
+    "SCREEN": {
+      "start": "0x1703c",
+      "bytes": 79,
+      "sites": 0,
+      "wmake": true
+    },
+    "DECIMAL": {
+      "start": "0x11ef0",
+      "bytes": 52,
+      "sites": 0,
+      "wmake": true
+    },
+    "MENUBG": {
+      "start": "0x2676c",
+      "bytes": 65,
+      "sites": 2,
+      "wmake": true
+    },
+    "RANGE": {
+      "start": "0x58a5c",
+      "bytes": 420,
+      "sites": 10,
+      "wmake": true
+    },
+    "RETICLE": {
+      "start": "0x54d90",
+      "bytes": 77,
+      "sites": 4,
+      "wmake": true
+    },
+    "SMALLTXT": {
+      "start": "0x11ddc",
+      "bytes": 134,
+      "sites": 2,
+      "wmake": true
+    },
+    "SMALLFLG": {
+      "start": "0x11e64",
+      "bytes": 138,
+      "sites": 2,
+      "wmake": true
+    },
+    "DIGITS": {
+      "start": "0x11b6c",
+      "bytes": 277,
+      "sites": 4,
+      "wmake": true
+    },
+    "TEXTPAIR": {
+      "start": "0x118f0",
+      "bytes": 635,
+      "sites": 8,
+      "wmake": true
+    },
+    "GLYPH": {
+      "start": "0x11c84",
+      "bytes": 342,
+      "sites": 4,
+      "wmake": true
+    },
+    "MENUTEXT": {
+      "start": "0x25e2c",
+      "bytes": 681,
+      "sites": 4,
+      "wmake": true
+    },
+    "MYOSPAL": {
+      "start": "0x149c4",
+      "bytes": 103,
+      "sites": 4,
+      "wmake": true
+    },
+    "MYOSPALS": {
+      "start": "0x14a2c",
+      "bytes": 103,
+      "sites": 4,
+      "wmake": true
+    },
+    "COUNTER": {
+      "start": "0x11880",
+      "bytes": 18,
+      "sites": 2,
+      "wmake": true
+    },
+    "RD2PAL": {
+      "start": "0x14afc",
+      "bytes": 103,
+      "sites": 4,
+      "wmake": true
+    },
+    "RD3PAL": {
+      "start": "0x14b64",
+      "bytes": 103,
+      "sites": 4,
+      "wmake": true
+    },
+    "RDPAL": {
+      "start": "0x14a94",
+      "bytes": 103,
+      "sites": 4,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -423,6 +646,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "8d248c9ec244c98eba3d8ec2ee472476a3fa1ee7537f37e179c7024ad9fca99f",
-  "trial_sha256": "cb268cccc4f9d0f7c244d1abfa442dd21cd6f4713db04bacc525a6043cfb6e77"
+  "sources_sha256": "6d513e78f7c9ca01795b3296880f28a0a670d8acffc639276b9dac5f55bca14a",
+  "trial_sha256": "43476edcacf1c6db64ddcd820a69c9be25a436c51ece50be1a966dcd21987bb4"
 }

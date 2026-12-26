@@ -312,13 +312,14 @@ def finish(args):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
-    build_objects = audio_objects = runtime_objects = mact_objects = None
+    build_objects = audio_objects = runtime_objects = mact_objects = game_objects = None
     if args.apogee:
         ledger = engine110.read_ledger()
         native = conventional.build(args.watcom110, args.apogee, reference, args.dosbox,
                                     args.rekit, mact=args.mact)
         build_objects, audio_objects = native.engine, native.audio
         runtime_objects, mact_objects = native.runtime, native.mact
+        game_objects = native.game
     elif args.watcom110:
         build_objects, ledger = engine110.compile_sources(args.watcom110, args.dosbox)
         print("Compiled ENGINE and CACHE1D with Watcom 11.0", flush=True)
@@ -327,7 +328,7 @@ def finish(args):
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
     blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects,
                           audio_objects=audio_objects, runtime_objects=runtime_objects,
-                          mact_objects=mact_objects)
+                          mact_objects=mact_objects, game_objects=game_objects)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"

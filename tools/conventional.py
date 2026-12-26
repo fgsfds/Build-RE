@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from audio_layout import AUDIO, AUDIO_C, AUDIO_ASM
 import engine110
+import game_layout
 import link_enginera as link
 import staging
 import audio_layout
@@ -39,7 +40,7 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 BASE_MODULES = BUILD + AUDIO + RUNTIME
-TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES
+TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -55,6 +56,9 @@ def sources(*, mact=True):
         src["CRT/" + file.upper()] = (runtime_layout.SOURCE / file).read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
     if mact:
+        src.update(game_layout.sources())
+        src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
+            "file host.obj", "file host.obj\n" + src["GAME.RSP"].rstrip())
         src.update(mact_layout.sources())
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
             "library mact386.lib", src["MACT.RSP"] + "library mact386.lib")
@@ -85,6 +89,8 @@ def prepare(work, src, kit):
         path = work / name
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_bytes(data)
+    if "GAME/MAKEFILE" in src:
+        (work / "GAME").mkdir()
     engine110.write_inputs(work, src)
     for file in ("DOS/CLIB3R.LIB", "DOS/EMU387.LIB", "MATH387R.LIB"):
         target = work / "LIB386" / file
@@ -104,7 +110,8 @@ def audio_jobs(directory="AUDIO"):
 
 def object_path(name):
     folder = ""
-    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME), ("MACT", mact_layout.MODULES)):
+    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME), ("MACT", mact_layout.MODULES),
+                         ("GAME", game_layout.UNITS)):
         if name in names:
             folder = group
     return Path(folder) / (name + ".OBJ")
@@ -119,6 +126,8 @@ def produce(work, dosbox, src, kit, *, audit=False):
     modules = BASE_MODULES
     if "MACT/MAKEFILE" in src:
         modules = TRIAL_MODULES
+        # Game code uses the same bundled Watcom 10.5 tools as the runtime.
+        jobs += [("SETUP", r"cd C:\GAME"), ("GAME", "wmake -h")]
         jobs += mact_layout.jobs() + [("MACT", "wmake -h")]
         if audit:
             engine110.write_inputs(work / "MACT", {"MCAL.C": mact_layout.calibration(src)})
@@ -211,11 +220,14 @@ def parse_map(text):
             if module.endswith(".obj"):
                 add_unique(owners, module, provider)
                 addresses[module] = {}
+            elif key := game_layout.archive_provider(module, provider):
+                module = key
+                add_unique(addresses, module, {})
             continue
         item = re.fullmatch(r"([0-9a-f]{4}):([0-9a-f]{8})([s*+ ])\s+(\S+)", line)
         if item and module:
             addr = [int(item[1], 16), int(item[2], 16)]
-            if module in owners:
+            if module in addresses:
                 add_unique(addresses[module], item[4], addr)
             if item[3] != "s":
                 add_unique(exports, item[4], addr)
@@ -319,6 +331,7 @@ def placements(*, mact=True):
     libraries = audio_layout_rows() | runtime_rows()
     if mact:
         libraries.update(mact_layout.layout_rows())
+        rows.update(game_layout.placements())
     rows.update({name: (int(row["address"], 16), row["size"]) for name, row in libraries.items()})
     return rows
 
@@ -350,9 +363,16 @@ def site_counts(spans, sites):
 def scope(sites, *, mact=True):
     spans = placements(mact=mact)
     available, counts = site_counts(spans, sites)
-    return {"available_sites": available, "modules": {
-        n: {"start": hex(start), "bytes": length, "sites": counts[n], "wmake": n != "RASTER"}
-        for n, (start, length) in spans.items()}}
+    modules = {}
+    for name, (start, size) in spans.items():
+        # Check all sites, including jump tables, but count only code in the bars.
+        prefix = game_layout.PREFIX_DATA.get(name, 0)
+        row = {"start": hex(start), "bytes": size - prefix, "sites": counts[name],
+               "wmake": name != "RASTER"}
+        if prefix:
+            row["data_bytes"] = prefix
+        modules[name] = row
+    return {"available_sites": available, "modules": modules}
 
 
 def expected_scope(*, mact=True):
@@ -399,6 +419,7 @@ def original_modules(objects):
         yield name, 1, int(row["address"], 16), symbols
 
     if set(objects) == set(TRIAL_MODULES):
+        yield from game_layout.original_modules(objects)
         members = dict(link_libraries.members(mact_layout.ARCHIVE.read_bytes()))
         for name, row in mact_layout.layout_rows().items():
             blob = members[row["member"]]
@@ -427,6 +448,8 @@ def verify(work, original, objects, rekit=None):
         raise ValueError("Incomplete WMAKE trial")
     tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
     runtime_aliases(tables)
+    if mact:
+        game_layout.bind_imports(tables)
     path = work / "DEERLE.EXE"
     image = LinkedImage(path.read_bytes())
     if rekit:
@@ -441,7 +464,8 @@ def verify(work, original, objects, rekit=None):
         expected = link.apply_fixups(code, fields, labels, number, addr, symbols)
         link.verify_span(original, name, addr, code, expected)
         row = report["modules"][name]
-        if size != row["bytes"] or count != row["sites"] or len(expected) != count:
+        if (size != row["bytes"] + row.get("data_bytes", 0)
+                or count != row["sites"] or len(expected) != count):
             raise ValueError(f"WLINK coverage differs for {name}")
         if {a - addr for a in expected} != {a - start for a in image.fixups if start <= a < start + size}:
             raise ValueError(f"WLINK relocation offsets differ for {name}")
@@ -561,6 +585,7 @@ class NativeBuild:
     audio: dict
     runtime: dict
     mact: dict | None
+    game: dict | None
     audio_counts: dict
     mact_counts: dict | None
     trial: dict
@@ -607,7 +632,8 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
                        {k: objects[k] for k in AUDIO},
                        {k.lower(): objects[k] for k in RUNTIME},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
-                       totals, counts, result)
+                       {stem: objects[tag] for tag, stem in game_layout.UNITS.items()}
+                       if expanded else None, totals, counts, result)
 
 
 def main():

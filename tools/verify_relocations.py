@@ -8,6 +8,7 @@ import link_enginera
 import link_libraries
 import runtime_layout
 import verify_control
+import game_layout
 from rdh import Fixup, Image, OBJECTS, ROOT, build_loader
 
 
@@ -50,7 +51,9 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
                       c_compiler=verify_control.DEFAULT_C_COMPILER,
                       c_runner=verify_control.DEFAULT_C_RUNNER,
                       dosbox=verify_control.DEFAULT_DOSBOX, engine_units=(), build_objects=None,
-                      audio_objects=None, runtime_objects=None, mact_objects=None):
+                      audio_objects=None, runtime_objects=None, mact_objects=None, game_objects=None):
+    if game_objects is not None and set(game_objects) != set(game_layout.UNITS.values()):
+        raise ValueError("Expected a complete set of WMAKE game units")
     if build_objects and engine_units:
         raise ValueError("Choose only one engine compiler")
     complete = [m for m in link_enginera.MODULES if build_objects and m.name in build_objects]
@@ -77,7 +80,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
     if nasm:
         verify_control.verify(image, nasm, work / "control", known, collect=collect,
                               c_compiler=c_compiler, c_runner=c_runner, dosbox=dosbox,
-                              complete_modules=complete,
+                              complete_modules=complete, game_objects=game_objects,
                               registered_units={u.stem: u.linked for u in engine_units
                                                 if u.linked is not None})
     return known

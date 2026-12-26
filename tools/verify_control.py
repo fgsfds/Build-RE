@@ -24834,7 +24834,7 @@ def linked_c_payload(name, address, fixups, compiled):
 
 def verify(image, nasm, output, generated_fixups=None, *, collect=None,
            c_compiler=DEFAULT_C_COMPILER, c_runner=DEFAULT_C_RUNNER, dosbox=DEFAULT_DOSBOX,
-           registered_units=None, complete_modules=()):
+           registered_units=None, complete_modules=(), game_objects=None):
     replacements = dict(registered_units or {})
     output.mkdir(parents=True, exist_ok=True)
     spans = []
@@ -24843,7 +24843,14 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         m.base <= row[1] < m.base + m.size for m in complete_modules)]
     c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in selected
                  if (ROOT / "src" / f"{name}.c").exists()]
-    c_payloads = compile_c_spans(c_sources, c_compiler, c_runner, dosbox)
+    # The full build can reuse the freshly verified WMAKE objects. Each
+    # still goes through the normal RDH linker and its exact fixup checks.
+    provided = game_objects or {}
+    if provided.keys() - {p.stem for p in c_sources}:
+        raise ValueError("Unregistered WMAKE game unit")
+    remaining = [path for path in c_sources if path.stem not in provided]
+    c_payloads = compile_c_spans(remaining, c_compiler, c_runner, dosbox)
+    c_payloads.update({n: parse_c_object(n, blob) for n, blob in provided.items()})
     for name, address, size, fixups in selected:
         if any(not address <= site < address + size for site in fixups):
             raise ValueError(f"Relocation outside registered span {name}")

@@ -25,7 +25,7 @@ def verify_inputs():
 
 
 def build_verified(dosbox=None, *, engine_units=(), build_objects=None,
-                  audio_objects=None, runtime_objects=None, mact_objects=None):
+                  audio_objects=None, runtime_objects=None, mact_objects=None, game_objects=None):
     """Rebuild all sources against the pinned inputs without any development cache."""
     verify_inputs()
     upstream = INPUTS / "rides-again"
@@ -33,7 +33,7 @@ def build_verified(dosbox=None, *, engine_units=(), build_objects=None,
                    INPUTS / "watcom" / "LIB386", INPUTS / "nasm" / "nasm.exe",
                    dosbox=dosbox, engine_units=engine_units, build_objects=build_objects,
                    audio_objects=audio_objects, runtime_objects=runtime_objects,
-                   mact_objects=mact_objects)
+                   mact_objects=mact_objects, game_objects=game_objects)
     return result
 
 

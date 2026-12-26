@@ -1,0 +1,14 @@
+# Deer gameplay and drawing, using the same 10.5 compiler as the runtime.
+CFLAGS = /4r /s /or /of+ /5r /otexan /zp1 /bt=dos
+
+all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
+      invent.obj footstep.obj huntprop.obj noanimal.obj rustle.obj &
+      tree.obj marktile.obj skipdump.obj initial.obj view.obj &
+      buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
+      screen.obj decimal.obj menubg.obj range.obj reticle.obj &
+      smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
+      menutext.obj myospal.obj myospals.obj counter.obj rd2pal.obj &
+      rd3pal.obj rdpal.obj .SYMBOLIC
+
+.c.obj:
+    wcc386 $< $(CFLAGS) /fo=$@

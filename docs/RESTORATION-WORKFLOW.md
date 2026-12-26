@@ -121,7 +121,11 @@ symbolic frames and DATA. Check every placement when a member is repeated.
 
 For the full source profile add `--watcom110 C:/Watcom110`,
 `--apogee C:/ApogeeTools` and `--mact C:/Watcom100` to `batch --finish`.
-Omitting `--mact` selects the earlier Build and Apogee profile. See the [WMAKE and WLINK build](CONVENTIONAL.md)
+The full profile reuses the game objects from WMAKE. After changing a
+[participating unit](../tools/game_layout.py) or its recipe, refresh the
+[WLINK report](CONVENTIONAL.md#run-a-full-checkpoint) with all three kits
+and `--write` before the final check. Omitting `--mact` selects the earlier
+Build and Apogee profile. See the [WMAKE and WLINK build](CONVENTIONAL.md)
 for kit contents and the separate inline audit. The
 [Build-only profile](BUILD110.md) uses `--watcom110` alone. Use the
 [11.0c profile](ENGINE11.md) for partial replacements. The checkout

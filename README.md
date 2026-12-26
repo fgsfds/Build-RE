@@ -25,20 +25,23 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **215,934 bytes (42.017%)** in 69 source units.
-WLINK placed **222,929 bytes (43.378%)** in an isolated DOS/4G image.
+WMAKE built **222,246 bytes (43.245%)** in 106 source units.
+WLINK placed **229,241 bytes (44.606%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, 9 MACT modules and
-34 Watcom runtime members. Together their ranges
-contain **10,954 of 24,136 unique LE sites (45.384%)** in
+engine, cache, rasterizer, 24 Apogee audio modules, 9 MACT modules,
+34 Watcom runtime members and
+[37 Deer game units](docs/CONVENTIONAL.md#game-code).
+The byte counts exclude 140 bytes of switch data.
+Together the verified ranges
+contain **11,107 of 24,136 unique LE sites (46.018%)** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
 
-The complete executable uses the same engine, cache, audio, MACT and runtime objects
-with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
+The complete executable uses the same game, engine, cache, audio, MACT and
+runtime objects with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
 against Deer's module sizes and original relocation order. The
 [WLINK verifier](tools/conventional.py) checks each provider and relocation
 when the historical compilers are available.

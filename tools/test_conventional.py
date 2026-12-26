@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import audio_layout
 import conventional
+import game_layout
 import link_libraries
 from rdh import Image, LinkedImage
 import restoration_coverage
@@ -117,6 +118,7 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
             self.assertEqual(recipe.count(option), 1)
         aliases = {"alias " + alias + "=" + canonical
                    for pairs in runtime_layout.ALIASES.values() for canonical, alias in pairs}
+        aliases.update("alias " + a + "=" + b for a, b in game_layout.ALIASES.items())
         self.assertEqual({s for s in recipe if s.startswith("alias ")}, aliases)
         with self.assertRaisesRegex(ValueError, "diagnostic"):
             conventional.parse_map("Warning! W1027: redefinition of _nmsize_ ignored")
