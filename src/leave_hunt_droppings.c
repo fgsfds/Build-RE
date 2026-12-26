@@ -8,7 +8,7 @@ void leave_hunt_droppings(short index)
     check_sprite(index, drops_sprite_label);
     check_sprite_pointer(&sprites[index], drops_pointer_label);
     sector = sprites[index].sectnum;
-    check_sector(sector, drops_sector_label);
+    trace_sector_index(sector, drops_sector_label);
     check_sector_pointer(&sectors[sector], drops_sector_pointer_label);
     difference = sectors[sector].ceilingheinum - sectors[sector].floorheinum;
     difference = klabs(difference);

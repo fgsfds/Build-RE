@@ -121,7 +121,7 @@ void fire_hunt_shotgun(short player)
                     print_notice(shotgun_cstat_error);
                     return;
                 }
-                check_sector(sprites[hitsprite].sectnum, shotgun_hitsector_label);
+                trace_sector_index(sprites[hitsprite].sectnum, shotgun_hitsector_label);
                 if (sectors[sprites[hitsprite].sectnum].hitag == 2000) {
                     print_notice(shotgun_rest_error);
                     return;

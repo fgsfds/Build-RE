@@ -8,7 +8,7 @@ void leave_hunt_tracks(short index)
     check_sprite(index, tracks_sprite_label);
     check_sprite_pointer(&sprites[index], tracks_pointer_label);
     sector = sprites[index].sectnum;
-    check_sector(sector, tracks_sector_label);
+    trace_sector_index(sector, tracks_sector_label);
     check_sector_pointer(&sectors[sector], tracks_sector_pointer_label);
     difference = sectors[sector].ceilingheinum - sectors[sector].floorheinum;
     difference = klabs(difference);

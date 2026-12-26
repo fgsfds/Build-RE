@@ -47,7 +47,7 @@ void hit_range_target(short index)
     }
     register_kill_info(sprites[index].picnum, 0, 0);
     score += target_abs(sprites[index].xvel) / 32;
-    check_sector(sprites[index].sectnum, target_hit_sector_label);
+    trace_sector_index(sprites[index].sectnum, target_hit_sector_label);
     switch (sectors[sprites[index].sectnum].hitag) {
         case 2004:
             ++score;

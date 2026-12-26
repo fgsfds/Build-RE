@@ -602,6 +602,12 @@
       "sites": 2,
       "wmake": true
     },
+    "FINDPLYR": {
+      "start": "0x28c68",
+      "bytes": 306,
+      "sites": 15,
+      "wmake": true
+    },
     "PLYRDIST": {
       "start": "0x28d9c",
       "bytes": 209,
@@ -828,6 +834,12 @@
       "start": "0x5e9d9",
       "bytes": 45,
       "sites": 2,
+      "wmake": true
+    },
+    "FWRITE": {
+      "start": "0x6024e",
+      "bytes": 448,
+      "sites": 0,
       "wmake": true
     },
     "RAND": {
@@ -1252,6 +1264,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "5af0e322998b3e98925f1560985cde140f4d66a5acb3512980bf3225bad74a59",
-  "trial_sha256": "a9353e6bf4bef2336f7be61c9099d96f8bf356aca3dd30b533a0a89dad811e1a"
+  "sources_sha256": "86fc24be25c678a0bee99985e2a1369746ef4778cb7bb01bea5c4fcdfd6f0065",
+  "trial_sha256": "5187100903d56d0754b968d54c68a45ced2b5cc3b29d7da29b1a794125135ff8"
 }

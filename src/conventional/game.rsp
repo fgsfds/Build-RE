@@ -131,6 +131,7 @@ file game\fall.obj
 file game\dummy.obj
 file game\soundcb.obj
 file game\sndlock.obj
+file game\findplyr.obj
 file game\plyrdist.obj
 file game\plyrsect.obj
 file game\setinter.obj

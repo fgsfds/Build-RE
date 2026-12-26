@@ -106,6 +106,7 @@ UNITS = {
     "DUMMY": "move_dummy_players",
     "SOUNDCB": "sound_callback",
     "SNDLOCK": "clear_sound_locks",
+    "FINDPLYR": "find_player_distance",
     "PLYRDIST": "find_other_player_distance",
     "PLYRSECT": "check_player_sector",
     "SETINTER": "set_interpolation",

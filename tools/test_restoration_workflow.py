@@ -13,6 +13,20 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
+    def test_rifle_context_reports_only_the_counted_delta_swap(self):
+        from unittest.mock import Mock
+
+        name = "fire_hunt_rifle"
+        with patch.object(restore, "ref_fields", return_value=restore.REGISTERED[name][2]):
+            context = restore.context(name, Mock(file_offset=lambda address: address))
+        self.assertEqual(context["guards"], 0)
+        self.assertEqual(context["frame_slot_instructions"], 4)
+        code = bytes.fromhex("8955d0 8945d8 8b5dd8 8b45d0")
+        wanted = bytes.fromhex("8955d8 8945d0 8b5dd0 8b45d8")
+        self.assertEqual(control.apply_c_frame_slots(name, code, ()), wanted)
+        with self.assertRaises(ValueError):
+            control.apply_c_frame_slots(name, code[:-1], ())
+
     def test_range_target_tables_share_one_entry(self):
         from dataclasses import replace
         import struct
@@ -343,7 +357,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (245071, 207, 252066, 208, 11981, 24141))
+        self.assertEqual(coverage.conventional_counts(), (245825, 209, 252820, 210, 11996, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

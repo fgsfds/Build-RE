@@ -23,13 +23,14 @@ comparison objects and the members still awaiting source recovery.
 | `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
 | `dos_interrupt.c` and its register definitions | Separate `int386` and `intx386` wrappers using [Deer's DPMI types](../dpmireg.h) |
 | `stdio_read_items.c` | `fread` with the DOS block and text paths |
+| `stdio_write_items.c` | `fwrite` with Deer's direct writes and text-mode buffering |
 | `flush_stream.c` | `flush` with Deer's short-write handling |
 | `seek_stream.c`, `seek_within_buffer.c` | `fseek` with the private buffer adjustment entry |
 | `stdio_read_character.c`, `stdio_helpers.c`, `refill_stream_buffer.c` | `fgetc` with both refill entries |
 | `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
-The stream read, flush, seek and device checks above use
+The stream read, write, flush, seek and device checks above use
 [Fate-RE at b9f8f57c](https://github.com/fgsfds/Fate-RE/tree/b9f8f57c4f0d746c0145f954b603f1208db7d1bd/src/runtime).
 Deer groups the three character-reading entries into a single object.
 The [flush routine](flush.c) advances the cursor after a partial write
@@ -43,6 +44,12 @@ requires an immediate read. In text mode, CR consumes the following
 byte and Ctrl-Z sets EOF. The copy uses the register staging technique
 from [Fate's player status code](https://github.com/fgsfds/Fate-RE/blob/a7646b872fff3aebd25f34c8a8768206ad4cad8d/src/fate/adjust_player_status.c).
 The saved input pointer in ESI is the source of the intrinsic copy.
+
+The [block writer](fwrite.c) copies into an existing buffer or writes
+directly in multiples of 512 bytes when possible. A positive partial write
+advances the source by the reported length. A zero result sets error 12
+through the runtime's errno pointer. Text output temporarily changes line
+buffering to unbuffered mode and flushes after restoring line buffering.
 
 The read-only seek path first tries to advance or rewind the buffered
 cursor. When that fails, a relative seek subtracts the unread byte count

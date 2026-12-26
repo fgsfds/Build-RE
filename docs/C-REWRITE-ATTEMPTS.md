@@ -250,10 +250,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Hoisting the short declarations from 115 or using one temporary for both
   coordinate reads in 51 regresses. Keep the ordered chain in 51 and the
   original width of `sphit` in 16. `work/dec25/gtest434/`.
-- **Actor movement**: Ghidra reads `hitag` flags as unsigned, but changing
-  `move_actor`'s local to `unsigned short` with a 16-bit `-1` sentinel loses an
-  existing unique guard preimage before exact linking; inspect each affected
-  guard before retrying. `work/move-actor-u16-probe/`.
+- **Actor movement**. Keep `hitag` signed through its -1 test in `move_actor`.
+  The projected x coordinate lives in EBX across the second division by 768.
+  Constrain the final classification test in DI, leave the AX return from
+  `badguy` alone, and read the collision result through the short `movflag`
+  assignment. This matches all stack offsets. As in
+  [Fate's dispatcher](https://github.com/fgsfds/Fate-RE/blob/12db1f84935f9427df704fd35df48f1f8578b3f6/src/fate/actor_dispatch.c),
+  use shared sprite records. Deer needs signed sprite and sector shades.
+  The vertical clamps, close approach and trace tail still differ.
+  `work/dec25/gtest447/v22.c`, `work/dec25/gtest454/v0.c`.
 - **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
   stack angle. Overhead map includes Deer's extra status-1 loop and unusual
   picnum-as-sprite-index reads;
@@ -304,6 +309,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   the current state directly. The pistol returns the current state on
   equality and switches on a saved copy after checking the clock. See
   `src/weapons.h` and `src/hunt.h` for the shared layouts and calls.
+  In `fire_hunt_rifle` and `fire_hunt_pistol` check the player pointer before
+  assigning the local. Keep the sector loops separate. The rifle compares
+  the restore count in ECX and still swaps the dx and dz slots at EBP-28h and
+  EBP-30h. All four affected instructions count as guarded. The pistol
+  compares the save count in ECX. The spread calculation and loop registers
+  still differ with the correct frame. `work/dec25/gtest360/v9.c`,
+  `work/dec25/gtest370/v61.c`.
   A narrower shotgun angle scope increases guards 687 -> 727 and lowers
   compiler attribution by 40 bytes. Reject `work/hunt-shotgun-spread-probe/`.
   Snow starts at status 801. Give `inside` the full sector index in EBX

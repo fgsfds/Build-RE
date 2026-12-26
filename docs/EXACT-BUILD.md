@@ -118,7 +118,7 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 382,626 bytes in 21 public variables.
+[game_bss.c](../src/game_bss.c) reserves 382,628 bytes in 22 public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
@@ -131,8 +131,10 @@ share a separate table of 14-byte filenames. The parser writes the same
 pitch limits, priority and distance that playback reads. These additional
 tables and the file sizes remain external to the current WLINK trial.
 The remaining reservations hold actor types, frag counts, the network
-checksum table, player count, connection list, actor script pointer,
-viewed player, gravity and three level settings.
+checksum table, player count, connection list, local and viewed player
+indices, actor script pointer, gravity and three level settings.
+The nearest-player search uses the local index at data offset `0xcf65e` in
+single-player mode. Multiplayer checks the connected players' live sprites.
 
 Check every symbol boundary against its declared size. Each original
 range must fit entirely past the file-backed pages in LE object three.

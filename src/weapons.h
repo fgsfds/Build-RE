@@ -7,7 +7,7 @@
 struct sprite_record {
     long x, y, z;
     short cstat, picnum;
-    char shade;
+    signed char shade;
     unsigned char pal, clipdist, filler, xrepeat, yrepeat;
     char xoffset, yoffset;
     short sectnum, statnum, ang, owner, xvel, yvel, zvel, lotag, hitag, extra;
@@ -17,10 +17,10 @@ struct sector_record {
     short wallptr, wallnum;
     long ceilingz, floorz;
     short ceilingstat, floorstat, ceilingpicnum, ceilingheinum;
-    char ceilingshade;
+    signed char ceilingshade;
     unsigned char ceilingpal, ceilingxpanning, ceilingypanning;
     short floorpicnum, floorheinum;
-    char floorshade;
+    signed char floorshade;
     unsigned char floorpal, floorxpanning, floorypanning, visibility, filler;
     short lotag, hitag, extra;
 };
@@ -62,8 +62,8 @@ void check_player_pointer(struct player_record *, const char *);
 #pragma aux check_player_pointer modify exact [eax]
 void check_sprite(long, const char *);
 #pragma aux check_sprite modify exact [eax]
-void check_sector(long, const char *);
-#pragma aux check_sector modify exact [eax]
+void trace_sector_index(short, const char *);
+#pragma aux trace_sector_index modify exact [eax]
 void player_sound(long, long);
 #pragma aux player_sound modify exact [eax]
 void hunt_quote(long);

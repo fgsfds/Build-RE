@@ -135,7 +135,9 @@ def context(selector, image):
         result = {"source": source.relative_to(ROOT).as_posix(),
                   "includes": control.C_COMPILE_INCLUDE_FILES.get(name, ()),
                   "bindings": control.C_SYMBOL_BINDINGS.get(name, {}),
-                  "guards": len(control.C_CODE_PATCHES.get(name, ()))}
+                  "guards": len(control.C_CODE_PATCHES.get(name, ())),
+                  "frame_slot_instructions": sum(
+                      count for _, _, count in control.C_FRAME_SLOT_PATCHES.get(name, ()))}
     fields = ref_fields(image, address, size)
     notes = ROOT / "docs/C-REWRITE-ATTEMPTS.md"
     attempts = [i for i, line in enumerate(notes.read_text(encoding="utf-8").splitlines(), 1)

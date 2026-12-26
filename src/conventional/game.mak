@@ -22,7 +22,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       randspot.obj randpct.obj &
       trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj &
       movespr.obj movevel.obj globalz.obj fall.obj dummy.obj &
-      soundcb.obj sndlock.obj plyrdist.obj plyrsect.obj setinter.obj &
+      soundcb.obj sndlock.obj findplyr.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
       clrsec.obj gamedef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC

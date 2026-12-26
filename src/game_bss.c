@@ -10,7 +10,7 @@ long crctable[256];
 int *g_t;
 int multimode, player_skill, level_number, gravity;
 struct water_record water_sprites[4096];
-short view_player, numplayers;
+short view_player, numplayers, myconnectindex;
 
 struct hit_state hittype[4096];
 short connecthead, connectpoint2[16];

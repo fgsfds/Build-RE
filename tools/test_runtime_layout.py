@@ -94,6 +94,12 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(publics, [(66, "fseek_")])
         self.assertEqual([at for at, relative, target, extra in fields
                           if relative and target == "__update_buffer_" and not extra], [198, 249])
+        _, fields, publics, _ = link_libraries.read_section(self.objects["fwrite"], 1)
+        self.assertEqual(publics, [(0, "fwrite_")])
+        self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],
+                         [(22, "__set_errno_"), (60, "__ioalloc_"), (138, "__qwrite_"),
+                          (158, "__get_errno_ptr_"), (267, "__flush_"), (358, "fputc_"),
+                          (402, "__flush_")])
         _, fields, publics, _ = link_libraries.read_section(self.objects["flush"], 1)
         self.assertEqual(publics, [(0, "__flush_")])
         self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],

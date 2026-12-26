@@ -54,17 +54,18 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 382626
+        size = 382628
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
             (5, 0, "_actor_type"), (5, 9216, "_owners"), (5, 21216, "_interpolation_saved"),
             (5, 29408, "_crctable"), (5, 30432, "_interpolation_previous"), (5, 38624, "_interpolation_targets"),
             (5, 46816, "_frags"), (5, 47328, "_hittype"), (5, 338144, "_connectpoint2"),
-            (5, 338176, "_players"), (5, 363312, "_water_sprites"), (5, 375600, "_sound_flags"),
-            (5, 376100, "_g_t"), (5, 376104, "_sounds"), (5, 382604, "_player_skill"),
-            (5, 382608, "_level_number"), (5, 382612, "_gravity"), (5, 382616, "_multimode"),
+            (5, 338176, "_players"), (5, 363312, "_water_sprites"), (5, 375600, "_gravity"),
+            (5, 375604, "_sound_flags"), (5, 376104, "_g_t"), (5, 376108, "_sounds"),
+            (5, 382608, "_player_skill"), (5, 382612, "_level_number"), (5, 382616, "_multimode"),
             (5, 382620, "_view_player"), (5, 382622, "_connecthead"), (5, 382624, "_numplayers"),
+            (5, 382626, "_myconnectindex"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -78,7 +79,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_numplayers")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_myconnectindex")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -136,6 +137,21 @@ class GameLinkTests(TestCase):
         for change in (dict(code=b"X"), dict(fixups=[0])):
             with self.assertRaisesRegex(ValueError, "extent"):
                 read(labels, **change)
+
+    def test_hunt_sector_diagnostics_and_collision_checks_use_separate_entries(self):
+        addresses = {name: (1, start - control.OBJECTS[0].base)
+                     for name, start, _, _ in control.CODE}
+        actor = control.C_SYMBOL_BINDINGS["move_actor"]
+        self.assertEqual(actor["check_sector_"], addresses["check_sector"])
+        self.assertEqual(actor["move_sprite_engine_"], addresses["move_sprite_engine"])
+        for name in ("move_actor", "hit_range_target", "leave_hunt_tracks",
+                     "leave_hunt_droppings", "fire_hunt_shotgun", "fire_hunt_pistol",
+                     "fire_hunt_rifle"):
+            with self.subTest(name=name):
+                imports = control.C_SYMBOL_BINDINGS[name]
+                self.assertEqual(imports["trace_sector_index_"], addresses["trace_sector_index"])
+                if name != "move_actor":
+                    self.assertNotIn("check_sector_", imports)
 
     def test_random_selector_uses_the_clock_and_both_generators(self):
         for name in ("game_random_", "hunt_random_"):
