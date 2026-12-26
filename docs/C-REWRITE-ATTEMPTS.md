@@ -256,8 +256,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/trophy-probe/`, `work/trophy-display-probe/`.
 - **Weapons/tracks**: reload writes frame.next (+16), not duration. Keep
   unsigned rifle vs signed shotgun sector backups, all nine pellet cases,
-  pistol RNG mask 0x2000 and bow equal-state return. Explicit shotgun X/Y
-  lowers guards; volatile rifle parameters regress. A narrower shotgun angle
+  pistol RNG mask 0x2000 and bow equal-state return. Pistol, bow and
+  shotgun drawing match with frame coordinates loaded before adding
+  the bob offsets and converting to 16.16. Keep a local frame index for
+  the rifle and read its tile before the two offsets. The rifle and
+  shotgun state setters return the requested state on equality and read
+  the current state directly. See `src/weapons.h` for the shared layouts.
+  A narrower shotgun angle
   scope increases guards 687 -> 727 and lowers compiler attribution by 40 bytes;
   reject `work/hunt-shotgun-spread-probe/`. Snow head is status 801
   (DWORD operand +2), not 800; volatile creation stores preserve order.

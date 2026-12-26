@@ -18221,7 +18221,21 @@ HANDLE_STORE_UNITS = (
 )
 
 
+WEAPON_UNITS = (
+    "animate_water_sprites", "bow_action_noop", "display_bow", "display_pistol",
+    "display_rifle", "display_shotgun", "fire_hunt_bow", "fire_hunt_pistol",
+    "fire_hunt_rifle", "fire_hunt_shotgun", "get_bow_ammo", "get_pistol_ammo",
+    "get_rifle_ammo", "get_shotgun_ammo", "initialize_bow", "initialize_pistol",
+    "initialize_rifle", "initialize_shotgun", "initialize_water_sprites",
+    "pistol_action_noop", "reload_bow", "reload_pistol", "reload_rifle", "reload_shotgun",
+    "set_bow_state", "set_pistol_state", "set_rifle_state", "set_shotgun_state",
+    "switch_bow_ammo", "switch_pistol_ammo", "switch_rifle_ammo", "switch_shotgun_ammo",
+    "toggle_rifle", "toggle_shotgun", "water_action_noop1", "water_action_noop2",
+)
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: (("weapons.h", "WEAPONS.H"),) for name in WEAPON_UNITS},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
     "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
@@ -21016,58 +21030,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b5dde8b55e28b45e68b4dc856c1fb10"),
          bytes.fromhex("8b5de68b55e28b45de8b4dc856c1fb10"), {}, {}, {}),
     ),
-    # display_pistol: guarded complete instructions and original layout.
-    'display_pistol': (
-        (bytes.fromhex("e95f0100006685c0"),
-         bytes.fromhex("e95e0100006685c0"), {}, {}, {}),
-        (bytes.fromhex("a1000000008b15000000008b1c85000000008b0c85000000008d04950000000001d08b3d000000008b14850c0000005701ca8b0d000000008b3485080000005101f38b3500000000568b3d00000000576a0a6a00c1e2108b0c85040000006a0089d8bb00a0000051c1e01031c9e8000000008b1500000000"),
-         bytes.fromhex("8b15000000008b0d000000008d1c95000000008b348d0000000001d38b3c8d00000000c1e3028b0d000000008b83080000005101f08b35000000008b930c0000005601fa8b3d00000000578b0d00000000516a0a6a00c1e0108bb3040000006a00c1e21056bb00a0000031c9e8000000008b1500000000"), {1: 8, 7: 2, 14: 22, 21: 31, 36: 40, 43: 61, 52: 55, 59: 46, 68: 70, 75: 77, 90: 91, 110: 109, 116: 115}, {}, {}),
-    ),
-    # display_bow: guarded complete instructions and original layout.
-    'display_bow': (
-        (bytes.fromhex("e95f0100006685c0"),
-         bytes.fromhex("e95e0100006685c0"), {}, {}, {}),
-        (bytes.fromhex("a1000000008b15000000008b1c85000000008b0c85000000008d04950000000001d08b3d000000008b14850c0000005701ca8b0d000000008b3485080000005101f38b3500000000568b3d00000000576a0a6a00c1e2108b0c85040000006a0089d8bb00a0000051c1e01031c9e8000000008b1500000000"),
-         bytes.fromhex("8b15000000008b0d000000008d1c95000000008b348d0000000001d38b3c8d00000000c1e3028b0d000000008b83080000005101f08b35000000008b930c0000005601fa8b3d00000000578b0d00000000516a0a6a00c1e0108bb3040000006a00c1e21056bb00a0000031c9e8000000008b1500000000"), {1: 8, 7: 2, 14: 22, 21: 31, 36: 40, 43: 61, 52: 55, 59: 46, 68: 70, 75: 77, 90: 91, 110: 109, 116: 115}, {}, {}),
-    ),
-
-    # set_shotgun_state: complete-instruction allocation, scheduling and stack layout.
-    'set_shotgun_state': (
-        (bytes.fromhex("89c38b150000000085c0"),
-         bytes.fromhex("8b0d0000000089c385c0"), {4: 2}, {}, {}),
-        (bytes.fromhex("39d00f848a0000008d0495000000008d0c02c1e102"),
-         bytes.fromhex("39c80f848c0000008d048d000000008d1401c1e202"), {}, {}, {}),
-        (bytes.fromhex("8bb90000000029f0"),
-         bytes.fromhex("8bba0000000029f0"), {2: 2}, {}, {}),
-        (bytes.fromhex("83ea0683fa0877522eff249500000000"),
-         bytes.fromhex("8d41fa83f80877522eff248500000000"), {12: 12}, {}, {}),
-        (bytes.fromhex("89daa100000000a30000000089d0891500000000"),
-         bytes.fromhex("89d9a100000000a30000000089c8890d00000000"), {3: 3, 8: 8, 16: 16}, {}, {}),
-    ),
-    # display_shotgun: complete-instruction allocation, scheduling and stack layout.
-    'display_shotgun': (
-        (bytes.fromhex("e9810100006685c0"),
-         bytes.fromhex("e97f0100006685c0"), {}, {}, {}),
-        (bytes.fromhex("8d0495000000008b1d0000000001d08b0c9d000000008b3c9d000000008b1485080000008b1d0000000001d18b14850c00000053"),
-         bytes.fromhex("8d1c950000000001d38b0d00000000c1e3028b3c8d000000008b830800000001f88b3c8d000000008b0d000000008b930c00000051"), {9: 11, 18: 21, 25: 36, 32: 27, 38: 42, 47: 48}, {}, {}),
-        (bytes.fromhex("8b1d00000000538b3d00000000"),
-         bytes.fromhex("8b0d00000000518b3d00000000"), {2: 2, 9: 9}, {}, {}),
-        (bytes.fromhex("c1e2106a008b1c850400000089c86a00c1e0105331c9bb00a00000e800000000833d0000000005"),
-         bytes.fromhex("6a00c1e0108b8b040000006a00c1e21051bb00a0000031c9e800000000833d0000000005"), {8: 7, 28: 25, 34: 31}, {}, {}),
-    ),
-    # set_rifle_state: complete-instruction allocation, scheduling and stack layout.
-    'set_rifle_state': (
-        (bytes.fromhex("89c38b150000000085c0"),
-         bytes.fromhex("8b0d0000000089c385c0"), {4: 2}, {}, {}),
-        (bytes.fromhex("39d00f848a0000008d0495000000008d0c02c1e102"),
-         bytes.fromhex("39c80f848c0000008d048d000000008d1401c1e202"), {}, {}, {}),
-        (bytes.fromhex("8bb90000000029f0"),
-         bytes.fromhex("8bba0000000029f0"), {2: 2}, {}, {}),
-        (bytes.fromhex("83ea0683fa0a77522eff249500000000"),
-         bytes.fromhex("8d41fa83f80a77522eff248500000000"), {12: 12}, {}, {}),
-        (bytes.fromhex("89daa100000000a30000000089d0891500000000"),
-         bytes.fromhex("89d9a100000000a30000000089c8890d00000000"), {3: 3, 8: 8, 16: 16}, {}, {}),
-    ),
     # fire_hunt_rifle: complete-instruction allocation, scheduling and stack layout.
     'fire_hunt_rifle': (
         (bytes.fromhex("66895de866895de431db8b3d00000000"),
@@ -21098,25 +21060,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b899802000089f0c1f910e80000000031d231db31c0eb1383c3288b880000000083c00442898bdcffffff"), {6: 12, 23: 29, 33: 39}, {}, {}),
         (bytes.fromhex("39cb72e066837de000"),
          bytes.fromhex("39ca72e066837de000"), {}, {}, {}),
-    ),
-    # display_rifle: complete-instruction allocation, scheduling and stack layout.
-    'display_rifle': (
-        (bytes.fromhex("89d78b1500000000"),
-         bytes.fromhex("8955e88b1500000000"), {4: 5}, {}, {}),
-        (bytes.fromhex("e9160200006685c0"),
-         bytes.fromhex("e9200200006685c0"), {}, {}, {}),
-        (bytes.fromhex("74500fbfc669c0230600008b9817060000ba0a00000085db7405ba05000000"),
-         bytes.fromhex("74510fbfc669c0230600008bb817060000ba0a00000085ff7405ba05000000"), {13: 13}, {}, {}),
-        (bytes.fromhex("a10000000040a30000000083f8087c0831db891d00000000"),
-         bytes.fromhex("8b0d0000000041890d0000000083f9087c0731c0a300000000"), {1: 2, 7: 9, 20: 21}, {}, {}),
-        (bytes.fromhex("eb248b1d0000000085db"),
-         bytes.fromhex("eb23a10000000085c0"), {4: 3}, {}, {}),
-        (bytes.fromhex("8d4b01890d00000000"),
-         bytes.fromhex("8d5001891500000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("31d28915000000008b0d0000000083f9087c13b800000000e8000000008d65f05f5e595b5dc38b15000000008d04950000000001d0c1e0028d148d0000000083ff0175208b9808000000039a000000008b9004000000895de88955ec8b980c000000eb1e8b9808000000039a000000008b9004000000895de88955ec8b980c000000a100000000c1e0028b90000000008b0d0000000001d383f905751a83ff0175158b800000000083c264"),
-         bytes.fromhex("31c9890d00000000833d00000000087c13b800000000e8000000008d65f05f5e595b5dc38b15000000008b5de88d0495000000008b3d0000000001d0c1e702c1e00283fb01751c8b90080000008b8f000000008b980400000001ca8b800c000000eb1a8b90080000008b8f000000008b980400000001ca8b800c0000008955ec8b97000000008d3c10833d00000000057528837de8017522a1000000008b1485000000008b04850000000083c264"), {4: 4, 10: 10, 20: 18, 25: 23, 40: 38, 70: 73, 76: 79, 82: 85, 94: 93, 102: 101, 108: 107, 114: 113, 126: 121, 131: 153, 140: 130, 146: 139, 164: 167}, {}, {54: 10, 160: 140}),
-        (bytes.fromhex("a100000000508b1500000000528b0d0000000051a100000000506a0a8b55ec6a0031c98b45e86a00c1e0105289dabb00800000c1e210e800000000"),
-         bytes.fromhex("8b55ec8b0d00000000a10000000051c1e210508955ec8b1500000000528b0d00000000516a0a6a00c1e7108b45ec6a0089fa31c953bb008000008b7de8e800000000"), {1: 5, 8: 10, 15: 24, 21: 31, 55: 62}, {}, {}),
     ),
 
     # prepare_hunt_scope: complete-instruction allocation, scheduling and stack layout.
