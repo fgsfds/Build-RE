@@ -51,6 +51,7 @@ LEGACY_PROFILES = {
 }
 RUNTIME_PROFILES = {
     "watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
+    "watcom-9.01-386-native-loops": RUNTIME_NATIVE_386_FLAGS + ("-ol",),
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
 PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
@@ -61,10 +62,19 @@ def math_entry(stem):
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(MATH_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386-native",
                  mixed32=declared_external_operands(bindings))
-    if stem != "runtime_binary64_helpers":
+    if stem in ("put_string", "format_floating_argument"):
+        entry["profile"] = "watcom-9.01"
+    elif stem in ("math_errno", "set_math_error_handler"):
+        entry["profile"] = "watcom-9.01-386"
+    elif stem == "parse_floating_text":
+        entry["profile"] = "watcom-9.01-386-native-loops"
+    if stem in ("math_error_stack_entry", "power_error_dispatch", "runtime_math_error_callback",
+                "math_error_dispatch", "set_math_error_handler"):
         entry["headers"] = ["src/c/matherr.h"]
-    if stem == "runtime_math_error_callback":
-        entry["headers"].append("src/c/stream.h")
+    if stem in ("put_string", "runtime_math_error_callback"):
+        entry.setdefault("headers", []).append("src/c/stream.h")
+    elif stem == "format_floating_argument":
+        entry["headers"] = ["src/c/fmtstate.h"]
     return entry
 
 
@@ -303,6 +313,7 @@ REPLACEMENTS = {
     },
     "src/game/initialize_runtime_callbacks.asm": {
         "source": "src/c/initialize_runtime_callbacks.c",
+        "headers": ["src/c/fmtstate.h"],
         "symbol": "lot7p_initialize_runtime_callbacks_",
         "profile": "watcom-9.01-386",
         "size": 21,
@@ -475,7 +486,7 @@ REPLACEMENTS = {
                 "offset": 6,
                 "symbol": "lot7p_parse_floating_text_",
                 "define": "FUNCTION_3B1B2",
-                "target_source": "src/game/runtime_float_3af65.asm"
+                "target_source": "src/game/parse_floating_text.asm"
             }
         ]
     },
@@ -4698,6 +4709,12 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/format_floating_argument.asm": math_entry("format_floating_argument"),
+    "src/game/format_float_decimal.asm": math_entry("format_float_decimal"),
+    "src/game/parse_floating_text.asm": math_entry("parse_floating_text"),
+    "src/game/put_string.asm": math_entry("put_string"),
+    "src/game/math_errno.asm": math_entry("math_errno"),
+    "src/game/set_math_error_handler.asm": math_entry("set_math_error_handler"),
     "src/game/runtime_binary64_helpers.asm": math_entry("runtime_binary64_helpers"),
     "src/game/math_error_dispatch.asm": math_entry("math_error_dispatch"),
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),

@@ -9,6 +9,9 @@ struct math_error {
     double arg1, arg2, result;
 };
 
+typedef int (*lot7p_error_handler)(struct math_error *);
+extern lot7p_error_handler lot7p_math_handler;
+
 enum { DOMAIN = 1, SINGULAR, OVERFLOW, UNDERFLOW, TOTAL_LOSS, PARTIAL_LOSS };
 
 #define FUNCTION_MASK 0x1f

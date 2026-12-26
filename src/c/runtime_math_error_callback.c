@@ -4,7 +4,6 @@
 extern struct stream lot7p_standard_streams[20];
 extern const char *lot7p_error_messages[7];
 extern const char lot7p_in_text[5];
-extern int (*lot7p_math_handler)(struct math_error *);
 int lot7p_put_string(const char *, struct stream *);
 int lot7p_write_text_byte(int, struct stream *);
 void lot7p_domain_errno(void);

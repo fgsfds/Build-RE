@@ -6469,14 +6469,16 @@ def scan_float_call_target(blob,manifest,version,name):
     images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
     if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
         raise ValueError('Floating parser manifest identity differs')
-    rows=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces']
-          if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_float_3af65.asm']
-    if len(rows)!=1:raise ValueError('Floating parser requires one complete runtime parent')
-    piece,entry=rows[0];start,size,digest,fixups=anchor
-    if (size!=1021 or piece['start']!=0 or piece['size']!=size or entry['size']!=size
-            or not 0<=start<=min(layout.code_size,len(blob)-data_at)-size
-            or piece['offset']!=data_at+start or hashlib.sha256(blob[data_at+start:data_at+start+size]).hexdigest()!=digest):
-        raise ValueError('Complete floating parser CODE parent differs')
+    start, size, digest, fixups = anchor
+    if (size != 1021 or not 0 <= start <= min(layout.code_size, len(blob) - data_at) - size
+            or hashlib.sha256(blob[data_at+start:data_at+start+size]).hexdigest() != digest):
+        raise ValueError("Complete floating conversion group differs")
+    for source, offset, length in (("runtime_float_3af65", 0, 589),
+                                   ("parse_floating_text", 589, 426),
+                                   ("set_math_error_handler", 1015, 6)):
+        where = complete_placement(images[0], manifest, f"src/game/{source}.asm", length)
+        if where != data_at + start + offset:
+            raise ValueError("Wrong floating conversion boundaries")
     require_canonical_page_fixups(pages,start,size,fixups)
     target=start+589
     if blob[data_at+target:data_at+target+14]!=bytes.fromhex('535156575589e583ec28528945f4'):
@@ -6495,7 +6497,7 @@ def scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,
     actual=start+binding.offset+4+int.from_bytes(fragment.bind(defines)[binding.offset:binding.offset+4],'little',signed=True)
     if actual!=target:raise ValueError('Bound floating parser call differs')
     return dict(offset=binding.offset,symbol=binding.symbol,target_source=binding.target_source,
-                code_offset=target,interior_offset=589)
+                code_offset=target,interior_offset=0)
 
 
 def close_streams_entry_context(blob,manifest,version,name,mapping,helper_start):
@@ -6831,17 +6833,31 @@ MATH_ANCHORS = {
 MATH_MEMBERS = {
     "runtime_binary64_helpers": (0, 386), "math_error_dispatch": (-0x6ba, 224),
     "runtime_math_error_callback": (-0x79, 99), "math_error_stack_entry": (-0x732, 120),
-    "power_error_dispatch": (-0x493f, 119), "runtime_float_3af65": (-0x476, 1021),
-    "format_float_decimal": (0x182, 539), "runtime_output_and_digits": (0x462, 383),
-    "runtime_decimal_digits": (0x39d, 189), "runtime_zero_forward": (0x45d, 5),
+    "power_error_dispatch": (-0x493f, 119), "runtime_float_3af65": (-0x476, 589),
+    "parse_floating_text": (-0x229, 426), "set_math_error_handler": (-0x7f, 6),
+    "format_floating_argument": (-0x3b57, 215), "copy_floating_result": (-0x3a80, 68),
+    "scan_floating_argument": (-0x3a3c, 14), "initialize_runtime_callbacks": (-0x4ced, 21),
+    "binary64_split_exponent": (0x698, 79), "get_decimal_power_table": (0x5e1, 183),
+    "put_string": (0x462, 99), "math_errno": (0x43b, 24),
+    "split_floating_fraction": (0x30d, 144), "invoke_exception_callback": (0x453, 7),
+    "format_float_decimal": (0x182, 395), "runtime_output_and_digits": (0x4c5, 284),
+    "runtime_decimal_digits": (0x39d, 158), "runtime_zero_forward": (0x45d, 5),
     "runtime_zero_result": (0x6e7, 3), "floating_power": (-0xa5cb, 293),
     "floating_exponential": (-0x49ef, 164),
 }
 # Prove the stack entries from external direct calls, including both
 # formatter consumers and the two distinct dispatcher addresses.
 MATH_INCOMING = {
+    "format_floating_argument": (),  # indirect through the callback initializer
+    "parse_floating_text": (("scan_floating_argument", 5, 0),),
+    "format_float_decimal": (("runtime_float_3af65", 405, 0),),
+    "set_math_error_handler": (),  # setter and callback use the same pointer slot
+    "math_errno": (("runtime_math_error_callback", 81, 0), ("runtime_math_error_callback", 88, 7),
+                   ("parse_floating_text", 315, 7), ("parse_floating_text", 359, 7)),
+    "put_string": (("runtime_math_error_callback", 28, 0), ("runtime_math_error_callback", 43, 0),
+                   ("runtime_math_error_callback", 56, 0)),
     "runtime_binary64_helpers": (("runtime_float_3af65", 126, 0), ("runtime_float_3af65", 371, 175),
-                                 ("runtime_float_3af65", 971, 175), ("format_float_decimal", 36, 0),
+                                 ("parse_floating_text", 382, 175), ("format_float_decimal", 36, 0),
                                  ("format_float_decimal", 186, 114), ("format_float_decimal", 240, 114)),
     "math_error_dispatch": (("math_error_stack_entry", 101, 0), ("power_error_dispatch", 101, 10)),
     "runtime_math_error_callback": (("math_error_dispatch", 215, 0),),
@@ -6849,16 +6865,26 @@ MATH_INCOMING = {
     "power_error_dispatch": (("floating_power", 34, 0),),
 }
 MATH_CALLS = {
+    "lot7p_float_to_text_": ("runtime_float_3af65", 101),
+    "lot7p_copy_floating_result_": ("copy_floating_result", 0),
+    "lot7p_classify_": ("runtime_binary64_helpers", 0),
+    "lot7p_split_binary64_exponent_": ("binary64_split_exponent", 0),
+    "lot7p_decimal_shift_": ("runtime_binary64_helpers", 114),
+    "lot7p_digits_string_": ("runtime_output_and_digits", 170),
+    "lot7p_digits_to_double_": ("runtime_decimal_digits", 0),
+    "lot7p_errno_address_": ("errno_address", 0),
+    "lot7p_allocate_stream_buffer_": ("allocate_stream_buffer", 0),
+    "lot7p_flush_stream_": ("flush_stream", 0),
     "lot7p_scale_decimal_": ("runtime_binary64_helpers", 175),
-    "lot7p_round_integer_": ("runtime_output_and_digits", 157),
-    "lot7p_digit_count_": ("runtime_output_and_digits", 99),
+    "lot7p_round_integer_": ("runtime_output_and_digits", 58),
+    "lot7p_digit_count_": ("runtime_output_and_digits", 0),
     "lot7p_math1_error_": ("math_error_dispatch", 0),
     "lot7p_math2_error_": ("math_error_dispatch", 10),
     "lot7p_math_error_callback_": ("runtime_math_error_callback", 0),
-    "lot7p_put_string_": ("runtime_output_and_digits", 0),
+    "lot7p_put_string_": ("put_string", 0),
     "lot7p_write_text_byte_": ("shared_library_2e64e", 0),
-    "lot7p_domain_errno_": ("runtime_decimal_digits", 158),
-    "lot7p_range_errno_": ("runtime_decimal_digits", 165),
+    "lot7p_domain_errno_": ("math_errno", 0),
+    "lot7p_range_errno_": ("math_errno", 7),
 }
 
 
@@ -6933,7 +6959,9 @@ def qualify_math(reference, assembly, fragment):
         blob = (Path(reference) / version / name).read_bytes()
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
-        spans = dict(MATH_MEMBERS, shared_library_2e64e=(-0xcd8d + (version != "retail-1.00"), 153),
+        err = (-0x14e95, -0x14e9d, -0x14ea1, -0x14e99)[DOS_ORDER.index(key)]
+        spans = dict(MATH_MEMBERS, errno_address=(err, 6), allocate_stream_buffer=(err + 12, 107),
+                     flush_stream=(err - 171, 171), shared_library_2e64e=(-0xcd8d + (version != "retail-1.00"), 153),
                      initialize_standard_streams=(-0x6aed if name == "LAART000.DAT" else -0x6a4e, 61))
         members = {}
         for owner, (delta, length) in spans.items():
@@ -6945,6 +6973,19 @@ def qualify_math(reference, assembly, fragment):
         for caller, site, entry in MATH_INCOMING[stem]:
             direct_transfer(blob, pages, data_at, members[caller] + site, b"\xe8", start + entry)
         data = math_data_targets(blob, pages, data_at, layout, image, manifest, key, members)
+        if stem == "format_floating_argument":
+            targets = runtime_callback_init_targets(blob, manifest, version, name)
+            if targets["FLOAT_OUTPUT_HANDLER"] != (1, start, 4):
+                raise ValueError("Wrong floating output callback")
+            site = members["initialize_runtime_callbacks"] + 6
+            require_canonical_page_fixups(pages, site, 4, {0: (1, start, 4)})
+            if blob[data_at+site:data_at+site+4] != start.to_bytes(4, "little"):
+                raise ValueError("Unbound output function pointer")
+        elif stem == "set_math_error_handler":
+            data_reference(blob, pages, data_at, members["runtime_math_error_callback"] + 6,
+                           b"\xff\x15", data["_lot7p_math_handler"], 2)
+        elif stem == "parse_floating_text" and start != scan_float_call_target(blob, manifest, version, name):
+            raise ValueError("Wrong floating parser entry")
         defines, fixups, absolute, relative = {}, {}, [], []
         for b in fragment.bindings:
             if fragment.data[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little", signed=True):

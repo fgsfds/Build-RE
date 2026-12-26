@@ -1,6 +1,6 @@
 bits 32
 
-; Decimal arithmetic, errno helpers, and exception-callback entry.
+; Watcom ZBuf2F. Convert decimal digits to binary64 using a shared normalizer.
 runtime_decimal_digits:
 .branch_0:
     push ebp
@@ -35,7 +35,7 @@ runtime_decimal_digits:
 .branch_32:
     db 0x8b, 0xc1 ; mov eax, ecx (load-form encoding)
     mov edi, 0x43300000
-    call .branch_4b
+    call normalize_binary64
     pop ebp
     mov dword [ebp + 4], edx
     mov dword [byte ebp + 0], eax
@@ -45,7 +45,9 @@ runtime_decimal_digits:
     pop esi
     pop ebp
     ret
-.branch_4b:
+
+; The ModF path also enters here with the biased exponent in EDI.
+normalize_binary64:
     db 0x2b, 0xf6 ; sub esi, esi (load-form encoding)
     db 0xb, 0xf0 ; or esi, eax (load-form encoding)
     db 0xb, 0xf2 ; or esi, edx (load-form encoding)
@@ -76,16 +78,4 @@ runtime_decimal_digits:
     and edx, strict dword 0xfffff
     db 0xb, 0xd7 ; or edx, edi (load-form encoding)
 .branch_9d:
-    ret
-    mov eax, 0xd
-    jmp short .branch_aa
-    mov eax, 0xe
-.branch_aa:
-    push edx
-    mov edx, eax
-    call FUNCTION_26546
-    mov dword [eax], edx
-    pop edx
-    ret
-    call dword [STATE_276C]
     ret

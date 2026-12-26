@@ -247,16 +247,6 @@ indirect-call/register lifetime evidence. A future C engine also needs a full
 Evidence: `work/format-engine-research/{EVIDENCE,MIXED-EVIDENCE}.JSON`,
 `work/format-callback-abi-research/EVIDENCE.md`.
 
-## Floating-argument formatter — 215 bytes (`format_floating_argument`)
-
-9.01 trials emit 211/223/242/228 with wrong segment saves, selector spills or
-argument-cursor allocation. Period zero-instruction FP_SEG still changes setup.
-A 217-byte `__segment`/`:>` candidate returns offset bits as selector and is
-semantically invalid. A mixed DS getter emits 216 with wrong allocation/order;
-four handwritten bytes would remain ASM. Next: period selector/lifetime codegen
-evidence, not casts or byte rewriting. Evidence:
-`work/float-argument-research/EVIDENCE.JSON`, `work/float-argument-segment-research/EVIDENCE.md`.
-
 ## Packed voice channel setup — 140 bytes (`runtime_platform_36b20`)
 
 9.5b-386-frame with `pack(1)` emits 140 placed bytes but moves the byte-to-word

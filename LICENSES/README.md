@@ -93,3 +93,22 @@ directly. The two stack entries follow Lot7P's x87 callers.
 [Deer's fpow10.c](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/fpow10.c)
 confirms the eight decimal factors. Lot7P writes four-byte tokens, receives
 its floating arguments on the stack and reads ten-byte scale records.
+
+## Decimal conversion
+
+The formatter, parser, stream writer and errno entries adapt recovered
+Watcom source in Deer-RE at [f9653d8](https://github.com/fgsfds/Deer-RE/tree/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime).
+The closest counterparts are [efgfmt.c](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/efgfmt.c),
+[strtod.c](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/strtod.c), [fputs.c](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/fputs.c) and
+[seterrno.c](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/seterrno.c). Lot7P returns the formatted pointer in
+DX:EAX, accepts both D and E exponents and uses its own range tests.
+It temporarily changes buffering on unbuffered streams. Its math error
+setters share one store.
+
+Two original Watcom assembly members explain the boundaries inside the
+former mixed groups. [AMODF386](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/amodf386.asm) supplies the fraction
+split and digit accumulator with their shared normalizer. [I64TS386](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/i64ts386.asm)
+supplies the integer comparison, rounding, decimal output and CS-relative
+power table. The corresponding Lot7P routines retain their own encodings
+and control flow, including the multiply by ten in the rounding path.
+Only their instructions count as retained assembly. The power table is data.

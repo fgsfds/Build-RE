@@ -945,6 +945,12 @@ def small_model_body(code, bindings, cuts, exports):
 # Watcom 9.01 small-model x87 modules. Each member may publish several
 # routines, including an EXTDEF resolved back to a PUBDEF in the same member.
 MATH_EXPORTS = {
+    "format_floating_argument": {"lot7p_format_floating_argument_": 0},
+    "format_float_decimal": {"lot7p_format_decimal_": 0},
+    "parse_floating_text": {"lot7p_parse_floating_text_": 0},
+    "put_string": {"lot7p_put_string_": 0},
+    "math_errno": {"lot7p_domain_errno_": 0, "lot7p_range_errno_": 7, "lot7p_set_error_number_": 12},
+    "set_math_error_handler": {"lot7p_set_math_error_handler_": 0},
     "runtime_binary64_helpers": {"lot7p_classify_": 0, "lot7p_decimal_shift_": 114,
                                  "lot7p_scale_decimal_": 175},
     "math_error_dispatch": {"lot7p_math1_error_": 0, "lot7p_math2_error_": 10},
@@ -953,7 +959,10 @@ MATH_EXPORTS = {
     "power_error_dispatch": {"lot7p_power_error_": 0},
 }
 MATH_PUBLICS = {next(iter(exports)): stem for stem, exports in MATH_EXPORTS.items()}
-MATH_CUTS = {"runtime_binary64_helpers": (171, 343), "math_error_dispatch": (172,)}
+MATH_CUTS = {"runtime_binary64_helpers": (171, 343), "math_error_dispatch": (172,),
+             "format_floating_argument": (173,), "format_float_decimal": (173, 345),
+             "parse_floating_text": (171, 346)}
+MATH_SOFTWARE = {"format_floating_argument", "put_string", "math_errno", "set_math_error_handler"}
 
 
 def math_data(site, name, define, owner, addend=0):
@@ -966,6 +975,63 @@ def math_call(site, name, define, owner):
 
 
 MATH_UNITS = {
+    "format_floating_argument": (
+        bytes.fromhex("5156575589e583ec0c89c689df31c9894f0c894dfc8a6f158cdb88e980fd47721d762880fd66720c7638"
+                      "80fd67741ce99900000080fd657422e98f00000080fd450f82860000007612eb17837f08007507c74708"
+                      "0100000080ed02c745fc010000008302088b128b42f88945f48b42fc8945f8837f08ff7507c747080600"
+                      "00008a4715245f0fb6c05031c088e8508d55f46a038b5f08ff75fc31c96a2789f0e800000000803e2a75"
+                      "04c647162ac6462700803e20750346ebf889f089fa8cdbe80000000089f0c74708ffffffff6689da89ec"
+                      "5d5f5e59c3"),
+        (math_call(160, "float_to_text", "3AFCA", "runtime_float_3af65"),
+         math_call(192, "copy_floating_result", "3795B", "copy_floating_result"))),
+    "format_float_decimal": (
+        bytes.fromhex("53515256575589e583ec248b5d248b4d288b752c8b7d345731c0ff75208906ff751c8901e80000000085"
+                      "c0740789fbe94c0100006631c0668945f0668945f2668945f4668945f6d9eedc5d1cdfe09e0f84e30000"
+                      "00760edd451cd9e0c706ffffffffdd5d1c51ff7520ff751ce8000000008b11ddd885d27d02f7da8d1452"
+                      "8d4205c745fc0a00000099f77dfc89c28339007d02f7da8911837d3046750201d385db7c5983fb127e05"
+                      "bb120000008d45f05053ff7520ff751c8b01e80000000085c074390101837d3046751801c383fb017d07"
+                      "bb01000000eb0a83fb127e05bb120000008d45f05053ff7520ff751c8b01e80000000085c07e0343ff01"
+                      "0fbf45f28945f80fbf45f00b45f88945f80fbf45f48945fc8b45f80b45fc8945fc0fbf45f68945f88b45"
+                      "fc0b45f8750c89068901837d3046750229d383fb017d07bb01000000eb0a83fb127e05bb120000008d45"
+                      "f08d55dce8000000008d75dc89fb068cd88ec05766ad84c0741366ab84e4740e66ad84c0740766ab84e4"
+                      "75e8a8aa5f0789d8c95f5e5a595bc21c00"),
+        (math_call(37, "classify", "3B3DB", "runtime_binary64_helpers"),
+         math_call(109, "split_binary64_exponent", "3BA73", "binary64_split_exponent"),
+         math_call(187, "decimal_shift", "3B44D", "runtime_binary64_helpers"),
+         math_call(241, "decimal_shift", "3B44D", "runtime_binary64_helpers"),
+         math_call(341, "digits_string", "3B94A", "runtime_output_and_digits"))),
+    "parse_floating_text": (
+        bytes.fromhex("535156575589e583ec28528945f48a1080fa20740a80fa09720880fa0d770340ebec8d580130c980fa2b"
+                      "740780fa2d7504b10189d8b33031d231f68a38887dfc4080ff2e750af6c108752f80c908ebeb80ff3072"
+                      "2580ff397720f6c1087401460a5dfc80fb30740d83fa117d078a7dfc887c15d84280c904ebc131dbf6c1"
+                      "040f846f000000807dfc657412807dfc45740c807dfc647406807dfc4475538d78ff897df88d78018a28"
+                      "80fd2b740880fd2d750580c90289f880e1fb8a2880fd30721e80fd39771981fbe80300007d0b6bdb0a0f"
+                      "b6fd01fb83eb3080c90440ebdbf6c1027402f7dbf6c10475068b45f8eb01488945f429f383fa117e0a83"
+                      "ea1101d3ba1100000085d27e0b807c15d73075044a43ebf185d2750b8955ec8955f0e970000000c64415"
+                      "d8008d45d88d55ece80000000081fb340100007e24e800000000f6c1017408dd0500000000eb41a10000"
+                      "00008945eca1040000008945f0eb3481fbbbfeffff7d0ce80000000031c08945ecebe785db740f53ff75"
+                      "f0ff75ece800000000dd5decf6c1017408dd45ecd9e0dd5dec837dd40074088b55d48b45f48902dd45ec"
+                      "c95f5e595bc3"),
+        (math_call(303, "digits_to_double", "3B778", "runtime_decimal_digits"),
+         math_call(316, "range_errno", "3B81D", "math_errno"),
+         math_data(327, "huge", "15AC", "shared_data"),
+         math_data(334, "huge", "15AC", "shared_data"),
+         math_data(342, "huge", "15B0", "shared_data", 4),
+         math_call(360, "range_errno", "3B81D", "math_errno"),
+         math_call(383, "scale_decimal", "3B48A", "runtime_binary64_helpers"))),
+    "put_string": (
+        bytes.fromhex("5351565789c189d3837a0800750789d0e80000000031fff6430d04740d80630dfbbf01000000804b0d02"
+                      "31f631c08a014185c0740e89dae80000000083f8ff75eb89c685ff741580630dfd804b0d0485f6750989"
+                      "d8e80000000089c689f05f5e595bc3"),
+        (math_call(17, "allocate_stream_buffer", "26552", "allocate_stream_buffer"),
+         math_call(56, "write_text_byte", "2E64E", "shared_library_2e64e"),
+         math_call(86, "flush_stream", "2649B", "flush_stream"))),
+    "math_errno": (
+        bytes.fromhex("b80d000000eb05b80e0000005289c2e80000000089105ac3"),
+        (math_call(16, "errno_address", "26546", "errno_address"),)),
+    "set_math_error_handler": (
+        bytes.fromhex("a300000000c3"),
+        (math_data(1, "math_handler", "37D8", "runtime_voice_music_fpu_data"),)),
     "runtime_binary64_helpers": (
         bytes.fromhex("53525589e583ec088b55188b45108945f88b45148945fc668b45fe6625f07f663df07f754589d0f645ff"
                       "8074068d4201c6022d0fb75dfa0fb755f809da0fb75dfc09da668b5dfe80e30f30ff0fb7db09da75088b"
@@ -1009,16 +1075,16 @@ MATH_UNITS = {
         (math_data(6, "math_handler", "37D8", "runtime_voice_music_fpu_data"),
          math_data(17, "standard_streams", "1CB8", "runtime_initialized_state", 52),
          math_data(24, "error_messages", "15B4", "shared_data"),
-         math_call(29, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_call(29, "put_string", "3B83D", "put_string"),
          math_data(34, "in_text", "1491", "shared_data"),
          math_data(39, "standard_streams", "1CB8", "runtime_initialized_state", 52),
-         math_call(44, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_call(44, "put_string", "3B83D", "put_string"),
          math_data(49, "standard_streams", "1CB8", "runtime_initialized_state", 52),
-         math_call(57, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_call(57, "put_string", "3B83D", "put_string"),
          math_data(67, "standard_streams", "1CB8", "runtime_initialized_state", 52),
          math_call(72, "write_text_byte", "2E64E", "shared_library_2e64e"),
-         math_call(82, "domain_errno", "3B816", "runtime_decimal_digits"),
-         math_call(89, "range_errno", "3B81D", "runtime_decimal_digits"))),
+         math_call(82, "domain_errno", "3B816", "math_errno"),
+         math_call(89, "range_errno", "3B81D", "math_errno"))),
     "math_error_stack_entry": (
         bytes.fromhex("505351525589e583ec088a4d2080f901722f80f903760780f9047411eb2388c80c400fb6c08d551880cc"
                       "20eb38d9eedc5d18dfe09e760a31c08945f88945fceb2c0fb6d980cf0189da80ce8080f906750fd9eedc"
@@ -1055,9 +1121,17 @@ class MathFragment(Mixed32Fragment):
 
 def math_records(stem):
     code, bindings = MATH_UNITS[stem]
-    records = binary64_split_record_shape()
+    records = errno_invalid_record_shape() if stem in MATH_SOFTWARE else binary64_split_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
-    records[17:19] = small_model_body(code, bindings, MATH_CUTS.get(stem, ()), MATH_EXPORTS[stem])
+    body = small_model_body(code, bindings, MATH_CUTS.get(stem, ()), MATH_EXPORTS[stem])
+    if stem in MATH_SOFTWARE:
+        if stem == "format_floating_argument":
+            body.append((0x8c, b"\x09_fltused_\0"))
+        records[17:21] = body
+        if stem == "math_errno":
+            records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
+        return records
+    records[17:19] = body
     if stem != "runtime_math_error_callback":
         records[-4] = (0x8c, b"\x09_fltused_\0" + records[-4][1])
     return records
@@ -1876,7 +1950,7 @@ def heap_tail_record_shape():
 
 SCAN_FLOAT_PUBLIC='lot7p_scan_floating_argument_'
 SCAN_FLOAT_TEMPLATE=bytes.fromhex('5389d331d2e800000000dd1b5bc3')
-SCAN_FLOAT_BINDING=Rel32Binding(**{'offset': 6, 'symbol': 'lot7p_parse_floating_text_', 'define': 'FUNCTION_3B1B2', 'target_source': 'src/game/runtime_float_3af65.asm'})
+SCAN_FLOAT_BINDING=Rel32Binding(**{'offset': 6, 'symbol': 'lot7p_parse_floating_text_', 'define': 'FUNCTION_3B1B2', 'target_source': 'src/game/parse_floating_text.asm'})
 
 def scan_float_record_shape():
     return [

@@ -258,6 +258,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01` | `-4r -ms -fpc -s -or` |
 | `watcom-9.01-386` | `-3r -ms -fpc -s -or` |
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |
+| `watcom-9.01-386-native-loops` | `-3r -ms -fpi -s -or -ol` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
 | `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
@@ -340,10 +341,11 @@ field. Exclude headers, tables, non-instruction directives, repeated padding
 and unidentified bytes. See `coverage.json` for the per-image totals.
 `C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
 
-C counts only compiler instructions from the accepted build. The Watcom
-fill and comparison routines, interrupt slots, five self-modifying renderer
-and patch units in `restoration_coverage.KEEP` and qualified inline blocks
-are ASM to keep. All other identified assembly,
+C counts only compiler instructions from the accepted build. Retained
+assembly covers Watcom's fill, comparison and decimal conversion routines,
+the interrupt slots, five self-modifying renderer and patch units, and
+qualified inline blocks. See `restoration_coverage.KEEP` and the
+[decimal conversion evidence](../LICENSES/README.md#decimal-conversion). All other identified assembly,
 including launcher code, is a reconstruction candidate. Precompiled
 instructions stay in the denominator and earn no source credit. The current
 source build uses none. WMAKE / WLINK measures the overlapping share built

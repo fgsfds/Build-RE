@@ -53,7 +53,7 @@ class ScanFloatObjectTests(unittest.TestCase):
         def call(d=None,row=None):
             with patch('qualify_c.scan_float_call_target',return_value=2000):
                 return scan_float_relative_target(f,SCAN_FLOAT_BINDING,{'source':'scan_floating_argument'} if row is None else row,{'FUNCTION_3B1B2':1000} if d is None else d,start,b'',{},'unit','test')
-        self.assertEqual(call()['interior_offset'],589);self.assertEqual(call()['code_offset'],2000)
+        self.assertEqual(call()['interior_offset'],0);self.assertEqual(call()['code_offset'],2000)
         for delta in (999,1001,411):
             with self.assertRaises(ValueError):call(d={'FUNCTION_3B1B2':delta})
         with self.assertRaises(ValueError):call(row={'source':'other'})
@@ -66,7 +66,12 @@ def fixture():
     fix={916:(2,80,2),923:(2,80,2),931:(2,84,2),1016:(2,88,2)}
     for offset,(_,target,_) in fix.items():b[start+offset:start+offset+4]=target.to_bytes(4,'little')
     a=[start,size,hashlib.sha256(b[start:start+size]).hexdigest(),fix]
-    m=dict(format=1,assemblies=[dict(source='src/game/runtime_float_3af65.asm',size=size)],images=[dict(version='unit',program='test',sha256=hashlib.sha256(b).hexdigest(),size=len(b),pieces=[dict(assembly=0,start=0,size=size,offset=start)])])
+    parts = (("runtime_float_3af65", 0, 589), ("parse_floating_text", 589, 426),
+             ("set_math_error_handler", 1015, 6))
+    m = dict(format=1, assemblies=[dict(source=f"src/game/{s}.asm", size=n) for s, _, n in parts],
+             images=[dict(version="unit", program="test", sha256=hashlib.sha256(b).hexdigest(), size=len(b),
+                          pieces=[dict(assembly=i, start=0, size=n, offset=start+o)
+                                  for i, (_, o, n) in enumerate(parts)])])
     l=SimpleNamespace(code_size=4096)
     pages=[[(start+o,*target) for o,target in fix.items()],[]]
     return bytes(b),l,pages,m,a

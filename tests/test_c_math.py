@@ -23,7 +23,13 @@ class MathRuntime(unittest.TestCase):
         for stem, (code, bindings) in omf.MATH_UNITS.items():
             with self.subTest(stem=stem):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
-                self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], ("-3r", "-ms", "-fpi", "-s", "-or"))
+                cpu = "-4r" if stem in ("format_floating_argument", "put_string") else "-3r"
+                fp = "-fpc" if stem in ("format_floating_argument", "put_string", "math_errno",
+                                        "set_math_error_handler") else "-fpi"
+                options = (cpu, "-ms", fp, "-s", "-or")
+                if stem == "parse_floating_text":
+                    options += ("-ol",)
+                self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], options)
                 self.assertEqual(extract(stem), omf.MathFragment(code, bindings))
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code))
                 records = omf.math_records(stem)
@@ -60,6 +66,31 @@ class MathRuntime(unittest.TestCase):
         self.assertTrue(extract("runtime_math_error_callback").data.endswith(b"\xdd\x43\x18\x5a\x5b\xc3"))
         for stem, words in (("power_error_dispatch", 5), ("math_error_stack_entry", 3)):
             self.assertEqual(extract(stem).data[-3:], bytes([0xc2, 4 * words, 0]))
+
+    def test_decimal_entries_and_embedded_string_copy(self):
+        self.assertEqual(omf.MATH_EXPORTS["math_errno"], {
+            "lot7p_domain_errno_": 0, "lot7p_range_errno_": 7, "lot7p_set_error_number_": 12})
+        self.assertEqual(extract("math_errno").data[:12], bytes.fromhex("b80d000000eb05b80e000000"))
+        formatter = extract("format_float_decimal")
+        self.assertEqual(formatter.data[380:384], b"\xa8\xaa\x5f\x07")
+        self.assertEqual(formatter.data[-3:], b"\xc2\x1c\x00")
+        self.assertEqual(build_c.c_byte_kinds(build_c.math_entry("format_float_decimal")).count(1), 395)
+        far = extract("format_floating_argument")
+        self.assertEqual(far.data[24:26], b"\x8c\xdb")
+        self.assertEqual(far.data[189:191], b"\x8c\xdb")
+        self.assertEqual(far.data[205:208], b"\x66\x89\xda")
+        self.assertEqual([b.offset for b in far.bindings], [160, 192])
+
+    def test_numeric_input_exponents_and_handler_storage(self):
+        reader = extract("parse_floating_text")
+        for marker in b"eEdD":
+            self.assertIn(b"\x80\x7d\xfc" + bytes([marker]), reader.data)
+        for bound in (308, -325):
+            self.assertIn(b"\x81\xfb" + bound.to_bytes(4, "little", signed=True), reader.data)
+        for _, _, names, _ in qc.MATH_ANCHORS.values():
+            address = names + 92
+            code = extract("set_math_error_handler").bind({"STATE_37D8": address})
+            self.assertEqual(code, b"\xa3" + address.to_bytes(4, "little") + b"\xc3")
 
     def test_absolute_targets_already_include_signed_addends(self):
         manifest = json.loads((ROOT / "tools/game_build_manifest.json").read_bytes())

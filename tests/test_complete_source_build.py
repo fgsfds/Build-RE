@@ -55,7 +55,16 @@ class CompleteSourceBuildTests(unittest.TestCase):
             if compiler_arguments:
                 self.assertEqual(report["mode"], "mixed-c-assembly")
                 self.assertGreater(report["c_code_bytes"], 400)
-                self.assertEqual(report["compiler_profiles"], ["watcom-10.5", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame"])
+                # The build report must include every active profile exactly once.
+                # New verified flag sets may share one of the three compilers.
+                sys.path.insert(0, str(ROOT / "tools"))
+                try:
+                    from build_c import REPLACEMENTS
+                    profiles = sorted({e.get("profile", "watcom-10.5") for e in REPLACEMENTS.values()})
+                finally:
+                    sys.path.pop(0)
+                self.assertEqual(report["compiler_profiles"], profiles)
+                self.assertEqual({p.split("-")[1] for p in profiles}, {"10.5", "9.01", "9.5b"})
                 self.assertGreater(report["c_data_bytes"], 0)
             else:
                 self.assertEqual(report["mode"], "assembly")
