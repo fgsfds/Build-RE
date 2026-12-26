@@ -16,7 +16,10 @@ class NativeEngine(unittest.TestCase):
     def test_bss_has_no_code_and_exact_variable_offsets(self):
         records = native.state_records()
         expected = native.state_symbols()
-        self.assertEqual(set(expected), set(omf.ENGINE_ARRAYS))
+        required = {b.symbol for _, units in native.UNITS.values() for stem in units.values()
+                    if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
+                    if getattr(b, "kind", "abs32") == "abs32"}
+        self.assertEqual(set(expected), required)
         self.assertEqual(expected["_lot7p_sectors"], 0x55c00)
         self.assertEqual(expected["_lot7p_sector_count"], 0x5ec0c)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
@@ -83,6 +86,20 @@ class NativeEngine(unittest.TestCase):
         for bad in (two + two + three, one + three + two, one + two, two + three + one):
             with self.assertRaises(ValueError):
                 native.check_loader_records(header + bad, expected, 2)
+
+    def test_wall_conditional_and_fallback_returns_share_one_native_target(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["drag_point"])
+        local = {"lot7p_drag_point_": 0xc00, "lot7p_previous_wall_": 0xcb1}
+        exits = {"lot7p_return_wall_": 0x457}
+        operands, writes = native.engine_targets(fragment, 0xc00, native.state_symbols(), exits, local)
+        self.assertEqual(len(writes), 11)
+        for site, opcode, dest in ((58, b"\xe8", 0xcb1), (78, b"\xe8", 0xcb1),
+                                   (222, b"\x0f\x8f", 0x457), (230, b"\xe9", 0x457)):
+            self.assertEqual(fragment.data[site-len(opcode):site], opcode)
+            value, = [v for off, _, v in operands if off == site]
+            self.assertEqual(0xc00 + site + 4 + value, dest)
+        with self.assertRaises(ValueError):
+            native.engine_targets(fragment, 0xc00, native.state_symbols(), local, exits)
 
     def test_native_sprite_calls_use_local_public_addresses(self):
         fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["sprite_lists"])

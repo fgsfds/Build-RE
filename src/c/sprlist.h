@@ -4,9 +4,12 @@
 #define MAX_LISTS 1024
 #define MAX_SPRITES 4096
 
-/* Only the list indices are used by the sprite allocator. */
+/* Early Build sprites have a 40-byte stride. List links live separately. */
 struct sprite {
-    unsigned char leading[28];
+    long x, y, z;
+    unsigned char attributes[3], y_repeat;
+    short tile;
+    unsigned char reserved[10];
     short sector, status;
     unsigned char trailing[8];
 };

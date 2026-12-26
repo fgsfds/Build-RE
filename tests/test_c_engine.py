@@ -23,7 +23,7 @@ class EngineModules(unittest.TestCase):
                 shape = omf.engine_record_shape(public)
                 raw = module(shape)
                 fragment = build_c.extract_compiled(raw, entry)
-                mixed = stem in qc.ENGINE_RETURNS
+                mixed = stem in qc.ENGINE_RETURNS or stem in qc.ENGINE_TRANSFERS
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment))
@@ -145,6 +145,34 @@ class EngineModules(unittest.TestCase):
                         fragment.bind(definitions + definitions)
                     with self.assertRaises(ValueError):
                         fragment.bind(dict.fromkeys(anchors, -1))
+
+    def test_reject_inconsistent_geometry_labels_and_redirected_calls(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for stem in ("sprite_movement", "tile_copy"):
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            defines = next(e["defines"] for e in manifest["assemblies"] if e["source"] == f"src/game/{stem}.asm")
+            for i, arg in enumerate(defines):
+                with self.subTest(stem=stem, arg=arg):
+                    name, value = arg.split("=")
+                    changed = defines.copy()
+                    changed[i] = f"{name}={int(value, 0) + 1}"
+                    with self.assertRaises(ValueError):
+                        fragment.bind(changed)
+                    with self.assertRaises(ValueError):
+                        fragment.bind(defines[:i] + defines[i+1:])
+
+    def test_wall_return_register_and_condition(self):
+        entry = build_c.engine_entry("drag_point")
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        for bad in (b"aborts parm [eax]", b'= "mov eax,ebx" aborts parm [ebx]'):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(b"aborts parm [ebx]", bad))
+        jump = bytes.fromhex("0f8f12000000")
+        qc.direct_transfer(jump, [[]], 0, 0, b"\x0f\x8f", 24)
+        for opcode in (b"\x0f\x8d", b"\xe9"):
+            with self.assertRaises(ValueError):
+                qc.direct_transfer(jump, [[]], 0, 0, opcode, 24)
 
     def test_reject_other_valid_field_in_same_array(self):
         stem = "point_in_sector"

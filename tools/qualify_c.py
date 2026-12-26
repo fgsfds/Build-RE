@@ -6578,6 +6578,18 @@ def format_parser_module_context(blob,manifest,version,name):
 # Build CODE outside the Watcom runtime helper table. These anchor offsets
 # come from the original engine layout and separate users of each DATA array.
 ENGINE_SPANS = {
+    "drag_point": (0x164e, 234, (
+        (15, "walls", 0), (21, "walls", 4), (41, "walls", 22), (68, "walls", 22),
+        (90, "walls", 22), (102, "walls", 0), (108, "walls", 4), (136, "walls", 8),
+        (148, "walls", 0), (154, "walls", 4), (199, "walls", 8))),
+    "tile_copy": (-0x334b, 318, (
+        (13, "tile_widths", 0), (25, "tile_heights", 0), (41, "tile_widths", 0), (53, "tile_heights", 0),
+        (109, "tile_cache", 0), (133, "tile_cache", 0), (223, "tile_cache", 0), (239, "tile_cache", 0))),
+    "sprite_movement": (-0x204, 372, (
+        (26, "sprites", 0), (32, "sprites", 4), (38, "sprites", 8), (45, "sprites", 28),
+        (79, "sprites", 28), (128, "sprites", 28), (138, "sprites", 8), (149, "sprites", 16),
+        (157, "tile_heights", 0), (169, "sprites", 15), (225, "sprites", 0), (256, "sprites", 28),
+        (301, "sprites", 8), (321, "sectors", 8), (329, "sectors", 20), (337, "sprites", 8))),
     "animation_register": (0x49f, 153, (
         (14, "animation_count", 0), (23, "animation_pointers", 0), (55, "animation_count", 0),
         (85, "animation_pointers", 0), (98, "animation_count", 0), (107, "animation_pointers", 0),
@@ -6605,6 +6617,9 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "tile_widths": ("MAP_VERSION", -0x609d4, 4096 * 2, 4, "initialize_art", 743, 59, b"\x66\x89\x0c\x55"),
+    "tile_heights": ("MAP_VERSION", -0x5e9d4, 4096 * 2, 4, "initialize_art", 743, 67, b"\x66\x89\x0c\x55"),
+    "tile_cache": ("MAP_VERSION", -0x6cedc, 4096 * 4, 4, "load_tile", 280, 30, b"\x83\xba"),
     "sprites": ("SPRITES", 0, 4096 * 40, 4, "load_map", 490, 430, b"\xb8"),
     "sector_heads": ("MAP_VERSION", 0x8a, 1025 * 2, 4, "wall_visibility", 1481, 412, b"\x66\x8b\x34\x75"),
     "status_heads": ("MAP_VERSION", 0x88c, 1025 * 2, 4, "save_map_file", 408, 190, b"\x66\x8b\x0c\x4d"),
@@ -6648,10 +6663,11 @@ ENGINE_RETURNS = {
 
 
 def direct_transfer(blob, pages, data_at, site, opcode, target):
-    operand = (target - site - 5).to_bytes(4, "little", signed=True)
-    if blob[data_at+site:data_at+site+5] != opcode + operand:
+    length = len(opcode) + 4
+    operand = (target - site - length).to_bytes(4, "little", signed=True)
+    if blob[data_at+site:data_at+site+length] != opcode + operand:
         raise ValueError("Incorrect direct control transfer")
-    require_no_intersecting_fixups(pages, site, 5)
+    require_no_intersecting_fixups(pages, site, length)
 
 
 def sprite_fields():
@@ -6708,10 +6724,72 @@ def sprite_edges(blob, pages, data_at, position, key, start, operands):
     return calls
 
 
+# Source, size, position setter, mover and wall drag. The prologue does
+# not call the mover. Its predecessor lookup lives in the interface code.
+MOVEMENT_CALLERS = {
+    ("retail-1.00", "LAART000.DAT"): ("campaign_game_logic", 53068, 14210, 7399, 14730, 2639),
+    ("patched-1994-11-04", "LAART000.DAT"): ("campaign_game_logic", 52849, 14076, 7265, 14596, 2632),
+    ("retail-1.00", "LTART000.DAT"): ("prologue_sector_tags", 5240, 1304, None, 1824, 2205),
+    ("patched-1994-11-04", "LTART000.DAT"): ("prologue_sector_tags", 5242, 1304, None, 1824, 2276),
+}
+
+# Operand site, opcode, public, binding, complete target placement and entry.
+ENGINE_TRANSFERS = {
+    "drag_point": (
+        (58, b"\xe8", "previous_wall", "LOCAL_PUBLIC", "drag_point", 234, 177),
+        (78, b"\xe8", "previous_wall", "LOCAL_PUBLIC", "drag_point", 234, 177),
+        (222, b"\x0f\x8f", "return_wall", "RETURN_GREATER", "wall_vertex_return", 7, 0),
+        (230, b"\xe9", "return_wall", "RETURN_SAVED", "wall_vertex_return", 7, 0)),
+    "tile_copy": (
+        (122, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
+        (146, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0)),
+    "sprite_movement": (
+        (57, b"\xe8", "update_sector", "UPDATE_SECTOR", "sector_and_input", 423, 0),
+        (91, b"\xe8", "change_sector", "CHANGE_SPRITE_SECTOR", "sprite_lists", 1183, 0x3ff),
+        (243, b"\xe8", "clip_move", "CLIP_MOVE", "clip_move", 841, 0),
+        (273, b"\xe8", "change_sector", "CHANGE_SPRITE_SECTOR", "sprite_lists", 1183, 0x3ff)),
+}
+
+
+def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
+    caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
+    if stem == "drag_point":
+        direct_transfer(blob, pages, data_at, position(caller, length) + drag, b"\xe8", start)
+        owner, size = SPRITE_CALLS[key][:2]
+        direct_transfer(blob, pages, data_at, position(owner, size) + previous, b"\xe8", start + 177)
+        tail = position("wall_vertex_return", 7)
+        if blob[data_at+tail:data_at+tail+7] != bytes.fromhex("89d85e5a595bc3"):
+            raise ValueError("Unexpected previous-wall return sequence")
+        require_no_intersecting_fixups(pages, tail, 7)
+    elif stem == "sprite_movement":
+        direct_transfer(blob, pages, data_at, position(caller, length) + setter, b"\xe8", start)
+        if mover is not None:
+            direct_transfer(blob, pages, data_at, position(caller, length) + mover, b"\xe8", start + 103)
+    elif stem == "tile_copy":
+        # No direct caller in either game. Check both boundaries independently.
+        if position("wall_vertex_return", 7) + 7 != start or position("draw_atlas_text", 610) != start + 318:
+            raise ValueError("Unexpected tile copy boundaries")
+    operands = {b.offset: b for b in fragment.bindings if b.kind == "rel32"}
+    calls = []
+    for site, opcode, name, define, owner, size, entry in ENGINE_TRANSFERS[stem]:
+        symbol, source = f"lot7p_{name}_", f"src/game/{owner}.asm"
+        if operands.pop(site, None) != Mixed32Binding("rel32", site, symbol, define, source):
+            raise ValueError("Unexpected engine control transfer")
+        target = position(owner, size) + entry
+        direct_transfer(blob, pages, data_at, start + site - len(opcode), opcode, target)
+        calls.append(dict(offset=site, symbol=symbol, target_source=source,
+                          code_offset=target, target_source_offset=entry))
+    if operands:
+        raise ValueError("Unaccounted engine control transfer")
+    return calls
+
+
 def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment):
     def position(owner, size):
         return complete_placement(image, manifest, f"src/game/{owner}.asm", size) - data_at
 
+    if stem in ENGINE_TRANSFERS:
+        return movement_edges(blob, pages, data_at, position, key, stem, start, fragment)
     if stem in ("animation_register", "animation_advance"):
         size, find, register, caller, length, tick = ANIMATION_CALLS[key]
         if stem == "animation_register":
@@ -6762,7 +6840,7 @@ def qualify_engine(reference, assembly, fragment):
 
     stem = Path(assembly).stem
     delta, size, sites = ENGINE_SPANS[stem]
-    extra = len(SPRITE_INTERNAL) if stem == "sprite_lists" else 0
+    extra = len(SPRITE_INTERNAL) if stem == "sprite_lists" else len(ENGINE_TRANSFERS.get(stem, ()))
     if (type(fragment) is not engine_type(stem) or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
             or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
             or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS) + extra

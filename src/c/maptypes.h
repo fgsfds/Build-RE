@@ -17,7 +17,8 @@ struct wall {
     short point2;
     unsigned char reserved[10];
     short adjacent;
-    unsigned char end[10];
+    short opposite;
+    unsigned char end[8];
 };
 
 extern struct sector lot7p_sectors[1024];

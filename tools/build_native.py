@@ -47,7 +47,7 @@ UNITS = {
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
-        "engstate": "engine_state",
+        "drag": "drag_point", "engstate": "engine_state",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
@@ -64,6 +64,7 @@ ASSEMBLY = {
     "rtcmp": ("compare_strings_words",),
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
+    "wallret": ("lot7p_return_wall_",),
 }
 MODULE_INCLUDES = {
     "memalloc": ("alloc386", "free386"),

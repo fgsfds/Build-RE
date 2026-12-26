@@ -78,6 +78,15 @@ also confirms the order of the free-list updates. Lot7P uses 40-byte
 records, a shared exit for the reset and a negative result when the
 requested list is unchanged. The source carries the required notices.
 
+Three early Build routines use [Fate's engine at 58b153f](https://github.com/fgsfds/Fate-RE/tree/58b153fbc338bfddf0701803d8a5b050b540335a/src/engine)
+as a reference. `src/c/tile_copy.c` adapts `copytilepiece.c` (originally
+`vanilla_duke3D` revision `05ba48edb2da5b3256736039b03a853e1ea0ceef`,
+`SRC/ENGINE.C` lines 2793–2828) to the early art cache. `src/c/drag_point.c`
+adapts `dragpoint.c` to the 4,096-wall walk and Lot7P's predecessor search.
+`src/c/sprite_movement.c` uses `sprite_position.c` for the position setter.
+The adjacent movement entry follows Lot7P's own scaling, clipping and
+collision logic.
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

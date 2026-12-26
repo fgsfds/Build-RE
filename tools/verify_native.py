@@ -8,7 +8,7 @@ from struct import pack, unpack_from
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
 from omf_leaf import (SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
-                      FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
+                      FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -166,6 +166,7 @@ ASSEMBLY_SPANS = {
     "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
     # No additional credit for the native exit paths shared by two engine units.
     "restregs": (None, 7, {"lot7p_return_six_": 0, "lot7p_return_five_": 1}),
+    "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
 }
 
 
@@ -304,8 +305,8 @@ def engine_targets(fragment, start, state, exits, local=None):
         if getattr(binding, "kind", "abs32") == "rel32":
             internal = binding.define == "LOCAL_PUBLIC"
             targets = local if internal else exits
-            opcode = b"\xe8" if internal else b"\xe9"
-            if not targets or name not in targets or fragment.data[site-1:site+4] != opcode + bytes(4):
+            opcode = engine_opcode(binding)
+            if not targets or name not in targets or fragment.data[site-len(opcode):site+4] != opcode + bytes(4):
                 raise ValueError("Invalid native engine call or exit")
             value = targets[name] - (start + site + 4)
         else:
@@ -349,6 +350,8 @@ def verify(directory, compiled):
             check_interrupt_slots(fresh)
         if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
             raise ValueError("Unexpected native register restores")
+        if module == "wallret" and fresh != bytes.fromhex("89d85e5a595bc3"):
+            raise ValueError("Unexpected shared wall return")
         if module == "memalloc":
             check_heap_module(fresh)
             claim(source, begin, fresh[:171])
@@ -384,8 +387,8 @@ def verify(directory, compiled):
             elif type(fresh) in (EngineFragment, EngineExitFragment):
                 if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
-                operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"],
-                                                  symbols[name])
+                operands, writes = engine_targets(fresh, start, symbols["engstate"],
+                                                  symbols["restregs"] | symbols["wallret"], symbols[name])
                 fixups.extend(writes)
             elif stem in RUNTIME_LINKS:
                 if symbols[name] != {entry["symbol"]: start}:
