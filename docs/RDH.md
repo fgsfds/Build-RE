@@ -69,11 +69,11 @@ and its five relocations, plus 17 bytes of initialized data in object 3.
 | Rides Again `AUDIO_WF.LIB` | 49 | 113,385 | 5,054 | 40,115 | 2 |
 | Rides Again `MACT386.LIB` | 12 | 22,292 | 882 | 7,231 | 114 |
 | Watcom 10.5 `MATH387R.LIB` | 17 | 4,318 | 65 | 459 | 1 |
-| Watcom 10.5 DOS `EMU387.LIB` | 1 | 12,838 | 400 | 122 | 0 |
+| Watcom 10.5 DOS `EMU387.LIB` | 2 | 12,848 | 400 | 134 | 2 |
 
 The table records original ownership. The [source runtime](../src/runtime/README.md)
-now supplies 35 Watcom CODE placements and the data for the random seed,
-tokenizer state and delimiter bit masks. The Watcom sections include
+supplies the recovered CLIB3R members, both EMU387 members and initialized
+data including the random seed, tokenizer state and delimiter bit masks. The Watcom sections include
 the 727-byte startup code at `0x5fe60`.
 Discovery compared each complete CODE section outside the OMF operand fields.
 The verifier then applies the recorded symbol bindings and checks all emitted
@@ -89,6 +89,8 @@ References from matched code locate data-only members such as Watcom's
 character classification table and the audio library's General MIDI timbre
 bank. Identical `strcpy` and `_fmemcpy` bodies each occur at two distinct
 addresses. Both copies are verified and counted.
-The `emu387` member fills the complete code gap from `0x82dc4` to
+The [x87 startup member](../src/runtime/386inite.asm) supplies two jumps
+at `0x635c0` and two relocated callbacks in XI and YI. The
+[emulator](../src/runtime/emu387.asm) fills the CODE range from `0x82dc4` to
 `0x85fea`. Its OMF fixups include explicit displacements for internal
 references. The linked section matches all 12,838 bytes and 400 LE fixup sites.

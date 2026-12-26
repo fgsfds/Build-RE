@@ -181,12 +181,11 @@ leaving 842 bytes under guarded replacements.
 
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
-the WLINK result, including the rasterizer and DOS runtime services assembled with NASM.
+the WLINK result, including the rasterizer, DOS services and x87 emulator assembled with NASM.
 The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
 
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
-  assembly, the Apogee
-  mixer and reverb assembly, MACT joystick polling and the measured helpers
+  assembly, the x87 emulator and startup jumps, the Apogee mixer and reverb assembly, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, and runtime DOS, stack, port and
   [radix division](../src/runtime/README.md#decimal-input-radix-output-and-substring-search)
@@ -226,9 +225,10 @@ the repository.
 
 All exact builds use the [recovered runtime](../src/runtime/README.md).
 The bundled compiler builds the C members and NASM assembles the DOS services.
-Both paths verify each rebuilt member against its pinned CLIB3R object before
-linking the new sections. Remaining
-CLIB3R members still come from the archive. The source assembly figure
+NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
+and its startup callbacks. Verify each member against the pinned archive
+before linking the new CODE and DATA. Both EMU387 members are comparison
+inputs. The remaining CLIB3R members still come from the archive. The source assembly figure
 combines standalone assembly and checked inline instructions. The broader
 upper bound also includes guarded replacements and unclassified libraries.
 

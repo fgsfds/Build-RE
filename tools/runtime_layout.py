@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 
+import emu387
 import omf_contributions
 from rdh import ROOT
 import verify_control as control
@@ -19,8 +20,10 @@ open outp outpw printf puts
 qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
 strncpy strnicmp strstr strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
-ASSEMBLY_MEMBERS = ("chint386", "drive386", "error386", "file386", "intxa386", "io386")
-MEMBERS = C_MEMBERS + ASSEMBLY_MEMBERS
+CLIB_ASSEMBLY = ("chint386", "drive386", "error386", "file386", "intxa386", "io386")
+CLIB_MEMBERS = C_MEMBERS + CLIB_ASSEMBLY
+ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + emu387.MEMBERS
+MEMBERS = CLIB_MEMBERS + emu387.MEMBERS
 DATA_MEMBERS = ("iob",)
 C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
@@ -87,6 +90,8 @@ def compile_sources(compiler, runner, dosbox, nasm):
 def qualify(name, original, candidate):
     if name not in SOURCES:
         raise ValueError(f"Unexpected Watcom runtime member {name}")
+    if name in emu387.MEMBERS:
+        return emu387.qualify(name, original, candidate)
     return omf_contributions.qualify(name, original, candidate, aliases=ALIASES.get(name, ()))
 
 
@@ -159,8 +164,8 @@ def inline_bytes(name, source, code):
 
 def placements(rows):
     """_fmemcpy has two distinct, live copies of the same CLIB member."""
-    selected = [row for row in rows if row["member"] in MEMBERS]
-    if (Counter(row["member"] for row in selected) != Counter((*MEMBERS, "fmemcpy"))
+    selected = [row for row in rows if row["member"] in CLIB_MEMBERS]
+    if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, "fmemcpy"))
             or any(row["section"] != 1 for row in selected)
             or len({int(row["address"], 16) for row in selected}) != len(selected)
             or len({row["sha256"] for row in selected if row["member"] == "fmemcpy"}) != 1):

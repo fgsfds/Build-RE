@@ -10896,6 +10896,47 @@
     "sha256": "5b150d1cdca625eb27747b7ac182e36f5a66571e4441ccc19caccc6fbf773b5c",
     "sections": [
       {
+        "member": "386inite",
+        "sha256": "04b811119d49a887d7260a2051a4df8d2fe493236fdf260bf5879b54446f4cad",
+        "section": 7,
+        "address": "0x635c0",
+        "size": 10,
+        "bindings": {
+          "__sys_fini_387_emulator": [
+            1,
+            "0x65b63"
+          ],
+          "__sys_init_387_emulator": [
+            1,
+            "0x659de"
+          ]
+        },
+        "data": [
+          {
+            "section": 2,
+            "offset": "0x14e74",
+            "size": 6,
+            "bindings": {
+              "@segment:_TEXT": [
+                1,
+                "0x535c0"
+              ]
+            }
+          },
+          {
+            "section": 5,
+            "offset": "0x14e9e",
+            "size": 6,
+            "bindings": {
+              "@segment:_TEXT": [
+                1,
+                "0x535c0"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "member": "emu387",
         "sha256": "532511cba5bca8b9ec8602ab60ed05917b5ba6266393b5c9fcab4b9a060c5b58",
         "section": 2,

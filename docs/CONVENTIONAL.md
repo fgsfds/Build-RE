@@ -3,7 +3,7 @@
 The extended profile compiles [Deer game units](#game-code), both full
 Build C modules, 24 Apogee modules, all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
-NASM assembles the Build rasterizer and the DOS interrupt and file services.
+NASM assembles the Build rasterizer, the DOS services and the x87 emulator.
 WLINK places all these objects in an isolated DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
@@ -50,6 +50,14 @@ names each object explicitly. These hand-written members contribute only to
 the WLINK total. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b and Build uses 11.0. The complete checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
+
+The producer stages no `EMU387.LIB`. The response file disables implicit
+library searches and names `CLIB3R.LIB` and `MATH387R.LIB` explicitly.
+The [two emulator objects](../src/runtime/README.md#software-x87-emulator)
+provide the interrupt entries, initialized state and both XI/YI callbacks.
+Verify every segment at the WLINK addresses and check the original
+placements separately. The native bar counts 11,148 bytes of assembly
+and excludes the 1,700 table bytes, including the relocated pointers.
 
 Following [Fate's link aliases](https://github.com/fgsfds/Fate-RE/blob/5419ff8e8cc850689eebda8080bb941ff091547e/experiments/conventional/menus.rsp),
 the response file names each alternate runtime entry explicitly. For

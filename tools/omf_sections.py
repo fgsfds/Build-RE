@@ -37,7 +37,7 @@ def index(data, offset):
     return value, offset+1
 
 
-def read_object(blob, *, include_static=False, track_data=False):
+def read_object(blob, *, include_static=False, track_data=False, groups=None):
     names = ['']
     segments = [None]
     publics = []
@@ -74,6 +74,15 @@ def read_object(blob, *, include_static=False, track_data=False):
                                  data=bytearray(size)))
             if track_data:
                 segments[-1]['initialized'] = bytearray(size)
+        elif kind == 0x9a and groups is not None:
+            name, cursor = index(data, 0)
+            members = []
+            while cursor < len(data):
+                if data[cursor] != 0xff:
+                    raise ValueError("Expected a segment in GRPDEF")
+                segment, cursor = index(data, cursor + 1)
+                members.append(segment)
+            groups.append((names[name], tuple(members)))
         elif kind in (0xa0, 0xa1, 0xa2, 0xa3):
             seg, cursor = index(data, 0)
             width = 4 if metaware_386 or kind & 1 else 2

@@ -7,6 +7,7 @@ from pathlib import Path, PureWindowsPath
 import struct
 
 import audio_layout
+import emu387
 import runtime_layout
 import mact_layout
 from link_enginera import MODULES, apply_fixups, read_section, verify_span
@@ -43,8 +44,10 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
     if mact_objects is not None and (set(mact) != set(mact_layout.MODULES) or "mact" not in libraries):
         raise ValueError("Expected the complete source-built MACT set")
     if runtime_objects is not None:
-        if set(runtime_objects) != set(runtime_layout.SOURCES) or "watcom" not in libraries:
+        if (set(runtime_objects) != set(runtime_layout.SOURCES)
+                or not {"watcom", "emu"} <= libraries.keys()):
             raise ValueError("Expected the complete source-built Watcom runtime set")
+        emu387.placements(manifest["emu"])
         runtime_layout.placements(manifest["watcom"]["sections"])
         runtime_layout.data_placements(manifest["watcom"]["data"])
     pending = {} if audio_objects is None else dict(audio_objects)
@@ -95,7 +98,9 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
             source = None
-            if library == "watcom" and runtime_objects is not None and name in runtime_layout.MEMBERS:
+            if runtime_objects is not None and (
+                    (library == "watcom" and name in runtime_layout.CLIB_MEMBERS) or library == "emu"):
+                # Use this object for the nested DATA contribution as well.
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             if library == "mact" and mact_objects is not None:
                 stem = PureWindowsPath(name).stem.upper()

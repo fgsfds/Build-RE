@@ -140,6 +140,12 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
             self.assertFalse(native[name]["wmake"])
         self.assertTrue(native["DOSRET"]["wmake"])
         self.assertEqual(native["INTXA386"]["sites"], 2)
+        self.assertEqual(native["EMU387"], {"start": "0x82dc4", "wmake": False,
+                                           "bytes": 11138, "data_bytes": 1700, "sites": 400})
+        self.assertEqual(native["386INITE"], {"start": "0x635c0", "wmake": False,
+                                             "bytes": 10, "sites": 0})
+        self.assertIn("option nodefaultlibs", sources["TRIAL.RSP"])
+        self.assertNotIn("emu387.lib", sources["TRIAL.RSP"].lower())
 
     def test_runtime_change_invalidates_link_only(self):
         src = conventional.sources()

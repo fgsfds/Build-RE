@@ -5,19 +5,24 @@ import struct
 from types import SimpleNamespace
 import unittest
 
+import emu387
 import link_libraries
 import runtime_layout as runtime
 from rdh import ROOT
 from verify_ci_build import INPUTS
 
 
-def change_record(blob, record, edit, *, segment=None):
+def change_record(blob, record, edit, *, segment=None, occurrence=1):
     """Create a valid OMF record with an intentionally different payload."""
     pos = 0
     while pos < len(blob):
         kind, size = struct.unpack_from("<BH", blob, pos)
         end = pos + 3 + size
         if kind == record and (segment is None or blob[pos + 3] == segment):
+            occurrence -= 1
+            if occurrence:
+                pos = end
+                continue
             data = edit(blob[pos + 3:end - 1])
             new = struct.pack("<BH", kind, len(data) + 1) + data
             assert new != blob[pos:end - 1]
@@ -31,6 +36,7 @@ class RuntimeTests(unittest.TestCase):
     def setUpClass(cls):
         archive = INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
         cls.objects = dict(link_libraries.members(archive.read_bytes()))
+        cls.emulator = dict(link_libraries.members(archive.with_name("EMU387.LIB").read_bytes()))
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         cls.rows = runtime.placements(layout["watcom"]["sections"])
 
@@ -49,6 +55,67 @@ class RuntimeTests(unittest.TestCase):
                 runtime.placements(invalid)
         with self.assertRaisesRegex(ValueError, "complete"):
             link_libraries.verify(None, {}, {}, None, runtime_objects={})
+
+    def test_emulator_preserves_groups_labels_sections_and_symbolic_fixups(self):
+        blob = self.emulator["emu387"]
+        self.assertIs(runtime.qualify("emu387", blob, blob), blob)
+        sections, labels, names, fields = emu387.contribution("emu387", blob)
+        self.assertEqual([len(s["data"]) for s in sections[1:]], [122, 12838])
+        self.assertEqual([offset for _, offset, _ in labels], [888, 924, 1000])
+        self.assertEqual(names[1:], ["__GETDS", "___FPE_handler"])
+        self.assertEqual((len(fields), sum(f.relative for f in fields)), (692, 292))
+
+        def flip(data):
+            changed = bytearray(data)
+            changed[pos] ^= 1
+            return bytes(changed)
+
+        for record, pos, error in (
+                (0x9a, 0, "segments"),  # DGROUP
+                (0xa3, -1, "sections"),  # initialized state
+                (0xa1, -1, "sections"),  # positive zero
+                (0x90, 15, "publics"),
+                (0x8c, 1, "externals"),
+                (0x9d, 3, "fixups"),  # frame
+                (0x9d, 4, "fixups"),  # target segment
+                (0x9d, 5, "fixups")):  # explicit displacement
+            with self.subTest(record=record, byte=pos):
+                bad = change_record(blob, record, flip)
+                with self.assertRaisesRegex(ValueError, error):
+                    runtime.qualify("emu387", blob, bad)
+
+    def test_emulator_callbacks_and_in_place_addends(self):
+        blob = self.emulator["386inite"]
+        _, _, _, fields = emu387.contribution("386inite", blob)
+        self.assertEqual([(x.segment, x.offset, x.displacement, x.relative) for x in fields],
+                         [(2, 2, 0, False), (5, 2, 5, False),
+                          (7, 1, 0, True), (7, 6, 0, True)])
+        # Move the YI offset from FIXUPP into the last four bytes of LEDATA.
+        data = change_record(blob, 0xa0, lambda d: d[:-4] + struct.pack("<I", 5), segment=5)
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            runtime.qualify("386inite", blob, data)
+        candidate = change_record(data, 0x9c, lambda d: d[:-4] + bytes(4), occurrence=2)
+        self.assertIs(runtime.qualify("386inite", blob, candidate), candidate)
+
+    def test_emulator_assembly_excludes_all_tables_and_state(self):
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["emu"]
+        with self.assertRaisesRegex(ValueError, "both"):
+            emu387.placements({"sections": layout["sections"][:1]})
+        for row in emu387.placements(layout):
+            key = row["member"]
+            data, fields, labels, _ = link_libraries.read_section(self.emulator[key], row["section"])
+            targets = {s: [n, int(at, 16)] for s, (n, at) in row["bindings"].items()}
+            sites = link_libraries.apply_fixups(data, fields, labels, 1, int(row["address"], 16), targets)
+            image = SimpleNamespace(blob=data, file_offset=lambda _: 0)
+            counts = emu387.measure(image, row)
+            self.assertEqual(counts["compiler"] + counts["inline"], 0)
+            if key == "386inite":
+                self.assertEqual((counts["assembly"], len(sites)), (10, 0))
+                continue
+            self.assertEqual((counts["assembly"], counts["data_bytes"], len(sites)), (11138, 1700, 400))
+            data[0x239f] ^= 1
+            with self.assertRaisesRegex(ValueError, "tables"):
+                emu387.measure(image, row)
 
     def test_member_contributions_and_state(self):
         data = {}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+import emu387
 import runtime_layout
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
@@ -1352,6 +1353,8 @@ def report(executable):
                     for section in library["sections"])
     runtime = runtime_layout.measure(image, manifest["watcom"]["sections"])
     data += sum(row["data_bytes"] for row in runtime.values())
+    for row in emu387.placements(manifest["emu"]):
+        runtime[row["address"]] = emu387.measure(image, row)
     assembly += sum(row["assembly"] for row in runtime.values())
     compiler += sum(row["compiler"] for row in runtime.values())
     verified_inline += sum(row["inline"] for row in runtime.values())
@@ -1361,7 +1364,8 @@ def report(executable):
     authored_upper = assembly + patched + inline_uncertain + verified_inline
     return {
         "executable_sha256": TARGET,
-        "scope": "Registered code-bearing spans, including embedded data and alignment except declared C data",
+        "scope": "Registered code-bearing spans, including alignment and undeclared embedded data",
+        "declared_asm_data_bytes_excluded": emu387.DATA_BYTES,
         "declared_c_data_bytes_excluded": data,
         "standalone_code_bearing_bytes": standalone,
         "assembly_source_bytes_upper_bound": assembly,

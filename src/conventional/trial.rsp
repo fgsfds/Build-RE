@@ -1,4 +1,5 @@
 system dos4g
+option nodefaultlibs
 option verbose,statics,map=trial.map
 name deerle.exe
 alias _itoa_=itoa_
@@ -82,6 +83,8 @@ file crt\int386.obj
 file crt\intx386.obj
 file crt\chint386.obj
 file crt\drive386.obj
+file crt\386inite.obj
+file crt\emu387.obj
 file crt\error386.obj
 file crt\file386.obj
 file crt\intxa386.obj
@@ -137,3 +140,5 @@ file crt\vsprintf.obj
 file crt\write.obj
 library mact386.lib
 library audio_wf.lib
+library clib3r.lib
+library math387r.lib

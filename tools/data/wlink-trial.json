@@ -1427,6 +1427,19 @@
       "sites": 1,
       "wmake": true
     },
+    "386INITE": {
+      "start": "0x635c0",
+      "bytes": 10,
+      "sites": 0,
+      "wmake": false
+    },
+    "EMU387": {
+      "start": "0x82dc4",
+      "bytes": 11138,
+      "sites": 400,
+      "wmake": false,
+      "data_bytes": 1700
+    },
     "UTIL_LIB": {
       "start": "0x5a770",
       "bytes": 961,
@@ -1501,6 +1514,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "d23655c782bed686bd0823238ab5db131d512a1e672b66351f5004aeb19cdca4",
-  "trial_sha256": "eed38134878d82120a007bd25d9d719693e2c55df3f1eaae33ce1e5091fd1854"
+  "sources_sha256": "0d52139c92eb97a61a5513a4704f1f9c383d3762badd67f39093f9fbb2248177",
+  "trial_sha256": "e69ca738758be0f590dc1992441dbff3e42b06afc57202c2ab5c5cff2a8d7a99"
 }

@@ -209,6 +209,45 @@ four write interrupts, one seek and the stack reservation total 34 inline
 bytes. The two reads in `read` use 12 bytes. The seek and one write in
 `qwrit` use 14.
 
+## Software x87 emulator
+
+[emu387.asm](emu387.asm) rebuilds the complete Watcom 10.5 emulator.
+The pinned member and the one identified in
+[Fate-RE's inventory](https://github.com/fgsfds/Fate-RE/blob/dcaf5ab0157dcdc14d4908fa5d55f7d07c896d94/tools/data/historical-emu387-bindings.json)
+share the same SHA-256. The routine names, handler map and coefficient
+boundaries draw on [Fate's x87 sources](https://github.com/fgsfds/Fate-RE/tree/dcaf5ab0157dcdc14d4908fa5d55f7d07c896d94/src/runtime).
+The [later Open Watcom implementation](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/fpuemu/386/asm/emu387.asm)
+documents the assembler design. Its state layout and dispatcher differ
+from the 10.5 object. The Deer source follows the instructions and symbolic
+references in the supplied 10.5 member.
+
+Three INT 7 entries translate the exception frames into a common register
+layout. The decoder walks prefixes and ModR/M operands before selecting a
+memory or register handler. Arithmetic operates on 80-bit values. The
+control word selects where execution resumes for precision rounding.
+The `rr` macro preserves the original register-destination instruction
+encoding. `wrt _TEXT` retains OMF relocations even for near branches.
+There are 692 fixups. The 292 relative operands resolve within the code
+object and the other 400 sites become LE records.
+
+[386inite.asm](386inite.asm) registers two priority-one callbacks.
+The ten bytes at `0x635c0` transfer control to the system functions in
+`dosinite`. The byte before the jumps is linker alignment.
+The XI and YI records at `0xb4e74` and `0xb4e9e` each hold two control
+bytes and a relocated pointer to one of those jumps.
+
+[Object verification](../../tools/emu387.py) compares every initialized
+byte and checks the public entries, DGROUP, external names and ordered
+fixups. It combines each in-place operand with its OMF displacement.
+The startup member uses the older 80386 record convention. Its two
+target-relative frame references and NASM's code-segment frames resolve
+to the same object in both layouts.
+
+The emulator's 122-byte state and the two callback records are DATA.
+In the CODE segment 1,700 bytes hold constants, masks, coefficients and
+248 dispatch pointers. The remaining 11,138 bytes and the two jumps
+count as retained assembly.
+
 ## Verification
 
 [Runtime layout](../../tools/runtime_layout.py) selects complete members.

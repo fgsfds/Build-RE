@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from audio_layout import AUDIO, AUDIO_C, AUDIO_ASM
 import engine110
+import emu387
 import game_layout
 import link_enginera as link
 import staging
@@ -98,7 +99,7 @@ def prepare(work, src, kit):
     if "GAME/MAKEFILE" in src:
         (work / "GAME").mkdir()
     engine110.write_inputs(work, src)
-    for file in ("DOS/CLIB3R.LIB", "DOS/EMU387.LIB", "MATH387R.LIB"):
+    for file in ("DOS/CLIB3R.LIB", "MATH387R.LIB"):
         target = work / "LIB386" / file
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((INPUTS / "watcom/LIB386" / file).read_bytes())
@@ -339,12 +340,15 @@ def audio_layout_rows():
 
 def runtime_rows():
     """Credit one placement per linked member, using the first live _fmemcpy."""
-    rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["sections"]
+    layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
+    rows = layout["watcom"]["sections"]
     selected = {}
     for row in sorted(runtime_layout.placements(rows), key=lambda r: int(r["address"], 16)):
         if row.get("object", 1) != 1:
             raise ValueError("Unexpected Watcom CODE placement")
         selected.setdefault(row["member"].upper(), row)
+    for row in emu387.placements(layout["emu"]):
+        add_unique(selected, row["member"].upper(), row)
     return selected
 
 
@@ -390,11 +394,13 @@ def scope(sites, *, mact=True):
     modules = {}
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
-        prefix = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
-        row = {"start": hex(start), "bytes": size - prefix, "sites": counts[name],
+        data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
+        if name == emu387.NAME.upper():
+            data_size = emu387.DATA_BYTES
+        row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
-        if prefix:
-            row["data_bytes"] = prefix
+        if data_size:
+            row["data_bytes"] = data_size
         modules[name] = row
     return {"available_sites": available, "modules": modules}
 
@@ -433,6 +439,9 @@ def original_modules(objects):
 
     archive = INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
     members = dict(link_libraries.members(archive.read_bytes()))
+    emulator = archive.with_name("EMU387.LIB")
+    for name, blob in link_libraries.members(emulator.read_bytes()):
+        add_unique(members, name, blob)
     rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["data"]
     data = {r["member"].upper(): r for r in runtime_layout.data_placements(rows)}
     for name, row in (runtime_rows() | data).items():
@@ -504,6 +513,8 @@ def verify(work, original, objects, rekit=None):
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         section = 3 if name == "JOYSTICK" else 1
+        if name.lower() in emu387.SECTIONS:
+            section = emu387.SECTIONS[name.lower()]
         if name in RUNTIME_DATA:
             section = 4
         start, size, count = native_module(image, name, blob, tables, section=section)

@@ -9137,8 +9137,6 @@ CODE = (
         0x6356a: (7, 0, 3, 46875),
         0x6357a: (7, 0, 3, 46875),
     }),
-    ('mc_runtime_thunks', 0x635bf, 11, {
-    }),
     ('mc_set_heap_mode', 0x635ca, 89, {
         0x635d2: (7, 0, 3, 48740),
         0x635e2: (7, 0, 3, 48744),
@@ -21441,7 +21439,7 @@ def code_alignment():
         (0x50FD7, 9), (0x5AC6D, 3), (0x5DD38, 8), (0x5EA06, 10),
         (0x5EAB3, 13), (0x5F518, 8), (0x5FE5F, 1), (0x60137, 9),
         (0x6040E, 2), (0x60891, 15), (0x61291, 1), (0x62BAD, 1),
-        (0x62C87, 9), (0x643DD, 3), (0x67842, 14), (0x68CD6, 10),
+        (0x62C87, 9), (0x635BF, 1), (0x643DD, 3), (0x67842, 14), (0x68CD6, 10),
         (0x6A036, 10), (0x6D3E6, 10), (0x6D4B3, 13), (0x6D579, 7),
         (0x6DB5E, 2), (0x6E839, 7), (0x70B2B, 5), (0x722B3, 13),
         (0x72D39, 1), (0x7336A, 6), (0x7613F, 1), (0x764E3, 13),
@@ -21781,19 +21779,20 @@ def remaining_data():
         yield name, address, payload, fixups
 
     # Watcom startup/exit records consist of two control bytes and a code pointer.
+    # The two priority-one emulator records now come from 386inite's XI and YI.
     callbacks = (
         (0, 32, 0x52801),
         (0, 32, 0x52B7A),
         (0, 32, 0x64A52),
         (0, 32, 0x659C3),
-        (0, 1, 0x535C0),
+        None,
         (0, 2, 0x65C7D),
         (0, 32, 0x635EA),
         (0, 32, 0x76BB5),
         (1, 37, 0x52144),
         (0, 3, 0x7AF5F),
         (0, 32, 0x64AC9),
-        (0, 1, 0x535C5),
+        None,
         (1, 37, 0x78E92),
         (0, 1, 0x67060),
         (0, 0, 0x6857C),
@@ -21802,11 +21801,13 @@ def remaining_data():
         (0, 0, 0x778C0),
         (0, 0, 0x785D0),
     )
-    address = 0xB4E5C
-    payload = b"".join(struct.pack("<BBI", *entry) for entry in callbacks) + bytes(2)
-    fixups = {address + 6 * index + 2: (7, 16, 1, target)
-              for index, (_, _, target) in enumerate(callbacks)}
-    yield "watcom_callback_records", address, payload, fixups
+    for index, entry in enumerate(callbacks):
+        if entry is None:
+            continue
+        address = 0xB4E5C + 6 * index
+        yield (f"watcom_callback_{index}", address, struct.pack("<BBI", *entry),
+               {address + 2: (7, 16, 1, entry[2])})
+    yield "watcom_callback_alignment", 0xB4E5C + 6 * len(callbacks), bytes(2), {}
 
 
 def config_text_span(compiled):
