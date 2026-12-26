@@ -1402,6 +1402,12 @@
       "sites": 2,
       "wmake": true
     },
+    "STRTOD": {
+      "start": "0x74b9f",
+      "bytes": 499,
+      "sites": 3,
+      "wmake": true
+    },
     "SETEFG": {
       "start": "0x759c3",
       "bytes": 27,
@@ -1523,6 +1529,24 @@
       "sites": 1,
       "wmake": true
     },
+    "AMODF386": {
+      "start": "0x82978",
+      "bytes": 300,
+      "sites": 0,
+      "wmake": false
+    },
+    "FDFS386": {
+      "start": "0x82c02",
+      "bytes": 76,
+      "sites": 0,
+      "wmake": false
+    },
+    "EFGFMT": {
+      "start": "0x82c4e",
+      "bytes": 360,
+      "sites": 0,
+      "wmake": true
+    },
     "CNVS2D": {
       "start": "0x82db6",
       "bytes": 14,
@@ -1614,6 +1638,12 @@
       "sites": 1,
       "wmake": true
     },
+    "STJMP386": {
+      "start": "0x8a19c",
+      "bytes": 146,
+      "sites": 1,
+      "wmake": false
+    },
     "IO386": {
       "start": "0x8ac1c",
       "bytes": 49,
@@ -1642,6 +1672,12 @@
       "start": "0x8af01",
       "bytes": 94,
       "sites": 4,
+      "wmake": true
+    },
+    "CHIPBUG": {
+      "start": "0x8af5f",
+      "bytes": 85,
+      "sites": 3,
       "wmake": true
     },
     "NAN_INF": {
@@ -1803,6 +1839,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "d320d8407d9612dc5eb6e5660ff8c3e9b8ab4b83c7d763d0c8b562805ddc6736",
-  "trial_sha256": "7a5bfad3a61067d0255973ac32f4ee4f50a90262f984f9a607808989663ec5c5"
+  "sources_sha256": "b71b8768ab7f92879d9f6a52f249e6a96dc66d1e670268750aff46f4aa45faa4",
+  "trial_sha256": "04c0c98b3600de576284a6c441bcc65451e739d4cd183cf9f775c3575b4e3a4d"
 }

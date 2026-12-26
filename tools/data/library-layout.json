@@ -2888,6 +2888,17 @@
             "section": 2,
             "offset": "0x8ff4",
             "size": 8
+          },
+          {
+            "section": 7,
+            "offset": "0x14e92",
+            "size": 6,
+            "bindings": {
+              "verify_pentium_fdiv_bug_": [
+                1,
+                "0x7af5f"
+              ]
+            }
           }
         ]
       },

@@ -4,9 +4,9 @@ MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
 all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
-      chk8087.obj initargv.obj setenvp.obj &
+      chipbug.obj chk8087.obj efgfmt.obj initargv.obj setenvp.obj &
       _matherr.obj cnvs2d.obj floor.obj fpow10.obj frexp.obj &
-      leadzero.obj log87e.obj math2err.obj nan_inf.obj &
+      leadzero.obj log87e.obj math2err.obj nan_inf.obj strtod.obj &
       asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
       8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
@@ -24,6 +24,15 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
+
+chipbug.obj : chipbug.c
+    wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@
+
+efgfmt.obj : efgfmt.c
+    wcc386 efgfmt.c $(CFLAGS) /fpc /ol /zl /fo=$@
+
+strtod.obj : strtod.c
+    wcc386 strtod.c $(MATHFLAGS) /of /ol /fo=$@
 
 _matherr.obj : _matherr.c rterror.h rtstream.h
     wcc386 _matherr.c $(MATHFLAGS) /of /fo=$@

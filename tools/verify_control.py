@@ -21785,7 +21785,7 @@ def remaining_data():
     yield "math_error_alignment", 0xA9368, bytes(8), {}
 
     # Watcom startup/exit records consist of two control bytes and a code pointer.
-    # 386inite supplies XI and YI priority one, stk386 supplies its own XI record.
+    # 386inite supplies XI and YI priority one. stk386 and chipbug emit their own XI records.
     callbacks = (
         (0, 32, 0x52801),
         (0, 32, 0x52B7A),
@@ -21796,7 +21796,7 @@ def remaining_data():
         None,
         (0, 32, 0x76BB5),
         (1, 37, 0x52144),
-        (0, 3, 0x7AF5F),
+        None,
         (0, 32, 0x64AC9),
         None,
         (1, 37, 0x78E92),

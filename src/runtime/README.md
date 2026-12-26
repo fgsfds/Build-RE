@@ -184,6 +184,16 @@ original diagnostic, code and XI record are separate OMF contributions.
 NASM writes the code fixups before those for XI. The verifier checks
 the order within each segment.
 
+[The Pentium FDIV check](chipbug.c) supplies the priority-3 record at
+`0xb4e92`. The volatile operands keep the division in the startup code.
+WCC386 emits both the eight-byte tolerance and the six-byte XI record.
+The original name of the private initializer stays local.
+
+[Nonlocal jumps](stjmp386.asm) save the return address and the caller's
+post-return stack pointer separately. The handler sees the target stack
+before the switch. On return the helper checks the saved ES, FS and GS
+selectors and replaces an invalid one with zero.
+
 The stack checker and [heap primitives](memalloc.asm) adapt
 [Fate's runtime at 013e1470](https://github.com/fgsfds/Fate-RE/tree/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime).
 The Deer allocator reads the allocated block count at region offset 24
@@ -304,6 +314,27 @@ The verifier checks every expansion of each inline body. In `write` the
 four write interrupts, one seek and the stack reservation total 34 inline
 bytes. The two reads in `read` use 12 bytes. The seek and one write in
 `qwrit` use 14.
+
+## Decimal conversions
+
+[strtod](strtod.c) counts significant digits beyond the 17 it keeps.
+The decimal exponent compensates for those digits, the fractional
+places and any stripped trailing zeros. Without exponent digits, the
+end pointer falls back to the exponent marker. Use `/ol` and promote each
+masked flag byte to `int` for the original Watcom tests.
+
+[Software conversion](amodf386.asm) shares the same normalizer between
+`__ModF` and `__ZBuf2F`. The latter accumulates the digits in two
+32-bit registers and rounds the significand to binary64.
+[The single-precision helper](fdfs386.asm) rounds the low word and
+rebiases the exponent. Both are original assembly members in CLIB3R.
+
+[Formatted output](efgfmt.c) consumes eight bytes through the variadic
+argument cursor. The existing format record has the precision at byte
+eight, the flags at byte 20 and the conversion and padding characters
+immediately after them. The static `forcedecpt` helper moves the exponent
+suffix after removing unneeded zeros for `g` and `G`. WCC386 with
+`/fpc /ol /zl` reproduces the three calls and their external name table.
 
 ## Math library
 

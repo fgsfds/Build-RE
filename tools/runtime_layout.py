@@ -14,18 +14,19 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 CLIB_C = tuple("""
-_clse accss allocfp asctime atexit atoi atol bits chdir chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
-exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
+_clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
+efgfmt exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
 nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("__stos", "chint386", "cmp386", "drive386", "error386", "file386",
-                 "ini87386", "inirt386", "intxa386", "io386", "memalloc", "set386", "stk386")
+CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "cmp386", "drive386", "error386",
+                 "fdfs386", "file386", "ini87386", "inirt386", "intxa386", "io386", "memalloc",
+                 "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
-MATH_C = ("_matherr", "cnvs2d", "floor", "frexp", "leadzero", "log87e", "math2err", "nan_inf")
+MATH_C = ("_matherr", "cnvs2d", "floor", "frexp", "leadzero", "log87e", "math2err", "nan_inf", "strtod")
 MATH_ASSEMBLY = ("dosinite", "fchop", "i64ts386", "log387", "modf387")
 MATH_MEMBERS = MATH_C + MATH_ASSEMBLY
 C_MEMBERS = CLIB_C + MATH_C
@@ -94,11 +95,12 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES]
     flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
-    for name in ("atexit", "atoi", "atol", "strtol"):
+    for name in ("atexit", "atoi", "atol", "strtod", "strtol"):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
-    for name in (*MATH_C, *MATH_DATA):
+    flags["efgfmt"] += ("/fpc", "/ol", "/zl")
+    for name in (*MATH_C, *MATH_DATA, "chipbug"):
         flags[name] += ("/fpi87", "/zl")
         if name != "nan_inf":
             flags[name] += ("/of",)

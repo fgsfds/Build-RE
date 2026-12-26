@@ -50,12 +50,14 @@ file crt\_clse.obj
 file crt\accss.obj
 file crt\allocfp.obj
 file crt\amblksiz.obj
+file crt\amodf386.obj
 file crt\asctime.obj
 file crt\atexit.obj
 file crt\atoi.obj
 file crt\atol.obj
 file crt\bits.obj
 file crt\chdir.obj
+file crt\chipbug.obj
 file crt\chk8087.obj
 file crt\chktty.obj
 file crt\clock.obj
@@ -65,8 +67,10 @@ file crt\d_getvec.obj
 file crt\d_setvec.obj
 file crt\div.obj
 file crt\dosret.obj
+file crt\efgfmt.obj
 file crt\exit.obj
 file crt\fclose.obj
+file crt\fdfs386.obj
 file crt\fgetc.obj
 file crt\fgets.obj
 file crt\filelen.obj
@@ -150,6 +154,7 @@ file crt\seterrno.obj
 file crt\sprintf.obj
 file crt\sscanf.obj
 file crt\stack386.obj
+file crt\stjmp386.obj
 file crt\stk386.obj
 file crt\strcat.obj
 file crt\strchr.obj
@@ -161,6 +166,7 @@ file crt\strncpy.obj
 file crt\strnicmp.obj
 file crt\strstr.obj
 file crt\strtok.obj
+file crt\strtod.obj
 file crt\strtol.obj
 file crt\tell.obj
 file crt\time.obj

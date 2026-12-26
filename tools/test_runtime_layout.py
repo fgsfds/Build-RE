@@ -447,6 +447,38 @@ class RuntimeTests(unittest.TestCase):
         _, fields, _, _ = link_libraries.read_section(self.objects["initargv"], 1)
         self.assertEqual([at for at, _, target, _ in fields if target == "_SplitParms_"], [19, 125])
 
+    def test_fdiv_test_owns_its_startup_record_and_tolerance(self):
+        blob = self.objects["chipbug"]
+        row = next(r for r in self.rows if r["member"] == "chipbug")
+        entry = "verify_pentium_fdiv_bug_"
+        self.assertEqual(row["data"][1], {"section": 7, "offset": "0x14e92", "size": 6,
+                                          "bindings": {entry: [1, "0x7af5f"]}})
+        data, fields, _, sections = link_libraries.read_section(blob, 7)
+        self.assertEqual((sections[7]["name"], data), ("XI", bytes((0, 3, 0, 0, 0, 0))))
+        self.assertEqual(fields, [(2, False, entry, 0)])
+        self.assertEqual(sections[2]["data"], struct.pack("<d", 1e-8))
+        self.assertEqual(row["bindings"]["___chipbug"], [3, "0x14d3c"])
+
+    def test_decimal_conversion_paths_and_nonlocal_jumps(self):
+        code, fields, labels, _ = link_libraries.read_section(self.math["strtod"], 1)
+        self.assertEqual((len(code), labels), (499, [(0, "strtod_")]))
+        self.assertEqual([(at, name) for at, rel, name, _ in fields if rel],
+                         [(356, "__ZBuf2F"), (372, "__set_ERANGE_"),
+                          (423, "__set_ERANGE_"), (449, "_Scale10V_")])
+        self.assertEqual([(at, add) for at, _, name, add in fields if name == "__HugeValue"],
+                         [(389, 0), (396, 0), (404, 4)])
+        code, fields, labels, _ = link_libraries.read_section(self.objects["efgfmt"], 1)
+        self.assertEqual((len(code), labels), (360, [(0, "_EFG_Format_")]))
+        self.assertEqual([name for _, rel, name, _ in fields if rel],
+                         ["__HasLeadingZero_", "_FtoS_", "forcedecpt_"])
+        for name, size, entries in (
+                ("amodf386", 300, [(0, "__ModF"), (144, "__ZBuf2F")]),
+                ("fdfs386", 76, [(0, "__FDFS")]),
+                ("stjmp386", 146, [(0, "_setjmp_"), (53, "longjmp_")])):
+            code, fields, labels, _ = link_libraries.read_section(self.objects[name], 1)
+            self.assertEqual((len(code), labels), (size, entries))
+            self.assertEqual(fields, [(64, False, "___longjmp_handler", 0)] if name == "stjmp386" else [])
+
     def test_stack_selector_priority_and_segment_relocations(self):
         blob = self.objects["stk386"]
         row = next(r for r in self.rows if r["member"] == "stk386")

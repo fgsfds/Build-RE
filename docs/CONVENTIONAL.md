@@ -55,7 +55,14 @@ The argument and environment setup members use `/ola`. The [stack
 checker](../src/runtime/stk386.asm) contributes a priority-32 initializer
 to XI and the selector and error message to `_DATA`. WLINK resolves the
 [dispatcher](../src/runtime/inirt386.asm) against the XI and YI boundaries
-for this link. Only the code ranges count toward the progress bars.
+for this link. The [division check](../src/runtime/chipbug.c) supplies
+the priority-3 XI record. Only the code ranges count toward the progress bars.
+
+The [floating-point output wrapper](../src/runtime/efgfmt.c) uses
+`/fpc /ol /zl` to pass the packed double on to `_FtoS` without
+pulling in another x87 support symbol. The input path runs through
+[strtod](../src/runtime/strtod.c) and its
+[software conversion helper](../src/runtime/amodf386.asm).
 
 The [math members](../src/runtime/README.md#math-library) use the same
 small model with `/fpi87 /zl`. The link checks the complete 454-byte
