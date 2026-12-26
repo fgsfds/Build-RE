@@ -22,15 +22,18 @@ struct sprite_record {
     char shade;
     unsigned char pal, clipdist, filler, xrepeat, yrepeat;
     char xoffset, yoffset;
-    short sectnum;
-    char tail[18];
+    short sectnum, statnum, ang, owner, xvel, yvel, zvel, lotag, hitag, extra;
 };
 
 struct sector_record {
     short wallptr, wallnum;
     long ceilingz, floorz;
-    short ceilingstat, floorstat;
-    char middle[18];
+    short ceilingstat, floorstat, ceilingpicnum, ceilingheinum;
+    char ceilingshade;
+    unsigned char ceilingpal, ceilingxpanning, ceilingypanning;
+    short floorpicnum, floorheinum;
+    char floorshade;
+    unsigned char floorpal, floorxpanning, floorypanning, visibility, filler;
     short lotag, hitag, extra;
 };
 

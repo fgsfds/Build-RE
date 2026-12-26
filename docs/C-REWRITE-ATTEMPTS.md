@@ -261,16 +261,22 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   the bob offsets and converting to 16.16. Keep a local frame index for
   the rifle and read its tile before the two offsets. The rifle and
   shotgun state setters return the requested state on equality and read
-  the current state directly. See `src/weapons.h` for the shared layouts.
-  A narrower shotgun angle
-  scope increases guards 687 -> 727 and lowers compiler attribution by 40 bytes;
-  reject `work/hunt-shotgun-spread-probe/`. Snow head is status 801
-  (DWORD operand +2), not 800; volatile creation stores preserve order.
+  the current state directly. The pistol returns the current state on
+  equality and switches on a saved copy after checking the clock. See
+  `src/weapons.h` and `src/hunt.h` for the shared layouts and calls.
+  A narrower shotgun angle scope increases guards 687 -> 727 and lowers
+  compiler attribution by 40 bytes. Reject `work/hunt-shotgun-spread-probe/`.
+  Snow head is status 801 (DWORD operand +2). Both track aging loops use
+  a nonnegative entry test followed by a do/while loop. Both slope checks
+  take a short index and expand Build klabs once. Track creation and deer
+  droppings use ordinary sprite pointers with the tile branch before the
+  remaining stores. For deer droppings declare the drop index before the
+  four range outputs and the angle after them to match the stack frame.
   `work/hunt-actions-probe/`, `work/hunt-weapons-probe/`, `work/hunt-tracks-probe/`.
 - **World/projectiles/map**: keep unwrapped wind tests, unsigned timers and
   constant boar tile with redundant level test. Wide/pointer formals change
-  original targets. Stepwise score arithmetic helps; volatile arrows/score
-  regress. Arrow notice target is `0x5a250`, not `0x59304`. Direct map wall
+  original targets. Direct updates to the clock counters and range score
+  globals match. Volatile arrow accesses regress. Arrow notice target is `0x5a250`, not `0x59304`. Direct map wall
   coordinates reduce guards 902 -> 623; pointer loops change targets. `/os`
   and `/ox` shift the `sintable` LE target by two bytes and fail qualification;
   wall/sprite/player-point local scopes reduce guards 623 -> 596 with all 30 LE

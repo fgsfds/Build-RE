@@ -18234,7 +18234,18 @@ WEAPON_UNITS = (
 )
 
 
+HUNT_UNITS = (
+    "acquire_hunt_timer0", "acquire_hunt_timer1", "acquire_hunt_timer2",
+    "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
+    "get_hunt_wind_angle", "initialize_hunt_tracks", "is_upwind_of_player",
+    "leave_boar_droppings", "leave_boar_track", "leave_deer_droppings", "leave_deer_track",
+    "leave_hunt_droppings", "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track",
+    "oldest_deer_track", "update_hunt_clock", "update_hunt_weather",
+)
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H")) for name in HUNT_UNITS},
     **{name: (("weapons.h", "WEAPONS.H"),) for name in WEAPON_UNITS},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
@@ -20773,13 +20784,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("81ca018000006689500c8d65f45a595b5dc3"),
          bytes.fromhex("42668b700cc1e20981ce01800000668950246689700c8d65f05e5a595b5dc3"), {}, {}, {}),
     ),
-    # add_range_score: complete-instruction allocation, scheduling and stack layout.
-    'add_range_score': (
-        (bytes.fromhex("89c2a10000000001d03d9f860100"),
-         bytes.fromhex("8b150000000001c281fa9f860100"), {3: 2}, {}, {}),
-        (bytes.fromhex("31c0ba80000000a300000000891500000000"),
-         bytes.fromhex("31d2c7050000000080000000891500000000"), {8: 14, 14: 4}, {}, {}),
-    ),
 
     # is_upwind_of_player: complete-instruction allocation, scheduling and stack layout.
     'is_upwind_of_player': (
@@ -20789,38 +20793,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0fbfc9e80000000089c869c923060000"), {1: 4}, {}, {}),
         (bytes.fromhex("80e4078b15feffffff98c1fa1029c289d09931d029d03d00010000"),
          bytes.fromhex("8b15feffffff80e407c1fa109829c289d085c07902f7d83d00010000"), {5: 2}, {}, {}),
-    ),
-    # leave_hunt_tracks: complete-instruction allocation, scheduling and stack layout.
-    'leave_hunt_tracks': (
-        (bytes.fromhex("0fbfc889c88d348d0000000029ce"),
-         bytes.fromhex("0fbfd889d88d349d0000000029de"), {}, {}, {}),
-        (bytes.fromhex("29ceb800000000c1e602"),
-         bytes.fromhex("29deb800000000c1e602"), {3: 3}, {}, {}),
-        (bytes.fromhex("0fbfd8ba0000000089d8e8000000008d049d0000000001c3"),
-         bytes.fromhex("0fbfc8ba0000000089c8e8000000008d048d0000000001c1"), {4: 4, 11: 11}, {}, {}),
-        (bytes.fromhex("c1e303ba0000000001d8e8000000008b83100000008b9318000000c1f810"),
-         bytes.fromhex("c1e103ba0000000001c8e8000000008b91100000008b8118000000"), {4: 4, 11: 11, 17: 17, 23: 23}, {}, {}),
-        (bytes.fromhex("29d09931d029d03d400200007f3b668b860e000000"),
-         bytes.fromhex("c1f81029c289d085c07902f7d83d400200007f39668b860e000000"), {17: 23}, {}, {}),
-        (bytes.fromhex("722e761a663d031675266683bb2400000000751c0fbfc1e800000000eb126683bb240000000075080fbfc1e8000000008d65f0"),
-         bytes.fromhex("722c7619663d031675246683b92400000000751a89d8e800000000eb116683b92400000000750789d8e8000000008d65f0"), {13: 13, 24: 23, 33: 32, 44: 42}, {}, {}),
-    ),
-    # leave_deer_droppings: complete-instruction allocation, scheduling and stack layout.
-    'leave_deer_droppings': (
-        (bytes.fromhex("668945e431d28b3d00000000"),
-         bytes.fromhex("668945e831d28b3d00000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("0f8d470100008b75e2c1fe108d04b500000000"),
-         bytes.fromhex("0f8d490100008b75e6c1fe108d04b500000000"), {}, {}, {}),
-        (bytes.fromhex("668945e86685c07c06"),
-         bytes.fromhex("668945e46685c07c06"), {}, {}, {}),
-        (bytes.fromhex("e9000100000fbff0"),
-         bytes.fromhex("e9020100000fbff0"), {}, {}, {}),
-        (bytes.fromhex("8b45e68b4dd48b5f04"),
-         bytes.fromhex("8b45e28b4dd48b5f04"), {}, {}, {}),
-        (bytes.fromhex("8b45e46689461e833d00000000030f95c0"),
-         bytes.fromhex("8b45e88b0d000000006689461e83f9030f95c0"), {9: 5}, {}, {}),
-        (bytes.fromhex("66c7462a000030e405d50300006689460e"),
-         bytes.fromhex("30e466c7462a000005d50300006689460e"), {}, {}, {}),
     ),
     # leave_boar_droppings: complete-instruction allocation, scheduling and stack layout.
     'leave_boar_droppings': (
@@ -20840,28 +20812,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b45e88b1d000000006689461e83fb0366c7460ed703"), {9: 5}, {}, {}),
         (bytes.fromhex("c646122066c7462a000084c066c7460ed703ff0500000000"),
          bytes.fromhex("8b0d00000000c64612204166c7462a0000890d00000000"), {20: 19}, {}, {2: 20}),
-    ),
-    # leave_hunt_droppings: complete-instruction allocation, scheduling and stack layout.
-    'leave_hunt_droppings': (
-        (bytes.fromhex("0fbfc889c88d348d0000000029ce"),
-         bytes.fromhex("0fbfd889d88d349d0000000029de"), {}, {}, {}),
-        (bytes.fromhex("29ceb800000000c1e602"),
-         bytes.fromhex("29deb800000000c1e602"), {3: 3}, {}, {}),
-        (bytes.fromhex("0fbfd8ba0000000089d8e8000000008d049d0000000001c3"),
-         bytes.fromhex("0fbfc8ba0000000089c8e8000000008d048d0000000001c1"), {4: 4, 11: 11}, {}, {}),
-        (bytes.fromhex("c1e303ba0000000001d8e8000000008b83100000008b9318000000c1f810"),
-         bytes.fromhex("c1e103ba0000000001c8e8000000008b91100000008b8118000000"), {4: 4, 11: 11, 17: 17, 23: 23}, {}, {}),
-        (bytes.fromhex("29d09931d029d03d400200007f3b668b860e000000"),
-         bytes.fromhex("c1f81029c289d085c07902f7d83d400200007f39668b860e000000"), {17: 23}, {}, {}),
-        (bytes.fromhex("722e761a663d031675266683bb2400000000751c0fbfc1e800000000eb126683bb240000000075080fbfc1e8000000008d65f0"),
-         bytes.fromhex("722c7619663d031675246683b92400000000751a89d8e800000000eb116683b92400000000750789d8e8000000008d65f0"), {13: 13, 24: 23, 33: 32, 44: 42}, {}, {}),
-    ),
-    # update_hunt_clock: complete-instruction allocation, scheduling and stack layout.
-    'update_hunt_clock': (
-        (bytes.fromhex("8b1d00000000a10000000043"),
-         bytes.fromhex("8b1d000000008b0d0000000041"), {2: 8, 7: 2}, {}, {}),
-        (bytes.fromhex("891d0000000083fa0475638b0d0000000085c976098d71ff8935000000008b3d0000000085ff76098d57ff8915000000008b1d0000000085db76098d4bff890d000000008b350000000085f676098d7eff893d000000004031d283f80a750f8b1d000000004331c0891d00000000a300000000"),
-         bytes.fromhex("890d0000000083fa0475618b350000000085f676098d7eff893d00000000a10000000085c076098d50ff8915000000008b0d0000000085c976098d71ff8935000000008b3d0000000085ff76088d47ffa3000000004331d283fb0a750f8b0d000000004131db890d00000000891d00000000"), {2: 2, 13: 13, 26: 26, 32: 31, 45: 44, 51: 50, 64: 63, 70: 69, 83: 81, 97: 95, 106: 104, 111: 110}, {}, {}),
     ),
     # random_target_speed: complete-instruction allocation, scheduling and stack layout.
     'random_target_speed': (
@@ -20890,39 +20840,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b45d48945e085c00f8dc8feffff8d65ec"),
          bytes.fromhex("8b45e08945d485c00f8dccfeffff8d65ec"), {}, {}, {}),
     ),
-    # age_deer_tracks: complete-instruction allocation, scheduling and stack layout.
-    'age_deer_tracks': (
-        (bytes.fromhex("668b15440600006685d2"),
-         bytes.fromhex("66a1440600006685c0"), {3: 2}, {}, {}),
-        (bytes.fromhex("0fbfc2668b1445000000006bc02c66ff802a0000006685d2"),
-         bytes.fromhex("0fbfd0668b0455000000006bd22c66ff822a0000006685c0"), {7: 7, 17: 17}, {}, {}),
-    ),
-    # leave_deer_track: complete-instruction allocation, scheduling and stack layout.
-    'leave_deer_track': (
-        (bytes.fromhex("e92201000066a144060000"),
-         bytes.fromhex("e92401000066a144060000"), {7: 7}, {}, {}),
-        (bytes.fromhex("6689461e833d00000000030f95c0"),
-         bytes.fromhex("8b3d000000006689461e83ff030f95c0"), {6: 2}, {}, {}),
-        (bytes.fromhex("c646122030e405a81b00006689460e"),
-         bytes.fromhex("30e4c646122005a81b00006689460e"), {}, {}, {}),
-    ),
-    # age_boar_tracks: complete-instruction allocation, scheduling and stack layout.
-    'age_boar_tracks': (
-        (bytes.fromhex("668b15480600006685d2"),
-         bytes.fromhex("66a1480600006685c0"), {3: 2}, {}, {}),
-        (bytes.fromhex("0fbfc2668b1445000000006bc02c66ff802a0000006685d2"),
-         bytes.fromhex("0fbfd0668b0455000000006bd22c66ff822a0000006685c0"), {7: 7, 17: 17}, {}, {}),
-    ),
-    # leave_boar_track: complete-instruction allocation, scheduling and stack layout.
-    'leave_boar_track': (
-        (bytes.fromhex("e92201000066a148060000"),
-         bytes.fromhex("e92401000066a148060000"), {7: 7}, {}, {}),
-        (bytes.fromhex("6689461e833d00000000030f95c0"),
-         bytes.fromhex("8b3d000000006689461e83ff030f95c0"), {6: 2}, {}, {}),
-        (bytes.fromhex("c646122030e405ac1b00006689460e"),
-         bytes.fromhex("30e4c646122005ac1b00006689460e"), {}, {}, {}),
-    ),
-
     # fire_hunt_shotgun: guarded complete instructions and original layout.
     'fire_hunt_shotgun': (
         (bytes.fromhex("b00300006a03000021030000da0200009302000048020000fd010000b201000067010000"),
@@ -20985,19 +20902,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b45e2c1f810e800000000837dcc000f8f7cfbffff8d65ec5f5e5a"), {10: 7}, {}, {}),
         (bytes.fromhex("837dc8000f8f4dfbffff8d65ec"),
          bytes.fromhex("837dcc000f8f5efbffff8d65ec"), {}, {}, {}),
-    ),
-    # set_pistol_state: guarded complete instructions and original layout.
-    'set_pistol_state': (
-        (bytes.fromhex("89c3a10000000089da85db"),
-         bytes.fromhex("8b0d0000000089c385c0"), {3: 2}, {}, {}),
-        (bytes.fromhex("83fb0f7c0731d2e9b600000039c30f84ae0000008d1485000000008d0c10c1e1028b1500000000"),
-         bytes.fromhex("83f80f7c0731c0e9b500000039c80f84ad0000008d048d000000008d1401c1e202a100000000"), {35: 34}, {}, {}),
-        (bytes.fromhex("8bb90000000029f239fa"),
-         bytes.fromhex("8bba0000000029f039f8"), {2: 2}, {}, {}),
-        (bytes.fromhex("83f80a7209760e83f80e743eeb6783f8027443eb60a1feffffff"),
-         bytes.fromhex("89c883f90a7209760e83f90e743eeb6783f9027443eb60a1feffffff"), {22: 24}, {}, {}),
-        (bytes.fromhex("89d88b150000000089150000000089c2a30000000089d0"),
-         bytes.fromhex("89d9a100000000a30000000089c8890d00000000"), {4: 3, 10: 8, 17: 16}, {}, {}),
     ),
     # fire_hunt_pistol: guarded complete instructions and original layout.
     'fire_hunt_pistol': (

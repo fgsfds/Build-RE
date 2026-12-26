@@ -2,15 +2,15 @@
 
 int set_pistol_state(int next)
 {
-    int mode = pistol_state, result = next;
+
     if (next < 0 || next >= 15) {
-        result = 0;
-        goto done;
+        return 0;
     }
-    if (next == mode)
-        goto done;
-    if (totalclock - pistol_clock > pistol_frames[mode].duration) {
-        switch (mode) {
+    if (next == pistol_state)
+        return pistol_state;
+    if (totalclock - pistol_clock > pistol_frames[pistol_state].duration) {
+        int old_state = pistol_state;
+        switch (old_state) {
             case 10:
                 check_player(myconnectindex, pistol_state_player);
                 player_sound(1, players[myconnectindex].i);
@@ -25,11 +25,8 @@ int set_pistol_state(int next)
                     --pistol_loaded;
                 break;
         }
-        mode = next;
+        pistol_state = next;
         pistol_clock = totalclock;
     }
-    result = mode;
-done:
-    pistol_state = mode;
-    return result;
+    return pistol_state;
 }

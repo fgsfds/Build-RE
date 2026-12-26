@@ -493,6 +493,19 @@ def attribution_source(name):
     return result
 
 
+def hunt_slope_inline_bytes(text, payload):
+    """Two marker compilations isolated the same Build klabs in both callers."""
+    expected = bytes.fromhex("85c07902f7d8")
+    bodies = re.findall(r'"([^"]*)"', " ".join(re.findall(r"#pragma\s+aux\s+[^;]*;", text)))
+    if (bodies != ["test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
+            or re.search(r"\b(?:__asm|_asm)\b", text)
+            or len(re.findall(r"\bklabs\s*\(", text)) != 2
+            or len(payload) != 208 or payload.count(expected) != 1
+            or not payload.startswith(expected, 129)):
+        raise ValueError("Hunting slope helper changed")
+    return len(expected)
+
+
 def engine_helper_bytes(name, text, payload, patches):
     """Verify the original engine primitives before counting their assembly."""
     if patches or re.search(r"\b(?:__asm|_asm)\b", text):
@@ -911,6 +924,12 @@ def report(executable):
                     or blob[start:start + size].count(sequence) != count):
                 raise ValueError(f"Sector helper inline attribution no longer matches {name}")
             inline_bytes = len(sequence) * count
+            instruction_body = False
+        if name in ("leave_hunt_tracks", "leave_hunt_droppings"):
+            if replacement_bytes:
+                raise ValueError("Unexpected correction to hunting slope code")
+            start = image.file_offset(address)
+            inline_bytes = hunt_slope_inline_bytes(text, blob[start:start + size])
             instruction_body = False
         if name == "render_hunt_mirrors" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
