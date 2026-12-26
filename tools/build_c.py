@@ -4686,6 +4686,7 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/sprite_lists.asm": engine_entry("sprite_lists"),
     "src/game/animation_register.asm": engine_entry("animation_register"),
     "src/game/animation_advance.asm": engine_entry("animation_advance"),
     "src/game/init_packet_checksum.asm": engine_entry("init_packet_checksum"),
@@ -4894,7 +4895,8 @@ def validate_inline_assembly(entry,source,headers=()):
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # E9 relocations and target epilogues are qualified separately.
-    exits = {"src/c/init_packet_checksum.c": "lot7p_return_five",
+    exits = {"src/c/sprite_lists.c": "lot7p_return_five",
+             "src/c/init_packet_checksum.c": "lot7p_return_five",
              "src/c/animation_advance.c": "lot7p_return_six"}
     for line in re.findall(r'^'+directive+r'pragma\b[^\n]*',contents,re.M):
         line=line.strip()

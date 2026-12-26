@@ -1349,6 +1349,13 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_sprites": ("SPRITES", 0, "load_map"),
+    "_lot7p_sector_heads": ("MAP_VERSION", 0x8a, "wall_visibility"),
+    "_lot7p_status_heads": ("MAP_VERSION", 0x88c, "save_map_file"),
+    "_lot7p_next_sector": ("SPRITES", -0x14300, "wall_visibility"),
+    "_lot7p_prev_sector": ("SPRITES", -0x12300, "sprite_lists"),
+    "_lot7p_next_status": ("SPRITES", -0xab00, "save_map_file"),
+    "_lot7p_prev_status": ("SPRITES", -0x8b00, "sprite_lists"),
     "_lot7p_animation_count": ("MAP_VERSION", 0x20, "animation_advance"),
     "_lot7p_animation_pointers": ("SPRITES", -0xc300, "animation_advance"),
     "_lot7p_animation_goals": ("SPRITES", -0xb300, "animation_advance"),
@@ -1385,10 +1392,70 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9}
+ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59}
+
+
+def sprite_operands():
+    # The two list families have identical loops. Group sites by symbol
+    # inside reset, insertion, removal and change. Offsets in fields of the
+    # array records stay in LEDATA and are checked separately.
+    result = []
+    for index, name in enumerate(("sector", "status")):
+        for stride, heads, prev, after, sprites in (
+            (0x67, [0x10, 0x21], [0x35, 0x61], [0x40, 0x68], [0x4d]),
+            (0x9f, [0xfc, 0x112, 0x123, 0x14c, 0x16f], [0x131, 0x13e, 0x164],
+             [0x11d, 0x154], [0x181]),
+            (0xe0, [0x272, 0x283, 0x2d0, 0x2f6, 0x305], [0x28f, 0x2c1, 0x2c9, 0x2e0, 0x2ed],
+             [0x27c, 0x29e, 0x2a6, 0x2b2, 0x2fe], [0x255, 0x312]),
+            (0x50, [], [], [], [0x427]),
+        ):
+            for group, field in ((heads, name + "_heads"), (prev, "prev_" + name),
+                                 (after, "next_" + name), (sprites, "sprites")):
+                for offset in group:
+                    binding, = engine_operands((offset + stride * index, field))
+                    result.append(Mixed32Binding("abs32", **vars(binding)))
+    result.append(Mixed32Binding("rel32", 0xd4, "lot7p_return_five_", "RETURN_SAVED",
+                                 "src/game/install_serial_vectors.asm"))
+    for proc, sites in (("insert_sector", (0xe7, 0x446)), ("insert_status", (0xdf, 0x496)),
+                        ("remove_sector", (0x239, 0x43a)), ("remove_status", (0x232, 0x48a))):
+        for site in sites:
+            result.append(Mixed32Binding("rel32", site, f"lot7p_{proc}_", "LOCAL_PUBLIC",
+                                         "src/game/sprite_lists.asm"))
+    return tuple(sorted(result, key=lambda item: item.offset))
 
 
 ENGINE_MODULES = {
+    "sprite_lists": (
+        bytes.fromhex("535152565731c0bbffffffff66891c4500000000403d000400007cf031c966890d0008000031c0be0004"
+                      "000089c34b89c266891c450000000089c34366891c4500000000c1e20201c2668934d51c000000403d00"
+                      "1000007cd3bfffffffff66893d0000000066893dfe1f000031c0bbffffffff66891c4500000000403d00"
+                      "0400007cf031c966890d0008000031c0be0004000089c34b89c266891c450000000089c34366891c4500"
+                      "000000c1e20201c2668934d51e000000403d001000007cd3bfffffffff66893d0000000066893dfe1f00"
+                      "00e9000000005389c30fbfc2e8000000000fbfc3e8000000005bc35351525689c3663d00047d0c0fbf05"
+                      "0008000083f8ff750ab8ffffffff5e5a595bc3668b0d000800000fbfc1668b04450000000066a3000800"
+                      "006685c07c0b9866c7044500000000ffff0fbfd166c7045500000000ffff0fbfc301c0668bb000000000"
+                      "66893455000000006685f67c0b0fbfc666890c45000000000fbfc366890c45000000000fbfd189d0c1e0"
+                      "0201d066891cc51c00000089d05e5a595bc35351525689c3663d00047d0c0fbf050008000083f8ff750a"
+                      "b8ffffffff5e5a595bc3668b0d000800000fbfc1668b04450000000066a3000800006685c07c0b9866c7"
+                      "044500000000ffff0fbfd166c7045500000000ffff0fbfc301c0668bb000000000668934550000000066"
+                      "85f67c0b0fbfc666890c45000000000fbfc366890c45000000000fbfd189d0c1e00201d066891cc51e00"
+                      "000089d05e5a595bc3520fbfd089d0e80000000089d0e8000000005ac35351525789c20fbfc889c8c1e0"
+                      "0201c8c1e003668b981c0000006681fb0004750ab8ffffffff5f5a595bc30fbfc301c0663b9000000000"
+                      "750f668b1c4d00000000668998000000000fbfc201c0668bb8000000006685ff7c120fbfdf668b800000"
+                      "00006689045d000000000fbfc201c0668b98000000006685db7c120fbfdb668b80000000006689045d00"
+                      "000000668b0d000800006685c97c0b0fbfc166891445000000000fbfda89d866c7045d00000000ffff66"
+                      "8b0d0008000066890c5d0000000066891500080000c1e00201d866c704c51c000000000431c05f5a595b"
+                      "c35351525789c20fbfc889c8c1e00201c8c1e003668b981e0000006681fb0004750ab8ffffffff5f5a59"
+                      "5bc30fbfc301c0663b9000000000750f668b1c4d00000000668998000000000fbfc201c0668bb8000000"
+                      "006685ff7c120fbfdf668b80000000006689045d000000000fbfc201c0668b98000000006685db7c120f"
+                      "bfdb668b80000000006689045d00000000668b0d000800006685c97c0b0fbfc166891445000000000fbf"
+                      "da89d866c7045d00000000ffff668b0d0008000066890c5d0000000066891500080000c1e00201d866c7"
+                      "04c51e000000000431c05f5a595bc3535189d36685d27c076681fa00047e08b8ffffffff595bc30fbfd0"
+                      "89d0c1e00201d0c1e003668b881c0000006639cb74df6681f9000474d889d0e80000000085c07ccd0fbf"
+                      "c3e80000000031c0595bc3535189d36685d27c076681fa00047e08b8ffffffff595bc30fbfd089d0c1e0"
+                      "0201d0c1e003668b881e0000006639cb74df6681f9000474d889d0e80000000085c07ccd0fbfc3e80000"
+                      "000031c0595bc3"),
+        sprite_operands()),
     "animation_register": (
         bytes.fromhex("53515289c3b9ffffffff31c08b1500000000eb0e3b1c8500000000750489c1eb054039d07cee89c85a59"
                       "5bc351565789c189d789de8b150000000081faff0100007c09b8ffffffff5f5e59c389d331c0eb0e3b0c"
@@ -1440,6 +1507,12 @@ ENGINE_MODULES = {
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
 ENGINE_EXPORTS["animation_register"] = {"lot7p_find_animation_": 0, "lot7p_set_animation_": 44}
+ENGINE_EXPORTS["sprite_lists"] = {
+    "lot7p_reset_sprites_": 0, "lot7p_link_sprite_": 0xd8, "lot7p_insert_sector_": 0xed,
+    "lot7p_insert_status_": 0x18c, "lot7p_unlink_sprite_": 0x22b,
+    "lot7p_remove_sector_": 0x23f, "lot7p_remove_status_": 0x31f,
+    "lot7p_change_sector_": 0x3ff, "lot7p_change_status_": 0x44f,
+}
 ENGINE_PUBLICS = {next(iter(exports)): stem for stem, exports in ENGINE_EXPORTS.items()}
 ENGINE_OPERANDS = {bindings for _, bindings in ENGINE_MODULES.values()}
 
@@ -1473,9 +1546,12 @@ def bind_engine(fragment, defines):
     for binding in fragment.bindings:
         site = binding.offset
         if getattr(binding, "kind", "abs32") == "rel32":
-            if site + 4 != len(fragment.data) or fragment.data[site-1:] != b"\xe9" + bytes(4):
-                raise ValueError("Expected a final shared return jump")
-            displacement = ENGINE_EXITS[stem] - (site + 4)
+            local = binding.define == "LOCAL_PUBLIC"
+            opcode = b"\xe8" if local else b"\xe9"
+            if fragment.data[site-1:site+4] != opcode + bytes(4):
+                raise ValueError("Expected a direct call or shared exit jump")
+            target = ENGINE_EXPORTS[stem][binding.symbol] if local else ENGINE_EXITS[stem]
+            displacement = target - (site + 4)
             relocated[site:site+4] = displacement.to_bytes(4, "little", signed=True)
         else:
             target = bound_array_target(binding, fragment.data, defines)
@@ -1500,8 +1576,10 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {"point_in_sector": "maptypes.h", "neighbor_height": "maptypes.h",
-                  "animation_register": "animlist.h", "animation_advance": "animlist.h"}
-ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,)}
+                  "animation_register": "animlist.h", "animation_advance": "animlist.h",
+                  "sprite_lists": "sprlist.h"}
+ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
+                      "sprite_lists": (174, 347, 519, 694, 871, 1044)}
 
 
 def engine_sources(stem):
@@ -1515,9 +1593,17 @@ def engine_record_shape(symbol):
     stem = ENGINE_PUBLICS[symbol]
     code, bindings = ENGINE_MODULES[stem]
     # Default 486 scheduling emits byte-aligned CODE.
-    return framed_external_records(symbol, code, bindings, None, engine_sources(stem),
-                                   ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29,
-                                   exports=tuple(ENGINE_EXPORTS[stem].items())[1:])
+    exports = tuple(ENGINE_EXPORTS[stem].items())
+    records = framed_external_records(symbol, code, bindings, None, engine_sources(stem),
+                                      ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29, exports=exports[1:])
+    if stem == "sprite_lists":
+        # 9.5b emits its first eight PUBDEFs before the last LEDATA / FIXUPP.
+        pos = next(i for i, (tag, _) in enumerate(records) if tag == 0x91)
+        last, offset = exports[-1]
+        public = named_record(last) + offset.to_bytes(4, "little") + b"\0"
+        records.insert(pos-2, (0x91, records[pos][1][:-len(public)]))
+        records[pos+1] = (0x91, b"\2\1" + public)
+    return records
 
 
 def extract_engine_module(blob, symbol, declarations):

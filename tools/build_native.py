@@ -43,14 +43,15 @@ UNITS = {
         "tileoff": "tile_animation_offset", "crc": "packet_checksum",
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
-        "crcinit": "init_packet_checksum", "engstate": "engine_state",
+        "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
+        "engstate": "engine_state",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
-HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h")
+HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
 ASSEMBLY = {
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
     "rtcmp": ("compare_strings_words",),

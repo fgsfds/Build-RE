@@ -1539,17 +1539,8 @@ def verify_sprite_movement(blob, data_at, pages, nasm, work, version, name):
     return len(code)
 
 
-def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
-    layout = MAP_LOAD_LAYOUT[version, name]
-    start = layout[0] + layout[3]
-    map_version, sprites = layout[6], layout[-1]
-    code = assemble(nasm, work, "game/sprite_lists",
-                    f"-DMAP_VERSION={map_version}", f"-DSPRITES={sprites}")
-    label = f"{version}/{name} sprite lists"
-    if len(code) != 0x49F:
-        raise ValueError(f"{label}: wrong routine length")
-    compare(blob, data_at + start, code, label)
-
+def sprite_list_targets(map_version, sprites):
+    """Independent layout of all list initialization, link, unlink and change writes."""
     targets = {}
     for index, (head_delta, list_delta, field) in enumerate((
         (0, 0, 28), (0x802, 0x9800, 30),
@@ -1582,6 +1573,21 @@ def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
                         for offset, value in reset.items()})
         targets.update({offset + index * 0x9F: (2, value, 4)
                         for offset, value in insert.items()})
+    return targets
+
+
+def verify_sprite_lists(blob, data_at, pages, nasm, work, version, name):
+    layout = MAP_LOAD_LAYOUT[version, name]
+    start = layout[0] + layout[3]
+    map_version, sprites = layout[6], layout[-1]
+    code = assemble(nasm, work, "game/sprite_lists",
+                    f"-DMAP_VERSION={map_version}", f"-DSPRITES={sprites}")
+    label = f"{version}/{name} sprite lists"
+    if len(code) != 0x49F:
+        raise ValueError(f"{label}: wrong routine length")
+    compare(blob, data_at + start, code, label)
+
+    targets = sprite_list_targets(map_version, sprites)
     compare_fixups(pages, start, len(code), targets, label)
     return len(code)
 

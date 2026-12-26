@@ -67,3 +67,13 @@ comparison, the later Build implementations in
 [Fate](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/engine/neighbor_height.c)
 and [Deer](https://github.com/fgsfds/Deer-RE/blob/e47e477/src/nextsectorneighborz.c)
 walk a wall pointer and use a different record layout.
+
+`src/c/sprite_lists.c` adapts Ken Silverman's Build list management using
+[Fate's reset](https://github.com/fgsfds/Fate-RE/blob/412bd521c85e1e57367fd61d6f3aaefb374c1004/src/engine/initspritelists.c),
+[insertion](https://github.com/fgsfds/Fate-RE/blob/412bd521c85e1e57367fd61d6f3aaefb374c1004/src/engine/spriteinsert.c),
+[removal](https://github.com/fgsfds/Fate-RE/blob/412bd521c85e1e57367fd61d6f3aaefb374c1004/src/engine/spritelists.c)
+and [change routines](https://github.com/fgsfds/Fate-RE/blob/412bd521c85e1e57367fd61d6f3aaefb374c1004/src/engine/spritechange.c).
+[Deer's unlink routine](https://github.com/fgsfds/Deer-RE/blob/e6ace45a595e4212fcb65061ca8557833d06dceb/src/deletespritesect.c)
+also confirms the order of the free-list updates. Lot7P uses 40-byte
+records, a shared exit for the reset and a negative result when the
+requested list is unchanged. The source carries the required notices.

@@ -48,12 +48,13 @@ class EngineModules(unittest.TestCase):
             entry = build_c.engine_entry(stem)
             raw = module(omf.engine_record_shape(entry["symbol"]))
             actual = build_c.extract_compiled(raw, entry)
-            self.assertEqual(actual.data[offset-1:], b"\xe9" + bytes(4))
-            self.assertEqual(actual.bindings[-1].symbol, symbol)
-            self.assertEqual(actual.bindings[-1].target_source, f"src/game/{owner}.asm")
+            self.assertEqual(actual.data[offset-1:offset+4], b"\xe9" + bytes(4))
+            index, = [i for i, item in enumerate(actual.bindings) if item.offset == offset]
+            self.assertEqual(actual.bindings[index].symbol, symbol)
+            self.assertEqual(actual.bindings[index].target_source, f"src/game/{owner}.asm")
             for field, value in (("symbol", "wrong_"), ("offset", offset-1), ("kind", "abs32")):
                 wrong = deepcopy(entry)
-                wrong["mixed32"][-1][field] = value
+                wrong["mixed32"][index][field] = value
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, wrong)
             source = (build_c.ROOT / entry["source"]).read_bytes()
@@ -61,6 +62,31 @@ class EngineModules(unittest.TestCase):
             for extra in (b"other aborts", b'= "jmp return_five" aborts'):
                 with self.assertRaises(ValueError):
                     build_c.validate_inline_assembly(entry, source.replace(b"aborts", extra))
+
+    def test_sprite_calls_and_two_public_records(self):
+        entry = build_c.engine_entry("sprite_lists")
+        shape = omf.engine_record_shape(entry["symbol"])
+        pub = [d for t, d in shape if t == 0x91]
+        self.assertEqual([d.count(b"lot7p_") for d in pub], [8, 1])
+        self.assertTrue(pub[-1].endswith(b"lot7p_change_status_\x4f\x04\0\0\0"))
+        raw = module(shape)
+        fragment = build_c.extract_compiled(raw, entry)
+        self.assertEqual(len(fragment.bindings), 81)
+        self.assertEqual(len(qc.sprite_fields()), 72)
+        code = fragment.bind({"MAP_VERSION": 0x90000, "SPRITES": 0x40000})
+        for site, (name, offset) in qc.SPRITE_INTERNAL.items():
+            pos, = [i for i, b in enumerate(fragment.bindings) if b.offset == site]
+            self.assertEqual(fragment.bindings[pos].symbol, f"lot7p_{name}_")
+            self.assertEqual(code[site-1], 0xe8)
+            self.assertEqual(int.from_bytes(code[site:site+4], "little", signed=True)+site+4, offset)
+            wrong = deepcopy(entry)
+            wrong["mixed32"][pos]["symbol"] = "lot7p_unlink_sprite_"
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(raw, wrong)
+        for drop in (0, 1):
+            changed = [row for row in shape if row != (0x91, pub[drop])]
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(changed), entry)
 
     def test_registration_requires_both_publics(self):
         entry = build_c.engine_entry("animation_register")

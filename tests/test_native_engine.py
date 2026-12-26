@@ -17,8 +17,8 @@ class NativeEngine(unittest.TestCase):
         records = native.state_records()
         expected = native.state_symbols()
         self.assertEqual(set(expected), set(omf.ENGINE_ARRAYS))
-        self.assertEqual(expected["_lot7p_sectors"], 0x25c00)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x2dc08)
+        self.assertEqual(expected["_lot7p_sectors"], 0x55c00)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x5ec0c)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -46,7 +46,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x5c08), writes)
+                self.assertIn((0x900 + 90, 0x35c08), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)
@@ -72,6 +72,31 @@ class NativeEngine(unittest.TestCase):
         for bad in ([(2, 3), (2, 3)], [(0, 1), (3, 4)], [(-1, 0)], [(4097, 20)], [(0, 0x20000)]):
             with self.assertRaises(ValueError):
                 native.loader_records(bad, 4100, 0x20000)
+
+    def test_record_order_does_not_change_the_target_or_page(self):
+        one = bytes.fromhex("07000200020300")
+        two = bytes.fromhex("07001000020300")
+        three = bytes.fromhex("07002000020500")
+        header = pack("<III", 0, 14, 21)
+        expected = native.loader_records([(2, 3), (16, 3), (4128, 5)], 4200, 6)
+        native.check_loader_records(header + two + one + three, expected, 2)
+        for bad in (two + two + three, one + three + two, one + two, two + three + one):
+            with self.assertRaises(ValueError):
+                native.check_loader_records(header + bad, expected, 2)
+
+    def test_native_sprite_calls_use_local_public_addresses(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["sprite_lists"])
+        local = {name: 0xc00 + off for name, off in omf.ENGINE_EXPORTS["sprite_lists"].items()}
+        exits = {"lot7p_return_five_": 0x451}
+        operands, writes = native.engine_targets(fragment, 0xc00, native.state_symbols(), exits, local)
+        self.assertEqual(len(writes), 72)
+        self.assertEqual(len(operands), 81)
+        self.assertIn((0xd4, "lot7p_return_five_", 0x451 - 0xcd8), operands)
+        self.assertIn((0xe7, "lot7p_insert_sector_", 2), operands)
+        self.assertIn((0xc00 + 0x68, native.state_symbols()["_lot7p_next_sector"] + 8190), writes)
+        del local["lot7p_remove_sector_"]
+        with self.assertRaises(ValueError):
+            native.engine_targets(fragment, 0xc00, native.state_symbols(), exits, local)
 
     def test_wlink_record_content_and_object_boundaries(self):
         image = bytearray(0x220)

@@ -18,18 +18,25 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # Watcom emits the engine globals in this BSS order. Sizes follow the C
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
+    "_lot7p_sprites": 4096 * 40,
     "_lot7p_packet_checksum_table": 256 * 4,
     "_lot7p_animation_speeds": 512 * 4,
     "_lot7p_animation_pointers": 512 * 4,
+    "_lot7p_prev_status": 4096 * 2,
+    "_lot7p_next_status": 4096 * 2,
     "_lot7p_tile_flags": 4096 * 4,
+    "_lot7p_prev_sector": 4096 * 2,
+    "_lot7p_next_sector": 4096 * 2,
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
     "_lot7p_animation_tick": 4,
     "_lot7p_animation_count": 4,
+    "_lot7p_status_heads": 1025 * 2,
+    "_lot7p_sector_heads": 1025 * 2,
     "_lot7p_sector_count": 2,
 }
-STATE_HEADERS = (b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
+STATE_HEADERS = (b"C:\\sprlist.h", b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
 
 
 def state_symbols():
@@ -42,7 +49,7 @@ def state_symbols():
 
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
-    publics = [(0x91, b"\1\5" + b"".join(group)) for group in (definitions[:8], definitions[8:])]
+    publics = [(0x91, b"\1\5" + b"".join(definitions[i:i+8])) for i in range(0, len(definitions), 8)]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
 
@@ -63,6 +70,32 @@ def loader_records(fixups, code_size, state_size):
         data.extend(records)
         offsets.extend(pack("<I", len(data)))
     return offsets + data
+
+
+def check_loader_records(actual, expected, count):
+    """A full WLINK fixup buffer can put later writes first on the same page.
+    Require the exact directory and every complete record, including multiplicity.
+    """
+    size = (count + 1) * 4
+    if len(actual) != len(expected) or actual[:size] != expected[:size]:
+        raise ValueError("Incorrect native fixup directory")
+
+    def page_records(data, start, end):
+        records = []
+        while start < end:
+            if start + 7 > end or data[start] != 7 or data[start+1] not in (0, 16):
+                raise ValueError("Invalid native fixup class or record length")
+            stop = start + (9 if data[start+1] else 7)
+            if stop > end:
+                raise ValueError("Truncated native fixup")
+            records.append(data[start:stop])
+            start = stop
+        return sorted(records)
+
+    for page in range(count):
+        begin, end = unpack_from("<II", expected, 4 * page)
+        if page_records(actual, size+begin, size+end) != page_records(expected, size+begin, size+end):
+            raise ValueError(f"Changed native loader write on page {page+1}")
 
 
 def trial_code(blob, fixups=(), state_size=0):
@@ -94,8 +127,9 @@ def trial_code(blob, fixups=(), state_size=0):
             or blob[pages:pages+4*count] != b"".join(pack(">I", i << 8) for i in range(1, count+1))
             or field(0x6c) != field(0x68) + 4 * (count + 1)
             or base + field(0x70) != imports or field(0x70) != field(0x78)
-            or blob[records:imports] != expected or blob[imports] != 0):
+            or blob[imports] != 0):
         raise ValueError("Wrong native object, page or fixup layout")
+    check_loader_records(blob[records:imports], expected, count)
     return blob[at:]
 
 
@@ -103,7 +137,7 @@ def linked_symbols(text):
     result, names = {}, set()
     for line in text.splitlines():
         heading = re.fullmatch(r"Module: (\w+)\.obj\(.+\)", line)
-        public = re.fullmatch(r"(\d{4}):([0-9a-fA-F]{8})\*?\s+(\w+)", line)
+        public = re.fullmatch(r"(\d{4}):([0-9a-fA-F]{8})[+*]?\s+(\w+)", line)
         if heading:
             name = heading[1]
             if name in result:
@@ -196,15 +230,18 @@ class LinkedSpan:
         return self.code[previous:] == fragment.data[previous:]
 
 
-def engine_targets(fragment, start, state, exits):
+def engine_targets(fragment, start, state, exits, local=None):
     resolved, fixups = [], []
     for binding in fragment.bindings:
         site = binding.offset
         name = binding.symbol
         if getattr(binding, "kind", "abs32") == "rel32":
-            if name not in exits or fragment.data[site-1:site+4] != b"\xe9" + bytes(4):
-                raise ValueError("Invalid native engine exit")
-            value = exits[name] - (start + site + 4)
+            internal = binding.define == "LOCAL_PUBLIC"
+            targets = local if internal else exits
+            opcode = b"\xe8" if internal else b"\xe9"
+            if not targets or name not in targets or fragment.data[site-1:site+4] != opcode + bytes(4):
+                raise ValueError("Invalid native engine call or exit")
+            value = targets[name] - (start + site + 4)
         else:
             addend = int.from_bytes(fragment.data[site:site+4], "little")
             if name not in state or not 0 <= addend < STATE[name]:
@@ -262,7 +299,8 @@ def verify(directory, compiled):
             if type(fresh) in (EngineFragment, EngineExitFragment):
                 if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
-                operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"])
+                operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"],
+                                                  symbols[name])
                 fixups.extend(writes)
             elif any(k in entry for k in ("rel32", "abs32", "mixed32")):
                 raise ValueError(f"Unverified WLINK operands in {source}")

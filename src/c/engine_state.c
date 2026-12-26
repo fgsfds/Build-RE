@@ -3,6 +3,7 @@
    on placement in either game. */
 #include "maptypes.h"
 #include "animlist.h"
+#include "sprlist.h"
 
 long lot7p_animation_tick;
 long lot7p_tile_flags[4096];
@@ -15,3 +16,8 @@ union animation_count lot7p_animation_count;
 int *lot7p_animation_pointers[512];
 int lot7p_animation_goals[512];
 int lot7p_animation_speeds[512];
+
+struct sprite lot7p_sprites[MAX_SPRITES];
+short lot7p_sector_heads[MAX_LISTS + 1], lot7p_status_heads[MAX_LISTS + 1];
+short lot7p_next_sector[MAX_SPRITES], lot7p_prev_sector[MAX_SPRITES];
+short lot7p_next_status[MAX_SPRITES], lot7p_prev_status[MAX_SPRITES];

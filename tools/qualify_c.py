@@ -6594,6 +6594,13 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "sprites": ("SPRITES", 0, 4096 * 40, 4, "load_map", 490, 430, b"\xb8"),
+    "sector_heads": ("MAP_VERSION", 0x8a, 1025 * 2, 4, "wall_visibility", 1481, 412, b"\x66\x8b\x34\x75"),
+    "status_heads": ("MAP_VERSION", 0x88c, 1025 * 2, 4, "save_map_file", 408, 190, b"\x66\x8b\x0c\x4d"),
+    "next_sector": ("SPRITES", -0x14300, 4096 * 2, 4, "wall_visibility", 1481, 610, b"\x66\x8b\x34\x75"),
+    "next_status": ("SPRITES", -0xab00, 4096 * 2, 4, "save_map_file", 408, 206, b"\x66\x8b\x0c\x45"),
+    "prev_sector": ("SPRITES", -0x12300, 4096 * 2, 4, "sprite_lists", 1183, 0x131, b"\x66\xc7\x04\x45"),
+    "prev_status": ("SPRITES", -0x8b00, 4096 * 2, 4, "sprite_lists", 1183, 0x1d0, b"\x66\xc7\x04\x45"),
     "animation_count": ("MAP_VERSION", 0x20, 4, 4, "animation_advance", 182, 10, b"\x8b\x1d"),
     "animation_pointers": ("SPRITES", -0xc300, 512 * 4, 4, "animation_advance", 182, 26, b"\x8b\x82"),
     "animation_goals": ("SPRITES", -0xb300, 512 * 4, 4, "animation_advance", 182, 34, b"\x3b\x82"),
@@ -6623,6 +6630,7 @@ ANIMATION_CALLS = {
     ("patched-1994-11-04", "LTART000.DAT"): (3902, 1505, 1714, "prologue_tick", 269, 163),
 }
 ENGINE_RETURNS = {
+    "sprite_lists": (0xd4, "lot7p_return_five_", "install_serial_vectors", 249),
     "animation_advance": (178, "lot7p_return_six_", "initialize_art", 737),
     "init_packet_checksum": (83, "lot7p_return_five_", "install_serial_vectors", 249),
 }
@@ -6633,6 +6641,60 @@ def engine_transfer(blob, pages, data_at, site, opcode, target):
     if blob[data_at+site:data_at+site+5] != opcode + operand:
         raise ValueError("Incorrect engine control transfer")
     require_no_intersecting_fixups(pages, site, 5)
+
+
+def sprite_fields():
+    """Name the independent assembly verifier's targets, including both free heads."""
+    from verify import sprite_list_targets
+
+    layout = MAP_LOAD_LAYOUT["retail-1.00", "LAART000.DAT"]
+    anchors = {"MAP_VERSION": layout[6], "SPRITES": layout[-1]}
+    ranges = {}
+    for name in ("sector_heads", "status_heads", "next_sector", "prev_sector",
+                 "next_status", "prev_status", "sprites"):
+        anchor, bias, size = ENGINE_STATE[name][:3]
+        ranges[name] = range(anchors[anchor] + bias, anchors[anchor] + bias + size)
+    result = []
+    for site, (_, address, _) in sorted(sprite_list_targets(layout[6], layout[-1]).items()):
+        field, = [(name, address - block.start) for name, block in ranges.items() if address in block]
+        result.append((site, *field))
+    return tuple(result)
+
+
+ENGINE_SPANS["sprite_lists"] = (0, 1183, sprite_fields())
+SPRITE_CALLS = {
+    ("retail-1.00", "LAART000.DAT"): ("campaign_game_logic", 53068, 4142, 4507),
+    ("retail-1.00", "LTART000.DAT"): ("prologue_interface_controls", 4335, 3863, None),
+    ("patched-1994-11-04", "LAART000.DAT"): ("campaign_game_logic", 52849, 4135, 4500),
+    ("patched-1994-11-04", "LTART000.DAT"): ("prologue_interface_controls", 4406, 3934, None),
+}
+SPRITE_INTERNAL = {
+    0xdf: ("insert_status", 0x18c), 0xe7: ("insert_sector", 0xed),
+    0x232: ("remove_status", 0x31f), 0x239: ("remove_sector", 0x23f),
+    0x43a: ("remove_sector", 0x23f), 0x446: ("insert_sector", 0xed),
+    0x48a: ("remove_status", 0x31f), 0x496: ("insert_status", 0x18c),
+}
+
+
+def sprite_edges(blob, pages, data_at, position, key, start, operands):
+    load = position("load_map", 490)
+    engine_transfer(blob, pages, data_at, load + 81, b"\xe8", start)
+    engine_transfer(blob, pages, data_at, load + 465, b"\xe8", start + 0xd8)
+    engine_transfer(blob, pages, data_at, position("sprite_movement", 372) + 90, b"\xe8", start + 0x3ff)
+    owner, length, change, unlink = SPRITE_CALLS[key]
+    caller = position(owner, length)
+    engine_transfer(blob, pages, data_at, caller + change, b"\xe8", start + 0x44f)
+    if unlink is not None:
+        engine_transfer(blob, pages, data_at, caller + unlink, b"\xe8", start + 0x22b)
+    calls, source = [], "src/game/sprite_lists.asm"
+    for site, (name, entry) in SPRITE_INTERNAL.items():
+        expected = Mixed32Binding("rel32", site, f"lot7p_{name}_", "LOCAL_PUBLIC", source)
+        if operands.get(site) != expected:
+            raise ValueError("Wrong sprite list call or public")
+        engine_transfer(blob, pages, data_at, start + site - 1, b"\xe8", start + entry)
+        calls.append(dict(offset=site, symbol=expected.symbol, target_source=source,
+                          code_offset=start + entry, target_source_offset=entry))
+    return calls
 
 
 def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment):
@@ -6653,7 +6715,12 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         return []
     offset, symbol, owner, entry = ENGINE_RETURNS[stem]
     source = f"src/game/{owner}.asm"
-    if fragment.bindings[-1] != Mixed32Binding("rel32", offset, symbol, "RETURN_SAVED", source):
+    operands = {b.offset: b for b in fragment.bindings if b.kind == "rel32"}
+    calls = []
+    if stem == "sprite_lists":
+        calls = sprite_edges(blob, pages, data_at, position, key, start, operands)
+    if (len(operands) != 1 + len(calls)
+            or operands.get(offset) != Mixed32Binding("rel32", offset, symbol, "RETURN_SAVED", source)):
         raise ValueError("Incorrect shared engine return binding")
     five = position("install_serial_vectors", 255) + 249
     if blob[data_at+five:data_at+five+6] != bytes.fromhex("5f5e5a595bc3"):
@@ -6668,7 +6735,7 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         engine_transfer(blob, pages, data_at, target + 1, b"\xe9", five)
     engine_transfer(blob, pages, data_at, start + offset - 1, b"\xe9", target)
     return [dict(offset=offset, symbol=symbol, target_source=source, code_offset=target,
-                 target_source_offset=entry)]
+                 target_source_offset=entry), *calls]
 
 
 def engine_reference(blob, pages, data_at, start, opcode, target, width):
@@ -6684,9 +6751,10 @@ def qualify_engine(reference, assembly, fragment):
 
     stem = Path(assembly).stem
     delta, size, sites = ENGINE_SPANS[stem]
+    extra = len(SPRITE_INTERNAL) if stem == "sprite_lists" else 0
     if (type(fragment) is not engine_type(stem) or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
             or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
-            or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS)
+            or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS) + extra
             or assembly != f"src/game/{stem}.asm"):
         raise ValueError("Expected a complete Build engine module")
     results = []
@@ -6705,9 +6773,18 @@ def qualify_engine(reference, assembly, fragment):
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
         relative = engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment)
         fixups, absolute = {}, []
-        for binding, (site, variable, addend) in zip(fragment.bindings, sites):
+        arrays = [b for b in fragment.bindings if getattr(b, "kind", "abs32") == "abs32"]
+        if len(arrays) != len(sites):
+            raise ValueError("Unrecognized engine array operands")
+        for binding, (site, variable, addend) in zip(arrays, sites):
             anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
-            if owner == stem:
+            if owner == stem and variable in ("prev_sector", "prev_status"):
+                # Only the sprite module writes these arrays. Corroborate
+                # each list operation with another entry in the same module.
+                if site == other:
+                    other = 0x35 if variable == "prev_sector" else 0x9c
+                    opcode = b"\x66\x89\x1c\x45"
+            elif owner == stem:
                 owner, owner_size, other, opcode = ENGINE_OTHER_USER[variable]
             source = f"src/game/{owner}.asm"
             expected = Abs32Binding(site, f"_lot7p_{variable}", anchor, source)
@@ -6716,7 +6793,7 @@ def qualify_engine(reference, assembly, fragment):
             base = anchors[anchor] + rel
             if (binding != expected
                     or base < stored or base + length > layout.data_size
-                    or base % min(length, 4) or not 0 <= addend < length
+                    or base % min(length & -length, 4) or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
                 raise ValueError("Invalid engine array or disallowed LE width")
@@ -6728,6 +6805,10 @@ def qualify_engine(reference, assembly, fragment):
         code = fragment.bind(anchors)
         if blob[at:at+size] != code:
             raise ValueError("Bound engine CODE differs")
+        if stem == "sprite_lists":
+            from verify import sprite_list_targets
+            if fixups != sprite_list_targets(mapping[6], mapping[-1]):
+                raise ValueError("Sprite list loader targets differ from the assembly layout")
         compare_fixups(pages, start, size, fixups, stem)
         physical = require_canonical_page_fixups(pages, start, size, fixups)
         results.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
