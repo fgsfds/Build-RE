@@ -1,5 +1,5 @@
 {
-  "available_sites": 24136,
+  "available_sites": 24141,
   "modules": {
     "CACHE1D": {
       "start": "0x307ff",
@@ -793,9 +793,15 @@
       "bytes": 1033,
       "sites": 60,
       "wmake": true
+    },
+    "JOYSTICK": {
+      "start": "0x90000",
+      "bytes": 93,
+      "sites": 5,
+      "wmake": true
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "4d04d07f63880124a9b45618f30066a9a6d397b4d1088e4cb16791a866508487",
-  "trial_sha256": "dada7f9cc0b2cc7d00cac960d9685105b4ac1158c0e8241fcc7e8a3f8ba128b7"
+  "sources_sha256": "7693011dc9f235e1b45b5467e248cc275500be3fa95650dacdf67886a5d5fca6",
+  "trial_sha256": "6730569357a46e0f94f807b2e38c739cb31e29359f4ffd721e0e2d5688c1586e"
 }

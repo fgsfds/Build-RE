@@ -8,3 +8,4 @@ file mact\vidmsdos.obj
 file mact\task_man.obj
 file mact\debug.obj
 file mact\zone.obj
+file mact\joystick.obj

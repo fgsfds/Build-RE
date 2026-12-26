@@ -13,9 +13,9 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 | Compiler-generated C | 369,822 | 71.961% |
 | Guarded replacements | 23,626 | 4.597% |
 | Verified inline ASM | 15,121 | 2.942% |
-| Assembly source | 8,742 | 1.701% |
+| Assembly source | 8,835 | 1.719% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 96,609 | 18.798% |
+| Precompiled code | 96,516 | 18.780% |
 | **Total** | **513,920** | **100%** |
 
 ### Complete Build and Apogee sources

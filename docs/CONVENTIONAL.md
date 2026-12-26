@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, ten [MACT modules](../src/mact/README.md)
+Build C modules, 24 Apogee modules, eleven [MACT modules](../src/mact/README.md)
 and the
 [restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
@@ -25,6 +25,7 @@ Keep the compiler installations outside version control.
   on a private copy. The compiler update is `PTCH23.B` from `c_b.zip`.
 - For the [MACT stage](../src/mact/README.md) use Watcom 10.0 GA with
   `BINB/WCC386.EXE`, `BIN/W32RUN.EXE` and the `H` tree including `H/SYS`.
+  Add the Watcom 10.5 DOS assembler at `BINW/WASM.EXE` in that directory.
   The timer, diagnostics and zone allocator use the bundled Watcom 10.5
   compiler with the same 10.0 GA headers.
   The [driver](../tools/conventional.py) checks the hashes of each tool
@@ -34,6 +35,7 @@ Keep the compiler installations outside version control.
 | --- | --- |
 | 11.0 WMAKE | `059880f4a40a3e84987fbb10ec76bdb343cd8e358015fc5d41e23e555138e2dc` |
 | 11.0 WLINK | `d3277fa2c242b732b6f7220ee97648aea7578e118c0b224f4942d6ffce3e60fd` |
+| 10.5 WASM | `06c5bb2488d3b5f936d01c1006712ba618c8c802e1cecb8372db16d5e75adad8` |
 | 10.0 GA WCC386 | `a4f4da1b8b2cd4e38b2b041975fc6b1d131255ae5eb575828b02f927fbf9bf65` |
 | 10.0b WCC386 | `2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6` |
 | 10.0b W32RUN | `d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf` |
@@ -143,7 +145,13 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    relative calls and LE sites. The verifier counts each original site once,
    including cross-page fields. CODE spans use the restoration chart's
    byte denominator. Site coverage uses unique relocations in LE objects
-   one and four. The [temporary host](../src/conventional/host.c) only
+   one, two and four. Object two holds only the 93-byte MACT joystick
+   routine. Its five sites include the axis mask read and the four counter
+   stores. The five public variables reserve 17 bytes without initializing
+   them. Verify the uninitialized range, symbols and lack of relocations.
+   Ignore WLINK's fill in this range. The exact build checks the 17 bytes
+   against the original, including their zero values.
+   The [temporary host](../src/conventional/host.c) only
    supplies an entry point and callbacks for this isolated link. Never run
    this image.
 4. The [audio verifier](../tools/audio_layout.py) compares loaded sections,

@@ -34,6 +34,35 @@ class MactTests(TestCase):
                 if enabled:
                     self.assertLess(lines.index(line), lines.index("library mact386.lib"))
 
+    def test_joystick_is_a_private_code_segment_with_five_sites(self):
+        row = mact.layout_rows()["JOYSTICK"]
+        blob = dict(link_libraries.members(mact.ARCHIVE.read_bytes()))[row["member"]]
+        self.assertEqual((row["section"], row["object"]), (3, 2))
+        self.assertEqual(mact.qualify("JOYSTICK", blob, blob), blob)
+        parts, labels, publics, _, fixes = mact.joystick_sections(blob)
+        self.assertEqual([len(s["data"]) for s in parts[1:]], [0, 17, 93])
+        self.assertEqual(parts[2]["initialized"], bytes(17))
+        self.assertEqual((parts[3]["name"], parts[3]["cls"]), ("TEXT", ""))
+        self.assertEqual(labels, publics)
+        self.assertEqual([(f.segment, f.offset) for f in fixes],
+                         [(3, offset) for offset in (7, 67, 73, 79, 85)])
+        self.assertEqual(conventional.expected_scope()["modules"]["JOYSTICK"],
+                         dict(start="0x90000", bytes=93, sites=5, wmake=True))
+        self.assertEqual(conventional.site_counts({"joy": (0x90000, 93)},
+                                                  [0x90007, 0x90007, 0x90043, 0xa0000]),
+                         (2, {"joy": 2}))
+        # Recompute the record checksum so each negative test reaches the layout check.
+        for record, index in ((0x90, 6), (0xa0, 6), (0x9d, 4)):
+            changed = bytearray(blob)
+            cursor = 0
+            while changed[cursor] != record:
+                cursor += 3 + int.from_bytes(changed[cursor + 1:cursor + 3], "little")
+            last = cursor + 2 + int.from_bytes(changed[cursor + 1:cursor + 3], "little")
+            changed[cursor + index] ^= 1
+            changed[last] = -sum(changed[cursor:last]) & 255
+            with self.subTest(record=record), self.assertRaisesRegex(ValueError, "joystick"):
+                mact.qualify("JOYSTICK", blob, bytes(changed))
+
     def test_empty_bss_does_not_hide_references_or_payload(self):
         lib = dict(link_libraries.members(mact.ARCHIVE.read_bytes()))
         for name in ("FILE_LIB", "MATHUTIL"):
@@ -97,7 +126,10 @@ class MactTests(TestCase):
         self.assertEqual(sum(r["compiler"] for r in rows.values()), 15646)
         self.assertEqual(sum(r["inline"] for r in rows.values()), 224)
         self.assertEqual(sum(r["expansions"] for r in rows.values()), 25)
-        self.assertTrue(all(r["compiler"] + r["inline"] == r["bytes"] for r in rows.values()))
+        self.assertEqual(rows["JOYSTICK"],
+                         dict(bytes=93, compiler=0, inline=0, assembly=93, expansions=0))
+        self.assertTrue(all(r["compiler"] + r["inline"] + r["assembly"] == r["bytes"]
+                            for r in rows.values()))
         ledger = json.loads(mact.LEDGER.read_bytes())
         ledger["modules"]["MATHUTIL"][0][0] += 1
         with self.assertRaisesRegex(ValueError, "inline bytes"):

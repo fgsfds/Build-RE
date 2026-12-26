@@ -205,7 +205,8 @@ engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules,
 The byte counts exclude {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data.
 Together the verified ranges
 contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
-Deer's two code-bearing objects. Cross-page records count once per site.
+Deer's three code-bearing objects, including the five references in the
+[joystick routine](src/mact/joystick.asm). Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
 

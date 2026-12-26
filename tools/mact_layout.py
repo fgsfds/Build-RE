@@ -1,4 +1,4 @@
-"""Verify the contributions from the Watcom 10.0 GA and 10.5 MACT build."""
+"""Verify the contributions from the Watcom C and assembler MACT build."""
 
 from hashlib import sha256
 import json
@@ -8,18 +8,20 @@ import re
 import engine110
 import link_enginera as link
 import omf_contributions
+from omf_fixups import read_externals, read_fixups
 from rdh import ROOT
 import staging
 
 
-MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS",
-           "TASK_MAN", "DEBUG", "ZONE")
+C_MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS",
+             "TASK_MAN", "DEBUG", "ZONE")
+MODULES = C_MODULES + ("JOYSTICK",)
 HEADERS = ("DEVELOP FILE_LIB KEYBOARD LINKLIST RT_SQRT SCRIPLIB TOKENLIB TYPES UTIL_LIB VID "
            "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG _ZONE").split()
-KIT = ("BINB/WCC386.EXE", "BIN/W32RUN.EXE") + tuple(
+KIT = ("BINB/WCC386.EXE", "BIN/W32RUN.EXE", "BINW/WASM.EXE") + tuple(
     "H/" + h + ".H" for h in ("CONIO CTYPE DIRECT DOS ERRNO FCNTL I86 IO MALLOC STDARG STDDEF "
                              "STDIO STDLIB STRING SYS/STAT SYS/TYPES").split())
-KIT_SHA = "0d0a9ad3f3c2f97d13c8b3c6fcc6c1f5d1cecb61bbbea4f821e8e1bb17aa6f1d"
+KIT_SHA = "7709a3af08442778ea8e25318bdadd4ee33dd115cb971108faf93ea20744e068"
 LEDGER = ROOT / "tools/data/mact10.json"
 ARCHIVE = ROOT / "tools/inputs/rides-again/mact/MACT386.LIB"
 
@@ -27,7 +29,7 @@ ARCHIVE = ROOT / "tools/inputs/rides-again/mact/MACT386.LIB"
 def sources():
     src = ROOT / "src/mact"
     recipes = ROOT / "src/conventional"
-    files = [name + ".C" for name in MODULES] + [h + ".H" for h in HEADERS]
+    files = [name + ".C" for name in C_MODULES] + ["JOYSTICK.ASM"] + [h + ".H" for h in HEADERS]
     data = {"MACT/" + n: (src / n.lower()).read_text(encoding="ascii") for n in files}
     data["MACT/MAKEFILE"] = (recipes / "mact.mak").read_text(encoding="ascii")
     data["MACT.RSP"] = (recipes / "mact.rsp").read_text(encoding="ascii")
@@ -37,7 +39,7 @@ def sources():
 def kit_files(root):
     tools = {n: (root / n).read_bytes() for n in KIT}
     if engine110.fingerprint(tools) != KIT_SHA:
-        raise ValueError("Unexpected MACT compiler or headers")
+        raise ValueError("Unexpected MACT compiler, assembler or headers")
     return {"MACT/" + n: data for n, data in tools.items()}
 
 
@@ -61,7 +63,9 @@ def layout_rows():
     for row in rows:
         name = PureWindowsPath(row["member"]).stem.upper()
         if name in MODULES:
-            if name in selected or row["section"] != 1 or row.get("object", 1) != 1:
+            # The assembler placed the joystick routine in a separate, classless TEXT segment.
+            expected = (3, 2) if name == "JOYSTICK" else (1, 1)
+            if name in selected or (row["section"], row.get("object", 1)) != expected:
                 raise ValueError("Unexpected MACT CODE placement")
             selected[name] = row
     if set(selected) != set(MODULES):
@@ -82,9 +86,19 @@ def check_empty_bss(before, after):
     after[0][4] = before[0][4]
 
 
+def joystick_sections(blob):
+    """Require the private TEXT, reserved axis storage and exact fixup frames."""
+    sections, labels = link.read_object(blob, include_static=True, track_data=True)
+    return sections, labels, link.read_object(blob)[1], read_externals(blob), read_fixups(blob)
+
+
 def qualify(name, original, candidate):
     if name not in MODULES:
         raise ValueError(f"Unexpected MACT module {name}")
+    if name == "JOYSTICK":
+        if joystick_sections(original) != joystick_sections(candidate):
+            raise ValueError("MACT joystick sections, symbols or relocations differ")
+        return candidate
     before, after = (omf_contributions.contributions(name, b) for b in (original, candidate))
     if name in ("FILE_LIB", "MATHUTIL") and before[0] != after[0]:
         check_empty_bss(before, after)
@@ -142,7 +156,7 @@ def measure(work, dosbox, src, normal):
         commands += jobs(directory) + [(directory, "wmake -h")]
     staging.run(work, dosbox, commands)
     modules = {}
-    for name in MODULES:
+    for name in C_MODULES:
         a, b = [(work / folder / (name + ".OBJ")).read_bytes() for folder in ("MKA", "MKB")]
         sites = engine110.measure(normal[name], a, b, widths)
         modules[name] = [[pos, key] for pos, key in sites]
@@ -181,7 +195,7 @@ def read_measurements(measurements=None, src=None):
     if (measurements["sources_sha256"] != source_id(src)
             or measurements["kit_sha256"] != KIT_SHA
             or measurements.get("bundled_sha256") != bundled_id()
-            or set(measurements["modules"]) != set(MODULES)
+            or set(measurements["modules"]) != set(C_MODULES)
             or set(measurements["patterns"]) != set(helpers(src))):
         raise ValueError("Stale MACT measurements. Run conventional.py with --mact and --write")
     patterns = {k: bytes.fromhex(v) for k, v in measurements["patterns"].items()}
@@ -189,9 +203,13 @@ def read_measurements(measurements=None, src=None):
     totals = {}
     for name, row in layout_rows().items():
         blob = archive[row["member"]]
-        code, fields, _, _ = link.read_section(blob, 1)
+        code, fields, _, _ = link.read_section(blob, row["section"])
         if sha256(blob).hexdigest() != row["sha256"] or len(code) != row["size"]:
             raise ValueError(f"Unexpected original MACT member {name}")
+        if name == "JOYSTICK":
+            totals[name] = {"bytes": len(code), "compiler": 0, "inline": 0,
+                            "assembly": len(code), "expansions": 0}
+            continue
         sites = measurements["modules"][name]
         inline = inline_total(name, code, fields, sites, patterns)
         totals[name] = {"bytes": len(code), "compiler": len(code) - inline, "inline": inline,

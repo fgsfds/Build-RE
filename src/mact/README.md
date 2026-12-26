@@ -2,10 +2,20 @@
 
 The [extended Watcom build](../../docs/CONVENTIONAL.md) uses the
 [WMAKE recipe](../conventional/mact.mak) and [WLINK inputs](../conventional/mact.rsp)
-to replace ten members of `MACT386.LIB`. The other members still come
+to replace eleven members of `MACT386.LIB`. Only `control.c` still comes
 from the pinned archive.
 
-## Origin and notices
+## Joystick
+
+[joystick.asm](joystick.asm) reconstructs the game port polling routine
+from the pinned Deer library. As in [Fate's WMAKE recipe](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/makefile),
+use the DOS assembler from Watcom 10.5. Keep the empty `_TEXT`, the 17
+uninitialized bytes of `_DATA` and the private `TEXT` segment with no
+class. The last segment becomes LE object 2 at `0x90000` in Deer. Compare
+all three segments, the six public symbols and all five fixups including
+the group frames. The 93 instruction bytes count as assembly source.
+
+## C source origin and notices
 
 Adapted for Deer-RE on 26 December 2026 from
 [abedegno/duke3d-1.3d at 69037cb7](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/src/mact).

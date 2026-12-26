@@ -197,6 +197,8 @@ def measure(work, dosbox, src, normal):
 
 
 DATA_HOLES = {
+    # WASM reserves four axis counters and a mask with no LEDATA or LIDATA.
+    ("JOYSTICK", "_DATA"): tuple(range(17)),
     ("FX_MAN", "CONST"): (179,), ("BLASTER", "CONST"): (178, 179),
     ("GUSWAVE", "CONST"): (902, 903), ("AWE32", "_DATA"): (42, 43),
 }
@@ -236,7 +238,7 @@ def parse_map(text):
     files = {name: key for key, name in owners.items()}
     if len(files) != len(owners):
         raise ValueError("Ambiguous WLINK module name")
-    segment = re.compile(r"(\S*)\s+(\S+)\s+(\S+)\s+([0-9a-f]{4}):([0-9a-f]{8})\s+!\s+([0-9a-f]{8})")
+    segment = re.compile(r"(\S*)\s+(\S+)\s+(\S*)\s+([0-9a-f]{4}):([0-9a-f]{8})\s+!\s+([0-9a-f]{8})")
     current = None
     for line in tail.splitlines():
         item = segment.fullmatch(line)
@@ -256,6 +258,8 @@ def native_module(image, name, blob, tables, *, section=1):
     spans = placements[module]
     segments, labels = link.read_object(blob, include_static=True, track_data=True)
     wanted = {s["name"] for s in segments[1:] if s["cls"] in {"CODE", "DATA", "BSS"}}
+    if name == "JOYSTICK":
+        wanted.add("TEXT")
     if set(spans) != wanted:
         raise ValueError(f"Incomplete WLINK layout for {name}: {set(spans) ^ wanted}")
     names = dict(exports)
@@ -270,7 +274,7 @@ def native_module(image, name, blob, tables, *, section=1):
             raise ValueError(f"Wrong WLINK provider for {module} {label}")
     scope = None
     for idx, desc in enumerate(segments[1:], 1):
-        if desc["cls"] not in ("CODE", "DATA", "BSS"):
+        if desc["name"] not in wanted:
             continue
         cls, number, offset, size = spans[desc["name"]]
         if cls != desc["cls"] or size != len(desc["data"]):
@@ -350,7 +354,7 @@ def check_disjoint(ranges):
 
 def site_counts(spans, sites):
     """Count a split-page relocation only once and reject split operands."""
-    owners = (OBJECTS[0], OBJECTS[3])
+    owners = (OBJECTS[0], OBJECTS[1], OBJECTS[3])
     check_disjoint(spans.values())
     sites = {p for p in sites if any(o.base <= p < o.base + o.size for o in owners)}
     counts = {}
@@ -431,7 +435,7 @@ def original_modules(objects):
                 raise ValueError(f"Unexpected MACT member: {name}")
             mact_layout.qualify(name, blob, objects[name])
             symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
-            yield name, 1, int(row["address"], 16), symbols
+            yield name, row.get("object", 1), int(row["address"], 16), symbols
 
 
 def runtime_aliases(tables):
@@ -472,9 +476,10 @@ def verify(work, original, objects, rekit=None):
             native.append((start, size))
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
-        start, size, count = native_module(image, name, blob, tables)
+        section = 3 if name == "JOYSTICK" else 1
+        start, size, count = native_module(image, name, blob, tables, section=section)
         native.append((start, size))
-        code, fields, labels, _ = link.read_section(blob, 1)
+        code, fields, labels, _ = link.read_section(blob, section)
         expected = link.apply_fixups(code, fields, labels, number, addr, symbols)
         link.verify_span(original, name, addr, code, expected)
         row = report["modules"][name]
