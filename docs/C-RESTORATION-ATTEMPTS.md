@@ -257,15 +257,6 @@ four handwritten bytes would remain ASM. Next: period selector/lifetime codegen
 evidence, not casts or byte rewriting. Evidence:
 `work/float-argument-research/EVIDENCE.JSON`, `work/float-argument-segment-research/EVIDENCE.md`.
 
-## Animation registration — 153-byte module (find 44 / set 109) (`animation_register`)
-
-10.5 `-3r -mf -s -os` emits 155 with different find registers and a setter speed
-spill/ENTER. Corrected init/use-site identities emit 168/172 and retain spills
-and copies. An earlier pragma missing `=` emits real external calls (208), not
-an identity experiment. Next: allocation/source-policy evidence; caller invariants
-and full module qualification are still needed. Evidence:
-`work/animation-register-research/EVIDENCE.JSON`.
-
 ## Packed voice channel setup — 140 bytes (`runtime_platform_36b20`)
 
 9.5b-386-frame with `pack(1)` emits 140 placed bytes but moves the byte-to-word

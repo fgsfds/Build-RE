@@ -1,19 +1,72 @@
 """Check the independent WLINK trial against qualified source and original placements."""
 
+from dataclasses import dataclass
 from pathlib import Path
 import re
-from struct import unpack_from
+from struct import pack, unpack_from
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
+from omf_leaf import (ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
+                      check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
 ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
            "runtime_zero_result": "runtime_zero_result", "buffer_emit_byte": "buffer_emit_byte"}
 
 
-def trial_code(blob):
-    """Accept the trial's single initialized page of executable code, without relocations."""
+# Watcom emits the engine globals in this BSS order. Sizes follow the C
+# declarations. WLINK aligns subsequent empty segments to four bytes.
+STATE = {
+    "_lot7p_packet_checksum_table": 256 * 4,
+    "_lot7p_animation_speeds": 512 * 4,
+    "_lot7p_animation_pointers": 512 * 4,
+    "_lot7p_tile_flags": 4096 * 4,
+    "_lot7p_animation_goals": 512 * 4,
+    "_lot7p_walls": 4096 * 32,
+    "_lot7p_sectors": 1024 * 32,
+    "_lot7p_animation_tick": 4,
+    "_lot7p_animation_count": 4,
+    "_lot7p_sector_count": 2,
+}
+STATE_HEADERS = (b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
+
+
+def state_symbols():
+    symbols, offset = {}, 0
+    for name, size in STATE.items():
+        symbols[name] = offset
+        offset += size
+    return symbols
+
+
+def state_records():
+    definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
+    publics = [(0x91, b"\1\5" + b"".join(group)) for group in (definitions[:8], definitions[8:])]
+    return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
+
+
+def loader_records(fixups, code_size, state_size):
+    """Each logical fixup writes a dword, including either side of a page boundary."""
+    pages = [bytearray() for _ in range((code_size + 4095) // 4096)]
+    last = -4
+    for site, target in sorted(fixups):
+        if not last + 4 <= site <= code_size - 4 or not 0 <= target < state_size:
+            raise ValueError("Invalid or overlapping native fixup")
+        last = site
+        wide = target >= 0x10000
+        for page in range(site // 4096, (site + 3) // 4096 + 1):
+            pages[page].extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, 2))
+            pages[page].extend(target.to_bytes(4 if wide else 2, "little"))
+    offsets, data = bytearray(4), bytearray()
+    for records in pages:
+        data.extend(records)
+        offsets.extend(pack("<I", len(data)))
+    return offsets + data
+
+
+def trial_code(blob, fixups=(), state_size=0):
+    """Verify the WLINK code pages, zero-fill objects and every loader record."""
     if blob[:2] != b"MZ" or len(blob) < 64:
         raise ValueError("Missing native trial MZ header")
     base = unpack_from("<I", blob, 60)[0]
@@ -23,15 +76,26 @@ def trial_code(blob):
     def field(offset):
         return unpack_from("<I", blob, base + offset)[0]
 
-    if (field(0x14), field(0x18), field(0x1c), field(0x28), field(0x44)) != (1, 1, 0, 4096, 3):
+    count, at, final = field(0x14), field(0x80), field(0x2c)
+    size = (count - 1) * 4096 + final
+    if (not count or not 0 < final <= 4096 or at + size != len(blob)
+            or (field(0x18), field(0x1c), field(0x20), field(0x24), field(0x28)) != (1, 0, 3, 4096, 4096)
+            or (field(0x40), field(0x44), field(0x48)) != (0xc4, 3, 0x10c)):
         raise ValueError("Unexpected native trial pages or entry")
-    at, size = field(0x80), field(0x2c)
-    table, pages, fixups = [base + field(i) for i in (0x40, 0x48, 0x68)]
-    if (not 0 < size <= 4096 or at + size != len(blob) or not base+0xc4 <= table <= at-72
-            or blob[pages:pages+4] != b"\0\0\1\0" or blob[fixups:fixups+8] != bytes(8)
-            or field(0x6c) != field(0x68)+8
-            or unpack_from("<6I", blob, table) != (size, 0x10000, 0x2045, 1, 1, 0)):
-        raise ValueError("Wrong native CODE object, page or fixup layout")
+    state_at = 0x10000 + ((size + 65535) & ~65535)
+    stack_at = state_at + ((state_size + 65535) & ~65535)
+    objects = pack("<18I", size, 0x10000, 0x2045, 1, count, 0,
+                   state_size, state_at, 0x2043, count + 1, 0, 0,
+                   4096, stack_at, 0x2043, count + 1, 0, 0)
+    table, pages, records = [base + field(i) for i in (0x40, 0x48, 0x68)]
+    expected = loader_records(fixups, size, state_size)
+    imports = records + len(expected)
+    if (blob[table:pages] != objects or not pages + count * 4 <= records < imports < at
+            or blob[pages:pages+4*count] != b"".join(pack(">I", i << 8) for i in range(1, count+1))
+            or field(0x6c) != field(0x68) + 4 * (count + 1)
+            or base + field(0x70) != imports or field(0x70) != field(0x78)
+            or blob[records:imports] != expected or blob[imports] != 0):
+        raise ValueError("Wrong native object, page or fixup layout")
     return blob[at:]
 
 
@@ -39,17 +103,17 @@ def linked_symbols(text):
     result, names = {}, set()
     for line in text.splitlines():
         heading = re.fullmatch(r"Module: (\w+)\.obj\(.+\)", line)
-        public = re.fullmatch(r"0001:([0-9a-fA-F]{8})\*?\s+(\w+)", line)
+        public = re.fullmatch(r"(\d{4}):([0-9a-fA-F]{8})\*?\s+(\w+)", line)
         if heading:
             name = heading[1]
             if name in result:
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[2] in names:
-                raise ValueError("Unowned or duplicate WLINK public")
-            result[name][public[2]] = int(public[1], 16)
-            names.add(public[2])
+            if not result or public[3] in names or public[1] != ("0002" if name == "engstate" else "0001"):
+                raise ValueError("Unowned, misplaced or duplicate WLINK public")
+            result[name][public[3]] = int(public[2], 16)
+            names.add(public[3])
     return result
 
 
@@ -57,6 +121,8 @@ ASSEMBLY_SPANS = {
     "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
     "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
     "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
+    # No additional credit for the native exit paths shared by two engine units.
+    "restregs": (None, 7, {"lot7p_return_six_": 0, "lot7p_return_five_": 1}),
 }
 
 
@@ -101,34 +167,87 @@ def check_interrupt_slots(code):
             raise ValueError(f"Wrong interrupt slot {vector}")
 
 
+@dataclass(frozen=True)
+class LinkedSpan:
+    offset: int
+    code: bytes
+    # Values are either object 2 offsets or signed distances from the operand end.
+    operands: tuple = ()
+
+    def covers(self, fragment, defines, original):
+        """Relocated spans must agree with the same qualified object in both layouts."""
+        if not self.operands:
+            return type(fragment) not in (EngineFragment, EngineExitFragment) and self.code == original
+        return self.agrees(fragment) and original == fragment.bind(defines)
+
+    def agrees(self, fragment):
+        if type(fragment) not in (EngineFragment, EngineExitFragment):
+            return False
+        if len(self.code) != len(fragment) or len(self.operands) != len(fragment.bindings):
+            return False
+        previous = 0
+        for (position, symbol, value), binding in zip(self.operands, fragment.bindings):
+            relative = getattr(binding, "kind", "abs32") == "rel32"
+            if ((position, symbol) != (binding.offset, binding.symbol)
+                    or self.code[previous:position] != fragment.data[previous:position]
+                    or self.code[position:position+4] != value.to_bytes(4, "little", signed=relative)):
+                return False
+            previous = position + 4
+        return self.code[previous:] == fragment.data[previous:]
+
+
+def engine_targets(fragment, start, state, exits):
+    resolved, fixups = [], []
+    for binding in fragment.bindings:
+        site = binding.offset
+        name = binding.symbol
+        if getattr(binding, "kind", "abs32") == "rel32":
+            if name not in exits or fragment.data[site-1:site+4] != b"\xe9" + bytes(4):
+                raise ValueError("Invalid native engine exit")
+            value = exits[name] - (start + site + 4)
+        else:
+            addend = int.from_bytes(fragment.data[site:site+4], "little")
+            if name not in state or not 0 <= addend < STATE[name]:
+                raise ValueError("Unresolved native engine array or field")
+            value = state[name] + addend
+            fixups.append((start + site, value))
+        resolved.append((site, name, value))
+    return tuple(resolved), fixups
+
+
 def verify(directory, compiled):
-    code = trial_code((directory / "TRIAL.EXE").read_bytes())
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
     if (list(symbols) != ["start", *ASSEMBLY_SPANS, *modules] or symbols["start"] != {"trial_start": 0}
-            or code[:7] != bytes.fromhex("b8004c0000cd21")):
-        raise ValueError("Unexpected set or order of WLINK modules")
-    spans, occupied = {}, set()
+            or symbols["engstate"] != state_symbols()):
+        raise ValueError("Unexpected WLINK module order, start or data ownership")
+    check_legacy_flat_records((directory / "ENGSTATE.OBJ").read_bytes(), state_records(), STATE_HEADERS)
+    state_size = (sum(STATE.values()) + 3) & ~3
+    code = (directory / "TRIAL.EXE").read_bytes()
+    # Only inspect instructions after the LE bounds, permissions and fixups pass.
+    claims, fixups, occupied = {}, [], set()
 
-    def claim(source, start, size):
-        addresses = set(range(start, start + size))
-        if (source in spans or not 7 <= start <= len(code)-size or occupied.intersection(addresses)):
+    def claim(source, start, expected, operands=()):
+        addresses = range(start, start + len(expected))
+        if source in claims or start < 7 or occupied.intersection(addresses):
             raise ValueError(f"Invalid or overlapping WLINK span for {source}")
         occupied.update(addresses)
-        spans[source] = code[start:start + size]
+        claims[source] = (start, expected, operands)
 
     for module, (stem, size, exports) in ASSEMBLY_SPANS.items():
-        source = f"src/game/{stem}.asm"
-        begin = symbols[module].get(stem)
+        source = f"src/game/{stem}.asm" if stem else None
+        begin = symbols[module].get(next(iter(exports)))
         if begin is None or symbols[module] != {k: begin+v for k, v in exports.items()}:
             raise ValueError("Displaced WASM public")
-        claim(source, begin, size)
         fresh = wasm_code((directory / (module.upper() + ".OBJ")).read_bytes(), module)
-        if spans[source] != fresh:
-            raise ValueError(f"WLINK changed {source}")
         if module == "intslot":
             check_interrupt_slots(fresh)
+        if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
+            raise ValueError("Unexpected native register restores")
+        claim(source, begin, fresh)
     for name, stem in modules.items():
+        if name == "engstate":
+            continue
         entries = {s: e for s, e in REPLACEMENTS.items()
                    if e["source"] == f"src/c/{stem}.c" and Path(s).stem == ALIASES.get(stem, Path(s).stem)}
         if not entries:
@@ -136,9 +255,33 @@ def verify(directory, compiled):
         obj = (directory / (name.upper() + ".OBJ")).read_bytes()
         for source, entry in entries.items():
             fresh = extract_compiled(obj, entry)
-            if fresh != compiled[source] or any(k in entry for k in ("rel32", "abs32", "mixed32")):
+            start = symbols[name].get(entry["symbol"])
+            if fresh != compiled[source] or start is None:
                 raise ValueError(f"Unverified native object for {source}")
-            claim(source, symbols[name][entry["symbol"]], entry["size"])
-            if spans[source] != template_bytes(fresh):
-                raise ValueError(f"WLINK changed {source}")
+            operands = ()
+            if type(fresh) in (EngineFragment, EngineExitFragment):
+                if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
+                    raise ValueError("Displaced engine public")
+                operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"])
+                fixups.extend(writes)
+            elif any(k in entry for k in ("rel32", "abs32", "mixed32")):
+                raise ValueError(f"Unverified WLINK operands in {source}")
+            claim(source, start, template_bytes(fresh), operands)
+
+    text = trial_code(code, fixups, state_size)
+    if text[:7] != bytes.fromhex("b8004c0000cd21"):
+        raise ValueError("Changed native entry")
+    spans = {}
+    for source, (start, template, operands) in claims.items():
+        actual = text[start:start+len(template)]
+        span = LinkedSpan(start, actual, operands)
+        if operands:
+            # WLINK chooses its own data and exit addresses. Check each
+            # operand and every intervening instruction byte against its OMF.
+            if not span.agrees(compiled[source]):
+                raise ValueError(f"Changed WLINK instructions or operands for {source}")
+        elif actual != template:
+            raise ValueError(f"WLINK changed {source}")
+        if source is not None:
+            spans[source] = span
     return spans

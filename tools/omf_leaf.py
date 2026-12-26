@@ -1290,6 +1290,10 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
+    for stem in ENGINE_EXITS:
+        bindings = ENGINE_MODULES[stem][1]
+        if declared_external_operands(bindings) == records:
+            return bindings
     for _, bindings, _ in (*VOICE_MIXED_MODULES.values(), *DOS_SERVICES.values()):
         if not bindings or not isinstance(bindings[0], Mixed32Binding):
             continue
@@ -1308,18 +1312,14 @@ def voice_sources(symbol):
     return b"C:\\voiceirq.h", b"C:\\LEAF.C"
 
 
-def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69):
+def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69, exports=()):
     """9.5b flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
-    def named(value):
-        raw = value.encode("ascii") if isinstance(value, str) else value
-        return bytes([len(raw)]) + raw
-
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
-    records = fade_record_shape(symbol, bindings[0].symbol)
-    records[8] = (0x99, bytes([attributes]) + len(module).to_bytes(4, "little") + b"\x07\x02\x01")
-    publics = b"\2\1" + named(symbol) + bytes(5)
+    publics = b"\2\1" + named_record(symbol) + bytes(5)
+    for name, position in exports:
+        publics += named_record(name) + position.to_bytes(4, "little") + b"\0"
     if tail:
-        publics += named(tail) + len(code).to_bytes(4, "little") + b"\0"
+        publics += named_record(tail) + len(code).to_bytes(4, "little") + b"\0"
 
     body = []
     ordinals = {}
@@ -1333,7 +1333,7 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
             if b.offset + 4 > end:
                 raise ValueError("OMF operand split between CODE records")
             if b.symbol not in ordinals:
-                names.extend(named(b.symbol) + b"\0")
+                names.extend(named_record(b.symbol) + b"\0")
                 ordinals[b.symbol] = len(ordinals) + 1
             absolute = isinstance(b, Abs32Binding) or (isinstance(b, Mixed32Binding) and b.kind == "abs32")
             fixups.extend((0xe4 if absolute else 0xa4, b.offset-begin, 0x16, 2, ordinals[b.symbol]))
@@ -1343,15 +1343,16 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
         if fixups:
             body.append((0x9d, bytes(fixups)))
         begin = end
-    records[20:24] = [*body, (0x91, publics)]
-    records[4:5] = [(0x88, b"\x80\xe9" + bytes(4) + named(name)) for name in sources]
-    return records
-
+    return flat_records(len(module), attributes, sources, [*body, (0x91, publics)])
 
 
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_animation_count": ("MAP_VERSION", 0x20, "animation_advance"),
+    "_lot7p_animation_pointers": ("SPRITES", -0xc300, "animation_advance"),
+    "_lot7p_animation_goals": ("SPRITES", -0xb300, "animation_advance"),
+    "_lot7p_animation_speeds": ("SPRITES", -0xbb00, "animation_advance"),
     "_lot7p_sector_count": ("SECTOR_COUNT", 0, "load_map"),
     "_lot7p_sectors": ("SECTORS", 0, "load_map_file"),
     "_lot7p_walls": ("SECTORS", 0x8000, "load_map_file"),
@@ -1371,7 +1372,44 @@ def engine_operands(*sites):
     return tuple(result)
 
 
+def animation_operands(counts, pointers, goals, speeds):
+    groups = (counts, pointers, goals, speeds)
+    names = ("animation_count", "animation_pointers", "animation_goals", "animation_speeds")
+    return engine_operands(*sorted((off, name) for group, name in zip(groups, names) for off in group))
+
+
+def shared_exit(operands, offset, symbol, owner, witness):
+    data = tuple(Mixed32Binding("abs32", b.offset, b.symbol, b.define,
+                                f"src/game/{witness}.asm") for b in operands)
+    return (*data, Mixed32Binding("rel32", offset, symbol, "RETURN_SAVED", f"src/game/{owner}.asm"))
+
+
+# Distance from the start of the calling routine to the shared restore sequence.
+ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9}
+
+
 ENGINE_MODULES = {
+    "animation_register": (
+        bytes.fromhex("53515289c3b9ffffffff31c08b1500000000eb0e3b1c8500000000750489c1eb054039d07cee89c85a59"
+                      "5bc351565789c189d789de8b150000000081faff0100007c09b8ffffffff5f5e59c389d331c0eb0e3b0c"
+                      "8500000000750489c3eb09403b05000000007cea890c9d00000000893c9d0000000089349d00000000a1"
+                      "0000000039c375098d5001891500000000a100000000485f5e59c3"),
+        animation_operands((14, 55, 98, 126, 139, 144), (23, 85, 107), (114,), (121,))),
+    "animation_advance": (
+        bytes.fromhex("53515256575589c68b1d00000000e99500000089dac1e2028b82000000008b003b82000000007d178b8a"
+                      "000000000fafce01c88bba0000000039f87e0289f889dac1e2028baa0000000039e87e118b8a00000000"
+                      "0fafce29c839e87d0289e889dac1e2028b8a0000000089013b820000000075348b2d000000004d892d00"
+                      "0000008b0cad00000000898a000000008b0cad00000000898a000000008b04ad00000000898200000000"
+                      "4b85db0f8d62ffffffe900000000"),
+        shared_exit(animation_operands((10, 118, 125), (26, 102, 132, 138),
+                                       (34, 53, 70, 110, 145, 151), (42, 80, 158, 164)),
+                    178, "lot7p_return_six_", "initialize_art", "animation_register")),
+    "init_packet_checksum": (
+        bytes.fromhex("535152565731ffbe2110000089fac1e20831c0bb0800000089d131c181e10080000001c025ffff000085"
+                      "c97e0231f001d281e2ffff00004b83fb017ddb31d26689c28914bd000000004781ff000100007cbae900"
+                      "000000"),
+        shared_exit(engine_operands((69, "packet_checksum_table")),
+                    83, "lot7p_return_five_", "install_serial_vectors", "packet_checksum")),
     "neighbor_height": (
         bytes.fromhex("565783ec0c89d6895c2404894c24086683f9010f95c231db88d381c3ffffff7fb9ffffffff98c1e00566"
                       "8bb800000000668b800200000001f848890424e9720000000fbfc7c1e0056683b814000000000f8c5d00"
@@ -1400,40 +1438,70 @@ ENGINE_MODULES = {
                       "149d00000000400fbfdf39d87cd689d025ffff00005f5e595bc3"),
         engine_operands((44, "packet_checksum_table"))),
 }
-ENGINE_PUBLICS = {f"lot7p_{stem}_": stem for stem in ENGINE_MODULES}
+ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["animation_register"] = {"lot7p_find_animation_": 0, "lot7p_set_animation_": 44}
+ENGINE_PUBLICS = {next(iter(exports)): stem for stem, exports in ENGINE_EXPORTS.items()}
 ENGINE_OPERANDS = {bindings for _, bindings in ENGINE_MODULES.values()}
+
+
+def bound_array_target(binding, code, defines):
+    anchor, delta, _ = ENGINE_ARRAYS[binding.symbol]
+    if isinstance(defines, dict):
+        value = defines.get(anchor)
+    else:
+        prefix = f"-D{anchor}="
+        values = [d[len(prefix):] for d in defines if d.startswith(prefix)]
+        if len(values) != 1:
+            raise ValueError(f"Missing or ambiguous engine anchor {anchor}")
+        value = int(values[0], 0)
+    if type(value) is not int or not 0 <= value < 1 << 32:
+        raise ValueError(f"Invalid engine anchor {anchor}")
+    site = binding.offset
+    addend = int.from_bytes(code[site:site+4], "little", signed=True)
+    target = value + delta + addend
+    if not 0 <= target < 1 << 32:
+        raise ValueError("Engine array address outside 32-bit reach")
+    return target
+
+
+def bind_engine(fragment, defines):
+    matches = [stem for stem, unit in ENGINE_MODULES.items() if unit == (fragment.data, fragment.bindings)]
+    if len(matches) != 1 or type(fragment) is not engine_type(matches[0]):
+        raise ValueError("Unqualified engine module or external declarations")
+    stem = matches[0]
+    relocated = bytearray(fragment.data)
+    for binding in fragment.bindings:
+        site = binding.offset
+        if getattr(binding, "kind", "abs32") == "rel32":
+            if site + 4 != len(fragment.data) or fragment.data[site-1:] != b"\xe9" + bytes(4):
+                raise ValueError("Expected a final shared return jump")
+            displacement = ENGINE_EXITS[stem] - (site + 4)
+            relocated[site:site+4] = displacement.to_bytes(4, "little", signed=True)
+        else:
+            target = bound_array_target(binding, fragment.data, defines)
+            relocated[site:site+4] = target.to_bytes(4, "little")
+    return bytes(relocated)
 
 
 class EngineFragment(Abs32Fragment):
     """Relocate signed array displacements relative to the assembly anchors."""
 
-    def bind(self, defines):
-        if (self.data, self.bindings) not in ENGINE_MODULES.values():
-            raise ValueError("Unqualified engine module or external declarations")
-        relocated = bytearray(self.data)
-        for binding in self.bindings:
-            anchor, delta, _ = ENGINE_ARRAYS[binding.symbol]
-            if isinstance(defines, dict):
-                value = defines.get(anchor)
-            else:
-                prefix = f"-D{anchor}="
-                values = [d[len(prefix):] for d in defines if d.startswith(prefix)]
-                if len(values) != 1:
-                    raise ValueError(f"Missing or ambiguous engine anchor {anchor}")
-                value = int(values[0], 0)
-            if type(value) is not int or not 0 <= value < 1 << 32:
-                raise ValueError(f"Invalid engine anchor {anchor}")
-            site = binding.offset
-            addend = int.from_bytes(self.data[site:site+4], "little", signed=True)
-            target = value + delta + addend
-            if not 0 <= target < 1 << 32:
-                raise ValueError("Engine array address outside 32-bit reach")
-            relocated[site:site+4] = target.to_bytes(4, "little")
-        return bytes(relocated)
+    bind = bind_engine
 
 
-ENGINE_HEADERS = {"point_in_sector": "maptypes.h", "neighbor_height": "maptypes.h"}
-ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,)}
+class EngineExitFragment(Mixed32Fragment):
+    """The compiler emitted a final relative jump to an existing register restore."""
+
+    bind = bind_engine
+
+
+def engine_type(stem):
+    return EngineExitFragment if stem in ENGINE_EXITS else EngineFragment
+
+
+ENGINE_HEADERS = {"point_in_sector": "maptypes.h", "neighbor_height": "maptypes.h",
+                  "animation_register": "animlist.h", "animation_advance": "animlist.h"}
+ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,)}
 
 
 def engine_sources(stem):
@@ -1448,7 +1516,8 @@ def engine_record_shape(symbol):
     code, bindings = ENGINE_MODULES[stem]
     # Default 486 scheduling emits byte-aligned CODE.
     return framed_external_records(symbol, code, bindings, None, engine_sources(stem),
-                                   ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29)
+                                   ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29,
+                                   exports=tuple(ENGINE_EXPORTS[stem].items())[1:])
 
 
 def extract_engine_module(blob, symbol, declarations):
@@ -1459,7 +1528,7 @@ def extract_engine_module(blob, symbol, declarations):
         raise ValueError("Engine symbols, operand sites or owners changed")
     check_legacy_flat_records(blob, engine_record_shape(symbol),
                               timestamp_sources=engine_sources(ENGINE_PUBLICS[symbol]))
-    return EngineFragment(code, bindings)
+    return engine_type(ENGINE_PUBLICS[symbol])(code, bindings)
 
 
 def voice_memory_record_shape(symbol):
@@ -1913,22 +1982,24 @@ def extract_absolute_leaf(blob, symbol, declarations):
 FADE_PREDICATE_TEMPLATE = bytes.fromhex("833d00000000000f95c025ff000000c3")
 
 
-def fade_record_shape(symbol, external):
-    """Observed 9.5b flat-model module; only the DOS file time is variable."""
-    def named(value):
-        raw = value.encode("ascii")
-        if not 1 <= len(raw) <= 255:
-            raise ValueError("Invalid fade leaf symbol")
-        return bytes([len(raw)]) + raw
+def named_record(value):
+    raw = value.encode("ascii") if isinstance(value, str) else value
+    if not 1 <= len(raw) <= 255:
+        raise ValueError("Invalid OMF symbol or filename")
+    return bytes([len(raw)]) + raw
+
+
+def flat_records(code_size, attributes, sources, body, *, bss_size=0):
+    """Watcom 9.5b flat memory model with one CODE segment and DGROUP."""
     return [(0x80, bytes.fromhex("09433a5c4c4541462e43")),
             (0x88, bytes.fromhex("80aa4f53323230")),
             (0x88, bytes.fromhex("809b33664f70")),
             (0x88, bytes.fromhex("80fe44010043")),
-            (0x88, bytes.fromhex("80e90000000009433a5c4c4541462e43")),
+            *((0x88, b"\x80\xe9" + bytes(4) + named_record(path)) for path in sources),
             (0x88, bytes.fromhex("80e9")),
             (0x96, bytes.fromhex("0004434f444504444154410342535304464c4154064447524f5550")),
             (0x96, bytes.fromhex("055f54455854")),
-            (0x99, bytes.fromhex("6910000000070201")),
+            (0x99, bytes([attributes]) + code_size.to_bytes(4, "little") + b"\7\2\1"),
             (0x88, bytes.fromhex("80fe4f01")),
             (0x96, bytes.fromhex("05434f4e5354")),
             (0x99, bytes.fromhex("a900000000080301")),
@@ -1937,16 +2008,21 @@ def fade_record_shape(symbol, external):
             (0x96, bytes.fromhex("055f44415441")),
             (0x99, bytes.fromhex("a9000000000a0301")),
             (0x96, bytes.fromhex("045f425353")),
-            (0x99, bytes.fromhex("a9000000000b0401")),
+            (0x99, b"\xa9" + bss_size.to_bytes(4, "little") + b"\x0b\4\1"),
             (0x9a, bytes.fromhex("06ff02ff03ff04ff05")),
             (0x9a, bytes.fromhex("05")),
-            (0x8c, named(external)+b"\0"),
-            (0xa1, b"\1"+bytes(4)+FADE_PREDICATE_TEMPLATE),
-            (0x9d, bytes.fromhex("e402160201")),
-            (0x91, b"\2\1"+named(symbol)+bytes(5)),
+            *body,
             (0x88, bytes.fromhex("809f6d61746833383772")),
             (0x88, bytes.fromhex("809f656d75333837")),
             (0x8a, b"\0")]
+
+
+def fade_record_shape(symbol, external):
+    body = [(0x8c, named_record(external)+b"\0"),
+            (0xa1, b"\1"+bytes(4)+FADE_PREDICATE_TEMPLATE),
+            (0x9d, bytes.fromhex("e402160201")),
+            (0x91, b"\2\1"+named_record(symbol)+bytes(5))]
+    return flat_records(16, 0x69, (b"C:\\LEAF.C",), body)
 
 
 def extract_fade_predicate(blob, symbol, bindings):
@@ -3460,6 +3536,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in ENGINE_PUBLICS or bindings in ENGINE_OPERANDS:
+        return extract_engine_module(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)
     if symbol in VOICE_MIXED_MODULES or any(bindings == b for _, b, _ in VOICE_MIXED_MODULES.values()):

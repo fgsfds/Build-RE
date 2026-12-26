@@ -81,9 +81,4 @@ install_serial_vectors:
     add esp, 0x28
 
 return_saved_registers:
-    pop edi
-    pop esi
-    pop edx
-    pop ecx
-    pop ebx
-    ret
+%include "restregs.inc"

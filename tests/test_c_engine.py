@@ -23,7 +23,8 @@ class EngineModules(unittest.TestCase):
                 shape = omf.engine_record_shape(public)
                 raw = module(shape)
                 fragment = build_c.extract_compiled(raw, entry)
-                self.assertIs(type(fragment), omf.EngineFragment)
+                mixed = stem in qc.ENGINE_RETURNS
+                self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment))
                 for index, (tag, data) in enumerate(shape):
@@ -36,11 +37,50 @@ class EngineModules(unittest.TestCase):
                 for field, value in (("target_source", "wrong.asm"), ("define", "OTHER"),
                                      ("symbol", "other"), ("offset", 0.25)):
                     wrong = deepcopy(entry)
-                    wrong["abs32"][0][field] = value
+                    wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+
+    def test_tail_contract_does_not_allow_an_inline_jump(self):
+        for stem, (offset, symbol, owner, _) in qc.ENGINE_RETURNS.items():
+            entry = build_c.engine_entry(stem)
+            raw = module(omf.engine_record_shape(entry["symbol"]))
+            actual = build_c.extract_compiled(raw, entry)
+            self.assertEqual(actual.data[offset-1:], b"\xe9" + bytes(4))
+            self.assertEqual(actual.bindings[-1].symbol, symbol)
+            self.assertEqual(actual.bindings[-1].target_source, f"src/game/{owner}.asm")
+            for field, value in (("symbol", "wrong_"), ("offset", offset-1), ("kind", "abs32")):
+                wrong = deepcopy(entry)
+                wrong["mixed32"][-1][field] = value
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(raw, wrong)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            for extra in (b"other aborts", b'= "jmp return_five" aborts'):
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source.replace(b"aborts", extra))
+
+    def test_registration_requires_both_publics(self):
+        entry = build_c.engine_entry("animation_register")
+        shape = omf.engine_record_shape(entry["symbol"])
+        tag = next(i for i, (kind, _) in enumerate(shape) if kind == 0x91)
+        publics = shape[tag][1]
+        self.assertEqual(publics[-5:], b"\x2c\0\0\0\0")
+        for changed in (publics[:-5] + bytes(5), publics[:publics.index(b"lot7p_set_animation_")-1]):
+            shape[tag] = (0x91, changed)
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(shape), entry)
+
+    def test_exact_call_and_jump_targets_cannot_have_loader_writes(self):
+        for opcode in (b"\xe8", b"\xe9"):
+            transfer = opcode + b"\xfb\xff\xff\xff"
+            qc.engine_transfer(transfer, [[]], 0, 0, opcode, 0)
+            for code, pages, target in ((b"\x90" + transfer[1:], [[]], 0),
+                                        (transfer, [[]], 1), (transfer, [[(4, 1, 0, 2)]], 0)):
+                with self.assertRaises(ValueError):
+                    qc.engine_transfer(code, pages, 0, 0, opcode, target)
 
     def test_word_inputs_do_not_authorize_instructions(self):
         entry = build_c.engine_entry("neighbor_height")
@@ -64,7 +104,7 @@ class EngineModules(unittest.TestCase):
                                  if manifest["assemblies"][p["assembly"]]["source"] == assembly]
                     self.assertEqual((position["start"], position["size"]), (0, size))
                     definitions = manifest["assemblies"][position["assembly"]]["defines"]
-                    fragment = omf.EngineFragment(*omf.ENGINE_MODULES[stem])
+                    fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
                     bound = omf.bind_replacement(fragment, definitions)
                     anchors = {"MAP_VERSION": layout[6], "SECTOR_COUNT": layout[8],
                                "SECTORS": layout[-2], "SPRITES": layout[-1]}

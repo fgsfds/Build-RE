@@ -1,0 +1,103 @@
+"""Native WLINK evidence must independently justify every engine relocation."""
+
+from dataclasses import replace
+from pathlib import Path
+from struct import pack, pack_into
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import omf_leaf as omf
+import verify_native as native
+from test_c_note_field import module
+
+
+class NativeEngine(unittest.TestCase):
+    def test_bss_has_no_code_and_exact_variable_offsets(self):
+        records = native.state_records()
+        expected = native.state_symbols()
+        self.assertEqual(set(expected), set(omf.ENGINE_ARRAYS))
+        self.assertEqual(expected["_lot7p_sectors"], 0x25c00)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x2dc08)
+        self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
+        omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
+        for i, (tag, data) in enumerate(records):
+            if tag in (0x91, 0x99):
+                changed = records.copy()
+                changed[i] = tag, data[:-2] + bytes([data[-2] ^ 1, data[-1]])
+                with self.assertRaises(ValueError):
+                    omf.check_legacy_flat_records(module(changed), records, native.STATE_HEADERS)
+
+    def test_bss_public_cannot_be_moved_to_code(self):
+        heading = "Module: engstate.obj(C:\\LEAF.C)\n"
+        bss = "0002:00000400  _lot7p_animation_speeds\n"
+        actual = native.linked_symbols(heading + bss)
+        self.assertEqual(actual["engstate"]["_lot7p_animation_speeds"], 1024)
+        for wrong in (heading + bss * 2, heading + bss.replace("0002:", "0001:"),
+                      heading.replace("engstate", "animreg") + bss):
+            with self.assertRaises(ValueError):
+                native.linked_symbols(wrong)
+
+    def test_link_references_both_field_addends_and_relative_exits(self):
+        state = native.state_symbols()
+        exits = {"lot7p_return_six_": 0x450, "lot7p_return_five_": 0x451}
+        for name in ("point_in_sector", "animation_advance", "init_packet_checksum"):
+            fragment = omf.engine_type(name)(*omf.ENGINE_MODULES[name])
+            refs, writes = native.engine_targets(fragment, 0x900, state, exits)
+            self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
+            if name == "point_in_sector":
+                self.assertIn((0x900 + 90, 0x5c08), writes)
+            if name == "animation_advance":
+                self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
+            linked = bytearray(fragment.data)
+            for pos, _, value in refs:
+                linked[pos:pos+4] = pack("<I", value & 0xffffffff)
+            span = native.LinkedSpan(0x900, bytes(linked), refs)
+            anchors = {"MAP_VERSION": 0xf0000, "SECTORS": 0x30000, "SECTOR_COUNT": 0x10, "SPRITES": 0x60000}
+            original = fragment.bind(anchors)
+            self.assertNotEqual(original, span.code)
+            self.assertTrue(span.covers(fragment, anchors, original))
+            self.assertFalse(span.covers(fragment, anchors, span.code))
+            self.assertFalse(replace(span, operands=refs[:-1]).covers(fragment, anchors, original))
+            for off in (0, refs[0][0], refs[-1][0], len(linked)-1):
+                bad = bytearray(linked)
+                bad[off] ^= 1
+                self.assertFalse(replace(span, code=bad).covers(fragment, anchors, original))
+
+    def test_loader_records_match_both_widths_and_signed_page_offsets(self):
+        writes = [(2, 3), (4094, 0x10001)]
+        actual = native.loader_records(writes, 4100, 0x20000)
+        self.assertEqual(actual, pack("<III", 0, 16, 25) +
+                         bytes.fromhex("07000200020300 0710fe0f0201000100 0710feff0201000100"))
+        for bad in ([(2, 3), (2, 3)], [(0, 1), (3, 4)], [(-1, 0)], [(4097, 20)], [(0, 0x20000)]):
+            with self.assertRaises(ValueError):
+                native.loader_records(bad, 4100, 0x20000)
+
+    def test_wlink_record_content_and_object_boundaries(self):
+        image = bytearray(0x220)
+        image[:2] = b"MZ"
+        pack_into("<I", image, 60, 0x40)
+        image[0x40:0x42] = b"LE"
+        fields = {0x14: 1, 0x18: 1, 0x20: 3, 0x24: 4096, 0x28: 4096, 0x2c: 32,
+                  0x40: 0xc4, 0x44: 3, 0x48: 0x10c, 0x68: 0x11a, 0x6c: 0x122,
+                  0x70: 0x132, 0x78: 0x132, 0x80: 0x200}
+        for offset, value in fields.items():
+            pack_into("<I", image, 0x40+offset, value)
+        pack_into("<18I", image, 0x104, 32, 0x10000, 0x2045, 1, 1, 0,
+                  0x10004, 0x20000, 0x2043, 2, 0, 0, 4096, 0x40000, 0x2043, 2, 0, 0)
+        image[0x14e] = 1
+        image[0x15e:0x172] = bytes.fromhex("10000000 07000200020300 07100a000200000100")
+        writes = [(2, 3), (10, 65536)]
+        self.assertEqual(native.trial_code(image, writes, 0x10004), bytes(32))
+        for offset in (0x104, 0x11c, 0x124, 0x138, 0x14e, *range(0x15a, 0x173)):
+            changed = bytearray(image)
+            changed[offset] ^= 1
+            with self.assertRaises(ValueError):
+                native.trial_code(changed, writes, 0x10004)
+        for wrong in (writes[1:], [(2, 3), (10, 65535)], writes + [(15, 4)]):
+            with self.assertRaises(ValueError):
+                native.trial_code(image, wrong, 0x10004)
+
+
+if __name__ == "__main__":
+    unittest.main()

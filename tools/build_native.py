@@ -1,4 +1,4 @@
-"""WMAKE inputs for a source-only Watcom runtime link, independent of game placement."""
+"""WMAKE inputs for a source-only Watcom runtime and engine link, independent of game placement."""
 
 from pathlib import Path
 import hashlib
@@ -39,16 +39,23 @@ UNITS = {
         "listadd": "list_insert", "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
+    "w95-engine": ("-4r -mf -s", {
+        "tileoff": "tile_animation_offset", "crc": "packet_checksum",
+        "inside": "point_in_sector", "adjacent": "neighbor_height",
+        "animreg": "animation_register", "animstep": "animation_advance",
+        "crcinit": "init_packet_checksum", "engstate": "engine_state",
+    }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
-HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h")
+HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h")
 ASSEMBLY = {
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
     "rtcmp": ("compare_strings_words",),
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
+    "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
 }
 VECTOR_MACRO = """vector_four macro v
     int v
@@ -92,12 +99,14 @@ def stage(directory, config):
     for module, publics in ASSEMBLY.items():
         include = f"{module}.inc"
         (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
-        macros = VECTOR_MACRO if module == "intslot" else ""
+        # WLINK can place these exits together. The exact game jumps from
+        # the EBP restore at the end of initialize_art to the serial exit.
+        prefix = {"intslot": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         text(directory / f"{module}.asm", f""".386
 .model flat
 _TEXT segment para public use32 'CODE'
 public {", ".join(publics)}
-{macros}include {include}
+{prefix}include {include}
 _TEXT ends
 end
 """)

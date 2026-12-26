@@ -126,20 +126,29 @@ stages source and pinned tools, emits a DOS makefile and lets WLINK choose
 the layout. The link consumes no original, placement manifest, prior objects
 or reference libraries. Run no game or trial executable.
 
-The DOS/4G trial links the C runtime units in `UNITS` and assembles the
-shared fill, comparison and interrupt sources with WASM. The pattern fills
+The DOS/4G trial links the C runtime and engine units in `UNITS` and assembles
+the shared fill, comparison, return and interrupt sources with WASM. The pattern fills
 use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
 with Lot7P's shorter block loop. The four-dword string comparison follows
 the same scan as [Deer-RE](https://github.com/fgsfds/Deer-RE/blob/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime/cmp386.asm)
 with Lot7P's original register encodings. Two register frame loaders index
 `intslot.inc` by vector times three. Preserve the extra NOP after INT3.
 
-`verify_native.py` checks the LE page, object contents, map ownership and
-all 256 vectors. The coverage check compares linked bytes
-at every original placement. Exclude the exit harness, gaps, unplaced
-companions and additional aliases of a single public. Add modules with
-relocations only after their linked targets can be independently verified.
-Keep the exact build until every output and loader record matches.
+`engine_state.c` supplies real BSS arrays to WLINK. Check their sizes,
+OMF public offsets and map owners. The trial places the two register
+restores together. Lot7P jumps from the end of the ART initializer to the
+serial installer's exit. Check both return paths and both animation entry
+points against callers in each game.
+
+`verify_native.py` checks the LE objects, page map, loader records, OMF
+contents, map ownership and all 256 vectors. Every instruction outside
+a symbolic operand must match exactly. Resolve each field and relative
+target in the linked layout and independently in every original placement.
+Check record width in each layout, including writes across a page boundary.
+See `native/linked.json` for the WLINK offsets and resolved operands.
+Exclude the exit harness, extra restore paths, BSS, gaps, unplaced companions
+and additional aliases of a single public. Keep the exact build until every
+output and loader record matches.
 The binary64 exponent splitter still needs `__init_387_emulator` and
 `__8087` in the native link. Include it when both original runtime
 dependencies are available from source.

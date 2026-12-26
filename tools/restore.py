@@ -224,7 +224,9 @@ def isolated(config, build, profiles):
         directory = build / "native"
         build_native.link(directory, config)
         native = verify_native.verify(directory, compiled)
-        save(directory / "linked.json", {s: dict(size=len(b), sha256=sha(b)) for s, b in native.items()})
+        save(directory / "linked.json", {
+            s: dict(offset=span.offset, size=len(span.code), sha256=sha(span.code), operands=span.operands)
+            for s, span in native.items()})
     result = measure(manifest, compiled, audit, images, native)
     save(build / "coverage.json", result)
     print(f"Qualified {len(compiled)} units at {len(rows)} placements")

@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (ENGINE_MODULES, ENGINE_HEADERS, DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
+from omf_leaf import (ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
+                      DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
                       bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
@@ -57,9 +58,9 @@ PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
 
 def engine_entry(stem):
     code, bindings = ENGINE_MODULES[stem]
-    entry = dict(source=f"src/c/{stem}.c", symbol=f"lot7p_{stem}_", size=len(code),
-                 sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default",
-                 abs32=declared_external_operands(bindings))
+    entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
+                 sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
+    entry["mixed32" if stem in ENGINE_EXITS else "abs32"] = declared_external_operands(bindings)
     if stem in ENGINE_HEADERS:
         entry["headers"] = [f"src/c/{ENGINE_HEADERS[stem]}"]
     return entry
@@ -4685,6 +4686,9 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/animation_register.asm": engine_entry("animation_register"),
+    "src/game/animation_advance.asm": engine_entry("animation_advance"),
+    "src/game/init_packet_checksum.asm": engine_entry("init_packet_checksum"),
     "src/game/neighbor_height.asm": engine_entry("neighbor_height"),
     "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
     "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
@@ -4888,11 +4892,17 @@ def validate_inline_assembly(entry,source,headers=()):
     contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?\s*(?:'+group+r'\s*)+)|'
               r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?\s*'+group+r'\s*))+')
     handwritten=[]
+    # These exact no-return declarations are external tail calls. Their
+    # E9 relocations and target epilogues are qualified separately.
+    exits = {"src/c/init_packet_checksum.c": "lot7p_return_five",
+             "src/c/animation_advance.c": "lot7p_return_six"}
     for line in re.findall(r'^'+directive+r'pragma\b[^\n]*',contents,re.M):
         line=line.strip()
         if macros.intersection(re.findall(r'\b[A-Za-z_]\w*\b',line)):
             raise ValueError('Macro-expanded assembly pragmas require qualification')
         if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
+        if entry["source"] in exits and line == f"#pragma aux {exits[entry['source']]} aborts modify exact []":
+            continue
         if line in allowed:
             handwritten.append(line)
             continue

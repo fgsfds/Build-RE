@@ -134,7 +134,8 @@ def measure(manifest, compiled, audit, images, native=None):
             if len(kinds) != count or offset < 0 or offset + count > len(labels):
                 raise ValueError(f"Invalid coverage slice for {source}")
             if source in native:
-                if start or len(native[source]) != count or native[source] != blob[offset:offset+count]:
+                if start or not native[source].covers(compiled.get(source), entry["defines"],
+                                                      blob[offset:offset+count]):
                     raise ValueError(f"WLINK bytes differ at {path}+{offset:#x}")
                 used.add(source)
                 linked[offset:offset+count] = bytes(kind in (C, INLINE, ASM, HAND) for kind in kinds)

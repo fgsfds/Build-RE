@@ -6567,6 +6567,19 @@ def format_parser_module_context(blob,manifest,version,name):
 # Build CODE outside the Watcom runtime helper table. These anchor offsets
 # come from the original engine layout and separate users of each DATA array.
 ENGINE_SPANS = {
+    "animation_register": (0x49f, 153, (
+        (14, "animation_count", 0), (23, "animation_pointers", 0), (55, "animation_count", 0),
+        (85, "animation_pointers", 0), (98, "animation_count", 0), (107, "animation_pointers", 0),
+        (114, "animation_goals", 0), (121, "animation_speeds", 0), (126, "animation_count", 0),
+        (139, "animation_count", 0), (144, "animation_count", 0))),
+    "animation_advance": (-0x9fdc, 182, (
+        (10, "animation_count", 0), (26, "animation_pointers", 0), (34, "animation_goals", 0),
+        (42, "animation_speeds", 0), (53, "animation_goals", 0), (70, "animation_goals", 0),
+        (80, "animation_speeds", 0), (102, "animation_pointers", 0), (110, "animation_goals", 0),
+        (118, "animation_count", 0), (125, "animation_count", 0), (132, "animation_pointers", 0),
+        (138, "animation_pointers", 0), (145, "animation_goals", 0), (151, "animation_goals", 0),
+        (158, "animation_speeds", 0), (164, "animation_speeds", 0))),
+    "init_packet_checksum": (0x5ac5, 87, ((69, "packet_checksum_table", 0),)),
     "neighbor_height": (0x538, 195, (
         (44, "sectors", 0), (51, "sectors", 2), (75, "walls", 20), (97, "walls", 20),
         (106, "sectors", 20), (141, "walls", 20), (150, "sectors", 8), (175, "walls", 20))),
@@ -6581,6 +6594,10 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "animation_count": ("MAP_VERSION", 0x20, 4, 4, "animation_advance", 182, 10, b"\x8b\x1d"),
+    "animation_pointers": ("SPRITES", -0xc300, 512 * 4, 4, "animation_advance", 182, 26, b"\x8b\x82"),
+    "animation_goals": ("SPRITES", -0xb300, 512 * 4, 4, "animation_advance", 182, 34, b"\x3b\x82"),
+    "animation_speeds": ("SPRITES", -0xbb00, 512 * 4, 4, "animation_advance", 182, 42, b"\x8b\x8a"),
     "sector_count": ("SECTOR_COUNT", 0, 2, 4, "load_map", 490, 353, b"\x0f\xbf\x05"),
     "sectors": ("SECTORS", 0, 1024 * 32, 4, "load_map_file", 428, 270, b"\xba"),
     "walls": ("SECTORS", 0x8000, 4096 * 32, 4, "load_map_file", 428, 313, b"\x81\xc2"),
@@ -6588,6 +6605,70 @@ ENGINE_STATE = {
     "animation_tick": ("MAP_VERSION", -0x610, 4, 4, "draw_rooms", 939, 64, b"\xa3"),
     "packet_checksum_table": ("MAP_VERSION", -0xe234c, 256 * 4, 2, "init_packet_checksum", 87, 69, b"\x89\x14\xbd"),
 }
+
+
+# When qualifying an array's usual witness, require a different routine.
+ENGINE_OTHER_USER = {
+    "animation_count": ("animation_register", 153, 14, b"\x8b\x15"),
+    "animation_pointers": ("animation_register", 153, 23, b"\x3b\x1c\x85"),
+    "animation_goals": ("animation_register", 153, 114, b"\x89\x3c\x9d"),
+    "animation_speeds": ("animation_register", 153, 121, b"\x89\x34\x9d"),
+    "packet_checksum_table": ("packet_checksum", 68, 44, b"\x33\x14\x9d"),
+}
+# Controls size, lookup and setter call sites, update caller, size and call.
+ANIMATION_CALLS = {
+    ("retail-1.00", "LAART000.DAT"): (5163, 1915, 2120, "campaign_game_logic", 53068, 41049),
+    ("retail-1.00", "LTART000.DAT"): (3795, 1398, 1607, "prologue_tick", 269, 163),
+    ("patched-1994-11-04", "LAART000.DAT"): (5283, 2035, 2240, "campaign_game_logic", 52849, 40795),
+    ("patched-1994-11-04", "LTART000.DAT"): (3902, 1505, 1714, "prologue_tick", 269, 163),
+}
+ENGINE_RETURNS = {
+    "animation_advance": (178, "lot7p_return_six_", "initialize_art", 737),
+    "init_packet_checksum": (83, "lot7p_return_five_", "install_serial_vectors", 249),
+}
+
+
+def engine_transfer(blob, pages, data_at, site, opcode, target):
+    operand = (target - site - 5).to_bytes(4, "little", signed=True)
+    if blob[data_at+site:data_at+site+5] != opcode + operand:
+        raise ValueError("Incorrect engine control transfer")
+    require_no_intersecting_fixups(pages, site, 5)
+
+
+def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment):
+    def position(owner, size):
+        return complete_placement(image, manifest, f"src/game/{owner}.asm", size) - data_at
+
+    if stem in ("animation_register", "animation_advance"):
+        size, find, register, caller, length, tick = ANIMATION_CALLS[key]
+        if stem == "animation_register":
+            controls = position("early_interface_controls", size)
+            engine_transfer(blob, pages, data_at, controls + find, b"\xe8", start)
+            engine_transfer(blob, pages, data_at, controls + register, b"\xe8", start + 44)
+        else:
+            engine_transfer(blob, pages, data_at, position(caller, length) + tick, b"\xe8", start)
+    elif stem == "init_packet_checksum":
+        engine_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 680, b"\xe8", start)
+    if stem not in ENGINE_RETURNS:
+        return []
+    offset, symbol, owner, entry = ENGINE_RETURNS[stem]
+    source = f"src/game/{owner}.asm"
+    if fragment.bindings[-1] != Mixed32Binding("rel32", offset, symbol, "RETURN_SAVED", source):
+        raise ValueError("Incorrect shared engine return binding")
+    five = position("install_serial_vectors", 255) + 249
+    if blob[data_at+five:data_at+five+6] != bytes.fromhex("5f5e5a595bc3"):
+        raise ValueError("Unexpected five-register return")
+    require_no_intersecting_fixups(pages, five, 6)
+    target = five
+    if stem == "animation_advance":
+        target = position("initialize_art", 743) + entry
+        if blob[data_at+target:data_at+target+1] != b"\x5d":
+            raise ValueError("Missing EBP restore")
+        require_no_intersecting_fixups(pages, target, 1)
+        engine_transfer(blob, pages, data_at, target + 1, b"\xe9", five)
+    engine_transfer(blob, pages, data_at, start + offset - 1, b"\xe9", target)
+    return [dict(offset=offset, symbol=symbol, target_source=source, code_offset=target,
+                 target_source_offset=entry)]
 
 
 def engine_reference(blob, pages, data_at, start, opcode, target, width):
@@ -6598,14 +6679,15 @@ def engine_reference(blob, pages, data_at, start, opcode, target, width):
 
 
 def qualify_engine(reference, assembly, fragment):
-    from omf_leaf import EngineFragment, ENGINE_MODULES
+    from omf_leaf import engine_type, ENGINE_MODULES
     from build_c import engine_entry
 
     stem = Path(assembly).stem
     delta, size, sites = ENGINE_SPANS[stem]
-    if (type(fragment) is not EngineFragment or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
+    if (type(fragment) is not engine_type(stem) or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
             or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
-            or len(fragment.bindings) != len(sites) or assembly != f"src/game/{stem}.asm"):
+            or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS)
+            or assembly != f"src/game/{stem}.asm"):
         raise ValueError("Expected a complete Build engine module")
     results = []
     for key in DOS_ORDER:
@@ -6621,12 +6703,18 @@ def qualify_engine(reference, assembly, fragment):
         if at != data_at + start or not 0 <= start <= layout.code_size - size:
             raise ValueError("Unexpected engine placement")
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        relative = engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment)
         fixups, absolute = {}, []
         for binding, (site, variable, addend) in zip(fragment.bindings, sites):
             anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
+            if owner == stem:
+                owner, owner_size, other, opcode = ENGINE_OTHER_USER[variable]
             source = f"src/game/{owner}.asm"
+            expected = Abs32Binding(site, f"_lot7p_{variable}", anchor, source)
+            if relative:
+                expected = Mixed32Binding("abs32", **vars(expected))
             base = anchors[anchor] + rel
-            if (binding != Abs32Binding(site, f"_lot7p_{variable}", anchor, source)
+            if (binding != expected
                     or base < stored or base + length > layout.data_size
                     or base % min(length, 4) or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
@@ -6644,7 +6732,7 @@ def qualify_engine(reference, assembly, fragment):
         physical = require_canonical_page_fixups(pages, start, size, fixups)
         results.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
                             size=size, kind="code", sha256=hashlib.sha256(code).hexdigest(),
-                            omf_rel32_targets=[], omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                            omf_rel32_targets=relative, omf_abs32_targets=absolute, le_physical_fixup_records=physical,
                             le_fixups=[dict(offset=o, target_object=obj, target_offset=t, record_width=w)
                                        for o, (obj, t, w) in sorted(fixups.items())]))
     return results
