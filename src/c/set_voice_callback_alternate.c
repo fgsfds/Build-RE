@@ -15,4 +15,4 @@ int lot7p_set_voice_callback_alternate(volatile unsigned *slot,unsigned callback
  }
  return 1;
 }
-int lot7p_callback_store_end(void){return 0;}
+int lot7p_callback_other_end(void){return 0;}

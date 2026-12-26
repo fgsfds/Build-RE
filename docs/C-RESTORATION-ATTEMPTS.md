@@ -118,13 +118,6 @@ leave wrong homes or grow the routine (230/242 bytes); size profiles use ENTER.
 Next: identify the preserved `_SplitParms` member and its compiler/debug metadata.
 Evidence: `work/command-parser-research/`, `work/command-parse-*-probe/`.
 
-## Handle-flag setter — 17 bytes (`set_handle_flags`)
-
-9.01 getter is accepted; setter forms emit 19/21 bytes with a different address
-register. Preserving the handle adds an ECX copy/save; 386 targeting changes
-nothing. Next: inspect the runtime member's return/clobber contract and index type.
-Evidence: `work/handle-flags-set-probe{1,2,3,4}/`, `work/handle-flags-set-386-probe/`.
-
 ## Scanner character destination — 109 bytes (`scan_read_characters`)
 
 9.01 486/386 emits 115 bytes: `+3` saves EDI instead of ES. ES:ECX identities,

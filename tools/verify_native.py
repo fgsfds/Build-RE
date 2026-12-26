@@ -53,11 +53,59 @@ def linked_symbols(text):
     return result
 
 
+ASSEMBLY_SPANS = {
+    "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
+    "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
+    "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
+}
+
+
+def wasm_code(blob, module):
+    """Require a single complete CODE stream and its public offsets. No OMF fixups."""
+    def name(text):
+        return bytes([len(text)]) + text.encode("ascii")
+
+    _, size, exports = ASSEMBLY_SPANS[module]
+    header = [
+        (0x80, name(module + ".asm")),
+        (0x96, b"\0\4FLAT\4CODE\5_TEXT\4DATA\5_DATA"),
+        (0x99, b"\x69" + size.to_bytes(4, "little") + b"\4\3\1"),
+        (0x99, b"\xa9" + bytes(4) + b"\6\5\1"),
+        (0x9a, b"\2"),
+        (0x90, b"\0\1" + b"".join(name(k) + v.to_bytes(2, "little") + b"\0" for k, v in exports.items())),
+    ]
+    code = bytearray()
+    while len(blob) >= 4:
+        n = int.from_bytes(blob[1:3], "little") + 3
+        if n < 4 or n > len(blob) or sum(blob[:n]) & 255:
+            raise ValueError("Bad WASM record length or checksum")
+        tag, body, blob = blob[0], blob[3:n-1], blob[n:]
+        if header:
+            if (tag, body) != header.pop(0):
+                raise ValueError("Unexpected WASM segment or public")
+        elif tag == 0xa0 and body[:3] == b"\1" + len(code).to_bytes(2, "little") and len(body) > 3:
+            code.extend(body[3:])
+        elif tag == 0x8a and body == b"\0" and not blob and len(code) == size:
+            return bytes(code)
+        elif tag != 0x88:
+            raise ValueError("Noncontiguous or relocatable WASM object")
+    raise ValueError("Incomplete WASM object")
+
+
+def check_interrupt_slots(code):
+    if len(code) != 768:
+        raise ValueError("Unexpected interrupt slot table size")
+    for vector in range(256):
+        expected = b"\xcc\x90\xc3" if vector == 3 else bytes((0xcd, vector, 0xc3))
+        if code[3*vector:3*vector+3] != expected:
+            raise ValueError(f"Wrong interrupt slot {vector}")
+
+
 def verify(directory, compiled):
     code = trial_code((directory / "TRIAL.EXE").read_bytes())
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
-    if (list(symbols) != ["start", "rtfill", *modules] or symbols["start"] != {"trial_start": 0}
+    if (list(symbols) != ["start", *ASSEMBLY_SPANS, *modules] or symbols["start"] != {"trial_start": 0}
             or code[:7] != bytes.fromhex("b8004c0000cd21")):
         raise ValueError("Unexpected set or order of WLINK modules")
     spans, occupied = {}, set()
@@ -69,10 +117,17 @@ def verify(directory, compiled):
         occupied.update(addresses)
         spans[source] = code[start:start + size]
 
-    fill = symbols["rtfill"]["fill_pattern"]
-    if symbols["rtfill"]["fill_pattern_dwords"] != fill + 49:
-        raise ValueError("Displaced dword fill entry")
-    claim("src/game/fill_pattern.asm", fill, 140)
+    for module, (stem, size, exports) in ASSEMBLY_SPANS.items():
+        source = f"src/game/{stem}.asm"
+        begin = symbols[module].get(stem)
+        if begin is None or symbols[module] != {k: begin+v for k, v in exports.items()}:
+            raise ValueError("Displaced WASM public")
+        claim(source, begin, size)
+        fresh = wasm_code((directory / (module.upper() + ".OBJ")).read_bytes(), module)
+        if spans[source] != fresh:
+            raise ValueError(f"WLINK changed {source}")
+        if module == "intslot":
+            check_interrupt_slots(fresh)
     for name, stem in modules.items():
         entries = {s: e for s, e in REPLACEMENTS.items()
                    if e["source"] == f"src/c/{stem}.c" and Path(s).stem == ALIASES.get(stem, Path(s).stem)}

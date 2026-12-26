@@ -3477,6 +3477,14 @@ def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
         compare(blob, data_at + start, code, label)
         compare_fixups(pages, start, len(code), targets, label)
         total += len(code)
+        # The patched console status function ends at RET. The same zero
+        # alignment source brackets the five-byte delay thunk on both sides.
+        for delta in edition.get("other_padding_deltas", ()):
+            if code != bytes(1) or targets or not block["source"].startswith("runtime_padding_"):
+                raise ValueError("Only single-byte zero padding can share a source")
+            compare(blob, data_at + start + delta, code, label)
+            compare_fixups(pages, start + delta, 1, {}, label)
+            total += 1
     return total
 
 

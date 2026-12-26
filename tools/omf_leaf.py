@@ -78,7 +78,7 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
-    if bindings == (VOICE_IDLE_SLOT,):
+    if bindings == (VOICE_IDLE_SLOT,) or bindings in DOS_OPERANDS:
         return bindings
     if any(b.symbol in ('_lot7p_stack_bottom','_lot7p_voice_runtime_flag_1') or b.define in ('STACK_BOTTOM','VOICE_RUNTIME_FLAG_1') for b in bindings):
         if bindings not in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):raise ValueError('Wrong runtime small-leaf declarations')
@@ -692,7 +692,7 @@ def callback_store_record_shape(symbol):
             (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
             (0x9a,bytes.fromhex('05')),
             (0xa1,bytes.fromhex('01000000005589e55389c3833800740485d2750b669cfa8913669d31c0eb05b8010000008d65fc5b5dc38d40005589e531c089ec5dc3')),
-            (0x91,bytes.fromhex('0201236c6f7437705f7365745f766f6963655f63616c6c6261636b5f616c7465726e6174655f0000000000196c6f7437705f63616c6c6261636b5f73746f72655f656e645f2800000000')),
+            (0x91,bytes.fromhex('0201236c6f7437705f7365745f766f6963655f63616c6c6261636b5f616c7465726e6174655f0000000000196c6f7437705f63616c6c6261636b5f6f746865725f656e645f2800000000')),
             (0x88,bytes.fromhex('809f6d61746833383772')),
             (0x88,bytes.fromhex('809f656d75333837')),
             (0x8a,bytes.fromhex('00')),
@@ -755,7 +755,7 @@ def port_reader_record_shape(symbol):
             (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
             (0x9a,bytes.fromhex('05')),
             (0xa1,bytes.fromhex('01000000005289c229c066ed5ac38d400031c0c3')),
-            (0x91,bytes.fromhex('0201156c6f7437705f726561645f706f72745f776f72645f0000000000146c6f7437705f706f72745f726561645f656e645f0c00000000')),
+            (0x91,bytes.fromhex('0201156c6f7437705f726561645f706f72745f776f72645f0000000000146c6f7437705f776f72645f726561645f656e645f0c00000000')),
             (0x88,bytes.fromhex('809f6d61746833383772')),
             (0x88,bytes.fromhex('809f656d75333837')),
             (0x8a,bytes.fromhex('00')),
@@ -764,7 +764,104 @@ def port_reader_record_shape(symbol):
     if symbol not in shapes:raise ValueError('Wrong port reader public')
     return shapes[symbol]
 
+# Watcom 9.01 CLIB3R emits group-relative 32-bit targets and compact 56h
+# FIXUPP records. Unused BSS is omitted from the flag setter.
+def dos_error_call(site, define="SET_DOS_ERROR"):
+    return Rel32Binding(site, "lot7p_set_dos_error_", define, "src/game/set_dos_error.asm")
+
+
+def console_operands(*sites):
+    return tuple(Abs32Binding(site, "_lot7p_console_lookahead", "CONSOLE_LOOKAHEAD",
+                              "src/game/sound_driver_data.asm") for site in sites)
+
+
+DOS_SERVICES = {
+    # Complete CODE, external operands, handwritten hardware instructions.
+    "save_segment_registers": (
+        bytes.fromhex("5289c28cc8668942028cd8668942068cc06689028cd0668942048ce0668942088ce86689420a5ac3"),
+        (), ((3, 2), (9, 2), (15, 2), (20, 2), (26, 2), (32, 2))),
+    "is_terminal": (
+        bytes.fromhex("5351526689c3b000b444cd21d1d2d1caf6c2800f95c00fb6c05a595bc3"), (), ((6, 10),)),
+    "read_console_input": (
+        bytes.fromhex("a100000000c705000000000000000085c07507b401cd210fb6c0c3"), console_operands(1, 7), ((19, 4),)),
+    "read_console_byte": (
+        bytes.fromhex("a100000000c705000000000000000085c07507b408cd210fb6c0c3"), console_operands(1, 7), ((19, 4),)),
+    "console_input_available": (
+        bytes.fromhex("833d00000000007406b801000000c3b40bcd21669898c3"), console_operands(2), ((15, 4),)),
+    "delete_file": (
+        bytes.fromhex("5289c2b441cd21d1d0d1c885c07d0a0fb7c0e800000000eb0231c05ac3"),
+        (dos_error_call(19, "FUNCTION_2E97F"),), ((3, 8),)),
+    "close_handle": (
+        bytes.fromhex("535289c26689c3b43ecd21d1d0d1c885c07c0d89d031d2e80000000031c0eb10"
+                      "e800000000c70004000000b8ffffffff5a5bc3"),
+        (Rel32Binding(24, "lot7p_set_handle_flags_", "SET_HANDLE_FLAGS", "src/game/set_handle_flags.asm"),
+         Rel32Binding(33, "lot7p_errno_address_", "ERRNO_ADDRESS", "src/game/errno_address.asm")), ((7, 8),)),
+    "seek_handle": (
+        bytes.fromhex("5189d96689c388c8b4428bcac1e910cd2166d1d266d1cac1e210668bd089d085"
+                      "d27d0d0fb7c2e800000000b8ffffffff59c3"), (dos_error_call(39),), ((6, 23),)),
+    "tell_handle": (
+        bytes.fromhex("5351526689c331d2b001b4428bcac1e910cd2166d1d266d1cac1e210668bd089"
+                      "d085d27d0f0fb7c2e800000000b8ffffffffeb0a35000000c005000000405a595bc3"),
+        (dos_error_call(41),), ((10, 21),)),
+    "read_stream_handle": (
+        bytes.fromhex("5189d96689c3b43fcd21d1d0d1c889c285c07d080fb7c0e80000000059c3"),
+        (dos_error_call(24),), ((6, 8),)),
+    "set_handle_flags": (
+        bytes.fromhex("5380ce4089d38b1500000000891c825bc3"),
+        (Abs32Binding(8, "_lot7p_handle_flags", "HANDLE_FLAGS_POINTER", "src/game/runtime_file_and_opl_data.asm"),), ()),
+    "get_interrupt_vector": (
+        bytes.fromhex("535189c3803d00000000027211803d0000000008770866b8022588d9eb0e81e3ff"
+                      "00000080cf3530c96689d806cd218cc20789d8595bc3"),
+        tuple(Abs32Binding(i, "_lot7p_dos_extender_kind", "DOS_EXTENDER_KIND", "src/game/sound_driver_data.asm")
+              for i in (6, 15)), ((44, 6),)),
+}
+DOS_PUBLICS = {f"lot7p_{stem}_": stem for stem in DOS_SERVICES}
+DOS_OPERANDS = {bindings for _, bindings, _ in DOS_SERVICES.values() if bindings}
+
+
+def dos_service_records(symbol):
+    if symbol not in DOS_PUBLICS:
+        raise ValueError("Unexpected DOS service public")
+    stem = DOS_PUBLICS[symbol]
+    code, bindings, _ = DOS_SERVICES[stem]
+
+    def named(value):
+        return bytes([len(value)]) + value.encode("ascii")
+
+    records = errno_invalid_record_shape()
+    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
+    externals = list(dict.fromkeys(b.symbol for b in bindings))
+    body = []
+    if externals:
+        body.append((0x8c, b"".join(named(name) + b"\0" for name in externals)))
+    body.append((0xa1, b"\x80\x01" + bytes(4) + code))
+    if externals:
+        fixups = b"".join(bytes((0xe4 if isinstance(b, Abs32Binding) else 0xa4, b.offset,
+                                 0x56, externals.index(b.symbol) + 1)) for b in bindings)
+        body.append((0x9d, fixups))
+    body.append((0x91, b"\0\1" + named(symbol) + bytes(5)))
+    records[17:21] = body
+    if stem == "set_handle_flags":
+        records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
+    return records
+
+
+def extract_dos_service(blob, symbol, bindings):
+    if symbol not in DOS_PUBLICS:
+        raise ValueError("Unexpected DOS service public")
+    code, expected, _ = DOS_SERVICES[DOS_PUBLICS[symbol]]
+    if bindings != expected:
+        raise ValueError("DOS service declaration differs")
+    check_legacy_flat_records(blob, dos_service_records(symbol))
+    if not bindings:
+        return code
+    cls = Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment
+    return cls(code, bindings)
+
+
 def extract_leaf(blob, symbol):
+    if symbol in DOS_PUBLICS:
+        return extract_dos_service(blob, symbol, ())
     if symbol in PORT_READER_TEMPLATES:
         check_legacy_flat_records(blob,port_reader_record_shape(symbol))
         return PORT_READER_TEMPLATES[symbol]
@@ -1157,6 +1254,8 @@ def extract_voice_memory(blob, symbol, bindings):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
+        return extract_dos_service(blob, symbol, bindings)
     if symbol in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC) or bindings in (voice_block_calls(True), voice_block_calls(False)):
         return extract_voice_memory(blob, symbol, bindings)
     if symbol==VECTOR_GET_PUBLIC or bindings==(VECTOR_GET_BINDING,):
@@ -1530,6 +1629,8 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
+        return extract_dos_service(blob, symbol, bindings)
     if symbol == VOICE_IDLE_PUBLIC or bindings == (VOICE_IDLE_SLOT,):
         return extract_voice_memory(blob, symbol, bindings)
     if symbol in RUNTIME_SMALL_PUBLICS or bindings in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):

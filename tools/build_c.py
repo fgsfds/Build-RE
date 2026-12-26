@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
+from omf_leaf import (DOS_SERVICES, Abs32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_voice_operands, rel32_bindings,
                       bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
@@ -39,6 +39,18 @@ RUNTIME_TOOL_HASHES = {
     "wcc386.exe": "55c7fe3e85109317fc79bfb95f10305c98d94338ed18dbef2b95566cef416fac",
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
+
+
+def dos_entry(stem):
+    code, bindings, ranges = DOS_SERVICES[stem]
+    result = dict(source=f"src/c/{stem}.c", symbol=f"lot7p_{stem}_", size=len(code),
+                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
+    if bindings:
+        mode = "abs32" if isinstance(bindings[0], Abs32Binding) else "rel32"
+        result[mode] = [vars(b).copy() for b in bindings]
+    if ranges:
+        result["inline_ranges"] = [list(span) for span in ranges]
+    return result
 
 
 def voice_entry(symbol):
@@ -4645,6 +4657,18 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/save_segment_registers.asm": dos_entry("save_segment_registers"),
+    "src/game/is_terminal.asm": dos_entry("is_terminal"),
+    "src/game/read_console_input.asm": dos_entry("read_console_input"),
+    "src/game/read_console_byte.asm": dos_entry("read_console_byte"),
+    "src/game/console_input_available.asm": dos_entry("console_input_available"),
+    "src/game/delete_file.asm": dos_entry("delete_file"),
+    "src/game/close_handle.asm": dos_entry("close_handle"),
+    "src/game/seek_handle.asm": dos_entry("seek_handle"),
+    "src/game/tell_handle.asm": dos_entry("tell_handle"),
+    "src/game/read_stream_handle.asm": dos_entry("read_stream_handle"),
+    "src/game/set_handle_flags.asm": dos_entry("set_handle_flags"),
+    "src/game/get_interrupt_vector.asm": dos_entry("get_interrupt_vector"),
 }
 
 
@@ -4711,6 +4735,52 @@ def voice_inline_forms():
 INLINE_ASSEMBLY_FORMS.update(voice_inline_forms())
 
 
+# Pin each literal DOS instruction sequence separately from register-only contracts.
+DOS_INLINE_DIRECTIVES = {
+    "save_segment_registers": [
+        "#pragma aux read_cs = 0x8c 0xc8 value [ax] modify exact [eax]",
+        "#pragma aux read_ds = 0x8c 0xd8 value [ax] modify exact [eax]",
+        "#pragma aux read_es = 0x8c 0xc0 value [ax] modify exact [eax]",
+        "#pragma aux read_ss = 0x8c 0xd0 value [ax] modify exact [eax]",
+        "#pragma aux read_fs = 0x8c 0xe0 value [ax] modify exact [eax]",
+        "#pragma aux read_gs = 0x8c 0xe8 value [ax] modify exact [eax]"
+    ],
+    "is_terminal": [
+        "#pragma aux device_information = \"mov al,0\" \"mov ah,44h\" \"int 21h\" \"rcl edx,1\" \"ror edx,1\"     parm [bx] value [edx] modify exact [eax ebx ecx edx]"
+    ],
+    "read_console_input": [
+        "#pragma aux dos_read = \"mov ah,1\" \"int 21h\" value [al] modify exact [eax]"
+    ],
+    "read_console_byte": [
+        "#pragma aux dos_read = \"mov ah,8\" \"int 21h\" value [al] modify exact [eax]"
+    ],
+    "console_input_available": [
+        "#pragma aux dos_input_ready = \"mov ah,0bh\" \"int 21h\" value [al] modify exact [eax]"
+    ],
+    "delete_file": [
+        "#pragma aux dos_delete = \"mov ah,41h\" \"int 21h\" \"rcl eax,1\" \"ror eax,1\"     parm [edx] value [eax] modify exact [eax]"
+    ],
+    "close_handle": [
+        "#pragma aux dos_close = \"mov ah,3eh\" \"int 21h\" \"rcl eax,1\" \"ror eax,1\"     parm [bx] value [eax] modify exact [eax ebx]"
+    ],
+    "seek_handle": [
+        "#pragma aux dos_seek = \"mov al,cl\" \"mov ah,42h\" 0x8b 0xca \"shr ecx,16\" \"int 21h\" \"rcl dx,1\" \"ror dx,1\" \"shl edx,16\" 0x66 0x8b 0xd0     parm [bx] [edx] [ecx] value [edx] modify exact [eax ebx ecx edx]"
+    ],
+    "tell_handle": [
+        "#pragma aux dos_tell = \"mov ah,42h\" 0x8b 0xca \"shr ecx,16\" \"int 21h\" \"rcl dx,1\" \"ror dx,1\" \"shl edx,16\" 0x66 0x8b 0xd0     parm [bx] [edx] [al] value [edx] modify exact [eax ebx ecx edx]"
+    ],
+    "read_stream_handle": [
+        "#pragma aux dos_read = \"mov ah,3fh\" \"int 21h\" \"rcl eax,1\" \"ror eax,1\"     parm [bx] [edx] [ecx] value [eax] modify exact [eax ebx]"
+    ],
+    "get_interrupt_vector": [
+        "#pragma aux read_vector = \"push es\" \"int 21h\" 0x8c 0xc2 \"pop es\"     parm [ax] [cl] value [dx ebx] modify exact [eax ebx ecx edx]"
+    ]
+}
+for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
+    _form = dos_entry(_stem)
+    INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=_directives)
+
+
 def inline_assembly_ranges(entry):
     """Accept only source/object/range combinations qualified as inline forms."""
     ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(entry.get('source'))
@@ -4722,6 +4792,7 @@ def inline_assembly_ranges(entry):
             entry.get('kind','code')!='code' or entry.get('storage','code')!='code' or entry.get('le_object',1)!=1 or
             entry.get('data_ranges',[])!=[] or entry.get('entry_offset',0)!=0 or entry.get('headers',[])!=form.get('headers',[]) or
             any((k in entry) != (k in form) for k in ('abs32', 'mixed32', 'rel32')) or
+            ('abs32' in form and abs32_bindings(entry['abs32']) != abs32_bindings(form['abs32'])) or
             ('rel32' in form and rel32_bindings(entry['rel32']) != rel32_bindings(form['rel32'])) or
             ('mixed32' in form and mixed32_bindings(entry['mixed32']) != mixed32_bindings(form['mixed32']))):
         raise ValueError('Wrong qualified inline assembly attribution')

@@ -114,7 +114,9 @@ qualification and attribution. `batch --finish` also runs the tests and
 refreshes the README. Use `--build work/<batch>` for a named fresh evidence
 directory. A focused batch takes registered source stems and qualifies them
 against every affected original. Reuse is limited to matching inputs during
-iteration. Acceptance always recompiles all units.
+iteration. Acceptance always recompiles all units. Within a qualification
+run, identical LE images share an immutable decoded page table. Every placement
+still gets its own operand, byte and relocation checks.
 
 ## Historical linking
 
@@ -124,15 +126,29 @@ stages source and pinned tools, emits a DOS makefile and lets WLINK choose
 the layout. The link consumes no original, placement manifest, prior objects
 or reference libraries. Run no game or trial executable.
 
-The DOS/4G trial links the C runtime units in `UNITS` and the two Watcom
-pattern fills. Lot7P uses the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
-with its own shorter block loop and encodings in `src/game/rtfill.inc`.
-`verify_native.py` checks the resulting LE page, map ownership, object
-contents and both fill entries. The coverage check compares linked bytes
+The DOS/4G trial links the C runtime units in `UNITS` and assembles the
+shared fill, comparison and interrupt sources with WASM. The pattern fills
+use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
+with Lot7P's shorter block loop. The four-dword string comparison follows
+the same scan as [Deer-RE](https://github.com/fgsfds/Deer-RE/blob/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime/cmp386.asm)
+with Lot7P's original register encodings. Two register frame loaders index
+`intslot.inc` by vector times three. Preserve the extra NOP after INT3.
+
+`verify_native.py` checks the LE page, object contents, map ownership and
+all 256 vectors. The coverage check compares linked bytes
 at every original placement. Exclude the exit harness, gaps, unplaced
 companions and additional aliases of a single public. Add modules with
 relocations only after their linked targets can be independently verified.
 Keep the exact build until every output and loader record matches.
+The binary64 exponent splitter still needs `__init_387_emulator` and
+`__8087` in the native link. Include it when both original runtime
+dependencies are available from source.
+
+The 9.01 selector reads and vector lookup adapt
+[Fate's segment and vector ABI](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime)
+and [Deer's DOS services](https://github.com/fgsfds/Deer-RE/tree/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime).
+The patched-only console status routine ends at its return. Its following
+zero belongs to `runtime_padding_8.asm`, also used after the delay thunk.
 
 ## Commands
 
@@ -273,8 +289,9 @@ and unidentified bytes. See `coverage.json` for the per-image totals.
 `C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
 
 C counts only compiler instructions from the accepted build. The Watcom
-fill routines, five self-modifying renderer and patch units in
-`restoration_coverage.KEEP` and qualified inline blocks are ASM to keep. All other identified assembly,
+fill and comparison routines, interrupt slots, five self-modifying renderer
+and patch units in `restoration_coverage.KEEP` and qualified inline blocks
+are ASM to keep. All other identified assembly,
 including launcher code, is a reconstruction candidate. Precompiled
 instructions stay in the denominator and earn no source credit. The current
 source build uses none. WMAKE / WLINK measures the overlapping share built

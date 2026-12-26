@@ -6,12 +6,24 @@ This is an analysis command. The source-only production build does not import it
 import argparse
 import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
-from le import parse
-from omf_leaf import FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
+from le import parse as parse_le
+from omf_leaf import Abs32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
+
+
+@lru_cache(maxsize=4)
+def _decoded_image(blob):
+    """One immutable relocation table per complete LE input in this process."""
+    layout, pages, data_at = parse_le(blob)
+    return layout, tuple(tuple(page) for page in pages), data_at
+
+
+def parse(blob):
+    return _decoded_image(bytes(blob))
 
 
 def require_no_intersecting_fixups(pages, start, size):
@@ -421,6 +433,105 @@ def require_voice_editions(row):
             or row["size"] != size or any(e.get("size", size) != size or e.get("defines") or e.get("types")
                                           or e.get("fields", row["fields"]) != row["fields"] for e in editions)):
         raise ValueError("Expected four complete voice routines with identical operands")
+
+
+# Independent CODE positions, in retail campaign/prologue then patched campaign/prologue order.
+DOS_ORDER = (("retail-1.00", "LAART000.DAT"), ("retail-1.00", "LTART000.DAT"),
+             ("patched-1994-11-04", "LAART000.DAT"), ("patched-1994-11-04", "LTART000.DAT"))
+DOS_STARTS = {
+    "save_segment_registers": (0x25fd2, 0x1e2aa, 0x25e7e, 0x1e276),
+    "is_terminal": (0x2e945, 0x26c25, 0x2e815, 0x26c05),
+    "read_stream_handle": (0x2672e, 0x1ea06, 0x265f2, 0x1e9ea),
+    "delete_file": (0x34971, 0x2ccf0, 0x34841, 0x2ccd0),
+    "read_console_input": (0x2f07e, 0x2735e, 0x2ef4e, 0x2733e),
+    "read_console_byte": (None, None, 0x25282, 0x1d6a8),
+    "console_input_available": (None, None, 0x25ed2, 0x1e2ca),
+    "seek_handle": (0x25e4d, 0x1e125, 0x25cf9, 0x1e0f1),
+    "tell_handle": (0x266ec, 0x1e9c4, 0x265b0, 0x1e9a8),
+    "close_handle": (0x25bd3, 0x1deab, 0x25a7f, 0x1de77),
+    "set_handle_flags": (0x2ea31, 0x26d11, 0x2e901, 0x26cf1),
+    "get_interrupt_vector": (0x25e16, 0x1e0ee, 0x25cc2, 0x1e0ba),
+}
+
+
+def require_dos_editions(row):
+    from omf_leaf import DOS_SERVICES
+
+    stem = row["source"]
+    code, bindings, _ = DOS_SERVICES[stem]
+    starts = DOS_STARTS[stem]
+    fields = []
+    if bindings and isinstance(bindings[0], Abs32Binding):
+        fields = [dict(symbol=bindings[0].define, target=2, width=2, delta=None, sites=[b.offset for b in bindings])]
+    eds = row["editions"]
+    if (len(eds) != 4 or {(e["version"], e["name"]) for e in eds} != set(DOS_ORDER)
+            or row["size"] != (len(code) if starts[0] else 0) or row["fields"] != (fields if starts[0] else [])):
+        raise ValueError("Expected complete DOS service layout")
+    for e in eds:
+        present = starts[DOS_ORDER.index((e["version"], e["name"]))] is not None
+        selectors = {} if starts[0] else {"PATCHED": int(present)}
+        if (e.get("defines", {}) != selectors or e.get("size", row["size"]) != (len(code) if present else 0)
+                or e.get("fields", row["fields"]) != (fields if present else []) or e["types"]
+                or (not present and (e["calls"] or e["values"]))):
+            raise ValueError("Unexpected DOS service variant or relocation field")
+
+
+def dos_service_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import c_byte_kinds
+    from omf_leaf import DOS_SERVICES
+
+    key = version, name
+    stem = row["source"]
+    source = f"src/game/{stem}.asm"
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+    code, bindings, ranges = DOS_SERVICES[stem]
+    entry = REPLACEMENTS[source]
+    if (start != DOS_STARTS[stem][DOS_ORDER.index(key)] or start + len(code) > layout.code_size
+            or complete_placement(image, manifest, source, len(code)) != data_at + start
+            or entry["symbol"] != f"lot7p_{stem}_" or entry.get("inline_ranges", []) != [list(p) for p in ranges]
+            or c_byte_kinds(entry).count(1) != len(code) - sum(n for _, n in ranges)):
+        raise ValueError("DOS service span, public or attribution differs")
+    if not bindings:
+        if fragment != code or edition["calls"] or edition["values"]:
+            raise ValueError("Expected a complete DOS service without external operands")
+        return {}, []
+    cls = Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment
+    if type(fragment) is not cls or fragment.data != code or fragment.bindings != bindings:
+        raise ValueError("Wrong DOS service object or external operands")
+    if cls is Rel32Fragment:
+        calls = {}
+        for b in bindings:
+            target_entry = REPLACEMENTS[b.target_source]
+            target = complete_placement(image, manifest, b.target_source, target_entry["size"]) - data_at
+            if not 0 <= target <= layout.code_size - target_entry["size"] or target_entry["symbol"] != b.symbol:
+                raise ValueError("DOS service references a different routine")
+            calls[b.define] = target - start
+        if edition["values"] or edition["calls"] != calls:
+            raise ValueError("Wrong DOS service call target")
+        return {}, []
+
+    symbol = bindings[0].define
+    if symbol == "HANDLE_FLAGS_POINTER":
+        slot, width = runtime_handle_targets(blob, manifest, version, name)[symbol]
+    else:
+        member, size = {"CONSOLE_LOOKAHEAD": (2020, 4), "DOS_EXTENDER_KIND": (2034, 1)}[symbol]
+        parent = complete_placement(image, manifest, bindings[0].target_source, 2044)
+        data_start = data_at + layout.code_pages * 4096
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        if (parent < data_start or parent + 2044 > min(len(blob), data_start + min(layout.data_size, stored))
+                or blob[parent+member:parent+member+size] != bytes(size)):
+            raise ValueError("Wrong initial console or DOS extender state")
+        slot, width = parent + member - data_start, 2
+        if slot % size or slot > 0xffff:
+            raise ValueError("Invalid DOS DATA record")
+        require_no_intersecting_fixups(pages, layout.code_pages * 4096 + slot, size)
+    if edition["values"] != {symbol: slot} or edition["calls"] or width != 2:
+        raise ValueError("Wrong DOS state target")
+    defines[symbol] = slot
+    return ({b.offset: (2, slot, width) for b in bindings},
+            [dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source, target_object=2,
+                  target_offset=slot, record_width=width) for b in bindings])
 
 
 def voice_pool_targets(fragment, row, edition, defines, blob, manifest, image, layout, pages, data_at):
@@ -6362,6 +6473,9 @@ def qualify(reference, replacements):
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
         runtime_helper = row["source"] in RUNTIME_GETTERS or row["source"] in PORT_WRITERS
+        dos_service = row["source"] in DOS_STARTS
+        if dos_service:
+            require_dos_editions(row)
         voice_memory = row["source"] in VOICE_MEMORY
         if voice_memory:
             require_voice_editions(row)
@@ -6379,6 +6493,11 @@ def qualify(reference, replacements):
         if row['source']=='fx_operation_04':require_fx04_editions(row)
         if row['source']=='fx_operation_05':require_fx05_editions(row)
         if row['source']=='fx_operation_11':require_fx11_editions(row)
+        physical_audit = dos_service or runtime_helper or voice_memory or row["source"] in (
+            "music_runtime_error_message", "initialize_runtime_callbacks", "shared_library_2dc8e",
+            "shared_library_2dc62", "voice_support_35be8", "voice_support_35bfb", "available_stack_bytes",
+            "voice_operation_30140", "voice_support_35c70", "voice_support_35c94", "fx_operation_01",
+            "set_voice_callback", "set_voice_callback_alternate", "read_port_byte", "voice_support_35c58")
         if (row["fields"] and not isinstance(fragment, (Abs32Fragment, Mixed32Fragment))) or row["size"] not in (0, len(fragment)):
             raise ValueError("C leaf must cover a complete declared span without relocations")
         for edition in row["editions"]:
@@ -6399,7 +6518,10 @@ def qualify(reference, replacements):
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
-            if voice_memory:
+            if dos_service:
+                expected_fixups, absolute_targets = dos_service_targets(
+                    fragment, row, edition, start, version, name, defines, blob)
+            elif voice_memory:
                 expected_fixups, absolute_targets = voice_memory_targets(
                     fragment, row, edition, start, version, name, defines, blob)
             elif runtime_helper:
@@ -6417,7 +6539,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if runtime_helper or voice_memory or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if physical_audit:
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -6461,10 +6583,11 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if runtime_helper or voice_memory or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if physical_audit:
                 results[-1]['le_physical_fixup_records']=physical_fixups
-            if voice_memory and REPLACEMENTS[assembly].get("inline_ranges"):
-                results[-1].update(inline_assembly_instruction_bytes=5, c_instruction_bytes=len(code)-5)
+            if dos_service or voice_memory:
+                inline = sum(n for _, n in REPLACEMENTS[assembly].get("inline_ranges", []))
+                results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)
             if row['source'] in PORT_WRITERS:
                 inline = PORT_WRITERS[row['source']][2][1]
                 results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)

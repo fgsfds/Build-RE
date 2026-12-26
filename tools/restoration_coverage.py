@@ -8,9 +8,10 @@ from build_c import REPLACEMENTS, c_attribution, c_byte_kinds
 from build_dos_stub import STUB_SIZE
 
 START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
-# Watcom's rotating fill helpers and Build's self-modifying loops and patchers.
+# Watcom hand assembly, indexed interrupt slots and Build's self-modifying loops and patchers.
 KEEP = {
-    "src/game/fill_pattern.asm",
+    "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
+    "src/game/interrupt_stubs.asm",
     "src/game/renderer_columns.asm", "src/game/renderer_patch_modes.asm",
     "src/game/renderer_patch_setup.asm", "src/game/renderer_span_3bbfa.asm",
     "src/game/renderer_span_3bd6c.asm",

@@ -69,6 +69,18 @@ def append_source_piece(pieces,part,offset):
     if piece not in pieces:pieces.append(piece)
 
 
+def order_split_helpers_last(manifest):
+    """Keep registration numbers stable when the shared close body is split out."""
+    assemblies = manifest["assemblies"]
+    order = sorted(range(len(assemblies)), key=lambda i:
+                   assemblies[i]["source"] == "src/game/close_runtime_streams_body.asm")
+    ids = {old: new for new, old in enumerate(order)}
+    manifest["assemblies"] = [assemblies[i] for i in order]
+    for image in manifest["images"]:
+        for piece in image["pieces"]:
+            piece["assembly"] = ids[piece["assembly"]]
+
+
 def canonicalize_port_reader_aliases(manifest):
     """Keep the full helper entry when two verified views cover the same bytes."""
     legacy='src/game/read_port.asm';canonical='src/game/read_port_byte.asm';removed=0
@@ -149,6 +161,7 @@ def main():
         'size': v.LAUNCHER_SIZE, 'sha256': v.LAUNCHER_HASH, 'prefix_size': 0, 'pieces': launcher_pieces}]
     result = {'format': 1, 'assemblies': assemblies, 'images': images_list}
     canonicalize_port_reader_aliases(result)
+    order_split_helpers_last(result)
     args.output.write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8', newline='\n')
     print('Recorded', len(assemblies), 'assembly invocations with complete source provenance')
 

@@ -33,17 +33,40 @@ UNITS = {
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
         "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
+        "segread": "save_segment_registers", "isatty": "is_terminal",
     }),
     "w95": ("-3r -mf -s -ot -or", {
         "listadd": "list_insert", "inbyte": "read_port_byte",
-        "outbyte": "write_port_byte", "outword": "write_port_word",
+        "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
-        "callback": "set_voice_callback",
+        "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
 HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h")
+ASSEMBLY = {
+    "rtfill": ("fill_pattern", "fill_pattern_dwords"),
+    "rtcmp": ("compare_strings_words",),
+    "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
+}
+VECTOR_MACRO = """vector_four macro v
+    int v
+    ret
+    int v + 1
+    ret
+    int v + 2
+    ret
+    int v + 3
+    ret
+endm
+vector_row macro v
+    vector_four v
+    vector_four v + 4
+    vector_four v + 8
+    vector_four v + 12
+endm
+"""
 
 
 def text(path, value):
@@ -65,16 +88,21 @@ def stage(directory, config):
     stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
     for header in HEADERS:
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
-    (directory / "rtfill.inc").write_bytes((ROOT / "src/game/rtfill.inc").read_bytes())
-    text(directory / "rtfill.asm", """.386
+    objects, rules = [], []
+    for module, publics in ASSEMBLY.items():
+        include = f"{module}.inc"
+        (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
+        macros = VECTOR_MACRO if module == "intslot" else ""
+        text(directory / f"{module}.asm", f""".386
 .model flat
 _TEXT segment para public use32 'CODE'
-public fill_pattern, fill_pattern_dwords
-include rtfill.inc
+public {", ".join(publics)}
+{macros}include {include}
 _TEXT ends
 end
 """)
-    objects, rules = ["rtfill.obj"], ["rtfill.obj : rtfill.asm rtfill.inc", "    wasm -q rtfill.asm"]
+        objects.append(f"{module}.obj")
+        rules.extend([f"{module}.obj : {module}.asm {include}", f"    wasm -q {module}.asm"])
     for profile, (flags, sources) in UNITS.items():
         tool = profile.split("-")[0]
         for name, unit in sources.items():

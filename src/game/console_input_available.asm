@@ -13,5 +13,4 @@ console_input_available:
     cbw
     cwde
     ret
-    db 0 ; Align the following delay thunk.
 %endif

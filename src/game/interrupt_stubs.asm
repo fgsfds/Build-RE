@@ -1,15 +1,19 @@
 bits 32
 
-; Uniform three-byte software-interrupt slots; INT3 retains its NOP padding.
-interrupt_stubs:
-%assign vector 0
-%rep 256
-%if vector == 3
-    int3
-    nop
-%else
-    int vector
-%endif
-    ret
-%assign vector vector + 1
-%endrep
+%macro vector_four 1
+    %assign %%vector %1
+    %rep 4
+        int %%vector
+        ret
+        %assign %%vector %%vector + 1
+    %endrep
+%endmacro
+
+%macro vector_row 1
+    vector_four %1
+    vector_four %1 + 4
+    vector_four %1 + 8
+    vector_four %1 + 12
+%endmacro
+
+%include "intslot.inc"

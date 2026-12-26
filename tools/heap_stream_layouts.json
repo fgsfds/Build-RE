@@ -349,7 +349,10 @@
         "values": {},
         "types": {},
         "calls": {},
-        "offset_delta": 33
+        "offset_delta": 33,
+        "other_padding_deltas": [
+          -6
+        ]
       },
       {
         "version": "patched-1994-11-04",
@@ -357,7 +360,10 @@
         "values": {},
         "types": {},
         "calls": {},
-        "offset_delta": -11
+        "offset_delta": -11,
+        "other_padding_deltas": [
+          -6
+        ]
       }
     ]
   },
@@ -1451,7 +1457,7 @@
         },
         "types": {},
         "calls": {},
-        "size": 24,
+        "size": 23,
         "fields": [
           {
             "symbol": "CONSOLE_LOOKAHEAD",
@@ -1476,7 +1482,7 @@
         },
         "types": {},
         "calls": {},
-        "size": 24,
+        "size": 23,
         "fields": [
           {
             "symbol": "CONSOLE_LOOKAHEAD",
