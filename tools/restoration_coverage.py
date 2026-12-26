@@ -184,7 +184,7 @@ def overview(data, rows, bundled, trial):
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
-also restores [{len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA.
+also restores [{len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
 [{runtime_members} Watcom runtime members](src/runtime/README.md) from source.
 

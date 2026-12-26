@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles both full Build C modules, 24 Apogee
-modules, seven [MACT modules](../src/mact/README.md) and the
+modules, nine [MACT modules](../src/mact/README.md) and the
 [restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
 DOS/4G executable. The full Deer build then
@@ -24,6 +24,8 @@ Keep the compiler installations outside version control.
   on a private copy. The compiler update is `PTCH23.B` from `c_b.zip`.
 - For the [MACT stage](../src/mact/README.md) use Watcom 10.0 GA with
   `BINB/WCC386.EXE`, `BIN/W32RUN.EXE` and the `H` tree including `H/SYS`.
+  The timer and diagnostics use the bundled Watcom 10.5 compiler with
+  these same 10.0 GA headers. No second header tree is needed for them.
   The [driver](../tools/conventional.py) checks the hashes of each tool
   and header set. The compiler and header trees stay out of the repository.
 
@@ -40,8 +42,8 @@ Keep the compiler installations outside version control.
 
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
-runtime in a separate directory before switching to 10.0 GA for MACT, 10.0b for Apogee
-and 11.0 for Build. The complete checkout reuses the verified runtime
+runtime in a separate directory. The MACT recipe selects either 10.0 GA or
+10.5 per module. Apogee uses 10.0b and Build uses 11.0. The complete checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
 Following [Fate's link aliases](https://github.com/fgsfds/Fate-RE/blob/5419ff8e8cc850689eebda8080bb941ff091547e/experiments/conventional/menus.rsp),

@@ -1,9 +1,14 @@
 {
-  "sources_sha256": "a9a7f90a886f4c22baa1cbe32104b56f00b9fbc891d1a990ba893d025e24b35b",
+  "sources_sha256": "f990b535bf1f2fc8810dda2552c22c62c90ab3dcf09118aa3f23761246f55c57",
   "kit_sha256": "0d0a9ad3f3c2f97d13c8b3c6fcc6c1f5d1cecb61bbbea4f821e8e1bb17aa6f1d",
+  "bundled_sha256": "b14f3f5fa5fed2034894a42f9bba14fa508a13a9b1f2f2f5e00f324ab55809a5",
   "patterns": {
     "FixedSqrtLP": "31c0bb0000004089ca29da7c1429c27c1089d1d1e809d8c1eb0275ebc1e008eb0ad1e8c1eb0275dfc1e00890",
     "FixedSqrtHP": "31c0bb0000004089ca29da721129c2720d89d1d1e809d8c1eb0275eb7407d1e8c1eb0275e2bb00400000c1e010c1e11089ca29da721129c2720d89d1d1e809d8c1eb0275ebeb07d1e8c1eb0275e290",
+    "DisableInterrupts": "9c58fa",
+    "RestoreInterrupts": "509d",
+    "GetStack": "8927668cd0668906",
+    "SetStack": "8ed089d4",
     "CopyVGAFrame": "fcb9007d0000f366a5",
     "FillVGAFrame": "fc89c1c1e10801c8b9007d0000f366ab",
     "ClearExtendedKeyPrefix": "31f6893500000000",
@@ -61,6 +66,69 @@
         972,
         "ClearExtendedKeyPrefix"
       ]
-    ]
+    ],
+    "TASK_MAN": [
+      [
+        3,
+        "DisableInterrupts"
+      ],
+      [
+        51,
+        "RestoreInterrupts"
+      ],
+      [
+        64,
+        "DisableInterrupts"
+      ],
+      [
+        129,
+        "RestoreInterrupts"
+      ],
+      [
+        182,
+        "DisableInterrupts"
+      ],
+      [
+        242,
+        "RestoreInterrupts"
+      ],
+      [
+        524,
+        "DisableInterrupts"
+      ],
+      [
+        572,
+        "RestoreInterrupts"
+      ],
+      [
+        950,
+        "DisableInterrupts"
+      ],
+      [
+        1024,
+        "RestoreInterrupts"
+      ],
+      [
+        1041,
+        "RestoreInterrupts"
+      ],
+      [
+        1064,
+        "DisableInterrupts"
+      ],
+      [
+        1102,
+        "RestoreInterrupts"
+      ],
+      [
+        1123,
+        "DisableInterrupts"
+      ],
+      [
+        1165,
+        "RestoreInterrupts"
+      ]
+    ],
+    "DEBUG": []
   }
 }

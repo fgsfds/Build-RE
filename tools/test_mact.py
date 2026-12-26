@@ -67,11 +67,22 @@ class MactTests(TestCase):
             with self.assertRaisesRegex(ValueError, "relocation"):
                 mact.inline_total("VIDMSDOS", code, fields, sites, flags)
 
+    def test_timer_uses_bundled_compiler_and_counts_both_exit_paths(self):
+        ledger = json.loads(mact.LEDGER.read_bytes())
+        sites = [helper for _, helper in ledger["modules"]["TASK_MAN"]]
+        self.assertEqual(sites.count("DisableInterrupts"), 7)
+        self.assertEqual(sites.count("RestoreInterrupts"), 8)
+        self.assertEqual(mact.read_measurements(ledger)["TASK_MAN"]["inline"], 37)
+        self.assertEqual(ledger["modules"]["DEBUG"], [])
+        ledger["bundled_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            mact.read_measurements(ledger)
+
     def test_inline_sites_and_compiler_credit(self):
         rows = mact.read_measurements()
-        self.assertEqual(sum(r["compiler"] for r in rows.values()), 11112)
-        self.assertEqual(sum(r["inline"] for r in rows.values()), 187)
-        self.assertEqual(sum(r["expansions"] for r in rows.values()), 10)
+        self.assertEqual(sum(r["compiler"] for r in rows.values()), 13279)
+        self.assertEqual(sum(r["inline"] for r in rows.values()), 224)
+        self.assertEqual(sum(r["expansions"] for r in rows.values()), 25)
         self.assertTrue(all(r["compiler"] + r["inline"] == r["bytes"] for r in rows.values()))
         ledger = json.loads(mact.LEDGER.read_bytes())
         ledger["modules"]["MATHUTIL"][0][0] += 1

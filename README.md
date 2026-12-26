@@ -16,7 +16,7 @@ The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
-also restores [7 MACT modules](src/mact/README.md) with Watcom 10.0 GA.
+also restores [9 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
 [34 Watcom runtime members](src/runtime/README.md) from source.
 
@@ -25,14 +25,14 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **213,730 bytes (41.588%)** in 67 source units.
-WLINK placed **220,725 bytes (42.949%)** in an isolated DOS/4G image.
+WMAKE built **215,934 bytes (42.017%)** in 69 source units.
+WLINK placed **222,929 bytes (43.378%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, 7 MACT modules and
+engine, cache, rasterizer, 24 Apogee audio modules, 9 MACT modules and
 34 Watcom runtime members. Together their ranges
-contain **10,831 of 24,136 unique LE sites (44.875%)** in
+contain **10,954 of 24,136 unique LE sites (45.384%)** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
@@ -48,33 +48,33 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 358,073 instruction bytes (69.675%).**
-Source assembly covers up to **23,796 bytes (4.630%)**.
-This includes 15,054 verified inline bytes (2.929%) and
+**C generated at least 360,240 instruction bytes (70.097%).**
+Source assembly covers up to **23,833 bytes (4.637%)**.
+This includes 15,091 verified inline bytes (2.936%) and
 8,742 bytes from assembly files (1.701%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 358,073 | 69.675% |
+| Compiler-generated C | 360,240 | 70.097% |
 | Guarded replacements | 30,871 | 6.007% |
-| Verified inline ASM | 15,054 | 2.929% |
+| Verified inline ASM | 15,091 | 2.936% |
 | Assembly source | 8,742 | 1.701% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 101,180 | 19.688% |
+| Precompiled code | 98,976 | 19.259% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **30.325%**.
-This includes 30,871 bytes of guarded replacements and 101,180
+The conservative upper bound on all remaining assembly is **29.903%**.
+This includes 30,871 bytes of guarded replacements and 98,976
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
-Within the 412,740 local bytes alone, the assembly upper bound is
-13.245%. The separate WLINK trial does not change these counts.
+Within the 414,944 local bytes alone, the assembly upper bound is
+13.183%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
-Source builds replace 68,007 bytes of AUDIO_WF.LIB, 11,299 bytes of
+Source builds replace 68,007 bytes of AUDIO_WF.LIB, 13,503 bytes of
 MACT386.LIB and 1,384 bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
@@ -82,9 +82,9 @@ MACT386.LIB and 1,384 bytes of CLIB3R.LIB. The table counts only CODE still supp
 | AUDIO_WF.LIB | 45,378 | 8.830% |
 | CLIB3R.LIB | 27,653 | 5.381% |
 | EMU387.LIB | 12,838 | 2.498% |
-| MACT386.LIB | 10,993 | 2.139% |
+| MACT386.LIB | 8,789 | 1.710% |
 | MATH387R.LIB | 4,318 | 0.840% |
-| **Total** | **101,180** | **19.688%** |
+| **Total** | **98,976** | **19.259%** |
 
 </details>
 

@@ -391,6 +391,12 @@
       "sites": 19,
       "wmake": true
     },
+    "TASK_MAN": {
+      "start": "0x5e430",
+      "bytes": 1171,
+      "sites": 63,
+      "wmake": true
+    },
     "VIDMSDOS": {
       "start": "0x60410",
       "bytes": 1153,
@@ -408,9 +414,15 @@
       "bytes": 2110,
       "sites": 83,
       "wmake": true
+    },
+    "DEBUG": {
+      "start": "0x6d580",
+      "bytes": 1033,
+      "sites": 60,
+      "wmake": true
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "a2a0187f441f9e698fa40a97796afd95fd457222b50130c4ebe7f05f84c2c7b9",
-  "trial_sha256": "d43216135435c28f614b85981034138d3bc9ae9154fcd14f61569e68bfcdd90d"
+  "sources_sha256": "8d248c9ec244c98eba3d8ec2ee472476a3fa1ee7537f37e179c7024ad9fca99f",
+  "trial_sha256": "cb268cccc4f9d0f7c244d1abfa442dd21cd6f4713db04bacc525a6043cfb6e77"
 }

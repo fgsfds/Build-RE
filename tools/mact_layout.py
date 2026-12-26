@@ -1,4 +1,4 @@
-"""Verify the contributions from the Watcom 10.0 GA MACT build."""
+"""Verify the contributions from the Watcom 10.0 GA and 10.5 MACT build."""
 
 from hashlib import sha256
 import json
@@ -12,9 +12,10 @@ from rdh import ROOT
 import staging
 
 
-MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS")
+MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS",
+           "TASK_MAN", "DEBUG")
 HEADERS = ("DEVELOP FILE_LIB KEYBOARD LINKLIST RT_SQRT SCRIPLIB TOKENLIB TYPES UTIL_LIB VID "
-           "WATCOM _SCRPLIB _TOKENLI").split()
+           "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG").split()
 KIT = ("BINB/WCC386.EXE", "BIN/W32RUN.EXE") + tuple(
     "H/" + h + ".H" for h in ("CONIO CTYPE DIRECT DOS ERRNO FCNTL I86 IO MALLOC STDARG STDDEF "
                              "STDIO STDLIB STRING SYS/STAT SYS/TYPES").split())
@@ -38,6 +39,13 @@ def kit_files(root):
     if engine110.fingerprint(tools) != KIT_SHA:
         raise ValueError("Unexpected MACT compiler or headers")
     return {"MACT/" + n: data for n, data in tools.items()}
+
+
+def bundled_id():
+    """Fingerprint both 10.5 inputs already pinned by verify_inputs()."""
+    tools = ROOT / "tools/inputs/watcom/binw"
+    return engine110.fingerprint({name: (tools / name.lower()).read_bytes()
+                                  for name in ("WCC386.EXE", "W32RUN.EXE")})
 
 
 def jobs(directory="MACT"):
@@ -133,6 +141,7 @@ def measure(work, dosbox, src, normal):
         sites = engine110.measure(normal[name], a, b, widths)
         modules[name] = [[pos, key] for pos, key in sites]
     return {"sources_sha256": source_id(src), "kit_sha256": KIT_SHA,
+            "bundled_sha256": bundled_id(),
             "patterns": {k: v.hex() for k, v in patterns.items()}, "modules": modules}
 
 
@@ -165,6 +174,7 @@ def read_measurements(measurements=None, src=None):
         measurements = json.loads(LEDGER.read_bytes())
     if (measurements["sources_sha256"] != source_id(src)
             or measurements["kit_sha256"] != KIT_SHA
+            or measurements.get("bundled_sha256") != bundled_id()
             or set(measurements["modules"]) != set(MODULES)
             or set(measurements["patterns"]) != set(helpers(src))):
         raise ValueError("Stale MACT measurements. Run conventional.py with --mact and --write")
