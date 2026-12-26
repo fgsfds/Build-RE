@@ -127,12 +127,16 @@ UNITS = {
     "CLRSEC": "clear_sector_interpolation",
     "WALLMOVE": "move_sector_walls",
     "HUNTKEYS": "handle_hunt_keys",
+    "FIFORST": "clear_fifo",
+    "TIMEREST": "reset_time_vars",
+    "NETTIME": "set_packet_timeout",
 }
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults",
+    "INPUTDEF": "input_defaults", "PKTDEF": "packet_defaults",
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
@@ -179,6 +183,7 @@ ALIASES = {
     "_window_y2": "_windowy2",
 }
 PROVIDERS = {
+    r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount"),
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
         "_numsectors", "_numwalls", "_randomseed", "_sector",
@@ -219,7 +224,7 @@ PROVIDERS = {
     r"game\weapinit.obj": ("reset_weapons_",),
     r"game\inventry.obj": ("reset_inventory_",),
     r"game\gamedef.obj": (
-        "_spriteqamount", "_interpolation_count", "_interpolation_fixed_count", "_WindTime", "_WindDir",
+        "_spriteqamount", "_bufferjitter", "_interpolation_count", "_interpolation_fixed_count", "_WindTime", "_WindDir",
         "_word_119BD8", "_BellTime", "_word_119BE0", "_word_119BE2",
     ),
     r"game\setinter.obj": ("set_interpolation_",),

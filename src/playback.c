@@ -12,7 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game8.c
  */
-struct input { signed char avel,horz;short fvel,svel;unsigned bits; };
+#include "PACKET.H"
 struct player {
  char gap0[0x214];int posx,posy,posz,horiz,ohoriz,ohorizoff;char gap22c[12];
  int oposx,oposy,oposz;char gap244[8];int posxv,posyv,poszv;char gap258[0x3c];

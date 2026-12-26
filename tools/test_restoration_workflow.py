@@ -63,6 +63,37 @@ class RestorationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Guard coverage"):
                 control.verify_guard_coverage(name, code, covered)
 
+    def test_player_input_uses_compiler_layout(self):
+        name = "get_player_input"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertNotIn(name, control.GAME_GUARD_OVERLAPS)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.INPUT_HEADERS)
+        for key in ("_players", "_sectors"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name][key],
+                             control.C_SYMBOL_BINDINGS["move_actor"][key])
+
+    def test_player_movement_changes_only_frame_displacements(self):
+        name = "process_player_input"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.INPUT_HEADERS)
+        for key in ("_players", "_sectors", "_ud"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name][key],
+                             control.C_SYMBOL_BINDINGS["get_player_input"][key])
+        rows = control.C_FRAME_SLOT_PATCHES[name]
+        self.assertEqual(sum(count for _, _, count in rows), 30)
+        self.assertEqual(sum(len(old) * count for old, _, count in rows), 97)
+        before = bytes.fromhex("66837de001")
+        after = bytes.fromhex("66837de801")
+        for result in (after, after[:-1] + b"\x02", b"\x66\x83\x75" + after[3:]):
+            with self.subTest(result=result), patch.dict(
+                    control.C_FRAME_SLOT_PATCHES, {name: ((before, result, 1),)}):
+                if result == after:
+                    self.assertEqual(control.apply_c_frame_slots(name, before, ()), after)
+                else:
+                    with self.assertRaises(ValueError):
+                        control.apply_c_frame_slots(name, before, ())
+
     def test_overhead_map_imports_shared_records(self):
         name = "draw_overhead_map"
         bindings = control.C_SYMBOL_BINDINGS[name]
@@ -479,7 +510,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (253854, 242, 273166, 251, 12630, 24141))
+        self.assertEqual(coverage.conventional_counts(), (254443, 245, 273755, 254, 12668, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

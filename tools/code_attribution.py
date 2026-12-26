@@ -1056,8 +1056,8 @@ def report(executable):
         if name == "get_player_input" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
             start = image.file_offset(address)
-            (_, pattern, repeats), = GUARDED_KERNELS[name]
-            sequence = bytes.fromhex(pattern)
+            sequence = bytes.fromhex("f7ea0facd009")
+            repeats = 4
             if (bodies != ["imul edx", "shrd eax,edx,9"]
                     or len(re.findall(r"\bmulscale9\s*\(", text)) != 5
                     or blob[start:start + size].count(sequence) != repeats):

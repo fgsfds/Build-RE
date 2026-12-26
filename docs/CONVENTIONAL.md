@@ -105,7 +105,7 @@ names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
-`SCORDATA.OBJ` and `SCOPDATA.OBJ`.
+`SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ` and `PKTDEF.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
 and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
 verify each block at its WLINK location and in the
@@ -120,6 +120,13 @@ keyboard queue entries with the keyboard object's own bindings and exports.
 The [sector animation setter](../src/set_animation.c) registers each
 coordinate with [the interpolation routine](../src/set_interpolation.c).
 It shares the count and pointer array with [the lookup](../src/get_animation_goal.c).
+
+[Queue reset](../src/clear_fifo.c) clears one input, the current frame
+and the entire 256-frame history. Check their extents against the packed
+[packet](../src/packet.h). [Timer reset](../src/reset_time_vars.c)
+writes the same Build clock that [packet timeout](../src/set_packet_timeout.c)
+reads. The timeout loop updates the send timestamp for each connected player.
+The two initial intervals come from [packet defaults](../src/packet_defaults.c).
 
 The [wall mover](../src/move_sector_walls.c) passes the X offset in EBX
 and Y in ECX to Build's [rotation routine](../src/rotatepoint.c).

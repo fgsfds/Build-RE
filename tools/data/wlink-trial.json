@@ -729,6 +729,24 @@
       "wmake": true,
       "data_bytes": 24
     },
+    "FIFORST": {
+      "start": "0x2eb18",
+      "bytes": 461,
+      "sites": 23,
+      "wmake": true
+    },
+    "TIMEREST": {
+      "start": "0x2e27c",
+      "bytes": 62,
+      "sites": 8,
+      "wmake": true
+    },
+    "NETTIME": {
+      "start": "0x2ff9c",
+      "bytes": 66,
+      "sites": 7,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -1514,6 +1532,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0d52139c92eb97a61a5513a4704f1f9c383d3762badd67f39093f9fbb2248177",
-  "trial_sha256": "e69ca738758be0f590dc1992441dbff3e42b06afc57202c2ab5c5cff2a8d7a99"
+  "sources_sha256": "468d281ffd07caf3e4da800b547b82a7f42bf741433b7e735d3075eb5a642bfe",
+  "trial_sha256": "7cd495ac91cc8e30d4fd96e22b622081f676c9edfa696cc1150302e3535dba15"
 }

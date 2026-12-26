@@ -100,13 +100,15 @@ compiles them alongside the other C units.
 | --- | --- | ---: | ---: |
 | [game_defaults.c](../src/game_defaults.c) | `0xa9370` | 92 | 22 |
 | [game_configuration_defaults.c](../src/game_configuration_defaults.c) | `0xa94a0` | 656 | 23 |
+| [input_defaults.c](../src/input_defaults.c) | `0xa99d4` | 16 | 4 |
+| [packet_defaults.c](../src/packet_defaults.c) | `0xa9e34` | 12 | 3 |
 | [hunt_defaults.c](../src/hunt_defaults.c) | `0xaa258` | 168 | 12 |
 | [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
 | [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
 | [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
 
 Each object must supply exactly one fully initialized `_DATA` block.
-Check every name and offset against its consumers, then compare all 1,360
+Check every name and offset against its consumers, then compare all 1,388
 bytes. In the configuration block, the menu and demo input cursors
 share the word at `0xa969c`. The board and script filenames each have
 128 bytes. Keep the original credit strings and their terminators.
@@ -121,7 +123,7 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 402,010 bytes in 49 public variables.
+[game_bss.c](../src/game_bss.c) reserves 443,470 bytes in 76 public variables.
 The [player layout](../src/player.h) gives level entry, inventory, palette,
 noise, scoring, view and weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
@@ -141,6 +143,13 @@ four six-byte owners per sample and 500 flag bytes. The parser and loader
 share a separate table of 14-byte filenames. The parser writes the same
 pitch limits, priority and distance that playback reads. These additional
 tables and the file sizes remain external to the current WLINK trial.
+The [ten-byte input record](../src/packet.h) is shared by input polling,
+the network, prediction, playback, weapons and scripts. One local input
+starts at `0xbf530`. Sixteen synchronized inputs start at `0xb8bf0`
+and 256 frames of sixteen inputs start at `0x9beb0`. The input poll counter,
+sneak clock, mode and previous height all start at zero. Packet timeout
+and resend interval start at 60 and 4. The last send times are 16 longs
+at `0xcf500`, directly before the connection list.
 The remaining reservations hold actor types, frag counts, the network
 checksum table, player count, connection list, local and viewed player
 indices, actor script pointer, gravity and three level settings.

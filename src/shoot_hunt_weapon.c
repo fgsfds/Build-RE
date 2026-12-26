@@ -248,7 +248,7 @@ extern short headspritesect[MAXSECTORS+1],nextspritesect[MAXSPRITES];
 extern short headspritestat[MAXSTATUS+1],nextspritestat[MAXSPRITES];
 
 typedef struct {long dx,dy,dz,dyaw,dpitch,droll;} ControlInfo;
-struct input {signed char avel,horz;short fvel,svel;unsigned long bits;};
+#include "PACKET.H"
 extern struct input loc;
 extern long vel,svel,angvel,horiz,totalclock,lastcontroltime,turnheldtime;
 extern long sneak_time,sneak_on,last_input_z,input_poll_count;

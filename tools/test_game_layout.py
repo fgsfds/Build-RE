@@ -54,27 +54,40 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 402010
+        size = 443470
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
-            (5, 0, "_actor_type"), (5, 9216, "_owners"), (5, 21216, "_interpolation_saved"),
-            (5, 29408, "_crctable"), (5, 30432, "_interpolation_previous"), (5, 38624, "_interpolation_targets"),
-            (5, 46816, "_frags"), (5, 47328, "_hittype"), (5, 338144, "_connectpoint2"),
-            (5, 338176, "_players"), (5, 363312, "_water_sprites"), (5, 375600, "_gravity"),
-            (5, 375604, "_sound_flags"), (5, 376104, "_g_t"), (5, 376108, "_sounds"),
-            (5, 382608, "_player_skill"), (5, 382612, "_level_number"), (5, 382616, "_multimode"),
-            (5, 382620, "_view_player"), (5, 382622, "_connecthead"), (5, 382624, "_numplayers"),
-            (5, 382626, "_animatesect"), (5, 382754, "_animateptr"), (5, 383010, "_animatevel"),
-            (5, 383266, "_animategoal"), (5, 383522, "_animatecnt"), (5, 383526, "_mouse_yaw"),
-            (5, 383530, "_buttonstat"), (5, 383532, "_myconnectindex"),
-            (5, 383534, "_msy"), (5, 391726, "_msx"),
-            (5, 399918, "_max_armour_amount"), (5, 399922, "_coop"), (5, 399926, "_m_player_skill"),
-            (5, 399930, "_brightness"), (5, 399934, "_ufospawn"), (5, 399936, "_ufocnt"),
-            (5, 399938, "_hulkspawn"), (5, 399940, "_spriteq"), (5, 401988, "_spriteqloc"),
-            (5, 401990, "_camerasprite"), (5, 401992, "_numanimwalls"), (5, 401994, "_numcyclers"),
-            (5, 401996, "_tempwallptr"), (5, 402000, "_pause_on"), (5, 402002, "_earthquaketime"),
-            (5, 402003, "_end_of_game"), (5, 402004, "_camsprite"), (5, 402006, "_const_visibility"),
+            (5, 0, "_movefifoend"), (5, 64, "_lastsendtime"), (5, 128, "_myminlag"),
+            (5, 192, "_syncvalhead"), (5, 256, "_spriteq"), (5, 2304, "_animatesect"),
+            (5, 2432, "_actor_type"), (5, 11648, "_owners"), (5, 23648, "_crctable"),
+            (5, 24672, "_msy"), (5, 32864, "_msx"), (5, 41056, "_frags"),
+            (5, 41568, "_interpolation_saved"), (5, 49760, "_animateptr"),
+            (5, 50016, "_animatevel"), (5, 50272, "_animategoal"),
+            (5, 50528, "_interpolation_previous"), (5, 58720, "_input_fifo"),
+            (5, 99680, "_interpolation_targets"), (5, 107872, "_sync"), (5, 108032, "_hittype"),
+            (5, 398848, "_connectpoint2"), (5, 398880, "_players"),
+            (5, 424016, "_water_sprites"), (5, 436304, "_syncvaltail"), (5, 436308, "_mymaxlag"),
+            (5, 436312, "_ototalclock"), (5, 436316, "_otherminlag"),
+            (5, 436320, "_fakemovefifoplc"), (5, 436324, "_syncvaltottail"),
+            (5, 436328, "_lockclock"), (5, 436332, "_avgbits"),
+            (5, 436336, "_max_armour_amount"), (5, 436340, "_avgsvel"), (5, 436344, "_avgfvel"),
+            (5, 436348, "_avgavel"), (5, 436352, "_const_visibility"),
+            (5, 436356, "_brightness"), (5, 436360, "_coop"), (5, 436364, "_avghorz"),
+            (5, 436368, "_movefifosendplc"), (5, 436372, "_tempwallptr"),
+            (5, 436376, "_movefifoplc"), (5, 436380, "_m_player_skill"),
+            (5, 436384, "_sound_flags"), (5, 436884, "_g_t"), (5, 436888, "_sounds"),
+            (5, 443388, "_player_skill"), (5, 443392, "_level_number"), (5, 443396, "_gravity"),
+            (5, 443400, "_mouse_yaw"), (5, 443404, "_multimode"), (5, 443408, "_svel"),
+            (5, 443412, "_vel"), (5, 443416, "_horiz"), (5, 443420, "_animatecnt"),
+            (5, 443424, "_angvel"), (5, 443428, "_loc"), (5, 443438, "_camsprite"),
+            (5, 443440, "_pause_on"), (5, 443442, "_ufospawn"), (5, 443444, "_ufocnt"),
+            (5, 443446, "_camerasprite"), (5, 443448, "_numcyclers"),
+            (5, 443450, "_numanimwalls"), (5, 443452, "_hulkspawn"), (5, 443454, "_spriteqloc"),
+            (5, 443456, "_buttonstat"), (5, 443458, "_view_player"), (5, 443460, "_connecthead"),
+            (5, 443462, "_numplayers"), (5, 443464, "_myconnectindex"), (5, 443466, "_syncstat"),
+            (5, 443467, "_ready2send"), (5, 443468, "_end_of_game"),
+            (5, 443469, "_earthquaketime"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -88,7 +101,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_const_visibility")]):
+                    [(4, 0, "_movefifoend")] + labels[1:], labels[:-1] + [(5, size - 2, "_earthquaketime")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -110,6 +123,27 @@ class GameLinkTests(TestCase):
         for bad in ((1, 0x8BE10), (3, 0x8BE11), (3, 0x8C0F4)):
             with self.assertRaisesRegex(ValueError, "BSS target"):
                 game.check_bss_imports("clear_frags", {"_players": bad})
+
+    def test_linked_providers_match_only_consumed_symbols(self):
+        used = {game.ALIASES.get(key, key) for name in game.UNITS.values()
+                for key in control.C_SYMBOL_BINDINGS[name]}
+        self.assertEqual({key for group in game.PROVIDERS.values() for key in group}, used)
+
+    def test_packet_storage_is_shared_between_polling_and_playback(self):
+        for name in ("get_player_input", "process_player_input", "clear_fifo", "do_move_things",
+                     "predict_movement", "get_packets", "game_input_timer", "script_execute",
+                     "shoot_hunt_weapon", "display_hunt_weapon", "playback"):
+            with self.subTest(name=name):
+                self.assertIn(("packet.h", "PACKET.H"), control.C_COMPILE_INCLUDE_FILES[name])
+        for key, offset, size in (("_loc", 0xBF530, 10), ("_sync", 0xB8BF0, 16 * 10),
+                                  ("_input_fifo", 0x9BEB0, 256 * 16 * 10)):
+            self.assertEqual(control.GAME_BSS[key], (offset, size))
+            self.assertEqual(control.C_SYMBOL_BINDINGS["clear_fifo"][key], (3, offset))
+        self.assertEqual(control.GAME_BSS["_lastsendtime"], (0xCF500, 16 * 4))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["set_packet_timeout"]["_lastsendtime"],
+                         (3, 0xCF500))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["reset_time_vars"]["_totalclock"],
+                         control.C_SYMBOL_BINDINGS["get_player_input"]["_totalclock"])
 
     def test_level_entry_uses_game_flags_and_shared_queue(self):
         reset = control.C_SYMBOL_BINDINGS["reset_pre_stats"]
@@ -275,6 +309,10 @@ class GameLinkTests(TestCase):
                 ("game_configuration_defaults", 0xA94A0, 656, config,
                  [0, *range(0x80, 0x9C, 4), 0x118, 0x1E8, 0x1E9, 0x1EC, 0x1F4, 0x1F8, 0x1FC,
                   0x200, 0x208, 0x24B, 0x26C, 0x284, 0x288, 0x289, 0x28E]),
+                ("input_defaults", 0xA99D4, 16,
+                 ["input_poll_count", "sneak_time", "sneak_on", "last_input_z"], [0, 4, 8, 12]),
+                ("packet_defaults", 0xA9E34, 12,
+                 ["timeoutcount", "resendagaincount", "bakpacketplc"], [0, 4, 8]),
                 ("hunt_defaults", 0xAA258, 168, hunt, [0, 4, 8, 12, 16, 50, 86, 122, 152, 156, 160, 164]),
                 ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
                 ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):

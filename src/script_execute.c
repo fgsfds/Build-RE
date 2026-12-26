@@ -363,7 +363,7 @@ extern unsigned char space_pressed;
 #define sc_Space 57
 extern long cameradist,cameraclock;
 extern volatile long totalclock;
-struct input {signed char avel,horz;short fvel,svel;unsigned long bits;};
+#include "PACKET.H"
 extern struct input sync[MAXPLAYERS];
 /* The original runtime inlines this conditional helper. Its unused standalone
  * body is omitted during placement; the following six compiler tables remain.

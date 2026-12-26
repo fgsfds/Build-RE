@@ -55,7 +55,7 @@ struct sector {
  short floorpicnum,floorheinum;signed char floorshade;unsigned char floorpal,floorxpanning,floorypanning;
  char visibility,filler;short lotag,hitag,extra;
 };
-struct input { signed char avel,horz;short fvel,svel;unsigned bits; };
+#include "PACKET.H"
 extern struct player players[16];
 extern struct sprite sprites[4096];
 extern struct sector sectors[1024];

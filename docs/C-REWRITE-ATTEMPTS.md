@@ -278,19 +278,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   still differ. Compare `work/dec25/gtest560/v349.c` with the shared
   records in `work/dec25/gtest562/v0.c`. Of 949 replacement bytes,
   107 are already verified inline instructions.
-- **Player input/movement**: getinput keeps helper context, delayed bits store,
-  volatile sneak declared first and long/short mulscale9 formals. Long/long
-  changes sine fixup bases. Movement ksgn formal must be signed char: long
-  changed the byte-load targets. Keep the traced player pointer in ECX.
-  Store the standing height before the slope check. The original subtracts
-  4096 from that saved value. The lower-height path uses EAX for the target
-  before subtracting the current Z. The sound and bait calls overwrite EDX,
-  so reload the player index for the second call. These changes reduce
-  movement guards from 1,440 to 273 bytes, mostly stack slots. The spare
-  wall comparison can be recovered in isolation by decoding the wall index,
-  but doing so still shifts the other locals. Preserve both sector checks.
-  `work/dec25/gtest442/`.
-  `work/player-input-probe/`, `work/player-move-probe/`.
+- **Player input and movement**. Input now compiles without corrections.
+  Preserve the volatile keyboard array and the boolean key macro. A direct
+  zero test loses the original `SETE`. Compare the player height to the last
+  height in that order. The button declarations determine which values
+  spill when Watcom shares the sine index. All 1,786 bytes and 146 sites
+  match, including four inline `mulscale9` operations.
+  Movement shares the packet, user settings and player records. Keep the
+  traced pointer in ECX, the standing height in the outer scope, both sector
+  checks and the discarded wall comparison. The sprite and player indices
+  stay live across the sound and bait calls. All 61 relocation sites and
+  instruction choices match. Only 30 frame operands differ, covering
+  97 complete instruction bytes. See `work/dec25/gtest583/v0.c` and
+  `work/dec25/gtest592/v0.c`.
 
 ## Hunting and runtime support
 

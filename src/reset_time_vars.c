@@ -12,9 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-extern int vel, svel, angvel, horiz, ototalclock, lockclock;
-extern volatile int totalclock;
+#include "INPUT.H"
 
+extern int ototalclock, lockclock;
 extern char ready2send;
 
 void reset_time_vars(void)

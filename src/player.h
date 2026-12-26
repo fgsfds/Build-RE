@@ -67,7 +67,7 @@ struct player_record {
     short jumping_counter;
     short airleft;
     short knee_incs;
-    char reserved_2e2[2];
+    short access_incs;
     short fta;
     short ftq;
     char reserved_2e8[2];
@@ -187,7 +187,7 @@ struct player_record {
     short raat605;
     char reserved_607[4];
     int raat60b;
-    char reserved_60f[4];
+    long active_input;
     long moving, running;
     char reserved_61b[4];
     long range_weapon;

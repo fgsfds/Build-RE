@@ -12841,13 +12841,13 @@ C_SYMBOL_BINDINGS = {
         '_invalid_sector_label': (3, 12924),
         '_myconnectindex': (3, 849502),
         '_numsectors': (3, 2195406),
-        '_ps': (3, 572944),
+        '_players': (3, 572944),
         '_pub': (3, 786490),
         '_pus': (3, 786491),
         '_rdnkfriction': (3, 37788),
-        '_sector': (3, 2138216),
+        '_sectors': (3, 2138216),
         '_sintable': (3, 1824104),
-        '_sprite': (3, 1643368),
+        '_sprites': (3, 1643368),
         '_sync': (3, 756720),
         '_ud': (3, 783728),
         'animal_call_sound_': (1, 272036),
@@ -12919,8 +12919,8 @@ C_SYMBOL_BINDINGS = {
         '_multiwhat': (3, 786492),
         '_myang': (3, 783698),
         '_numplayers': (3, 849500),
-        '_ps': (3, 572944),
-        '_sector': (3, 2138216),
+        '_players': (3, 572944),
+        '_sectors': (3, 2138216),
         '_sintable': (3, 1824104),
         '_sneak_on': (3, 39388),
         '_sneak_time': (3, 39384),
@@ -15919,8 +15919,8 @@ C_SYMBOL_BINDINGS = {
         "_avgavel": (3, 775964),
         "_avgsvel": (3, 773272),
         "_avgfvel": (3, 773276),
-        "_local_input": (3, 783664),
-        "_sync_input": (3, 756720),
+        "_loc": (3, 783664),
+        "_sync": (3, 756720),
         "_input_fifo": (3, 638640),
         "_movefifoend": (3, 422968),
         "_syncvalhead": (3, 114752),
@@ -17287,6 +17287,8 @@ C_COMPILE_OPTIONS = {
     "config_clock": ("/5r", "/otexan", "/zp1"),
     "game_configuration_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "packet_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
     "action_name": ("/of+",),
@@ -18310,6 +18312,8 @@ PLAYER_HEADERS = (("player.h", "PLAYER.H"),)
 WEAPON_HEADERS = (("weapons.h", "WEAPONS.H"),) + PLAYER_HEADERS
 HUNT_HEADERS = (("hunt.h", "HUNT.H"),) + WEAPON_HEADERS
 MOTION_HEADERS = (("motion.h", "MOTION.H"),) + WEAPON_HEADERS
+PACKET_HEADER = (("packet.h", "PACKET.H"),)
+INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS
 WALL_HEADERS = (("wall.h", "WALL.H"),)
 INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
 ANIMATION_HEADERS = (("animate.h", "ANIMATE.H"),)
@@ -18338,7 +18342,7 @@ DPMI_UNITS = (
     "dpmi_init", "dpmi_uninit", "dpmi_temp_buffer",
 )
 
-RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H"))
+RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")) + PACKET_HEADER
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
 C_COMPILE_INCLUDE_FILES = {
@@ -18379,7 +18383,7 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     "clear_frags": PLAYER_HEADERS + (("bufclear.h", "BUFCLEAR.H"),),
     **{name: (("bufclear.h", "BUFCLEAR.H"),) for name in
-       ("clear_fifo", "cache_needed_tiles", "player_level_setup")},
+       ("cache_needed_tiles", "player_level_setup")},
     **{name: HUNT_HEADERS + (("scope.h", "SCOPE.H"),) for name in SCOPE_UNITS},
     **{name: FEEDBACK_HEADERS
        for name in ("phrase_hunt_feedback", "initialize_hunt_feedback", "update_hunt_feedback")},
@@ -18390,7 +18394,11 @@ C_COMPILE_INCLUDE_FILES = {
        for name in HUNT_UNITS},
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
-    "game_bss": MOTION_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS,
+    "game_bss": INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS,
+    **{name: PACKET_HEADER for name in (
+        "display_hunt_weapon", "do_move_things", "predict_movement",
+        "playback", "shoot_hunt_weapon", "script_execute",
+    )},
     "get_animation_goal": ANIMATION_HEADERS,
     "set_animation": ANIMATION_HEADERS + INTERPOL_HEADERS,
     "sound_callback": SOUND_HEADER + MOTION_HEADERS,
@@ -18408,6 +18416,10 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
     "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS,
+    "get_player_input": INPUT_HEADERS,
+    "reset_time_vars": INPUT_HEADERS,
+    "clear_fifo": INPUT_HEADERS + (("bufclear.h", "BUFCLEAR.H"),),
+    "process_player_input": INPUT_HEADERS,
     "insert_sprite_queue": WEAPON_HEADERS,
     "cache_sprite_tiles": WEAPON_HEADERS,
     "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
@@ -18494,6 +18506,32 @@ C_COMPILE_INCLUDE_FILES = {
 }
 
 C_FRAME_SLOT_PATCHES = {
+    # The sector checks, saved height and clipmove operands are stack locals.
+    # No adjustment to scheduling, immediates or relocation sites is needed.
+    "process_player_input": (
+        (bytes.fromhex("668945e4"), bytes.fromhex("668945e0"), 1),
+        (bytes.fromhex("8b55e2"), bytes.fromhex("8b55de"), 2),
+        (bytes.fromhex("8b45e2"), bytes.fromhex("8b45de"), 2),
+        (bytes.fromhex("8945e0"), bytes.fromhex("8945e8"), 2),
+        (bytes.fromhex("66837de001"), bytes.fromhex("66837de801"), 3),
+        (bytes.fromhex("894de0"), bytes.fromhex("894de8"), 1),
+        (bytes.fromhex("8b55e0"), bytes.fromhex("8b55e8"), 1),
+        (bytes.fromhex("8945c4"), bytes.fromhex("8945ac"), 1),
+        (bytes.fromhex("8b55c4"), bytes.fromhex("8b55ac"), 1),
+        (bytes.fromhex("8b45c4"), bytes.fromhex("8b45ac"), 2),
+        (bytes.fromhex("8b45e0"), bytes.fromhex("8b45e8"), 1),
+        (bytes.fromhex("8b5de0"), bytes.fromhex("8b5de8"), 1),
+        (bytes.fromhex("8945e8"), bytes.fromhex("8945e4"), 1),
+        (bytes.fromhex("8945ac"), bytes.fromhex("8945c0"), 1),
+        (bytes.fromhex("8b5dac"), bytes.fromhex("8b5dc0"), 2),
+        (bytes.fromhex("8945b8"), bytes.fromhex("8945bc"), 1),
+        (bytes.fromhex("8b55b8"), bytes.fromhex("8b55bc"), 2),
+        (bytes.fromhex("8945bc"), bytes.fromhex("8945b8"), 1),
+        (bytes.fromhex("8b45e8"), bytes.fromhex("8b45e4"), 1),
+        (bytes.fromhex("8b45bc"), bytes.fromhex("8b45b8"), 1),
+        (bytes.fromhex("8945c0"), bytes.fromhex("8945c4"), 1),
+        (bytes.fromhex("8b45c0"), bytes.fromhex("8b45c4"), 1),
+    ),
     # Mirror camera X/Y and the two distances from the reflection axis.
     "render_hunt_mirrors": (
         (bytes.fromhex("8945d4"), bytes.fromhex("8945d8"), 1),
@@ -20218,84 +20256,6 @@ C_CODE_PATCHES = {
     ),
 
 
-    # Player movement: original complete-instruction scheduling and stack layout.
-    "process_player_input": (
-        (bytes.fromhex("8955ac"), bytes.fromhex("8955d4")),
-        (bytes.fromhex("e943120000"), bytes.fromhex("e950120000")),
-        (bytes.fromhex("8b45ac68a3000000"), bytes.fromhex("8b45d468a3000000"), {}, {}, {}),
-        (bytes.fromhex("8b45ac8b9108000000"), bytes.fromhex("8b45d48b9108000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b45ac66c7402a2000"), bytes.fromhex("8b45d466c7402a2000"), {}, {}, {}),
-        (bytes.fromhex("8b45ac66c740200000"), bytes.fromhex("8b45d466c740200000"), {}, {}, {}),
-        (bytes.fromhex("8b45ac6683782020"), bytes.fromhex("8b45d46683782020"), {}, {}, {}),
-        (bytes.fromhex("8b55ace800000000"), bytes.fromhex("8b55d4e800000000"), {4: 4}, {}, {}),
-        (bytes.fromhex("8945c48b55c4"), bytes.fromhex("8945ac8b55ac")),
-        (bytes.fromhex("8b45c48b961c020000"), bytes.fromhex("8b45ac8b961c020000"), {}, {}, {}),
-        (bytes.fromhex("8b45c489861c020000"), bytes.fromhex("8b45ac89861c020000"), {}, {}, {}),
-        (bytes.fromhex("c745cc00040000eb07c745cc00140000"), bytes.fromhex("c745c800040000eb07c745c800140000")),
-        (bytes.fromhex("8945c8"), bytes.fromhex("8945d0")),
-        (bytes.fromhex("895dd001c18b86500200008b5dc8"), bytes.fromhex("895db401c18b86500200008b5dd0")),
-        (bytes.fromhex("8b5dcc"), bytes.fromhex("8b5dc8")),
-        (bytes.fromhex("8b4dc88945b48d86180200008b5db4"), bytes.fromhex("8b4dd08945c08d86180200008b5dc0")),
-        (bytes.fromhex("8945c0e8000000008945d0"), bytes.fromhex("8945b8e8000000008945b4"), {4: 4}),
-        (bytes.fromhex("8b55cc"), bytes.fromhex("8b55c8")),
-        (bytes.fromhex("8b4dc8898614020000"), bytes.fromhex("8b4dd0898614020000"), {}, {}, {}),
-        (bytes.fromhex("8b5db48b863c020000"), bytes.fromhex("8b5dc08b863c020000"), {}, {}, {}),
-        (bytes.fromhex("8b45c0"), bytes.fromhex("8b45b8")),
-        (bytes.fromhex("895dd4"), bytes.fromhex("895dcc")),
-        (bytes.fromhex("894dd489861c0200008b45d02500c000003d00c0000075218b4dd081e1ff0f00000fbfdf0fbfc989da89c8"), bytes.fromhex("894dcc89861c0200008b45b42500c000003d008000008b45b42500c000003d00c0000075218b5db481e3ff0f00000fbfcf0fbfdb89ca89d8"), {}, {}, {}),
-        (bytes.fromhex("89da89c8e80000000080be5205000000"), bytes.fromhex("89ca89d8e80000000080be5205000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b55d4898644020000"), bytes.fromhex("8b55cc898644020000"), {}, {}, {}),
-        (bytes.fromhex("8b5dd4"), bytes.fromhex("8b5dcc")),
-        (bytes.fromhex("8945b8e8000000008b55ac"), bytes.fromhex("8945c4e8000000008b55d4"), {4: 4}),
-        (bytes.fromhex("8b45b8c1fa10"), bytes.fromhex("8b45c4c1fa10")),
-    ),
-
-    # Player input: complete-instruction scheduling and original stack layout.
-    "get_player_input": (
-        (bytes.fromhex("e901060000"),
-         bytes.fromhex("e9fa050000")),
-        (bytes.fromhex("8945dca100000000a300000000a1000000008b0dcb050000c1e8078b350000000083e0018b3d0000000009c1a100000000c1ee0429f883e601"),
-         bytes.fromhex("8945d8a1000000008b0dcb050000a300000000a1000000008b3500000000c1e807c1ee0483e00183e60109c1a1000000002b0500000000"), {4: 4, 9: 15, 14: 20, 20: 10, 29: 26, 38: 51, 45: 45}, {}, {}),
-        (bytes.fromhex("8945cc837dcc00"),
-         bytes.fromhex("8945e885c0")),
-        (bytes.fromhex("8945e0"),
-         bytes.fromhex("8945e4")),
-        (bytes.fromhex("8945e88d049500000000"),
-         bytes.fromhex("8945e08d049500000000"), {}, {}, {}),
-        (bytes.fromhex("8b45cc"),
-         bytes.fromhex("8b45e8")),
-        (bytes.fromhex("8a255900000089150600000084e4"),
-         bytes.fromhex("891506000000803d5900000000"), {2: 8, 8: 2}),
-        (bytes.fromhex("29c2893d00000000891500000000837dcc00"),
-         bytes.fromhex("893d0000000029c28b45e889150000000085c0"), {4: 2, 10: 13}),
-        (bytes.fromhex("8955e485f67429f645e401"),
-         bytes.fromhex("8955dc85f67429f645dc01")),
-        (bytes.fromhex("8b55dc"),
-         bytes.fromhex("8b55d8")),
-        (bytes.fromhex("f645e401741c"),
-         bytes.fromhex("f645dc01741c")),
-        (bytes.fromhex("8955d0f645d001"),
-         bytes.fromhex("8955ccf645cc01")),
-        (bytes.fromhex("837de0007406010500000000837de800"),
-         bytes.fromhex("837de4007406010500000000837de000"), {8: 8}),
-        (bytes.fromhex("8945d0"),
-         bytes.fromhex("8945cc")),
-        (bytes.fromhex("f7ea0facd0098945d48b45d0050008000025ff07000001c08945d8668b80000000008b3500000000"),
-         bytes.fromhex("8b75cc81c60008000081e6ff070000f7ea0facd0098945d0668b0475000000008b3d00000000"), {30: 28, 36: 34}, {}, {}),
-        (bytes.fromhex("89f0f7ea0facd0098b55d88945d8668b9200000000"),
-         bytes.fromhex("89f8f7ea0facd0098945d4668b147500000000"), {17: 15}),
-        (bytes.fromhex("8b75d4"),
-         bytes.fromhex("8b75d0")),
-        (bytes.fromhex("8b45d00500060000"),
-         bytes.fromhex("8b45cc0500060000"), {}, {}, {}),
-        (bytes.fromhex("8b7dd8"),
-         bytes.fromhex("8b7dd4")),
-        (bytes.fromhex("75246685ff751f803d00000000007516f6050600000004750da1000000003b831c020000"),
-         bytes.fromhex("75256685ff7520803d00000000007517f6050600000004750e8b35000000003bb31c020000"), {9: 9, 18: 18, 26: 27}, {}, {}),
-        (bytes.fromhex("8b45e00b45e8"),
-         bytes.fromhex("8b45e40b45e0")),
-    ),
-
     # Overhead map: original complete-instruction scheduling and stack layout.
     "draw_overhead_map": (
         (bytes.fromhex("66894df08b45ee"), bytes.fromhex("66894de88b45e6")),
@@ -21014,13 +20974,14 @@ def default_binding_data():
 
 
 def initialized_defaults():
-    level_defaults = bytearray(0x68)
+    level_defaults = bytearray(0x4C)
     struct.pack_into("<HHH", level_defaults, 4, 0xFFFF, 0, 1)
     struct.pack_into("<H", level_defaults, 0x10, 0xFFFF)
-    struct.pack_into("<H", level_defaults, 0x60, 9)
     return (
         ("startup_flags", 0xA0000, bytes((1, 1, 1, 0)), {}),
         ("level_defaults", 0xA9988, level_defaults, {}),
+        ("palette_defaults", 0xA99E4, struct.pack("<III", 0, 9, 0), {}),
+        ("initial_sync_state", 0xA9E40, bytes(4), {}),
         ("audio_code_alignment", 0x7D624, bytes(12), {}),
         ("audio_data_pointer", 0xB393C, struct.pack("<I", 0x854C),
          {0xB393C: (7, 0, 3, 0x854C)}),
@@ -21485,6 +21446,8 @@ CONFIG_DEFAULT_ALIASES = {
 GAME_STATE_LAYOUTS = {
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
+    "input_defaults": (0xA99D4, 16, 4),
+    "packet_defaults": (0xA9E34, 12, 3),
     "hunt_defaults": (0xAA258, 168, 12),
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
@@ -21495,24 +21458,48 @@ GAME_STATE_LAYOUTS = {
 GAME_BSS = {
     "_interpolation_saved": (0x15000, 2048 * 4),
     "_interpolation_previous": (0x17000, 2048 * 4),
+    "_myminlag": (0x19000, 16 * 4),
     "_interpolation_targets": (0x19040, 2048 * 4),
+    "_syncvalhead": (0x1C040, 16 * 4),
     "_frags": (0x1C080, 16 * 16 * 2),
     "_animatesect": (0x1FFB8, 64 * 2),
     "_animateptr": (0x200B8, 64 * 4),
     "_animatevel": (0x201B8, 64 * 4),
     "_animategoal": (0x202B8, 64 * 4),
     "_hittype": (0x20438, 4096 * 71),
+    "_movefifoend": (0x67438, 16 * 4),
     "_actor_type": (0x68FD0, 9216),
     "_owners": (0x7F3A0, 500 * 4 * 6),
     "_spriteq": (0x8B280, 1024 * 2),
     "_players": (0x8BE10, 16 * 1571),
+    "_input_fifo": (0x9BEB0, 256 * 16 * 10),
+    "_sync": (0xB8BF0, 16 * 10),
     "_msy": (0xB8C90, 2048 * 4),
     "_msx": (0xBAC90, 2048 * 4),
+    "_avgsvel": (0xBCC98, 4),
+    "_avgfvel": (0xBCC9C, 4),
+    "_syncvaltail": (0xBCCA8, 4),
+    "_syncvaltottail": (0xBCCBC, 4),
+    "_otherminlag": (0xBCD40, 4),
     "_sound_flags": (0xBCD5C, 500),
+    "_ototalclock": (0xBD6F8, 4),
+    "_svel": (0xBD6FC, 4),
+    "_vel": (0xBD700, 4),
+    "_horiz": (0xBD704, 4),
+    "_angvel": (0xBD708, 4),
+    "_fakemovefifoplc": (0xBD70C, 4),
+    "_movefifosendplc": (0xBD710, 4),
+    "_avghorz": (0xBD718, 4),
+    "_avgavel": (0xBD71C, 4),
+    "_avgbits": (0xBD720, 4),
+    "_movefifoplc": (0xBD724, 4),
     "_animatecnt": (0xBD760, 4),
+    "_lockclock": (0xBD764, 4),
     "_sounds": (0xBD9C8, 500 * 13),
     "_max_armour_amount": (0xBF32C, 4),
     "_gravity": (0xBF330, 4),
+    "_mymaxlag": (0xBF390, 4),
+    "_loc": (0xBF530, 10),
     "_ufospawn": (0xBF540, 2),
     "_ufocnt": (0xBF542, 2),
     "_hulkspawn": (0xBF546, 2),
@@ -21531,12 +21518,15 @@ GAME_BSS = {
     "_multimode": (0xBFFE3, 4),
     "_player_skill": (0xBFFE7, 4),
     "_level_number": (0xBFFEB, 4),
+    "_syncstat": (0xC0038, 1),
     "_earthquaketime": (0xC0042, 1),
+    "_ready2send": (0xC0049, 1),
     "_tempwallptr": (0xC30A0, 4),
     "_g_t": (0xC3360, 4),
     "_mouse_yaw": (0xC348C, 4),
     "_buttonstat": (0xC45C0, 2),
     "_crctable": (0xCEEB0, 256 * 4),
+    "_lastsendtime": (0xCF500, 16 * 4),
     "_connectpoint2": (0xCF540, 16 * 2),
     "_connecthead": (0xCF658, 2),
     "_numplayers": (0xCF65C, 2),
@@ -21725,7 +21715,7 @@ def remaining_data():
     # Isolated initialized fields within otherwise zero-filled blocks.
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
-        (0xA9DD8, 108, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '), (0x5C, b'<'), (0x60, b'\x04'),), ()),
+        (0xA9DD8, 92, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
         (0xAC8BC, 68, (), ((0x3D, 1, 0x5DA72),)),
         (0xAD2BC, 228, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'), (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff'), (0xB0, b'x\xba\x01'), (0xB4, b'\xe8\x03\x10'), (0xB8, b'\x10'), (0xBA, b'\x04\x04'), (0xE1, b'\x02\n'),), ((0x0, 1, 0x72236), (0x90, 1, 0x72347), (0xAC, 1, 0x7266D),)),
         (0xAD51C, 4, ((0x1, b'\x0f'),), ()),
@@ -22504,6 +22494,8 @@ def apply_c_frame_slots(name, code, omf_fixups, *, covered=None):
             displacement = 3
         elif len(old) == 4 and old[:2] == bytes.fromhex("f645"):
             displacement = 2
+        elif len(old) == 5 and old[:3] == bytes.fromhex("66837d"):
+            displacement = 3  # cmp word [ebp + disp8], imm8
         if (displacement is None or len(new) != len(old) or count <= 0
                 or old[:displacement] != new[:displacement]
                 or old[displacement + 1:] != new[displacement + 1:]
@@ -22554,7 +22546,6 @@ GAME_GUARD_OVERLAPS = {
     "predict_movement": (3, 0),
     "render_hunt_mirrors": (3, 0),
     "draw_overhead_map": (0, 107),
-    "get_player_input": (0, 12),
 }
 
 GUARDED_KERNELS = {
@@ -22564,7 +22555,6 @@ GUARDED_KERNELS = {
         ("dmulscale16", "f7ea89c389f089d6f7ef01d811f20facd010", 18),
         ("klabs", "85c07902f7d8", 1),
     ),
-    "get_player_input": (("mulscale9", "f7ea0facd009", 4),),
 }
 
 

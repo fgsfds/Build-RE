@@ -155,8 +155,13 @@ file game\setsec.obj
 file game\clrsec.obj
 file game\wallmove.obj
 file game\huntkeys.obj
+file game\fiforst.obj
+file game\timerest.obj
+file game\nettime.obj
 file game\gamedef.obj
 file game\cfgstate.obj
+file game\inputdef.obj
+file game\pktdef.obj
 file game\huntdef.obj
 file game\huntdata.obj
 file game\scordata.obj

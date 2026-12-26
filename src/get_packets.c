@@ -18,11 +18,7 @@
 #include "QUITWAIT.C"
 #include "BUFCOPY.H"
 
-struct input {
-    signed char avel, horz;
-    short fvel, svel;
-    unsigned bits;
-};
+#include "PACKET.H"
 
 extern short numplayers;
 extern unsigned char player_quit[16], moves_per_packet, player_ready[16];

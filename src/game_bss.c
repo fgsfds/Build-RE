@@ -1,5 +1,5 @@
 /* Uninitialized storage. The arrays have separate positions in Deer's data object. */
-#include "MOTION.H"
+#include "INPUT.H"
 #include "INTERPOL.H"
 #include "ANIMATE.H"
 #include "SOUNDTBL.H"
@@ -37,3 +37,15 @@ char end_of_game, earthquaketime;
 int tempwallptr, const_visibility, coop, m_player_skill, max_armour_amount;
 short ufospawn, ufocnt, hulkspawn;
 long brightness;
+
+/* Local input, one synchronized frame and the 256-frame input history. */
+struct input loc, sync[16], input_fifo[256][16];
+long vel, svel, angvel, horiz;
+int avgfvel, avgsvel, avgavel, avghorz;
+unsigned avgbits;
+int movefifoplc, movefifosendplc, fakemovefifoplc, movefifoend[16];
+int syncvaltail, syncvaltottail, syncvalhead[16];
+int myminlag[16], mymaxlag, otherminlag;
+int ototalclock, lockclock;
+char syncstat, ready2send;
+long lastsendtime[16];

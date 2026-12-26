@@ -12,14 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-extern int syncvaltail,syncvaltottail,bufferjitter,mymaxlag,otherminlag;
-extern int movefifoplc,movefifosendplc,fakemovefifoplc,avgfvel,avgsvel,avgavel,avghorz,avgbits;
-extern char syncstat;
-extern int myminlag[16],movefifoend[16],syncvalhead[16];
-/* Packed input records are ten bytes in Deer 1.06. */
-extern char local_input[10],sync_input[160],input_fifo[40960];
-extern short connecthead,connectpoint2[16];
+#include "INPUT.H"
 #include "BUFCLEAR.H"
+
+extern int syncvaltail, syncvaltottail, bufferjitter, mymaxlag, otherminlag;
+extern int movefifoplc, movefifosendplc, fakemovefifoplc, avgfvel, avgsvel, avgavel, avghorz;
+extern unsigned avgbits;
+extern char syncstat;
+extern int myminlag[16], movefifoend[16], syncvalhead[16];
 
 void clear_fifo(void)
 {
@@ -33,8 +33,8 @@ void clear_fifo(void)
     movefifoplc = movefifosendplc = fakemovefifoplc = 0;
     avgfvel = avgsvel = avgavel = avghorz = avgbits = 0;
     clearbufbyte(myminlag, sizeof(myminlag), 0);
-    clearbufbyte(local_input, sizeof(local_input), 0);
-    clearbufbyte(sync_input, sizeof(sync_input), 0);
+    clearbufbyte(&loc, sizeof(loc), 0);
+    clearbufbyte(sync, sizeof(sync), 0);
     clearbufbyte(input_fifo, sizeof(input_fifo), 0);
     clearbuf(movefifoend, sizeof(movefifoend) / 4, 0);
     clearbuf(syncvalhead, sizeof(syncvalhead) / 4, 0);
