@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, eleven [MACT modules](../src/mact/README.md)
+Build C modules, 24 Apogee modules, all twelve [MACT modules](../src/mact/README.md)
 and the
 [restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
@@ -26,8 +26,8 @@ Keep the compiler installations outside version control.
 - For the [MACT stage](../src/mact/README.md) use Watcom 10.0 GA with
   `BINB/WCC386.EXE`, `BIN/W32RUN.EXE` and the `H` tree including `H/SYS`.
   Add the Watcom 10.5 DOS assembler at `BINW/WASM.EXE` in that directory.
-  The timer, diagnostics and zone allocator use the bundled Watcom 10.5
-  compiler with the same 10.0 GA headers.
+  The timer, diagnostics, zone allocator and controller use the bundled
+  Watcom 10.5 compiler with the same 10.0 GA headers.
   The [driver](../tools/conventional.py) checks the hashes of each tool
   and header set. The compiler and header trees stay out of the repository.
 
@@ -133,8 +133,10 @@ for the names found in each subsystem. For example, `_sprites` resolves
 to Build's `_sprite`, the map arrays use Build's `_show2dsector` and
 `_show2dwall`, and `_last_scan` resolves to MACT's `_KB_LastScan`.
 The verifier checks the owning module and the exported address before
-resolving each operand. Two imported routines come from the original CONTROL and LTOA
-library members. Those providers receive no source credit.
+resolving each operand. The game calls `CONTROL_DefineFlag_` in the
+source-built [controller](../src/mact/control.c). The full WLINK stage
+has no MACT386 archive on its drive. The `ltoa_` import still resolves to
+a CLIB3R archive member and receives no source credit.
 
 Following [Fate's keyboard and menu link](https://github.com/fgsfds/Fate-RE/blob/44ebec65f8076af4a49f71b2e03221e79362c3c5/experiments/conventional/check_menus.py),
 verify complete tables along with their code. In Deer, the initials

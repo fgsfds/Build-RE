@@ -2,8 +2,10 @@
 
 The [extended Watcom build](../../docs/CONVENTIONAL.md) uses the
 [WMAKE recipe](../conventional/mact.mak) and [WLINK inputs](../conventional/mact.rsp)
-to replace eleven members of `MACT386.LIB`. Only `control.c` still comes
-from the pinned archive.
+to build all twelve members used by Deer, covering 22,292 bytes of CODE.
+The full WLINK stage runs without `MACT386.LIB`. The verifier compares each
+object with the pinned archive before the exact link. The smaller builds
+still use the archive.
 
 ## Joystick
 
@@ -39,6 +41,7 @@ records the source history by component.
 | `vidmsdos.c` | Indexed video operations and keyboard interrupt handling | Duke extras interfaces and ROTT ISR.C protocol |
 | `task_man.c` | Timer interrupt, task queue and scheduling | James R. Dose's scheduler in `taskman_late/`, header from `time/include/` |
 | `debug.c` | Diagnostic masks, levels and output handlers | MACT `debug/` reconstruction and Duke extras headers |
+| `control.c`, `control.h`, `mouse.h` | Keyboard, mouse, joystick and external input | Deer MACT386 object and 3D Realms public interfaces in `control_complete/C-counterpart/include/` |
 | `zone.c`, `_zone.h` | Zone allocation, block lists and DPMI memory information | `zone/zone_counterpart.c` and `zone/include/_zone.h` |
 
 Deer uses one source directory with the shared declarations from upstream
@@ -46,13 +49,35 @@ Deer uses one source directory with the shared declarations from upstream
 `vidmsdos/KEYBOARD.H` and `vidmsdos/VID.H`. Filenames and whitespace are
 normalized. No recovered executable or compiled library member is supplied here.
 
+## Controller
+
+[control.c](control.c) reconstructs Deer's 49 routines using the symbols,
+data offsets, calls and control flow in the pinned MACT386 member.
+The [upstream controller research](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/src/mact/control_complete/C-counterpart)
+provided a comparison for the compiler context and input algorithms.
+Its notes credit Jonathon Fowler's JFMact and Rise of the Triad's RT_IN.C.
+The public [control](control.h) and [mouse](mouse.h) headers retain the
+3D Realms notices.
+
+Preserve the order of the internal prototypes and state declarations.
+Watcom 10.5 changes the offsets of the static axis, button and key arrays
+when that order changes. The ECX constraint on button release has an
+empty body and no memory effects. This allows the compiler to keep the
+double-click deadline computation outside the loop.
+
+The object matches all 6,329 code bytes, five section descriptors,
+90 public and static labels and 470 symbolic fixups. The three expansions
+of `FixedMulShift` account for 15 bytes, including the copy inlined in
+device polling. WLINK verifies 373 LE sites for this member.
+
 ## Matching evidence
 
 Use Watcom C32 10.0 GA for the first seven modules with `/omaxnet /zp4 /5r`.
 The 10.0b compiler used for audio changed byte comparisons and register
 allocation in six of the seven modules.
 
-TASK_MAN, DEBUG and ZONE use Watcom 10.5 with the same flags and 10.0 GA headers.
+TASK_MAN, DEBUG, ZONE and CONTROL use Watcom 10.5 with the same flags and
+10.0 GA headers.
 The timer uses the MACT allocation callbacks. Its 15 interrupt flag operations
 occupy 37 inline bytes. The optional stack switch helpers have no expansions.
 Both diagnostic entry points evaluate the mode into a local Boolean before

@@ -28,11 +28,30 @@ class MactTests(TestCase):
             self.assertEqual("MACT/MAKEFILE" in src, enabled)
             lines = src["TRIAL.RSP"].lower().splitlines()
             self.assertEqual(set(conventional.expected_scope(mact=enabled)["modules"]), set(modules))
+            self.assertEqual(lines.count("library mact386.lib"), int(not enabled))
             for name in mact.MODULES:
                 line = "file mact\\" + name.lower() + ".obj"
                 self.assertEqual(lines.count(line), int(enabled))
                 if enabled:
-                    self.assertLess(lines.index(line), lines.index("library mact386.lib"))
+                    self.assertLess(lines.index(line), lines.index("library audio_wf.lib"))
+
+    def test_control_covers_the_last_archive_member(self):
+        ledger = json.loads(mact.LEDGER.read_bytes())
+        rows = mact.read_measurements(ledger)
+        self.assertEqual((len(rows), sum(r["bytes"] for r in rows.values())), (12, 22292))
+        self.assertEqual(rows["CONTROL"],
+                         dict(bytes=6329, compiler=6314, inline=15, assembly=0, expansions=3))
+        self.assertEqual(conventional.expected_scope()["modules"]["CONTROL"],
+                         dict(start="0x5bf90", bytes=6329, sites=373, wmake=True))
+        self.assertEqual([name for _, name in ledger["modules"]["CONTROL"]], ["FixedMulShift"] * 3)
+        key = "MACT/CONTROL.C"
+        constraint = "#pragma aux in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];"
+        self.assertIn(constraint, mact.sources()[key])
+        self.assertEqual(mact.helpers({key: constraint}), {})
+        self.assertEqual(mact.AUX.sub("marker", constraint), constraint)
+        for change in ("value [ebx]", 'value [ecx] "nop"'):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Unmeasured"):
+                mact.helpers({key: constraint.replace("value [ecx]", change)})
 
     def test_joystick_is_a_private_code_segment_with_five_sites(self):
         row = mact.layout_rows()["JOYSTICK"]
@@ -123,9 +142,9 @@ class MactTests(TestCase):
 
     def test_inline_sites_and_compiler_credit(self):
         rows = mact.read_measurements()
-        self.assertEqual(sum(r["compiler"] for r in rows.values()), 15646)
-        self.assertEqual(sum(r["inline"] for r in rows.values()), 224)
-        self.assertEqual(sum(r["expansions"] for r in rows.values()), 25)
+        self.assertEqual(sum(r["compiler"] for r in rows.values()), 21960)
+        self.assertEqual(sum(r["inline"] for r in rows.values()), 239)
+        self.assertEqual(sum(r["expansions"] for r in rows.values()), 28)
         self.assertEqual(rows["JOYSTICK"],
                          dict(bytes=93, compiler=0, inline=0, assembly=93, expansions=0))
         self.assertTrue(all(r["compiler"] + r["inline"] + r["assembly"] == r["bytes"]

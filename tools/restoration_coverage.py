@@ -163,7 +163,7 @@ def overview(data, rows, bundled, trial):
     if build + library != pinned or min(remaining.values()) < 0:
         raise ValueError('Precompiled CODE does not match the library and module manifests')
     dependencies = "\n".join(f"| {library_names[k]} | {remaining[k]:,} | {remaining[k] / total:.3%} |"
-                              for k in sorted(remaining, key=remaining.get, reverse=True))
+                              for k in sorted(remaining, key=remaining.get, reverse=True) if remaining[k])
     by_name = {row['span']: row for row in data['c_spans']}
     details = []
     roles = {'CACHE1D': 'Asset cache, group files and compression',
@@ -185,7 +185,7 @@ def overview(data, rows, bundled, trial):
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
-also restores [{len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
+also restores [all {len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
 [{runtime_members} Watcom runtime members](src/runtime/README.md) from source.
 
@@ -238,9 +238,9 @@ Within the {registered:,} local bytes alone, the assembly upper bound is
 {(registered - compiler) / registered:.3%}. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
-The three Build objects contribute zero precompiled bytes in this profile.
-Source builds replace {sources:,} bytes of AUDIO_WF.LIB, {mact_bytes:,} bytes of
-MACT386.LIB and {runtime_bytes:,} bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
+Source builds cover the three Build objects and all {mact_bytes:,} bytes of MACT386.LIB
+used by Deer. They also replace {sources:,} bytes of AUDIO_WF.LIB and {runtime_bytes:,}
+bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |

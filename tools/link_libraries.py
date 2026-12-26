@@ -98,8 +98,9 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             if library == "mact" and mact_objects is not None:
                 stem = PureWindowsPath(name).stem.upper()
-                if stem in mact_layout.MODULES:
-                    blob = mact_layout.qualify(stem, blob, mact.pop(stem))
+                if stem not in mact:
+                    raise ValueError(f"Missing source-built MACT member: {name}")
+                blob = mact_layout.qualify(stem, blob, mact.pop(stem))
             if library == "audio" and audio_objects is not None:
                 stem = PureWindowsPath(name).stem.upper()
                 if stem in audio_layout.AUDIO:

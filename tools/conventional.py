@@ -65,7 +65,7 @@ def sources(*, mact=True):
             "file host.obj", "file host.obj\n" + src["GAME.RSP"].rstrip())
         src.update(mact_layout.sources())
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
-            "library mact386.lib", src["MACT.RSP"] + "library mact386.lib")
+            "library mact386.lib", src["MACT.RSP"].rstrip())
     return src
 
 
@@ -100,7 +100,10 @@ def prepare(work, src, kit):
         target = work / "LIB386" / file
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((INPUTS / "watcom/LIB386" / file).read_bytes())
-    for lib in ("mact/MACT386.LIB", "AUDIO_WF.LIB"):
+    libraries = ["AUDIO_WF.LIB"]
+    if "MACT/MAKEFILE" not in src:
+        libraries.append("mact/MACT386.LIB")
+    for lib in libraries:
         (work / Path(lib).name).write_bytes((INPUTS / "rides-again" / lib).read_bytes())
     subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
                     "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)

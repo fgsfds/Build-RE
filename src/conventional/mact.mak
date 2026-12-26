@@ -3,7 +3,7 @@ CFLAGS = /omaxnet /zp4 /5r
 
 all : util_lib.obj file_lib.obj keyboard.obj scriplib.obj &
       tokenlib.obj mathutil.obj vidmsdos.obj &
-      task_man.obj debug.obj zone.obj joystick.obj .SYMBOLIC
+      task_man.obj debug.obj zone.obj control.obj joystick.obj .SYMBOLIC
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@
@@ -20,3 +20,6 @@ debug.obj : debug.c debug.h _debug.h
 
 zone.obj : zone.c _zone.h linklist.h
     C:\CRT\WCC386.EXE zone.c $(CFLAGS) /fo=$@
+
+control.obj : control.c control.h mouse.h keyboard.h types.h util_lib.h watcom.h
+    C:\CRT\WCC386.EXE control.c $(CFLAGS) /fo=$@

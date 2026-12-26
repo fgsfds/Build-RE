@@ -14,10 +14,10 @@ import staging
 
 
 C_MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS",
-             "TASK_MAN", "DEBUG", "ZONE")
+             "TASK_MAN", "DEBUG", "ZONE", "CONTROL")
 MODULES = C_MODULES + ("JOYSTICK",)
 HEADERS = ("DEVELOP FILE_LIB KEYBOARD LINKLIST RT_SQRT SCRIPLIB TOKENLIB TYPES UTIL_LIB VID "
-           "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG _ZONE").split()
+           "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG _ZONE CONTROL MOUSE").split()
 KIT = ("BINB/WCC386.EXE", "BIN/W32RUN.EXE", "BINW/WASM.EXE") + tuple(
     "H/" + h + ".H" for h in ("CONIO CTYPE DIRECT DOS ERRNO FCNTL I86 IO MALLOC STDARG STDDEF "
                              "STDIO STDLIB STRING SYS/STAT SYS/TYPES").split())
@@ -62,12 +62,11 @@ def layout_rows():
     selected = {}
     for row in rows:
         name = PureWindowsPath(row["member"]).stem.upper()
-        if name in MODULES:
-            # The assembler placed the joystick routine in a separate, classless TEXT segment.
-            expected = (3, 2) if name == "JOYSTICK" else (1, 1)
-            if name in selected or (row["section"], row.get("object", 1)) != expected:
-                raise ValueError("Unexpected MACT CODE placement")
-            selected[name] = row
+        # The assembler placed the joystick routine in a separate, classless TEXT segment.
+        expected = (3, 2) if name == "JOYSTICK" else (1, 1)
+        if name in selected or (row["section"], row.get("object", 1)) != expected:
+            raise ValueError("Unexpected MACT CODE placement")
+        selected[name] = row
     if set(selected) != set(MODULES):
         raise ValueError("Incomplete MACT layout")
     return selected
@@ -110,7 +109,8 @@ def qualify(name, original, candidate):
 # An empty register identity constrains allocation without emitting instructions.
 # Leave it intact in both marker builds. All other definitions need measurement.
 REGISTER_IDENTITY = re.compile(
-    r"(?m)^#pragma aux \w+ = parm \[(e[abcd]x|edi|esi)\] value \[\1\] modify exact \[\];$")
+    r"(?m)^#pragma aux \w+ = parm(?: nomemory)? \[(e[abcd]x|edi|esi)\] value \[\1\]"
+    r" modify exact(?: nomemory)? \[\];$")
 AUX = re.compile(r'(?m)^(#pragma\s+aux\s+(\w+)\s*=(?![ \t]*parm\b)[ \t]*(?:\\\n)?)'
                  r'([\s\S]+?)(?=\b(?:parm|modify)\b)')
 

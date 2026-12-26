@@ -35,7 +35,7 @@ class GameLinkTests(TestCase):
                 self.assertEqual(src["GAME/" + alias], (control.ROOT / "src" / name).read_text())
             obj = str(PureWindowsPath(conventional.object_path(tag))).lower()
             self.assertEqual(lines.count("file " + obj), 1)
-            self.assertLess(lines.index("file " + obj), lines.index("library mact386.lib"))
+            self.assertLess(lines.index("file " + obj), lines.index("file mact\\control.obj"))
         with patch.dict(control.C_CODE_PATCHES, {"inventory": ()}):
             with self.assertRaisesRegex(ValueError, "unpatched"):
                 game.placements()
@@ -255,7 +255,8 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
 """
         spans, providers, _ = conventional.parse_map(text)
         self.assertEqual(spans, {})
-        self.assertEqual(providers[game.CONTROL]["CONTROL_DefineFlag_"], [1, 16])
+        self.assertEqual(set(providers), {game.LTOA})
+        self.assertEqual(game.PROVIDERS[r"mact\control.obj"], ("CONTROL_DefineFlag_",))
         self.assertEqual(providers[game.LTOA]["ltoa_"], [1, 32])
 
     def test_game_public_offsets_and_dispatch_data(self):

@@ -159,7 +159,6 @@ ALIASES = {
     "_window_x2": "_windowx2",
     "_window_y2": "_windowy2",
 }
-CONTROL = r"mact386.lib(p:\libmact\control.c)"
 LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
 PROVIDERS = {
     "engine.obj": (
@@ -171,6 +170,7 @@ PROVIDERS = {
         "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "getzrange_", "setsprite_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
+    r"mact\control.obj": ("CONTROL_DefineFlag_",),
     r"mact\keyboard.obj": ("_KB_LastScan",),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
     r"crt\clock.obj": ("__clock_",),
@@ -201,7 +201,6 @@ PROVIDERS = {
     r"game\florspac.obj": ("floor_space_",),
     r"game\badguy.obj": ("badguy_",),
     r"game\scpspr.obj": ("initialize_scope_sprites_",),
-    CONTROL: ("CONTROL_DefineFlag_",),
     LTOA: ("ltoa_",),
 }
 
@@ -237,9 +236,9 @@ def placements():
 
 
 def archive_provider(module, member):
-    """Retain the two library members needed for imports, without giving them credit."""
+    """Retain the LTOA provider for import checks without giving it source credit."""
     name = f"{PureWindowsPath(module)}({member})"
-    return name if name in (CONTROL, LTOA) else None
+    return name if name == LTOA else None
 
 
 def bind_imports(tables):

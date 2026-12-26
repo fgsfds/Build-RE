@@ -16,7 +16,7 @@ The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
-also restores [11 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
+also restores [all 12 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
 [57 Watcom runtime members](src/runtime/README.md) from source.
 
@@ -25,17 +25,17 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **236,876 bytes (46.092%)** in 198 source units.
-WLINK placed **243,871 bytes (47.453%)** in an isolated DOS/4G image.
+WMAKE built **243,205 bytes (47.324%)** in 199 source units.
+WLINK placed **250,200 bytes (48.685%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, 11 MACT modules,
+engine, cache, rasterizer, 24 Apogee audio modules, 12 MACT modules,
 57 Watcom runtime members and
 [104 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
-contain **11,590 of 24,141 unique LE sites (48.010%)** in
+contain **11,963 of 24,141 unique LE sites (49.555%)** in
 Deer's three code-bearing objects, including the five references in the
 [joystick routine](src/mact/joystick.asm). Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
@@ -52,43 +52,42 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 376,383 instruction bytes (73.238%).**
-Source assembly covers up to **24,652 bytes (4.797%)**.
-This includes 15,822 verified inline bytes (3.079%) and
+**C generated at least 382,697 instruction bytes (74.466%).**
+Source assembly covers up to **24,667 bytes (4.800%)**.
+This includes 15,837 verified inline bytes (3.082%) and
 8,830 bytes from assembly files (1.718%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 376,383 | 73.238% |
+| Compiler-generated C | 382,697 | 74.466% |
 | Guarded replacements | 17,820 | 3.467% |
-| Verified inline ASM | 15,822 | 3.079% |
+| Verified inline ASM | 15,837 | 3.082% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 95,065 | 18.498% |
+| Precompiled code | 88,736 | 17.267% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **26.762%**.
-This includes 17,820 bytes of guarded replacements and 95,065
+The conservative upper bound on all remaining assembly is **25.534%**.
+This includes 17,820 bytes of guarded replacements and 88,736
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
-Within the 418,855 local bytes alone, the assembly upper bound is
-10.140%. The separate WLINK trial does not change these counts.
+Within the 425,184 local bytes alone, the assembly upper bound is
+9.993%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
-The three Build objects contribute zero precompiled bytes in this profile.
-Source builds replace 68,007 bytes of AUDIO_WF.LIB, 15,963 bytes of
-MACT386.LIB and 2,835 bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
+Source builds cover the three Build objects and all 22,292 bytes of MACT386.LIB
+used by Deer. They also replace 68,007 bytes of AUDIO_WF.LIB and 2,835
+bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |
 | AUDIO_WF.LIB | 45,378 | 8.830% |
 | CLIB3R.LIB | 26,202 | 5.098% |
 | EMU387.LIB | 12,838 | 2.498% |
-| MACT386.LIB | 6,329 | 1.232% |
 | MATH387R.LIB | 4,318 | 0.840% |
-| **Total** | **95,065** | **18.498%** |
+| **Total** | **88,736** | **17.267%** |
 
 </details>
 
