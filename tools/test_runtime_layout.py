@@ -214,17 +214,35 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(n=n, kind=kind), self.assertRaisesRegex(ValueError, error):
                 runtime.qualify(n, original, changed)
 
+    def test_descriptor_interrupts_and_calls(self):
+        for name, symbol, size, interrupts in (("qwrit", "__qwrite_", 116, 2),
+                                               ("read", "read_", 251, 2),
+                                               ("write", "write_", 469, 5)):
+            with self.subTest(member=name):
+                code, fields, entries, _ = link_libraries.read_section(self.objects[name], 1)
+                self.assertEqual((len(code), entries), (size, [(0, symbol)]))
+                calls = Counter(target for _, relative, target, _ in fields if relative)
+                self.assertEqual((calls["__IOMode_"], calls["__set_errno_dos_"]), (1, 1))
+                self.assertEqual(calls["lseek_"], int(name == "read"))
+                self.assertEqual(calls["stackavail_"], int(name == "write"))
+                # Each INT must be counted even when one pragma serves several calls.
+                sites = {i for i, b in runtime.inline_sites(name) if b.startswith(b"\xcd\x21")}
+                self.assertEqual(len(sites), interrupts)
+                self.assertEqual(sites, {i for i in range(size) if code.startswith(b"\xcd\x21", i)})
+
     def test_source_and_code_inline_agreement(self):
         counts = Counter()
         for n in runtime.MEMBERS:
             source = (runtime.SOURCE / f"{n}.c").read_text(encoding="ascii")
             code, *_ = link_libraries.read_section(self.objects[n], 1)
             counts[n] = runtime.inline_bytes(n, source, code)
-            if n in runtime.INLINE:
-                code[runtime.INLINE[n][0][1]] ^= 1
-                with self.assertRaisesRegex(ValueError, "differ"):
-                    runtime.inline_bytes(n, source, code)
-        self.assertEqual(sum(counts.values()), 76)
+            for offset, _ in runtime.inline_sites(n):
+                changed = bytearray(code)
+                changed[offset] ^= 1
+                with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
+                    runtime.inline_bytes(n, source, changed)
+        self.assertEqual(sum(counts.values()), 136)
+        self.assertEqual((counts["qwrit"], counts["read"], counts["write"]), (14, 12, 34))
         self.assertEqual((counts["isatt"], counts["lseek"]), (10, 17))
         self.assertEqual({n: counts[n] for n in ("kbhit", "_clse", "chdir", "qread", "unlnk")},
                          {"kbhit": 2, "_clse": 6, "chdir": 6, "qread": 6, "unlnk": 6})

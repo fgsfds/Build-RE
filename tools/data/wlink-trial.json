@@ -908,6 +908,12 @@
       "sites": 5,
       "wmake": true
     },
+    "READ": {
+      "start": "0x615b2",
+      "bytes": 251,
+      "sites": 0,
+      "wmake": true
+    },
     "LSEEK": {
       "start": "0x616b2",
       "bytes": 67,
@@ -953,6 +959,12 @@
     "STRLEN": {
       "start": "0x61c2a",
       "bytes": 25,
+      "sites": 0,
+      "wmake": true
+    },
+    "WRITE": {
+      "start": "0x61c43",
+      "bytes": 469,
       "sites": 0,
       "wmake": true
     },
@@ -1091,6 +1103,12 @@
     "IOALLOC": {
       "start": "0x6da73",
       "bytes": 119,
+      "sites": 0,
+      "wmake": true
+    },
+    "QWRIT": {
+      "start": "0x6daea",
+      "bytes": 116,
       "sites": 0,
       "wmake": true
     },
@@ -1354,6 +1372,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "513e453576fb2425f44b972ab6b2738a67449eaeb784d7a92ce99fd256dcad51",
-  "trial_sha256": "28bd8a557a01e5f56b181506fa9aba36cf7b76158c321f925467a3d7e3f964e8"
+  "sources_sha256": "890bccb8e783614483f1fece968e3192c9fc1c507558eb6966ae6db860f8f9d1",
+  "trial_sha256": "f963230bbf1890acc0aef3be710d32061128dbbae755586e87e1949c88952795"
 }

@@ -13,8 +13,8 @@ _clse allocfp bits chdir chktty clock cmain386 div fclose fgetc fgets filelen fl
 fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
 int386 intx386 ioalloc iobaddr ioexit iomode isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
 outp outpw printf puts
-qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
-strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf
+qread qwrit rand read rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
+strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
 DATA_MEMBERS = ("iob",)
 SOURCES = MEMBERS + DATA_MEMBERS
@@ -23,6 +23,8 @@ HEADERS = {
     "rtregion.h": SOURCE / "rtregion.h",
     "rtargs.h": SOURCE / "rtargs.h",
     "rtput.h": SOURCE / "rtput.h",
+    "rtmode.h": SOURCE / "rtmode.h",
+    "rtwrite.h": SOURCE / "rtwrite.h",
     "dpmireg.h": SOURCE.parent / "dpmireg.h",
 }
 # The library publishes these alternate spellings at the same entry. WCC386
@@ -71,6 +73,12 @@ INLINE = {
                "cd21663689076636895702d1d0d1c8")),
     "kbhit": (('"int 21h"', 17, "cd21"),),
     "qread": (('"int 21h" "rcl eax,1" "ror eax,1"', 7, "cd21d1d0d1c8"),),
+    "qwrit": (('"int 21h" "rcl dx,1" "ror dx,1"', 0x23, "cd2166d1d266d1ca"),
+              ('"int 21h" "rcl eax,1" "ror eax,1"', 0x4d, "cd21d1d0d1c8")),
+    "read": (('"int 21h" "rcl eax,1" "ror eax,1"', (0x41, 0x73), "cd21d1d0d1c8"),),
+    "write": (('"int 21h" "rcl dx,1" "ror dx,1"', 0x49, "cd2166d1d266d1ca"),
+              ('"int 21h" "rcl eax,1" "ror eax,1"', (0x7f, 0x117, 0x171, 0x1a3), "cd21d1d0d1c8"),
+              ('"sub esp,eax"', 0xd7, "29c4")),
     "unlnk": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
     "cmain386": (('"sub esp,eax"', 27, "29c4"),),
     "fputc": (('"push ebp" "mov ebx, eax"', 4, "5589c3"),
@@ -85,6 +93,14 @@ INLINE = {
 }
 
 
+# A single pragma may be expanded at multiple sites within a member.
+def inline_sites(name):
+    for _, positions, pattern in INLINE.get(name, ()):
+        expected = bytes.fromhex(pattern)
+        for offset in positions if isinstance(positions, tuple) else (positions,):
+            yield offset, expected
+
+
 def inline_bytes(name, source, code):
     source = source.replace("\\\n", " ")
     if re.search(r"\b_*asm\b|\b__emit\b", source, re.I):
@@ -95,8 +111,7 @@ def inline_bytes(name, source, code):
     if [s for s in instructions if s] != [s for s, _, _ in sites]:
         raise ValueError(f"Unreviewed runtime inline instructions in {name}")
     inline = 0
-    for _, offset, pattern in sites:
-        expected = bytes.fromhex(pattern)
+    for offset, expected in inline_sites(name):
         if code[offset:offset + len(expected)] != expected:
             raise ValueError(f"Runtime inline instructions differ in {name}")
         inline += len(expected)

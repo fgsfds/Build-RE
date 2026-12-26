@@ -32,6 +32,8 @@ comparison objects and the members still awaiting source recovery.
 | `seek_stream.c`, `seek_within_buffer.c` | `fseek` with the private buffer adjustment entry |
 | `stdio_read_character.c`, `stdio_helpers.c`, `refill_stream_buffer.c` | `fgetc` with both refill entries |
 | `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
+| `read_descriptor.c`, `dos_stream_write.c` | `read`, `qwrit`, append seeking in `write` |
+| `write_buffer_size.c`, `write_carriage_return.c`, `write_partial_result.c` | Text translation in `write` |
 | `near_malloc.c`, `dos_free.c` | `nmalloc`, `nfree`, shared heap region layout and entry aliases |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
@@ -56,6 +58,24 @@ The [flush routine](flush.c) advances the cursor after a partial write
 and retries the unwritten tail. A zero-length result sets error 12.
 On input, it rewinds by the unread byte count for a regular file and
 skips the seek for a device. Both paths reset the stream cursor and count.
+
+The descriptor routines adapt [Fate-RE at af69d861](https://github.com/fgsfds/Fate-RE/tree/af69d861d8ca086d79b933e905d81c2d779540b0/src/runtime).
+The [reader](read.c) keeps the total in ESI. A binary read makes one DOS
+call. A text read drops carriage returns in place and tries to fill the
+vacated space unless the descriptor is a device. At Ctrl-Z it rewinds by
+the number of bytes read past that marker. The DOS count stays in a
+separate frame slot for that calculation.
+
+The [raw writer](qwrit.c) and the [translating writer](write.c) both
+[seek to the end](rtwrite.h) in append mode. DOS supplies the position
+in DX:AX. The inline seek rotates carry into bit 15 of DX. The compiler
+shifts that word up and fills the low half of EDX from AX. Only the
+translating writer checks permissions and inserts a carriage return
+before a line feed in text mode. It uses a 512-byte stack buffer when
+there are at least 560 bytes free and a 128-byte buffer down to 176
+bytes free. Either inserted or original bytes can fill a chunk.
+On a short write it sets error 12 and adds the DOS count to the source
+bytes already covered by full chunks.
 
 The [block reader](fread.c) consumes buffered input first. Large direct
 reads round down to a multiple of 512 bytes unless the buffer mode
@@ -119,14 +139,17 @@ The stream routines preserve the original buffer flags. In particular,
 the last character slot after the loop, so a caller must supply room for
 at least one character and a terminator to initialize that slot.
 
-For four file services the C compiler places the DOS function number in
-AH. The inline interrupt and two rotations move carry into the sign bit
+For several file services the compiler places the function number in AH.
+The inline interrupt and two rotations move carry into the sign bit
 of the result. `kbhit` uses the console status interrupt and returns
 the signed byte in AL. In [isatt.c](isatt.c), DOS IOCTL 4400h reads the
 device flag in bit 7 of DX. In [lseek.c](lseek.c), service 42h takes the
 offset in CX:DX. Two word stores save the result from DX:AX before the
 carry test. These two objects contribute 10 and 17 inline bytes respectively.
-The verifier checks each inline range separately.
+The verifier checks every expansion of each inline body. In `write` the
+four write interrupts, one seek and the stack reservation total 34 inline
+bytes. The two reads in `read` use 12 bytes. The seek and one write in
+`qwrit` use 14.
 
 ## Verification
 

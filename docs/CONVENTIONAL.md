@@ -72,6 +72,12 @@ own object. The `_lseek_` alternate name resolves to `lseek_` at the
 start of the same DOS seek member. The two calls from `fseek_` to
 `__update_buffer_` stay local to their object. The stream refill entries
 `__filbuf_` and `__fill_buffer_` are public in the `fgetc` member.
+The [descriptor reader](../src/runtime/read.c) calls `lseek_` to undo
+read-ahead. Both [write](../src/runtime/write.c) and the
+[raw writer](../src/runtime/qwrit.c) issue the append seek directly.
+Check the relative calls in all three objects even though they add
+no LE relocation sites to the linked code.
+
 The allocation, open, close and exit paths link as whole code members.
 The [stream table](../src/runtime/iob.c) is a separate data object.
 Check its initialized bytes, the pointer to `___OpenStreams` and the BSS

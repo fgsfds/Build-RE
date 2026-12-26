@@ -1,16 +1,11 @@
+#include "rtmode.h"
+
 extern unsigned with_ebx(unsigned);
 #pragma aux with_ebx = parm [ebx] value [ebx] modify exact [];
 
-typedef union {
-    unsigned word;
-    unsigned char bytes[4];
-} Mode;
-
-enum { CHECKED = 0x40, DEVICE = 0x20 };
-
 unsigned __NFiles = 20;
-Mode __init_mode[20] = {{1}, {2}, {2}, {3}, {2}};
-Mode *_iomode = __init_mode;
+DescriptorMode __init_mode[20] = {{1}, {2}, {2}, {3}, {2}};
+DescriptorMode *_iomode = __init_mode;
 extern int isatty(int);
 
 unsigned __IOMode(int handle)
