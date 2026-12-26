@@ -102,11 +102,11 @@ class EngineModules(unittest.TestCase):
     def test_exact_call_and_jump_targets_cannot_have_loader_writes(self):
         for opcode in (b"\xe8", b"\xe9"):
             transfer = opcode + b"\xfb\xff\xff\xff"
-            qc.engine_transfer(transfer, [[]], 0, 0, opcode, 0)
+            qc.direct_transfer(transfer, [[]], 0, 0, opcode, 0)
             for code, pages, target in ((b"\x90" + transfer[1:], [[]], 0),
                                         (transfer, [[]], 1), (transfer, [[(4, 1, 0, 2)]], 0)):
                 with self.assertRaises(ValueError):
-                    qc.engine_transfer(code, pages, 0, 0, opcode, target)
+                    qc.direct_transfer(code, pages, 0, 0, opcode, target)
 
     def test_word_inputs_do_not_authorize_instructions(self):
         entry = build_c.engine_entry("neighbor_height")
@@ -164,7 +164,7 @@ class EngineModules(unittest.TestCase):
         record = (site, 2, 0x9184, 2)
 
         def check(records, code=blob):
-            qc.engine_reference(code, [records], 0, site, blob[:3], 0x9184, 2)
+            qc.data_reference(code, [records], 0, site, blob[:3], 0x9184, 2)
 
         check([record])
         for bad in ([], [record, record], [(site, 2, 0x9184, 4)], [(site, 1, 0x9184, 2)],

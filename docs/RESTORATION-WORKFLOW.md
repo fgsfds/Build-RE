@@ -153,9 +153,16 @@ See `native/linked.json` for the WLINK offsets and resolved operands.
 Exclude the exit harness, extra restore paths, BSS, gaps, unplaced companions
 and additional aliases of a single public. Keep the exact build until every
 output and loader record matches.
-The binary64 exponent splitter still needs `__init_387_emulator` and
-`__8087` in the native link. Include it when both original runtime
-dependencies are available from source.
+
+Watcom 9.01's x87 modules require `__init_387_emulator` and `__8087` in
+the native link. Some also reference `_fltused_`. Include them when the
+actual runtime dependencies are available from source. Preserve all public
+entries in each object, including calls resolved within that same object.
+Each LEDATA starts a new set of fixup offsets. The external symbol
+ordinals carry over between records. Check signed data addends once
+against the effective address in the executable. The math dispatcher
+uses a one-based index and the diagnostic path uses the third stream.
+See [runtime source credits](../LICENSES/README.md#watcom-math-runtime).
 
 The 9.01 selector reads and vector lookup adapt
 [Fate's segment and vector ABI](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime)

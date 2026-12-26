@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
+from omf_leaf import (MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
@@ -54,6 +54,18 @@ RUNTIME_PROFILES = {
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
 PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
+def math_entry(stem):
+    code, bindings = MATH_UNITS[stem]
+    entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(MATH_EXPORTS[stem])), size=len(code),
+                 sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386-native",
+                 mixed32=declared_external_operands(bindings))
+    if stem != "runtime_binary64_helpers":
+        entry["headers"] = ["src/c/matherr.h"]
+    if stem == "runtime_math_error_callback":
+        entry["headers"].append("src/c/stream.h")
+    return entry
 
 
 def engine_entry(stem):
@@ -4686,6 +4698,11 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/runtime_binary64_helpers.asm": math_entry("runtime_binary64_helpers"),
+    "src/game/math_error_dispatch.asm": math_entry("math_error_dispatch"),
+    "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
+    "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
+    "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
     "src/game/sprite_lists.asm": engine_entry("sprite_lists"),
     "src/game/animation_register.asm": engine_entry("animation_register"),
     "src/game/animation_advance.asm": engine_entry("animation_advance"),

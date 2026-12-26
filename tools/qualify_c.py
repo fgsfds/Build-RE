@@ -6636,10 +6636,10 @@ ENGINE_RETURNS = {
 }
 
 
-def engine_transfer(blob, pages, data_at, site, opcode, target):
+def direct_transfer(blob, pages, data_at, site, opcode, target):
     operand = (target - site - 5).to_bytes(4, "little", signed=True)
     if blob[data_at+site:data_at+site+5] != opcode + operand:
-        raise ValueError("Incorrect engine control transfer")
+        raise ValueError("Incorrect direct control transfer")
     require_no_intersecting_fixups(pages, site, 5)
 
 
@@ -6678,20 +6678,20 @@ SPRITE_INTERNAL = {
 
 def sprite_edges(blob, pages, data_at, position, key, start, operands):
     load = position("load_map", 490)
-    engine_transfer(blob, pages, data_at, load + 81, b"\xe8", start)
-    engine_transfer(blob, pages, data_at, load + 465, b"\xe8", start + 0xd8)
-    engine_transfer(blob, pages, data_at, position("sprite_movement", 372) + 90, b"\xe8", start + 0x3ff)
+    direct_transfer(blob, pages, data_at, load + 81, b"\xe8", start)
+    direct_transfer(blob, pages, data_at, load + 465, b"\xe8", start + 0xd8)
+    direct_transfer(blob, pages, data_at, position("sprite_movement", 372) + 90, b"\xe8", start + 0x3ff)
     owner, length, change, unlink = SPRITE_CALLS[key]
     caller = position(owner, length)
-    engine_transfer(blob, pages, data_at, caller + change, b"\xe8", start + 0x44f)
+    direct_transfer(blob, pages, data_at, caller + change, b"\xe8", start + 0x44f)
     if unlink is not None:
-        engine_transfer(blob, pages, data_at, caller + unlink, b"\xe8", start + 0x22b)
+        direct_transfer(blob, pages, data_at, caller + unlink, b"\xe8", start + 0x22b)
     calls, source = [], "src/game/sprite_lists.asm"
     for site, (name, entry) in SPRITE_INTERNAL.items():
         expected = Mixed32Binding("rel32", site, f"lot7p_{name}_", "LOCAL_PUBLIC", source)
         if operands.get(site) != expected:
             raise ValueError("Wrong sprite list call or public")
-        engine_transfer(blob, pages, data_at, start + site - 1, b"\xe8", start + entry)
+        direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", start + entry)
         calls.append(dict(offset=site, symbol=expected.symbol, target_source=source,
                           code_offset=start + entry, target_source_offset=entry))
     return calls
@@ -6705,12 +6705,12 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         size, find, register, caller, length, tick = ANIMATION_CALLS[key]
         if stem == "animation_register":
             controls = position("early_interface_controls", size)
-            engine_transfer(blob, pages, data_at, controls + find, b"\xe8", start)
-            engine_transfer(blob, pages, data_at, controls + register, b"\xe8", start + 44)
+            direct_transfer(blob, pages, data_at, controls + find, b"\xe8", start)
+            direct_transfer(blob, pages, data_at, controls + register, b"\xe8", start + 44)
         else:
-            engine_transfer(blob, pages, data_at, position(caller, length) + tick, b"\xe8", start)
+            direct_transfer(blob, pages, data_at, position(caller, length) + tick, b"\xe8", start)
     elif stem == "init_packet_checksum":
-        engine_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 680, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 680, b"\xe8", start)
     if stem not in ENGINE_RETURNS:
         return []
     offset, symbol, owner, entry = ENGINE_RETURNS[stem]
@@ -6732,16 +6732,16 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
         if blob[data_at+target:data_at+target+1] != b"\x5d":
             raise ValueError("Missing EBP restore")
         require_no_intersecting_fixups(pages, target, 1)
-        engine_transfer(blob, pages, data_at, target + 1, b"\xe9", five)
-    engine_transfer(blob, pages, data_at, start + offset - 1, b"\xe9", target)
+        direct_transfer(blob, pages, data_at, target + 1, b"\xe9", five)
+    direct_transfer(blob, pages, data_at, start + offset - 1, b"\xe9", target)
     return [dict(offset=offset, symbol=symbol, target_source=source, code_offset=target,
                  target_source_offset=entry), *calls]
 
 
-def engine_reference(blob, pages, data_at, start, opcode, target, width):
+def data_reference(blob, pages, data_at, start, opcode, target, width):
     site = data_at + start
     if (blob[site-len(opcode):site] != opcode or blob[site:site+4] != target.to_bytes(4, "little")):
-        raise ValueError("Unexpected Build array reference")
+        raise ValueError("Unexpected absolute data reference")
     require_canonical_page_fixups(pages, start, 4, {0: (2, target, width)})
 
 
@@ -6798,7 +6798,7 @@ def qualify_engine(reference, assembly, fragment):
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
                 raise ValueError("Invalid engine array or disallowed LE width")
             witness = complete_placement(image, manifest, source, owner_size) - data_at
-            engine_reference(blob, pages, data_at, witness + other, opcode, base, width)
+            data_reference(blob, pages, data_at, witness + other, opcode, base, width)
             fixups[site] = (2, base + addend, width)
             absolute.append(dict(offset=site, symbol=binding.symbol, target_source=source, target_object=2,
                                  target_offset=base + addend, symbol_addend=addend, record_width=width))
@@ -6819,9 +6819,173 @@ def qualify_engine(reference, assembly, fragment):
     return results
 
 
+# Anchor the Watcom x87 cluster to the first binary64 formatter helper.
+# The data moved independently in the November releases.
+MATH_ANCHORS = {
+    # CODE, constants, function names, stderr
+    DOS_ORDER[0]: (0x3b3db, 0x15b8, 0x377c, 0x1cb8),
+    DOS_ORDER[1]: (0x336bb, 0x1528, 0x370c, 0x1c54),
+    DOS_ORDER[2]: (0x3b2ab, 0x1378, 0x582c, 0x3d68),
+    DOS_ORDER[3]: (0x3369b, 0x1434, 0x5908, 0x3e50),
+}
+MATH_MEMBERS = {
+    "runtime_binary64_helpers": (0, 386), "math_error_dispatch": (-0x6ba, 224),
+    "runtime_math_error_callback": (-0x79, 99), "math_error_stack_entry": (-0x732, 120),
+    "power_error_dispatch": (-0x493f, 119), "runtime_float_3af65": (-0x476, 1021),
+    "format_float_decimal": (0x182, 539), "runtime_output_and_digits": (0x462, 383),
+    "runtime_decimal_digits": (0x39d, 189), "runtime_zero_forward": (0x45d, 5),
+    "runtime_zero_result": (0x6e7, 3), "floating_power": (-0xa5cb, 293),
+    "floating_exponential": (-0x49ef, 164),
+}
+# Prove the stack entries from external direct calls, including both
+# formatter consumers and the two distinct dispatcher addresses.
+MATH_INCOMING = {
+    "runtime_binary64_helpers": (("runtime_float_3af65", 126, 0), ("runtime_float_3af65", 371, 175),
+                                 ("runtime_float_3af65", 971, 175), ("format_float_decimal", 36, 0),
+                                 ("format_float_decimal", 186, 114), ("format_float_decimal", 240, 114)),
+    "math_error_dispatch": (("math_error_stack_entry", 101, 0), ("power_error_dispatch", 101, 10)),
+    "runtime_math_error_callback": (("math_error_dispatch", 215, 0),),
+    "math_error_stack_entry": (("floating_exponential", 39, 0),),
+    "power_error_dispatch": (("floating_power", 34, 0),),
+}
+MATH_CALLS = {
+    "lot7p_scale_decimal_": ("runtime_binary64_helpers", 175),
+    "lot7p_round_integer_": ("runtime_output_and_digits", 157),
+    "lot7p_digit_count_": ("runtime_output_and_digits", 99),
+    "lot7p_math1_error_": ("math_error_dispatch", 0),
+    "lot7p_math2_error_": ("math_error_dispatch", 10),
+    "lot7p_math_error_callback_": ("runtime_math_error_callback", 0),
+    "lot7p_put_string_": ("runtime_output_and_digits", 0),
+    "lot7p_write_text_byte_": ("shared_library_2e64e", 0),
+    "lot7p_domain_errno_": ("runtime_decimal_digits", 158),
+    "lot7p_range_errno_": ("runtime_decimal_digits", 165),
+}
+
+
+def math_strings(blob, pages, data_at, data, table, first, strings):
+    """Read each packed string and require its own 16-bit LE data target."""
+    records = {}
+    for i, text in enumerate(strings):
+        encoded = text.encode("ascii") + b"\0"
+        pos = data_at + data + first
+        ptr = data_at + data + table + i * 4
+        if blob[pos:pos+len(encoded)] != encoded or blob[ptr:ptr+4] != first.to_bytes(4, "little"):
+            raise ValueError("Unexpected runtime diagnostic or name")
+        records[i * 4] = (2, first, 2)
+        first += len(encoded)
+    require_canonical_page_fixups(pages, data + table, 4 * len(strings), records)
+
+
+def math_data_targets(blob, pages, data_at, layout, image, manifest, key, members):
+    import struct
+    _, constants, names, stderr = MATH_ANCHORS[key]
+    data = layout.code_pages * 4096
+    at = data_at + data
+    size = 1336 if key[1] == "LAART000.DAT" else 1324
+    for owner, offset, length in (("shared_data", constants - 4008, 4008),
+                                  ("runtime_binary64_constants", constants, 136),
+                                  ("runtime_voice_music_fpu_data", names + 96 - size, size),
+                                  ("runtime_initialized_state", stderr - 168, 864)):
+        site = complete_placement(image, manifest, f"src/game/{owner}.asm", length)
+        if site != at + offset or not 0 <= offset <= layout.data_size - length:
+            raise ValueError("Wrong owner of a math runtime data target")
+    math_strings(blob, pages, data_at, data, names, constants - 528,
+                 "acos asin sqrt exp cosh sinh pow acosh log2 log log10 atanh atan2 ipow dpowi cos sin tan y0 y1 yn".split())
+    math_strings(blob, pages, data_at, data, constants, constants - 428,
+                 ("Domain error", "Argument singularity", "Overflow range error", "Underflow range error",
+                  "Total loss of significance", "Partial loss of significance"))
+    values = struct.pack("<4Q", 0x7ff0000000000000, 0xfff0000000000000, 0x7fefffffffffffff, 0xffefffffffffffff)
+    factors = b"".join(struct.pack("<hd", n, float(f"1e{n}")) for n in (216, 108, 54, 27, 14, 8, 4, 1))
+    for offset, expected in ((-295, b" in \0\0\0inf\0nan\0"), (-12, values[:8] + bytes(4)), (24, values + factors)):
+        pos = constants + offset
+        if blob[at+pos:at+pos+len(expected)] != expected:
+            raise ValueError("Wrong math constants or formatter tokens")
+        require_no_intersecting_fixups(pages, data + pos, len(expected))
+
+    handler = members["runtime_zero_forward"]
+    if blob[at+names+92:at+names+96] != handler.to_bytes(4, "little"):
+        raise ValueError("Wrong default math error handler")
+    require_canonical_page_fixups(pages, data + names + 92, 4, {0: (1, handler, 4)})
+    direct_transfer(blob, pages, data_at, handler, b"\xe9", members["runtime_zero_result"])
+    site = members["initialize_standard_streams"] + 3
+    data_reference(blob, pages, data_at, site, b"\xba", stderr - 52, 2)
+    return {
+        "_lot7p_in_text": constants - 295, "_lot7p_inf": constants - 288, "_lot7p_nan": constants - 284,
+        "_lot7p_error_messages": constants - 4, "_lot7p_huge": constants - 12, "_lot7p_infinity": constants + 24,
+        "_lot7p_neg_infinity": constants + 32, "_lot7p_largest": constants + 40,
+        "_lot7p_neg_largest": constants + 48, "_lot7p_scale_table": constants + 56,
+        "_lot7p_standard_streams": stderr - 52, "_lot7p_function_names": names, "_lot7p_math_handler": names + 92,
+    }
+
+
+def qualify_math(reference, assembly, fragment):
+    from build_c import math_entry
+    from omf_leaf import MATH_EXPORTS, MATH_UNITS, MathFragment
+
+    stem = Path(assembly).stem
+    size = MATH_MEMBERS[stem][1]
+    if (type(fragment) is not MathFragment or (fragment.data, fragment.bindings) != MATH_UNITS[stem]
+            or len(fragment) != size or assembly != f"src/game/{stem}.asm" or REPLACEMENTS[assembly] != math_entry(stem)):
+        raise ValueError("Expected a complete Watcom math member")
+    results = []
+    for key, (base, _, _, _) in MATH_ANCHORS.items():
+        version, name = key
+        blob = (Path(reference) / version / name).read_bytes()
+        manifest, image = pinned_image(blob, key)
+        layout, pages, data_at = parse(blob)
+        spans = dict(MATH_MEMBERS, shared_library_2e64e=(-0xcd8d + (version != "retail-1.00"), 153),
+                     initialize_standard_streams=(-0x6aed if name == "LAART000.DAT" else -0x6a4e, 61))
+        members = {}
+        for owner, (delta, length) in spans.items():
+            site = complete_placement(image, manifest, f"src/game/{owner}.asm", length) - data_at
+            if site != base + delta or not 0 <= site <= layout.code_size - length:
+                raise ValueError("Wrong math routine or caller placement")
+            members[owner] = site
+        start = members[stem]
+        for caller, site, entry in MATH_INCOMING[stem]:
+            direct_transfer(blob, pages, data_at, members[caller] + site, b"\xe8", start + entry)
+        data = math_data_targets(blob, pages, data_at, layout, image, manifest, key, members)
+        defines, fixups, absolute, relative = {}, {}, [], []
+        for b in fragment.bindings:
+            if fragment.data[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little", signed=True):
+                raise ValueError("Wrong math symbol addend")
+            if b.kind == "abs32":
+                target = data[b.symbol] + b.symbol_addend
+                fixups[b.offset] = (2, target, 2)
+                defines[b.define] = target
+                absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source, target_object=2,
+                                     target_offset=target, symbol_addend=b.symbol_addend, record_width=2))
+            else:
+                owner, entry = MATH_CALLS[b.symbol]
+                if (b.target_source != f"src/game/{owner}.asm" or (owner == stem) != (b.define == "LOCAL_PUBLIC")
+                        or (owner in MATH_EXPORTS and MATH_EXPORTS[owner].get(b.symbol) != entry)):
+                    raise ValueError("Wrong math entry")
+                target = members[owner] + entry
+                direct_transfer(blob, pages, data_at, start + b.offset - 1, b"\xe8", target)
+                if owner != stem:
+                    defines[b.define] = target - start
+                relative.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                     code_offset=target, target_source_offset=entry))
+        code = fragment.bind(defines)
+        at = data_at + start
+        if code != blob[at:at+size]:
+            raise ValueError("Bound math CODE differs")
+        compare_fixups(pages, start, size, fixups, stem)
+        physical = require_canonical_page_fixups(pages, start, size, fixups)
+        results.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
+                            size=size, kind="code", sha256=hashlib.sha256(code).hexdigest(),
+                            omf_rel32_targets=relative, omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                            le_fixups=[dict(offset=o, target_object=obj, target_offset=t, record_width=w)
+                                       for o, (obj, t, w) in sorted(fixups.items())]))
+    return results
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
+        if Path(assembly).stem in MATH_INCOMING:
+            results.extend(qualify_math(reference, assembly, fragment))
+            continue
         if Path(assembly).stem in ENGINE_SPANS:
             results.extend(qualify_engine(reference, assembly, fragment))
             continue

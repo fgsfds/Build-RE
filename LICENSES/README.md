@@ -77,3 +77,19 @@ and [change routines](https://github.com/fgsfds/Fate-RE/blob/412bd521c85e1e57367
 also confirms the order of the free-list updates. Lot7P uses 40-byte
 records, a shared exit for the reset and a negative result when the
 requested list is unchanged. The source carries the required notices.
+
+## Watcom math runtime
+
+The error record and dispatchers in `src/c/matherr.h`,
+`src/c/math_error_dispatch.c` and `src/c/runtime_math_error_callback.c`
+adapt the recovered [Deer math dispatcher](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/math2err.c),
+[error declarations](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/rterror.h)
+and [diagnostics](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/_matherr.c).
+Lot7P's Watcom 9.01 has 21 function names and uses the third packed stream
+directly. The two stack entries follow Lot7P's x87 callers.
+
+`src/c/runtime_binary64_helpers.c` uses the classification logic from
+[Deer's nan_inf.c](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/nan_inf.c).
+[Deer's fpow10.c](https://github.com/fgsfds/Deer-RE/blob/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime/fpow10.c)
+confirms the eight decimal factors. Lot7P writes four-byte tokens, receives
+its floating arguments on the stack and reads ten-byte scale records.

@@ -913,22 +913,11 @@ DOS_PUBLICS = {f"lot7p_{stem}_": stem for stem in DOS_SERVICES}
 DOS_OPERANDS = {bindings for _, bindings, _ in DOS_SERVICES.values() if bindings}
 
 
-def dos_service_records(symbol):
-    if symbol not in DOS_PUBLICS:
-        raise ValueError("Unexpected DOS service public")
-    stem = DOS_PUBLICS[symbol]
-    code, bindings, _ = DOS_SERVICES[stem]
-    if stem in OPTION_LOOKUPS:
-        return framed_external_records(symbol, code, bindings, None, (b"C:\\LEAF.C",), ())
-
+def small_model_body(code, bindings, cuts, exports):
+    """Each LEDATA restarts fixup sites. External ordinals span all records."""
     def named(value):
         return bytes([len(value)]) + value.encode("ascii")
 
-    records = errno_invalid_record_shape()
-    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
-    # Watcom 9.01 emits the public after the first LEDATA. Each following
-    # EXTDEF adds to the same ordinal space, but fixup sites restart at zero.
-    cuts = DOS_RECORD_CUTS.get(stem, ())
     externals = []
     body = []
     for lo, hi in zip((0, *cuts), (*cuts, len(code))):
@@ -942,13 +931,160 @@ def dos_service_records(symbol):
             fixups = bytearray()
             for b in part:
                 if b.offset + 4 > hi:
-                    raise ValueError("DOS operand straddles OMF records")
+                    raise ValueError("Small-model operand straddles OMF records")
                 absolute = isinstance(b, Abs32Binding) or getattr(b, "kind", None) == "abs32"
                 fixups.extend((0xe4 if absolute else 0xa4, b.offset - lo, 0x56, externals.index(b.symbol) + 1))
             body.append((0x9d, bytes(fixups)))
-        if not lo:
-            body.append((0x91, b"\0\1" + named(symbol) + bytes(5)))
-    records[17:21] = body
+        publics = b"".join(named(name) + offset.to_bytes(4, "little") + b"\0"
+                           for name, offset in exports.items() if lo <= offset < hi)
+        if publics:
+            body.append((0x91, b"\0\1" + publics))
+    return body
+
+
+# Watcom 9.01 small-model x87 modules. Each member may publish several
+# routines, including an EXTDEF resolved back to a PUBDEF in the same member.
+MATH_EXPORTS = {
+    "runtime_binary64_helpers": {"lot7p_classify_": 0, "lot7p_decimal_shift_": 114,
+                                 "lot7p_scale_decimal_": 175},
+    "math_error_dispatch": {"lot7p_math1_error_": 0, "lot7p_math2_error_": 10},
+    "runtime_math_error_callback": {"lot7p_math_error_callback_": 0},
+    "math_error_stack_entry": {"lot7p_input_error_": 0},
+    "power_error_dispatch": {"lot7p_power_error_": 0},
+}
+MATH_PUBLICS = {next(iter(exports)): stem for stem, exports in MATH_EXPORTS.items()}
+MATH_CUTS = {"runtime_binary64_helpers": (171, 343), "math_error_dispatch": (172,)}
+
+
+def math_data(site, name, define, owner, addend=0):
+    return Mixed32Binding("abs32", site, f"_lot7p_{name}", f"STATE_{define}", f"src/game/{owner}.asm", addend)
+
+
+def math_call(site, name, define, owner):
+    key = f"FUNCTION_{define}" if define else "LOCAL_PUBLIC"
+    return Mixed32Binding("rel32", site, f"lot7p_{name}_", key, f"src/game/{owner}.asm")
+
+
+MATH_UNITS = {
+    "runtime_binary64_helpers": (
+        bytes.fromhex("53525589e583ec088b55188b45108945f88b45148945fc668b45fe6625f07f663df07f754589d0f645ff"
+                      "8074068d4201c6022d0fb75dfa0fb755f809da0fb75dfc09da668b5dfe80e30f30ff0fb7db09da75088b"
+                      "1500000000eb068b15000000008910b801000000eb0231c0c95a5bc20c005351525589e58b5d1c8b4d20"
+                      "39d8741389da29c252ff7518ff7514e800000000dd5d148d451489cae80000000089d889cae800000000"
+                      "5d5a595bc21000505351525589e583ec088b4d20dd4518dc1d00000000dfe09e750fa100000000894518"
+                      "a104000000eb1bdd4518dc1d00000000dfe09e7510a100000000894518a10400000089451cb800000000"
+                      "85c97d1a89caf7da81fa340100007e27dd4518dc700281ead8000000eb1689ca81f9340100007e0fdd45"
+                      "18dc48028d9128ffffffdd5d18c745f800000000c745fc0000f03f0fbf1839da7c0bdd45f8dc480229da"
+                      "dd5df885d2740b6683380174e483c00aebdf85c97d08dd4518dc75f8eb06dd4518dc4df8dd5d18dd4518"
+                      "c95a595b58c20c00"),
+        (math_data(85, "inf", "1498", "shared_data"),
+         math_data(93, "nan", "149C", "shared_data"),
+         math_call(142, "scale_decimal", None, "runtime_binary64_helpers"),
+         math_call(155, "round_integer", "3B8DA", "runtime_output_and_digits"),
+         math_call(164, "digit_count", "3B8A0", "runtime_output_and_digits"),
+         math_data(193, "infinity", "15D0", "runtime_binary64_constants"),
+         math_data(203, "largest", "15E0", "runtime_binary64_constants"),
+         math_data(211, "largest", "15E4", "runtime_binary64_constants", 4),
+         math_data(222, "neg_infinity", "15D8", "runtime_binary64_constants"),
+         math_data(232, "neg_largest", "15E8", "runtime_binary64_constants"),
+         math_data(240, "neg_largest", "15EC", "runtime_binary64_constants", 4),
+         math_data(248, "scale_table", "15F0", "runtime_binary64_constants"))),
+    "math_error_dispatch": (
+        bytes.fromhex("5389d3e8000000005bc351565589e583ec2089c18b028945e88b42048945ec8b038945f08b43048945f4"
+                      "f6c1407407be01000000eb3af6c1807407be02000000eb2ef6c5017407be03000000eb22f6c5087407be"
+                      "04000000eb16f6c5027407be06000000eb0af6c5047405be0500000089c883e01f8b0485fcffffff8975"
+                      "e08945e4f6c510740ddd0500000000d9e0dd5df8eb40f6c520740731c08945f8eb31f6c5407410c745f8"
+                      "00000000c745fc0000f03feb1ff6c580740fa1000000008945f8a104000000eb088b038945f88b430489"
+                      "45fc8d45e0e800000000c95e59c3"),
+        (math_call(4, "math2_error", None, "math_error_dispatch"),
+         math_data(120, "function_names", "3778", "runtime_voice_music_fpu_data", -4),
+         math_data(137, "huge", "15AC", "shared_data"),
+         math_data(187, "huge", "15AC", "shared_data"),
+         math_data(195, "huge", "15B0", "shared_data", 4),
+         math_call(216, "math_error_callback", "3B362", "runtime_math_error_callback"))),
+    "runtime_math_error_callback": (
+        bytes.fromhex("535289c3ff150000000085c0754f8b03ba340000008b048500000000e800000000b800000000ba340000"
+                      "00e800000000ba340000008b4304e800000000b80a000000ba34000000e800000000833b017507e80000"
+                      "0000eb05e800000000dd43185a5bc3"),
+        (math_data(6, "math_handler", "37D8", "runtime_voice_music_fpu_data"),
+         math_data(17, "standard_streams", "1CB8", "runtime_initialized_state", 52),
+         math_data(24, "error_messages", "15B4", "shared_data"),
+         math_call(29, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_data(34, "in_text", "1491", "shared_data"),
+         math_data(39, "standard_streams", "1CB8", "runtime_initialized_state", 52),
+         math_call(44, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_data(49, "standard_streams", "1CB8", "runtime_initialized_state", 52),
+         math_call(57, "put_string", "3B83D", "runtime_output_and_digits"),
+         math_data(67, "standard_streams", "1CB8", "runtime_initialized_state", 52),
+         math_call(72, "write_text_byte", "2E64E", "shared_library_2e64e"),
+         math_call(82, "domain_errno", "3B816", "runtime_decimal_digits"),
+         math_call(89, "range_errno", "3B81D", "runtime_decimal_digits"))),
+    "math_error_stack_entry": (
+        bytes.fromhex("505351525589e583ec088a4d2080f901722f80f903760780f9047411eb2388c80c400fb6c08d551880cc"
+                      "20eb38d9eedc5d18dfe09e760a31c08945f88945fceb2c0fb6d980cf0189da80ce8080f906750fd9eedc"
+                      "5d18dfe09e760580cf1089da89d08d5518e800000000dd5df8dd45f8c95a595b58c20c00"),
+        (math_call(102, "math1_error", "3AD21", "math_error_dispatch"),)),
+    "power_error_dispatch": (
+        bytes.fromhex("5053525589e583ec088a45243c01772f84c07524d9eedc5d1cdfe09e730a31c08945f88945fceb457607"
+                      "b847800000eb2eb847400000eb27b847200000eb20d9eedc5d1cdfe09e73d5d9eedc5d14dfe09e7307b8"
+                      "07810000eb05b8071100008d55148d5d1ce800000000dd5df8dd45f8c95a5b58c21400"),
+        (math_call(102, "math2_error", "3AD2B", "math_error_dispatch"),)),
+}
+MATH_OPERANDS = {bindings for _, bindings in MATH_UNITS.values()}
+
+
+class MathFragment(Mixed32Fragment):
+    def bind(self, defines):
+        # Resolve a call within the same compiler unit from its public table.
+        # The assembly version uses a local label, never a NASM definition.
+        for b in self.bindings:
+            if b.define != "LOCAL_PUBLIC":
+                continue
+            stem = b.target_source.split("/")[-1][:-4]
+            if MATH_UNITS.get(stem) != (self.data, self.bindings):
+                raise ValueError("Unexpected local math public")
+            target = MATH_EXPORTS[stem][b.symbol]
+            if isinstance(defines, dict):
+                if b.define in defines:
+                    raise ValueError("Cannot override a local math public")
+                defines = dict(defines, LOCAL_PUBLIC=target)
+            else:
+                defines = [*defines, f"-DLOCAL_PUBLIC={target}"]
+        return super().bind(defines)
+
+
+def math_records(stem):
+    code, bindings = MATH_UNITS[stem]
+    records = binary64_split_record_shape()
+    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
+    records[17:19] = small_model_body(code, bindings, MATH_CUTS.get(stem, ()), MATH_EXPORTS[stem])
+    if stem != "runtime_math_error_callback":
+        records[-4] = (0x8c, b"\x09_fltused_\0" + records[-4][1])
+    return records
+
+
+def extract_math_module(blob, symbol, bindings):
+    if symbol not in MATH_PUBLICS:
+        raise ValueError("Unexpected math public")
+    stem = MATH_PUBLICS[symbol]
+    code, expected = MATH_UNITS[stem]
+    if bindings != expected:
+        raise ValueError("Unexpected math operands")
+    check_legacy_flat_records(blob, math_records(stem))
+    return MathFragment(code, bindings)
+
+
+def dos_service_records(symbol):
+    if symbol not in DOS_PUBLICS:
+        raise ValueError("Unexpected DOS service public")
+    stem = DOS_PUBLICS[symbol]
+    code, bindings, _ = DOS_SERVICES[stem]
+    if stem in OPTION_LOOKUPS:
+        return framed_external_records(symbol, code, bindings, None, (b"C:\\LEAF.C",), ())
+
+    records = errno_invalid_record_shape()
+    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
+    records[17:21] = small_model_body(code, bindings, DOS_RECORD_CUTS.get(stem, ()), {symbol: 0})
     if stem == "set_handle_flags":
         records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
     return records
@@ -1290,6 +1426,9 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
+    for bindings in MATH_OPERANDS:
+        if len(bindings) == len(records) and records == declared_external_operands(bindings):
+            return bindings
     for stem in ENGINE_EXITS:
         bindings = ENGINE_MODULES[stem][1]
         if declared_external_operands(bindings) == records:
@@ -3622,6 +3761,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in MATH_PUBLICS or bindings in MATH_OPERANDS:
+        return extract_math_module(blob, symbol, bindings)
     if symbol in ENGINE_PUBLICS or bindings in ENGINE_OPERANDS:
         return extract_engine_module(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
