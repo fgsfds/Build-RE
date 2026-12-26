@@ -123,6 +123,24 @@ fresh allocation paths. The DPMI service receives the tag address.
 If a new allocation fails, the final expansion request restores the
 previous size.
 
+[Heap growth](grownear.c) has nine entries, including five private helpers.
+An extension contiguous with the last region reuses its end marker.
+A separate range gets a new header in address order. Both paths mark
+the new block allocated before passing it to `_nfree` for coalescing.
+The DPMI path saves the handle and fallback selector in the eight bytes
+before the region. Keep the previous break live in EBX across the size
+update. The register constraint emits no instructions.
+
+[Break adjustment](sbrk386.c) and [debugger notification](enterdb.c) adapt
+`adjust_break.c` and `notify_debugger.c` from
+[Fate-RE at 58b153fb](https://github.com/fgsfds/Fate-RE/tree/58b153fbc338bfddf0701803d8a5b050b540335a/src/runtime).
+Deer passes the DPMI size in BX:CX and uses the small-model ABI for
+`__brk`. Both heap members use `/ol` and share the [extender services](rtbreak.h).
+The selector limit is inclusive. C adds one to recover the first byte
+outside the segment. The debugger entry takes a far pointer in DX:EAX.
+The jump after INT 3 skips a six-byte signature. Its eight instruction
+bytes in the two pragmas count as inline assembly.
+
 The read-only seek path first tries to advance or rewind the buffered
 cursor. When that fails, a relative seek subtracts the unread byte count
 saved before the helper cleared the buffer.

@@ -16,7 +16,7 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
       gtche.obj initfile.obj inp.obj inpw.obj int386.obj intx386.obj &
       ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
-      kbhit.obj memcpy.obj min.obj &
+      enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj &
       nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       open.obj outp.obj outpw.obj printf.obj puts.obj &
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
@@ -78,6 +78,12 @@ initargv.obj : initargv.c
 
 setenvp.obj : setenvp.c
     wcc386 setenvp.c $(CFLAGS) /ola /fo=$@
+
+grownear.obj : grownear.c rtregion.h rtbreak.h
+    wcc386 grownear.c $(CFLAGS) /ol /fo=$@
+
+sbrk386.obj : sbrk386.c rtbreak.h
+    wcc386 sbrk386.c $(CFLAGS) /ol /fo=$@
 
 atexit.obj : atexit.c rtexit.h
     wcc386 atexit.c $(CFLAGS) /ol /fo=$@

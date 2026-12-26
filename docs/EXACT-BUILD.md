@@ -254,6 +254,10 @@ startup and exit dispatchers, x87 setup, logarithms, truncation and decimal
 conversion. The decimal converter contains an embedded 176-byte power
 table. The coverage tool checks its entries and counts the other 278
 bytes as assembly.
+The [heap](../src/runtime/grownear.c) and [break adjustment](../src/runtime/sbrk386.c)
+expand the same [extender services](../src/runtime/rtbreak.h) at distinct
+sites. Check each expansion. Exclude the six bytes spelling WVIDEO
+after the [debugger trap](../src/runtime/enterdb.c) from all code counts.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison

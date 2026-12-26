@@ -287,7 +287,31 @@ class RuntimeTests(unittest.TestCase):
                           (51, "_nexpand_"), (78, "__ReAllocDPMIBlock_"), (94, "_nmalloc_"),
                           (135, "_nfree_"), (146, "_nexpand_")])
 
-    def test_runtime_code_excludes_radix_and_decimal_tables(self):
+    def test_heap_growth_and_program_break(self):
+        code, fields, entries, _ = link_libraries.read_section(self.objects["grownear"], 1)
+        self.assertEqual((len(code), len(fields)), (1448, 49))
+        self.assertEqual(entries, [(63, "__FreeDPMIBlocks_"), (155, "__ReAllocDPMIBlock_"),
+                                   (526, "__LastFree_"), (991, "__ExpandDGROUP_")])
+        calls = Counter(target for _, relative, target, _ in fields if relative)
+        self.assertEqual(calls, {"__unlink_": 2, "__FreeDPMIBlocks_": 2, "__LinkUpNewMHeap_": 3,
+                                 "_nfree_": 3, "__AdjustAmount_": 2, "RationalAlloc_": 1,
+                                 "__CreateNewNHeap_": 1, "__brk_": 1, "__LastFree_": 1})
+        code, fields, entries, _ = link_libraries.read_section(self.objects["sbrk386"], 1)
+        self.assertEqual((len(code), len(fields)), (403, 16))
+        self.assertEqual(entries, [(0, "sbrk_"), (200, "__brk_")])
+        self.assertIn((191, True, "__brk_", 0), fields)
+
+        # Each user expands the shared services at its own offsets.
+        for name in ("grownear", "sbrk386"):
+            source = runtime.source_path(name).read_text(encoding="ascii")
+            source = source.replace('#include "rtbreak.h"', '')
+            with self.subTest(member=name), self.assertRaisesRegex(ValueError, "Unreviewed"):
+                runtime.inline_bytes(name, source, b"")
+        header = runtime.HEADERS["rtbreak.h"].read_text(encoding="ascii")
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            runtime.inline_bytes("rtbreak.h", header.replace("int 31h", "int 21h"), b"")
+
+    def test_runtime_code_excludes_embedded_data(self):
         image = SimpleNamespace(blob=bytearray(), file_offset=int)
         members = self.objects | self.math
         for row in self.rows + self.math_rows:
@@ -296,7 +320,7 @@ class RuntimeTests(unittest.TestCase):
             image.blob.extend(bytes(max(0, start + len(code) - len(image.blob))))
             image.blob[start:start + len(code)] = code
         report = runtime.measure(image, self.rows, self.math_rows)
-        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176)
+        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176 + 6)
         for address, row in report.items():
             self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
                              row["bytes"])
@@ -307,10 +331,19 @@ class RuntimeTests(unittest.TestCase):
                     runtime.measure(image, self.rows, self.math_rows)
                 image.blob[int(address, 16)] ^= 1
 
+        trap = report["0x88d5d"]
+        self.assertEqual((trap["compiler"], trap["inline"], trap["data_bytes"]), (24, 8, 6))
+        marker = 0x88d5d + 0x14
+        self.assertEqual(image.blob[marker - 3:marker + 6], b"\xcc\xeb\x06WVIDEO")
+        image.blob[marker] ^= 1
+        with self.assertRaisesRegex(ValueError, "embedded data in enterdb"):
+            runtime.measure(image, self.rows, self.math_rows)
+        image.blob[marker] ^= 1
+
         power = report["0x890f0"]
         self.assertEqual((power["assembly"], power["data_bytes"]), (278, 176))
         image.blob[0x890f0 + 0x114 + 8] ^= 1
-        with self.assertRaisesRegex(ValueError, "decimal power table"):
+        with self.assertRaisesRegex(ValueError, "embedded data in i64ts386"):
             runtime.measure(image, self.rows, self.math_rows)
 
     def test_math_members_and_packed_scale_factors(self):
@@ -639,7 +672,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 429)
+        self.assertEqual(sum(counts.values()), 665)
+        self.assertEqual((counts["grownear"], counts["sbrk386"], counts["enterdb"]), (145, 83, 8))
         self.assertEqual(counts["chk8087"], 18)
         self.assertEqual(counts["hook387"], 60)
         self.assertEqual(counts["gtctm"], 44)

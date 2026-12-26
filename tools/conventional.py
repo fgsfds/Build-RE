@@ -396,7 +396,7 @@ def scope(sites, *, mact=True):
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
-        data_size += runtime_layout.ASSEMBLY_DATA.get(name, 0)
+        data_size += runtime_layout.EMBEDDED_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
         if data_size:

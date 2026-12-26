@@ -72,8 +72,8 @@ player_step_sound player_touched_sprite predict_movement process_player_input re
 render_hunt_status resize_view script_execute shutdown view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
-_clse accss chdir chk8087 cmain386 d_getvec d_setvec getch gtche gtctm hook387 inp inpw intd386 isatt kbhit lseek
-open outp outpw qread qwrit read segread unlnk write
+_clse accss chdir chk8087 cmain386 d_getvec d_setvec enterdb getch grownear gtche gtctm hook387 inp inpw intd386 isatt kbhit lseek
+open outp outpw qread qwrit read sbrk386 segread unlnk write
 """.split())
 
 
@@ -220,7 +220,7 @@ It overlaps the source categories. WMAKE built {made:,} bytes ({made / total:.3%
 cover {covered:,} of {sites:,} distinct relocation sites in code ({covered / sites:.3%}).
 The same site crossing a page boundary counts once. The second placement
 of `fmemcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data, {embedded:,} bytes of
-runtime tables and the trial caller are excluded. The complete executable still uses the Python linker.
+embedded runtime data and the trial caller are excluded. The complete executable still uses the Python linker.
 
 ### Build engine objects
 

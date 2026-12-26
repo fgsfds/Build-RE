@@ -124,6 +124,11 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         recipe = conventional.sources()["TRIAL.RSP"].splitlines()
         self.assertFalse(set(conventional.RUNTIME_DATA) & set(native))
         self.assertIn("IOB", conventional.RUNTIME_DATA)
+        self.assertEqual(native["ENTERDB"], {"start": "0x88d5d", "wmake": True,
+                                            "bytes": 32, "data_bytes": 6, "sites": 1})
+        for name, size, sites in (("GROWNEAR", 1448, 33), ("SBRK386", 403, 12)):
+            self.assertTrue(native[name]["wmake"])
+            self.assertEqual((native[name]["bytes"], native[name]["sites"]), (size, sites))
         for name in ("ITOA", "LTOA"):
             self.assertEqual((native[name]["bytes"], native[name]["data_bytes"]), (101, 37))
             self.assertTrue(native[name]["wmake"])

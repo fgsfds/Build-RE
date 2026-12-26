@@ -78,7 +78,11 @@ archive member and count it as precompiled code.
 
 The producer stages neither `MATH387R.LIB` nor `EMU387.LIB`. The response
 file disables implicit library searches. The remaining DOS runtime
-dependencies come from `CLIB3R.LIB`.
+dependencies come from `CLIB3R.LIB`. The heap and break members
+compile with `/ol`. The [debugger entry](../src/runtime/enterdb.c)
+contributes 32 instruction bytes. The six bytes skipped after INT 3
+are checked in the linked image and excluded from both progress bars.
+
 The [two emulator objects](../src/runtime/README.md#software-x87-emulator)
 provide the interrupt entries, initialized state and both XI/YI callbacks.
 Verify every segment at the WLINK addresses and check the original

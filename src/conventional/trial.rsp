@@ -68,6 +68,7 @@ file crt\d_setvec.obj
 file crt\div.obj
 file crt\dosret.obj
 file crt\efgfmt.obj
+file crt\enterdb.obj
 file crt\exit.obj
 file crt\fclose.obj
 file crt\fdfs386.obj
@@ -93,6 +94,7 @@ file crt\fwrite.obj
 file crt\getch.obj
 file crt\getenv.obj
 file crt\gmtime.obj
+file crt\grownear.obj
 file crt\gtche.obj
 file crt\gtctm.obj
 file crt\hook387.obj
@@ -146,6 +148,7 @@ file crt\qwrit.obj
 file crt\rand.obj
 file crt\read.obj
 file crt\rewind.obj
+file crt\sbrk386.obj
 file crt\segread.obj
 file crt\set386.obj
 file crt\setefg.obj

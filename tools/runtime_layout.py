@@ -15,10 +15,10 @@ import verify_control as control
 SOURCE = ROOT / "src/runtime"
 CLIB_C = tuple("""
 _clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
-efgfmt exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
-fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initargv initfile inp inpw int386 intd386
+efgfmt enterdb exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
-nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
+nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind sbrk386 segread
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
@@ -51,8 +51,12 @@ PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
 # Each unsigned integer is a pair of little-endian dwords, high dword first.
 POWER_TABLE = b"".join(struct.pack("<II", v >> 32, v & 0xffffffff)
                        for v in (0, *(10**i for i in range(20)), (1 << 64) - 1))
-ASSEMBLY_DATA = {"I64TS386": len(POWER_TABLE), emu387.NAME.upper(): emu387.DATA_BYTES}
+# Non-instructions inside _TEXT. WVIDEO follows the trap's short jump.
+TEXT_DATA = {"i64ts386": (0x114, POWER_TABLE), "enterdb": (0x14, b"WVIDEO")}
+EMBEDDED_DATA = {n.upper(): len(data) for n, (_, data) in TEXT_DATA.items()}
+EMBEDDED_DATA[emu387.NAME.upper()] = emu387.DATA_BYTES
 HEADERS = {
+    "rtbreak.h": SOURCE / "rtbreak.h",
     "rtcvt.h": SOURCE / "rtcvt.h",
     "rtdouble.h": SOURCE / "rtdouble.h",
     "rterror.h": SOURCE / "rterror.h",
@@ -101,7 +105,7 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES if name in BUNDLED_SOURCES]
     flags = {path.stem: ("/ms", "/r", "/zp1", "/5r") for path in sources}
-    for name in ("atexit", "atoi", "atol", "ftos", "strtod", "strtol"):
+    for name in ("atexit", "atoi", "atol", "ftos", "grownear", "sbrk386", "strtod", "strtol"):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
@@ -138,9 +142,45 @@ def qualify(name, original, candidate):
                                      group_by_segment=name == "stk386")
 
 
+def break_sites(limit, dos, dpmi):
+    """Expansions of the three rtbreak.h helpers, in declaration order."""
+    return (
+        ('"xor eax,eax" "mov ax,ds" "lsl eax,eax"', limit, "31c0668cd80f03c0"),
+        ('"int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx"', dos, "cd2119dbf7d321d8"),
+        ('"mov ah,5" "mov al,1" "int 31h" "sbb eax,eax" "inc eax" "je short done" '
+         '"mov ax,bx" "shl eax,16" "mov ax,cx" "mov [eax],di" "mov [eax+2],si" "done:"',
+         dpmi, "b405b001cd3119c04074106689d8c1e0106689c866893866897002"),
+    )
+
+
 # Explicit instruction text, offset in the complete _TEXT and the bytes there.
 # Empty register constraints emit nothing. Intrinsics are compiler expansions.
 INLINE = {
+    # Review the header itself, then every expansion in each calling member.
+    "rtbreak.h": break_sites((), (), ()),
+    "grownear": break_sites((0x23e, 0x455), 0x37f, 0x272) + (
+        ('"mov ah,5" "mov al,2" "int 31h"', 0x7e, "b405b002cd31"),
+        ('"push es" "mov es,ax" "mov ah,49h" "int 21h" "rcl eax,1" "ror eax,1" "pop es"',
+         (0x88, 0x2f6), "068ec0b449cd21d1d0d1c807"),
+        ('"mov di,[eax]" "mov si,[eax+2]" "mov ah,5" "mov al,3" "int 31h" "sbb eax,eax" '
+         '"inc eax" "je short done" "mov ax,bx" "shl eax,16" "mov ax,cx" "mov [eax],di" '
+         '"mov [eax+2],si" "done:"', 0x107,
+         "668b38668b7002b405b003cd3119c04074106689d8c1e0106689c866893866897002"),
+        ('"mov ah,48h" "int 21h" "rcl eax,1" "ror eax,1"', (0x2d4, 0x2e8), "b448cd21d1d0d1c8"),
+        ('"mov ah,0" "mov al,6" "int 31h" "mov eax,ecx" "shl eax,16" "mov ax,dx"',
+         0x306, "b400b006cd3189c8c1e0106689d0"),
+    ),
+    "sbrk386": break_sites(0xa9, 0x71, 0x4f) + (
+        ('"mov ah,0edh" "int 21h" "shl eax,31" "and edi,0ffffh" "or edi,eax"',
+         0xfb, "b4edcd21c1e01f81e7ffff000009c7"),
+        ('"mov ax,ds"', (0xf5, 0x120, 0x175), "668cd8"),
+        ('"mov ah,4ah" "int 21h" "rcl eax,1" "ror eax,1"', (0x114, 0x127), "b44acd21d1d0d1c8"),
+    ),
+    "enterdb": (
+        ('"push edx" "push eax" "int 3" "jmp short done" "db \'WVIDEO\'" "done:"',
+         0xf, "5250cceb06"),
+        ('"add esp,8"', 0x1f, "83c408"),
+    ),
     "accss": (('"mov ah,43h" "int 21h" "jc done" "test bl,2" "jz done" "test cl,1" '
                '"jz done" "mov al,0" "mov ah,6" "stc" "done:" "sbb ecx,ecx" "mov cx,ax" '
                '"mov eax,ecx"', 8, "b443cd21720ff6c302740af6c1017405b000b406f919c96689c189c8"),),
@@ -221,6 +261,8 @@ def inline_sites(name):
 
 
 def inline_bytes(name, source, code):
+    if '#include "rtbreak.h"' in source:
+        source = source.replace('#include "rtbreak.h"', HEADERS["rtbreak.h"].read_text(encoding="ascii"))
     source = re.sub(r"[ \t]*\\\n[ \t]*", " ", source)
     if re.search(r"\b_*asm\b|\b__emit\b", source, re.I):
         raise ValueError(f"Unreviewed assembly block in runtime {name}")
@@ -278,10 +320,11 @@ def measure(image, rows, math_rows):
         data = PREFIX_DATA.get(name.upper(), 0)
         if data and code[:data] != RADIX_DIGITS:
             raise ValueError(f"Unexpected radix alphabet in {name}")
-        if name == "i64ts386":
-            data = len(POWER_TABLE)
-            if code[0x114:0x114 + data] != POWER_TABLE:
-                raise ValueError("Unexpected decimal power table in i64ts386")
+        if name in TEXT_DATA:
+            offset, expected = TEXT_DATA[name]
+            data = len(expected)
+            if code[offset:offset + data] != expected:
+                raise ValueError(f"Unexpected embedded data in {name}")
         assembly = size - data if name in ASSEMBLY_MEMBERS else 0
         inline = 0
         if not assembly:
