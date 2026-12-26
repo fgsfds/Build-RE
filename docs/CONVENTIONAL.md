@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, nine [MACT modules](../src/mact/README.md)
+Build C modules, 24 Apogee modules, ten [MACT modules](../src/mact/README.md)
 and the
 [restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
@@ -25,8 +25,8 @@ Keep the compiler installations outside version control.
   on a private copy. The compiler update is `PTCH23.B` from `c_b.zip`.
 - For the [MACT stage](../src/mact/README.md) use Watcom 10.0 GA with
   `BINB/WCC386.EXE`, `BIN/W32RUN.EXE` and the `H` tree including `H/SYS`.
-  The timer and diagnostics use the bundled Watcom 10.5 compiler with
-  these same 10.0 GA headers. No second header tree is needed for them.
+  The timer, diagnostics and zone allocator use the bundled Watcom 10.5
+  compiler with the same 10.0 GA headers.
   The [driver](../tools/conventional.py) checks the hashes of each tool
   and header set. The compiler and header trees stay out of the repository.
 

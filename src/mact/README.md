@@ -2,7 +2,7 @@
 
 The [extended Watcom build](../../docs/CONVENTIONAL.md) uses the
 [WMAKE recipe](../conventional/mact.mak) and [WLINK inputs](../conventional/mact.rsp)
-to replace nine members of `MACT386.LIB`. The other members still come
+to replace ten members of `MACT386.LIB`. The other members still come
 from the pinned archive.
 
 ## Origin and notices
@@ -29,6 +29,7 @@ records the source history by component.
 | `vidmsdos.c` | Indexed video operations and keyboard interrupt handling | Duke extras interfaces and ROTT ISR.C protocol |
 | `task_man.c` | Timer interrupt, task queue and scheduling | James R. Dose's scheduler in `taskman_late/`, header from `time/include/` |
 | `debug.c` | Diagnostic masks, levels and output handlers | MACT `debug/` reconstruction and Duke extras headers |
+| `zone.c`, `_zone.h` | Zone allocation, block lists and DPMI memory information | `zone/zone_counterpart.c` and `zone/include/_zone.h` |
 
 Deer uses one source directory with the shared declarations from upstream
 `scriplib/`, `tokenlib/_tokenli.h`, `include/` and the complete licensed
@@ -41,11 +42,18 @@ Use Watcom C32 10.0 GA for the first seven modules with `/omaxnet /zp4 /5r`.
 The 10.0b compiler used for audio changed byte comparisons and register
 allocation in six of the seven modules.
 
-TASK_MAN and DEBUG use Watcom 10.5 with the same flags and 10.0 GA headers.
+TASK_MAN, DEBUG and ZONE use Watcom 10.5 with the same flags and 10.0 GA headers.
 The timer uses the MACT allocation callbacks. Its 15 interrupt flag operations
 occupy 37 inline bytes. The optional stack switch helpers have no expansions.
 Both diagnostic entry points evaluate the mode into a local Boolean before
 testing the level or mask. This preserves the original instruction sequence.
+
+In `Z_Malloc`, Watcom keeps the owner in EBP and saves the zone index on
+the stack. Constrain the remaining size to EDI only in the split branch.
+The register declaration has no instruction body. All 2,367 code bytes,
+including the allocator, match the archive member without corrections.
+The original reallocation logic copies the stored block size including
+the header. This restoration preserves that behavior.
 
 The [verifier](../../tools/mact_layout.py)
 compares loaded sections, public and static labels, external symbols and

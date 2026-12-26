@@ -752,6 +752,12 @@
       "sites": 63,
       "wmake": true
     },
+    "ZONE": {
+      "start": "0x5f520",
+      "bytes": 2367,
+      "sites": 38,
+      "wmake": true
+    },
     "VIDMSDOS": {
       "start": "0x60410",
       "bytes": 1153,
@@ -778,6 +784,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "d192f75083f3a2cc645037614f0c06cddbe8d167ac607d7c8cf044852699d62d",
-  "trial_sha256": "756d13598e0c9ecc8fbcf31eb668f9a32535d0362bb89508370061531ea411a7"
+  "sources_sha256": "86c3fd502eaed411068e4f6cb8145334acb6b03fa9cbf0b42dbea4dc5d2313c2",
+  "trial_sha256": "ac3a1d8db9d8f1609dbfc6de2e57b7a81192e9b72a23a996dec753f6dca84c56"
 }

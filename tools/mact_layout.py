@@ -13,9 +13,9 @@ import staging
 
 
 MODULES = ("UTIL_LIB", "FILE_LIB", "KEYBOARD", "SCRIPLIB", "TOKENLIB", "MATHUTIL", "VIDMSDOS",
-           "TASK_MAN", "DEBUG")
+           "TASK_MAN", "DEBUG", "ZONE")
 HEADERS = ("DEVELOP FILE_LIB KEYBOARD LINKLIST RT_SQRT SCRIPLIB TOKENLIB TYPES UTIL_LIB VID "
-           "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG").split()
+           "WATCOM _SCRPLIB _TOKENLI TASK_MAN DEBUG _DEBUG _ZONE").split()
 KIT = ("BINB/WCC386.EXE", "BIN/W32RUN.EXE") + tuple(
     "H/" + h + ".H" for h in ("CONIO CTYPE DIRECT DOS ERRNO FCNTL I86 IO MALLOC STDARG STDDEF "
                              "STDIO STDLIB STRING SYS/STAT SYS/TYPES").split())
@@ -93,7 +93,12 @@ def qualify(name, original, candidate):
     return candidate
 
 
-AUX = re.compile(r'(?m)^(#pragma\s+aux\s+(\w+)\s*=[ \t]*(?:\\\n)?)([\s\S]+?)(?=\b(?:parm|modify)\b)')
+# An empty register identity constrains allocation without emitting instructions.
+# Leave it intact in both marker builds. All other definitions need measurement.
+REGISTER_IDENTITY = re.compile(
+    r"(?m)^#pragma aux \w+ = parm \[(e[abcd]x|edi|esi)\] value \[\1\] modify exact \[\];$")
+AUX = re.compile(r'(?m)^(#pragma\s+aux\s+(\w+)\s*=(?![ \t]*parm\b)[ \t]*(?:\\\n)?)'
+                 r'([\s\S]+?)(?=\b(?:parm|modify)\b)')
 
 
 def helpers(src):
@@ -108,7 +113,8 @@ def helpers(src):
             if key in result:
                 raise ValueError("Duplicate MACT helper")
             result[key] = body
-        if re.search(r"#\s*pragma\s+aux[^\n=]*=|\b_*(?:asm|emit)\b", AUX.sub("", text), re.I):
+        remaining = REGISTER_IDENTITY.sub("", AUX.sub("", text))
+        if re.search(r"#\s*pragma\s+aux[^\n=]*=|\b_*(?:asm|emit)\b", remaining, re.I):
             raise ValueError("Unmeasured assembly in " + name)
     return result
 

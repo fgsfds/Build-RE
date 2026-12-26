@@ -78,9 +78,23 @@ class MactTests(TestCase):
         with self.assertRaisesRegex(ValueError, "Stale"):
             mact.read_measurements(ledger)
 
+    def test_zone_register_constraint_has_no_instruction_body(self):
+        key = "MACT/ZONE.C"
+        pragma = "#pragma aux fragment_in_edi = parm [edi] value [edi] modify exact [];"
+        self.assertEqual(mact.sources()[key].count(pragma), 1)
+        self.assertEqual(mact.helpers({key: pragma}), {})
+        self.assertEqual(mact.AUX.sub("marker", pragma), pragma)
+        body = pragma.replace("= parm", '= "nop" parm')
+        self.assertEqual(mact.helpers({key: body})["fragment_in_edi"].strip(), '"nop"')
+        for change in ("value [eax]", 'value [edi] "nop"'):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Unmeasured"):
+                mact.helpers({key: pragma.replace("value [edi]", change)})
+        self.assertEqual(mact.read_measurements()["ZONE"],
+                         dict(bytes=2367, compiler=2367, inline=0, assembly=0, expansions=0))
+
     def test_inline_sites_and_compiler_credit(self):
         rows = mact.read_measurements()
-        self.assertEqual(sum(r["compiler"] for r in rows.values()), 13279)
+        self.assertEqual(sum(r["compiler"] for r in rows.values()), 15646)
         self.assertEqual(sum(r["inline"] for r in rows.values()), 224)
         self.assertEqual(sum(r["expansions"] for r in rows.values()), 25)
         self.assertTrue(all(r["compiler"] + r["inline"] == r["bytes"] for r in rows.values()))

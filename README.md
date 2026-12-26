@@ -16,7 +16,7 @@ The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
-also restores [9 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
+also restores [10 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
 [34 Watcom runtime members](src/runtime/README.md) from source.
 
@@ -25,17 +25,17 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **223,558 bytes (43.501%)** in 128 source units.
-WLINK placed **230,553 bytes (44.862%)** in an isolated DOS/4G image.
+WMAKE built **225,925 bytes (43.961%)** in 129 source units.
+WLINK placed **232,920 bytes (45.322%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, 9 MACT modules,
+engine, cache, rasterizer, 24 Apogee audio modules, 10 MACT modules,
 34 Watcom runtime members and
 [59 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
-contain **11,181 of 24,136 unique LE sites (46.325%)** in
+contain **11,219 of 24,136 unique LE sites (46.482%)** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
@@ -51,33 +51,33 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 366,766 instruction bytes (71.366%).**
+**C generated at least 369,133 instruction bytes (71.827%).**
 Source assembly covers up to **23,863 bytes (4.643%)**.
 This includes 15,121 verified inline bytes (2.942%) and
 8,742 bytes from assembly files (1.701%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 366,766 | 71.366% |
+| Compiler-generated C | 369,133 | 71.827% |
 | Guarded replacements | 24,315 | 4.731% |
 | Verified inline ASM | 15,121 | 2.942% |
 | Assembly source | 8,742 | 1.701% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 98,976 | 19.259% |
+| Precompiled code | 96,609 | 18.798% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **28.634%**.
-This includes 24,315 bytes of guarded replacements and 98,976
+The conservative upper bound on all remaining assembly is **28.173%**.
+This includes 24,315 bytes of guarded replacements and 96,609
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
-Within the 414,944 local bytes alone, the assembly upper bound is
-11.611%. The separate WLINK trial does not change these counts.
+Within the 417,311 local bytes alone, the assembly upper bound is
+11.545%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
-Source builds replace 68,007 bytes of AUDIO_WF.LIB, 13,503 bytes of
+Source builds replace 68,007 bytes of AUDIO_WF.LIB, 15,870 bytes of
 MACT386.LIB and 1,384 bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
@@ -85,9 +85,9 @@ MACT386.LIB and 1,384 bytes of CLIB3R.LIB. The table counts only CODE still supp
 | AUDIO_WF.LIB | 45,378 | 8.830% |
 | CLIB3R.LIB | 27,653 | 5.381% |
 | EMU387.LIB | 12,838 | 2.498% |
-| MACT386.LIB | 8,789 | 1.710% |
+| MACT386.LIB | 6,422 | 1.250% |
 | MATH387R.LIB | 4,318 | 0.840% |
-| **Total** | **98,976** | **19.259%** |
+| **Total** | **96,609** | **18.798%** |
 
 </details>
 
