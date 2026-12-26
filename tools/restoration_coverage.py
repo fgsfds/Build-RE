@@ -70,7 +70,7 @@ player_step_sound player_touched_sprite predict_movement process_player_input re
 render_hunt_status resize_view script_execute shutdown view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
-_clse chdir cmain386 getch gtche inp inpw isatt kbhit lseek open outp outpw qread qwrit
+_clse chdir cmain386 getch gtche inp inpw isatt itoa kbhit lseek ltoa open outp outpw qread qwrit
 read unlnk write
 """.split())
 
@@ -153,6 +153,8 @@ def measurement_details(data, rows, trial):
     runtime_bytes = sum(row["bytes"] for row in runtime)
     runtime_members = len({row["member"] for row in runtime})
     remaining["watcom"] -= runtime_bytes
+    radix_data = sum(row["data_bytes"] for row in runtime)
+    runtime_bytes -= radix_data
     mact = data["mact_modules"]
     mact_bytes = sum(row["bytes"] for row in mact.values())
     remaining["mact"] -= mact_bytes
@@ -211,8 +213,8 @@ It overlaps the source categories. WMAKE built {made:,} bytes ({made / total:.3%
 {linked - made:,} bytes assembled separately with NASM. The linked ranges
 cover {covered:,} of {sites:,} distinct relocation sites in code ({covered / sites:.3%}).
 The same site crossing a page boundary counts once. The second placement
-of `fmemcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data and the trial caller
-are excluded. The complete executable still uses the Python linker.
+of `fmemcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data, {radix_data:,} bytes of
+radix digits and the trial caller are excluded. The complete executable still uses the Python linker.
 
 ### Build engine objects
 

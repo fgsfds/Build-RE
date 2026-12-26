@@ -12,19 +12,22 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 C_MEMBERS = tuple("""
-_clse allocfp bits chdir chktty clock cmain386 div dosret fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
+_clse allocfp atoi atol bits chdir chktty clock cmain386 div dosret fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
 fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
-int386 intx386 ioalloc iobaddr ioexit iomode isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
+int386 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit lseek ltoa memcpy min nfree nheapwal nmalloc nmsize nrealloc
 open outp outpw printf puts
 qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
-strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf write
+strncpy strnicmp strstr strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
 ASSEMBLY_MEMBERS = ("chint386", "drive386", "error386", "file386", "intxa386", "io386")
 MEMBERS = C_MEMBERS + ASSEMBLY_MEMBERS
 DATA_MEMBERS = ("iob",)
 C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
+RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
+PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
 HEADERS = {
+    "rtparse.h": SOURCE / "rtparse.h",
     "rtstream.h": SOURCE / "rtstream.h",
     "rtregion.h": SOURCE / "rtregion.h",
     "rtargs.h": SOURCE / "rtargs.h",
@@ -37,6 +40,8 @@ HEADERS = {
 # emits only the canonical name. Resolve aliases before comparing both PUBDEF
 # and local symbol lists, without introducing extra routines or code bytes.
 ALIASES = {
+    "itoa": (("itoa_", "_itoa_"),),
+    "ltoa": (("ltoa_", "_ltoa_"),),
     "tolower": (("tolower_", "_tolower_"),),
     "toupper": (("toupper_", "_toupper_"),),
     "nfree": (("_nfree_", "free_"),),
@@ -63,6 +68,8 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES]
     flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
+    for name in ("atoi", "atol"):
+        flags[name] += ("/ol",)
     includes = {}
     for path in sources:
         names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
@@ -86,6 +93,8 @@ def qualify(name, original, candidate):
 # Explicit instruction text, offset in the complete _TEXT and the bytes there.
 # Empty register constraints emit nothing. Intrinsics are compiler expansions.
 INLINE = {
+    "itoa": (('"xor edx,edx" "div dword ptr [ebx]" "mov [ebx],eax"', 0x43, "31d2f7338903"),),
+    "ltoa": (('"xor edx,edx" "div dword ptr [ebx]" "mov [ebx],edx"', 0x43, "31d2f7338913"),),
     "_clse": (('"int 21h" "rcl eax,1" "ror eax,1"', 9, "cd21d1d0d1c8"),),
     "chdir": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
     "isatt": (('"mov al,0" "mov ah,44h" "int 21h" "rcl edx,1" "ror edx,1"', 5,
@@ -177,11 +186,16 @@ def measure(image, rows):
         name = row["member"]
         start = image.file_offset(int(row["address"], 16))
         size = row["size"]
+        code = image.blob[start:start + size]
+        data = PREFIX_DATA.get(name.upper(), 0)
+        if data and code[:data] != RADIX_DIGITS:
+            raise ValueError(f"Unexpected radix alphabet in {name}")
         assembly = size if name in ASSEMBLY_MEMBERS else 0
         inline = 0
         if not assembly:
             source = source_path(name).read_text(encoding="ascii")
-            inline = inline_bytes(name, source, image.blob[start:start + size])
-        report[row["address"]] = {"member": name, "bytes": size, "compiler": size - assembly - inline,
+            inline = inline_bytes(name, source, code)
+        report[row["address"]] = {"member": name, "bytes": size, "data_bytes": data,
+                                  "compiler": size - assembly - inline - data,
                                   "inline": inline, "assembly": assembly}
     return report

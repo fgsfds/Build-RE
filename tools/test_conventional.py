@@ -115,6 +115,9 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         recipe = conventional.sources()["TRIAL.RSP"].splitlines()
         self.assertFalse(set(conventional.RUNTIME_DATA) & set(native))
         self.assertIn("IOB", conventional.RUNTIME_DATA)
+        for name in ("ITOA", "LTOA"):
+            self.assertEqual((native[name]["bytes"], native[name]["data_bytes"]), (101, 37))
+            self.assertTrue(native[name]["wmake"])
         self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.BASE_INPUTS))
         self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.TRIAL_INPUTS))
         for name in (*rows, *conventional.RUNTIME_DATA):

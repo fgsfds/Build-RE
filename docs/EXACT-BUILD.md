@@ -180,7 +180,8 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
   assembly, the Apogee
   mixer and reverb assembly, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
-  fixed-point math and buffer operations, and runtime DOS, stack and port
+  fixed-point math and buffer operations, and runtime DOS, stack, port and
+  [radix division](../src/runtime/README.md#decimal-input-radix-output-and-substring-search)
   operations selected in [the coverage tool](../tools/restoration_coverage.py).
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
   still under review, their alignment, and any unclassified mixed code.

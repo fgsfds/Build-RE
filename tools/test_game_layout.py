@@ -346,11 +346,12 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
 0001:00000020  ltoa_
 |   Module Segments   |
 """
-        spans, providers, _ = conventional.parse_map(text)
+        spans, providers, exports = conventional.parse_map(text)
         self.assertEqual(spans, {})
-        self.assertEqual(set(providers), {game.LTOA})
+        self.assertEqual(providers, {})
         self.assertEqual(game.PROVIDERS[r"mact\control.obj"], ("CONTROL_DefineFlag_",))
-        self.assertEqual(providers[game.LTOA]["ltoa_"], [1, 32])
+        self.assertEqual(game.PROVIDERS[r"crt\ltoa.obj"], ("ltoa_",))
+        self.assertEqual(exports["ltoa_"], [1, 32])
 
     def test_game_public_offsets_and_dispatch_data(self):
         game.check_entry("TEXTPAIR", [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")], [])

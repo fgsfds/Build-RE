@@ -234,9 +234,6 @@ def parse_map(text):
             if module.endswith(".obj"):
                 add_unique(owners, module, provider)
                 addresses[module] = {}
-            elif key := game_layout.archive_provider(module, provider):
-                module = key
-                add_unique(addresses, module, {})
             continue
         item = re.fullmatch(r"([0-9a-f]{4}):([0-9a-f]{8})([s*+ ])\s+(\S+)", line)
         if item and module:
@@ -393,7 +390,7 @@ def scope(sites, *, mact=True):
     modules = {}
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
-        prefix = game_layout.PREFIX_DATA.get(name, 0)
+        prefix = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - prefix, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
         if prefix:

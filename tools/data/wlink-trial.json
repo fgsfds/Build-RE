@@ -903,6 +903,13 @@
       "sites": 0,
       "wmake": true
     },
+    "LTOA": {
+      "start": "0x5e8d1",
+      "bytes": 101,
+      "sites": 1,
+      "wmake": true,
+      "data_bytes": 37
+    },
     "UNLNK": {
       "start": "0x5e95b",
       "bytes": 33,
@@ -912,6 +919,12 @@
     "PUTS": {
       "start": "0x5e9d9",
       "bytes": 45,
+      "sites": 2,
+      "wmake": true
+    },
+    "ATOL": {
+      "start": "0x601e1",
+      "bytes": 109,
       "sites": 2,
       "wmake": true
     },
@@ -1257,6 +1270,12 @@
       "sites": 3,
       "wmake": true
     },
+    "ATOI": {
+      "start": "0x74b32",
+      "bytes": 109,
+      "sites": 2,
+      "wmake": true
+    },
     "SETEFG": {
       "start": "0x759c3",
       "bytes": 27,
@@ -1311,6 +1330,12 @@
       "sites": 0,
       "wmake": true
     },
+    "STRSTR": {
+      "start": "0x76ac8",
+      "bytes": 190,
+      "sites": 0,
+      "wmake": true
+    },
     "GTCHE": {
       "start": "0x80fbd",
       "bytes": 29,
@@ -1322,6 +1347,13 @@
       "bytes": 9,
       "sites": 0,
       "wmake": true
+    },
+    "ITOA": {
+      "start": "0x828db",
+      "bytes": 101,
+      "sites": 1,
+      "wmake": true,
+      "data_bytes": 37
     },
     "NHEAPWAL": {
       "start": "0x86b0a",
@@ -1469,6 +1501,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "3387490006c86a68c6658559098a3098ceecf168f2b3bfe27053eb31c9a3c2a9",
-  "trial_sha256": "0bb2f64661781dcb0d4b2227f1f2ea22463ca7c59fd9b9bdc367a140032826b6"
+  "sources_sha256": "5b54b2c46a9c3bca0a63ef81c7d2fc7437f092ee6079f2ebebe09e1bba813ea6",
+  "trial_sha256": "eed38134878d82120a007bd25d9d719693e2c55df3f1eaae33ce1e5091fd1854"
 }

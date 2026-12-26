@@ -1,6 +1,5 @@
 """Native Deer units and their external providers in the DOS/4G link."""
 import json
-from pathlib import PureWindowsPath
 
 import link_enginera as link
 import mact_layout
@@ -179,7 +178,6 @@ ALIASES = {
     "_window_x2": "_windowx2",
     "_window_y2": "_windowy2",
 }
-LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
 PROVIDERS = {
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
@@ -232,7 +230,7 @@ PROVIDERS = {
     r"game\florspac.obj": ("floor_space_",),
     r"game\badguy.obj": ("badguy_",),
     r"game\scpspr.obj": ("initialize_scope_sprites_",),
-    LTOA: ("ltoa_",),
+    r"crt\ltoa.obj": ("ltoa_",),
 }
 
 # The dispatch table precedes the entry and has one address per case.
@@ -264,12 +262,6 @@ def placements():
             raise ValueError(f"Not a complete unpatched game unit: {name}")
         result[tag] = spans[name]
     return result
-
-
-def archive_provider(module, member):
-    """Retain the LTOA provider for import checks without giving it source credit."""
-    name = f"{PureWindowsPath(module)}({member})"
-    return name if name == LTOA else None
 
 
 def bind_imports(tables):

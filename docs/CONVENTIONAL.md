@@ -173,8 +173,10 @@ to Build's `_sprite`, the map arrays use Build's `_show2dsector` and
 The verifier checks the owning module and the exported address before
 resolving each operand. The game calls `CONTROL_DefineFlag_` in the
 source-built [controller](../src/mact/control.c). The full WLINK stage
-has no MACT386 archive on its drive. The `ltoa_` import still resolves to
-a CLIB3R archive member and receives no source credit.
+has no MACT386 archive on its drive. The game alias `long_to_string_`
+resolves to the signed entry in [ltoa.c](../src/runtime/ltoa.c). Each
+radix conversion object starts with a 37-byte digit table. WLINK checks
+both tables and only the remaining 101 bytes per object count as code.
 
 [Level entry](../src/reset_pre_stats.c) calls the weapon and inventory
 resets and clears the same sprite queue used by `SPRQUEUE`. The game

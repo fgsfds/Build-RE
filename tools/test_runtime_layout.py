@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 import struct
+from types import SimpleNamespace
 import unittest
 
 import link_libraries
@@ -149,6 +150,43 @@ class RuntimeTests(unittest.TestCase):
                           (51, "_nexpand_"), (78, "__ReAllocDPMIBlock_"), (94, "_nmalloc_"),
                           (135, "_nfree_"), (146, "_nexpand_")])
 
+    def test_runtime_code_excludes_both_radix_tables(self):
+        image = SimpleNamespace(blob=bytearray(), file_offset=int)
+        for row in self.rows:
+            start = int(row["address"], 16)
+            code = link_libraries.read_section(self.objects[row["member"]], 1)[0]
+            image.blob.extend(bytes(max(0, start + len(code) - len(image.blob))))
+            image.blob[start:start + len(code)] = code
+        report = runtime.measure(image, self.rows)
+        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74)
+        for address, row in report.items():
+            self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
+                             row["bytes"])
+            if row["member"] in ("itoa", "ltoa"):
+                self.assertEqual((row["compiler"], row["inline"], row["data_bytes"]), (95, 6, 37))
+                image.blob[int(address, 16)] ^= 1
+                with self.assertRaisesRegex(ValueError, "radix alphabet"):
+                    runtime.measure(image, self.rows)
+                image.blob[int(address, 16)] ^= 1
+
+    def test_decimal_and_radix_conversion_members(self):
+        for name in ("atoi", "atol"):
+            code, fields, labels, _ = link_libraries.read_section(self.objects[name], 1)
+            self.assertEqual((len(code), labels), (109, [(0, name + "_")]))
+            self.assertEqual(fields, [(15, False, "__IsTable", 0), (62, False, "__IsTable", 0)])
+        for name, entry, table in (("itoa", "utoa_", 76), ("ltoa", "ultoa_", 80)):
+            original = self.objects[name]
+            code, fields, labels, _ = link_libraries.read_section(original, 1)
+            self.assertEqual(code[:37], runtime.RADIX_DIGITS)
+            self.assertEqual(labels, [(37, entry), (111, name + "_"), (111, "_" + name + "_")])
+            self.assertEqual(fields, [(table, False, "_Alphabet", 0), (130, True, entry, 0)])
+            alias = b"\x06_" + name.encode() + b"_\x6f" + bytes(4)
+            candidate = change_record(original, 0x91, lambda d: d.removesuffix(alias))
+            self.assertIs(runtime.qualify(name, original, candidate), candidate)
+            changed = change_record(candidate, 0xa1, lambda d: d.replace(b"0123", b"0124"), segment=1)
+            with self.assertRaisesRegex(ValueError, "sections"):
+                runtime.qualify(name, original, changed)
+
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
         self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
@@ -295,7 +333,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 194)
+        self.assertEqual(sum(counts.values()), 206)
+        self.assertEqual((counts["itoa"], counts["ltoa"]), (6, 6))
         self.assertEqual(counts["open"], 58)
         self.assertEqual((counts["qwrit"], counts["read"], counts["write"]), (14, 12, 34))
         self.assertEqual((counts["isatt"], counts["lseek"]), (10, 17))

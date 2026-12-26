@@ -134,6 +134,28 @@ The compiler expands intrinsic calls. The small instruction sequences
 needed for hardware access, stack allocation and register preservation
 are counted separately.
 
+## Decimal input, radix output and substring search
+
+[atoi](atoi.c) and [atol](atol.c) share a [decimal loop](rtparse.h) compiled
+with `/ol`. Both use the same two references to `__IsTable`. The unsigned
+accumulator also handles the magnitude of the most negative input.
+An empty register binding keeps the product in EBX.
+
+[itoa](itoa.c) and [ltoa](ltoa.c) each put a 37-byte alphabet before the
+unsigned entry. Each supplies 95 compiler bytes and six inline bytes.
+The two forms of `DIV` store different results through EBX. C division
+and remainder generated two divides under this compiler. The later Open
+Watcom [int](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/convert/c/itoa.c)
+and [long](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/convert/c/ltoa.c)
+sources also use these two register conventions.
+
+The [substring search](strstr.c) returns the input for an empty pattern
+and uses `strchr` for a single character. Longer searches use Watcom's
+inline string intrinsics, so the compiler emits all 190 bytes.
+The comparison with [Fate's runtime](https://github.com/fgsfds/Fate-RE/tree/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime)
+covered `atoi.c`, `digit_tables.c`, `format_radix.c` and `strstr.c`.
+Deer's loops and bindings were matched against its own CLIB3R members.
+
 ## DOS services
 
 The [interrupt dispatchers](intxa386.asm) and [descriptor I/O](io386.asm)

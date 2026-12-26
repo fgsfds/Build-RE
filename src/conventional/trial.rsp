@@ -1,6 +1,8 @@
 system dos4g
 option verbose,statics,map=trial.map
 name deerle.exe
+alias _itoa_=itoa_
+alias _ltoa_=ltoa_
 alias _tolower_=tolower_
 alias _toupper_=toupper_
 alias free_=_nfree_
@@ -42,6 +44,8 @@ file audio\mv_mix.obj
 file audio\mv_mix16.obj
 file crt\_clse.obj
 file crt\allocfp.obj
+file crt\atoi.obj
+file crt\atol.obj
 file crt\bits.obj
 file crt\chdir.obj
 file crt\chktty.obj
@@ -88,6 +92,8 @@ file crt\iobaddr.obj
 file crt\ioexit.obj
 file crt\iomode.obj
 file crt\isatt.obj
+file crt\itoa.obj
+file crt\ltoa.obj
 file crt\kbhit.obj
 file crt\lseek.obj
 file crt\memcpy.obj
@@ -119,6 +125,7 @@ file crt\strlen.obj
 file crt\strncmp.obj
 file crt\strncpy.obj
 file crt\strnicmp.obj
+file crt\strstr.obj
 file crt\strtok.obj
 file crt\tell.obj
 file crt\time.obj
