@@ -98,6 +98,9 @@ UNITS = {
     "RNDSCORE": "random_score_fraction",
     "MOVESPR": "move_sprite_engine",
     "MOVEVEL": "move_sprite_velocity",
+    "GLOBALZ": "get_global_z",
+    "FALL": "make_it_fall",
+    "DUMMY": "move_dummy_players",
     "PLYRDIST": "find_other_player_distance",
     "PLYRSECT": "check_player_sector",
     "SETINTER": "set_interpolation",
@@ -159,7 +162,7 @@ PROVIDERS = {
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
-        "changespritesect_", "changespritestat_", "clipmove_", "setsprite_",
+        "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "getzrange_", "setsprite_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
@@ -186,6 +189,9 @@ PROVIDERS = {
     r"game\setinter.obj": ("set_interpolation_",),
     r"game\delinter.obj": ("stop_interpolation_",),
     r"game\movespr.obj": ("move_sprite_engine_",),
+    r"game\movevel.obj": ("move_sprite_velocity_",),
+    r"game\ceilspac.obj": ("ceiling_space_",),
+    r"game\florspac.obj": ("floor_space_",),
     r"game\badguy.obj": ("badguy_",),
     r"game\scpspr.obj": ("initialize_scope_sprites_",),
     CONTROL: ("CONTROL_DefineFlag_",),
@@ -243,18 +249,38 @@ def bind_imports(tables):
             raise ValueError(f"Wrong game alias: {alias}")
 
 
+def entry_labels(tag):
+    if tag == "TEXTPAIR":
+        return [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
+    return [(PREFIX_DATA.get(tag, 0), UNITS[tag] + "_")]
+
+
 def check_entry(tag, labels, fields):
     """Qualify the two nontrivial public layouts and the raw switch operands."""
     prefix = PREFIX_DATA.get(tag, 0)
-    wanted = [(prefix, UNITS[tag] + "_")]
-    if tag == "TEXTPAIR":
-        wanted = [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")]
-    if labels != wanted:
+    if labels != entry_labels(tag):
         raise ValueError(f"Unexpected game entries: {tag}")
     if prefix:
         slots = [(site, relative, name) for site, relative, name, _ in fields if site < prefix]
         if slots != [(site, False, "@segment:_TEXT") for site in range(0, prefix, 4)]:
             raise ValueError(f"Unexpected game dispatch table: {tag}")
+
+
+def check_code_imports(locations):
+    """Cross-check the exact linker's call targets against WLINK's named providers."""
+    targets = {symbol: (1, start + offset - OBJECTS[0].base)
+               for tag, (start, _) in locations.items()
+               for offset, symbol in entry_labels(tag)}
+    engine = next(item for item in link.MODULES if item.name == "ENGINE")
+    _, _, names, _ = link.read_module(control.INPUTS / "rides-again/enginera", engine)
+    for offset, symbol in names:
+        if offset < engine.size:
+            targets[symbol] = (1, engine.base + offset - OBJECTS[0].base)
+    for stem in UNITS.values():
+        for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
+            provider = ALIASES.get(symbol, symbol)
+            if provider in targets and tuple(target) != targets[provider]:
+                raise ValueError(f"Wrong CODE target for {stem} {symbol}")
 
 
 def check_bss_imports(stem, symbols):
@@ -268,6 +294,7 @@ def check_bss_imports(stem, symbols):
 def original_modules(objects):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
+    check_code_imports(locations)
     used = set()
     for tag, stem in UNITS.items():
         start, size = locations[tag]

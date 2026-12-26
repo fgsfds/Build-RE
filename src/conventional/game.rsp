@@ -121,6 +121,9 @@ file game\togpause.obj
 file game\rndscore.obj
 file game\movespr.obj
 file game\movevel.obj
+file game\globalz.obj
+file game\fall.obj
+file game\dummy.obj
 file game\plyrdist.obj
 file game\plyrsect.obj
 file game\setinter.obj

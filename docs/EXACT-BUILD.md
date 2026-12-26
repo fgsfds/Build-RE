@@ -118,7 +118,7 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 363,622 bytes in 17 public variables.
+[game_bss.c](../src/game_bss.c) reserves 363,626 bytes in 18 public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
@@ -127,7 +127,7 @@ bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
 [interpolation arrays](../src/interpol.h) each hold 2,048 entries.
 The remaining reservations hold actor types, frag counts, the network
 checksum table, player count, connection list, actor script pointer,
-viewed player and three level settings.
+viewed player, gravity and three level settings.
 
 Check every symbol boundary against its declared size. Each original
 range must fit entirely past the file-backed pages in LE object three.

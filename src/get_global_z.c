@@ -12,54 +12,45 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef1.c
  */
-struct sprite {
-    int x,y,z;short cstat,picnum;signed char shade;unsigned char pal,clipdist,filler;
-    unsigned char xrepeat,yrepeat;signed char xoffset,yoffset;
-    short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;
-};
-struct hit_state {
-    char cgg;short picnum,ang,extra,owner,movflag,tempang,actorstayput,dispicnum,timetosleep;
-    int floorz,ceilingz,lastvx,lastvy,bposx,bposy,bposz,temp_data[6];
-};
-struct sector { short wallptr,wallnum;int ceilingz,floorz;char gap[22];short lotag;char tail[4]; };
-extern struct sprite sprites[4096];
-extern struct hit_state hit_states[4096];
-extern struct sector sectors[1024];
-void get_z_range(int,int,int,short,int *,int *,int *,int *,int,unsigned);
-#pragma aux get_z_range modify exact [eax ebx ecx edx]
-short badguy(struct sprite *);
+
+#include "MOTION.H"
+
+short badguy(struct sprite_record *);
 #pragma aux badguy modify exact [eax]
-int ssp(short,unsigned);
-#pragma aux ssp modify exact [eax]
-void get_global_z(short i) {
-    int hz,lz,zr;
-    struct sprite *s=&sprites[i];
-    if(s->statnum==10 || s->statnum==6 || s->statnum==2 || s->statnum==1 || s->statnum==4) {
-        if(s->statnum==4) zr=4;
-        else zr=127;
-        get_z_range(s->x,s->y,s->z-256,s->sectnum,&hit_states[i].ceilingz,&hz,&hit_states[i].floorz,&lz,zr,0x10001);
-        if((lz&49152)==49152 && (sprites[lz&4095].cstat&48)==0) {
-            lz&=4095;
-            if(badguy(&sprites[lz]) && sprites[lz].pal!=1) {
-                if(s->statnum!=4) {
-                    hit_states[i].dispicnum=-4;
-                    s->xvel=-256;
-                    ssp(i,0x10001);
+short move_sprite_velocity(short, unsigned long);
+#pragma aux move_sprite_velocity modify exact [eax]
+
+void get_global_z(short i)
+{
+    long hz, lz, zr;
+    struct sprite_record *s = &sprites[i];
+    if (s->statnum == 10 || s->statnum == 6 || s->statnum == 2 || s->statnum == 1 ||
+        s->statnum == 4) {
+        if (s->statnum == 4)
+            zr = 4;
+        else
+            zr = 127;
+        getzrange(s->x, s->y, s->z - 256, s->sectnum, &hittype[i].ceilingz, &hz,
+                  &hittype[i].floorz, &lz, zr, 0x10001);
+        if ((lz & 0xc000) == 0xc000 && (sprites[lz & 4095].cstat & 48) == 0) {
+            lz &= 4095;
+            if (badguy(&sprites[lz]) && sprites[lz].pal != 1) {
+                if (s->statnum != 4) {
+                    hittype[i].dispicnum = -4;
+                    s->xvel = -256;
+                    move_sprite_velocity(i, 0x10001);
                 }
-            }
-            else if(sprites[lz].picnum==3845 && badguy(s)) {
-                hit_states[i].dispicnum=-4;
-                s->xvel=-256;
-                ssp(i,0x10001);
-            }
-            else if(s->statnum==4 && sprites[lz].picnum==3845) if(s->owner==lz) {
-                hit_states[i].ceilingz=sectors[s->sectnum].ceilingz;
-                hit_states[i].floorz=sectors[s->sectnum].floorz;
+            } else if (sprites[lz].picnum == 3845 && badguy(s)) {
+                hittype[i].dispicnum = -4;
+                s->xvel = -256;
+                move_sprite_velocity(i, 0x10001);
+            } else if (s->statnum == 4 && sprites[lz].picnum == 3845 && s->owner == lz) {
+                hittype[i].ceilingz = sectors[s->sectnum].ceilingz;
+                hittype[i].floorz = sectors[s->sectnum].floorz;
             }
         }
-    }
-    else {
-        hit_states[i].ceilingz=sectors[s->sectnum].ceilingz;
-        hit_states[i].floorz=sectors[s->sectnum].floorz;
+    } else {
+        hittype[i].ceilingz = sectors[s->sectnum].ceilingz;
+        hittype[i].floorz = sectors[s->sectnum].floorz;
     }
 }

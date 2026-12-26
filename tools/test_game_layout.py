@@ -54,18 +54,17 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 363622
+        size = 363626
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
-            (5, 0, "_actor_type"), (5, 9216, "_crctable"), (5, 10240, "_frags"),
-            (5, 10752, "_players"), (5, 35888, "_water_sprites"),
-            (5, 48176, "_level_number"), (5, 48180, "_g_t"),
-            (5, 48184, "_player_skill"), (5, 48188, "_multimode"), (5, 48192, "_view_player"),
-            (5, 48194, "_numplayers"), (5, 48196, "_hittype"),
-            (5, 339012, "_connecthead"), (5, 339014, "_connectpoint2"),
-            (5, 339046, "_interpolation_targets"), (5, 347238, "_interpolation_previous"),
-            (5, 355430, "_interpolation_saved"),
+            (5, 0, "_actor_type"), (5, 9216, "_interpolation_saved"),
+            (5, 17408, "_crctable"), (5, 18432, "_interpolation_previous"),
+            (5, 26624, "_interpolation_targets"), (5, 34816, "_frags"),
+            (5, 35328, "_hittype"), (5, 326144, "_connectpoint2"), (5, 326176, "_players"),
+            (5, 351312, "_water_sprites"), (5, 363600, "_g_t"), (5, 363604, "_player_skill"),
+            (5, 363608, "_level_number"), (5, 363612, "_gravity"), (5, 363616, "_multimode"),
+            (5, 363620, "_view_player"), (5, 363622, "_connecthead"), (5, 363624, "_numplayers"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -79,7 +78,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 355429, "_interpolation_saved")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 363623, "_numplayers")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -158,10 +157,28 @@ class GameLinkTests(TestCase):
         self.assertEqual(game.PROVIDERS[r"game\tgtspeed.obj"], ("random_target_speed_",))
         self.assertEqual(game.placements()["TGTSPEED"], (0x57FB0, 36))
 
+    def test_calls_agree_with_named_game_and_engine_entries(self):
+        placements = game.placements()
+        game.check_code_imports(placements)
+        for consumer, symbol, wrong in (
+                ("make_it_fall", "floor_space_", "ceiling_space_"),
+                ("make_it_fall", "ceiling_space_", "floor_space_"),
+                ("move_dummy_players", "deletesprite_", "setsprite_")):
+            imports = control.C_SYMBOL_BINDINGS[consumer]
+            with patch.dict(imports, {symbol: imports[wrong]}), self.assertRaisesRegex(
+                    ValueError, "Wrong CODE target"):
+                game.check_code_imports(placements)
+
     def test_movement_and_interpolation_imports(self):
-        for name in ("clipmove_", "changespritesect_", "setsprite_"):
+        for name in ("clipmove_", "changespritesect_", "setsprite_", "deletesprite_", "getzrange_"):
             self.assertIn(name, game.PROVIDERS["engine.obj"])
+        self.assertEqual(control.GAME_BSS["_gravity"], (0xBF330, 4))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["get_global_z"]["getzrange_"],
+                         control.C_SYMBOL_BINDINGS["make_it_fall"]["getzrange_"])
         for tag, consumer in (("MOVESPR", "move_sprite_velocity"),
+                              ("MOVEVEL", "get_global_z"),
+                              ("CEILSPAC", "make_it_fall"),
+                              ("FLORSPAC", "make_it_fall"),
                               ("DELINTER", "clear_sector_interpolation"),
                               ("SETINTER", "set_sector_interpolation")):
             provider = game.UNITS[tag]

@@ -21,11 +21,15 @@
 struct hit_state {
     char cgg;
     short picnum, ang, extra, owner, movflag, tempang, actorstayput, dispicnum, timetosleep;
-    int floorz, ceilingz, lastvx, lastvy, bposx, bposy, bposz, temp_data[6];
+    long floorz, ceilingz;
+    int lastvx, lastvy, bposx, bposy, bposz, temp_data[6];
 };
 typedef char hit_state_stride_check[sizeof(struct hit_state) == 71 ? 1 : -1];
 extern struct hit_state hittype[4096];
 extern short connecthead, connectpoint2[16];
+
+void getzrange(long, long, long, short, long *, long *, long *, long *, long, unsigned long);
+#pragma aux getzrange modify exact [eax ebx ecx edx]
 
 int move_sprite_engine(short, long, long, long, unsigned long);
 #pragma aux move_sprite_engine modify exact [eax ebx ecx edx]

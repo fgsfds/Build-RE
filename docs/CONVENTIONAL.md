@@ -96,7 +96,15 @@ when the import uses the alternate name `_screenpeek`.
 
 The [sprite mover](../src/move_sprite_engine.c) calls Build's `clipmove_`,
 `changespritesect_` and `setsprite_`. The velocity helper calls the mover
-directly. Both network player searches read `connecthead` and `connectpoint2`
+directly. Both [actor height queries](../src/get_global_z.c) and
+[falling objects](../src/make_it_fall.c) use the engine's `getzrange_`
+and the same 71-byte actor state. Gravity comes from `GAMEVARS.OBJ`.
+The falling code calls the floor test first at `0x23f74`, then the ceiling
+test at `0x23f28`. After WLINK finishes, verify the exact linker's game
+and engine targets against the named entries to catch swapped calls.
+[Underwater player sprites](../src/move_dummy_players.c) use the player
+layout shared with the mover and call Build's `deletesprite_` and
+`setsprite_`. Both network player searches read `connecthead` and `connectpoint2`
 from `GAMEVARS.OBJ`. The two sector loops call the game providers that
 add and remove interpolations. Keep the two initialized counters in
 `GAMEDEF.OBJ` and the three arrays in `GAMEVARS.OBJ`. Only the

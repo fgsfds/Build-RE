@@ -343,6 +343,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   internal alignment. In bait selection, keep the scent and fallback distances
   local to their own branches. Compute the selected angle as a short.
   All six Build klabs expansions are measured separately from compiled C.
+  In the bait update, use separate links for the two status lists. Keep
+  the grounded sprite pointer local to the first pass. Test the bobbing
+  phase against 32 before advancing it. Save the floor result before
+  changing sprite status and retain the original landing threshold.
+  For throws, check the player pointer before assigning the local, keep
+  each velocity in its own block and expand the factor of five as a
+  fourfold term plus the original value. An empty EDX constraint keeps
+  the single original spill on the Y velocity.
   Deer mirrors floor tile 7059.
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
