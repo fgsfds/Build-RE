@@ -35,7 +35,11 @@ class RuntimeTests(unittest.TestCase):
 
     def test_complete_inventory_and_repeated_placement(self):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
-        self.assertEqual(sources, set(runtime.SOURCES))
+        self.assertEqual(sources, set(runtime.C_SOURCES))
+        assembly = {p.stem for p in runtime.SOURCE.glob("*.asm")}
+        self.assertEqual(assembly, set(runtime.ASSEMBLY_MEMBERS))
+        self.assertFalse(sources & assembly)
+        self.assertEqual(sources | assembly, set(runtime.SOURCES))
         repeated = [r for r in self.rows if r["member"] == "fmemcpy"]
         self.assertEqual([r["address"] for r in repeated], ["0x61987", "0x62a66"])
         for invalid in (self.rows + [repeated[0]], [r for r in self.rows if r != repeated[0]],
@@ -58,6 +62,29 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(data["strtok"], ("0xb230", 4))
         self.assertEqual(data["bits"], ("0x9254", 8))
         self.assertEqual(data["nmalloc"], ("0xd298", 12))
+
+    def test_interrupt_frames_share_the_vector_table(self):
+        blob = self.objects["intxa386"]
+        code, fields, publics, _ = link_libraries.read_section(blob, 1)
+        self.assertEqual(publics, [(0, "__int386x_"), (93, "_DoINTR_")])
+        self.assertEqual(fields, [(62, False, "@segment:_TEXT", 222), (181, False, "@segment:_TEXT", 222)])
+        self.assertEqual(len(code), 222 + 256 * 3)
+        for vector in range(256):
+            offset = 222 + 3 * vector
+            slot = (0xcc, 0x90) if vector == 3 else (0xcd, vector)
+            self.assertEqual(code[offset:offset + 3], bytes((*slot, 0xc3)))
+        shifted = change_record(blob, 0x9d, lambda b: b[:5] + bytes([b[5] - 1]) + b[6:])
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            runtime.qualify("intxa386", blob, shifted)
+
+    def test_dos_error_entries_keep_the_translation_table_local(self):
+        original = self.objects["dosret"]
+        _, fields, publics, _ = link_libraries.read_section(original, 1)
+        self.assertEqual(publics, [(0, "_dosret0_"), (7, "_dosretax_"), (11, "__set_errno_dos_")])
+        self.assertIn((92, False, "_xlat", -3), fields)
+        changed = change_record(original, 0xa1, lambda b: b[:-1] + bytes([b[-1] ^ 1]), segment=4)
+        with self.assertRaisesRegex(ValueError, "sections"):
+            runtime.qualify("dosret", original, changed)
 
     def test_public_alias_is_checked_at_the_canonical_entry(self):
         original = self.objects["toupper"]
@@ -259,7 +286,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_source_and_code_inline_agreement(self):
         counts = Counter()
-        for n in runtime.MEMBERS:
+        for n in runtime.C_MEMBERS:
             source = (runtime.SOURCE / f"{n}.c").read_text(encoding="ascii")
             code, *_ = link_libraries.read_section(self.objects[n], 1)
             counts[n] = runtime.inline_bytes(n, source, code)

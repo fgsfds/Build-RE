@@ -73,7 +73,7 @@ def generate_sections(image, upstream, watcom_lib386, nasm, work, *, collect=Non
         "mact": upstream / "mact/MACT386.LIB",
     }
     if nasm and runtime_objects is None:
-        runtime_objects = runtime_layout.compile_sources(c_compiler, c_runner, dosbox)
+        runtime_objects = runtime_layout.compile_sources(c_compiler, c_runner, dosbox, nasm)
     link_libraries.verify(image, libraries, manifest, work / "libraries", known, collect=collect,
                           audio_objects=audio_objects, runtime_objects=runtime_objects,
                           mact_objects=mact_objects)

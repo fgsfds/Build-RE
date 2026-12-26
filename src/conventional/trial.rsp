@@ -48,6 +48,7 @@ file crt\chktty.obj
 file crt\clock.obj
 file crt\cmain386.obj
 file crt\div.obj
+file crt\dosret.obj
 file crt\fclose.obj
 file crt\fgetc.obj
 file crt\fgets.obj
@@ -75,6 +76,12 @@ file crt\inp.obj
 file crt\inpw.obj
 file crt\int386.obj
 file crt\intx386.obj
+file crt\chint386.obj
+file crt\drive386.obj
+file crt\error386.obj
+file crt\file386.obj
+file crt\intxa386.obj
+file crt\io386.obj
 file crt\ioalloc.obj
 file crt\iob.obj
 file crt\iobaddr.obj

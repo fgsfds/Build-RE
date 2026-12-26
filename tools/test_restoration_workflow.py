@@ -432,8 +432,17 @@ class RestorationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "native build"):
                 coverage.progress_table(data, (made, 2, linked, 3, 10, 40))
 
+    def test_runtime_assembly_displaces_only_precompiled_code(self):
+        data = self.example_profile()
+        data["runtime_sections"]["dos"] = {"member": "intxa386", "assembly": 10, "inline": 0}
+        data["assembly_source_bytes_upper_bound"] += 10
+        data["standalone_code_bearing_bytes"] += 10
+        data["pinned_object_code_bytes_unattributed"] -= 10
+        self.assertEqual(coverage.assembly_plan(data), (77, 33))
+        self.assertEqual(coverage.counts(data)[0], 300)
+
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (253120, 236, 260115, 237, 12220, 24141))
+        self.assertEqual(coverage.conventional_counts(), (253244, 237, 261408, 244, 12224, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

@@ -8,7 +8,7 @@ one-byte structure packing matter here. The command line after the common
 
 ## Origin
 
-The starting point was the matching C reconstruction in
+The C starting point was the matching reconstruction in
 [Fate-RE at 969ecd65](https://github.com/fgsfds/Fate-RE/tree/969ecd653a9a24c445f7f29fddac38516a4bc82f/src/runtime)
 by the same project owner. The files here were adapted for Deer's actual
 members, symbols and register conventions. The runtime archive supplies
@@ -133,6 +133,28 @@ Watcom compiler output. Empty register bindings specify the Watcom ABI.
 The compiler expands intrinsic calls. The small instruction sequences
 needed for hardware access, stack allocation and register preservation
 are counted separately.
+
+## DOS services
+
+The [interrupt dispatchers](intxa386.asm) and [descriptor I/O](io386.asm)
+adapt the [Fate-RE frame](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dosframe.inc)
+and [transfer](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dosio.inc)
+sources for NASM. Both dispatcher entries address the same 256 interrupt
+slots at offset 222. Each slot is three bytes. A NOP after INT3 keeps
+the next slot aligned with the vector index.
+
+The [chain](chint386.asm), [drive](drive386.asm), [file](file386.asm) and
+[status](error386.asm) helpers were reconstructed from the corresponding
+Deer CLIB3R members. File services pass carry directly to the status
+helper. Declare external callees before the code segment so the OMF frame
+follows the target of the call. Together the six NASM sources account for
+1,169 bytes of retained assembly.
+
+[dosret.c](dosret.c) adapts Fate's [DOS error translation](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dos_errno.c)
+and [error values](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dos_errno_values.c).
+The two DOS result wrappers share a return. The translator records the DOS
+status and maps it to errno unless a high byte specifies errno directly.
+The signed 20-byte mapping is local DATA, separate from the 124 CODE bytes.
 
 ## Runtime conventions
 

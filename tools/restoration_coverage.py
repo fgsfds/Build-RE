@@ -90,6 +90,7 @@ def assembly_plan(data):
     helpers = sum(row["inline"] for group in (build, audio, mact) for row in group.values())
     measured = helpers
     for row in data["runtime_sections"].values():
+        native += row.get("assembly", 0)
         measured += row["inline"]
         if row["member"] in RUNTIME_INLINE_TO_KEEP:
             helpers += row["inline"]

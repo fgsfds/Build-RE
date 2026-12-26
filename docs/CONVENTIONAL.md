@@ -2,10 +2,9 @@
 
 The extended profile compiles [Deer game units](#game-code), both full
 Build C modules, 24 Apogee modules, all twelve [MACT modules](../src/mact/README.md)
-and the
-[restored Watcom runtime](../src/runtime/README.md).
-WLINK places these objects and the NASM rasterizer in an isolated
-DOS/4G executable. The full Deer build then
+and the [restored Watcom runtime](../src/runtime/README.md).
+NASM assembles the Build rasterizer and the DOS interrupt and file services.
+WLINK places all these objects in an isolated DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
 
@@ -45,7 +44,10 @@ Keep the compiler installations outside version control.
 
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
-runtime in a separate directory. The MACT recipe selects either 10.0 GA or
+runtime C sources in a separate directory. The host adds the DOS assembly
+members to that directory before WMAKE starts. The [response file](../src/conventional/trial.rsp)
+names each object explicitly. These hand-written members contribute only to
+the WLINK total. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b and Build uses 11.0. The complete checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 

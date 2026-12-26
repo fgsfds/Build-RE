@@ -56,7 +56,7 @@ def sources(*, mact=True):
     src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
     for name in runtime_layout.SOURCES:
-        path = runtime_layout.SOURCE / (name + ".c")
+        path = runtime_layout.source_path(name)
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
@@ -109,6 +109,9 @@ def prepare(work, src, kit):
         (work / Path(lib).name).write_bytes((INPUTS / "rides-again" / lib).read_bytes())
     subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
                     "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)
+    for member in runtime_layout.ASSEMBLY_MEMBERS:
+        obj = work / object_path(member.upper())
+        runtime_layout.assemble(INPUTS / "nasm/nasm.exe", obj.with_suffix(".ASM"), obj)
 
 
 def audio_jobs(directory="AUDIO"):
@@ -127,7 +130,7 @@ def object_path(name):
 
 
 def produce(work, dosbox, src, kit, *, audit=False):
-    """Assemble the rasterizer on the host. Compile and link in a clean DOS stage."""
+    """Assemble raster and DOS runtime sources on the host. Compile and link in a clean DOS stage."""
     prepare(work, src, kit)
     jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
                                         "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
@@ -392,7 +395,7 @@ def scope(sites, *, mact=True):
         # Check all sites, including jump tables, but count only code in the bars.
         prefix = game_layout.PREFIX_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - prefix, "sites": counts[name],
-               "wmake": name != "RASTER"}
+               "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
         if prefix:
             row["data_bytes"] = prefix
         modules[name] = row

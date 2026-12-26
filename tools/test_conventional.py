@@ -127,6 +127,17 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         with self.assertRaisesRegex(ValueError, "diagnostic"):
             conventional.parse_map("Warning! W1027: redefinition of _nmsize_ ignored")
 
+    def test_host_assembled_dos_services_are_linked_without_wmake_credit(self):
+        sources = conventional.sources()
+        native = conventional.expected_scope()["modules"]
+        for member in runtime_layout.ASSEMBLY_MEMBERS:
+            name = member.upper()
+            self.assertIn("CRT/" + name + ".ASM", sources)
+            self.assertNotIn("CRT/" + name + ".C", sources)
+            self.assertFalse(native[name]["wmake"])
+        self.assertTrue(native["DOSRET"]["wmake"])
+        self.assertEqual(native["INTXA386"]["sites"], 2)
+
     def test_runtime_change_invalidates_link_only(self):
         src = conventional.sources()
         trial = json.loads(conventional.TRIAL.read_bytes())

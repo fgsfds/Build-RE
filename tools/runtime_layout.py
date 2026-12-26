@@ -1,6 +1,9 @@
 """Build and qualify the Watcom 10.5 small-model runtime members."""
 from collections import Counter
+from pathlib import Path
 import re
+import subprocess
+import tempfile
 
 import omf_contributions
 from rdh import ROOT
@@ -8,15 +11,18 @@ import verify_control as control
 
 
 SOURCE = ROOT / "src/runtime"
-MEMBERS = tuple("""
-_clse allocfp bits chdir chktty clock cmain386 div fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
+C_MEMBERS = tuple("""
+_clse allocfp bits chdir chktty clock cmain386 div dosret fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
 fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
 int386 intx386 ioalloc iobaddr ioexit iomode isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
 open outp outpw printf puts
 qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
+ASSEMBLY_MEMBERS = ("chint386", "drive386", "error386", "file386", "intxa386", "io386")
+MEMBERS = C_MEMBERS + ASSEMBLY_MEMBERS
 DATA_MEMBERS = ("iob",)
+C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
 HEADERS = {
     "rtstream.h": SOURCE / "rtstream.h",
@@ -44,15 +50,31 @@ ALIASES = {
 }
 
 
-def compile_sources(compiler, runner, dosbox):
-    sources = [SOURCE / f"{name}.c" for name in SOURCES]
-    flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in SOURCES}
+def source_path(name):
+    suffix = ".asm" if name in ASSEMBLY_MEMBERS else ".c"
+    return SOURCE / (name + suffix)
+
+
+def assemble(nasm, source, output):
+    subprocess.run([str(nasm), "-f", "obj", "-Ox", "-Werror", "-o", str(output), str(source)],
+                   check=True, timeout=30)
+
+
+def compile_sources(compiler, runner, dosbox, nasm):
+    sources = [source_path(name) for name in C_SOURCES]
+    flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
     includes = {}
     for path in sources:
         names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
         includes[path.stem] = tuple((HEADERS[n].relative_to(SOURCE.parent).as_posix(), n)
                                     for n in names)
-    return control.compile_c_objects(sources, compiler, runner, dosbox, flags=flags, includes=includes)
+    objects = control.compile_c_objects(sources, compiler, runner, dosbox, flags=flags, includes=includes)
+    with tempfile.TemporaryDirectory(prefix="deer-runtime-") as tmp:
+        for name in ASSEMBLY_MEMBERS:
+            output = Path(tmp) / (name + ".obj")
+            assemble(nasm, source_path(name), output)
+            objects[name] = output.read_bytes()
+    return objects
 
 
 def qualify(name, original, candidate):
@@ -155,8 +177,11 @@ def measure(image, rows):
         name = row["member"]
         start = image.file_offset(int(row["address"], 16))
         size = row["size"]
-        source = (SOURCE / f"{name}.c").read_text(encoding="ascii")
-        inline = inline_bytes(name, source, image.blob[start:start + size])
-        report[row["address"]] = {"member": name, "bytes": size, "compiler": size - inline,
-                                  "inline": inline}
+        assembly = size if name in ASSEMBLY_MEMBERS else 0
+        inline = 0
+        if not assembly:
+            source = source_path(name).read_text(encoding="ascii")
+            inline = inline_bytes(name, source, image.blob[start:start + size])
+        report[row["address"]] = {"member": name, "bytes": size, "compiler": size - assembly - inline,
+                                  "inline": inline, "assembly": assembly}
     return report

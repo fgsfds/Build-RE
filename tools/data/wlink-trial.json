@@ -939,6 +939,12 @@
       "sites": 0,
       "wmake": true
     },
+    "CHINT386": {
+      "start": "0x61292",
+      "bytes": 25,
+      "sites": 0,
+      "wmake": false
+    },
     "STRTOK": {
       "start": "0x612ab",
       "bytes": 149,
@@ -1022,6 +1028,12 @@
       "bytes": 52,
       "sites": 1,
       "wmake": true
+    },
+    "DRIVE386": {
+      "start": "0x61f9c",
+      "bytes": 40,
+      "sites": 0,
+      "wmake": false
     },
     "KBHIT": {
       "start": "0x61fc4",
@@ -1125,6 +1137,12 @@
       "sites": 0,
       "wmake": true
     },
+    "DOSRET": {
+      "start": "0x64242",
+      "bytes": 124,
+      "sites": 2,
+      "wmake": true
+    },
     "FPUTS": {
       "start": "0x642be",
       "bytes": 123,
@@ -1154,6 +1172,12 @@
       "bytes": 116,
       "sites": 0,
       "wmake": true
+    },
+    "INTXA386": {
+      "start": "0x72d3a",
+      "bytes": 990,
+      "sites": 2,
+      "wmake": false
     },
     "BITS": {
       "start": "0x73118",
@@ -1347,6 +1371,24 @@
       "sites": 0,
       "wmake": true
     },
+    "IO386": {
+      "start": "0x8ac1c",
+      "bytes": 49,
+      "sites": 0,
+      "wmake": false
+    },
+    "FILE386": {
+      "start": "0x8ac4e",
+      "bytes": 46,
+      "sites": 0,
+      "wmake": false
+    },
+    "ERROR386": {
+      "start": "0x8b336",
+      "bytes": 19,
+      "sites": 0,
+      "wmake": false
+    },
     "IOBADDR": {
       "start": "0x8c18f",
       "bytes": 31,
@@ -1427,6 +1469,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "6499bd09716092e8f7b2dbe8ace6dbffdf3a87c01719403e1d29c38e0b515125",
-  "trial_sha256": "de0a19707c2352f5542d85f7c87a439f7ebcac8a48d4e124ec2509a5b0bdd502"
+  "sources_sha256": "3387490006c86a68c6658559098a3098ceecf168f2b3bfe27053eb31c9a3c2a9",
+  "trial_sha256": "0bb2f64661781dcb0d4b2227f1f2ea22463ca7c59fd9b9bdc367a140032826b6"
 }

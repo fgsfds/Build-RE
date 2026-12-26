@@ -1352,6 +1352,7 @@ def report(executable):
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
     runtime = runtime_layout.measure(image, manifest["watcom"]["sections"])
+    assembly += sum(row["assembly"] for row in runtime.values())
     compiler += sum(row["compiler"] for row in runtime.values())
     verified_inline += sum(row["inline"] for row in runtime.values())
     external -= sum(row["bytes"] for row in runtime.values())

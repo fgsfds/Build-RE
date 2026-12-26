@@ -173,10 +173,11 @@ percentage uses a smaller denominator and excludes the remaining objects.
 
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
-the WLINK result, including the rasterizer assembled separately with NASM.
+the WLINK result, including the rasterizer and DOS runtime services assembled with NASM.
 The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
 
-- **ASM to keep** covers the selected A.ASM rasterizer bytes, the Apogee
+- **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
+  assembly, the Apogee
   mixer and reverb assembly, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, and runtime DOS, stack and port
@@ -214,9 +215,10 @@ the repository.
 
 ## Watcom runtime
 
-All exact builds compile the [recovered C runtime](../src/runtime/README.md)
-with the bundled compiler. They verify each rebuilt member against its
-pinned CLIB3R object before linking the compiler's sections. Remaining
+All exact builds use the [recovered runtime](../src/runtime/README.md).
+The bundled compiler builds the C members and NASM assembles the DOS services.
+Both paths verify each rebuilt member against its pinned CLIB3R object before
+linking the new sections. Remaining
 CLIB3R members still come from the archive. The source assembly figure
 combines standalone assembly and checked inline instructions. The broader
 upper bound also includes guarded replacements and unclassified libraries.
