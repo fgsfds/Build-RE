@@ -61,7 +61,10 @@ For the case-insensitive comparisons, `_stricmp_` and `strcmpi_` refer
 to the same `stricmp_` entry. The bounded comparison has its own
 `_strnicmp_` alias. The two `mem_putc_` callbacks used for formatted
 output are local symbols, so WLINK must resolve each one within its
-own object.
+own object. The `_lseek_` alternate name resolves to `lseek_` at the
+start of the same DOS seek member. The two calls from `fseek_` to
+`__update_buffer_` stay local to their object. The stream refill entries
+`__filbuf_` and `__fill_buffer_` are public in the `fgetc` member.
 
 ## Game code
 

@@ -4,6 +4,7 @@
 #include "mcblock.h"
 
 extern uint8 mc_trace_flags;
+extern uint32 mc_allocation_sequence;
 extern char *mc_msg_nomemory;
 
 void __pascal mc_enter(uint8);

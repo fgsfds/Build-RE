@@ -485,7 +485,7 @@ def attribution_source(name):
 
     def read(path):
         text = (ROOT / "src" / path).read_text(encoding="utf-8")
-        return re.sub(r'^[ \\t]*#[ \\t]*include[ \\t]+"([^"\\n]+)"', expand, text, flags=re.M)
+        return re.sub(r'^[ \t]*#[ \t]*include[ \t]+"([^"\n]+)"', expand, text, flags=re.M)
 
     result = read(name + ".c")
     if remaining:

@@ -81,8 +81,18 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "labels"):
                     runtime.qualify(name, moved, candidate)
 
-    def test_formatting_callbacks_remain_private_and_at_their_original_offsets(self):
-        for name in ("sprintf", "vsprintf", "sscanf"):
+    def test_stream_entries_and_private_buffer_adjustment(self):
+        _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
+        self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
+        _, fields, publics, _ = link_libraries.read_section(self.objects["fseek"], 1)
+        self.assertEqual(publics, [(66, "fseek_")])
+        self.assertEqual([at for at, relative, target, extra in fields
+                          if relative and target == "__update_buffer_" and not extra], [198, 249])
+        _, _, publics, _ = link_libraries.read_section(self.objects["lseek"], 1)
+        self.assertEqual(publics, [(0, "lseek_"), (0, "_lseek_")])
+
+    def test_local_helpers_remain_private_and_at_their_original_offsets(self):
+        for name in ("sprintf", "vsprintf", "sscanf", "fseek"):
             original = self.objects[name]
             moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "local labels"):
@@ -111,7 +121,8 @@ class RuntimeTests(unittest.TestCase):
                 code[runtime.INLINE[n][0][1]] ^= 1
                 with self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, code)
-        self.assertEqual(sum(counts.values()), 49)
+        self.assertEqual(sum(counts.values()), 76)
+        self.assertEqual((counts["isatt"], counts["lseek"]), (10, 17))
         self.assertEqual({n: counts[n] for n in ("kbhit", "_clse", "chdir", "qread", "unlnk")},
                          {"kbhit": 2, "_clse": 6, "chdir": 6, "qread": 6, "unlnk": 6})
         for name, path in runtime.HEADERS.items():

@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"
      role="img" aria-labelledby="title desc">
   <title id="title">Deer-RE source restoration, WMAKE and WLINK coverage</title>
-  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 384,089 bytes • Guarded replacements 16,414 bytes • Verified inline ASM 15,851 bytes • Assembly source 8,830 bytes • Unclassified mixed code 0 bytes • Precompiled code 88,736 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
+  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 385,326 bytes • Guarded replacements 15,930 bytes • Verified inline ASM 15,878 bytes • Assembly source 8,830 bytes • Unclassified mixed code 0 bytes • Precompiled code 87,956 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
   <rect width="960" height="552" rx="16" fill="#101b2b"/>
   <g font-family="Segoe UI, Arial, sans-serif">
     <text x="36" y="45" fill="#f4f8fc" font-size="26" font-weight="700">Source restoration · Build and audio</text>
     <text x="924" y="44" fill="#b1c1d3" font-size="18" font-weight="400" text-anchor="end">513,920 code-bearing bytes</text>
-    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">74.737%</text>
+    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">74.978%</text>
     <text x="36" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Compiler-generated C</text>
-    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">384,089 bytes</text>
-    <rect x="36.000" y="178" width="663.666" height="14" fill="#67e5c2"/>
-    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">3.194%</text>
+    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">385,326 bytes</text>
+    <rect x="36.000" y="178" width="665.803" height="14" fill="#67e5c2"/>
+    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">3.100%</text>
     <text x="332" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Guarded replacements</text>
-    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">16,414 bytes</text>
-    <rect x="699.666" y="178" width="28.362" height="14" fill="#b5b1ff"/>
-    <text x="628" y="103" fill="#75bdff" font-size="36" font-weight="700">17.267%</text>
+    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">15,930 bytes</text>
+    <rect x="701.803" y="178" width="27.525" height="14" fill="#b5b1ff"/>
+    <text x="628" y="103" fill="#75bdff" font-size="36" font-weight="700">17.115%</text>
     <text x="628" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Precompiled code</text>
-    <text x="628" y="155" fill="#b1c1d3" font-size="16" font-weight="400">88,736 bytes</text>
-    <rect x="728.027" y="178" width="153.327" height="14" fill="#75bdff"/>
+    <text x="628" y="155" fill="#b1c1d3" font-size="16" font-weight="400">87,956 bytes</text>
+    <rect x="729.328" y="178" width="151.979" height="14" fill="#75bdff"/>
     <rect x="36.000" y="232" width="10.000" height="10" fill="#ffc37c"/>
     <text x="54" y="242" fill="#b1c1d3" font-size="17" font-weight="400">Verified inline ASM</text>
-    <text x="36" y="275" fill="#ffc37c" font-size="22" font-weight="600">15,851 B</text>
-    <text x="158" y="275" fill="#f4f8fc" font-size="18" font-weight="400">3.084%</text>
-    <rect x="881.354" y="178" width="27.389" height="14" fill="#ffc37c"/>
+    <text x="36" y="275" fill="#ffc37c" font-size="22" font-weight="600">15,878 B</text>
+    <text x="158" y="275" fill="#f4f8fc" font-size="18" font-weight="400">3.090%</text>
+    <rect x="881.307" y="178" width="27.436" height="14" fill="#ffc37c"/>
     <rect x="332.000" y="232" width="10.000" height="10" fill="#ef9f79"/>
     <text x="350" y="242" fill="#b1c1d3" font-size="17" font-weight="400">Assembly source</text>
     <text x="332" y="275" fill="#ef9f79" font-size="22" font-weight="600">8,830 B</text>
@@ -38,17 +38,17 @@
     <text x="36" y="348" fill="#f4f8fc" font-size="24" font-weight="700">Conventional build trials</text>
     <text x="924" y="347" fill="#b1c1d3" font-size="17" font-weight="400" text-anchor="end">Share of Deer CODE</text>
     <text x="36" y="390" fill="#75bdff" font-size="18" font-weight="700">WMAKE</text>
-    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">201 units</text>
+    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">205 units</text>
     <rect x="239.000" y="378" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="378" width="195.289" height="10" fill="#75bdff"/>
-    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">243,599 B</text>
-    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">47.400%</text>
+    <rect x="239.000" y="378" width="195.914" height="10" fill="#75bdff"/>
+    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">244,379 B</text>
+    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">47.552%</text>
     <text x="36" y="432" fill="#67e5c2" font-size="18" font-weight="700">WLINK</text>
-    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">202 units</text>
+    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">206 units</text>
     <rect x="239.000" y="420" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="420" width="200.896" height="10" fill="#67e5c2"/>
-    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">250,594 B</text>
-    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">48.761%</text>
+    <rect x="239.000" y="420" width="201.522" height="10" fill="#67e5c2"/>
+    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">251,374 B</text>
+    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">48.913%</text>
     <text x="36" y="474" fill="#b5b1ff" font-size="18" font-weight="700">LE sites</text>
     <text x="150" y="474" fill="#b1c1d3" font-size="17" font-weight="400">covered</text>
     <rect x="239.000" y="462" width="412.000" height="10" fill="#304056"/>

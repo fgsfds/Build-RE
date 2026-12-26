@@ -234,6 +234,11 @@ class RestorationTests(unittest.TestCase):
 
     def test_attribution_follows_nested_dos_includes_once(self):
         from code_attribution import attribution_source
+        # A literal n in a filename must not be interpreted as a newline.
+        for name in ("mc_heap_trace", "mc_trace_event"):
+            expanded = attribution_source(name)
+            self.assertIn("#define MC_RUN_H", expanded)
+            self.assertNotIn("#include", expanded)
         text = attribution_source("mc_free")
         self.assertEqual(text.count("struct mc_allocation {"), 1)
         self.assertIn("void mc_free(uint32 pointer)", text)
@@ -338,7 +343,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (243599, 201, 250594, 202, 11981, 24141))
+        self.assertEqual(coverage.conventional_counts(), (244379, 205, 251374, 206, 11981, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

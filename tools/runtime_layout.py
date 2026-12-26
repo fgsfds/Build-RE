@@ -9,9 +9,9 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 MEMBERS = tuple("""
-_clse bits chdir chktty clock cmain386 div fgets filelen flushall fmemcmp fmemcpy
-fmemset fprintf fputc fputs fstrcpy fstrlen ftell getch getenv gtche inp inpw
-int386 intx386 ioalloc iobaddr kbhit memcpy min nmsize outp outpw printf puts
+_clse bits chdir chktty clock cmain386 div fgetc fgets filelen flushall fmemcmp fmemcpy
+fmemset fprintf fputc fputs fseek fstrcpy fstrlen ftell getch getenv gtche inp inpw
+int386 intx386 ioalloc iobaddr isatt kbhit lseek memcpy min nmsize outp outpw printf puts
 qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf
 """.split())
@@ -28,6 +28,7 @@ ALIASES = {
     "tolower": (("tolower_", "_tolower_"),),
     "toupper": (("toupper_", "_toupper_"),),
     "nmsize": (("_nmsize_", "_msize_"),),
+    "lseek": (("lseek_", "_lseek_"),),
     "stricmp": (("stricmp_", "_stricmp_"), ("stricmp_", "strcmpi_")),
     "strnicmp": (("strnicmp_", "_strnicmp_"),),
 }
@@ -55,6 +56,11 @@ def qualify(name, original, candidate):
 INLINE = {
     "_clse": (('"int 21h" "rcl eax,1" "ror eax,1"', 9, "cd21d1d0d1c8"),),
     "chdir": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
+    "isatt": (('"mov al,0" "mov ah,44h" "int 21h" "rcl edx,1" "ror edx,1"', 5,
+               "b000b444cd21d1d2d1ca"),),
+    "lseek": (('"mov ah,42h"', 13, "b442"),
+              ('"int 21h" "mov ss:[edi],ax" "mov ss:[edi+2],dx" "rcl eax,1" "ror eax,1"', 20,
+               "cd21663689076636895702d1d0d1c8")),
     "kbhit": (('"int 21h"', 17, "cd21"),),
     "qread": (('"int 21h" "rcl eax,1" "ror eax,1"', 7, "cd21d1d0d1c8"),),
     "unlnk": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),

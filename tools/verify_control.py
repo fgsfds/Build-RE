@@ -17141,6 +17141,7 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "mc_calloc", "mc_realloc_compat", "mc_trace_event", "mc_heap_trace",
     "code_88e92",
     "mc_append_text",
     "mc_dispatch_stack_failure",
@@ -17429,7 +17430,7 @@ C_COMPILE_OPTIONS = {
 
     'mc_operation_name': ('/of+', '/os', '/zp1'),
     'mc_stack_metric': ('/of+', '/os', '/zp1'),
-    'mc_calloc': ('/of+', '/5r', '/otexan', '/zp1'),
+    "mc_calloc": ("/of+", "/os", "/zp1", "/zgp"),
 
     'config_select': ('/of+', '/5r', '/otexan'),
 
@@ -17437,7 +17438,7 @@ C_COMPILE_OPTIONS = {
     "mc_allocate_compat": ("/of+", "/os", "/oa", "/zp1"),
     "mc_pascal_free": ("/of+", "/os", "/oa", "/zp1"),
     "mc_free_compat": ("/of+", "/os", "/oa", "/zp1"),
-    'mc_realloc_compat': ('/of+', '/os', '/zp1'),
+    "mc_realloc_compat": ("/of+", "/os", "/zp1", "/zgp"),
 
     'mc_selector_description': ('/of+', '/os', '/zp1'),
     'mc_dump_registers': ('/of+', '/os', '/zp1'),
@@ -17471,11 +17472,11 @@ C_COMPILE_OPTIONS = {
     'mc_error_name': ('/of+', '/os'),
     'mc_calloc16': ('/of+', '/os'),
     'mc_free_forward': ('/of+', '/os'),
-    'mc_trace_event': ('/of+', '/os'),
+    "mc_trace_event": ("/of+", "/os", "/zp1", "/zgp"),
 
     'mc_reset_near_null': ('/of+', '/os', '/zp1'),
     'mc_reset_far_null': ('/of+', '/os', '/zp1'),
-    'mc_heap_trace': ('/of+', '/zp1', '/5r', '/otexan'),
+    "mc_heap_trace": ("/of+", "/os", "/zp1"),
     'mc_reset_nulls': ('/os', '/zp1'),
     "mc_check_nulls": ("/of", "/os", "/zp1"),
     'mc_signal_stack_failure': ('/os', '/zp1'),
@@ -18316,6 +18317,9 @@ DPMI_UNITS = (
 )
 
 C_COMPILE_INCLUDE_FILES = {
+    **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
+       for name in ("mc_calloc", "mc_realloc_compat")},
+    **{name: (("mcrun.h", "MCRUN.H"),) for name in ("mc_trace_event", "mc_heap_trace")},
     "code_88e92": (("mcrun.h", "MCRUN.H"),),
     "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),),
     "mc_has_environment": (("mcrun.h", "MCRUN.H"),),
@@ -20161,68 +20165,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89d08b048500000000e800000000ebe3"), {3: 5, 8: 10}, {}, {}),
     ),
 
-    # mc_calloc: complete-instruction allocation, scheduling and stack layout.
-    'mc_calloc': (
-        (bytes.fromhex("0fafc231f68945e030d289c78855e430e48a35000000008865ecf6c6207406c645e824eb04c645e80e31c08a45e8"),
-         bytes.fromhex("31f60fafc28945e089c7c645ec00c645e800f60500000000207404b024eb02b00e8845e40fb6c0"), {19: 20}, {}, {}),
-        (bytes.fromhex("742831c08b7de0a0000000008b150000000001c04201c7891500000000"),
-         bytes.fromhex("741f0fb63d0000000001ffff0500000000037de0"), {8: 5, 14: 13}, {25: 14}, {}),
-        (bytes.fromhex("c645e401807dec00"),
-         bytes.fromhex("c645e801807dec00"), {}, {}, {}),
-        (bytes.fromhex("807de4017555807dec00751531c08a45e8505657"),
-         bytes.fromhex("807de8017551807dec0075140fb645e4505657"), {}, {}, {}),
-        (bytes.fromhex("31c0a00000000001c6eb296a0de8000000008b1d00000000538b4de051"),
-         bytes.fromhex("0fb6050000000001c6eb266a0de800000000ff3500000000ff75e0"), {3: 3, 14: 14, 20: 20}, {}, {}),
-        (bytes.fromhex("8b350000000056e800000000"),
-         bytes.fromhex("ff3500000000e800000000"), {2: 2, 8: 7}, {}, {}),
-    ),
-
-
-    # mc_realloc_compat: complete-instruction allocation, scheduling and stack layout.
-    'mc_realloc_compat': (
-        (bytes.fromhex("6a4bc645ec00e800000000e80000000031f684c075118b45cc89fae80000000089c6e9a80000000fb6050000000089fa01c001c2ff05000000008955e883fadf7604"),
-         bytes.fromhex("31f6c645ec006a4be800000000e80000000084c0751189fa8b45cce80000000089c6e9a50000000fb6050000000001c0ff050000000001f88945e883f8df7604"), {7: 9, 12: 14, 28: 28, 42: 42, 54: 50}, {}, {}),
-        (bytes.fromhex("8b45cc506a4b8d45d0"),
-         bytes.fromhex("ff75cc6a4b8d45d0"), {}, {}, {}),
-        (bytes.fromhex("8b55cc29c289d08b55e8"),
-         bytes.fromhex("8b75cc29c689f08b55e8"), {}, {}, {}),
-        (bytes.fromhex("6a0de800000000ff3500000000"),
-         bytes.fromhex("31f66a0de800000000ff3500000000"), {3: 5, 9: 11}, {}, {}),
-        (bytes.fromhex("31f6e80000000083c410"),
-         bytes.fromhex("e80000000083c410"), {3: 1}, {}, {}),
-    ),
-
-    # mc_trace_event: complete-instruction allocation, scheduling and stack layout.
-    'mc_trace_event': (
-        (bytes.fromhex("0f86b40000006681fe80000f8273010000761f6681fe81000f847e000000e9610100006683fe010f848a000000e9520100006800000000"),
-         bytes.fromhex("0f86b30000006681fe80000f8274010000761e6681fe81000f847d000000e9620100006685f60f8659010000e9850000006800000000"), {51: 50}, {}, {}),
-        (bytes.fromhex("66c70500000000000066c70500000000000066c705000000000000"),
-         bytes.fromhex("83c40866c70500000000000066c70500000000000066c705000000000000"), {3: 6, 12: 15, 21: 24}, {}, {}),
-        (bytes.fromhex("83c4085e5b5dc36800000000"),
-         bytes.fromhex("5e5b5dc36800000000"), {8: 5}, {}, {}),
-        (bytes.fromhex("8b451466891d00000000a3000000005e5b5d"),
-         bytes.fromhex("66891d000000008b4514a3000000005e5b5d"), {6: 3, 11: 11}, {}, {}),
-        (bytes.fromhex("751d506800000000"),
-         bytes.fromhex("751f506800000000"), {4: 4}, {}, {}),
-        (bytes.fromhex("e911ffffff6800000000"),
-         bytes.fromhex("83c4085e5b5dc36800000000"), {6: 8}, {}, {}),
-    ),
-
-    # mc_heap_trace: complete-instruction allocation, scheduling and stack layout.
-    'mc_heap_trace': (
-        (bytes.fromhex("0fa88a250000000031f684e40f8494000000f6050000000010"),
-         bytes.fromhex("31f6803d00000000000f8495000000f6050000000010"), {4: 4, 20: 17}, {}, {}),
-        (bytes.fromhex("751e66833d000000000074148a1d0000000080cb01"),
-         bytes.fromhex("0f94c00fb6c085c0741666833d0000000000740c800d0000000001"), {5: 13, 14: 22}, {}, {}),
-        (bytes.fromhex("881d00000000f6050000000008742985f675258a0d00000000f6c102751a"),
-         bytes.fromhex("f6050000000008742b85f67527f60500000000020f94c00fb6c085c07416"), {2: 15, 8: 2}, {21: 2}, {}),
-        (bytes.fromhex("741088cd80cd02be02000000882d0000000085f6742e6a06e800000000"),
-         bytes.fromhex("740c800d0000000002be0200000085f6742d6a06e800000000"), {14: 4, 25: 21}, {}, {}),
-        (bytes.fromhex("8b150000000052e800000000"),
-         bytes.fromhex("ff3500000000e800000000"), {2: 2, 8: 7}, {}, {}),
-        (bytes.fromhex("8d65ec0fa95e5a595b5dc3"),
-         bytes.fromhex("8d65f05e5a595b5dc3"), {}, {}, {}),
-    ),
 
     # mc_is_checking: complete-instruction allocation, scheduling and stack layout.
     'mc_is_checking': (

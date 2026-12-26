@@ -4,6 +4,7 @@ name deerle.exe
 alias _tolower_=tolower_
 alias _toupper_=toupper_
 alias _msize_=_nmsize_
+alias _lseek_=lseek_
 alias _stricmp_=stricmp_
 alias strcmpi_=stricmp_
 alias _strnicmp_=strnicmp_
@@ -42,6 +43,7 @@ file crt\chktty.obj
 file crt\clock.obj
 file crt\cmain386.obj
 file crt\div.obj
+file crt\fgetc.obj
 file crt\fgets.obj
 file crt\filelen.obj
 file crt\flushall.obj
@@ -51,6 +53,7 @@ file crt\fmemset.obj
 file crt\fprintf.obj
 file crt\fputc.obj
 file crt\fputs.obj
+file crt\fseek.obj
 file crt\fstrcpy.obj
 file crt\fstrlen.obj
 file crt\ftell.obj
@@ -63,7 +66,9 @@ file crt\int386.obj
 file crt\intx386.obj
 file crt\ioalloc.obj
 file crt\iobaddr.obj
+file crt\isatt.obj
 file crt\kbhit.obj
+file crt\lseek.obj
 file crt\memcpy.obj
 file crt\min.obj
 file crt\nmsize.obj

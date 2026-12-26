@@ -451,10 +451,17 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   register allocator a narrower call declaration changes where the
   status survives the callback. For `mc_stack_metric`, an
   explicit local disabled Boolean preserves SETE/MOVZX/TEST and table targets;
-  combined flag test shifts targets eight bytes. Compatibility realloc `0x88ebf`
-  differs from `0x73e4d` for foreign pointers; volatile pointer parameters help
-  its stack homes. calloc keeps modulo product; operation name has far ABI and
-  19-character cap.
+  combined flag test shifts targets eight bytes. The operation name has a
+  far ABI and a 19-character cap.
+- **MemCheck allocation and tracing**. Use `/of+ /os /zp1` without `/or`.
+  Add `/zgp` except on `mc_heap_trace`. The null-word tests use a separate
+  integer for each first-report check. Keep event zero beside the default
+  case in `mc_trace_event` to preserve the unsigned lower bound. In
+  `mc_calloc`, keep the 32-bit wrapping product for diagnostics before
+  adding both guards. Select the operation as a byte. Both allocation
+  wrappers increment the sequence before computing the guarded size.
+  Compatibility realloc at `0x827f2` leaves a foreign pointer unhandled.
+  Keep its pointer parameter ordinary and the failure flag byte-sized.
   `work/memcheck-report-probe/`, `work/memcheck-compat-probe/`,
   `work/memcheck-metric-probe/`.
 - **MemCheck guard lookup**. The range from `0x63b59` through `0x63d5e`

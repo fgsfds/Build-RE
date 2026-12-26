@@ -854,6 +854,12 @@
       "sites": 5,
       "wmake": true
     },
+    "LSEEK": {
+      "start": "0x616b2",
+      "bytes": 67,
+      "sites": 0,
+      "wmake": true
+    },
     "MIN": {
       "start": "0x616f5",
       "bytes": 8,
@@ -956,6 +962,12 @@
       "sites": 0,
       "wmake": true
     },
+    "FSEEK": {
+      "start": "0x63ec6",
+      "bytes": 318,
+      "sites": 0,
+      "wmake": true
+    },
     "CHKTTY": {
       "start": "0x64004",
       "bytes": 49,
@@ -1016,9 +1028,21 @@
       "sites": 1,
       "wmake": true
     },
+    "ISATT": {
+      "start": "0x73156",
+      "bytes": 39,
+      "sites": 0,
+      "wmake": true
+    },
     "QREAD": {
       "start": "0x731e7",
       "bytes": 31,
+      "sites": 0,
+      "wmake": true
+    },
+    "FGETC": {
+      "start": "0x73206",
+      "bytes": 356,
       "sites": 0,
       "wmake": true
     },
@@ -1216,6 +1240,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "fda5181a4b445aed96bdad0afa54a5ba5aea2b82c2d17a9f823abb39bf253277",
-  "trial_sha256": "d086e59afdade34cea486dbca470febf2490027897c0c5d0d9fe6bfec381c2e8"
+  "sources_sha256": "5c812c34fc3b9203a037b7e138b53c93d72d0460d83eea2dac639c06b1241934",
+  "trial_sha256": "c68cfc95a9dec3cfbb29e596934a34683d3eb8f61f4046b20a501505bc5c8c2c"
 }

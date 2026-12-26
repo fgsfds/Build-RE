@@ -23,6 +23,27 @@ class MemCheckRuntimeTests(unittest.TestCase):
                                  (1, spans[target][0] - 0x10000))
                 self.assertNotIn(target, control.C_CODE_PATCHES)
 
+    def test_allocation_and_trace_calls(self):
+        entries = {name: (1, address - 0x10000) for name, address, _, _ in control.CODE}
+        targets = {
+            "mc_calloc": {"MC_ENTER": "mc_enter", "MC_ADD_ALLOCATION": "mc_add_allocation"},
+            "mc_realloc_compat": {"MC_LOOKUP_ALLOCATION": "mc_lookup_allocation",
+                                  "MC_REMOVE_ALLOCATION": "mc_remove_allocation"},
+            "mc_trace_event": {"_mc_log_printf": "mc_log_printf", "mc_log_flush_": "mc_log_flush"},
+            "mc_heap_trace": {"MC_RAISE": "mc_raise", "_mc_report": "code_734d7"},
+        }
+        for name, calls in targets.items():
+            with self.subTest(name=name):
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+                self.assertIn(name, control.C_NO_REORDER)
+                bindings = control.C_SYMBOL_BINDINGS[name]
+                self.assertEqual(bindings["mc_context_"], entries["mc_context"])
+                for label, target in calls.items():
+                    self.assertEqual(bindings[label], entries[target])
+        for symbol in ("_mc_guard_width", "_mc_allocation_sequence", "_mc_msg_nomemory"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS["mc_calloc"][symbol],
+                             control.C_SYMBOL_BINDINGS["mc_realloc_compat"][symbol])
+
     def test_shared_return_and_conversion(self):
         contexts = (
             ("mc_has_environment", 504, ((67, b"\x75", 59), (76, b"\x74", 59),

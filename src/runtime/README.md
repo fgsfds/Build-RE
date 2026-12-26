@@ -22,7 +22,17 @@ comparison objects and the members still awaiting source recovery.
 | `memory_copy.c`, `far_memory_copy.c`, `string_length.c` | Intrinsic wrappers for `memcpy`, `fmemcpy`, `strlen` |
 | `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
 | `dos_interrupt.c` and its register definitions | Separate `int386` and `intx386` wrappers using [Deer's DPMI types](../dpmireg.h) |
+| `seek_stream.c`, `seek_within_buffer.c` | `fseek` with the private buffer adjustment entry |
+| `stdio_read_character.c`, `stdio_helpers.c`, `refill_stream_buffer.c` | `fgetc` with both refill entries |
+| `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
+
+The stream read, seek and device checks above use
+[Fate-RE at b9f8f57c](https://github.com/fgsfds/Fate-RE/tree/b9f8f57c4f0d746c0145f954b603f1208db7d1bd/src/runtime).
+Deer groups the three character-reading entries into a single object.
+The read-only seek path first tries to advance or rewind the buffered
+cursor. When that fails, a relative seek subtracts the unread byte count
+saved before the helper cleared the buffer.
 
 The additional string and far-memory wrappers, delimiter map, stream and
 heap routines were recovered by comparing Deer's library members with
@@ -53,7 +63,11 @@ at least one character and a terminator to initialize that slot.
 For four file services the C compiler places the DOS function number in
 AH. The inline interrupt and two rotations move carry into the sign bit
 of the result. `kbhit` uses the console status interrupt and returns
-the signed byte in AL. The verifier checks each inline range separately.
+the signed byte in AL. In [isatt.c](isatt.c), DOS IOCTL 4400h reads the
+device flag in bit 7 of DX. In [lseek.c](lseek.c), service 42h takes the
+offset in CX:DX. Two word stores save the result from DX:AX before the
+carry test. These two objects contribute 10 and 17 inline bytes respectively.
+The verifier checks each inline range separately.
 
 ## Verification
 
