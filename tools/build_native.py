@@ -22,7 +22,7 @@ NATIVE = {
 UNITS = {
     "w105": ("-3r -mf -s -os", {
         "absi": "absolute", "hex": "hex_digit", "upper": "ascii_uppercase",
-        "zero": "runtime_zero_result", "empty": "empty_callback",
+        "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
         "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
@@ -30,10 +30,11 @@ UNITS = {
         "stricmp": "compare_strings_ignore_case", "strnicmp": "compare_string_prefix_ignore_case",
         "strncpy": "copy_string_padded", "strget": "scan_string_read_byte",
         "strunget": "scan_string_unread_byte",
+        "radix": "radix_value", "fmtupper": "format_uppercase",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
         "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
-        "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
+        "scanhex": "scan_decode_hex_digit", "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
     "w95": ("-3r -mf -s -ot -or", {
         "listadd": "list_insert", "inbyte": "read_port_byte",
@@ -53,11 +54,14 @@ UNITS = {
 }
 HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
 ASSEMBLY = {
+    "amodf": ("lot7p_split_fraction_", "lot7p_digits_to_double_", "lot7p_normalize_binary64_"),
+    "intdec": ("lot7p_digit_count_", "lot7p_round_integer_", "lot7p_digits_string_", "lot7p_get_powers_"),
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
     "rtcmp": ("compare_strings_words",),
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
 }
+MODULE_INCLUDES = {"amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers")}
 VECTOR_MACRO = """vector_four macro v
     int v
     ret
@@ -98,8 +102,10 @@ def stage(directory, config):
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
     objects, rules = [], []
     for module, publics in ASSEMBLY.items():
-        include = f"{module}.inc"
-        (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
+        parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
+        for include in parts:
+            (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
+        includes = "\n".join("include " + part for part in parts)
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"intslot": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
@@ -107,12 +113,12 @@ def stage(directory, config):
 .model flat
 _TEXT segment para public use32 'CODE'
 public {", ".join(publics)}
-{prefix}include {include}
+{prefix}{includes}
 _TEXT ends
 end
 """)
         objects.append(f"{module}.obj")
-        rules.extend([f"{module}.obj : {module}.asm {include}", f"    wasm -q {module}.asm"])
+        rules.extend([f"{module}.obj : {module}.asm {' '.join(parts)}", f"    wasm -q {module}.asm"])
     for profile, (flags, sources) in UNITS.items():
         tool = profile.split("-")[0]
         for name, unit in sources.items():

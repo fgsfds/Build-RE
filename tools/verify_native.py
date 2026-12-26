@@ -7,7 +7,7 @@ from struct import pack, unpack_from
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
+from omf_leaf import (Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -152,12 +152,47 @@ def linked_symbols(text):
 
 
 ASSEMBLY_SPANS = {
+    "amodf": ("split_floating_fraction", 302,
+              {"lot7p_split_fraction_": 0, "lot7p_digits_to_double_": 144, "lot7p_normalize_binary64_": 219}),
+    "intdec": ("runtime_output_and_digits", 467,
+               {"lot7p_digit_count_": 0, "lot7p_round_integer_": 58,
+                "lot7p_digits_string_": 170, "lot7p_get_powers_": 284}),
     "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
     "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
     "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
     # No additional credit for the native exit paths shared by two engine units.
     "restregs": (None, 7, {"lot7p_return_six_": 0, "lot7p_return_five_": 1}),
 }
+
+
+# Original Watcom modules occupy adjacent spans that the NASM build also
+# assembles independently. Keep both the complete public table and the seam.
+DECIMAL_PAIRS = {
+    "amodf": (144, "runtime_decimal_digits"),
+    "intdec": (284, "get_decimal_power_table"),
+}
+
+
+def check_decimal_module(module, code):
+    def call(site, target):
+        operand = (target - site - 5).to_bytes(4, "little", signed=True)
+        if code[site:site+5] != b"\xe8" + operand:
+            raise ValueError("Incorrect Watcom decimal call")
+
+    if len(code) != ASSEMBLY_SPANS[module][1]:
+        raise ValueError("Incomplete decimal object")
+    if module == "amodf":
+        call(114, 219)  # ModF
+        call(201, 219)  # ZBuf2F
+    elif module == "intdec":
+        call(2, 284)
+        call(284, 465)
+        powers = [0, *(10**i for i in range(20)), (1 << 64) - 1]
+        high_first = b"".join(pack("<II", n >> 32, n & 0xffffffff) for n in powers)
+        if code[289:] != high_first + b"\x5f\xc3":
+            raise ValueError("Incorrect CS-relative powers or return path")
+    else:
+        raise ValueError("Unrecognized decimal object")
 
 
 def wasm_code(blob, module):
@@ -201,6 +236,33 @@ def check_interrupt_slots(code):
             raise ValueError(f"Wrong interrupt slot {vector}")
 
 
+# Complete direct calls or tail jumps to an already linked compiler module.
+# Bind by public and owner. The map address is independent of the original.
+RUNTIME_LINKS = {
+    "format_uppercase": ("upper", "lot7p_ascii_uppercase_", 13, 0xe8),
+    "radix_value": ("lower", "lot7p_ascii_lowercase_", 25, 0xe8),
+    "scan_decode_hex_digit": ("lower", "lot7p_ascii_lowercase_", 15, 0xe8),
+    "runtime_zero_forward": ("zero", "lot7p_runtime_zero_result_", 1, 0xe9),
+}
+
+
+def runtime_transfer(stem, fragment, start, symbols):
+    module, public, offset, opcode = RUNTIME_LINKS[stem]
+    if type(fragment) is not Rel32Fragment or len(fragment.bindings) != 1:
+        raise ValueError("Unexpected runtime transfer count")
+    b, = fragment.bindings
+    target = symbols.get(module, {}).get(public)
+    entry = REPLACEMENTS.get(b.target_source, {})
+    if (entry.get("symbol") != public or b.offset != offset or b.symbol != public
+            or fragment.data[offset-1:offset+4] != bytes([opcode]) + bytes(4)
+            or type(target) is not int or target < 7 or symbols[module] != {public: target}):
+        raise ValueError("Unqualified native runtime transfer")
+    return ((offset, public, target - (start + offset + 4)),)
+
+
+RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment)
+
+
 @dataclass(frozen=True)
 class LinkedSpan:
     offset: int
@@ -211,17 +273,17 @@ class LinkedSpan:
     def covers(self, fragment, defines, original):
         """Relocated spans must agree with the same qualified object in both layouts."""
         if not self.operands:
-            return type(fragment) not in (EngineFragment, EngineExitFragment) and self.code == original
+            return type(fragment) not in RELOCATABLE and self.code == original
         return self.agrees(fragment) and original == fragment.bind(defines)
 
     def agrees(self, fragment):
-        if type(fragment) not in (EngineFragment, EngineExitFragment):
+        if type(fragment) not in RELOCATABLE:
             return False
         if len(self.code) != len(fragment) or len(self.operands) != len(fragment.bindings):
             return False
         previous = 0
         for (position, symbol, value), binding in zip(self.operands, fragment.bindings):
-            relative = getattr(binding, "kind", "abs32") == "rel32"
+            relative = type(fragment) is Rel32Fragment or getattr(binding, "kind", "abs32") == "rel32"
             if ((position, symbol) != (binding.offset, binding.symbol)
                     or self.code[previous:position] != fragment.data[previous:position]
                     or self.code[position:position+4] != value.to_bytes(4, "little", signed=relative)):
@@ -281,7 +343,13 @@ def verify(directory, compiled):
             check_interrupt_slots(fresh)
         if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
             raise ValueError("Unexpected native register restores")
-        claim(source, begin, fresh)
+        if module in DECIMAL_PAIRS:
+            check_decimal_module(module, fresh)
+            seam, second = DECIMAL_PAIRS[module]
+            claim(source, begin, fresh[:seam])
+            claim(f"src/game/{second}.asm", begin + seam, fresh[seam:])
+        else:
+            claim(source, begin, fresh)
     for name, stem in modules.items():
         if name == "engstate":
             continue
@@ -302,6 +370,10 @@ def verify(directory, compiled):
                 operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"],
                                                   symbols[name])
                 fixups.extend(writes)
+            elif stem in RUNTIME_LINKS:
+                if symbols[name] != {entry["symbol"]: start}:
+                    raise ValueError("Additional runtime public")
+                operands = runtime_transfer(stem, fresh, start, symbols)
             elif any(k in entry for k in ("rel32", "abs32", "mixed32")):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)

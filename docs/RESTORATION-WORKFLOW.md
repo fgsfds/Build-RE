@@ -127,12 +127,20 @@ the layout. The link consumes no original, placement manifest, prior objects
 or reference libraries. Run no game or trial executable.
 
 The DOS/4G trial links the C runtime and engine units in `UNITS` and assembles
-the shared fill, comparison, return and interrupt sources with WASM. The pattern fills
+the shared fill, comparison, return, decimal and interrupt sources with WASM.
+The pattern fills
 use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
 with Lot7P's shorter block loop. The four-dword string comparison follows
 the same scan as [Deer-RE](https://github.com/fgsfds/Deer-RE/blob/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime/cmp386.asm)
 with Lot7P's original register encodings. Two register frame loaders index
 `intslot.inc` by vector times three. Preserve the extra NOP after INT3.
+
+Watcom's decimal members each join two adjacent source spans. Verify the
+normalizer from both callers. The integer converter recovers its power
+table address from the stack and compares the high dword first. Keep the
+176 table bytes outside instruction coverage. For the zero-result forwarder,
+radix conversion and case-conversion callers, bind each transfer to the
+owning module's public symbol and check the displacement in both layouts.
 
 `engine_state.c` supplies real BSS arrays to WLINK. Check their sizes,
 OMF public offsets and map owners. The trial places the two register
