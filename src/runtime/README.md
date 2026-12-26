@@ -185,6 +185,21 @@ error. The private character callback increments the count at offset 16.
 calling the startup exit routine. [strerror](strerror.c) uses 15 as the last
 valid index in its 16-entry table.
 
+## Calendar and clock
+
+The [shared declarations](rttime.h) follow the 10.5 library in Deer.
+The [DOS clock reader](gtctm.c) reads the date on either side of the
+time request to catch a midnight rollover. Each date call accounts for
+17 bytes of inline assembly and the time call for 10. [time](time.c)
+rounds to the nearest second before [mktime](mktime.c) normalizes the
+calendar and applies the time zone.
+
+[UTC conversion](gmtime.c) and local time share the same broken-down
+time calculation and have separate result buffers. [asctime](asctime.c)
+also supplies both ctime entries. Its transposed abbreviation tables
+occupy 57 bytes of CONST2. The decimal digits come from Watcom's div
+intrinsic.
+
 [Local time](localtim.c) calls the calendar converter with the day
 offset between 1900 and 1970. If daylight saving applies, it repeats
 the calculation with the adjusted offset. Its public wrapper reuses

@@ -20695,7 +20695,6 @@ C_CODE_PATCHES = {
     ),
 
     # Equivalent final address: retain the original ECX accumulator.
-    "get_label": ((bytes.fromhex("01f8c6040100"), bytes.fromhex("01f9c6040100")),),
     # Six entry register choices and eleven original EBP displacements.
     "predict_movement": (
         (bytes.fromhex("d08b15feffffff"), bytes.fromhex("d08b1dfeffffff"), {3: 3}),

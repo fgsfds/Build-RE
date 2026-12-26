@@ -13,10 +13,10 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 C_MEMBERS = tuple("""
-_clse accss allocfp atexit atoi atol bits chdir chktty clock cmain386 d_getvec d_setvec div dosret
+_clse accss allocfp asctime atexit atoi atol bits chdir chktty clock cmain386 d_getvec d_setvec div dosret
 exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
-fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw int386 intd386
-intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min nfree nheapwal
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm initfile inp inpw int386 intd386
+intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
 nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
 setefg seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
@@ -36,6 +36,7 @@ HEADERS = {
     "rtexit.h": SOURCE / "rtexit.h",
     "rtparse.h": SOURCE / "rtparse.h",
     "rtstream.h": SOURCE / "rtstream.h",
+    "rttime.h": SOURCE / "rttime.h",
     "rtregion.h": SOURCE / "rtregion.h",
     "rtargs.h": SOURCE / "rtargs.h",
     "rtput.h": SOURCE / "rtput.h",
@@ -113,6 +114,9 @@ INLINE = {
     "d_setvec": (('"push ds" "mov ds,cx" "mov cl,al" "mov al,4" "mov ah,25h" "int 21h" "pop ds"',
                   0x15, "1e8ed988c1b004b425cd211f"),
                  ('"push ds" "mov ds,cx" "mov ah,25h" "int 21h" "pop ds"', 0x23, "1e8ed9b425cd211f")),
+    "gtctm": (('"mov ah,2ah" "int 21h" "sub cx,1900" "mov ch,al" "shl ecx,16" "mov cx,dx"',
+               (9, 0x6d), "b42acd216681e96c0788c5c1e1106689d1"),
+              ('"mov ah,2ch" "int 21h" "shl ecx,16" "mov cx,dx"', 0x3a, "b42ccd21c1e1106689d1")),
     "intd386": (('"push ebp" "push edx" "mov eax,[edi]" "mov ebx,[edi+4]" "mov ecx,[edi+8]" '
                  '"mov edx,[edi+12]" "mov esi,[edi+16]" "mov edi,[edi+20]" "clc" "int 21h" '
                  '"mov ebp,edi" "pop edi" "mov [edi],eax" "mov [edi+4],ebx" "mov [edi+8],ecx" '

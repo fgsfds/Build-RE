@@ -178,8 +178,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/tick-probe/`.
 - **Lexer/vertical movement**: P resolved old get_global_z draft failures;
   its two extra historical bytes were alignment. translate_number needs long
-  i/l. get_label needs unsigned-char results and flattened pointer sum; static
-  helpers/identities did not remove its last ADD-register guard.
+  i/l. In get_label, accumulate the final byte index before constraining the
+  table base to EAX. All 160 bytes and eight LE sites now match directly.
   `work/lexer-probe/`.
 - **Steering/movement/collision**: WindDir is long; unsigned division is an
   invalid negative-velocity shortcut. Actor movement needs a shared sector

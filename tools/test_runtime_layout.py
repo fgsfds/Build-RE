@@ -151,6 +151,25 @@ class RuntimeTests(unittest.TestCase):
             with self.subTest(index=index), self.assertRaisesRegex(ValueError, "fixups"):
                 runtime.qualify("set386", original, changed)
 
+    def test_calendar_entries_and_storage(self):
+        for name, size, entries in (
+                ("gtctm", 195, [(0, "__getctime_")]),
+                ("gmtime", 320, [(0, "__brktime_"), (277, "_gmtime_"), (307, "gmtime_")]),
+                ("mktime", 340, [(0, "mktime_")]),
+                ("asctime", 331, [(51, "_asctime_"), (288, "_ctime_"),
+                                  (313, "ctime_"), (318, "asctime_")])):
+            with self.subTest(name=name):
+                code, _, labels, _ = link_libraries.read_section(self.objects[name], 1)
+                self.assertEqual((len(code), labels), (size, entries))
+                self.assertIn(name, runtime.C_MEMBERS)
+        tables = link_libraries.read_section(self.objects["asctime"], 3)[0]
+        months = zip(tables[:12], tables[12:24], tables[24:36])
+        days = zip(tables[36:43], tables[43:50], tables[50:])
+        self.assertEqual(b"".join(map(bytes, months)), b"JanFebMarAprMayJunJulAugSepOctNovDec")
+        self.assertEqual(b"".join(map(bytes, days)), b"SunMonTueWedThuFriSat")
+        self.assertEqual([(offset, len(code)) for offset, code in runtime.inline_sites("gtctm")],
+                         [(9, 17), (109, 17), (58, 10)])
+
     def test_runtime_exit_callbacks_and_capacity(self):
         state, fields, names, _ = link_libraries.read_section(self.objects["exit"], 4)
         self.assertEqual(state, bytes(12))
@@ -446,7 +465,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 307)
+        self.assertEqual(sum(counts.values()), 351)
+        self.assertEqual(counts["gtctm"], 44)
         self.assertEqual((counts["itoa"], counts["ltoa"]), (0, 0))
         self.assertEqual((counts["accss"], counts["intd386"], counts["segread"]), (28, 45, 12))
         self.assertEqual((counts["d_getvec"], counts["d_setvec"]), (8, 20))

@@ -71,7 +71,7 @@ player_step_sound player_touched_sprite predict_movement process_player_input re
 render_hunt_status resize_view script_execute shutdown view write_text_screen xyz_sound
 """.split())
 RUNTIME_INLINE_TO_KEEP = frozenset("""
-_clse accss chdir cmain386 d_getvec d_setvec getch gtche inp inpw intd386 isatt kbhit lseek
+_clse accss chdir cmain386 d_getvec d_setvec getch gtche gtctm inp inpw intd386 isatt kbhit lseek
 open outp outpw qread qwrit read segread unlnk write
 """.split())
 

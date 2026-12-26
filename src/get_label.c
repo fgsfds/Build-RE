@@ -17,7 +17,11 @@ extern unsigned char character_class[];
 extern char *text_cursor,*labels;
 extern int label_count;
 #define is_alnum(ch) (character_class[(unsigned char)((ch)+1)]&0xe0)
-/* The verifier retains one register operand in the final terminator address. */
+
+/* Keep the base in EAX while ECX accumulates the final character offset. */
+char *label_table(char *);
+#pragma aux label_table = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 void get_label(void) {
     int i;
     while(is_alnum(*text_cursor)==0) {
@@ -38,5 +42,6 @@ void get_label(void) {
         if(sp) break;
         labels[(label_count<<6)+i++]=*(text_cursor++);
     }
-    *(labels+(label_count<<6)+i)=0;
+    i += label_count << 6;
+    label_table(labels)[i] = 0;
 }

@@ -1,13 +1,9 @@
-struct tm {
-    int tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_wday, tm_yday, tm_isdst;
-};
-extern int __getctime(struct tm *);
-extern unsigned long mktime(struct tm *);
+#include "rttime.h"
 
-unsigned long time(unsigned long *out)
+time_t time(time_t *out)
 {
     struct tm now;
-    unsigned long seconds;
+    time_t seconds;
     /* Round fractions of a second before normalizing the calendar. */
     if (__getctime(&now) >= 500)
         ++now.tm_sec;

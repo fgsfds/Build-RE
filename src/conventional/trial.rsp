@@ -48,6 +48,7 @@ file crt\__stos.obj
 file crt\_clse.obj
 file crt\accss.obj
 file crt\allocfp.obj
+file crt\asctime.obj
 file crt\atexit.obj
 file crt\atoi.obj
 file crt\atol.obj
@@ -84,7 +85,9 @@ file crt\ftell.obj
 file crt\fwrite.obj
 file crt\getch.obj
 file crt\getenv.obj
+file crt\gmtime.obj
 file crt\gtche.obj
+file crt\gtctm.obj
 file crt\ini87386.obj
 file crt\initfile.obj
 file crt\inp.obj
@@ -113,6 +116,7 @@ file crt\localtim.obj
 file crt\lseek.obj
 file crt\memcpy.obj
 file crt\min.obj
+file crt\mktime.obj
 file crt\nfree.obj
 file crt\nheapwal.obj
 file crt\nmalloc.obj

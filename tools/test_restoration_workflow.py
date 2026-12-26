@@ -63,6 +63,13 @@ class RestorationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Guard coverage"):
                 control.verify_guard_coverage(name, code, covered)
 
+    def test_label_reader_uses_compiler_addressing(self):
+        name = "get_label"
+        address, size, fields = restore.REGISTERED[name]
+        self.assertEqual((address, size, len(fields)), (0x1a554, 160, 8))
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+
     def test_player_input_uses_compiler_layout(self):
         name = "get_player_input"
         self.assertNotIn(name, control.C_CODE_PATCHES)
@@ -510,7 +517,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (255657, 258, 275356, 271, 12692, 24141))
+        self.assertEqual(coverage.conventional_counts(), (256843, 262, 276542, 275, 12707, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):
