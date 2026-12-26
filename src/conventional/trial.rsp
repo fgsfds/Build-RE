@@ -3,6 +3,10 @@ option verbose,statics,map=trial.map
 name deerle.exe
 alias _tolower_=tolower_
 alias _toupper_=toupper_
+alias free_=_nfree_
+alias _heapwalk_=_nheapwalk_
+alias malloc_=_nmalloc_
+alias realloc_=_nrealloc_
 alias _msize_=_nmsize_
 alias _lseek_=lseek_
 alias _stricmp_=stricmp_
@@ -74,7 +78,11 @@ file crt\kbhit.obj
 file crt\lseek.obj
 file crt\memcpy.obj
 file crt\min.obj
+file crt\nfree.obj
+file crt\nheapwal.obj
+file crt\nmalloc.obj
 file crt\nmsize.obj
+file crt\nrealloc.obj
 file crt\outp.obj
 file crt\outpw.obj
 file crt\printf.obj

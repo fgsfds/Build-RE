@@ -57,6 +57,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(data["rand"], ("0xb22c", 4))
         self.assertEqual(data["strtok"], ("0xb230", 4))
         self.assertEqual(data["bits"], ("0x9254", 8))
+        self.assertEqual(data["nmalloc"], ("0xd298", 12))
 
     def test_public_alias_is_checked_at_the_canonical_entry(self):
         original = self.objects["toupper"]
@@ -80,6 +81,46 @@ class RuntimeTests(unittest.TestCase):
                 moved = change_record(original, 0x91, lambda data: data[:-5] + bytes([1]) + bytes(4))
                 with self.assertRaisesRegex(ValueError, "labels"):
                     runtime.qualify(name, moved, candidate)
+
+    def test_heap_aliases_precede_data_and_bss_labels(self):
+        for name, alias in (("nmalloc", "malloc_"), ("nfree", "free_")):
+            original = self.objects[name]
+            entry = bytes([len(alias)]) + alias.encode("ascii") + bytes(5)
+            candidate = change_record(original, 0x91, lambda data: data.removesuffix(entry))
+            with self.subTest(name=name):
+                self.assertIs(runtime.qualify(name, original, candidate), candidate)
+                # The second PUBDEF belongs to DGROUP, after both CODE names.
+                moved = change_record(candidate, 0x91, lambda d: d[:-5] + b"\x01" + bytes(4),
+                                      segment=1)
+                with self.assertRaisesRegex(ValueError, "labels"):
+                    runtime.qualify(name, original, moved)
+        original = self.objects["nmalloc"]
+        candidate = change_record(original, 0x91, lambda d: d.removesuffix(b"\x07malloc_" + bytes(5)))
+        changed = change_record(candidate, 0xa1, lambda d: d[:-1] + b"\x01", segment=4)
+        with self.assertRaisesRegex(ValueError, "sections"):
+            runtime.qualify("nmalloc", original, changed)
+
+    def test_walk_alias_precedes_second_entry_and_resize_preserves_calls(self):
+        original = self.objects["nheapwal"]
+        alias = b"\x0a_heapwalk_" + bytes(5)
+        candidate = change_record(original, 0x91, lambda d: d.replace(alias, b""))
+        self.assertIs(runtime.qualify("nheapwal", original, candidate), candidate)
+        _, fields, publics, _ = link_libraries.read_section(candidate, 1)
+        self.assertEqual(publics, [(0, "_nheapwalk_"), (14, "__NHeapWalk_")])
+        self.assertIn((8, True, "__NHeapWalk_", 0), fields)
+        moved = change_record(candidate, 0x91, lambda d: d[:-5] + b"\x0f" + bytes(4))
+        with self.assertRaisesRegex(ValueError, "labels"):
+            runtime.qualify("nheapwal", original, moved)
+
+        original = self.objects["nrealloc"]
+        alias = b"\x08realloc_" + bytes(5)
+        candidate = change_record(original, 0x91, lambda d: d.removesuffix(alias))
+        self.assertIs(runtime.qualify("nrealloc", original, candidate), candidate)
+        _, fields, _, _ = link_libraries.read_section(candidate, 1)
+        self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],
+                         [(16, "_nmalloc_"), (30, "_nfree_"), (42, "_nmsize_"),
+                          (51, "_nexpand_"), (78, "__ReAllocDPMIBlock_"), (94, "_nmalloc_"),
+                          (135, "_nfree_"), (146, "_nexpand_")])
 
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)

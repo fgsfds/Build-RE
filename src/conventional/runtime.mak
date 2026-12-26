@@ -8,7 +8,8 @@ all : _clse.obj bits.obj chdir.obj chktty.obj cmain386.obj &
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
       gtche.obj inp.obj inpw.obj int386.obj intx386.obj &
       ioalloc.obj iobaddr.obj kbhit.obj memcpy.obj min.obj &
-      nmsize.obj outp.obj outpw.obj printf.obj puts.obj &
+      nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
+      outp.obj outpw.obj printf.obj puts.obj &
       qread.obj rand.obj rewind.obj seterrno.obj sprintf.obj &
       sscanf.obj strcat.obj strchr.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strtok.obj tell.obj &

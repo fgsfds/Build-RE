@@ -5,116 +5,160 @@ extern const char shotgun_fire_player[], shotgun_fire_pointer[], shotgun_hitsect
     shotgun_hitsprite_label[], shotgun_cstat_error[], shotgun_hitsector_label[],
     shotgun_rest_error[];
 
+/* Watcom holds the pellet count and spread inputs in separate registers.
+ * These bindings emit no instructions. */
+extern int in_ebx(int);
+#pragma aux in_ebx = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+extern int in_ecx(int);
+#pragma aux in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+extern int in_edi(int);
+#pragma aux in_edi = parm nomemory [edi] value [edi] modify exact nomemory [];
+extern int in_edx(int);
+#pragma aux in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
+extern int in_eax(int);
+#pragma aux in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 void fire_hunt_shotgun(short player)
 {
-    short hitsect = 0, hitwall = 0, hitsprite = 0, angle;
-    long hitx = 0, hity = 0, hitz = 0, fromx, fromy, fromz, dx, dy, dz;
-    int pellets, hsmall, hlarge, vsmall, vlarge, i;
+    short hitwall, hitsprite, hitsect, angle;
+    long dz;
+    int hsmall, vsmall, i;
     struct player_record *ps;
+
+    /* These groups retain the original stack layout across all nine hitscans. */
+    struct {
+        int remaining;
+        long dy, fromz;
+    } pellet;
+
+    struct {
+        long hitz, hity, hitx;
+    } hit;
+
+    struct {
+        long fromy, dx;
+        int vlarge;
+    } spread;
+
+    struct {
+        long fromx;
+        int hlarge;
+    } shot;
+
+    hitsect = 0;
+    hitsprite = 0;
+    hitwall = 0;
+    hit.hitx = 0;
+    hit.hity = 0;
+    hit.hitz = 0;
+
     if (!shotgun_loaded && shotgun_state == 5)
         hunt_quote(16);
     if (shotgun_state == 5 && shotgun_loaded && set_shotgun_state(6) == 6) {
         check_player(player, shotgun_fire_player);
+        pellet.remaining = in_edi(9);
+        check_player_pointer(&players[player], shotgun_fire_pointer);
         ps = &players[player];
-        pellets = 9;
-        check_player_pointer(ps, shotgun_fire_pointer);
         player_sound(4, ps->i);
         do {
-            fromx = ps->posx;
-            fromy = ps->posy;
-            fromz = ps->posz + ps->pyoff;
-            if (shotgun_ammo == 7) {
+            shot.fromx = ps->posx;
+            spread.fromy = ps->posy;
+            pellet.fromz = in_eax(ps->posz + ps->pyoff);
+            if (in_ebx(shotgun_ammo) == 7) {
                 angle = 2;
                 hsmall = 4;
-                hlarge = 8;
+                shot.hlarge = in_edx(8);
                 vsmall = 2048;
-                vlarge = 4096;
+                spread.vlarge = 4096;
             } else {
-                angle = 2;
-                hsmall = 2;
-                hlarge = 4;
+                angle = hsmall = in_eax(2);
+                shot.hlarge = in_edi(4);
                 vsmall = 512;
-                vlarge = 1024;
+                spread.vlarge = 1024;
             }
+
+            /* Four diagonal pellets, two vertical, two horizontal and the center. */
             dz = (100 - ps->horiz) << 11;
-            switch (pellets) {
+            switch (in_ecx(pellet.remaining)) {
                 case 9:
                     angle += ps->ang;
-                    angle = (angle - hsmall) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz + vsmall;
+                    angle = (angle - in_ebx(hsmall)) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz += vsmall;
                     break;
                 case 8:
                     angle += ps->ang;
-                    angle = (angle + hsmall) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz + vsmall;
+                    angle = (angle + in_ebx(hsmall)) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz += vsmall;
                     break;
                 case 7:
                     angle += ps->ang;
-                    angle = (angle - hsmall) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz - vsmall;
+                    angle = (angle - in_ebx(hsmall)) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz -= vsmall;
                     break;
                 case 6:
                     angle += ps->ang;
-                    angle = (angle + hsmall) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz - vsmall;
+                    angle = (angle + in_ebx(hsmall)) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz -= vsmall;
                     break;
                 case 5:
                     angle += ps->ang;
-                    angle = (angle) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz - vlarge;
+                    angle = angle & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz -= spread.vlarge;
                     break;
                 case 4:
                     angle += ps->ang;
-                    angle = (angle) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
-                    dz = dz + vlarge;
+                    angle = angle & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
+                    dz += spread.vlarge;
                     break;
                 case 3:
                     angle += ps->ang;
-                    angle = (angle - hlarge) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
+                    angle = (angle - shot.hlarge) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
                     break;
                 case 2:
                     angle += ps->ang;
-                    angle = (angle + hlarge) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
+                    angle = (angle + shot.hlarge) & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
                     break;
                 case 1:
                     angle += ps->ang;
-                    angle = (angle) & 2047;
-                    dx = sintable[(angle + 512) & 2047];
-                    dy = sintable[angle & 2047];
+                    angle = angle & 2047;
+                    spread.dx = sintable[(angle + 512) & 2047];
+                    pellet.dy = sintable[angle & 2047];
                     break;
                 default:
                     return;
             }
+
             for (i = 0; i < numsectors; i++) {
                 shotgun_saved_ceiling[i] = sectors[i].ceilingz;
                 sectors[i].ceilingz = -409600;
             }
-            hitscan(fromx, fromy, fromz, ps->cursectnum, dx, dy, dz, &hitsect, &hitwall,
-                    &hitsprite, &hitx, &hity, &hitz, 0x1000040);
+            hitscan(shot.fromx, spread.fromy, pellet.fromz, ps->cursectnum, spread.dx,
+                    pellet.dy, dz, &hitsect, &hitwall, &hitsprite, &hit.hitx, &hit.hity,
+                    &hit.hitz, 0x1000040);
             for (i = 0; i < numsectors; i++)
                 sectors[i].ceilingz = shotgun_saved_ceiling[i];
-            --pellets;
+            --pellet.remaining;
             if (hitsect < 0) {
                 print_notice(shotgun_hitsect_error);
                 return;
             }
-            report_impact(hitwall, hitsprite, hitsect, hitx, hity, hitz);
+            report_impact(hitwall, hitsprite, hitsect, hit.hitx, hit.hity, hit.hitz);
             if (hitsprite >= 0) {
                 check_sprite(hitsprite, shotgun_hitsprite_label);
                 if (sprites[hitsprite].cstat == 32768) {
@@ -128,11 +172,9 @@ void fire_hunt_shotgun(short player)
                 }
                 record_trophy_hit(hitsprite, shotgun_ammo);
                 damage_hunt_sprite(hitsprite);
-                if (pellets > 0)
-                    continue;
-                return;
+                continue;
             }
             hunt_quote(4);
-        } while (pellets > 0);
+        } while (pellet.remaining > 0);
     }
 }

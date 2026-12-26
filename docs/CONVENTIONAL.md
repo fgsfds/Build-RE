@@ -57,6 +57,13 @@ of `fmemcpy` in Deer use the same archive member. The independent link
 uses a single object and receives credit for the first placement only.
 Both copies must still match in the full image.
 
+The `malloc_` and `free_` aliases resolve to `_nmalloc_` and `_nfree_`.
+Each pair precedes the original DATA or BSS names in its object.
+The resize entry also has two names. In the heap walker, the two
+names at offset zero precede the separate helper at offset 14.
+The verifier compares the ordered labels and storage along with the CODE
+and all symbolic references.
+
 For the case-insensitive comparisons, `_stricmp_` and `strcmpi_` refer
 to the same `stricmp_` entry. The bounded comparison has its own
 `_strnicmp_` alias. The two `mem_putc_` callbacks used for formatted

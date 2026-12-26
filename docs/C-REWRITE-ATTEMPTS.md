@@ -316,8 +316,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   compares the save count in ECX. The spread calculation and loop registers
   still differ with the correct frame. `work/dec25/gtest360/v9.c`,
   `work/dec25/gtest370/v61.c`.
-  A narrower shotgun angle scope increases guards 687 -> 727 and lowers
-  compiler attribution by 40 bytes. Reject `work/hunt-shotgun-spread-probe/`.
+  For `fire_hunt_shotgun`, keep the pellet counter in the outer loop and
+  bind the switch index to ECX. The nine table entries, CS dispatch and
+  all nine spread paths now compile at their original offsets. The table
+  contributes 36 data bytes. The two ceiling loops use signed indices.
+  Group the long-lived locals as in
+  [Fate's Watcom notes](https://github.com/fgsfds/Fate-RE/blob/44d8dad39728b8d4d833581ecb2d16896b86dff4/docs/WATCOM-IDIOMS.md#stack-layout-across-a-whole-routine).
+  Two instructions still use EDI for pyoff instead of EDX.
+  A separate restore index and an earlier pyoff load match the registers
+  but swap fromx and the large horizontal spread at EBP-28h and EBP-24h.
+  See `work/dec25/gtest468/v5.c` and `work/dec25/gtest465/v15.c`.
   Snow starts at status 801. Give `inside` the full sector index in EBX
   and allow EAX, EBX and EDX to change. Keep the next link, index, Z
   and viewed player together and the new X and Y in EDI and ESI across

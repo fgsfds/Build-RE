@@ -24,13 +24,18 @@ def contributions(name, blob, *, data_section=None, aliases=()):
             if sections[i]["cls"] == "DATA" and sections[i]["data"]:
                 sections[i]["data"] = data_section(blob, i, name)[0]
     publics = read_object(blob)[1]
+    # Heap members publish DATA or BSS after their code entry. Keep the
+    # alternate names adjacent to that entry in the original order.
+    tails = {}
     for target, alias in aliases:
-        matches = [(section, offset, alias) for section, offset, s in publics
-                   if s == target and section == 1]
+        matches = [row for row in publics if row[0] == 1 and row[2] == target]
         if len(matches) != 1 or any(s == alias for _, _, s in labels):
             raise ValueError(f"Invalid public alias {alias} for {name}")
-        publics.extend(matches)
-        labels.extend(matches)
+        anchor = tails.get(target, matches[0])
+        entry = (*anchor[:2], alias)
+        for table in (publics, labels):
+            table.insert(table.index(anchor) + 1, entry)
+        tails[target] = entry
     externals = read_externals(blob)
     fields = [f for f in read_fixups(blob) if f.segment in real]
     return ([sections[i] for i in sorted(real)], [row for row in labels if row[0] in real],

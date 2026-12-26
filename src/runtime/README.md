@@ -28,6 +28,7 @@ comparison objects and the members still awaiting source recovery.
 | `seek_stream.c`, `seek_within_buffer.c` | `fseek` with the private buffer adjustment entry |
 | `stdio_read_character.c`, `stdio_helpers.c`, `refill_stream_buffer.c` | `fgetc` with both refill entries |
 | `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
+| `near_malloc.c`, `dos_free.c` | `nmalloc`, `nfree`, shared heap region layout and entry aliases |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
 The stream read, write, flush, seek and device checks above use
@@ -50,6 +51,25 @@ directly in multiples of 512 bytes when possible. A positive partial write
 advances the source by the reported length. A zero result sets error 12
 through the runtime's errno pointer. Text output temporarily changes line
 buffering to unbuffered mode and flushes after restoring line buffering.
+
+The heap routines adapt [Fate's near heap](https://github.com/fgsfds/Fate-RE/tree/f71a4dbf568d9eda697b7d3f8eefe2691e654284/src/runtime).
+[Allocation](nmalloc.c) restarts at the heap head if the request could
+fit before the current region. It tries to grow DGROUP once before
+asking the memory hook to retry. [Free](nfree.c) ignores null and
+first checks the region used for the previous release. Both routines
+use Watcom's `__segment` cast on a near pointer to pass DS to the
+low-level heap functions. The compiler emits both selector reads.
+
+The [heap walker](nheapwal.c) resumes at the address saved in a packed
+14-byte record. A block starts with a size word. Bit zero marks an
+allocation and an all-ones tag ends the region. The first block follows
+the [44-byte region header](rtregion.h). The public wrapper and helper
+share a single object.
+
+[Resizing](nrealloc.c) tries to expand in place before the DPMI and
+fresh allocation paths. The DPMI service receives the tag address.
+If a new allocation fails, the final expansion request restores the
+previous size.
 
 The read-only seek path first tries to advance or rewind the buffered
 cursor. When that fails, a relative seek subtracts the unread byte count
@@ -100,8 +120,8 @@ the same checked entry addresses. A difference fails the build.
 
 The far copy member appears twice at `0x61987` and `0x62a66`. Both ranges
 use a single newly compiled object and are checked at their own placements.
-The initial seed, tokenizer pointer and delimiter masks come from the
-compiled DATA sections. Only CODE contributes to the source percentages.
+The initial seed, tokenizer pointer, delimiter masks and three heap words
+come from compiled DATA. The last released region has its own BSS word. Only CODE contributes to the source percentages.
 
 Use the [normal exact gate](../../docs/RESTORATION-WORKFLOW.md#check-several-changes-together)
 to recompile and verify the complete executable. The independent WLINK trial

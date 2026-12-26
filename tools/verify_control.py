@@ -20225,68 +20225,11 @@ C_CODE_PATCHES = {
          bytes.fromhex("01ce42438a0e8b35000000008848ff39f37eda8b45e48b55dc8b5de08b4dcc8b75e883ef044083c20443494e8945e48955dc895de0894dcc8975e839f30f8cc7feffff802572030000f7"), {8: 8, 67: 69}, {}, {}),
     ),
 
-    # fire_hunt_shotgun: guarded complete instructions and original layout.
+    # The player height offset lives in EDX. The compiler uses EDI for
+    # this load and its add. The nine-entry table needs no correction.
     'fire_hunt_shotgun': (
-        (bytes.fromhex("b00300006a03000021030000da0200009302000048020000fd010000b201000067010000"),
-         bytes.fromhex("9d030000570300000e030000c7020000800200003a020000f4010000ae01000068010000"), {0: 0, 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 28: 28, 32: 32}, {}, {}),
-        (bytes.fromhex("83ec3c89c231db66895de466895de866895de031db8b3d00000000895db8895db4895db085ff7513833d0000000005"),
-         bytes.fromhex("83ec3889c231db66895de066895de466895de831db8b3d00000000895dbc895db8895db485ff7513833d0000000005"), {23: 23, 42: 42}, {}, {}),
-        (bytes.fromhex("0f8516050000833d00000000000f8409050000b806000000"),
-         bytes.fromhex("0f8506050000833d00000000000f84f9040000b806000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("0f85f60400000fbfda"),
-         bytes.fromhex("0f85e60400000fbfda"), {}, {}, {}),
-        (bytes.fromhex("be00000000e80000000001deba0000000089f0bf09000000e8000000008b96f6020000b804000000"),
-         bytes.fromhex("bf09000000e80000000081c300000000ba0000000089d8897dcce8000000008b93f6020000b804000000"), {1: 12, 6: 6, 13: 17, 25: 27}, {}, {}),
-        (bytes.fromhex("897dc8e800000000"),
-         bytes.fromhex("89dee800000000"), {4: 3}, {}, {}),
-        (bytes.fromhex("8945bc8b8618020000"),
-         bytes.fromhex("8945d88b8618020000"), {}, {}, {}),
-        (bytes.fromhex("8945d88b861c020000"),
-         bytes.fromhex("8945c08b861c020000"), {}, {}, {}),
-        (bytes.fromhex("751bb802000000b904000000bf08000000"),
-         bytes.fromhex("7521b802000000bb04000000ba08000000bf001000008955dc897dc8"), {}, {}, {}),
-        (bytes.fromhex("bb00100000eb19b802000000b902000000bf04000000"),
-         bytes.fromhex("eb1cb802000000bf04000000"), {}, {}, {}),
-        (bytes.fromhex("bb00040000894dd0"),
-         bytes.fromhex("b90004000089c3"), {}, {}, {}),
-        (bytes.fromhex("895dc0bf640000008b8e200200008b5dc829cf4bc1e70b83fb080f872b0400002eff249d00000000668b9e940200008b4dd001d829c880e4070fbfd881c30002000080e40781e3ff0700009801d7"),
-         bytes.fromhex("894dc8bf640000002bbe200200008b4dcc49c1e70b83f9080f871c040000c1e1022effa1000000006603869402000029d880e4070fbfd881c30002000080e40781e3ff0700009801d7"), {36: 36}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0e95b020000668b9e940200008b4dd001d801c880e4070fbfd881c30002000080e40781e3ff0700009801d7"),
-         bytes.fromhex("8945d031d231db31c0e94c0200006603869402000001d880e4070fbfd881c30002000080e40781e3ff0700009801d7"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0e910020000668b9e940200008b4dd001d829c880e4070fbfd881c30002000080e40781e3ff0700009829d7"),
-         bytes.fromhex("8945d031d231db31c0e9060200006603869402000029d880e4070fbfd881c30002000080e40781e3ff0700009829d7"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0e9c5010000668b9e940200008b4dd001d801c880e4070fbfd881c30002000080e40781e3ff0700009829d7"),
-         bytes.fromhex("8945d031d231db31c0e9c00100006603869402000001d880e4070fbfd881c30002000080e40781e3ff0700009829d7"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0e97a010000"),
-         bytes.fromhex("8945d031d231db31c0e97a010000"), {}, {}, {}),
-        (bytes.fromhex("8945cc8b45c08955c429c7"),
-         bytes.fromhex("8945d08b45c88955c429c7"), {}, {}, {}),
-        (bytes.fromhex("8b55c08945cc01d731d231db"),
-         bytes.fromhex("8b55c88945d001d731d231db"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0e9a3000000"),
-         bytes.fromhex("8945d031d231db31c0e9a3000000"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0eb5d"),
-         bytes.fromhex("8945d031d231db31c0eb5d"), {}, {}, {}),
-        (bytes.fromhex("8945cc31d231db31c0eb1e"),
-         bytes.fromhex("8945d031d231db31c0eb1e"), {}, {}, {}),
-        (bytes.fromhex("8d45b0508d45b4508d45b8508d45e0508d45e8508d45e450578b5dcc8b4dc4538b55d88b45bc518b8e98020000"),
-         bytes.fromhex("8d45b4508d45b8508d45bc508d45e4508d45e8508d45e050578b5dd08b4dc4538b55c08b45d8518b8e98020000"), {}, {}, {}),
-        (bytes.fromhex("8b7dc84f8b5de4897dc86685db7d0f"),
-         bytes.fromhex("8b7dcc4f8b5de0897dcc6685db7d0f"), {}, {}, {}),
-        (bytes.fromhex("e9ed0000008b45b08b55b48b5de28b4db850c1fb108b45e6"),
-         bytes.fromhex("e9f00000008b45b48b55b88b5dde8b4dbc50c1fb108b45e6"), {}, {}, {}),
-        (bytes.fromhex("8b55dec1f810c1fa10"),
-         bytes.fromhex("8b55e2c1f810c1fa10"), {}, {}, {}),
-        (bytes.fromhex("66837de0000f8cac0000008b45deba00000000"),
-         bytes.fromhex("66837de4000f8caf0000008b45e2ba00000000"), {15: 15}, {}, {}),
-        (bytes.fromhex("8b45dec1f8106bc02c"),
-         bytes.fromhex("8b45e2c1f8106bc02c"), {}, {}, {}),
-        (bytes.fromhex("8b45dec1f8106bd02c"),
-         bytes.fromhex("8b45e2c1f8106bd02c"), {}, {}, {}),
-        (bytes.fromhex("8b45dec1f8108b5dc8e80000000085db7f148d65ec5f5e5a"),
-         bytes.fromhex("8b45e2c1f810e800000000837dcc000f8f7cfbffff8d65ec5f5e5a"), {10: 7}, {}, {}),
-        (bytes.fromhex("837dc8000f8f4dfbffff8d65ec"),
-         bytes.fromhex("837dcc000f8f5efbffff8d65ec"), {}, {}, {}),
+        (bytes.fromhex("8bbe44020000"), bytes.fromhex("8b9644020000")),
+        (bytes.fromhex("01f8"), bytes.fromhex("01d0")),
     ),
     # fire_hunt_pistol: guarded complete instructions and original layout.
     'fire_hunt_pistol': (
@@ -23707,32 +23650,46 @@ def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, pu
     return bytes(code[start:stop]), adjusted
 
 
-def verify_range_target_tables(code, fixups, publics):
-    """The sector and weapon switches own adjacent tables before one entry."""
-    if len(code) != 587 or publics != [(1, 40, "hit_range_target_")]:
-        raise ValueError("Unexpected range target entry")
-    # All ten destinations and both CS-relative dispatch operands are
-    # local FLAT offsets. Resolve them against the LE targets as usual.
+# size, local case destinations, (dispatch operand, table base, CS jump)
+HUNT_SWITCHES = {
+    "hit_range_target": (
+        587, (348, 351, 356, 361, 366, 414, 417, 432, 422, 429),
+        ((344, 0, "2eff2485"), (410, 20, "2eff2485")),
+    ),
+    "fire_hunt_shotgun": (
+        1412, (925, 855, 782, 711, 640, 570, 500, 430, 360),
+        ((356, 0, "2effa1"),),
+    ),
+}
+
+
+def verify_hunt_switches(name, code, fixups, publics):
+    """Verify local FLAT operands before relocation into the game's CODE."""
+    size, cases, dispatches = HUNT_SWITCHES[name]
+    entry = 4 * len(cases)
+    if len(code) != size or publics != [(1, entry, name + "_")]:
+        raise ValueError(f"Unexpected {name} entry")
+    sites = [*range(0, entry, 4), *(site for site, _, _ in dispatches)]
     local = [fix for fix in fixups if fix.target[0] != 2]
-    if ([fix.offset for fix in local] != [*range(0, 40, 4), 344, 410]
+    if ([fix.offset for fix in local] != sites
             or any(fix.segment != 1 or fix.target != (0, 1) or fix.frame != (1, 2)
                    or fix.location != 9 or fix.width != 4 or fix.relative or fix.displacement
                    for fix in local)):
-        raise ValueError("Unexpected range target table relocations")
-    for site, base in ((344, 0), (410, 20)):
-        if (code[site - 4:site] != bytes.fromhex("2eff2485")
+        raise ValueError(f"Unexpected {name} table relocations")
+    for site, base, jump in dispatches:
+        opcode = bytes.fromhex(jump)
+        if (code[site - len(opcode):site] != opcode
                 or struct.unpack_from("<I", code, site)[0] != base):
-            raise ValueError("Unexpected range target dispatch")
-    cases = (348, 351, 356, 361, 366, 414, 417, 432, 422, 429)
-    if struct.unpack_from("<10I", code) != cases:
-        raise ValueError("Unexpected range target case destination")
+            raise ValueError(f"Unexpected {name} dispatch")
+    if struct.unpack_from(f"<{len(cases)}I", code) != cases:
+        raise ValueError(f"Unexpected {name} case destination")
 
 
 def linked_c_payload(name, address, fixups, compiled):
     """Apply the same context, padding and binding checks in focused and full builds."""
     code, omf_fixups, externals, sections, publics = compiled
-    if name == "hit_range_target":
-        verify_range_target_tables(code, omf_fixups, publics)
+    if name in HUNT_SWITCHES:
+        verify_hunt_switches(name, code, omf_fixups, publics)
     if name == "script_execute":
         code, omf_fixups = split_script_interpreter_context(
             code, omf_fixups, externals, sections, publics)

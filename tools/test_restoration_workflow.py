@@ -32,7 +32,9 @@ class RestorationTests(unittest.TestCase):
         import struct
         from omf_fixups import Fixup
 
-        check = control.verify_range_target_tables
+        def check(code, fixups, publics):
+            control.verify_hunt_switches("hit_range_target", code, fixups, publics)
+
         self.assertNotIn("hit_range_target", control.C_CODE_PATCHES)
         code = bytearray(587)
         struct.pack_into("<10I", code, 0, 348, 351, 356, 361, 366, 414, 417, 432, 422, 429)
@@ -55,6 +57,33 @@ class RestorationTests(unittest.TestCase):
             struct.pack_into("<I", changed, offset, value)
             with self.assertRaisesRegex(ValueError, "case|dispatch"):
                 check(changed, fixups, entry)
+
+    def test_shotgun_uses_nine_local_pellet_destinations(self):
+        from dataclasses import replace
+        import struct
+        from omf_fixups import Fixup
+
+        name = "fire_hunt_shotgun"
+        code = bytearray(1412)
+        struct.pack_into("<9I", code, 0, 925, 855, 782, 711, 640, 570, 500, 430, 360)
+        code[353:356] = bytes.fromhex("2effa1")
+        fields = [Fixup(1, at, 4, 9, False, (1, 2), (0, 1), 0)
+                  for at in (*range(0, 36, 4), 356)]
+        entry = [(1, 36, name + "_")]
+        check = control.verify_hunt_switches
+        check(name, code, fields, entry)
+        with self.assertRaisesRegex(ValueError, "entry"):
+            check(name, code, fields, [(1, 0, name + "_")])
+        for i in range(len(fields)):
+            shifted = fields.copy()
+            shifted[i] = replace(fields[i], displacement=1)
+            with self.assertRaisesRegex(ValueError, "relocations"):
+                check(name, code, shifted, entry)
+        for site in (*range(0, 36, 4), 353, 356):
+            changed = code.copy()
+            changed[site] ^= 1
+            with self.assertRaisesRegex(ValueError, "case|dispatch"):
+                check(name, changed, fields, entry)
 
     def test_config_data_checks_each_public_and_terminator(self):
         first = control.CONFIG_TEXT_ADDRESS - control.OBJECTS[2].base
@@ -357,7 +386,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (245825, 209, 252820, 210, 11996, 24141))
+        self.assertEqual(coverage.conventional_counts(), (246511, 213, 253506, 214, 12016, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

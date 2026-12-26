@@ -1076,10 +1076,28 @@
       "sites": 0,
       "wmake": true
     },
+    "NMALLOC": {
+      "start": "0x733ad",
+      "bytes": 227,
+      "sites": 9,
+      "wmake": true
+    },
+    "NFREE": {
+      "start": "0x7355e",
+      "bytes": 130,
+      "sites": 8,
+      "wmake": true
+    },
     "MEMCPY": {
       "start": "0x73632",
       "bytes": 37,
       "sites": 0,
+      "wmake": true
+    },
+    "NREALLOC": {
+      "start": "0x73e4d",
+      "bytes": 158,
+      "sites": 1,
       "wmake": true
     },
     "FMEMSET": {
@@ -1140,6 +1158,12 @@
       "start": "0x8266e",
       "bytes": 9,
       "sites": 0,
+      "wmake": true
+    },
+    "NHEAPWAL": {
+      "start": "0x86b0a",
+      "bytes": 171,
+      "sites": 2,
       "wmake": true
     },
     "OUTP": {
@@ -1264,6 +1288,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "86fc24be25c678a0bee99985e2a1369746ef4778cb7bb01bea5c4fcdfd6f0065",
-  "trial_sha256": "5187100903d56d0754b968d54c68a45ced2b5cc3b29d7da29b1a794125135ff8"
+  "sources_sha256": "e7af7217f9e882a03758b9f3b9b7aae1ae66299dfcf7149ae841a3251f591aac",
+  "trial_sha256": "9229014e8a4cd3cae36971da96b1d7330b935baa748c3d455020221e5acc1f72"
 }

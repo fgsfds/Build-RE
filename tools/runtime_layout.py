@@ -11,12 +11,14 @@ SOURCE = ROOT / "src/runtime"
 MEMBERS = tuple("""
 _clse bits chdir chktty clock cmain386 div fgetc fgets filelen flush flushall fmemcmp fmemcpy
 fmemset fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche inp inpw
-int386 intx386 ioalloc iobaddr isatt kbhit lseek memcpy min nmsize outp outpw printf puts
+int386 intx386 ioalloc iobaddr isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
+outp outpw printf puts
 qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf
 """.split())
 HEADERS = {
     "rtstream.h": SOURCE / "rtstream.h",
+    "rtregion.h": SOURCE / "rtregion.h",
     "rtargs.h": SOURCE / "rtargs.h",
     "rtput.h": SOURCE / "rtput.h",
     "dpmireg.h": SOURCE.parent / "dpmireg.h",
@@ -27,7 +29,11 @@ HEADERS = {
 ALIASES = {
     "tolower": (("tolower_", "_tolower_"),),
     "toupper": (("toupper_", "_toupper_"),),
+    "nfree": (("_nfree_", "free_"),),
+    "nheapwal": (("_nheapwalk_", "_heapwalk_"),),
+    "nmalloc": (("_nmalloc_", "malloc_"),),
     "nmsize": (("_nmsize_", "_msize_"),),
+    "nrealloc": (("_nrealloc_", "realloc_"),),
     "lseek": (("lseek_", "_lseek_"),),
     "stricmp": (("stricmp_", "_stricmp_"), ("stricmp_", "strcmpi_")),
     "strnicmp": (("strnicmp_", "_strnicmp_"),),
