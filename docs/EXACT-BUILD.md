@@ -99,15 +99,18 @@ compiles them alongside the other C units.
 | Source | Original address | Bytes | Public globals |
 | --- | --- | ---: | ---: |
 | [game_defaults.c](../src/game_defaults.c) | `0xa9370` | 92 | 22 |
+| [game_configuration_defaults.c](../src/game_configuration_defaults.c) | `0xa94a0` | 656 | 23 |
 | [hunt_defaults.c](../src/hunt_defaults.c) | `0xaa258` | 168 | 12 |
 | [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
 | [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
 | [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
 
 Each object must supply exactly one fully initialized `_DATA` block.
-Check every name and offset against its consumers, then compare all 704
-bytes. In the world and network defaults, match each alternate spelling
-to the same public offset. The two interpolation counts start at `0xa93b0`
+Check every name and offset against its consumers, then compare all 1,360
+bytes. In the configuration block, the menu and demo input cursors
+share the word at `0xa969c`. The board and script filenames each have
+128 bytes. Keep the original credit strings and their terminators.
+Match alternate spellings to the same public offset. The two interpolation counts start at `0xa93b0`
 and `0xa93b4`. The four bytes before the action pointer table stay separate.
 The four sound lists supply 17, 18, 18 and 14 sound numbers to
 [the level loader](../src/configure_hunt_level.c). Include the alignment
@@ -118,13 +121,16 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 382,628 bytes in 22 public variables.
+[game_bss.c](../src/game_bss.c) reserves 383,534 bytes in 29 public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
 bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
 4,096 actors use 290,816 bytes. The target, previous and saved
 [interpolation arrays](../src/interpol.h) each hold 2,048 entries.
+The [sector animation arrays](../src/animate.h) each have 64 slots.
+Each slot uses a sector number, a pointer, a velocity and a goal.
+The slider reads a 16-bit mouse button mask and a 32-bit yaw value.
 The [sound tables](../src/soundtbl.h) hold 500 sample records of 13 bytes,
 four six-byte owners per sample and 500 flag bytes. The parser and loader
 share a separate table of 14-byte filenames. The parser writes the same

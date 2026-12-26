@@ -54,7 +54,7 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 382628
+        size = 383534
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
@@ -65,7 +65,9 @@ class GameLinkTests(TestCase):
             (5, 375604, "_sound_flags"), (5, 376104, "_g_t"), (5, 376108, "_sounds"),
             (5, 382608, "_player_skill"), (5, 382612, "_level_number"), (5, 382616, "_multimode"),
             (5, 382620, "_view_player"), (5, 382622, "_connecthead"), (5, 382624, "_numplayers"),
-            (5, 382626, "_myconnectindex"),
+            (5, 382626, "_animatesect"), (5, 382754, "_animateptr"), (5, 383010, "_animatevel"),
+            (5, 383266, "_animategoal"), (5, 383522, "_animatecnt"), (5, 383526, "_mouse_yaw"),
+            (5, 383530, "_buttonstat"), (5, 383532, "_myconnectindex"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -210,6 +212,10 @@ class GameLinkTests(TestCase):
                  "numfreezebounces bufferjitter interpolation_count interpolation_fixed_count "
                  "WindTime WindDir word_119BD8 word_119BDA word_119BDC BellTime word_119BE0 "
                  "word_119BE2").split()
+        config = ("setup_path setup_read camera_distance camera_clock serial_game command_sound_off "
+                  "command_music_off con_filename board_filename debug_on actor_tog demo_file "
+                  "timer_handle frame_count input_length show_tics todd trees sixteen playback_status "
+                  "which_demo in_menu every_other_time").split()
         hunt = ("random_initialized ambient_sound last_ambient_clock last_step_sprite "
                 "sound_list0 sound_list1 sound_list2 sound_list3 hunt_key_step "
                 "hunt_pause hunt_request hunt_request_value").split()
@@ -221,6 +227,9 @@ class GameLinkTests(TestCase):
         for unit, address, size, names, offsets in (
                 ("game_defaults", 0xA9370, 92, world,
                  [0, 4, 8, 12, 44, 48, 49, 50, 51, *range(52, 80, 4), *range(80, 92, 2)]),
+                ("game_configuration_defaults", 0xA94A0, 656, config,
+                 [0, *range(0x80, 0x9C, 4), 0x118, 0x1E8, 0x1E9, 0x1EC, 0x1F4, 0x1F8, 0x1FC,
+                  0x200, 0x208, 0x24B, 0x26C, 0x284, 0x288, 0x289, 0x28E]),
                 ("hunt_defaults", 0xAA258, 168, hunt, [0, 4, 8, 12, 16, 50, 86, 122, 152, 156, 160, 164]),
                 ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
                 ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):
@@ -230,6 +239,11 @@ class GameLinkTests(TestCase):
                 compiled = (b"", (), (), [None, part], symbols)
                 self.assertEqual(control.game_state_span(unit, compiled),
                                  (unit, address, bytes(size), {}))
+                if unit == "game_configuration_defaults":
+                    imports = control.C_SYMBOL_BINDINGS["playback"]
+                    with patch.dict(imports, {"_input_loc": (3, 0x969D)}):
+                        with self.assertRaisesRegex(ValueError, "symbols"):
+                            control.game_state_span(unit, compiled)
                 if unit == "game_defaults":
                     imports = control.C_SYMBOL_BINDINGS["reset_pre_stats"]
                     for target in ((3, 0x93B4), (3, 0x93D0), (1, 0x93B0)):
@@ -243,6 +257,24 @@ class GameLinkTests(TestCase):
                 for change in (dict(data=bytes(size - 1)), dict(initialized=b"\1" * (size - 1) + b"\0")):
                     with patch.dict(part, change), self.assertRaisesRegex(ValueError, "storage"):
                         control.game_state_span(unit, compiled)
+
+    def test_keyboard_and_animation_references(self):
+        from link_libraries import members
+        import mact_layout
+
+        row = mact_layout.layout_rows()["KEYBOARD"]
+        keyboard = dict(members(mact_layout.ARCHIVE.read_bytes()))[row["member"]]
+        game.check_keyboard_imports(keyboard)
+        for unit, symbol, wrong in (("bar", "_key_status", (3, 0x21EBD1)),
+                                    ("read_text_entry", "get_key_", (1, 306476))):
+            with patch.dict(control.C_SYMBOL_BINDINGS[unit], {symbol: wrong}):
+                with self.assertRaisesRegex(ValueError, "keyboard"):
+                    game.check_keyboard_imports(keyboard)
+
+        self.assertEqual(control.GAME_BSS["_animatesect"], (0x1FFB8, 64 * 2))
+        self.assertEqual(control.GAME_BSS["_animateptr"], (0x200B8, 64 * 4))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["set_animation"]["set_interpolation_"],
+                         (1, game.placements()["SETINTER"][0] - control.OBJECTS[0].base))
 
     def test_game_imports_require_the_expected_provider_and_address(self):
         symbols, exported = {}, {}

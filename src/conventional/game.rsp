@@ -8,6 +8,9 @@ alias draw_line_=drawline256_
 alias _sprites=_sprite
 alias _needed_tiles=_gotpic
 alias _last_scan=_KB_LastScan
+alias _key_status=_KB_KeyDown
+alias get_key_=KB_Getch_
+alias key_waiting_=KB_KeyWaiting_
 alias define_control_flag_=CONTROL_DefineFlag_
 alias get_zs_of_slope_=getzsofslope_
 alias can_see_=cansee_
@@ -52,6 +55,11 @@ file game\skipdump.obj
 file game\initial.obj
 file game\view.obj
 file game\buttons.obj
+file game\menuset.obj
+file game\textin.obj
+file game\tictog.obj
+file game\getanim.obj
+file game\setanim.obj
 file game\dist2d.obj
 file game\dist3d.obj
 file game\sectorz.obj
@@ -142,6 +150,7 @@ file game\rstinter.obj
 file game\setsec.obj
 file game\clrsec.obj
 file game\gamedef.obj
+file game\cfgstate.obj
 file game\huntdef.obj
 file game\huntdata.obj
 file game\scordata.obj

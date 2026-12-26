@@ -70,6 +70,7 @@ file crt\fwrite.obj
 file crt\getch.obj
 file crt\getenv.obj
 file crt\gtche.obj
+file crt\initfile.obj
 file crt\inp.obj
 file crt\inpw.obj
 file crt\int386.obj
@@ -78,6 +79,7 @@ file crt\ioalloc.obj
 file crt\iob.obj
 file crt\iobaddr.obj
 file crt\ioexit.obj
+file crt\iomode.obj
 file crt\isatt.obj
 file crt\kbhit.obj
 file crt\lseek.obj

@@ -161,6 +161,17 @@ class RuntimeTests(unittest.TestCase):
         _, _, publics, _ = link_libraries.read_section(self.objects["allocfp"], 1)
         self.assertEqual(publics, [(0, "__allocfp_"), (166, "__freefp_"), (223, "__purgefp_")])
 
+    def test_standard_handle_setup_and_mode_table(self):
+        _, fields, labels, _ = link_libraries.read_section(self.objects["initfile"], 1)
+        self.assertEqual(labels, [(0, "__InitFiles_")])
+        self.assertEqual([addend for _, _, symbol, addend in fields if symbol == "___iob"],
+                         [65, 65, 0, 65])
+        data, fields, labels, _ = link_libraries.read_section(self.objects["iomode"], 4)
+        self.assertEqual(labels, [(0, "___NFiles"), (4, "___init_mode"), (84, "__iomode")])
+        self.assertEqual(fields, [(84, False, "___init_mode", 0)])
+        self.assertEqual(data[:24], struct.pack("<6I", 20, 1, 2, 2, 3, 2))
+        self.assertEqual(data[24:], bytes(64))
+
     def test_stream_table_keeps_data_pointer_and_bss(self):
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         rows = runtime.data_placements(layout["watcom"]["data"])

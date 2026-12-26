@@ -11588,7 +11588,7 @@ C_SYMBOL_BINDINGS = {
         '_lockclock': (3, 2191204),
         '_mirror_count': (3, 2222616),
         '_mirror_sectors': (3, 2222480),
-        '_mirror_shades': (3, 1642352),
+        '_palookup': (3, 1642344),
         '_sectors': (3, 2138216),
         '_sintable': (3, 1824104),
         '_walls': (3, 1828200),
@@ -13107,7 +13107,7 @@ C_SYMBOL_BINDINGS = {
         '_animateptr': (3, 131256),
         '_animatesect': (3, 131000),
         '_animatevel': (3, 131512),
-        'setinterpolation_': (1, 81316),
+        'set_interpolation_': (1, 81316),
     },
     'animate_camera_sprite': {
         '_camsprite': (3, 783712),
@@ -17251,6 +17251,7 @@ C_COMPILE_OPTIONS = {
     "mc_append_text": ("/of+", "/os", "/zgp", "/zp1"),
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
     "config_clock": ("/5r", "/otexan", "/zp1"),
+    "game_configuration_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
@@ -18291,6 +18292,7 @@ HUNT_HEADERS = (("hunt.h", "HUNT.H"),) + WEAPON_HEADERS
 MOTION_HEADERS = (("motion.h", "MOTION.H"),) + WEAPON_HEADERS
 WALL_HEADERS = (("wall.h", "WALL.H"),)
 INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
+ANIMATION_HEADERS = (("animate.h", "ANIMATE.H"),)
 
 
 TROPHY_UNITS = (
@@ -18348,7 +18350,10 @@ C_COMPILE_INCLUDE_FILES = {
     "get_inc_angle": KLABS_HEADER,
     **{name: HUNT_HEADERS + (KLABS_HEADER if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
-    "game_bss": MOTION_HEADERS + INTERPOL_HEADERS + SOUND_HEADER,
+    "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
+    "game_bss": MOTION_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS,
+    "get_animation_goal": ANIMATION_HEADERS,
+    "set_animation": ANIMATION_HEADERS + INTERPOL_HEADERS,
     "sound_callback": SOUND_HEADER + MOTION_HEADERS,
     "enter_level": SOUND_HEADER + (("bufclear.h", "BUFCLEAR.H"),),
     **{name: SOUND_HEADER + WEAPON_HEADERS for name in (
@@ -18447,6 +18452,21 @@ C_COMPILE_INCLUDE_FILES = {
 }
 
 C_FRAME_SLOT_PATCHES = {
+    # Mirror camera X/Y and the two distances from the reflection axis.
+    "render_hunt_mirrors": (
+        (bytes.fromhex("8945d4"), bytes.fromhex("8945d8"), 1),
+        (bytes.fromhex("8955d8"), bytes.fromhex("8955d4"), 1),
+        (bytes.fromhex("8b7dd4"), bytes.fromhex("8b7dd8"), 1),
+        (bytes.fromhex("8b7dd8"), bytes.fromhex("8b7dd4"), 1),
+        (bytes.fromhex("8b55d8"), bytes.fromhex("8b55d4"), 2),
+        (bytes.fromhex("8b45d4"), bytes.fromhex("8b45d8"), 2),
+        (bytes.fromhex("8945cc"), bytes.fromhex("8945e4"), 2),
+        (bytes.fromhex("8955e4"), bytes.fromhex("8955cc"), 1),
+        (bytes.fromhex("8b45cc"), bytes.fromhex("8b45e4"), 3),
+        (bytes.fromhex("8b45e4"), bytes.fromhex("8b45cc"), 2),
+        (bytes.fromhex("8b4de4"), bytes.fromhex("8b4dcc"), 1),
+        (bytes.fromhex("894de4"), bytes.fromhex("894dcc"), 1),
+    ),
     # The rifle interchanges the horizontal and vertical hitscan deltas.
     "fire_hunt_rifle": (
         (bytes.fromhex("8955d0"), bytes.fromhex("8955d8"), 1),
@@ -20191,38 +20211,13 @@ C_CODE_PATCHES = {
          bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
     ),
 
-    # render_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
+    # The room renderer schedules frame addresses and the two clock reads separately.
     'render_hunt_mirrors': (
-        (bytes.fromhex("83ec348945d08955cc895dc466894df0f60572030000080f848d020000"),
-         bytes.fromhex("83ec308945d88955d4895dc866894df4a072030000240884c00f868f020000"), {18: 17}, {}, {}),
-        (bytes.fromhex("8955c88b15feffffff"),
-         bytes.fromhex("8955d08b15feffffff"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b7dd08b8000000000"),
-         bytes.fromhex("8b7dd88b8000000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b7dcc8b8004000000"),
-         bytes.fromhex("8b7dd48b8004000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8955c84a83e90285d2"),
-         bytes.fromhex("8955d04a83e90285d2"), {}, {}, {}),
-        (bytes.fromhex("8b55c88b1455feffffffc1fa108b7dee0fbfc2c1ff1050b8c900000029f88b7506508d0495000000008b4dc401d0c1fe10"),
-         bytes.fromhex("8b55d08b7df28b1455feffffffb8c9000000c1fa10c1ff105229f88b7506508d0495000000008b4dc801d0c1fe10"), {6: 9}, {}, {}),
-        (bytes.fromhex("8b55cc01db8b45d029cb89f1e800000000"),
-         bytes.fromhex("8b55d401db8b45d829cb89f1e800000000"), {13: 13}, {}, {}),
-        (bytes.fromhex("8b55cc8b45d089f383ef64e800000000"),
-         bytes.fromhex("8b55d48b45d889f3e800000000"), {12: 9}, {}, {}),
-        (bytes.fromhex("89f801f3f7eaf7f9"),
-         bytes.fromhex("8d479c01f3f7eaf7f9"), {}, {}, {}),
-        (bytes.fromhex("8955dc8b1500000000"),
-         bytes.fromhex("8955e08b1500000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b55dc29c28955e08b55e88b5de829c28b45dc8955e439d80f8d43010000c1e0028d3c9d000000008945d8a1000000008b55d88b920000000001c28955d48b1500000000039700000000a1000000008945ec8b45e085c07902f7d8c1f80283f81f7d0e8b45e085c07902f7d8c1f802eb05"),
-         bytes.fromhex("8b55e08b5de839da0f8d5a01000089c28b45e0f7da01d08d3c9d000000008945e48b45e001dac1e0028955cc8945dc8b55dc8b3500000000a1000000008b9f000000008945ec8b8a000000008b45e401ce8b0d0000000085c07902f7d8c1f80201d983f81f7d0e8b45e485c07902f7d8c1f802eb05"), {44: 52, 53: 63, 64: 83, 70: 72, 75: 57}, {}, {}),
-        (bytes.fromhex("8b4decc1e00801c1894dec8b35000000008b45e485c07902f7d8c1f80283f81f7d0e8b45e485c07902f7d8c1f802eb05"),
-         bytes.fromhex("8b55ecc1e00801c2a1000000008945f08b45cc85c07902f7d8c1f8028955ec83f81f7d0e8b45cc85c07902f7d8c1f802eb05"), {13: 9}, {}, {}),
-        (bytes.fromhex("c1e0088b1d0000000001c6"),
-         bytes.fromhex("8b5df0c1e0088b150000000001c3"), {5: 8}, {}, {}),
-        (bytes.fromhex("01d8c1e00725ff0700008b0d000000008b1c45feffffff8b45e829c8c1e00825ff0700008b0445feffffffc1fb10c1f81001d8c1f80e8b1d0000000001c23b1d000000007f328b45d401da01d88a0a8a28886df481e1ff000000034dec8a09880831c98a4df4"),
-         bytes.fromhex("895df08b1d0000000001d08b55e829dac1e007c1e20825ff07000081e2ff0700008b0445feffffff8b1455feffffffc1f810c1fa1001d0c1f80e8b1d0000000001c13b1d000000007f2c8d040b8d14330fb6300375ec8a0a8a2e0fb6f1882a8b4df0"), {12: 5, 19: 36, 39: 43, 56: 60, 64: 68}, {}, {}),
-        (bytes.fromhex("8a0c3143880a8b0d000000004239cb7ed58b45d88b55dc8b5de88b4de08b75e483ef0483c004424b414e8945d88955dc895de8894de08975e439da0f8ccafeffff802572030000f7"),
-         bytes.fromhex("01ce42438a0e8b35000000008848ff39f37eda8b45e48b55dc8b5de08b4dcc8b75e883ef044083c20443494e8945e48955dc895de0894dcc8975e839f30f8cc7feffff802572030000f7"), {8: 8, 67: 69}, {}, {}),
+        (bytes.fromhex("0f868b020000"), bytes.fromhex("0f868f020000")),
+        (bytes.fromhex("0f8d56010000"), bytes.fromhex("0f8d5a010000")),
+        (bytes.fromhex("8b35000000008b55dca1080000008b8a000000008945ec01ce8b0d000000008b45e48b9f0000000085c0"), bytes.fromhex("8b55dc8b3500000000a1080000008b9f000000008945ec8b8a000000008b45e401ce8b0d0000000085c0"), {2: 5, 10: 10, 16: 16, 27: 36, 36: 25}),
+        (bytes.fromhex("01c38b45e8895df00305000000008b55e82b1500000000"), bytes.fromhex("8b150000000001c38b45e8895df08b1d0000000001d08b55e829da"), {10: 16, 19: 2}),
+        (bytes.fromhex("0f8ccbfeffff"), bytes.fromhex("0f8cc7feffff")),
     ),
 
     # The player height offset lives in EDX. The compiler uses EDI for
@@ -21386,25 +21381,12 @@ def default_binding_data():
 
 
 def initialized_defaults():
-    configuration = bytearray(0x290)
-    configuration[:11] = b"HUNTING.CFG"
-    configuration[0x98:0xA0] = b"GAME.CON"
-    struct.pack_into("<i", configuration, 0x1F0, -1)
-    struct.pack_into("<i", configuration, 0x204, -1)
-    credits = (
-        b"Redneck Ramage Rides Again(tm) Copyright 1997 Xatrix Entertainment\0"
-        b"I want to make a game with trees\0"
-        b"16 Possible Rednecks\0"
-    )
-    configuration[0x208:0x208 + len(credits)] = credits
-    struct.pack_into("<II", configuration, 0x284, 1, 1)
     level_defaults = bytearray(0x68)
     struct.pack_into("<HHH", level_defaults, 4, 0xFFFF, 0, 1)
     struct.pack_into("<H", level_defaults, 0x10, 0xFFFF)
     struct.pack_into("<H", level_defaults, 0x60, 9)
     return (
         ("startup_flags", 0xA0000, bytes((1, 1, 1, 0)), {}),
-        ("game_configuration_defaults", 0xA94A0, configuration, {}),
         ("level_defaults", 0xA9988, level_defaults, {}),
         ("audio_code_alignment", 0x7D624, bytes(12), {}),
         ("audio_data_pointer", 0xB393C, struct.pack("<I", 0x854C),
@@ -21853,9 +21835,23 @@ GAME_DEFAULT_ALIASES = {
     "_wind_direction": "_WindDir",
 }
 
+CONFIG_DEFAULT_ALIASES = {
+    "_setupfilename": "_setup_path",
+    "_cameradist": "_camera_distance",
+    "_clockstep": "_camera_distance",
+    "_cameraclock": "_camera_clock",
+    "_lastclock": "_camera_clock",
+    "_eightytwofifty": "_serial_game",
+    "_boardfilename": "_board_filename",
+    "_map_path": "_board_filename",
+    "_input_loc": "_input_length",
+    "_everyothertime": "_every_other_time",
+}
+
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
     "game_defaults": (0xA9370, 92, 22),
+    "game_configuration_defaults": (0xA94A0, 656, 23),
     "hunt_defaults": (0xAA258, 168, 12),
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
@@ -21868,11 +21864,16 @@ GAME_BSS = {
     "_interpolation_previous": (0x17000, 2048 * 4),
     "_interpolation_targets": (0x19040, 2048 * 4),
     "_frags": (0x1C080, 16 * 16 * 2),
+    "_animatesect": (0x1FFB8, 64 * 2),
+    "_animateptr": (0x200B8, 64 * 4),
+    "_animatevel": (0x201B8, 64 * 4),
+    "_animategoal": (0x202B8, 64 * 4),
     "_hittype": (0x20438, 4096 * 71),
     "_actor_type": (0x68FD0, 9216),
     "_owners": (0x7F3A0, 500 * 4 * 6),
     "_players": (0x8BE10, 16 * 1571),
     "_sound_flags": (0xBCD5C, 500),
+    "_animatecnt": (0xBD760, 4),
     "_sounds": (0xBD9C8, 500 * 13),
     "_gravity": (0xBF330, 4),
     "_view_player": (0xBF562, 2),
@@ -21880,6 +21881,8 @@ GAME_BSS = {
     "_player_skill": (0xBFFE7, 4),
     "_level_number": (0xBFFEB, 4),
     "_g_t": (0xC3360, 4),
+    "_mouse_yaw": (0xC348C, 4),
+    "_buttonstat": (0xC45C0, 2),
     "_crctable": (0xCEEB0, 256 * 4),
     "_connectpoint2": (0xCF540, 16 * 2),
     "_connecthead": (0xCF658, 2),
@@ -21933,7 +21936,8 @@ def game_state_span(unit, compiled):
             or len(part["initialized"]) != size or not all(part["initialized"])):
         raise ValueError(f"Unexpected {unit} storage")
     start = address - OBJECTS[2].base
-    aliases = GAME_DEFAULT_ALIASES if unit == "game_defaults" else {}
+    aliases = {"game_defaults": GAME_DEFAULT_ALIASES,
+               "game_configuration_defaults": CONFIG_DEFAULT_ALIASES}.get(unit, {})
     expected = set()
     for imports in C_SYMBOL_BINDINGS.values():
         for label, (obj, off) in imports.items():

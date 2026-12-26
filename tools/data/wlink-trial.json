@@ -128,6 +128,36 @@
       "sites": 0,
       "wmake": true
     },
+    "MENUSET": {
+      "start": "0x26108",
+      "bytes": 561,
+      "sites": 28,
+      "wmake": true
+    },
+    "TEXTIN": {
+      "start": "0x1509c",
+      "bytes": 357,
+      "sites": 11,
+      "wmake": true
+    },
+    "TICTOG": {
+      "start": "0x15224",
+      "bytes": 14,
+      "sites": 1,
+      "wmake": true
+    },
+    "GETANIM": {
+      "start": "0x29134",
+      "bytes": 61,
+      "sites": 2,
+      "wmake": true
+    },
+    "SETANIM": {
+      "start": "0x29174",
+      "bytes": 164,
+      "sites": 8,
+      "wmake": true
+    },
     "DIST2D": {
       "start": "0x28c08",
       "bytes": 42,
@@ -1076,6 +1106,12 @@
       "sites": 0,
       "wmake": true
     },
+    "IOMODE": {
+      "start": "0x7317d",
+      "bytes": 106,
+      "sites": 5,
+      "wmake": true
+    },
     "QREAD": {
       "start": "0x731e7",
       "bytes": 31,
@@ -1116,6 +1152,12 @@
       "start": "0x73e4d",
       "bytes": 158,
       "sites": 1,
+      "wmake": true
+    },
+    "INITFILE": {
+      "start": "0x74a52",
+      "bytes": 119,
+      "sites": 8,
       "wmake": true
     },
     "IOEXIT": {
@@ -1312,6 +1354,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "f0fa8e3de444d0f9edd328db486cbfe564761eafb936db01abd1a8ab37302543",
-  "trial_sha256": "9f2c0cf8f28c6aa9a7cb6217892a53fe71ff8acc51ce1f0eb2a090d76448e201"
+  "sources_sha256": "513e453576fb2425f44b972ab6b2738a67449eaeb784d7a92ce99fd256dcad51",
+  "trial_sha256": "28bd8a557a01e5f56b181506fa9aba36cf7b76158c321f925467a3d7e3f964e8"
 }

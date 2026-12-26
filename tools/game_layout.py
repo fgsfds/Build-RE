@@ -3,6 +3,7 @@ import json
 from pathlib import PureWindowsPath
 
 import link_enginera as link
+import mact_layout
 import verify_control as control
 from rdh import OBJECTS, ROOT
 
@@ -27,6 +28,11 @@ UNITS = {
     "INITIAL": "read_initial_key",
     "VIEW": "scan_player_view",
     "BUTTONS": "setup_game_buttons",
+    "MENUSET": "bar",
+    "TEXTIN": "read_text_entry",
+    "TICTOG": "toggle_tics",
+    "GETANIM": "get_animation_goal",
+    "SETANIM": "set_animation",
     "DIST2D": "sprite_distance_2d",
     "DIST3D": "sprite_distance_3d",
     "SECTORZ": "update_sector_z",
@@ -121,6 +127,7 @@ UNITS = {
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
+    "CFGSTATE": "game_configuration_defaults",
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
@@ -136,6 +143,9 @@ ALIASES = {
     "_sprites": "_sprite",
     "_needed_tiles": "_gotpic",
     "_last_scan": "_KB_LastScan",
+    "_key_status": "_KB_KeyDown",
+    "get_key_": "KB_Getch_",
+    "key_waiting_": "KB_KeyWaiting_",
     "define_control_flag_": "CONTROL_DefineFlag_",
     "get_zs_of_slope_": "getzsofslope_",
     "can_see_": "cansee_",
@@ -175,7 +185,7 @@ PROVIDERS = {
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
-    r"mact\keyboard.obj": ("_KB_LastScan",),
+    r"mact\keyboard.obj": ("_KB_LastScan", "_KB_KeyDown", "KB_Getch_", "KB_KeyWaiting_"),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
     r"crt\clock.obj": ("__clock_",),
     r"crt\rand.obj": ("rand_", "srand_"),
@@ -196,6 +206,7 @@ PROVIDERS = {
     r"game\scordata.obj": ("_current_score",),
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
+    r"game\cfgstate.obj": ("_input_length", "_show_tics"),
     r"game\gamedef.obj": ("_interpolation_count", "_interpolation_fixed_count"),
     r"game\setinter.obj": ("set_interpolation_",),
     r"game\delinter.obj": ("stop_interpolation_",),
@@ -313,11 +324,28 @@ def check_engine_data_imports():
                 raise ValueError(f"Wrong Build data target for {stem} {symbol}")
 
 
+def check_keyboard_imports(blob):
+    """Keep MACT scan data distinct from the two keyboard queue entries."""
+    row = mact_layout.layout_rows()["KEYBOARD"]
+    _, _, publics, _ = link.read_section(blob, row["section"])
+    base = int(row["address"], 16) - OBJECTS[0].base
+    targets = {symbol: (1, base + offset) for offset, symbol in publics}
+    for name in ("_KB_KeyDown", "_KB_LastScan"):
+        obj, offset = row["bindings"][name]
+        targets[name] = (obj, int(offset, 16))
+    for stem in UNITS.values():
+        for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
+            provider = ALIASES.get(symbol, symbol)
+            if provider in PROVIDERS[r"mact\keyboard.obj"] and tuple(target) != targets.get(provider):
+                raise ValueError(f"Wrong keyboard target for {stem} {symbol}")
+
+
 def original_modules(objects):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
     check_code_imports(locations)
     check_engine_data_imports()
+    check_keyboard_imports(objects["KEYBOARD"])
     used = set()
     for tag, stem in UNITS.items():
         start, size = locations[tag]

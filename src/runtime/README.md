@@ -43,6 +43,12 @@ occupy 520 bytes. Five start with DOS handles and the others are available
 to [the allocator](allocfp.c). A filename suffix, default file mode and
 pointer to the open list follow the table. The closed list starts in BSS.
 
+[Startup](initfile.c) makes the error stream line buffered and allocates
+links for the five initialized records. [Descriptor modes](iomode.c) use
+a separate array of twenty words. The initial pointer targets this array.
+The first query for handles 0 through 5 checks for a device and remembers
+the result in the high byte of the mode's low word.
+
 The stream read, write, flush, seek and device checks above use
 [Fate-RE at b9f8f57c](https://github.com/fgsfds/Fate-RE/tree/b9f8f57c4f0d746c0145f954b603f1208db7d1bd/src/runtime).
 Deer groups the three character-reading entries into a single object.

@@ -27,6 +27,18 @@ class RestorationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.apply_c_frame_slots(name, code[:-1], ())
 
+    def test_mirror_camera_and_shade_slots_swap_together(self):
+        name = "render_hunt_mirrors"
+        before = bytes.fromhex("8945d4 8955d8 8b7dd4 8b7dd8 8b55d8 8b45d4 8b55d8 8b45d4 "
+                               "8945cc 8955e4 8b45cc 8b45cc 8b45e4 8b45e4 8b45cc 8b4de4 8945cc 894de4")
+        after = bytes.fromhex("8945d8 8955d4 8b7dd8 8b7dd4 8b55d4 8b45d8 8b55d4 8b45d8 "
+                              "8945e4 8955cc 8b45e4 8b45e4 8b45cc 8b45cc 8b45e4 8b4dcc 8945e4 894dcc")
+        self.assertEqual(control.apply_c_frame_slots(name, before, ()), after)
+        with self.assertRaisesRegex(ValueError, "count"):
+            control.apply_c_frame_slots(name, before + before[:3], ())
+        self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_palookup"],
+                         control.C_SYMBOL_BINDINGS["set_fog"]["_palookup"])
+
     def test_range_target_tables_share_one_entry(self):
         from dataclasses import replace
         import struct
@@ -386,7 +398,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (247834, 217, 254829, 218, 12037, 24141))
+        self.assertEqual(coverage.conventional_counts(), (249216, 224, 256211, 225, 12100, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

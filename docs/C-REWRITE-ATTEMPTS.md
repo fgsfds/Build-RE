@@ -396,7 +396,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   each velocity in its own block and expand the factor of five as a
   fourfold term plus the original value. An empty EDX constraint keeps
   the single original spill on the Y velocity.
-  Deer mirrors floor tile 7059.
+  Deer mirrors floor tile 7059. Keep the visibility test as
+  `(gotpic[7059 >> 3] & 8) <= 0`. Testing equality changes the load and
+  the frame. Use `palookup[2]` twice, fetch the upper row before the
+  lower row and sample the clock separately for the two unsigned phases.
+  The camera and shade-distance slots remain interchanged. Focus on
+  scheduling the row offsets and the two clock loads. The palette swap
+  loop already matches. See `work/dec25/gtest476/`.
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
   `work/hunt-bait-probe/`.

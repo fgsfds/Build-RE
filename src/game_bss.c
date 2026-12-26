@@ -1,6 +1,7 @@
 /* Uninitialized storage. The arrays have separate positions in Deer's data object. */
 #include "MOTION.H"
 #include "INTERPOL.H"
+#include "ANIMATE.H"
 #include "SOUNDTBL.H"
 
 struct player_record players[16];
@@ -16,6 +17,12 @@ struct hit_state hittype[4096];
 short connecthead, connectpoint2[16];
 long *interpolation_targets[MAX_INTERPOLATIONS];
 long interpolation_previous[MAX_INTERPOLATIONS], interpolation_saved[MAX_INTERPOLATIONS];
+
+long animatecnt, *animateptr[MAXANIMATES];
+long animategoal[MAXANIMATES], animatevel[MAXANIMATES];
+short animatesect[MAXANIMATES];
+int mouse_yaw;
+short buttonstat;
 
 struct sound_state sounds[SOUND_COUNT];
 struct sound_owner owners[SOUND_COUNT][SOUND_VOICES];

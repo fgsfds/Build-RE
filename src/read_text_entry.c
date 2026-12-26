@@ -13,7 +13,7 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
 extern short input_length;
-extern volatile char key_status[256];
+extern volatile unsigned char key_status[128];
 extern volatile int totalclock;
 int key_waiting(void);
 #pragma aux key_waiting modify exact [eax]

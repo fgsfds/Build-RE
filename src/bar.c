@@ -13,7 +13,7 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/menus1.c
  */
 extern int screen_width,screen_height;
-extern volatile char key_status[256];
+extern volatile unsigned char key_status[128];
 extern short buttonstat;
 extern int mouse_yaw;
 void rotate_sprite(int,int,int,short,short,int,int,unsigned char,int,int,int,int);
@@ -32,7 +32,7 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
     {
         if(rev == 0)
         {
-            if( key_status[107] || key_status[75] || ((buttonstat&1) && mouse_yaw < -256 ) ) // && onbar) )
+            if( key_status[107] || key_status[75] || ((buttonstat&1) && mouse_yaw < -256 ) )
             {
                 key_status[107]=0;
                 key_status[75]=0;
@@ -40,9 +40,9 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
                 *p -= dainc;
                 if(*p < 0)
                     *p = 0;
-                
+
             }
-            if( key_status[108] || key_status[77] || ((buttonstat&1) && mouse_yaw > 256 ) )//&& onbar) )
+            if( key_status[108] || key_status[77] || ((buttonstat&1) && mouse_yaw > 256 ) )
             {
                 key_status[108]=0;
                 key_status[77]=0;
@@ -50,7 +50,7 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
                 *p += dainc;
                 if(*p > 63)
                     *p = 63;
-                
+
             }
         }
         else
@@ -63,7 +63,7 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
                 *p -= dainc;
                 if(*p < 0)
                     *p = 0;
-                
+
             }
             if( key_status[107] || key_status[75] || ((buttonstat&1) && mouse_yaw < -256 ))// && onbar) )
             {
@@ -73,7 +73,7 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
                 *p += dainc;
                 if(*p > 64)
                     *p = 64;
-                
+
             }
         }
     }
@@ -86,4 +86,3 @@ void bar(int x,int y,short *p,short dainc,char damodify,short s, short pa)
     else
         rotate_sprite( (x+(65-xloc) )<<16,(y+1)<<16,32768L,0,632-9,s,pa,10,0,0,screen_width-1,screen_height-1);
 }
-

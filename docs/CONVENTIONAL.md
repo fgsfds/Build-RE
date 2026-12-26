@@ -88,7 +88,7 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
-The game makefile builds `GAMEDEF.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
+The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ` and `SCOPDATA.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
 and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
@@ -96,6 +96,14 @@ verify each block at its WLINK location and in the
 [original layout](EXACT-BUILD.md#hunting-state). The score setter and
 scope initializer import globals from these objects. Only their executable
 code and its relocations contribute to the bars.
+
+[Text entry](../src/read_text_entry.c) and [the frame-rate toggle](../src/toggle_tics.c)
+use the configuration block. The [slider](../src/bar.c) and text entry share
+MACT's 128-byte key array. Compare the scan array, last scan and both
+keyboard queue entries with the keyboard object's own bindings and exports.
+The [sector animation setter](../src/set_animation.c) registers each
+coordinate with [the interpolation routine](../src/set_interpolation.c).
+It shares the count and pointer array with [the lookup](../src/get_animation_goal.c).
 
 The same makefile builds `GAMEVARS.OBJ` for routines that use player,
 actor, network, water-sprite and sound state. Following

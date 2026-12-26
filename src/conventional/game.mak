@@ -5,6 +5,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       invent.obj footstep.obj huntprop.obj noanimal.obj rustle.obj &
       tree.obj marktile.obj cachespr.obj cachelvl.obj &
       skipdump.obj initial.obj view.obj &
+      menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
       screen.obj decimal.obj menubg.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
@@ -24,7 +25,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       movespr.obj movevel.obj globalz.obj fall.obj dummy.obj &
       soundcb.obj sndlock.obj findplyr.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
-      clrsec.obj gamedef.obj huntdef.obj &
+      clrsec.obj gamedef.obj cfgstate.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 
 # The runtime clock wrapper is a tail jump without a stack frame.

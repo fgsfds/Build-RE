@@ -6,8 +6,9 @@ all : _clse.obj allocfp.obj bits.obj chdir.obj chktty.obj cmain386.obj &
       fmemcmp.obj fread.obj fseek.obj isatt.obj lseek.obj &
       fmemcpy.obj fmemset.obj fopen.obj fprintf.obj fputc.obj fputs.obj &
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
-      gtche.obj inp.obj inpw.obj int386.obj intx386.obj &
-      ioalloc.obj iob.obj iobaddr.obj ioexit.obj kbhit.obj memcpy.obj min.obj &
+      gtche.obj initfile.obj inp.obj inpw.obj int386.obj intx386.obj &
+      ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
+      kbhit.obj memcpy.obj min.obj &
       nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       outp.obj outpw.obj printf.obj puts.obj &
       qread.obj rand.obj rewind.obj seterrno.obj sprintf.obj &
