@@ -1,7 +1,8 @@
-# WMAKE, WLINK and the Apogee source build
+# WMAKE, WLINK and the extended source build
 
 The extended profile compiles both full Build C modules, 24 Apogee
-modules and the [restored Watcom runtime](../src/runtime/README.md).
+modules, seven [MACT modules](../src/mact/README.md) and the
+[restored Watcom runtime](../src/runtime/README.md).
 WLINK places these objects and the NASM rasterizer in an isolated
 DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
@@ -21,13 +22,16 @@ Keep the compiler installations outside version control.
   `H` tree including `H/SYS`. For a 10.0a installation use the
   [historical 10.0b compiler update](https://github.com/second-impressions/watcom-compilers)
   on a private copy. The compiler update is `PTCH23.B` from `c_b.zip`.
-  The [driver](../tools/conventional.py) verifies both complete tool and
-  header sets before running the build.
+- For the [MACT stage](../src/mact/README.md) use Watcom 10.0 GA with
+  `BINB/WCC386.EXE`, `BIN/W32RUN.EXE` and the `H` tree including `H/SYS`.
+  The [driver](../tools/conventional.py) checks the hashes of each tool
+  and header set. The compiler and header trees stay out of the repository.
 
 | DOS tool | SHA-256 |
 | --- | --- |
 | 11.0 WMAKE | `059880f4a40a3e84987fbb10ec76bdb343cd8e358015fc5d41e23e555138e2dc` |
 | 11.0 WLINK | `d3277fa2c242b732b6f7220ee97648aea7578e118c0b224f4942d6ffce3e60fd` |
+| 10.0 GA WCC386 | `a4f4da1b8b2cd4e38b2b041975fc6b1d131255ae5eb575828b02f927fbf9bf65` |
 | 10.0b WCC386 | `2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6` |
 | 10.0b W32RUN | `d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf` |
 | TASM 3.1 | `80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea` |
@@ -36,7 +40,7 @@ Keep the compiler installations outside version control.
 
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
-runtime in a separate directory before switching to 10.0b for Apogee
+runtime in a separate directory before switching to 10.0 GA for MACT, 10.0b for Apogee
 and 11.0 for Build. The complete checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
@@ -50,20 +54,22 @@ Both copies must still match in the full image.
 
 ## Run a full checkpoint
 
-Use the `$rekit` variable from the workflow. Replace the two example
+Use the `$rekit` variable from the workflow. Replace the three example
 installation paths with the local directories.
 
 ```powershell
 $wc = 'C:/Watcom110'
 $audio = 'C:/ApogeeTools'
-python tools/restore.py batch --finish --watcom110 $wc --apogee $audio --rekit $rekit --build work/full
+$mact = 'C:/Watcom100'
+python tools/restore.py batch --finish --watcom110 $wc --apogee $audio --mact $mact --rekit $rekit --build work/full
 python tools/restore.py doctor --build work/full
-(Get-Content work/full/coverage.json -Raw | ConvertFrom-Json).apogee
+(Get-Content work/full/coverage.json -Raw | ConvertFrom-Json).mact
 ```
 
 The top-level report describes the bundled build. The `watcom110` key
-covers Build alone, `apogee` includes the audio sources and `wlink` records
-the independent link. Each profile counts a given CODE byte at most once.
+covers Build alone, `apogee` adds the audio sources, `mact` adds the MACT
+sources and `wlink` records the independent link. To run the smaller
+Build and Apogee trial, omit `--mact`. Each profile counts a given CODE byte at most once.
 The game is never launched.
 
 For the SFX and MIDI drivers, see the [source notes](../src/audio/README.md).
@@ -73,8 +79,11 @@ and [link measurements](../tools/data/wlink-trial.json) after changes to
 the participating sources or recipes. Recheck the full image afterward.
 
 ```powershell
-python tools/conventional.py --watcom110 $wc --apogee $audio --rekit $rekit
+python tools/conventional.py --watcom110 $wc --apogee $audio --mact $mact --rekit $rekit
 ```
+
+The full audit also checks the [MACT inline sites](../tools/data/mact10.json).
+Use all three kits with `--write` to refresh the joint WLINK report.
 
 ## What the checks establish
 

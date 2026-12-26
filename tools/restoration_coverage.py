@@ -6,6 +6,7 @@ from pathlib import Path
 
 from code_attribution import report
 import conventional
+import mact_layout
 import engine110
 from link_enginera import MODULES, module_coverage
 from rdh import ROOT
@@ -154,6 +155,9 @@ def overview(data, rows, bundled, trial):
     runtime_bytes = sum(row["bytes"] for row in runtime)
     runtime_members = len({row["member"] for row in runtime})
     remaining["watcom"] -= runtime_bytes
+    mact = data["mact_modules"]
+    mact_bytes = sum(row["bytes"] for row in mact.values())
+    remaining["mact"] -= mact_bytes
     library = sum(remaining.values())
     if build + library != pinned or min(remaining.values()) < 0:
         raise ValueError('Precompiled CODE does not match the library and module manifests')
@@ -179,7 +183,9 @@ def overview(data, rows, bundled, trial):
 [ENGINE.C](src/build/engine.c) and [CACHE1D.C](src/build/cache1d.c).
 The [rasterizer](src/enginera/raster.asm) builds from assembly with C
 replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
-and three assembly modules from the Apogee Sound System. All builds compile
+and three assembly modules from the Apogee Sound System. The full profile
+also restores [{len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA.
+All builds compile
 [{runtime_members} Watcom runtime members](src/runtime/README.md) from source.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
@@ -192,14 +198,14 @@ WLINK placed **{linked:,} bytes ({linked / total:.3%})** in an isolated DOS/4G i
 The extra {linked - made:,} bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules and {len(conventional.RUNTIME)} restored
-Watcom runtime members. Together their ranges
+engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules and
+{len(conventional.RUNTIME)} Watcom runtime members. Together their ranges
 contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
 
-The complete executable uses the same engine, cache, audio and runtime objects
+The complete executable uses the same engine, cache, audio, MACT and runtime objects
 with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
 against Deer's module sizes and original relocation order. The
 [WLINK verifier](tools/conventional.py) checks each provider and relocation
@@ -228,8 +234,8 @@ Within the {registered:,} local bytes alone, the assembly upper bound is
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
-Source builds replace {sources:,} bytes of AUDIO_WF.LIB and {runtime_bytes:,} bytes
-of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
+Source builds replace {sources:,} bytes of AUDIO_WF.LIB, {mact_bytes:,} bytes of
+MACT386.LIB and {runtime_bytes:,} bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |
@@ -265,7 +271,7 @@ The original Redneck Rampage
 
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
-and links the precompiled sound library.
+and links the precompiled sound and MACT libraries.
 Its assembly upper bound is **{bundled["whole_assembly_percent_upper_bound"]:.3f}%**.
 Both builds reproduce the same executable.
 
@@ -284,14 +290,16 @@ def update(bundled, write=False):
     # All profiles recreate one image. Use measured, source-pinned intervals for the chart.
     counts(bundled)
     engine = engine110.coverage(bundled, engine110.read_ledger())
-    data = conventional.coverage(engine, conventional.read_measurements())
+    audio = conventional.coverage(engine, conventional.read_measurements())
+    data = conventional.coverage(audio, mact_layout.read_measurements(), mact=True)
     rows = modules(data)
     trial = conventional_counts()
     readme = ROOT / 'README.md'
     status = ROOT / 'docs/C-RESTORATION-PROGRESS.md'
     targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled, trial)),
                status: block(status.read_text(encoding='utf-8'),
-                             "### Complete Build and Apogee sources\n\n" + table(data)
+                             "### Complete Build and Apogee with restored MACT\n\n" + table(data)
+                             + "\n\n### Complete Build and Apogee sources\n\n" + table(audio)
                              + "\n\n### Watcom 11.0 Build only\n\n" + table(engine)
                              + "\n\n### Bundled compiler and CI\n\n" + table(bundled)),
                ROOT / 'docs/restoration-progress.svg': chart(data, trial)}

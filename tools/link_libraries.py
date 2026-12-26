@@ -8,6 +8,7 @@ import struct
 
 import audio_layout
 import runtime_layout
+import mact_layout
 from link_enginera import MODULES, apply_fixups, read_section, verify_span
 from rdh import Image, OBJECTS, ROOT
 
@@ -37,7 +38,10 @@ def members(archive):
 
 
 def verify(image, libraries, manifest, output, generated_fixups=None, *, collect=None,
-           audio_objects=None, runtime_objects=None):
+           audio_objects=None, runtime_objects=None, mact_objects=None):
+    mact = {} if mact_objects is None else dict(mact_objects)
+    if mact_objects is not None and (set(mact) != set(mact_layout.MODULES) or "mact" not in libraries):
+        raise ValueError("Expected the complete source-built MACT set")
     if runtime_objects is not None:
         if set(runtime_objects) != set(runtime_layout.MEMBERS) or "watcom" not in libraries:
             raise ValueError("Expected the complete source-built Watcom runtime set")
@@ -92,6 +96,10 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             source = None
             if library == "watcom" and runtime_objects is not None and name in runtime_layout.MEMBERS:
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
+            if library == "mact" and mact_objects is not None:
+                stem = PureWindowsPath(name).stem.upper()
+                if stem in mact_layout.MODULES:
+                    blob = mact_layout.qualify(stem, blob, mact.pop(stem))
             if library == "audio" and audio_objects is not None:
                 stem = PureWindowsPath(name).stem.upper()
                 if stem in audio_layout.AUDIO:
@@ -117,6 +125,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 raise ValueError(f"Unexpected member name: {name}")
             link_data(row, blob)
         report[library] = dict(counts)
+    if mact:
+        raise ValueError(f"Unused MACT objects: {sorted(mact)}")
     if pending:
         raise ValueError(f"Unused audio objects: {sorted(pending)}")
     spans.sort()

@@ -311,11 +311,13 @@ def finish(args):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
-    build_objects = audio_objects = runtime_objects = None
+    build_objects = audio_objects = runtime_objects = mact_objects = None
     if args.apogee:
         ledger = engine110.read_ledger()
-        build_objects, audio_objects, runtime_objects, audio, trial = conventional.build(
-            args.watcom110, args.apogee, reference, args.dosbox, args.rekit)
+        native = conventional.build(args.watcom110, args.apogee, reference, args.dosbox,
+                                    args.rekit, mact=args.mact)
+        build_objects, audio_objects = native.engine, native.audio
+        runtime_objects, mact_objects = native.runtime, native.mact
     elif args.watcom110:
         build_objects, ledger = engine110.compile_sources(args.watcom110, args.dosbox)
         print("Compiled ENGINE and CACHE1D with Watcom 11.0", flush=True)
@@ -323,7 +325,8 @@ def finish(args):
         units = engine11.compile_units(args.watcom11, control.INPUTS / "rides-again/enginera")
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
     blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects,
-                          audio_objects=audio_objects, runtime_objects=runtime_objects)
+                          audio_objects=audio_objects, runtime_objects=runtime_objects,
+                          mact_objects=mact_objects)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"
@@ -343,9 +346,12 @@ def finish(args):
               f'{profile["verified_inline_bytes"]:,} inline bytes, '
               f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
         if audio_objects:
-            profile = conventional.coverage(profile, audio)
+            profile = conventional.coverage(profile, native.audio_counts)
             data["apogee"] = {k: v for k, v in profile.items() if k != "c_spans"}
-            data["wlink"] = trial
+            if mact_objects:
+                profile = conventional.coverage(profile, native.mact_counts, mact=True)
+                data["mact"] = {k: v for k, v in profile.items() if k != "c_spans"}
+            data["wlink"] = native.trial
             print(f'Full source profile: {profile["compiler_bytes_lower_bound"]:,} compiler bytes, '
                   f'{profile["verified_inline_bytes"]:,} inline bytes, '
                   f'{profile["whole_assembly_percent_upper_bound"]:.3f}% assembly upper bound.')
@@ -380,6 +386,7 @@ def parse_args(argv=None):
         if action in ("doctor", "batch", "validate"):
             cmd.add_argument("--rekit", type=Path, help="Installed matching-decomp scripts/rekit.py")
         if action in ("batch", "validate"):
+            cmd.add_argument("--mact", type=Path, help="Compile MACT with Watcom 10.0 GA")
             cmd.add_argument("--apogee", type=Path,
                              help="Compile the Apogee 1.1 drivers and run WMAKE and WLINK")
             engine_compiler = cmd.add_mutually_exclusive_group()
@@ -404,6 +411,8 @@ def parse_args(argv=None):
         args.build = scratch(args.build)
         if args.reference.resolve() == (args.build / "RDH.EXE").resolve():
             parser.error("Reference and output must be separate")
+    if getattr(args, "mact", None) and not args.apogee:
+        parser.error("--mact requires --apogee for the conventional link")
     if getattr(args, "apogee", None) and not args.watcom110:
         parser.error("--apogee requires --watcom110 for the WMAKE and WLINK tools")
     if args.command == "batch":

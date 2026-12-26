@@ -1,0 +1,53 @@
+# MACT386 source contributions
+
+The [extended Watcom build](../../docs/CONVENTIONAL.md) uses the
+[WMAKE recipe](../conventional/mact.mak) and [WLINK inputs](../conventional/mact.rsp)
+to replace seven members of `MACT386.LIB`. The other members still come
+from the pinned archive.
+
+## Origin and notices
+
+Adapted for Deer-RE on 26 December 2026 from
+[abedegno/duke3d-1.3d at 69037cb7](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/src/mact).
+These are reconstructions. The accepted matches establish the emitted code
+and data for Deer. Source spelling and historical build commands can differ.
+
+The files retain their original copyright and [GPL-2.0-or-later](../../GPL-2.0.TXT)
+notices. Sources credited upstream include Apogee Software's Rise of the
+Triad release (Copyright 1994–1995 Apogee Software, Ltd.) and the Duke
+Nukem 3D extras (Copyright 1996, 2003 3D Realms Entertainment).
+The [upstream evidence](https://github.com/abedegno/duke3d-1.3d/tree/69037cb710a2017f55da983754fc72e225789cc0/evidence)
+records the source history by component.
+
+| File | Role | Upstream material |
+| --- | --- | --- |
+| `util_lib.c` | Numeric parsing, endian conversion, sorting and error reporting | MACT utility reconstruction and ROTT routines |
+| `file_lib.c` | File tracking, buffered reads and writes, DOS paths | MACT file reconstruction and ROTT RT_UTIL.C |
+| `keyboard.c` | Keyboard state and queue management | Apogee keyboard interfaces and reconstruction |
+| `scriplib.c`, `tokenlib.c` | Setup file parsing and tokenization | Duke extras headers and MACT reconstructions |
+| `mathutil.c` | Distance and fixed-point angle calculations | ROTT math, WATCOM.H and RT_SQRT.H |
+| `vidmsdos.c` | Indexed video operations and keyboard interrupt handling | Duke extras interfaces and ROTT ISR.C protocol |
+
+Deer uses one source directory with the shared declarations from upstream
+`scriplib/`, `tokenlib/_tokenli.h`, `include/` and the complete licensed
+`vidmsdos/KEYBOARD.H` and `vidmsdos/VID.H`. Filenames and whitespace are
+normalized. No recovered executable or compiled library member is supplied here.
+
+## Matching evidence
+
+Use the original Watcom C32 10.0 release with `/omaxnet /zp4 /5r`.
+The 10.0b compiler used for audio changed byte comparisons and register
+allocation in six of the seven modules. The [verifier](../../tools/mact_layout.py)
+compares loaded sections, public and static labels, external symbols and
+ordered symbolic fixups, then checks both link layouts.
+
+The only accepted descriptor difference is the alignment of the zero-length
+fifth `_BSS` in FILE_LIB and MATHUTIL. The archive has paragraph alignment
+and this compiler emits doubleword alignment. Both must be empty and have
+no labels, definitions or relocation references. The producer never edits
+either object.
+
+The [inline measurements](../../tools/data/mact10.json) use separate calibration
+and two marker builds. The ClearExtendedKeyPrefix expansion has a four-byte
+operand referring to the static ExtendedKeyFlag. Verification requires that
+symbol, operand offset, reference kind and addend in addition to the bytes.

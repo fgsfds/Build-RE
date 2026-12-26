@@ -366,9 +366,51 @@
       "bytes": 31,
       "sites": 1,
       "wmake": true
+    },
+    "UTIL_LIB": {
+      "start": "0x5a770",
+      "bytes": 961,
+      "sites": 43,
+      "wmake": true
+    },
+    "KEYBOARD": {
+      "start": "0x5ac70",
+      "bytes": 616,
+      "sites": 54,
+      "wmake": true
+    },
+    "SCRIPLIB": {
+      "start": "0x5aef0",
+      "bytes": 4201,
+      "sites": 103,
+      "wmake": true
+    },
+    "FILE_LIB": {
+      "start": "0x5dd40",
+      "bytes": 1731,
+      "sites": 19,
+      "wmake": true
+    },
+    "VIDMSDOS": {
+      "start": "0x60410",
+      "bytes": 1153,
+      "sites": 41,
+      "wmake": true
+    },
+    "MATHUTIL": {
+      "start": "0x608a0",
+      "bytes": 527,
+      "sites": 0,
+      "wmake": true
+    },
+    "TOKENLIB": {
+      "start": "0x62c90",
+      "bytes": 2110,
+      "sites": 83,
+      "wmake": true
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0f2d0682c502cf0f0862a8a9ef879e197c860e3d6d25b9d0db3bf0bda2b64217",
-  "trial_sha256": "e2a7cdf335930c97b977b0e7083fc7029431c2d26526ebc8bec41cc1b0402f97"
+  "sources_sha256": "a2a0187f441f9e698fa40a97796afd95fd457222b50130c4ebe7f05f84c2c7b9",
+  "trial_sha256": "d43216135435c28f614b85981034138d3bc9ae9154fcd14f61569e68bfcdd90d"
 }

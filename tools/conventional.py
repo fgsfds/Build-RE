@@ -1,5 +1,6 @@
 """Isolated WMAKE and WLINK trial. The compiler stage has no Deer image or address map."""
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from hashlib import sha256
 import json
 from pathlib import Path, PureWindowsPath
@@ -15,6 +16,7 @@ import staging
 import audio_layout
 import link_libraries
 import runtime_layout
+import mact_layout
 import verify_control
 from rdh import Image, LinkedImage, OBJECTS, ROOT, TARGET
 from verify_ci_build import INPUTS, verify_inputs
@@ -36,14 +38,15 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO
                       "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split())
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
-TRIAL_MODULES = BUILD + AUDIO + RUNTIME
+BASE_MODULES = BUILD + AUDIO + RUNTIME
+TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
              "AUDIO/MAKEFILE": "audio.mak", "CRT/MAKEFILE": "runtime.mak"}
 
 
-def sources():
+def sources(*, mact=True):
     """The submitted sources and build recipes are the only text inputs."""
     src = engine110.sources()
     src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
@@ -51,10 +54,14 @@ def sources():
     for file in [name + ".c" for name in runtime_layout.MEMBERS] + ["rtstream.h"]:
         src["CRT/" + file.upper()] = (runtime_layout.SOURCE / file).read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
+    if mact:
+        src.update(mact_layout.sources())
+        src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
+            "library mact386.lib", src["MACT.RSP"] + "library mact386.lib")
     return src
 
 
-def kit_files(watcom, audio):
+def kit_files(watcom, audio, mact=None):
     kit = engine110.kit_files(watcom)
     for tree, names, expected, prefix in [(watcom, WATCOM, LINK_SHA, ""),
                                           (audio, AUDIO_KIT, AUDIO_SHA, "AUDIO/")]:
@@ -65,6 +72,8 @@ def kit_files(watcom, audio):
     # These two inputs are covered by the bundled verify_inputs() manifest.
     for path in (verify_control.DEFAULT_C_COMPILER, verify_control.DEFAULT_C_RUNNER):
         kit["CRT/" + path.name.upper()] = path.read_bytes()
+    if mact is not None:
+        kit.update(mact_layout.kit_files(mact))
     return kit
 
 
@@ -94,7 +103,10 @@ def audio_jobs(directory="AUDIO"):
 
 
 def object_path(name):
-    folder = "AUDIO" if name in AUDIO else "CRT" if name in RUNTIME else ""
+    folder = ""
+    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME), ("MACT", mact_layout.MODULES)):
+        if name in names:
+            folder = group
     return Path(folder) / (name + ".OBJ")
 
 
@@ -104,6 +116,13 @@ def produce(work, dosbox, src, kit, *, audit=False):
     jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
                                         "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
     jobs += [("CRT", "wmake -h")]
+    modules = BASE_MODULES
+    if "MACT/MAKEFILE" in src:
+        modules = TRIAL_MODULES
+        jobs += mact_layout.jobs() + [("MACT", "wmake -h")]
+        if audit:
+            engine110.write_inputs(work / "MACT", {"MCAL.C": mact_layout.calibration(src)})
+            jobs += [("MCAL", "wcc386 MCAL.C /omaxnet /zp4 /5r /fo=MCAL.OBJ")]
     jobs += audio_jobs() + [("SOUND", "wmake -h")]
     if audit:
         body = engine110.calibration(helpers(src)).replace('#include "ENGINE.C"', "")
@@ -113,7 +132,7 @@ def produce(work, dosbox, src, kit, *, audit=False):
                                         "set PATH=C:\\BINW;Z:\\")]
     jobs += [("TRIAL", "wmake -h")]
     staging.run(work, dosbox, jobs)
-    return {name: (work / object_path(name)).read_bytes() for name in TRIAL_MODULES}
+    return {name: (work / object_path(name)).read_bytes() for name in modules}
 
 
 
@@ -293,12 +312,14 @@ def runtime_rows():
     return selected
 
 
-def placements():
+def placements(*, mact=True):
     """These verifier-side ranges never enter the conventional build."""
     rows = {m.name if not m.assembly_source else "RASTER": (m.base, m.size)
             for m in link.MODULES}
-    rows.update({name: (int(row["address"], 16), row["size"])
-                 for name, row in (audio_layout_rows() | runtime_rows()).items()})
+    libraries = audio_layout_rows() | runtime_rows()
+    if mact:
+        libraries.update(mact_layout.layout_rows())
+    rows.update({name: (int(row["address"], 16), row["size"]) for name, row in libraries.items()})
     return rows
 
 
@@ -326,19 +347,20 @@ def site_counts(spans, sites):
     return len(sites), counts
 
 
-def scope(sites):
-    spans = placements()
+def scope(sites, *, mact=True):
+    spans = placements(mact=mact)
     available, counts = site_counts(spans, sites)
     return {"available_sites": available, "modules": {
         n: {"start": hex(start), "bytes": length, "sites": counts[n], "wmake": n != "RASTER"}
         for n, (start, length) in spans.items()}}
 
 
-def expected_scope():
+def expected_scope(*, mact=True):
     """CI checks the same distinct sites using the original page order."""
     order = json.loads((ROOT / "tools/data/relocation-order.json").read_bytes())
     pages = [obj.base + n * 4096 for obj in OBJECTS for n in range(obj.pages)]
-    return scope({base + off for base, offsets in zip(pages, order, strict=True) for off in offsets})
+    sites = {base + off for base, offsets in zip(pages, order, strict=True) for off in offsets}
+    return scope(sites, mact=mact)
 
 
 def original_modules(objects):
@@ -376,17 +398,40 @@ def original_modules(objects):
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
         yield name, 1, int(row["address"], 16), symbols
 
+    if set(objects) == set(TRIAL_MODULES):
+        members = dict(link_libraries.members(mact_layout.ARCHIVE.read_bytes()))
+        for name, row in mact_layout.layout_rows().items():
+            blob = members[row["member"]]
+            if sha256(blob).hexdigest() != row["sha256"]:
+                raise ValueError(f"Unexpected MACT member: {name}")
+            mact_layout.qualify(name, blob, objects[name])
+            symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
+            yield name, 1, int(row["address"], 16), symbols
+
+
+def runtime_aliases(tables):
+    """WLINK reports only canonical names for alternate entries used by MACT."""
+    _, symbols, exports = tables
+    for member, pairs in runtime_layout.ALIASES.items():
+        provider = symbols[str(PureWindowsPath(object_path(member.upper()))).lower()]
+        for primary, alias in pairs:
+            address = provider[primary]
+            if exports.get(primary) != address or exports.setdefault(alias, address) != address:
+                raise ValueError(f"Wrong runtime alias target for {alias}")
+
 
 def verify(work, original, objects, rekit=None):
     """Require exact linked bytes, symbolic operands and LE targets at both layouts."""
-    if set(objects) != set(TRIAL_MODULES):
+    mact = set(objects) == set(TRIAL_MODULES)
+    if not mact and set(objects) != set(BASE_MODULES):
         raise ValueError("Incomplete WMAKE trial")
     tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
+    runtime_aliases(tables)
     path = work / "DEERLE.EXE"
     image = LinkedImage(path.read_bytes())
     if rekit:
         check_le(rekit, path, image)
-    report = scope(original.fixups)
+    report = scope(original.fixups, mact=mact)
     native = []
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
@@ -426,7 +471,7 @@ def read_trial(trial=None, src=None):
     if (trial["target"] != TARGET or trial["sources_sha256"] != engine110.source_id(src)
             or not re.fullmatch("[0-9a-f]{64}", trial["trial_sha256"])):
         raise ValueError("Stale WLINK trial. Run conventional.py with --write")
-    expected = expected_scope()
+    expected = expected_scope(mact="MACT/MAKEFILE" in src)
     if (trial["available_sites"] != expected["available_sites"] or
             set(trial["modules"]) != set(expected["modules"])):
         raise ValueError("Incomplete WLINK trial")
@@ -486,21 +531,23 @@ def read_measurements(measurements=None, src=None):
     return totals
 
 
-def coverage(baseline, modules):
-    """Move 24 disjoint library contributions into source exactly once."""
-    if "audio_modules" in baseline or set(modules) != set(AUDIO):
-        raise ValueError("Invalid or already counted Apogee set")
+def coverage(baseline, modules, *, mact=False):
+    """Move a complete qualified library set to the source totals once."""
+    field, expected = ("mact_modules", mact_layout.MODULES) if mact else ("audio_modules", AUDIO)
+    if field in baseline or set(modules) != set(expected):
+        raise ValueError(f"Invalid or already counted {field}")
     data = dict(baseline)
     for row in modules.values():
         if row["bytes"] != row["compiler"] + row["inline"] + row["assembly"]:
-            raise ValueError("Inconsistent Apogee counts")
+            raise ValueError("Inconsistent library counts")
         data["standalone_code_bearing_bytes"] += row["bytes"]
         data["pinned_object_code_bytes_unattributed"] -= row["bytes"]
         data["compiler_bytes_lower_bound"] += row["compiler"]
         data["verified_inline_bytes"] += row["inline"]
         data["assembly_source_bytes_upper_bound"] += row["assembly"]
-    data["audio_modules"] = modules
-    data["scope"] = "Complete Build and Apogee 1.1 source profile with remaining registered units"
+    data[field] = modules
+    data["scope"] = ("Complete Build and Apogee 1.1 with restored MACT modules" if mact else
+                     "Complete Build and Apogee 1.1 source profile with remaining registered units")
     for group in ("whole", "standalone"):
         total = data[group + "_code_bearing_bytes"]
         data[group + "_assembly_percent_upper_bound"] = (
@@ -508,13 +555,25 @@ def coverage(baseline, modules):
     return data
 
 
-def build(watcom, audio, original, dosbox, rekit, *, audit=False, write=False):
+@dataclass(frozen=True)
+class NativeBuild:
+    engine: dict
+    audio: dict
+    runtime: dict
+    mact: dict | None
+    audio_counts: dict
+    mact_counts: dict | None
+    trial: dict
+
+
+def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, write=False):
     """Return the same verified objects for the full image. Never link marker objects."""
     if write and not audit:
         raise ValueError("Writing measurements requires the complete audit")
     verify_inputs()
-    src = sources()
-    kit = kit_files(watcom, audio)
+    expanded = mact is not None
+    src = sources(mact=expanded)
+    kit = kit_files(watcom, audio, mact)
     with TemporaryDirectory(prefix="deer-wlink-") as directory:
         work = Path(directory)
         objects = produce(work, dosbox, src, kit, audit=audit)
@@ -525,35 +584,49 @@ def build(watcom, audio, original, dosbox, rekit, *, audit=False, write=False):
         print(f"Verified {len(objects)} native modules, "
               f"{sum(r['sites'] for r in result['modules'].values()):,} original LE sites", flush=True)
         measured = measure(work, dosbox, src, objects) if audit else None
-    if src != sources() or kit != kit_files(watcom, audio):
+        measured_mact = mact_layout.measure(work, dosbox, src, objects) if audit and expanded else None
+    if src != sources(mact=expanded) or kit != kit_files(watcom, audio, mact):
         raise ValueError("Native trial inputs changed during compilation")
     totals = read_measurements(measured, src)
+    counts = mact_layout.read_measurements(measured_mact, src) if expanded else None
+    records = {LEDGER: measured}
+    if expanded:
+        records[mact_layout.LEDGER] = measured_mact
     if write:
-        for path, data in ((LEDGER, measured), (TRIAL, result)):
+        if expanded:
+            records[TRIAL] = result
+        for path, data in records.items():
             path.write_text(json.dumps(data, indent=2) + "\n", encoding="ascii", newline="\n")
     else:
-        read_trial(src=src)
-        if audit and measured != json.loads(LEDGER.read_bytes()):
-            raise ValueError("Apogee inline audit differs from the recorded sites")
-    engine = {m.name: objects[m.name] for m in engine110.MODULES}
-    runtime = {name.lower(): objects[name] for name in RUNTIME}
-    return engine, {k: objects[k] for k in AUDIO}, runtime, totals, result
+        if expanded:
+            read_trial(src=src)
+        for path, data in records.items():
+            if audit and data != json.loads(path.read_bytes()):
+                raise ValueError(f"Inline audit differs from {path.name}")
+    return NativeBuild({m.name: objects[m.name] for m in engine110.MODULES},
+                       {k: objects[k] for k in AUDIO},
+                       {k.lower(): objects[k] for k in RUNTIME},
+                       {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
+                       totals, counts, result)
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--watcom110", type=Path, required=True)
     parser.add_argument("--apogee", type=Path, required=True, help="Watcom 10.0b and Turbo Assembler 3.1")
+    parser.add_argument("--mact", type=Path, help="Watcom 10.0 GA kit for MACT")
     parser.add_argument("--reference", type=Path, default=ROOT / "work/reference.exe")
     parser.add_argument("--dosbox", type=Path, default=engine110.STAGING)
     parser.add_argument("--rekit", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     original = Image(args.reference.read_bytes())
-    _, _, _, totals, _ = build(args.watcom110, args.apogee, original, args.dosbox,
-                            args.rekit, audit=True, write=args.write)
-    for key in ("compiler", "assembly", "inline", "expansions"):
-        print(f"{key}: {sum(row[key] for row in totals.values()):,}")
+    native = build(args.watcom110, args.apogee, original, args.dosbox, args.rekit,
+                   mact=args.mact, audit=True, write=args.write)
+    for library, rows in (("Apogee", native.audio_counts), ("MACT", native.mact_counts)):
+        if rows is not None:
+            for key in ("compiler", "assembly", "inline", "expansions"):
+                print(f"{library} {key}: {sum(row[key] for row in rows.values()):,}")
 
 
 if __name__ == "__main__":

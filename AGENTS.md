@@ -27,7 +27,7 @@
   [conventional build work](docs/RESTORATION-WORKFLOW.md#historical-linking).
   [ENGINE and CACHE1D](docs/BUILD110.md) compile in full under Watcom
   11.0. For the [full source checkpoint](docs/CONVENTIONAL.md) include
-  `--watcom110` and `--apogee`. Prioritize guarded Deer code. Treat
+  `--watcom110`, `--apogee` and `--mact`. Prioritize guarded Deer code. Treat
   the bundled and 11.0c variants separately.
   Keep the bundled build self-contained.
   Keep symbolic OMF fixups and the exact build as default. Independent WLINK

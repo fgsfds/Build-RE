@@ -1,0 +1,66 @@
+{
+  "sources_sha256": "a9a7f90a886f4c22baa1cbe32104b56f00b9fbc891d1a990ba893d025e24b35b",
+  "kit_sha256": "0d0a9ad3f3c2f97d13c8b3c6fcc6c1f5d1cecb61bbbea4f821e8e1bb17aa6f1d",
+  "patterns": {
+    "FixedSqrtLP": "31c0bb0000004089ca29da7c1429c27c1089d1d1e809d8c1eb0275ebc1e008eb0ad1e8c1eb0275dfc1e00890",
+    "FixedSqrtHP": "31c0bb0000004089ca29da721129c2720d89d1d1e809d8c1eb0275eb7407d1e8c1eb0275e2bb00400000c1e010c1e11089ca29da721129c2720d89d1d1e809d8c1eb0275ebeb07d1e8c1eb0275e290",
+    "CopyVGAFrame": "fcb9007d0000f366a5",
+    "FillVGAFrame": "fc89c1c1e10801c8b9007d0000f366ab",
+    "ClearExtendedKeyPrefix": "31f6893500000000",
+    "FixedMul": "f7eb050080000083d2000facd010",
+    "FixedMulShift": "f7eb0fadd0",
+    "FixedDiv2": "990fa4c210c1e010f7fb",
+    "FixedScale": "f7ebf7f9"
+  },
+  "modules": {
+    "UTIL_LIB": [],
+    "FILE_LIB": [],
+    "KEYBOARD": [],
+    "SCRIPLIB": [],
+    "TOKENLIB": [],
+    "MATHUTIL": [
+      [
+        195,
+        "FixedMul"
+      ],
+      [
+        218,
+        "FixedMul"
+      ],
+      [
+        240,
+        "FixedMul"
+      ],
+      [
+        256,
+        "FixedSqrtHP"
+      ],
+      [
+        401,
+        "FixedDiv2"
+      ],
+      [
+        499,
+        "FixedMul"
+      ]
+    ],
+    "VIDMSDOS": [
+      [
+        230,
+        "CopyVGAFrame"
+      ],
+      [
+        267,
+        "CopyVGAFrame"
+      ],
+      [
+        420,
+        "FillVGAFrame"
+      ],
+      [
+        972,
+        "ClearExtendedKeyPrefix"
+      ]
+    ]
+  }
+}
