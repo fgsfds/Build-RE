@@ -95,5 +95,5 @@ python tools/engine110.py $wc --write
 
 Routine full builds recompile the normal sources and compare the resulting
 objects. CI uses the bundled compiler for its own executable and
-checks the chart against the source fingerprints, pinned module identities
+checks the Markdown table against the source fingerprints, pinned module identities
 and measured counts. Repeating the marker experiment requires the 11.0 kit.

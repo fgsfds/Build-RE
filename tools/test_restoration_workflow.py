@@ -5,7 +5,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from xml.etree import ElementTree
 
 import restore
 import restoration_coverage as coverage
@@ -383,19 +382,55 @@ class RestorationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             control.compile_c_objects([Path("x.c"), Path("X.c")], None, None, None)
 
-    def test_chart_counts_include_guards_and_precompiled_only_once(self):
-        data = {key: n for (_, key, _), n in zip(coverage.LABELS, (300, 61, 31, 5, 3, 600))}
-        data.update(whole_code_bearing_bytes=1000, standalone_code_bearing_bytes=400)
-        root = ElementTree.fromstring(coverage.chart(data, (200, 2, 250, 3, 10, 40)))
-        labels = [node.text for node in root.findall(".//{*}text")]
-        for expected in ("30.000%", "6.100%", "3.100%", "60.000%", "20.000%", "25.000%",
-                         "WMAKE", "WLINK", "LE sites", "10 / 40"):
-            self.assertIn(expected, labels)
+    @staticmethod
+    def example_profile():
+        data = {key: n for (_, key), n in zip(coverage.LABELS, (300, 61, 31, 5, 3, 600))}
+        data.update(
+            whole_code_bearing_bytes=1000, standalone_code_bearing_bytes=400,
+            module_assembly_bytes_upper_bound=1,
+            compiled_modules={"ENGINE": {"inline": 6}},
+            audio_modules={"MVREVERB": {"inline": 0, "assembly": 1},
+                           "MV_MIX": {"inline": 0, "assembly": 1},
+                           "MV_MIX16": {"inline": 0, "assembly": 0},
+                           "C": {"inline": 3, "assembly": 0}},
+            mact_modules={"JOYSTICK": {"inline": 0, "assembly": 1},
+                          "C": {"inline": 2, "assembly": 0}},
+            runtime_sections={"a": {"member": "open", "inline": 3},
+                              "b": {"member": "fputc", "inline": 7}},
+            c_spans=[{"span": "pan_3d_sound", "verified_inline_bytes": 5},
+                     {"span": "unclassified", "verified_inline_bytes": 5}])
+        return data
+
+    def test_markdown_progress_table(self):
+        data = self.example_profile()
+        # Four native assembly bytes and 19 of the 31 inline bytes have evidence.
+        self.assertEqual(coverage.assembly_plan(data), (77, 23))
+        trial = (200, 2, 250, 3, 10, 40)
+        lines = coverage.progress_table(data, trial).splitlines()
+        self.assertEqual(len(lines), 7)
+        rows = [[part.strip() for part in line.split("|")[1:-1]] for line in lines[2:]]
+        self.assertEqual([(label, percent) for label, percent, bar in rows],
+                         [("C", "**30.000%**"), ("ASM to reconstruct", "**7.700%**"),
+                          ("ASM to keep", "**2.300%**"), ("WMAKE / WLINK", "**25.000%**"),
+                          ("Precompiled code", "**60.000%**")])
+        for _, _, bar in rows:
+            self.assertEqual(len(bar.strip("`")), 24)
+        self.assertEqual(rows[3][2].strip("`"), "█" * 6 + "░" * 18)
+        self.assertTrue(rows[2][2].strip("`").startswith("▌"))
+        self.assertEqual(coverage.assembly_plan(data | {"pinned_object_code_bytes_unattributed": 0,
+                                                       "whole_code_bearing_bytes": 400}), (77, 23))
+
+    def test_inconsistent_progress_rejected(self):
+        data = self.example_profile()
         for bad in (dict(whole_code_bearing_bytes=1001), dict(standalone_code_bearing_bytes=600),
                     dict(compiler_bytes_lower_bound=301, verified_inline_bytes=30,
-                         patch_bytes_upper_bound=-1, assembly_source_bytes_upper_bound=67)):
+                         patch_bytes_upper_bound=-1, assembly_source_bytes_upper_bound=67),
+                    dict(module_assembly_bytes_upper_bound=4), dict(c_spans=[])):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                coverage.counts(data | bad)
+                coverage.assembly_plan(data | bad)
+        for made, linked in ((0, 100), (250, 200), (250, 1001)):
+            with self.assertRaisesRegex(ValueError, "native build"):
+                coverage.progress_table(data, (made, 2, linked, 3, 10, 40))
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
         self.assertEqual(coverage.conventional_counts(), (250714, 230, 257709, 231, 12107, 24141))

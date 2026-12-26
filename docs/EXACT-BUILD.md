@@ -59,7 +59,7 @@ also accepts `--compare $original` for a full byte comparison.
 ## Optional compilers
 
 The [complete Build source build](BUILD110.md) uses Watcom C32 11.0 for
-ENGINE and CACHE1D. This is the profile behind the main restoration chart.
+ENGINE and CACHE1D. This is the profile behind the README progress table.
 The [11.0c source build](ENGINE11.md) provides matching subsets. The
 standard checkout and CI continue to use the bundled tools.
 
@@ -166,8 +166,31 @@ data. Only verified compiler bytes contribute to the C lower bound. The
 complement is a conservative upper bound on assembly. The registered-only
 percentage uses a smaller denominator and excludes the remaining objects.
 
+The README uses the full source build. Its four source rows partition the
+code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows
+the WLINK result, including the rasterizer assembled separately with NASM.
+The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
+
+- **ASM to keep** covers the selected A.ASM rasterizer bytes, the Apogee
+  mixer and reverb assembly, MACT joystick polling and the measured helpers
+  in those source builds. It also includes reviewed game helpers such as
+  fixed-point math and buffer operations, and runtime DOS, stack and port
+  operations selected in [the coverage tool](../tools/restoration_coverage.py).
+- **ASM to reconstruct** includes guarded instructions, standalone ranges
+  still under review, their alignment, and any unclassified mixed code.
+  Inline workarounds for register or frame allocation stay here until
+  reviewed. This includes the EBP handling in `fputc` and the ES saves in
+  `mc_tree_insert`. Count only emitted instructions. A new helper needs
+  evidence before moving to the keep group.
+- **Precompiled code** includes only the remaining pinned code providers.
+  Source availability alone does not change this share. A replacement
+  must build and match before its bytes leave this group.
+
+The distinction between retained and pending assembly describes the work
+plan. It does not establish the original language of every unresolved byte.
+
 `python tools/restoration_coverage.py work/ci-build/RDH.EXE --check` checks
-the README, SVG and status tables for the full and bundled profiles.
+the README and detailed status tables for the full and bundled profiles.
 It validates the [Build measurements](BUILD110.md#reproduce-the-inline-measurement)
 and [audio and linker measurements](CONVENTIONAL.md) against the current
 sources. Use `--write` after a verified build.

@@ -84,7 +84,7 @@ class CompleteBuildTests(unittest.TestCase):
                     if any(m.base <= row[1] < m.base + m.size for m in full.MODULES)]
         total = sum(row[2] for row in included)
         extra = 9
-        base = {key: 0 for _, key, _ in report.LABELS}
+        base = {key: 0 for _, key in report.LABELS}
         base.update(c_spans=[{"span": row[0], "compiler_bytes_lower_bound": row[2] - 1,
                               "patch_bytes_upper_bound": 1} for row in included],
                     compiler_bytes_lower_bound=total - len(included),

@@ -1,6 +1,5 @@
-"""Render the measured Deer-RE coverage chart and tables from an accepted image."""
+"""Render the measured Deer-RE Markdown progress and coverage tables from an accepted image."""
 import argparse
-from html import escape
 import json
 from pathlib import Path
 
@@ -16,18 +15,19 @@ from verify_control import CODE
 
 START, END = '<!-- code-attribution:start -->', '<!-- code-attribution:end -->'
 LABELS = (
-    ('Compiler-generated C', 'compiler_bytes_lower_bound', '#67e5c2'),
-    ('Guarded replacements', 'patch_bytes_upper_bound', '#b5b1ff'),
-    ('Verified inline ASM', 'verified_inline_bytes', '#ffc37c'),
-    ('Assembly source', 'assembly_source_bytes_upper_bound', '#ef9f79'),
-    ('Unclassified mixed code', 'inline_containing_bytes_unattributed', '#b1c1d3'),
-    ('Precompiled code', 'pinned_object_code_bytes_unattributed', '#75bdff'),
+    ('Compiler-generated C', 'compiler_bytes_lower_bound'),
+    ('Guarded replacements', 'patch_bytes_upper_bound'),
+    ('Verified inline ASM', 'verified_inline_bytes'),
+    ('Assembly source', 'assembly_source_bytes_upper_bound'),
+    ('Unclassified mixed code', 'inline_containing_bytes_unattributed'),
+    ('Precompiled code', 'pinned_object_code_bytes_unattributed'),
 )
 
 
 def counts(data):
-    values = tuple(data[key] for _, key, _ in LABELS)
-    if (min(values) < 0 or sum(values) != data['whole_code_bearing_bytes']
+    values = tuple(data[key] for _, key in LABELS)
+    if (any(type(value) is not int or value < 0 for value in values)
+            or sum(values) != data['whole_code_bearing_bytes']
             or sum(values[:-1]) != data['standalone_code_bearing_bytes']
             or not sum(values[:-1])):
         raise ValueError('Inconsistent attribution totals')
@@ -56,94 +56,90 @@ def conventional_counts(trial=None):
             sum(row["sites"] for row in rows), measured["available_sites"])
 
 
-def chart(data, trial):
-    """Use the same palette and dimensions as the Fate-RE progress chart."""
-    values = counts(data)
-    total = sum(values)
-    white, muted, line = '#f4f8fc', '#b1c1d3', '#304056'
-    mint, blue = LABELS[0][2], LABELS[-1][2]
+# Only name inline providers whose reviewed helpers should remain as assembly.
+# New C wrappers and unclassified assembly stay in the work queue by default.
+GAME_INLINE_TO_KEEP = frozenset("""
+aim_at_nearest_bait alter_angle animate_sprites cache_needed_tiles clear_fifo clear_frags
+display_rooms do_interpolations do_move_things draw_background draw_hunt_map draw_overhead_map
+enter_level execute_scripts find_other_player_distance find_player_distance footstep_sound
+furthest_angle furthest_can_see_point game_exit game_input_timer generic_multi_function
+get_inc_angle get_packets get_player_input hit_range_target initialize_hunt_sprites
+is_upwind_of_player is_upwind_of_sprite leave_hunt_droppings leave_hunt_tracks load_scripts
+main move_actor palette_fade pan_3d_sound play_sound playback player_level_setup
+player_step_sound player_touched_sprite predict_movement process_player_input render_hunt_mirrors
+render_hunt_status resize_view script_execute shutdown view write_text_screen xyz_sound
+""".split())
+RUNTIME_INLINE_TO_KEEP = frozenset("""
+_clse chdir cmain386 getch gtche inp inpw isatt kbhit lseek open outp outpw qread qwrit
+read unlnk write
+""".split())
 
-    def percent(n):
-        return f'{n / total:.3%}'
 
-    summary = ' • '.join(f'{name} {count:,} bytes' for (name, _, _), count in zip(LABELS, values))
-    svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"',
-        '     role="img" aria-labelledby="title desc">',
-        '  <title id="title">Deer-RE source restoration, WMAKE and WLINK coverage</title>',
-        f'  <desc id="desc">Of {total:,} code-bearing bytes, {escape(summary)}. '
-        'The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>',
-        '  <rect width="960" height="552" rx="16" fill="#101b2b"/>',
-        '  <g font-family="Segoe UI, Arial, sans-serif">',
-    ]
+def assembly_plan(data):
+    """Split full-source assembly by intent. Binary providers have their own row."""
+    _, guards, inline, assembly, mixed, _ = counts(data)
+    build = data["compiled_modules"]
+    audio = data["audio_modules"]
+    mact = data["mact_modules"]
+    # Only the part of A.ASM still selected after applying the C replacements.
+    native = data["module_assembly_bytes_upper_bound"]
+    native += sum(audio[key]["assembly"] for key in ("MVREVERB", "MV_MIX", "MV_MIX16"))
+    native += mact["JOYSTICK"]["assembly"]
 
-    def label(x, y, value, size=17, color=white, weight=400, end=False):
-        anchor = ' text-anchor="end"' if end else ''
-        svg.append(f'    <text x="{x}" y="{y}" fill="{color}" font-size="{size}" '
-                   f'font-weight="{weight}"{anchor}>{escape(value)}</text>')
+    # The engine profile already removed the bundled engine and cache overlays.
+    helpers = sum(row["inline"] for group in (build, audio, mact) for row in group.values())
+    measured = helpers
+    for row in data["runtime_sections"].values():
+        measured += row["inline"]
+        if row["member"] in RUNTIME_INLINE_TO_KEEP:
+            helpers += row["inline"]
+    for row in data["c_spans"]:
+        measured += row["verified_inline_bytes"]
+        if row["span"] in GAME_INLINE_TO_KEEP:
+            helpers += row["verified_inline_bytes"]
+    if measured != inline or not 0 <= helpers <= inline or not 0 <= native <= assembly:
+        raise ValueError("Assembly plan disagrees with measured providers")
+    keep = native + helpers
+    pending = guards + mixed + assembly + inline - keep
+    return pending, keep
 
-    def bar(x, y, width, height, color):
-        svg.append(f'    <rect x="{x:.3f}" y="{y}" width="{width:.3f}" height="{height}" fill="{color}"/>')
 
-    label(36, 45, 'Source restoration' + (' · Build and audio' if data.get('audio_modules') else ''),
-          26, weight=700)
-    label(924, 44, f'{total:,} code-bearing bytes', 18, muted, end=True)
-    x = 36
-    for column, index in enumerate((0, 1, 5, 2, 3, 4)):
-        name, _, color = LABELS[index]
-        count = values[index]
-        left = 36 + 296 * (column % 3)
-        if column < 3:
-            label(left, 103, percent(count), 36, color, 700)
-            label(left, 131, name, 18, weight=600)
-            label(left, 155, f'{count:,} bytes', 16, muted)
-        else:
-            bar(left, 232, 10, 10, color)
-            label(left + 18, 242, name, 17, muted)
-            label(left, 275, f'{count:,} B', 22, color, 600)
-            label(left + 122, 275, percent(count), 18)
-        width = 888 * count / total
-        bar(x, 178, width, 14, color)
-        x += width
-    label(36, 212, 'C is a lower bound. Precompiled code has no C credit.', 15, muted)
-    bar(36, 304, 888, 1, line)
-    made, compiled, linked, placed, covered, sites = trial
-    if not (0 <= made <= linked <= total and 0 <= compiled <= placed and 0 <= covered <= sites and sites):
-        raise ValueError("Inconsistent conventional build coverage")
-    label(36, 348, 'Conventional build trials', 24, weight=700)
-    label(924, 347, 'Share of Deer CODE', 17, muted, end=True)
-    for y, name, caption, n, denominator, color in (
-        (390, 'WMAKE', f'{compiled} units', made, total, blue),
-        (432, 'WLINK', f'{placed} units', linked, total, mint),
-        (474, 'LE sites', 'covered', covered, sites, '#b5b1ff'),
-    ):
-        label(36, y, name, 18, color, 700)
-        label(150, y, caption, 17, muted)
-        bar(239, y - 12, 412, 10, line)
-        bar(239, y - 12, 412 * n / denominator, 10, color)
-        value = f'{n:,} / {denominator:,}' if name == 'LE sites' else f'{n:,} B'
-        label(805, y, value, 16, end=True)
-        label(924, y, f'{n / denominator:.3%}', 18, color, 700, end=True)
-    label(36, 524, 'WLINK includes the NASM rasterizer. The full executable still uses the Python linker.', 16, muted)
-    return '\n'.join(svg + ['  </g>', '</svg>', ''])
+def progress_table(data, trial):
+    """Use Fate-RE's 24-cell Markdown bars, with one common CODE denominator."""
+    # Adapted from fgsfds/Fate-RE at 860a2a8a, tools/restoration_diagram.py.
+    total = data["whole_code_bearing_bytes"]
+    compiler, _, _, _, _, pinned = counts(data)
+    pending, keep = assembly_plan(data)
+    made, _, linked, _, _, _ = trial
+    if not 0 < made <= linked <= total:
+        raise ValueError("Inconsistent native build counts")
+
+    def bar(n):
+        full, part = divmod(round(192 * n / total), 8)
+        fill = "█" * full + (" ▏▎▍▌▋▊▉"[part] if part else "")
+        return fill.ljust(24, "░")
+
+    lines = ["| Measure | Share of CODE | Progress |", "| --- | ---: | --- |"]
+    for label, n in (("C", compiler), ("ASM to reconstruct", pending), ("ASM to keep", keep),
+                     ("WMAKE / WLINK", linked), ("Precompiled code", pinned)):
+        lines.append(f"| {label} | **{n / total:.3%}** | `{bar(n)}` |")
+    return "\n".join(lines)
 
 
 def table(data):
     values = counts(data)
     total = sum(values)
     lines = ['| Category | Bytes | Share |', '| --- | ---: | ---: |']
-    for (label, _, _), n in zip(LABELS, values):
+    for (label, _), n in zip(LABELS, values):
         lines.append(f'| {label} | {n:,} | {n / total:.3%} |')
     lines.append(f'| **Total** | **{total:,}** | **100%** |')
     return '\n'.join(lines)
 
 
-def overview(data, rows, bundled, trial):
+def measurement_details(data, rows, trial):
     made, compiled, linked, _, covered, sites = trial
-    compiler, guards, inline, assembly, mixed, pinned = counts(data)
+    _, guards, inline, assembly, mixed, pinned = counts(data)
     total = data['whole_code_bearing_bytes']
-    registered = total - pinned
-    excluded = data['declared_c_data_bytes_excluded']
     build = sum(size - placed for _, placed, size in rows)
     libraries = json.loads((ROOT / 'tools/data/library-layout.json').read_text())
     library_names = {"audio": "AUDIO_WF.LIB", "mact": "MACT386.LIB", "watcom": "CLIB3R.LIB",
@@ -180,110 +176,52 @@ def overview(data, rows, bundled, trial):
         details.append(f'| {module.name}.OBJ | {roles[module.name]} | {local:,} / {size:,} '
                        f'({local / size:.3%}) | {native:,} ({native / size:.3%}) |')
     breakdown = '\n'.join(details)
-    return f"""The [Watcom 11.0 source build](docs/BUILD110.md) compiles all of
-[ENGINE.C](src/build/engine.c) and [CACHE1D.C](src/build/cache1d.c).
-The [rasterizer](src/enginera/raster.asm) builds from assembly with C
-replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
-and three assembly modules from the Apogee Sound System. The full profile
-also restores [all {len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
-All builds compile
-[{runtime_members} Watcom runtime code members](src/runtime/README.md) and
-the [standard stream table](src/runtime/iob.c) from source.
+    pending, keep = assembly_plan(data)
+    return f"""### Assembly and precompiled code
 
-![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
+The [README](../README.md#restoration) uses all {total:,} code-bearing bytes of the full
+source build. The C, two assembly and precompiled shares count each byte once.
+The [assembly plan](EXACT-BUILD.md#assembly-attribution) includes {inline:,} verified
+inline bytes, {assembly:,} bytes in assembly files and {guards:,} guarded bytes.
+Unclassified mixed code accounts for {mixed:,} additional bytes.
 
-<details>
-<summary>How the WMAKE and WLINK trials were counted</summary>
+| Plan | Bytes | Share of CODE |
+| --- | ---: | ---: |
+| ASM to reconstruct | {pending:,} | {pending / total:.3%} |
+| ASM to keep | {keep:,} | {keep / total:.3%} |
+| **Total including inline** | **{pending + keep:,}** | **{(pending + keep) / total:.3%}** |
 
-WMAKE built **{made:,} bytes ({made / total:.3%})** in {compiled} source units.
-WLINK placed **{linked:,} bytes ({linked / total:.3%})** in an isolated DOS/4G image.
-The extra {linked - made:,} bytes are the rasterizer, assembled separately by NASM.
-
-The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules,
-{len(conventional.RUNTIME)} Watcom runtime code members and
-[{len(game_layout.UNITS)} Deer game units](docs/CONVENTIONAL.md#game-code).
-The byte counts exclude {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data.
-Together the verified ranges
-contain **{covered:,} of {sites:,} unique LE sites ({covered / sites:.3%})** in
-Deer's three code-bearing objects, including the five references in the
-[joystick routine](src/mact/joystick.asm). Cross-page records count once per site.
-WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
-The test caller and precompiled dependencies receive no credit.
-
-The complete executable uses the same game, engine, cache, audio, MACT and
-runtime objects with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
-against Deer's module sizes and original relocation order. The
-[WLINK verifier](tools/conventional.py) checks each provider and relocation
-when the historical compilers are available.
-
-</details>
-
-<details>
-<summary>CODE attribution and precompiled libraries</summary>
-
-**C generated at least {compiler:,} instruction bytes ({compiler / total:.3%}).**
-Source assembly covers up to **{assembly + inline:,} bytes ({(assembly + inline) / total:.3%})**.
-This includes {inline:,} verified inline bytes ({inline / total:.3%}) and
-{assembly:,} bytes from assembly files ({assembly / total:.3%}).
-
-{table(data)}
-
-The conservative upper bound on all remaining assembly is **{(total - compiler) / total:.3%}**.
-This includes {guards:,} bytes of guarded replacements and {library:,}
-bytes from precompiled libraries whose source language is unclassified.
-Some spans contain embedded data or alignment. The total excludes {excluded:,}
-declared data bytes and separate alignment ranges.
-
-Within the {registered:,} local bytes alone, the assembly upper bound is
-{(registered - compiler) / registered:.3%}. The separate WLINK trial does not change these counts.
-See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
-
-Source builds cover the three Build objects and all {mact_bytes:,} bytes of MACT386.LIB
-used by Deer. They also replace {sources:,} bytes of AUDIO_WF.LIB and {runtime_bytes:,}
-bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
+Precompiled code comes from the original library members still in use.
+The full build replaces {sources:,} bytes from AUDIO_WF.LIB, {mact_bytes:,} from
+MACT386.LIB and {runtime_bytes:,} from {runtime_members} [Watcom runtime](../src/runtime/README.md)
+members. Source-built objects count toward their source categories even
+when the original archive supplies the comparison data.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |
 {dependencies}
 | **Total** | **{library:,}** | **{library / total:.3%}** |
 
-</details>
+### Native build
 
-<details>
-<summary>How to read the Build object percentages</summary>
+The WMAKE / WLINK bar measures the [verified native link](CONVENTIONAL.md).
+It overlaps the source categories. WMAKE built {made:,} bytes ({made / total:.3%}) in
+{compiled} units. WLINK placed {linked:,} bytes ({linked / total:.3%}) including
+{linked - made:,} bytes assembled separately with NASM. The linked ranges
+cover {covered:,} of {sites:,} distinct relocation sites in code ({covered / sites:.3%}).
+The same site crossing a page boundary counts once. The second placement
+of `fmemcpy`, {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data and the trial caller
+are excluded. The complete executable still uses the Python linker.
 
-Each row uses the size of that object's original CODE section. Local
-sources include hand-written assembly, guarded instructions and inline assembly. The last
-column counts only bytes verified as compiler-generated C.
+### Build engine objects
+
+These rows use each object's original code size. Local sources include the
+[engine and cache](BUILD110.md) and [rasterizer](EXACT-BUILD.md#build-rasterizer).
+Only the compiler-generated bytes contribute to C.
 
 | Module | Purpose | Local bytes / original bytes | Verified C |
 | --- | --- | ---: | ---: |
-{breakdown}
-
-The [Rides Again link script](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/MAKEFIL2.LNK#L52-L55)
-links the existing Build objects. Deer assembles the entire
-[rasterizer](src/enginera/raster.asm) and checks it against A.OBJ.
-The existing C replacements take priority, leaving
-{data["module_assembly_bytes_upper_bound"]:,} bytes of rasterizer assembly and padding.
-The full engine and cache objects supply their own initialized data.
-The original Redneck Rampage
-[links BUILD.LIB](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/MAKEFILE.LNK#L13).
-
-</details>
-
-<details>
-<summary>Bundled compiler and CI coverage</summary>
-
-The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
-It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
-and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **{bundled["whole_assembly_percent_upper_bound"]:.3f}%**.
-Both builds reproduce the same executable.
-
-{table(bundled)}
-
-</details>"""
+{breakdown}"""
 
 
 def block(text, body):
@@ -293,7 +231,7 @@ def block(text, body):
 
 
 def update(bundled, write=False):
-    # All profiles recreate one image. Use measured, source-pinned intervals for the chart.
+    # All profiles recreate one image. Use measured, source-pinned intervals.
     counts(bundled)
     engine = engine110.coverage(bundled, engine110.read_ledger())
     audio = conventional.coverage(engine, conventional.read_measurements())
@@ -302,13 +240,15 @@ def update(bundled, write=False):
     trial = conventional_counts()
     readme = ROOT / 'README.md'
     status = ROOT / 'docs/C-RESTORATION-PROGRESS.md'
-    targets = {readme: block(readme.read_text(encoding='utf-8'), overview(data, rows, bundled, trial)),
-               status: block(status.read_text(encoding='utf-8'),
-                             "### Complete Build and Apogee with restored MACT\n\n" + table(data)
-                             + "\n\n### Complete Build and Apogee sources\n\n" + table(audio)
-                             + "\n\n### Watcom 11.0 Build only\n\n" + table(engine)
-                             + "\n\n### Bundled compiler and CI\n\n" + table(bundled)),
-               ROOT / 'docs/restoration-progress.svg': chart(data, trial)}
+    profiles = (("Complete Build and Apogee with restored MACT", data),
+                ("Complete Build and Apogee sources", audio),
+                ("Watcom 11.0 Build only", engine),
+                ("Bundled compiler and CI", bundled))
+    summary = "\n\n".join(f"### {title}\n\n{table(profile)}" for title, profile in profiles)
+    targets = {
+        readme: block(readme.read_text(encoding="utf-8"), "\n" + progress_table(data, trial) + "\n"),
+        status: block(status.read_text(encoding="utf-8"), measurement_details(data, rows, trial) + "\n\n" + summary),
+    }
     for path, expected in targets.items():
         if not path.exists() or path.read_text(encoding='utf-8') != expected:
             if not write:

@@ -68,7 +68,7 @@ class AudioTrialTests(TestCase):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
         self.assertEqual(sum(r["expansions"] for r in result.values()), 121)
-        old = {key: 0 for _, key, _ in restoration_coverage.LABELS}
+        old = {key: 0 for _, key in restoration_coverage.LABELS}
         old.update(whole_code_bearing_bytes=68010, standalone_code_bearing_bytes=0,
                    pinned_object_code_bytes_unattributed=68010)
         new = conventional.coverage(old, result)

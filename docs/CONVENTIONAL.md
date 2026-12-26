@@ -229,7 +229,7 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    checks the exact positions of these gaps and permits no fixups in them.
 3. The same modules must also reproduce Deer's original CODE placements,
    relative calls and LE sites. The verifier counts each original site once,
-   including cross-page fields. CODE spans use the restoration chart's
+   including cross-page fields. CODE spans use the restoration table's
    byte denominator. Site coverage uses unique relocations in LE objects
    one, two and four. Object two holds only the 93-byte MACT joystick
    routine. Its five sites include the axis mask read and the four counter

@@ -1,6 +1,6 @@
 # Matching C restoration workflow
 
-Work from the repository root on `c-rewrite` with Python 3.12. Read
+Work from the repository root on `main` with Python 3.12. Read
 [the exact build guide](EXACT-BUILD.md) for the pinned Watcom 10.5 inputs.
 Use matching-decomp on demand. Start with `match-binary` for source work and
 `verify-reconstruction` for ownership, OMF and LE comparisons. Keep the
@@ -108,7 +108,8 @@ Aim for a coherent module, 500–1,000 new compiler bytes, a linker milestone
 or 60–90 minutes of productive work. Close earlier for risk, owner direction
 or a quota boundary. Freeze the source and tools before finishing. The final
 gate rebuilds without the development cache, runs the tests, checks the
-whole executable and regenerates the chart from current attribution.
+whole executable and refreshes the README Markdown bars and the detailed
+[status tables](C-RESTORATION-PROGRESS.md) from current attribution.
 Use `python tools/restore.py validate` for a fresh single build. See
 [verification](EXACT-BUILD.md) for the independent CI path.
 

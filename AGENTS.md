@@ -1,7 +1,7 @@
 # Deer-RE restoration
 
-- Work in English on the requested branch, currently `c-rewrite`. Preserve
-  existing work. Use the installed matching-decomp plugin on demand, starting
+- Work in English on `main`. Keep `assembly` as the original reconstruction.
+  Preserve existing work. Use the installed matching-decomp plugin on demand, starting
   with `match-binary` and `verify-reconstruction`.
 - Use Python 3.12 and the pinned inputs. Start with
   `python tools/restore.py context <routine>`. Keep probes, reference images,
