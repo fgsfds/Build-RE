@@ -54,7 +54,7 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 399918
+        size = 402010
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
@@ -69,6 +69,12 @@ class GameLinkTests(TestCase):
             (5, 383266, "_animategoal"), (5, 383522, "_animatecnt"), (5, 383526, "_mouse_yaw"),
             (5, 383530, "_buttonstat"), (5, 383532, "_myconnectindex"),
             (5, 383534, "_msy"), (5, 391726, "_msx"),
+            (5, 399918, "_max_armour_amount"), (5, 399922, "_coop"), (5, 399926, "_m_player_skill"),
+            (5, 399930, "_brightness"), (5, 399934, "_ufospawn"), (5, 399936, "_ufocnt"),
+            (5, 399938, "_hulkspawn"), (5, 399940, "_spriteq"), (5, 401988, "_spriteqloc"),
+            (5, 401990, "_camerasprite"), (5, 401992, "_numanimwalls"), (5, 401994, "_numcyclers"),
+            (5, 401996, "_tempwallptr"), (5, 402000, "_pause_on"), (5, 402002, "_earthquaketime"),
+            (5, 402003, "_end_of_game"), (5, 402004, "_camsprite"), (5, 402006, "_const_visibility"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -82,7 +88,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_msx")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_const_visibility")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -104,6 +110,31 @@ class GameLinkTests(TestCase):
         for bad in ((1, 0x8BE10), (3, 0x8BE11), (3, 0x8C0F4)):
             with self.assertRaisesRegex(ValueError, "BSS target"):
                 game.check_bss_imports("clear_frags", {"_players": bad})
+
+    def test_level_entry_uses_game_flags_and_shared_queue(self):
+        reset = control.C_SYMBOL_BINDINGS["reset_pre_stats"]
+        insert = control.C_SYMBOL_BINDINGS["insert_sprite_queue"]
+        for symbol, location in (("_spriteq", 0x8B280), ("_spriteqamount", 0x9370), ("_spriteqloc", 0xBF56A)):
+            self.assertEqual(reset[symbol], (3, location))
+            self.assertEqual(insert[symbol], reset[symbol])
+        self.assertEqual(control.GAME_BSS["_spriteq"], (0x8B280, 1024 * 2))
+        self.assertEqual(reset["_end_of_game"], control.C_SYMBOL_BINDINGS["main"]["_end_of_game"])
+        self.assertEqual(reset["_earthquaketime"], control.C_SYMBOL_BINDINGS["script_execute"]["_earthquaketime"])
+        self.assertNotIn("_parallaxtype", reset)
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("reset_pre_stats", {"_earthquaketime": reset["_end_of_game"]})
+
+    def test_player_resets_share_the_original_stride_and_settings(self):
+        self.assertEqual(control.GAME_BSS["_players"], (0x8BE10, 16 * 1571))
+        for unit in ("reset_player_stats", "reset_inventory", "reset_pre_stats"):
+            symbols = control.C_SYMBOL_BINDINGS[unit]
+            self.assertNotIn(unit, control.C_CODE_PATCHES)
+            self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+            for name in ("_players", "_coop", "_m_player_skill", "_multimode", "_ufospawn", "_ufocnt", "_hulkspawn"):
+                self.assertEqual(symbols[name], (3, control.GAME_BSS[name][0]))
+        for name in ("_vidoption", "_vgacompatible", "setbrightness_"):
+            self.assertIn(name, game.PROVIDERS["engine.obj"])
+        self.assertEqual(control.C_SYMBOL_BINDINGS["palette_fade"]["_brightness"], (3, 0xBFFB3))
 
     def test_moving_wall_offsets_follow_the_build_rotation_arguments(self):
         unit = "move_sector_walls"
@@ -259,7 +290,7 @@ class GameLinkTests(TestCase):
                         with self.assertRaisesRegex(ValueError, "symbols"):
                             control.game_state_span(unit, compiled)
                 if unit == "game_defaults":
-                    imports = control.C_SYMBOL_BINDINGS["reset_pre_stats"]
+                    imports = control.C_SYMBOL_BINDINGS["enter_level"]
                     for target in ((3, 0x93B4), (3, 0x93D0), (1, 0x93B0)):
                         with patch.dict(imports, {"_numinterpolations": target}):
                             with self.assertRaisesRegex(ValueError, "symbols|alias"):

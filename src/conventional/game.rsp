@@ -107,6 +107,10 @@ file game\score.obj
 file game\scope.obj
 file game\fragclr.obj
 file game\weapinit.obj
+file game\inventry.obj
+file game\prestats.obj
+file game\sprqueue.obj
+file game\palfade.obj
 file game\noise.obj
 file game\wakeup.obj
 file game\myos.obj

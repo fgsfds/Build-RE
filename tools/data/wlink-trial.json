@@ -440,6 +440,30 @@
       "sites": 1,
       "wmake": true
     },
+    "INVENTRY": {
+      "start": "0x2d098",
+      "bytes": 491,
+      "sites": 12,
+      "wmake": true
+    },
+    "PRESTATS": {
+      "start": "0x2d284",
+      "bytes": 917,
+      "sites": 43,
+      "wmake": true
+    },
+    "SPRQUEUE": {
+      "start": "0x24480",
+      "bytes": 153,
+      "sites": 11,
+      "wmake": true
+    },
+    "PALFADE": {
+      "start": "0x27980",
+      "bytes": 221,
+      "sites": 5,
+      "wmake": true
+    },
     "NOISE": {
       "start": "0x2f2e0",
       "bytes": 60,
@@ -1403,6 +1427,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0997931d4169081aa66c1e8b56c7c2089882c7457b6edcb8049759ebd8e5e8a4",
-  "trial_sha256": "7d40cbba3561ded87c6de5a2a7b13b00ecc0833942216557018856f12708abd9"
+  "sources_sha256": "6499bd09716092e8f7b2dbe8ace6dbffdf3a87c01719403e1d29c38e0b515125",
+  "trial_sha256": "de0a19707c2352f5542d85f7c87a439f7ebcac8a48d4e124ec2509a5b0bdd502"
 }

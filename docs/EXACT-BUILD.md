@@ -121,9 +121,9 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 399,918 bytes in 31 public variables.
-The [player layout](../src/player.h) gives the noise, scoring, view and
-weapon code the same 1,571-byte stride. The 16 players occupy 25,136
+[game_bss.c](../src/game_bss.c) reserves 402,010 bytes in 49 public variables.
+The [player layout](../src/player.h) gives level entry, inventory, palette,
+noise, scoring, view and weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
 bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
 4,096 actors use 290,816 bytes. The target, previous and saved
@@ -132,6 +132,9 @@ The [sector animation arrays](../src/animate.h) each have 64 slots.
 Each slot uses a sector number, a pointer, a velocity and a goal.
 Moving walls use two 2,048-entry arrays of offsets from the pivot.
 The Y offsets start at `0xb8c90` and the X offsets at `0xbac90`.
+The [sprite queue](../src/insert_sprite_queue.c) holds 1,024 short
+indices at `0x8b280`. Its cursor is in BSS at `0xbf56a`. Its active
+length starts at 64 in the [game defaults](../src/game_defaults.c).
 The slider reads a 16-bit mouse button mask and a 32-bit yaw value.
 The [sound tables](../src/soundtbl.h) hold 500 sample records of 13 bytes,
 four six-byte owners per sample and 500 flag bytes. The parser and loader

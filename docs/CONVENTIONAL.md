@@ -174,6 +174,13 @@ source-built [controller](../src/mact/control.c). The full WLINK stage
 has no MACT386 archive on its drive. The `ltoa_` import still resolves to
 a CLIB3R archive member and receives no source credit.
 
+[Level entry](../src/reset_pre_stats.c) calls the weapon and inventory
+resets and clears the same sprite queue used by `SPRQUEUE`. The game
+owns the end-of-game and earthquake bytes. Build provides the random
+seed. [Palette fading](../src/palette_fade.c) reads the player's palette
+and the game brightness setting, then calls Build's `setbrightness`.
+Its 14-byte inline VGA retrace wait remains assembly.
+
 Following [Fate's keyboard and menu link](https://github.com/fgsfds/Fate-RE/blob/44ebec65f8076af4a49f71b2e03221e79362c3c5/experiments/conventional/check_menus.py),
 verify complete tables along with their code. In Deer, the initials
 reader starts after a 35-entry switch table. Its 64 relocation sites

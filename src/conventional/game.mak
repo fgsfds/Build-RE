@@ -16,7 +16,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       ranclock.obj addscore.obj resetsta.obj flagstat.obj redraw.obj &
       getdecoy.obj clrdecoy.obj decoys.obj ceilspac.obj florspac.obj &
       gettime.obj score.obj scope.obj &
-      fragclr.obj weapinit.obj noise.obj wakeup.obj myos.obj &
+      fragclr.obj weapinit.obj inventry.obj prestats.obj sprqueue.obj palfade.obj &
+      noise.obj wakeup.obj myos.obj &
       badguy.obj badpic.obj hitdst.obj farangle.obj farpoint.obj &
       icrc.obj gcrc.obj scpspr.obj waterini.obj killinfo.obj &
       huntmap.obj cfgclock.obj random.obj tgtspeed.obj targinit.obj &

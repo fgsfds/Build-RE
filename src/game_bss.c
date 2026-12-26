@@ -29,3 +29,11 @@ short buttonstat;
 struct sound_state sounds[SOUND_COUNT];
 struct sound_owner owners[SOUND_COUNT][SOUND_VOICES];
 unsigned char sound_flags[SOUND_COUNT];
+
+/* Level entry and the ring of sprites waiting to be hidden. */
+short spriteq[1024], spriteqloc;
+short numanimwalls, numcyclers, camsprite, camerasprite, pause_on;
+char end_of_game, earthquaketime;
+int tempwallptr, const_visibility, coop, m_player_skill, max_armour_amount;
+short ufospawn, ufocnt, hulkspawn;
+long brightness;
