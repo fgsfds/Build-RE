@@ -244,18 +244,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   within opcode handlers; do not balance missing loads against unrelated
   handlers. Volatile pointer aliases can disable conditional-helper inlining;
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
-  loads. Opcode 42 owner ordering and a staged palette byte reduced guards from
-  4,007 to 3,652; saving opcode 48's selector before advancing `insptr` lowers
-  them to 3,607 with the same LE sites. The sector in opcode 90 belongs
-  at function scope. All four corner probes share one address. In opcode
-  51 keep the Z test in EDX and constrain only the actor's Y read in ECX.
-  In opcode 75 compare the script operand first for steroids, holoduke
-  and first aid. The full inventory handler now matches without guards.
-  Keep independent replacements on either side of the return before 23.
-  The 179 table operands and six dispatch references still rebase once.
-  1,853 guarded instruction bytes remain. In 115 the tag and wall
-  temporaries still have different stack offsets. Hoisting the shorts
-  regresses. Preserve the width of `sphit` in 16. `work/dec25/gtest541/v0.c`.
+  loads. Keep the sector in 90 at function scope. All four corner probes
+  share one address. In 51 keep the Z test in EDX and constrain only the
+  actor's Y read in ECX. In 75 compare the script operand first for
+  steroids, holoduke and first aid. Keep separate corrections on either
+  side of the return before 23. The tag and wall temporaries in 115 still
+  have different stack offsets. Hoisting the shorts regresses.
+  Preserve the width of `sphit` in 16. Pass the full operand to the mail
+  and paper helpers, and a short to the money helper. In 48 advance
+  `insptr` before reading the previous operand. Retain the promoted
+  sector argument for `changespritesect`. A short prototype changes
+  allocation in 17 handlers. With the 56-byte helper removed the body
+  has its original size, so branches to the shared exit need fewer
+  corrections. `work/dec25/gtest650/v1.c`.
 - **Actor movement**. Keep `hitag` signed through its -1 test in `move_actor`.
   The projected x coordinate lives in EBX across the second division by 768.
   Constrain the final classification test in DI, leave the AX return from

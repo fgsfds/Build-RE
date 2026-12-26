@@ -41,7 +41,7 @@ struct player_record {
     char reserved_278[4];
     int crack_time;
     int at280;
-    char reserved_284[2];
+    short fogtype;
     int noise_x;
     int noise_y;
     short noise;
@@ -90,7 +90,7 @@ struct player_record {
     short heat_amount;
     short actorsqu;
     short timebeforeexit, customexitsound;
-    char reserved_314[512];
+    short weaprecs[256];
     short weapreccnt;
     char reserved_516[2];
     short rotscrnang;
@@ -138,7 +138,7 @@ struct player_record {
     char palookup;
     char hard_landing;
     char max_secret_rooms, secret_rooms;
-    char reserved_578[3];
+    char pals[3];
     short max_actors_killed, actors_killed;
     char return_to_center;
     short keys[5];
@@ -174,7 +174,7 @@ struct player_record {
     int OnBoat;
     int NotOnWater;
     int raat5d9;
-    char reserved_5dd[4];
+    int raat5dd;
     int raat5e1;
     int SeaSick;
     int nocheat;
@@ -183,9 +183,10 @@ struct player_record {
     short raat5f3;
     short raat5f5;
     int raat5f7;
-    char reserved_5fb[10];
+    short SlotWin;
+    int raat5fd, raat601;
     short raat605;
-    char reserved_607[4];
+    short raat607, level_exit_ticks;
     int raat60b;
     long active_input;
     long moving, running;
@@ -194,6 +195,13 @@ struct player_record {
 };
 
 typedef char player_stride_check[sizeof(struct player_record) == 1571 ? 1 : -1];
+#define PLAYER_OFFSET(field) ((unsigned)&(((struct player_record *)0)->field))
+typedef char player_records_check[PLAYER_OFFSET(weaprecs) == 0x314 ? 1 : -1];
+typedef char player_pals_check[PLAYER_OFFSET(pals) == 0x578 ? 1 : -1];
+typedef char player_exit_check[PLAYER_OFFSET(level_exit_ticks) == 0x609 ? 1 : -1];
+typedef char player_range_check[PLAYER_OFFSET(range_weapon) == 0x61f ? 1 : -1];
+#undef PLAYER_OFFSET
+
 extern struct player_record players[16];
 
 #endif

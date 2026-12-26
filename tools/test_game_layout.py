@@ -196,7 +196,7 @@ class GameLinkTests(TestCase):
     def test_packet_storage_is_shared_between_polling_and_playback(self):
         for name in ("get_player_input", "process_player_input", "clear_fifo", "do_move_things",
                      "predict_movement", "get_packets", "game_input_timer", "script_execute",
-                     "shoot_hunt_weapon", "display_hunt_weapon", "playback"):
+                     "playback"):
             with self.subTest(name=name):
                 self.assertIn(("packet.h", "PACKET.H"), control.C_COMPILE_INCLUDE_FILES[name])
         for key, offset, size in (("_loc", 0xBF530, 10), ("_sync", 0xB8BF0, 16 * 10),
@@ -208,6 +208,32 @@ class GameLinkTests(TestCase):
                          (3, 0xCF500))
         self.assertEqual(control.C_SYMBOL_BINDINGS["reset_time_vars"]["_totalclock"],
                          control.C_SYMBOL_BINDINGS["get_player_input"]["_totalclock"])
+
+    def test_actor_updates_share_script_and_weapon_records(self):
+        script = control.C_SYMBOL_BINDINGS["script_execute"]
+        for name in ("script_execute", "move_actors", "move_players", "player_level_setup",
+                     "do_animations", "shoot_hunt_weapon", "display_hunt_weapon"):
+            with self.subTest(name=name):
+                self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES[name])
+                self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_players"], (3, 0x8BE10))
+        actors = control.C_SYMBOL_BINDINGS["move_actors"]
+        motion = control.C_SYMBOL_BINDINGS["do_animations"]
+        self.assertEqual(actors["_view_player"], script["_screenpeek"])
+        self.assertNotEqual(actors["_view_player"], script["_myconnectindex"])
+        self.assertEqual(motion["_fakemovefifoplc"],
+                         control.C_SYMBOL_BINDINGS["clear_fifo"]["_fakemovefifoplc"])
+        for name in ("move_actors", "move_players", "move_fallers", "script_execute",
+                     "do_animations", "player_level_setup", "egs"):
+            game.check_bss_imports(name, control.C_SYMBOL_BINDINGS[name])
+        for symbol in ("_hittype", "_players", "_owners", "_sounds", "_sync"):
+            self.assertEqual(script[symbol], (3, control.GAME_BSS[symbol][0]))
+        locations = {name: addr - 0x10000 for name, addr, _, _ in control.CODE}
+        for name in ("spawn_mail", "spawn_money", "spawn_paper"):
+            self.assertEqual(script[name + "_"], (1, locations[name]))
+        for name in ("spawn_mail", "spawn_money", "spawn_paper", "move_fallers", "script_execute"):
+            with self.subTest(name=name):
+                self.assertIn(("spawn.h", "SPAWN.H"), control.C_COMPILE_INCLUDE_FILES[name])
+                self.assertEqual(control.C_SYMBOL_BINDINGS[name]["egs_"], (1, locations["egs"]))
 
     def test_level_entry_uses_game_flags_and_shared_queue(self):
         reset = control.C_SYMBOL_BINDINGS["reset_pre_stats"]

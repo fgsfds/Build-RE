@@ -12,24 +12,11 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-/* Measured packed layouts from Deer 1.06; address-adjacent signed reads
- * deliberately retain the original high-half-word load idiom. */
-struct player {
-    char prefix[616]; int visibility;
-    char gap[24]; short fogtype;
-    char gap2[855]; int raat5dd;
-    char gap3[26]; short SlotWin; int raat5fd,raat601;
-    char gap4[2]; short raat607,raat609;
-    char tail[24];
-};
-extern struct player players[16];
-struct sprite { int x,y,z; short cstat,picnum; char shade,pal; char repeat_and_offset[6]; short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra; };
-struct wall { char prefix[16]; short picnum,overpicnum; char gap[10]; short extra; };
-struct sector { short wallptr,wallnum; char tail[36]; };
+#include "WEAPONS.H"
+#include "WALL.H"
+#include "BUFCLEAR.H"
+
 struct animwall { short wallnum; int tag; };
-extern struct sprite sprites[4096];
-extern struct wall walls[8192];
-extern struct sector sectors[1024];
 extern struct animwall animwalls[512];
 extern int packed_camera,packed_anim;
 extern char mirror_sector_bytes[];
@@ -38,14 +25,14 @@ extern short geosectorwarp[64],geosectorwarp2[64],ambienthitag[64],ambientlotag[
 extern short word_119BDA,word_119BDC,word_119BE2,word_119BD8,BellTime,word_119BE0;
 extern short lightnincnt,torchcnt,geocnt,jaildoorcnt,minecartcnt,ambientfx,thunderon,chickenplant;
 extern int crashcnt,WindTime,WindDir;
-extern short numplayers,numwalls,numanimwalls,mirrorcnt;
+extern short numwalls,numanimwalls,mirrorcnt;
 extern char byte_21805c;
 extern const char animwall_error[];
 extern int brightness,visibility;
 extern char palette[768];
 extern short tile_widths[9216],tile_heights[9216];
-void sub_86730(int);
-#pragma aux sub_86730 parm [eax] modify exact [eax]
+void set_fog(short);
+#pragma aux set_fog parm [eax] modify exact [eax]
 void reset_pre_stats(short,char);
 #pragma aux reset_pre_stats parm [eax] [edx] modify exact [eax edx]
 void delete_sprite(short);
@@ -58,9 +45,8 @@ void game_exit(const char *);
 #pragma aux game_exit parm [eax] modify exact [eax]
 void set_brightness(char,char *);
 #pragma aux set_brightness parm [eax] [edx] modify exact [eax]
-void finish_level_setup(void);
-#pragma aux finish_level_setup modify exact [eax]
-#include "BUFCLEAR.H"
+void initialize_hunt_sprites(void);
+#pragma aux initialize_hunt_sprites modify exact [eax]
 
 /* Empty identity: use ESI for the signed player index, with no instructions. */
 int keep_esi(int);
@@ -70,16 +56,16 @@ void player_level_setup(char g)
 {
     short i, j, startwall, endwall;
 
-    struct player *p;
+    struct player_record *p;
     p = &players[keep_esi(packed_camera >> 16)];
-    sub_86730(0);
+    set_fog(0);
     p->fogtype = 0;
     p->raat5dd = 0;
     p->raat5fd = 0;
     p->raat601 = 0;
     p->SlotWin = 0;
     p->raat607 = 0;
-    p->raat609 = 0;
+    p->level_exit_ticks = 0;
     word_119BDA = 15;
     word_119BDC = 0;
     word_119BE2 = 0;
@@ -133,7 +119,7 @@ void player_level_setup(char g)
             spawn(-1, i);
     mirrorcnt = 0;
     for (i = 0; i < numwalls; i++) {
-        struct wall *wal;
+        struct wall_record *wal;
         wal = &walls[i];
         if (numanimwalls >= 512)
             game_exit(animwall_error);
@@ -154,5 +140,5 @@ void player_level_setup(char g)
         visibility = p->visibility;
     }
     tile_widths[0] = tile_heights[0] = 0;
-    finish_level_setup();
+    initialize_hunt_sprites();
 }

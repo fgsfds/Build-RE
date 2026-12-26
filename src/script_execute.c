@@ -12,10 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef2.c
  */
+#include "MOTION.H"
+#include "SPAWN.H"
+#include "PACKET.H"
+#include "SOUNDTBL.H"
 #include "USERDEFS.H"
+#include "WALL.H"
 
 #define MAXSECTORS 1024
-#define MAXWALLS 8192
 #define MAXSPRITES 4096
 #define MAXTILES 9216
 #define MAXSTATUS 1024
@@ -63,157 +67,11 @@
 #define ROCK2 8036
 #define SQUISHED                        69
 #define DUKE_GOTHEALTHATLOW            229
-typedef struct
-{
-	short wallptr, wallnum;
-	long ceilingz, floorz;
-	short ceilingstat, floorstat;
-	short ceilingpicnum, ceilingheinum;
-	signed char ceilingshade;
-	char ceilingpal, ceilingxpanning, ceilingypanning;
-	short floorpicnum, floorheinum;
-	signed char floorshade;
-	char floorpal, floorxpanning, floorypanning;
-	char visibility, filler;
-	short lotag, hitag, extra;
-} sectortype;
-typedef struct
-{
-	long x, y;
-	short point2, nextwall, nextsector, cstat;
-	short picnum, overpicnum;
-	signed char shade;
-	char pal, xrepeat, yrepeat, xpanning, ypanning;
-	short lotag, hitag, extra;
-} walltype;
-typedef struct
-{
-	long x, y, z;
-	short cstat, picnum;
-	signed char shade;
-	char pal, clipdist, filler;
-	unsigned char xrepeat, yrepeat;
-	signed char xoffset, yoffset;
-	short sectnum, statnum;
-	short ang, owner, xvel, yvel, zvel;
-	short lotag, hitag, extra;
-} spritetype;
-typedef struct player_struct
-{
-    long zoom,exitx,exity,loogiex[64],loogiey[64],numloogs,loogcnt;
-    long posx, posy, posz, horiz, ohoriz, ohorizoff, invdisptime;
-    long bobposx,bobposy,oposx,oposy,oposz,pyoff,opyoff;
-    long posxv,posyv,poszv,last_pissed_time,truefz,truecz;
-    long player_par,visibility;
-    long bobcounter,weapon_sway;
-    long pals_time,randomflamex,crack_time;
-    long at280; // stairs
-    short fogtype; // unused
-    long at286, at28a; // noisepos
-    short at28e; // donoise
-    long at290; // noiseradius
 
-    short ang,oang,angvel,cursectnum,look_ang,last_extra;
-    short ammo_amount[MAX_WEAPONS],wackedbyactor,frag,fraggedself;
-
-    short curr_weapon, last_weapon, tipincs, horizoff, wantweaponfire;
-    short holoduke_amount,newowner,hurt_delay,hurt_delay2,hbomb_hold_delay;
-    short jumping_counter,airleft,knee_incs,access_incs;
-    short fta,ftq,access_wallnum,access_spritenum;
-    short kickback_pic,got_access,weapon_ang,firstaid_amount;
-    short somethingonplayer,on_crane,i,one_parallax_sectnum;
-    short over_shoulder_on,random_club_frame,fist_incs;
-    short one_eighty_count,cheat_phase;
-    short dummyplayersprite,extra_extra8,quick_kick;
-    short heat_amount,actorsqu,timebeforeexit,customexitsound;
-
-    short weaprecs[256],weapreccnt,interface_toggle_flag;
-
-    short rotscrnang,dead_flag,show_empty_weapon;
-    short scuba_amount,jetpack_amount,steroids_amount,shield_amount;
-    short holoduke_on,pycount,weapon_pos,frag_ps,subweapon;
-    short transporter_hold,last_full_weapon,footprintshade,boot_amount;
-
-    int scream_voice;
-
-    char gm,on_warping_sector,footprintcount;
-    char hbomb_on,jumping_toggle,rapid_fire_hold,on_ground;
-    char name[13],inven_icon,buttonpalette;
-
-    char jetpack_on,spritebridge,lastrandomspot;
-    char scuba_on,footprintpal,heat_on;
-
-    char  holster_weapon,falling_counter,aim_mode;
-    char  gotweapon[MAX_WEAPONS],refresh_inventory,*palette;
-
-    char toggle_key_flag,knuckle_incs; // ,select_dir;
-    char walking_snd_toggle, palookup, hard_landing;
-    char max_secret_rooms,secret_rooms,/*fire_flag,*/pals[3];
-    short max_actors_killed,actors_killed;
-    char return_to_center;
-    short keys[5];
-    short at57c; // hbomb_time
-    long at57e; // hbomb_offset
-    long at582; // unused ?
-    short drunkang, eatang, drink_amt, eat;
-    long at58e, at592; // drunk, eat timer
-    char at596, at597, at598, at599, at59a; // justdrunk, justeat, unused, shotstate[2]
-    short at59b, at59d; // recoil, yehaa
-    long OnMotorcycle;
-    long MotoOnGround;
-    long raat5b5;
-    long raat5b9;
-    short MotoSpeed;
-    short TiltStatus;
-    short raat5c1;
-    short VBumpTarget;
-    short VBumpNow;
-    long raat5c7;
-    short TurbCount;
-    short raat5cd;
-    short raat5cf;
-    long OnBoat, NotOnWater, raat5d9, raat5dd, raat5e1, SeaSick, nocheat, DrugMode;
-    short raat5f1, raat5f3, raat5f5;
-    long raat5f7;
-    short SlotWin;
-    long raat5fd, raat601;
-    short raat605, raat607, raat609;
-    long raat60b;
-    long deer_at60f;char deer_tail[16];
-};
-
-typedef struct weaponhit
-{
-    char cgg;
-    short picnum,ang,extra,owner,movflag;
-    short tempang,actorstayput,dispicnum;
-    short timetosleep;
-    long floorz,ceilingz,lastvx,lastvy,bposx,bposy,bposz;
-    long temp_data[6];
-};
-
-
-typedef struct
-{
-    char *ptr;
-    volatile char lock;
-    int  length, num;
-} SAMPLE;
-typedef struct
-{
-    short i;
-    int voice;
-} SOUNDOWNER;
-extern spritetype sprite[MAXSPRITES],*g_sp;
-extern sectortype sector[MAXSECTORS];
-extern walltype wall[MAXWALLS];
-extern struct player_struct ps[MAXPLAYERS];
-extern struct weaponhit hittype[MAXSPRITES];
-extern short g_i,g_p,otherp,WindTime,WindDir,word_119BD8,word_119BDA,word_119BDC;
-extern long g_x,*g_t,*insptr,*actorscrptr[MAXTILES];
+extern struct sprite_record *g_sp;
+extern short g_i,g_p,otherp,word_119BD8,word_119BDA,word_119BDC;
+extern long g_x,*g_t,*insptr;
 extern char killit_flag;
-extern SAMPLE Sound[NUM_SOUNDS];
-extern SOUNDOWNER SoundOwner[NUM_SOUNDS][4];
 extern short headspritesect[MAXSECTORS+1],nextspritesect[MAXSPRITES];
 extern short headspritestat[MAXSTATUS+1],nextspritestat[MAXSPRITES];
 char parse(void);
@@ -222,92 +80,84 @@ long klabs(long);
 #pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
 long ksgn(long);
 #pragma aux ksgn = "add ebx,ebx" "sbb eax,eax" "cmp eax,ebx" "adc al,0" parm nomemory [ebx] value [eax] modify exact [eax ebx];
-extern short EGS(short whatsect,long s_x,long s_y,long s_z,short s_pn,signed char s_s,signed char s_xr,signed char s_yr,short s_a,short s_ve,long s_zv,short s_ow,signed char s_ss);
-#pragma aux EGS modify exact [eax ebx ecx edx]
-extern void FTA(short q,struct player_struct *p);
+extern void FTA(short q,struct player_record *p);
 #pragma aux FTA modify exact [eax]
-extern short actorfella(spritetype *s);
+extern short actorfella(struct sprite_record *s);
 #pragma aux actorfella modify exact [eax]
-extern void addammo(short weapon,struct player_struct *p,short amount);
+extern void addammo(short weapon,struct player_record *p,short amount);
 #pragma aux addammo modify exact [eax]
-extern void addweapon(struct player_struct *p,short weapon);
+extern void addweapon(struct player_record *p,short weapon);
 #pragma aux addweapon modify exact [eax]
-extern short badguy(spritetype *s);
+extern short badguy(struct sprite_record *s);
 #pragma aux badguy modify exact [eax]
-extern long ceilingspace(short sectnum);
-#pragma aux ceilingspace modify exact [eax]
-			 changespritesect();
+extern int ceiling_space(short sectnum);
+#pragma aux ceiling_space modify exact [eax]
+/* This call uses default integer promotions for the sector index. */
+int changespritesect();
 #pragma aux changespritesect modify exact [eax edx]
-extern void checkweapons(struct player_struct *p);
+extern void checkweapons(struct player_record *p);
 #pragma aux checkweapons modify exact [eax]
-extern void cmenu(short cm);
-#pragma aux cmenu modify exact [eax]
-			 deletesprite(short spritenum);
+extern void change_menu(short cm);
+#pragma aux change_menu modify exact [eax]
+int deletesprite(short spritenum);
 #pragma aux deletesprite modify exact [eax]
-extern char dodge(spritetype *s);
+extern char dodge(struct sprite_record *s);
 #pragma aux dodge modify exact [eax]
-extern long floorspace(short sectnum);
-#pragma aux floorspace modify exact [eax]
-extern void forceplayerangle(struct player_struct *p);
-#pragma aux forceplayerangle modify exact [eax]
-extern short furthestcanseepoint(short i,spritetype *ts,long *dax,long *day);
+extern int floor_space(short sectnum);
+#pragma aux floor_space modify exact [eax]
+extern void force_player_angle(struct player_record *p);
+#pragma aux force_player_angle modify exact [eax]
+extern short furthestcanseepoint(short i,struct sprite_record *ts,long *dax,long *day);
 #pragma aux furthestcanseepoint modify exact [eax]
-extern void getglobalz(short i);
-#pragma aux getglobalz modify exact [eax]
-extern short getincangle(short a,short na);
-#pragma aux getincangle modify exact [eax edx]
-extern void guts(spritetype *s,short gtype,short n,short p);
+extern void get_global_z(short i);
+#pragma aux get_global_z modify exact [eax]
+extern short get_inc_angle(short a,short na);
+#pragma aux get_inc_angle modify exact [eax edx]
+extern void guts(struct sprite_record *s,short gtype,short n,short p);
 #pragma aux guts modify exact [eax ebx ecx edx]
-extern long hitasprite(short i,short *hitsp);
-#pragma aux hitasprite modify exact [eax edx]
-extern void hitradius(short i,long r,long hp1,long hp2,long hp3,long hp4);
-#pragma aux hitradius modify exact [eax]
+extern long hit_sprite_distance(short i,short *hitsp);
+#pragma aux hit_sprite_distance modify exact [eax edx]
+extern void actor_radius_notice(short i,long r,long hp1,long hp2,long hp3,long hp4);
+#pragma aux actor_radius_notice modify exact [eax]
 extern short ifhitbyweapon(short sn);
 #pragma aux ifhitbyweapon modify exact [eax]
 extern long ifsquished(short i,short p);
 #pragma aux ifsquished modify exact [eax]
-extern short inventory(spritetype *s);
+extern short inventory(struct sprite_record *s);
 #pragma aux inventory modify exact [eax]
 extern char isanearoperator(short lotag);
 #pragma aux isanearoperator modify exact [eax]
-extern void lotsofmoney(spritetype *s,short n);
-#pragma aux lotsofmoney modify exact [eax edx]
-extern int movesprite(short spritenum,long xchange,long ychange,long zchange,unsigned long cliptype);
-#pragma aux movesprite modify exact [eax ebx ecx edx]
 extern void operateactivators(short low,short snum);
 #pragma aux operateactivators modify exact [eax]
-extern void operaterespawns(short low);
-#pragma aux operaterespawns modify exact [eax]
+extern void operate_respawns(short low);
+#pragma aux operate_respawns modify exact [eax]
 extern void operatesectors(short sn,short ii);
 #pragma aux operatesectors modify exact [eax]
-extern void pickrandomspot(short snum);
-#pragma aux pickrandomspot modify exact [eax]
+extern void pick_random_spot(short snum);
+#pragma aux pick_random_spot modify exact [eax]
 #pragma aux printf modify exact [eax]
-extern void resetinventory(short snum);
-#pragma aux resetinventory modify exact [eax]
-extern void resetweapons(short snum);
-#pragma aux resetweapons modify exact [eax]
-extern void setpal(struct player_struct *p);
-#pragma aux setpal modify exact [eax]
+extern void reset_inventory(short snum);
+#pragma aux reset_inventory modify exact [eax]
+extern void reset_weapons(short snum);
+#pragma aux reset_weapons modify exact [eax]
+extern void set_player_palette(struct player_record *p);
+#pragma aux set_player_palette modify exact [eax]
 extern void shoot(short i,short atwith);
 #pragma aux shoot modify exact [eax ebx ecx edx]
 extern short spawn(short j,short pn);
 #pragma aux spawn modify exact [eax edx]
-extern void spriteglass(short i,short n);
-#pragma aux spriteglass modify exact [eax]
+extern void sprite_glass(short i,short n);
+#pragma aux sprite_glass modify exact [eax]
 extern int spritesound(unsigned short num,short i);
-#pragma aux spritesound modify exact [eax]
+#pragma aux spritesound modify exact [eax edx]
 extern void stopsound(short num);
 #pragma aux stopsound modify exact [eax]
-int krand(void);
-#pragma aux krand modify exact [eax]
 int __cdecl printf(const char *,...);
 #pragma aux (__cdecl) printf modify exact [eax]
 
-
 extern char earthquaketime;
-extern short tilesizy[MAXTILES],sintable[2048],ambientlotag[64],ambienthitag[64];
-extern short screenpeek,myconnectindex,lastsavedpos,numplayers;
+extern short tilesizy[MAXTILES],ambientlotag[64],ambienthitag[64];
+extern short screenpeek, lastsavedpos;
 extern long gc,max_player_health,max_armour_amount,max_ammo_amount[MAX_WEAPONS];
 extern short weaponsandammosprites[15];
 extern short neartagsector,neartagwall,neartagsprite;
@@ -316,10 +166,6 @@ int cansee(long,long,long,short,long,long,long,short);
 #pragma aux cansee modify exact [eax ebx ecx edx]
 short getangle(long,long);
 #pragma aux getangle modify exact [eax edx]
-void lotsofmail(spritetype *,short);
-#pragma aux lotsofmail modify exact [eax edx]
-void lotsofpaper(spritetype *,short);
-#pragma aux lotsofpaper modify exact [eax edx]
 void neartag();
 #pragma aux neartag modify exact [eax ebx ecx edx]
 int pushmove(long *,long *,long *,long *,long,long,long,unsigned);
@@ -332,11 +178,10 @@ extern unsigned char space_pressed;
 #define KB_ClearKeyDown(x) (space_pressed=0)
 #define sc_Space 57
 extern long cameradist,cameraclock;
-extern volatile long totalclock;
-#include "PACKET.H"
 extern struct input sync[MAXPLAYERS];
+
 /* The original runtime inlines this conditional helper. Its unused standalone
- * body is omitted during placement; the following six compiler tables remain.
+ * body is omitted during placement. The six compiler tables remain.
  * Deer's hunting callbacks, sector tags and player extensions follow RDH.EXE.
  */
 void parseifelse(long condition)
@@ -357,28 +202,25 @@ void parseifelse(long condition)
     }
 }
 
-// long *it = 0x00589a04;
-
-
-int hunt_hit(short);
-#pragma aux hunt_hit modify exact [eax]
+int has_trophy_hit(short);
+#pragma aux has_trophy_hit modify exact [eax]
 int get_hunt_pause(void);
 #pragma aux get_hunt_pause modify exact [eax]
-void hunt_status_actor(short);
-#pragma aux hunt_status_actor modify exact [eax]
+void aim_at_nearest_bait(short);
+#pragma aux aim_at_nearest_bait modify exact [eax]
 int find_new_spot(short);
 #pragma aux find_new_spot modify exact [eax]
-void hunt_world_actor(short);
-#pragma aux hunt_world_actor modify exact [eax]
-void hunt_place_actor(short);
-#pragma aux hunt_place_actor modify exact [eax]
-int hunt_world_condition(short,short);
-#pragma aux hunt_world_condition modify exact [eax]
-int player_touched_sprite(spritetype *,short);
+void leave_hunt_droppings(short);
+#pragma aux leave_hunt_droppings modify exact [eax]
+void leave_hunt_tracks(short);
+#pragma aux leave_hunt_tracks modify exact [eax]
+int is_upwind_of_player(short,short);
+#pragma aux is_upwind_of_player modify exact [eax]
+int player_touched_sprite(struct sprite_record *,short);
 #pragma aux player_touched_sprite modify exact [eax]
-int footstep_sound(spritetype *,short);
+int footstep_sound(struct sprite_record *,short);
 #pragma aux footstep_sound modify exact [eax]
-int player_fired_gun_near(spritetype *,short);
+int player_fired_gun_near(struct sprite_record *,short);
 #pragma aux player_fired_gun_near modify exact [eax]
 void __pascal debug_line(unsigned,unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
@@ -388,20 +230,18 @@ void hunt_sprite_sound(unsigned short,short);
 
 /* Opcode 51 uses EDX for the height test and ECX for the Y coordinate
  * of the single-player angle. These register constraints emit no code. */
-extern spritetype *actor_in_ecx(spritetype *);
+extern struct sprite_record *actor_in_ecx(struct sprite_record *);
 #pragma aux actor_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
-extern spritetype *actor_in_edx(spritetype *);
+extern struct sprite_record *actor_in_edx(struct sprite_record *);
 #pragma aux actor_in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
 
 char parse(void)
 {
     long j, l, s, nextj;
-    /* Keep the four corner checks in one function-scope sector slot. */
+    /* Keep the four corner checks in one function-scope sectors slot. */
     short probe_sector;
 
     if(killit_flag) return 1;
-
-//    if(*it == 1668249134L) gameexit("\nERR");
 
     switch(*insptr)
     {
@@ -426,7 +266,7 @@ char parse(void)
                     angdif = 16;
                 }
 
-                j = hitasprite(g_i,&temphit);
+                j = hit_sprite_distance(g_i,&temphit);
                 if(j == (1<<30))
                 {
                     parseifelse(1);
@@ -434,21 +274,21 @@ char parse(void)
                 }
                 if(j > sclip)
                 {
-                    if(temphit >= 0 && sprite[temphit].picnum == g_sp->picnum)
+                    if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
                         j = 0;
                     else
                     {
-                        g_sp->ang += angdif;j = hitasprite(g_i,&temphit);g_sp->ang -= angdif;
+                        g_sp->ang += angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang -= angdif;
                         if(j > sclip)
                         {
-                            if(temphit >= 0 && sprite[temphit].picnum == g_sp->picnum)
+                            if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
                                 j = 0;
                             else
                             {
-                                g_sp->ang -= angdif;j = hitasprite(g_i,&temphit);g_sp->ang += angdif;
+                                g_sp->ang -= angdif;j = hit_sprite_distance(g_i,&temphit);g_sp->ang += angdif;
                                 if( j > 768 )
                                 {
-                                    if(temphit >= 0 && sprite[temphit].picnum == g_sp->picnum)
+                                    if(temphit >= 0 && sprites[temphit].picnum == g_sp->picnum)
                                         j = 0;
                                     else j = 1;
                                 }
@@ -465,12 +305,12 @@ char parse(void)
             parseifelse(j);
             break;
         case 91:
-            j = cansee(g_sp->x,g_sp->y,g_sp->z-((TRAND&41)<<8),g_sp->sectnum,ps[g_p].posx,ps[g_p].posy,ps[g_p].posz/*-((TRAND&41)<<8)*/,sprite[ps[g_p].i].sectnum);
+            j = cansee(g_sp->x,g_sp->y,g_sp->z-((TRAND&41)<<8),g_sp->sectnum,players[g_p].posx,players[g_p].posy,players[g_p].posz/*-((TRAND&41)<<8)*/,sprites[players[g_p].i].sectnum);
             parseifelse(j);
             if( j ) hittype[g_i].timetosleep = SLEEPTIME;
             break;
         case 110:
-            j = cansee(g_sp->x,g_sp->y,g_sp->z,g_sp->sectnum,ps[g_p].posx,ps[g_p].posy,ps[g_p].posz,sprite[ps[g_p].i].sectnum);
+            j = cansee(g_sp->x,g_sp->y,g_sp->z,g_sp->sectnum,players[g_p].posx,players[g_p].posy,players[g_p].posz,sprites[players[g_p].i].sectnum);
             parseifelse(j);
             if( j ) hittype[g_i].timetosleep = SLEEPTIME;
             break;
@@ -480,19 +320,18 @@ char parse(void)
             break;
         case 5:
         {
-            spritetype *s;
+            struct sprite_record *s;
             short sect;
-            s=&sprite[ps[g_p].i];
-            if(sintable[g_sp->ang&2047]*(s->y-g_sp->y) +
-               sintable[(g_sp->ang+512)&2047]*(s->x-g_sp->x) >= 0)
+            s=&sprites[players[g_p].i];
+            if(sintable[g_sp->ang&2047]*(s->y-g_sp->y) + (s->x-g_sp->x)*sintable[(g_sp->ang+512)&2047] >= 0)
                 j=cansee(g_sp->x,g_sp->y,g_sp->z-(TRAND%(52<<8)),g_sp->sectnum,
-                    s->x,s->y,ps[g_p].oposz-(TRAND%(32<<8)),ps[g_p].cursectnum);
+                    s->x,s->y,players[g_p].oposz-(TRAND%(32<<8)),players[g_p].cursectnum);
             else j=0;
             parseifelse(j==1);
             break;
         }
         case 6:
-            parseifelse(hunt_hit(g_i) == 1);
+            parseifelse(has_trophy_hit(g_i) == 1);
             break;
         case 27:
             parseifelse( ifsquished(g_i, g_p) == 1);
@@ -554,10 +393,10 @@ char parse(void)
             switch (TRAND&1)
             {
             case 0:
-                g_sp->ang = (+512+g_sp->ang+(TRAND&511))&2047;
+                g_sp->ang = (g_sp->ang+512+(TRAND&511))&2047;
                 break;
             case 1:
-                g_sp->ang = (-512+g_sp->ang-(TRAND&511))&2047;
+                g_sp->ang = (g_sp->ang-512-(TRAND&511))&2047;
                 break;
             }
             insptr++;
@@ -568,7 +407,7 @@ char parse(void)
                 case 1:spawn(g_i,5120);break;
                 case 2:spawn(g_i,5120);break;
                 case 3:spawn(g_i,5120);break;
-                case 4:operateactivators(666,ps[g_p].i);break;
+                case 4:operateactivators(666,players[g_p].i);break;
             }
             insptr++;
             break;
@@ -578,7 +417,7 @@ char parse(void)
             insptr++;
             break;
         case 137:
-            operateactivators(667,ps[g_p].i);
+            operateactivators(667,players[g_p].i);
             insptr++;
             break;
         case 138:
@@ -623,13 +462,13 @@ char parse(void)
             }
             else
             {
-                if (Sound[word_119BDC].num == 0)
+                if (sounds[word_119BDC].count == 0)
                     spritesound(word_119BDC, g_i);
             }
             insptr++;
             break;
         case 144:
-            if (Sound[411].num == 0)
+            if (sounds[411].count == 0)
                 spritesound(411, g_i);
             insptr++;
             break;
@@ -640,15 +479,15 @@ char parse(void)
             {
                 if(*insptr == 0)
                 {
-                    for(j=0;j < ps[g_p].weapreccnt;j++)
-                        if( ps[g_p].weaprecs[j] == g_sp->picnum )
+                    for(j=0;j < players[g_p].weapreccnt;j++)
+                        if( g_sp->picnum == players[g_p].weaprecs[j] )
                             break;
 
-                    parseifelse(j < ps[g_p].weapreccnt && g_sp->owner == g_i);
+                    parseifelse(j < players[g_p].weapreccnt && g_sp->owner == g_i);
                 }
-                else if(ps[g_p].weapreccnt < 256)
+                else if(players[g_p].weapreccnt < 256)
                 {
-                    ps[g_p].weaprecs[ps[g_p].weapreccnt++] = g_sp->picnum;
+                    players[g_p].weaprecs[players[g_p].weapreccnt++] = g_sp->picnum;
                     parseifelse(g_sp->owner == g_i);
                 }
             }
@@ -657,20 +496,20 @@ char parse(void)
         case 95:
             insptr++;
             if(g_sp->picnum == APLAYER)
-                g_sp->pal = ps[g_sp->yvel].palookup;
+                g_sp->pal = players[g_sp->yvel].palookup;
             else g_sp->pal = hittype[g_i].tempang;
             hittype[g_i].tempang = 0;
             break;
         case 104:
             insptr++;
-            checkweapons(&ps[g_sp->yvel]);
+            checkweapons(&players[g_sp->yvel]);
             break;
         case 106:
             insptr++;
             break;
         case 97:
             insptr++;
-            if(Sound[g_sp->yvel].num == 0)
+            if(sounds[g_sp->yvel].count == 0)
                 spritesound(g_sp->yvel,g_i);
             break;
         case 96:
@@ -678,11 +517,11 @@ char parse(void)
 
             if( ud.multimode > 1 && g_sp->picnum == APLAYER )
             {
-                if(ps[otherp].quick_kick == 0)
-                    ps[otherp].quick_kick = 14;
+                if(players[otherp].quick_kick == 0)
+                    players[otherp].quick_kick = 14;
             }
-            else if(g_sp->picnum != APLAYER && ps[g_p].quick_kick == 0)
-                ps[g_p].quick_kick = 14;
+            else if(g_sp->picnum != APLAYER && players[g_p].quick_kick == 0)
+                players[g_p].quick_kick = 14;
             break;
         case 28:
             insptr++;
@@ -728,34 +567,34 @@ char parse(void)
             break;
         case 125:
             insptr++;
-            if (Sound[ambientlotag[g_sp->ang]].num == 0)
+            if (sounds[ambientlotag[g_sp->ang]].count == 0)
                 hunt_sprite_sound(ambientlotag[g_sp->ang],g_i);
             break;
         case 87:
             insptr++;
-            if( Sound[*insptr].num == 0 )
+            if( sounds[*insptr].count == 0 )
                 hunt_sprite_sound((short) *insptr,g_i);
             insptr++;
             break;
         case 89:
             insptr++;
-            if( Sound[*insptr].num > 0 )
+            if( sounds[*insptr].count > 0 )
                 stopsound((short)*insptr);
             insptr++;
             break;
         case 92:
             insptr++;
             if(g_p == screenpeek || ud.coop==1)
-                hunt_sprite_sound((short) *insptr,ps[screenpeek].i);
+                hunt_sprite_sound((short) *insptr,players[screenpeek].i);
             insptr++;
             break;
         case 124:
             insptr++;
-            hunt_status_actor(g_i);
+            aim_at_nearest_bait(g_i);
             break;
         case 141:
             insptr++;
-            ps[myconnectindex].raat609 = 150;
+            players[myconnectindex].level_exit_ticks = 150;
             break;
         case 119:
             insptr++;
@@ -772,7 +611,7 @@ char parse(void)
             break;
         case 84:
             insptr++;
-            ps[g_p].tipincs = 26;
+            players[g_p].tipincs = 26;
             break;
         case 112:
             if (g_sp->filler == 1)
@@ -789,19 +628,19 @@ char parse(void)
             break;
         case 123:
             insptr++;
-            hunt_world_actor(g_i);
+            leave_hunt_droppings(g_i);
             break;
         case 16:
             insptr++;
             g_sp->xoffset = 0;
             g_sp->yoffset = 0;
-//            if(!gotz)
+
             {
                 long c;
                 short sphit;
-                
+
                 sphit = 0;
-                if (sector[g_sp->sectnum].lotag == 801)
+                if (sectors[g_sp->sectnum].lotag == 801)
                 {
                     if (g_sp->picnum == ROCK)
                     {
@@ -810,7 +649,7 @@ char parse(void)
                         deletesprite(g_i);
                     }
                 }
-                else if (sector[g_sp->sectnum].lotag == 802)
+                else if (sectors[g_sp->sectnum].lotag == 802)
                 {
                     if (g_sp->picnum != APLAYER && badguy(g_sp) && g_sp->z == hittype[g_i].floorz-FOURSLEIGHT)
                     {
@@ -819,13 +658,13 @@ char parse(void)
                         deletesprite(g_i);
                     }
                 }
-                else if (sector[g_sp->sectnum].lotag == 803)
+                else if (sectors[g_sp->sectnum].lotag == 803)
                 {
                     if (g_sp->picnum == ROCK2)
                         deletesprite(g_i);
                 }
                 else
-                if(sector[g_sp->sectnum].lotag == 800)
+                if(sectors[g_sp->sectnum].lotag == 800)
                 {
                     if (g_sp->picnum == 40)
                     {
@@ -849,7 +688,7 @@ char parse(void)
                     hittype[g_i].picnum = SHOTSPARK1;
                     hittype[g_i].extra = 1;
                 }
-                else if (sector[g_sp->sectnum].floorpicnum == RRTILE7820 || sector[g_sp->sectnum].floorpicnum == RRTILE7768)
+                else if (sectors[g_sp->sectnum].floorpicnum == RRTILE7820 || sectors[g_sp->sectnum].floorpicnum == RRTILE7768)
                 {
                     if (g_sp->picnum != MINION && g_sp->pal != 19)
                     {
@@ -860,18 +699,18 @@ char parse(void)
                         }
                     }
                 }
-                if( floorspace(g_sp->sectnum) )
+                if( floor_space(g_sp->sectnum) )
                     c = 0;
                 else
                 {
-                    if( ceilingspace(g_sp->sectnum) || sector[g_sp->sectnum].lotag == 2)
+                    if( ceiling_space(g_sp->sectnum) || sectors[g_sp->sectnum].lotag == 2)
                         c = gc/6;
                     else c = gc;
                 }
 
-                if( hittype[g_i].cgg <= 0 || (sector[g_sp->sectnum].floorstat&2) )
+                if( hittype[g_i].cgg <= 0 || (sectors[g_sp->sectnum].floorstat&2) )
                 {
-                    getglobalz(g_i);
+                    get_global_z(g_i);
                     hittype[g_i].cgg = 6;
                 }
                 else hittype[g_i].cgg --;
@@ -915,7 +754,7 @@ char parse(void)
                             hittype[g_i].extra = 1;
                             g_sp->zvel = 0;
                         }
-                        else if(g_sp->zvel > 2048 && sector[g_sp->sectnum].lotag != 1)
+                        else if(g_sp->zvel > 2048 && sectors[g_sp->sectnum].lotag != 1)
                         {
 
                             j = g_sp->sectnum;
@@ -923,10 +762,9 @@ char parse(void)
                             if(j != g_sp->sectnum && j >= 0 && j < MAXSECTORS)
                                 changespritesect(g_i,j);
 
-
                         }
                     }
-                    if(sector[g_sp->sectnum].lotag == 1)
+                    if(sectors[g_sp->sectnum].lotag == 1)
                         switch (g_sp->picnum)
                         {
                             case HULKBOAT:
@@ -960,25 +798,25 @@ char parse(void)
             return 1;
         case 2:
             insptr++;
-            if( ps[g_p].ammo_amount[*insptr] >= max_ammo_amount[*insptr] )
+            if( players[g_p].ammo_amount[*insptr] >= max_ammo_amount[*insptr] )
             {
                 killit_flag = 2;
                 break;
             }
-            addammo( *insptr, &ps[g_p], *(insptr+1) );
-            if(ps[g_p].curr_weapon == KNEE_WEAPON)
-                if( ps[g_p].gotweapon[*insptr] )
-                    addweapon( &ps[g_p], *insptr );
+            addammo( *insptr, &players[g_p], *(insptr+1) );
+            if(players[g_p].curr_weapon == KNEE_WEAPON)
+                if( players[g_p].gotweapon[*insptr] )
+                    addweapon( &players[g_p], *insptr );
             insptr += 2;
             break;
         case 86:
             insptr++;
-            lotsofmoney(g_sp,*insptr);
+            spawn_money(g_sp,*insptr);
             insptr++;
             break;
         case 102:
             insptr++;
-            lotsofmail(g_sp,*insptr);
+            spawn_mail(g_sp,*insptr);
             insptr++;
             break;
         case 105:
@@ -988,7 +826,7 @@ char parse(void)
             break;
         case 103:
             insptr++;
-            lotsofpaper(g_sp,*insptr);
+            spawn_paper(g_sp,*insptr);
             insptr++;
             break;
         case 88:
@@ -997,7 +835,7 @@ char parse(void)
             break;
         case 93:
             insptr++;
-            spriteglass(g_i,*insptr);
+            sprite_glass(g_i,*insptr);
             insptr++;
             break;
         case 22:
@@ -1006,16 +844,16 @@ char parse(void)
             break;
         case 23:
             insptr++;
-            if( ps[g_p].gotweapon[*insptr] == 0 ) addweapon( &ps[g_p], *insptr );
-            else if( ps[g_p].ammo_amount[*insptr] >= max_ammo_amount[*insptr] )
+            if( players[g_p].gotweapon[*insptr] == 0 ) addweapon( &players[g_p], *insptr );
+            else if( players[g_p].ammo_amount[*insptr] >= max_ammo_amount[*insptr] )
             {
                  killit_flag = 2;
                  break;
             }
-            addammo( *insptr, &ps[g_p], *(insptr+1) );
-            if(ps[g_p].curr_weapon == KNEE_WEAPON)
-                if( ps[g_p].gotweapon[*insptr] )
-                    addweapon( &ps[g_p], *insptr );
+            addammo( *insptr, &players[g_p], *(insptr+1) );
+            if(players[g_p].curr_weapon == KNEE_WEAPON)
+                if( players[g_p].gotweapon[*insptr] )
+                    addweapon( &players[g_p], *insptr );
             insptr+=2;
             break;
         case 68:
@@ -1026,15 +864,15 @@ char parse(void)
             break;
         case 69:
             insptr++;
-            ps[g_p].timebeforeexit = *insptr;
-            ps[g_p].customexitsound = -1;
+            players[g_p].timebeforeexit = *insptr;
+            players[g_p].customexitsound = -1;
             ud.eog = 1;
             insptr++;
             break;
         case 113:
             insptr++;
-            ps[g_p].drink_amt += *insptr;
-            j = sprite[ps[g_p].i].extra;
+            players[g_p].drink_amt += *insptr;
+            j = sprites[players[g_p].i].extra;
             if (j > 0)
                 j += *insptr;
             if (j > max_player_health * 2)
@@ -1048,40 +886,40 @@ char parse(void)
                 {
                     if( ( j - *insptr ) < (max_player_health>>2) &&
                         j >= (max_player_health>>2) )
-                            spritesound(DUKE_GOTHEALTHATLOW,ps[g_p].i);
+                            spritesound(DUKE_GOTHEALTHATLOW,players[g_p].i);
 
-                    ps[g_p].last_extra = j;
+                    players[g_p].last_extra = j;
                 }
 
-                sprite[ps[g_p].i].extra = j;
+                sprites[players[g_p].i].extra = j;
             }
-            if (ps[g_p].drink_amt > 100)
-                ps[g_p].drink_amt = 100;
-            ps[g_p].at596 = 1;
+            if (players[g_p].drink_amt > 100)
+                players[g_p].drink_amt = 100;
+            players[g_p].at596 = 1;
 
-            if (sprite[ps[g_p].i].extra >= max_player_health)
+            if (sprites[players[g_p].i].extra >= max_player_health)
             {
-                sprite[ps[g_p].i].extra = max_player_health;
-                ps[g_p].last_extra = max_player_health;
+                sprites[players[g_p].i].extra = max_player_health;
+                players[g_p].last_extra = max_player_health;
             }
             insptr++;
             break;
         case 117:
             insptr++;
-            movesprite(g_i,sintable[(g_sp->ang+1024)&2047]>>10,sintable[(g_sp->ang+512)&2047]>>10,g_sp->zvel,CLIPMASK0);
+            move_sprite_engine(g_i,sintable[(g_sp->ang+1024)&2047]>>10,sintable[(g_sp->ang+512)&2047]>>10,g_sp->zvel,CLIPMASK0);
             break;
         case 118:
             insptr++;
-            movesprite(g_i,sintable[(g_sp->ang-0)&2047]>>10,sintable[(g_sp->ang-512)&2047]>>10,g_sp->zvel,CLIPMASK0);
+            move_sprite_engine(g_i,sintable[(g_sp->ang-0)&2047]>>10,sintable[(g_sp->ang-512)&2047]>>10,g_sp->zvel,CLIPMASK0);
             break;
         case 116:
             insptr++;
-            hunt_place_actor(g_i);
+            leave_hunt_tracks(g_i);
             break;
         case 115:
             insptr++;
             {
-                spritetype *js;
+                struct sprite_record *js;
                 short lotag, hitag;
                 short k, jj;
                 short wi, wj;
@@ -1096,12 +934,12 @@ char parse(void)
                 while (k != -1)
                 {
                     nextk = nextspritesect[k];
-                    if (sprite[k].picnum == RRTILE63)
+                    if (sprites[k].picnum == RRTILE63)
                     {
-                        lotag = sprite[k].lotag;
+                        lotag = sprites[k].lotag;
                         spr = k;
-                        if (sprite[k].hitag)
-                            hitag = sprite[k].hitag;
+                        if (sprites[k].hitag)
+                            hitag = sprites[k].hitag;
                     }
                     k = nextk;
                 }
@@ -1109,7 +947,7 @@ char parse(void)
                 while (jj >= 0)
                 {
                     nextjj = nextspritestat[jj];
-                    js = &sprite[jj];
+                    js = &sprites[jj];
                     if (hitag)
                         if (hitag == js->hitag)
                     {
@@ -1117,7 +955,7 @@ char parse(void)
                         while (k != -1)
                         {
                             nextk = nextspritesect[k];
-                            if (sprite[k].picnum == DESTRUCTO)
+                            if (sprites[k].picnum == DESTRUCTO)
                             {
                                 hittype[k].picnum = SHOTSPARK1;
                                 hittype[k].extra = 1;
@@ -1125,50 +963,50 @@ char parse(void)
                             k = nextk;
                         }
                     }
-                    if (sprite[spr].sectnum != js->sectnum)
+                    if (sprites[spr].sectnum != js->sectnum)
                         if (lotag == js->lotag)
                     {
-                        sectnum = sprite[spr].sectnum;
-                        wallstart = sector[sectnum].wallptr;
-                        wallend = wallstart+sector[sectnum].wallnum;
-                        wallstart2 = sector[js->sectnum].wallptr;
-                        wallend2 = wallstart2+sector[js->sectnum].wallnum;
+                        sectnum = sprites[spr].sectnum;
+                        wallstart = sectors[sectnum].wallptr;
+                        wallend = wallstart+sectors[sectnum].wallnum;
+                        wallstart2 = sectors[js->sectnum].wallptr;
+                        wallend2 = wallstart2+sectors[js->sectnum].wallnum;
                         for (wi = wallstart,wj = wallstart2; wi < wallend; wi++,wj++)
                         {
-                            wall[wi].picnum = wall[wj].picnum;
-                            wall[wi].overpicnum = wall[wj].overpicnum;
-                            wall[wi].shade = wall[wj].shade;
-                            wall[wi].xrepeat = wall[wj].xrepeat;
-                            wall[wi].yrepeat = wall[wj].yrepeat;
-                            wall[wi].xpanning = wall[wj].xpanning;
-                            wall[wi].ypanning = wall[wj].ypanning;
-                            if (wall[wi].nextwall != -1)
+                            walls[wi].picnum = walls[wj].picnum;
+                            walls[wi].overpicnum = walls[wj].overpicnum;
+                            walls[wi].shade = walls[wj].shade;
+                            walls[wi].xrepeat = walls[wj].xrepeat;
+                            walls[wi].yrepeat = walls[wj].yrepeat;
+                            walls[wi].xpanning = walls[wj].xpanning;
+                            walls[wi].ypanning = walls[wj].ypanning;
+                            if (walls[wi].nextwall != -1)
                             {
-                                wall[wi].cstat = 0;
-                                wall[wall[wi].nextwall].cstat = 0;
+                                walls[wi].cstat = 0;
+                                walls[walls[wi].nextwall].cstat = 0;
                             }
                         }
-                        sector[sectnum].floorz = sector[js->sectnum].floorz;
-                        sector[sectnum].ceilingz = sector[js->sectnum].ceilingz;
-                        sector[sectnum].ceilingstat = sector[js->sectnum].ceilingstat;
-                        sector[sectnum].floorstat = sector[js->sectnum].floorstat;
-                        sector[sectnum].ceilingpicnum = sector[js->sectnum].ceilingpicnum;
-                        sector[sectnum].ceilingheinum = sector[js->sectnum].ceilingheinum;
-                        sector[sectnum].ceilingshade = sector[js->sectnum].ceilingshade;
-                        sector[sectnum].ceilingpal = sector[js->sectnum].ceilingpal;
-                        sector[sectnum].ceilingxpanning = sector[js->sectnum].ceilingxpanning;
-                        sector[sectnum].ceilingypanning = sector[js->sectnum].ceilingypanning;
-                        sector[sectnum].floorpicnum = sector[js->sectnum].floorpicnum;
-                        sector[sectnum].floorheinum = sector[js->sectnum].floorheinum;
-                        sector[sectnum].floorshade = sector[js->sectnum].floorshade;
-                        sector[sectnum].floorpal = sector[js->sectnum].floorpal;
-                        sector[sectnum].floorxpanning = sector[js->sectnum].floorxpanning;
-                        sector[sectnum].floorypanning = sector[js->sectnum].floorypanning;
-                        sector[sectnum].visibility = sector[js->sectnum].visibility;
-                        sector[sectnum].filler = sector[js->sectnum].filler;
-                        sector[sectnum].lotag = sector[js->sectnum].lotag;
-                        sector[sectnum].hitag = sector[js->sectnum].hitag;
-                        sector[sectnum].extra = sector[js->sectnum].extra;
+                        sectors[sectnum].floorz = sectors[js->sectnum].floorz;
+                        sectors[sectnum].ceilingz = sectors[js->sectnum].ceilingz;
+                        sectors[sectnum].ceilingstat = sectors[js->sectnum].ceilingstat;
+                        sectors[sectnum].floorstat = sectors[js->sectnum].floorstat;
+                        sectors[sectnum].ceilingpicnum = sectors[js->sectnum].ceilingpicnum;
+                        sectors[sectnum].ceilingheinum = sectors[js->sectnum].ceilingheinum;
+                        sectors[sectnum].ceilingshade = sectors[js->sectnum].ceilingshade;
+                        sectors[sectnum].ceilingpal = sectors[js->sectnum].ceilingpal;
+                        sectors[sectnum].ceilingxpanning = sectors[js->sectnum].ceilingxpanning;
+                        sectors[sectnum].ceilingypanning = sectors[js->sectnum].ceilingypanning;
+                        sectors[sectnum].floorpicnum = sectors[js->sectnum].floorpicnum;
+                        sectors[sectnum].floorheinum = sectors[js->sectnum].floorheinum;
+                        sectors[sectnum].floorshade = sectors[js->sectnum].floorshade;
+                        sectors[sectnum].floorpal = sectors[js->sectnum].floorpal;
+                        sectors[sectnum].floorxpanning = sectors[js->sectnum].floorxpanning;
+                        sectors[sectnum].floorypanning = sectors[js->sectnum].floorypanning;
+                        sectors[sectnum].visibility = sectors[js->sectnum].visibility;
+                        sectors[sectnum].filler = sectors[js->sectnum].filler;
+                        sectors[sectnum].lotag = sectors[js->sectnum].lotag;
+                        sectors[sectnum].hitag = sectors[js->sectnum].hitag;
+                        sectors[sectnum].extra = sectors[js->sectnum].extra;
                     }
                     jj = nextjj;
                 }
@@ -1176,7 +1014,7 @@ char parse(void)
                 while (k != -1)
                 {
                     nextk = nextspritesect[k];
-                    switch (sprite[k].picnum)
+                    switch (sprites[k].picnum)
                     {
                         case DESTRUCTO:
                         case RRTILE63:
@@ -1194,15 +1032,15 @@ char parse(void)
             break;
         case 114:
             insptr++;
-            ps[g_p].eat += *insptr;
-            if (ps[g_p].eat > 100)
+            players[g_p].eat += *insptr;
+            if (players[g_p].eat > 100)
             {
-                ps[g_p].eat = 100;
+                players[g_p].eat = 100;
             }
-            ps[g_p].drink_amt -= *insptr;
-            if (ps[g_p].drink_amt < 0)
-                ps[g_p].drink_amt = 0;
-            j = sprite[ps[g_p].i].extra;
+            players[g_p].drink_amt -= *insptr;
+            if (players[g_p].drink_amt < 0)
+                players[g_p].drink_amt = 0;
+            j = sprites[players[g_p].i].extra;
             if (g_sp->picnum != ATOMICHEALTH)
             {
                 if (j > max_player_health && *insptr > 0)
@@ -1234,12 +1072,12 @@ char parse(void)
                 {
                     if( ( j - *insptr ) < (max_player_health>>2) &&
                         j >= (max_player_health>>2) )
-                            spritesound(229,ps[g_p].i);
+                            spritesound(229,players[g_p].i);
 
-                    ps[g_p].last_extra = j;
+                    players[g_p].last_extra = j;
                 }
 
-                sprite[ps[g_p].i].extra = j;
+                sprites[players[g_p].i].extra = j;
             }
 
             insptr++;
@@ -1247,7 +1085,7 @@ char parse(void)
         case 25:
             insptr++;
 
-            j = sprite[ps[g_p].i].extra;
+            j = sprites[players[g_p].i].extra;
 
             if(g_sp->picnum != ATOMICHEALTH)
             {
@@ -1280,12 +1118,12 @@ char parse(void)
                 {
                     if( ( j - *insptr ) < (max_player_health>>2) &&
                         j >= (max_player_health>>2) )
-                            spritesound(229,ps[g_p].i);
+                            spritesound(229,players[g_p].i);
 
-                    ps[g_p].last_extra = j;
+                    players[g_p].last_extra = j;
                 }
 
-                sprite[ps[g_p].i].extra = j;
+                sprites[players[g_p].i].extra = j;
             }
 
             insptr++;
@@ -1356,15 +1194,15 @@ char parse(void)
                         s = 0;
                     else s = (TRAND%3);
 
-                    l = EGS(g_sp->sectnum,
-                            g_sp->x+(TRAND&255)-128,g_sp->y+(TRAND&255)-128,g_sp->z-(8<<8)-(TRAND&8191),
+                    l = egs(g_sp->sectnum,
+                            g_sp->x+(TRAND&255)-128,(TRAND&255)+g_sp->y-128,g_sp->z-(8<<8)-(TRAND&8191),
                             dnum+s,g_sp->shade,32+(TRAND&15),32+(TRAND&15),
                             TRAND&2047,(TRAND&127)+32,
                             -(TRAND&2047),g_i,5);
                     if(dnum == SCRAP1)
-                        sprite[l].yvel = weaponsandammosprites[j%14];
-                    else sprite[l].yvel = -1;
-                    sprite[l].pal = g_sp->pal;
+                        sprites[l].yvel = weaponsandammosprites[j%14];
+                    else sprites[l].yvel = -1;
+                    sprites[l].pal = g_sp->pal;
                 }
                 insptr++;
             }
@@ -1405,24 +1243,24 @@ char parse(void)
             {
                 if( lastsavedpos >= 0 && ud.recstat != 2 )
                 {
-                    ps[g_p].gm = MODE_MENU;
+                    players[g_p].game_mode = MODE_MENU;
                     KB_ClearKeyDown(sc_Space);
-                    cmenu(15000);
+                    change_menu(15000);
                 }
-                else ps[g_p].gm = MODE_RESTART;
+                else players[g_p].game_mode = MODE_RESTART;
                 killit_flag = 2;
             }
             else
             {
                 char respawn_pal;
-                pickrandomspot(g_p);
-                g_sp->x = hittype[g_i].bposx = ps[g_p].bobposx = ps[g_p].oposx = ps[g_p].posx;
-                g_sp->y = hittype[g_i].bposy = ps[g_p].bobposy = ps[g_p].oposy =ps[g_p].posy;
-                g_sp->z = hittype[g_i].bposy = ps[g_p].oposz =ps[g_p].posz;
-                updatesector(ps[g_p].posx,ps[g_p].posy,&ps[g_p].cursectnum);
-                setsprite(ps[g_p].i,ps[g_p].posx,ps[g_p].posy,ps[g_p].posz+PHEIGHT);
-                ((volatile spritetype *)g_sp)->owner = g_i;
-                respawn_pal = ps[g_p].palookup;
+                pick_random_spot(g_p);
+                g_sp->x = hittype[g_i].bposx = players[g_p].bobposx = players[g_p].oposx = players[g_p].posx;
+                g_sp->y = hittype[g_i].bposy = players[g_p].bobposy = players[g_p].oposy =players[g_p].posy;
+                g_sp->z = hittype[g_i].bposy = players[g_p].oposz =players[g_p].posz;
+                updatesector(players[g_p].posx,players[g_p].posy,&players[g_p].cursectnum);
+                setsprite(players[g_p].i,players[g_p].posx,players[g_p].posy,players[g_p].posz+PHEIGHT);
+                ((volatile struct sprite_record *)g_sp)->owner = g_i;
+                respawn_pal = players[g_p].palookup;
                 g_sp->cstat = 257;
 
                 g_sp->shade = -12;
@@ -1432,24 +1270,24 @@ char parse(void)
                 g_sp->xoffset = 0;
                 g_sp->pal = respawn_pal;
 
-                ps[g_p].last_extra = g_sp->extra = max_player_health;
-                ps[g_p].wantweaponfire = -1;
-                ps[g_p].horiz = 100;
-                ps[g_p].on_crane = -1;
-                ps[g_p].frag_ps = g_p;
-                ps[g_p].horizoff = 0;
-                ps[g_p].opyoff = 0;
-                ps[g_p].wackedbyactor = -1;
-                ps[g_p].shield_amount = max_armour_amount;
-                ps[g_p].dead_flag = 0;
-                ps[g_p].pals_time = 0;
-                ps[g_p].footprintcount = 0;
-                ps[g_p].weapreccnt = 0;
-                ps[g_p].fta = 0;
-                ps[g_p].ftq = 0;
-                ps[g_p].posxv = ps[g_p].posyv = 0;
+                players[g_p].last_extra = g_sp->extra = max_player_health;
+                players[g_p].wantweaponfire = -1;
+                players[g_p].horiz = 100;
+                players[g_p].on_crane = -1;
+                players[g_p].frag_ps = g_p;
+                players[g_p].horizoff = 0;
+                players[g_p].opyoff = 0;
+                players[g_p].wackedbyactor = -1;
+                players[g_p].shield_amount = max_armour_amount;
+                players[g_p].dead_flag = 0;
+                players[g_p].pals_time = 0;
+                players[g_p].footprintcount = 0;
+                players[g_p].weapreccnt = 0;
+                players[g_p].fta = 0;
+                players[g_p].ftq = 0;
+                players[g_p].posxv = players[g_p].posyv = 0;
 
-                ps[g_p].falling_counter = 0;
+                players[g_p].falling_counter = 0;
 
                 hittype[g_i].extra = -1;
                 hittype[g_i].owner = g_i;
@@ -1459,34 +1297,34 @@ char parse(void)
                 hittype[g_i].tempang = 0;
                 hittype[g_i].actorstayput = -1;
                 hittype[g_i].dispicnum = 0;
-                hittype[g_i].owner = ps[g_p].i;
+                hittype[g_i].owner = players[g_p].i;
 
-                resetinventory(g_p);
-                resetweapons(g_p);
+                reset_inventory(g_p);
+                reset_weapons(g_p);
 
                 cameradist = 0;
                 cameraclock = totalclock;
             }
-            setpal(&ps[g_p]);
+            set_player_palette(&players[g_p]);
 
             break;
         case 130:
             parseifelse(ud.coop || numplayers > 2);
             break;
         case 129:
-            parseifelse( klabs(g_sp->z-sector[g_sp->sectnum].floorz) < (32<<8) && sector[g_sp->sectnum].floorpicnum == 3073);
+            parseifelse( klabs(g_sp->z-sectors[g_sp->sectnum].floorz) < (32<<8) && sectors[g_sp->sectnum].floorpicnum == 3073);
             break;
         case 43:
-            parseifelse(sector[g_sp->sectnum].hitag == 2003);
+            parseifelse(sectors[g_sp->sectnum].hitag == 2003);
             break;
         case 131:
-            parseifelse(ps[g_p].MotoSpeed > 60);
+            parseifelse(players[g_p].MotoSpeed > 60);
             break;
         case 134:
-            parseifelse(ps[g_p].OnMotorcycle == 1);
+            parseifelse(players[g_p].OnMotorcycle == 1);
             break;
         case 135:
-            parseifelse(ps[g_p].OnBoat == 1);
+            parseifelse(players[g_p].OnBoat == 1);
             break;
         case 145:
             g_sp->xrepeat--;
@@ -1494,10 +1332,10 @@ char parse(void)
             parseifelse(g_sp->xrepeat <= 5);
             break;
         case 132:
-            parseifelse(hunt_world_condition(g_i,g_p));
+            parseifelse(is_upwind_of_player(g_i,g_p));
             break;
         case 44:
-            parseifelse(sector[g_sp->sectnum].hitag == 2003 && klabs(g_sp->z-sector[g_sp->sectnum].floorz) < (32<<8));
+            parseifelse(sectors[g_sp->sectnum].hitag == 2003 && klabs(g_sp->z-sectors[g_sp->sectnum].floorz) < (32<<8));
             break;
         case 46:
             insptr++;
@@ -1515,58 +1353,58 @@ char parse(void)
             {
                 long item;
 
-                item = *(insptr+1);
                 insptr+=2;
+                item = *(insptr-1);
                 switch(item)
             {
                 case 0:
-                    ps[g_p].steroids_amount = *insptr;
-                    ps[g_p].inven_icon = 2;
+                    players[g_p].steroids_amount = *insptr;
+                    players[g_p].inven_icon = 2;
                     break;
                 case 1:
-                    ps[g_p].shield_amount +=          *insptr;// 100;
-                    if(ps[g_p].shield_amount > max_player_health)
-                        ps[g_p].shield_amount = max_player_health;
+                    players[g_p].shield_amount +=          *insptr;// 100;
+                    if(players[g_p].shield_amount > max_player_health)
+                        players[g_p].shield_amount = max_player_health;
                     break;
                 case 2:
-                    ps[g_p].scuba_amount =             *insptr;// 1600;
-                    ps[g_p].inven_icon = 6;
+                    players[g_p].scuba_amount =             *insptr;// 1600;
+                    players[g_p].inven_icon = 6;
                     break;
                 case 3:
-                    ps[g_p].holoduke_amount =          *insptr;// 1600;
-                    ps[g_p].inven_icon = 3;
+                    players[g_p].holoduke_amount =          *insptr;// 1600;
+                    players[g_p].inven_icon = 3;
                     break;
                 case 4:
-                    ps[g_p].jetpack_amount =           *insptr;// 1600;
-                    ps[g_p].inven_icon = 4;
+                    players[g_p].jetpack_amount =           *insptr;// 1600;
+                    players[g_p].inven_icon = 4;
                     break;
                 case 6:
                     switch(g_sp->lotag)
                     {
-                        case 100: ps[g_p].keys[1] = 1;break;
-                        case 101: ps[g_p].keys[2] = 1;break;
-                        case 102: ps[g_p].keys[3] = 1;break;
-                        case 103: ps[g_p].keys[4] = 1;break;
+                        case 100: players[g_p].keys[1] = 1;break;
+                        case 101: players[g_p].keys[2] = 1;break;
+                        case 102: players[g_p].keys[3] = 1;break;
+                        case 103: players[g_p].keys[4] = 1;break;
                     }
                     break;
                 case 7:
-                    ps[g_p].heat_amount = *insptr;
-                    ps[g_p].inven_icon = 5;
+                    players[g_p].heat_amount = *insptr;
+                    players[g_p].inven_icon = 5;
                     break;
                 case 9:
-                    ps[g_p].inven_icon = 1;
-                    ps[g_p].firstaid_amount = *insptr;
+                    players[g_p].inven_icon = 1;
+                    players[g_p].firstaid_amount = *insptr;
                     break;
                 case 10:
-                    ps[g_p].inven_icon = 7;
-                    ps[g_p].boot_amount = *insptr;
+                    players[g_p].inven_icon = 7;
+                    players[g_p].boot_amount = *insptr;
                     break;
             }
             insptr++;
             break;
             }
         case 50:
-            hitradius(g_i,*(insptr+1),*(insptr+2),*(insptr+3),*(insptr+4),*(insptr+5));
+            actor_radius_notice(g_i,*(insptr+1),*(insptr+2),*(insptr+3),*(insptr+4),*(insptr+5));
             insptr+=6;
             break;
         case 51:
@@ -1578,12 +1416,12 @@ char parse(void)
 
                 s = g_sp->xvel;
 
-                if( (l&8) && ps[g_p].on_ground && (sync[g_p].bits&2) )
+                if( (l&8) && players[g_p].on_ground && (sync[g_p].bits&2) )
                        j = 1;
-                else if( (l&16) && ps[g_p].jumping_counter == 0 && !ps[g_p].on_ground &&
-                    ps[g_p].poszv > 2048 )
+                else if( (l&16) && players[g_p].jumping_counter == 0 && !players[g_p].on_ground &&
+                    players[g_p].poszv > 2048 )
                         j = 1;
-                else if( (l&32) && ps[g_p].jumping_counter > 348 )
+                else if( (l&32) && players[g_p].jumping_counter > 348 )
                        j = 1;
                 else if( (l&1) && s >= 0 && s < 8)
                        j = 1;
@@ -1591,7 +1429,7 @@ char parse(void)
                        j = 1;
                 else if( (l&4) && s >= 8 && sync[g_p].bits&(1<<5) )
                        j = 1;
-                else if( (l&64) && ps[g_p].posz < (actor_in_edx(g_sp)->z-(48<<8)) )
+                else if( (l&64) && players[g_p].posz < (actor_in_edx(g_sp)->z-(48<<8)) )
                        j = 1;
                 else if( (l&128) && s <= -8 && !(sync[g_p].bits&(1<<5)) )
                        j = 1;
@@ -1599,26 +1437,26 @@ char parse(void)
                        j = 1;
                 else if( (l&512) && player_touched_sprite(g_sp,g_p) )
                        j = 1;
-                else if( (l&1024) && ps[g_p].deer_at60f && !get_hunt_pause() )
+                else if( (l&1024) && players[g_p].active_input && !get_hunt_pause() )
                        j = 1;
-                else if( (l&2048) && ps[g_p].jetpack_on )
+                else if( (l&2048) && players[g_p].jetpack_on )
                        j = 1;
                 else if( (l&4096) && footstep_sound(g_sp,g_p) )
                        j = 1;
                 else if( (l&8192) && player_fired_gun_near(g_sp,g_p))
                        j = 1;
-                else if( (l&16384) && sprite[ps[g_p].i].xrepeat > 8 && sprite[ps[g_p].i].extra > 0 && ps[g_p].timebeforeexit == 0 )
+                else if( (l&16384) && sprites[players[g_p].i].xrepeat > 8 && sprites[players[g_p].i].extra > 0 && players[g_p].timebeforeexit == 0 )
                        j = 1;
-                else if( (l&32768) && sprite[ps[g_p].i].extra <= 0)
+                else if( (l&32768) && sprites[players[g_p].i].extra <= 0)
                        j = 1;
                 else if( (l&65536L) )
                 {
                     if(g_sp->picnum == APLAYER && ud.multimode > 1)
-                        j = getincangle(ps[otherp].ang,getangle(ps[g_p].posx-ps[otherp].posx,ps[g_p].posy-ps[otherp].posy));
+                        j = get_inc_angle(players[otherp].ang,getangle(players[g_p].posx-players[otherp].posx,players[g_p].posy-players[otherp].posy));
                     else
-                        j = getincangle(ps[g_p].ang,
-                            getangle(g_sp->x - ps[g_p].posx,
-                                     actor_in_ecx(g_sp)->y - ps[g_p].posy));
+                        j = get_inc_angle(players[g_p].ang,
+                            getangle(g_sp->x - players[g_p].posx,
+                                     actor_in_ecx(g_sp)->y - players[g_p].posy));
 
                     if( j > -128 && j < 128 )
                         j = 1;
@@ -1641,23 +1479,21 @@ char parse(void)
             break;
         case 59:
             insptr++;
-//            if(g_sp->owner >= 0 && sprite[g_sp->owner].picnum == *insptr)
-  //              parseifelse(1);
-//            else
+
             parseifelse( hittype[g_i].picnum == *insptr);
             break;
         case 121:
             insptr++;
-            forceplayerangle(&ps[g_p]);
-            ps[g_p].posxv -= sintable[(ps[g_p].ang+512)&2047]<<7;
-            ps[g_p].posyv -= sintable[ps[g_p].ang&2047]<<7;
+            force_player_angle(&players[g_p]);
+            players[g_p].posxv -= sintable[(players[g_p].ang+512)&2047]<<7;
+            players[g_p].posyv -= sintable[players[g_p].ang&2047]<<7;
             return 0;
         case 61:
             insptr++;
-            ps[g_p].posxv -= sintable[(ps[g_p].ang+512)&2047]<<10;
-            ps[g_p].posyv -= sintable[ps[g_p].ang&2047]<<10;
-            ps[g_p].jumping_counter = 767;
-            ps[g_p].jumping_toggle = 1;
+            players[g_p].posxv -= sintable[(players[g_p].ang+512)&2047]<<10;
+            players[g_p].posyv -= sintable[players[g_p].ang&2047]<<10;
+            players[g_p].jumping_counter = 767;
+            players[g_p].jumping_toggle = 1;
             return 0;
         case 62:
             insptr++;
@@ -1667,25 +1503,25 @@ char parse(void)
             parseifelse( sync[g_p].bits&(1<<29));
             break;
         case 64:
-            parseifelse(sector[g_sp->sectnum].hitag==2000);
+            parseifelse(sectors[g_sp->sectnum].hitag==2000);
             break;
         case 65:
             parseifelse(ud.multimode > 1);
             break;
         case 66:
             insptr++;
-            if( sector[g_sp->sectnum].lotag == 0 )
+            if( sectors[g_sp->sectnum].lotag == 0 )
             {
                 neartag(g_sp->x,g_sp->y,g_sp->z-(32<<8),g_sp->sectnum,g_sp->ang,&neartagsector,&neartagwall,&neartagsprite,&neartaghitdist,768L,1);
-                if( neartagsector >= 0 && isanearoperator(sector[neartagsector].lotag) )
-                    if( (sector[neartagsector].lotag&0xff) == 23 || sector[neartagsector].floorz == sector[neartagsector].ceilingz )
-                        if( (sector[neartagsector].lotag&16384) == 0 )
-                            if( (sector[neartagsector].lotag&32768) == 0 )
+                if( neartagsector >= 0 && isanearoperator(sectors[neartagsector].lotag) )
+                    if( (sectors[neartagsector].lotag&0xff) == 23 || sectors[neartagsector].floorz == sectors[neartagsector].ceilingz )
+                        if( (sectors[neartagsector].lotag&16384) == 0 )
+                            if( (sectors[neartagsector].lotag&32768) == 0 )
                         {
                             j = headspritesect[neartagsector];
                             while(j >= 0)
                             {
-                                if(sprite[j].picnum == ACTIVATOR)
+                                if(sprites[j].picnum == ACTIVATOR)
                                     break;
                                 j = nextspritesect[j];
                             }
@@ -1695,7 +1531,7 @@ char parse(void)
             }
             break;
         case 67:
-            parseifelse(ceilingspace(g_sp->sectnum));
+            parseifelse(ceiling_space(g_sp->sectnum));
             break;
 
         case 74:
@@ -1725,35 +1561,34 @@ char parse(void)
             break;
         case 72:
             insptr++;
-//            getglobalz(g_i);
+
             parseifelse( (hittype[g_i].floorz - g_sp->z) <= ((*insptr)<<8));
             break;
         case 73:
             insptr++;
-//            getglobalz(g_i);
+
             parseifelse( ( g_sp->z - hittype[g_i].ceilingz ) <= ((*insptr)<<8));
             break;
         case 14:
 
             insptr++;
-            ps[g_p].pals_time = *insptr;
+            players[g_p].pals_time = *insptr;
             insptr++;
             for(j=0;j<3;j++)
             {
-                ps[g_p].pals[j] = *insptr;
-                insptr++;
+                players[g_p].pals[j] = *insptr++;
             }
             break;
 
 /*        case 74:
             insptr++;
-            getglobalz(g_i);
+            get_global_z(g_i);
             parseifelse( (( hittype[g_i].floorz - hittype[g_i].ceilingz ) >> 8 ) >= *insptr);
             break;
 */
         case 78:
             insptr++;
-            parseifelse( sprite[ps[g_p].i].extra < *insptr);
+            parseifelse( sprites[players[g_p].i].extra < *insptr);
             break;
 
         case 75: {
@@ -1761,55 +1596,55 @@ char parse(void)
             j = 0;
             switch (*(insptr++)) {
                 case 0:
-                    if (*insptr != ps[g_p].steroids_amount)
+                    if (*insptr != players[g_p].steroids_amount)
                         j = 1;
                     break;
                 case 1:
-                    if (ps[g_p].shield_amount != max_player_health)
+                    if (players[g_p].shield_amount != max_player_health)
                         j = 1;
                     break;
                 case 2:
-                    if (ps[g_p].scuba_amount != *insptr)
+                    if (players[g_p].scuba_amount != *insptr)
                         j = 1;
                     break;
                 case 3:
-                    if (*insptr != ps[g_p].holoduke_amount)
+                    if (*insptr != players[g_p].holoduke_amount)
                         j = 1;
                     break;
                 case 4:
-                    if (ps[g_p].jetpack_amount != *insptr)
+                    if (players[g_p].jetpack_amount != *insptr)
                         j = 1;
                     break;
                 case 6:
                     switch (g_sp->lotag) {
                         case 100:
-                            if (ps[g_p].keys[1])
+                            if (players[g_p].keys[1])
                                 j = 1;
                             break;
                         case 101:
-                            if (ps[g_p].keys[2])
+                            if (players[g_p].keys[2])
                                 j = 1;
                             break;
                         case 102:
-                            if (ps[g_p].keys[3])
+                            if (players[g_p].keys[3])
                                 j = 1;
                             break;
                         case 103:
-                            if (ps[g_p].keys[4])
+                            if (players[g_p].keys[4])
                                 j = 1;
                             break;
                     }
                     break;
                 case 7:
-                    if (ps[g_p].heat_amount != *insptr)
+                    if (players[g_p].heat_amount != *insptr)
                         j = 1;
                     break;
                 case 9:
-                    if (*insptr != ps[g_p].firstaid_amount)
+                    if (*insptr != players[g_p].firstaid_amount)
                         j = 1;
                     break;
                 case 10:
-                    if (ps[g_p].boot_amount != *insptr)
+                    if (players[g_p].boot_amount != *insptr)
                         j = 1;
                     break;
             }
@@ -1819,13 +1654,13 @@ char parse(void)
         }
         case 38:
             insptr++;
-            if( ps[g_p].knee_incs == 0 && sprite[ps[g_p].i].xrepeat >= 9 )
-                if( cansee(g_sp->x,g_sp->y,g_sp->z-(4<<8),g_sp->sectnum,ps[g_p].posx,ps[g_p].posy,ps[g_p].posz+(16<<8),sprite[ps[g_p].i].sectnum) )
+            if( players[g_p].knee_incs == 0 && sprites[players[g_p].i].xrepeat >= 9 )
+                if( cansee(g_sp->x,g_sp->y,g_sp->z-(4<<8),g_sp->sectnum,players[g_p].posx,players[g_p].posy,players[g_p].posz+(16<<8),sprites[players[g_p].i].sectnum) )
             {
-                ps[g_p].knee_incs = 1;
-                if(ps[g_p].weapon_pos == 0)
-                    ps[g_p].weapon_pos = -1;
-                ps[g_p].actorsqu = g_i;
+                players[g_p].knee_incs = 1;
+                if(players[g_p].weapon_pos == 0)
+                    players[g_p].weapon_pos = -1;
+                players[g_p].actorsqu = g_i;
             }
             break;
         case 90:
@@ -1850,11 +1685,11 @@ char parse(void)
             break;
         case 80:
             insptr++;
-            FTA(*insptr,&ps[g_p]);
+            FTA(*insptr,&players[g_p]);
             insptr++;
             break;
         case 81:
-            parseifelse( floorspace(g_sp->sectnum));
+            parseifelse( floor_space(g_sp->sectnum));
             break;
         case 82:
             parseifelse( (hittype[g_i].movflag&49152) > 16384 );
@@ -1866,10 +1701,10 @@ char parse(void)
                 case FEM10:
                 case NAKED1:
                 case STATUE:
-                    if(g_sp->yvel) operaterespawns(g_sp->yvel);
+                    if(g_sp->yvel) operate_respawns(g_sp->yvel);
                     break;
                 default:
-                    if(g_sp->hitag >= 0) operaterespawns(g_sp->hitag);
+                    if(g_sp->hitag >= 0) operate_respawns(g_sp->hitag);
                     break;
             }
             break;
@@ -1881,7 +1716,7 @@ char parse(void)
         case 109:
 
             for(j=0;j<NUM_SOUNDS;j++)
-                if( SoundOwner[j][0].i == g_i )
+                if( owners[j][0].index == g_i )
                     break;
 
             parseifelse( j == NUM_SOUNDS );
@@ -1892,4 +1727,3 @@ char parse(void)
     }
     return 0;
 }
-
