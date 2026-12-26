@@ -1,3 +1,5 @@
+#include "rtcvt.h"
+
 typedef struct {
     void *dest;
     int width;
@@ -10,7 +12,6 @@ typedef struct {
 } Format;
 
 extern int __HasLeadingZero(const double *);
-extern void _FtoS(char *, const double *, int, int, int, int, int, int, int);
 static void forcedecpt(char *, Format *);
 
 char __far *_EFG_Format(char *buffer, char **args, Format *format)
@@ -45,7 +46,7 @@ char __far *_EFG_Format(char *buffer, char **args, Format *format)
         else if (format->precision == -1)
             format->precision = 6;
         _FtoS(buffer, &value, format->precision, 0, 39, scientific, 3,
-              (int)letter, (int)(unsigned char)(format->conversion & 0x5f));
+              letter, format->conversion & 0x5f);
         if ((int)*buffer == '*')
             format->pad = '*';
         buffer[39] = 0;

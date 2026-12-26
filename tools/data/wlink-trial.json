@@ -1535,6 +1535,12 @@
       "sites": 0,
       "wmake": false
     },
+    "SCALE": {
+      "start": "0x82aa4",
+      "bytes": 350,
+      "sites": 13,
+      "wmake": true
+    },
     "FDFS386": {
       "start": "0x82c02",
       "bytes": 76,
@@ -1638,6 +1644,12 @@
       "sites": 1,
       "wmake": true
     },
+    "FTOS": {
+      "start": "0x89a0d",
+      "bytes": 968,
+      "sites": 1,
+      "wmake": true
+    },
     "STJMP386": {
       "start": "0x8a19c",
       "bytes": 146,
@@ -1704,6 +1716,12 @@
       "sites": 0,
       "wmake": false
     },
+    "CVT": {
+      "start": "0x8b10f",
+      "bytes": 477,
+      "sites": 0,
+      "wmake": true
+    },
     "ERROR386": {
       "start": "0x8b336",
       "bytes": 19,
@@ -1746,10 +1764,22 @@
       "sites": 4,
       "wmake": true
     },
+    "__MTHERR": {
+      "start": "0x8c18a",
+      "bytes": 5,
+      "sites": 0,
+      "wmake": false
+    },
     "IOBADDR": {
       "start": "0x8c18f",
       "bytes": 31,
       "sites": 1,
+      "wmake": true
+    },
+    "MATHERR": {
+      "start": "0x8c1ae",
+      "bytes": 3,
+      "sites": 0,
       "wmake": true
     },
     "386INITE": {
@@ -1839,6 +1869,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "b71b8768ab7f92879d9f6a52f249e6a96dc66d1e670268750aff46f4aa45faa4",
-  "trial_sha256": "04c0c98b3600de576284a6c441bcc65451e739d4cd183cf9f775c3575b4e3a4d"
+  "sources_sha256": "200f2df6bc1fe7b5050a0e448fb64240c041b752f863a920a396e13c83865313",
+  "trial_sha256": "0f0c484dbb1e9fe5f8af9cdd06cccc7cd2a31fc6749cb4a6f59ed5f40b2b8b00"
 }

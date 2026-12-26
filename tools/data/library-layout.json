@@ -10678,7 +10678,14 @@
             1,
             "0x51915"
           ]
-        }
+        },
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14d40",
+            "size": 4
+          }
+        ]
       },
       {
         "member": "nan_inf",
@@ -10924,6 +10931,27 @@
             }
           }
         ]
+      },
+      {
+        "member": "__mtherr",
+        "sha256": "42b8029dd3cdc788abfd3af0544ee24fc320df9d047a91e4692feaa9c15379aa",
+        "section": 1,
+        "address": "0x8c18a",
+        "size": 5,
+        "bindings": {
+          "matherr_": [
+            1,
+            "0x7c1ae"
+          ]
+        }
+      },
+      {
+        "member": "matherr",
+        "sha256": "551ff5570d811bc3ed0d15a6cc30947131f67f8eba1a9d74ed41b19d47f44592",
+        "section": 1,
+        "address": "0x8c1ae",
+        "size": 3,
+        "bindings": {}
       }
     ],
     "data": [

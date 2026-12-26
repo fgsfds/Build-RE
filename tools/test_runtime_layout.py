@@ -93,6 +93,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual([(x.segment, x.offset, x.displacement, x.relative) for x in fields],
                          [(2, 2, 0, False), (5, 2, 5, False),
                           (7, 1, 0, True), (7, 6, 0, True)])
+        self.assertEqual([f.frame for f in fields if f.relative], [(5, None), (5, None)])
         # Move the YI offset from FIXUPP into the last four bytes of LEDATA.
         data = change_record(blob, 0xa0, lambda d: d[:-4] + struct.pack("<I", 5), segment=5)
         with self.assertRaisesRegex(ValueError, "fixups"):
@@ -145,9 +146,10 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(rows["set386"]["bindings"]["__STOSB"],
                          [1, hex(int(rows["__stos"]["address"], 16) - 0x10000)])
 
-        # The assembler emits a segment frame instead of the target frame.
+        # Even a same-segment call must retain the original target frame.
         candidate = change_record(original, 0x9d, lambda d: d[:2] + b"\x06\x01\x01")
-        self.assertIs(runtime.qualify("set386", original, candidate), candidate)
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            runtime.qualify("set386", original, candidate)
         for index, value in ((1, 16), (2, 0x16), (3, 2)):
             changed = change_record(candidate, 0x9d,
                                     lambda d: d[:index] + bytes([value]) + d[index + 1:])
@@ -323,6 +325,42 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual((fields, labels), ([], [(0, "__BigPow10Table")]))
         self.assertEqual(list(struct.iter_unpack("<Hd", data)),
                          [(n, float(10**n)) for n in (216, 108, 54, 27, 14, 8, 4, 1)])
+
+    def test_complete_math_provider_and_10_0b_boundary(self):
+        self.assertEqual(set(runtime.SOURCES) - set(runtime.BUNDLED_SOURCES), {"scale"})
+        self.assertEqual(len(self.math_rows), 19)
+        self.assertEqual(sum(row["size"] for row in self.math_rows), 4326)
+        scale = next(r for r in self.math_rows if r["member"] == "scale")
+        self.assertEqual(scale["data"], [{"section": 3, "offset": "0x926c", "size": 32}])
+        code, fields, labels, _ = link_libraries.read_section(self.math["scale"], 1)
+        self.assertEqual((len(code), labels), (350, [(0, "_Scale_"), (65, "_Scale10V_")]))
+        self.assertEqual([(pos, symbol) for pos, _, symbol, _ in fields
+                          if symbol in ("__chipbug", "__fdiv_m64")],
+                         [(168, "__chipbug"), (188, "__fdiv_m64"),
+                          (297, "__chipbug"), (313, "__fdiv_m64")])
+        data, _, _, _ = link_libraries.read_section(self.math["scale"], 3)
+        self.assertEqual(struct.unpack("<4Q", data),
+                         (0x7ff0000000000000, 0xfff0000000000000,
+                          0x7fefffffffffffff, 0xffefffffffffffff))
+        entry = next(r for r in self.math_rows if r["member"] == "ftos")
+        self.assertEqual(entry["data"], [{"section": 4, "offset": "0x14d40", "size": 4}])
+        self.assertEqual(link_libraries.read_section(self.math["ftos"], 4)[0], struct.pack("<I", 17))
+        code, fields, labels, _ = link_libraries.read_section(self.math["ftos"], 1)
+        self.assertEqual((len(code), labels), (968, [(0, "_SetMaxPrec_"), (381, "_FtoS_")]))
+        self.assertEqual([pos for pos, _, name, _ in fields if name == "__cvt_"], [747])
+        code, fields, labels, _ = link_libraries.read_section(self.math["cvt"], 1)
+        self.assertEqual((len(code), labels), (477, [(0, "__cvt_")]))
+        self.assertEqual([(pos, name) for pos, _, name, _ in fields if name in ("_Scale_", "__Bin2String")],
+                         [(270, "_Scale_"), (334, "_Scale_"), (433, "__Bin2String")])
+
+    def test_default_math_handler_and_tail_jump(self):
+        rows = {row["member"]: row for row in self.math_rows}
+        self.assertEqual(rows["_matherr"]["data"][-1]["bindings"]["__matherr"], [1, "0x7c18a"])
+        self.assertEqual(rows["__mtherr"]["bindings"]["matherr_"], [1, "0x7c1ae"])
+        code, fields, labels, _ = link_libraries.read_section(self.math["__mtherr"], 1)
+        self.assertEqual((len(code), fields, labels), (5, [(1, True, "matherr_", 0)], [(0, "__matherr")]))
+        code, fields, labels, _ = link_libraries.read_section(self.math["matherr"], 1)
+        self.assertEqual((len(code), fields, labels), (3, [], [(0, "matherr_")]))
 
     def test_math_name_and_error_pointer_tables(self):
         for key, section, first, count in (("math2err", 4, 0, 23), ("_matherr", 3, 4, 6)):

@@ -1,7 +1,7 @@
 # Watcom runtime sources
 
-The bundled build and both Watcom 11 profiles compile these C files with
-the pinned WCC386 10.5 compiler. File stems follow the original
+The pinned WCC386 10.5 compiler builds the C members except
+[scale](scale.c), which uses Watcom 10.0b in the full build. File stems follow the original
 `CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB` members. The small model, register calling convention and
 one-byte structure packing matter here. The command line after the common
 `/4r /s /or` options is `/ms /r /zp1 /5r /bt=dos`. The last CPU switch wins.
@@ -342,12 +342,36 @@ The source-built math members use `/fpi87 /zl`. The C sources except
 [nan_inf](nan_inf.c) also use `/of`. These options preserve the original
 hardware instructions, dependency symbols and frame conventions.
 
+All 19 math code members used by Deer now build from source. The
+independent link omits `MATH387R.LIB`. The bundled and engine-only
+profiles still take `scale` from the archive. Only the Apogee tool
+directory has the matching Watcom 10.0b compiler.
+
+[Scaling](scale.c) uses `/fpd /oi /ol`. The 10.0b compiler emits the
+original CPU check and the software division fallback twice. With the
+same options 10.5 adds flag saves, changing the stack displacements and
+growing the member by five bytes. The four binary64 constants clamp
+positive and negative infinities before scaling.
+
+[Digit conversion](cvt.c) estimates the decimal exponent from `frexp`,
+rounds to a four-word integer and checks for a carry before formatting.
+[Field formatting](ftos.c) uses `/ol`. It chooses fixed or scientific
+notation, writes the exponent and right-justifies the result. Its
+`MaxPrec` initializer supplies four data bytes at `0xb4d40`. The common
+[conversion declarations](rtcvt.h) specify the packed table entries and
+the C calling conventions shared by the input and output routines.
+
 [Logarithms](log387.asm) provide three C and six `IF@` entries. The
 error path passes its function number and argument to [log87e](log87e.c).
 [Exception setup](math2err.c) copies both arguments and uses the low five
 bits to index a 23-entry name table. [Error reporting](_matherr.c) calls
 the selected handler and chooses the diagnostic and errno for an
 unhandled exception. The two tables supply 29 string relocations in all.
+
+The initial callback points at [a five-byte jump](__mtherr.asm) to
+[the default handler](matherr.c). Its zero return requests the normal
+diagnostic. These are the archive members at `0x8c18a` and `0x8c1ae`.
+The preceding byte at `0x8c189` aligns the jump to a word boundary.
 
 [Decomposition](frexp.c) and [special value output](nan_inf.c) use a
 shared [binary64 layout](rtdouble.h). [Rounding down](floor.c) uses
@@ -410,9 +434,9 @@ bytes and a relocated pointer to one of those jumps.
 [Object verification](../../tools/emu387.py) compares every initialized
 byte and checks the public entries, DGROUP, external names and ordered
 fixups. It combines each in-place operand with its OMF displacement.
-The startup member uses the older 80386 record convention. Its two
-target-relative frame references and NASM's code-segment frames resolve
-to the same object in both layouts.
+The startup member uses the older 80386 record convention. Declaring the
+two external entries before the first segment preserves the original
+target frame on both jumps.
 
 The emulator's 122-byte state and the two callback records are DATA.
 In the CODE segment 1,700 bytes hold constants, masks, coefficients and

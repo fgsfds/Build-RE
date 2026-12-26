@@ -69,11 +69,20 @@ class AudioTrialTests(TestCase):
         result = conventional.read_measurements(ledger)
         self.assertEqual(sum(r["expansions"] for r in result.values()), 121)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
-        old.update(whole_code_bearing_bytes=68010, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=68010)
+        scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
+                            "compiler": 350, "inline": 0, "assembly": 0}}
+        old.update(whole_code_bearing_bytes=68360, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=68360, runtime_sections={},
+                   watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (65412, 0, 572, 2023, 0, 3))
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 68010)
+        self.assertEqual(restoration_coverage.counts(new), (65762, 0, 572, 2023, 0, 3))
+        self.assertEqual(new["runtime_sections"], scale)
+        self.assertNotIn("watcom100b_runtime_sections", new)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 68360)
+        self.assertEqual(old["runtime_sections"], {})
+        for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
+            with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
+                conventional.coverage(old | invalid, result)
         with self.assertRaises(ValueError):
             conventional.coverage(new, result)
         ledger["modules"]["IRQ"][0][0] += 1
@@ -151,6 +160,10 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
                                              "bytes": 10, "sites": 0})
         self.assertIn("option nodefaultlibs", sources["TRIAL.RSP"])
         self.assertNotIn("emu387.lib", sources["TRIAL.RSP"].lower())
+        self.assertNotIn("math387r.lib", sources["TRIAL.RSP"].lower())
+        self.assertIn(r"C:\AUDIO\WCC386.EXE scale.c", sources["CRT/MAKEFILE"])
+        self.assertEqual(native["SCALE"], {"start": "0x82aa4", "wmake": True,
+                                           "bytes": 350, "sites": 13})
 
     def test_runtime_change_invalidates_link_only(self):
         src = conventional.sources()

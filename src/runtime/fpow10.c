@@ -1,6 +1,6 @@
 /* Ten bytes per entry in Watcom's decimal scale table. */
 struct {
-    unsigned short exponent;
+    short exponent;
     double factor;
 } const _BigPow10Table[] = {
     {216, 1e216}, {108, 1e108}, {54, 1e54}, {27, 1e27},

@@ -2,6 +2,7 @@ extern char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy);
 
 #include "rtdouble.h"
+#include "rtcvt.h"
 
 /* Keep the low fraction words in EDX while EBX reads the high bits.
    This register constraint emits no instructions. */

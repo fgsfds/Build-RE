@@ -1,12 +1,12 @@
-# Watcom 10.5, small-model CLIB3R and MATH387R. Use a clean CRT directory.
+# Small-model CLIB3R and MATH387R. Watcom 10.5 except scale (10.0b).
 CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
 all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
       chipbug.obj chk8087.obj efgfmt.obj initargv.obj setenvp.obj &
-      _matherr.obj cnvs2d.obj floor.obj fpow10.obj frexp.obj &
-      leadzero.obj log87e.obj math2err.obj nan_inf.obj strtod.obj &
+      _matherr.obj cnvs2d.obj cvt.obj floor.obj fpow10.obj frexp.obj ftos.obj &
+      leadzero.obj log87e.obj math2err.obj matherr.obj nan_inf.obj scale.obj strtod.obj &
       asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
       8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
@@ -28,10 +28,10 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
 chipbug.obj : chipbug.c
     wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@
 
-efgfmt.obj : efgfmt.c
+efgfmt.obj : efgfmt.c rtcvt.h
     wcc386 efgfmt.c $(CFLAGS) /fpc /ol /zl /fo=$@
 
-strtod.obj : strtod.c
+strtod.obj : strtod.c rtcvt.h
     wcc386 strtod.c $(MATHFLAGS) /of /ol /fo=$@
 
 _matherr.obj : _matherr.c rterror.h rtstream.h
@@ -39,6 +39,15 @@ _matherr.obj : _matherr.c rterror.h rtstream.h
 
 cnvs2d.obj : cnvs2d.c
     wcc386 cnvs2d.c $(MATHFLAGS) /of /fo=$@
+
+cvt.obj : cvt.c rtcvt.h
+    wcc386 cvt.c $(MATHFLAGS) /of /fo=$@
+
+ftos.obj : ftos.c rtcvt.h
+    wcc386 ftos.c $(MATHFLAGS) /of /ol /fo=$@
+
+scale.obj : scale.c rtcvt.h
+    C:\AUDIO\WCC386.EXE scale.c $(MATHFLAGS) /of /fpd /oi /ol /fo=$@
 
 floor.obj : floor.c
     wcc386 floor.c $(MATHFLAGS) /of /fo=$@
@@ -52,10 +61,13 @@ leadzero.obj : leadzero.c
 log87e.obj : log87e.c rterror.h
     wcc386 log87e.c $(MATHFLAGS) /of /fo=$@
 
+matherr.obj : matherr.c rterror.h
+    wcc386 matherr.c $(MATHFLAGS) /of /fo=$@
+
 math2err.obj : math2err.c rterror.h
     wcc386 math2err.c $(MATHFLAGS) /of /fo=$@
 
-nan_inf.obj : nan_inf.c rtdouble.h
+nan_inf.obj : nan_inf.c rtdouble.h rtcvt.h
     wcc386 nan_inf.c $(MATHFLAGS) /fo=$@
 
 fpow10.obj : fpow10.c

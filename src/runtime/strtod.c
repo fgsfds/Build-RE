@@ -1,3 +1,5 @@
+#include "rtcvt.h"
+
 #define NEGATIVE 1
 #define EXP_NEGATIVE 2
 #define DIGIT 4
@@ -8,7 +10,6 @@ extern void __ZBuf2F(char *, double *);
 #pragma aux __ZBuf2F "*";
 extern void __set_ERANGE(void);
 extern const double _HugeValue;
-extern double _Scale10V(double, int);
 
 double strtod(const char *text, char **endptr)
 {

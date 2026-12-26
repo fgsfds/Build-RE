@@ -1352,6 +1352,11 @@ def report(executable):
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
     runtime = runtime_layout.measure(image, manifest["watcom"]["sections"], manifest["math"]["sections"])
+    # The bundled producer uses the original member for these addresses.
+    # Only the conventional build has Watcom 10.0b to reproduce them.
+    later = {a: row for a, row in runtime.items() if row["member"] in runtime_layout.WATCOM_100B}
+    for address in later:
+        del runtime[address]
     for row in emu387.placements(manifest["emu"]):
         runtime[row["address"]] = emu387.measure(image, row)
     data += sum(row["data_bytes"] for row in runtime.values() if not row["assembly"])
@@ -1381,6 +1386,7 @@ def report(executable):
         "whole_code_bearing_bytes": whole,
         "whole_assembly_percent_upper_bound": 100 * (authored_upper + external) / whole,
         "runtime_sections": runtime,
+        "watcom100b_runtime_sections": later,
         "c_spans": rows,
     }
 

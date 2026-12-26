@@ -238,7 +238,11 @@ the repository.
 ## Watcom runtime
 
 All exact builds use the [recovered runtime](../src/runtime/README.md).
-The bundled compiler builds the C members. NASM assembles the DOS
+The bundled compiler builds the C members except [scale](../src/runtime/scale.c).
+For that member the default build links 350 precompiled bytes. The full
+build compiles them with Watcom 10.0b from the `--apogee` kit and verifies
+the two floating-point division checks before crediting C.
+NASM assembles the DOS
 services, string comparison, heap primitives, memory fills, stack checks,
 startup and exit dispatchers, x87 setup, logarithms, truncation and decimal
 conversion. The decimal converter contains an embedded 176-byte power
@@ -247,7 +251,8 @@ bytes as assembly.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison
-inputs. CLIB3R and MATH387R still supply the members outside the
+inputs. The full build uses all 19 math code members from source. CLIB3R
+supplies the Watcom members outside the
 [source inventory](../tools/runtime_layout.py). The source assembly figure
 combines standalone assembly and checked inline instructions. The broader
 upper bound also includes guarded replacements and unclassified libraries.

@@ -69,8 +69,16 @@ small model with `/fpi87 /zl`. The link checks the complete 454-byte
 `i64ts386` range. Its 176-byte power table is excluded from the code
 total. The 80-byte decimal scaling table is a separate data object.
 
-The producer stages no `EMU387.LIB`. The response file disables implicit
-library searches and names `CLIB3R.LIB` and `MATH387R.LIB` explicitly.
+The producer builds all 19 used math code members and the eight scale
+factors from source. [Scale](../src/runtime/scale.c) alone needs the
+10.0b compiler in the audio kit. Its `/fpd` option generates the original
+two division checks. The 10.5 compiler saves and restores flags around
+each one. Full profiles count the 350 bytes as C. Bundled builds keep the
+archive member and count it as precompiled code.
+
+The producer stages neither `MATH387R.LIB` nor `EMU387.LIB`. The response
+file disables implicit library searches. The remaining DOS runtime
+dependencies come from `CLIB3R.LIB`.
 The [two emulator objects](../src/runtime/README.md#software-x87-emulator)
 provide the interrupt entries, initialized state and both XI/YI callbacks.
 Verify every segment at the WLINK addresses and check the original
@@ -92,11 +100,11 @@ within their own objects. Check the 140-byte radix limit array and the
 16 error-message pointers in the respective DATA sections.
 
 [The memory fill wrapper](../src/runtime/set386.asm) has one relative call
-at operand offset 17. Watcom uses the target frame. NASM uses the caller's
-`_TEXT` frame. Both layouts must bind `__STOSB` in the same code object,
-with a zero addend and no loader relocation. The comparison allows exactly
-these two frames at that site. [The regression tests](../tools/test_runtime_layout.py)
-reject changes to the segment index or operand offset.
+at operand offset 17. Declaring `__STOSB` before any segment preserves
+Watcom's target frame in NASM. The [startup jumps](../src/runtime/386inite.asm)
+and [math error dispatch](../src/runtime/__mtherr.asm) follow the same
+rule. [The regression tests](../tools/test_runtime_layout.py) reject a
+changed frame even if the call would reach the same address.
 
 The `malloc_` and `free_` aliases resolve to `_nmalloc_` and `_nfree_`.
 Each pair precedes the original DATA or BSS names in its object.

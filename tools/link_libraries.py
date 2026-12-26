@@ -44,7 +44,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
     if mact_objects is not None and (set(mact) != set(mact_layout.MODULES) or "mact" not in libraries):
         raise ValueError("Expected the complete source-built MACT set")
     if runtime_objects is not None:
-        if (set(runtime_objects) != set(runtime_layout.SOURCES)
+        members_expected = runtime_layout.BUNDLED_SOURCES if audio_objects is None else runtime_layout.SOURCES
+        if (set(runtime_objects) != set(members_expected)
                 or not {"watcom", "math", "emu"} <= libraries.keys()):
             raise ValueError("Expected the complete source-built Watcom runtime set")
         emu387.placements(manifest["emu"])
@@ -102,7 +103,7 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             source = None
             if runtime_objects is not None and (
                     (library == "watcom" and name in runtime_layout.CLIB_MEMBERS)
-                    or (library == "math" and name in runtime_layout.MATH_MEMBERS)
+                    or (library == "math" and name in runtime_layout.MATH_MEMBERS and name in runtime_objects)
                     or library == "emu"):
                 # Use this object for the nested DATA contribution as well.
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])

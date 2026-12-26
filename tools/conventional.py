@@ -99,10 +99,10 @@ def prepare(work, src, kit):
     if "GAME/MAKEFILE" in src:
         (work / "GAME").mkdir()
     engine110.write_inputs(work, src)
-    for file in ("DOS/CLIB3R.LIB", "MATH387R.LIB"):
-        target = work / "LIB386" / file
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((INPUTS / "watcom/LIB386" / file).read_bytes())
+    # The full link provides every used math and emulator member from source.
+    clib = Path("LIB386/DOS/CLIB3R.LIB")
+    (work / clib).parent.mkdir(parents=True, exist_ok=True)
+    (work / clib).write_bytes((INPUTS / "watcom" / clib).read_bytes())
     libraries = ["AUDIO_WF.LIB"]
     if "MACT/MAKEFILE" not in src:
         libraries.append("mact/MACT386.LIB")
@@ -637,7 +637,16 @@ def coverage(baseline, modules, *, mact=False):
     if field in baseline or set(modules) != set(expected):
         raise ValueError(f"Invalid or already counted {field}")
     data = dict(baseline)
-    for row in modules.values():
+    # The 10.0b compiler is supplied with the Apogee tools. Count its math
+    # objects here, while keeping the runtime and audio providers distinct.
+    extra = {}
+    if not mact:
+        extra = data.pop("watcom100b_runtime_sections", {})
+        if (sorted(r["member"] for r in extra.values()) != sorted(runtime_layout.WATCOM_100B)
+                or extra.keys() & data["runtime_sections"].keys()):
+            raise ValueError("Invalid or duplicate Watcom 10.0b runtime members")
+        data["runtime_sections"] = data["runtime_sections"] | extra
+    for row in (*modules.values(), *extra.values()):
         if row["bytes"] != row["compiler"] + row["inline"] + row["assembly"]:
             raise ValueError("Inconsistent library counts")
         data["standalone_code_bearing_bytes"] += row["bytes"]

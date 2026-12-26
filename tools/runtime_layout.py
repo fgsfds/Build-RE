@@ -1,4 +1,4 @@
-"""Build and qualify the Watcom 10.5 small-model runtime members."""
+"""Build and qualify the small-model members from the Watcom 10.5 libraries."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -26,8 +26,12 @@ CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "cmp386", "drive386", "error3
                  "fdfs386", "file386", "ini87386", "inirt386", "intxa386", "io386", "memalloc",
                  "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
-MATH_C = ("_matherr", "cnvs2d", "floor", "frexp", "leadzero", "log87e", "math2err", "nan_inf", "strtod")
-MATH_ASSEMBLY = ("dosinite", "fchop", "i64ts386", "log387", "modf387")
+MATH_C = ("_matherr", "cnvs2d", "cvt", "floor", "frexp", "ftos", "leadzero", "log87e",
+          "math2err", "matherr", "nan_inf", "scale", "strtod")
+# Only the full producer has the 10.0b compiler. Its /fpd sequence omits
+# the PUSHFD/POPFD around the two guarded floating-point divisions.
+WATCOM_100B = ("scale",)
+MATH_ASSEMBLY = ("__mtherr", "dosinite", "fchop", "i64ts386", "log387", "modf387")
 MATH_MEMBERS = MATH_C + MATH_ASSEMBLY
 C_MEMBERS = CLIB_C + MATH_C
 ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + MATH_ASSEMBLY + emu387.MEMBERS
@@ -40,6 +44,7 @@ DATA_SECTIONS = CLIB_DATA | MATH_DATA
 DATA_MEMBERS = tuple(DATA_SECTIONS)
 C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
+BUNDLED_SOURCES = tuple(n for n in SOURCES if n not in WATCOM_100B)
 RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
 PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
 # The call over the power table puts its CS-relative address on the stack.
@@ -48,6 +53,7 @@ POWER_TABLE = b"".join(struct.pack("<II", v >> 32, v & 0xffffffff)
                        for v in (0, *(10**i for i in range(20)), (1 << 64) - 1))
 ASSEMBLY_DATA = {"I64TS386": len(POWER_TABLE), emu387.NAME.upper(): emu387.DATA_BYTES}
 HEADERS = {
+    "rtcvt.h": SOURCE / "rtcvt.h",
     "rtdouble.h": SOURCE / "rtdouble.h",
     "rterror.h": SOURCE / "rterror.h",
     "rtdigits.h": SOURCE / "rtdigits.h",
@@ -93,14 +99,16 @@ def assemble(nasm, source, output):
 
 
 def compile_sources(compiler, runner, dosbox, nasm):
-    sources = [source_path(name) for name in C_SOURCES]
-    flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
-    for name in ("atexit", "atoi", "atol", "strtod", "strtol"):
+    sources = [source_path(name) for name in C_SOURCES if name in BUNDLED_SOURCES]
+    flags = {path.stem: ("/ms", "/r", "/zp1", "/5r") for path in sources}
+    for name in ("atexit", "atoi", "atol", "ftos", "strtod", "strtol"):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
     flags["efgfmt"] += ("/fpc", "/ol", "/zl")
     for name in (*MATH_C, *MATH_DATA, "chipbug"):
+        if name in WATCOM_100B:
+            continue
         flags[name] += ("/fpi87", "/zl")
         if name != "nan_inf":
             flags[name] += ("/of",)
@@ -123,12 +131,10 @@ def qualify(name, original, candidate):
         raise ValueError(f"Unexpected Watcom runtime member {name}")
     if name in emu387.MEMBERS:
         return emu387.qualify(name, original, candidate)
-    # memset_ and the STOS entries share the same code object in both links.
-    near = ((17, "__STOSB"),) if name == "set386" else ()
     # The stack checker emits its XI initializer before _TEXT in the
     # archive. NASM writes _TEXT first and keeps the order within each.
     return omf_contributions.qualify(name, original, candidate,
-                                     aliases=ALIASES.get(name, ()), near_calls=near,
+                                     aliases=ALIASES.get(name, ()),
                                      group_by_segment=name == "stk386")
 
 

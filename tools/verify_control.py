@@ -9864,7 +9864,6 @@ CODE = (
         0x8bf1e: (7, 0, 3, 47345),
         0x8bf2f: (7, 0, 3, 47392),
     }),
-    ("code_8c1ae", 0x8C1AE, 3, {}),
     ("library_shutdown", 0x8C1B1, 1149,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -10060,7 +10059,6 @@ CODE = (
         0x8c0df: (7, 0, 3, 47184),
         0x8c0ee: (7, 0, 3, 46951),
     }),
-    ("code_8c189", 0x8C189, 6, {}),
 )
 
 # Watcom OMF external names mapped to the original LE object address.  The
@@ -17039,7 +17037,6 @@ C_SYMBOL_BINDINGS = {
     "action_name": {"_action_names": (3, 0x93D0)},
     "code_64035": {"___psp": (3, 0xC8CC)},
     "code_616ad": {"code_6406b_": (1, 0x5406B)},
-    "code_8c189": {"code_8c1ae_": (1, 0x7C1AE)},
     "audio_init_flags": {"_sound_driver_flags": (3, 0x149B8)},
     "code_64231": {"call_76112_": (1, 0x66112), "call_73680_": (1, 0x63680)},
     "mc_error_callback": {
@@ -21432,7 +21429,7 @@ def code_alignment():
         (0x873D1, 15), (0x873EB, 5), (0x878B9, 7), (0x87ACD, 3),
         (0x87E63, 13), (0x882A3, 13), (0x883AA, 6), (0x8840F, 1),
         (0x8847B, 5), (0x885CD, 3), (0x890EF, 1), (0x892B6, 2),
-        (0x8AC4D, 1), (0x8B0F1, 1), (0x8BCF1, 1),
+        (0x8AC4D, 1), (0x8B0F1, 1), (0x8BCF1, 1), (0x8C189, 1),
     )
     return tuple((f"code_alignment_{address:x}", address, bytes(size), {})
                  for address, size in ranges)
@@ -21749,7 +21746,7 @@ def remaining_data():
         (0xB4902, 10, (), ((0x2, 1, 0x76117), (0x6, 1, 0x76117),)),
         (0xB49AA, 10, ((0x2, b'\x01'), (0x6, b'\x01'),), ()),
         (0xB4D35, 7, ((0x3, b'\x19'),), ()),
-        (0xB4D40, 8, ((0x0, b'\x11'),), ()),
+        (0xB4D44, 4, (), ()),  # FtoS owns the preceding MaxPrec word.
         (0xB4D4D, 11, (), ((0x7, 1, 0x7B335),)),
     )
     for address, size, values, pointers in fields:

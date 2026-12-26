@@ -65,11 +65,6 @@ def contribution(name, blob):
         data = sections[fix.segment]["data"]
         if not ends.get(fix.segment, 0) <= fix.offset <= len(data) - 4:
             raise ValueError("Overlapping or out-of-range EMU387 fixup")
-        # The two startup jumps are relative to the target's frame in
-        # 386inite and to the caller's _TEXT in NASM. Both system entries
-        # must share the caller's code object in each verified link.
-        if name == STARTUP and fix.segment == code and fix.frame == (5, None):
-            fix = replace(fix, frame=(0, code))
         # NASM stores local offsets in LEDATA. The archive uses FIXUPP
         # displacements instead. Compare their sum and all other fields.
         operand = struct.unpack_from("<i", data, fix.offset)[0]
