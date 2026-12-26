@@ -379,7 +379,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   while `mc_leave` stays frameless. Both heap units need `/oa`. Use
   `/zgp` as well on `mc_allocate` and preserve the original overflow
   cleanup path. The `uint8 *` address in `mcblock.h` matters
-  for both record lookup and guard adjustment. For `mc_stack_metric`, an
+  for both record lookup and guard adjustment. The range check uses
+  pointer subtraction and preserves unsigned end offsets. For the buffer
+  validator, keep the signed overlap distance inside the short-circuited
+  expression. Its stack overlap helper takes signed -1. The insert and
+  remove paths use the default Pascal convention for `mc_raise`. In the
+  register allocator a narrower call declaration changes where the
+  status survives the callback. For `mc_stack_metric`, an
   explicit local disabled Boolean preserves SETE/MOVZX/TEST and table targets;
   combined flag test shifts targets eight bytes. Compatibility realloc `0x88ebf`
   differs from `0x73e4d` for foreign pointers; volatile pointer parameters help
@@ -387,6 +393,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   19-character cap.
   `work/memcheck-report-probe/`, `work/memcheck-compat-probe/`,
   `work/memcheck-metric-probe/`.
+- **MemCheck guard lookup**. The range from `0x63b59` through `0x63d5e`
+  shares the return at `0x63c17`. With `while (++i != 3)`, separate
+  before/after tests, a branch for the lookup key and the invalid-pointer
+  case first, both entries have the right size and fixups. The 22-byte
+  far copy still loads both selectors before taking the local address.
+  Preserve the original order of LEA EBX, MOV ECX,DS and MOV EDX,DS.
+  `work/dec25/gtest190/v0.c`.
 - **Config reader**. The nine consumers share one verified C string block.
   In `read_setup` the first argument lookup holds the NAME index in EDX
   while MAP keeps it in EAX. Constraining just the first lookup also
