@@ -13,20 +13,19 @@ platforms must build that variant and set `POWERSLAVE_NASM_LEGACY`.
 
 ## Verify the reconstructed source
 
-The [independent constructor](INDEPENDENT-BUILD.md) accepts no original binary
-input and writes accepted EXEs only after all three complete-file pins match.
-It currently fails that gate because restoration is incomplete. Its optional
-diagnostic `.bin` outputs are separate from accepted executables.
-
-From the repository root, run:
+The [independent constructor](INDEPENDENT-BUILD.md) reproduces all three
+executables from tracked source without original files or a raw DOS stub.
+It checks every size, CRC32 and SHA-256 before writing accepted executables.
+Run these commands from the repository root.
 
 ```sh
+python -B tools/build_source_only.py --out out/source-only
 python -B tools/verify_source.py
 ```
 
-This assembles 500,441 unique game-object production bytes for US retail, 504,657 for EU
-retail, and 495,610 for
-the September target, and checks the resulting spans
+The source verifier assembles 500,714 unique game-object production bytes for
+US retail, 504,928 for EU retail and 496,070 for the September target. It
+checks the resulting spans
 against their [pinned sizes and SHA-256 hashes](../tools/inputs/source-spans.json).
 The [GitHub Actions workflow](../.github/workflows/build.yml) runs the
 same command on pushes. This check needs only this repository. It also generates and verifies the full
@@ -37,8 +36,8 @@ instruction-coverage credit. See [full debug layout](WATCOM-DEBUG.md) and
 It separately assembles all 10,734 shared DOS load-image bytes and generates the
 96-byte MZ header from named fields and source relocation sites, plus two bytes
 of DOS-to-LE alignment. That check
-reads no raw stub. The full builder verifies and replaces this source output
-in the bundled stub; no stub intervals remain unrestored. The load-image
+reads no raw stub. The optional reference-assisted builder checks this output
+against the bundled stub. The load-image
 sources contain 9,376 instruction bytes and 1,358 typed data/alignment bytes, reported
 separately from primary-object instruction coverage. See
 [DOS-stub source](DOS-STUB-SOURCE.md).
@@ -47,8 +46,8 @@ It also generates the complete 175,024 / 176,048 / 172,464-byte LE metadata
 intervals from typed layout and ordered relocation catalogs, without an original
 loader or game payload. These bytes receive no instruction credit. Full builds
 verify assembled operands against those catalogs before serializing fixup targets.
-See [LE metadata](LE-METADATA.md). The raw MZ stub and remaining reference payload
-are still dependencies of the complete build.
+See [LE metadata](LE-METADATA.md). Only the separate reference-assisted
+comparison below takes original executable inputs.
 
 The angle table is calculated during assembly from
 [`tools/angle_table.py`](../tools/angle_table.py); there is no checked-in
@@ -161,7 +160,8 @@ checks and `python -B tools/restoration_coverage.py` for instruction coverage.
 
 ## Build and compare the full executables
 
-Supply the `binaries/powerslave-exhumed` folder from the
+For the optional reference-assisted comparison, supply the
+`binaries/powerslave-exhumed` folder from the
 [private DOS archive](https://github.com/fgsfds/dos-build-exe-archive/tree/3e80a423c6048ced9f042f59ec1fd99a2ac90809/binaries/powerslave-exhumed).
 Run both commands from a writable directory:
 

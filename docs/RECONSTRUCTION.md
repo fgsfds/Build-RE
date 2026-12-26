@@ -2,19 +2,19 @@
 
 ## Verified coverage
 
-Per user authorization, the final `60` bytes per release of uninitialized
-Watcom C compiler LEDATA/DATA heap-buffer residue in proprietary 1995 MACT and
-Miles AIL 3.0 objects are explicitly declared in
-`src/compiler_buffer_residue.s`, bringing all three targets to **100.000%**
-complete-file coverage and passing `tools/build_source_only.py` (exit 0)
-without reading any original executable or raw stub.
+The [source-only build](INDEPENDENT-BUILD.md) reproduces **100.000%** of all
+three executables without reading an original executable or raw stub. See
+[C restoration progress](C-RESTORATION-PROGRESS.md#measured-coverage) for
+instruction attribution. Older module notes describe coverage at the time each
+contribution was checked.
 
 `_CONTROL_JoystickPort` (`int32`, `+3` bytes per release), `L:\MACT\random.c`
 trailing zero-initialized storage (`12 / 4 / 0` bytes), and EU
 `runtime_initializers.asm` end-of-`XI` DWORD alignment (`+2` bytes after
-`finalizers_end`) bring remaining reference-dependent extents to `60` bytes on
-all three releases. These `60` shared remaining bytes are uninitialized Watcom
-compiler LEDATA/DATA buffer residue in MACT and Miles SDK objects.
+`finalizers_end`) account for release-specific storage and alignment.
+`src/compiler_buffer_residue.s` explicitly declares the final 60 bytes per
+release of uninitialized Watcom compiler LEDATA/DATA heap-buffer residue in
+proprietary 1995 MACT and Miles AIL 3.0 objects.
 
 Object-1 `title_skull_durations.s` trailing deadlines (`14` bytes), `net.c`
 retained text (`8` bytes), named game/engine Object-3 DATA globals (`23`
@@ -131,15 +131,10 @@ a temporary NASM include and assembles it; the source verification checks
 the unchanged 4,096-byte size and SHA-256 for every release. Generation
 uses only Python's standard library and reads no original executable.
 
-This is incremental restoration: the complete executable builder still
-initializes its payload from a reference image. Its output must not be
-described as a self-contained source build of the game.
-
-`tools/build_source_only.py` now separately constructs candidates without
-original EXE/raw-stub input. It overlays assembly on source-defined zero-backed
-storage and gates accepted output on all three whole-file pins. It currently
-fails that gate; default zeros add no restoration credit. See
-[independent construction and its input/output guards](INDEPENDENT-BUILD.md).
+`tools/build_powerslave.py` initializes its payload from a reference image
+for comparison. `tools/build_source_only.py` overlays assembly on zero-backed
+storage and checks all three whole-file pins independently. Default zeros
+earn no restoration credit. See the [input and output guards](INDEPENDENT-BUILD.md).
 
 The LE loader now generates from `tools/inputs/le-layout.json`, including object
 extents and ordered fixup pages. Header/table positions, counts, widths and
@@ -252,9 +247,8 @@ The source-only check uses no raw stub. The full builder compares and replaces
 the header and accepted spans before building each executable. The final six
 bytes follow [historical runtime declarations and allocations](DOS-RUNTIME-95-PROVENANCE.md):
 the aligned DOSSEG return, shared argv reserved segment word and overlay mode.
-The independent constructor now recreates the entire stub. Primary-object
-instruction coverage is unchanged, and the
-independent assembly milestone remains incomplete. See
+The independent constructor recreates the entire stub. Its instructions are
+tracked separately from the primary LE object. See
 [DOS-stub source and dependency checks](DOS-STUB-SOURCE.md).
 
 The complete DGROUP restores 974 bytes through 169 typed fields. Strings,
@@ -703,9 +697,6 @@ operands. The logoff message address is a named release binding. All code is
 assembled and linked from symbolic instructions; the GNU path reads no game
 reference and performs no instruction-byte patches. See the
 [toolchain provenance](GNU-TOOLCHAIN.md) for pinned tools and source links.
-
-The assembly-first milestone remains incomplete, and production C conversion
-has not begun.
 
 [PCExhumed source](https://github.com/NBlood/NBlood/tree/497385d64b97f4fd13b6efb3929df0f2ab3adc87/source/exhumed/src)
 

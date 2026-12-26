@@ -1,78 +1,146 @@
 # Matching C restoration workflow
 
-Continue C restoration on `c-restoration` using 64-bit Python and pinned tools.
-Use windowless DOSBox, serialize compiler launches owned by this checkout, and
-confirm exit before another launch. Leave isolated builds for other repos alone.
-Skip gameplay smoke for the current restoration goal.
+Work on `main` with 64-bit Python 3.12. Preserve the complete assembly
+reconstruction on `assembly`. The workflow follows the batching and verification
+practices of [Fate-RE](https://github.com/fgsfds/Fate-RE),
+[Deer-RE](https://github.com/fgsfds/Deer-RE) and
+[Lot7P-RE](https://github.com/fgsfds/Lot7P-RE). Use PowerSlave's own commands,
+compiler profiles and release metadata.
 
-Work with the primary assistant only; do not spawn or resume subagents.
+## Plan a batch
 
-## Choosing a matching C implementation
+1. Check the active request, branch and local changes. Keep a paused goal
+   paused. For restoration, load the installed matching-decomp skills
+   `match-binary` and `verify-reconstruction` as needed. Use
+   [exact restoration](../.agents/skills/powerslave-exact-restoration/SKILL.md)
+   for the local acceptance contract.
+2. Compare [C registrations](../tools/inputs/c-units.json) with
+   [source spans](../tools/inputs/source-spans.json) and
+   [Watcom symbols](../tools/inputs/debug-metadata.json). Select related game,
+   engine or library functions with shared evidence. Check the
+   [sibling projects](../AGENTS.md#source-references) for transferable code.
+3. Prefer a complete source unit. For differing releases resolve the selected
+   entries and boundaries in each image. Reuse the measured flags for the
+   module. Work in ignored `work/` with distinct inputs, cache and outputs.
+   Keep the plugin and private references outside the production build.
 
-Use historical source (such as PCExhumed in `work/refs/NBlood/source/exhumed/src/`
-or `work/refs/PowerslaveGDX`) and the pinned binaries as complementary evidence;
-current assembly is not a required starting point. If source is missing or
-misleading, decompile the target routine directly from the binary and recover
-its boundaries, types, ABI, and control flow from callers and data uses.
-Ghidra drafts and behavioral matches are hypotheses; production needs exact
-instructions and LE relocation classes, sites, and targets across all three
-releases (`powerslave-us-retail`, `exhumed-eu-retail`,
-`powerslave-1996-09-24-modified`).
+For an LE summary or a source audit, resolve the installed plugin dynamically
+in PowerShell. Point `$image` at a hash-checked input or a verified build.
 
-At the first mismatch check load width/promotion, preceding live registers,
-branch destinations, and OMF symbol/addend. Distinguish allocation, scheduling,
-and encoding failures. Read [Watcom techniques](WATCOM-IDIOMS.md) and
-[unresolved attempts](C-RESTORATION-ATTEMPTS.md) before another probe. Never use
-undefined C, false clobbers, or arbitrary opcode patches to force a match.
+```powershell
+$plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
+$kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+$scripts = Join-Path $kit.FullName 'scripts'
+$image = 'out/source-only/powerslave-us-retail/PS.EXE'
+python -B "$scripts/rekit.py" le-summary $image
+$files = (Get-ChildItem src/c -File | Where-Object { $_.Extension -in '.c', '.h' }).FullName
+python -B "$scripts/audit_inline_assembly.py" $files
+```
 
-## Discover and probe
+## Compiler environment
 
-- Inspect target spans and relocations in `tools/inputs/source-spans.json` and
-  symbol addresses in `tools/inputs/debug-metadata.json`.
-- Keep C probes in ignored `work/` (e.g. `work/c-probe/`) and hash-verified
-  reference binaries separate from output.
-- Parse compiled `.obj` files with `tools/omf_sections.py` and `tools/omf_fixups.py`,
-  link against `tools/inputs/debug-metadata.json` for all three releases, and
-  compare every byte and relocation site/target against the pinned spans.
-- Update `docs/C-RESTORATION-PROGRESS.md` only when the C coverage snapshot or
-  compiler pin changes, and `docs/C-RESTORATION-ATTEMPTS.md` only for active
-  unresolved blockers.
+The [manifest](../tools/inputs/c-units.json) pins Watcom C/C++32 10.0 GA
+(`BINB/wcc386.exe`, `BIN/w32run.exe`) and records flags per unit. Supply the
+matching `H` headers. The optional 10.0a library in the
+[reference comparison](EXACT-BUILD.md#build-and-compare-the-full-executables)
+is a separate input.
 
-## Ghidra tools
+The current [C verifier](../tools/c_restoration.py) pins DOSBox 0.74-3.
+A DOSBox Staging executable fails that hash check. Before the first Staging
+compile, qualify a separate pinned runner profile with the same toolchain,
+headless settings, completion checks and exact results for all three releases.
+Preserve the existing provenance. Never bypass a hash check or silently launch
+the classic runner in a Staging-only session.
 
-Prefer the [ghidra-bundle](https://github.com/felipe-dos-santos81/ghidra-bundle)
-when available: it packages Ghidra 12.2 with `lx-loader`, GhidraDosToolbox,
-GhidraMCP, and ReVa. Load the hash-verified original LE executable (`PS.EXE` /
-`EXHUMED.EXE`) with `lx-loader`; verify segment bases, object permissions, and
-relocation sites/targets against `tools/inputs/source-spans.json` and
-`tools/inputs/debug-metadata.json`. Use DosToolbox for DOS stub/interrupt
-context. If the bundle is unavailable, use installed headless Ghidra; use
-BinaryLoader only for extracted raw spans, not the LE executable.
+Run one windowless compiler batch at a time per checkout. Mount only its
+scratch directory. Check logs, completion marker, fresh object output and
+process exit. On timeout terminate and reap only the owned process. Confirm
+it has exited before launching another. Leave other projects alone and skip
+gameplay smoke tests.
 
-Use GhidraMCP/ReVa for bounded function, caller, reference, and data queries.
-Keep their endpoints on localhost; script tools execute inside Ghidra. Export
-only needed pseudocode, callers, relevant data, and on-disk bytes to ignored
-`work/`. Ghidra output guides hypotheses; Watcom and relocation-aware checks
-(`tools/c_restoration.py`) decide acceptance. Optional LLM/cloud decompilers are
-not required.
+## Match and iterate
 
-REA is optional and does not load LE/LX. Use it only for extracted raw x86 spans
-or comparison inputs it supports; its decompilation and references are hints,
-not LE-aware results. Do not use it to establish relocation classes, function
-boundaries, or byte matches. For unsupported inputs, use Ghidra on the original
-LE file and the repository's relocation-aware metadata. Keep Ghidra drafts, REA
-output, and guessed types out of acceptance records until callers, bytes, and
-typed fixups agree.
+Use PCExhumed in `work/refs/NBlood/source/exhumed/src/` and
+`work/refs/PowerslaveGDX` when helpful. Preserve attribution and licenses.
+Recover missing types and control flow from callers, data uses and the target
+instructions. For difficult cases use an LE-aware Ghidra loader on a verified
+image, check bases and fixups, and query only relevant functions. Keep local
+analysis services on localhost. Use raw loaders only for extracted spans.
 
-## Integrate and accept
+Check [known attempts](C-RESTORATION-ATTEMPTS.md), [Watcom idioms](WATCOM-IDIOMS.md)
+and the [compiler buffer model](COMPILER-BUFFER-MODEL.md) when relevant.
+At the first meaningful mismatch inspect load width, promotions, live registers,
+branches and the OMF symbol and addend. Test a distinct prediction about the
+ABI, allocation, scheduling or encoding. Move on when the evidence stops
+changing. See [compiler research](../.agents/skills/powerslave-compiler-research/SKILL.md).
 
-1. Register verified C modules in `src/c/` and `tools/inputs/c-units.json`.
-2. Run `tools/c_restoration.py` to compile and verify all registered C units
-   against all three releases.
-3. Run `tools/verify_source.py`, `tools/build_source_only.py --out work/source-only-executables`,
-   and `python -m unittest discover -s tools/tests`.
-4. Commit unsigned (`git -c commit.gpgsign=false commit`) as
-   `fgsfds <4870330+fgsfds@users.noreply.github.com>`, push to `origin/c-restoration`,
-   and monitor all push-triggered CI workflows for the exact full SHA.
+For a focused check use the verifier's `link_code_section` with the affected
+OMF object, span and debug symbols for each release. Register accepted C in
+`src/c/` and the manifest. After runner qualification, set
+`$watcom` and `$dosbox` to the absolute Watcom root and runner paths in PowerShell.
 
-Follow the [documentation rules](../AGENTS.md#documentation-rules) when saving findings.
+```powershell
+python -B tools/c_restoration.py --build work/c-build --watcom $watcom --dosbox $dosbox
+```
+
+The verifier reuses cached objects keyed by source, project headers, unit
+settings, release define and compiler pins. It checks every registration.
+Start a new cache after changing external headers or tools. Use a new named
+directory directly under `work/` for acceptance. The `--clean` flag deletes
+the specified build directory.
+
+## Historical linking
+
+Keep the [source-only build](INDEPENDENT-BUILD.md) independent and exact.
+For WMAKE / WLINK trials build source objects in isolation and let the
+historical linker place them. Do not feed original bytes, expected addresses
+or placement inventories to the linker. Compare the resulting map, bytes,
+relocations and entry points afterward. Count each independently placed
+instruction once. The Python OMF checks and optional library comparison
+remain separate from this measurement.
+
+## Acceptance
+
+Freeze source, tools and manifests at the [checkpoint](../AGENTS.md).
+For a C batch run the verifier once from a fresh directory with the qualified
+runner. Inspect whole units, selected entries, aliases, shared tails and
+tables in all three releases. Verify full bytes and symbolic fixups including
+LE sites, classes, widths, targets and split records. Where the verifier checks
+only a site set, check the remaining descriptor fields against the source and
+LE catalogs separately. Reject fabricated clobbers, undefined C, patched
+instructions, unverified prefixes and behavior-only matches.
+
+```powershell
+$fresh = "work/accept-$([guid]::NewGuid().ToString('N'))"
+python -B tools/c_restoration.py --build $fresh --watcom $watcom --dosbox $dosbox
+python -B tools/verify_source.py
+python -B tools/build_source_only.py --out work/source-only-executables
+python -B -m unittest discover -s tools/tests
+python -B tools/restoration_coverage.py
+```
+
+Stop on any failed command. Require all three complete size, CRC32 and SHA-256
+pins. Reconcile the inline audit and [instruction counts](C-RESTORATION-PROGRESS.md#measured-coverage).
+Update the README's marked block only when the numbers change. Divide each
+measure by total instruction bytes. Round to three decimal places for the label
+and to the nearest eighth of a cell for each 24-cell bar. Report the combined
+remaining assembly including inline instructions.
+
+For documentation-only work check the affected claims, commands and links.
+Leave compilation and new restoration work paused.
+
+## Publishing and CI
+
+Stage only intended files. Check the staged diff and whitespace, exclude
+private inputs and build outputs, and [sign authorized commits](../AGENTS.md).
+Serialize signing and verify the signature. Push the verified commit to
+`origin/main` when authorized and confirm the remote tip.
+
+Follow [GitHub Actions](../.github/workflows/build.yml), check runs and
+statuses for the exact pushed SHA through completion, including pagination
+and attempts. Keep run IDs and results in scratch. Continue independent work
+while checks run if the task is active. Resolve failures before publishing
+again. Absent, inaccessible, skipped or pending required checks remain
+unverified. Ordinary pushes run `verify-source`. The private
+`verify-executables` job requires manual dispatch with `full_rebuild`.
+Do not post comments, retry or dispatch workflows without authorization.

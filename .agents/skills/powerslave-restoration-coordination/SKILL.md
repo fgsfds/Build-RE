@@ -1,21 +1,23 @@
 ---
 name: powerslave-restoration-coordination
-description: Coordinate PowerSlave C restoration with frozen evidence, serialized DOSBox compilation, checkpoints, and direct exact-SHA CI monitoring.
+description: Manage PowerSlave batches, serialized windowless compiler runs, signed checkpoints and exact-commit CI observation.
 ---
 
-Read `docs/RESTORATION-WORKFLOW.md` once. Work only as the primary assistant on
-`c-restoration`. The user removed custom subagents; do not spawn or resume them.
+# Restoration checkpoints
 
-- Keep research, probes, and logs under ignored `work/`. Own source
-  integration, manifest changes, provenance review, inventories, acceptance,
-  unsigned commits, and pushes directly.
-- Freeze production inputs during validation and serialize compiler/DOSBox work
-  owned by this checkout. Confirm process exit before starting another launch.
-- Preserve exact bytes, LE relocation classes/sites/targets, and the 100%
-  self-contained assembly baseline (`tools/build_source_only.py` and
-  `tools/verify_source.py`).
-- After each push, monitor all push-triggered workflows/checks for the exact
-  full SHA, across pagination and attempts. Record run IDs and terminal job
-  results. Pending, absent, skipped, or inaccessible checks are unverified.
-  Fix failures and monitor the correction SHA. Do not retry or dispatch
-  workflows or post comments without authorization.
+Follow [AGENTS.md](../../../AGENTS.md) on `main`. Work as the primary
+assistant without subagents. Preserve the assembly branch and respect
+explicit pauses, including during setup and documentation changes.
+
+- [Plan a batch](../../../docs/RESTORATION-WORKFLOW.md#plan-a-batch).
+  Group related matches, reuse valid checks and keep experiments in ignored
+  `work/`.
+- Follow the [runner requirements](../../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
+  Serialize this checkout's DOSBox Staging launches and verify termination.
+- Freeze inputs and run [acceptance](../../../docs/RESTORATION-WORKFLOW.md#acceptance)
+  once. Review the staged files, attribution and licenses. Keep private
+  inputs, tool outputs and logs out of the commit.
+- Sign authorized commits, verify the remote SHA after a push and follow
+  [all checks for that SHA](../../../docs/RESTORATION-WORKFLOW.md#publishing-and-ci).
+  Preserve live run handles across waits. Never dispatch or retry without
+  authorization.
