@@ -21795,7 +21795,7 @@ def remaining_data():
         yield name, address, payload, fixups
 
     # Watcom startup/exit records consist of two control bytes and a code pointer.
-    # The two priority-one emulator records now come from 386inite's XI and YI.
+    # 386inite supplies XI and YI priority one, stk386 supplies its own XI record.
     callbacks = (
         (0, 32, 0x52801),
         (0, 32, 0x52B7A),
@@ -21803,7 +21803,7 @@ def remaining_data():
         (0, 32, 0x659C3),
         None,
         (0, 2, 0x65C7D),
-        (0, 32, 0x635EA),
+        None,
         (0, 32, 0x76BB5),
         (1, 37, 0x52144),
         (0, 3, 0x7AF5F),

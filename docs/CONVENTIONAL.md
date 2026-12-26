@@ -51,6 +51,12 @@ the WLINK total. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b and Build uses 11.0. The complete checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
+The argument and environment setup members use `/ola`. The [stack
+checker](../src/runtime/stk386.asm) contributes a priority-32 initializer
+to XI and the selector and error message to `_DATA`. WLINK resolves the
+[dispatcher](../src/runtime/inirt386.asm) against the XI and YI boundaries
+for this link. Only the code ranges count toward the progress bars.
+
 The producer stages no `EMU387.LIB`. The response file disables implicit
 library searches and names `CLIB3R.LIB` and `MATH387R.LIB` explicitly.
 The [two emulator objects](../src/runtime/README.md#software-x87-emulator)

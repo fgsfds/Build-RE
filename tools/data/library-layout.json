@@ -1684,6 +1684,17 @@
             "section": 2,
             "offset": "0xd2a8",
             "size": 20
+          },
+          {
+            "section": 4,
+            "offset": "0x14e80",
+            "size": 6,
+            "bindings": {
+              "@segment:_TEXT": [
+                1,
+                "0x635ea"
+              ]
+            }
           }
         ]
       },

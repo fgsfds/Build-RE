@@ -396,6 +396,40 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(data[:24], struct.pack("<6I", 20, 1, 2, 2, 3, 2))
         self.assertEqual(data[24:], bytes(64))
 
+    def test_startup_command_line_environment_and_x87(self):
+        for name, expected in {
+                "initargv": (436, [(0, "__Init_Argv_")], [19, 53, 125]),
+                "setenvp": (212, [(0, "__setenvp_")], [77, 104, 190, 199]),
+                "chk8087": (138, [(9, "__init_8087_"), (58, "_fpreset_"), (68, "__chk8087_")], [51, 109]),
+        }.items():
+            code, fields, labels, _ = link_libraries.read_section(self.objects[name], 1)
+            self.assertEqual((len(code), labels, [at for at, rel, _, _ in fields if rel]), expected)
+        _, fields, _, _ = link_libraries.read_section(self.objects["initargv"], 1)
+        self.assertEqual([at for at, _, target, _ in fields if target == "_SplitParms_"], [19, 125])
+
+    def test_stack_selector_priority_and_segment_relocations(self):
+        blob = self.objects["stk386"]
+        row = next(r for r in self.rows if r["member"] == "stk386")
+        self.assertEqual(row["data"][1], {"section": 4, "offset": "0x14e80", "size": 6,
+                                          "bindings": {"@segment:_TEXT": [1, "0x635ea"]}})
+        data, fields, _, _ = link_libraries.read_section(blob, 4)
+        self.assertEqual((data, fields), (bytes((0, 32, 0, 0, 0, 0)), [(2, False, "@segment:_TEXT", 0)]))
+        # XI binds the selector saver, not the diagnostic string in _DATA.
+        wrong = change_record(blob, 0x9d, lambda d: d[:-1] + bytes([2]))
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            runtime.qualify("stk386", blob, wrong)
+        # Keep the order of fields within _TEXT even when XI moves as a whole.
+        swapped = change_record(blob, 0x9d, lambda d: d[5:10] + d[:5] + d[10:], occurrence=2)
+        with self.assertRaisesRegex(ValueError, "fixups"):
+            runtime.qualify("stk386", blob, swapped)
+        _, fields, labels, _ = link_libraries.read_section(self.objects["inirt386"], 1)
+        self.assertEqual(labels, [(0, "__InitRtns"), (75, "__FiniRtns")])
+        self.assertEqual([(at, name) for at, _, name, _ in fields],
+                         [(9, "@segment:XIB"), (15, "@segment:XIE"),
+                          (85, "@segment:YIB"), (91, "@segment:YIE")])
+        code, fields, labels, _ = link_libraries.read_section(self.objects["memalloc"], 1)
+        self.assertEqual((len(code), fields, labels), (435, [], [(0, "__MemAllocator"), (168, "__MemFree")]))
+
     def test_runtime_character_table_and_data_sections(self):
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         rows = runtime.data_placements(layout["watcom"]["data"])
@@ -494,7 +528,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 411)
+        self.assertEqual(sum(counts.values()), 429)
+        self.assertEqual(counts["chk8087"], 18)
         self.assertEqual(counts["hook387"], 60)
         self.assertEqual(counts["gtctm"], 44)
         self.assertEqual((counts["itoa"], counts["ltoa"]), (0, 0))

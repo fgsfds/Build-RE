@@ -167,6 +167,34 @@ The comparison with [Fate's runtime](https://github.com/fgsfds/Fate-RE/tree/7ed1
 covered `atoi.c`, `digit_tables.c`, `format_radix.c` and `strstr.c`.
 Deer's loops and bindings were matched against its own CLIB3R members.
 
+## DOS startup and shutdown
+
+[Argument setup](initargv.c) calls the same private splitter twice. The first
+pass counts tokens and measures the original command line. The second writes
+the strings and token pointers into a single allocation. The program name
+comes from the loader. [Environment setup](setenvp.c) walks a far pointer
+and builds a near copy with a per-entry ownership mask. Both members need
+`/ola` for the loop and alias optimizations in Watcom 10.5.
+
+[The callback dispatcher](inirt386.asm) runs the XI entries in ascending
+priority and the YI entries in descending priority. Each six-byte slot
+holds a state byte, priority and callback pointer. [The stack checker](stk386.asm)
+publishes its own priority-32 selector initializer at XI offset 36. Its
+original diagnostic, code and XI record are separate OMF contributions.
+NASM writes the code fixups before those for XI. The verifier checks
+the order within each segment.
+
+The stack checker and [heap primitives](memalloc.asm) adapt
+[Fate's runtime at 013e1470](https://github.com/fgsfds/Fate-RE/tree/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime).
+The Deer allocator reads the allocated block count at region offset 24
+when choosing between the free list and a forward scan. That load belongs
+to the same assembly member in Deer.
+
+[Hardware detection](chk8087.c) probes the default control word, delegates
+the model test to [ini87386](ini87386.asm) and installs save and restore
+callbacks on hardware. Its three hardware helpers account for 18 inline
+bytes. The two callback returns are compiler output.
+
 ## Runtime callbacks and diagnostics
 
 [Exit](exit.c) adapts `dos_exit.c` from [Fate-RE](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime).

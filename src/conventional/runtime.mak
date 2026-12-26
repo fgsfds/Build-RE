@@ -3,6 +3,7 @@ CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
 all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
+      chk8087.obj initargv.obj setenvp.obj &
       asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
       8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
@@ -20,6 +21,12 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
+
+initargv.obj : initargv.c
+    wcc386 initargv.c $(CFLAGS) /ola /fo=$@
+
+setenvp.obj : setenvp.c
+    wcc386 setenvp.c $(CFLAGS) /ola /fo=$@
 
 atexit.obj : atexit.c rtexit.h
     wcc386 atexit.c $(CFLAGS) /ol /fo=$@

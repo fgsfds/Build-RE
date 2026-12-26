@@ -239,7 +239,8 @@ the repository.
 
 All exact builds use the [recovered runtime](../src/runtime/README.md).
 The bundled compiler builds the C members. NASM assembles the DOS
-services, string comparison, memory fills and x87 initializer.
+services, string comparison, heap primitives, memory fills, stack checks,
+startup and exit dispatchers and the x87 initializer.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison

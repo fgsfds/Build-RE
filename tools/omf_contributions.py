@@ -42,9 +42,15 @@ def contributions(name, blob, *, data_section=None, aliases=()):
             publics, Counter(externals), symbolic(fields, externals))
 
 
-def qualify(name, original, candidate, *, data_section=None, aliases=(), near_calls=()):
+def qualify(name, original, candidate, *, data_section=None, aliases=(), near_calls=(),
+            group_by_segment=False):
     before = contributions(name, original)
     after = contributions(name, candidate, data_section=data_section, aliases=aliases)
+    if group_by_segment:
+        # LEDATA blocks in separate segments may be emitted in either order.
+        # Preserve the entire sequence of symbolic fields within each segment.
+        for fields in (before[-1], after[-1]):
+            fields.sort(key=lambda f: f.segment)
     # For the listed near calls, Watcom uses the target frame and NASM
     # uses the caller's _TEXT. Both links verify the same relative operand
     # with no loader relocation. Keep every other fixup field exact.

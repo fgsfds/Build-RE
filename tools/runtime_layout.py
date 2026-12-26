@@ -13,16 +13,16 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 C_MEMBERS = tuple("""
-_clse accss allocfp asctime atexit atoi atol bits chdir chktty clock cmain386 d_getvec d_setvec div dosret
+_clse accss allocfp asctime atexit atoi atol bits chdir chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
 exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
-fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initfile inp inpw int386 intd386
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
 nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
-setefg seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
+setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
 CLIB_ASSEMBLY = ("__stos", "chint386", "cmp386", "drive386", "error386", "file386",
-                 "ini87386", "intxa386", "io386", "set386")
+                 "ini87386", "inirt386", "intxa386", "io386", "memalloc", "set386", "stk386")
 CLIB_MEMBERS = C_MEMBERS + CLIB_ASSEMBLY
 ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + emu387.MEMBERS
 MEMBERS = CLIB_MEMBERS + emu387.MEMBERS
@@ -82,6 +82,8 @@ def compile_sources(compiler, runner, dosbox, nasm):
     flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
     for name in ("atexit", "atoi", "atol", "strtol"):
         flags[name] += ("/ol",)
+    for name in ("initargv", "setenvp"):
+        flags[name] += ("/ola",)
     includes = {}
     for path in sources:
         names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
@@ -103,8 +105,11 @@ def qualify(name, original, candidate):
         return emu387.qualify(name, original, candidate)
     # memset_ and the STOS entries share the same code object in both links.
     near = ((17, "__STOSB"),) if name == "set386" else ()
+    # The stack checker emits its XI initializer before _TEXT in the
+    # archive. NASM writes _TEXT first and keeps the order within each.
     return omf_contributions.qualify(name, original, candidate,
-                                     aliases=ALIASES.get(name, ()), near_calls=near)
+                                     aliases=ALIASES.get(name, ()), near_calls=near,
+                                     group_by_segment=name == "stk386")
 
 
 # Explicit instruction text, offset in the complete _TEXT and the bytes there.
@@ -120,6 +125,12 @@ INLINE = {
     "gtctm": (('"mov ah,2ah" "int 21h" "sub cx,1900" "mov ch,al" "shl ecx,16" "mov cx,dx"',
                (9, 0x6d), "b42acd216681e96c0788c5c1e1106689d1"),
               ('"mov ah,2ch" "int 21h" "shl ecx,16" "mov cx,dx"', 0x3a, "b42ccd21c1e1106689d1")),
+    "chk8087": (
+        ('"fsave [eax]" "fwait"', 0, "9bdd309b"),
+        ('"frstor [eax]" "fwait"', 5, "dd209b"),
+        ('0x2b 0xc0 "push eax" "fninit" "fnstcw word ptr [esp]" "pop eax" 0x8a 0xc4',
+         0x55, "2bc050dbe3d93c24588ac4"),
+    ),
     "hook387": (
         ('"mov ax,1600h" "int 2fh"', 9, "66b80016cd2f"),
         ('"mov ah,0fah" "int 2fh"', (0x27, 0x3b, 0x54, 0x68, 0xed, 0xf9), "b4facd2f"),
