@@ -92,14 +92,21 @@ percentages.
 
 ## Hunting state
 
-Both profiles compile [hunt_state.c](../src/hunt_state.c) with Watcom
-10.5. The conventional build reuses its verified WMAKE object. The
-bundled build compiles it alongside the other C units. The verifier
-requires 34 distinct public globals in one fully initialized `_DATA`
-segment at `0xaaab0..0xaabb3`. It checks each name and offset against the
-consuming code and compares all 260 bytes with the original. These
-include the track limits, wind angle, timers, status flags, bait motion
-table and decoy count. No code, fixups or holes are allowed in this object.
+Both profiles compile the following initialized globals with Watcom 10.5.
+The full build reuses the verified WMAKE objects. The bundled build
+compiles them alongside the other C units.
+
+| Source | Original address | Bytes | Public globals |
+| --- | --- | ---: | ---: |
+| [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
+| [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
+| [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
+
+Each object must supply exactly one fully initialized `_DATA` block.
+Check every name and offset against its consumers, then compare all 444
+bytes, including the alignment after the packed score table and the water
+waveform. Reject code, fixups and holes. The four bytes at `0xaa390`
+remain a separate relocated pointer to the score text buffer.
 
 ## Assembly attribution
 

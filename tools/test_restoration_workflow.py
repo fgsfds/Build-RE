@@ -244,7 +244,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (225925, 129, 232920, 130, 11219, 24136))
+        self.assertEqual(coverage.conventional_counts(), (226010, 131, 233005, 132, 11227, 24136))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

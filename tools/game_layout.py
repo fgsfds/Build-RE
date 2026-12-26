@@ -67,11 +67,13 @@ UNITS = {
     "CEILSPAC": "ceiling_space",
     "FLORSPAC": "floor_space",
     "GETTIME": "get_time",
+    "SCORE": "set_hunt_score",
+    "SCOPE": "initialize_hunt_scope",
 }
 
-# This object supplies initialized data only. Exclude it from code coverage.
-STATE = "HUNTDATA"
-SOURCES = {**UNITS, STATE: "hunt_state"}
+# Initialized globals are required at link time and excluded from code coverage.
+STATE_UNITS = {"HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state"}
+SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
     "_map_sectors": "_show2dsector",
@@ -90,6 +92,9 @@ ALIASES = {
     "upper_character_": "toupper_",
     "to_upper_": "toupper_",
     "_tile_width": "_tilesizx",
+    "_tile_height": "_tilesizy",
+    "_tile_data": "_waloff",
+    "allocate_tile_": "allocatepermanenttile_",
     "_view_x1": "_windowx1",
     "_view_y1": "_windowy1",
     "_view_x2": "_windowx2",
@@ -104,9 +109,10 @@ LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
 PROVIDERS = {
     "engine.obj": (
         "_gotpic", "_headspritestat", "_nextspritestat", "_numsectors", "_sector",
-        "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_totalclock", "_wall", "_windowx1",
+        "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
+        "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "getzsofslope_",
-        "hitscan_", "inside_", "krand_", "rotatesprite_",
+        "allocatepermanenttile_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
@@ -119,6 +125,8 @@ PROVIDERS = {
         "_range_score", "_range_seconds", "_range_state", "_range_tick_clock", "_status_flags",
         "_timer0", "_timer1", "_timer2", "_timer3", "_wind_angle",
     ),
+    r"game\scordata.obj": ("_current_score",),
+    r"game\scopdata.obj": ("_scope_width", "_scope_height"),
     CONTROL: ("CONTROL_DefineFlag_",),
     LTOA: ("ltoa_",),
 }

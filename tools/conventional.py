@@ -41,7 +41,7 @@ BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 BASE_MODULES = BUILD + AUDIO + RUNTIME
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
-TRIAL_INPUTS = TRIAL_MODULES + (game_layout.STATE,)
+TRIAL_INPUTS = TRIAL_MODULES + tuple(game_layout.STATE_UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -461,16 +461,15 @@ def verify(work, original, objects, rekit=None):
     report = scope(original.fixups, mact=mact)
     native = []
     if mact:
-        # Validate the provider at both layouts without adding data to the bars.
-        tag = game_layout.STATE
-        blob = objects[tag]
-        unit = game_layout.SOURCES[tag]
-        state = verify_control.hunt_state_span(verify_control.parse_c_object(unit, blob))
-        link.verify_span(original, *state)
-        start, size, count = native_module(image, tag, blob, tables, section="_DATA")
-        if size != len(state[2]) or count:
-            raise ValueError("Unexpected WLINK hunting state extent")
-        native.append((start, size))
+        # Check every initialized block in both layouts without counting it as code.
+        for tag, unit in game_layout.STATE_UNITS.items():
+            blob = objects[tag]
+            state = verify_control.game_state_span(unit, verify_control.parse_c_object(unit, blob))
+            link.verify_span(original, *state)
+            start, size, count = native_module(image, tag, blob, tables, section="_DATA")
+            if size != len(state[2]) or count:
+                raise ValueError(f"Unexpected WLINK data extent for {unit}")
+            native.append((start, size))
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         start, size, count = native_module(image, name, blob, tables)

@@ -37,11 +37,13 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects={})
 
-    def test_hunting_state_is_required_but_receives_no_code_credit(self):
-        self.assertIn(game.STATE, conventional.TRIAL_INPUTS)
-        self.assertNotIn(game.STATE, conventional.TRIAL_MODULES)
-        self.assertNotIn(game.STATE, conventional.expected_scope()["modules"])
-        self.assertEqual(game.SOURCES[game.STATE], "hunt_state")
+    def test_game_state_is_required_but_receives_no_code_credit(self):
+        self.assertCountEqual(game.STATE_UNITS.values(), control.C_DATA_UNITS)
+        counted = conventional.expected_scope()["modules"]
+        for tag in game.STATE_UNITS:
+            self.assertIn(tag, conventional.TRIAL_INPUTS)
+            self.assertNotIn(tag, conventional.TRIAL_MODULES)
+            self.assertNotIn(tag, counted)
         code_only = {name: b"" for name in game.UNITS.values()}
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
@@ -60,7 +62,7 @@ class GameLinkTests(TestCase):
 
         def read(table, storage=part, code=b"", fixups=()):
             sections = [None] * 4 + [storage]
-            return control.hunt_state_span((code, fixups, (), sections, table))
+            return control.game_state_span("hunt_state", (code, fixups, (), sections, table))
 
         self.assertEqual(read(labels), ("hunt_state", 0xAAAB0, bytes(260), {}))
         for bad in (labels[:-1], labels + labels[:1], [(4, 2, "_deer_track_count")] + labels[1:],
@@ -74,6 +76,29 @@ class GameLinkTests(TestCase):
         for change in (dict(code=b"X"), dict(fixups=[0])):
             with self.assertRaisesRegex(ValueError, "extent"):
                 read(labels, **change)
+
+    def test_scores_and_scope_keep_their_original_layout(self):
+        scores = ("hit_count summary_tile count_5635 count_4945 high_scores current_5635 "
+                  "current_4945 current_6658 current_4260 current_score new_rank rank_cursor "
+                  "initials rank_clock").split()
+        scope = ("water_wave water_phase water_count scope_prepared scope_width scope_height "
+                 "scope_offset view_width view_height").split()
+        for unit, address, size, names, offsets in (
+                ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
+                ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):
+            with self.subTest(unit=unit):
+                symbols = [(1, offset, "_" + name) for name, offset in zip(names, offsets)]
+                part = dict(name="_DATA", cls="DATA", data=bytes(size), initialized=b"\1" * size)
+                compiled = (b"", (), (), [None, part], symbols)
+                self.assertEqual(control.game_state_span(unit, compiled),
+                                 (unit, address, bytes(size), {}))
+                symbols[0] = (1, 1, "_" + names[0])
+                with self.assertRaisesRegex(ValueError, "symbols"):
+                    control.game_state_span(unit, compiled)
+                symbols[0] = (1, 0, "_" + names[0])
+                for change in (dict(data=bytes(size - 1)), dict(initialized=b"\1" * (size - 1) + b"\0")):
+                    with patch.dict(part, change), self.assertRaisesRegex(ValueError, "storage"):
+                        control.game_state_span(unit, compiled)
 
     def test_game_imports_require_the_expected_provider_and_address(self):
         symbols, exported = {}, {}
@@ -123,6 +148,7 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
 
     def test_changed_game_source_invalidates_the_trial(self):
         src = conventional.sources()
-        for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/HUNT.H", "GAME/WEAPONS.H"):
+        for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/SCORDATA.C", "GAME/SCOPDATA.C",
+                     "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Stale WLINK"):
                 conventional.read_trial(src={**src, path: src[path] + "\n"})

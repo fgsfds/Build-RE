@@ -13,7 +13,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       timer1.obj timer2.obj timer3.obj togmap.obj resetmap.obj rantime.obj &
       ranclock.obj addscore.obj resetsta.obj flagstat.obj redraw.obj &
       getdecoy.obj clrdecoy.obj decoys.obj ceilspac.obj florspac.obj &
-      gettime.obj huntdata.obj .SYMBOLIC
+      gettime.obj score.obj scope.obj &
+      huntdata.obj scordata.obj scopdata.obj .SYMBOLIC
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

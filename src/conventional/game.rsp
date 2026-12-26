@@ -14,6 +14,9 @@ alias rotate_sprite_=rotatesprite_
 alias upper_character_=toupper_
 alias to_upper_=toupper_
 alias _tile_width=_tilesizx
+alias _tile_height=_tilesizy
+alias _tile_data=_waloff
+alias allocate_tile_=allocatepermanenttile_
 alias _view_x1=_windowx1
 alias _view_y1=_windowy1
 alias _view_x2=_windowx2
@@ -81,4 +84,8 @@ file game\decoys.obj
 file game\ceilspac.obj
 file game\florspac.obj
 file game\gettime.obj
+file game\score.obj
+file game\scope.obj
 file game\huntdata.obj
+file game\scordata.obj
+file game\scopdata.obj

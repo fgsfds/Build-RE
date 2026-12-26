@@ -259,7 +259,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Multiply the two repeat fields before dispatch and divide by 40 only
   for tiles 5635 and 4260. The sprite index is a short. Recording a hit
   and computing a random fraction both clobber EDX. See `src/trophy.h`.
-- **Weapons/tracks**: reload writes frame.next (+16), not duration. Keep
+- **Scope and arrows**. Update the shared dimensions and offset directly.
+  Check the mask and framebuffer before caching their pointers. Add the row
+  pitch before the inner index when sampling the framebuffer. For arrow
+  velocity store the horizon difference in a short before adding one and
+  shifting by nine. The sprite insertion call at `0x40d50` preserves EBX.
+- **Weapons/tracks**. Reload writes frame.next (+16), not duration. Keep
   unsigned rifle vs signed shotgun sector backups, all nine pellet cases,
   pistol RNG mask 0x2000 and bow equal-state return. Pistol, bow and
   shotgun drawing match with frame coordinates loaded before adding
@@ -303,7 +308,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   inside the positive-count path.
 - **Feedback/bait/mirrors**. Feedback uses seven distinct aliases for nine
   source calls to retain seven emitted calls. One or nine aliases merge or
-  add calls. In bait selection, keep the scent and fallback distances
+  add calls. Test the high bits directly on the flags word. Compile the
+  update and flag entries together at offsets 0 and 548 to preserve the
+  internal alignment. In bait selection, keep the scent and fallback distances
   local to their own branches. Compute the selected angle as a short.
   All six Build klabs expansions are measured separately from compiled C.
   Deer mirrors floor tile 7059.

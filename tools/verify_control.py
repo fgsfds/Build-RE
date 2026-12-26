@@ -12743,9 +12743,9 @@ C_SYMBOL_BINDINGS = {
     },
     'initialize_scope_sprites': {
         '_numsectors': (3, 2195406),
-        '_scope_count': (3, 41888),
-        '_scope_cursor': (3, 41884),
-        '_scope_sprites': (3, 2196096),
+        '_water_count': (3, 41888),
+        '_water_phase': (3, 41884),
+        '_water_sprites': (3, 2196096),
         '_sectors': (3, 2138216),
         '_sprites': (3, 1643368),
     },
@@ -17596,6 +17596,8 @@ C_COMPILE_OPTIONS = {
     'register_kill_info': ("/of+", "/5r", "/otexan", "/zp1"),
     'draw_kill_info': ("/of+", "/5r", "/otexan", "/zp1"),
     'hunt_state': ("/of+", "/5r", "/otexan", "/zp1"),
+    'score_state': ("/of+", "/5r", "/otexan", "/zp1"),
+    'scope_state': ("/of+", "/5r", "/otexan", "/zp1"),
     'draw_decoy_count': ("/of+", "/5r", "/otexan", "/zp1"),
     'redraw_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
     'flag_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18244,16 +18246,25 @@ TROPHY_UNITS = (
     "check_high_score", "copy_score_record", "edit_score_initials", "has_trophy_hit",
     "insert_high_score", "is_trophy_eligible", "load_best_scores", "random_score_fraction",
     "record_trophy_hit", "reset_trophy_scores", "save_best_scores", "set_hunt_score",
-    "show_hunt_summary",
+    "show_hunt_summary", "score_state",
 )
 
 
+SCOPE_UNITS = ("initialize_hunt_scope", "prepare_hunt_scope", "draw_hunt_scope", "scope_state")
+FEEDBACK_HEADERS = (("feedback.h", "FEEDBACK.H"), ("weapons.h", "WEAPONS.H"))
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: HUNT_HEADERS + (("scope.h", "SCOPE.H"),) for name in SCOPE_UNITS},
+    **{name: FEEDBACK_HEADERS
+       for name in ("phrase_hunt_feedback", "initialize_hunt_feedback", "update_hunt_feedback")},
+    "flag_hunt_feedback": (("update_hunt_feedback.c", "HFEED.C"),) + FEEDBACK_HEADERS,
     **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
     **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
     **{name: (("weapons.h", "WEAPONS.H"),)
-       for name in (*WEAPON_UNITS, "ceiling_space", "floor_space")},
+       for name in (*WEAPON_UNITS, "ceiling_space", "floor_space", "spawn_hunt_arrow",
+                    "initialize_scope_sprites", "draw_scope_reticle")},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
     "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
@@ -20544,30 +20555,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("88630db89400000066c7430ea11be8000000008b97f6020000"), {1: 15, 7: 21}, {}, {}),
     ),
 
-    # update_hunt_feedback: complete-instruction allocation, scheduling and stack layout.
-    'update_hunt_feedback': (
-        (bytes.fromhex("e9cc0100008b1500000000"),
-         bytes.fromhex("e9d30100008b1500000000"), {7: 7}, {}, {}),
-        (bytes.fromhex("0f8e7f010000e800000000"),
-         bytes.fromhex("0f8e86010000e800000000"), {7: 7}, {}, {}),
-        (bytes.fromhex("e948010000a000000000a808741e"),
-         bytes.fromhex("e94f0100008a2500000000f6c408741e"), {6: 7}, {}, {}),
-        (bytes.fromhex("e926010000a804742ba8200f841f010000e800000000"),
-         bytes.fromhex("e92b010000f6c404742cf6c4200f8422010000e800000000"), {18: 20}, {}, {}),
-        (bytes.fromhex("e9fc000000a810741ca8200f84f0000000bad8000000"),
-         bytes.fromhex("e9ff000000f6c410741df6c4200f84f1000000bad8000000"), {}, {}, {}),
-        (bytes.fromhex("e9dc0000008a1501000000f6c208"),
-         bytes.fromhex("e9dd0000008a1d01000000f6c308"), {7: 7}, {}, {}),
-        (bytes.fromhex("e9c7000000f6c2107429ba50000000"),
-         bytes.fromhex("e9c8000000f6c3107429ba50000000"), {}, {}, {}),
-        (bytes.fromhex("f6c2407429baff000000"),
-         bytes.fromhex("f6c3407429baff000000"), {}, {}, {}),
-        (bytes.fromhex("f6c2017466a84075628b1500000000"),
-         bytes.fromhex("f6c3017467f6c44075628b1500000000"), {11: 12}, {}, {}),
-        (bytes.fromhex("a300000000a100000000a30000000031d28915000000008d65f45e5a5b5dc3"),
-         bytes.fromhex("a300000000a100000000a30000000031d28915000000008d65f45e5a5b5dc38d4000"), {1: 1, 6: 6, 11: 11, 19: 19}, {}, {}),
-    ),
-
     # draw_hunt_map: complete-instruction allocation, scheduling and stack layout.
     'draw_hunt_map': (
         (bytes.fromhex("83ec7489458c895590833d00000000000f84460400000fbfc1"),
@@ -20676,21 +20663,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0fbfdb89c289d8e80000000089d8e800000000eb26"), {8: 8, 15: 15}, {}, {}),
         (bytes.fromhex("8b75e085f60f8de7feffff"),
          bytes.fromhex("8b75d485f60f8de7feffff"), {}, {}, {}),
-    ),
-    # spawn_hunt_arrow: complete-instruction allocation, scheduling and stack layout.
-    'spawn_hunt_arrow': (
-        (bytes.fromhex("0fbfc889c869c923060000"),
-         bytes.fromhex("560fbfd889d869db23060000"), {}, {}, {}),
-        (bytes.fromhex("81c100000000ba0000000089c8e8000000008b8198020000ba29030000"),
-         bytes.fromhex("81c300000000ba0000000089d8e8000000008b8398020000ba29030000"), {2: 2, 7: 7, 14: 14}, {}, {}),
-        (bytes.fromhex("7512b800000000e8000000008d65f45a595b5dc38b911402000089108b91180200008950048b911c020000895008668b919402000083c203"),
-         bytes.fromhex("7513b800000000e8000000008d65f05e5a595b5dc38b931402000089108b93180200008950048b931c020000895008668b939402000083c203"), {3: 3, 8: 8}, {}, {}),
-        (bytes.fromhex("668b912002000066c7400e7a0d"),
-         bytes.fromhex("668b8b2002000066c7400e7a0d"), {}, {}, {}),
-        (bytes.fromhex("b96500000066c74026000029d166c74028000089ca66c7402a0000c1e20966895024668b500c"),
-         bytes.fromhex("66c74026000066c740280000ba6400000066c7402a000029ca"), {}, {}, {}),
-        (bytes.fromhex("81ca018000006689500c8d65f45a595b5dc3"),
-         bytes.fromhex("42668b700cc1e20981ce01800000668950246689700c8d65f05e5a595b5dc3"), {}, {}, {}),
     ),
 
     # leave_boar_droppings: complete-instruction allocation, scheduling and stack layout.
@@ -20863,45 +20835,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b899802000089f0c1f910e80000000031d231db31c0eb1383c3288b880000000083c00442898bdcffffff"), {6: 12, 23: 29, 33: 39}, {}, {}),
         (bytes.fromhex("39cb72e066837de000"),
          bytes.fromhex("39ca72e066837de000"), {}, {}, {}),
-    ),
-
-    # prepare_hunt_scope: complete-instruction allocation, scheduling and stack layout.
-    'prepare_hunt_scope': (
-        (bytes.fromhex("8b0d000000008b3d00000000"),
-         bytes.fromhex("8b35000000008b3d00000000"), {2: 2, 8: 8}, {}, {}),
-        (bytes.fromhex("0f841f010000a100000000"),
-         bytes.fromhex("0f8436010000a100000000"), {7: 7}, {}, {}),
-        (bytes.fromhex("8b1d00000000a30000000039df0f8ded00000039c10f8de50000008b350000000029de85f6"),
-         bytes.fromhex("a300000000a10000000039f80f8e05010000a10000000039f00f8ef80000008b1d000000002b1d0000000085db"), {2: 6, 7: 1, 29: 33}, {}, {19: 7, 39: 2}),
-        (bytes.fromhex("89f289f0c1fa1f2bc2"),
-         bytes.fromhex("89da89d8c1fa1f2bc2"), {}, {}, {}),
-        (bytes.fromhex("8b0d000000008b15000000000fafd189c689d0c1fa1f"),
-         bytes.fromhex("8b35000000008b15000000000fafd689c389d0c1fa1f"), {2: 2, 8: 8}, {}, {}),
-        (bytes.fromhex("a30000000089c7a100000000d1f829c7a1000000008b1500000000"),
-         bytes.fromhex("a300000000a1000000008b3d00000000d1f829c789f8893d0000000029d8a300000000a1000000008b1500000000"), {1: 1, 8: 6, 17: 36, 23: 42}, {}, {12: 1, 24: 1, 31: 1}),
-        (bytes.fromhex("29f7688a1b000089fb893d0000000029c331d2a100000000891d00000000"),
-         bytes.fromhex("8b1d00000000688a1b000029c331d2a100000000891d00000000"), {11: 2, 20: 16, 26: 22}, {}, {}),
-        (bytes.fromhex("8b0d0000000085c0"),
-         bytes.fromhex("8b350000000085c0"), {2: 2}, {}, {}),
-        (bytes.fromhex("31f685ff7e1931d285c97e0e8038007503"),
-         bytes.fromhex("31db85ff7e1931d285f67e0e8038007503"), {}, {}, {}),
-        (bytes.fromhex("39ca7cf24639fe7ce7c7050000000001000000"),
-         bytes.fromhex("39f27cf24339fb7ce7c7050000000001000000"), {11: 11}, {}, {}),
-        (bytes.fromhex("890d000000008d65ec"),
-         bytes.fromhex("8935000000008d65ec"), {2: 2}, {}, {}),
-    ),
-    # draw_hunt_scope: complete-instruction allocation, scheduling and stack layout.
-    'draw_hunt_scope': (
-        (bytes.fromhex("83ec088945ec8955e8833d0000000000"),
-         bytes.fromhex("83ec0c8945e48955e8833d0000000000"), {11: 11}, {}, {}),
-        (bytes.fromhex("8b15286e000085d20f840e0100008b1d0000000085db0f84000100008b3d0000000089de31c985ff7e3d8b3d00000000"),
-         bytes.fromhex("8b1d286e000085db0f84140100008b0d0000000085c90f84060100008b3d00000000894dec89da31f685ff7e408b3d00000000"), {2: 2, 16: 16, 30: 30, 44: 47}, {}, {}),
-        (bytes.fromhex("7e27803aff74168b1d000000000fafd9031d0000000001c38a1c1e"),
-         bytes.fromhex("7e2a803aff74198b1d000000000fafde8b4dec030d0000000001cb8a1c03"), {9: 9, 18: 21}, {}, {}),
-        (bytes.fromhex("7cd9a1000000004139c17cc38b1500000000"),
-         bytes.fromhex("7cd6a1000000004639c67cc08b1500000000"), {3: 3, 14: 14}, {}, {}),
-        (bytes.fromhex("8b75ec6a00c1e610"),
-         bytes.fromhex("8b75e46a00c1e610"), {}, {}, {}),
     ),
 
 
@@ -22918,36 +22851,41 @@ def code_alignment():
 
 
 # Data-only C sources are compiled in the same batch without owning CODE spans.
-C_DATA_UNITS = ("hunt_state",)
-HUNT_STATE_ADDRESS = 0xAAAB0
-HUNT_STATE_SIZE = 260
+# Unit -> original address, size and number of independently bound data symbols.
+GAME_STATE_LAYOUTS = {
+    "score_state": (0xAA300, 144, 14),
+    "scope_state": (0xAA394, 40, 9),
+    "hunt_state": (0xAAAB0, 260, 34),
+}
+C_DATA_UNITS = tuple(GAME_STATE_LAYOUTS)
 
 
-def hunt_state_span(compiled):
+def game_state_span(unit, compiled):
     """Require one fully initialized block and every consumer's original offset."""
+    address, size, count = GAME_STATE_LAYOUTS[unit]
     code, fixups, _, sections, publics = compiled
     loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
     if code or fixups or len(loaded) != 1:
-        raise ValueError("Unexpected code, relocation or extent in hunting state")
+        raise ValueError(f"Unexpected code, relocation or extent in {unit}")
     number, part = loaded[0]
     if (part["name"] != "_DATA" or part["cls"] != "DATA"
-            or len(part["data"]) != HUNT_STATE_SIZE
-            or len(part["initialized"]) != HUNT_STATE_SIZE or not all(part["initialized"])):
-        raise ValueError("Unexpected hunting state storage")
-    start = HUNT_STATE_ADDRESS - OBJECTS[2].base
+            or len(part["data"]) != size
+            or len(part["initialized"]) != size or not all(part["initialized"])):
+        raise ValueError(f"Unexpected {unit} storage")
+    start = address - OBJECTS[2].base
     expected = {(number, off - start, label)
                 for imports in C_SYMBOL_BINDINGS.values()
                 for label, (obj, off) in imports.items()
-                if obj == 3 and start <= off < start + HUNT_STATE_SIZE}
-    if (len(publics) != 34 or len({off for _, off, _ in publics}) != 34
-            or len({sym for _, _, sym in publics}) != 34 or set(publics) != expected):
-        raise ValueError("Hunting state symbols or references disagree")
-    return "hunt_state", HUNT_STATE_ADDRESS, bytes(part["data"]), {}
+                if obj == 3 and start <= off < start + size}
+    if (len(publics) != count or len({off for _, off, _ in publics}) != count
+            or len({sym for _, _, sym in publics}) != count or set(publics) != expected):
+        raise ValueError(f"{unit} symbols or references disagree")
+    return unit, address, bytes(part["data"]), {}
 
 
 def game_object_defaults():
     start = 0xAA255
-    payload = bytearray(HUNT_STATE_ADDRESS - start)
+    payload = bytearray(GAME_STATE_LAYOUTS["score_state"][0] - start)
     tile_groups = (
         (9, 10, 11, 12, 25, 0x23, 0x24, 0x25, 0x29, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x50, 0x51, 0x52),
         (13, 14, 15, 16, 25, 26, 27, 28, 0x20, 0x21, 0x22, 0x28, 0x2b, 0x41, 0x42, 0x43, 0x44, 0x45),
@@ -22957,12 +22895,11 @@ def game_object_defaults():
     struct.pack_into("<i", payload, 0xAA264 - start, -1)
     tiles = [tile for group in tile_groups for tile in group]
     struct.pack_into(f"<{len(tiles)}H", payload, 0xAA268 - start, *tiles)
-    struct.pack_into("<H", payload, 0xAA304 - start, 0x6C3)
-    for address in (*range(0xAA324, 0xAA361, 15), 0xAA388):
-        payload[address - start:address - start + 3] = b"AAA"
-    struct.pack_into("<I", payload, 0xAA390 - start, 0x435C)
-    payload[0xAA395 - start:0xAA39A - start] = bytes((1, 2, 3, 2, 1))
+    yield "hunt_tile_groups", start, payload, {}
+    yield "score_text_pointer", 0xAA390, struct.pack("<I", 0x435C), {0xAA390: (7, 0, 3, 0x435C)}
 
+    start = 0xAA3BC
+    payload = bytearray(GAME_STATE_LAYOUTS["hunt_state"][0] - start)
     records = (
         (0xAA3D0, (
             (1, 0xb2c, 0x88, 0x98, 0),
@@ -23054,7 +22991,7 @@ def game_object_defaults():
     struct.pack_into("<I", payload, 0xAA3CC - start, 1)
     struct.pack_into("<I", payload, 0xAA7FC - start, 5)
 
-    return ("game_object_defaults", start, payload, {0xAA390: (7, 0, 3, 0x435C)})
+    yield "weapon_defaults", start, payload, {}
 
 
 def remaining_data():
@@ -23189,9 +23126,9 @@ def config_text_span(compiled):
 
 
 def data_spans(c_payloads):
-    """Require both compiled data providers in every build profile."""
+    """Require the compiled data providers in every build profile."""
     return (*static_data_spans(), config_text_span(c_payloads["config_select"]),
-            hunt_state_span(c_payloads["hunt_state"]))
+            *(game_state_span(name, c_payloads[name]) for name in C_DATA_UNITS))
 
 
 def static_data_spans():
@@ -23553,7 +23490,7 @@ def static_data_spans():
     dispatch_fixups = {0x10DF0 + 4 * index: (7, 0, 1, target)
                        for index, target in enumerate(dispatch)}
     messages = library_messages()
-    return (*code_alignment(), *remaining_data(), game_object_defaults(),
+    return (*code_alignment(), *remaining_data(), *game_object_defaults(),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<II", 256, 0), {}),
             *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
@@ -23726,7 +23663,7 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
 
 
 def parse_c_object(name, blob):
-    sections, publics = read_object(blob, track_data=name == "hunt_state")
+    sections, publics = read_object(blob, track_data=name in C_DATA_UNITS)
     code_sections = [(index, section) for index, section in enumerate(sections)
                      if section and section["cls"] == "CODE"]
     if len(code_sections) != 1:
@@ -24202,8 +24139,39 @@ SHARED_C_GROUPS = (
      ("grow_handle_root", "grow_handle_root_", 328),
      ("shift_handle_path", "shift_handle_path_", 485),
      ("split_handle_node", "split_handle_node_", 552)),
+    (("update_hunt_feedback", "update_hunt_feedback_", 0),
+     ("flag_hunt_feedback", "flag_hunt_feedback_", 548)),
 )
 SHARED_C_REFS = {
+    "update_hunt_feedback": ((8, "_feedback_mode", False), (17, "_feedback_flags", False),
+                             (28, "hunt_random_", True), (53, "try_feedback_0_", True),
+                             (61, "_feedback_flags", False), (72, "_totalclock", False),
+                             (78, "_last_speech_clock", False), (94, "_feedback_flags", False),
+                             (108, "_feedback_flags", False), (117, "_totalclock", False),
+                             (123, "_idle_speech_clock", False), (140, "hunt_random_", True),
+                             (166, "_feedback_flags", False), (176, "hunt_random_", True),
+                             (220, "hunt_random_", True), (245, "try_feedback_3_", True),
+                             (279, "try_feedback_4_", True), (290, "_feedback_flags", False),
+                             (310, "try_feedback_5_", True), (315, "_totalclock", False),
+                             (320, "_idle_speech_clock", False),
+                             (345, "try_feedback_6_", True), (350, "_totalclock", False),
+                             (355, "_idle_speech_clock", False),
+                             (363, "_feedback_flags", False), (391, "try_feedback_7_", True),
+                             (396, "_totalclock", False), (401, "_idle_speech_clock", False),
+                             (409, "_feedback_flags", False), (433, "_totalclock", False),
+                             (439, "_event_speech_clock", False),
+                             (452, "_idle_speech_notice", False), (457, "print_notice_", True),
+                             (462, "hunt_random_", True), (485, "_feedback_mode", False),
+                             (505, "try_feedback_1_", True), (510, "_totalclock", False),
+                             (515, "_idle_speech_clock", False), (520, "_totalclock", False),
+                             (525, "_event_speech_clock", False),
+                             (533, "_feedback_flags", False)),
+    "flag_hunt_feedback": ((555, "_feedback_flags", False), (628, "_totalclock", False),
+                           (633, "_idle_speech_clock", False), (638, "_totalclock", False),
+                           (643, "_event_speech_clock", False), (652, "_totalclock", False),
+                           (657, "_idle_speech_clock", False), (669, "_totalclock", False),
+                           (675, "_event_speech_clock", False),
+                           (683, "_feedback_flags", False)),
     "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
                       (24, "mc_put_string_", True)),
     "mc_log_detail": ((41, "_mc_s_856b", False),),

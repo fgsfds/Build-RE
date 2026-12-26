@@ -374,6 +374,18 @@
       "sites": 1,
       "wmake": true
     },
+    "SCORE": {
+      "start": "0x53848",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "SCOPE": {
+      "start": "0x54de0",
+      "bytes": 73,
+      "sites": 7,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -784,6 +796,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "86c3fd502eaed411068e4f6cb8145334acb6b03fa9cbf0b42dbea4dc5d2313c2",
-  "trial_sha256": "ac3a1d8db9d8f1609dbfc6de2e57b7a81192e9b72a23a996dec753f6dca84c56"
+  "sources_sha256": "4d04d07f63880124a9b45618f30066a9a6d397b4d1088e4cb16791a866508487",
+  "trial_sha256": "dada7f9cc0b2cc7d00cac960d9685105b4ac1158c0e8241fcc7e8a3f8ba128b7"
 }

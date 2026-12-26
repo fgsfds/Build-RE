@@ -66,11 +66,13 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
-The game makefile also builds `HUNTDATA.OBJ`. Following
-[Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py),
-check the initialized segment and all its named providers at their
-WLINK locations, then check the [original layout](EXACT-BUILD.md#hunting-state).
-This data object contributes no bytes or relocations to the code bars.
+The game makefile builds `HUNTDATA.OBJ`, `SCORDATA.OBJ` and `SCOPDATA.OBJ`.
+Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
+and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
+verify each block at its WLINK location and in the
+[original layout](EXACT-BUILD.md#hunting-state). The score setter and
+scope initializer import globals from these objects. Only their executable
+code and its relocations contribute to the bars.
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases
 for the names found in each subsystem. For example, `_sprites` resolves

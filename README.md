@@ -25,17 +25,17 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **225,925 bytes (43.961%)** in 129 source units.
-WLINK placed **232,920 bytes (45.322%)** in an isolated DOS/4G image.
+WMAKE built **226,010 bytes (43.978%)** in 131 source units.
+WLINK placed **233,005 bytes (45.339%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
 engine, cache, rasterizer, 24 Apogee audio modules, 10 MACT modules,
 34 Watcom runtime members and
-[59 Deer game units](docs/CONVENTIONAL.md#game-code).
+[61 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
-contain **11,219 of 24,136 unique LE sites (46.482%)** in
+contain **11,227 of 24,136 unique LE sites (46.516%)** in
 Deer's two code-bearing objects. Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
 The test caller and precompiled dependencies receive no credit.
@@ -51,29 +51,29 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 369,133 instruction bytes (71.827%).**
+**C generated at least 369,822 instruction bytes (71.961%).**
 Source assembly covers up to **23,863 bytes (4.643%)**.
 This includes 15,121 verified inline bytes (2.942%) and
 8,742 bytes from assembly files (1.701%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 369,133 | 71.827% |
-| Guarded replacements | 24,315 | 4.731% |
+| Compiler-generated C | 369,822 | 71.961% |
+| Guarded replacements | 23,626 | 4.597% |
 | Verified inline ASM | 15,121 | 2.942% |
 | Assembly source | 8,742 | 1.701% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 96,609 | 18.798% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **28.173%**.
-This includes 24,315 bytes of guarded replacements and 96,609
+The conservative upper bound on all remaining assembly is **28.039%**.
+This includes 23,626 bytes of guarded replacements and 96,609
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
 Within the 417,311 local bytes alone, the assembly upper bound is
-11.545%. The separate WLINK trial does not change these counts.
+11.380%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
@@ -121,13 +121,13 @@ The original Redneck Rampage
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
 and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **65.738%**.
+Its assembly upper bound is **65.604%**.
 Both builds reproduce the same executable.
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 176,079 | 34.262% |
-| Guarded replacements | 48,494 | 9.436% |
+| Compiler-generated C | 176,768 | 34.396% |
+| Guarded replacements | 47,805 | 9.302% |
 | Verified inline ASM | 3,923 | 0.763% |
 | Assembly source | 6,719 | 1.307% |
 | Unclassified mixed code | 0 | 0.000% |

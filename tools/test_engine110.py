@@ -120,4 +120,4 @@ class CompleteBuildTests(unittest.TestCase):
             output = control.verify(None, None, Path(temp), complete_modules=full.MODULES)
             self.assertEqual(output, [])
             self.assertEqual(compile_units.call_args.args[0],
-                             [control.ROOT / "src" / "hunt_state.c"])
+                             [control.ROOT / "src" / (n + ".c") for n in control.C_DATA_UNITS])

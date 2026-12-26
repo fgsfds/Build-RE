@@ -139,7 +139,7 @@ int set_bow_state(int);
 #pragma aux set_bow_state modify exact [eax]
 void log_number(const char *, long);
 #pragma aux log_number modify exact [eax]
-void spawn_hunt_arrow(long);
+void spawn_hunt_arrow(short);
 #pragma aux spawn_hunt_arrow modify exact [eax]
 
 #endif
