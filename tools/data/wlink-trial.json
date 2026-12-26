@@ -91,6 +91,18 @@
       "sites": 1,
       "wmake": true
     },
+    "CACHESPR": {
+      "start": "0x2d630",
+      "bytes": 257,
+      "sites": 9,
+      "wmake": true
+    },
+    "CACHELVL": {
+      "start": "0x2e7ac",
+      "bytes": 426,
+      "sites": 30,
+      "wmake": true
+    },
     "SKIPDUMP": {
       "start": "0x2f62c",
       "bytes": 132,
@@ -1186,6 +1198,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "ca2d3d1ba0150bb027bccd49de7a7284e857767a52c9ae8a7f782797247d87d6",
-  "trial_sha256": "d5614c150312a38d35778f3eeecb14fb3b3571089b7483cc7062c9a1acc9ec58"
+  "sources_sha256": "8008e9b452d805381d05196478b12d0363572c025cbe1f1475720102693007b2",
+  "trial_sha256": "e8ec772824e076b89f571a503fe693f5da953a4f68630a68afaa63a13e751884"
 }

@@ -18310,6 +18310,8 @@ C_COMPILE_INCLUDE_FILES = {
        for name in HUNT_UNITS},
     "game_bss": MOTION_HEADERS + INTERPOL_HEADERS,
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
+    "cache_sprite_tiles": WEAPON_HEADERS,
+    "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
     **{name: MOTION_HEADERS for name in (
         "move_sprite_engine", "move_sprite_velocity", "find_other_player_distance", "check_player_sector",
         "get_global_z", "make_it_fall", "move_dummy_players",
@@ -20348,27 +20350,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("01ce42438a0e8b35000000008848ff39f37eda8b45e48b55dc8b5de08b4dcc8b75e883ef044083c20443494e8945e48955dc895de0894dcc8975e839f30f8cc7feffff802572030000f7"), {8: 8, 67: 69}, {}, {}),
     ),
 
-    # move_hunt_snow: complete-instruction allocation, scheduling and stack layout.
-    'move_hunt_snow': (
-        (bytes.fromhex("8945e085c00f8c380100008b45e08b0445feffffff"),
-         bytes.fromhex("8945d485c00f8c340100008b45d48b0445feffffff"), {17: 17}, {}, {}),
-        (bytes.fromhex("8b4de08945d46bc12cba00000000"),
-         bytes.fromhex("8b4dd48945e06bc12cba00000000"), {10: 10}, {}, {}),
-        (bytes.fromhex("8955e489d08b52088b4de481c200030000668b4018895108"),
-         bytes.fromhex("8b72088955e481c600030000668b4218897208"), {}, {}, {}),
-        (bytes.fromhex("e9d80000000fbfd0"),
-         bytes.fromhex("e9d90000000fbfd0"), {}, {}, {}),
-        (bytes.fromhex("8b41083b82080000000f8ec80000008b55dc"),
-         bytes.fromhex("8b45e48b40083b82080000000f8ec60000008b55dc"), {5: 8}, {}, {}),
-        (bytes.fromhex("bbffffffff8db800e0ffff31c9e80000000025ff3f00008bb21802000066895de801c6b80070feff81ee002000008945d889f2eb3189cb89f8e80000000085c0"),
-         bytes.fromhex("8db800e0ffffe80000000025ff3f0000038218020000bbffffffff8db000e0ffff66895de8b80070feff31c98945d8eb3389cb89f289f8e80000000085c0"), {14: 7, 58: 56}, {}, {}),
-        (bytes.fromhex("7cc38b4de86685c9"),
-         bytes.fromhex("7cc18b4de86685c9"), {}, {}, {}),
-        (bytes.fromhex("8b45e0c1fa10e8000000008b55e4663b4a18740a"),
-         bytes.fromhex("8b45d4c1fa10e8000000008b45e4663b4818740a"), {7: 7}, {}, {}),
-        (bytes.fromhex("8b45d48945e085c00f8dc8feffff8d65ec"),
-         bytes.fromhex("8b45e08945d485c00f8dccfeffff8d65ec"), {}, {}, {}),
-    ),
     # fire_hunt_shotgun: guarded complete instructions and original layout.
     'fire_hunt_shotgun': (
         (bytes.fromhex("b00300006a03000021030000da0200009302000048020000fd010000b201000067010000"),
@@ -21561,10 +21542,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("66c782f3050000000031c9")),
         (bytes.fromhex("31c9890d00000000"),
          bytes.fromhex("31f6893500000000"), {4: 4}),
-    ),
-    "cache_sprite_tiles": (
-        (bytes.fromhex("d2e3c1fa03"),
-         bytes.fromhex("c1fa03d2e3")),
     ),
 
     # Restore viewport allocation and the cache clear alignment template.

@@ -132,9 +132,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Use volatile `totalclock` with ordinary `ototalclock` and `lockclock` for
   both timer resets. In the separate player reset function the zero
   locals and empty AH, BL and ECX constraints still affect allocation.
-- **Entry/cache helpers**: cacheit needs AX-to-AX tile arguments, not EAX-to-AX;
-  preserve duplicated overlay guard. enterlevel needs nested if/else, EBX
-  connection index, normal-path *7 vs error-path *8 filename indexing.
+- **Entry/cache helpers**. For sprite tiles 6658 through 6836, keep the
+  bit index in CL so the byte offset shifts first. For level tiles keep
+  the short tile argument in AX and preserve the repeated wall tile
+  check. `enter_level` needs nested conditions and the connection index
+  in EBX. The normal and error paths use filename strides of 7 and 8.
   `work/level-cache-probe/`, `work/entry-state-probe/`, `work/fifo-probe/`.
 - **Remaps/player spawn**: read_game_file modifies three caller registers,
   make_lookup four. debug_copy must allow ECX modification; narrower exact
@@ -285,9 +287,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `src/weapons.h` and `src/hunt.h` for the shared layouts and calls.
   A narrower shotgun angle scope increases guards 687 -> 727 and lowers
   compiler attribution by 40 bytes. Reject `work/hunt-shotgun-spread-probe/`.
-  Snow head is status 801 (DWORD operand +2). Both track aging loops use
-  a nonnegative entry test followed by a do/while loop. Both slope checks
-  take a short index and expand Build klabs once. Track creation and deer
+  Snow starts at status 801. Give `inside` the full sector index in EBX
+  and allow EAX, EBX and EDX to change. Keep the next link, index, Z
+  and viewed player together and the new X and Y in EDI and ESI across
+  the sector search. A short sector argument changes the loop body.
+  Both track aging loops test the first index before entering a do/while
+  loop. Both slope checks take a short index and expand Build klabs
+  once. Track creation and deer
   droppings use ordinary sprite pointers with the tile branch before the
   remaining stores. For deer droppings declare the drop index before the
   four range outputs and the angle after them to match the stack frame.

@@ -9,8 +9,9 @@ extern const char snow_player_label[], snow_sector_error[], snow_change_error[],
     deer_oldest_label[], deer_insert_error[], deer_limit_label[], deer_invalid_track[],
     deer_track_pointer[], boar_oldest_label[], boar_insert_error[], boar_limit_label[],
     boar_invalid_track[], boar_track_pointer[];
-int inside(long, long, long);
-#pragma aux inside modify exact [eax]
+/* The game passes a full sector index in EBX. Build consumes its low word. */
+long inside(long, long, long);
+#pragma aux inside modify exact [eax ebx edx]
 int change_sprite_sector(long, long);
 #pragma aux change_sprite_sector modify exact [eax edx]
 short insert_sprite(long, long);

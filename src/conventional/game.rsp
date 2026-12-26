@@ -22,6 +22,9 @@ alias to_upper_=toupper_
 alias _tile_width=_tilesizx
 alias _tile_height=_tilesizy
 alias _tile_data=_waloff
+alias _tile_offsets=_waloff
+alias _headsprite_sector=_headspritesect
+alias _nextsprite_sector=_nextspritesect
 alias allocate_tile_=allocatepermanenttile_
 alias _view_x1=_windowx1
 alias _view_y1=_windowy1
@@ -43,6 +46,8 @@ file game\noanimal.obj
 file game\rustle.obj
 file game\tree.obj
 file game\marktile.obj
+file game\cachespr.obj
+file game\cachelvl.obj
 file game\skipdump.obj
 file game\initial.obj
 file game\view.obj

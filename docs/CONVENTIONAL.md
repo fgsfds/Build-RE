@@ -90,6 +90,11 @@ check the BSS reservation and the address of each symbol in the WLINK
 map. Compare each import separately at its [original offset](EXACT-BUILD.md#uninitialized-game-storage).
 The Build visibility routine `cansee_` supplies `can_see_`. The scope
 sprite initializer and the actor predicate are direct game providers.
+[Level tile selection](../src/cache_level_tiles.c) follows the engine's
+sector sprite chains and calls [sprite tile selection](../src/cache_sprite_tiles.c).
+Both routines read Build's resident tile addresses (`_waloff`) and set
+the same bitset (`_gotpic`) as `mark_tile`.
+
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
 when the import uses the alternate name `_screenpeek`.

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"
      role="img" aria-labelledby="title desc">
   <title id="title">Deer-RE source restoration, WMAKE and WLINK coverage</title>
-  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 376,188 bytes • Guarded replacements 18,015 bytes • Verified inline ASM 15,822 bytes • Assembly source 8,830 bytes • Unclassified mixed code 0 bytes • Precompiled code 95,065 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
+  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 376,383 bytes • Guarded replacements 17,820 bytes • Verified inline ASM 15,822 bytes • Assembly source 8,830 bytes • Unclassified mixed code 0 bytes • Precompiled code 95,065 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
   <rect width="960" height="552" rx="16" fill="#101b2b"/>
   <g font-family="Segoe UI, Arial, sans-serif">
     <text x="36" y="45" fill="#f4f8fc" font-size="26" font-weight="700">Source restoration · Build and audio</text>
     <text x="924" y="44" fill="#b1c1d3" font-size="18" font-weight="400" text-anchor="end">513,920 code-bearing bytes</text>
-    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">73.200%</text>
+    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">73.238%</text>
     <text x="36" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Compiler-generated C</text>
-    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">376,188 bytes</text>
-    <rect x="36.000" y="178" width="650.014" height="14" fill="#67e5c2"/>
-    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">3.505%</text>
+    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">376,383 bytes</text>
+    <rect x="36.000" y="178" width="650.350" height="14" fill="#67e5c2"/>
+    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">3.467%</text>
     <text x="332" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Guarded replacements</text>
-    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">18,015 bytes</text>
-    <rect x="686.014" y="178" width="31.128" height="14" fill="#b5b1ff"/>
+    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">17,820 bytes</text>
+    <rect x="686.350" y="178" width="30.791" height="14" fill="#b5b1ff"/>
     <text x="628" y="103" fill="#75bdff" font-size="36" font-weight="700">18.498%</text>
     <text x="628" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Precompiled code</text>
     <text x="628" y="155" fill="#b1c1d3" font-size="16" font-weight="400">95,065 bytes</text>
@@ -38,23 +38,23 @@
     <text x="36" y="348" fill="#f4f8fc" font-size="24" font-weight="700">Conventional build trials</text>
     <text x="924" y="347" fill="#b1c1d3" font-size="17" font-weight="400" text-anchor="end">Share of Deer CODE</text>
     <text x="36" y="390" fill="#75bdff" font-size="18" font-weight="700">WMAKE</text>
-    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">196 units</text>
+    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">198 units</text>
     <rect x="239.000" y="378" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="378" width="189.351" height="10" fill="#75bdff"/>
-    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">236,193 B</text>
-    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">45.959%</text>
+    <rect x="239.000" y="378" width="189.899" height="10" fill="#75bdff"/>
+    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">236,876 B</text>
+    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">46.092%</text>
     <text x="36" y="432" fill="#67e5c2" font-size="18" font-weight="700">WLINK</text>
-    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">197 units</text>
+    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">199 units</text>
     <rect x="239.000" y="420" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="420" width="194.959" height="10" fill="#67e5c2"/>
-    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">243,188 B</text>
-    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">47.320%</text>
+    <rect x="239.000" y="420" width="195.507" height="10" fill="#67e5c2"/>
+    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">243,871 B</text>
+    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">47.453%</text>
     <text x="36" y="474" fill="#b5b1ff" font-size="18" font-weight="700">LE sites</text>
     <text x="150" y="474" fill="#b1c1d3" font-size="17" font-weight="400">covered</text>
     <rect x="239.000" y="462" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="462" width="197.134" height="10" fill="#b5b1ff"/>
-    <text x="805" y="474" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">11,551 / 24,141</text>
-    <text x="924" y="474" fill="#b5b1ff" font-size="18" font-weight="700" text-anchor="end">47.848%</text>
+    <rect x="239.000" y="462" width="197.800" height="10" fill="#b5b1ff"/>
+    <text x="805" y="474" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">11,590 / 24,141</text>
+    <text x="924" y="474" fill="#b5b1ff" font-size="18" font-weight="700" text-anchor="end">48.010%</text>
     <text x="36" y="524" fill="#b1c1d3" font-size="16" font-weight="400">WLINK includes the NASM rasterizer. The full executable still uses the Python linker.</text>
   </g>
 </svg>

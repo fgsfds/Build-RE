@@ -20,6 +20,8 @@ UNITS = {
     "RUSTLE": "is_rustle_sprite",
     "TREE": "is_tree",
     "MARKTILE": "mark_tile",
+    "CACHESPR": "cache_sprite_tiles",
+    "CACHELVL": "cache_level_tiles",
     "SKIPDUMP": "play_run_skip_dump",
     "INITIAL": "read_initial_key",
     "VIEW": "scan_player_view",
@@ -144,6 +146,9 @@ ALIASES = {
     "_tile_width": "_tilesizx",
     "_tile_height": "_tilesizy",
     "_tile_data": "_waloff",
+    "_tile_offsets": "_waloff",
+    "_headsprite_sector": "_headspritesect",
+    "_nextsprite_sector": "_nextspritesect",
     "allocate_tile_": "allocatepermanenttile_",
     "_view_x1": "_windowx1",
     "_view_y1": "_windowy1",
@@ -158,7 +163,8 @@ CONTROL = r"mact386.lib(p:\libmact\control.c)"
 LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
 PROVIDERS = {
     "engine.obj": (
-        "_gotpic", "_headspritestat", "_nextspritestat", "_numsectors", "_sector",
+        "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
+        "_numsectors", "_numwalls", "_sector",
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
@@ -170,6 +176,7 @@ PROVIDERS = {
     r"crt\clock.obj": ("__clock_",),
     r"crt\rand.obj": ("rand_", "srand_"),
     r"crt\toupper.obj": ("toupper_",),
+    r"game\cachespr.obj": ("cache_sprite_tiles_",),
     r"game\cfgclock.obj": ("config_clock_",),
     r"game\random.obj": ("select_random_",),
     r"game\tgtspeed.obj": ("random_target_speed_",),
