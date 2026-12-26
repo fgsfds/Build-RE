@@ -396,6 +396,35 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(data[:24], struct.pack("<6I", 20, 1, 2, 2, 3, 2))
         self.assertEqual(data[24:], bytes(64))
 
+    def test_runtime_character_table_and_data_sections(self):
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
+        rows = runtime.data_placements(layout["watcom"]["data"])
+        for row in rows:
+            name = row["member"]
+            section = row["section"]
+            with self.subTest(name=name):
+                data, _, _, _ = link_libraries.read_section(self.objects[name], section)
+                self.assertEqual(len(data), row["size"])
+                changed = [dict(r, section=7 - section) if r == row else r for r in rows]
+                with self.assertRaisesRegex(ValueError, "placements"):
+                    runtime.data_placements(changed)
+        table, fields, labels, _ = link_libraries.read_section(self.objects["istable"], 3)
+        self.assertEqual((len(table), fields, labels), (257, [], [(0, "__IsTable")]))
+        self.assertEqual(table[0], 0)
+        for value, flags in enumerate(table[1:]):
+            char = bytes([value])
+            self.assertEqual(bool(flags & 0xe0), char.isalnum())
+            self.assertEqual(bool(flags & 0x20), char.isdigit())
+            self.assertEqual(bool(flags & 0x02), char.isspace())
+
+    def test_emulator_hooks_keep_far_handler_and_bss(self):
+        code, fields, labels, sections = link_libraries.read_section(self.objects["hook387"], 1)
+        self.assertEqual((len(code), labels), (301, [(0, "__hook387"), (212, "__unhook387")]))
+        self.assertEqual([(site, name) for site, _, name, _ in fields if name in ("__int7", "_dos_setvect_")],
+                         [(145, "__int7"), (157, "_dos_setvect_")])
+        self.assertEqual(sections[2]["data"], b"RATIONAL DOS/4G\0")
+        self.assertEqual((len(sections[4]["data"]), len(sections[5]["data"])), (2, 128))
+
     def test_stream_table_keeps_data_pointer_and_bss(self):
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         rows = runtime.data_placements(layout["watcom"]["data"])
@@ -465,7 +494,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 351)
+        self.assertEqual(sum(counts.values()), 411)
+        self.assertEqual(counts["hook387"], 60)
         self.assertEqual(counts["gtctm"], 44)
         self.assertEqual((counts["itoa"], counts["ltoa"]), (0, 0))
         self.assertEqual((counts["accss"], counts["intd386"], counts["segread"]), (28, 45, 12))

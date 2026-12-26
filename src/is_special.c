@@ -1,6 +1,5 @@
-extern unsigned short line_number;
-unsigned char is_special(unsigned char ch);
-#pragma aux is_special parm [eax] value [al] modify exact [eax]
+#include "LEXER.H"
+
 unsigned char is_special(unsigned char ch)
 {
     if (ch == 10) {

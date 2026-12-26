@@ -15,7 +15,7 @@ SOURCE = ROOT / "src/runtime"
 C_MEMBERS = tuple("""
 _clse accss allocfp asctime atexit atoi atol bits chdir chktty clock cmain386 d_getvec d_setvec div dosret
 exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
-fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm initfile inp inpw int386 intd386
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
 nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
 setefg seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
@@ -26,7 +26,10 @@ CLIB_ASSEMBLY = ("__stos", "chint386", "cmp386", "drive386", "error386", "file38
 CLIB_MEMBERS = C_MEMBERS + CLIB_ASSEMBLY
 ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + emu387.MEMBERS
 MEMBERS = CLIB_MEMBERS + emu387.MEMBERS
-DATA_MEMBERS = ("iob",)
+# Only live initialized data contributes from these objects. Keep the correct
+# OMF section for each member even though all end up in LE object three.
+DATA_SECTIONS = {"istable": 3, "hugeval": 3, "iob": 4, "umaskval": 4, "8087cw": 4, "amblksiz": 4}
+DATA_MEMBERS = tuple(DATA_SECTIONS)
 C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
 RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
@@ -117,6 +120,15 @@ INLINE = {
     "gtctm": (('"mov ah,2ah" "int 21h" "sub cx,1900" "mov ch,al" "shl ecx,16" "mov cx,dx"',
                (9, 0x6d), "b42acd216681e96c0788c5c1e1106689d1"),
               ('"mov ah,2ch" "int 21h" "shl ecx,16" "mov cx,dx"', 0x3a, "b42ccd21c1e1106689d1")),
+    "hook387": (
+        ('"mov ax,1600h" "int 2fh"', 9, "66b80016cd2f"),
+        ('"mov ah,0fah" "int 2fh"', (0x27, 0x3b, 0x54, 0x68, 0xed, 0xf9), "b4facd2f"),
+        ("0x8c 0xc8", (0x58, 0xe3), "8cc8"),
+        ('"push es" "int 31h" "sbb eax,eax" "pop es"', 0x86, "06cd3119c007"),
+        ('"mov eax,cr0"', (0xb4, 0x11b), "0f20c0"),
+        ('"mov cr0,eax"', (0xbb, 0x120), "0f22c0"),
+        ('"mov ah,30h" "int 21h"', (0xbe, 0x123), "b430cd21"),
+    ),
     "intd386": (('"push ebp" "push edx" "mov eax,[edi]" "mov ebx,[edi+4]" "mov ecx,[edi+8]" '
                  '"mov edx,[edi+12]" "mov esi,[edi+16]" "mov edi,[edi+20]" "clc" "int 21h" '
                  '"mov ebp,edi" "pop edi" "mov [edi],eax" "mov [edi+4],ebx" "mov [edi+8],ecx" '
@@ -203,7 +215,7 @@ def data_placements(rows):
     """These members contribute initialized data and no executable bytes."""
     selected = [row for row in rows if row["member"] in DATA_MEMBERS]
     if (Counter(row["member"] for row in selected) != Counter(DATA_MEMBERS)
-            or any(row["section"] != 4 for row in selected)):
+            or any(row["section"] != DATA_SECTIONS[row["member"]] for row in selected)):
         raise ValueError("Unexpected Watcom data placements")
     return selected
 

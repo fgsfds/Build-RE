@@ -3,7 +3,8 @@ CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
 all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
-      asctime.obj gmtime.obj gtctm.obj mktime.obj &
+      asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
+      8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
       clock.obj div.obj dosret.obj fclose.obj fgetc.obj fgets.obj filelen.obj flush.obj flushall.obj &
       fmemcmp.obj fread.obj fseek.obj isatt.obj itoa.obj lseek.obj ltoa.obj &

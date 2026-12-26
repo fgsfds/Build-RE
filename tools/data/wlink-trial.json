@@ -747,6 +747,30 @@
       "sites": 7,
       "wmake": true
     },
+    "SPECIAL": {
+      "start": "0x1a044",
+      "bytes": 51,
+      "sites": 2,
+      "wmake": true
+    },
+    "ALTTOKEN": {
+      "start": "0x1a078",
+      "bytes": 61,
+      "sites": 1,
+      "wmake": true
+    },
+    "GETLABEL": {
+      "start": "0x1a554",
+      "bytes": 160,
+      "sites": 8,
+      "wmake": true
+    },
+    "KEYWORD": {
+      "start": "0x1a5f4",
+      "bytes": 131,
+      "sites": 5,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -1463,6 +1487,12 @@
       "sites": 1,
       "wmake": true
     },
+    "HOOK387": {
+      "start": "0x85fea",
+      "bytes": 301,
+      "sites": 7,
+      "wmake": true
+    },
     "INI87386": {
       "start": "0x86118",
       "bytes": 39,
@@ -1658,6 +1688,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0257c94764a3de2d9b2f84b95c052478b396f19b79f5dcc12839722359107927",
-  "trial_sha256": "79d269a0a5fb37a90d685cf6d9ddb4e632519341b689d79afdd6cd453e3faf27"
+  "sources_sha256": "7d5da17014eede158278366cd5dbc05a12aa553caefc1dda66b600772b451dbf",
+  "trial_sha256": "a9d4a05038639ab7c34e49ac8ebc97fb0334bed407be4fff4f3e86b76a6ec731"
 }

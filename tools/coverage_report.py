@@ -6,7 +6,7 @@ from pathlib import Path
 from link_enginera import MODULES
 from rdh import Image, OBJECTS, ROOT
 from verify_control import (CODE, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE, GAME_STATE_LAYOUTS,
-                            static_data_spans)
+                            SCRIPT_KEYWORD_LAYOUT, static_data_spans)
 
 
 def object_spans(manifest):
@@ -18,6 +18,8 @@ def object_spans(manifest):
         yield 1, address, size
     yield 3, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE
     for address, size, _ in GAME_STATE_LAYOUTS.values():
+        yield 3, address, size
+    for _, address, size in SCRIPT_KEYWORD_LAYOUT:
         yield 3, address, size
     for _, address, data, _ in static_data_spans():
         yield (1 if address < OBJECTS[2].base else 3), address, len(data)

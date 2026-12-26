@@ -12,10 +12,8 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef1.c
  */
-extern short line_number;
-extern unsigned char character_class[];
-extern char *text_cursor,*labels;
-extern int label_count;
+#include "LEXER.H"
+
 #define is_alnum(ch) (character_class[(unsigned char)((ch)+1)]&0xe0)
 
 /* Keep the base in EAX while ECX accumulates the final character offset. */

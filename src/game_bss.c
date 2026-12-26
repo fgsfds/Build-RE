@@ -3,6 +3,7 @@
 #include "INTERPOL.H"
 #include "ANIMATE.H"
 #include "SOUNDTBL.H"
+#include "LEXER.H"
 
 struct player_record players[16];
 char actor_type[9216];
@@ -49,3 +50,8 @@ int myminlag[16], mymaxlag, otherminlag;
 int ototalclock, lockclock;
 char syncstat, ready2send;
 long lastsendtime[16];
+
+/* The scanner copies the current word here. Label storage is allocated separately. */
+char *text_cursor, *labels, token_buffer[2048];
+int label_count;
+short line_number;

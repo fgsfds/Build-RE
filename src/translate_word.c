@@ -12,16 +12,11 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef1.c
  */
-extern short line_number;
-extern char *text_cursor,token_buffer[];
-extern const char *con_keywords[];
+#include "LEXER.H"
+
 extern int *script_cursor;
 extern unsigned char script_error;
 extern const char source_name[],word_error0[],word_error1[],word_error2[],word_error3[],word_error4[],word_error5[];
-unsigned char is_alt_token(unsigned char);
-#pragma aux is_alt_token parm [eax] value [al] modify exact [eax]
-int compare_text(const char *,const char *);
-#pragma aux compare_text modify exact [eax]
 void __pascal debug_line(unsigned,unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 int __cdecl printf(const char *,...);
@@ -39,7 +34,7 @@ int translate_word(void) {
         l++;
     }
     token_buffer[l]=0;
-    for(i=0;i<147;i++) {
+    for(i=0;i<NUMKEYWORDS;i++) {
         if(compare_text(token_buffer,con_keywords[i])==0) {
             *script_cursor=i;
             text_cursor+=l;

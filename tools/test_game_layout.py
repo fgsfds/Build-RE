@@ -1,10 +1,13 @@
 """Check the boundary between the WMAKE game units and the exact linker."""
 import json
+import struct
+from dataclasses import replace
 from pathlib import PureWindowsPath
 from unittest import TestCase
 from unittest.mock import patch
 
 import conventional
+from omf_fixups import Fixup
 import game_layout as game
 import verify_control as control
 import verify_relocations
@@ -53,41 +56,97 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
+    def test_scanner_uses_shared_types_and_real_providers(self):
+        for unit in ("is_alt_token", "is_special", "get_label", "keyword",
+                     "translate_word", "translate_number", "script_keywords", "game_bss"):
+            self.assertIn(("lexer.h", "LEXER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+        self.assertEqual(game.ALIASES["_character_class"], "__IsTable")
+        self.assertEqual(game.ALIASES["compare_text_"], "strcmp_")
+        game.check_scanner_imports()
+        for stem, label in (("keyword", "_con_keywords"), ("keyword", "compare_text_"),
+                            ("is_alt_token", "_character_class")):
+            bindings = control.C_SYMBOL_BINDINGS[stem]
+            obj, offset = bindings[label]
+            with patch.dict(bindings, {label: (obj, offset + 1)}):
+                with self.assertRaisesRegex(ValueError, "scanner target"):
+                    game.check_scanner_imports()
+
+    def test_keyword_relocations_cover_each_aligned_literal_once(self):
+        # Use synthetic literals of two widths to exercise both section boundaries.
+        strings = bytearray()
+        pointers = bytearray()
+        fields = []
+        for index in range(150):
+            fields.append(Fixup(4, len(pointers), 4, 9, False, (1, 2), (0, 2), 0))
+            pointers.extend(struct.pack("<I", len(strings)))
+            word = ("keyword" if index < 114 else "w") + f"{index:03d}"
+            strings.extend(word.encode("ascii") + bytes(4 - len(word) % 4))
+
+        def section(name, data):
+            return dict(name=name, cls="DATA", data=data, initialized=b"\1" * len(data))
+
+        parts = [None, dict(name="_TEXT"), section("CONST", strings), section("CONST2", b""),
+                 section("_DATA", pointers)]
+
+        def spans(fixes=fields):
+            return control.script_keyword_spans((b"", fixes, [None], parts, [(4, 0, "_con_keywords")]))
+
+        literals, table = spans()
+        self.assertEqual((literals[1], len(literals[2]), table[1], len(table[2])),
+                         (0xa1788, 1656, 0xa9730, 600))
+        self.assertEqual(len(table[3]), 150)
+        self.assertEqual(table[3][0xa9730], (7, 0, 3, 0x1788))
+        self.assertEqual(table[3][0xa9734], (7, 0, 3, 0x1794))
+        for changes in (dict(segment=2), dict(offset=4), dict(width=2), dict(location=1),
+                        dict(relative=True), dict(frame=(5, None)), dict(target=(0, 4)),
+                        dict(displacement=4)):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "relocation"):
+                spans([replace(fields[0], **changes)] + fields[1:])
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            spans(fields[:-1])
+        with patch.dict(parts[2], {"initialized": bytes(len(strings))}):
+            with self.assertRaisesRegex(ValueError, "storage"):
+                spans()
+        strings[11] = 1
+        with self.assertRaisesRegex(ValueError, "literal"):
+            spans()
+        strings[11] = 0
+        pointers[4] = 0
+        with self.assertRaisesRegex(ValueError, "pointer"):
+            spans()
+
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 443470
+        size = 445532
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
             (5, 0, "_movefifoend"), (5, 64, "_lastsendtime"), (5, 128, "_myminlag"),
-            (5, 192, "_syncvalhead"), (5, 256, "_spriteq"), (5, 2304, "_animatesect"),
-            (5, 2432, "_actor_type"), (5, 11648, "_owners"), (5, 23648, "_crctable"),
-            (5, 24672, "_msy"), (5, 32864, "_msx"), (5, 41056, "_frags"),
-            (5, 41568, "_interpolation_saved"), (5, 49760, "_animateptr"),
-            (5, 50016, "_animatevel"), (5, 50272, "_animategoal"),
-            (5, 50528, "_interpolation_previous"), (5, 58720, "_input_fifo"),
-            (5, 99680, "_interpolation_targets"), (5, 107872, "_sync"), (5, 108032, "_hittype"),
-            (5, 398848, "_connectpoint2"), (5, 398880, "_players"),
-            (5, 424016, "_water_sprites"), (5, 436304, "_syncvaltail"), (5, 436308, "_mymaxlag"),
-            (5, 436312, "_ototalclock"), (5, 436316, "_otherminlag"),
-            (5, 436320, "_fakemovefifoplc"), (5, 436324, "_syncvaltottail"),
-            (5, 436328, "_lockclock"), (5, 436332, "_avgbits"),
-            (5, 436336, "_max_armour_amount"), (5, 436340, "_avgsvel"), (5, 436344, "_avgfvel"),
-            (5, 436348, "_avgavel"), (5, 436352, "_const_visibility"),
-            (5, 436356, "_brightness"), (5, 436360, "_coop"), (5, 436364, "_avghorz"),
-            (5, 436368, "_movefifosendplc"), (5, 436372, "_tempwallptr"),
-            (5, 436376, "_movefifoplc"), (5, 436380, "_m_player_skill"),
-            (5, 436384, "_sound_flags"), (5, 436884, "_g_t"), (5, 436888, "_sounds"),
-            (5, 443388, "_player_skill"), (5, 443392, "_level_number"), (5, 443396, "_gravity"),
-            (5, 443400, "_mouse_yaw"), (5, 443404, "_multimode"), (5, 443408, "_svel"),
-            (5, 443412, "_vel"), (5, 443416, "_horiz"), (5, 443420, "_animatecnt"),
-            (5, 443424, "_angvel"), (5, 443428, "_loc"), (5, 443438, "_camsprite"),
-            (5, 443440, "_pause_on"), (5, 443442, "_ufospawn"), (5, 443444, "_ufocnt"),
-            (5, 443446, "_camerasprite"), (5, 443448, "_numcyclers"),
-            (5, 443450, "_numanimwalls"), (5, 443452, "_hulkspawn"), (5, 443454, "_spriteqloc"),
-            (5, 443456, "_buttonstat"), (5, 443458, "_view_player"), (5, 443460, "_connecthead"),
-            (5, 443462, "_numplayers"), (5, 443464, "_myconnectindex"), (5, 443466, "_syncstat"),
-            (5, 443467, "_ready2send"), (5, 443468, "_end_of_game"),
-            (5, 443469, "_earthquaketime"),
+            (5, 192, "_syncvalhead"), (5, 256, "_spriteq"), (5, 2304, "_msy"), (5, 10496, "_msx"),
+            (5, 18688, "_animatesect"), (5, 18816, "_actor_type"), (5, 28032, "_owners"),
+            (5, 40032, "_crctable"), (5, 41056, "_token_buffer"), (5, 43104, "_frags"),
+            (5, 43616, "_interpolation_saved"), (5, 51808, "_animateptr"), (5, 52064, "_animatevel"),
+            (5, 52320, "_animategoal"), (5, 52576, "_interpolation_previous"), (5, 60768, "_input_fifo"),
+            (5, 101728, "_interpolation_targets"), (5, 109920, "_sync"), (5, 110080, "_hittype"),
+            (5, 400896, "_connectpoint2"), (5, 400928, "_players"), (5, 426064, "_water_sprites"),
+            (5, 438352, "_avgbits"), (5, 438356, "_syncvaltail"), (5, 438360, "_mymaxlag"),
+            (5, 438364, "_ototalclock"), (5, 438368, "_avgsvel"), (5, 438372, "_avgfvel"),
+            (5, 438376, "_avgavel"), (5, 438380, "_brightness"), (5, 438384, "_otherminlag"),
+            (5, 438388, "_avghorz"), (5, 438392, "_movefifosendplc"), (5, 438396, "_fakemovefifoplc"),
+            (5, 438400, "_movefifoplc"), (5, 438404, "_syncvaltottail"), (5, 438408, "_lockclock"),
+            (5, 438412, "_g_t"), (5, 438416, "_max_armour_amount"), (5, 438420, "_const_visibility"),
+            (5, 438424, "_coop"), (5, 438428, "_player_skill"), (5, 438432, "_level_number"),
+            (5, 438436, "_tempwallptr"), (5, 438440, "_gravity"), (5, 438444, "_mouse_yaw"),
+            (5, 438448, "_multimode"), (5, 438452, "_m_player_skill"), (5, 438456, "_labels"),
+            (5, 438460, "_sound_flags"), (5, 438960, "_sounds"), (5, 445460, "_label_count"),
+            (5, 445464, "_text_cursor"), (5, 445468, "_svel"), (5, 445472, "_vel"),
+            (5, 445476, "_horiz"), (5, 445480, "_animatecnt"), (5, 445484, "_angvel"),
+            (5, 445488, "_loc"), (5, 445498, "_ufocnt"), (5, 445500, "_hulkspawn"),
+            (5, 445502, "_camsprite"), (5, 445504, "_buttonstat"), (5, 445506, "_pause_on"),
+            (5, 445508, "_ufospawn"), (5, 445510, "_camerasprite"), (5, 445512, "_numcyclers"),
+            (5, 445514, "_numanimwalls"), (5, 445516, "_view_player"), (5, 445518, "_spriteqloc"),
+            (5, 445520, "_line_number"), (5, 445522, "_connecthead"), (5, 445524, "_numplayers"),
+            (5, 445526, "_myconnectindex"), (5, 445528, "_syncstat"), (5, 445529, "_ready2send"),
+            (5, 445530, "_end_of_game"), (5, 445531, "_earthquaketime"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):

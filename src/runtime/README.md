@@ -279,6 +279,19 @@ bytes. The two reads in `read` use 12 bytes. The seek and one write in
 
 ## Software x87 emulator
 
+The [install and removal hooks](hook387.c) adapt
+[Fate-RE at 013e1470](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime/hook387.c).
+Deer compares the mode byte and signed service result as promoted integers.
+The DPMI query puts the vendor string in ESI and the function in EAX.
+The vector service receives the far handler in CX and EBX. The Windows
+services, selector read, vendor query, control register operations and
+DOS notifications account for 60 inline bytes across both entries.
+
+The [control word](8087cw.c), [positive infinity](hugeval.c),
+[heap growth step](amblksiz.c), [creation mask](umaskval.c) and
+[character classes](istable.c) are data members. The scanner and the
+number parsers share the same 257-byte table with a reserved EOF slot.
+
 [emu387.asm](emu387.asm) rebuilds the complete Watcom 10.5 emulator.
 The pinned member and the one identified in
 [Fate-RE's inventory](https://github.com/fgsfds/Fate-RE/blob/dcaf5ab0157dcdc14d4908fa5d55f7d07c896d94/tools/data/historical-emu387-bindings.json)

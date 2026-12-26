@@ -27,6 +27,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       soundcb.obj sndlock.obj findplyr.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
       clrsec.obj wallmove.obj huntkeys.obj fiforst.obj timerest.obj nettime.obj &
+      special.obj alttoken.obj getlabel.obj keyword.obj conwords.obj &
       gamedef.obj cfgstate.obj inputdef.obj pktdef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 

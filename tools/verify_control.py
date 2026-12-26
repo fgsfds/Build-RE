@@ -18221,8 +18221,9 @@ C_COMPILE_OPTIONS = {
     "code_23ffc": ("/of+", "/ot"),
     "code_24004": ("/of+", "/ot"),
     "check_available_inventory": ("/of+", "/ot"),
-    "is_alt_token": ("/of+", "/ot"),
-    "is_special": ("/of+", "/ot"),
+    "is_alt_token": ("/of+", "/5r", "/otexan", "/zp1"),
+    "is_special": ("/of+", "/5r", "/otexan", "/zp1"),
+    "script_keywords": ("/of+", "/5r", "/otexan", "/zp1"),
     "get_inc_angle": ("/of+",),
     "code_75f93": ("/of+", "/os"),
     "code_61ee1": ("/of+",),
@@ -18345,7 +18346,15 @@ DPMI_UNITS = (
 RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")) + PACKET_HEADER
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
+LEXER_HEADER = (("lexer.h", "LEXER.H"),)
 C_COMPILE_INCLUDE_FILES = {
+    "is_special": LEXER_HEADER,
+    "is_alt_token": LEXER_HEADER,
+    "get_label": LEXER_HEADER,
+    "keyword": LEXER_HEADER,
+    "script_keywords": LEXER_HEADER,
+    "translate_number": LEXER_HEADER,
+    "translate_word": LEXER_HEADER,
     "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_error": (("mcrun.h", "MCRUN.H"),),
     "mc_report_stack_margin": (("mcrun.h", "MCRUN.H"),),
@@ -18394,7 +18403,7 @@ C_COMPILE_INCLUDE_FILES = {
        for name in HUNT_UNITS},
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
-    "game_bss": INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS,
+    "game_bss": INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS + LEXER_HEADER,
     **{name: PACKET_HEADER for name in (
         "display_hunt_weapon", "do_move_things", "predict_movement",
         "playback", "shoot_hunt_weapon", "script_execute",
@@ -20898,37 +20907,50 @@ def action_data():
     return strings, pointers, fixups
 
 
-def script_keyword_data():
-    keywords = b"""
-        definelevelname actor addammo ifrnd enda ifcansee ifhitweapon action
-        ifpdistl ifpdistg else strength break shoot palfrom sound fall state ends define
-        // ifai killit addweapon ai addphealth ifdead ifsquished sizeto { } spawn move
-        ifwasweapon ifaction ifactioncount resetactioncount debris pstomp /* cstat
-        ifmove resetplayer ifonwater ifinwater ifcanshoottarget ifcount resetcount
-        addinventory ifactornotstayput hitradius ifp count ifactor music include
-        ifstrength definesound guts ifspawnedby gamestartup wackplayer ifgapzl
-        ifhitspace ifoutside ifmultiplayer operate ifinspace debug endofgame ifbulletnear
-        ifrespawn iffloordistl ifceilingdistl spritepal ifpinventory betaname cactor
-        ifphealthl definequote quote ifinouterspace ifnotmoving respawnhitag tip
-        ifspritepal feathers soundonce addkills stopsound ifawayfromwall ifcanseetarget
-        globalsound lotsofglass ifgotweaponce getlastpal pkick mikesnd useractor
-        sizeat addstrength cstator mail paper tossweapon sleeptime nullop
-        definevolumename defineskillname ifnosounds ifnocover iffindnewspot iftipcow
-        isdrunk iseat destroyit leavetrax strafeleft straferight ifactorhealthg
-        ifactorhealthl slapplayer ifpdrunk leavedroppings deploybias soundtagonce
-        soundtag ifsoundid ifsounddist ifonmud ifcoop ifmotofast ifpupwind smacksprite
-        ifonmoto ifonboat fakebubba mamatrigger mamaspawn mamaquake clipdist mamaend
-        newpic garybanjo motoloopsnd ifsizedown rndmove GAME.CON USER.CON DEFS.CON
-    """.split()
-    strings = bytearray()
-    pointers = bytearray()
+SCRIPT_KEYWORD_LAYOUT = (
+    ("script_keyword_strings", 0xA1788, 1656),
+    ("script_keyword_pointers", 0xA9730, 150 * 4),
+)
+
+
+def script_keyword_spans(compiled):
+    """Relocate the scanner's string literals and pointer array as separate spans."""
+    (text_name, text_address, text_size), (array_name, array_address, array_size) = SCRIPT_KEYWORD_LAYOUT
+    code, fields, externals, sections, labels = compiled
+    if (code or externals != [None] or labels != [(4, 0, "_con_keywords")]
+            or len(sections) != 5 or [s["name"] for s in sections[1:]] != ["_TEXT", "CONST", "CONST2", "_DATA"]
+            or sections[3]["data"]):
+        raise ValueError("Unexpected script keyword sections or symbols")
+    for section, length in ((sections[2], text_size), (sections[4], array_size)):
+        if (section["cls"] != "DATA" or len(section["data"]) != length
+                or len(section["initialized"]) != length or not all(section["initialized"])):
+            raise ValueError("Unexpected script keyword storage")
+    strings = bytes(sections[2]["data"])
+    pointers = bytearray(sections[4]["data"])
+    sites = range(0, array_size, 4)
+    if sorted(f.offset for f in fields) != list(sites) or any(
+            f.segment != 4 or f.width != 4 or f.location != 9 or f.relative
+            or f.frame != (1, 2) or f.target != (0, 2) or f.displacement for f in fields):
+        raise ValueError("Unexpected script keyword relocation")
+
+    # Every entry points at the next aligned literal, including the three filenames.
+    cursor = 0
     fixups = {}
-    for keyword in keywords:
-        target = 0x1788 + len(strings)
-        fixups[0xA9730 + len(pointers)] = (7, 0, 3, target)
-        pointers.extend(struct.pack("<I", target))
-        strings.extend(keyword + bytes(4 - len(keyword) % 4))
-    return strings, pointers, fixups
+    for offset in sites:
+        if struct.unpack_from("<I", pointers, offset)[0] != cursor:
+            raise ValueError("Unexpected script keyword pointer")
+        end = strings.find(b"\0", cursor)
+        aligned = (end + 4) & ~3
+        if end <= cursor or any(strings[end:aligned]):
+            raise ValueError("Invalid script keyword literal")
+        target = text_address - OBJECTS[2].base + cursor
+        struct.pack_into("<I", pointers, offset, target)
+        fixups[array_address + offset] = (7, 0, 3, target)
+        cursor = aligned
+    if cursor != text_size:
+        raise ValueError("Unexpected trailing script keyword data")
+    return ((text_name, text_address, strings, {}),
+            (array_name, array_address, bytes(pointers), fixups))
 
 
 def default_binding_data():
@@ -21472,6 +21494,7 @@ GAME_BSS = {
     "_spriteq": (0x8B280, 1024 * 2),
     "_players": (0x8BE10, 16 * 1571),
     "_input_fifo": (0x9BEB0, 256 * 16 * 10),
+    "_token_buffer": (0xA6AB0, 2048),
     "_sync": (0xB8BF0, 16 * 10),
     "_msy": (0xB8C90, 2048 * 4),
     "_msx": (0xBAC90, 2048 * 4),
@@ -21494,6 +21517,9 @@ GAME_BSS = {
     "_movefifoplc": (0xBD724, 4),
     "_animatecnt": (0xBD760, 4),
     "_lockclock": (0xBD764, 4),
+    "_label_count": (0xBD9B4, 4),
+    "_labels": (0xBD9BC, 4),
+    "_text_cursor": (0xBD9C4, 4),
     "_sounds": (0xBD9C8, 500 * 13),
     "_max_armour_amount": (0xBF32C, 4),
     "_gravity": (0xBF330, 4),
@@ -21521,6 +21547,7 @@ GAME_BSS = {
     "_earthquaketime": (0xC0042, 1),
     "_ready2send": (0xC0049, 1),
     "_tempwallptr": (0xC30A0, 4),
+    "_line_number": (0xC3358, 2),
     "_g_t": (0xC3360, 4),
     "_mouse_yaw": (0xC348C, 4),
     "_buttonstat": (0xC45C0, 2),
@@ -21532,7 +21559,7 @@ GAME_BSS = {
     "_myconnectindex": (0xCF65E, 2),
     "_water_sprites": (0x218280, 4096 * 3),
 }
-C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss")
+C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss", "script_keywords")
 
 
 def game_bss_size(compiled):
@@ -21829,13 +21856,13 @@ def data_spans(c_payloads):
     """Require the compiled data providers in every build profile."""
     game_bss_size(c_payloads["game_bss"])
     return (*static_data_spans(), config_text_span(c_payloads["config_select"]),
+            *script_keyword_spans(c_payloads["script_keywords"]),
             *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
 
 
 def static_data_spans():
     strings, pointers, fixups = action_data()
     default_strings, default_pointers, default_fixups = default_binding_data()
-    keywords, keyword_pointers, keyword_fixups = script_keyword_data()
     lexer_messages = b"".join(message + bytes(4 - len(message) % 4) for message in (
         b"gamedef1.c",
         *(b"  * ERROR!(L%ld) Expecting a SPACE or CR between '" + char + b"' and '%s'.\n"
@@ -22208,8 +22235,6 @@ def static_data_spans():
             ("startup_strings", 0xA0EBC, startup_strings, {}),
             ("main_strings", 0xA0FC0, main_strings, {}),
             ("tick_strings", 0xA14A0, tick_strings, {}),
-            ("script_keyword_strings", 0xA1788, keywords, {}),
-            ("script_keyword_pointers", 0xA9730, keyword_pointers, keyword_fixups),
             ("script_lexer_messages", 0xA1E00, lexer_messages, {}),
             ("script_parser_messages", 0xA1FD8, parser_messages, {}),
             ("actor_movement_traces", 0xA28A0,
@@ -22378,8 +22403,10 @@ def parse_c_object(name, blob):
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    if any(fix.segment != segment for fix in fixups):
-        raise ValueError(f"Unexpected non-CODE relocation in {name}")
+    # The keyword table is the one game C unit with relocations in _DATA.
+    target_section = 4 if name == "script_keywords" else segment
+    if any(fix.segment != target_section for fix in fixups):
+        raise ValueError(f"Unexpected relocation section in {name}")
     return bytes(section["data"]), fixups, read_externals(blob), sections, publics
 
 

@@ -12,12 +12,8 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef1.c
  */
-extern char *text_cursor,token_buffer[];
-extern const char *con_keywords[];
-unsigned char is_alt_token(unsigned char);
-#pragma aux is_alt_token parm [eax] value [al] modify exact [eax]
-int compare_text(const char *,const char *);
-#pragma aux compare_text modify exact [eax]
+#include "LEXER.H"
+
 int keyword(void) {
     int i;
     char *temptextptr;
@@ -32,6 +28,6 @@ int keyword(void) {
         i++;
     }
     token_buffer[i]=0;
-    for(i=0;i<147;i++) if(compare_text(token_buffer,con_keywords[i])==0) return i;
+    for(i=0;i<NUMKEYWORDS;i++) if(compare_text(token_buffer,con_keywords[i])==0) return i;
     return -1;
 }

@@ -1,3 +1,5 @@
+alias _character_class=__IsTable
+alias compare_text_=strcmp_
 alias game_random_=select_random_
 alias hunt_random_=select_random_
 alias change_sprite_status_=changespritestat_
@@ -158,6 +160,11 @@ file game\huntkeys.obj
 file game\fiforst.obj
 file game\timerest.obj
 file game\nettime.obj
+file game\special.obj
+file game\alttoken.obj
+file game\getlabel.obj
+file game\keyword.obj
+file game\conwords.obj
 file game\gamedef.obj
 file game\cfgstate.obj
 file game\inputdef.obj

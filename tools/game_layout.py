@@ -130,18 +130,24 @@ UNITS = {
     "FIFORST": "clear_fifo",
     "TIMEREST": "reset_time_vars",
     "NETTIME": "set_packet_timeout",
+    "SPECIAL": "is_special",
+    "ALTTOKEN": "is_alt_token",
+    "GETLABEL": "get_label",
+    "KEYWORD": "keyword",
 }
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
-    "CFGSTATE": "game_configuration_defaults",
+    "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
     "INPUTDEF": "input_defaults", "PKTDEF": "packet_defaults",
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
+    "_character_class": "__IsTable",
+    "compare_text_": "strcmp_",
     "game_random_": "select_random_",
     "hunt_random_": "select_random_",
     "change_sprite_status_": "changespritestat_",
@@ -183,6 +189,10 @@ ALIASES = {
     "_window_y2": "_windowy2",
 }
 PROVIDERS = {
+    r"crt\istable.obj": ("__IsTable",),
+    r"crt\cmp386.obj": ("strcmp_",),
+    r"game\alttoken.obj": ("is_alt_token_",),
+    r"game\conwords.obj": ("_con_keywords",),
     r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount"),
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
@@ -325,6 +335,23 @@ def check_bss_imports(stem, symbols):
             raise ValueError(f"Wrong BSS target for {stem} {symbol}")
 
 
+def check_scanner_imports():
+    """Check the scanner against the selected CLIB members and the relocated table."""
+    clib = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
+    classify = next(r for r in clib["data"] if r["member"] == "istable")
+    compare = next(r for r in clib["sections"] if r["member"] == "cmp386")
+    targets = {
+        "__IsTable": (3, int(classify["offset"], 16)),
+        "strcmp_": (1, int(compare["address"], 16) - OBJECTS[0].base),
+        "_con_keywords": (3, control.SCRIPT_KEYWORD_LAYOUT[1][1] - OBJECTS[2].base),
+    }
+    for stem in UNITS.values():
+        for name, target in control.C_SYMBOL_BINDINGS[stem].items():
+            provider = ALIASES.get(name, name)
+            if provider in targets and tuple(target) != targets[provider]:
+                raise ValueError(f"Wrong scanner target for {stem} {name}")
+
+
 def check_engine_data_imports():
     """Compare each Build data alias to its base after the independent link."""
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_text(encoding="utf-8"))
@@ -357,6 +384,7 @@ def original_modules(objects):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
     check_code_imports(locations)
+    check_scanner_imports()
     check_engine_data_imports()
     check_keyboard_imports(objects["KEYBOARD"])
     used = set()

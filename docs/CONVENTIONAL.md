@@ -105,8 +105,17 @@ The allocation, open, close and exit paths link as whole code members.
 The [stream table](../src/runtime/iob.c) is a separate data object.
 Check its initialized bytes, the pointer to `___OpenStreams` and the BSS
 for `___ClosedStreams` without adding any code bytes or code sites.
+The character table and positive infinity use CONST2. The x87 control
+word, creation mask and heap growth step use _DATA. The independent link
+qualifies these complete data objects as well.
 
 ## Game code
+
+The [scanner](../src/lexer.h) adds `is_special`, `is_alt_token`, `get_label` and
+`keyword`. Its WLINK aliases select the runtime character table and `strcmp_`.
+The [vocabulary](../src/script_keywords.c) supplies a literal pool in `CONST`
+and a pointer array in `_DATA`. Verify each relocation independently in both
+layouts. All 150 sites belong to data and stay out of the code-site count.
 
 The [game makefile](../src/conventional/game.mak) uses Watcom 10.5 for
 gameplay, input, sprites, geometry and drawing. Each [DOS basename](../tools/game_layout.py)

@@ -450,7 +450,8 @@ def original_modules(objects):
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected runtime member: {key}")
         runtime_layout.qualify(key, blob, objects[name])
-        symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
+        bindings = row.get("bindings", {}) if name in data else row["bindings"]
+        symbols = {s: [num, int(off, 16)] for s, (num, off) in bindings.items()}
         if name in data:
             yield name, 3, OBJECTS[2].base + int(row["offset"], 16), symbols
         else:
@@ -500,23 +501,29 @@ def verify(work, original, objects, rekit=None):
             blob = objects[tag]
             compiled = verify_control.parse_c_object(unit, blob)
             if unit == "game_bss":
-                expected_size = verify_control.game_bss_size(compiled)
-                section = "_BSS"
+                extents = [("_BSS", verify_control.game_bss_size(compiled), 0)]
             else:
-                state = verify_control.game_state_span(unit, compiled)
-                link.verify_span(original, *state)
-                expected_size, section = len(state[2]), "_DATA"
-            start, size, count = native_module(image, tag, blob, tables, section=section)
-            if size != expected_size or count:
-                raise ValueError(f"Unexpected WLINK data extent for {unit}")
-            native.append((start, size))
+                if unit == "script_keywords":
+                    literals, pointers = verify_control.script_keyword_spans(compiled)
+                    spans = [("CONST", literals), ("_DATA", pointers)]
+                else:
+                    spans = [("_DATA", verify_control.game_state_span(unit, compiled))]
+                extents = []
+                for section, state in spans:
+                    link.verify_span(original, *state)
+                    extents.append((section, len(state[2]), len(state[3])))
+            for section, expected_size, expected_count in extents:
+                start, size, count = native_module(image, tag, blob, tables, section=section)
+                if (size, count) != (expected_size, expected_count):
+                    raise ValueError(f"Unexpected WLINK data extent for {unit} {section}")
+                native.append((start, size))
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         section = 3 if name == "JOYSTICK" else 1
         if name.lower() in emu387.SECTIONS:
             section = emu387.SECTIONS[name.lower()]
         if name in RUNTIME_DATA:
-            section = 4
+            section = runtime_layout.DATA_SECTIONS[name.lower()]
         start, size, count = native_module(image, name, blob, tables, section=section)
         native.append((start, size))
         payload, fields, labels, _ = link.read_section(blob, section)
