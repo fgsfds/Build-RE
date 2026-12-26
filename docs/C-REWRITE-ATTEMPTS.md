@@ -114,17 +114,25 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   callers and the shared Build `klabs`. Changing the return type alone leaves
   an incompatible explicit EAX result contract. Use the default short ABI
   with `/of+`. The six inline bytes begin at offset 21.
-- **Sound panning**: P leaves EDX distance-copy/ECX traversal differences.
-  Divider, angle ABI and empty EDX identities did not remove them; isolate
-  temporary-distance lifetime next. `work/sound-control-probe/`.
-- **Playback sound**: compute pitch difference/absolute value in 32 bits before
-  narrowing. FX callback is unsigned long; an int declaration changes output.
-  abs/labs, qualifiers and identities did not recover the saved pitch-start
-  lifetime. `work/play-sound-probe/`.
+- **Sound panning**. Empty BX and EDX constraints on the sprite index
+  test and the divider input can reproduce all instructions and LE
+  operands. With the locals ordered as distance, cy, sz, sy, sx, cz, cx,
+  nine stack displacements still differ. Check the lifetimes of cy,
+  the line-of-sight Z adjustment and sz together. Keep the existing
+  divider guard until the whole routine matches.
+- **Playback sound**. Preserve the promoted start pitch in an int for both
+  the `klabs` difference and the ascending case. Keep the FX callback
+  unsigned long. The DX, DI and EBX constraints emit no instructions.
+  Two marker builds locate the six inline bytes at offset 167.
+  The ambient switch consumes the zone in ECX after the EDX remainder
+  expires. Keep the next sprite index in an ordinary int during footstep
+  playback. Volatile changes the scheduling of the trace arguments.
 - **Positional sound**: explicit EAX-only klabs contract avoids GS saves and
   restores frame size; pointer/volatile pitch probes were worse. Remaining
   targets are AX/DX pitch loads, EDX index and single owner-count read. Preserve
-  original CX pitch reuse before visibility/angle work. `work/xyz-sound-probe/`.
+  original CX pitch reuse before visibility/angle work. Test the owner count
+  against `SOUND_VOICES - 1` to retain the original signed branch. The
+  shared sector record places lotag at offset 34 from the Build base.
 - **Level and player reset**. Keep the signed player index in ESI for
   prelevel setup and pass the mode parameter directly. In `reset_pre_stats`,
   test `spriteqamount` directly in the loop. Watcom supplies both extra

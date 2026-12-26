@@ -226,8 +226,8 @@ struct user_defs {
 extern struct user_defs settings;
 struct sprite { char prefix[24]; short sectnum; char tail[18]; };
 struct sector { char prefix[24]; short floorpicnum; char tail[14]; };
-struct sound_state { char prefix[4]; volatile unsigned char lock; char tail[8]; };
-extern struct sprite sprites[4096];extern struct sector sectors[1024];extern struct sound_state sounds[500];
+#include "SOUNDTBL.H"
+extern struct sprite sprites[4096];extern struct sector sectors[1024];
 extern short myconnectindex,screenpeek,lastlevel,globalskillsound,connecthead,connectpoint2[16],global_random;
 extern int numinterpolations;
 extern char boardfilename[128],tempbuf[2048],level_file_names[44][128],palette[768];

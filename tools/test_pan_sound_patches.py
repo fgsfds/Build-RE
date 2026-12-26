@@ -30,6 +30,12 @@ class PanningPatchTests(unittest.TestCase):
         for before, after in zip(fixes, adjusted):
             self.assertEqual(replace(before, offset=after.offset), after)
 
+    def test_sector_lotag_is_relative_to_sector_base(self):
+        old, new, moves = C_CODE_PATCHES["pan_3d_sound"][2]
+        self.assertEqual(moves[67], 69)
+        self.assertEqual(struct.unpack_from("<I", old, 67)[0], 34)
+        self.assertEqual(struct.unpack_from("<I", new, 69)[0], 34)
+
     def test_unmapped_operand_or_changed_input_is_rejected(self):
         code, fixes, offset = self.fixture()
         with self.assertRaisesRegex(ValueError, 'overlaps relocation'):

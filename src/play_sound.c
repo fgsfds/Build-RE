@@ -10,14 +10,12 @@
  * Distributed without any warranty, including MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See GPL-2.0.TXT for the license.
  *
- * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
+ * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/SOUNDS.C
  */
-struct sound_state { char *pointer; volatile unsigned char lock; int reserved; int count; };
-extern struct sound_state sounds[500];
-extern int fx_device,sound_enabled,voice_enabled,lockout;
-extern unsigned char sound_flags[500],sound_priority[500];
-extern short pitch_start[500],pitch_end[500];
-extern int sound_sizes[500];
+#include "SOUNDTBL.H"
+#include "HUNTABS.H"
+
+extern int fx_device, sound_enabled, voice_enabled, lockout;
 int voice_available(int);
 #pragma aux voice_available parm [eax] modify exact [eax]
 int random_number(void);
@@ -32,46 +30,70 @@ int play_voc_3d(char *,int,int,int,int,unsigned long);
 #pragma aux play_voc_3d parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 int play_wav_3d(char *,int,int,int,int,unsigned long);
 #pragma aux play_wav_3d parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
-/* Empty ABI identities constrain allocation and emit no instructions. */
-int hold_eax(int);
-#pragma aux hold_eax = parm nomemory [eax] value [eax] modify exact [];
-short hold_edx(short);
-#pragma aux hold_edx = parm nomemory [edx] value [dx] modify exact [];
+
+/* Register constraints for the short pitch limits and promoted upper operand.
+ * These helpers emit no instructions. */
+short in_dx(short);
+#pragma aux in_dx = parm nomemory [dx] value [dx] modify exact nomemory [];
+int in_ebx(int);
+#pragma aux in_ebx = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+short in_di(short);
+#pragma aux in_di = parm nomemory [di] value [di] modify exact nomemory [];
+
 void play_sound(short number)
 {
-    short pitch,end,start,range;
-    int voice, delta;
+    short pitch, end, start, range;
+    int voice, base;
     int loop_start;
-    if (number >= 500 || sound_enabled==0 || fx_device==13 || sound_enabled==0) return;
-    if (voice_enabled==0 && (sound_flags[number]&4)) return;
-    if ((sound_flags[number]&8) && lockout) return;
-    if (voice_available(sound_priority[number])==0) return;
-    start=hold_edx(pitch_start[number]); end=pitch_end[number];
-    delta=hold_eax(end-start);
-    if (delta<0) delta=-delta;
-    range=delta;
+    if (number >= SOUND_COUNT || sound_enabled == 0 || fx_device == 13 || sound_enabled == 0)
+        return;
+    if (voice_enabled == 0 && (sound_flags[number] & 4))
+        return;
+    if ((sound_flags[number] & 8) && lockout)
+        return;
+    if (voice_available(sound_priority[number]) == 0)
+        return;
+    start = in_dx(pitch_start[number]);
+    end = in_di(pitch_end[number]);
+    base = start;
+    range = klabs(end - base);
     if (range) {
-        if (start<end) pitch=start+(random_number()%range);
-        else pitch=end+(random_number()%range);
-    } else pitch=start;
-    if (sounds[number].pointer==0) { if (load_sound(number)==0) return; }
-    else {
-        if (sounds[number].lock<200) sounds[number].lock=200;
-        else sounds[number].lock++;
+        if (start < in_di(end))
+            pitch = base + (random_number() % range);
+        else
+            pitch = in_ebx(end) + (random_number() % range);
+    } else
+        pitch = start;
+    if (sounds[number].pointer == 0) {
+        if (load_sound(number) == 0)
+            return;
+    } else {
+        if (sounds[number].lock < 200)
+            sounds[number].lock = 200;
+        else
+            sounds[number].lock++;
     }
-    if (sound_flags[number]&1) {
-        if (*sounds[number].pointer=='C') {
-            loop_start=*(unsigned short *)(sounds[number].pointer+0x14);
-            voice=play_looped_voc(sounds[number].pointer,loop_start,loop_start+sound_sizes[number],pitch,150,150,150,sound_priority[number],number);
+    if (sound_flags[number] & 1) {
+        if (*sounds[number].pointer == 'C') {
+            loop_start = *(unsigned short *)(sounds[number].pointer + 0x14);
+            voice = play_looped_voc(sounds[number].pointer, loop_start,
+                                    loop_start + sound_sizes[number], pitch, 150, 150, 150,
+                                    sound_priority[number], number);
         } else {
-            loop_start=*(unsigned short *)(sounds[number].pointer+0x14);
-            voice=play_looped_wav(sounds[number].pointer,loop_start,loop_start+sound_sizes[number],pitch,150,150,150,sound_priority[number],number);
+            loop_start = *(unsigned short *)(sounds[number].pointer + 0x14);
+            voice = play_looped_wav(sounds[number].pointer, loop_start,
+                                    loop_start + sound_sizes[number], pitch, 150, 150, 150,
+                                    sound_priority[number], number);
         }
     } else {
-        if (*sounds[number].pointer=='C')
-            voice=play_voc_3d(sounds[number].pointer,pitch,0,105,sound_priority[number],number);
-        else voice=play_wav_3d(sounds[number].pointer,pitch,0,105,sound_priority[number],number);
+        if (*sounds[number].pointer == 'C')
+            voice = play_voc_3d(sounds[number].pointer, pitch, 0, 105, sound_priority[number],
+                                number);
+        else
+            voice = play_wav_3d(sounds[number].pointer, pitch, 0, 105, sound_priority[number],
+                                number);
     }
-    if (voice>0) return;
+    if (voice > 0)
+        return;
     sounds[number].lock--;
 }

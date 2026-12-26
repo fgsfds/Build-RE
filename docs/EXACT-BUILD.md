@@ -118,13 +118,18 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 363,626 bytes in 18 public variables.
+[game_bss.c](../src/game_bss.c) reserves 382,626 bytes in 21 public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
 bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
 4,096 actors use 290,816 bytes. The target, previous and saved
 [interpolation arrays](../src/interpol.h) each hold 2,048 entries.
+The [sound tables](../src/soundtbl.h) hold 500 sample records of 13 bytes,
+four six-byte owners per sample and 500 flag bytes. The parser and loader
+share a separate table of 14-byte filenames. The parser writes the same
+pitch limits, priority and distance that playback reads. These additional
+tables and the file sizes remain external to the current WLINK trial.
 The remaining reservations hold actor types, frag counts, the network
 checksum table, player count, connection list, actor script pointer,
 viewed player, gravity and three level settings.

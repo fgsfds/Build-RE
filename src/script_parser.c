@@ -15,7 +15,7 @@
 
 #define NUMKEYWORDS 147
 #define NUMOFFIRSTTIMEACTIVE 192
-#define NUM_SOUNDS 500
+#include "SOUNDTBL.H"
 #define RA13_WEAPON 13
 #define RA14_WEAPON 14
 #define RA16_WEAPON 16
@@ -27,9 +27,8 @@ extern const char *keyw[147];
 extern char tempbuf[2048],betaname[],music_fn[4][11][13],env_music_fn[11][13];
 extern char volume_names[5][33],skill_names[5][33],level_names[35][33],level_file_names[35][128];
 extern int partime[35],designertime[35];
-extern char fta_quotes[192][64],sounds[500][14];
-extern short soundps[500],soundpe[500],soundvo[500];
-extern unsigned char soundpr[500],soundm[500],actortype[4096];
+extern char fta_quotes[192][64];
+extern unsigned char actortype[4096];
 extern int *actorscrptr[4096];
 extern int impact_damage,max_player_health,max_armour_amount,respawnactortime,respawnitemtime,rdnkfriction,gc;
 extern int rpgblastradius,pipebombblastradius,shrinkerblastradius,powderkegblastradius,morterblastradius,bouncemineblastradius,seenineblastradius;
@@ -966,9 +965,9 @@ char parsecommand(void)
             scriptptr--;
             transnum();
             k = *(scriptptr-1);
-            if(k >= NUM_SOUNDS)
+            if(k >= SOUND_COUNT)
             {
-                debug_line((unsigned)source_name,0x517);printf(text_258c,line_number,NUM_SOUNDS);
+                debug_line((unsigned)source_name,0x517);printf(text_258c,line_number,SOUND_COUNT);
                 error++;
             }
             scriptptr--;
@@ -978,33 +977,33 @@ char parsecommand(void)
 
             while( *textptr != ' ' )
             {
-                sounds[k][i] = *textptr;
+                sound_names[k][i] = *textptr;
                 textptr++,i++;
                 if(i >= 13)
                 {
-                    puts(sounds[k]);
+                    puts(sound_names[k]);
                     debug_line((unsigned)source_name,0x526);printf(text_25bc,line_number);
                     error++;
                     while( *textptr != ' ' ) textptr++;
                     break;
                 }
             }
-            sounds[k][i] = '\0';
+            sound_names[k][i] = '\0';
 
             transnum();
-            soundps[k] = *(scriptptr-1);
+            pitch_start[k] = *(scriptptr-1);
             scriptptr--;
             transnum();
-            soundpe[k] = *(scriptptr-1);
+            pitch_end[k] = *(scriptptr-1);
             scriptptr--;
             transnum();
-            soundpr[k] = *(scriptptr-1);
+            sound_priority[k] = *(scriptptr-1);
             scriptptr--;
             transnum();
-            soundm[k] = *(scriptptr-1);
+            sound_flags[k] = *(scriptptr-1);
             scriptptr--;
             transnum();
-            soundvo[k] = *(scriptptr-1);
+            sound_distance[k] = *(scriptptr-1);
             scriptptr--;
             return 0;
         

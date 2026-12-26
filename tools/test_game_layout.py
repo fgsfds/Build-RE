@@ -54,17 +54,17 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 363626
+        size = 382626
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
-            (5, 0, "_actor_type"), (5, 9216, "_interpolation_saved"),
-            (5, 17408, "_crctable"), (5, 18432, "_interpolation_previous"),
-            (5, 26624, "_interpolation_targets"), (5, 34816, "_frags"),
-            (5, 35328, "_hittype"), (5, 326144, "_connectpoint2"), (5, 326176, "_players"),
-            (5, 351312, "_water_sprites"), (5, 363600, "_g_t"), (5, 363604, "_player_skill"),
-            (5, 363608, "_level_number"), (5, 363612, "_gravity"), (5, 363616, "_multimode"),
-            (5, 363620, "_view_player"), (5, 363622, "_connecthead"), (5, 363624, "_numplayers"),
+            (5, 0, "_actor_type"), (5, 9216, "_owners"), (5, 21216, "_interpolation_saved"),
+            (5, 29408, "_crctable"), (5, 30432, "_interpolation_previous"), (5, 38624, "_interpolation_targets"),
+            (5, 46816, "_frags"), (5, 47328, "_hittype"), (5, 338144, "_connectpoint2"),
+            (5, 338176, "_players"), (5, 363312, "_water_sprites"), (5, 375600, "_sound_flags"),
+            (5, 376100, "_g_t"), (5, 376104, "_sounds"), (5, 382604, "_player_skill"),
+            (5, 382608, "_level_number"), (5, 382612, "_gravity"), (5, 382616, "_multimode"),
+            (5, 382620, "_view_player"), (5, 382622, "_connecthead"), (5, 382624, "_numplayers"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -78,7 +78,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 363623, "_numplayers")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_numplayers")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -279,6 +279,7 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
         src = conventional.sources()
         for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/SCORDATA.C", "GAME/SCOPDATA.C",
                      "GAME/GAMEVARS.C", "GAME/PLAYER.H", "GAME/BUFCLEAR.H",
+                     "GAME/SOUNDTBL.H", "GAME/SOUNDCB.C", "GAME/SNDLOCK.C",
                      "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Stale WLINK"):
                 conventional.read_trial(src={**src, path: src[path] + "\n"})

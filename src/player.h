@@ -88,7 +88,8 @@ struct player_record {
     short quick_kick;
     short heat_amount;
     short actorsqu;
-    char reserved_310[520];
+    short timebeforeexit, customexitsound;
+    char reserved_314[516];
     short rotscrnang;
     short dead_flag;
     short show_empty_weapon;

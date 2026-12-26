@@ -1,4 +1,5 @@
 """Native Deer units and their external providers in the DOS/4G link."""
+import json
 from pathlib import PureWindowsPath
 
 import link_enginera as link
@@ -103,6 +104,8 @@ UNITS = {
     "GLOBALZ": "get_global_z",
     "FALL": "make_it_fall",
     "DUMMY": "move_dummy_players",
+    "SOUNDCB": "sound_callback",
+    "SNDLOCK": "clear_sound_locks",
     "PLYRDIST": "find_other_player_distance",
     "PLYRSECT": "check_player_sector",
     "SETINTER": "set_interpolation",
@@ -297,10 +300,23 @@ def check_bss_imports(stem, symbols):
             raise ValueError(f"Wrong BSS target for {stem} {symbol}")
 
 
+def check_engine_data_imports():
+    """Compare each Build data alias to its base after the independent link."""
+    bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_text(encoding="utf-8"))
+    engine = bindings["ENGINE"]
+    arrays = {name for name in PROVIDERS["engine.obj"] if name.startswith("_")}
+    for stem in UNITS.values():
+        for symbol, target in control.C_SYMBOL_BINDINGS[stem].items():
+            provider = ALIASES.get(symbol, symbol)
+            if provider in arrays and list(target) != engine.get(provider):
+                raise ValueError(f"Wrong Build data target for {stem} {symbol}")
+
+
 def original_modules(objects):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
     check_code_imports(locations)
+    check_engine_data_imports()
     used = set()
     for tag, stem in UNITS.items():
         start, size = locations[tag]

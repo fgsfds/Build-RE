@@ -1,6 +1,7 @@
 /* Uninitialized storage. The arrays have separate positions in Deer's data object. */
 #include "MOTION.H"
 #include "INTERPOL.H"
+#include "SOUNDTBL.H"
 
 struct player_record players[16];
 char actor_type[9216];
@@ -15,3 +16,7 @@ struct hit_state hittype[4096];
 short connecthead, connectpoint2[16];
 long *interpolation_targets[MAX_INTERPOLATIONS];
 long interpolation_previous[MAX_INTERPOLATIONS], interpolation_saved[MAX_INTERPOLATIONS];
+
+struct sound_state sounds[SOUND_COUNT];
+struct sound_owner owners[SOUND_COUNT][SOUND_VOICES];
+unsigned char sound_flags[SOUND_COUNT];

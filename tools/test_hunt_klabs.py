@@ -9,6 +9,10 @@ class HuntKlabsTests(unittest.TestCase):
     def test_callers(self):
         layouts = {
             "get_inc_angle": (84, (21,)),
+            "play_sound": (600, (167,)),
+            "player_step_sound": (953, (768, 787, 891, 910)),
+            "footstep_sound": (1324, (50, 69)),
+            "player_touched_sprite": (178, (121, 140)),
             "aim_at_nearest_bait": (585, (192, 216, 299, 323, 368, 392)),
             "leave_hunt_tracks": (208, (129,)),
             "leave_hunt_droppings": (208, (129,)),
@@ -16,7 +20,9 @@ class HuntKlabsTests(unittest.TestCase):
             "is_upwind_of_sprite": (154, (127,)),
             "render_hunt_status": (620, (118,)),
         }
-        self.assertEqual(set(control.HUNT_ABS_UNITS) | {"get_inc_angle"}, set(layouts))
+        extra = {"get_inc_angle", "play_sound", "player_step_sound",
+                 "footstep_sound", "player_touched_sprite"}
+        self.assertEqual(set(control.HUNT_ABS_UNITS) | extra, set(layouts))
         self.assertEqual(coverage.HUNT_KLABS, layouts)
         helper = bytes.fromhex("85c07902f7d8")
         for name, (size, offsets) in layouts.items():

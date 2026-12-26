@@ -10,12 +10,10 @@
  * Distributed without any warranty, including MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See GPL-2.0.TXT for the license.
  *
- * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
+ * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/SOUNDS.C
  */
-struct sound_state { char *pointer; volatile unsigned char lock; int reserved; int count; };
-struct sound_owner { short index; int voice; };
-extern struct sound_state sounds[500];
-extern struct sound_owner owners[500][4];
+#include "SOUNDTBL.H"
+
 void print_notice(char *);
 #pragma aux print_notice parm [eax] modify exact [eax]
 void stop_voice(int);
@@ -26,12 +24,12 @@ void sound_callback(int);
 
 void stop_sound(short number)
 {
-    if (number < 0 || number >= 500) {
+    if (number < 0 || number >= SOUND_COUNT) {
         print_notice(invalid_sound_message);
         return;
     }
     if (sounds[number].count > 0) {
-        stop_voice(owners[number][sounds[number].count-1].voice);
+        stop_voice(owners[number][sounds[number].count - 1].voice);
         sound_callback(number);
     }
 }

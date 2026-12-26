@@ -84,10 +84,14 @@ scope initializer import globals from these objects. Only their executable
 code and its relocations contribute to the bars.
 
 The same makefile builds `GAMEVARS.OBJ` for routines that use player,
-actor, network and water-sprite state or call these routines. Following
+actor, network, water-sprite and sound state. Following
 [Fate's network storage checks](https://github.com/fgsfds/Fate-RE/blob/7817e66024e02b8948006d39bf0818704bf66dbb/experiments/conventional/check_netlink.py),
 check the BSS reservation and the address of each symbol in the WLINK
 map. Compare each import separately at its [original offset](EXACT-BUILD.md#uninitialized-game-storage).
+After linking, compare each Build data import with the original ENGINE
+binding. The [sound callback](../src/sound_callback.c) addresses sector
+`lotag` at offset 34 and uses the actor table shared with movement. The
+[lock reset](../src/clear_sound_locks.c) uses the same sample table.
 The Build visibility routine `cansee_` supplies `can_see_`. The scope
 sprite initializer and the actor predicate are direct game providers.
 [Level tile selection](../src/cache_level_tiles.c) follows the engine's

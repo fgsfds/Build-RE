@@ -526,6 +526,10 @@ def game_clear_bytes(name, text, payload):
 # Offsets are relative to the registered function, including the prologue.
 HUNT_KLABS = {
     "get_inc_angle": (84, (21,)),
+    "play_sound": (600, (167,)),
+    "player_step_sound": (953, (768, 787, 891, 910)),
+    "footstep_sound": (1324, (50, 69)),
+    "player_touched_sprite": (178, (121, 140)),
     "aim_at_nearest_bait": (585, (192, 216, 299, 323, 368, 392)),
     "leave_hunt_tracks": (208, (129,)),
     "leave_hunt_droppings": (208, (129,)),
@@ -1157,18 +1161,6 @@ def report(executable):
                     or blob[start:start + size].count(instructions) != count):
                 raise ValueError(f"Actor visibility inline attribution no longer matches {name}")
             inline_bytes = len(instructions) * count
-            instruction_body = False
-        if name in ("footstep_sound", "player_touched_sprite", "player_step_sound") and instruction_body:
-            expected_bodies = ["test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
-            instructions = bytes.fromhex("85c07902f7d8")
-            bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
-            start = image.file_offset(address)
-            count = 4 if name == "player_step_sound" else 2
-            if (bodies != expected_bodies
-                    or len(re.findall(r"\bhunt_abs\s*\(", text)) != count + 1
-                    or blob[start:start + size].count(instructions) != count):
-                raise ValueError(f"Hunt proximity inline attribution no longer matches {name}")
-            inline_bytes = 6 * count
             instruction_body = False
         if name == "initialize_hunt_sprites" and instruction_body:
             expected_bodies = ["test eax,eax", "jns abs_done", "neg eax", "abs_done:",

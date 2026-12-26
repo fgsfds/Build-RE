@@ -590,6 +590,18 @@
       "sites": 36,
       "wmake": true
     },
+    "SOUNDCB": {
+      "start": "0x2c4ec",
+      "bytes": 355,
+      "sites": 16,
+      "wmake": true
+    },
+    "SNDLOCK": {
+      "start": "0x2c650",
+      "bytes": 39,
+      "sites": 2,
+      "wmake": true
+    },
     "PLYRDIST": {
       "start": "0x28d9c",
       "bytes": 209,
@@ -1204,6 +1216,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "66fc4e33079cc09b32fdfba5470ab7835745313f15d2b537e7a66691a459a000",
-  "trial_sha256": "f611c7d142f25bc0c4d82ec9a22752d3ed50344d52ae012518a3da93b529a2b6"
+  "sources_sha256": "fda5181a4b445aed96bdad0afa54a5ba5aea2b82c2d17a9f823abb39bf253277",
+  "trial_sha256": "d086e59afdade34cea486dbca470febf2490027897c0c5d0d9fe6bfec381c2e8"
 }

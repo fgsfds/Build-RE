@@ -10,13 +10,14 @@
  * Distributed without any warranty, including MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See GPL-2.0.TXT for the license.
  *
- * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
+ * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/SOUNDS.C
  */
-struct sound_state { char *pointer; volatile unsigned char lock; int reserved; int count; };
-extern struct sound_state sounds[500];
+#include "SOUNDTBL.H"
+
 void clear_sound_locks(void)
 {
     int i;
-    for (i=0; i<500; i++)
-        if (sounds[i].lock >= 200) sounds[i].lock = 199;
+    for (i = 0; i < SOUND_COUNT; i++)
+        if (sounds[i].lock >= 200)
+            sounds[i].lock = 199;
 }
