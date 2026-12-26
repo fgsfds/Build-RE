@@ -12,13 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef2.c
  */
+#include "USERDEFS.H"
 struct sprite {
     int x,y,z;short cstat,picnum;signed char shade;unsigned char pal,clipdist,filler;
     unsigned char xrepeat,yrepeat;signed char xoffset,yoffset;
     short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;
 };
 extern struct sprite sprites[4096];
-extern int *g_t,multimode,player_skill;
+extern int *g_t;
 extern short sintable[2048];
 int krand(void);
 #pragma aux krand modify exact [eax]
@@ -34,7 +35,7 @@ short furthest_can_see_point(short i,struct sprite *ts,int *dax,int *day) {
     int hx,hy,hz,d,da;
     struct sprite *s=&sprites[i];
     if(g_t[0]&63) return -1;
-    if(multimode<2 && player_skill<3) angincs=1024;
+    if(ud.multimode<2 && ud.player_skill<3) angincs=1024;
     else angincs=2048/(1+(krand()&1));
     for(j=ts->ang;j<2048+ts->ang;j+=angincs-(krand()&511)) {
         hitscan(ts->x,ts->y,ts->z-4096,ts->sectnum,sintable[(j+512)&2047],sintable[j&2047],16384-(krand()&32767),&hitsect,&hitwall,&hitspr,&hx,&hy,&hz,0x1000040);

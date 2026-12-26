@@ -13,15 +13,16 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
 #include "cfgtext.h"
+#include "USERDEFS.H"
 
 typedef unsigned int uint32;
 char *strchr(const char *, int);
 #pragma intrinsic(strchr)
 extern char setup_path[];
 extern char map_path[], text_buffer[];
-extern char chat_macros[10][40], player_name[13];
+extern char player_name[13];
 extern char **argument_vector;
-extern int script_handle, controller_type, setup_read, execution_count, weapon_order[10];
+extern int script_handle, controller_type, setup_read;
 int file_exists(char *);
 #pragma aux file_exists parm [eax] modify exact [eax]
 void __cdecl setup_error(char *, ...);
@@ -38,6 +39,13 @@ void copy_option(char *destination, char *source, unsigned limit, char *file, un
 #pragma aux copy_option parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void append_extension(char *destination, char *source, char *file, unsigned line, unsigned limit);
 #pragma aux append_extension parm routine [eax] [edx] [ebx] [ecx] modify exact [eax edx]
+/* NAME keeps its argument index in EDX. MAP keeps the destination in EAX.
+ * Both constraints use Watcom's register convention and emit no instructions. */
+int name_index(int);
+#pragma aux name_index = parm nomemory [edx] value [edx] modify exact nomemory [];
+char *map_destination(char *);
+#pragma aux map_destination = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 void __pascal set_format_context(char *, unsigned);
 #pragma aux (__pascal) set_format_context modify exact [eax ebx ecx edx]
 void __pascal set_index_context(char *, unsigned);
@@ -55,39 +63,12 @@ void setup_joystick(int handle);
 #pragma aux setup_joystick parm [eax] modify exact [eax]
 void setup_gamepad(int handle);
 #pragma aux setup_gamepad parm [eax] modify exact [eax]
-// Packed field offsets are measured from Deer relocation targets.
-struct settings {
-    unsigned char state_bf9f4;
-    unsigned char reserved_bf9f5[310];
-    int state_bfb2b;
-    int state_bfb2f;
-    unsigned char reserved_bfb33[28];
-    int screen_size;
-    int state_bfb53;
-    int state_bfb57;
-    unsigned char reserved_bfb5b[1136];
-    int state_bffcb;
-    int state_bffcf;
-    unsigned char reserved_bffd3[32];
-    int state_bfff3;
-};
-extern struct settings settings;
 extern int sound, music, voice, ambience, effects_volume, music_volume, reverse_stereo;
 extern unsigned char initial_aim;
 
-extern char data_bfa74[];
-extern char data_bfb2f[];
-extern char data_bf9f4[];
-extern char data_bffcb[];
-extern char data_bfb2b[];
-extern char data_bfb33[];
 extern char data_c0080[];
 extern char data_c0064[];
 extern char data_c0070[];
-extern char data_bffb3[];
-extern char data_bfb4f[];
-extern char data_bfb53[];
-extern char data_bfb57[];
 extern char data_c00b8[];
 extern char data_c00b4[];
 extern char data_c00a0[];
@@ -101,7 +82,6 @@ extern char data_c00ac[];
 extern char data_c00b0[];
 extern char data_c0068[];
 extern char data_c0074[];
-extern char data_bfffb[];
 extern char data_c006c[];
 extern char data_8c36a[];
 extern char data_c0084[];
@@ -111,7 +91,6 @@ extern char data_c0090[];
 extern char data_c0094[];
 extern char data_c009c[];
 extern char data_c007c[];
-extern char data_bfb3b[];
 void read_setup(void)
 {
     int dummy;
@@ -125,55 +104,56 @@ void read_setup(void)
     music_volume = 128;
     reverse_stereo = 0;
     initial_aim = 0;
-    settings.screen_size = 8;
-    settings.state_bfb2b = 1;
-    settings.state_bfb2f = 1;
-    settings.state_bffcb = 1;
-    settings.state_bfb53 = 0;
-    settings.state_bf9f4 = 0;
-    settings.state_bfb57 = 0;
-    settings.state_bfff3 = 1;
-    settings.state_bffcf = 1;
+    ud.screen_size = 8;
+    ud.screen_tilting = 1;
+    ud.shadows = 1;
+    ud.detail = 1;
+    ud.lockout = 0;
+    ud.pwlockout[0] = 0;
+    ud.crosshair = 0;
+    ud.m_marker = 1;
+    ud.m_ffire = 1;
     script_handle = load_script(setup_path);
     for (dummy = 0; dummy < 10; dummy++) {
         macro_name[13] = dummy + '0';
-        get_string(script_handle, cfg_comm_setup, macro_name, chat_macros[dummy]);
+        get_string(script_handle, cfg_comm_setup, macro_name, ud.ridecule[dummy]);
     }
     get_string(script_handle, cfg_comm_setup, cfg_player_name, player_name);
     dummy = find_option(cfg_name_option);
-    if (dummy) copy_option(player_name, argument_vector[dummy + 1], 13, cfg_source, 0x22b);
+    if (dummy)
+        copy_option(player_name, argument_vector[name_index(dummy) + 1], 13, cfg_source, 0x22b);
     dummy = find_option(cfg_map_option);
     if (dummy) {
-        copy_option(map_path, argument_vector[dummy + 1], 128, cfg_source, 0x230);
+        copy_option(map_destination(map_path), argument_vector[dummy + 1], 128, cfg_source, 0x230);
         if (!strchr(map_path, '.')) append_extension(map_path, cfg_map_extension, cfg_source, 0x232, 128);
         set_format_context(cfg_source, 0x233);
         print_message(cfg_map_message, map_path);
     } else map_path[0] = 0;
-    get_string(script_handle, cfg_comm_setup, cfg_rts_name, &data_bfa74);
-    get_number(script_handle, cfg_screen_setup, cfg_shadows, &data_bfb2f);
-    get_string(script_handle, cfg_screen_setup, cfg_password, &data_bf9f4);
-    get_number(script_handle, cfg_screen_setup, cfg_detail, &data_bffcb);
-    get_number(script_handle, cfg_screen_setup, cfg_tilt, &data_bfb2b);
-    get_number(script_handle, cfg_screen_setup, cfg_messages, &data_bfb33);
+    get_string(script_handle, cfg_comm_setup, cfg_rts_name, ud.rtsname);
+    get_number(script_handle, cfg_screen_setup, cfg_shadows, &ud.shadows);
+    get_string(script_handle, cfg_screen_setup, cfg_password, ud.pwlockout);
+    get_number(script_handle, cfg_screen_setup, cfg_detail, &ud.detail);
+    get_number(script_handle, cfg_screen_setup, cfg_tilt, &ud.screen_tilting);
+    get_number(script_handle, cfg_screen_setup, cfg_messages, &ud.fta_on);
     get_number(script_handle, cfg_screen_setup, cfg_screen_width, &data_c0080);
     get_number(script_handle, cfg_screen_setup, cfg_screen_height, &data_c0064);
     get_number(script_handle, cfg_screen_setup, cfg_screen_mode, &data_c0070);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_gamma, &data_bffb3);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_size, &data_bfb4f);
-    get_number(script_handle, cfg_screen_setup, cfg_out, &data_bfb53);
-    get_number(script_handle, cfg_misc, cfg_executions, &execution_count);
-    execution_count++;
-    get_number(script_handle, cfg_misc, cfg_run_mode, &data_bfb3b);
-    get_number(script_handle, cfg_misc, cfg_crosshairs, &data_bfb57);
+    get_number(script_handle, cfg_screen_setup, cfg_screen_gamma, &ud.brightness);
+    get_number(script_handle, cfg_screen_setup, cfg_screen_size, &ud.screen_size);
+    get_number(script_handle, cfg_screen_setup, cfg_out, &ud.lockout);
+    get_number(script_handle, cfg_misc, cfg_executions, &ud.executions);
+    ud.executions++;
+    get_number(script_handle, cfg_misc, cfg_run_mode, &ud.auto_run);
+    get_number(script_handle, cfg_misc, cfg_crosshairs, &ud.crosshair);
 
-    if (!weapon_order[0] && !weapon_order[1]) {
-        weapon_order[0]=3; weapon_order[1]=4; weapon_order[2]=5; weapon_order[3]=7;
-        weapon_order[4]=8; weapon_order[5]=6; weapon_order[6]=0; weapon_order[7]=2;
-        weapon_order[8]=9; weapon_order[9]=1;
+    if (!ud.wchoice[0][0] && !ud.wchoice[0][1]) {
+        ud.wchoice[0][0]=3; ud.wchoice[0][1]=4; ud.wchoice[0][2]=5; ud.wchoice[0][3]=7;
+        ud.wchoice[0][4]=8; ud.wchoice[0][5]=6; ud.wchoice[0][6]=0; ud.wchoice[0][7]=2;
+        ud.wchoice[0][8]=9; ud.wchoice[0][9]=1;
         for (dummy=0; dummy<10; dummy++) {
             set_index_context(cfg_source, 0x25d);
             format_key((uint32)text_buffer, (uint32)cfg_weapon_choice, dummy);
-            get_number(script_handle, cfg_misc, text_buffer, &weapon_order[dummy]);
+            get_number(script_handle, cfg_misc, text_buffer, &ud.wchoice[0][dummy]);
         }
     }
     get_number(script_handle, cfg_sound_setup, cfg_fx_device, &data_c00b8);
@@ -204,7 +184,7 @@ void read_setup(void)
     get_number(script_handle, cfg_sound_setup, cfg_reverse_stereo, &dummy);
     *(int *)&data_c007c = dummy;
     get_number(script_handle, cfg_controls, cfg_controller_type, &controller_type);
-    get_number(script_handle, cfg_controls, cfg_mouse_flip, &data_bfffb);
+    get_number(script_handle, cfg_controls, cfg_mouse_flip, &ud.mouseflip);
     get_number(script_handle, cfg_controls, cfg_mouse_aiming, &data_c006c);
     get_number(script_handle, cfg_controls, cfg_game_mouse_aiming, &data_8c36a);
     clear_mappings();

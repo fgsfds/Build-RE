@@ -14,8 +14,6 @@
  */
 #include "LEXER.H"
 
-extern int *script_cursor;
-extern unsigned char script_error;
 extern const char source_name[],word_error0[],word_error1[],word_error2[],word_error3[],word_error4[],word_error5[];
 void __pascal debug_line(unsigned,unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]

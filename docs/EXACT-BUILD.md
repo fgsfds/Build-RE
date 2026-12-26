@@ -123,13 +123,19 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 445,532 bytes in 81 public variables.
+[game_bss.c](../src/game_bss.c) reserves 448,204 bytes in 74 public variables.
 The [scanner](../src/lexer.h) shares its source cursor, label storage pointer,
-label count, line counter and 2,048-byte token buffer. The
+label count, line counter and 2,048-byte token buffer with the command
+parser. Its two dispatch tables occupy 728 bytes of data. The
 [keyword array](../src/script_keywords.c) contributes two initialized spans.
 WCC aligns 147 keywords and three filenames in 1,656 bytes of literals.
 The verifier relocates each of the 150 pointers to its corresponding
 literal in LE object three. Neither span adds code credit.
+The [settings record](../src/userdefs.h) starts at object offset `0xbf570` and
+occupies all 2,703 bytes up to the player name. The setup reader, menus,
+input, level entry and script code use the same field offsets. The password
+starts 1,156 bytes into that record. Compile-time checks protect its layout.
+
 The [player layout](../src/player.h) gives level entry, inventory, palette,
 noise, scoring, view and weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three

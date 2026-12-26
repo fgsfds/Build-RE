@@ -12,10 +12,10 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
+#include "USERDEFS.H"
+
 struct player { char prefix[1389]; char *palette; char tail[178]; };
 extern struct player players[16];
-struct settings { char prefix[347]; int screen_size; char gap[1112]; int recstat; char gap2[60]; int level_number,volume_number; };
-extern struct settings settings;
 extern int packed_player;
 extern char palette[768],boardfilename[128],level_names[44][33];
 extern short lastlevel;
@@ -37,22 +37,22 @@ void flush_keyboard(void);
 void show_front_screens(void)
 {
     int i,j;
-    if(settings.recstat!=2) {
+    if(ud.recstat!=2) {
         players[packed_player>>16].palette=palette;
         for(j=0;j<63;j+=7) palette_to(0,0,0,j);
-        i=settings.screen_size;settings.screen_size=0;
+        i=ud.screen_size;ud.screen_size=0;
         resize_view();clear_view(0);draw_load_screen();
-        if(boardfilename[0]!=0 && settings.level_number==7 && settings.volume_number==0) {
+        if(boardfilename[0]!=0 && ud.level_number==7 && ud.volume_number==0) {
             menu_text(160,140,0,0,user_map_text);menu_text(160,160,0,0,boardfilename);
         } else if(lastlevel) {
             menu_text(160,140,0,0,last_level_text);menu_text(160,164,0,0,last_level_name);
         } else {
             menu_text(160,140,0,0,entering_text);
-            menu_text(160,164,0,0,level_names[settings.volume_number*7+settings.level_number]);
+            menu_text(160,164,0,0,level_names[ud.volume_number*7+ud.level_number]);
         }
         next_page();
         for(j=63;j>0;j-=7) palette_to(0,0,0,j);
-        flush_keyboard();settings.screen_size=i;
+        flush_keyboard();ud.screen_size=i;
     } else {
         clear_view(0);players[packed_player>>16].palette=palette;
         palette_to(0,0,0,0);draw_load_screen();menu_text(160,155,0,0,loading_text);next_page();

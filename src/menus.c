@@ -12,6 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/menus2.c
  */
+#include "USERDEFS.H"
 
 extern int controller,mouse_present,current_menu,screen_width,screen_height;
 extern volatile int totalclock;
@@ -110,37 +111,6 @@ extern const char text_2dc4[];
 extern const char text_2dc8[];
 extern const char text_2dd4[];
 extern const char text_2df0[];
-struct user_defs
-{
-    char god,warp_on,cashman,eog,showallmap;
-    char show_help,scrollmode,clipping;
-    char user_name[16][32];
-    char user_pals[16];
-    char ridecule[10][40];
-    char savegame[10][22];
-    char pwlockout[128],rtsname[128];
-    char overhead_on,last_overhead,showweapons;
-
-    short pause_on,from_bonus;
-    short camerasprite,last_camsprite;
-    short last_level,secretlevel;
-
-    long const_visibility,uw_framerate;
-    long camera_time,folfvel,folavel,folx,foly,fola;
-    long reccnt;
-
-    int entered_name,screen_tilting,shadows,fta_on,executions,auto_run;
-    int coords,tickrate,m_coop,coop,screen_size,lockout,crosshair;
-    int wchoice[16][17],playerai;
-
-    int respawn_monsters,respawn_items,respawn_inventory,recstat,monsters_off,brightness;
-    int m_respawn_items,m_respawn_monsters,m_respawn_inventory,m_recstat,m_monsters_off,detail;
-    int m_ffire,ffire,m_player_skill,m_level_number,m_volume_number,multimode;
-    int player_skill,level_number,volume_number,m_marker,marker,mouseflip;
-
-};
-extern struct user_defs ud;
-
 extern int level,setting_1,setting_2,setting_3,setting_4,setting_5,setting_6,brightness_level;
 int value_ax(int);
 #pragma aux value_ax = parm nomemory [eax] value [eax] modify exact [eax];

@@ -12,9 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/tree/main
  */
+#include "USERDEFS.H"
 #include "MOTION.H"
 
-extern int multimode;
 
 long klabs(long);
 #pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
@@ -25,7 +25,7 @@ short find_player_distance(struct sprite_record *s, long *d)
     long x, closest;
 
     /* The local player is selected directly, even if the sprite is dead. */
-    if (multimode < 2) {
+    if (ud.multimode < 2) {
         *d = klabs(players[myconnectindex].oposx - s->x) +
              klabs(players[myconnectindex].oposy - s->y) +
              ((klabs(players[myconnectindex].oposz - s->z + (28 << 8))) >> 4);

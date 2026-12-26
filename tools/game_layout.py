@@ -26,6 +26,7 @@ UNITS = {
     "SKIPDUMP": "play_run_skip_dump",
     "INITIAL": "read_initial_key",
     "VIEW": "scan_player_view",
+    "RESIZE": "resize_view",
     "BUTTONS": "setup_game_buttons",
     "MENUSET": "bar",
     "TEXTIN": "read_text_entry",
@@ -201,7 +202,7 @@ PROVIDERS = {
         "_vgacompatible", "_vidoption", "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
         "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "dragpoint_", "getzrange_",
-        "rotatepoint_", "setbrightness_", "setsprite_",
+        "rotatepoint_", "setbrightness_", "setsprite_", "setview_", "flushperms_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
@@ -336,7 +337,7 @@ def check_bss_imports(stem, symbols):
 
 
 def check_scanner_imports():
-    """Check the scanner against the selected CLIB members and the relocated table."""
+    """Check the parser and scanner against each other, CLIB and the keyword table."""
     clib = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
     classify = next(r for r in clib["data"] if r["member"] == "istable")
     compare = next(r for r in clib["sections"] if r["member"] == "cmp386")
@@ -345,7 +346,13 @@ def check_scanner_imports():
         "strcmp_": (1, int(compare["address"], 16) - OBJECTS[0].base),
         "_con_keywords": (3, control.SCRIPT_KEYWORD_LAYOUT[1][1] - OBJECTS[2].base),
     }
-    for stem in UNITS.values():
+    scanner = {"keyword", "is_alt_token", "is_special", "get_label",
+               "translate_word", "translate_number"}
+    for name, address, _, _ in control.CODE:
+        if name in scanner:
+            targets[name + "_"] = (1, address - OBJECTS[0].base)
+    for stem in scanner | {"script_parser"}:
+        check_bss_imports(stem, control.C_SYMBOL_BINDINGS[stem])
         for name, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(name, name)
             if provider in targets and tuple(target) != targets[provider]:

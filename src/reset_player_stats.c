@@ -12,11 +12,10 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-
+#include "USERDEFS.H"
 #include "PLAYER.H"
 
-extern int coop, m_player_skill, multimode, level_number;
-extern char show_help, byte_bf574, pus;
+extern char pus;
 extern char palette[768];
 extern int fricxv, fricyv, wupass, cdromtime;
 extern short numplayers, ufospawn, ufocnt, hulkspawn;
@@ -91,11 +90,11 @@ void reset_player_stats(short snum)
     p->on_ground = zero_bl;
     p->rapid_fire_hold = zero_bl;
     p->toggle_key_flag = zero_bl;
-    show_help = zero_ah;
-    byte_bf574 = hold_ah(zero_ah);
+    ud.show_help = zero_ah;
+    ud.showallmap = hold_ah(zero_ah);
     p->ohoriz = in_eax(p->horiz);
 
-    if (multimode > 1 && coop != 1)
+    if (ud.multimode > 1 && ud.coop != 1)
         p->got_access = 7;
     else
         p->got_access = 0;
@@ -133,7 +132,7 @@ void reset_player_stats(short snum)
     fricxv = 0;
     fricyv = 0;
     p->jetpack_on = 0;
-    p->look_ang = 512 - ((level_number & 1) << 10);
+    p->look_ang = 512 - ((ud.level_number & 1) << 10);
     set_player_palette(p);
 
     p->noise = 0;
@@ -142,7 +141,7 @@ void reset_player_stats(short snum)
     p->noise_y = 0;
     p->radius = 0;
 
-    if (multimode > 1 && coop != 1) {
+    if (ud.multimode > 1 && ud.coop != 1) {
         p->keys[0] = 1;
         p->keys[1] = 1;
         p->keys[2] = 1;
@@ -206,7 +205,7 @@ void reset_player_stats(short snum)
     if (numplayers < 2) {
         ufospawn = 3;
         ufocnt = 0;
-        hulkspawn = m_player_skill + 1;
+        hulkspawn = ud.m_player_skill + 1;
     } else {
         ufospawn = 0;
         ufocnt = 0;

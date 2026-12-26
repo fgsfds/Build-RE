@@ -143,6 +143,12 @@ The [vocabulary](../src/script_keywords.c) supplies a literal pool in `CONST`
 and a pointer array in `_DATA`. Verify each relocation independently in both
 layouts. All 150 sites belong to data and stay out of the code-site count.
 
+The viewport calls Build's `flushperms` and `setview` directly. It uses
+the same packed [settings](../src/userdefs.h) as the player resets, palette
+fade and distance checks. The two redraw flags follow the sync status in
+Deer's data object. WLINK resolves the flags and settings through
+`gamevars.obj`.
+
 The [game makefile](../src/conventional/game.mak) uses Watcom 10.5 for
 gameplay, input, sprites, geometry and drawing. Each [DOS basename](../tools/game_layout.py)
 identifies one existing C source. Only whole units that need no code

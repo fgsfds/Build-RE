@@ -1,7 +1,7 @@
 #include "cfgtext.h"
+#include "USERDEFS.H"
 
 typedef unsigned int uint32;
-extern char save_names[][22];
 void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 void *file_open(char *filename, const char *mode);
@@ -25,7 +25,7 @@ void read_save_names(void)
             if (header != 108)
                 break;
             read_data(&header, 4, 1, handle);
-            read_data(save_names[slot], 19, 1, handle);
+            read_data(ud.savegame[slot], 19, 1, handle);
             debug_line((uint32)cfg_source, 517);
             file_close(handle);
         }

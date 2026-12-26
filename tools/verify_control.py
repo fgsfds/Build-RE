@@ -11803,10 +11803,10 @@ C_SYMBOL_BINDINGS = {
         'print_notice_': (1, 267020),
     },
     'draw_kill_info': {
+        '_ud': (3, 0xBF570),
         '_kill_distance': (3, 43800),
         '_kill_icon': (3, 43792),
         '_kill_weight': (3, 43796),
-        '_level_number': (3, 786411),
         '_screen_height': (3, 2191236),
         '_screen_width': (3, 2191240),
         'rotate_sprite_': (1, 229251),
@@ -12136,7 +12136,7 @@ C_SYMBOL_BINDINGS = {
         '_range_tick_clock': (3, 43768),
     },
     'initialize_range_targets': {
-        '_level_number': (3, 786411),
+        '_ud': (3, 0xBF570),
         '_range_hits': (3, 43776),
         '_range_minutes': (3, 43760),
         '_range_seconds': (3, 43764),
@@ -12981,12 +12981,12 @@ C_SYMBOL_BINDINGS = {
     },
 
     'palette_fade': {
+        '_ud': (3, 0xBF570),
         '_myconnectindex': (3, 849502),
         '_vgacompatible': (3, 2195540),
         '_vidoption': (3, 2195550),
         'setbrightness_': (1, 240170),
         '_players': (3, 572944),
-        '_brightness': (3, 786355),
     },
     'animation_sounds': {
         '_notice_animation_sounds': (3, 11788),
@@ -13049,9 +13049,9 @@ C_SYMBOL_BINDINGS = {
         'FindDistance3D_': (1, 329980),
     },
     'find_player_distance': {
+        '_ud': (3, 0xBF570),
         '_connecthead': (3, 849496),
         '_connectpoint2': (3, 849216),
-        '_multimode': (3, 786403),
         '_myconnectindex': (3, 849502),
         '_players': (3, 572944),
         '_sprites': (3, 1643368),
@@ -13637,15 +13637,15 @@ C_SYMBOL_BINDINGS = {
         '_checking_ifelse': (3, 799578),
         '_designertime': (3, 120016),
         '_env_music_fn': (3, 775976),
-        '_error': (3, 786502),
+        '_script_error': (3, 786502),
         '_freezerhurtowner': (3, 37792),
         '_fta_quotes': (3, 598080),
         '_gc': (3, 783152),
         '_impact_damage': (3, 783228),
-        '_keyw': (3, 38704),
-        '_label': (3, 776636),
-        '_labelcnt': (3, 776628),
-        '_labelcode': (3, 776620),
+        '_con_keywords': (3, 38704),
+        '_labels': (3, 776636),
+        '_label_count': (3, 776628),
+        '_label_codes': (3, 776620),
         '_lasermode': (3, 786486),
         '_last_used_size': (3, 799560),
         '_last_used_text': (3, 799552),
@@ -13670,7 +13670,7 @@ C_SYMBOL_BINDINGS = {
         '_respawnactortime': (3, 37748),
         '_respawnitemtime': (3, 37752),
         '_rpgblastradius': (3, 773292),
-        '_scriptptr': (3, 776640),
+        '_script_cursor': (3, 776640),
         '_seenineblastradius': (3, 773280),
         '_shrinkerblastradius': (3, 773264),
         '_skill_names': (3, 783268),
@@ -13682,7 +13682,7 @@ C_SYMBOL_BINDINGS = {
         '_sound_distance': (3, 129824),
         '_source_name': (3, 7680),
         '_spriteqamount': (3, 37744),
-        '_tempbuf': (3, 682672),
+        '_token_buffer': (3, 682672),
         '_text_1fd8': (3, 8152),
         '_text_2004': (3, 8196),
         '_text_2034': (3, 8244),
@@ -13715,13 +13715,13 @@ C_SYMBOL_BINDINGS = {
         '_text_25bc': (3, 9660),
         '_text_2600': (3, 9728),
         '_text_263c': (3, 9788),
-        '_textptr': (3, 776644),
+        '_text_cursor': (3, 776644),
         '_total_lines': (3, 799572),
         '_ud': (3, 783728),
         '_volume_names': (3, 783466),
         '_warning': (3, 786501),
-        'getlabel_': (1, 42324),
-        'isaltok_': (1, 41080),
+        'get_label_': (1, 42324),
+        'is_alt_token_': (1, 41080),
         'kclose_': (1, 136132),
         'keyword_': (1, 42484),
         'kfilelength_': (1, 136067),
@@ -13729,10 +13729,10 @@ C_SYMBOL_BINDINGS = {
         'kread_': (1, 135681),
         'parsecommand_': (1, 44436),
         'puts_': (1, 322009),
-        'strcmp_': (1, 328000),
+        'compare_text_': (1, 328000),
         'toupper_': (1, 321731),
-        'transnum_': (1, 43204),
-        'transword_': (1, 42616),
+        'translate_number_': (1, 43204),
+        'translate_word_': (1, 42616),
     },
 
     'pass_one': {
@@ -14633,10 +14633,9 @@ C_SYMBOL_BINDINGS = {
         'hitscan_': (1, 201967),
     },
     'furthest_can_see_point': {
+        '_ud': (3, 0xBF570),
         '_sprites': (3, 1643368),
         '_g_t': (3, 799584),
-        '_multimode': (3, 786403),
-        '_player_skill': (3, 786407),
         'krand_': (1, 225184),
         '_sintable': (3, 1824104),
         'hitscan_': (1, 201967),
@@ -15878,9 +15877,9 @@ C_SYMBOL_BINDINGS = {
     },
 
     "reset_player_sprites": {
+        "_ud": (3, 0xBF570),
         "_players": (3, 572944),
         "insert_game_sprite_": (1, 23668),
-        "_settings": (3, 784884),
         "reset_player_stats_": (1, 117344),
         "_source_name": (3, 13428),
         "debug_copy_": (1, 321963),
@@ -15927,7 +15926,7 @@ C_SYMBOL_BINDINGS = {
     },
 
     "enter_level": {
-        "_settings": (3, 784884),
+        "_ud": (3, 0xBF570),
         "show_front_screens_": (1, 125272),
         "resize_view_": (1, 116756),
         "code_51684_": (1, 267908),
@@ -16031,7 +16030,7 @@ C_SYMBOL_BINDINGS = {
         "_nextsprite_sector": (3, 1617768),
     },
     "show_front_screens": {
-        "_settings": (3, 784884),
+        "_ud": (3, 0xBF570),
         "_packed_player": (3, 849500),
         "_palette": (3, 2137448),
         "_players": (3, 572944),
@@ -16077,9 +16076,9 @@ C_SYMBOL_BINDINGS = {
     },
 
     "new_game": {
+        "_ud": (3, 0xBF570),
         "_ready2send": (3, 786505),
         "wait_for_everybody_": (1, 124396),
-        "_settings": (3, 784884),
         "_players": (3, 572944),
         "_playerswhenstarted": (3, 790576),
         "_numplayers": (3, 849500),
@@ -16188,18 +16187,17 @@ C_SYMBOL_BINDINGS = {
     },
 
     "reset_pre_stats": {
+        "_ud": (3, 0xBF570),
         "_spriteqamount": (3, 37744),
         "_spriteqloc": (3, 783722),
         "_players": (3, 572944),
         "_spriteq": (3, 569984),
         "_myconnectindex": (3, 849502),
-        "_camerasprite": (3, 785147),
         "_randomseed": (3, 2191208),
         "_numanimwalls": (3, 783726),
         "_numcyclers": (3, 783724),
         "_animatecnt": (3, 776032),
         "_tempwallptr": (3, 798880),
-        "_pause_on": (3, 785143),
         "_word_119BE2": (3, 37834),
         "_word_119BE0": (3, 37832),
         "_earthquaketime": (3, 786498),
@@ -16214,19 +16212,14 @@ C_SYMBOL_BINDINGS = {
         "_ufospawn": (3, 783680),
         "_ufocnt": (3, 783682),
         "_hulkspawn": (3, 783686),
-        "_const_visibility": (3, 785155),
         "_view_player": (3, 783714),
-        "_end_of_game": (3, 783731),
         "_interpolation_count": (3, 37808),
         "_interpolation_fixed_count": (3, 37812),
-        "_coop": (3, 785227),
-        "_multimode": (3, 786403),
-        "_m_player_skill": (3, 786391),
     },
 
     "reset_player_stats": {
+        "_ud": (3, 0xBF570),
         "_players": (3, 572944),
-        "_byte_bf574": (3, 783732),
         "_palette": (3, 2137448),
         "_pus": (3, 786491),
         "_fricxv": (3, 783256),
@@ -16237,26 +16230,19 @@ C_SYMBOL_BINDINGS = {
         "_ufospawn": (3, 783680),
         "_ufocnt": (3, 783682),
         "_hulkspawn": (3, 783686),
-        "_show_help": (3, 783733),
-        "_multimode": (3, 786403),
-        "_coop": (3, 785227),
-        "_level_number": (3, 786411),
         "set_player_palette_": (1, 103744),
-        "_m_player_skill": (3, 786391),
     },
     "reset_weapons": {
         "_players": (3, 572944),
     },
     "reset_inventory": {
+        "_ud": (3, 0xBF570),
         "_players": (3, 572944),
         "_max_armour_amount": (3, 783148),
         "_numplayers": (3, 849500),
         "_ufocnt": (3, 783682),
         "_hulkspawn": (3, 783686),
         "_ufospawn": (3, 783680),
-        "_multimode": (3, 786403),
-        "_coop": (3, 785227),
-        "_m_player_skill": (3, 786391),
     },
     "setup_backdrop": {
         "_message": (3, 13360),
@@ -16309,15 +16295,15 @@ C_SYMBOL_BINDINGS = {
         "rotate_tile_": (1, 0x3D9E1),
     },
     "resize_view": {
-        "_settings": (3, 0xBF9F4),
-        "flush_permanent_sprites_": (1, 0x37F72),
+        "_ud": (3, 0xBF570),
         "_screen_width": (3, 0x216F88),
-        "_connect_head": (3, 0xCF658),
-        "_connect_next": (3, 0xCF540),
         "_screen_height": (3, 0x216F84),
-        "set_view_": (1, 0x37B92),
         "_redraw_page": (3, 0xC003A),
         "_redraw_status": (3, 0xC003B),
+        "flushperms_": (1, 0x37F72),
+        "setview_": (1, 0x37B92),
+        "_connecthead": (3, 0xCF658),
+        "_connectpoint2": (3, 0xCF540),
     },
     "pick_random_spot": {
         "_message": (3, 0x3410),
@@ -16519,18 +16505,13 @@ C_SYMBOL_BINDINGS = {
         "safe_free_": (1, 0x4AB14),
     },
     "read_setup": {
+        "_ud": (3, 0xBF570),
         "_cfg_player_name": (3, 0x624),
-        "_data_bfa74": (3, 0xBFA74),
         "_cfg_rts_name": (3, 0x658),
-        "_data_bfb2f": (3, 0xBFB2F),
         "_cfg_shadows": (3, 0x660),
-        "_data_bf9f4": (3, 0xBF9F4),
         "_cfg_password": (3, 0x678),
-        "_data_bffcb": (3, 0xBFFCB),
         "_cfg_detail": (3, 0x684),
-        "_data_bfb2b": (3, 0xBFB2B),
         "_cfg_tilt": (3, 0x68C),
-        "_data_bfb33": (3, 0xBFB33),
         "_cfg_messages": (3, 0x694),
         "_data_c0080": (3, 0xC0080),
         "_cfg_screen_width": (3, 0x6A0),
@@ -16538,14 +16519,10 @@ C_SYMBOL_BINDINGS = {
         "_cfg_screen_height": (3, 0x6AC),
         "_data_c0070": (3, 0xC0070),
         "_cfg_screen_mode": (3, 0x6BC),
-        "_data_bffb3": (3, 0xBFFB3),
         "_cfg_screen_gamma": (3, 0x6C8),
-        "_data_bfb4f": (3, 0xBFB4F),
         "_cfg_screen_size": (3, 0x6D4),
-        "_data_bfb53": (3, 0xBFB53),
         "_cfg_out": (3, 0x6E0),
         "_cfg_executions": (3, 0x6E4),
-        "_data_bfb57": (3, 0xBFB57),
         "_cfg_crosshairs": (3, 0x700),
         "_data_c00b8": (3, 0xC00B8),
         "_cfg_fx_device": (3, 0x71C),
@@ -16573,7 +16550,6 @@ C_SYMBOL_BINDINGS = {
         "_cfg_mix_rate": (3, 0x7AC),
         "_data_c0074": (3, 0xC0074),
         "_cfg_midi_port": (3, 0x7B4),
-        "_data_bfffb": (3, 0xBFFFB),
         "_cfg_mouse_flip": (3, 0x838),
         "_data_c006c": (3, 0xC006C),
         "_cfg_mouse_aiming": (3, 0x844),
@@ -16602,7 +16578,6 @@ C_SYMBOL_BINDINGS = {
         "_music_volume": (3, 0xC00A4),
         "_reverse_stereo": (3, 0xC007C),
         "_initial_aim": (3, 0x8C36A),
-        "_settings": (3, 0xBF9F4),
         "file_exists_": (1, 0x4DEFC),
         "load_script_": (1, 0x4B1EC),
         "get_string_": (1, 0x4BA40),
@@ -16628,7 +16603,6 @@ C_SYMBOL_BINDINGS = {
         "_setup_read": (3, 0x9520),
         "_cfg_missing_file": (3, 0x5D8),
         "_map_path": (3, 0x95B8),
-        "_chat_macros": (3, 0xBF788),
         "_player_name": (3, 0xBFFFF),
         "_argument_vector": (3, 0xABC8),
         "_cfg_name_option": (3, 0x630),
@@ -16637,24 +16611,21 @@ C_SYMBOL_BINDINGS = {
         "_cfg_map_message": (3, 0x644),
         "_cfg_weapon_choice": (3, 0x70C),
         "_text_buffer": (3, 0x8BCC0),
-        "_data_bfb3b": (3, 0xBFB3B),
         "_cfg_run_mode": (3, 0x6F8),
         "SET_FORMAT_CONTEXT": (1, 0x4AB32),
         "SET_INDEX_CONTEXT": (1, 0x4D849),
         "_setup_error": (1, 0x4A77C),
         "_print_message": (1, 0x4AC04),
-        "_execution_count": (3, 0xBFB37),
-        "_weapon_order": (3, 0xBFB5B),
         "_reader_macro_template": (1, 0x10),
         "_reader_dispatch_table": (1, 0xDF0),
     },
     "write_setup": {
+        "_ud": (3, 0xBF570),
         "_setup_read": (3, 0x9520),
         "_script_handle": (3, 0xc0050),
         "_controller_type": (3, 0xc0078),
         "_current_player": (3, 0xcf65e),
         "_players": (3, 0x8c36a),
-        "_weapon_choice": (3, 0xbfb5b),
         "_cfg_screen_setup": (3, 0x668),
         "_cfg_sound_setup": (3, 0x728),
         "_cfg_misc": (3, 0x6f0),
@@ -16662,7 +16633,6 @@ C_SYMBOL_BINDINGS = {
         "_setup_path": (3, 0x94a0),
         "_cfg_source": (3, 0x278),
         "_cfg_password": (3, 0x678),
-        "_password": (3, 0xbf9f4),
         "_cfg_game_mouse_aiming": (3, 0x850),
         "_cfg_weapon_choice": (3, 0x70c),
         "_choice_buffer": (3, 0x8bcc0),
@@ -16675,15 +16645,10 @@ C_SYMBOL_BINDINGS = {
         "save_script_": (1, 0x4b24c),
         "free_script_": (1, 0x4b0b4),
         "_cfg_shadows": (3, 0x660),
-        "_data_bfb2f": (3, 0xbfb2f),
         "_cfg_detail": (3, 0x684),
-        "_data_bffcb": (3, 0xbffcb),
         "_cfg_tilt": (3, 0x68c),
-        "_data_bfb2b": (3, 0xbfb2b),
         "_cfg_messages": (3, 0x694),
-        "_data_bfb33": (3, 0xbfb33),
         "_cfg_out": (3, 0x6e0),
-        "_data_bfb53": (3, 0xbfb53),
         "_cfg_fx_volume": (3, 0x740),
         "_data_c00a0": (3, 0xc00a0),
         "_cfg_music_volume": (3, 0x74c),
@@ -16699,17 +16664,11 @@ C_SYMBOL_BINDINGS = {
         "_cfg_reverse_stereo": (3, 0x818),
         "_data_c007c": (3, 0xc007c),
         "_cfg_screen_size": (3, 0x6d4),
-        "_data_bfb4f": (3, 0xbfb4f),
         "_cfg_screen_gamma": (3, 0x6c8),
-        "_data_bffb3": (3, 0xbffb3),
         "_cfg_executions": (3, 0x6e4),
-        "_data_bfb37": (3, 0xbfb37),
         "_cfg_run_mode": (3, 0x6f8),
-        "_data_bfb3b": (3, 0xbfb3b),
         "_cfg_crosshairs": (3, 0x700),
-        "_data_bfb57": (3, 0xbfb57),
         "_cfg_mouse_flip": (3, 0x838),
-        "_data_bfffb": (3, 0xbfffb),
     },
     "cache_display": {
         "_cache_entries": (3, 0xCF7E8),
@@ -16722,10 +16681,10 @@ C_SYMBOL_BINDINGS = {
         "print_text_": (1, 0x36E99),
     },
     "read_save_names": {
+        "_ud": (3, 0xBF570),
         "_cfg_save_filename": (3, 0x5C8),
         "_cfg_read_binary": (3, 0x5D4),
         "_cfg_source": (3, 0x278),
-        "_save_names": (3, 0xBF918),
         "DEBUG_LINE": (1, 0x4AB32),
         "file_open_": (1, 0x4DB41),
         "file_close_": (1, 0x4DBF5),
@@ -16810,6 +16769,7 @@ C_SYMBOL_BINDINGS = {
         "map_key_": (1, 0x4C9CC),
     },
     "config_defaults": {
+        "_ud": (3, 0xBF570),
         "_sound": (3, 0xC0058),
         "_music": (3, 0xC0054),
         "_voice": (3, 0xC005C),
@@ -16818,7 +16778,6 @@ C_SYMBOL_BINDINGS = {
         "_music_volume": (3, 0xC00A4),
         "_reverse_stereo": (3, 0xC007C),
         "_initial_aim": (3, 0x8C36A),
-        "_settings": (3, 0xBF9F4),
     },
     "do_interpolations": {
         "_interpolation_count": (3, 0x93B0),
@@ -18311,7 +18270,8 @@ WEAPON_HEADERS = (("weapons.h", "WEAPONS.H"),) + PLAYER_HEADERS
 HUNT_HEADERS = (("hunt.h", "HUNT.H"),) + WEAPON_HEADERS
 MOTION_HEADERS = (("motion.h", "MOTION.H"),) + WEAPON_HEADERS
 PACKET_HEADER = (("packet.h", "PACKET.H"),)
-INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS
+USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
+INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS + USER_HEADER
 WALL_HEADERS = (("wall.h", "WALL.H"),)
 INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
 ANIMATION_HEADERS = (("animate.h", "ANIMATE.H"),)
@@ -18340,7 +18300,7 @@ DPMI_UNITS = (
     "dpmi_init", "dpmi_uninit", "dpmi_temp_buffer",
 )
 
-RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")) + PACKET_HEADER
+RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")) + PACKET_HEADER + USER_HEADER
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
 LEXER_HEADER = (("lexer.h", "LEXER.H"),)
@@ -18352,6 +18312,12 @@ C_COMPILE_INCLUDE_FILES = {
     "script_keywords": LEXER_HEADER,
     "translate_number": LEXER_HEADER,
     "translate_word": LEXER_HEADER,
+    "script_parser": SOUND_HEADER + LEXER_HEADER + USER_HEADER,
+    "script_execute": PACKET_HEADER + USER_HEADER,
+    **{name: USER_HEADER for name in (
+        "menus", "move_actors", "move_players", "operate_respawns", "new_game",
+        "config_defaults", "show_front_screens", "resize_view", "furthest_can_see_point",
+    )},
     "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_error": (("mcrun.h", "MCRUN.H"),),
     "mc_report_stack_margin": (("mcrun.h", "MCRUN.H"),),
@@ -18384,8 +18350,10 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
     **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
     **{name: PLAYER_HEADERS for name in (
-        "reset_weapons", "made_noise", "wake_up", "myos", "set_player_palette", "palette_fade",
-        "reset_player_stats", "reset_inventory", "reset_pre_stats",
+        "reset_weapons", "made_noise", "wake_up", "myos", "set_player_palette",
+    )},
+    **{name: PLAYER_HEADERS + USER_HEADER for name in (
+        "palette_fade", "reset_player_stats", "reset_inventory", "reset_pre_stats",
     )},
     "clear_frags": PLAYER_HEADERS + (("bufclear.h", "BUFCLEAR.H"),),
     **{name: (("bufclear.h", "BUFCLEAR.H"),) for name in
@@ -18397,18 +18365,19 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
     "get_inc_angle": KLABS_HEADER,
     **{name: HUNT_HEADERS + (KLABS_HEADER if name in HUNT_ABS_UNITS else ())
+             + (USER_HEADER if name in ("draw_kill_info", "initialize_range_targets") else ())
        for name in HUNT_UNITS},
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS + LEXER_HEADER,
     **{name: PACKET_HEADER for name in (
         "display_hunt_weapon", "do_move_things", "predict_movement",
-        "playback", "shoot_hunt_weapon", "script_execute",
+        "playback", "shoot_hunt_weapon",
     )},
     "get_animation_goal": ANIMATION_HEADERS,
     "set_animation": ANIMATION_HEADERS + INTERPOL_HEADERS,
     "sound_callback": SOUND_HEADER + MOTION_HEADERS,
-    "enter_level": PLAYER_HEADERS + SOUND_HEADER + (("bufclear.h", "BUFCLEAR.H"),),
+    "enter_level": PLAYER_HEADERS + SOUND_HEADER + USER_HEADER + (("bufclear.h", "BUFCLEAR.H"),),
     **{name: SOUND_HEADER + WEAPON_HEADERS for name in (
         "ambient_loop", "animal_call_sound", "configure_hunt_level", "pan_3d_sound",
         "player_fired_gun_near", "xyz_sound",
@@ -18418,7 +18387,7 @@ C_COMPILE_INCLUDE_FILES = {
     "play_sound": SOUND_HEADER + KLABS_HEADER,
     "player_step_sound": KLABS_HEADER + WEAPON_HEADERS,
     **{name: SOUND_HEADER for name in (
-        "clear_sound_locks", "load_sound", "script_parser", "stop_sound", "stop_environment_sound",
+        "clear_sound_locks", "load_sound", "stop_sound", "stop_environment_sound",
     )},
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
     "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS,
@@ -18430,10 +18399,12 @@ C_COMPILE_INCLUDE_FILES = {
     "cache_sprite_tiles": WEAPON_HEADERS,
     "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
     **{name: MOTION_HEADERS for name in (
-        "move_actor", "move_sprite_engine", "move_sprite_velocity", "find_player_distance",
+        "move_actor", "move_sprite_engine", "move_sprite_velocity",
         "find_other_player_distance", "check_player_sector",
-        "get_global_z", "make_it_fall", "move_dummy_players", "reset_player_sprites",
+        "get_global_z", "make_it_fall", "move_dummy_players",
     )},
+    "find_player_distance": MOTION_HEADERS + USER_HEADER,
+    "reset_player_sprites": MOTION_HEADERS + USER_HEADER,
     **{name: INTERPOL_HEADERS for name in (
         "set_interpolation", "stop_interpolation", "do_interpolations",
         "restore_interpolations", "update_interpolations",
@@ -18443,7 +18414,9 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: WEAPON_HEADERS
        for name in (*WEAPON_UNITS, "ceiling_space", "floor_space", "spawn_hunt_arrow",
                     "initialize_scope_sprites", "draw_scope_reticle")},
-    **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
+    **{name: (("cfgtext.h", "cfgtext.h"),)
+             + (USER_HEADER if name in ("read_setup", "write_setup", "read_save_names") else ())
+       for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
     "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
     "allocate_handle_node_block": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
@@ -20526,74 +20499,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("ebc4"), bytes.fromhex("ebc5")),
     ),
 
-    # Command parser: equivalent register choices in the 34-setting loop.
-    "script_parser": (
-        (bytes.fromhex("b90400000031ff"),
-         bytes.fromhex("be0400000031c9"), {}),
-        (bytes.fromhex("8b350000000029ce"),
-         bytes.fromhex("8b3d0000000029f7"), {2: 2}),
-        (bytes.fromhex("8b45e0893500000000"),
-         bytes.fromhex("8b45e0893d00000000"), {5: 5}),
-        (bytes.fromhex("8b06a393050000"),
-         bytes.fromhex("8b07a393050000"), {3: 3}),
-        (bytes.fromhex("e94b0100008b06"),
-         bytes.fromhex("e94b0100008b07"), {}),
-        (bytes.fromhex("e93f0100008b06"),
-         bytes.fromhex("e93f0100008b07"), {}),
-        (bytes.fromhex("e9330100008b06"),
-         bytes.fromhex("e9330100008b07"), {}),
-        (bytes.fromhex("e9270100008b06"),
-         bytes.fromhex("e9270100008b07"), {}),
-        (bytes.fromhex("e91b0100008b06"),
-         bytes.fromhex("e91b0100008b07"), {}),
-        (bytes.fromhex("e90f0100008b06"),
-         bytes.fromhex("e90f0100008b07"), {}),
-        (bytes.fromhex("e9030100008b06"),
-         bytes.fromhex("e9030100008b07"), {}),
-        (bytes.fromhex("e9f70000008b06"),
-         bytes.fromhex("e9f70000008b07"), {}),
-        (bytes.fromhex("e9eb0000008b06"),
-         bytes.fromhex("e9eb0000008b07"), {}),
-        (bytes.fromhex("e9df0000008b06"),
-         bytes.fromhex("e9df0000008b07"), {}),
-        (bytes.fromhex("e9d30000008b06"),
-         bytes.fromhex("e9d30000008b07"), {}),
-        (bytes.fromhex("e9c70000008b06"),
-         bytes.fromhex("e9c70000008b07"), {}),
-        (bytes.fromhex("e9bb0000008b06"),
-         bytes.fromhex("e9bb0000008b07"), {}),
-        (bytes.fromhex("e9af0000008b06"),
-         bytes.fromhex("e9af0000008b07"), {}),
-        (bytes.fromhex("8b75e083fe18"),
-         bytes.fromhex("8b7de083ff18"), {}),
-        (bytes.fromhex("83fe19"),
-         bytes.fromhex("83ff19"), {}),
-        (bytes.fromhex("e9620000008a06"),
-         bytes.fromhex("e9620000008a07"), {}),
-        (bytes.fromhex("eb598b06"),
-         bytes.fromhex("eb598b07"), {}),
-        (bytes.fromhex("eb508a06"),
-         bytes.fromhex("eb508a07"), {}),
-        (bytes.fromhex("668b06"),
-         bytes.fromhex("668b07"), {}),
-        (bytes.fromhex("6639c7"),
-         bytes.fromhex("6639c1"), {}),
-        (bytes.fromhex("66893d00000000"),
-         bytes.fromhex("66890d00000000"), {3: 3}),
-        (bytes.fromhex("eb228a06"),
-         bytes.fromhex("eb228a07"), {}),
-        (bytes.fromhex("eb198b06"),
-         bytes.fromhex("eb198b07"), {}),
-        (bytes.fromhex("eb108b06"),
-         bytes.fromhex("eb108b07"), {}),
-        (bytes.fromhex("eb078b06"),
-         bytes.fromhex("eb078b07"), {}),
-        (bytes.fromhex("8b75e04683c204"),
-         bytes.fromhex("8b7de04783c204"), {}),
-        (bytes.fromhex("8975e083fe22"),
-         bytes.fromhex("897de083ff22"), {}),
-    ),
-
     # Menu dispatcher: table placement, equivalent register/frame scheduling,
     # and branch encodings after those narrowly guarded changes.
     "menus": (
@@ -20809,21 +20714,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0f8c7df0ffff803d000000000075aaebb7"), {4: 8}),
     ),
 
-    # Restore viewport allocation and the cache clear alignment template.
-    "resize_view": (
-        (bytes.fromhex("31f689355b010000"),
-         bytes.fromhex("31ff893d5b010000"), {4: 4}),
-        (bytes.fromhex("31ffeb09"),
-         bytes.fromhex("31dbeb09")),
-        (bytes.fromhex("89f8eb0d"),
-         bytes.fromhex("89d8eb0d")),
-        (bytes.fromhex("8b4de8a10000000029c88b3d5b0100008945e483ff0c"),
-         bytes.fromhex("8b7de8a10000000029f88945e4833d5b0100000c"), {4: 4, 12: 15}),
-        (bytes.fromhex("a15b010000bfc800000085c0"),
-         bytes.fromhex("8b155b010000bfc800000085d2"), {1: 2}),
-        (bytes.fromhex("a15b01000083f808"),
-         bytes.fromhex("8b155b01000083fa08"), {1: 2}),
-    ),
     # Preserve positional pitch input order, owner insertion and local slots.
     # One redundant count reference must match a retained relocation exactly.
     "xyz_sound": (
@@ -20872,14 +20762,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0f8cd8fdffff")),
         (bytes.fromhex("0f8cc5fdffff"),
          bytes.fromhex("0f8cc1fdffff")),
-    ),
-    "read_setup": (
-        # Keep the name-option index in EDX and load argv through EAX.
-        # The equivalent compiler sequence is one byte shorter; the enclosing
-        # short branch and all later OMF sites follow the restored length.
-        (bytes.fromhex("74 23 68 2b 02 00 00 8b 15 00 00 00 00 b9 00 00 00 00 bb 0d 00 00 00 8b 54 82 04"),
-         bytes.fromhex("74 24 68 2b 02 00 00 89 c2 a1 00 00 00 00 b9 00 00 00 00 bb 0d 00 00 00 8b 54 90 04"),
-         {9: 10, 14: 15}),
     ),
     # Restore the original draw-call argument scheduling and move the text
     # pointer's relocation with its PUSH. The resulting flag state also
@@ -21530,17 +21412,10 @@ GAME_BSS = {
     "_spriteqloc": (0xBF56A, 2),
     "_numcyclers": (0xBF56C, 2),
     "_numanimwalls": (0xBF56E, 2),
-    "_end_of_game": (0xBF573, 1),
-    "_pause_on": (0xBFAF7, 2),
-    "_camerasprite": (0xBFAFB, 2),
-    "_const_visibility": (0xBFB03, 4),
-    "_coop": (0xBFB4B, 4),
-    "_brightness": (0xBFFB3, 4),
-    "_m_player_skill": (0xBFFD7, 4),
-    "_multimode": (0xBFFE3, 4),
-    "_player_skill": (0xBFFE7, 4),
-    "_level_number": (0xBFFEB, 4),
+    "_ud": (0xBF570, 0xA8F),
     "_syncstat": (0xC0038, 1),
+    "_redraw_page": (0xC003A, 1),
+    "_redraw_status": (0xC003B, 1),
     "_earthquaketime": (0xC0042, 1),
     "_ready2send": (0xC0049, 1),
     "_tempwallptr": (0xC30A0, 4),
@@ -22804,9 +22679,8 @@ def split_network_context(name, code, omf_fixups, externals, sections, publics):
 def split_read_setup_data(code, omf_fixups, externals, sections, publics):
     """Bind the reader's compiler-generated template and table to pinned data.
 
-    The name-option patch adds one byte before every switch target. OMF table
-    addends refer to the unpatched section; validate their final placements
-    against the dispatch data emitted by static_data_spans().
+    The first 40 bytes precede the entry point. Check every original OMF
+    addend against the dispatch data emitted by static_data_spans().
     """
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
@@ -22825,7 +22699,7 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
             raise ValueError("Unexpected setup reader table fixup kind")
         raw = struct.unpack_from("<I", code, fix.offset)[0] + fix.displacement
         # 0xe08 is the function's LE object offset; 40 is its OMF origin.
-        if 0xE08 + raw - 40 + 1 != expected:
+        if 0xE08 + raw - 40 != expected:
             raise ValueError("Unexpected setup reader table target")
     code = bytearray(code)
     externals = list(externals)

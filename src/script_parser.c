@@ -1,5 +1,5 @@
 /*
- * Adapted from NBlood/Redneck-Rampage-RE gamedef1.c, vertical movement and script tokenization.
+ * Adapted from NBlood/Redneck-Rampage-RE gamedef1.c, CON command parser.
  * Copyright (C) 1996, 2003 - 3D Realms Entertainment
  * Copyright (C) 2017-2019 Nuke.YKT
  * Original source: 1996 - Todd Replogle.
@@ -13,69 +13,35 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef1.c
  */
 
-#define NUMKEYWORDS 147
-#define NUMOFFIRSTTIMEACTIVE 192
+#include "LEXER.H"
 #include "SOUNDTBL.H"
+#include "USERDEFS.H"
+
+#define NUMOFFIRSTTIMEACTIVE 192
 #define RA13_WEAPON 13
 #define RA14_WEAPON 14
 #define RA16_WEAPON 16
-extern unsigned char error,warning,loadfromgrouponly,checking_ifelse;
-extern short line_number,total_lines,num_squigilly_brackets;
-extern int labelcnt,*scriptptr,*labelcode,*parsing_actor,parsing_state,last_used_size;
-extern char *textptr,*label,*last_used_text;
-extern const char *keyw[147];
-extern char tempbuf[2048],betaname[],music_fn[4][11][13],env_music_fn[11][13];
-extern char volume_names[5][33],skill_names[5][33],level_names[35][33],level_file_names[35][128];
-extern int partime[35],designertime[35];
+
+extern unsigned char warning, loadfromgrouponly, checking_ifelse;
+extern short total_lines, num_squigilly_brackets;
+extern int *parsing_actor, parsing_state, last_used_size;
+extern char *last_used_text;
+extern char betaname[], music_fn[4][11][13], env_music_fn[11][13];
+extern char volume_names[5][33], skill_names[5][33], level_names[35][33],
+    level_file_names[35][128];
+extern int partime[35], designertime[35];
 extern char fta_quotes[192][64];
 extern unsigned char actortype[4096];
 extern int *actorscrptr[4096];
-extern int impact_damage,max_player_health,max_armour_amount,respawnactortime,respawnitemtime,rdnkfriction,gc;
-extern int rpgblastradius,pipebombblastradius,shrinkerblastradius,powderkegblastradius,morterblastradius,bouncemineblastradius,seenineblastradius;
-extern int max_ammo_amount[17],numfreezebounces;
-extern unsigned char camerashitable,freezerhurtowner,lasermode;
+extern int impact_damage, max_player_health, max_armour_amount, respawnactortime,
+    respawnitemtime, rdnkfriction, gc;
+extern int rpgblastradius, pipebombblastradius, shrinkerblastradius, powderkegblastradius,
+    morterblastradius, bouncemineblastradius, seenineblastradius;
+extern int max_ammo_amount[17], numfreezebounces;
+extern unsigned char camerashitable, freezerhurtowner, lasermode;
 extern short spriteqamount;
 extern const char source_name[];
-struct user_defs
-{
-    char god,warp_on,cashman,eog,showallmap;
-    char show_help,scrollmode,clipping;
-    char user_name[16][32];
-    char user_pals[16];
-    char ridecule[10][40];
-    char savegame[10][22];
-    char pwlockout[128],rtsname[128];
-    char overhead_on,last_overhead,showweapons;
 
-    short pause_on,from_bonus;
-    short camerasprite,last_camsprite;
-    short last_level,secretlevel;
-
-    long const_visibility,uw_framerate;
-    long camera_time,folfvel,folavel,folx,foly,fola;
-    long reccnt;
-
-    int entered_name,screen_tilting,shadows,fta_on,executions,auto_run;
-    int coords,tickrate,m_coop,coop,screen_size,lockout,crosshair;
-    int wchoice[16][17],playerai;
-
-    int respawn_monsters,respawn_items,respawn_inventory,recstat,monsters_off,brightness;
-    int m_respawn_items,m_respawn_monsters,m_respawn_inventory,m_recstat,m_monsters_off,detail;
-    int m_ffire,ffire,m_player_skill,m_level_number,m_volume_number,multimode;
-    int player_skill,level_number,volume_number,m_marker,marker,mouseflip;
-
-};
-extern struct user_defs ud;
-unsigned char transword(void);
-#pragma aux transword modify exact [eax]
-void transnum(void);
-#pragma aux transnum modify exact [eax]
-void getlabel(void);
-#pragma aux getlabel modify exact [eax]
-int keyword(void);
-#pragma aux keyword modify exact [eax]
-int strcmp(const char *,const char *);
-#pragma aux strcmp modify exact [eax]
 int toupper(int);
 #pragma aux toupper modify exact [eax]
 int puts(const char *);
@@ -90,8 +56,6 @@ void kclose(int);
 #pragma aux kclose modify exact [eax]
 char parsecommand(void);
 #pragma aux parsecommand modify exact [eax]
-unsigned char isaltok(unsigned char);
-#pragma aux isaltok parm [eax] value [al] modify exact [eax]
 void __pascal debug_line(unsigned,unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 int __cdecl printf(const char *,...);
@@ -133,7 +97,7 @@ extern const char text_263c[];
 /* Deer command parser: 147 keywords, include/state/actor definitions,
  * conditional fixups, metadata declarations and 34 startup settings.
  * The two compiler dispatch tables occupy the preceding 728 bytes.
- * Guards retain only the startup-setting register permutation.
+ * translate_word returns an int. Only the low byte selects a case.
  */
 char parsecommand(void)
 {
@@ -142,9 +106,9 @@ char parsecommand(void)
     short temp_line_number;
     int fp;
 
-    if( error > 12 || ( *textptr == '\0' ) || ( *(textptr+1) == '\0' ) ) return 1;
+    if( script_error > 12 || ( *text_cursor == '\0' ) || ( *(text_cursor+1) == '\0' ) ) return 1;
 
-    tw = transword();
+    tw = (char)translate_word();
 
     switch(tw)
     {
@@ -152,60 +116,60 @@ char parsecommand(void)
         case -1:
             return 0; //End
         case 39:      //Rem endrem
-            scriptptr--;
+            script_cursor--;
             j = line_number;
             do
             {
-                textptr++;
-                if(*textptr == 0x0a) line_number++;
-                if( *textptr == 0 )
+                text_cursor++;
+                if(*text_cursor == 0x0a) line_number++;
+                if( *text_cursor == 0 )
                 {
-                    debug_line((unsigned)source_name,0x1e6);printf(text_1fd8,j,label+(labelcnt<<6));
-                    error++;
+                    debug_line((unsigned)source_name,0x1e6);printf(text_1fd8,j,labels+(label_count<<6));
+                    script_error++;
                     return 0;
                 }
             }
-            while( *textptr != '*' || *(textptr+1) != '/' );
-            textptr+=2;
+            while( *text_cursor != '*' || *(text_cursor+1) != '/' );
+            text_cursor+=2;
             return 0;
         case 17:
             if( parsing_actor == 0 && parsing_state == 0 )
             {
-                getlabel();
-                scriptptr--;
-                labelcode[labelcnt] = (long) scriptptr;
-                labelcnt++;
+                get_label();
+                script_cursor--;
+                label_codes[label_count] = (long) script_cursor;
+                label_count++;
 
                 parsing_state = 1;
 
                 return 0;
             }
 
-            getlabel();
+            get_label();
 
             for(i=0;i<NUMKEYWORDS;i++)
-                if( strcmp( label+(labelcnt<<6),keyw[i]) == 0 )
+                if( compare_text( labels+(label_count<<6),con_keywords[i]) == 0 )
                 {
-                    error++;
-                    debug_line((unsigned)source_name,0x201);printf(text_2004,line_number,label+(labelcnt<<6));
+                    script_error++;
+                    debug_line((unsigned)source_name,0x201);printf(text_2004,line_number,labels+(label_count<<6));
                     return 0;
                 }
 
-            for(j=0;j<labelcnt;j++)
+            for(j=0;j<label_count;j++)
             {
-                if( strcmp(label+(j<<6),label+(labelcnt<<6)) == 0 )
+                if( compare_text(labels+(j<<6),labels+(label_count<<6)) == 0 )
                 {
-                    *scriptptr = labelcode[j];
+                    *script_cursor = label_codes[j];
                     break;
                 }
             }
 
-            if(j==labelcnt)
+            if(j==label_count)
             {
-                debug_line((unsigned)source_name,0x210);printf(text_2034,line_number,label+(labelcnt<<6));
-                error++;
+                debug_line((unsigned)source_name,0x210);printf(text_2034,line_number,labels+(label_count<<6));
+                script_error++;
             }
-            scriptptr++;
+            script_cursor++;
             return 0;
 
         case 15:
@@ -213,70 +177,70 @@ char parsecommand(void)
         case 87:
         case 89:
         case 93:
-            transnum();
+            translate_number();
             return 0;
 
         case 18:
             if( parsing_state == 0 )
             {
                 debug_line((unsigned)source_name,0x221);printf(text_205c,line_number);
-                error++;
+                script_error++;
             }
 //            else
             {
                 if( num_squigilly_brackets > 0 )
                 {
                     debug_line((unsigned)source_name,0x228);printf(text_208c,line_number);
-                    error++;
+                    script_error++;
                 }
                 if( num_squigilly_brackets < 0 )
                 {
                     debug_line((unsigned)source_name,0x22d);printf(text_20c8,line_number);
-                    error++;
+                    script_error++;
                 }
                 parsing_state = 0;
             }
             return 0;
         case 19:
-            getlabel();
+            get_label();
             // Check to see it's already defined
 
             for(i=0;i<NUMKEYWORDS;i++)
-                if( strcmp( label+(labelcnt<<6),keyw[i]) == 0 )
+                if( compare_text( labels+(label_count<<6),con_keywords[i]) == 0 )
                 {
-                    error++;
-                    debug_line((unsigned)source_name,0x23b);printf(text_2104,line_number,label+(labelcnt<<6));
+                    script_error++;
+                    debug_line((unsigned)source_name,0x23b);printf(text_2104,line_number,labels+(label_count<<6));
                     return 0;
                 }
 
-            for(i=0;i<labelcnt;i++)
+            for(i=0;i<label_count;i++)
             {
-                if( strcmp(label+(labelcnt<<6),label+(i<<6)) == 0 )
+                if( compare_text(labels+(label_count<<6),labels+(i<<6)) == 0 )
                 {
                     warning++;
-                    debug_line((unsigned)source_name,0x244);printf(text_2134,line_number,label+(labelcnt<<6));
+                    debug_line((unsigned)source_name,0x244);printf(text_2134,line_number,labels+(label_count<<6));
                     break;
                 }
             }
 
-            transnum();
-            if(i == labelcnt)
-                labelcode[labelcnt++] = *(scriptptr-1);
-            scriptptr -= 2;
+            translate_number();
+            if(i == label_count)
+                label_codes[label_count++] = *(script_cursor-1);
+            script_cursor -= 2;
             return 0;
         case 14:
 
             for(j = 0;j < 4;j++)
             {
                 if( keyword() == -1 )
-                    transnum();
+                    translate_number();
                 else break;
             }
 
             while(j < 4)
             {
-                *scriptptr = 0;
-                scriptptr++;
+                *script_cursor = 0;
+                script_cursor++;
                 j++;
             }
             return 0;
@@ -284,81 +248,81 @@ char parsecommand(void)
         case 32:
             if( parsing_actor || parsing_state )
             {
-                transnum();
+                translate_number();
 
                 j = 0;
                 while(keyword() == -1)
                 {
-                    transnum();
-                    scriptptr--;
-                    j |= *scriptptr;
+                    translate_number();
+                    script_cursor--;
+                    j |= *script_cursor;
                 }
-                *scriptptr = j;
-                scriptptr++;
+                *script_cursor = j;
+                script_cursor++;
             }
             else
             {
-                scriptptr--;
-                getlabel();
+                script_cursor--;
+                get_label();
                 // Check to see it's already defined
 
                 for(i=0;i<NUMKEYWORDS;i++)
-                    if( strcmp( label+(labelcnt<<6),keyw[i]) == 0 )
+                    if( compare_text( labels+(label_count<<6),con_keywords[i]) == 0 )
                 {
-                    error++;
-                    debug_line((unsigned)source_name,0x278);printf(text_216c,line_number,label+(labelcnt<<6));
+                    script_error++;
+                    debug_line((unsigned)source_name,0x278);printf(text_216c,line_number,labels+(label_count<<6));
                     return 0;
                 }
 
-                for(i=0;i<labelcnt;i++)
-                    if( strcmp(label+(labelcnt<<6),label+(i<<6)) == 0 )
+                for(i=0;i<label_count;i++)
+                    if( compare_text(labels+(label_count<<6),labels+(i<<6)) == 0 )
                     {
                         warning++;
-                        debug_line((unsigned)source_name,0x280);printf(text_219c,line_number,label+(labelcnt<<6));
+                        debug_line((unsigned)source_name,0x280);printf(text_219c,line_number,labels+(label_count<<6));
                         break;
                     }
-                if(i == labelcnt)
-                    labelcode[labelcnt++] = (long) scriptptr;
+                if(i == label_count)
+                    label_codes[label_count++] = (long) script_cursor;
                 for(j=0;j<2;j++)
                 {
                     if(keyword() >= 0) break;
-                    transnum();
+                    translate_number();
                 }
                 for(k=j;k<2;k++)
                 {
-                    *scriptptr = 0;
-                    scriptptr++;
+                    *script_cursor = 0;
+                    script_cursor++;
                 }
             }
             return 0;
 
         case 54:
             {
-                scriptptr--;
-                transnum(); // Volume Number (0/4)
-                scriptptr--;
+                script_cursor--;
+                translate_number(); // Volume Number (0/4)
+                script_cursor--;
 
-                k = *scriptptr-1;
+                k = *script_cursor-1;
 
                 if(k >= 0) // if it's background music
                 {
                     i = 0;
                     while(keyword() == -1)
                     {
-                        while( isaltok(*textptr) == 0 )
+                        while( is_alt_token(*text_cursor) == 0 )
                         {
-                            if(*textptr == 0x0a) line_number++;
-                            textptr++;
-                            if( *textptr == 0 ) break;
+                            if(*text_cursor == 0x0a) line_number++;
+                            text_cursor++;
+                            if( *text_cursor == 0 ) break;
                         }
                         j = 0;
-                        while( isaltok(*(textptr+j)) )
+                        while( is_alt_token(*(text_cursor+j)) )
                         {
-                            music_fn[k][i][j] = textptr[j];
+                            music_fn[k][i][j] = text_cursor[j];
                             j++;
                         }
                         music_fn[k][i][j] = '\0';
-                        textptr += j;
+                        text_cursor += j;
                         if(i > 9) break;
                         i++;
                     }
@@ -368,21 +332,21 @@ char parsecommand(void)
                     i = 0;
                     while(keyword() == -1)
                     {
-                        while( isaltok(*textptr) == 0 )
+                        while( is_alt_token(*text_cursor) == 0 )
                         {
-                            if(*textptr == 0x0a) line_number++;
-                            textptr++;
-                            if( *textptr == 0 ) break;
+                            if(*text_cursor == 0x0a) line_number++;
+                            text_cursor++;
+                            if( *text_cursor == 0 ) break;
                         }
                         j = 0;
-                        while( isaltok(*(textptr+j)) )
+                        while( is_alt_token(*(text_cursor+j)) )
                         {
-                            env_music_fn[i][j] = textptr[j];
+                            env_music_fn[i][j] = text_cursor[j];
                             j++;
                         }
                         env_music_fn[i][j] = '\0';
 
-                        textptr += j;
+                        text_cursor += j;
                         if(i > 9) break;
                         i++;
                     }
@@ -390,50 +354,50 @@ char parsecommand(void)
             }
             return 0;
         case 55:
-            scriptptr--;
-            while( isaltok(*textptr) == 0 )
+            script_cursor--;
+            while( is_alt_token(*text_cursor) == 0 )
             {
-                if(*textptr == 0x0a) line_number++;
-                textptr++;
-                if( *textptr == 0 ) break;
+                if(*text_cursor == 0x0a) line_number++;
+                text_cursor++;
+                if( *text_cursor == 0 ) break;
             }
             j = 0;
-            while( isaltok(*textptr) )
+            while( is_alt_token(*text_cursor) )
             {
-                tempbuf[j] = *(textptr++);
+                token_buffer[j] = *(text_cursor++);
                 j++;
             }
-            tempbuf[j] = '\0';
+            token_buffer[j] = '\0';
 
-            fp = kopen4load(tempbuf,loadfromgrouponly);
+            fp = kopen4load(token_buffer,loadfromgrouponly);
             if(fp == 0)
             {
-                error++;
-                debug_line((unsigned)source_name,0x2e0);printf(text_21d0,line_number,label+(labelcnt<<6));
+                script_error++;
+                debug_line((unsigned)source_name,0x2e0);printf(text_21d0,line_number,labels+(label_count<<6));
                 return 0;
             }
 
             j = kfilelength(fp);
 
-            debug_line((unsigned)source_name,0x2e6);printf(text_21f8,tempbuf);
+            debug_line((unsigned)source_name,0x2e6);printf(text_21f8,token_buffer);
 
             temp_line_number = line_number;
             line_number = 1;
             temp_ifelse_check = checking_ifelse;
             checking_ifelse = 0;
-            origtptr = textptr;
-            textptr = last_used_text+last_used_size;
+            origtptr = text_cursor;
+            text_cursor = last_used_text+last_used_size;
 
-            *(textptr+j) = 0;
+            *(text_cursor+j) = 0;
 
-            kread(fp,(char *)textptr,j);
+            kread(fp,(char *)text_cursor,j);
             kclose(fp);
 
             do
                 done = parsecommand();
             while( done == 0 );
 
-            textptr = origtptr;
+            text_cursor = origtptr;
             total_lines += line_number;
             line_number = temp_line_number;
             checking_ifelse = temp_ifelse_check;
@@ -441,30 +405,30 @@ char parsecommand(void)
             return 0;
         case 24:
             if( parsing_actor || parsing_state )
-                transnum();
+                translate_number();
             else
             {
-                scriptptr--;
-                getlabel();
+                script_cursor--;
+                get_label();
 
                 for(i=0;i<NUMKEYWORDS;i++)
-                    if( strcmp( label+(labelcnt<<6),keyw[i]) == 0 )
+                    if( compare_text( labels+(label_count<<6),con_keywords[i]) == 0 )
                     {
-                        error++;
-                        debug_line((unsigned)source_name,0x30b);printf(text_220c,line_number,label+(labelcnt<<6));
+                        script_error++;
+                        debug_line((unsigned)source_name,0x30b);printf(text_220c,line_number,labels+(label_count<<6));
                         return 0;
                     }
 
-                for(i=0;i<labelcnt;i++)
-                    if( strcmp(label+(labelcnt<<6),label+(i<<6)) == 0 )
+                for(i=0;i<label_count;i++)
+                    if( compare_text(labels+(label_count<<6),labels+(i<<6)) == 0 )
                     {
                         warning++;
-                        debug_line((unsigned)source_name,0x313);printf(text_223c,line_number,label+(labelcnt<<6));
+                        debug_line((unsigned)source_name,0x313);printf(text_223c,line_number,labels+(label_count<<6));
                         break;
                     }
 
-                if(i == labelcnt)
-                    labelcode[labelcnt++] = (long) scriptptr;
+                if(i == label_count)
+                    label_codes[label_count++] = (long) script_cursor;
 
                 for(j=0;j<3;j++)
                 {
@@ -474,61 +438,61 @@ char parsecommand(void)
                         k = 0;
                         while(keyword() == -1)
                         {
-                            transnum();
-                            scriptptr--;
-                            k |= *scriptptr;
+                            translate_number();
+                            script_cursor--;
+                            k |= *script_cursor;
                         }
-                        *scriptptr = k;
-                        scriptptr++;
+                        *script_cursor = k;
+                        script_cursor++;
                         return 0;
                     }
-                    else transnum();
+                    else translate_number();
                 }
                 for(k=j;k<3;k++)
                 {
-                    *scriptptr = 0;
-                    scriptptr++;
+                    *script_cursor = 0;
+                    script_cursor++;
                 }
             }
             return 0;
 
         case 7:
             if( parsing_actor || parsing_state )
-                transnum();
+                translate_number();
             else
             {
-                scriptptr--;
-                getlabel();
+                script_cursor--;
+                get_label();
                 // Check to see it's already defined
 
                 for(i=0;i<NUMKEYWORDS;i++)
-                    if( strcmp( label+(labelcnt<<6),keyw[i]) == 0 )
+                    if( compare_text( labels+(label_count<<6),con_keywords[i]) == 0 )
                     {
-                        error++;
-                        debug_line((unsigned)source_name,0x341);printf(text_226c,line_number,label+(labelcnt<<6));
+                        script_error++;
+                        debug_line((unsigned)source_name,0x341);printf(text_226c,line_number,labels+(label_count<<6));
                         return 0;
                     }
 
-                for(i=0;i<labelcnt;i++)
-                    if( strcmp(label+(labelcnt<<6),label+(i<<6)) == 0 )
+                for(i=0;i<label_count;i++)
+                    if( compare_text(labels+(label_count<<6),labels+(i<<6)) == 0 )
                     {
                         warning++;
-                        debug_line((unsigned)source_name,0x349);printf(text_229c,line_number,label+(labelcnt<<6));
+                        debug_line((unsigned)source_name,0x349);printf(text_229c,line_number,labels+(label_count<<6));
                         break;
                     }
 
-                if(i == labelcnt)
-                    labelcode[labelcnt++] = (long) scriptptr;
+                if(i == label_count)
+                    label_codes[label_count++] = (long) script_cursor;
 
                 for(j=0;j<5;j++)
                 {
                     if(keyword() >= 0) break;
-                    transnum();
+                    translate_number();
                 }
                 for(k=j;k<5;k++)
                 {
-                    *scriptptr = 0;
-                    scriptptr++;
+                    *script_cursor = 0;
+                    script_cursor++;
                 }
             }
             return 0;
@@ -537,22 +501,22 @@ char parsecommand(void)
             if( parsing_state )
             {
                 debug_line((unsigned)source_name,0x360);printf(text_22d0,line_number);
-                error++;
+                script_error++;
             }
 
             if( parsing_actor )
             {
                 debug_line((unsigned)source_name,0x366);printf(text_2300,line_number);
-                error++;
+                script_error++;
             }
 
             num_squigilly_brackets = 0;
-            scriptptr--;
-            parsing_actor = scriptptr;
+            script_cursor--;
+            parsing_actor = script_cursor;
 
-            transnum();
-            scriptptr--;
-            actorscrptr[*scriptptr] = parsing_actor;
+            translate_number();
+            script_cursor--;
+            actorscrptr[*script_cursor] = parsing_actor;
 
             for(j=0;j<4;j++)
             {
@@ -562,24 +526,24 @@ char parsecommand(void)
                     j = 0;
                     while(keyword() == -1)
                     {
-                        transnum();
-                        scriptptr--;
-                        j |= *scriptptr;
+                        translate_number();
+                        script_cursor--;
+                        j |= *script_cursor;
                     }
-                    *scriptptr = j;
-                    scriptptr++;
+                    *script_cursor = j;
+                    script_cursor++;
                     break;
                 }
                 else
                 {
                     if(keyword() >= 0)
                     {
-                        scriptptr += (4-j);
+                        script_cursor += (4-j);
                         break;
                     }
-                    transnum();
+                    translate_number();
 
-                    *(parsing_actor+j) = *(scriptptr-1);
+                    *(parsing_actor+j) = *(script_cursor-1);
                 }
             }
 
@@ -592,27 +556,27 @@ char parsecommand(void)
             if( parsing_state )
             {
                 debug_line((unsigned)source_name,0x397);printf(text_2330,line_number);
-                error++;
+                script_error++;
             }
 
             if( parsing_actor )
             {
                 debug_line((unsigned)source_name,0x39d);printf(text_2364,line_number);
-                error++;
+                script_error++;
             }
 
             num_squigilly_brackets = 0;
-            scriptptr--;
-            parsing_actor = scriptptr;
+            script_cursor--;
+            parsing_actor = script_cursor;
 
-            transnum();
-            scriptptr--;
-            j = *scriptptr;
+            translate_number();
+            script_cursor--;
+            j = *script_cursor;
 
-            transnum();
-            scriptptr--;
-            actorscrptr[*scriptptr] = parsing_actor;
-            actortype[*scriptptr] = j;
+            translate_number();
+            script_cursor--;
+            actorscrptr[*script_cursor] = parsing_actor;
+            actortype[*script_cursor] = j;
 
             for(j=0;j<4;j++)
             {
@@ -622,24 +586,24 @@ char parsecommand(void)
                     j = 0;
                     while(keyword() == -1)
                     {
-                        transnum();
-                        scriptptr--;
-                        j |= *scriptptr;
+                        translate_number();
+                        script_cursor--;
+                        j |= *script_cursor;
                     }
-                    *scriptptr = j;
-                    scriptptr++;
+                    *script_cursor = j;
+                    script_cursor++;
                     break;
                 }
                 else
                 {
                     if(keyword() >= 0)
                     {
-                        scriptptr += (4-j);
+                        script_cursor += (4-j);
                         break;
                     }
-                    transnum();
+                    translate_number();
 
-                    *(parsing_actor+j) = *(scriptptr-1);
+                    *(parsing_actor+j) = *(script_cursor-1);
                 }
             }
 
@@ -671,7 +635,7 @@ char parsecommand(void)
         case 114:
         case 140:
         case 142:
-            transnum();
+            translate_number();
             return 0;
 
         case 2:
@@ -681,28 +645,28 @@ char parsecommand(void)
         case 37:
         case 48:
         case 58:
-            transnum();
-            transnum();
+            translate_number();
+            translate_number();
             break;
         case 50:
-            transnum();
-            transnum();
-            transnum();
-            transnum();
-            transnum();
+            translate_number();
+            translate_number();
+            translate_number();
+            translate_number();
+            translate_number();
             break;
         case 10:
             if( checking_ifelse )
             {
                 checking_ifelse--;
-                tempscrptr = scriptptr;
-                scriptptr++; //Leave a spot for the fail location
+                tempscrptr = script_cursor;
+                script_cursor++; //Leave a spot for the fail location
                 parsecommand();
-                *tempscrptr = (long) scriptptr;
+                *tempscrptr = (long) script_cursor;
             }
             else
             {
-                scriptptr--;
+                script_cursor--;
                 warning++;
                 debug_line((unsigned)source_name,0x407);printf(text_2398,line_number);
             }
@@ -710,7 +674,7 @@ char parsecommand(void)
             return 0;
 
         case 75:
-            transnum();
+            translate_number();
         case 3:
         case 8:
         case 9:
@@ -734,7 +698,7 @@ char parsecommand(void)
         case 120:
         case 127:
         case 128:
-            transnum();
+            translate_number();
         case 43:
         case 44:
         case 49:
@@ -771,17 +735,17 @@ char parsecommand(void)
                 j = 0;
                 do
                 {
-                    transnum();
-                    scriptptr--;
-                    j |= *scriptptr;
+                    translate_number();
+                    script_cursor--;
+                    j |= *script_cursor;
                 }
                 while(keyword() == -1);
-                *scriptptr = j;
-                scriptptr++;
+                *script_cursor = j;
+                script_cursor++;
             }
 
-            tempscrptr = scriptptr;
-            scriptptr++; //Leave a spot for the fail location
+            tempscrptr = script_cursor;
+            script_cursor++; //Leave a spot for the fail location
 
             do
             {
@@ -792,7 +756,7 @@ char parsecommand(void)
 
             parsecommand();
 
-            *tempscrptr = (long) scriptptr;
+            *tempscrptr = (long) script_cursor;
 
             checking_ifelse++;
             return 0;
@@ -807,68 +771,68 @@ char parsecommand(void)
             if( num_squigilly_brackets < 0 )
             {
                 debug_line((unsigned)source_name,0x46a);printf(text_23d0,line_number);
-                error++;
+                script_error++;
             }
             return 1;
         case 76:
-            scriptptr--;
+            script_cursor--;
             j = 0;
-            while( *textptr != 0x0a )
+            while( *text_cursor != 0x0a )
             {
-                betaname[j] = *textptr;
-                j++; textptr++;
+                betaname[j] = *text_cursor;
+                j++; text_cursor++;
             }
             betaname[j] = 0;
             return 0;
         case 20:
-            scriptptr--; //Negate the rem
-            while( *textptr != 0x0a )
-                textptr++;
+            script_cursor--; //Negate the rem
+            while( *text_cursor != 0x0a )
+                text_cursor++;
 
             // line_number++;
             return 0;
 
         case 107:
-            scriptptr--;
-            transnum();
-            scriptptr--;
-            j = *scriptptr;
-            while( *textptr == ' ' ) textptr++;
+            script_cursor--;
+            translate_number();
+            script_cursor--;
+            j = *script_cursor;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             i = 0;
 
-            while( *textptr != 0x0a )
+            while( *text_cursor != 0x0a )
             {
-                volume_names[j][i] = toupper(*textptr);
-                textptr++,i++;
+                volume_names[j][i] = toupper(*text_cursor);
+                text_cursor++,i++;
                 if(i >= 32)
                 {
                     debug_line((unsigned)source_name,0x48f);printf(text_23fc,line_number);
-                    error++;
-                    while( *textptr != 0x0a ) textptr++;
+                    script_error++;
+                    while( *text_cursor != 0x0a ) text_cursor++;
                     break;
                 }
             }
             volume_names[j][i-1] = '\0';
             return 0;
         case 108:
-            scriptptr--;
-            transnum();
-            scriptptr--;
-            j = *scriptptr;
-            while( *textptr == ' ' ) textptr++;
+            script_cursor--;
+            translate_number();
+            script_cursor--;
+            j = *script_cursor;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             i = 0;
 
-            while( *textptr != 0x0a )
+            while( *text_cursor != 0x0a )
             {
-                skill_names[j][i] = toupper(*textptr);
-                textptr++,i++;
+                skill_names[j][i] = toupper(*text_cursor);
+                text_cursor++,i++;
                 if(i >= 32)
                 {
                     debug_line((unsigned)source_name,0x4a6);printf(text_2440,line_number);
-                    error++;
-                    while( *textptr != 0x0a ) textptr++;
+                    script_error++;
+                    while( *text_cursor != 0x0a ) text_cursor++;
                     break;
                 }
             }
@@ -876,57 +840,57 @@ char parsecommand(void)
             return 0;
 
         case 0:
-            scriptptr--;
-            transnum();
-            scriptptr--;
-            j = *scriptptr;
-            transnum();
-            scriptptr--;
-            k = *scriptptr;
-            while( *textptr == ' ' ) textptr++;
+            script_cursor--;
+            translate_number();
+            script_cursor--;
+            j = *script_cursor;
+            translate_number();
+            script_cursor--;
+            k = *script_cursor;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             i = 0;
-            while( *textptr != ' ' && *textptr != 0x0a )
+            while( *text_cursor != ' ' && *text_cursor != 0x0a )
             {
-                level_file_names[j*7+k][i] = *textptr;
-                textptr++,i++;
+                level_file_names[j*7+k][i] = *text_cursor;
+                text_cursor++,i++;
                 if(i > 127)
                 {
                     debug_line((unsigned)source_name,0x4c2);printf(text_2484,line_number);
-                    error++;
-                    while( *textptr != ' ') textptr++;
+                    script_error++;
+                    while( *text_cursor != ' ') text_cursor++;
                     break;
                 }
             }
             level_names[j*7+k][i-1] = '\0';
 
-            while( *textptr == ' ' ) textptr++;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             partime[j*7+k] =
-                (((*(textptr+0)-'0')*10+(*(textptr+1)-'0'))*26*60)+
-                (((*(textptr+3)-'0')*10+(*(textptr+4)-'0'))*26);
+                (((*(text_cursor+0)-'0')*10+(*(text_cursor+1)-'0'))*26*60)+
+                (((*(text_cursor+3)-'0')*10+(*(text_cursor+4)-'0'))*26);
 
-            textptr += 5;
-            while( *textptr == ' ' ) textptr++;
+            text_cursor += 5;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             designertime[j*7+k] =
-                (((*(textptr+0)-'0')*10+(*(textptr+1)-'0'))*26*60)+
-                (((*(textptr+3)-'0')*10+(*(textptr+4)-'0'))*26);
+                (((*(text_cursor+0)-'0')*10+(*(text_cursor+1)-'0'))*26*60)+
+                (((*(text_cursor+3)-'0')*10+(*(text_cursor+4)-'0'))*26);
 
-            textptr += 5;
-            while( *textptr == ' ' ) textptr++;
+            text_cursor += 5;
+            while( *text_cursor == ' ' ) text_cursor++;
 
             i = 0;
 
-            while( *textptr != 0x0a )
+            while( *text_cursor != 0x0a )
             {
-                level_names[j*7+k][i] = toupper(*textptr);
-                textptr++,i++;
+                level_names[j*7+k][i] = toupper(*text_cursor);
+                text_cursor++,i++;
                 if(i >= 32)
                 {
                     debug_line((unsigned)source_name,0x4ea);printf(text_24cc,line_number);
-                    error++;
-                    while( *textptr != 0x0a ) textptr++;
+                    script_error++;
+                    while( *text_cursor != 0x0a ) text_cursor++;
                     break;
                 }
             }
@@ -934,91 +898,91 @@ char parsecommand(void)
             return 0;
 
         case 79:
-            scriptptr--;
-            transnum();
-            k = *(scriptptr-1);
+            script_cursor--;
+            translate_number();
+            k = *(script_cursor-1);
             if(k >= NUMOFFIRSTTIMEACTIVE)
             {
                 debug_line((unsigned)source_name,0x4fb);printf(text_2510,line_number,NUMOFFIRSTTIMEACTIVE);
-                error++;
+                script_error++;
             }
-            scriptptr--;
+            script_cursor--;
             i = 0;
-            while( *textptr == ' ' )
-                textptr++;
+            while( *text_cursor == ' ' )
+                text_cursor++;
 
-            while( *textptr != 0x0a )
+            while( *text_cursor != 0x0a )
             {
-                fta_quotes[k][i] = *textptr;
-                textptr++,i++;
+                fta_quotes[k][i] = *text_cursor;
+                text_cursor++,i++;
                 if(i >= 64)
                 {
                     debug_line((unsigned)source_name,0x509);printf(text_2550,line_number);
-                    error++;
-                    while( *textptr != 0x0a ) textptr++;
+                    script_error++;
+                    while( *text_cursor != 0x0a ) text_cursor++;
                     break;
                 }
             }
             fta_quotes[k][i] = '\0';
             return 0;
         case 57:
-            scriptptr--;
-            transnum();
-            k = *(scriptptr-1);
+            script_cursor--;
+            translate_number();
+            k = *(script_cursor-1);
             if(k >= SOUND_COUNT)
             {
                 debug_line((unsigned)source_name,0x517);printf(text_258c,line_number,SOUND_COUNT);
-                error++;
+                script_error++;
             }
-            scriptptr--;
+            script_cursor--;
             i = 0;
-            while( *textptr == ' ')
-                textptr++;
+            while( *text_cursor == ' ')
+                text_cursor++;
 
-            while( *textptr != ' ' )
+            while( *text_cursor != ' ' )
             {
-                sound_names[k][i] = *textptr;
-                textptr++,i++;
+                sound_names[k][i] = *text_cursor;
+                text_cursor++,i++;
                 if(i >= 13)
                 {
                     puts(sound_names[k]);
                     debug_line((unsigned)source_name,0x526);printf(text_25bc,line_number);
-                    error++;
-                    while( *textptr != ' ' ) textptr++;
+                    script_error++;
+                    while( *text_cursor != ' ' ) text_cursor++;
                     break;
                 }
             }
             sound_names[k][i] = '\0';
 
-            transnum();
-            pitch_start[k] = *(scriptptr-1);
-            scriptptr--;
-            transnum();
-            pitch_end[k] = *(scriptptr-1);
-            scriptptr--;
-            transnum();
-            sound_priority[k] = *(scriptptr-1);
-            scriptptr--;
-            transnum();
-            sound_flags[k] = *(scriptptr-1);
-            scriptptr--;
-            transnum();
-            sound_distance[k] = *(scriptptr-1);
-            scriptptr--;
+            translate_number();
+            pitch_start[k] = *(script_cursor-1);
+            script_cursor--;
+            translate_number();
+            pitch_end[k] = *(script_cursor-1);
+            script_cursor--;
+            translate_number();
+            sound_priority[k] = *(script_cursor-1);
+            script_cursor--;
+            translate_number();
+            sound_flags[k] = *(script_cursor-1);
+            script_cursor--;
+            translate_number();
+            sound_distance[k] = *(script_cursor-1);
+            script_cursor--;
             return 0;
         
         case 4:
             if( parsing_actor == 0 )
             {
                 debug_line((unsigned)source_name,0x542);printf(text_2600,line_number);
-                error++;
+                script_error++;
             }
 //            else
             {
                 if( num_squigilly_brackets > 0 )
                 {
                     debug_line((unsigned)source_name,0x549);printf(text_263c,line_number);
-                    error++;
+                    script_error++;
                 }
                 parsing_actor = 0;
             }
@@ -1065,38 +1029,38 @@ char parsecommand(void)
             j = 0;
             while(j < 34)
             {
-                transnum();
-                scriptptr--;
+                translate_number();
+                script_cursor--;
 
                 switch(j)
                 {
                     case 0:
-                        ud.const_visibility = *scriptptr;
+                        ud.const_visibility = *script_cursor;
                         break;
                     case 1:
-                        impact_damage = *scriptptr;
+                        impact_damage = *script_cursor;
                         break;
                     case 2:
-                        max_player_health = *scriptptr;
+                        max_player_health = *script_cursor;
                         break;
                     case 3:
-                        max_armour_amount = *scriptptr;
+                        max_armour_amount = *script_cursor;
                         break;
                     case 4:
-                        respawnactortime = *scriptptr;break;
+                        respawnactortime = *script_cursor;break;
                     case 5:
-                        respawnitemtime = *scriptptr;break;
+                        respawnitemtime = *script_cursor;break;
                     case 6:
-                        rdnkfriction = *scriptptr;break;
+                        rdnkfriction = *script_cursor;break;
                     case 7:
-                        gc = *scriptptr;break;
-                    case 8:rpgblastradius = *scriptptr;break;
-                    case 9:pipebombblastradius = *scriptptr;break;
-                    case 10:shrinkerblastradius = *scriptptr; break;
-                    case 11:powderkegblastradius = *scriptptr; break;
-                    case 12:morterblastradius = *scriptptr;break;
-                    case 13:bouncemineblastradius = *scriptptr;break;
-                    case 14:seenineblastradius = *scriptptr;break;
+                        gc = *script_cursor;break;
+                    case 8:rpgblastradius = *script_cursor;break;
+                    case 9:pipebombblastradius = *script_cursor;break;
+                    case 10:shrinkerblastradius = *script_cursor; break;
+                    case 11:powderkegblastradius = *script_cursor; break;
+                    case 12:morterblastradius = *script_cursor;break;
+                    case 13:bouncemineblastradius = *script_cursor;break;
+                    case 14:seenineblastradius = *script_cursor;break;
 
                     case 15:
                     case 16:
@@ -1110,41 +1074,41 @@ char parsecommand(void)
                     case 24:
                     case 25:
                         if(j == 24)
-                            max_ammo_amount[11] = *scriptptr;
+                            max_ammo_amount[11] = *script_cursor;
                         else if(j == 25)
-                            max_ammo_amount[12] = *scriptptr;
-                        else max_ammo_amount[j-14] = *scriptptr;
+                            max_ammo_amount[12] = *script_cursor;
+                        else max_ammo_amount[j-14] = *script_cursor;
                         break;
                     case 26:
-                        camerashitable = *scriptptr;
+                        camerashitable = *script_cursor;
                         break;
                     case 27:
-                        numfreezebounces = *scriptptr;
+                        numfreezebounces = *script_cursor;
                         break;
                     case 28:
-                        freezerhurtowner = *scriptptr;
+                        freezerhurtowner = *script_cursor;
                         break;
                     case 29:
-                        spriteqamount = *scriptptr;
+                        spriteqamount = *script_cursor;
                         if(spriteqamount > 1024) spriteqamount = 1024;
                         else if(spriteqamount < 0) spriteqamount = 0;
                         break;
                     case 30:
-                        lasermode = *scriptptr;
+                        lasermode = *script_cursor;
                         break;
                     case 31:
-                        max_ammo_amount[RA13_WEAPON] = *scriptptr;
+                        max_ammo_amount[RA13_WEAPON] = *script_cursor;
                         break;
                     case 32:
-                        max_ammo_amount[RA14_WEAPON] = *scriptptr;
+                        max_ammo_amount[RA14_WEAPON] = *script_cursor;
                         break;
                     case 33:
-                        max_ammo_amount[RA16_WEAPON] = *scriptptr;
+                        max_ammo_amount[RA16_WEAPON] = *script_cursor;
                         break;
                 }
                 j++;
             }
-            scriptptr++;
+            script_cursor++;
             return 0;
     }
     return 0;

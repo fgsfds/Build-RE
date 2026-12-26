@@ -12,16 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-
+#include "USERDEFS.H"
 #include "PLAYER.H"
 
-extern int coop, m_player_skill, multimode, const_visibility;
 extern short spriteqloc, spriteqamount, spriteq[1024];
-extern short view_player, myconnectindex, numanimwalls, numcyclers, camerasprite, camsprite;
+extern short view_player, myconnectindex, numanimwalls, numcyclers, camsprite;
 extern int randomseed, tempwallptr;
 extern long animatecnt;
-extern short pause_on;
-extern char end_of_game, earthquaketime;
+extern char earthquaketime;
 extern int WindTime, WindDir, interpolation_count, interpolation_fixed_count;
 extern short word_119BD8, word_119BE2, BellTime, word_119BE0;
 extern short numplayers, ufospawn, ufocnt, hulkspawn;
@@ -56,15 +54,15 @@ void reset_pre_stats(short snum, char g)
     p->holster_weapon = 0;
     p->last_pissed_time = 0;
     p->one_parallax_sectnum = -1;
-    p->visibility = const_visibility;
+    p->visibility = ud.const_visibility;
     view_player = myconnectindex;
     numanimwalls = 0;
     numcyclers = 0;
     animatecnt = 0;
     randomseed = 17;
-    pause_on = 0;
-    camerasprite = -1;
-    end_of_game = 0;
+    ud.pause_on = 0;
+    ud.camerasprite = -1;
+    ud.eog = 0;
     tempwallptr = 0;
     camsprite = -1;
     earthquaketime = 0;
@@ -76,7 +74,7 @@ void reset_pre_stats(short snum, char g)
     word_119BE0 = 0;
     interpolation_count = 0;
     interpolation_fixed_count = 0;
-    if (((g & 8) != 8 && numplayers < 2) || (coop != 1 && numplayers > 1)) {
+    if (((g & 8) != 8 && numplayers < 2) || (ud.coop != 1 && numplayers > 1)) {
         reset_weapons(snum);
         reset_inventory(snum);
     } else if (p->curr_weapon == 10) {
@@ -90,7 +88,7 @@ void reset_pre_stats(short snum, char g)
     p->noise_y = 131072;
     p->noise = 0;
     p->radius = 0;
-    if (multimode > 1 && coop != 1) {
+    if (ud.multimode > 1 && ud.coop != 1) {
         p->keys[0] = 1;
         p->keys[1] = 1;
         p->keys[2] = 1;
@@ -120,11 +118,11 @@ void reset_pre_stats(short snum, char g)
     p->at59b = 0;
     p->at59d = 0;
     if (numplayers < 2) {
-        ufospawn = m_player_skill * 4 + 1;
+        ufospawn = ud.m_player_skill * 4 + 1;
         if (ufospawn > 32)
             ufospawn = 32;
         ufocnt = 0;
-        hulkspawn = m_player_skill + 1;
+        hulkspawn = ud.m_player_skill + 1;
     } else {
         ufospawn = 32;
         ufocnt = 0;

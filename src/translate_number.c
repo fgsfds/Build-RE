@@ -14,8 +14,6 @@
  */
 #include "LEXER.H"
 
-extern int *label_codes, *script_cursor;
-extern unsigned char script_error;
 extern const char source_name[],keyword_error[],parameter_error[];
 int parse_number(const char *);
 #pragma aux parse_number modify exact [eax]

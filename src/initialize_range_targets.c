@@ -1,4 +1,5 @@
 #include "HUNT.H"
+#include "USERDEFS.H"
 
 void initialize_range_targets(void)
 {
@@ -8,7 +9,7 @@ void initialize_range_targets(void)
     range_minutes = 0;
     range_state = 0;
     range_hits = 0;
-    if (level_number >= 4) {
+    if (ud.level_number >= 4) {
         for (i = 0; i < 4096; i++) {
             found = 0;
             switch (sprites[i].picnum) {

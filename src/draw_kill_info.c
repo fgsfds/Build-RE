@@ -1,4 +1,5 @@
 #include "HUNT.H"
+#include "USERDEFS.H"
 
 void draw_kill_info(void)
 {
@@ -7,7 +8,7 @@ void draw_kill_info(void)
         return;
     rotate_sprite(39L << 16, 185L << 16, 0x8000, 0, kill_icon, 0, 0, 202, 0, 0, screen_width,
                   screen_height);
-    if (level_number >= 4)
+    if (ud.level_number >= 4)
         return;
     ones = kill_weight % 10;
     tens = (kill_weight % 100) / 10;

@@ -12,12 +12,11 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-
+#include "USERDEFS.H"
 #include "PLAYER.H"
 
 extern int max_armour_amount;
 extern short numplayers;
-extern int coop, m_player_skill, multimode;
 extern short ufospawn, ufocnt, hulkspawn;
 
 void reset_inventory(short snum)
@@ -39,7 +38,7 @@ void reset_inventory(short snum)
     p->shield_amount = max_armour_amount;
     p->inven_icon = 0;
 
-    if (multimode > 1 && coop != 1) {
+    if (ud.multimode > 1 && ud.coop != 1) {
         p->keys[0] = 1;
         p->keys[1] = 1;
         p->keys[2] = 1;
@@ -71,11 +70,11 @@ void reset_inventory(short snum)
     p->at59d = 0;
 
     if (numplayers < 2) {
-        ufospawn = m_player_skill * 4 + 1;
+        ufospawn = ud.m_player_skill * 4 + 1;
         if (ufospawn > 32)
             ufospawn = 32;
         ufocnt = 0;
-        hulkspawn = m_player_skill + 1;
+        hulkspawn = ud.m_player_skill + 1;
     } else {
         ufospawn = 32;
         ufocnt = 0;

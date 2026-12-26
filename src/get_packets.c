@@ -12,6 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game1.c
  */
+#include "USERDEFS.H"
 
 /* Compile the real quit loop here for Watcom's two shared returns.
  * The compiler puts one alignment byte before get_packets. */
@@ -53,36 +54,6 @@ void __pascal debug_line(unsigned, unsigned);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 int __cdecl printf(const char *, ...);
 #pragma aux (__cdecl) printf modify exact [eax ebx ecx edx]
-
-struct user_defs {
-    char god, warp_on, cashman, eog, showallmap;
-    char show_help, scrollmode, clipping;
-    char user_name[16][32];
-    char user_pals[16];
-    char ridecule[10][40];
-    char savegame[10][22];
-    char pwlockout[128], rtsname[128];
-    char overhead_on, last_overhead, showweapons;
-
-    short pause_on, from_bonus;
-    short camerasprite, last_camsprite;
-    short last_level, secretlevel;
-
-    long const_visibility, uw_framerate;
-    long camera_time, folfvel, folavel, folx, foly, fola;
-    long reccnt;
-
-    int entered_name, screen_tilting, shadows, fta_on, executions, auto_run;
-    int coords, tickrate, m_coop, coop, screen_size, lockout, crosshair;
-    int wchoice[16][17], playerai;
-
-    int respawn_monsters, respawn_items, respawn_inventory, recstat, monsters_off, brightness;
-    int m_respawn_items, m_respawn_monsters, m_respawn_inventory, m_recstat, m_monsters_off,
-        detail;
-    int m_ffire, ffire, m_player_skill, m_level_number, m_volume_number, multimode;
-    int player_skill, level_number, volume_number, m_marker, marker, mouseflip;
-};
-extern struct user_defs ud;
 
 /* A compiler barrier retains the original read of sync_head after the
  * byte store. It emits no instructions. */

@@ -4,7 +4,7 @@ CFLAGS = /4r /s /or /of+ /5r /otexan /zp1 /bt=dos
 all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       invent.obj footstep.obj huntprop.obj noanimal.obj rustle.obj &
       tree.obj marktile.obj cachespr.obj cachelvl.obj &
-      skipdump.obj initial.obj view.obj &
+      skipdump.obj initial.obj view.obj resize.obj &
       menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
       screen.obj decimal.obj menubg.obj range.obj reticle.obj &

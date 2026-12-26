@@ -236,9 +236,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   remain. `work/menu-main-probe/`.
 - **Script loading/parser**: preserve warning/error polling's opposite polarity,
   diagnostic source lines, RRRA copy tests, no-op opcode 122 and 147-keyword/
-  34-startup-setting selection. printf EAX-only removed most differences;
-  startup loop still has 195 register-permutation guard bytes. Extra CX/ESI
-  hints regress. `work/script-parser-probe/`, `work/command-parser-probe/`.
+  34-startup-setting selection. The translator returns a full int even though
+  the dispatcher uses only its low byte. Keep the shared declaration in
+  [lexer.h](../src/lexer.h) to reproduce the startup loop.
 - **Runtime interpreter**: frozen 56-byte helper precedes six tables; extraction
   rebases 185 internal operands (179 cases, six table bases). Keep guards
   within opcode handlers; do not balance missing loads against unrelated
@@ -520,9 +520,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/dec25/gtest190/v0.c`.
 - **Config reader**. The nine consumers share one verified C string block.
   In `read_setup` the first argument lookup holds the NAME index in EDX
-  while MAP keeps it in EAX. Constraining just the first lookup also
-  changes MAP. Constraining both can reverse the second pair of loads.
-  Retain the 28-byte guard and its switch adjustment until both sites match.
+  while MAP keeps it in EAX. Constrain the NAME index and MAP destination.
+  Constraining both indices changes the load order. The compiler now
+  emits the six switch addends directly.
 - **Config chooser**: `/of+ /5r /otexan` matches directly where
   `/of+ /os` needs 315 guarded bytes. Keep
   numfiles=0 and unentered menu/cleanup paths. `work/config-select-probe/`.

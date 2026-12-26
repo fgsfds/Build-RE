@@ -12,11 +12,10 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/tree/main
  */
-
+#include "USERDEFS.H"
 #include "PLAYER.H"
 
 extern short myconnectindex;
-extern long brightness;
 extern char vidoption, vgacompatible;
 
 void setbrightness(long, char *);
@@ -41,5 +40,5 @@ void palette_fade(char r, char g, char b, long fade)
     }
     if (!(fade & 128) && (vidoption != 1 || vgacompatible == 1))
         limitrate();
-    setbrightness(brightness >> 2, result);
+    setbrightness(ud.brightness >> 2, result);
 }

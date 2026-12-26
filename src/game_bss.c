@@ -10,7 +10,8 @@ char actor_type[9216];
 short frags[16][16];
 long crctable[256];
 int *g_t;
-int multimode, player_skill, level_number, gravity;
+struct user_defs ud;
+int gravity;
 struct water_record water_sprites[4096];
 short view_player, numplayers, myconnectindex;
 
@@ -33,11 +34,11 @@ unsigned char sound_flags[SOUND_COUNT];
 
 /* Level entry and the ring of sprites waiting to be hidden. */
 short spriteq[1024], spriteqloc;
-short numanimwalls, numcyclers, camsprite, camerasprite, pause_on;
-char end_of_game, earthquaketime;
-int tempwallptr, const_visibility, coop, m_player_skill, max_armour_amount;
+short numanimwalls, numcyclers, camsprite;
+char earthquaketime;
+int tempwallptr, max_armour_amount;
 short ufospawn, ufocnt, hulkspawn;
-long brightness;
+unsigned char redraw_page, redraw_status;
 
 /* Local input, one synchronized frame and the 256-frame input history. */
 struct input loc, sync[16], input_fifo[256][16];

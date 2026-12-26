@@ -14,39 +14,8 @@
  */
 
 #include "PLAYER.H"
+#include "USERDEFS.H"
 
-struct user_defs {
-    char gap_0[267];
-    short last_level;
-    char gap_10d[70];
-    int m_coop;
-    int coop;
-    int screen_size;
-    char gap_15f[1100];
-    int respawn_monsters;
-    int respawn_items;
-    int respawn_inventory;
-    int recstat;
-    int monsters_off;
-    char gap_5bf[4];
-    int m_respawn_items;
-    int m_respawn_monsters;
-    int m_respawn_inventory;
-    int m_recstat;
-    int m_monsters_off;
-    char gap_5d7[4];
-    int m_ffire;
-    int ffire;
-    char gap_5e3[4];
-    int m_level_number;
-    int m_volume_number;
-    char gap_5ef[8];
-    int level_number;
-    int volume_number;
-    int m_marker;
-    int marker;
-};
-extern struct user_defs settings;
 struct sprite { char prefix[24]; short sectnum; char tail[18]; };
 struct sector { char prefix[24]; short floorpicnum; char tail[14]; };
 #include "SOUNDTBL.H"
@@ -131,21 +100,21 @@ void enter_level(char g)
 {
     short i, j;
     if ((g & 2) != 2)
-        settings.recstat = settings.m_recstat;
-    settings.respawn_monsters = settings.m_respawn_monsters;
-    settings.respawn_items = settings.m_respawn_items;
-    settings.respawn_inventory = settings.m_respawn_inventory;
-    settings.monsters_off = settings.m_monsters_off;
-    settings.coop = settings.m_coop;
-    settings.marker = settings.m_marker;
-    settings.ffire = settings.m_ffire;
-    if ((g & 2) == 0 && settings.recstat == 2)
-        settings.recstat = 0;
-    i = settings.screen_size;
-    settings.screen_size = 0;
+        ud.recstat = ud.m_recstat;
+    ud.respawn_monsters = ud.m_respawn_monsters;
+    ud.respawn_items = ud.m_respawn_items;
+    ud.respawn_inventory = ud.m_respawn_inventory;
+    ud.monsters_off = ud.m_monsters_off;
+    ud.coop = ud.m_coop;
+    ud.marker = ud.m_marker;
+    ud.ffire = ud.m_ffire;
+    if ((g & 2) == 0 && ud.recstat == 2)
+        ud.recstat = 0;
+    i = ud.screen_size;
+    ud.screen_size = 0;
     show_front_screens();
     resize_view();
-    settings.screen_size = i;
+    ud.screen_size = i;
     code_51684();
     if (lastlevel) {
         if (load_board(endgame_map, &players[0].posx, &players[0].posy, &players[0].posz,
@@ -154,20 +123,20 @@ void enter_level(char g)
             format_error(tempbuf, map_error, boardfilename);
             game_exit(tempbuf);
         }
-    } else if (boardfilename[0] && settings.m_level_number == 7 &&
-               settings.m_volume_number == 0) {
+    } else if (boardfilename[0] && ud.m_level_number == 7 &&
+               ud.m_volume_number == 0) {
         if (load_board(boardfilename, &players[0].posx, &players[0].posy, &players[0].posz,
                        &players[0].ang, &players[0].cursectnum) == -1) {
             debug_location(source_name, 0x4fd);
             format_error(tempbuf, map_error, boardfilename);
             game_exit(tempbuf);
         }
-    } else if (load_board(level_file_names[settings.volume_number * 7 + settings.level_number],
+    } else if (load_board(level_file_names[ud.volume_number * 7 + ud.level_number],
                           &players[0].posx, &players[0].posy, &players[0].posz, &players[0].ang,
                           &players[0].cursectnum) == -1) {
         debug_location(source_name, 0x503);
         format_error(tempbuf, map_error,
-                     level_file_names[settings.volume_number * 8 + settings.level_number]);
+                     level_file_names[ud.volume_number * 8 + ud.level_number]);
         game_exit(tempbuf);
     }
     clearbufbyte(needed_tiles, sizeof(needed_tiles), 0);
@@ -184,16 +153,16 @@ void enter_level(char g)
     stop_all_sounds();
     clear_sound_locks();
     set_reverb(0);
-    code_53154(settings.level_number);
+    code_53154(ud.level_number);
     if ((g & 4) || (g & 8))
         players[myconnectindex].game_mode = 4;
     else if (g & 32) {
-        if (settings.recstat == 2)
+        if (ud.recstat == 2)
             players[myconnectindex].game_mode = 2;
         else
             players[myconnectindex].game_mode = 4;
     }
-    if (settings.recstat == 1 && (g & 32) != 32)
+    if (ud.recstat == 1 && (g & 32) != 32)
         open_demo_write();
     for (i = connecthead; i >= 0; i = connectpoint2[index_ebx(i)])
         switch (sectors[sprites[players[i].i].sectnum].floorpicnum) {
@@ -227,7 +196,7 @@ void enter_level(char g)
     flush_perms();
     everyothertime = 0;
     global_random = 0;
-    settings.last_level = settings.level_number + 1;
+    ud.last_level = ud.level_number + 1;
     clear_fifo();
     for (i = numinterpolations - 1; i >= 0; i--)
         bakipos[i] = *curipos[i];

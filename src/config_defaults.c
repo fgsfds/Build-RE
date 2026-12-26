@@ -12,23 +12,8 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
-// Packed field offsets are measured from Deer relocation targets.
-struct settings {
-    unsigned char state_bf9f4;
-    unsigned char reserved_bf9f5[310];
-    int state_bfb2b;
-    int state_bfb2f;
-    unsigned char reserved_bfb33[28];
-    int screen_size;
-    int state_bfb53;
-    int state_bfb57;
-    unsigned char reserved_bfb5b[1136];
-    int state_bffcb;
-    int state_bffcf;
-    unsigned char reserved_bffd3[32];
-    int state_bfff3;
-};
-extern struct settings settings;
+#include "USERDEFS.H"
+
 extern int sound, music, voice, ambience, effects_volume, music_volume, reverse_stereo;
 extern unsigned char initial_aim;
 void config_defaults(void)
@@ -41,13 +26,13 @@ void config_defaults(void)
     music_volume = 128;
     reverse_stereo = 0;
     initial_aim = 0;
-    settings.screen_size = 8;
-    settings.state_bfb2b = 1;
-    settings.state_bfb2f = 1;
-    settings.state_bffcb = 1;
-    settings.state_bfb53 = 0;
-    settings.state_bf9f4 = 0;
-    settings.state_bfb57 = 0;
-    settings.state_bfff3 = 1;
-    settings.state_bffcf = 1;
+    ud.screen_size = 8;
+    ud.screen_tilting = 1;
+    ud.shadows = 1;
+    ud.detail = 1;
+    ud.lockout = 0;
+    ud.pwlockout[0] = 0;
+    ud.crosshair = 0;
+    ud.m_marker = 1;
+    ud.m_ffire = 1;
 }

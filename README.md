@@ -15,10 +15,10 @@ on [`assembly`](https://github.com/fgsfds/Deer-RE/tree/assembly).
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| C | **79.569%** | `███████████████████▏░░░░` |
-| ASM to reconstruct | **1.690%** | `▍░░░░░░░░░░░░░░░░░░░░░░░` |
+| C | **79.624%** | `███████████████████▏░░░░` |
+| ASM to reconstruct | **1.635%** | `▍░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.318%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **55.435%** | `█████████████▎░░░░░░░░░░` |
+| WMAKE / WLINK | **55.506%** | `█████████████▍░░░░░░░░░░` |
 | Precompiled code | **11.424%** | `██▊░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->

@@ -14,6 +14,7 @@
  */
 
 #include "MOTION.H"
+#include "USERDEFS.H"
 
 struct statusbar {
     short frag[16], got_access, last_extra, shield_amount, curr_weapon;
@@ -29,17 +30,6 @@ struct player_origin {
     short oa, os;
 };
 
-struct settings {
-    char prefix[267];
-    short last_level;
-    char gap[74];
-    int coop;
-    char gap2[1116];
-    int recstat;
-    char gap3[52];
-    int multimode;
-};
-extern struct settings settings;
 extern struct player_origin origins[16];
 extern short headspritestat[1025], nextspritestat[4096], which_palookup;
 extern unsigned char numplayersprites, user_palette[16];
@@ -67,10 +57,10 @@ void reset_player_sprites(char g)
     struct statusbar tsbar[16];
     insert_game_sprite(players[0].cursectnum, players[0].posx, players[0].posy, players[0].posz,
                        3845, 0, 0, 0, players[0].ang, 0, 0, 0, 10);
-    if (settings.recstat != 2)
+    if (ud.recstat != 2)
         for (i = 0; i < 16; i++) {
             aimmode[i] = players[i].aim_mode;
-            if (settings.multimode > 1 && settings.coop == 1 && settings.last_level >= 0) {
+            if (ud.multimode > 1 && ud.coop == 1 && ud.last_level >= 0) {
                 for (j = 0; j < 17; j++) {
                     tsbar[i].ammo_amount[j] = players[i].ammo_amount[j];
                     tsbar[i].gotweapon[j] = players[i].gotweapon[j];
@@ -90,10 +80,10 @@ void reset_player_sprites(char g)
     reset_player_stats(0);
     for (i = 1; i < 16; i++)
         debug_copy(&players[i], &players[0], sizeof(players[0]), source_name, 0x335, 4);
-    if (settings.recstat != 2)
+    if (ud.recstat != 2)
         for (i = 0; i < 16; i++) {
             players[i].aim_mode = aimmode[i];
-            if (settings.multimode > 1 && settings.coop == 1 && settings.last_level >= 0) {
+            if (ud.multimode > 1 && ud.coop == 1 && ud.last_level >= 0) {
                 for (j = 0; j < 17; j++) {
                     players[i].ammo_amount[j] = tsbar[i].ammo_amount[j];
                     players[i].gotweapon[j] = tsbar[i].gotweapon[j];
@@ -139,7 +129,7 @@ void reset_player_sprites(char g)
             } else
                 s->extra = players[j].last_extra;
             s->yvel = j;
-            if (settings.last_level == -1) {
+            if (ud.last_level == -1) {
                 if (s->pal == 0) {
                     s->pal = players[j].palookup = which_palookup;
                     user_palette[j] = which_palookup;

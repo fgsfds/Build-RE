@@ -108,7 +108,7 @@ class RestorationTests(unittest.TestCase):
                          control.WEAPON_HEADERS + control.WALL_HEADERS)
         for key in ("_players", "_walls", "draw_line_"):
             self.assertEqual(bindings[key], control.C_SYMBOL_BINDINGS["draw_hunt_map"][key])
-        self.assertEqual(bindings["_coop"], control.C_SYMBOL_BINDINGS["reset_pre_stats"]["_coop"])
+        self.assertEqual(bindings["_coop"], (3, control.GAME_BSS["_ud"][0] + 0x5DB))
         self.assertEqual(bindings["_scroll_mode"], (3, 0xbf576))
         self.assertEqual((sum(len(p[1]) for p in control.C_CODE_PATCHES[name]),
                           control.GAME_GUARD_OVERLAPS[name]), (949, (0, 107)))
@@ -517,7 +517,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (261877, 285, 283810, 310, 12839, 24141))
+        self.assertEqual(coverage.conventional_counts(), (262240, 286, 284173, 311, 12859, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

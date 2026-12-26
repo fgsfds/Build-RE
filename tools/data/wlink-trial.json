@@ -122,6 +122,12 @@
       "sites": 11,
       "wmake": true
     },
+    "RESIZE": {
+      "start": "0x2c814",
+      "bytes": 363,
+      "sites": 20,
+      "wmake": true
+    },
     "BUTTONS": {
       "start": "0x19c74",
       "bytes": 631,
@@ -1869,6 +1875,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "200f2df6bc1fe7b5050a0e448fb64240c041b752f863a920a396e13c83865313",
-  "trial_sha256": "0f0c484dbb1e9fe5f8af9cdd06cccc7cd2a31fc6749cb4a6f59ed5f40b2b8b00"
+  "sources_sha256": "aa1df36e44d57f8d8f1dde5e1c541fdf04e3ec688d3060bd63a90f9289753177",
+  "trial_sha256": "bd17de93160fec7ef4eb85ce087528b13e3a6842976ec6d331787a68d456f6c6"
 }

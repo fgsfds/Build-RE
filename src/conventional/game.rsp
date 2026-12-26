@@ -56,6 +56,7 @@ file game\cachelvl.obj
 file game\skipdump.obj
 file game\initial.obj
 file game\view.obj
+file game\resize.obj
 file game\buttons.obj
 file game\menuset.obj
 file game\textin.obj

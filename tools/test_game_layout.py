@@ -58,13 +58,20 @@ class GameLinkTests(TestCase):
 
     def test_scanner_uses_shared_types_and_real_providers(self):
         for unit in ("is_alt_token", "is_special", "get_label", "keyword",
-                     "translate_word", "translate_number", "script_keywords", "game_bss"):
+                     "translate_word", "translate_number", "script_parser", "script_keywords", "game_bss"):
             self.assertIn(("lexer.h", "LEXER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+        self.assertNotIn("script_parser", control.C_CODE_PATCHES)
+        parser = control.C_SYMBOL_BINDINGS["script_parser"]
+        for unit in ("translate_word", "translate_number"):
+            for key, target in control.C_SYMBOL_BINDINGS[unit].items():
+                if key in parser:
+                    self.assertEqual(parser[key], target, (unit, key))
         self.assertEqual(game.ALIASES["_character_class"], "__IsTable")
         self.assertEqual(game.ALIASES["compare_text_"], "strcmp_")
         game.check_scanner_imports()
         for stem, label in (("keyword", "_con_keywords"), ("keyword", "compare_text_"),
-                            ("is_alt_token", "_character_class")):
+                            ("is_alt_token", "_character_class"), ("script_parser", "translate_word_"),
+                            ("script_parser", "translate_number_"), ("script_parser", "get_label_")):
             bindings = control.C_SYMBOL_BINDINGS[stem]
             obj, offset = bindings[label]
             with patch.dict(bindings, {label: (obj, offset + 1)}):
@@ -116,37 +123,35 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 445532
+        size = 448204
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
-            (5, 0, "_movefifoend"), (5, 64, "_lastsendtime"), (5, 128, "_myminlag"),
-            (5, 192, "_syncvalhead"), (5, 256, "_spriteq"), (5, 2304, "_msy"), (5, 10496, "_msx"),
-            (5, 18688, "_animatesect"), (5, 18816, "_actor_type"), (5, 28032, "_owners"),
-            (5, 40032, "_crctable"), (5, 41056, "_token_buffer"), (5, 43104, "_frags"),
-            (5, 43616, "_interpolation_saved"), (5, 51808, "_animateptr"), (5, 52064, "_animatevel"),
-            (5, 52320, "_animategoal"), (5, 52576, "_interpolation_previous"), (5, 60768, "_input_fifo"),
-            (5, 101728, "_interpolation_targets"), (5, 109920, "_sync"), (5, 110080, "_hittype"),
-            (5, 400896, "_connectpoint2"), (5, 400928, "_players"), (5, 426064, "_water_sprites"),
-            (5, 438352, "_avgbits"), (5, 438356, "_syncvaltail"), (5, 438360, "_mymaxlag"),
-            (5, 438364, "_ototalclock"), (5, 438368, "_avgsvel"), (5, 438372, "_avgfvel"),
-            (5, 438376, "_avgavel"), (5, 438380, "_brightness"), (5, 438384, "_otherminlag"),
-            (5, 438388, "_avghorz"), (5, 438392, "_movefifosendplc"), (5, 438396, "_fakemovefifoplc"),
-            (5, 438400, "_movefifoplc"), (5, 438404, "_syncvaltottail"), (5, 438408, "_lockclock"),
-            (5, 438412, "_g_t"), (5, 438416, "_max_armour_amount"), (5, 438420, "_const_visibility"),
-            (5, 438424, "_coop"), (5, 438428, "_player_skill"), (5, 438432, "_level_number"),
-            (5, 438436, "_tempwallptr"), (5, 438440, "_gravity"), (5, 438444, "_mouse_yaw"),
-            (5, 438448, "_multimode"), (5, 438452, "_m_player_skill"), (5, 438456, "_labels"),
-            (5, 438460, "_sound_flags"), (5, 438960, "_sounds"), (5, 445460, "_label_count"),
-            (5, 445464, "_text_cursor"), (5, 445468, "_svel"), (5, 445472, "_vel"),
-            (5, 445476, "_horiz"), (5, 445480, "_animatecnt"), (5, 445484, "_angvel"),
-            (5, 445488, "_loc"), (5, 445498, "_ufocnt"), (5, 445500, "_hulkspawn"),
-            (5, 445502, "_camsprite"), (5, 445504, "_buttonstat"), (5, 445506, "_pause_on"),
-            (5, 445508, "_ufospawn"), (5, 445510, "_camerasprite"), (5, 445512, "_numcyclers"),
-            (5, 445514, "_numanimwalls"), (5, 445516, "_view_player"), (5, 445518, "_spriteqloc"),
-            (5, 445520, "_line_number"), (5, 445522, "_connecthead"), (5, 445524, "_numplayers"),
-            (5, 445526, "_myconnectindex"), (5, 445528, "_syncstat"), (5, 445529, "_ready2send"),
-            (5, 445530, "_end_of_game"), (5, 445531, "_earthquaketime"),
+            (5, 0, "_lastsendtime"), (5, 64, "_movefifoend"), (5, 128, "_myminlag"),
+            (5, 192, "_syncvalhead"), (5, 256, "_spriteq"), (5, 2304, "_actor_type"),
+            (5, 11520, "_crctable"), (5, 12544, "_msy"), (5, 20736, "_msx"), (5, 28928, "_frags"),
+            (5, 29440, "_animatesect"), (5, 29568, "_owners"), (5, 41568, "_animateptr"),
+            (5, 41824, "_animatevel"), (5, 42080, "_animategoal"), (5, 42336, "_token_buffer"),
+            (5, 44384, "_interpolation_saved"), (5, 52576, "_interpolation_previous"),
+            (5, 60768, "_input_fifo"), (5, 101728, "_interpolation_targets"), (5, 109920, "_sync"),
+            (5, 110080, "_hittype"), (5, 400896, "_connectpoint2"), (5, 400928, "_players"),
+            (5, 426064, "_water_sprites"), (5, 438352, "_avgbits"), (5, 438356, "_syncvaltail"),
+            (5, 438360, "_mymaxlag"), (5, 438364, "_max_armour_amount"), (5, 438368, "_ototalclock"),
+            (5, 438372, "_avgsvel"), (5, 438376, "_avgfvel"), (5, 438380, "_avgavel"),
+            (5, 438384, "_otherminlag"), (5, 438388, "_avghorz"), (5, 438392, "_movefifosendplc"),
+            (5, 438396, "_tempwallptr"), (5, 438400, "_fakemovefifoplc"), (5, 438404, "_movefifoplc"),
+            (5, 438408, "_syncvaltottail"), (5, 438412, "_lockclock"), (5, 438416, "_g_t"),
+            (5, 438420, "_gravity"), (5, 438424, "_mouse_yaw"), (5, 438428, "_labels"),
+            (5, 438432, "_sound_flags"), (5, 438932, "_sounds"), (5, 445432, "_label_count"),
+            (5, 445436, "_text_cursor"), (5, 445440, "_animatecnt"), (5, 445444, "_svel"),
+            (5, 445448, "_vel"), (5, 445452, "_horiz"), (5, 445456, "_angvel"), (5, 445460, "_loc"),
+            (5, 445470, "_ufospawn"), (5, 445472, "_ufocnt"), (5, 445474, "_hulkspawn"),
+            (5, 445476, "_camsprite"), (5, 445478, "_buttonstat"), (5, 445480, "_numcyclers"),
+            (5, 445482, "_numanimwalls"), (5, 445484, "_view_player"), (5, 445486, "_spriteqloc"),
+            (5, 445488, "_line_number"), (5, 445490, "_connecthead"), (5, 445492, "_numplayers"),
+            (5, 445494, "_myconnectindex"), (5, 445496, "_ud"), (5, 448199, "_ready2send"),
+            (5, 448200, "_syncstat"), (5, 448201, "_redraw_page"), (5, 448202, "_redraw_status"),
+            (5, 448203, "_earthquaketime"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -160,7 +165,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_movefifoend")] + labels[1:], labels[:-1] + [(5, size - 2, "_earthquaketime")]):
+                    [(4, 0, "_lastsendtime")] + labels[1:], labels[:-1] + [(5, size - 2, "_earthquaketime")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -211,11 +216,11 @@ class GameLinkTests(TestCase):
             self.assertEqual(reset[symbol], (3, location))
             self.assertEqual(insert[symbol], reset[symbol])
         self.assertEqual(control.GAME_BSS["_spriteq"], (0x8B280, 1024 * 2))
-        self.assertEqual(reset["_end_of_game"], control.C_SYMBOL_BINDINGS["main"]["_end_of_game"])
+        self.assertEqual(reset["_ud"][1] + 3, control.C_SYMBOL_BINDINGS["main"]["_end_of_game"][1])
         self.assertEqual(reset["_earthquaketime"], control.C_SYMBOL_BINDINGS["script_execute"]["_earthquaketime"])
         self.assertNotIn("_parallaxtype", reset)
         with self.assertRaisesRegex(ValueError, "BSS target"):
-            game.check_bss_imports("reset_pre_stats", {"_earthquaketime": reset["_end_of_game"]})
+            game.check_bss_imports("reset_pre_stats", {"_earthquaketime": reset["_ud"]})
 
     def test_player_resets_share_the_original_stride_and_settings(self):
         self.assertEqual(control.GAME_BSS["_players"], (0x8BE10, 16 * 1571))
@@ -223,11 +228,34 @@ class GameLinkTests(TestCase):
             symbols = control.C_SYMBOL_BINDINGS[unit]
             self.assertNotIn(unit, control.C_CODE_PATCHES)
             self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
-            for name in ("_players", "_coop", "_m_player_skill", "_multimode", "_ufospawn", "_ufocnt", "_hulkspawn"):
+            for name in ("_players", "_ud", "_ufospawn", "_ufocnt", "_hulkspawn"):
                 self.assertEqual(symbols[name], (3, control.GAME_BSS[name][0]))
         for name in ("_vidoption", "_vgacompatible", "setbrightness_"):
             self.assertIn(name, game.PROVIDERS["engine.obj"])
-        self.assertEqual(control.C_SYMBOL_BINDINGS["palette_fade"]["_brightness"], (3, 0xBFFB3))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["palette_fade"]["_ud"], (3, 0xBF570))
+
+    def test_shared_settings_end_at_the_player_name(self):
+        base, size = control.GAME_BSS["_ud"]
+        self.assertEqual((base, size), (0xBF570, 2703))
+        self.assertEqual(control.C_SYMBOL_BINDINGS["read_setup"]["_player_name"], (3, base + size))
+        for unit, symbols in control.C_SYMBOL_BINDINGS.items():
+            self.assertNotIn("_settings", symbols)
+            if "_ud" in symbols:
+                with self.subTest(unit=unit):
+                    self.assertEqual(symbols["_ud"], (3, base))
+                    self.assertIn(("userdefs.h", "USERDEFS.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+        for unit in ("read_setup", "write_setup", "config_defaults", "enter_level",
+                     "new_game", "get_packets", "script_parser", "script_execute", "resize_view"):
+            self.assertIn("_ud", control.C_SYMBOL_BINDINGS[unit])
+
+    def test_viewport_links_to_build_and_shared_screen_flags(self):
+        self.assertEqual(game.placements()["RESIZE"], (0x2C814, 363))
+        symbols = control.C_SYMBOL_BINDINGS["resize_view"]
+        for call in ("setview_", "flushperms_"):
+            self.assertIn(call, game.PROVIDERS["engine.obj"])
+            self.assertIn(call, symbols)
+        self.assertEqual(symbols["_redraw_page"], (3, 0xC003A))
+        self.assertEqual(symbols["_redraw_status"], (3, 0xC003B))
 
     def test_moving_wall_offsets_follow_the_build_rotation_arguments(self):
         unit = "move_sector_walls"
