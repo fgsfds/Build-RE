@@ -288,12 +288,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   path at `0x8a98e` and both returns. The free-list scan needs a pre-test
   loop to keep the node in EBX. A local 16-bit free offset and the source
   pointer in the load path let Watcom match the record copies.
-  The full nine-entry record unit still swaps EAX and EDX in
-  `allocate_handle_record_block`. Preserve the failure path at `0x8a3f9`
-  and check the returns into earlier entries when joining it.
+  The nine record entries share the allocation failure at `0x8a3f9`
+  and three return paths. Initialize the empty ring's upper and lower
+  bounds with one chained assignment. Separate stores swap EAX and EDX
+  for the lifetime of the allocated block.
   The four traversal entries share returns at `0x89f74` and `0x89f78`.
   Include the descending path shift in the insertion unit. Without it
   Watcom chooses the opposite owner for the shared return at `0x8637e`.
+  The five insertion entries match with the split depth passed as an
+  int and accessed as a short. The declaration order controls the stack
+  positions of the incoming slot, word width and promoted fields.
   Preserve negative search slots, split 54 and 24/30, widths 2/3 and
   the context tail at `0x8a1d1`. The search matches with short width,
   limit and depth in that order after the other short locals. Separate

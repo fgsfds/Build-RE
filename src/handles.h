@@ -103,10 +103,6 @@ void copy_handle_record(uint32, uint32);
 short insert_handle_node(void);
 #pragma aux insert_handle_node modify exact [eax]
 
-/* Shared failure path in configure_handle_records. */
-void handle_record_allocation_error(void *);
-#pragma aux handle_record_allocation_error aborts modify exact [eax edx]
-
 /* Both pools operate on 2 KiB blocks. The links follow the record payload. */
 struct record_block {
     uint32 spare0;
@@ -160,7 +156,7 @@ void grow_handle_root(void);
 #pragma aux grow_handle_root modify exact [eax]
 void shift_handle_path(void);
 #pragma aux shift_handle_path modify exact [eax]
-void split_handle_node(struct handle_node *, short, short);
+void split_handle_node(struct handle_node *, short, int);
 #pragma aux split_handle_node modify exact [eax edx ebx]
 uint16 erase_handle_entry(struct handle_store *, struct handle_record *);
 #pragma aux erase_handle_entry modify exact [eax edx]

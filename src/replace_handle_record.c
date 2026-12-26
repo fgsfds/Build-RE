@@ -1,2 +1,2 @@
-/* Shared Watcom unit with load_handle_record. */
-#include "HLOAD.C"
+/* Shared Watcom unit with configure_handle_records. */
+#include "HSTORE.C"
