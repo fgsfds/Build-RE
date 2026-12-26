@@ -90,6 +90,7 @@ file crt\nheapwal.obj
 file crt\nmalloc.obj
 file crt\nmsize.obj
 file crt\nrealloc.obj
+file crt\open.obj
 file crt\outp.obj
 file crt\outpw.obj
 file crt\printf.obj

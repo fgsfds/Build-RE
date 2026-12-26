@@ -17,6 +17,7 @@ class MemCheckRuntimeTests(unittest.TestCase):
                 ("main", "debug_fill_", "mc_checked_fill", (0x5bf59, 55)),
                 ("animate_sprites", "debug_copy_", "mc_checked_copy", (0x5e9ab, 46)),
                 ("mc_checked_fill", "mc_fill_", "mc_fill", (0x61915, 74)),
+                ("mc_checked_copy", "mc_copy_", "mc_copy", (0x61e3b, 81)),
         ):
             with self.subTest(caller=caller, public=public):
                 self.assertEqual(spans[name], entry)
@@ -28,8 +29,34 @@ class MemCheckRuntimeTests(unittest.TestCase):
         self.assertEqual(bindings["mc_format"]["mc_format_arguments_"],
                          bindings["mc_checked_format"]["mc_format_arguments_"])
         self.assertEqual(bindings["mc_bootstrap_reset"]["mc_save_segments_"], (1, 0x7c364))
+        self.assertEqual(bindings["mc_copy"]["mc_write_bytes_"],
+                         bindings["mc_bootstrap_reset"]["mc_write_bytes_"])
+        for target in ("mc_enter_preserved", "mc_leave_preserved", "mc_slow_active"):
+            self.assertEqual(bindings["mc_copy"][target + "_"], (1, spans[target][0] - 0x10000))
         self.assertEqual(spans["mc_is_checking"], (0x620e8, 55))
         self.assertNotIn("mc_is_checking", control.C_CODE_PATCHES)
+
+    def test_final_callback_and_reporting(self):
+        spans = {n: (a, size) for n, a, size, _ in control.CODE}
+        bindings = control.C_SYMBOL_BINDINGS
+        for name in ("mc_set_final_callback", "mc_rocket_mode", "mc_report_formatted",
+                     "mc_default_final_callback"):
+            self.assertNotIn(name, control.C_CODE_PATCHES)
+        setter = bindings["mc_set_final_callback"]
+        self.assertEqual(setter["_mc_final_callback"], bindings["mc_stop_runtime"]["_mc_final_callback"])
+        self.assertEqual(spans["mc_default_final_callback"], (0x62a8e, 1))
+        self.assertEqual(setter["mc_default_final_callback_"], (1, 0x52a8e))
+        _, base, data, fixups = control.memcheck_report_data()
+        slot = setter["_mc_final_callback"][1] + 0xa0000
+        self.assertEqual(fixups[slot], (7, 16, *setter["mc_default_final_callback_"]))
+        self.assertEqual(int.from_bytes(data[slot - base:slot - base + 4], "little"), 0x52a8e)
+        for name in ("mc_start_runtime", "mc_log_settings"):
+            self.assertEqual(bindings["mc_rocket_mode"]["_mc_flags1"], bindings[name]["_mc_flags1"])
+        report = bindings["mc_report_formatted"]
+        for symbol in ("MC_ENTER", "mc_format_arguments_", "mc_leave_"):
+            self.assertEqual(report[symbol], bindings["mc_format"][symbol])
+        for symbol in ("_mc_callback_depth", "_mc_enabled", "_mc_report"):
+            self.assertEqual(report[symbol], bindings["mc_start_runtime"][symbol])
 
     def test_direct_entries(self):
         spans = {n: (a, size) for n, a, size, _ in control.CODE}

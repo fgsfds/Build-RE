@@ -12,7 +12,7 @@ MEMBERS = tuple("""
 _clse allocfp bits chdir chktty clock cmain386 div fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
 fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
 int386 intx386 ioalloc iobaddr ioexit iomode isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
-outp outpw printf puts
+open outp outpw printf puts
 qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
@@ -72,6 +72,14 @@ INLINE = {
               ('"int 21h" "mov ss:[edi],ax" "mov ss:[edi+2],dx" "rcl eax,1" "ror eax,1"', 20,
                "cd21663689076636895702d1d0d1c8")),
     "kbhit": (('"int 21h"', 17, "cd21"),),
+    "open": (('"int 21h" "rcl eax,1" "ror eax,1"', (0x5b, 0x17c), "cd21d1d0d1c8"),
+             ('"int 21h" "rcl eax,1" "ror eax,1"', (0x9f, 0xdb, 0x15d), "cd21d1d0d1c8"),
+             ('"int 21h" "rcl eax,1" "ror eax,1"', 0xca, "cd21d1d0d1c8"),
+             ('"int 21h" "rcl eax,1" "ror eax,1"', 0x13e, "cd21d1d0d1c8"),
+             ('"mov al,0"', 0x22f, "b000"),
+             ('"int 21h" "rcl edx,1" "ror edx,1"', 0x233, "cd21d1d2d1ca"),
+             ('"int 21h" "rcl edx,1" "ror edx,1"', 0x25b, "cd21d1d2d1ca"),
+             ('"mov dh,0"', 0x255, "b600")),
     "qread": (('"int 21h" "rcl eax,1" "ror eax,1"', 7, "cd21d1d0d1c8"),),
     "qwrit": (('"int 21h" "rcl dx,1" "ror dx,1"', 0x23, "cd2166d1d266d1ca"),
               ('"int 21h" "rcl eax,1" "ror eax,1"', 0x4d, "cd21d1d0d1c8")),

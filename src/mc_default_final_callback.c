@@ -3,6 +3,7 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release.
 
-void code_62a8e(void)
+/* Reset target when the caller clears the MemCheck shutdown callback. */
+void mc_default_final_callback(void)
 {
 }

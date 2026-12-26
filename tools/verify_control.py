@@ -9905,13 +9905,13 @@ CODE = (
         0x5abb8: (7, 16, 3, 2222780),
         0x5abbe: (7, 16, 3, 2222780),
     }),
-    ("code_5abc7", 0x5ABC7, 34, {
+    ("mc_set_final_callback", 0x5ABC7, 34, {
         0x5ABCB: (7, 0, 3, 0xBE48), 0x5ABD6: (7, 16, 1, 0x52A8E),
         0x5ABE1: (7, 0, 3, 0xBE48),
     }),
     ("code_5abe9", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
     ("code_5abef", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
-    ("code_5abf5", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
+    ("mc_rocket_mode", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
     ("config_clock", 0x5AED8, 5, {}),
     ("code_5aedd", 0x5AEDD, 16, {}),
     ("code_5aeed_layout", 0x5AEED, 3, {}),
@@ -9939,7 +9939,7 @@ CODE = (
     ("mc_fill", 0x61915, 74, {}),
     ("code_61a22", 0x61A22, 75, {}),
     ("code_61e37", 0x61E37, 4, {}),
-    ("code_61e3b", 0x61E3B, 81, {}),
+    ("mc_copy", 0x61E3B, 81, {}),
     ("code_61ee1", 0x61EE1, 0x52,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -9972,7 +9972,7 @@ CODE = (
         (0x62A30, 3, 0x22EE6C), (0x62A35, 3, 0x22EE78), (0x62A3B, 3, 0x22EE80),
         (0x62A46, 3, 0xD35F),
     )}),
-    ("code_62a8e", 0x62A8E, 1, {}),
+    ("mc_default_final_callback", 0x62A8E, 1, {}),
     ("code_64035", 0x64035, 6,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -10013,7 +10013,7 @@ CODE = (
     ("code_75ff0", 0x75FF0, 48, {
         0x75FFC: (7, 0, 3, 0xB890), 0x76005: (7, 0, 3, 0xB887),
     }),
-    ("code_76020", 0x76020, 91, {
+    ("mc_report_formatted", 0x76020, 91, {
         0x76033: (7, 0, 3, 0xB890), 0x7603C: (7, 0, 3, 0xB887),
     }),
     ("code_86117", 0x86117, 1, {}),
@@ -16951,16 +16951,15 @@ C_SYMBOL_BINDINGS = {
         "CALL_81E05": (1, 0x71E05),
         "CODE_7349E": (1, 0x6349E),
     },
-    "code_5abc7": {
-        "_data_be48": (3, 0xBE48),
-        "_code_52a8e": (1, 0x52A8E),
+    "mc_set_final_callback": {
+        "_mc_final_callback": (3, 0xBE48),
+        "mc_default_final_callback_": (1, 0x52A8E),
     },
     "code_5ab32": {
         "CALL_5D849": (1, 0x4D849),
         "CALL_62160": (1, 0x52160),
         "call_621c6_": (1, 0x521C6),
     },
-    "code_5abf5": {"_data_b807": (3, 0xB807)},
     "code_5ab50": {"_data_b871": (3, 0xB871)},
     "code_5ab56": {"_data_b869": (3, 0xB869)},
     "code_5ab5c": {"_data_b86d": (3, 0xB86D)},
@@ -16970,7 +16969,9 @@ C_SYMBOL_BINDINGS = {
     "code_5ab74": {"_data_b873": (3, 0xB873)},
     "code_5abe9": {"_data_b883": (3, 0xB883)},
     "code_5abef": {"_data_b88c": (3, 0xB88C)},
-    "code_5abf5": {"_data_b807": (3, 0xB807)},
+    "mc_rocket_mode": {
+        "_mc_flags1": (3, 0xB807),
+    },
     "code_75ff0": {
         "CALL_62160": (1, 0x52160),
         "_call_734d7": (1, 0x634D7),
@@ -16978,13 +16979,13 @@ C_SYMBOL_BINDINGS = {
         "_data_b890": (3, 0xB890),
         "_data_b887": (3, 0xB887),
     },
-    "code_76020": {
-        "CALL_62160": (1, 0x52160),
-        "call_63d72_": (1, 0x53D72),
-        "_call_734d7": (1, 0x634D7),
-        "call_621c6_": (1, 0x521C6),
-        "_data_b890": (3, 0xB890),
-        "_data_b887": (3, 0xB887),
+    "mc_report_formatted": {
+        "MC_ENTER": (1, 0x52160),
+        "_mc_enabled": (3, 0xB890),
+        "_mc_callback_depth": (3, 0xB887),
+        "mc_format_arguments_": (1, 0x53D72),
+        "_mc_report": (1, 0x634D7),
+        "mc_leave_": (1, 0x521C6),
     },
     "config_clock": {"__clock_": (1, 0x52B85)},
     "select_random": {
@@ -17049,12 +17050,12 @@ C_SYMBOL_BINDINGS = {
         "CALL_5D849": (1, 0x4D849),
         "call_61ba4_": (1, 0x51BA4),
     },
-    "code_61e3b": {
-        "call_62228_": (1, 0x52228),
-        "call_6211f_": (1, 0x5211F),
-        "CALL_6236D": (1, 0x5236D),
-        "call_73632_": (1, 0x63632),
-        "call_6223c_": (1, 0x5223C),
+    "mc_copy": {
+        "mc_enter_preserved_": (1, 0x52228),
+        "mc_slow_active_": (1, 0x5211F),
+        "MC_CHECK_BUFFERS": (1, 0x5236D),
+        "mc_write_bytes_": (1, 0x63632),
+        "mc_leave_preserved_": (1, 0x5223C),
     },
     "code_61a22": {
         "CALL_62160": (1, 0x52160),
@@ -17121,6 +17122,10 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "mc_copy",
+    "mc_rocket_mode",
+    "mc_report_formatted",
+    "mc_set_final_callback",
     "mc_checked_append",
     "mc_checked_fill",
     "mc_checked_copy",
@@ -17235,6 +17240,10 @@ C_NO_REORDER = frozenset({
     "update_handle_record",
 })
 C_COMPILE_OPTIONS = {
+    "mc_copy": ("/of+", "/os", "/ol", "/zp1", "/zgp"),
+    "mc_rocket_mode": ("/os", "/zp1", "/zgp"),
+    "mc_report_formatted": ("/of+", "/os", "/zp1", "/zgp"),
+    "mc_set_final_callback": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_checked_append": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_checked_fill": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_checked_copy": ("/of+", "/os", "/zp1", "/zgp"),
@@ -18194,9 +18203,7 @@ C_COMPILE_OPTIONS = {
     "code_734d7": ("/of+", "/os"),
     "code_7349e": ("/of+", "/os"),
     "code_73490": ("/os",),
-    "code_5abc7": ("/of+",),
     "code_75ff0": ("/of+", "/os"),
-    "code_76020": ("/of+",),
     "code_5ab32": ("/of+", "/os"),
     "analog_lookup": ("/of+", "/os"),
     "code_64231": ("/of+",),
@@ -18205,7 +18212,6 @@ C_COMPILE_OPTIONS = {
     "code_8b303": ("/of+",),
     "code_61223": ("/of+",),
     "code_6123f": ("/of+",),
-    "code_61e3b": ("/of+", "/os"),
     "code_61a22": ("/of+", "/os"),
     "code_8b313": ("/of+", "/os", "/zgp"),
     "code_88e92": ("/of+",),
@@ -18311,6 +18317,9 @@ RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H"))
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
 C_COMPILE_INCLUDE_FILES = {
+    "mc_rocket_mode": (("mcrun.h", "MCRUN.H"),),
+    "mc_report_formatted": (("mcrun.h", "MCRUN.H"),),
+    "mc_set_final_callback": (("mcrun.h", "MCRUN.H"),),
     "mc_bootstrap_reset": (("mcrun.h", "MCRUN.H"),),
     "mc_format": (("mcblock.h", "MCBLOCK.H"),),
     "mc_set_location": (("mcrun.h", "MCRUN.H"),),
@@ -21050,36 +21059,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("83c404"), b""),
         (bytes.fromhex("83c408"), bytes.fromhex("83c40c")),
     ),
-    "code_5abc7": ((
-        bytes.fromhex("8b542404"),
-        bytes.fromhex("5589e5"),
-    ), (
-        bytes.fromhex("85d27505"),
-        bytes.fromhex("837d08007507"),
-    ), (
-        bytes.fromhex("8915"),
-        bytes.fromhex("eb038b55088915"),
-    ), (
-        bytes.fromhex("c20400"),
-        bytes.fromhex("5dc20400"),
-    )),
-    "code_5abf5": ((
-        bytes.fromhex("a0"),
-        bytes.fromhex("f605"),
-    ), (
-        bytes.fromhex("240125ff00000040c3"),
-        bytes.fromhex("010f95c00fb6c040c3"),
-    )),
-    "code_76020": ((
-        bytes.fromhex("742b"),
-        bytes.fromhex("742d"),
-    ), (
-        bytes.fromhex("8d450c8b55088d5df88945f8"),
-        bytes.fromhex("8d450c8945f88d5df88b5508"),
-    ), (
-        bytes.fromhex("8d8530ffffff31d2508955f8"),
-        bytes.fromhex("c745f8000000008d8530ffffff50"),
-    )),
     "store_slot": ((
         bytes.fromhex("83f809"),
         bytes.fromhex("5589e583f809"),
@@ -21087,10 +21066,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("c3"),
         bytes.fromhex("89ec5dc3"),
     )),
-    "code_61e3b": ((
-        bytes.fromhex("74115657536a0468118000006a00"),
-        bytes.fromhex("74135657ff75f06a0468118000006a00"),
-    ),),
 }
 
 

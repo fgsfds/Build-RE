@@ -10,48 +10,48 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 394,774 | 76.816% |
-| Guarded replacements | 10,632 | 2.069% |
-| Verified inline ASM | 15,938 | 3.101% |
+| Compiler-generated C | 395,417 | 76.941% |
+| Guarded replacements | 10,557 | 2.054% |
+| Verified inline ASM | 15,996 | 3.113% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 83,746 | 16.296% |
+| Precompiled code | 83,120 | 16.174% |
 | **Total** | **513,920** | **100%** |
 
 ### Complete Build and Apogee sources
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 372,814 | 72.543% |
-| Guarded replacements | 10,632 | 2.069% |
-| Verified inline ASM | 15,699 | 3.055% |
+| Compiler-generated C | 373,457 | 72.668% |
+| Guarded replacements | 10,557 | 2.054% |
+| Verified inline ASM | 15,757 | 3.066% |
 | Assembly source | 8,737 | 1.700% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 106,038 | 20.633% |
+| Precompiled code | 105,412 | 20.511% |
 | **Total** | **513,920** | **100%** |
 
 ### Watcom 11.0 Build only
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 307,402 | 59.815% |
-| Guarded replacements | 10,632 | 2.069% |
-| Verified inline ASM | 15,127 | 2.943% |
+| Compiler-generated C | 308,045 | 59.940% |
+| Guarded replacements | 10,557 | 2.054% |
+| Verified inline ASM | 15,185 | 2.955% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 174,045 | 33.866% |
+| Precompiled code | 173,419 | 33.744% |
 | **Total** | **513,920** | **100%** |
 
 ### Bundled compiler and CI
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 195,406 | 38.023% |
-| Guarded replacements | 34,811 | 6.774% |
-| Verified inline ASM | 4,725 | 0.919% |
+| Compiler-generated C | 196,049 | 38.148% |
+| Guarded replacements | 34,736 | 6.759% |
+| Verified inline ASM | 4,783 | 0.931% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 272,264 | 52.978% |
+| Precompiled code | 271,638 | 52.856% |
 | **Total** | **513,920** | **100%** |
 <!-- code-attribution:end -->
 

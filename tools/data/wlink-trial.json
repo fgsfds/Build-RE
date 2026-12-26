@@ -908,6 +908,12 @@
       "sites": 5,
       "wmake": true
     },
+    "OPEN": {
+      "start": "0x61340",
+      "bytes": 626,
+      "sites": 2,
+      "wmake": true
+    },
     "READ": {
       "start": "0x615b2",
       "bytes": 251,
@@ -1384,6 +1390,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "ddbc88d34fd1daee96a7ada635bbf8e1ea63c073fb64f4b52b358f82d41d1268",
-  "trial_sha256": "3b24052c25c57b87f78386c1253274a9d7cbdb8a088976eebb26f4b77e002953"
+  "sources_sha256": "46220fabea1bce3b00f9171259d80dd21ea5d21ea9363b7c41e484d1bc3a7dbd",
+  "trial_sha256": "d7e1640f6b2ab61452934a3704e63e63886143098df8651f6b326c3dc0961f54"
 }

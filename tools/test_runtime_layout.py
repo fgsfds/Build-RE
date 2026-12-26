@@ -175,6 +175,19 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(fields, [(3, False, "_EFG_Format_", 0), (8, False, "__cnvs2d_", 0),
                                   (14, False, "___EFG_printf", 0), (20, False, "___EFG_scanf", 0)])
 
+    def test_descriptor_creation_and_device_mode(self):
+        rows = {r["member"]: r for r in self.rows}
+        code, fields, labels, _ = link_libraries.read_section(self.objects["open"], 1)
+        self.assertEqual(labels, [(0, "open_"), (36, "sopen_"), (525, "__set_binary_")])
+        self.assertEqual(rows["open"]["bindings"]["sopen_"], rows["fopen"]["bindings"]["sopen_"])
+        self.assertEqual([(i, symbol) for i, rel, symbol, _ in fields if not rel],
+                         [(289, "___umaskval"), (495, "__fmode")])
+        self.assertEqual([i for i, rel, symbol, _ in fields if rel and symbol == "__SetIOMode_"],
+                         [510, 548])
+        interrupts = {i for i, b in runtime.inline_sites("open") if b.startswith(b"\xcd\x21")}
+        self.assertEqual(len(interrupts), 9)
+        self.assertEqual(interrupts, {i for i in range(len(code)) if code.startswith(b"\xcd\x21", i)})
+
     def test_standard_handle_setup_and_mode_table(self):
         _, fields, labels, _ = link_libraries.read_section(self.objects["initfile"], 1)
         self.assertEqual(labels, [(0, "__InitFiles_")])
@@ -255,7 +268,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 136)
+        self.assertEqual(sum(counts.values()), 194)
+        self.assertEqual(counts["open"], 58)
         self.assertEqual((counts["qwrit"], counts["read"], counts["write"]), (14, 12, 34))
         self.assertEqual((counts["isatt"], counts["lseek"]), (10, 17))
         self.assertEqual({n: counts[n] for n in ("kbhit", "_clse", "chdir", "qread", "unlnk")},
