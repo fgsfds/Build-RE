@@ -109,8 +109,8 @@ void hitscan(long, long, long, long, long, long, long, short *, short *, short *
 #pragma aux hitscan modify exact [eax ebx ecx edx]
 void report_impact(long, long, long, long, long, long);
 #pragma aux report_impact modify exact [eax ebx ecx edx]
-void record_trophy_hit(long, long);
-#pragma aux record_trophy_hit modify exact [eax]
+void record_trophy_hit(short, int);
+#pragma aux record_trophy_hit modify exact [eax edx]
 void damage_hunt_sprite(long);
 #pragma aux damage_hunt_sprite modify exact [eax]
 typedef char player_stride_check[sizeof(struct player_record) == 0x623 ? 1 : -1];

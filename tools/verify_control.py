@@ -12630,11 +12630,7 @@ C_SYMBOL_BINDINGS = {
         '_new_rank': (3, 41856),
         '_rank_clock': (3, 41868),
         '_rank_cursor': (3, 41860),
-        '_rank_five': (3, 41820),
-        '_rank_four': (3, 41805),
-        '_rank_one': (3, 41760),
-        '_rank_three': (3, 41790),
-        '_rank_two': (3, 41775),
+        "_high_scores": (3, 0xA310),
         '_score_format': (3, 17608),
         '_source_name': (3, 17592),
         '_text_buffer': (3, 41872),
@@ -12646,10 +12642,7 @@ C_SYMBOL_BINDINGS = {
     },
     'show_hunt_summary': {
         'DEBUG_LINE': (1, 317513),
-        '_best_4260': (3, 41756),
-        '_best_4945': (3, 41748),
-        '_best_5635': (3, 41744),
-        '_best_6658': (3, 41752),
+        "_high_scores": (3, 0xA310),
         '_best_heading': (3, 17668),
         '_boar_format': (3, 17724),
         '_count_4945': (3, 41740),
@@ -12667,7 +12660,6 @@ C_SYMBOL_BINDINGS = {
         '_praise_mid': (3, 17812),
         '_praise_none': (3, 17840),
         '_range_format': (3, 17856),
-        '_rank_one': (3, 41760),
         '_screen_height': (3, 2191236),
         '_screen_width': (3, 2191240),
         '_source_name': (3, 17592),
@@ -12759,10 +12751,7 @@ C_SYMBOL_BINDINGS = {
     },
 
     'save_best_scores': {
-        '_best_4260': (3, 41756),
-        '_best_4945': (3, 41748),
-        '_best_5635': (3, 41744),
-        '_best_6658': (3, 41752),
+        "_high_scores": (3, 0xA310),
         '_current_4260': (3, 41848),
         '_current_4945': (3, 41840),
         '_current_5635': (3, 41836),
@@ -12778,7 +12767,7 @@ C_SYMBOL_BINDINGS = {
         'write_scores_': (1, 334915),
     },
     'load_best_scores': {
-        '_best_5635': (3, 41744),
+        "_high_scores": (3, 0xA310),
         '_load_open_error': (3, 17384),
         '_load_read_error': (3, 17428),
         '_open_scores': (1, 332608),
@@ -12836,11 +12825,7 @@ C_SYMBOL_BINDINGS = {
         '_new_rank': (3, 41856),
         '_rank_clock': (3, 41868),
         '_rank_cursor': (3, 41860),
-        '_rank_five': (3, 41820),
-        '_rank_four': (3, 41805),
-        '_rank_one': (3, 41760),
-        '_rank_three': (3, 41790),
-        '_rank_two': (3, 41775),
+        "_high_scores": (3, 0xA310),
         '_totalclock': (3, 2191228),
         'copy_score_record_': (1, 277456),
     },
@@ -18238,9 +18223,9 @@ WEAPON_UNITS = (
 HUNT_UNITS = (
     "acquire_hunt_timer0", "acquire_hunt_timer1", "acquire_hunt_timer2",
     "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
-    "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info", "draw_range_clock",
-    "draw_range_score", "flag_hunt_status", "get_decoy_count", "get_hunt_wind_angle",
-    "hunt_state", "initialize_hunt_mirrors", "initialize_hunt_tracks",
+    "aim_at_nearest_bait", "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info",
+    "draw_range_clock", "draw_range_score", "flag_hunt_status", "get_decoy_count",
+    "get_hunt_wind_angle", "hunt_state", "initialize_hunt_mirrors", "initialize_hunt_tracks",
     "is_upwind_of_player", "is_upwind_of_sprite", "leave_boar_droppings",
     "leave_boar_track", "leave_deer_droppings", "leave_deer_track", "leave_hunt_droppings",
     "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track", "oldest_deer_track",
@@ -18249,13 +18234,22 @@ HUNT_UNITS = (
     "update_hunt_clock", "update_hunt_weather", "valid_hunt_sector",
 )
 HUNT_ABS_UNITS = (
-    "is_upwind_of_player", "is_upwind_of_sprite", "leave_hunt_droppings",
-    "leave_hunt_tracks", "render_hunt_status",
+    "aim_at_nearest_bait", "is_upwind_of_player", "is_upwind_of_sprite",
+    "leave_hunt_droppings", "leave_hunt_tracks", "render_hunt_status",
 )
 HUNT_HEADERS = (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H"))
 
 
+TROPHY_UNITS = (
+    "check_high_score", "copy_score_record", "edit_score_initials", "has_trophy_hit",
+    "insert_high_score", "is_trophy_eligible", "load_best_scores", "random_score_fraction",
+    "record_trophy_hit", "reset_trophy_scores", "save_best_scores", "set_hunt_score",
+    "show_hunt_summary",
+)
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
     **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
     **{name: (("weapons.h", "WEAPONS.H"),)
@@ -20499,31 +20493,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8d65f85f5e5dc20400"), {}, {}, {}),
     ),
 
-    # aim_at_nearest_bait: complete-instruction allocation, scheduling and stack layout.
-    'aim_at_nearest_bait': (
-        (bytes.fromhex("668945e48b5de2c1fb10ba00000000"),
-         bytes.fromhex("668945e88b5de6c1fb10ba00000000"), {11: 11}, {}, {}),
-        (bytes.fromhex("668955e885db0f8c430100000fbff3"),
-         bytes.fromhex("668955e485db0f8c450100000fbff3"), {}, {}, {}),
-        (bytes.fromhex("8945dc89f0e800000000"),
-         bytes.fromhex("8945e089f0e800000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("0f8e0b0100006681bf0e000000a11b75598b45e2c1f81089f28945e0e800000000"),
-         bytes.fromhex("0f8e0d0100006681bf0e000000a11b75558b45e6c1f81089f28945dce800000000"), {9: 9, 29: 29}, {}, {}),
-        (bytes.fromhex("74456b45e02c8bb7000000008945d88b800000000029f08b55d885c07902f7d889c68b92040000008b870400000029c289d085c07902f7d801f039c80f8dac000000e9a10000006bd32c"),
-         bytes.fromhex("74416b75dc2c8b87000000008b960000000029c289d085c07902f7d88945d88b86040000002b87040000008b7dd885c07902f7d801f839c80f8db2000000e9a70000006bd32c"), {8: 8, 17: 14, 36: 39, 42: 33}, {}, {}),
-        (bytes.fromhex("0f8e860000008b45e2c1f8106bc02c"),
-         bytes.fromhex("0f8e8c0000008b45e6c1f8106bc02c"), {}, {}, {}),
-        (bytes.fromhex("7d45eb3d8b7de2c1ff106bff2c8b82000000008bb70000000029c689f085c07902f7d88945d88b87040000002b82040000008b55d885c07902f7d801d0"),
-         bytes.fromhex("7d4beb438b45e6c1f8106bc02c8945d88bb0000000008b820000000029c689f08b75d885c07902f7d889c78bb6040000008b820400000029c689f085c07902f7d801f8"), {15: 18, 21: 24, 40: 45, 46: 51}, {}, {}),
-        (bytes.fromhex("66895de88b5ddc85db0f8dbdfeffff81f9002c0100"),
-         bytes.fromhex("66895de48b5de085db0f8dbbfeffff81f9002c0100"), {}, {}, {}),
-        (bytes.fromhex("8b5de6c1fb1083fbff"),
-         bytes.fromhex("8b5de2c1fb1083fbff"), {}, {}, {}),
-        (bytes.fromhex("8b55e2c1e102c1fa10"),
-         bytes.fromhex("8b55e6c1e102c1fa10"), {}, {}, {}),
-        (bytes.fromhex("8b55e280e407c1fa10"),
-         bytes.fromhex("8b55e680e407c1fa10"), {}, {}, {}),
-    ),
     # update_hunt_baits: complete-instruction allocation, scheduling and stack layout.
     'update_hunt_baits': (
         (bytes.fromhex("6bdf2cba00000000"),
@@ -20935,54 +20904,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b75e46a00c1e610"), {}, {}, {}),
     ),
 
-    # load_best_scores: complete-instruction allocation, scheduling and stack layout.
-    'load_best_scores': (
-        (bytes.fromhex("5668020200006800000000"),
-         bytes.fromhex("68020200006800000000"), {7: 6}, {}, {}),
-        (bytes.fromhex("89c683f8ff750cb800000000"),
-         bytes.fromhex("83f8ff750cb800000000"), {8: 6}, {}, {}),
-        (bytes.fromhex("89f0e8000000008d65f05e5a595b5dc3"),
-         bytes.fromhex("89c8e8000000008d65f45a595b5dc3"), {3: 3}, {}, {}),
-    ),
-    # has_trophy_hit: complete-instruction allocation, scheduling and stack layout.
-    'has_trophy_hit': (
-        (bytes.fromhex("7625762389d1c1e20201ca"),
-         bytes.fromhex("762389d1c1e20201ca"), {}, {}, {}),
-        (bytes.fromhex("b801000000eb0983c014"),
-         bytes.fromhex("ba01000000eb0983c014"), {}, {}, {}),
-        (bytes.fromhex("31c08d65f45a595b"),
-         bytes.fromhex("31d289d08d65f45a595b"), {}, {}, {}),
-    ),
-    # record_trophy_hit: complete-instruction allocation, scheduling and stack layout.
-    'record_trophy_hit': (
-        (bytes.fromhex("89dac1e30229d3c1e30229d3b800000000c1e302"),
-         bytes.fromhex("89d8c1e30229c3c1e30229c3b800000000c1e302"), {13: 13}, {}, {}),
-        (bytes.fromhex("31f683fa030f8f23030000"),
-         bytes.fromhex("31ff83fa030f8f23030000"), {}, {}, {}),
-        (bytes.fromhex("0fbfd189d0e800000000"),
-         bytes.fromhex("0fbfd989d8e800000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("8d3c950000000029d7c1e70229d7c1e7028b870c000000"),
-         bytes.fromhex("8d349d0000000029dec1e60229dec1e6028b860c000000"), {19: 19}, {}, {}),
-        (bytes.fromhex("668b870e00000066898b00000000"),
-         bytes.fromhex("668b860e00000066898b00000000"), {3: 3, 10: 10}, {}, {}),
-        (bytes.fromhex("8a8f150000008a8714000000"),
-         bytes.fromhex("8a8e140000008a8615000000"), {2: 8, 8: 2}, {}, {}),
-        (bytes.fromhex("89c2668b870e000000663d511372210f8684000000663d03160f82fc010000761e663d021a0f848b010000e9eb010000663da4100f8419010000e9dc01000083ea0289930400000083fa02"),
-         bytes.fromhex("668bb60e0000006681fe511372230f86870000006681fe03160f82fc01000076206681fe021a0f848c010000e9ea0100006681fea4100f8419010000e9da01000083e80289830400000083f802"), {5: 3, 68: 70}, {}, {}),
-        (bytes.fromhex("89dee9c8000000b804000000899304000000ba7d000000e8000000008b8b04000000"),
-         bytes.fromhex("89dfe9c6000000ba7d000000898304000000b804000000e8000000008b8b04000000"), {14: 14, 24: 24, 30: 30}, {}, {}),
-        (bytes.fromhex("89d6eb6589ca89c8c1fa1f"),
-         bytes.fromhex("89d7eb6389ca89c8c1fa1f"), {}, {}, {}),
-        (bytes.fromhex("89fea1000000008d1c8500000000"),
-         bytes.fromhex("a1000000008d1c8500000000"), {3: 1}, {}, {}),
-        (bytes.fromhex("89f3e800000000ff0500000000"),
-         bytes.fromhex("89fbe800000000ff0500000000"), {3: 3, 9: 9}, {}, {}),
-    ),
-    # insert_high_score: complete-instruction allocation, scheduling and stack layout.
-    'insert_high_score': (
-        (bytes.fromhex("a10000000031d28b0d00000000891500000000a300000000a10000000089150000000039c876468d55b08945e0b800000000"),
-         bytes.fromhex("31d2891500000000891500000000a1000000008b0d00000000a300000000a10000000039c876468d55b08945e0b800000000"), {1: 15, 9: 21, 15: 4, 20: 26, 25: 31, 31: 10, 46: 46}, {}, {}),
-    ),
 
     # Player movement: original complete-instruction scheduling and stack layout.
     "process_player_input": (

@@ -496,27 +496,28 @@ def attribution_source(name):
 # Two independent marker builds per caller isolate the six bytes at each offset.
 # Offsets are relative to the registered function, including the prologue.
 HUNT_KLABS = {
-    "leave_hunt_tracks": (208, 129),
-    "leave_hunt_droppings": (208, 129),
-    "is_upwind_of_player": (166, 140),
-    "is_upwind_of_sprite": (154, 127),
-    "render_hunt_status": (620, 118),
+    "aim_at_nearest_bait": (585, (192, 216, 299, 323, 368, 392)),
+    "leave_hunt_tracks": (208, (129,)),
+    "leave_hunt_droppings": (208, (129,)),
+    "is_upwind_of_player": (166, (140,)),
+    "is_upwind_of_sprite": (154, (127,)),
+    "render_hunt_status": (620, (118,)),
 }
 
 
 def hunt_klabs_bytes(name, text, payload):
-    size, offset = HUNT_KLABS[name]
+    size, offsets = HUNT_KLABS[name]
     expected = bytes.fromhex("85c07902f7d8")
     pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
     bodies = [" ".join(p.split()) for p in pragmas if '"' in p]
     helper = ('#pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" '
               'parm nomemory [eax] value [eax] modify exact [eax];')
     if (bodies != [helper] or re.search(r"\b(?:__asm|_asm)\b", text)
-            or len(re.findall(r"\bklabs\s*\(", text)) != 2
-            or len(payload) != size or payload.count(expected) != 1
-            or not payload.startswith(expected, offset)):
+            or len(re.findall(r"\bklabs\s*\(", text)) != len(offsets) + 1
+            or len(payload) != size or payload.count(expected) != len(offsets)
+            or any(not payload.startswith(expected, offset) for offset in offsets)):
         raise ValueError(f"Hunting klabs helper changed in {name}")
-    return len(expected)
+    return len(expected) * len(offsets)
 
 
 def engine_helper_bytes(name, text, payload, patches):
@@ -958,17 +959,6 @@ def report(executable):
                 raise ValueError("Hunt mirror inline attribution no longer matches")
             inline_bytes = sum(len(bytes.fromhex(sequence)) * count
                                for _, sequence, count in kernels)
-            instruction_body = False
-        if name == "aim_at_nearest_bait" and instruction_body:
-            bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
-            expected_bodies = ["test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
-            instructions = bytes.fromhex("85c07902f7d8")
-            start = image.file_offset(address)
-            if (bodies != expected_bodies
-                    or len(re.findall(r"\bbait_abs\s*\(", text)) != 7
-                    or blob[start:start + size].count(instructions) != 6):
-                raise ValueError("Bait distance inline attribution no longer matches")
-            inline_bytes = 6 * len(instructions)
             instruction_body = False
         if name == "draw_hunt_map" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))

@@ -250,10 +250,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Hunting and runtime support
 
-- **Trophies/scope**: direct sprite indexing preserves field relocation targets;
-  caching pointers loses them. key translator needs volatile last_scan.
-  Summary keeps independent returns: else-if merges original drawing calls.
-  `work/trophy-probe/`, `work/trophy-display-probe/`.
+- **Trophies and scores**. The 91-byte file contains four 32-bit best
+  scores followed by five 15-byte records. Copy only the score and the
+  three initials in each record. Keep separate close calls on read error
+  and success, a volatile clock in the ranking code and independent
+  returns for the summary messages. The key translator needs volatile
+  `last_scan`. Index sprites directly to preserve field relocation targets.
+  Multiply the two repeat fields before dispatch and divide by 40 only
+  for tiles 5635 and 4260. The sprite index is a short. Recording a hit
+  and computing a random fraction both clobber EDX. See `src/trophy.h`.
 - **Weapons/tracks**: reload writes frame.next (+16), not duration. Keep
   unsigned rifle vs signed shotgun sector backups, all nine pellet cases,
   pistol RNG mask 0x2000 and bow equal-state return. Pistol, bow and
@@ -298,7 +303,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   inside the positive-count path.
 - **Feedback/bait/mirrors**. Feedback uses seven distinct aliases for nine
   source calls to retain seven emitted calls. One or nine aliases merge or
-  add calls. Staged bait distance sums help. Deer mirrors floor tile 7059.
+  add calls. In bait selection, keep the scent and fallback distances
+  local to their own branches. Compute the selected angle as a short.
+  All six Build klabs expansions are measured separately from compiled C.
+  Deer mirrors floor tile 7059.
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
   `work/hunt-bait-probe/`.

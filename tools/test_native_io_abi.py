@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import unittest
 
+from code_attribution import attribution_source
 from verify_control import C_SYMBOL_BINDINGS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,14 +42,13 @@ class NativeIoAbiTests(unittest.TestCase):
                          {'read_', 'lseek_', 'write_'})
         for name, alias, native in self.callers:
             with self.subTest(source=name, helper=alias, native=native):
-                text = (ROOT / 'src' / (name + '.c')).read_text()
+                text = attribution_source(name)
                 self.assertEqual(clobbers(text, alias), {'eax', 'ebx', 'edx'})
 
     def test_copied_foreign_declarations_keep_the_same_contract(self):
-        # Several score sources copy the shared declarations without calling
-        # every helper; keep those declarations accurate for later changes too.
+        # Check shared headers and declarations outside the active callers too.
         aliases = {alias for _, alias, _ in self.callers}
-        for source in (ROOT / 'src').glob('*.c'):
+        for source in (ROOT / 'src').glob('*.[ch]'):
             text = source.read_text()
             for alias in aliases:
                 if re.search(r'^\s*#pragma\s+aux\s+' + re.escape(alias) + r'\b', text, re.M):
@@ -63,7 +63,7 @@ class NativeIoAbiTests(unittest.TestCase):
         self.assertTrue(callers)
         for name, alias in callers:
             with self.subTest(source=name, helper=alias):
-                text = (ROOT / 'src' / (name + '.c')).read_text()
+                text = attribution_source(name)
                 # Native 0x61e18 saves ECX and destination EAX, but advances EDX.
                 self.assertEqual(clobbers(text, alias), {'eax', 'edx'})
 
