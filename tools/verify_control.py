@@ -11989,7 +11989,7 @@ C_SYMBOL_BINDINGS = {
     },
     'add_range_score': {
         '_range_score': (3, 43788),
-        '_range_score_flash': (3, 43784),
+        '_status_flags': (3, 43784),
     },
     'draw_range_score': {
         '_screen_height': (3, 2191236),
@@ -18237,15 +18237,24 @@ WEAPON_UNITS = (
 HUNT_UNITS = (
     "acquire_hunt_timer0", "acquire_hunt_timer1", "acquire_hunt_timer2",
     "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
-    "get_hunt_wind_angle", "initialize_hunt_tracks", "is_upwind_of_player",
+    "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info", "draw_range_clock",
+    "flag_hunt_status", "get_decoy_count", "get_hunt_wind_angle", "initialize_hunt_mirrors",
+    "initialize_hunt_tracks", "is_upwind_of_player", "is_upwind_of_sprite",
     "leave_boar_droppings", "leave_boar_track", "leave_deer_droppings", "leave_deer_track",
     "leave_hunt_droppings", "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track",
-    "oldest_deer_track", "update_hunt_clock", "update_hunt_weather",
+    "oldest_deer_track", "redraw_hunt_status", "register_kill_info", "render_hunt_status",
+    "reset_hunt_decoys", "reset_hunt_status", "update_hunt_clock", "update_hunt_weather",
 )
+HUNT_ABS_UNITS = (
+    "is_upwind_of_player", "is_upwind_of_sprite", "leave_hunt_droppings",
+    "leave_hunt_tracks", "render_hunt_status",
+)
+HUNT_HEADERS = (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H"))
 
 
 C_COMPILE_INCLUDE_FILES = {
-    **{name: (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H")) for name in HUNT_UNITS},
+    **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
+       for name in HUNT_UNITS},
     **{name: (("weapons.h", "WEAPONS.H"),) for name in WEAPON_UNITS},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
@@ -20486,37 +20495,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8d65f85f5e5dc20400"), {}, {}, {}),
     ),
 
-    # render_hunt_status: complete-instruction allocation, scheduling and stack layout.
-    'render_hunt_status': (
-        (bytes.fromhex("0f8413020000a1feffffff"),
-         bytes.fromhex("0f841e020000a1feffffff"), {7: 7}, {}, {}),
-        (bytes.fromhex("8b8892020000a1feffffff"),
-         bytes.fromhex("8b9092020000a1feffffff"), {2: 2, 7: 7}, {}, {}),
-        (bytes.fromhex("c1f910c1f81029c189c885c97d02"),
-         bytes.fromhex("c1fa10c1f81029c289d085c07902"), {}, {}, {}),
-        (bytes.fromhex("668945e8e800000000"),
-         bytes.fromhex("89c2668945e8e800000000"), {5: 7}, {}, {}),
-        (bytes.fromhex("7d180345e883e820668945e8c70500000000040000008065e907"),
-         bytes.fromhex("7d1d83e82001c2668955e88a75e9bb0400000080e607891d000000008875e9"), {14: 24}, {}, {}),
-        (bytes.fromhex("0f848f0100008b350000000046b803000000893500000000e800000000"),
-         bytes.fromhex("0f84930100008b15000000008d4201a300000000b803000000e800000000"), {8: 8, 20: 16, 25: 26}, {}, {}),
-        (bytes.fromhex("8b1d00000000538b0d00000000516a006a0068da000000"),
-         bytes.fromhex("8b1500000000528b1d00000000536a006a0068da000000"), {2: 2, 9: 9}, {}, {}),
-        (bytes.fromhex("ba0000a60031c0686f060000bb0080000031c9eb2da100000000508b1500000000526a006a0068da0000006a006a04bb0080000031c968ae06000031c0ba0000a600e800000000e8000000008b350000000085f6"),
-         bytes.fromhex("31c931c0686f060000ba0000a600bb00800000eb2d8b3d0000000057a100000000506a006a0068da0000006a006a04bb00800000ba0000a60068ae06000031c931c0e800000000e8000000008b0d0000000085c9"), {22: 23, 29: 29, 67: 67, 72: 72, 78: 78}, {}, {}),
-        (bytes.fromhex("83fe047d35a100000000508b1500000000526a006a0068da0000006a006a04bb0080000031c968bd060000b80000d800ba0000a600e800000000e8000000008b1d00000000538b0d00000000516a006a00688a000000"),
-         bytes.fromhex("83f9047d358b3d0000000057a100000000506a006a0068da0000006a006a04bb00800000ba0000a60068bd06000031c9b80000d800e800000000e8000000008b1500000000528b1d00000000536a006a00688a000000"), {6: 7, 13: 13, 54: 54, 59: 59, 65: 65, 72: 72}, {}, {}),
-        (bytes.fromhex("6a000fbf4de8bb00800000"),
-         bytes.fromhex("8b4de6b800009b006a00c1f910"), {}, {}, {}),
-        (bytes.fromhex("b800009b00e800000000"),
-         bytes.fromhex("bb00800000e800000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("7d4b8b0dfeffffff"),
-         bytes.fromhex("7d4c8b0dfeffffff"), {4: 4}, {}, {}),
-        (bytes.fromhex("69c9230600008b3d0000000057a100000000506a00"),
-         bytes.fromhex("69c9230600008b3500000000568b3d00000000576a00"), {8: 8, 14: 15}, {}, {}),
-        (bytes.fromhex("31c9890d00000000"),
-         bytes.fromhex("31db891d00000000"), {4: 4}, {}, {}),
-    ),
     # aim_at_nearest_bait: complete-instruction allocation, scheduling and stack layout.
     'aim_at_nearest_bait': (
         (bytes.fromhex("668945e48b5de2c1fb10ba00000000"),
@@ -20592,50 +20570,7 @@ C_CODE_PATCHES = {
         (bytes.fromhex("e8000000008b97f6020000"),
          bytes.fromhex("88630db89400000066c7430ea11be8000000008b97f6020000"), {1: 15, 7: 21}, {}, {}),
     ),
-    # initialize_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
-    'initialize_hunt_mirrors': (
-        (bytes.fromhex("668b3500000000bf0001000031db"),
-         bytes.fromhex("668b3d0000000031f6"), {3: 3}, {}, {}),
-        (bytes.fromhex("66891d2637000066891d26370000eb25668b8a180000006689ba260000006681f9931b"),
-         bytes.fromhex("6689352637000066893526370000eb2ab900010000668b9a1800000066898a260000006681fb931b"), {3: 3, 10: 10, 19: 24, 26: 31}, {}, {}),
-        (bytes.fromhex("0fbfcb436689044d00000000"),
-         bytes.fromhex("0fbfce466689044d00000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("0fbfce39c87cd431c0888000000000"),
-         bytes.fromhex("0fbfdf39d87ccf31c0888000000000"), {11: 11}, {}, {}),
-        (bytes.fromhex("66891d000000006a1866893500000000b90a000000ba00000000b80200000089cbe800000000668b1d000000008d65ec"),
-         bytes.fromhex("b90a000000ba00000000b802000000668935000000006a1889cb66893d00000000e800000000668b35000000008d65ec"), {3: 18, 12: 29, 22: 6, 34: 34, 41: 41}, {}, {}),
-    ),
 
-    # register_kill_info: complete-instruction allocation, scheduling and stack layout.
-    'register_kill_info': (
-        (bytes.fromhex("e9d400000085d27d16b800000000e80000000066a1000000008d65fc595dc3663d021a"),
-         bytes.fromhex("e9df00000085d27d17b800000000e800000000668b0d000000008d65fc595dc3663d021a"), {10: 10, 15: 15, 21: 22}, {}, {}),
-        (bytes.fromhex("b8b8060000eb4eb8ca1b0000eb47b8b7060000eb40b8cb1b0000eb39b8b9060000eb32b8cc1b0000eb2bb8ba060000eb24b8cd1b0000eb1d31d26689150000000031d2"),
-         bytes.fromhex("b9b8060000eb4fb9ca1b0000eb48b9b7060000eb41b9cb1b0000eb3ab9b9060000eb33b9cc1b0000eb2cb9ba060000eb25b9cd1b0000eb1e31c931d266890d00000000"), {61: 63}, {}, {}),
-        (bytes.fromhex("66a1000000008d65fc595dc3891500000000891d0000000066a300000000800d000000000866a100000000"),
-         bytes.fromhex("668b0d000000008d65fc595dc38a2500000000891500000000891d0000000080cc0866890d00000000882500000000668b0d00000000"), {2: 3, 14: 21, 20: 27, 26: 37, 32: 43, 39: 50}, {}, {15: 32}),
-    ),
-    # draw_decoy_count: complete-instruction allocation, scheduling and stack layout.
-    'draw_decoy_count': (
-        (bytes.fromhex("8945e485f67512b9bb060000be00600000"),
-         bytes.fromhex("8945e885f6760783fe037614eb6eb9bb060000be00600000"), {}, {}, {}),
-        (bytes.fromhex("8975e8eb1583fe03775cbabc060000"),
-         bytes.fromhex("8975e4eb10babc060000"), {}, {}, {}),
-        (bytes.fromhex("895de8be0000d8008b45e431ff85c07e3e8b1500000000528b1d00000000"),
-         bytes.fromhex("895de48b45e831ff85c07e43be0000d8008b1500000000528b1d00000000"), {19: 19, 26: 26}, {}, {}),
-        (bytes.fromhex("8b5de85131c947e8000000008b45e481c600000d00"),
-         bytes.fromhex("8b5de45131c947e8000000008b45e881c600000d00"), {8: 8}, {}, {}),
-    ),
-    # reset_hunt_status: complete-instruction allocation, scheduling and stack layout.
-    'reset_hunt_status': (
-        (bytes.fromhex("515231d2b901000000891500000000891500000000890d0000000031d2668915000000008d65f85a595dc3"),
-         bytes.fromhex("535152b90100000031d231db891500000000891d0000000031d2890d00000000668915000000008d65f45a595b5dc3"), {11: 14, 17: 20, 23: 28, 32: 35}, {}, {}),
-    ),
-    # is_upwind_of_sprite: complete-instruction allocation, scheduling and stack layout.
-    'is_upwind_of_sprite': (
-        (bytes.fromhex("9931d029d03d00020000"),
-         bytes.fromhex("85c07902f7d83d00020000"), {}, {}, {}),
-    ),
     # update_hunt_feedback: complete-instruction allocation, scheduling and stack layout.
     'update_hunt_feedback': (
         (bytes.fromhex("e9cc0100008b1500000000"),
@@ -20785,15 +20720,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("42668b700cc1e20981ce01800000668950246689700c8d65f05e5a595b5dc3"), {}, {}, {}),
     ),
 
-    # is_upwind_of_player: complete-instruction allocation, scheduling and stack layout.
-    'is_upwind_of_player': (
-        (bytes.fromhex("89c389d10fbfd80fbfcaba00000000"),
-         bytes.fromhex("89d10fbfd8ba00000000"), {11: 6}, {}, {}),
-        (bytes.fromhex("e8000000000fbfc169c923060000"),
-         bytes.fromhex("0fbfc9e80000000089c869c923060000"), {1: 4}, {}, {}),
-        (bytes.fromhex("80e4078b15feffffff98c1fa1029c289d09931d029d03d00010000"),
-         bytes.fromhex("8b15feffffff80e407c1fa109829c289d085c07902f7d83d00010000"), {5: 2}, {}, {}),
-    ),
     # leave_boar_droppings: complete-instruction allocation, scheduling and stack layout.
     'leave_boar_droppings': (
         (bytes.fromhex("668945e431d28b3d00000000"),

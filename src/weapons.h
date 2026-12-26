@@ -11,9 +11,12 @@ struct player_record {
     short ang, oang, angvel, cursectnum;
     char gap29c[0x5c];
     short i;
-    char gap2fa[0x319];
+    char gap2fa[0x242];
+    unsigned char game_mode;
+    char gap53d[0xd6];
     long moving, running;
-    char tail[8];
+    char tail[4];
+    long range_weapon;
 };
 
 struct sprite_record {

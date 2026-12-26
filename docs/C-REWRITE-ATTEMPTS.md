@@ -280,15 +280,28 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   coordinates reduce guards 902 -> 623; pointer loops change targets. `/os`
   and `/ox` shift the `sintable` LE target by two bytes and fail qualification;
   wall/sprite/player-point local scopes reduce guards 623 -> 596 with all 30 LE
-  sites qualified. Signed short abs must preserve -32768. `work/hunt-world-probe/`,
+  sites qualified. Reuse the same i, ox, oy, x1 and y1 for all three passes
+  with scalar zero origins and ordinary long locals. This leaves two swapped
+  pairs of stack slots (ten operands) at the original length in
+  `work/dec25/gtest111/v2.c`. Signed short abs must preserve -32768.
+  `work/hunt-world-probe/`,
   `work/hunt-map-scope-probe/`,
   `work/hunt-projectiles-probe/`, `work/hunt-map-hit-probe/`.
-- **Feedback/bait/mirrors**: draw_kill_info needs ordinary kill_icon for the
-  original high-half read; other dead reads remain volatile. Feedback uses
-  seven distinct aliases for nine source calls to retain seven emitted calls;
-  one or nine aliases merge/add calls. Staged bait distance sums help; wind
-  stays in memory with high-byte masking. Deer mirrors floor tile 7059, not
-  upstream's wall mirror path. `work/hunt-status-probe/`, `work/hunt-bait-probe/`.
+- **Hunting status and wind**. The score flash and status word both use
+  `status_flags` at object 3 offset 0xab08. Kill registration, display
+  and reset share an ordinary short `kill_icon`. Pass the previous frame
+  count to `store_slot(3, status_frames++)` in EDX. Keep a short wind angle
+  and mask it with 2047 after the random adjustment. Both wind tests use
+  short indices and Build klabs. The sprite test takes the standard Watcom
+  two-register convention. A preserve-EDX declaration adds a push and pop.
+  In the decoy display use a level switch and initialize the X coordinate
+  inside the positive-count path.
+- **Feedback/bait/mirrors**. Feedback uses seven distinct aliases for nine
+  source calls to retain seven emitted calls. One or nine aliases merge or
+  add calls. Staged bait distance sums help. Deer mirrors floor tile 7059.
+  Use ordinary globals for mirror_count and numsectors in initialization
+  and clear the count before both tile dimensions. `work/hunt-status-probe/`,
+  `work/hunt-bait-probe/`.
 - **CD/DPMI**: preserve size+16 rounding, EDX free selector, MSCDEX drive in
   request ECX/version in EBX. Callback offset `0x4a2f0` means logical `0x5a2f0`.
   int386 preserves ECX; pointer-segment identity modifies none. Audit semantics

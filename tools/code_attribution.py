@@ -493,16 +493,29 @@ def attribution_source(name):
     return result
 
 
-def hunt_slope_inline_bytes(text, payload):
-    """Two marker compilations isolated the same Build klabs in both callers."""
+# Two independent marker builds per caller isolate the six bytes at each offset.
+# Offsets are relative to the registered function, including the prologue.
+HUNT_KLABS = {
+    "leave_hunt_tracks": (208, 129),
+    "leave_hunt_droppings": (208, 129),
+    "is_upwind_of_player": (166, 140),
+    "is_upwind_of_sprite": (154, 127),
+    "render_hunt_status": (620, 118),
+}
+
+
+def hunt_klabs_bytes(name, text, payload):
+    size, offset = HUNT_KLABS[name]
     expected = bytes.fromhex("85c07902f7d8")
-    bodies = re.findall(r'"([^"]*)"', " ".join(re.findall(r"#pragma\s+aux\s+[^;]*;", text)))
-    if (bodies != ["test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
-            or re.search(r"\b(?:__asm|_asm)\b", text)
+    pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
+    bodies = [" ".join(p.split()) for p in pragmas if '"' in p]
+    helper = ('#pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" '
+              'parm nomemory [eax] value [eax] modify exact [eax];')
+    if (bodies != [helper] or re.search(r"\b(?:__asm|_asm)\b", text)
             or len(re.findall(r"\bklabs\s*\(", text)) != 2
-            or len(payload) != 208 or payload.count(expected) != 1
-            or not payload.startswith(expected, 129)):
-        raise ValueError("Hunting slope helper changed")
+            or len(payload) != size or payload.count(expected) != 1
+            or not payload.startswith(expected, offset)):
+        raise ValueError(f"Hunting klabs helper changed in {name}")
     return len(expected)
 
 
@@ -925,11 +938,11 @@ def report(executable):
                 raise ValueError(f"Sector helper inline attribution no longer matches {name}")
             inline_bytes = len(sequence) * count
             instruction_body = False
-        if name in ("leave_hunt_tracks", "leave_hunt_droppings"):
+        if name in HUNT_KLABS:
             if replacement_bytes:
-                raise ValueError("Unexpected correction to hunting slope code")
+                raise ValueError("Unexpected correction to hunting klabs caller")
             start = image.file_offset(address)
-            inline_bytes = hunt_slope_inline_bytes(text, blob[start:start + size])
+            inline_bytes = hunt_klabs_bytes(name, text, blob[start:start + size])
             instruction_body = False
         if name == "render_hunt_mirrors" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))

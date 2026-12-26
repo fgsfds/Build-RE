@@ -65,4 +65,34 @@ void show_quote(long, struct player_record *);
 int random_target_speed(void);
 #pragma aux random_target_speed modify exact [eax]
 
+extern unsigned status_flags, status_frames, range_score, decoy_clock;
+extern short kill_icon;
+extern long kill_weight, kill_distance, decoy_count;
+extern const char invalid_kill_tile[], invalid_kill_weight[], upwind_first_label[],
+    upwind_second_label[], ammo_player_label[], status_player_label[];
+short get_hunt_wind_angle(void);
+#pragma aux get_hunt_wind_angle modify exact [eax]
+int get_decoy_count(void);
+#pragma aux get_decoy_count modify exact [eax]
+void redraw_hunt_status(void);
+#pragma aux redraw_hunt_status modify exact [eax]
+void flag_hunt_status(unsigned);
+#pragma aux flag_hunt_status modify exact [eax]
+void draw_kill_info(void);
+#pragma aux draw_kill_info modify exact [eax]
+void draw_hunt_ammo(void);
+#pragma aux draw_hunt_ammo modify exact [eax]
+void draw_range_clock(void);
+#pragma aux draw_range_clock modify exact [eax]
+void draw_decoy_count(unsigned);
+#pragma aux draw_decoy_count modify exact [eax]
+void draw_range_score(unsigned);
+#pragma aux draw_range_score modify exact [eax]
+int is_upwind_of_sprite(short, short);
+
+extern short tile_width[9216], tile_height[9216], mirror_sectors[68], mirror_count;
+extern unsigned char mirror_palette[256];
+void make_palette_lookup(long, unsigned char *, long, long, long, long);
+#pragma aux make_palette_lookup modify exact [eax ebx ecx edx]
+
 #endif
