@@ -155,3 +155,16 @@ inline bytes. Both assemblers use the original Lot7P block operations.
 The 443 instruction bytes match member 17 of the local Watcom 9.01
 `CLIB3R.LIB` (SHA-256 `ecd2de252a68b2504fe89f97085dc6bce6f6a2cf62435ebdb9b6d325762b58a0`).
 The archive is only a comparison input.
+
+The two public entries in `src/c/runtime_break.c` adapt Deer's
+[sbrk386.c](https://github.com/fgsfds/Deer-RE/blob/e82f4c099c3fed977e5de50074e8a3bf67bd05fd/src/runtime/sbrk386.c)
+and [rtbreak.h](https://github.com/fgsfds/Deer-RE/blob/e82f4c099c3fed977e5de50074e8a3bf67bd05fd/src/runtime/rtbreak.h).
+They share a register restore. Lot7P uses separate allocations for extender
+IDs 1 and 9 and discards the DPMI handle. The shared DOS and DPMI interfaces
+are in `dosheap.h` and `dpmireg.h`.
+
+Fate's [near_heap_growth.c](https://github.com/fgsfds/Fate-RE/blob/507dd0913d6a962a947c1713b174f579fa7c2931/src/runtime/near_heap_growth.c)
+informed `src/c/allocate_dpmi_region.c` and `src/c/heap_retry_allocation.c`.
+The early runtime has one free list, descending 12-byte span headers and
+eight-byte end tags. Its DOS fallback accepts allocations up to 64 KiB.
+Both heap modules and the break handler use Lot7P's own service sequences.

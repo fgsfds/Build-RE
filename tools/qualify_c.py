@@ -7142,6 +7142,9 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "runtime_break": (0x2ee8c, 0x2716c, 0x2ed5c, 0x2714c),
+    "allocate_dpmi_region": (0x2620d, 0x1e4e5, 0x260d1, 0x1e4c9),
+    "heap_retry_allocation": (0x262ad, 0x1e585, 0x26171, 0x1e569),
     "allocate_memory": (0x23658, 0x1b958, 0x234e8, 0x1b908),
     "release_memory": (0x23a08, 0x1bd08, 0x23898, 0x1bcb8),
     "heap_expand": (0x26498, 0x1e770, 0x2635c, 0x1e754),
@@ -7206,6 +7209,58 @@ def fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start):
             "___Save8087": save, "___Rest8087": save+4, "_TEXT": start}
 
 
+def growth_targets(blob, manifest, image, layout, pages, data_at, position):
+    """Check the independent DATA parents, startup stores and both public boundaries."""
+    slots = heap_tail_targets(blob, manifest, image["version"], image["program"])
+    head, current = slots["HEAP_BLOCK_HEAD"], slots["PROGRAM_BREAK"]
+    data = layout.code_pages * 4096
+    growth = complete_placement(image, manifest, "src/game/runtime_file_and_opl_data.asm", 2372)
+    growth += 116 - data_at - data
+    if growth != current + 172:
+        raise ValueError("Wrong heap growth DATA parent")
+
+    # The allocator's header starts at head+8. Its rover and free-list
+    # sentinel are checked by heap_tail_targets in the following DATA unit.
+    for field, expected in ((head-16, (256).to_bytes(4, "little")), (head+4, bytes(12)),
+                            (current+20, bytes(4)), (current+46, bytes(1)),
+                            (growth, (16).to_bytes(4, "little"))):
+        site = data_at + data + field
+        if blob[site:site+len(expected)] != expected:
+            raise ValueError("Wrong initial near-heap state")
+        require_no_intersecting_fixups(pages, data + field, len(expected))
+
+    startup = position("src/game/runtime_entry.asm", 721)
+    for offset, opcode, target in ((130, b"\x89\x1d", current+20), (136, b"\x89\x1d", current),
+                                   (336, b"\xa2", current+46)):
+        data_reference(blob, pages, data_at, startup + offset, opcode, target, 2)
+    init = position("src/game/initialize_heap_growth.asm", 11)
+    data_reference(blob, pages, data_at, init + 2, b"\xc7\x05", growth, 2)
+    if blob[data_at+init+6:data_at+init+11] != bytes.fromhex("00800000c3"):
+        raise ValueError("The heap initializer must select a 32 KiB minimum")
+
+    # The ordinary allocation wrapper dispatches growth. The service
+    # member also publishes an interior entry reached from both callers.
+    allocate = position("src/game/allocate_memory.asm", 107)
+    tail = position("src/game/heap_tail_size.asm", 38)
+    dpmi = position("src/game/allocate_dpmi_region.asm", 160)
+    grow = position("src/game/heap_retry_allocation.asm", 491)
+    service = position("src/game/runtime_break.asm", 321)
+    if dpmi != tail + 38 or grow != dpmi + 160:
+        raise ValueError("Broken Watcom growth member boundary")
+    direct_transfer(blob, pages, data_at, allocate + 60, b"\xe8", grow)
+    direct_transfer(blob, pages, data_at, grow + 128, b"\xe8", dpmi)
+    direct_transfer(blob, pages, data_at, grow + 200, b"\xe8", service + 150)
+    direct_transfer(blob, pages, data_at, service + 139, b"\xe8", service + 150)
+    direct_transfer(blob, pages, data_at, service + 316, b"\xe9", service + 144)
+    if blob[data_at+service+144:data_at+service+150] != bytes.fromhex("5f5e5a595bc3"):
+        raise ValueError("Wrong shared program break return")
+    require_no_intersecting_fixups(pages, service + 144, 6)
+    return {"_lot7p_program_break": current, "_lot7p_stack_top": current+20,
+            "_lot7p_dos_extender_kind": current+46, "_lot7p_dos_limit": head-16,
+            "_lot7p_heap_block_head": head, "_lot7p_heap_tail": head+4,
+            "_lot7p_heap": head+8, "_lot7p_heap_grow_size": growth}
+
+
 def qualify_support(reference, assembly, fragment):
     from build_c import support_entry
     from omf_leaf import SUPPORT_UNITS, check_heap_module, template_bytes
@@ -7267,6 +7322,8 @@ def qualify_support(reference, assembly, fragment):
                 caller = position("src/game/early_video_interface.asm", (2210, 2439, 2054, 2262)[index])
                 for site in (140, 169) if stem == "allocate_memory" else (662, 674):
                     direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
+        elif stem in ("runtime_break", "allocate_dpmi_region", "heap_retry_allocation"):
+            data = growth_targets(blob, manifest, image, layout, pages, data_at, position)
         elif stem == "check_8087":
             data = fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start)
         else:
@@ -7279,6 +7336,8 @@ def qualify_support(reference, assembly, fragment):
             if getattr(b, "kind", None) == "abs32":
                 obj = 1 if b.symbol == "_TEXT" else 2
                 width = 4 if obj == 1 or b.symbol == "_lot7p_heap_clean" else 2
+                if code[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little"):
+                    raise ValueError("Incorrect support object field addend")
                 target = data[b.symbol] + b.symbol_addend
                 defs[b.define] = target
                 fixups[b.offset] = (obj, target, width)
@@ -7287,6 +7346,9 @@ def qualify_support(reference, assembly, fragment):
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
                 length, entry = {"__MemAllocator": (171, 0), "__MemFree": (272, 5),
+                                 "lot7p_heap_tail_size_": (38, 0), "lot7p_release_memory_": (36, 0),
+                                 "lot7p_allocate_dpmi_region_": (160, 0), "lot7p_errno_address_": (6, 0),
+                                 "lot7p_adjust_program_break_": (321, 150),
                                  "lot7p_grow_heap_": (491, 0), "lot7p_need_memory_": (3, 0),
                                  "lot7p_save_segment_registers_": (40, 0),
                                  "lot7p_dos_interrupt_segments_": (29, 0),

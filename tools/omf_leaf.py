@@ -1279,7 +1279,22 @@ def extract_dos_service(blob, symbol, bindings):
 
 # The 8087 unit starts with private save/restore callbacks. Their two
 # addresses bind to _TEXT plus the original addends, not an external.
+def heap_operands(*groups):
+    """An absent field addend denotes a direct call, including the local break entry."""
+    result = []
+    for name, define, owner, field, offsets in groups:
+        kind = "rel32" if field is None else "abs32"
+        symbol = f"lot7p_{name}_" if field is None else f"_lot7p_{name}"
+        for offset in offsets:
+            result.append(Mixed32Binding(kind, offset, symbol, define, f"src/game/{owner}.asm", field or 0))
+    return tuple(sorted(result, key=lambda b: b.offset))
+
+
+SUPPORT_CUTS = {"runtime_break": (171,), "heap_retry_allocation": (177, 351)}
 SUPPORT_EXPORTS = {
+    "runtime_break": {"lot7p_allocate_runtime_region_": 0, "lot7p_adjust_program_break_": 150},
+    "heap_retry_allocation": {"lot7p_grow_heap_": 0},
+    "allocate_dpmi_region": {"lot7p_allocate_dpmi_region_": 0},
     "allocate_memory": {"lot7p_allocate_memory_": 0},
     "release_memory": {"lot7p_release_memory_": 0},
     "heap_expand": {"lot7p_need_memory_": 0},
@@ -1292,6 +1307,56 @@ SUPPORT_EXPORTS = {
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
 SUPPORT_UNITS = {
+    "runtime_break": (
+        bytes.fromhex("5351525657803d0000000001740d803d00000000090f856a00000085c07e5405ff0f0000662500f0803d"
+                      "0000000001752289c2c1fa106689c16689d3b405b001cd3119c0f7d075096689d8c1e0106689c8eb0f89"
+                      "c3b800480080cd2119dbf7d321d885c0752ae800000000c70005000000eb0be800000000c70009000000"
+                      "b8ffffffffeb0b030500000000e8000000005f5e5a595bc35351525657065589e583ec04503b05000000"
+                      "007259803d0000000000756283c00fc1e8048945fc85c07507c745fcffffff0f8cd80fb7d8b4edcd21c1"
+                      "e01f81e7ffff00000bf885ff7d118b5dfc8ec7b44acd21d1d0d1c885c07c138cd88b5dfc8ec0b44acd21"
+                      "d1d0d1c885c07d28e800000000c70005000000b8ffffffffeb248d98ff0f0000c1eb0c85db7505bbffff"
+                      "0f008cd8ebca8b5df8a100000000891d00000000c907e94fffffff"),
+        heap_operands(
+            ("dos_extender_kind", "DOS_EXTENDER_KIND", "sound_driver_data", 0, (7, 16, 42, 173)),
+            ("program_break", "PROGRAM_BREAK", "sound_driver_data", 0, (135, 304, 310)),
+            ("stack_top", "MIN_PROGRAM_BREAK", "sound_driver_data", 0, (165,)),
+            ("errno_address", "ERRNO_ADDRESS", "errno_address", None, (103, 116, 261)),
+            ("adjust_program_break", "ADJUST_PROGRAM_BREAK", "runtime_break", None, (140,)))),
+    "allocate_dpmi_region": (
+        bytes.fromhex("535152565789c2c1e8106689d16689c3b405b001cd3119c0f7d075096689d8c1e0106689c885c00f856d"
+                      "00000066f70502000000f0ff740ac70500000000ffff0f0081fa00000100774e8b1d00000000c1eb0480"
+                      "cb01b448cd21d1d0d1c889c185c07c3489d3c1eb04b448cd21d1d0d1c889c389c289c8068ec0b449cd21"
+                      "d1d0d1c80785db7c11b400b006cd316689c8c1e010668bc2eb0231c05f5e5a595bc3"),
+        heap_operands(
+            ("dos_limit", "DOS_ALLOC_LIMIT_HIGH", "engine_data", 2, (48,)),
+            ("dos_limit", "DOS_ALLOC_LIMIT", "engine_data", 0, (58, 76)))),
+    "heap_retry_allocation": (
+        bytes.fromhex("5351525689c2833d00000000fe750731c0e9d00100008d500380e2fc85d274ef803d0000000001740980"
+                      "3d0000000009750583c208eb07e80000000029c28d422039d072ca89c23b050000000073098b15000000"
+                      "0080e2fe803d00000000017409803d0000000009754981c2ff0f000080e6f030d2803d00000000017509"
+                      "89d0e800000000eb0f89d3b800480080cd2119dbf7d321d885c00f84480100008d4808c7000000000083"
+                      "ea08c7400401000000eb380315000000003b15000000007305bafeffffff89d0e80000000083f8ff0f84"
+                      "39ffffff89c183f8f80f872effffff39c20f8626ffffff29c28d42f839d00f8719ffffff89c3833d0000"
+                      "00000074238b150000000089d603328d51f839f275128b0d000000008d580831f60119e99400000083fb"
+                      "180f82e2feffff891989caa100000000eb0739d072078b400885c075f585c0752d894208a10000000089"
+                      "420485c0740e8950088b350000000083c60ceb0889150000000031f6891500000000eb288b480485c974"
+                      "088d710c895108eb0889150000000031f6894a0489500489420803008d4a0c89480483c20c83eb0c3b15"
+                      "08000000770e3b1d0c0000007606891d0c0000008d041ac700ffffffff80cb01897004891a8d4204c705"
+                      "10000000ffffffffff0514000000e800000000b8010000005e5a595bc3"),
+        heap_operands(
+            ("program_break", "PROGRAM_BREAK", "sound_driver_data", 0, (8, 181, 187)),
+            ("dos_extender_kind", "DOS_EXTENDER_KIND", "sound_driver_data", 0, (34, 43, 90, 99, 119)),
+            ("heap_grow_size", "HEAP_GROW_SIZE", "runtime_file_and_opl_data", 0, (73, 81)),
+            ("heap_block_head", "HEAP_BLOCK_HEAD", "engine_data", 0, (250, 259, 276, 306, 358, 389)),
+            ("heap_tail", "HEAP_BLOCK_TAIL", "engine_data", 0, (331, 347, 366)),
+            ("heap", "HEAP_STATE_10", "runtime_initialized_state", 8, (420,)),
+            ("heap", "HEAP_STATE_14", "runtime_initialized_state", 12, (428, 436)),
+            ("heap", "HEAP_STATE_18", "runtime_initialized_state", 16, (462,)),
+            ("heap", "HEAP_REGION_COUNT", "runtime_initialized_state", 20, (472,)),
+            ("heap_tail_size", "HEAP_TAIL_SIZE", "heap_tail_size", None, (56,)),
+            ("allocate_dpmi_region", "ALLOCATE_DPMI_REGION", "allocate_dpmi_region", None, (129,)),
+            ("adjust_program_break", "ADJUST_PROGRAM_BREAK", "runtime_break", None, (201,)),
+            ("release_memory", "RELEASE_MEMORY", "release_memory", None, (477,)))),
     "allocate_memory": (
         bytes.fromhex("535152060fa00fa85589e583ec0489c185c0744dc645fc00b8000000008cdabb000000000fb7d289c8e8"
                       "0000000089c385c07524807dfc00750b89c8e80000000085c0750d89c8e80000000085c07408ebc2c645"
@@ -1351,7 +1416,7 @@ def support_records(stem):
     code, bindings = SUPPORT_UNITS[stem]
     records = errno_invalid_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
-    records[17:21] = small_model_body(code, bindings, (), SUPPORT_EXPORTS[stem])
+    records[17:21] = small_model_body(code, bindings, SUPPORT_CUTS.get(stem, ()), SUPPORT_EXPORTS[stem])
     return records
 
 

@@ -70,6 +70,16 @@ def support_entry(stem):
         read_ds = 29 if stem == "allocate_memory" else 9
         entry.update(headers=["src/c/heapreg.h"], mixed32=declared_external_operands(bindings),
                      inline_ranges=[[read_ds, 2]])
+    elif stem == "runtime_break":
+        # DPMI and DOS allocations, DS reads, selector query and segment resizes.
+        entry.update(headers=["src/c/dosheap.h", "src/c/dpmireg.h"], mixed32=declared_external_operands(bindings),
+                     inline_ranges=[[60, 21], [90, 8], [200, 2], [205, 15], [229, 8], [241, 2], [248, 8], [296, 2]])
+    elif stem == "allocate_dpmi_region":
+        entry.update(headers=["src/c/dpmireg.h"], mixed32=declared_external_operands(bindings),
+                     inline_ranges=[[16, 21], [86, 8], [105, 8], [119, 12], [135, 15]])
+    elif stem == "heap_retry_allocation":
+        entry.update(profile="watcom-9.01-loops", headers=["src/c/heapreg.h", "src/c/dosheap.h"],
+                     mixed32=declared_external_operands(bindings), inline_ranges=[[142, 8]])
     elif stem == "check_8087":
         # FSAVE, FRSTOR and the control-word probe. Both RETs are compiler output.
         entry.update(mixed32=declared_external_operands(bindings), inline_ranges=[[0, 4], [5, 3], [78, 11]])
@@ -4753,6 +4763,9 @@ REPLACEMENTS = {
     "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
     "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
     "src/game/packet_checksum.asm": engine_entry("packet_checksum"),
+    "src/game/runtime_break.asm": support_entry("runtime_break"),
+    "src/game/allocate_dpmi_region.asm": support_entry("allocate_dpmi_region"),
+    "src/game/heap_retry_allocation.asm": support_entry("heap_retry_allocation"),
     "src/game/allocate_memory.asm": support_entry("allocate_memory"),
     "src/game/release_memory.asm": support_entry("release_memory"),
     "src/game/heap_expand.asm": support_entry("heap_expand"),
@@ -4912,6 +4925,34 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux restore_state = "frstor [eax]" "fwait" parm [eax] modify exact []',
     '#pragma aux probe_control = 0x2b 0xc0 "push eax" "fninit" "fnstcw word ptr [esp]" '
     '"pop eax" 0x8a 0xc4 value [al] modify exact [eax]',
+])
+_form = support_entry("runtime_break")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux query_selector = "mov ah,0edh" "int 21h" "shl eax,31" "and edi,0ffffh" 0x0b 0xf8 parm [ebx] '
+    'value [edi] modify exact [eax ebx ecx edx esi edi]',
+    '#pragma aux data_selector = 0x8c 0xd8 value [ax] modify exact [ax]',
+    '#pragma aux change_limit = "mov ah,4ah" "int 21h" "rcl eax,1" "ror eax,1" parm [es] [ebx] value [eax] '
+    'modify exact [eax ebx ecx edx esi edi es]',
+    '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
+    'modify exact [eax ebx]',
+    '#pragma aux allocate_dpmi = "mov ah,5" "mov al,1" "int 31h" "sbb eax,eax" "not eax" "jne short done" "mov '
+    'ax,bx" "shl eax,16" "mov ax,cx" "done:" parm [bx] [cx] value [eax] modify exact [eax ebx ecx esi edi]',
+])
+_form = support_entry("allocate_dpmi_region")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux dos_alloc = "mov ah,48h" "int 21h" "rcl eax,1" "ror eax,1" parm [ebx] value [eax] modify '
+    'exact [eax]',
+    '#pragma aux dos_free = "push es" 0x8e 0xc0 "mov ah,49h" "int 21h" "rcl eax,1" "ror eax,1" "pop es" parm '
+    '[eax] value [eax] modify exact [eax]',
+    '#pragma aux segment_address = "mov ah,0" "mov al,6" "int 31h" "mov ax,cx" "shl eax,16" 0x66 0x8b 0xc2 '
+    'parm [ebx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux allocate_dpmi = "mov ah,5" "mov al,1" "int 31h" "sbb eax,eax" "not eax" "jne short done" "mov '
+    'ax,bx" "shl eax,16" "mov ax,cx" "done:" parm [bx] [cx] value [eax] modify exact [eax ebx ecx esi edi]',
+])
+_form = support_entry("heap_retry_allocation")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
+    'modify exact [eax ebx]',
 ])
 for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
     _form = dos_entry(_stem)

@@ -1029,9 +1029,9 @@
     ]
   },
   {
-    "source": "allocate_runtime_region",
+    "source": "runtime_break",
     "offset": 100709,
-    "size": 150,
+    "size": 321,
     "fields": [
       {
         "symbol": "DOS_EXTENDER_KIND",
@@ -1041,7 +1041,8 @@
         "sites": [
           7,
           16,
-          42
+          42,
+          173
         ]
       },
       {
@@ -1050,7 +1051,18 @@
         "width": 2,
         "delta": null,
         "sites": [
-          135
+          135,
+          304,
+          310
+        ]
+      },
+      {
+        "symbol": "MIN_PROGRAM_BREAK",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          165
         ]
       }
     ],
@@ -1060,7 +1072,8 @@
         "name": "LAART000.DAT",
         "values": {
           "DOS_EXTENDER_KIND": 10082,
-          "PROGRAM_BREAK": 10036
+          "PROGRAM_BREAK": 10036,
+          "MIN_PROGRAM_BREAK": 10056
         },
         "types": {},
         "calls": {
@@ -1073,7 +1086,8 @@
         "name": "LTART000.DAT",
         "values": {
           "DOS_EXTENDER_KIND": 9982,
-          "PROGRAM_BREAK": 9936
+          "PROGRAM_BREAK": 9936,
+          "MIN_PROGRAM_BREAK": 9956
         },
         "types": {},
         "calls": {
@@ -1087,7 +1101,8 @@
         "name": "LAART000.DAT",
         "values": {
           "DOS_EXTENDER_KIND": 18450,
-          "PROGRAM_BREAK": 18404
+          "PROGRAM_BREAK": 18404,
+          "MIN_PROGRAM_BREAK": 18424
         },
         "types": {},
         "calls": {
@@ -1101,108 +1116,13 @@
         "name": "LTART000.DAT",
         "values": {
           "DOS_EXTENDER_KIND": 18682,
-          "PROGRAM_BREAK": 18636
+          "PROGRAM_BREAK": 18636,
+          "MIN_PROGRAM_BREAK": 18656
         },
         "types": {},
         "calls": {
           "ERRNO_ADDRESS": -35146,
           "ADJUST_PROGRAM_BREAK": 150
-        },
-        "offset_delta": -7
-      }
-    ]
-  },
-  {
-    "source": "adjust_program_break",
-    "offset": 100859,
-    "size": 171,
-    "fields": [
-      {
-        "symbol": "MIN_PROGRAM_BREAK",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          15
-        ]
-      },
-      {
-        "symbol": "DOS_EXTENDER_KIND",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          23
-        ]
-      },
-      {
-        "symbol": "PROGRAM_BREAK",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          154,
-          160
-        ]
-      }
-    ],
-    "editions": [
-      {
-        "version": "retail-1.00",
-        "name": "LAART000.DAT",
-        "values": {
-          "MIN_PROGRAM_BREAK": 10056,
-          "DOS_EXTENDER_KIND": 10082,
-          "PROGRAM_BREAK": 10036
-        },
-        "types": {},
-        "calls": {
-          "ERRNO_ADDRESS": -35292,
-          "ALLOCATE_RUNTIME_REGION_EPILOGUE": -6
-        }
-      },
-      {
-        "version": "retail-1.00",
-        "name": "LTART000.DAT",
-        "values": {
-          "MIN_PROGRAM_BREAK": 9956,
-          "DOS_EXTENDER_KIND": 9982,
-          "PROGRAM_BREAK": 9936
-        },
-        "types": {},
-        "calls": {
-          "ERRNO_ADDRESS": -35300,
-          "ALLOCATE_RUNTIME_REGION_EPILOGUE": -6
-        },
-        "offset_delta": -33
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LAART000.DAT",
-        "values": {
-          "MIN_PROGRAM_BREAK": 18424,
-          "DOS_EXTENDER_KIND": 18450,
-          "PROGRAM_BREAK": 18404
-        },
-        "types": {},
-        "calls": {
-          "ERRNO_ADDRESS": -35304,
-          "ALLOCATE_RUNTIME_REGION_EPILOGUE": -6
-        },
-        "offset_delta": 45
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LTART000.DAT",
-        "values": {
-          "MIN_PROGRAM_BREAK": 18656,
-          "DOS_EXTENDER_KIND": 18682,
-          "PROGRAM_BREAK": 18636
-        },
-        "types": {},
-        "calls": {
-          "ERRNO_ADDRESS": -35296,
-          "ALLOCATE_RUNTIME_REGION_EPILOGUE": -6
         },
         "offset_delta": -7
       }

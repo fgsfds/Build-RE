@@ -142,6 +142,14 @@ more C entries. The heap allocator and release procedure share one object.
 `__MemFree` starts five bytes past the release span's early return jump.
 The allocation loop calls `heap_retry_allocation` to grow the heap.
 The historical name `heap_expand` identifies the default failure hook.
+Verify the growth path with `heap_tail_size`, `allocate_dpmi_region`,
+`heap_retry_allocation` and `runtime_break`. The last module publishes the
+allocator at offset 0 and break adjustment at 150. Both paths restore
+registers at 144. Check the initial heap sentinel and startup stores
+independently of the object bindings. The DOS limit high word is at
+offset 2. The rover and counters use field offsets 8, 12, 16 and 20 from
+the heap state. Count the hardware blocks in both shared headers as
+inline assembly at each use.
 
 For `check_8087`, verify the priority-2 detection entry, both initial no-op
 callbacks, two private CODE addresses with addends 0 and 5, and the reset

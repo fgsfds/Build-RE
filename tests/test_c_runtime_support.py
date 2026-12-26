@@ -72,6 +72,57 @@ class RuntimeSupport(unittest.TestCase):
         with self.assertRaises(ValueError):
             omf.check_heap_module(bytes(443))
 
+    def test_break_public_and_shared_restore(self):
+        self.assertEqual(omf.SUPPORT_EXPORTS["runtime_break"],
+                         {"lot7p_allocate_runtime_region_": 0, "lot7p_adjust_program_break_": 150})
+        code, refs = omf.SUPPORT_UNITS["runtime_break"]
+        self.assertEqual([b.offset for b in refs if b.kind == "rel32"], [103, 116, 140, 261])
+        self.assertEqual(code[144:150], bytes.fromhex("5f5e5a595bc3"))
+        qc.direct_transfer(code, [[]], 0, 316, b"\xe9", 144)
+        with self.assertRaises(ValueError):
+            qc.direct_transfer(code, [[]], 0, 316, b"\xe9", 145)
+        with self.assertRaises(ValueError):
+            qc.direct_transfer(code, [[(317, 1, 144, 2)]], 0, 316, b"\xe9", 144)
+
+    def test_heap_fields_and_record_cuts(self):
+        for stem, cuts, addends in (
+                ("heap_retry_allocation", [0, 177, 351], {420: 8, 428: 12, 436: 12, 462: 16, 472: 20}),
+                ("runtime_break", [0, 171], {}),
+                ("allocate_dpmi_region", [0], {48: 2})):
+            records = omf.support_records(stem)
+            offsets = [int.from_bytes(d[2:6], "little") for tag, d in records if tag == 0xa1]
+            self.assertEqual(offsets, cuts)
+            code, refs = omf.SUPPORT_UNITS[stem]
+            self.assertEqual({b.offset: b.symbol_addend for b in refs if b.symbol_addend}, addends)
+            for b in refs:
+                self.assertEqual(int.from_bytes(code[b.offset:b.offset+4], "little"), addends.get(b.offset, 0))
+
+    def test_heap_hardware_and_register_contracts(self):
+        for stem, count, interrupts in (
+                ("heap_retry_allocation", 483, [142]),
+                ("runtime_break", 255, [64, 90, 207, 231, 250]),
+                ("allocate_dpmi_region", 96, [20, 88, 107, 124, 139])):
+            code, _ = omf.SUPPORT_UNITS[stem]
+            entry = build_c.support_entry(stem)
+            source = (ROOT / entry["source"]).read_bytes()
+            headers = [(ROOT / h).read_bytes() for h in entry["headers"]]
+            build_c.validate_inline_assembly(entry, source, headers)
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), count)
+            inline = {p for off, n in entry["inline_ranges"] for p in range(off, off+n)}
+            self.assertEqual([p for p in sorted(inline) if code[p] == 0xcd], interrupts)
+            for i, header in enumerate(headers):
+                if b'"int ' not in header:
+                    continue
+                wrong = headers.copy()
+                wrong[i] = header.replace(b'"int ', b'"nop" "int ', 1)
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source, wrong)
+            for i in range(len(entry["inline_ranges"])):
+                wrong = deepcopy(entry)
+                wrong["inline_ranges"][i][0] += 1
+                with self.assertRaises(ValueError):
+                    build_c.c_byte_kinds(wrong)
+
     def test_support_rejects_missing_destinations(self):
         for stem, (code, bindings) in omf.SUPPORT_UNITS.items():
             if not bindings:
