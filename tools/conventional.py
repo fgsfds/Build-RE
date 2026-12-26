@@ -41,6 +41,7 @@ BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 BASE_MODULES = BUILD + AUDIO + RUNTIME
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
+TRIAL_INPUTS = TRIAL_MODULES + (game_layout.STATE,)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -111,7 +112,7 @@ def audio_jobs(directory="AUDIO"):
 def object_path(name):
     folder = ""
     for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME), ("MACT", mact_layout.MODULES),
-                         ("GAME", game_layout.UNITS)):
+                         ("GAME", game_layout.SOURCES)):
         if name in names:
             folder = group
     return Path(folder) / (name + ".OBJ")
@@ -125,7 +126,7 @@ def produce(work, dosbox, src, kit, *, audit=False):
     jobs += [("CRT", "wmake -h")]
     modules = BASE_MODULES
     if "MACT/MAKEFILE" in src:
-        modules = TRIAL_MODULES
+        modules = TRIAL_INPUTS
         # Game code uses the same bundled Watcom 10.5 tools as the runtime.
         jobs += [("SETUP", r"cd C:\GAME"), ("GAME", "wmake -h")]
         jobs += mact_layout.jobs() + [("MACT", "wmake -h")]
@@ -248,7 +249,7 @@ def parse_map(text):
     return segments, addresses, exports
 
 
-def native_module(image, name, blob, tables):
+def native_module(image, name, blob, tables, *, section=1):
     """Reconstruct WLINK operands independently from OMF addends and the provider map."""
     module = str(PureWindowsPath(object_path(name))).lower()
     placements, symbols, exports = tables
@@ -267,6 +268,7 @@ def native_module(image, name, blob, tables):
         kind, number, offset, size = spans[segments[index]["name"]]
         if symbols[module].get(label) != [number, offset + at]:
             raise ValueError(f"Wrong WLINK provider for {module} {label}")
+    scope = None
     for idx, desc in enumerate(segments[1:], 1):
         if desc["cls"] not in ("CODE", "DATA", "BSS"):
             continue
@@ -294,8 +296,10 @@ def native_module(image, name, blob, tables):
                 raise ValueError(f"Unknown data gap in {module} {desc['name']}: {gaps[:10]}")
         else:
             link.verify_span(image, module + " " + desc["name"], base, data, refs)
-        if idx == 1:
+        if idx == section or desc["name"] == section:
             scope = (base, size, len(refs))
+    if scope is None:
+        raise ValueError(f"Missing WLINK section {section} in {name}")
     return scope
 
 
@@ -418,7 +422,7 @@ def original_modules(objects):
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
         yield name, 1, int(row["address"], 16), symbols
 
-    if set(objects) == set(TRIAL_MODULES):
+    if set(objects) == set(TRIAL_INPUTS):
         yield from game_layout.original_modules(objects)
         members = dict(link_libraries.members(mact_layout.ARCHIVE.read_bytes()))
         for name, row in mact_layout.layout_rows().items():
@@ -443,7 +447,7 @@ def runtime_aliases(tables):
 
 def verify(work, original, objects, rekit=None):
     """Require exact linked bytes, symbolic operands and LE targets at both layouts."""
-    mact = set(objects) == set(TRIAL_MODULES)
+    mact = set(objects) == set(TRIAL_INPUTS)
     if not mact and set(objects) != set(BASE_MODULES):
         raise ValueError("Incomplete WMAKE trial")
     tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
@@ -456,6 +460,17 @@ def verify(work, original, objects, rekit=None):
         check_le(rekit, path, image)
     report = scope(original.fixups, mact=mact)
     native = []
+    if mact:
+        # Validate the provider at both layouts without adding data to the bars.
+        tag = game_layout.STATE
+        blob = objects[tag]
+        unit = game_layout.SOURCES[tag]
+        state = verify_control.hunt_state_span(verify_control.parse_c_object(unit, blob))
+        link.verify_span(original, *state)
+        start, size, count = native_module(image, tag, blob, tables, section="_DATA")
+        if size != len(state[2]) or count:
+            raise ValueError("Unexpected WLINK hunting state extent")
+        native.append((start, size))
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         start, size, count = native_module(image, name, blob, tables)
@@ -606,7 +621,7 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
         result.update(target=TARGET, sources_sha256=engine110.source_id(src),
                       trial_sha256=sha256((work / "DEERLE.EXE").read_bytes()).hexdigest())
         read_trial(result, src)
-        print(f"Verified {len(objects)} native modules, "
+        print(f"Verified {len(result['modules'])} native code modules, "
               f"{sum(r['sites'] for r in result['modules'].values()):,} original LE sites", flush=True)
         measured = measure(work, dosbox, src, objects) if audit else None
         measured_mact = mact_layout.measure(work, dosbox, src, objects) if audit and expanded else None
@@ -632,7 +647,7 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
                        {k: objects[k] for k in AUDIO},
                        {k.lower(): objects[k] for k in RUNTIME},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
-                       {stem: objects[tag] for tag, stem in game_layout.UNITS.items()}
+                       {stem: objects[tag] for tag, stem in game_layout.SOURCES.items()}
                        if expanded else None, totals, counts, result)
 
 

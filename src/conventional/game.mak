@@ -8,7 +8,12 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       screen.obj decimal.obj menubg.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
       menutext.obj myospal.obj myospals.obj counter.obj rd2pal.obj &
-      rd3pal.obj rdpal.obj .SYMBOLIC
+      rd3pal.obj rdpal.obj &
+      agedeer.obj ageboar.obj huntwind.obj hunclock.obj timer0.obj &
+      timer1.obj timer2.obj timer3.obj togmap.obj resetmap.obj rantime.obj &
+      ranclock.obj addscore.obj resetsta.obj flagstat.obj redraw.obj &
+      getdecoy.obj clrdecoy.obj decoys.obj ceilspac.obj florspac.obj &
+      gettime.obj huntdata.obj .SYMBOLIC
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

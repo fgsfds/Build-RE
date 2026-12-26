@@ -242,6 +242,138 @@
       "sites": 4,
       "wmake": true
     },
+    "AGEDEER": {
+      "start": "0x56ec0",
+      "bytes": 47,
+      "sites": 3,
+      "wmake": true
+    },
+    "AGEBOAR": {
+      "start": "0x57140",
+      "bytes": 47,
+      "sites": 3,
+      "wmake": true
+    },
+    "HUNTWIND": {
+      "start": "0x5743c",
+      "bytes": 13,
+      "sites": 1,
+      "wmake": true
+    },
+    "HUNCLOCK": {
+      "start": "0x579a0",
+      "bytes": 158,
+      "sites": 16,
+      "wmake": true
+    },
+    "TIMER0": {
+      "start": "0x57a40",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "TIMER1": {
+      "start": "0x57a60",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "TIMER2": {
+      "start": "0x57a80",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "TIMER3": {
+      "start": "0x57aa0",
+      "bytes": 32,
+      "sites": 2,
+      "wmake": true
+    },
+    "TOGMAP": {
+      "start": "0x57ac0",
+      "bytes": 99,
+      "sites": 5,
+      "wmake": true
+    },
+    "RESETMAP": {
+      "start": "0x57b24",
+      "bytes": 18,
+      "sites": 1,
+      "wmake": true
+    },
+    "RANTIME": {
+      "start": "0x58364",
+      "bytes": 35,
+      "sites": 4,
+      "wmake": true
+    },
+    "RANCLOCK": {
+      "start": "0x580c8",
+      "bytes": 290,
+      "sites": 12,
+      "wmake": true
+    },
+    "ADDSCORE": {
+      "start": "0x58a30",
+      "bytes": 44,
+      "sites": 3,
+      "wmake": true
+    },
+    "RESETSTA": {
+      "start": "0x59314",
+      "bytes": 50,
+      "sites": 4,
+      "wmake": true
+    },
+    "FLAGSTAT": {
+      "start": "0x59304",
+      "bytes": 13,
+      "sites": 1,
+      "wmake": true
+    },
+    "REDRAW": {
+      "start": "0x592f0",
+      "bytes": 17,
+      "sites": 1,
+      "wmake": true
+    },
+    "GETDECOY": {
+      "start": "0x59b44",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "CLRDECOY": {
+      "start": "0x59b50",
+      "bytes": 31,
+      "sites": 2,
+      "wmake": true
+    },
+    "DECOYS": {
+      "start": "0x58f40",
+      "bytes": 152,
+      "sites": 2,
+      "wmake": true
+    },
+    "CEILSPAC": {
+      "start": "0x23f28",
+      "bytes": 73,
+      "sites": 3,
+      "wmake": true
+    },
+    "FLORSPAC": {
+      "start": "0x23f74",
+      "bytes": 73,
+      "sites": 3,
+      "wmake": true
+    },
+    "GETTIME": {
+      "start": "0x19f00",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -646,6 +778,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "6d513e78f7c9ca01795b3296880f28a0a670d8acffc639276b9dac5f55bca14a",
-  "trial_sha256": "43476edcacf1c6db64ddcd820a69c9be25a436c51ece50be1a966dcd21987bb4"
+  "sources_sha256": "a5e32a2811a7ce355e566d1c68c9197a40582d967bc309d76a410a594098fe2e",
+  "trial_sha256": "756d13598e0c9ecc8fbcf31eb668f9a32535d0362bb89508370061531ea411a7"
 }

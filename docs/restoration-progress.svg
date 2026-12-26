@@ -38,23 +38,23 @@
     <text x="36" y="348" fill="#f4f8fc" font-size="24" font-weight="700">Conventional build trials</text>
     <text x="924" y="347" fill="#b1c1d3" font-size="17" font-weight="400" text-anchor="end">Share of Deer CODE</text>
     <text x="36" y="390" fill="#75bdff" font-size="18" font-weight="700">WMAKE</text>
-    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">106 units</text>
+    <text x="150" y="390" fill="#b1c1d3" font-size="17" font-weight="400">128 units</text>
     <rect x="239.000" y="378" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="378" width="178.170" height="10" fill="#75bdff"/>
-    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">222,246 B</text>
-    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">43.245%</text>
+    <rect x="239.000" y="378" width="179.222" height="10" fill="#75bdff"/>
+    <text x="805" y="390" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">223,558 B</text>
+    <text x="924" y="390" fill="#75bdff" font-size="18" font-weight="700" text-anchor="end">43.501%</text>
     <text x="36" y="432" fill="#67e5c2" font-size="18" font-weight="700">WLINK</text>
-    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">107 units</text>
+    <text x="150" y="432" fill="#b1c1d3" font-size="17" font-weight="400">129 units</text>
     <rect x="239.000" y="420" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="420" width="183.778" height="10" fill="#67e5c2"/>
-    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">229,241 B</text>
-    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">44.606%</text>
+    <rect x="239.000" y="420" width="184.830" height="10" fill="#67e5c2"/>
+    <text x="805" y="432" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">230,553 B</text>
+    <text x="924" y="432" fill="#67e5c2" font-size="18" font-weight="700" text-anchor="end">44.862%</text>
     <text x="36" y="474" fill="#b5b1ff" font-size="18" font-weight="700">LE sites</text>
     <text x="150" y="474" fill="#b1c1d3" font-size="17" font-weight="400">covered</text>
     <rect x="239.000" y="462" width="412.000" height="10" fill="#304056"/>
-    <rect x="239.000" y="462" width="189.596" height="10" fill="#b5b1ff"/>
-    <text x="805" y="474" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">11,107 / 24,136</text>
-    <text x="924" y="474" fill="#b5b1ff" font-size="18" font-weight="700" text-anchor="end">46.018%</text>
+    <rect x="239.000" y="462" width="190.859" height="10" fill="#b5b1ff"/>
+    <text x="805" y="474" fill="#f4f8fc" font-size="16" font-weight="400" text-anchor="end">11,181 / 24,136</text>
+    <text x="924" y="474" fill="#b5b1ff" font-size="18" font-weight="700" text-anchor="end">46.325%</text>
     <text x="36" y="524" fill="#b1c1d3" font-size="16" font-weight="400">WLINK includes the NASM rasterizer. The full executable still uses the Python linker.</text>
   </g>
 </svg>

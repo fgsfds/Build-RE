@@ -119,4 +119,5 @@ class CompleteBuildTests(unittest.TestCase):
                 patch.object(control, "data_spans", return_value=[]):
             output = control.verify(None, None, Path(temp), complete_modules=full.MODULES)
             self.assertEqual(output, [])
-            self.assertEqual(compile_units.call_args.args[0], [])
+            self.assertEqual(compile_units.call_args.args[0],
+                             [control.ROOT / "src" / "hunt_state.c"])

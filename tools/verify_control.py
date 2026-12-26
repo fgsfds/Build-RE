@@ -16854,8 +16854,8 @@ C_SYMBOL_BINDINGS = {
         "_interpolation_targets": (3, 0x19040),
         "_interpolation_saved": (3, 0x15000),
     },
-    "ceiling_space": {"_sectors": (3, 0x20A060)},
-    "floor_space": {"_sectors": (3, 0x20A060)},
+    "ceiling_space": {"_sectors": (3, 0x20A068)},
+    "floor_space": {"_sectors": (3, 0x20A068)},
     "add_ammo": {"_add_ammo_notice": (3, 0x28E0), "print_notice_": (1, 0x4130C)},
     "add_weapon": {"_add_weapon_notice": (3, 0x28F8), "print_notice_": (1, 0x4130C)},
     "set_interpolation": {
@@ -17610,6 +17610,7 @@ C_COMPILE_OPTIONS = {
 
     'register_kill_info': ("/of+", "/5r", "/otexan", "/zp1"),
     'draw_kill_info': ("/of+", "/5r", "/otexan", "/zp1"),
+    'hunt_state': ("/of+", "/5r", "/otexan", "/zp1"),
     'draw_decoy_count': ("/of+", "/5r", "/otexan", "/zp1"),
     'redraw_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
     'flag_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18238,12 +18239,14 @@ HUNT_UNITS = (
     "acquire_hunt_timer0", "acquire_hunt_timer1", "acquire_hunt_timer2",
     "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
     "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info", "draw_range_clock",
-    "flag_hunt_status", "get_decoy_count", "get_hunt_wind_angle", "initialize_hunt_mirrors",
-    "initialize_hunt_tracks", "is_upwind_of_player", "is_upwind_of_sprite",
-    "leave_boar_droppings", "leave_boar_track", "leave_deer_droppings", "leave_deer_track",
-    "leave_hunt_droppings", "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track",
-    "oldest_deer_track", "redraw_hunt_status", "register_kill_info", "render_hunt_status",
-    "reset_hunt_decoys", "reset_hunt_status", "update_hunt_clock", "update_hunt_weather",
+    "draw_range_score", "flag_hunt_status", "get_decoy_count", "get_hunt_wind_angle",
+    "hunt_state", "initialize_hunt_mirrors", "initialize_hunt_tracks",
+    "is_upwind_of_player", "is_upwind_of_sprite", "leave_boar_droppings",
+    "leave_boar_track", "leave_deer_droppings", "leave_deer_track", "leave_hunt_droppings",
+    "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track", "oldest_deer_track",
+    "redraw_hunt_status", "register_kill_info", "render_hunt_status", "reset_hunt_decoys",
+    "reset_hunt_map", "reset_hunt_status", "set_range_time", "toggle_hunt_map",
+    "update_hunt_clock", "update_hunt_weather", "valid_hunt_sector",
 )
 HUNT_ABS_UNITS = (
     "is_upwind_of_player", "is_upwind_of_sprite", "leave_hunt_droppings",
@@ -18255,7 +18258,8 @@ HUNT_HEADERS = (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H"))
 C_COMPILE_INCLUDE_FILES = {
     **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
-    **{name: (("weapons.h", "WEAPONS.H"),) for name in WEAPON_UNITS},
+    **{name: (("weapons.h", "WEAPONS.H"),)
+       for name in (*WEAPON_UNITS, "ceiling_space", "floor_space")},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
     "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
@@ -22992,9 +22996,37 @@ def code_alignment():
                  for address, size in ranges)
 
 
+# Data-only C sources are compiled in the same batch without owning CODE spans.
+C_DATA_UNITS = ("hunt_state",)
+HUNT_STATE_ADDRESS = 0xAAAB0
+HUNT_STATE_SIZE = 260
+
+
+def hunt_state_span(compiled):
+    """Require one fully initialized block and every consumer's original offset."""
+    code, fixups, _, sections, publics = compiled
+    loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
+    if code or fixups or len(loaded) != 1:
+        raise ValueError("Unexpected code, relocation or extent in hunting state")
+    number, part = loaded[0]
+    if (part["name"] != "_DATA" or part["cls"] != "DATA"
+            or len(part["data"]) != HUNT_STATE_SIZE
+            or len(part["initialized"]) != HUNT_STATE_SIZE or not all(part["initialized"])):
+        raise ValueError("Unexpected hunting state storage")
+    start = HUNT_STATE_ADDRESS - OBJECTS[2].base
+    expected = {(number, off - start, label)
+                for imports in C_SYMBOL_BINDINGS.values()
+                for label, (obj, off) in imports.items()
+                if obj == 3 and start <= off < start + HUNT_STATE_SIZE}
+    if (len(publics) != 34 or len({off for _, off, _ in publics}) != 34
+            or len({sym for _, _, sym in publics}) != 34 or set(publics) != expected):
+        raise ValueError("Hunting state symbols or references disagree")
+    return "hunt_state", HUNT_STATE_ADDRESS, bytes(part["data"]), {}
+
+
 def game_object_defaults():
     start = 0xAA255
-    payload = bytearray(0x967)
+    payload = bytearray(HUNT_STATE_ADDRESS - start)
     tile_groups = (
         (9, 10, 11, 12, 25, 0x23, 0x24, 0x25, 0x29, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x50, 0x51, 0x52),
         (13, 14, 15, 16, 25, 26, 27, 28, 0x20, 0x21, 0x22, 0x28, 0x2b, 0x41, 0x42, 0x43, 0x44, 0x45),
@@ -23101,11 +23133,6 @@ def game_object_defaults():
     struct.pack_into("<I", payload, 0xAA3CC - start, 1)
     struct.pack_into("<I", payload, 0xAA7FC - start, 5)
 
-    for address, value in ((0xAAAB8, 384), (0xAAAC4, 256), (0xAAB08, 1),
-                           (0xAABA4, 4), (0xAABB4, 256)):
-        struct.pack_into("<I", payload, address - start, value)
-    ramp = (*range(0, 257, 16), *range(240, 0, -16))
-    struct.pack_into("<32I", payload, 0xAAB24 - start, *ramp)
     return ("game_object_defaults", start, payload, {0xAA390: (7, 0, 3, 0x435C)})
 
 
@@ -23241,8 +23268,9 @@ def config_text_span(compiled):
 
 
 def data_spans(c_payloads):
-    """A complete verification always requires the compiled CONFIG provider."""
-    return (*static_data_spans(), config_text_span(c_payloads["config_select"]))
+    """Require both compiled data providers in every build profile."""
+    return (*static_data_spans(), config_text_span(c_payloads["config_select"]),
+            hunt_state_span(c_payloads["hunt_state"]))
 
 
 def static_data_spans():
@@ -23604,7 +23632,9 @@ def static_data_spans():
     dispatch_fixups = {0x10DF0 + 4 * index: (7, 0, 1, target)
                        for index, target in enumerate(dispatch)}
     messages = library_messages()
-    return (*code_alignment(), *remaining_data(), game_object_defaults(), *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
+    return (*code_alignment(), *remaining_data(), game_object_defaults(),
+            ("memcheck_startup_flags", 0xAABB4, struct.pack("<II", 256, 0), {}),
+            *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("action_strings", 0xA0004, strings, {}),
             ("action_pointers", 0xA93D0, pointers, fixups),
@@ -23775,7 +23805,7 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
 
 
 def parse_c_object(name, blob):
-    sections, publics = read_object(blob)
+    sections, publics = read_object(blob, track_data=name == "hunt_state")
     code_sections = [(index, section) for index, section in enumerate(sections)
                      if section and section["cls"] == "CODE"]
     if len(code_sections) != 1:
@@ -24592,6 +24622,7 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
         m.base <= row[1] < m.base + m.size for m in complete_modules)]
     c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in selected
                  if (ROOT / "src" / f"{name}.c").exists()]
+    c_sources.extend(ROOT / "src" / (name + ".c") for name in C_DATA_UNITS)
     # The full build can reuse the freshly verified WMAKE objects. Each
     # still goes through the normal RDH linker and its exact fixup checks.
     provided = game_objects or {}

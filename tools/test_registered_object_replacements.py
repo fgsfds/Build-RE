@@ -12,10 +12,11 @@ class RegisteredObjectReplacementTests(unittest.TestCase):
 
     def test_repository_c_sources_have_registered_spans(self):
         from rdh import ROOT
-        from verify_control import CODE
+        from verify_control import CODE, C_DATA_UNITS
         registered = {name for name, _, _, _ in CODE}
         source_names = {path.stem for path in (ROOT / "src").glob("*.c")}
-        self.assertEqual(source_names - registered, set())
+        self.assertEqual(source_names - registered, set(C_DATA_UNITS))
+        self.assertTrue(registered.isdisjoint(C_DATA_UNITS))
 
     def test_replacement_keeps_only_disjoint_pinned_code_and_sites(self):
         rows = [('first', 0x20000, 8, {0x20004: self.fixups[0x20004]}),

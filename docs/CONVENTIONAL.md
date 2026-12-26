@@ -62,11 +62,20 @@ gameplay, input, sprites, geometry and drawing. Each [DOS basename](../tools/gam
 identifies one existing C source. Only whole units that need no code
 corrections or padding qualify. The full build passes these freshly
 verified objects to the exact linker. The bundled profile compiles the
-same sources directly.
+same sources directly. WMAKE stages the same registered DOS header
+names as the bundled compiler. Changing any of them invalidates the
+conventional trial.
+
+The game makefile also builds `HUNTDATA.OBJ`. Following
+[Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py),
+check the initialized segment and all its named providers at their
+WLINK locations, then check the [original layout](EXACT-BUILD.md#hunting-state).
+This data object contributes no bytes or relocations to the code bars.
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases
 for the names found in each subsystem. For example, `_sprites` resolves
-to Build's `_sprite`, and `_last_scan` resolves to MACT's `_KB_LastScan`.
+to Build's `_sprite`, the map arrays use Build's `_show2dsector` and
+`_show2dwall`, and `_last_scan` resolves to MACT's `_KB_LastScan`.
 The verifier checks the owning module and the exported address before
 resolving each operand. Two imported routines come from the original CONTROL and LTOA
 library members. Those providers receive no source credit.

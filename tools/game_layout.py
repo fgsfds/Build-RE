@@ -45,8 +45,37 @@ UNITS = {
     "RD2PAL": "rd2myospal",
     "RD3PAL": "rd3myospal",
     "RDPAL": "rdmyospal",
+    "AGEDEER": "age_deer_tracks",
+    "AGEBOAR": "age_boar_tracks",
+    "HUNTWIND": "get_hunt_wind_angle",
+    "HUNCLOCK": "update_hunt_clock",
+    "TIMER0": "acquire_hunt_timer0",
+    "TIMER1": "acquire_hunt_timer1",
+    "TIMER2": "acquire_hunt_timer2",
+    "TIMER3": "acquire_hunt_timer3",
+    "TOGMAP": "toggle_hunt_map",
+    "RESETMAP": "reset_hunt_map",
+    "RANTIME": "set_range_time",
+    "RANCLOCK": "draw_range_clock",
+    "ADDSCORE": "add_range_score",
+    "RESETSTA": "reset_hunt_status",
+    "FLAGSTAT": "flag_hunt_status",
+    "REDRAW": "redraw_hunt_status",
+    "GETDECOY": "get_decoy_count",
+    "CLRDECOY": "reset_hunt_decoys",
+    "DECOYS": "draw_decoy_count",
+    "CEILSPAC": "ceiling_space",
+    "FLORSPAC": "floor_space",
+    "GETTIME": "get_time",
 }
+
+# This object supplies initialized data only. Exclude it from code coverage.
+STATE = "HUNTDATA"
+SOURCES = {**UNITS, STATE: "hunt_state"}
+
 ALIASES = {
+    "_map_sectors": "_show2dsector",
+    "_map_walls": "_show2dwall",
     "_sprites": "_sprite",
     "_needed_tiles": "_gotpic",
     "_last_scan": "_KB_LastScan",
@@ -75,7 +104,7 @@ LTOA = r"c:\lib386\dos\clib3r.lib(ltoa)"
 PROVIDERS = {
     "engine.obj": (
         "_gotpic", "_headspritestat", "_nextspritestat", "_numsectors", "_sector",
-        "_sintable", "_sprite", "_tilesizx", "_totalclock", "_wall", "_windowx1",
+        "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_totalclock", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "getzsofslope_",
         "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
@@ -83,6 +112,13 @@ PROVIDERS = {
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
     r"crt\toupper.obj": ("toupper_",),
     r"game\textpair.obj": ("draw_text_",),
+    r"game\getdecoy.obj": ("get_decoy_count_",),
+    r"game\huntdata.obj": (
+        "_decoy_clock", "_decoy_count", "_hunt_minutes", "_hunt_seconds", "_hunt_subsecond",
+        "_hunt_ticks", "_kill_icon", "_kill_weight", "_map_enabled", "_range_minutes",
+        "_range_score", "_range_seconds", "_range_state", "_range_tick_clock", "_status_flags",
+        "_timer0", "_timer1", "_timer2", "_timer3", "_wind_angle",
+    ),
     CONTROL: ("CONTROL_DefineFlag_",),
     LTOA: ("ltoa_",),
 }
@@ -94,7 +130,13 @@ PREFIX_DATA = {"INITIAL": 35 * 4}
 def sources():
     root = ROOT / "src"
     files = {"GAME/" + tag + ".C": (root / (stem + ".c")).read_text(encoding="ascii")
-             for tag, stem in UNITS.items()}
+             for tag, stem in SOURCES.items()}
+    for stem in SOURCES.values():
+        for source, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
+            path = "GAME/" + alias.upper()
+            text = (root / source).read_text(encoding="ascii")
+            if files.setdefault(path, text) != text:
+                raise ValueError(f"Conflicting DOS include for {stem}: {alias}")
     files["GAME/MAKEFILE"] = (root / "conventional/game.mak").read_text(encoding="ascii")
     files["GAME.RSP"] = (root / "conventional/game.rsp").read_text(encoding="ascii")
     return files

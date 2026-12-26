@@ -90,6 +90,17 @@ and four-byte alignment, and verifies all 1,512 bytes at `0xa0278..0xa085f`.
 These bytes count as initialized data and make no contribution to the code
 percentages.
 
+## Hunting state
+
+Both profiles compile [hunt_state.c](../src/hunt_state.c) with Watcom
+10.5. The conventional build reuses its verified WMAKE object. The
+bundled build compiles it alongside the other C units. The verifier
+requires 34 distinct public globals in one fully initialized `_DATA`
+segment at `0xaaab0..0xaabb3`. It checks each name and offset against the
+consuming code and compares all 260 bytes with the original. These
+include the track limits, wind angle, timers, status flags, bait motion
+table and decoy count. No code, fixups or holes are allowed in this object.
+
 ## Assembly attribution
 
 After exact acceptance of current sources, run:
