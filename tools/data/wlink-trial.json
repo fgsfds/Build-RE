@@ -1408,6 +1408,12 @@
       "sites": 4,
       "wmake": true
     },
+    "DOSINITE": {
+      "start": "0x759de",
+      "bytes": 603,
+      "sites": 36,
+      "wmake": false
+    },
     "CHK8087": {
       "start": "0x75c39",
       "bytes": 138,
@@ -1517,6 +1523,12 @@
       "sites": 1,
       "wmake": true
     },
+    "CNVS2D": {
+      "start": "0x82db6",
+      "bytes": 14,
+      "sites": 0,
+      "wmake": true
+    },
     "HOOK387": {
       "start": "0x85fea",
       "bytes": 301,
@@ -1589,6 +1601,19 @@
       "sites": 0,
       "wmake": true
     },
+    "I64TS386": {
+      "start": "0x890f0",
+      "bytes": 278,
+      "sites": 0,
+      "wmake": false,
+      "data_bytes": 176
+    },
+    "LEADZERO": {
+      "start": "0x899d4",
+      "bytes": 57,
+      "sites": 1,
+      "wmake": true
+    },
     "IO386": {
       "start": "0x8ac1c",
       "bytes": 49,
@@ -1619,6 +1644,30 @@
       "sites": 4,
       "wmake": true
     },
+    "NAN_INF": {
+      "start": "0x8afb4",
+      "bytes": 146,
+      "sites": 2,
+      "wmake": true
+    },
+    "LOG387": {
+      "start": "0x8b046",
+      "bytes": 111,
+      "sites": 0,
+      "wmake": false
+    },
+    "FLOOR": {
+      "start": "0x8b0b5",
+      "bytes": 60,
+      "sites": 1,
+      "wmake": true
+    },
+    "FCHOP": {
+      "start": "0x8b0f2",
+      "bytes": 29,
+      "sites": 0,
+      "wmake": false
+    },
     "ERROR386": {
       "start": "0x8b336",
       "bytes": 19,
@@ -1629,6 +1678,36 @@
       "start": "0x8b7a5",
       "bytes": 320,
       "sites": 3,
+      "wmake": true
+    },
+    "LOG87E": {
+      "start": "0x8bcb5",
+      "bytes": 60,
+      "sites": 0,
+      "wmake": true
+    },
+    "MODF387": {
+      "start": "0x8bcf2",
+      "bytes": 25,
+      "sites": 0,
+      "wmake": false
+    },
+    "FREXP": {
+      "start": "0x8bd0b",
+      "bytes": 111,
+      "sites": 0,
+      "wmake": true
+    },
+    "MATH2ERR": {
+      "start": "0x8bf3f",
+      "bytes": 229,
+      "sites": 4,
+      "wmake": true
+    },
+    "_MATHERR": {
+      "start": "0x8c10c",
+      "bytes": 125,
+      "sites": 4,
       "wmake": true
     },
     "IOBADDR": {
@@ -1724,6 +1803,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "d38607928bb43bccb225315afd8234cf235dbcda8fceb096b2f9da33400594c5",
-  "trial_sha256": "080d0b74877847f27438357d1adc11a73d86ff4df652d38cd251da8c1f851e1d"
+  "sources_sha256": "d320d8407d9612dc5eb6e5660ff8c3e9b8ab4b83c7d763d0c8b562805ddc6736",
+  "trial_sha256": "7a5bfad3a61067d0255973ac32f4ee4f50a90262f984f9a607808989663ec5c5"
 }

@@ -57,6 +57,11 @@ to XI and the selector and error message to `_DATA`. WLINK resolves the
 [dispatcher](../src/runtime/inirt386.asm) against the XI and YI boundaries
 for this link. Only the code ranges count toward the progress bars.
 
+The [math members](../src/runtime/README.md#math-library) use the same
+small model with `/fpi87 /zl`. The link checks the complete 454-byte
+`i64ts386` range. Its 176-byte power table is excluded from the code
+total. The 80-byte decimal scaling table is a separate data object.
+
 The producer stages no `EMU387.LIB`. The response file disables implicit
 library searches and names `CLIB3R.LIB` and `MATH387R.LIB` explicitly.
 The [two emulator objects](../src/runtime/README.md#software-x87-emulator)

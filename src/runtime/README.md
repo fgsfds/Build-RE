@@ -1,8 +1,8 @@
 # Watcom runtime sources
 
 The bundled build and both Watcom 11 profiles compile these C files with
-the pinned WCC386 10.5 compiler. The file stems follow the original DOS
-`CLIB3R.LIB` members. The small model, register calling convention and
+the pinned WCC386 10.5 compiler. File stems follow the original
+`CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB` members. The small model, register calling convention and
 one-byte structure packing matter here. The command line after the common
 `/4r /s /or` options is `/ms /r /zp1 /5r /bt=dos`. The last CPU switch wins.
 
@@ -304,6 +304,37 @@ The verifier checks every expansion of each inline body. In `write` the
 four write interrupts, one seek and the stack reservation total 34 inline
 bytes. The two reads in `read` use 12 bytes. The seek and one write in
 `qwrit` use 14.
+
+## Math library
+
+The source-built math members use `/fpi87 /zl`. The C sources except
+[nan_inf](nan_inf.c) also use `/of`. These options preserve the original
+hardware instructions, dependency symbols and frame conventions.
+
+[Logarithms](log387.asm) provide three C and six `IF@` entries. The
+error path passes its function number and argument to [log87e](log87e.c).
+[Exception setup](math2err.c) copies both arguments and uses the low five
+bits to index a 23-entry name table. [Error reporting](_matherr.c) calls
+the selected handler and chooses the diagnostic and errno for an
+unhandled exception. The two tables supply 29 string relocations in all.
+
+[Decomposition](frexp.c) and [special value output](nan_inf.c) use a
+shared [binary64 layout](rtdouble.h). [Rounding down](floor.c) uses
+[modf](modf387.asm) to split the argument. The same library supplies
+[the leading zero test](leadzero.c), [conversion from a string](cnvs2d.c)
+and the eight packed [decimal scale factors](fpow10.c).
+
+[Integer conversion](i64ts386.asm) rounds the binary significand,
+compares the integer with decimal powers, and formats four digits per
+division by 10,000. Its address helper calls across 22 pairs of 32-bit words in the code segment. The verifier checks the sentinels and powers
+of ten at offset `0x114`. Only 278 of the 454 bytes are instructions.
+
+[Startup and shutdown](dosinite.asm) and [x87 truncation](fchop.asm)
+adapt `fpu_startup.asm` and `chp.asm` from
+[Fate-RE at 013e1470](https://github.com/fgsfds/Fate-RE/tree/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime).
+The original Deer objects verify the extender state, vector operands,
+code, publics and all external symbol references. The other math sources
+were reconstructed from the Watcom 10.5 objects used by Deer.
 
 ## Software x87 emulator
 

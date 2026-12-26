@@ -10826,6 +10826,17 @@
             "section": 2,
             "offset": "0x9058",
             "size": 108
+          },
+          {
+            "section": 4,
+            "offset": "0x14dfc",
+            "size": 92,
+            "bindings": {
+              "@segment:CONST": [
+                3,
+                "0x9058"
+              ]
+            }
           }
         ]
       },
@@ -10878,6 +10889,17 @@
             "section": 2,
             "offset": "0x90c4",
             "size": 138
+          },
+          {
+            "section": 3,
+            "offset": "0x934c",
+            "size": 28,
+            "bindings": {
+              "@segment:CONST": [
+                3,
+                "0x90c4"
+              ]
+            }
           },
           {
             "section": 4,

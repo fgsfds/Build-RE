@@ -139,6 +139,11 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
             self.assertNotIn("CRT/" + name + ".C", sources)
             self.assertFalse(native[name]["wmake"])
         self.assertTrue(native["DOSRET"]["wmake"])
+        self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": False,
+                                               "bytes": 278, "data_bytes": 176, "sites": 0})
+        self.assertIn("FPOW10", conventional.RUNTIME_DATA)
+        for member in runtime_layout.MATH_C:
+            self.assertTrue(native[member.upper()]["wmake"])
         self.assertEqual(native["INTXA386"]["sites"], 2)
         self.assertEqual(native["EMU387"], {"start": "0x82dc4", "wmake": False,
                                            "bytes": 11138, "data_bytes": 1700, "sites": 400})

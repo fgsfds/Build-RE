@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import re
+import struct
 import subprocess
 import tempfile
 
@@ -12,7 +13,7 @@ import verify_control as control
 
 
 SOURCE = ROOT / "src/runtime"
-C_MEMBERS = tuple("""
+CLIB_C = tuple("""
 _clse accss allocfp asctime atexit atoi atol bits chdir chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
 exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime gtche gtctm hook387 initargv initfile inp inpw int386 intd386
@@ -23,18 +24,31 @@ strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf w
 """.split())
 CLIB_ASSEMBLY = ("__stos", "chint386", "cmp386", "drive386", "error386", "file386",
                  "ini87386", "inirt386", "intxa386", "io386", "memalloc", "set386", "stk386")
-CLIB_MEMBERS = C_MEMBERS + CLIB_ASSEMBLY
-ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + emu387.MEMBERS
-MEMBERS = CLIB_MEMBERS + emu387.MEMBERS
+CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
+MATH_C = ("_matherr", "cnvs2d", "floor", "frexp", "leadzero", "log87e", "math2err", "nan_inf")
+MATH_ASSEMBLY = ("dosinite", "fchop", "i64ts386", "log387", "modf387")
+MATH_MEMBERS = MATH_C + MATH_ASSEMBLY
+C_MEMBERS = CLIB_C + MATH_C
+ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + MATH_ASSEMBLY + emu387.MEMBERS
+MEMBERS = CLIB_MEMBERS + MATH_MEMBERS + emu387.MEMBERS
 # Only live initialized data contributes from these objects. Keep the correct
 # OMF section for each member even though all end up in LE object three.
-DATA_SECTIONS = {"istable": 3, "hugeval": 3, "iob": 4, "umaskval": 4, "8087cw": 4, "amblksiz": 4}
+CLIB_DATA = {"istable": 3, "hugeval": 3, "iob": 4, "umaskval": 4, "8087cw": 4, "amblksiz": 4}
+MATH_DATA = {"fpow10": 3}
+DATA_SECTIONS = CLIB_DATA | MATH_DATA
 DATA_MEMBERS = tuple(DATA_SECTIONS)
 C_SOURCES = C_MEMBERS + DATA_MEMBERS
 SOURCES = MEMBERS + DATA_MEMBERS
 RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
 PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
+# The call over the power table puts its CS-relative address on the stack.
+# Each unsigned integer is a pair of little-endian dwords, high dword first.
+POWER_TABLE = b"".join(struct.pack("<II", v >> 32, v & 0xffffffff)
+                       for v in (0, *(10**i for i in range(20)), (1 << 64) - 1))
+ASSEMBLY_DATA = {"I64TS386": len(POWER_TABLE), emu387.NAME.upper(): emu387.DATA_BYTES}
 HEADERS = {
+    "rtdouble.h": SOURCE / "rtdouble.h",
+    "rterror.h": SOURCE / "rterror.h",
     "rtdigits.h": SOURCE / "rtdigits.h",
     "rtexit.h": SOURCE / "rtexit.h",
     "rtparse.h": SOURCE / "rtparse.h",
@@ -84,6 +98,10 @@ def compile_sources(compiler, runner, dosbox, nasm):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
+    for name in (*MATH_C, *MATH_DATA):
+        flags[name] += ("/fpi87", "/zl")
+        if name != "nan_inf":
+            flags[name] += ("/of",)
     includes = {}
     for path in sources:
         names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
@@ -222,21 +240,29 @@ def placements(rows):
     return selected
 
 
-def data_placements(rows):
+def math_placements(rows):
+    selected = [row for row in rows if row["member"] in MATH_MEMBERS]
+    if (Counter(row["member"] for row in selected) != Counter(MATH_MEMBERS)
+            or any(row["section"] != 1 for row in selected)):
+        raise ValueError("Unexpected Watcom math placements")
+    return selected
+
+
+def data_placements(rows, sections=CLIB_DATA):
     """These members contribute initialized data and no executable bytes."""
-    selected = [row for row in rows if row["member"] in DATA_MEMBERS]
-    if (Counter(row["member"] for row in selected) != Counter(DATA_MEMBERS)
-            or any(row["section"] != DATA_SECTIONS[row["member"]] for row in selected)):
+    selected = [row for row in rows if row["member"] in sections]
+    if (Counter(row["member"] for row in selected) != Counter(sections.keys())
+            or any(row["section"] != sections[row["member"]] for row in selected)):
         raise ValueError("Unexpected Watcom data placements")
     return selected
 
 
-def measure(image, rows):
-    """Count complete qualified CLIB sections, excluding all DATA."""
+def measure(image, rows, math_rows):
+    """Count qualified CLIB and math instructions, excluding all DATA."""
     for name, path in HEADERS.items():
         inline_bytes(name, path.read_text(encoding="ascii"), b"")
     report = {}
-    for row in placements(rows):
+    for row in placements(rows) + math_placements(math_rows):
         name = row["member"]
         start = image.file_offset(int(row["address"], 16))
         size = row["size"]
@@ -244,7 +270,11 @@ def measure(image, rows):
         data = PREFIX_DATA.get(name.upper(), 0)
         if data and code[:data] != RADIX_DIGITS:
             raise ValueError(f"Unexpected radix alphabet in {name}")
-        assembly = size if name in ASSEMBLY_MEMBERS else 0
+        if name == "i64ts386":
+            data = len(POWER_TABLE)
+            if code[0x114:0x114 + data] != POWER_TABLE:
+                raise ValueError("Unexpected decimal power table in i64ts386")
+        assembly = size - data if name in ASSEMBLY_MEMBERS else 0
         inline = 0
         if not assembly:
             source = source_path(name).read_text(encoding="ascii")

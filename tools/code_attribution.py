@@ -1351,10 +1351,11 @@ def report(executable):
     external = sum(module.size for module in MODULES) - restored_pinned
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
-    runtime = runtime_layout.measure(image, manifest["watcom"]["sections"])
-    data += sum(row["data_bytes"] for row in runtime.values())
+    runtime = runtime_layout.measure(image, manifest["watcom"]["sections"], manifest["math"]["sections"])
     for row in emu387.placements(manifest["emu"]):
         runtime[row["address"]] = emu387.measure(image, row)
+    data += sum(row["data_bytes"] for row in runtime.values() if not row["assembly"])
+    asm_data = sum(row["data_bytes"] for row in runtime.values() if row["assembly"])
     assembly += sum(row["assembly"] for row in runtime.values())
     compiler += sum(row["compiler"] for row in runtime.values())
     verified_inline += sum(row["inline"] for row in runtime.values())
@@ -1365,7 +1366,7 @@ def report(executable):
     return {
         "executable_sha256": TARGET,
         "scope": "Registered code-bearing spans, including alignment and undeclared embedded data",
-        "declared_asm_data_bytes_excluded": emu387.DATA_BYTES,
+        "declared_asm_data_bytes_excluded": asm_data,
         "declared_c_data_bytes_excluded": data,
         "standalone_code_bearing_bytes": standalone,
         "assembly_source_bytes_upper_bound": assembly,

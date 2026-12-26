@@ -1,9 +1,12 @@
-# Watcom 10.5, small-model CLIB3R. Use a clean CRT directory.
+# Watcom 10.5, small-model CLIB3R and MATH387R. Use a clean CRT directory.
 CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
+MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
 all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
       chk8087.obj initargv.obj setenvp.obj &
+      _matherr.obj cnvs2d.obj floor.obj fpow10.obj frexp.obj &
+      leadzero.obj log87e.obj math2err.obj nan_inf.obj &
       asctime.obj gmtime.obj gtctm.obj mktime.obj hook387.obj &
       8087cw.obj amblksiz.obj hugeval.obj istable.obj umaskval.obj &
       localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
@@ -21,6 +24,33 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
+
+_matherr.obj : _matherr.c rterror.h rtstream.h
+    wcc386 _matherr.c $(MATHFLAGS) /of /fo=$@
+
+cnvs2d.obj : cnvs2d.c
+    wcc386 cnvs2d.c $(MATHFLAGS) /of /fo=$@
+
+floor.obj : floor.c
+    wcc386 floor.c $(MATHFLAGS) /of /fo=$@
+
+frexp.obj : frexp.c rtdouble.h
+    wcc386 frexp.c $(MATHFLAGS) /of /fo=$@
+
+leadzero.obj : leadzero.c
+    wcc386 leadzero.c $(MATHFLAGS) /of /fo=$@
+
+log87e.obj : log87e.c rterror.h
+    wcc386 log87e.c $(MATHFLAGS) /of /fo=$@
+
+math2err.obj : math2err.c rterror.h
+    wcc386 math2err.c $(MATHFLAGS) /of /fo=$@
+
+nan_inf.obj : nan_inf.c rtdouble.h
+    wcc386 nan_inf.c $(MATHFLAGS) /fo=$@
+
+fpow10.obj : fpow10.c
+    wcc386 fpow10.c $(MATHFLAGS) /of /fo=$@
 
 initargv.obj : initargv.c
     wcc386 initargv.c $(CFLAGS) /ola /fo=$@

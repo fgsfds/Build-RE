@@ -39,6 +39,9 @@ class RuntimeTests(unittest.TestCase):
         cls.emulator = dict(link_libraries.members(archive.with_name("EMU387.LIB").read_bytes()))
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         cls.rows = runtime.placements(layout["watcom"]["sections"])
+        math = archive.parents[1] / "MATH387R.LIB"
+        cls.math = dict(link_libraries.members(math.read_bytes()))
+        cls.math_rows = runtime.math_placements(layout["math"]["sections"])
 
     def test_complete_inventory_and_repeated_placement(self):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
@@ -282,15 +285,16 @@ class RuntimeTests(unittest.TestCase):
                           (51, "_nexpand_"), (78, "__ReAllocDPMIBlock_"), (94, "_nmalloc_"),
                           (135, "_nfree_"), (146, "_nexpand_")])
 
-    def test_runtime_code_excludes_both_radix_tables(self):
+    def test_runtime_code_excludes_radix_and_decimal_tables(self):
         image = SimpleNamespace(blob=bytearray(), file_offset=int)
-        for row in self.rows:
+        members = self.objects | self.math
+        for row in self.rows + self.math_rows:
             start = int(row["address"], 16)
-            code = link_libraries.read_section(self.objects[row["member"]], 1)[0]
+            code = link_libraries.read_section(members[row["member"]], 1)[0]
             image.blob.extend(bytes(max(0, start + len(code) - len(image.blob))))
             image.blob[start:start + len(code)] = code
-        report = runtime.measure(image, self.rows)
-        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74)
+        report = runtime.measure(image, self.rows, self.math_rows)
+        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176)
         for address, row in report.items():
             self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
                              row["bytes"])
@@ -298,8 +302,44 @@ class RuntimeTests(unittest.TestCase):
                 self.assertEqual((row["compiler"], row["inline"], row["data_bytes"]), (101, 0, 37))
                 image.blob[int(address, 16)] ^= 1
                 with self.assertRaisesRegex(ValueError, "radix alphabet"):
-                    runtime.measure(image, self.rows)
+                    runtime.measure(image, self.rows, self.math_rows)
                 image.blob[int(address, 16)] ^= 1
+
+        power = report["0x890f0"]
+        self.assertEqual((power["assembly"], power["data_bytes"]), (278, 176))
+        image.blob[0x890f0 + 0x114 + 8] ^= 1
+        with self.assertRaisesRegex(ValueError, "decimal power table"):
+            runtime.measure(image, self.rows, self.math_rows)
+
+    def test_math_members_and_packed_scale_factors(self):
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["math"]
+        self.assertEqual({r["member"] for r in self.math_rows}, set(runtime.MATH_MEMBERS))
+        for rows in (self.math_rows[1:], self.math_rows + self.math_rows[:1]):
+            with self.assertRaisesRegex(ValueError, "math placements"):
+                runtime.math_placements(rows)
+        rows = runtime.data_placements(layout["data"], runtime.MATH_DATA)
+        self.assertEqual([(r["member"], r["section"], r["size"]) for r in rows], [("fpow10", 3, 80)])
+        data, fields, labels, _ = link_libraries.read_section(self.math["fpow10"], 3)
+        self.assertEqual((fields, labels), ([], [(0, "__BigPow10Table")]))
+        self.assertEqual(list(struct.iter_unpack("<Hd", data)),
+                         [(n, float(10**n)) for n in (216, 108, 54, 27, 14, 8, 4, 1)])
+
+    def test_math_name_and_error_pointer_tables(self):
+        for key, section, first, count in (("math2err", 4, 0, 23), ("_matherr", 3, 4, 6)):
+            obj = self.math[key]
+            strings = link_libraries.read_section(obj, 2)[0]
+            table, fields, _, _ = link_libraries.read_section(obj, section)
+            self.assertEqual((len(table), table[:first]), (count * 4 + first, bytes(first)))
+            expected = []
+            pos = 0
+            for i in range(count):
+                expected.append((first + i * 4, False, "@segment:CONST", pos))
+                pos = strings.index(0, pos) + 1
+            self.assertEqual(fields, expected)
+            self.assertEqual(strings[pos:], b" in \0" if key == "_matherr" else b"")
+            row = next(row for row in self.math_rows if row["member"] == key)
+            data = {r["section"]: r for r in row["data"]}
+            self.assertEqual(data[section]["bindings"], {"@segment:CONST": [3, data[2]["offset"]]})
 
     def test_decimal_and_radix_conversion_members(self):
         for name in ("atoi", "atol"):
@@ -521,7 +561,8 @@ class RuntimeTests(unittest.TestCase):
         counts = Counter()
         for n in runtime.C_MEMBERS:
             source = (runtime.SOURCE / f"{n}.c").read_text(encoding="ascii")
-            code, *_ = link_libraries.read_section(self.objects[n], 1)
+            archive = self.math if n in runtime.MATH_C else self.objects
+            code, *_ = link_libraries.read_section(archive[n], 1)
             counts[n] = runtime.inline_bytes(n, source, code)
             for offset, _ in runtime.inline_sites(n):
                 changed = bytearray(code)

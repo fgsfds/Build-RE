@@ -6,6 +6,7 @@ from pathlib import Path
 from code_attribution import report
 import conventional
 import emu387
+import runtime_layout
 import game_layout
 import mact_layout
 import engine110
@@ -154,7 +155,10 @@ def measurement_details(data, rows, trial):
     runtime_bytes = sum(row["bytes"] for row in runtime)
     runtime_members = len({row["member"] for row in runtime})
     for row in runtime:
-        remaining["emu" if row["member"] in emu387.MEMBERS else "watcom"] -= row["bytes"]
+        name = row["member"]
+        library = ("emu" if name in emu387.MEMBERS else
+                   "math" if name in runtime_layout.MATH_MEMBERS else "watcom")
+        remaining[library] -= row["bytes"]
     embedded = sum(row["data_bytes"] for row in runtime)
     runtime_bytes -= embedded
     mact = data["mact_modules"]

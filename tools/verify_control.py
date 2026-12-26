@@ -21770,29 +21770,19 @@ def remaining_data():
         error_targets.append(0x8D04 + offset)
         offset += len(text) + 1
 
-    math_names = b"acos asin sqrt exp cosh sinh pow acosh log2 log log10 atanh atan2 ipow dpowi cos sin tan y0 y1 yn mod cotan"
-    math_errors = (b"Domain error", b"Argument singularity", b"Overflow range error",
-                   b"Underflow range error", b"Total loss of significance",
-                   b"Partial loss of significance")
-    for name, address, offset, strings, head, tail, callback in (
-        ("memcheck_error_pointers", 0xB4CE0, 0, (), b"", b"", None),
-        ("math_function_pointers", 0xB4DF6, 0x9058, math_names.split(), bytes(2), b"", 0x7BD98),
-        ("math_error_pointers", 0xA934C, 0x90C4, math_errors, bytes(4), bytes(8), None),
-    ):
-        payload = bytearray(head)
-        fixups = {}
-        if callback is not None:
-            fixups[address + len(payload)] = (7, 16, 1, callback)
-            payload.extend(struct.pack("<I", callback))
-        targets = []
-        for text in strings:
-            targets.append(offset)
-            offset += len(text) + 1
-        for target in targets if strings else error_targets:
-            fixups[address + len(payload)] = (7, 0, 3, target)
-            payload.extend(struct.pack("<I", target))
-        payload.extend(tail)
-        yield name, address, payload, fixups
+    address = 0xB4CE0
+    payload = bytearray()
+    fixups = {}
+    for target in error_targets:
+        fixups[address + len(payload)] = (7, 0, 3, target)
+        payload.extend(struct.pack("<I", target))
+    yield "memcheck_error_pointers", address, payload, fixups
+
+    # MathFuncNames and Msgs come from math2err and _matherr. The callback
+    # before the former and the padding after the latter have separate owners.
+    yield "math_function_callback", 0xB4DF6, struct.pack("<HI", 0, 0x7BD98), {
+        0xB4DF8: (7, 16, 1, 0x7BD98)}
+    yield "math_error_alignment", 0xA9368, bytes(8), {}
 
     # Watcom startup/exit records consist of two control bytes and a code pointer.
     # 386inite supplies XI and YI priority one, stk386 supplies its own XI record.

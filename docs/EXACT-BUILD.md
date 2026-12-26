@@ -240,11 +240,15 @@ the repository.
 All exact builds use the [recovered runtime](../src/runtime/README.md).
 The bundled compiler builds the C members. NASM assembles the DOS
 services, string comparison, heap primitives, memory fills, stack checks,
-startup and exit dispatchers and the x87 initializer.
+startup and exit dispatchers, x87 setup, logarithms, truncation and decimal
+conversion. The decimal converter contains an embedded 176-byte power
+table. The coverage tool checks its entries and counts the other 278
+bytes as assembly.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison
-inputs. The remaining CLIB3R members still come from the archive. The source assembly figure
+inputs. CLIB3R and MATH387R still supply the members outside the
+[source inventory](../tools/runtime_layout.py). The source assembly figure
 combines standalone assembly and checked inline instructions. The broader
 upper bound also includes guarded replacements and unclassified libraries.
 

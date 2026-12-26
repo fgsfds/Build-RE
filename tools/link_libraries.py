@@ -45,11 +45,13 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
         raise ValueError("Expected the complete source-built MACT set")
     if runtime_objects is not None:
         if (set(runtime_objects) != set(runtime_layout.SOURCES)
-                or not {"watcom", "emu"} <= libraries.keys()):
+                or not {"watcom", "math", "emu"} <= libraries.keys()):
             raise ValueError("Expected the complete source-built Watcom runtime set")
         emu387.placements(manifest["emu"])
         runtime_layout.placements(manifest["watcom"]["sections"])
         runtime_layout.data_placements(manifest["watcom"]["data"])
+        runtime_layout.math_placements(manifest["math"]["sections"])
+        runtime_layout.data_placements(manifest["math"]["data"], runtime_layout.MATH_DATA)
     pending = {} if audio_objects is None else dict(audio_objects)
     if audio_objects is not None and set(pending) != set(audio_layout.AUDIO):
         raise ValueError("Expected the complete Apogee driver and mixer set")
@@ -99,7 +101,9 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 raise ValueError(f"Unexpected member name: {name}")
             source = None
             if runtime_objects is not None and (
-                    (library == "watcom" and name in runtime_layout.CLIB_MEMBERS) or library == "emu"):
+                    (library == "watcom" and name in runtime_layout.CLIB_MEMBERS)
+                    or (library == "math" and name in runtime_layout.MATH_MEMBERS)
+                    or library == "emu"):
                 # Use this object for the nested DATA contribution as well.
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             if library == "mact" and mact_objects is not None:
@@ -130,7 +134,9 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
-            if library == "watcom" and runtime_objects is not None and name in runtime_layout.DATA_MEMBERS:
+            if runtime_objects is not None and (
+                    (library == "watcom" and name in runtime_layout.CLIB_DATA)
+                    or (library == "math" and name in runtime_layout.MATH_DATA)):
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             link_data(row, blob)
         report[library] = dict(counts)

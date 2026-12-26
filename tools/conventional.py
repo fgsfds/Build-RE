@@ -343,7 +343,8 @@ def runtime_rows():
     layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
     rows = layout["watcom"]["sections"]
     selected = {}
-    for row in sorted(runtime_layout.placements(rows), key=lambda r: int(r["address"], 16)):
+    restored = runtime_layout.placements(rows) + runtime_layout.math_placements(layout["math"]["sections"])
+    for row in sorted(restored, key=lambda r: int(r["address"], 16)):
         if row.get("object", 1) != 1:
             raise ValueError("Unexpected Watcom CODE placement")
         selected.setdefault(row["member"].upper(), row)
@@ -395,8 +396,7 @@ def scope(sites, *, mact=True):
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
-        if name == emu387.NAME.upper():
-            data_size = emu387.DATA_BYTES
+        data_size += runtime_layout.ASSEMBLY_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
         if data_size:
@@ -442,8 +442,14 @@ def original_modules(objects):
     emulator = archive.with_name("EMU387.LIB")
     for name, blob in link_libraries.members(emulator.read_bytes()):
         add_unique(members, name, blob)
-    rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["data"]
-    data = {r["member"].upper(): r for r in runtime_layout.data_placements(rows)}
+    math = archive.parents[1] / "MATH387R.LIB"
+    for name, blob in link_libraries.members(math.read_bytes()):
+        if name in runtime_layout.MATH_MEMBERS or name in runtime_layout.MATH_DATA:
+            add_unique(members, name, blob)
+    layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
+    rows = runtime_layout.data_placements(layout["watcom"]["data"])
+    rows += runtime_layout.data_placements(layout["math"]["data"], runtime_layout.MATH_DATA)
+    data = {r["member"].upper(): r for r in rows}
     for name, row in (runtime_rows() | data).items():
         key = row["member"]
         blob = members[key]
