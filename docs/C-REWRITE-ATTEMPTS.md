@@ -290,14 +290,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **World/projectiles/map**: keep unwrapped wind tests, unsigned timers and
   constant boar tile with redundant level test. Wide/pointer formals change
   original targets. Direct updates to the clock counters and range score
-  globals match. Volatile arrow accesses regress. Arrow notice target is `0x5a250`, not `0x59304`. Direct map wall
-  coordinates reduce guards 902 -> 623; pointer loops change targets. `/os`
-  and `/ox` shift the `sintable` LE target by two bytes and fail qualification;
-  wall/sprite/player-point local scopes reduce guards 623 -> 596 with all 30 LE
-  sites qualified. Reuse the same i, ox, oy, x1 and y1 for all three passes
-  with scalar zero origins and ordinary long locals. This leaves two swapped
-  pairs of stack slots (ten operands) at the original length in
-  `work/dec25/gtest111/v2.c`. Signed short abs must preserve -32768.
+  globals match. Volatile arrow accesses regress. Arrow notice target is `0x5a250`, not `0x59304`. Keep direct wall
+  coordinates in the hunting map. Reuse the two wall X endpoints as the
+  projected X and Y of each marker, in both the sprite and player passes.
+  Declare width before height and compute the local vertical center inside
+  the sprite match. These choices recover the original stack offsets without
+  register hints. Keep the two `mulscale16` and eight `dmulscale16`
+  expansions separate from the C count. Signed short abs must preserve -32768.
   `work/hunt-world-probe/`,
   `work/hunt-map-scope-probe/`,
   `work/hunt-projectiles-probe/`, `work/hunt-map-hit-probe/`.

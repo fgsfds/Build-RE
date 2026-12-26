@@ -1,5 +1,7 @@
 alias _map_sectors=_show2dsector
 alias _map_walls=_show2dwall
+alias _screenpeek=_view_player
+alias draw_line_=drawline256_
 alias _sprites=_sprite
 alias _needed_tiles=_gotpic
 alias _last_scan=_KB_LastScan
@@ -102,6 +104,7 @@ file game\gcrc.obj
 file game\scpspr.obj
 file game\waterini.obj
 file game\killinfo.obj
+file game\huntmap.obj
 file game\huntdata.obj
 file game\scordata.obj
 file game\scopdata.obj

@@ -10,8 +10,8 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 371,581 | 72.303% |
-| Guarded replacements | 21,192 | 4.124% |
+| Compiler-generated C | 372,177 | 72.419% |
+| Guarded replacements | 20,596 | 4.008% |
 | Verified inline ASM | 15,796 | 3.074% |
 | Assembly source | 8,835 | 1.719% |
 | Unclassified mixed code | 0 | 0.000% |
@@ -22,8 +22,8 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 355,935 | 69.259% |
-| Guarded replacements | 21,192 | 4.124% |
+| Compiler-generated C | 356,531 | 69.375% |
+| Guarded replacements | 20,596 | 4.008% |
 | Verified inline ASM | 15,572 | 3.030% |
 | Assembly source | 8,742 | 1.701% |
 | Unclassified mixed code | 0 | 0.000% |
@@ -34,8 +34,8 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 290,523 | 56.531% |
-| Guarded replacements | 21,192 | 4.124% |
+| Compiler-generated C | 291,119 | 56.647% |
+| Guarded replacements | 20,596 | 4.008% |
 | Verified inline ASM | 15,000 | 2.919% |
 | Assembly source | 6,719 | 1.307% |
 | Unclassified mixed code | 0 | 0.000% |
@@ -46,8 +46,8 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 178,527 | 34.738% |
-| Guarded replacements | 45,371 | 8.828% |
+| Compiler-generated C | 179,123 | 34.854% |
+| Guarded replacements | 44,775 | 8.712% |
 | Verified inline ASM | 4,598 | 0.895% |
 | Assembly source | 6,719 | 1.307% |
 | Unclassified mixed code | 0 | 0.000% |

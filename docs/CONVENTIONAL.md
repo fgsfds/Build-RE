@@ -76,13 +76,16 @@ verify each block at its WLINK location and in the
 scope initializer import globals from these objects. Only their executable
 code and its relocations contribute to the bars.
 
-The same makefile builds `GAMEVARS.OBJ` for 15 routines that use player,
+The same makefile builds `GAMEVARS.OBJ` for routines that use player,
 actor, network and water-sprite state or call these routines. Following
 [Fate's network storage checks](https://github.com/fgsfds/Fate-RE/blob/7817e66024e02b8948006d39bf0818704bf66dbb/experiments/conventional/check_netlink.py),
 check the BSS reservation and the address of each symbol in the WLINK
 map. Compare each import separately at its [original offset](EXACT-BUILD.md#uninitialized-game-storage).
 The Build visibility routine `cansee_` supplies `can_see_`. The scope
 sprite initializer and the actor predicate are direct game providers.
+The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
+and the same viewed player as `myos`. Check the original address even
+when the import uses the alternate name `_screenpeek`.
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases
 for the names found in each subsystem. For example, `_sprites` resolves

@@ -476,6 +476,12 @@
       "sites": 22,
       "wmake": true
     },
+    "HUNTMAP": {
+      "start": "0x57b38",
+      "bytes": 1131,
+      "sites": 30,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -892,6 +898,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "59b8cc75c012de8f5379babd2466923342b0d07d13bd1518ab2f93f50585d19d",
-  "trial_sha256": "cef57e32f0c8063ab01d471a29ad18735b79d7f2cb10843452544e50e7aaf538"
+  "sources_sha256": "a28ae593d9c5f10b32442cb5404810103c32f35bb58c3d7b6c1effb6fd2906d1",
+  "trial_sha256": "fe36c7f225983cc777f33f24498dbda5f19ff785a6447ee464de5b020ab21f88"
 }

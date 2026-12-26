@@ -84,6 +84,7 @@ UNITS = {
     "SCPSPR": "initialize_scope_sprites",
     "WATERINI": "initialize_water_sprites",
     "KILLINFO": "draw_kill_info",
+    "HUNTMAP": "draw_hunt_map",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -96,6 +97,8 @@ SOURCES = {**UNITS, **STATE_UNITS}
 ALIASES = {
     "_map_sectors": "_show2dsector",
     "_map_walls": "_show2dwall",
+    "_screenpeek": "_view_player",
+    "draw_line_": "drawline256_",
     "_sprites": "_sprite",
     "_needed_tiles": "_gotpic",
     "_last_scan": "_KB_LastScan",
@@ -130,7 +133,7 @@ PROVIDERS = {
         "_gotpic", "_headspritestat", "_nextspritestat", "_numsectors", "_sector",
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
-        "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "getzsofslope_",
+        "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
@@ -220,8 +223,9 @@ def check_entry(tag, labels, fields):
 
 def check_bss_imports(stem, symbols):
     """Selected units refer to the bases of these individual reservations."""
-    for symbol in control.GAME_BSS.keys() & symbols.keys():
-        if list(symbols[symbol]) != [3, control.GAME_BSS[symbol][0]]:
+    for symbol, target in symbols.items():
+        provider = ALIASES.get(symbol, symbol)
+        if provider in control.GAME_BSS and list(target) != [3, control.GAME_BSS[provider][0]]:
             raise ValueError(f"Wrong BSS target for {stem} {symbol}")
 
 

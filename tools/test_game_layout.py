@@ -93,6 +93,13 @@ class GameLinkTests(TestCase):
             with self.assertRaisesRegex(ValueError, "BSS target"):
                 game.check_bss_imports("clear_frags", {"_players": bad})
 
+    def test_map_uses_the_viewed_player_and_engine_line_drawer(self):
+        self.assertEqual(game.ALIASES["_screenpeek"], "_view_player")
+        self.assertEqual(game.ALIASES["draw_line_"], "drawline256_")
+        self.assertIn("drawline256_", game.PROVIDERS["engine.obj"])
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("draw_hunt_map", {"_screenpeek": (3, 0xBF560)})
+
     def test_hunting_state_layout_and_initialization(self):
         names = ("deer_track_count deer_drop_count deer_track_limit boar_track_count "
                  "boar_drop_count boar_track_limit wind_angle hunt_ticks hunt_subsecond "
