@@ -1647,6 +1647,19 @@
         }
       },
       {
+        "member": "stack386",
+        "sha256": "2115bf11afe3b9b45944d92ac534bf14d1018e88b6938ca8939431cdb76048b7",
+        "section": 1,
+        "address": "0x735e0",
+        "size": 9,
+        "bindings": {
+          "__STACKLOW": [
+            3,
+            "0xc8d0"
+          ]
+        }
+      },
+      {
         "member": "stk386",
         "sha256": "0591b0d90c52bd739849b2704bc56426d6881926d7f6ce8789ac48cef099cef1",
         "section": 1,
@@ -1966,6 +1979,31 @@
             "size": 8
           }
         ]
+      },
+      {
+        "member": "setefg",
+        "sha256": "d85b305f0b17b4cff4b076f4be8f6e2b0d7f628b76d09b5508a24fd4c020fc93",
+        "section": 1,
+        "address": "0x759c3",
+        "size": 27,
+        "bindings": {
+          "_EFG_Format_": [
+            1,
+            "0x72c4e"
+          ],
+          "__cnvs2d_": [
+            1,
+            "0x72db6"
+          ],
+          "___EFG_printf": [
+            3,
+            "0x14878"
+          ],
+          "___EFG_scanf": [
+            3,
+            "0x1487c"
+          ]
+        }
       },
       {
         "member": "chk8087",

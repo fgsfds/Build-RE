@@ -161,6 +161,20 @@ class RuntimeTests(unittest.TestCase):
         _, _, publics, _ = link_libraries.read_section(self.objects["allocfp"], 1)
         self.assertEqual(publics, [(0, "__allocfp_"), (166, "__freefp_"), (223, "__purgefp_")])
 
+    def test_stack_limit_and_floating_point_dispatch(self):
+        rows = {r["member"]: r for r in self.rows}
+        for name in ("cmain386", "write"):
+            self.assertEqual(rows[name]["bindings"]["stackavail_"], [1, "0x635e0"])
+        _, fields, labels, _ = link_libraries.read_section(self.objects["stack386"], 1)
+        self.assertEqual(labels, [(0, "stackavail_")])
+        self.assertEqual(fields, [(4, False, "__STACKLOW", 0)])
+        self.assertEqual(rows["stack386"]["address"], "0x735e0")
+        self.assertEqual(rows["stack386"]["size"], 9)
+        _, fields, labels, _ = link_libraries.read_section(self.objects["setefg"], 1)
+        self.assertEqual(labels, [(0, "__setEFGfmt_")])
+        self.assertEqual(fields, [(3, False, "_EFG_Format_", 0), (8, False, "__cnvs2d_", 0),
+                                  (14, False, "___EFG_printf", 0), (20, False, "___EFG_scanf", 0)])
+
     def test_standard_handle_setup_and_mode_table(self):
         _, fields, labels, _ = link_libraries.read_section(self.objects["initfile"], 1)
         self.assertEqual(labels, [(0, "__InitFiles_")])

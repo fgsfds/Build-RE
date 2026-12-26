@@ -37,6 +37,14 @@ comparison objects and the members still awaiting source recovery.
 | `near_malloc.c`, `dos_free.c` | `nmalloc`, `nfree`, shared heap region layout and entry aliases |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
+[Stack availability](stack386.c) uses the entry convention from
+[Fate-RE at 880ee95b](https://github.com/fgsfds/Fate-RE/blob/880ee95b3cecb3b9de0e7f89bf5b396c014b294e/src/runtime/stack_available.c).
+Deer needs a volatile limit so the compiler reads ESP before changing the stack.
+Both startup and the descriptor writer call this entry. The [format
+installer](setefg.c) sets the floating-point callbacks for formatted I/O.
+These two former address-named C routines now build as complete runtime
+members. The alignment byte following the stack query stays separate.
+
 The allocation, open, close and shutdown paths use
 [Fate-RE at 44d8dad3](https://github.com/fgsfds/Fate-RE/tree/44d8dad39728b8d4d833581ecb2d16896b86dff4/src/runtime).
 Deer keeps the private helpers inside each CLIB member. The

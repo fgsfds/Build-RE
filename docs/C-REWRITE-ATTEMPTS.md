@@ -28,15 +28,17 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - `B` means Watcom 10.5 `/4r /s /or`; `P` adds `/of+ /5r /otexan /zp1`.
   Check production overrides: ENGINE often prefers B; `/os` helps MemCheck
   and prevents constant hoisting in A's mode setters.
-  P did not remove guards in `code_5d8cc` or `code_629c5`.
+  For the checked formatter use the stack cdecl signature and keep the
+  checked length in ESI across the slow-mode predicate. The bootstrap
+  reset uses the default frame choice with `/os /zp1 /zgp`.
 - For MemCheck, also try `/4r /s /of /os /zp1`
   with instruction reordering omitted. Use `C_NO_REORDER` for whole units
   that verify this way. `/zgp` keeps GS fixed across calls and avoids extra
   PUSH/POP pairs. For `mc_log_summary`, `/ol` produces the separate loop
   counter for the bit index. The caller preserves EBX. An assignment in
   the short-circuit test materializes the intermediate integer in
-  `mc_is_active` and `mc_is_logging`. `mc_is_checking` still needs a
-  different branch layout to accommodate the slow entry.
+  `mc_is_active` and `mc_is_logging`. In `mc_is_checking` place the
+  zero assignment after the success return and rejoin the test.
 - Pinned Watcom rejects `long long`, `__int64`, `__inline`, `_inline`, `/ob`,
   `/or-` and `/ol-`. Static helpers can remain out of line even with `/oe=100`.
   Ordinary 32-bit decompositions can model bounded wide arithmetic; qualify
@@ -96,12 +98,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Game, configuration and sound
 
-- **Early diagnostics** (`code_5d849`, `code_5d8a9`, `code_88d83`,
-  `code_5d8cc`, `code_629c5`, `code_88e27`):
-  remaining guards cover Boolean expansion, direct memory pushes, save/restore,
-  segment values, immediate stores and scheduling. Preserve Pascal argument
-  order and cdecl cleanup sharing. `code_629c5` starts after a 16-byte data
-  prefix. Binding nheapwal as an absolute offset added an erroneous `0x10000`.
+- **Early diagnostics** (`code_88d83`, `code_88e27`). Preserve segment
+  values and cdecl cleanup sharing. `mc_bootstrap_reset` starts after a
+  16-byte data prefix. Binding nheapwal as an absolute offset added an
+  erroneous `0x10000`.
 - **Interpolation/configuration**: upstream assignment order and P removed
   early registration/sector-predicate guards. Config defaults needed the
   measured packed aggregate. For mouse, joystick and gamepad setup bind
@@ -471,9 +471,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   normal exits reach `0x737dd` and its low-stack path falls through to the
   separately callable dispatcher at `0x73847`. The settings logger needs
   `/ol`, independent loop indices and the checked formatter's EAX clobber.
-- **MemCheck shared entries**: `mc_slow_active` (37 bytes) now compiles beside
-  `mc_is_checking`; 23 compiler bytes plus 14 guarded bytes preserve shared
-  targets `0x6211c`/`0x620fa`. The log indent and detail entries share a call
+- **MemCheck shared entries**. The 55 bytes of `mc_is_checking` match in
+  isolation and before `mc_slow_active`. The latter retains 23 compiler
+  bytes and 14 guarded bytes. Writing out the suppression test in both
+  functions duplicated the tail. Preserve the branches to the common false
+  return at `0x6211c` and suppression check at `0x620fa`. The log indent and detail entries share a call
   at `0x81745`. Compile printf, write and flush together with `/of /os /zp1`.
   The two local calls target `0x81e58` and the fast exits reuse the return
   at `0x81e04`. The tree read and pointer pairs share short jumps to their

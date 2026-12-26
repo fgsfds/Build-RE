@@ -1,65 +1,69 @@
 /* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
-struct sprite {int x,y,z;short cstat,picnum;signed char shade;unsigned char pal,clipdist,filler;unsigned char xrepeat,yrepeat;signed char xoffset,yoffset;short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;};
-struct sector {short wallptr,wallnum;int ceilingz,floorz;short ceilingstat,floorstat;short ceilingpicnum,ceilingheinum;signed char ceilingshade;unsigned char ceilingpal,ceilingxpanning,ceilingypanning;short floorpicnum,floorheinum;signed char floorshade;unsigned char floorpal,floorxpanning,floorypanning;char visibility,filler;short lotag,hitag,extra;};
-struct wall {int x,y;short point2,nextwall,nextsector,cstat;char tail[16];};
-extern struct sprite sprites[4096];
-extern struct sector sectors[1024];
-extern struct wall walls[8192];
-extern short numsectors,numwalls,tile_width[9216],tile_height[9216];
-extern int tile_memory[9216],level;
-extern const char text0[],text1[],text2[],text3[],text4[],text5[],text6[],text7[],text8[],text9[],text10[],text11[];
-void print_notice(const char *);
-#pragma aux print_notice modify exact [eax]
-void print_notice_pair(const char *,int);
-#pragma aux print_notice_pair modify exact [eax]
-void delete_sprite(int);
-#pragma aux delete_sprite modify exact [eax]
+#include "HUNT.H"
+#include "WALL.H"
+
+extern short numwalls;
+extern int tile_memory[9216];
+extern const char section_label[], level_label[], floating_sprite_label[], x_label[], y_label[],
+    z_label[], sector_label[], sector_count_label[], wall_count_label[], sprite_count_label[],
+    tile_memory_label[], cached_tiles_label[];
+
+void print_notice_pair(const char *, int);
+#pragma aux print_notice_pair modify exact [eax edx];
+/* This loop passes the full sprite index in EAX. Build reads AX. */
+long deletesprite(int);
+#pragma aux deletesprite modify exact [eax];
 int is_blocking_sprite(short);
-#pragma aux is_blocking_sprite modify exact [eax]
-void limit_sprite_count(short,unsigned);
-#pragma aux limit_sprite_count modify exact [eax edx]
-char random_percent_byte(int,int);
-#pragma aux random_percent_byte modify exact [eax edx]
-int change_sprite_stat(short,int);
-#pragma aux change_sprite_stat modify exact [eax edx]
-int game_random(void);
-#pragma aux game_random modify exact [eax]
+#pragma aux is_blocking_sprite modify exact [eax];
+void limit_sprite_count(short, unsigned);
+#pragma aux limit_sprite_count modify exact [eax edx];
+char random_percent_byte(int, int);
+#pragma aux random_percent_byte modify exact [eax edx];
+int change_sprite_stat(short, short);
+#pragma aux change_sprite_stat modify exact [eax edx];
+int select_random(void);
+#pragma aux select_random modify exact [eax];
 void configure_hunt_level(int);
-#pragma aux configure_hunt_level modify exact [eax]
+#pragma aux configure_hunt_level modify exact [eax];
+
 int hunt_abs(int);
 #pragma aux hunt_abs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
-int tile_scale7(int,int);
+int tile_scale7(int, int);
 #pragma aux tile_scale7 = "imul edx" "shrd eax,edx,7" parm nomemory [eax] [edx] value [eax] modify exact [eax edx];
-void setup_59c20(void);
-#pragma aux setup_59c20 modify exact [eax]
-void setup_54a2c(void);
-#pragma aux setup_54a2c modify exact [eax]
-void setup_55f8c(void);
-#pragma aux setup_55f8c modify exact [eax]
-void setup_566f0(void);
-#pragma aux setup_566f0 modify exact [eax]
-void setup_558f4(void);
-#pragma aux setup_558f4 modify exact [eax]
-void setup_56ab8(void);
-#pragma aux setup_56ab8 modify exact [eax]
-void setup_573c0(void);
-#pragma aux setup_573c0 modify exact [eax]
-void setup_59314(void);
-#pragma aux setup_59314 modify exact [eax]
-void setup_55184(void);
-#pragma aux setup_55184 modify exact [eax]
-void setup_57b24(void);
-#pragma aux setup_57b24 modify exact [eax]
-void setup_58388(void);
-#pragma aux setup_58388 modify exact [eax]
-void setup_59b50(void);
-#pragma aux setup_59b50 modify exact [eax]
-void setup_299c0(void);
-#pragma aux setup_299c0 modify exact [eax]
-void setup_level(int);
-#pragma aux setup_level modify exact [eax]
-int classifier_dx(int);
-#pragma aux classifier_dx = parm nomemory [edx] value [edx] modify exact [];
+
+void initialize_hunt_mirrors(void);
+#pragma aux initialize_hunt_mirrors modify exact [eax];
+void reset_trophy_scores(void);
+#pragma aux reset_trophy_scores modify exact [eax];
+void initialize_rifle(void);
+#pragma aux initialize_rifle modify exact [eax];
+void initialize_pistol(void);
+#pragma aux initialize_pistol modify exact [eax];
+void initialize_shotgun(void);
+#pragma aux initialize_shotgun modify exact [eax];
+void initialize_bow(void);
+#pragma aux initialize_bow modify exact [eax];
+void initialize_hunt_tracks(void);
+#pragma aux initialize_hunt_tracks modify exact [eax];
+void reset_hunt_status(void);
+#pragma aux reset_hunt_status modify exact [eax];
+void initialize_water_sprites(void);
+#pragma aux initialize_water_sprites modify exact [eax];
+void reset_hunt_map(void);
+#pragma aux reset_hunt_map modify exact [eax];
+void initialize_range_targets(void);
+#pragma aux initialize_range_targets modify exact [eax];
+void reset_hunt_decoys(void);
+#pragma aux reset_hunt_decoys modify exact [eax];
+void clear_sneaking(void);
+#pragma aux clear_sneaking modify exact [eax];
+void initialize_hunt_feedback(int);
+#pragma aux initialize_hunt_feedback modify exact [eax];
+
+/* These constraints keep the register lifetimes of the inlined sprite
+ * checks and fixed-point size calculations. They emit no instructions. */
+int in_edx(int);
+#pragma aux in_edx = parm nomemory [edx] value [edx] modify exact [];
 short width_dx(short);
 #pragma aux width_dx = parm nomemory [dx] value [dx] modify exact [];
 short width_ax(short);
@@ -68,10 +72,8 @@ short zero_dx(short);
 #pragma aux zero_dx = parm nomemory [dx] value [dx] modify exact [];
 unsigned char repeat_al(unsigned char);
 #pragma aux repeat_al = parm nomemory [al] value [al] modify exact [];
-int classifier_ax(int);
-#pragma aux classifier_ax = parm nomemory [eax] value [eax] modify exact [];
-short reset_dx(short);
-#pragma aux reset_dx = parm nomemory [dx] value [dx] modify exact [edx];
+int in_eax(int);
+#pragma aux in_eax = parm nomemory [eax] value [eax] modify exact [];
 short pic_ax(short);
 #pragma aux pic_ax = parm nomemory [ax] value [ax] modify exact [];
 short cstat_dx(short);
@@ -90,147 +92,181 @@ int tile_pic_ax(int);
 #pragma aux tile_pic_ax = parm nomemory [eax] value [eax] modify exact [];
 unsigned char repeat_dl(unsigned char);
 #pragma aux repeat_dl = parm nomemory [dl] value [dl] modify exact [];
-/* Zero-byte ABI identities retain the original register lifetimes. Twelve
- * guarded register/order adjustments preserve the original encodings. The
- * absolute value and four signed multiply/shift kernels remain inline. */
-void initialize_hunt_sprites(void) {
-    int i,count=0,nonanimal,prop,total,loaded;
-    short sect,ci,pic;
+
+void initialize_hunt_sprites(void)
+{
+    int i, count = 0, nonanimal, prop, total, loaded;
+    short sect, sprite_index, pic;
     volatile unsigned char repeat;
     volatile int width;
-    print_notice(text0);
-    print_notice_pair(text1,level);
-    setup_59c20();
-    setup_54a2c();
-    for(i=0;i<4096;i++) {
-        sprites[i].cstat=zero_dx(0);
-        sprites[i].pal=0;
-        sect=sprites[i].sectnum;
-        sprites[i].statnum=zero_dx(0);
-        ci=(short)i;
-        if(ci<0 || ci>=4096) nonanimal=0;
-        else switch((unsigned short)sprites[ci].picnum) {
-            case 0x1351:
-            case 0x1603:
-            case 0x1a02:
-            case 0x434:
-            case 0x10a4:
-            nonanimal=0;
-            break;
-            default:
-            nonanimal=1;
+
+    print_notice(section_label);
+    print_notice_pair(level_label, level_number);
+    initialize_hunt_mirrors();
+    reset_trophy_scores();
+
+    for (i = 0; i < 4096; i++) {
+        {
+            short flags = zero_dx(0);
+            unsigned char pal = 0;
+            sprites[i].cstat = flags;
+            sprites[i].pal = pal;
+            sect = sprites[i].sectnum;
+            sprites[i].statnum = flags;
         }
-        if(classifier_dx(nonanimal) && sect>=0 && sect<numsectors && !sectors[sect].ceilingheinum && !sectors[sect].floorheinum && hunt_abs(sprites[i].z-sectors[sect].floorz)>1024 && sprites[i].z<sectors[sect].floorz) {
-            print_notice_pair(text2,i);
-            print_notice_pair(text3,sprites[i].x);
-            print_notice_pair(text4,sprites[i].y);
-            print_notice_pair(text5,sprites[i].z);
-            print_notice_pair(text6,sect);
-             {
-                short reset=reset_dx(0);
-                delete_sprite(i);
-                sprites[i].picnum=reset;
-                sprites[i].cstat=reset;
+        sprite_index = (short)i;
+        if (sprite_index < 0 || sprite_index >= 4096)
+            nonanimal = 0;
+        else
+            switch ((unsigned short)sprites[sprite_index].picnum) {
+                case 4945:
+                case 5635:
+                case 6658:
+                case 1076:
+                case 4260:
+                    nonanimal = 0;
+                    break;
+                default:
+                    nonanimal = 1;
+            }
+        if (in_edx(nonanimal) && sect >= 0 && sect < numsectors &&
+            !sectors[sect].ceilingheinum && !sectors[sect].floorheinum &&
+            hunt_abs(sprites[i].z - sectors[sect].floorz) > 1024 &&
+            sprites[i].z < sectors[sect].floorz) {
+            print_notice_pair(floating_sprite_label, i);
+            print_notice_pair(x_label, sprites[i].x);
+            print_notice_pair(y_label, sprites[i].y);
+            print_notice_pair(z_label, sprites[i].z);
+            print_notice_pair(sector_label, sect);
+            {
+                int index = in_eax(i);
+                short reset = 0;
+                deletesprite(index);
+                sprites[i].picnum = reset;
+                sprites[i].cstat = reset;
             }
         }
-        if(i<0 || i>=4096) prop=0;
-        else switch((unsigned short)sprites[i].picnum) {
-            case 0xa2b:
-            case 0xbae:
-            case 0x3d0:
-            case 0x3d1:
-            prop=1;
-            break;
-            default:
-            prop=0;
+        if (i < 0 || i >= 4096)
+            prop = 0;
+        else
+            switch ((unsigned short)sprites[i].picnum) {
+                case 2603:
+                case 2990:
+                case 976:
+                case 977:
+                    prop = 1;
+                    break;
+                default:
+                    prop = 0;
+            }
+        if (in_eax(prop)) {
+            sprites[i].cstat = 1;
+            sprites[i].clipdist = 8;
         }
-        if(classifier_ax(prop)) {
-            sprites[i].cstat=1;
-            sprites[i].clipdist=8;
+        if (is_blocking_sprite((short)i)) {
+            sprites[i].cstat = 1;
+            sprites[i].xoffset = 0;
+            sprites[i].yoffset = 0;
+            sprites[i].clipdist = 8;
         }
-        if(is_blocking_sprite((short)i)) {
-            sprites[i].cstat=1;
-            sprites[i].xoffset=0;
-            sprites[i].yoffset=0;
-            sprites[i].clipdist=8;
+        pic = pic_ax(sprites[i].picnum);
+        if (pic == 998 || pic == 999 || pic == 1007 || pic == 1008) {
+            *(volatile short *)&sprites[i].cstat = 32;
+            *(volatile unsigned char *)&sprites[i].clipdist = 127;
         }
-        pic=pic_ax(sprites[i].picnum);
-        if(pic==998 || pic==999 || pic==1007 || pic==1008) {
-            *(volatile short *)&sprites[i].cstat=32;
-            *(volatile unsigned char *)&sprites[i].clipdist=127;
-        }
-        if(sprites[i].picnum) count++;
+        if (sprites[i].picnum)
+            count++;
     }
-    limit_sprite_count(0x1351,4);
-    limit_sprite_count(0x1603,4);
-    limit_sprite_count(0x10a4,8);
-    limit_sprite_count(0x1a02,4);
-    limit_sprite_count(0x1b99,64);
-    for(i=0;i<4096;i++) {
-        if(sprites[i].picnum==4945) {
-            sprites[i].cstat=cstat_dx(257);
-            change_sprite_stat((short)i,1);
-            sprites[i].xrepeat=10+random_percent_byte(5,125);
-            sprites[i].yrepeat=10+random_percent_byte(5,125);
-            sprites[i].clipdist=tile_scale7(repeat_al(sprites[i].xrepeat),width_dx(tile_width[tile_pic_ax(sprites[i].picnum)]));
+
+    limit_sprite_count(4945, 4);
+    limit_sprite_count(5635, 4);
+    limit_sprite_count(4260, 8);
+    limit_sprite_count(6658, 4);
+    limit_sprite_count(7065, 64);
+
+    for (i = 0; i < 4096; i++) {
+        if (sprites[i].picnum == 4945) {
+            sprites[i].cstat = 257;
+            change_sprite_stat((short)i, 1);
+            sprites[i].xrepeat = 10 + random_percent_byte(5, 125);
+            sprites[i].yrepeat = 10 + random_percent_byte(5, 125);
+            sprites[i].clipdist = tile_scale7(
+                repeat_al(sprites[i].xrepeat),
+                in_edx(width_dx(tile_width[tile_pic_ax(sprites[i].picnum)])));
         }
-        if(sprites[i].picnum==5635) {
-            sprites[i].cstat=cstat_dx(257);
-            change_sprite_stat((short)i,1);
-            sprites[i].xrepeat=14+random_percent_byte(7,100);
-            sprites[i].yrepeat=14+random_percent_byte(7,100);
-             {
-                repeat=repeat_dl(sprites[i].xrepeat);
-                sprites[i].clipdist=tile_scale7(repeat,width_ax(tile_width[tile_pic_ax(sprites[i].picnum)]));
+        if (sprites[i].picnum == 5635) {
+            sprites[i].cstat = 257;
+            change_sprite_stat((short)i, 1);
+            sprites[i].xrepeat = 14 + random_percent_byte(7, 100);
+            sprites[i].yrepeat = 14 + random_percent_byte(7, 100);
+            {
+                int tile = tile_pic_ax(sprites[i].picnum);
+                unsigned char saved = repeat_dl(sprites[i].xrepeat);
+                short pixels = width_ax(tile_width[tile]);
+                repeat = saved;
+                sprites[i].clipdist = tile_scale7(repeat, pixels);
             }
         }
-        if(sprites[i].picnum==4260) {
-            sprites[i].cstat=cstat_dx(257);
-            change_sprite_stat((short)i,1);
-            sprites[i].xrepeat=8+random_percent_byte(4,100);
-            sprites[i].yrepeat=8+random_percent_byte(4,100);
-            sprites[i].clipdist=tile_scale7(repeat_al(sprites[i].xrepeat),width_dx(tile_width[tile_pic_ax(sprites[i].picnum)]));
+        if (sprites[i].picnum == 4260) {
+            sprites[i].cstat = cstat_dx(257);
+            change_sprite_stat((short)i, 1);
+            sprites[i].xrepeat = 8 + random_percent_byte(4, 100);
+            sprites[i].yrepeat = 8 + random_percent_byte(4, 100);
+            sprites[i].clipdist = tile_scale7(
+                repeat_al(sprites[i].xrepeat),
+                in_edx(width_dx(tile_width[tile_pic_ax(sprites[i].picnum)])));
         }
-        if(sprites[i].picnum==6658) {
-            sprites[i].cstat=cstat_dx(257);
-            change_sprite_stat((short)i,1);
-            sprites[i].xrepeat=8+random_percent_byte(4,100);
-            sprites[i].yrepeat=8+random_percent_byte(4,100);
-             {
-                repeat=repeat_dl(sprites[i].xrepeat);
-                sprites[i].clipdist=tile_scale7(repeat,width_ax(tile_width[tile_pic_ax(sprites[i].picnum)]));
+        if (sprites[i].picnum == 6658) {
+            sprites[i].cstat = cstat_dx(257);
+            change_sprite_stat((short)i, 1);
+            sprites[i].xrepeat = 8 + random_percent_byte(4, 100);
+            sprites[i].yrepeat = 8 + random_percent_byte(4, 100);
+            {
+                int tile = tile_pic_ax(sprites[i].picnum);
+                unsigned char saved = repeat_dl(sprites[i].xrepeat);
+                short pixels = width_ax(tile_width[tile]);
+                repeat = saved;
+                sprites[i].clipdist = tile_scale7(repeat, pixels);
             }
         }
-        if(sprites[i].picnum==0x1b99) {
-            sprites[i].cstat=0;
-            sprites[i].z-=game_random()<<3;
-            change_sprite_stat((short)i,801);
+        if (sprites[i].picnum == 7065) {
+            sprites[i].cstat = 0;
+            sprites[i].z -= select_random() << 3;
+            change_sprite_stat((short)i, 801);
         }
     }
-    print_notice_pair(text7,numsectors);
-    print_notice_pair(text8,numwalls);
-    print_notice_pair(text9,count);
-    for(i=0;i<numwalls;i++) if(walls[i].nextsector!=-1) *((unsigned char *)&walls[i].cstat)&=0xbf;
-    total=0;
-    loaded=0;
-    for(i=0;i<9216;i++) if(tile_memory[i]) {
-        width=width_si(tile_width[i]);
-        total=sum_dx(total)+height_si(tile_height[i])*width_di(width);
-        loaded=loaded_cx(loaded)+1;
+
+    print_notice_pair(sector_count_label, numsectors);
+    print_notice_pair(wall_count_label, numwalls);
+    print_notice_pair(sprite_count_label, count);
+    for (i = 0; i < numwalls; i++) {
+        if (walls[i].nextsector != -1)
+            *((unsigned char *)&walls[i].cstat) &= 0xbf;
     }
-    print_notice_pair(text10,total);
-    print_notice_pair(text11,loaded);
-    setup_55f8c();
-    setup_566f0();
-    setup_558f4();
-    setup_56ab8();
-    setup_573c0();
-    setup_59314();
-    configure_hunt_level(level);
-    setup_55184();
-    setup_57b24();
-    setup_58388();
-    setup_59b50();
-    setup_level(level);
-    setup_299c0();
+
+    total = 0;
+    loaded = 0;
+    for (i = 0; i < 9216; i++) {
+        if (tile_memory[i]) {
+            width = width_si(tile_width[i]);
+            total = sum_dx(total) + height_si(height_si(tile_height[i]) * width_di(width));
+            loaded = loaded_cx(loaded) + 1;
+        }
+    }
+    print_notice_pair(tile_memory_label, total);
+    print_notice_pair(cached_tiles_label, loaded);
+
+    initialize_rifle();
+    initialize_pistol();
+    initialize_shotgun();
+    initialize_bow();
+    initialize_hunt_tracks();
+    reset_hunt_status();
+    configure_hunt_level(level_number);
+    initialize_water_sprites();
+    reset_hunt_map();
+    initialize_range_targets();
+    reset_hunt_decoys();
+    initialize_hunt_feedback(level_number);
+    clear_sneaking();
 }

@@ -99,9 +99,11 @@ file crt\qwrit.obj
 file crt\rand.obj
 file crt\read.obj
 file crt\rewind.obj
+file crt\setefg.obj
 file crt\seterrno.obj
 file crt\sprintf.obj
 file crt\sscanf.obj
+file crt\stack386.obj
 file crt\strcat.obj
 file crt\strchr.obj
 file crt\stricmp.obj

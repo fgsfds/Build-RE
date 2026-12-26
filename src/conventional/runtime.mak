@@ -11,8 +11,8 @@ all : _clse.obj allocfp.obj bits.obj chdir.obj chktty.obj cmain386.obj &
       kbhit.obj memcpy.obj min.obj &
       nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       outp.obj outpw.obj printf.obj puts.obj &
-      qread.obj qwrit.obj rand.obj read.obj rewind.obj seterrno.obj sprintf.obj &
-      sscanf.obj strcat.obj strchr.obj stricmp.obj strlen.obj &
+      qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
+      sscanf.obj stack386.obj strcat.obj strchr.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC

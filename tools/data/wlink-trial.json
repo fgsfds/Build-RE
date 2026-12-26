@@ -1160,6 +1160,12 @@
       "sites": 8,
       "wmake": true
     },
+    "STACK386": {
+      "start": "0x735e0",
+      "bytes": 9,
+      "sites": 1,
+      "wmake": true
+    },
     "MEMCPY": {
       "start": "0x73632",
       "bytes": 37,
@@ -1182,6 +1188,12 @@
       "start": "0x74ac9",
       "bytes": 105,
       "sites": 3,
+      "wmake": true
+    },
+    "SETEFG": {
+      "start": "0x759c3",
+      "bytes": 27,
+      "sites": 4,
       "wmake": true
     },
     "FMEMSET": {
@@ -1372,6 +1384,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "890bccb8e783614483f1fece968e3192c9fc1c507558eb6966ae6db860f8f9d1",
-  "trial_sha256": "f963230bbf1890acc0aef3be710d32061128dbbae755586e87e1949c88952795"
+  "sources_sha256": "ddbc88d34fd1daee96a7ada635bbf8e1ea63c073fb64f4b52b358f82d41d1268",
+  "trial_sha256": "3b24052c25c57b87f78386c1253274a9d7cbdb8a088976eebb26f4b77e002953"
 }

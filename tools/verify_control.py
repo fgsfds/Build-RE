@@ -9915,28 +9915,28 @@ CODE = (
     ("config_clock", 0x5AED8, 5, {}),
     ("code_5aedd", 0x5AEDD, 16, {}),
     ("code_5aeed_layout", 0x5AEED, 3, {}),
-    ("code_5bf59", 0x5BF59, 55, {}),
-    ("code_5d849", 0x5D849, 96,
+    ("mc_checked_fill", 0x5BF59, 55, {}),
+    ("mc_set_source", 0x5D849, 96,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x5D84E, 3, 0xBE64), (0x5D857, 3, 0xBE68), (0x5D871, 3, 0xB860),
         (0x5D879, 3, 0xB864), (0x5D87F, 3, 0xB890), (0x5D888, 3, 0xB891),
         (0x5D893, 3, 0xB869), (0x5D89B, 3, 0xB86D), (0x5D8A1, 3, 0xB872),
     )}),
-    ("code_5d8a9", 0x5D8A9, 35, {
+    ("mc_set_location", 0x5D8A9, 35, {
         0x5D8B9: (7, 0, 3, 0xB872), 0x5D8C4: (7, 0, 3, 0xB87F),
     }),
-    ("code_5d8cc", 0x5D8CC, 167,
+    ("mc_format", 0x5D8CC, 167,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x5D8E3, 3, 0xB71F), (0x5D8F3, 3, 0xB71B), (0x5D91D, 3, 0xB73F),
     )}),
-    ("code_5e403", 0x5E403, 45, {}),
-    ("code_5e9ab", 0x5E9AB, 46, {}),
+    ("mc_checked_append", 0x5E403, 45, {}),
+    ("mc_checked_copy", 0x5E9AB, 46, {}),
     ("code_61223", 0x61223, 28, {}),
     ("code_6123f", 0x6123F, 28, {}),
     ("code_616ad", 0x616AD, 5, {}),
-    ("code_61915", 0x61915, 74, {}),
+    ("mc_fill", 0x61915, 74, {}),
     ("code_61a22", 0x61A22, 75, {}),
     ("code_61e37", 0x61E37, 4, {}),
     ("code_61e3b", 0x61E3B, 81, {}),
@@ -9962,7 +9962,7 @@ CODE = (
     ("code_61f94", 0x61F94, 7, {0x61F95: (7, 0, 3, 0x6920)}),
     ("code_61f9b", 0x61F9B, 1, {}),
     ("code_629b5", 0x629B5, 16, {}),
-    ("code_629c5", 0x629C5, 136,
+    ("mc_bootstrap_reset", 0x629C5, 136,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x629CD, 3, 0xB83C), (0x629DE, 3, 0x22EE6C), (0x629E9, 3, 0xB890),
@@ -10008,17 +10008,7 @@ CODE = (
         (0x7352B, 3, 0xD2A5), (0x73534, 3, 0xD2A5),
         (0x73547, 3, 0xD2A5),
     )}),
-    ("code_735e0", 0x735E0, 10,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x735E4, 3, 0xC8D0),
-    )}),
-    ("code_759c3", 0x759C3, 27,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x759C6, 1, 0x72C4E), (0x759CB, 1, 0x72DB6), (0x759D1, 3, 0x14878),
-        (0x759D7, 3, 0x1487C),
-    )}),
+    ("stack386_padding", 0x735E9, 1, {}),
     ("code_75f93", 0x75F93, 93, {0x75F9E: (7, 0, 3, 0xB889)}),
     ("code_75ff0", 0x75FF0, 48, {
         0x75FFC: (7, 0, 3, 0xB890), 0x76005: (7, 0, 3, 0xB887),
@@ -14223,50 +14213,50 @@ C_SYMBOL_BINDINGS = {
     },
 
     'initialize_hunt_sprites': {
-        '_text0': (3, 17008),
+        '_section_label': (3, 17008),
         'print_notice_': (1, 267020),
-        '_text1': (3, 17012),
-        '_level': (3, 786411),
+        '_level_label': (3, 17012),
+        '_level_number': (3, 786411),
         'print_notice_pair_': (1, 267088),
-        'setup_59c20_': (1, 302112),
-        'setup_54a2c_': (1, 281132),
+        'initialize_hunt_mirrors_': (1, 302112),
+        'reset_trophy_scores_': (1, 281132),
         '_sprites': (3, 1643368),
         '_numsectors': (3, 2195406),
         '_sectors': (3, 2138216),
-        '_text2': (3, 17020),
-        '_text3': (3, 17056),
-        '_text4': (3, 17084),
-        '_text5': (3, 17112),
-        '_text6': (3, 17140),
-        'delete_sprite_': (1, 200397),
+        '_floating_sprite_label': (3, 17020),
+        '_x_label': (3, 17056),
+        '_y_label': (3, 17084),
+        '_z_label': (3, 17112),
+        '_sector_label': (3, 17140),
+        'deletesprite_': (1, 200397),
         'is_blocking_sprite_': (1, 267656),
         'limit_sprite_count_': (1, 272880),
         'change_sprite_stat_': (1, 267152),
         'random_percent_byte_': (1, 273080),
         '_tile_width': (3, 1560296),
-        'game_random_': (1, 266208),
-        '_text7': (3, 17168),
+        'select_random_': (1, 266208),
+        '_sector_count_label': (3, 17168),
         '_numwalls': (3, 2195404),
-        '_text8': (3, 17184),
-        '_text9': (3, 17196),
+        '_wall_count_label': (3, 17184),
+        '_sprite_count_label': (3, 17196),
         '_walls': (3, 1828200),
         '_tile_memory': (3, 1482344),
         '_tile_height': (3, 1578728),
-        '_text10': (3, 17212),
-        '_text11': (3, 17224),
-        'setup_55f8c_': (1, 286604),
-        'setup_566f0_': (1, 288496),
-        'setup_558f4_': (1, 284916),
-        'setup_56ab8_': (1, 289464),
-        'setup_573c0_': (1, 291776),
-        'setup_59314_': (1, 299796),
+        '_tile_memory_label': (3, 17212),
+        '_cached_tiles_label': (3, 17224),
+        'initialize_rifle_': (1, 286604),
+        'initialize_pistol_': (1, 288496),
+        'initialize_shotgun_': (1, 284916),
+        'initialize_bow_': (1, 289464),
+        'initialize_hunt_tracks_': (1, 291776),
+        'reset_hunt_status_': (1, 299796),
         'configure_hunt_level_': (1, 272316),
-        'setup_55184_': (1, 283012),
-        'setup_57b24_': (1, 293668),
-        'setup_58388_': (1, 295816),
-        'setup_59b50_': (1, 301904),
-        'setup_level_': (1, 302976),
-        'setup_299c0_': (1, 104896),
+        'initialize_water_sprites_': (1, 283012),
+        'reset_hunt_map_': (1, 293668),
+        'initialize_range_targets_': (1, 295816),
+        'reset_hunt_decoys_': (1, 301904),
+        'initialize_hunt_feedback_': (1, 302976),
+        'clear_sneaking_': (1, 104896),
     },
 
     'hunt_key_input': {
@@ -16860,35 +16850,35 @@ C_SYMBOL_BINDINGS = {
     "check_available_inventory": {"_inventory_notice": (3, 0x2914), "print_notice_": (1, 0x4130C)},
     "is_alt_token": {"_character_class": (3, 0x9150)},
     "is_special": {"_line_number": (3, 0xC3358)},
-    "code_5d849": {
-        "_state_be64": (3, 0xBE64),
-        "_state_be68": (3, 0xBE68),
-        "_state_b860": (3, 0xB860),
-        "_state_b864": (3, 0xB864),
-        "_state_b890": (3, 0xB890),
-        "_state_b891": (3, 0xB891),
-        "_state_b869": (3, 0xB869),
-        "_state_b86d": (3, 0xB86D),
-        "_state_b872": (3, 0xB872),
-        "call_635ca_": (1, 0x535CA),
+    "mc_set_source": {
+        "_mc_heap_pending": (3, 0xBE64),
+        "_mc_heap_busy": (3, 0xBE68),
+        "MC_SET_HEAP_MODE": (1, 0x535CA),
+        "_mc_initial_file": (3, 0xB860),
+        "_mc_initial_line": (3, 0xB864),
+        "_mc_enabled": (3, 0xB890),
+        "_mc_depth": (3, 0xB891),
+        "_mc_file": (3, 0xB869),
+        "_mc_line": (3, 0xB86D),
+        "_mc_suppressed": (3, 0xB872),
     },
-    "code_5d8a9": {
-        "_state_b872": (3, 0xB872),
-        "_state_b87f": (3, 0xB87F),
-        "CODE_5D849": (1, 0x4D849),
+    "mc_set_location": {
+        "MC_SET_SOURCE": (1, 0x4D849),
+        "_mc_suppressed": (3, 0xB872),
+        "_mc_limit": (3, 0xB87F),
     },
-    "code_5d8cc": {
-        "_state_b71f": (3, 0xB71F),
-        "_state_b71b": (3, 0xB71B),
-        "_state_b73f": (3, 0xB73F),
-        "CALL_62160": (1, 0x52160),
-        "CALL_6224C": (1, 0x5224C),
-        "call_6211f_": (1, 0x5211F),
-        "CALL_63886": (1, 0x53886),
-        "CALL_63B59": (1, 0x53B59),
-        "call_63d72_": (1, 0x53D72),
-        "CALL_6236D": (1, 0x5236D),
-        "call_621c6_": (1, 0x521C6),
+    "mc_format": {
+        "MC_ENTER": (1, 0x52160),
+        "_mc_destination_role": (3, 0xB71F),
+        "MC_CHECK_SMALL_POINTER": (1, 0x5224C),
+        "_mc_source_role": (3, 0xB71B),
+        "mc_slow_active_": (1, 0x5211F),
+        "MC_FIND_RECORD": (1, 0x53886),
+        "_mc_buffer_role": (3, 0xB73F),
+        "MC_CHECK_GUARDS": (1, 0x53B59),
+        "mc_format_arguments_": (1, 0x53D72),
+        "MC_CHECK_BUFFERS": (1, 0x5236D),
+        "mc_leave_": (1, 0x521C6),
     },
     "code_88d83": {
         "_diagnostic_counter": (3, 0x23F1E8),
@@ -17029,12 +17019,6 @@ C_SYMBOL_BINDINGS = {
         "mc_leave_": (1, 0x521C6),
     },
     "store_slot": {"_slot_table": (3, 0x218060)},
-    "code_759c3": {
-        "call_72c4e_": (1, 0x72C4E),
-        "call_72db6_": (1, 0x72DB6),
-        "_data_14878": (3, 0x14878),
-        "_data_1487c": (3, 0x1487C),
-    },
     "analog_lookup": {
         "call_5ac26_": (1, 0x4AC26),
         "_cfg_turning": (3, 0x3E8),
@@ -17045,7 +17029,6 @@ C_SYMBOL_BINDINGS = {
     "action_name": {"_action_names": (3, 0x93D0)},
     "code_64035": {"___psp": (3, 0xC8CC)},
     "code_616ad": {"code_6406b_": (1, 0x5406B)},
-    "code_735e0": {"___STACKLOW": (3, 0xC8D0)},
     "code_8c189": {"code_8c1ae_": (1, 0x7C1AE)},
     "audio_init_flags": {"_sound_driver_flags": (3, 0x149B8)},
     "code_64231": {"call_76112_": (1, 0x66112), "call_73680_": (1, 0x63680)},
@@ -17080,30 +17063,28 @@ C_SYMBOL_BINDINGS = {
         "call_73388_": (1, 0x63388),
         "call_621c6_": (1, 0x521C6),
     },
-    "code_61915": {
-        "CALL_62160": (1, 0x52160),
-        "call_6211f_": (1, 0x5211F),
-        "CALL_6236D": (1, 0x5236D),
-        "call_73370_": (1, 0x63370),
-        "call_621c6_": (1, 0x521C6),
+    "mc_fill": {
+        "MC_ENTER": (1, 0x52160),
+        "mc_slow_active_": (1, 0x5211F),
+        "MC_CHECK_BUFFERS": (1, 0x5236D),
+        "mc_raw_fill_": (1, 0x63370),
+        "mc_leave_": (1, 0x521C6),
     },
-    "code_629c5": {
-        "_state_b83c": (3, 0xB83C),
-        "_state_22ee6c": (3, 0x22EE6C),
-        "_state_b806": (3, 0xB806),
-        "_state_d36c": (3, 0xD36C),
-        "_state_c8d4": (3, 0xC8D4),
-        "_state_c8d0": (3, 0xC8D0),
-        "_state_d361": (3, 0xD361),
-        "_state_22ee70": (3, 0x22EE70),
-        "_state_22ee78": (3, 0x22EE78),
-        "_state_22ee80": (3, 0x22EE80),
-        "_state_d35a": (3, 0xD35A),
-        "_state_d35f": (3, 0xD35F),
-        "_state_b890": (3, 0xB890),
-        "call_73370_": (1, 0x63370),
-        "call_73632_": (1, 0x63632),
-        "call_8c364_": (1, 0x7C364),
+    "mc_bootstrap_reset": {
+        "_mc_counters": (3, 0xB83C),
+        "mc_raw_fill_": (1, 0x63370),
+        "_mc_saved_stack": (3, 0x22EE6C),
+        "_mc_enabled": (3, 0xB890),
+        "_mc_default_options": (3, 0xD36C),
+        "_mc_options": (3, 0xB806),
+        "mc_write_bytes_": (1, 0x63632),
+        "_mc_align_frames": (3, 0xD35A),
+        "mc_save_segments_": (1, 0x7C364),
+        "_mc_stack_high": (3, 0xC8D4),
+        "_mc_initial_sp": (3, 0xD361),
+        "_mc_stack_low": (3, 0xC8D0),
+        "_mc_stack_flags": (3, 0x22EE80),
+        "_mc_frame_segment": (3, 0xD35F),
     },
     "code_88e92": {
         "_mc_trace_flags": (3, 0xB888),
@@ -17112,17 +17093,17 @@ C_SYMBOL_BINDINGS = {
         "mc_stop_runtime_": (1, 0x63CB4),
     },
     "code_8b2ec": {"call_8bd7a_": (1, 0x7BD7A)},
-    "code_5e403": {
-        "CALL_5D8A9": (1, 0x4D8A9),
-        "call_64185_": (1, 0x54185),
+    "mc_checked_append": {
+        "MC_SET_LOCATION": (1, 0x4D8A9),
+        "mc_append_text_": (1, 0x54185),
     },
-    "code_5bf59": {
-        "CALL_5D8A9": (1, 0x4D8A9),
-        "code_61915_": (1, 0x51915),
+    "mc_checked_fill": {
+        "MC_SET_LOCATION": (1, 0x4D8A9),
+        "mc_fill_": (1, 0x51915),
     },
-    "code_5e9ab": {
-        "CALL_5D8A9": (1, 0x4D8A9),
-        "code_61e3b_": (1, 0x51E3B),
+    "mc_checked_copy": {
+        "MC_SET_LOCATION": (1, 0x4D8A9),
+        "mc_copy_": (1, 0x51E3B),
     },
 }
 C_PADDING_SYMBOLS = {
@@ -17130,16 +17111,24 @@ C_PADDING_SYMBOLS = {
     "store_slot": {"_store_slot_tail": 1},
     "analog_lookup": {"_analog_lookup_padding": 2},
     "action_name": {"_action_name_tail": 3},
-    "code_735e0": {"_code_735e0_padding": 1},
+    "stack386_padding": {"_stack386_padding": 1},
     "code_8b313": {"_code_8b313_tail": 1},
-    "code_5e403": {"_code_5e403_padding": 8},
-    "code_5bf59": {"_code_5bf59_padding": 9},
+    "mc_checked_append": {"_mc_checked_append_padding": 8},
+    "mc_checked_fill": {"_mc_checked_fill_padding": 9},
     "code_88e92": {"_code_88e92_tail": 1},
     "audio_init_flags": {"_audio_init_flags_tail": 2},
 }
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "mc_checked_append",
+    "mc_checked_fill",
+    "mc_checked_copy",
+    "mc_fill",
+    "mc_bootstrap_reset",
+    "mc_format",
+    "mc_set_location",
+    "mc_set_source",
     "mc_calloc", "mc_realloc_compat", "mc_trace_event", "mc_heap_trace",
     "code_88e92",
     "mc_append_text",
@@ -17246,6 +17235,14 @@ C_NO_REORDER = frozenset({
     "update_handle_record",
 })
 C_COMPILE_OPTIONS = {
+    "mc_checked_append": ("/of+", "/os", "/zp1", "/zgp"),
+    "mc_checked_fill": ("/of+", "/os", "/zp1", "/zgp"),
+    "mc_checked_copy": ("/of+", "/os", "/zp1", "/zgp"),
+    "mc_fill": ("/of+", "/os", "/zp1", "/zgp"),
+    "mc_bootstrap_reset": ("/os", "/zp1", "/zgp"),
+    "mc_format": ("/of+", "/os", "/zgp", "/zp1"),
+    "mc_set_location": ("/of", "/os", "/zp1", "/zgp"),
+    "mc_set_source": ("/of", "/os", "/zp1", "/zgp"),
     "mc_dispatch_stack_failure": ("/os", "/zp1", "/zgp"),
     "mc_append_text": ("/of+", "/os", "/zgp", "/zp1"),
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18190,9 +18187,6 @@ C_COMPILE_OPTIONS = {
     "get_inc_angle": ("/of+",),
     "code_88da6": ("/of+", "/os"),
     "code_75f93": ("/of+", "/os"),
-    "code_5d849": ("/of+",),
-    "code_5d8a9": ("/of+", "/os"),
-    "code_5d8cc": ("/of+",),
     "code_61ee1": ("/of+",),
     "code_61f39": ("/os",),
     "code_61f70": ("/os",),
@@ -18213,13 +18207,9 @@ C_COMPILE_OPTIONS = {
     "code_6123f": ("/of+",),
     "code_61e3b": ("/of+", "/os"),
     "code_61a22": ("/of+", "/os"),
-    "code_61915": ("/of+", "/os"),
     "code_8b313": ("/of+", "/os", "/zgp"),
     "code_88e92": ("/of+",),
     "code_8b2ec": ("/of+", "/os"),
-    "code_5e403": ("/of+", "/os"),
-    "code_5bf59": ("/of+", "/os"),
-    "code_5e9ab": ("/of+", "/os"),
 }
 
 # CONFIG.C shares one run of four-byte-rounded strings. Keep data outside
@@ -18321,6 +18311,10 @@ RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H"))
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
 C_COMPILE_INCLUDE_FILES = {
+    "mc_bootstrap_reset": (("mcrun.h", "MCRUN.H"),),
+    "mc_format": (("mcblock.h", "MCBLOCK.H"),),
+    "mc_set_location": (("mcrun.h", "MCRUN.H"),),
+    "mc_set_source": (("mcrun.h", "MCRUN.H"),),
     **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
        for name in ("mc_calloc", "mc_realloc_compat")},
     **{name: (("mcrun.h", "MCRUN.H"),) for name in ("mc_trace_event", "mc_heap_trace")},
@@ -18352,6 +18346,7 @@ C_COMPILE_INCLUDE_FILES = {
     "get_inc_angle": KLABS_HEADER,
     **{name: HUNT_HEADERS + (KLABS_HEADER if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
+    "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": MOTION_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS,
     "get_animation_goal": ANIMATION_HEADERS,
@@ -18450,7 +18445,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_unadjust_allocation": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_write_end_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_write_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
-    "mc_slow_active": (("mc_is_checking.c", "MCISCHEC.C"),),
+    "mc_is_checking": (("mcrun.h", "MCRUN.H"),),
+    "mc_slow_active": (("mc_is_checking.c", "MCISCHEC.C"), ("mcrun.h", "MCRUN.H")),
 }
 
 C_FRAME_SLOT_PATCHES = {
@@ -20140,13 +20136,6 @@ C_CODE_PATCHES = {
     ),
 
 
-    # mc_is_checking: complete-instruction allocation, scheduling and stack layout.
-    'mc_is_checking': (
-        (bytes.fromhex("741e803d00000000017515f6050000000004"),
-         bytes.fromhex("742b803d00000000017522f6050000000004"), {4: 4, 13: 13}, {}, {}),
-        (bytes.fromhex("7403b001c330c0c3"),
-         bytes.fromhex("740cb80100000085c07407b001c331c0ebf530c0c3"), {}, {}, {}),
-    ),
     # mc_slow_active: retain its C gate and guardedly enter the shared checking tail.
     'mc_slow_active': (
         (bytes.fromhex("803d00000000007415"),
@@ -20823,32 +20812,9 @@ C_CODE_PATCHES = {
          bytes.fromhex("6a00b910000000")),
     ),
 
-    # Hunting initializer: independent scheduling, pooled constants, and product registers.
+    # Tile memory total. Reload the width before shifting the signed height.
     "initialize_hunt_sprites": (
-        (bytes.fromhex("6689930c00000030e4668bb31800000088a311000000"),
-         bytes.fromhex("30e46689930c00000088a311000000668bb318000000"), {3: 5, 12: 18, 18: 11}),
-        (bytes.fromhex("31f289c8"),
-         bytes.fromhex("89c831d2")),
-        (bytes.fromhex("bf01010000"),
-         bytes.fromhex("bf01000000")),
-        (bytes.fromhex("756f89fa0fbfc16689930c000000ba01000000"),
-         bytes.fromhex("756fba010100000fbfc16689930c00000089fa"), {10: 13}),
-        (bytes.fromhex("040a8883150000008b830c000000c1f810668b1445000000008a83140000000fbfd2"),
-         bytes.fromhex("040a8883150000008b830c000000c1f810668b1445000000000fbfd28a8314000000"), {4: 4, 10: 10, 21: 21, 27: 30}),
-        (bytes.fromhex("89fa0fbfc16689930c000000ba01000000e800000000b807000000"),
-         bytes.fromhex("ba010100000fbfc16689930c00000089fae800000000b807000000"), {8: 11, 18: 18}),
-        (bytes.fromhex("040e8a93140000008883150000008855e88b830c000000c1f810668b044500000000"),
-         bytes.fromhex("040e8883150000008b830c000000c1f8108a9314000000668b0445000000008855e8"), {4: 19, 10: 4, 19: 10, 30: 27}),
-        (bytes.fromhex("756989fa0fbfc16689930c000000ba01000000"),
-         bytes.fromhex("7569ba010100000fbfc16689930c00000089fa"), {10: 13}),
-        (bytes.fromhex("04088883150000008b830c000000c1f810668b1445000000008a83140000000fbfd2"),
-         bytes.fromhex("04088883150000008b830c000000c1f810668b1445000000000fbfd28a8314000000"), {4: 4, 10: 10, 21: 21, 27: 30}),
-        (bytes.fromhex("6681bb0e000000021a756c89fa0fbfc16689930c000000ba01000000"),
-         bytes.fromhex("6681bb0e000000021a756cba010100000fbfc16689930c00000089fa"), {3: 3, 19: 22}),
-        (bytes.fromhex("04088a93140000008883150000008855e88b830c000000c1f810668b044500000000"),
-         bytes.fromhex("04088883150000008b830c000000c1f8108a9314000000668b0445000000008855e8"), {4: 19, 10: 4, 19: 10, 30: 27}),
-        (bytes.fromhex("c1fe108b7de00faffe4101fa"),
-         bytes.fromhex("8b7de0c1fe100faff74101f2")),
+        (bytes.fromhex("c1fe108b7de0"), bytes.fromhex("8b7de0c1fe10")),
     ),
 
     'find_new_spot': (
@@ -21074,45 +21040,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b55e6b9ffffffff6a01bb1f00000031c06800000000c1fa10"),
          bytes.fromhex("b9ffffffff6a018b55e6bb1f0000006800000000c1fa1031c0"), {18: 16}),
     ),
-    "code_5d849": (
-        (bytes.fromhex("7410"), bytes.fromhex("7418")),
-        (bytes.fromhex("7507"), bytes.fromhex("0f94c00fb6c085c07407")),
-        (bytes.fromhex("31c0"), bytes.fromhex("6a00")),
-    ),
-    "code_5d8cc": (
-        (bytes.fromhex("535657"), bytes.fromhex("5351525657")),
-        (bytes.fromhex("8b7d08"), b""),
-        (bytes.fromhex("57a10000000050"), bytes.fromhex("ff7508ff3500000000"), ((2, 5),)),
-        (bytes.fromhex("8b550c52a100000000506a00"),
-         bytes.fromhex("ff750cff35000000006a00"), ((5, 5),)),
-        (bytes.fromhex("84c0741f"), bytes.fromhex("84c07421")),
-        (bytes.fromhex("578d45d850"), bytes.fromhex("ff75088d45d050")),
-        (bytes.fromhex("8d45d850a100000000506a15"),
-         bytes.fromhex("8d45d050ff35000000006a15"), ((5, 6),)),
-        (bytes.fromhex("8d45108945f08d5df08b550c89f8"),
-         bytes.fromhex("8d45108945e88d5de88b550c8b4508")),
-        (bytes.fromhex("89c389c631c9894df0"),
-         bytes.fromhex("89c689c7c745e800000000")),
-        (bytes.fromhex("84c07410"), bytes.fromhex("84c07412")),
-        (bytes.fromhex("576afa43536a046a156a00"),
-         bytes.fromhex("ff75086afa46566a046a156a00")),
-        (bytes.fromhex("89f08d65f45f5e5b5dc3"),
-         bytes.fromhex("89f88d65ec5f5e5a595b5dc3")),
-    ),
-    "code_629c5": (
-        (bytes.fromhex("535152"), b""),
-        (bytes.fromhex("bb54000000b80000000031d2"),
-         bytes.fromhex("bb5400000031d2b800000000"), ((6, 8),)),
-        (bytes.fromhex("bb14000000b80000000031d2"),
-         bytes.fromhex("bb1400000031d2b800000000"), ((6, 8),)),
-        (bytes.fromhex("30e4882500000000"),
-         bytes.fromhex("c6050000000000"), ((4, 2),)),
-        (bytes.fromhex("31d2891500000000"),
-         bytes.fromhex("c7050000000000000000"), ((4, 2),)),
-        (bytes.fromhex("31d266891500000000"),
-         bytes.fromhex("66c705000000000000"), ((5, 3),)),
-        (bytes.fromhex("5a595bc3"), bytes.fromhex("c3")),
-    ),
     "code_88d83": (
         (bytes.fromhex("5152"), b""),
         (bytes.fromhex("7514"), bytes.fromhex("7513")),
@@ -21164,31 +21091,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("74115657536a0468118000006a00"),
         bytes.fromhex("74135657ff75f06a0468118000006a00"),
     ),),
-    "code_61915": ((
-        bytes.fromhex("89de8955f089c7"),
-        bytes.fromhex("89c78955f089de"),
-    ), (
-        bytes.fromhex("8b55f089f389f8"),
-        bytes.fromhex("89f38b55f089f8"),
-    ),),
-    "code_5e403": ((
-        bytes.fromhex("89d689c7"),
-        bytes.fromhex("89c789d6"),
-    ),),
-    "code_5bf59": ((
-        bytes.fromhex("89de89c78955f4"),
-        bytes.fromhex("89c78955f489de"),
-    ), (
-        bytes.fromhex("8b55f489f889f3"),
-        bytes.fromhex("89f38b55f489f8"),
-    )),
-    "code_5e9ab": ((
-        bytes.fromhex("89de89c78955f4"),
-        bytes.fromhex("89c78955f489de"),
-    ), (
-        bytes.fromhex("8b55f489f389f8"),
-        bytes.fromhex("89f38b55f489f8"),
-    )),
 }
 
 
@@ -23518,18 +23420,18 @@ def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, pu
                    if section and section["cls"] == "CODE")
     entries = [(offset, public) for seg, offset, public in publics
                if seg == segment]
-    if (len(code) != 75 or entries != [(0, "mc_is_checking_"),
-                                      (42, "mc_slow_active_")]):
+    if (len(code) != 88 or entries != [(0, "mc_is_checking_"),
+                                      (55, "mc_slow_active_")]):
         raise ValueError("Unexpected MemCheck slow-active shared context")
-    bounds = {"mc_is_checking": (0, 42), "mc_slow_active": (42, 75)}
+    bounds = {"mc_is_checking": (0, 55), "mc_slow_active": (55, 88)}
     expected = {
         "mc_is_checking": [(2, "_mc_enabled", False),
                            (11, "_mc_depth", False),
                            (20, "_mc_flags1", False),
                            (29, "_mc_suppressed", False)],
-        "mc_slow_active": [(44, "_mc_enabled", False),
-                           (53, "_mc_depth", False),
-                           (62, "_mc_flags0", False)],
+        "mc_slow_active": [(57, "_mc_enabled", False),
+                           (66, "_mc_depth", False),
+                           (75, "_mc_flags0", False)],
     }
     if name not in bounds:
         raise ValueError(f"Unknown MemCheck slow-active entry {name}")

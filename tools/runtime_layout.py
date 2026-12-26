@@ -13,7 +13,7 @@ _clse allocfp bits chdir chktty clock cmain386 div fclose fgetc fgets filelen fl
 fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
 int386 intx386 ioalloc iobaddr ioexit iomode isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
 outp outpw printf puts
-qread qwrit rand read rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
+qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf write
 """.split())
 DATA_MEMBERS = ("iob",)

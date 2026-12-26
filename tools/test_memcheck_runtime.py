@@ -7,6 +7,30 @@ import verify_control as control
 
 
 class MemCheckRuntimeTests(unittest.TestCase):
+    def test_source_tracking_and_checked_format(self):
+        spans = {n: (a, size) for n, a, size, _ in control.CODE}
+        for caller, public, name, entry in (
+                ("mc_start_runtime", "MC_SET_SOURCE", "mc_set_source", (0x5d849, 96)),
+                ("mc_checked_strcpy", "MC_SET_LOCATION", "mc_set_location", (0x5d8a9, 35)),
+                ("mc_log_settings", "_mc_format", "mc_format", (0x5d8cc, 167)),
+                ("mc_initialize_runtime", "mc_bootstrap_reset_", "mc_bootstrap_reset", (0x629c5, 136)),
+                ("main", "debug_fill_", "mc_checked_fill", (0x5bf59, 55)),
+                ("animate_sprites", "debug_copy_", "mc_checked_copy", (0x5e9ab, 46)),
+                ("mc_checked_fill", "mc_fill_", "mc_fill", (0x61915, 74)),
+        ):
+            with self.subTest(caller=caller, public=public):
+                self.assertEqual(spans[name], entry)
+                self.assertEqual(control.C_SYMBOL_BINDINGS[caller][public], (1, entry[0] - 0x10000))
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+        bindings = control.C_SYMBOL_BINDINGS
+        self.assertEqual(bindings["mc_set_location"]["MC_SET_SOURCE"],
+                         bindings["mc_start_runtime"]["MC_SET_SOURCE"])
+        self.assertEqual(bindings["mc_format"]["mc_format_arguments_"],
+                         bindings["mc_checked_format"]["mc_format_arguments_"])
+        self.assertEqual(bindings["mc_bootstrap_reset"]["mc_save_segments_"], (1, 0x7c364))
+        self.assertEqual(spans["mc_is_checking"], (0x620e8, 55))
+        self.assertNotIn("mc_is_checking", control.C_CODE_PATCHES)
+
     def test_direct_entries(self):
         spans = {n: (a, size) for n, a, size, _ in control.CODE}
         # The entire RET 12 belongs to the Pascal startup routine.
