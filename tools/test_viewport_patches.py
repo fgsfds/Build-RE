@@ -26,8 +26,8 @@ class ViewportPatchTests(unittest.TestCase):
                 for before, after in zip(fixes, adjusted):
                     self.assertEqual(replace(before, offset=after.offset), after)
 
-    def test_cache_clear_expansion_cannot_hide_an_unmapped_operand(self):
-        mapping = C_CODE_PATCHES['cache_needed_tiles'][0]
+    def test_expansion_cannot_hide_an_unmapped_operand(self):
+        mapping = (b'old' * 5, b'new' * 21)
         old, new = mapping
         self.assertEqual(len(new) - len(old), 48)
         later = self.relocation(len(old), 1)

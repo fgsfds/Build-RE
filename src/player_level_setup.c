@@ -60,58 +60,99 @@ void set_brightness(char,char *);
 #pragma aux set_brightness parm [eax] [edx] modify exact [eax]
 void finish_level_setup(void);
 #pragma aux finish_level_setup modify exact [eax]
-void *memset(void *,int,unsigned);
-#pragma intrinsic(memset)
+#include "BUFCLEAR.H"
+
 /* Empty identity: use ESI for the signed player index, with no instructions. */
 int keep_esi(int);
 #pragma aux keep_esi = parm nomemory [esi] value [esi] modify exact [];
+
 void player_level_setup(char g)
 {
-    short i,j,startwall,endwall;
-    volatile char saved_g=g;
+    short i, j, startwall, endwall;
+
     struct player *p;
-    p=&players[keep_esi(packed_camera>>16)];
+    p = &players[keep_esi(packed_camera >> 16)];
     sub_86730(0);
-    p->fogtype=0;p->raat5dd=0;p->raat5fd=0;p->raat601=0;
-    p->SlotWin=0;p->raat607=0;p->raat609=0;
-    word_119BDA=15;word_119BDC=0;word_119BE2=0;
-    memset(show2dsector,0,sizeof(show2dsector));
-    memset(show2dwall,0,sizeof(show2dwall));
-    memset(show2dsprite,0,sizeof(show2dsprite));
-    for(i=0;i<1024;i++) shadedsector[i]=0;
-    for(i=0;i<64;i++) { geosectorwarp[i]=-1;geosectorwarp2[i]=-1; }
-    for(i=0;i<64;i++) { ambienthitag[i]=-1;ambientlotag[i]=-1;ambientsprite[i]=-1; }
-    reset_pre_stats(0,saved_g);
-    lightnincnt=0;torchcnt=0;geocnt=0;jaildoorcnt=0;minecartcnt=0;ambientfx=0;
-    crashcnt=0;thunderon=0;chickenplant=0;
-    word_119BE2=0;WindTime=0;WindDir=0;word_119BD8=0;BellTime=0;word_119BE0=0;
-    word_119BDA=15;
-    for(j=0;j<4096;j++) {
-        if(sprites[j].pal==100) {
-            if(numplayers>1) delete_sprite(j);else sprites[j].pal=0;
-        } else if(sprites[j].pal==101) {
-            sprites[j].extra=0;sprites[j].hitag=1;sprites[j].pal=0;
-            change_sprite_stat(j,118);
+    p->fogtype = 0;
+    p->raat5dd = 0;
+    p->raat5fd = 0;
+    p->raat601 = 0;
+    p->SlotWin = 0;
+    p->raat607 = 0;
+    p->raat609 = 0;
+    word_119BDA = 15;
+    word_119BDC = 0;
+    word_119BE2 = 0;
+    clearbufbyte(show2dsector, sizeof(show2dsector), 0);
+    clearbufbyte(show2dwall, sizeof(show2dwall), 0);
+    clearbufbyte(show2dsprite, sizeof(show2dsprite), 0);
+    for (i = 0; i < 1024; i++)
+        shadedsector[i] = 0;
+    for (i = 0; i < 64; i++) {
+        geosectorwarp[i] = -1;
+        geosectorwarp2[i] = -1;
+    }
+    for (i = 0; i < 64; i++) {
+        ambienthitag[i] = -1;
+        ambientlotag[i] = -1;
+        ambientsprite[i] = -1;
+    }
+    reset_pre_stats(0, g);
+    lightnincnt = 0;
+    torchcnt = 0;
+    geocnt = 0;
+    jaildoorcnt = 0;
+    minecartcnt = 0;
+    ambientfx = 0;
+    crashcnt = 0;
+    thunderon = 0;
+    chickenplant = 0;
+    WindTime = 0;
+    WindDir = 0;
+    word_119BD8 = 0;
+    word_119BE2 = 0;
+    word_119BDA = 15;
+    BellTime = 0;
+    word_119BE0 = 0;
+    for (j = 0; j < 4096; j++) {
+        if (sprites[j].pal == 100) {
+            if (numplayers > 1)
+                delete_sprite(j);
+            else
+                sprites[j].pal = 0;
+        } else if (sprites[j].pal == 101) {
+            sprites[j].extra = 0;
+            sprites[j].hitag = 1;
+            sprites[j].pal = 0;
+            change_sprite_stat(j, 118);
         }
     }
-    byte_21805c=0;
-    for(i=0;i<4096;i++) if(sprites[i].statnum<1024) spawn(-1,i);
-    mirrorcnt=0;
-    for(i=0;i<numwalls;i++) {
+    byte_21805c = 0;
+    for (i = 0; i < 4096; i++)
+        if (sprites[i].statnum < 1024)
+            spawn(-1, i);
+    mirrorcnt = 0;
+    for (i = 0; i < numwalls; i++) {
         struct wall *wal;
-        wal=&walls[i];
-        if(numanimwalls>=512) game_exit(animwall_error);
-        animwalls[packed_anim>>16].tag=0;
-        animwalls[packed_anim>>16].wallnum=0;
-        wal->extra=-1;
+        wal = &walls[i];
+        if (numanimwalls >= 512)
+            game_exit(animwall_error);
+        animwalls[packed_anim >> 16].tag = 0;
+        animwalls[packed_anim >> 16].wallnum = 0;
+        wal->extra = -1;
     }
-    for(i=0;i<mirrorcnt;i++) {
-        startwall=sectors[*(int *)(mirror_sector_bytes+i*2)>>16].wallptr;
-        endwall=startwall+sectors[*(int *)(mirror_sector_bytes+i*2)>>16].wallnum;
-        for(j=startwall;j<endwall;j++) { walls[j].picnum=1089;walls[j].overpicnum=1089; }
+    for (i = 0; i < mirrorcnt; i++) {
+        startwall = sectors[*(int *)(mirror_sector_bytes + i * 2) >> 16].wallptr;
+        endwall = startwall + sectors[*(int *)(mirror_sector_bytes + i * 2) >> 16].wallnum;
+        for (j = startwall; j < endwall; j++) {
+            walls[j].picnum = 1089;
+            walls[j].overpicnum = 1089;
+        }
     }
-    if(!thunderon) { set_brightness((char)(brightness>>2),palette);visibility=p->visibility; }
-    tile_widths[0]=tile_heights[0]=0;
+    if (!thunderon) {
+        set_brightness((char)(brightness >> 2), palette);
+        visibility = p->visibility;
+    }
+    tile_widths[0] = tile_heights[0] = 0;
     finish_level_setup();
 }
-

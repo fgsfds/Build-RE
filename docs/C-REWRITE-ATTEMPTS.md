@@ -56,11 +56,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   targets. Wide views also recover stack parameters (`rotatepoint`); compare
   ordinary/volatile forms in the full routine, since tiny probes do not predict
   allocation. Preserve native short stores.
-- Intrinsic memset/memcpy can emit shorter word/byte templates than reference
-  clear/copy pragmas. CPU and `/oi` variants did not recover FIFO clears;
-  `__STOSD` and `.stosd` aliases stayed external calls. A C loop may be scalar.
-  Preserve forward-copy overlap and padded counts; bulk memcpy is not a valid
-  substitute when ranges overlap.
+- The level and network buffers use Build's `clearbufbyte` for byte counts
+  and `clearbuf` for dword counts. See [bufclear.h](../src/bufclear.h) and
+  the [Build definitions](../src/build/pragmas.h). Preserve the full fill
+  word, including `0x01010101` for player flags. Keep the two final FIFO
+  clears as dword operations. The byte helper contains its own REP STOSD.
+  Measure the entire expansion once. For copies, preserve the original
+  direction and padded counts when the ranges can overlap.
 - `/or` shares returns across functions. Keep shared compilation units or use
   verified discarded context with frozen hashes/public placements/fixups.
   Never move reachable interior entries or label the whole source span pure C
@@ -122,15 +124,17 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   restores frame size; pointer/volatile pitch probes were worse. Remaining
   targets are AX/DX pitch loads, EDX index and single owner-count read. Preserve
   original CX pitch reuse before visibility/angle work. `work/xyz-sound-probe/`.
-- **Level/player reset**: reset_stats uses zero locals and empty AH/BL/ECX
-  constraints rather than scalar immediate stores. resetprestat's extra zero
-  constraints spill. prelevel uses volatile mode at EBP-24 and only an ESI
-  player-index identity; memset templates remain guarded. `work/player-reset-probe/`,
-  `work/prelevel-probe/`, `work/level-init-probe/`.
+- **Level and player reset**. Keep the signed player index in ESI for
+  prelevel setup and pass the mode parameter directly. In `reset_pre_stats`,
+  test `spriteqamount` directly in the loop. Watcom supplies both extra
+  stores. Set the camera sprite and earthquake time before clearing the
+  temporary wall pointer, then reset the other camera and parallax type.
+  Use volatile `totalclock` with ordinary `ototalclock` and `lockclock` for
+  both timer resets. In the separate player reset function the zero
+  locals and empty AH, BL and ECX constraints still affect allocation.
 - **Entry/cache helpers**: cacheit needs AX-to-AX tile arguments, not EAX-to-AX;
   preserve duplicated overlay guard. enterlevel needs nested if/else, EBX
   connection index, normal-path *7 vs error-path *8 filename indexing.
-  clearfifo CPU/intrinsic experiments did not reproduce original clears.
   `work/level-cache-probe/`, `work/entry-state-probe/`, `work/fifo-probe/`.
 - **Remaps/player spawn**: read_game_file modifies three caller registers,
   make_lookup four. debug_copy must allow ECX modification; narrower exact
@@ -317,10 +321,18 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
   `work/hunt-bait-probe/`.
-- **CD/DPMI**: preserve size+16 rounding, EDX free selector, MSCDEX drive in
-  request ECX/version in EBX. Callback offset `0x4a2f0` means logical `0x5a2f0`.
-  int386 preserves ECX; pointer-segment identity modifies none. Audit semantics
-  separately from guarded qualification. `work/hunt-mirror-cd-probe/`.
+- **CD and DPMI**. Follow [Fate's FP_SEG convention](https://github.com/fgsfds/Fate-RE/blob/b71c1dcd8af8b49cbbb0dbd6dcaab8533cb1babd/src/fate/cd_audio.c)
+  from Watcom's I86.H. The far pointer arrives in EAX and DX. Preserve
+  the DX result and use `/zgp` in the CD interrupt unit to keep GS fixed.
+  Explicit `modify exact []` folds the store into a DS operand. Both sets of
+  callers now use [dpmireg.h](../src/dpmireg.h). The CD code preserves ECX
+  across int386. Keep size+16 rounding, the EDX free selector and the
+  MSCDEX drive in ECX. Callback offset `0x4a2f0` means logical `0x5a2f0`.
+- **MemCheck string copy**. The entry at `0x5a6fa` follows the CD code
+  and calls Watcom's strcpy at `0x62682`. The setup arguments are the
+  source file, line and destination capacity. Check the source role and
+  include the terminating byte in the buffer length. Use `/of+ /os /zgp`
+  to recover the two memory pushes and the original prologue.
 - **Handle store/tree**. Use `/4r /s /of+ /os /ol /oa /zp1` without `/or`
   for the node and record pools. See `src/handles.h` for the packed layouts.
   Compiling all seven node entries together recovers the shared failure

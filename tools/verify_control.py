@@ -8603,10 +8603,10 @@ CODE = (
         0x5a6cd: (7, 0, 3, 21276),
         0x5a6e8: (7, 0, 3, 21300),
     }),
-    ('cd_file_dispatch', 0x5a6fa, 105, {
+    ('mc_checked_strcpy', 0x5a6fa, 105, {
         0x5a720: (7, 0, 3, 46875),
     }),
-    ('cd_file_dispatch_layout', 0x5a763, 13, {
+    ('mc_checked_strcpy_layout', 0x5a763, 13, {
     }),
     ("audio_init_flags", 0x79133, 13, {0x79135: (7, 16, 3, 0x149B8)}),
     ("select_random", 0x50FE0, 72, {
@@ -11668,16 +11668,16 @@ C_SYMBOL_BINDINGS = {
         'key_available_': (1, 335812),
         'read_key_': (1, 335835),
     },
-    'cd_file_dispatch': {
-        'ENTER_FILE_CALL': (1, 336224),
-        'REPORT_FILE_ARGUMENT': (1, 336749),
-        'SETUP_FILE_CALL': (1, 317609),
-        'VALIDATE_FILE_ARGUMENT': (1, 336460),
-        '_file_argument_state': (3, 46875),
-        'dispatch_file_call_': (1, 337538),
-        'file_checks_enabled_': (1, 336159),
-        'file_path_length_': (1, 334890),
-        'leave_file_call_': (1, 336326),
+    'mc_checked_strcpy': {
+        'MC_ENTER': (1, 336224),
+        'MC_CHECK_BUFFERS': (1, 336749),
+        'MC_SET_LOCATION': (1, 317609),
+        'MC_CHECK_SMALL_POINTER': (1, 336460),
+        '_mc_source_role': (3, 46875),
+        'runtime_strcpy_': (1, 337538),
+        'mc_slow_active_': (1, 336159),
+        'mc_string_length_': (1, 334890),
+        'mc_leave_': (1, 336326),
     },
 
     'draw_hunt_ammo': {
@@ -17575,7 +17575,7 @@ C_COMPILE_OPTIONS = {
     'render_hunt_mirrors': ('/of+', '/5r', '/otexan', '/zp1'),
     'cd_error_handler': ('/5r', '/otexan', '/zp1'),
     'initialize_cd_handler': ('/of+', '/5r', '/otexan', '/zp1'),
-    'cd_real_interrupt': ('/of+', '/5r', '/otexan', '/zp1'),
+    "cd_real_interrupt": ("/of+", "/5r", "/otexan", "/zp1", "/zgp"),
     'cd_allocate_dos': ('/of+', '/5r', '/otexan', '/zp1'),
     'cd_free_dos': ('/of+', '/5r', '/otexan', '/zp1'),
     'detect_cdrom': ('/of+', '/5r', '/otexan', '/zp1'),
@@ -17583,7 +17583,7 @@ C_COMPILE_OPTIONS = {
     'enumerate_cd_drives': ('/of+', '/5r', '/otexan', '/zp1'),
     'find_cd_file': ('/of+', '/5r', '/otexan', '/zp1'),
     'check_game_cd': ('/of+', '/5r', '/otexan', '/zp1'),
-    'cd_file_dispatch': ('/of+', '/5r', '/otexan', '/zp1'),
+    "mc_checked_strcpy": ("/of+", "/os", "/zgp"),
 
     'draw_hunt_ammo': ("/of+", "/5r", "/otexan", "/zp1"),
     'render_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18175,7 +18175,7 @@ C_COMPILE_OPTIONS = {
     "code_61e3b": ("/of+", "/os"),
     "code_61a22": ("/of+", "/os"),
     "code_61915": ("/of+", "/os"),
-    "code_8b313": ("/of+",),
+    "code_8b313": ("/of+", "/os", "/zgp"),
     "code_88e92": ("/of+",),
     "code_8b2ec": ("/of+", "/os"),
     "code_5e403": ("/of+", "/os"),
@@ -18254,7 +18254,22 @@ SCOPE_UNITS = ("initialize_hunt_scope", "prepare_hunt_scope", "draw_hunt_scope",
 FEEDBACK_HEADERS = (("feedback.h", "FEEDBACK.H"), ("weapons.h", "WEAPONS.H"))
 
 
+CD_UNITS = (
+    "initialize_cd_handler", "cd_real_interrupt", "cd_allocate_dos",
+    "cd_free_dos", "detect_cdrom", "is_cd_drive",
+    "enumerate_cd_drives", "find_cd_file", "check_game_cd",
+)
+DPMI_UNITS = (
+    "dpmi_find_dos_memory", "dpmi_real_malloc", "dpmi_real_free",
+    "dpmi_real_interrupt", "dpmi_unlock_region", "dpmi_lock_region",
+    "dpmi_init", "dpmi_uninit", "dpmi_temp_buffer",
+)
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
+    **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
+    **{name: (("bufclear.h", "BUFCLEAR.H"),) for name in
+       ("clear_fifo", "clear_frags", "cache_needed_tiles", "enter_level", "player_level_setup")},
     **{name: HUNT_HEADERS + (("scope.h", "SCOPE.H"),) for name in SCOPE_UNITS},
     **{name: FEEDBACK_HEADERS
        for name in ("phrase_hunt_feedback", "initialize_hunt_feedback", "update_hunt_feedback")},
@@ -20489,21 +20504,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8a0c3143880a8b0d000000004239cb7ed58b45d88b55dc8b5de88b4de08b75e483ef0483c004424b414e8945d88955dc895de8894de08975e439da0f8ccafeffff802572030000f7"),
          bytes.fromhex("01ce42438a0e8b35000000008848ff39f37eda8b45e48b55dc8b5de08b4dcc8b75e883ef044083c20443494e8945e48955dc895de0894dcc8975e839f30f8cc7feffff802572030000f7"), {8: 8, 67: 69}, {}, {}),
     ),
-    # cd_real_interrupt: complete-instruction allocation, scheduling and stack layout.
-    'cd_real_interrupt': (
-        (bytes.fromhex("8c5de8894de066c7412e0000"),
-         bytes.fromhex("668955e8894de066c7412e0000"), {}, {}, {}),
-    ),
-    # cd_file_dispatch: complete-instruction allocation, scheduling and stack layout.
-    'cd_file_dispatch': (
-        (bytes.fromhex("0fa889c789d6518b55085253e800000000"),
-         bytes.fromhex("89c789d651ff750853e800000000"), {13: 10}, {}, {}),
-        (bytes.fromhex("742c568b1d00000000536a00"),
-         bytes.fromhex("742b56ff35000000006a00"), {5: 5}, {}, {}),
-        (bytes.fromhex("8d65f40fa95f5e5dc20400"),
-         bytes.fromhex("8d65f85f5e5dc20400"), {}, {}, {}),
-    ),
-
     # update_hunt_baits: complete-instruction allocation, scheduling and stack layout.
     'update_hunt_baits': (
         (bytes.fromhex("6bdf2cba00000000"),
@@ -21896,30 +21896,6 @@ C_CODE_PATCHES = {
     "tics": ((bytes.fromhex("8d45e46a01b9ebffffff"),
               bytes.fromhex("b9ebffffff6a018d45e4")),),
 
-    # Keep four aligned byte clears and both sixteen-dword clear kernels.
-    "clear_fifo": (
-        (bytes.fromhex("30c08915000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("31c089150000000083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa"), {4: 4}),
-        (bytes.fromhex("b90a000000bf000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("b90a000000bf0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa"), {6: 6}),
-        (bytes.fromhex("b9a0000000bf000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("b9a0000000bf0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa"), {6: 6}),
-        (bytes.fromhex("b900a00000bf000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("b900a00000bf0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa"), {6: 6}),
-        (bytes.fromhex("b940000000bf000000005788c4d1e9f266ab11c9f2aa5fb940000000bf000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("b910000000bf0000000031c0f3abb910000000bf00000000f3ab"), {6: 6, 29: 20}),
-    ),
-
-    # Keep the level-entry clear templates and final timer scheduling.
-    "enter_level": (
-        (bytes.fromhex("30c08a55e85788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("31c08a55e883f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa")),
-        (bytes.fromhex("b0015788c4d1e9f266ab11c9f2aa5f3a0500000000"),
-         bytes.fromhex("b80101010183f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa803d0000000001"), {17: 68}),
-        (bytes.fromhex("b2016689b0fc020000e80000000031f6881500000000893500000000893500000000893500000000893500000000893500000000893500000000893500000000"),
-         bytes.fromhex("6689b0fc02000031f6e800000000893500000000893500000000893500000000893500000000893500000000b201893500000000893500000000881500000000"), {5: 3, 10: 10, 18: 60, 24: 16, 30: 22, 36: 28, 42: 34, 48: 40, 54: 48, 60: 54}),
-    ),
-
     # Retain the shared wait epilogue and checksum packet opcode encoding.
     "wait_for_everybody": (
         (bytes.fromhex("0f8cad000000"),
@@ -21932,47 +21908,6 @@ C_CODE_PATCHES = {
     "network_checksum": (
         (bytes.fromhex("b409882500000000"),
          bytes.fromhex("c6050000000009"), {4: 2}),
-    ),
-
-    # Preserve the aligned frag clear and original timer-ready scheduling.
-    "clear_frags": (
-        (bytes.fromhex("30c05788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("31c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa")),
-    ),
-    "reset_time_vars": (
-        (bytes.fromhex("31d2b401"),
-         bytes.fromhex("31d2")),
-        (bytes.fromhex("891500000000891500000000882500000000"),
-         bytes.fromhex("b401891500000000891500000000882500000000"), {2: 4, 8: 10, 14: 16}),
-    ),
-
-    # Preserve the aligned clear templates and prelevel global scheduling.
-    # The last map also moves the relative reset_pre_stats operand (6 -> 12).
-    "player_level_setup": (
-        (bytes.fromhex("30c066c7860906000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("31c066c78609060000000083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa")),
-        (bytes.fromhex("b900040000bf000000005788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("b900040000bf0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa"), {6: 6}),
-        (bytes.fromhex("b900020000bf000000005788c4d1e9f266ab11c9f2aa5f30e4"),
-         bytes.fromhex("b900020000bf0000000031c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa31c0"), {6: 6}),
-        (bytes.fromhex("8a55e831c0e80000000031ff31c966893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000031d266893d0000000089150000000089150000000089150000000031d1ba0f00000066893d0000000066891500000000"),
-         bytes.fromhex("31c031ff31db8a55e831c9e80000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000066893d0000000031c031d2bf0f00000089150000000089150000000089150000000066a30000000031d331d166891d0000000066893d0000000066890d00000000"), {6: 12, 17: 19, 24: 26, 31: 33, 38: 40, 45: 47, 52: 54, 59: 61, 66: 68, 73: 75, 80: 119, 89: 108, 95: 90, 101: 96, 107: 102, 121: 133, 128: 126}),
-    ),
-
-    # Preserve pre-level cached counts and original global-store scheduling.
-    "reset_pre_stats": (
-        (bytes.fromhex("89c68855ec0fbfd069d22306000031db668b0d00000000"),
-         bytes.fromhex("668b0d0000000089c68855ec0fbfd069d22306000031db"), {19: 3}),
-        (bytes.fromhex("bfffffffff66c7821c0500000000"),
-         bytes.fromhex("bf1100000066c7821c0500000000")),
-        (bytes.fromhex("b91100000066a30000000066893d00000000899a68020000890d0000000031c031db31ff66a30000000066a300000000891d0000000031c9893d0000000066890d0000000066890d0000000066890d0000000030e430db31ff882500000000881d00000000b8ffffffff66893d0000000066a30000000031c031dba300000000a30000000031c3a30000000066891d000000008a7deca300000000"),
-         bytes.fromhex("66a300000000893d00000000899a6802000031c031db31ff66a30000000066a300000000891d0000000066a300000000891d00000000b8ffffffffbbffffffff66a30000000066891d0000000030e430db88250000000031c0881d00000000a300000000a30000000031c731c08a7dec66a30000000066a30000000066a30000000031c066893d00000000a300000000a300000000"), {7: 2, 14: 66, 26: 8, 38: 26, 44: 32, 50: 38, 58: 50, 65: 44, 72: 114, 79: 126, 91: 91, 97: 83, 109: 120, 115: 73, 124: 96, 129: 101, 136: 140, 143: 135, 151: 145}),
-        (bytes.fromhex("668b1d00000000"),
-         bytes.fromhex("668b0d00000000"), {3: 3}),
-        (bytes.fromhex("8b0def050000c782900200000000000083f901"),
-         bytes.fromhex("a1ef050000c782900200000000000083f801"), {2: 1}),
-        (bytes.fromhex("31c96689150000000066890d000000006689350000000066891d00000000"),
-         bytes.fromhex("31db6689150000000066891d000000006689350000000066890d00000000"), {5: 5, 12: 12, 19: 19, 26: 26}),
     ),
 
     # Preserve original player-reset allocation and tile-mask scheduling.
@@ -22009,10 +21944,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b155b010000bfc800000085d2"), {1: 2}),
         (bytes.fromhex("a15b01000083f808"),
          bytes.fromhex("8b155b01000083fa08"), {1: 2}),
-    ),
-    "cache_needed_tiles": (
-        (bytes.fromhex("30c05788c4d1e9f266ab11c9f2aa5f"),
-         bytes.fromhex("31c083f904730df6c1017401aad1e9f366abeb2bf7c7010000007402aa49f7c702000000740566ab83e90289cbc1e902f3abf6c302740266abf6c3017401aa")),
     ),
     # Preserve positional pitch input order, owner insertion and local slots.
     # One redundant count reference must match a retained relocation exactly.
@@ -22274,10 +22205,6 @@ C_CODE_PATCHES = {
     ), (
         bytes.fromhex("8b55f089f389f8"),
         bytes.fromhex("89f38b55f089f8"),
-    ),),
-    "code_8b313": ((
-        bytes.fromhex("8b0a39cb7607"),
-        bytes.fromhex("3b1a7607"),
     ),),
     "code_88e92": ((
         bytes.fromhex("89e5800d"),

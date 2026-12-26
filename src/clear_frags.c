@@ -15,10 +15,12 @@
 struct player { char prefix[708]; short frag,fraggedself; char tail[859]; };
 extern struct player players[16];
 extern short frags[16][16];
-void *memset(void *,int,unsigned);
-#pragma intrinsic(memset)
-void clear_frags(void) {
+#include "BUFCLEAR.H"
+
+void clear_frags(void)
+{
     short i;
-    for(i=0;i<16;i++) players[i].frag=players[i].fraggedself=0;
-    memset(frags,0,sizeof(frags));
+    for (i = 0; i < 16; i++)
+        players[i].frag = players[i].fraggedself = 0;
+    clearbufbyte(frags, sizeof(frags), 0);
 }

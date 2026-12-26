@@ -237,7 +237,9 @@ extern int *curipos[2048],bakipos[2048];
 extern int myx,omyx,myy,omyy,myz,omyz,myxvel,myyvel,myzvel;
 extern short myang,omyang,myhoriz,omyhoriz,myhorizoff,omyhorizoff,mycursectnum,myjumpingcounter;
 extern char myjumpingtoggle,myonground,myhardlanding,myreturntocenter,ready2send;
-extern int vel,svel,angvel,horiz,totalclock,ototalclock,lockclock;
+extern int vel, svel, angvel, horiz, ototalclock, lockclock;
+extern volatile int totalclock;
+
 void show_front_screens(void);
 #pragma aux show_front_screens modify exact [eax]
 void resize_view(void);
@@ -296,65 +298,134 @@ void clear_frags(void);
 #pragma aux clear_frags modify exact [eax]
 void __pascal debug_location(const char *,int);
 int __cdecl format_error(char *,const char *,...);
-void *memset(void *,int,unsigned);
-#pragma intrinsic(memset)
+#include "BUFCLEAR.H"
+
 /* Empty ABI identity: retain the connection index in EBX without code. */
 int index_ebx(int);
 #pragma aux index_ebx = parm nomemory [ebx] value [ebx] modify exact [];
+
 void enter_level(char g)
 {
-    short i,j;
-    if((g&2)!=2) settings.recstat=settings.m_recstat;
-    settings.respawn_monsters=settings.m_respawn_monsters;
-    settings.respawn_items=settings.m_respawn_items;
-    settings.respawn_inventory=settings.m_respawn_inventory;
-    settings.monsters_off=settings.m_monsters_off;
-    settings.coop=settings.m_coop;settings.marker=settings.m_marker;settings.ffire=settings.m_ffire;
-    if((g&2)==0 && settings.recstat==2) settings.recstat=0;
-    i=settings.screen_size;settings.screen_size=0;show_front_screens();resize_view();settings.screen_size=i;
+    short i, j;
+    if ((g & 2) != 2)
+        settings.recstat = settings.m_recstat;
+    settings.respawn_monsters = settings.m_respawn_monsters;
+    settings.respawn_items = settings.m_respawn_items;
+    settings.respawn_inventory = settings.m_respawn_inventory;
+    settings.monsters_off = settings.m_monsters_off;
+    settings.coop = settings.m_coop;
+    settings.marker = settings.m_marker;
+    settings.ffire = settings.m_ffire;
+    if ((g & 2) == 0 && settings.recstat == 2)
+        settings.recstat = 0;
+    i = settings.screen_size;
+    settings.screen_size = 0;
+    show_front_screens();
+    resize_view();
+    settings.screen_size = i;
     code_51684();
-    if(lastlevel) {
-        if(load_board(endgame_map,&players[0].posx,&players[0].posy,&players[0].posz,&players[0].ang,&players[0].cursectnum)==-1) {
-            debug_location(source_name,0x4f4);format_error(tempbuf,map_error,boardfilename);game_exit(tempbuf);
+    if (lastlevel) {
+        if (load_board(endgame_map, &players[0].posx, &players[0].posy, &players[0].posz,
+                       &players[0].ang, &players[0].cursectnum) == -1) {
+            debug_location(source_name, 0x4f4);
+            format_error(tempbuf, map_error, boardfilename);
+            game_exit(tempbuf);
         }
-    } else if(boardfilename[0] && settings.m_level_number==7 && settings.m_volume_number==0) {
-        if(load_board(boardfilename,&players[0].posx,&players[0].posy,&players[0].posz,&players[0].ang,&players[0].cursectnum)==-1) {
-            debug_location(source_name,0x4fd);format_error(tempbuf,map_error,boardfilename);game_exit(tempbuf);
+    } else if (boardfilename[0] && settings.m_level_number == 7 &&
+               settings.m_volume_number == 0) {
+        if (load_board(boardfilename, &players[0].posx, &players[0].posy, &players[0].posz,
+                       &players[0].ang, &players[0].cursectnum) == -1) {
+            debug_location(source_name, 0x4fd);
+            format_error(tempbuf, map_error, boardfilename);
+            game_exit(tempbuf);
         }
-    } else if(load_board(level_file_names[settings.volume_number*7+settings.level_number],&players[0].posx,&players[0].posy,&players[0].posz,&players[0].ang,&players[0].cursectnum)==-1) {
-        debug_location(source_name,0x503);format_error(tempbuf,map_error,level_file_names[settings.volume_number*8+settings.level_number]);game_exit(tempbuf);
+    } else if (load_board(level_file_names[settings.volume_number * 7 + settings.level_number],
+                          &players[0].posx, &players[0].posy, &players[0].posz, &players[0].ang,
+                          &players[0].cursectnum) == -1) {
+        debug_location(source_name, 0x503);
+        format_error(tempbuf, map_error,
+                     level_file_names[settings.volume_number * 8 + settings.level_number]);
+        game_exit(tempbuf);
     }
-    memset(needed_tiles,0,sizeof(needed_tiles));
-    player_level_setup(g);reset_player_sprites(g);cachedebug=0;automapping=0;
-    cache_level_tiles();cache_needed_tiles();
-    if(globalskillsound>=0) while(sounds[globalskillsound].lock>=200);
-    globalskillsound=-1;
-    stop_all_sounds();clear_sound_locks();set_reverb(0);code_53154(settings.level_number);
-    if((g&4)||(g&8)) players[myconnectindex].gm=4;
-    else if(g&32) { if(settings.recstat==2) players[myconnectindex].gm=2;else players[myconnectindex].gm=4; }
-    if(settings.recstat==1 && (g&32)!=32) open_demo_write();
-    for(i=connecthead;i>=0;i=connectpoint2[index_ebx(i)]) switch(sectors[sprites[players[i].i].sectnum].floorpicnum) {
-    case 132:case 1276:case 2221:
-        reset_weapons(i);reset_inventory(i);
-        players[i].gotweapon[1]=0;players[i].ammo_amount[1]=0;players[i].curr_weapon=0;players[i].kickback_pic=0;break;
+    clearbufbyte(needed_tiles, sizeof(needed_tiles), 0);
+    player_level_setup(g);
+    reset_player_sprites(g);
+    cachedebug = 0;
+    automapping = 0;
+    cache_level_tiles();
+    cache_needed_tiles();
+    if (globalskillsound >= 0)
+        while (sounds[globalskillsound].lock >= 200)
+            ;
+    globalskillsound = -1;
+    stop_all_sounds();
+    clear_sound_locks();
+    set_reverb(0);
+    code_53154(settings.level_number);
+    if ((g & 4) || (g & 8))
+        players[myconnectindex].gm = 4;
+    else if (g & 32) {
+        if (settings.recstat == 2)
+            players[myconnectindex].gm = 2;
+        else
+            players[myconnectindex].gm = 4;
     }
-    myx=omyx=players[myconnectindex].posx;myy=omyy=players[myconnectindex].posy;myz=omyz=players[myconnectindex].posz;
-    myxvel=myyvel=myzvel=0;
-    myang=omyang=players[myconnectindex].ang;myhoriz=omyhoriz=players[myconnectindex].horiz;
-    myhorizoff=omyhorizoff=players[myconnectindex].horizoff;
-    mycursectnum=players[myconnectindex].cursectnum;myjumpingcounter=players[myconnectindex].jumping_counter;
-    myjumpingtoggle=players[myconnectindex].jumping_toggle;myonground=players[myconnectindex].on_ground;
-    myhardlanding=players[myconnectindex].hard_landing;myreturntocenter=players[myconnectindex].return_to_center;
-    players[myconnectindex].palette_address=(int)palette;palette_to(0,0,0,0);
-    set_player_palette(&players[myconnectindex]);flush_perms();everyothertime=0;global_random=0;
-    settings.last_level=settings.level_number+1;clear_fifo();
-    for(i=numinterpolations-1;i>=0;i--) bakipos[i]=*curipos[i];
-    restorepalette=1;flush_packets();wait_for_everybody();palette_to(0,0,0,0);resize_view();clear_view(0);draw_background();
-    display_rooms(screenpeek,65536);display_rest(screenpeek);next_page();
-    memset(playerquitflag,1,sizeof(playerquitflag));
-    if(waitabort==1) game_exit(abort_text);
-    players[myconnectindex].over_shoulder_on=0;
+    if (settings.recstat == 1 && (g & 32) != 32)
+        open_demo_write();
+    for (i = connecthead; i >= 0; i = connectpoint2[index_ebx(i)])
+        switch (sectors[sprites[players[i].i].sectnum].floorpicnum) {
+            case 132:
+            case 1276:
+            case 2221:
+                reset_weapons(i);
+                reset_inventory(i);
+                players[i].gotweapon[1] = 0;
+                players[i].ammo_amount[1] = 0;
+                players[i].curr_weapon = 0;
+                players[i].kickback_pic = 0;
+                break;
+        }
+    myx = omyx = players[myconnectindex].posx;
+    myy = omyy = players[myconnectindex].posy;
+    myz = omyz = players[myconnectindex].posz;
+    myxvel = myyvel = myzvel = 0;
+    myang = omyang = players[myconnectindex].ang;
+    myhoriz = omyhoriz = players[myconnectindex].horiz;
+    myhorizoff = omyhorizoff = players[myconnectindex].horizoff;
+    mycursectnum = players[myconnectindex].cursectnum;
+    myjumpingcounter = players[myconnectindex].jumping_counter;
+    myjumpingtoggle = players[myconnectindex].jumping_toggle;
+    myonground = players[myconnectindex].on_ground;
+    myhardlanding = players[myconnectindex].hard_landing;
+    myreturntocenter = players[myconnectindex].return_to_center;
+    players[myconnectindex].palette_address = (int)palette;
+    palette_to(0, 0, 0, 0);
+    set_player_palette(&players[myconnectindex]);
+    flush_perms();
+    everyothertime = 0;
+    global_random = 0;
+    settings.last_level = settings.level_number + 1;
+    clear_fifo();
+    for (i = numinterpolations - 1; i >= 0; i--)
+        bakipos[i] = *curipos[i];
+    restorepalette = 1;
+    flush_packets();
+    wait_for_everybody();
+    palette_to(0, 0, 0, 0);
+    resize_view();
+    clear_view(0);
+    draw_background();
+    display_rooms(screenpeek, 65536);
+    display_rest(screenpeek);
+    next_page();
+    clearbufbyte(playerquitflag, sizeof(playerquitflag), 0x01010101);
+    if (waitabort == 1)
+        game_exit(abort_text);
+    players[myconnectindex].over_shoulder_on = 0;
     clear_frags();
-    vel=svel=angvel=horiz=0;totalclock=0;ototalclock=0;lockclock=0;ready2send=1;
+    vel = svel = angvel = horiz = 0;
+    totalclock = 0;
+    ototalclock = 0;
+    lockclock = 0;
+    ready2send = 1;
 }
-

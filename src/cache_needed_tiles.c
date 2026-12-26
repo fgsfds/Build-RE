@@ -18,17 +18,18 @@ void load_tile(short);
 #pragma aux load_tile parm [eax] modify exact [eax]
 void get_packets(void);
 #pragma aux get_packets modify exact [eax]
-void *memset(void *,int,unsigned);
-#pragma intrinsic(memset)
+#include "BUFCLEAR.H"
+
 void cache_needed_tiles(void)
 {
-    int i,j;
-    j=0;
-    for (i=0;i<9216;i++)
-        if ((needed_tiles[i>>3]&(1<<(i&7))) && tile_offsets[i]==0) {
+    int i, j;
+    j = 0;
+    for (i = 0; i < 9216; i++)
+        if ((needed_tiles[i >> 3] & (1 << (i & 7))) && tile_offsets[i] == 0) {
             load_tile((short)i);
             j++;
-            if ((j&7)==0) get_packets();
+            if ((j & 7) == 0)
+                get_packets();
         }
-    memset(needed_tiles,0,sizeof(needed_tiles));
+    clearbufbyte(needed_tiles, sizeof(needed_tiles), 0);
 }

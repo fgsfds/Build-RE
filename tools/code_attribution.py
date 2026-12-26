@@ -493,6 +493,35 @@ def attribution_source(name):
     return result
 
 
+# Watcom 10.5. An isolated build and two marker builds locate these bodies.
+# clearbufbyte also contains REP STOSD. Count each complete expansion once.
+GAME_CLEARS = {
+    "clear_fifo": (461, (112, 185, 258, 331), (404, 416)),
+    "clear_frags": (123, (53,), ()),
+    "cache_needed_tiles": (165, (94,), ()),
+    "enter_level": (1514, (484, 1344), ()),
+    "player_level_setup": (1005, (148, 221, 294), ()),
+}
+
+
+def game_clear_bytes(name, text, payload):
+    size, byte_offsets, dword_offsets = GAME_CLEARS[name]
+    definitions = re.findall(r"^#pragma\s+aux\s+\w+\s*=.*$", text.replace("\\\n", " "), re.M)
+    constraints = ("#pragma aux index_ebx = parm nomemory [ebx] value [ebx] modify exact [];",
+                   "#pragma aux keep_esi = parm nomemory [esi] value [esi] modify exact [];")
+    bodies = "\n".join(" ".join(line.split()) for line in definitions if line not in constraints)
+    digest = "5de64e3e2e3f88e0944d58fc2fa5dc355ae4b5538eacaa50a0ffe949c38c3224"
+    if (sha256(bodies.encode()).hexdigest() != digest
+            or re.search(r"\b(?:__asm|_asm)\b", text) or len(payload) != size
+            or len(re.findall(r"\bclearbufbyte\s*\(", text)) != len(byte_offsets) + 1
+            or len(re.findall(r"\bclearbuf\s*\(", text)) != len(dword_offsets) + 1):
+        raise ValueError(f"Unexpected Build clear helper or call in {name}")
+    for body, sites in ((RENDER_CLEAR_BYTE_SEQUENCE, byte_offsets), (b"\xf3\xab", dword_offsets)):
+        if any(not payload.startswith(body, off) for off in sites):
+            raise ValueError(f"Changed clear instructions in {name}")
+    return len(RENDER_CLEAR_BYTE_SEQUENCE) * len(byte_offsets) + 2 * len(dword_offsets)
+
+
 # Two independent marker builds per caller isolate the six bytes at each offset.
 # Offsets are relative to the registered function, including the prologue.
 HUNT_KLABS = {
@@ -844,6 +873,12 @@ def report(executable):
         if re.search(r"\b(?:__asm|_asm)\b", text):
             instruction_body = True
         inline_bytes = 0
+        if name in GAME_CLEARS:
+            if replacement_bytes:
+                raise ValueError("Unexpected correction to a Build clear caller")
+            start = image.file_offset(address)
+            inline_bytes = game_clear_bytes(name, text, blob[start:start + size])
+            instruction_body = False
         if name in RENDER_INLINE_CONTRACTS and instruction_body:
             start = image.file_offset(address)
             inline_bytes, overlap = renderer_inline_bytes(

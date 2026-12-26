@@ -19,20 +19,25 @@ extern int myminlag[16],movefifoend[16],syncvalhead[16];
 /* Packed input records are ten bytes in Deer 1.06. */
 extern char local_input[10],sync_input[160],input_fifo[40960];
 extern short connecthead,connectpoint2[16];
-void *memset(void *,int,unsigned);
-#pragma intrinsic(memset)
+#include "BUFCLEAR.H"
+
 void clear_fifo(void)
 {
     short i;
-    syncvaltail=0;syncvaltottail=0;syncstat=0;bufferjitter=1;
-    otherminlag=0;mymaxlag=0;
-    movefifoplc=movefifosendplc=fakemovefifoplc=0;
-    avgfvel=avgsvel=avgavel=avghorz=avgbits=0;
-    memset(myminlag,0,sizeof(myminlag));
-    memset(local_input,0,sizeof(local_input));
-    memset(sync_input,0,sizeof(sync_input));
-    memset(input_fifo,0,sizeof(input_fifo));
-    memset(movefifoend,0,sizeof(movefifoend));
-    memset(syncvalhead,0,sizeof(syncvalhead));
-    for(i=connecthead;i>=0;i=connectpoint2[i]) myminlag[i]=0;
+    syncvaltail = 0;
+    syncvaltottail = 0;
+    syncstat = 0;
+    bufferjitter = 1;
+    otherminlag = 0;
+    mymaxlag = 0;
+    movefifoplc = movefifosendplc = fakemovefifoplc = 0;
+    avgfvel = avgsvel = avgavel = avghorz = avgbits = 0;
+    clearbufbyte(myminlag, sizeof(myminlag), 0);
+    clearbufbyte(local_input, sizeof(local_input), 0);
+    clearbufbyte(sync_input, sizeof(sync_input), 0);
+    clearbufbyte(input_fifo, sizeof(input_fifo), 0);
+    clearbuf(movefifoend, sizeof(movefifoend) / 4, 0);
+    clearbuf(syncvalhead, sizeof(syncvalhead) / 4, 0);
+    for (i = connecthead; i >= 0; i = connectpoint2[i])
+        myminlag[i] = 0;
 }
