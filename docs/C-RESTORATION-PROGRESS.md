@@ -10,48 +10,48 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 392,787 | 76.430% |
+| Compiler-generated C | 393,563 | 76.581% |
 | Guarded replacements | 11,843 | 2.304% |
-| Verified inline ASM | 15,878 | 3.090% |
+| Verified inline ASM | 15,938 | 3.101% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 84,582 | 16.458% |
+| Precompiled code | 83,746 | 16.296% |
 | **Total** | **513,920** | **100%** |
 
 ### Complete Build and Apogee sources
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 370,827 | 72.157% |
+| Compiler-generated C | 371,603 | 72.308% |
 | Guarded replacements | 11,843 | 2.304% |
-| Verified inline ASM | 15,639 | 3.043% |
+| Verified inline ASM | 15,699 | 3.055% |
 | Assembly source | 8,737 | 1.700% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 106,874 | 20.796% |
+| Precompiled code | 106,038 | 20.633% |
 | **Total** | **513,920** | **100%** |
 
 ### Watcom 11.0 Build only
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 305,415 | 59.429% |
+| Compiler-generated C | 306,191 | 59.580% |
 | Guarded replacements | 11,843 | 2.304% |
-| Verified inline ASM | 15,067 | 2.932% |
+| Verified inline ASM | 15,127 | 2.943% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 174,881 | 34.029% |
+| Precompiled code | 174,045 | 33.866% |
 | **Total** | **513,920** | **100%** |
 
 ### Bundled compiler and CI
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 193,419 | 37.636% |
+| Compiler-generated C | 194,195 | 37.787% |
 | Guarded replacements | 36,022 | 7.009% |
-| Verified inline ASM | 4,665 | 0.908% |
+| Verified inline ASM | 4,725 | 0.919% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 273,100 | 53.141% |
+| Precompiled code | 272,264 | 52.978% |
 | **Total** | **513,920** | **100%** |
 <!-- code-attribution:end -->
 
