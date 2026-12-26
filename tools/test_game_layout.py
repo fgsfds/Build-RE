@@ -18,6 +18,8 @@ class GameLinkTests(TestCase):
         self.assertNotIn("file game\\", base["TRIAL.RSP"])
         recipe = src["GAME/MAKEFILE"].replace("&\n", " ")
         flags = recipe.split("CFLAGS = ", 1)[1].splitlines()[0].split()
+        wrapper_flags = recipe.split("CLOCKFLAGS = ", 1)[1].splitlines()[0].split()
+        self.assertIn("cfgclock.obj : cfgclock.c\n    wcc386 cfgclock.c $(CLOCKFLAGS) /fo=$@", recipe)
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
         self.assertCountEqual(targets, [n.lower() + ".obj" for n in game.SOURCES])
@@ -25,7 +27,8 @@ class GameLinkTests(TestCase):
         for tag, stem in game.SOURCES.items():
             path = "GAME/" + tag + ".C"
             self.assertEqual(src[path], (control.ROOT / "src" / (stem + ".c")).read_text())
-            self.assertEqual(flags, control.compiler_flags(stem))
+            expected = wrapper_flags if tag == "CFGCLOCK" else flags
+            self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias], (control.ROOT / "src" / name).read_text())
             obj = str(PureWindowsPath(conventional.object_path(tag))).lower()
@@ -49,7 +52,7 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 48194
+        size = 48196
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
@@ -57,6 +60,7 @@ class GameLinkTests(TestCase):
             (5, 10752, "_players"), (5, 35888, "_water_sprites"),
             (5, 48176, "_level_number"), (5, 48180, "_g_t"),
             (5, 48184, "_player_skill"), (5, 48188, "_multimode"), (5, 48192, "_view_player"),
+            (5, 48194, "_numplayers"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -70,7 +74,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 48191, "_view_player")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 48193, "_numplayers")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -129,13 +133,28 @@ class GameLinkTests(TestCase):
             with self.assertRaisesRegex(ValueError, "extent"):
                 read(labels, **change)
 
-    def test_scores_and_scope_keep_their_original_layout(self):
+    def test_random_selector_uses_the_clock_and_both_generators(self):
+        for name in ("game_random_", "hunt_random_"):
+            self.assertEqual(game.ALIASES[name], "select_random_")
+        self.assertEqual(game.PROVIDERS[r"crt\rand.obj"], ("rand_", "srand_"))
+        self.assertEqual(game.PROVIDERS[r"crt\clock.obj"], ("__clock_",))
+        for name, offset in (("config_clock_", 0x4AED8), ("srand_", 0x51213),
+                             ("krand_", 0x36FA0), ("rand_", 0x511EF)):
+            self.assertEqual(control.C_SYMBOL_BINDINGS["select_random"][name], (1, offset))
+        state = control.C_SYMBOL_BINDINGS["set_hunt_request"]["_hunt_request_value"]
+        self.assertEqual(control.C_SYMBOL_BINDINGS["hunt_key_input"]["_hunt_request_value"], state)
+
+    def test_game_defaults_keep_their_original_layout(self):
+        hunt = ("random_initialized ambient_sound last_ambient_clock last_step_sprite "
+                "sound_list0 sound_list1 sound_list2 sound_list3 hunt_key_step "
+                "hunt_pause hunt_request hunt_request_value").split()
         scores = ("hit_count summary_tile count_5635 count_4945 high_scores current_5635 "
                   "current_4945 current_6658 current_4260 current_score new_rank rank_cursor "
                   "initials rank_clock").split()
         scope = ("water_wave water_phase water_count scope_prepared scope_width scope_height "
                  "scope_offset view_width view_height").split()
         for unit, address, size, names, offsets in (
+                ("hunt_defaults", 0xAA258, 168, hunt, [0, 4, 8, 12, 16, 50, 86, 122, 152, 156, 160, 164]),
                 ("score_state", 0xAA300, 144, scores, [0, 4, 8, 12, 16, *range(108, 144, 4)]),
                 ("scope_state", 0xAA394, 40, scope, [0, *range(8, 40, 4)])):
             with self.subTest(unit=unit):

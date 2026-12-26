@@ -85,16 +85,27 @@ UNITS = {
     "WATERINI": "initialize_water_sprites",
     "KILLINFO": "draw_kill_info",
     "HUNTMAP": "draw_hunt_map",
+    "CFGCLOCK": "config_clock",
+    "RANDOM": "select_random",
+    "RANDSPOT": "random_spot",
+    "RANDPCT": "random_percent_byte",
+    "TRPHYOK": "is_trophy_eligible",
+    "REQHUNT": "set_hunt_request",
+    "GETPAUSE": "get_hunt_pause",
+    "TOGPAUSE": "toggle_hunt_pause",
+    "RNDSCORE": "random_score_fraction",
 }
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
-    "GAMEVARS": "game_bss",
+    "GAMEVARS": "game_bss", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
+    "game_random_": "select_random_",
+    "hunt_random_": "select_random_",
     "_map_sectors": "_show2dsector",
     "_map_walls": "_show2dwall",
     "_screenpeek": "_view_player",
@@ -138,7 +149,12 @@ PROVIDERS = {
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
+    r"crt\clock.obj": ("__clock_",),
+    r"crt\rand.obj": ("rand_", "srand_"),
     r"crt\toupper.obj": ("toupper_",),
+    r"game\cfgclock.obj": ("config_clock_",),
+    r"game\random.obj": ("select_random_",),
+    r"game\huntdef.obj": ("_random_initialized", "_hunt_pause", "_hunt_request", "_hunt_request_value"),
     r"game\textpair.obj": ("draw_text_",),
     r"game\getdecoy.obj": ("get_decoy_count_",),
     r"game\huntdata.obj": (

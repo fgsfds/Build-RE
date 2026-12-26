@@ -39,6 +39,7 @@ file crt\_clse.obj
 file crt\bits.obj
 file crt\chdir.obj
 file crt\chktty.obj
+file crt\clock.obj
 file crt\cmain386.obj
 file crt\div.obj
 file crt\fgets.obj

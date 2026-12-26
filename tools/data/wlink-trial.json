@@ -482,6 +482,60 @@
       "sites": 30,
       "wmake": true
     },
+    "CFGCLOCK": {
+      "start": "0x5aed8",
+      "bytes": 5,
+      "sites": 0,
+      "wmake": true
+    },
+    "RANDOM": {
+      "start": "0x50fe0",
+      "bytes": 72,
+      "sites": 4,
+      "wmake": true
+    },
+    "RANDSPOT": {
+      "start": "0x517ac",
+      "bytes": 182,
+      "sites": 3,
+      "wmake": true
+    },
+    "RANDPCT": {
+      "start": "0x52ab8",
+      "bytes": 53,
+      "sites": 0,
+      "wmake": true
+    },
+    "TRPHYOK": {
+      "start": "0x537a8",
+      "bytes": 114,
+      "sites": 0,
+      "wmake": true
+    },
+    "REQHUNT": {
+      "start": "0x53160",
+      "bytes": 26,
+      "sites": 2,
+      "wmake": true
+    },
+    "GETPAUSE": {
+      "start": "0x535ec",
+      "bytes": 12,
+      "sites": 1,
+      "wmake": true
+    },
+    "TOGPAUSE": {
+      "start": "0x535dc",
+      "bytes": 14,
+      "sites": 1,
+      "wmake": true
+    },
+    "RNDSCORE": {
+      "start": "0x5381c",
+      "bytes": 41,
+      "sites": 0,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -750,6 +804,12 @@
       "start": "0x62a4d",
       "bytes": 25,
       "sites": 0,
+      "wmake": true
+    },
+    "CLOCK": {
+      "start": "0x62b1f",
+      "bytes": 142,
+      "sites": 3,
       "wmake": true
     },
     "SSCANF": {
@@ -1030,6 +1090,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "4314c426423bb34baf29e6275332b2a88d90cab5848de693c154e4d138512586",
-  "trial_sha256": "52b28243b33d6be29575b0b7bbc77d88208c806e4df4b1743455e09ed7518110"
+  "sources_sha256": "7f1cdcd398fb3577b99294264ac99de4c995a58e8e21f45314525bea127c9bea",
+  "trial_sha256": "5270f2a2dbd1f28d538c7a9df8f1e05bed982e8f83fa220cf0ad851c058aed73"
 }

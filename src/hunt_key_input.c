@@ -5,7 +5,8 @@ extern struct player players[16];
 extern volatile unsigned char keys[256];
 extern unsigned char input_blocked,menu_blocked,ready_to_send;
 extern int multimode,record_state,hunt_request,level;
-extern short requested_menu,myconnectindex,view_player;
+extern int hunt_request_value;
+extern short myconnectindex,view_player;
 void get_control_input(struct control_info *);
 #pragma aux get_control_input modify exact [eax]
 void randomize_hunt_population(void);
@@ -57,7 +58,7 @@ void hunt_key_input(void) {
         if(players[myconnectindex].gm&4) {
             if(hunt_request) {
                 hunt_request=0;
-                change_menu(requested_menu);
+                change_menu((short)hunt_request_value);
             }
             else change_menu(50);
         }

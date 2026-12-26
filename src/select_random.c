@@ -1,34 +1,26 @@
-typedef unsigned int uint32;
+extern unsigned random_initialized;
+extern short numplayers;
 
-extern uint32 random_initialized;
-extern short player_count;
+unsigned long config_clock(void);
+#pragma aux config_clock modify exact [eax]
+void srand(unsigned);
+#pragma aux srand modify exact [eax]
+int krand(void);
+#pragma aux krand modify exact [eax]
+int rand(void);
+#pragma aux rand modify exact [eax]
 
-extern void call_5aed8(void);
-#pragma aux call_5aed8 modify [eax ebx ecx edx]
-extern void call_61213(uint32 value);
-#pragma aux call_61213 parm [ebx] modify [eax ecx edx]
-extern uint32 call_46fa0(void);
-extern uint32 call_611ef(void);
+int select_random(void);
+#pragma aux select_random modify exact [eax]
 
-uint32 select_random(void);
-#pragma aux select_random value [eax] modify [eax ecx edx]
-
-uint32 select_random(void)
+int select_random(void)
 {
-    uint32 result;
-
-    if (random_initialized == 0 && player_count < 2) {
-        call_5aed8();
-        call_61213(1);
+    /* Seed the DOS runtime once. Multiplayer uses Build's synchronized seed. */
+    if (!random_initialized && numplayers < 2) {
+        srand(config_clock());
         random_initialized = 1;
     }
-
-    if (player_count > 1) {
-        result = call_46fa0();
-        goto done;
-    }
-    result = call_611ef();
-
-done:
-    return result;
+    if (numplayers > 1)
+        return krand();
+    return rand();
 }

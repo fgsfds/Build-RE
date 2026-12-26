@@ -39,6 +39,12 @@ cursor to `__fprtf`. Each of `sprintf` and `vsprintf` owns a local
 `mem_putc` callback from [rtput.h](rtput.h). Both names must resolve
 inside their own object. `sscanf` similarly keeps its two local callbacks.
 
+The [clock reader](clock.c) uses the same 28-byte register union as
+int386. DOS service 2Ch returns hours and minutes in CH and CL and
+seconds and hundredths in DH and DL. The elapsed time includes one
+midnight rollover when the current count is below the saved start.
+The five-byte [game wrapper](../config_clock.c) jumps to this member.
+
 The stream routines preserve the original buffer flags. In particular,
 `fputs` restores unbuffered mode even on a failed write. `fgets` reads
 the last character slot after the loop, so a caller must supply room for

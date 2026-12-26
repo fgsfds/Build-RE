@@ -9910,7 +9910,7 @@ CODE = (
     ("code_5abe9", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
     ("code_5abef", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
     ("code_5abf5", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
-    ("code_5aed8", 0x5AED8, 5, {}),
+    ("config_clock", 0x5AED8, 5, {}),
     ("code_5aedd", 0x5AEDD, 16, {}),
     ("code_5aeed_layout", 0x5AEED, 3, {}),
     ("code_5bf59", 0x5BF59, 55, {}),
@@ -14279,7 +14279,7 @@ C_SYMBOL_BINDINGS = {
         '_multimode': (3, 786403),
         '_record_state': (3, 786347),
         '_ready_to_send': (3, 786505),
-        '_requested_menu': (3, 41724),
+        '_hunt_request_value': (3, 41724),
         'change_menu_': (1, 87896),
         '_view_player': (3, 783714),
         'hunt_action0_0_': (1, 288488),
@@ -16992,13 +16992,14 @@ C_SYMBOL_BINDINGS = {
         "_data_b890": (3, 0xB890),
         "_data_b887": (3, 0xB887),
     },
+    "config_clock": {"__clock_": (1, 0x52B85)},
     "select_random": {
         "_random_initialized": (3, 0xA258),
-        "_player_count": (3, 0xCF65C),
-        "call_5aed8_": (1, 0x4AED8),
-        "call_61213_": (1, 0x51213),
-        "call_46fa0_": (1, 0x36FA0),
-        "call_611ef_": (1, 0x511EF),
+        "_numplayers": (3, 0xCF65C),
+        "config_clock_": (1, 0x4AED8),
+        "srand_": (1, 0x51213),
+        "krand_": (1, 0x36FA0),
+        "rand_": (1, 0x511EF),
     },
     "code_8ac7c": {
         "_call_8b349": (1, 0x7B349),
@@ -17221,6 +17222,9 @@ C_NO_REORDER = frozenset({
     "update_handle_record",
 })
 C_COMPILE_OPTIONS = {
+    "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
+    "config_clock": ("/5r", "/otexan", "/zp1"),
+    "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
     "action_name": ("/of+",),
     "code_8ac7c": ("/of+", "/os"),
@@ -21932,28 +21936,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("8d8530ffffff31d2508955f8"),
         bytes.fromhex("c745f8000000008d8530ffffff50"),
     )),
-    "select_random": ((
-        bytes.fromhex("53"),
-        bytes.fromhex("5589e553"),
-    ), (
-        bytes.fromhex("7523"),
-        bytes.fromhex("751f"),
-    ), (
-        bytes.fromhex("7d19"),
-        bytes.fromhex("7d15"),
-    ), (
-        bytes.fromhex("c705"),
-        bytes.fromhex("891d"),
-    ), (
-        bytes.fromhex("010000006683"),
-        bytes.fromhex("6683"),
-    ), (
-        bytes.fromhex("5bc3e8"),
-        bytes.fromhex("eb05e8"),
-    ), (
-        bytes.fromhex("5bc3"),
-        bytes.fromhex("8d65fc5b5dc3"),
-    )),
     "code_64185": ((
         bytes.fromhex("565789c689d7"),
         bytes.fromhex("5589e55351565789c689d7"),
@@ -22577,6 +22559,7 @@ def code_alignment():
 # Data-only C sources are compiled in the same batch without owning CODE spans.
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "hunt_defaults": (0xAA258, 168, 12),
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
     "hunt_state": (0xAAAB0, 260, 34),
@@ -22593,6 +22576,7 @@ GAME_BSS = {
     "_level_number": (0xBFFEB, 4),
     "_g_t": (0xC3360, 4),
     "_crctable": (0xCEEB0, 256 * 4),
+    "_numplayers": (0xCF65C, 2),
     "_water_sprites": (0x218280, 4096 * 3),
 }
 C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss")
@@ -22652,18 +22636,7 @@ def game_state_span(unit, compiled):
 
 
 def game_object_defaults():
-    start = 0xAA255
-    payload = bytearray(GAME_STATE_LAYOUTS["score_state"][0] - start)
-    tile_groups = (
-        (9, 10, 11, 12, 25, 0x23, 0x24, 0x25, 0x29, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x50, 0x51, 0x52),
-        (13, 14, 15, 16, 25, 26, 27, 28, 0x20, 0x21, 0x22, 0x28, 0x2b, 0x41, 0x42, 0x43, 0x44, 0x45),
-        (17, 18, 19, 20, 25, 26, 27, 28, 29, 30, 31, 0x28, 0x2a, 0x46, 0x47, 0x48, 0x49, 0x4a),
-        (21, 22, 23, 24, 25, 26, 27, 28, 0x28, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f),
-    )
-    struct.pack_into("<i", payload, 0xAA264 - start, -1)
-    tiles = [tile for group in tile_groups for tile in group]
-    struct.pack_into(f"<{len(tiles)}H", payload, 0xAA268 - start, *tiles)
-    yield "hunt_tile_groups", start, payload, {}
+    yield "hunt_data_alignment", 0xAA255, bytes(3), {}
     yield "score_text_pointer", 0xAA390, struct.pack("<I", 0x435C), {0xAA390: (7, 0, 3, 0x435C)}
 
     start = 0xAA3BC

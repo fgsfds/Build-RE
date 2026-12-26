@@ -98,25 +98,29 @@ compiles them alongside the other C units.
 
 | Source | Original address | Bytes | Public globals |
 | --- | --- | ---: | ---: |
+| [hunt_defaults.c](../src/hunt_defaults.c) | `0xaa258` | 168 | 12 |
 | [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
 | [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
 | [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
 
 Each object must supply exactly one fully initialized `_DATA` block.
-Check every name and offset against its consumers, then compare all 444
-bytes, including the alignment after the packed score table and the water
-waveform. Reject code, fixups and holes. The four bytes at `0xaa390`
-remain a separate relocated pointer to the score text buffer.
+Check every name and offset against its consumers, then compare all 612
+bytes. The four sound lists supply 17, 18, 18 and 14 sound numbers to
+[the level loader](../src/configure_hunt_level.c). Include the alignment
+after the fourth list, the packed score table and the water waveform.
+The menu reads the low word of the four-byte hunt request value.
+Reject code, fixups and holes. The four bytes at `0xaa390` remain a
+separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 48,194 bytes in ten public variables.
+[game_bss.c](../src/game_bss.c) reserves 48,196 bytes in eleven public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
 bytes. The other reservations hold actor types, frag counts, the network
-checksum table, the actor script pointer, the viewed player and three
-level settings.
+checksum table, player count, actor script pointer, viewed player and
+three level settings.
 
 Check every symbol boundary against its declared size. Each original
 range must fit entirely past the file-backed pages in LE object three.

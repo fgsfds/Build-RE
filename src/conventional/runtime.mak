@@ -2,7 +2,7 @@
 CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
 all : _clse.obj bits.obj chdir.obj chktty.obj cmain386.obj &
-      div.obj fgets.obj filelen.obj flushall.obj fmemcmp.obj &
+      clock.obj div.obj fgets.obj filelen.obj flushall.obj fmemcmp.obj &
       fmemcpy.obj fmemset.obj fprintf.obj fputc.obj fputs.obj &
       fstrcpy.obj fstrlen.obj ftell.obj getch.obj getenv.obj &
       gtche.obj inp.obj inpw.obj int386.obj intx386.obj &

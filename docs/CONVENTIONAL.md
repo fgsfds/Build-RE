@@ -74,7 +74,7 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
-The game makefile builds `HUNTDATA.OBJ`, `SCORDATA.OBJ` and `SCOPDATA.OBJ`.
+The game makefile builds `HUNTDEF.OBJ`, `HUNTDATA.OBJ`, `SCORDATA.OBJ` and `SCOPDATA.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
 and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
 verify each block at its WLINK location and in the
@@ -92,6 +92,15 @@ sprite initializer and the actor predicate are direct game providers.
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
 when the import uses the alternate name `_screenpeek`.
+
+The [random selector](../src/select_random.c) seeds the DOS generator
+once in single player. Multiplayer calls Build's `krand`. WLINK resolves
+both `game_random_` and `hunt_random_` to `select_random_`. Check the owner
+of each exported symbol and the actual operands, following
+[Fate's menu lifecycle checks](https://github.com/fgsfds/Fate-RE/blob/670129fb1d3f1c9ba7a76b3755933f3fbe3ff88f/experiments/conventional/check_menus.py).
+The [clock wrapper](../src/config_clock.c) needs a separate recipe without
+`/of+` to retain its five-byte tail jump. Verify the local start time and
+the clock reader within [the clock object](../src/runtime/clock.c).
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases
 for the names found in each subsystem. For example, `_sprites` resolves

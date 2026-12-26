@@ -29,6 +29,10 @@ union registers {
         unsigned char al, ah;
         unsigned short pad0;
         unsigned char bl, bh;
+        unsigned short pad1;
+        unsigned char cl, ch;
+        unsigned short pad2;
+        unsigned char dl, dh;
     } h;
 };
 

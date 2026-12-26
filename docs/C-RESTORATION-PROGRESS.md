@@ -10,48 +10,48 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 374,159 | 72.805% |
-| Guarded replacements | 19,897 | 3.872% |
+| Compiler-generated C | 374,327 | 72.838% |
+| Guarded replacements | 19,876 | 3.868% |
 | Verified inline ASM | 15,822 | 3.079% |
-| Assembly source | 8,835 | 1.719% |
+| Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 95,207 | 18.526% |
+| Precompiled code | 95,065 | 18.498% |
 | **Total** | **513,920** | **100%** |
 
 ### Complete Build and Apogee sources
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 358,513 | 69.760% |
-| Guarded replacements | 19,897 | 3.872% |
+| Compiler-generated C | 358,681 | 69.793% |
+| Guarded replacements | 19,876 | 3.868% |
 | Verified inline ASM | 15,598 | 3.035% |
-| Assembly source | 8,742 | 1.701% |
+| Assembly source | 8,737 | 1.700% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 111,170 | 21.632% |
+| Precompiled code | 111,028 | 21.604% |
 | **Total** | **513,920** | **100%** |
 
 ### Watcom 11.0 Build only
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 293,101 | 57.032% |
-| Guarded replacements | 19,897 | 3.872% |
+| Compiler-generated C | 293,269 | 57.065% |
+| Guarded replacements | 19,876 | 3.868% |
 | Verified inline ASM | 15,026 | 2.924% |
-| Assembly source | 6,719 | 1.307% |
+| Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 179,177 | 34.865% |
+| Precompiled code | 179,035 | 34.837% |
 | **Total** | **513,920** | **100%** |
 
 ### Bundled compiler and CI
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 181,105 | 35.240% |
-| Guarded replacements | 44,076 | 8.576% |
+| Compiler-generated C | 181,273 | 35.273% |
+| Guarded replacements | 44,055 | 8.572% |
 | Verified inline ASM | 4,624 | 0.900% |
-| Assembly source | 6,719 | 1.307% |
+| Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 277,396 | 53.976% |
+| Precompiled code | 277,254 | 53.949% |
 | **Total** | **513,920** | **100%** |
 <!-- code-attribution:end -->
 

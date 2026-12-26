@@ -9,7 +9,7 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 MEMBERS = tuple("""
-_clse bits chdir chktty cmain386 div fgets filelen flushall fmemcmp fmemcpy
+_clse bits chdir chktty clock cmain386 div fgets filelen flushall fmemcmp fmemcpy
 fmemset fprintf fputc fputs fstrcpy fstrlen ftell getch getenv gtche inp inpw
 int386 intx386 ioalloc iobaddr kbhit memcpy min nmsize outp outpw printf puts
 qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp

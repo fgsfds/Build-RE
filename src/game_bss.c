@@ -8,4 +8,4 @@ long crctable[256];
 int *g_t;
 int multimode, player_skill, level_number;
 struct water_record water_sprites[4096];
-short view_player;
+short view_player, numplayers;
