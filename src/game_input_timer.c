@@ -36,8 +36,7 @@ int klabs(int);
 int ksgn(int);
 #pragma aux ksgn = "add ebx,ebx" "sbb eax,eax" "cmp eax,ebx" "adc al,0" parm nomemory [ebx] value [eax] modify exact [eax ebx];
 
-void copybufbyte();
-#pragma aux copybufbyte =  "cmp ecx,4" "jae copy_dwords"  "test cl,1" "jz copy_words" "movsb"  "copy_words:" "shr ecx,1" "rep movsw" "jmp copy_done"  "copy_dwords:" "test edi,1" "jz copy_aligned_word" "movsb" "dec ecx"  "copy_aligned_word:" "test edi,2" "jz copy_aligned_dword" "movsw" "sub ecx,2"  "copy_aligned_dword:" "mov ebx,ecx" "shr ecx,2" "rep movsd"  "test bl,2" "jz copy_last_byte" "movsw"  "copy_last_byte:" "test bl,1" "jz copy_done" "movsb" "copy_done:"  parm [esi] [edi] [ecx] modify exact [eax ebx ecx esi edi];
+#include "BUFCOPY.H"
 
 struct user_defs
 {

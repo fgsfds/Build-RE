@@ -194,17 +194,22 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 ## Networking, menus and script execution
 
 - **Shared networking returns**: quit_wait owns `0x11fa5`, also reached by
-  get_packets and sample_and_send_input. Keep gametext/gametext2 together for
+  get_packets and game_input_timer. Keep gametext/gametext2 together for
   the same optimizer sharing reason. `work/packet-probe/`, `work/text-probe/`.
 - **Input timer**: isolated C changes shared exits. A frozen 680-byte discarded
   context retains near branches; original klabs/ksgn pragmas recover the body.
   Extraction validates nine return operands and all prefix metadata. Pure C
   copy/abs and a 32-byte prefix alone did not qualify. `work/input-timer-probe/`.
-- **Packet receiver**: /d1 did nothing; /d2 adds debug fixups/GS saves. Volatile
-  other/length and counter-order probes worsened output. Production freezes a
-  140-byte context, applies counted complete-instruction frame permutations,
-  then 732 bytes of scheduling guards; seven copy expansions remain inline.
-  Reduce those frame/lifetime costs next. `work/receiver-final-probe/`.
+- **Packet receiver**. Include the actual quit loop and its alignment byte.
+  The link check fixes both short branches at `0x11fa5`. Following
+  [Fate's receiver](https://github.com/fgsfds/Fate-RE/blob/41e01fd28bf5d28f2117b3dfdebde5ec299627f7/src/fate/receive_packets.c),
+  a compiler barrier keeps the master checksum byte store before the head
+  increment. Deer's packet layout and FIFO remain distinct. All seven Build
+  copies are outside the 358 bytes of scheduling guards. The remaining
+  334 bytes of frame guards permute sender, length and FIFO slots. Swapping
+  the short declarations alone had no effect. Volatile counters and broad
+  register constraints worsened the match. Retry the live ranges in the
+  client and peer checksum loops. `work/dec25/gtest209/`.
 - **Menu helpers/dispatcher**: promote shade/palette/tile arguments; narrow
   angle only. Volatile keys/clock restore input/reset order. Keep per-case
   locals rather than one shared tile/angle slot. Dispatcher keeps 494 guarded

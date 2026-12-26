@@ -12,33 +12,39 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-extern short numplayers;
-extern int packed_head,packed_player;
+/* The packed aliases start two bytes before their signed player indices.
+ * Preserve the original 32-bit loads and high-word shifts. */
+extern int packed_head, packed_player;
 extern char packed_next[];
-extern unsigned char player_ready[16],packbuf[576],tempbuf[2048];
-extern unsigned char escape_pressed;
-extern char waitabort;
-void send_packet(int,void *,int);
+extern short connectpoint2[16];
+extern unsigned char tempbuf[2048];
+extern volatile int checksume, totalclock;
+
+void send_packet(int, void *, int);
 #pragma aux send_packet parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 void get_packets(void);
 #pragma aux get_packets modify exact [eax]
-extern short connectpoint2[16];
-extern volatile int checksume;
-extern int totalclock;
-/* Empty register identity: emits no instructions. */
-int keep_ecx(int);
-#pragma aux keep_ecx = parm nomemory [ecx] value [ecx] modify exact [];
+
 char network_checksum(int sum)
 {
-    int i,delaytotalclock;
-    delaytotalclock=keep_ecx(totalclock);
-    *(volatile unsigned char *)tempbuf=9;
-    tempbuf[1]=sum&255;tempbuf[2]=(sum&0xff00)>>8;
-    tempbuf[3]=(sum&0xff0000)>>16;tempbuf[4]=(sum&0x7f000000)>>24;
-    if(connectpoint2[packed_player>>16]<0) i=packed_head>>16;
-    else i=*(int *)(packed_next+(packed_player>>16)*2)>>16;
-    send_packet(i,tempbuf,5);
-    checksume=-1;
-    while(checksume==-1) if(totalclock>=delaytotalclock) { get_packets();delaytotalclock=totalclock+8; }
-    return sum!=checksume;
+    int peer, next_poll;
+    next_poll = totalclock;
+    /* Packet 9 carries a 31-bit checksum, least significant byte first. */
+    tempbuf[0] = 9;
+    tempbuf[1] = sum & 255;
+    tempbuf[2] = (sum & 0xff00) >> 8;
+    tempbuf[3] = (sum & 0xff0000) >> 16;
+    tempbuf[4] = (sum & 0x7f000000) >> 24;
+    if (connectpoint2[packed_player >> 16] < 0)
+        peer = packed_head >> 16;
+    else
+        peer = *(int *)(packed_next + (packed_player >> 16) * 2) >> 16;
+    send_packet(peer, tempbuf, 5);
+    checksume = -1;
+    while (checksume == -1)
+        if (totalclock >= next_poll) {
+            get_packets();
+            next_poll = totalclock + 8;
+        }
+    return sum != checksume;
 }

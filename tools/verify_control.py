@@ -17135,6 +17135,7 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "mc_check_guards", "mc_lookup_allocation",
     "allocate_handle_node",
     "allocate_handle_node_block",
     "allocate_handle_record_block",
@@ -17498,8 +17499,8 @@ C_COMPILE_OPTIONS = {
     "mc_write_end_guard": ("/of", "/os", "/zp1"),
     "mc_test_guard": ("/of", "/os", "/zp1"),
     "mc_test_end_guard": ("/of", "/os", "/zp1"),
-    'mc_check_guards': ('/of+', '/os', '/zp1'),
-    'mc_lookup_allocation': ('/of+', '/os', '/zp1'),
+    "mc_check_guards": ("/of", "/os", "/zp1", "/zgp"),
+    "mc_lookup_allocation": ("/of", "/os", "/zp1", "/zgp"),
 
     'mc_begin_operation': ('/os', '/zp1'),
     'mc_end_operation': ('/os', '/zp1'),
@@ -18274,6 +18275,10 @@ DPMI_UNITS = (
 )
 
 C_COMPILE_INCLUDE_FILES = {
+    "mc_check_guards": (("mcblock.h", "MCBLOCK.H"),),
+    "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"), ("mcblock.h", "MCBLOCK.H")),
+    "get_packets": (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")),
+    "game_input_timer": (("bufcopy.h", "BUFCOPY.H"),),
     **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
     **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
     **{name: PLAYER_HEADERS for name in ("reset_weapons", "made_noise", "wake_up", "myos")},
@@ -20240,47 +20245,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("07a1000000005dc20800"), {1: 2}, {}, {}),
     ),
 
-    # mc_check_guards: complete-instruction allocation, scheduling and stack layout.
-    'mc_check_guards': (
-        (bytes.fromhex("0fa883ec0c8b7510"),
-         bytes.fromhex("83ec0c8b7510"), {}, {}, {}),
-        (bytes.fromhex("0f859b000000a100000000bf010000008945f083ff017509ff36e800000000"),
-         bytes.fromhex("0f859f000000a1000000008945f431ff4783ff030f848b00000083ff017509ff36e800000000"), {7: 7, 27: 34}, {}, {}),
-        (bytes.fromhex("8945e885c074578b45f03b0500000000"),
-         bytes.fromhex("8945f0837df00074578b45f43b0500000000"), {12: 14}, {}, {}),
-        (bytes.fromhex("ff75f0ff750cc6050000000002e800000000"),
-         bytes.fromhex("c6050000000002ff75f4ff750ce800000000"), {8: 2, 14: 14}, {}, {}),
-        (bytes.fromhex("8945f08b45e8470945ec83ff030f8c72ffffff"),
-         bytes.fromhex("8945f48b45f00945ece96bffffff"), {}, {}, {}),
-        (bytes.fromhex("8d65f40fa95f5e5dc20c00"),
-         bytes.fromhex("8d65f85f5e5dc20c00"), {}, {}, {}),
-    ),
-    # mc_lookup_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_lookup_allocation': (
-        (bytes.fromhex("0fa883ec208b7d100fb6450c505731f6ff35000000008945f0e800000000"),
-         bytes.fromhex("83ec208b7d1031f60fb6450c8945f45057ff3500000000e800000000"), {18: 19, 26: 24}, {}, {}),
-        (bytes.fromhex("0f850a010000ff75f0e800000000"),
-         bytes.fromhex("0f850f010000ff75f4e800000000"), {10: 10}, {}, {}),
-        (bytes.fromhex("740f0fb60500000000"),
-         bytes.fromhex("74100fb60500000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("89d8eb0289f8508d5dd4538945ec891d00000000e800000000"),
-         bytes.fromhex("895df0eb03897df08d45d8a300000000ff75f050e800000000"), {16: 12, 21: 21}, {}, {}),
-        (bytes.fromhex("0f849f000000803d0000000000742df6050000000080741a803d00000000007411ba0100000089f8"),
-         bytes.fromhex("0f84a4000000803d0000000000742bf60500000000800f8487000000803d00000000000f847a000000ba0100000089f8"), {8: 8, 17: 17, 26: 30}, {}, {}),
-        (bytes.fromhex("750abe02000000e99c000000"),
-         bytes.fromhex("7469"), {}, {}, {}),
-        (bytes.fromhex("0f847300000057fe0500000000"),
-         bytes.fromhex("0f847a00000057fe0500000000"), {9: 9}, {}, {}),
-        (bytes.fromhex("ff75ecff1500000000"),
-         bytes.fromhex("ff75f0ff1500000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("eb336a168d5dd48b45088cda8cd9e8000000000fb65d0c53e800000000"),
-         bytes.fromhex("eb3abe02000000eb336a168d5dd88cd98cda8b4508e8000000000fb6750c56e800000000"), {15: 22, 25: 32}, {}, {}),
-        (bytes.fromhex("53e800000000be01000000"),
-         bytes.fromhex("56e800000000be01000000"), {2: 2}, {}, {}),
-        (bytes.fromhex("8d65f40fa95f5e5dc20c00"),
-         bytes.fromhex("e9b8feffff"), {}, {}, {}),
-    ),
-
     # mc_is_checking: complete-instruction allocation, scheduling and stack layout.
     'mc_is_checking': (
         (bytes.fromhex("741e803d00000000017515f6050000000004"),
@@ -21449,64 +21413,51 @@ C_CODE_PATCHES = {
          bytes.fromhex("897de083ff22"), {}),
     ),
 
-    # Receiver: equivalent register/setup order and redundant sync-head read.
+    # Receiver registers and branch distances. No guard covers an inline copy.
     "get_packets": (
-        (bytes.fromhex("0f86d409000080fa11"),
-         bytes.fromhex("0f86cb09000080fa11"), {}, {}),
-        (bytes.fromhex("0f864d0b000080fafa"),
-         bytes.fromhex("0f86440b000080fafa"), {}, {}),
-        (bytes.fromhex("0f86de0e000080faff0f84e60e0000ebb6"),
-         bytes.fromhex("0f86d70e000080faff0f84df0e0000ebb6"), {}, {}),
-        (bytes.fromhex("0f866609000080fa100f84f70a0000eba2"),
-         bytes.fromhex("0f865e09000080fa100f84ee0a0000eba2"), {}, {}),
-        (bytes.fromhex("0f869d07000080fa060f82e50700000f86e5080000eb86"),
-         bytes.fromhex("0f869507000080fa060f82dd0700000f86dd080000eb86"), {}, {}),
-        (bytes.fromhex("0f84a5040000e974ffffff"),
-         bytes.fromhex("0f849d040000e974ffffff"), {}, {}),
-        (bytes.fromhex("745c8b15feffffff"),
-         bytes.fromhex("74548b15feffffff"), {4: 4}, {}),
-        (bytes.fromhex("7c4aa1feffffffc1f810"),
-         bytes.fromhex("7c42a1feffffffc1f810"), {3: 3}, {}),
-        (bytes.fromhex("74308b4dcc89d68b0495000000008b3c950000000025ff000000c1e6088a890000000047888c0600000000893c9500000000"),
-         bytes.fromhex("74288b5dcc8b04950000000089d725ff000000c1e7088a9b00000000889c0700000000ff049500000000"), {10: 8, 17: 38, 31: 24, 39: 31}, {46: 10}),
-        (bytes.fromhex("7db6ff45cceb978b15feffffff"),
-         bytes.fromhex("7dbeff45cceb9f8b15feffffff"), {9: 9}, {}),
-        (bytes.fromhex("e9d4faffff31c08b75e6a001000000"),
-         bytes.fromhex("e9dcfaffff31c08b75e2a001000000"), {11: 11}, {}),
+        (bytes.fromhex("0f86cc090000"),
+         bytes.fromhex("0f86cb090000")),
+        (bytes.fromhex("0f86450b0000"),
+         bytes.fromhex("0f86440b0000")),
+        (bytes.fromhex("0f86d60e0000"),
+         bytes.fromhex("0f86d70e0000")),
+        (bytes.fromhex("0f84de0e0000"),
+         bytes.fromhex("0f84df0e0000")),
+        (bytes.fromhex("0f84ef0a0000"),
+         bytes.fromhex("0f84ee0a0000")),
+        # Master checksums and sender slot.
+        (bytes.fromhex("8b4dcc8b04950000000089d625ff000000c1e6088a8900000000888c0600000000"),
+         bytes.fromhex("8b5dcc8b04950000000089d725ff000000c1e7088a9b00000000889c0700000000"), {6: 6, 22: 22, 29: 29}),
+        (bytes.fromhex("31c08b75e6"),
+         bytes.fromhex("31c08b75e2")),
+        # Client checksum loop.
         (bytes.fromhex("8d1c85000000008bb300000000"),
-         bytes.fromhex("8d3485000000008bbe00000000"), {9: 9}, {}),
+         bytes.fromhex("8d3485000000008bbe00000000"), {9: 9}),
         (bytes.fromhex("81e6ff00000089d701c68a87000000008bbb00000000424788860000000089bb00000000"),
-         bytes.fromhex("81e7ff00000089d301c78a83000000008887000000008bbe00000000474289be00000000"), {12: 12, 18: 24, 26: 18, 32: 32}, {}),
-        (bytes.fromhex("0f8d8ff8ffff8b45e2"),
-         bytes.fromhex("0f8d97f8ffff8b45e2"), {}, {}),
-        (bytes.fromhex("0f8dfff7ffffe96bffffff"),
-         bytes.fromhex("0f8d07f8ffffe96bffffff"), {}, {}),
-        (bytes.fromhex("e9a9f7ffff31c0a001000000"),
-         bytes.fromhex("e9b1f7ffff31c0a001000000"), {8: 8}, {}),
-        (bytes.fromhex("0fbfda89d8e80000000089d8e8000000008b1455feffffffc1fa1085d27de131db31d231c08a1d770a00008a157b0a0000a07f0a0000e800000000a1d7050000"),
-         bytes.fromhex("0fbff289f0e80000000089f0e8000000008b1455feffffffc1fa1085d27de131db31d231c08a1d770a00008a157b0a0000a07f0a0000e800000000a1d7050000"), {6: 6, 13: 13, 20: 20, 39: 39, 45: 45, 50: 50, 55: 55, 60: 60}, {}),
-        (bytes.fromhex("e9a3f6ffff803d010000006c"),
-         bytes.fromhex("e9abf6ffff803d010000006c"), {7: 7}, {}),
+         bytes.fromhex("81e7ff00000089d301c78a83000000008887000000008bbe00000000474289be00000000"), {12: 12, 18: 24, 26: 18, 32: 32}),
+        # Player resets and name offsets.
+        (bytes.fromhex("a35f0a000085d27c1f0fbfda89d8e80000000089d8"),
+         bytes.fromhex("a35f0a000085d27c1f0fbff289f0e80000000089f0"), {1: 1, 15: 15}),
         (bytes.fromhex("8d1c108aaa01000000"),
-         bytes.fromhex("8d34108aaa01000000"), {5: 5}, {}),
+         bytes.fromhex("8d34108aaa01000000"), {5: 5}),
         (bytes.fromhex("88830600000084ed"),
-         bytes.fromhex("88860600000084ed"), {2: 2}, {}),
-        (bytes.fromhex("e947f6ffffba01000000"),
-         bytes.fromhex("e94ff6ffffba01000000"), {}, {}),
-        (bytes.fromhex("8b5de2c1fb1039da0f8d2ff6ffff8b75e6"),
-         bytes.fromhex("8b75e6"), {}, {}),
-        (bytes.fromhex("6bf64431db83c0048a9a0000000042899c06e30500008b5de2c1fb1039da0f8d05f6ffffebd431c0a001000000"),
-         bytes.fromhex("39f20f8d37f6ffff8b7de2c1ff106bff4483c0040fb6b2000000004289b407e30500008b75e6c1fe1039f20f8d0ef6ffffebd531c0a001000000"), {10: 23, 18: 31, 41: 54}, {}),
-        (bytes.fromhex("0fbfda89d8e80000000089d8e8000000008b1455feffffffc1fa1085d27de131db31d231c08a1d770a00008a157b0a0000a07f0a0000e800000000b804000000"),
-         bytes.fromhex("0fbff289f0e80000000089f0e8000000008b1455feffffffc1fa1085d27de131db31d231c08a1d770a00008a157b0a0000a07f0a0000e800000000b804000000"), {6: 6, 13: 13, 20: 20, 39: 39, 45: 45, 50: 50, 55: 55}, {}),
-        (bytes.fromhex("e9adf4ffff31d28b45e2891500000000891500000000891500000000c1f810891500000000"),
-         bytes.fromhex("e9b6f4ffff31d28b45e2891500000000891500000000891500000000c1f810891500000000"), {12: 24, 18: 18, 24: 12, 33: 33}, {}),
-        (bytes.fromhex("8b1c85000000006bc00a81e3ff00000069dba0000000bf000000008b75c8b90a00000001df01c601c783f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a48b45e2c1f8108b348500000000"),
-         bytes.fromhex("8b3485000000006bc00a81e6ff00000069f6a0000000bf00000000b90a00000001f78b75d401c701c683f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a48b45e2c1f8108b348500000000"), {3: 3, 23: 23, 111: 111}, {}),
-        (bytes.fromhex("0f8422f1ffff8b45e2c1f8108d1485000000008bb200000000c1e00881e6ff00000001c68a87000000008886000000008bb2000000008d4f0146894de089b200000000ebb08b45e2c1f810"),
-         bytes.fromhex("0f842bf1ffff8b45e289fec1f81089f38d14850000000043c1e008895de08bba000000008b8a0000000081e7ff0000004101c78a8600000000898a00000000888700000000ebae8b45e2c1f810"), {21: 32, 38: 53, 44: 65, 50: 59, 63: 38}, {}),
-        (bytes.fromhex("e9d2f0ffffb800000000e800000000e9c3f0ffff"),
-         bytes.fromhex("e9d9f0ffffb800000000e800000000e9caf0ffff"), {6: 6, 11: 11}, {}),
+         bytes.fromhex("88860600000084ed"), {2: 2}),
+        # Weapon preferences and user map reset.
+        (bytes.fromhex("8b5de2c1fb1039da0f8d37f6ffff8b75e6c1fe106bf64431db83c0048a9a0000000042899c06e30500008b5de2c1fb1039da0f8d0df6ffffebd4"),
+         bytes.fromhex("8b75e6c1fe1039f20f8d37f6ffff8b7de2c1ff106bff4483c0040fb6b2000000004289b407e30500008b75e6c1fe1039f20f8d0ef6ffffebd5"), {30: 29, 38: 37}),
+        (bytes.fromhex("c1fa1085d27c1f0fbfda89d8e80000000089d8"),
+         bytes.fromhex("c1fa1085d27c1f0fbff289f0e80000000089f0"), {13: 13}),
+        (bytes.fromhex("e9b5f4ffff"),
+         bytes.fromhex("e9b6f4ffff")),
+        # Peer input copy setup and checksum order.
+        (bytes.fromhex("8b1c85000000006bc00a81e3ff00000069dba0000000bf000000008b75c8b90a00000001df01c601c7"),
+         bytes.fromhex("8b3485000000006bc00a81e6ff00000069f6a0000000bf00000000b90a00000001f78b75d401c701c6"), {3: 3, 23: 23}),
+        (bytes.fromhex("0f842af1ffff8b45e2c1f8108d1485000000008bb200000000c1e00881e6ff00000001c68a87000000008886000000008bb2000000008d4f0146894de089b200000000ebb0"),
+         bytes.fromhex("0f842bf1ffff8b45e289fec1f81089f38d14850000000043c1e008895de08bba000000008b8a0000000081e7ff0000004101c78a8600000000898a00000000888700000000ebae"), {21: 32, 38: 53, 44: 65, 50: 59, 63: 38}),
+        (bytes.fromhex("e9daf0ffff"),
+         bytes.fromhex("e9d9f0ffff")),
+        (bytes.fromhex("e9cbf0ffff"),
+         bytes.fromhex("e9caf0ffff")),
     ),
 
     # Menu dispatcher: table placement, equivalent register/frame scheduling,
@@ -21591,10 +21542,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("b9100000006a00"),
          bytes.fromhex("6a00b910000000")),
     ),
-
-    # Independent one/zero initialization; retain the shared packet epilogue.
-    "quit_wait": ((bytes.fromhex("bf0100000030e431f6882500000000"),
-                   bytes.fromhex("30e431f6882500000000bf01000000"), {11: 6}),),
 
     # Hunting initializer: independent scheduling, pooled constants, and product registers.
     "initialize_hunt_sprites": (
@@ -21758,10 +21705,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("740fc60500000000018d65f45a595b5dc3"), {4: 4}),
         (bytes.fromhex("7c0b803d000000000075b4ebbb8d65f45a595b5dc3"),
          bytes.fromhex("0f8c7df0ffff803d000000000075aaebb7"), {4: 8}),
-    ),
-    "network_checksum": (
-        (bytes.fromhex("b409882500000000"),
-         bytes.fromhex("c6050000000009"), {4: 2}),
     ),
 
     # Preserve original player-reset allocation and tile-mask scheduling.
@@ -23638,6 +23581,14 @@ def apply_c_frame_slots(name, code, omf_fixups):
     return bytes(result)
 
 
+# The packet receiver and timer use Build's complete 61-byte copybufbyte.
+# The two paths for short and long copies must be counted as one expansion.
+COPYBUFBYTE = bytes.fromhex(
+    "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449"
+    "f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4"
+)
+
+
 C_CODE_PATCH_ASSEMBLY_BYTES = {
     "mc_slow_active": (1, 1, 12),
 }
@@ -23664,6 +23615,11 @@ def apply_c_code_patches(name, code, omf_fixups):
         if offset < 0 or code.find(old, offset + 1) >= 0:
             raise ValueError(f"Expected one C code patch site in {name}")
         end = offset + len(old)
+        if name == "get_packets":
+            # Earlier edits can move the following code. Use the current preimage.
+            sites = list(re.finditer(re.escape(COPYBUFBYTE), code))
+            if len(sites) != 7 or any(s.start() < end and offset < s.end() for s in sites):
+                raise ValueError("Receiver guard overlaps or loses a Build copy")
         delta = len(new) - len(old)
         adjusted = []
         seen_duplicates = set()
@@ -23755,21 +23711,21 @@ def split_script_interpreter_context(code, omf_fixups, externals, sections, publ
 
 
 def split_packet_receiver_context(code, omf_fixups, externals, sections, publics):
-    """Remove preceding C context while preserving two short shared returns."""
+    """Check the quit loop and preserve two short branches into its epilogue."""
     prefix = 140
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
     if (publics != [(segment, 0, "quit_wait_"), (segment, prefix, "get_packets_")]
-            or len(code) != 4062
+            or len(code) != 4054
             or sha256(code[:prefix]).hexdigest()
-               != "e1beec0c0133da78f2a6014dd166b4689e23699b7cc5a4863f549b2d4fdcd5e0"
+               != "3a420f26e259b674420efc45aa656d411b1be3bb3f07d3743cefc8abcaae1f5c"
             or code[129:139] != bytes.fromhex("8d65ec5f5e5a595b5dc3")):
         raise ValueError("Packet receiver optimizer context no longer matches")
-    expected = [(9, "_packet_buffer", False), (19, "_ready2send", False),
+    expected = [(14, "_ready2send", False),
                 (25, "_totalclock", False), (34, "_totalclock", False),
                 (41, "get_packets_", True), (47, "_totalclock", False),
                 (55, "_escape_pressed", False), (64, "_connecthead", False),
-                (75, "_packet_buffer", False), (84, "_local_player", False),
+                (75, "_packet_buffer", False), (84, "_local_player", False), (96, "_packet_buffer", False),
                 (105, "send_packet_", True), (112, "_connect_next", False)]
     actual = []
     for fix in omf_fixups:
@@ -23911,6 +23867,8 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
 SHARED_C_GROUPS = (
+    (("mc_check_guards", "MC_CHECK_GUARDS", 0),
+     ("mc_lookup_allocation", "MC_LOOKUP_ALLOCATION", 199)),
     (("mc_log_indent", "MC_LOG_INDENT", 0),
      ("mc_log_detail", "MC_LOG_DETAIL", 32)),
     (("mc_log_printf", "_mc_log_printf", 0),
@@ -23969,6 +23927,28 @@ SHARED_C_GROUPS = (
      ("flag_hunt_feedback", "flag_hunt_feedback_", 548)),
 )
 SHARED_C_REFS = {
+    "mc_check_guards": ((29, "_mc_before_guard", False), (56, "MC_TEST_GUARD", True),
+                        (68, "MC_TEST_END_GUARD", True), (86, "_mc_after_guard", False),
+                        (101, "MC_RAISE", True), (107, "_mc_severity", False),
+                        (119, "mc_context_", True), (126, "_mc_msg_guard", False),
+                        (131, "_mc_report", True), (140, "MC_RECORD_TEXT", True),
+                        (150, "_mc_msg_guard_detail", False), (155, "_mc_report", True),
+                        (164, "MC_MARK_ALLOCATION", True), (169, "_mc_after_guard", False)),
+    "mc_lookup_allocation": ((223, "_mc_allocation_role", False), (228, "MC_CHECK_ACCESS", True),
+                             (244, "MC_USES_GUARDS", True), (255, "_mc_guard_width", False),
+                             (275, "_mc_active_record", False), (284, "MC_TREE_FIND", True),
+                             (298, "_mc_search_heap", False), (307, "_mc_flags1", False),
+                             (320, "_mc_search_heap", False), (339, "mc_validate_heap_", True),
+                             (351, "MC_RAISE", True), (357, "mc_context_", True),
+                             (364, "_mc_msg_invalid_free", False), (369, "_mc_report", True),
+                             (378, "_mc_bad_free_handler", False),
+                             (392, "_mc_callback_depth", False),
+                             (398, "_mc_bad_free_handler", False), (410, "_mc_s_6d7f", False),
+                             (415, "MC_DIAGNOSTIC", True), (424, "_mc_bad_free_handler", False),
+                             (436, "_mc_s_6d9a", False), (441, "MC_DIAGNOSTIC", True),
+                             (447, "_mc_callback_depth", False), (473, "mc_copy_far_", True),
+                             (483, "MC_USES_GUARDS", True), (496, "_mc_destination_role", False),
+                             (502, "MC_CHECK_GUARDS", True)),
     "update_hunt_feedback": ((8, "_feedback_mode", False), (17, "_feedback_flags", False),
                              (28, "hunt_random_", True), (53, "try_feedback_0_", True),
                              (61, "_feedback_flags", False), (72, "_totalclock", False),
@@ -24171,6 +24151,7 @@ SHARED_C_REFS = {
 # Intra-object transfers are resolved by Watcom and carry no OMF fixup.
 # Offsets in each row are measured from the group's first entry.
 SHARED_C_TRANSFERS = {
+    "mc_check_guards": ((513, 0xe9, 190),),
     "mc_log_indent": ((45, 0xeb, 13),),
     "mc_log_printf": ((122, 0xe8, 229), (220, 0xe8, 229), (244, 0x74, 145), (253, 0x74, 145)),
     "mc_tree_read_current": ((34, 0xeb, 15),),

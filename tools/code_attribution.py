@@ -8,7 +8,7 @@ import re
 import runtime_layout
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
-from verify_control import (CODE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
+from verify_control import (CODE, COPYBUFBYTE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
                             C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS)
 
@@ -1109,9 +1109,7 @@ def report(executable):
                 "test bl,1", "jz copy_done", "movsb", "copy_done:",
             ]
             sequences = (("85c07902f7d8", 4), ("01db19c039d81400", 2),
-                         ("83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449"
-                          "f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5"
-                          "f6c3017401a4", 1))
+                         (COPYBUFBYTE.hex(), 1))
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
             start = image.file_offset(address)
             if (bodies != expected_bodies
@@ -1126,12 +1124,13 @@ def report(executable):
             instruction_body = False
         if name in ("playback", "do_move_things", "get_packets") and instruction_body:
             expected_bodies = ['cmp ecx,4', 'jae copy_dwords', 'test cl,1', 'jz copy_words', 'movsb', 'copy_words:', 'shr ecx,1', 'rep movsw', 'jmp copy_done', 'copy_dwords:', 'test edi,1', 'jz copy_aligned_word', 'movsb', 'dec ecx', 'copy_aligned_word:', 'test edi,2', 'jz copy_aligned_dword', 'movsw', 'sub ecx,2', 'copy_aligned_dword:', 'mov ebx,ecx', 'shr ecx,2', 'rep movsd', 'test bl,2', 'jz copy_last_byte', 'movsw', 'copy_last_byte:', 'test bl,1', 'jz copy_done', 'movsb', 'copy_done:']
-            instructions = bytes.fromhex("83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4")
+            instructions = COPYBUFBYTE
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
             start = image.file_offset(address)
             count = 7 if name == "get_packets" else 1
+            helper = "copybufbyte" if name == "get_packets" else "copy_bytes"
             if (bodies != expected_bodies
-                    or len(re.findall(r"\bcopy_bytes\s*\(", text)) != count + 1
+                    or len(re.findall(r"\b" + helper + r"\s*\(", text)) != count + 1
                     or blob[start:start + size].count(instructions) != count):
                 raise ValueError(f"Inline copy attribution no longer matches {name}")
             inline_bytes = count * len(instructions)

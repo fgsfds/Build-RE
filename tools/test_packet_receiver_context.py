@@ -5,7 +5,7 @@ from unittest.mock import patch
 from omf_fixups import Fixup
 import verify_control as control
 
-PREFIX = bytes.fromhex("5589e55351525657bf0000000030e431f68825000000008b0d0000000083c1043b0d000000007e0de8000000003b0d000000007ff3803d000000000075438b0dfeffffffb67fc1f91088350000000085c97c28a1feffffffc1f81039c1740ebb0100000089fa89c8e8000000008b0c4dfeffffffc1f91085c97dd84683fe087c968d65ec5f5e5a595b5dc390")
+PREFIX = bytes.fromhex("5589e5535152565730e431f6882500000000bf010000008b0d0000000083c1043b0d000000007e0de8000000003b0d000000007ff3803d000000000075438b0dfeffffffb67fc1f91088350000000085c97c28a1feffffffc1f81039c1740eba0000000089fb89c8e8000000008b0c4dfeffffffc1f91085c97dd84683fe087c968d65ec5f5e5a595b5dc390")
 
 
 class FrameSlotTests(unittest.TestCase):
@@ -47,13 +47,13 @@ class FrameSlotTests(unittest.TestCase):
 
 class PacketReceiverContextTests(unittest.TestCase):
     def fixture(self):
-        code = bytearray(PREFIX + bytes(3922))
+        code = bytearray(PREFIX + bytes(3914))
         externals = [None]
-        specs = [(9, "_packet_buffer", False), (19, "_ready2send", False),
+        specs = [(14, "_ready2send", False),
                  (25, "_totalclock", False), (34, "_totalclock", False),
                  (41, "get_packets_", True), (47, "_totalclock", False),
                  (55, "_escape_pressed", False), (64, "_connecthead", False),
-                 (75, "_packet_buffer", False), (84, "_local_player", False),
+                 (75, "_packet_buffer", False), (84, "_local_player", False), (96, "_packet_buffer", False),
                  (105, "send_packet_", True), (112, "_connect_next", False)]
         fixes = []
         for offset, name, relative in specs:
@@ -69,17 +69,31 @@ class PacketReceiverContextTests(unittest.TestCase):
     def test_discards_context_preserves_relocation_identity_and_short_return_target(self):
         args = self.fixture()
         body, fixes = control.split_packet_receiver_context(*args)
-        self.assertEqual(len(body), 3922)
+        self.assertEqual(len(body), 3914)
         self.assertEqual(fixes, [replace(args[1][-1], offset=100)])
         for offset in (19, 43):
             delta = int.from_bytes(body[offset+1:offset+2], "little", signed=True)
             self.assertEqual(0x11fb0 + offset + 2 + delta, 0x11fa5)
 
+    def test_guards_cannot_consume_a_copy_after_earlier_code_moves(self):
+        copy = control.COPYBUFBYTE
+        self.assertEqual(len(copy), 61)
+        original = b"initial" + copy * 6 + b"last" + copy + b"end"
+        edits = ((b"initial", b"moved"), (b"last", b"setup"))
+        with patch.dict(control.C_CODE_PATCHES, {"get_packets": edits}):
+            out, _ = control.apply_c_code_patches("get_packets", original, [])
+            self.assertEqual(out, b"moved" + copy * 6 + b"setup" + copy + b"end")
+        for site in (b"setup" + copy[:1], copy[-1:] + b"end", b"setup" + copy):
+            with self.subTest(site=site), patch.dict(control.C_CODE_PATCHES, {
+                "get_packets": edits + ((site, b"x"),)
+            }), self.assertRaisesRegex(ValueError, "overlaps or loses"):
+                control.apply_c_code_patches("get_packets", original, [])
+
     def test_rejects_changed_context_publics_or_fixup_identity(self):
         for kind in ("bytes", "public", "fixup", "missing"):
             with self.subTest(kind=kind):
                 args = self.fixture()
-                if kind == "bytes": args[0][129] ^= 1
+                if kind == "bytes": args[0][139] ^= 1
                 elif kind == "public": args[4][1] = (1, 141, "get_packets_")
                 elif kind == "fixup": args[1][0] = replace(args[1][0], relative=True)
                 else: args[1].pop(0)

@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" width="960" height="552"
      role="img" aria-labelledby="title desc">
   <title id="title">Deer-RE source restoration, WMAKE and WLINK coverage</title>
-  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 373,460 bytes • Guarded replacements 20,596 bytes • Verified inline ASM 15,822 bytes • Assembly source 8,835 bytes • Unclassified mixed code 0 bytes • Precompiled code 95,207 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
+  <desc id="desc">Of 513,920 code-bearing bytes, Compiler-generated C 374,159 bytes • Guarded replacements 19,897 bytes • Verified inline ASM 15,822 bytes • Assembly source 8,835 bytes • Unclassified mixed code 0 bytes • Precompiled code 95,207 bytes. The lower bars show WMAKE and WLINK coverage and distinct LE sites.</desc>
   <rect width="960" height="552" rx="16" fill="#101b2b"/>
   <g font-family="Segoe UI, Arial, sans-serif">
     <text x="36" y="45" fill="#f4f8fc" font-size="26" font-weight="700">Source restoration · Build and audio</text>
     <text x="924" y="44" fill="#b1c1d3" font-size="18" font-weight="400" text-anchor="end">513,920 code-bearing bytes</text>
-    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">72.669%</text>
+    <text x="36" y="103" fill="#67e5c2" font-size="36" font-weight="700">72.805%</text>
     <text x="36" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Compiler-generated C</text>
-    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">373,460 bytes</text>
-    <rect x="36.000" y="178" width="645.300" height="14" fill="#67e5c2"/>
-    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">4.008%</text>
+    <text x="36" y="155" fill="#b1c1d3" font-size="16" font-weight="400">374,159 bytes</text>
+    <rect x="36.000" y="178" width="646.508" height="14" fill="#67e5c2"/>
+    <text x="332" y="103" fill="#b5b1ff" font-size="36" font-weight="700">3.872%</text>
     <text x="332" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Guarded replacements</text>
-    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">20,596 bytes</text>
-    <rect x="681.300" y="178" width="35.588" height="14" fill="#b5b1ff"/>
+    <text x="332" y="155" fill="#b1c1d3" font-size="16" font-weight="400">19,897 bytes</text>
+    <rect x="682.508" y="178" width="34.380" height="14" fill="#b5b1ff"/>
     <text x="628" y="103" fill="#75bdff" font-size="36" font-weight="700">18.526%</text>
     <text x="628" y="131" fill="#f4f8fc" font-size="18" font-weight="600">Precompiled code</text>
     <text x="628" y="155" fill="#b1c1d3" font-size="16" font-weight="400">95,207 bytes</text>

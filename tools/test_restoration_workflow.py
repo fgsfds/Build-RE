@@ -41,9 +41,39 @@ class RestorationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "storage"):
             span()
 
+    def test_allocation_lookup_calls_guard_checker_and_shares_its_return(self):
+        from omf_fixups import Fixup
+        group, = [g for g in control.SHARED_C_GROUPS if g[0][0] == "mc_check_guards"]
+        names, fixes = [None], []
+        for member, _, _ in group:
+            for site, symbol, relative in control.SHARED_C_REFS[member]:
+                names.append(symbol)
+                fixes.append(Fixup(1, site, 4, 9, relative, (5, None), (2, len(names) - 1), 0))
+        labels = [(1, offset, label) for _, label, offset in group]
+        raw = bytearray(518)
+        raw[501] = 0xe8
+        raw[513:] = b"\xe9" + (190 - len(raw)).to_bytes(4, "little", signed=True)
+
+        def split():
+            return control.split_shared_c_context(
+                "mc_lookup_allocation", raw, fixes, names, [None, {"cls": "CODE"}], labels)
+
+        body, fields = split()
+        self.assertEqual(body, raw[199:])
+        self.assertEqual(fields[-1].offset, 502 - 199)
+        self.assertTrue(fields[-1].relative)
+        self.assertEqual(names[fields[-1].target[1]], "MC_CHECK_GUARDS")
+        raw[514] ^= 1
+        with self.assertRaisesRegex(ValueError, "internal C transfer"):
+            split()
+        raw[514] ^= 1
+        names[-1] = "MC_CHECK_ACCESS"
+        with self.assertRaisesRegex(ValueError, "relocation layout"):
+            split()
+
     def test_shared_logging_transfers_and_rebased_operands(self):
         from omf_fixups import Fixup
-        group = control.SHARED_C_GROUPS[1]
+        group, = [g for g in control.SHARED_C_GROUPS if g[0][0] == "mc_log_printf"]
         names = [None]
         fixes = []
         for member, _, _ in group:
