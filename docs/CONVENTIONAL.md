@@ -1,8 +1,9 @@
 # WMAKE, WLINK and the Apogee source build
 
-The extended profile compiles both full Build C modules and 24 Apogee
-modules. It uses the existing NASM rasterizer. WLINK first places these
-27 modules in an isolated DOS/4G executable. The full Deer build then
+The extended profile compiles both full Build C modules, 24 Apogee
+modules and the [restored Watcom runtime](../src/runtime/README.md).
+WLINK places these objects and the NASM rasterizer in an isolated
+DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
 
@@ -30,6 +31,22 @@ Keep the compiler installations outside version control.
 | 10.0b WCC386 | `2b6672b7cb109452a31cb7fd6bf6776f518f43466f66dc3efd8365708fd243c6` |
 | 10.0b W32RUN | `d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf` |
 | TASM 3.1 | `80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea` |
+
+## Runtime providers
+
+The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
+10.5 compiler with the original small-model options. WMAKE builds the
+runtime in a separate directory before switching to 10.0b for Apogee
+and 11.0 for Build. The complete checkout reuses the verified runtime
+objects for the full link. The bundled build compiles them directly.
+
+Following [Fate's link aliases](https://github.com/fgsfds/Fate-RE/blob/5419ff8e8cc850689eebda8080bb941ff091547e/experiments/conventional/menus.rsp),
+the response file names each alternate runtime entry explicitly. For
+example, linking `_msize_` as `_nmsize_` prevents the library from supplying
+a second copy. A diagnostic in the map fails verification. The two copies
+of `fmemcpy` in Deer use the same archive member. The independent link
+uses a single object and receives credit for the first placement only.
+Both copies must still match in the full image.
 
 ## Run a full checkpoint
 

@@ -162,9 +162,213 @@
       "bytes": 971,
       "sites": 57,
       "wmake": true
+    },
+    "TOUPPER": {
+      "start": "0x5e8c3",
+      "bytes": 14,
+      "sites": 0,
+      "wmake": true
+    },
+    "RAND": {
+      "start": "0x611e9",
+      "bytes": 58,
+      "sites": 1,
+      "wmake": true
+    },
+    "STRTOK": {
+      "start": "0x612ab",
+      "bytes": 149,
+      "sites": 5,
+      "wmake": true
+    },
+    "MIN": {
+      "start": "0x616f5",
+      "bytes": 8,
+      "sites": 0,
+      "wmake": true
+    },
+    "FILELEN": {
+      "start": "0x616fd",
+      "bytes": 61,
+      "sites": 0,
+      "wmake": true
+    },
+    "FMEMCPY": {
+      "start": "0x61987",
+      "bytes": 40,
+      "sites": 0,
+      "wmake": true
+    },
+    "STRNCMP": {
+      "start": "0x61a6d",
+      "bytes": 41,
+      "sites": 0,
+      "wmake": true
+    },
+    "DIV": {
+      "start": "0x61a96",
+      "bytes": 56,
+      "sites": 0,
+      "wmake": true
+    },
+    "STRLEN": {
+      "start": "0x61c2a",
+      "bytes": 25,
+      "sites": 0,
+      "wmake": true
+    },
+    "FLUSHALL": {
+      "start": "0x61ead",
+      "bytes": 52,
+      "sites": 1,
+      "wmake": true
+    },
+    "GETCH": {
+      "start": "0x61fdb",
+      "bytes": 29,
+      "sites": 2,
+      "wmake": true
+    },
+    "VPRINTF": {
+      "start": "0x626a1",
+      "bytes": 17,
+      "sites": 1,
+      "wmake": true
+    },
+    "FSTRLEN": {
+      "start": "0x62a4d",
+      "bytes": 25,
+      "sites": 0,
+      "wmake": true
+    },
+    "TOLOWER": {
+      "start": "0x63d87",
+      "bytes": 14,
+      "sites": 0,
+      "wmake": true
+    },
+    "FTELL": {
+      "start": "0x6403b",
+      "bytes": 48,
+      "sites": 0,
+      "wmake": true
+    },
+    "FPUTC": {
+      "start": "0x64339",
+      "bytes": 164,
+      "sites": 0,
+      "wmake": true
+    },
+    "CMAIN386": {
+      "start": "0x6d989",
+      "bytes": 79,
+      "sites": 5,
+      "wmake": true
+    },
+    "BITS": {
+      "start": "0x73118",
+      "bytes": 62,
+      "sites": 1,
+      "wmake": true
+    },
+    "STRNCPY": {
+      "start": "0x73388",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "MEMCPY": {
+      "start": "0x73632",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "FMEMSET": {
+      "start": "0x75cc3",
+      "bytes": 26,
+      "sites": 0,
+      "wmake": true
+    },
+    "FMEMCMP": {
+      "start": "0x75f6e",
+      "bytes": 37,
+      "sites": 0,
+      "wmake": true
+    },
+    "TELL": {
+      "start": "0x7607b",
+      "bytes": 17,
+      "sites": 0,
+      "wmake": true
+    },
+    "STRCAT": {
+      "start": "0x760df",
+      "bytes": 51,
+      "sites": 0,
+      "wmake": true
+    },
+    "REWIND": {
+      "start": "0x76a48",
+      "bytes": 23,
+      "sites": 0,
+      "wmake": true
+    },
+    "GTCHE": {
+      "start": "0x80fbd",
+      "bytes": 29,
+      "sites": 2,
+      "wmake": true
+    },
+    "NMSIZE": {
+      "start": "0x8266e",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "OUTP": {
+      "start": "0x872e1",
+      "bytes": 10,
+      "sites": 0,
+      "wmake": true
+    },
+    "INPW": {
+      "start": "0x873c0",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "INP": {
+      "start": "0x873c9",
+      "bytes": 8,
+      "sites": 0,
+      "wmake": true
+    },
+    "OUTPW": {
+      "start": "0x873e0",
+      "bytes": 11,
+      "sites": 0,
+      "wmake": true
+    },
+    "STRCHR": {
+      "start": "0x88e4f",
+      "bytes": 20,
+      "sites": 0,
+      "wmake": true
+    },
+    "FSTRCPY": {
+      "start": "0x88e63",
+      "bytes": 47,
+      "sites": 0,
+      "wmake": true
+    },
+    "IOBADDR": {
+      "start": "0x8c18f",
+      "bytes": 31,
+      "sites": 1,
+      "wmake": true
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "64b962fd802dd3390ccfa2c2906b6e6751a2c93b8fecf1107d2c57563da9667b",
-  "trial_sha256": "3fdc797632c05486d1837937838c82568d71059c19f2076653159a37f3dc93bf"
+  "sources_sha256": "0f2d0682c502cf0f0862a8a9ef879e197c860e3d6d25b9d0db3bf0bda2b64217",
+  "trial_sha256": "e2a7cdf335930c97b977b0e7083fc7029431c2d26526ebc8bec41cc1b0402f97"
 }

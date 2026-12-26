@@ -311,10 +311,10 @@ def finish(args):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools",
                     "-p", "test_*.py"], check=True, cwd=ROOT)
     units = ()
-    build_objects = audio_objects = None
+    build_objects = audio_objects = runtime_objects = None
     if args.apogee:
         ledger = engine110.read_ledger()
-        build_objects, audio_objects, audio, trial = conventional.build(
+        build_objects, audio_objects, runtime_objects, audio, trial = conventional.build(
             args.watcom110, args.apogee, reference, args.dosbox, args.rekit)
     elif args.watcom110:
         build_objects, ledger = engine110.compile_sources(args.watcom110, args.dosbox)
@@ -323,7 +323,7 @@ def finish(args):
         units = engine11.compile_units(args.watcom11, control.INPUTS / "rides-again/enginera")
         print(f"Verified {len(units)} Watcom 11.0c units and diagnostic objects", flush=True)
     blob = build_verified(args.dosbox, engine_units=units, build_objects=build_objects,
-                          audio_objects=audio_objects)
+                          audio_objects=audio_objects, runtime_objects=runtime_objects)
     if blob != reference.blob:
         raise ValueError("Whole image differs from the independent original")
     artifact = args.build / "RDH.EXE"

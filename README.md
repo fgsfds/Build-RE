@@ -23,17 +23,19 @@ and three assembly modules from the Apogee Sound System. All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **201,087 bytes (39.128%)** in 26 source units.
-WLINK placed **208,082 bytes (40.489%)** in an isolated DOS/4G image.
+WMAKE built **202,431 bytes (39.390%)** in 60 source units.
+WLINK placed **209,426 bytes (40.751%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
-engine, cache, rasterizer and 24 Apogee audio modules. Together their ranges
-contain **10,469 of 24,136 unique LE sites (43.375%)** in
+engine, cache, rasterizer, 24 Apogee audio modules and 34 restored
+Watcom runtime members. Together their ranges
+contain **10,488 of 24,136 unique LE sites (43.454%)** in
 Deer's two code-bearing objects. Cross-page records count once per site.
-The test caller, runtime and other precompiled dependencies receive no credit.
+WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
+The test caller and precompiled dependencies receive no credit.
 
-The complete executable uses the same engine, cache and audio objects
+The complete executable uses the same engine, cache, audio and runtime objects
 with the Python linker. CI checks the [measured ranges](tools/data/wlink-trial.json)
 against Deer's module sizes and original relocation order. The
 [WLINK verifier](tools/conventional.py) checks each provider and relocation

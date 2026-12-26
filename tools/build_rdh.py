@@ -13,7 +13,7 @@ TARGET_SIZE = 833_363
 
 def build(setmain, upstream, watcom_lib386, nasm,
           c_compiler=None, c_runner=None, dosbox=None, *, engine_units=(), build_objects=None,
-          audio_objects=None):
+          audio_objects=None, runtime_objects=None):
     page_size = 4096
     sizes = [min(obj.size, obj.pages * page_size) for obj in OBJECTS]
     payloads = [bytearray(size) for size in sizes]
@@ -33,6 +33,7 @@ def build(setmain, upstream, watcom_lib386, nasm,
         fixups = generate_sections(None, upstream, watcom_lib386, nasm,
                                    Path(directory), collect=collect, engine_units=engine_units,
                                    build_objects=build_objects, audio_objects=audio_objects,
+                                   runtime_objects=runtime_objects,
                                    c_compiler=c_compiler or ROOT / "tools/inputs/watcom/binw/wcc386.exe",
                                    c_runner=c_runner or ROOT / "tools/inputs/watcom/binw/w32run.exe",
                                    dosbox=dosbox or ROOT / "tools/inputs/dosbox/DOSBox.exe")

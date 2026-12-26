@@ -2,7 +2,7 @@
 from contextlib import redirect_stderr
 from io import StringIO
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import struct
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -14,6 +14,7 @@ import link_libraries
 from rdh import Image, LinkedImage
 import restoration_coverage
 import restore
+import runtime_layout
 import staging
 
 
@@ -102,6 +103,37 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         self.assertEqual(exported, {"load_": [1, 17]})
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             conventional.parse_map(text.replace("12s _state", "12  load_"))
+
+    def test_runtime_symbols_have_one_native_provider(self):
+        rows = conventional.runtime_rows()
+        self.assertEqual(set(rows), {name.upper() for name in runtime_layout.MEMBERS})
+        self.assertEqual(len(conventional.TRIAL_MODULES), len(set(conventional.TRIAL_MODULES)))
+        self.assertEqual(rows["FMEMCPY"]["address"], "0x61987")
+        native = conventional.expected_scope()["modules"]
+        self.assertNotIn("0x62a66", [row["start"] for row in native.values()])
+        recipe = conventional.sources()["TRIAL.RSP"].splitlines()
+        for name in rows:
+            option = "file " + str(PureWindowsPath(conventional.object_path(name))).lower()
+            self.assertEqual(recipe.count(option), 1)
+        aliases = {"alias " + alias + "=" + canonical
+                   for pairs in runtime_layout.ALIASES.values() for canonical, alias in pairs}
+        self.assertEqual({s for s in recipe if s.startswith("alias ")}, aliases)
+        with self.assertRaisesRegex(ValueError, "diagnostic"):
+            conventional.parse_map("Warning! W1027: redefinition of _nmsize_ ignored")
+
+    def test_runtime_change_invalidates_link_only(self):
+        src = conventional.sources()
+        trial = json.loads(conventional.TRIAL.read_bytes())
+        conventional.read_trial(trial, src)
+        changed = {**src, "CRT/RTSTREAM.H": src["CRT/RTSTREAM.H"] + "\n"}
+        self.assertEqual(conventional.audio_source_id(changed), conventional.audio_source_id(src))
+        with self.assertRaisesRegex(ValueError, "Stale WLINK"):
+            conventional.read_trial(trial, changed)
+        trial["modules"]["FMEMCPY"]["start"] = "0x62a66"
+        with self.assertRaisesRegex(ValueError, "extent"):
+            conventional.read_trial(trial, src)
+        with self.assertRaisesRegex(ValueError, "Stale Apogee"):
+            conventional.read_measurements(src={**src, "AUDIO/MAKEFILE": ""})
 
     def test_original_sites_must_be_unambiguous(self):
         count, rows = conventional.site_counts({"a": (0x10000, 9)}, [0x10004, 0x10004])

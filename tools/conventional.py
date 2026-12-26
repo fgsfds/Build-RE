@@ -14,6 +14,8 @@ import link_enginera as link
 import staging
 import audio_layout
 import link_libraries
+import runtime_layout
+import verify_control
 from rdh import Image, LinkedImage, OBJECTS, ROOT, TARGET
 from verify_ci_build import INPUTS, verify_inputs
 
@@ -33,10 +35,12 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO
                       "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
                       "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split())
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
+RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
+TRIAL_MODULES = BUILD + AUDIO + RUNTIME
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
-             "AUDIO/MAKEFILE": "audio.mak"}
+             "AUDIO/MAKEFILE": "audio.mak", "CRT/MAKEFILE": "runtime.mak"}
 
 
 def sources():
@@ -44,6 +48,8 @@ def sources():
     src = engine110.sources()
     src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
+    for file in [name + ".c" for name in runtime_layout.MEMBERS] + ["rtstream.h"]:
+        src["CRT/" + file.upper()] = (runtime_layout.SOURCE / file).read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
     return src
 
@@ -56,6 +62,9 @@ def kit_files(watcom, audio):
         if engine110.fingerprint(files) != expected:
             raise ValueError(f"Unexpected conventional build tools at {tree}")
         kit.update({prefix + n: body for n, body in files.items()})
+    # These two inputs are covered by the bundled verify_inputs() manifest.
+    for path in (verify_control.DEFAULT_C_COMPILER, verify_control.DEFAULT_C_RUNNER):
+        kit["CRT/" + path.name.upper()] = path.read_bytes()
     return kit
 
 
@@ -84,10 +93,18 @@ def audio_jobs(directory="AUDIO"):
         "cd C:\\" + directory)]
 
 
+def object_path(name):
+    folder = "AUDIO" if name in AUDIO else "CRT" if name in RUNTIME else ""
+    return Path(folder) / (name + ".OBJ")
+
+
 def produce(work, dosbox, src, kit, *, audit=False):
-    """Assemble the rasterizer on the host. Make the other 26 objects and link in DOS."""
+    """Assemble the rasterizer on the host. Compile and link in a clean DOS stage."""
     prepare(work, src, kit)
-    jobs = audio_jobs() + [("SOUND", "wmake -h")]
+    jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
+                                        "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
+    jobs += [("CRT", "wmake -h")]
+    jobs += audio_jobs() + [("SOUND", "wmake -h")]
     if audit:
         body = engine110.calibration(helpers(src)).replace('#include "ENGINE.C"', "")
         engine110.write_inputs(work / "AUDIO", {"CAL.C": body})
@@ -96,8 +113,7 @@ def produce(work, dosbox, src, kit, *, audit=False):
                                         "set PATH=C:\\BINW;Z:\\")]
     jobs += [("TRIAL", "wmake -h")]
     staging.run(work, dosbox, jobs)
-    return {name: (work / ("AUDIO" if name in AUDIO else "") / (name + ".OBJ")).read_bytes()
-            for name in BUILD + AUDIO}
+    return {name: (work / object_path(name)).read_bytes() for name in TRIAL_MODULES}
 
 
 
@@ -122,6 +138,11 @@ def helpers(src):
     return bodies
 
 
+def audio_source_id(src):
+    """Only Apogee source and build inputs affect its two marker compiles."""
+    return engine110.source_id({key: val for key, val in src.items() if key.startswith("AUDIO/")})
+
+
 def measure(work, dosbox, src, normal):
     """Use two independent marker compiles to locate expansions after optimization."""
     patterns = engine110.helper_bytes((work / "AUDIO/CAL.OBJ").read_bytes(), helpers(src))
@@ -141,7 +162,7 @@ def measure(work, dosbox, src, normal):
         a, b = [(work / d / (name + ".OBJ")).read_bytes() for d in ("AUDITA", "AUDITB")]
         sites = engine110.measure(normal[name], a, b, widths)
         modules[name] = [[at, helper] for at, helper in sites]
-    return {"sources_sha256": engine110.source_id(src), "kit_sha256": AUDIO_SHA,
+    return {"sources_sha256": audio_source_id(src), "kit_sha256": AUDIO_SHA,
             "patterns": {key: value.hex() for key, value in patterns.items()}, "modules": modules}
 
 
@@ -159,6 +180,8 @@ def add_unique(table, key, value):
 
 def parse_map(text):
     """Keep local names scoped to the owning module, including repeated static names."""
+    if re.search(r"^(Warning!|Error!)", text, re.M):
+        raise ValueError("WLINK reported a diagnostic in the map")
     memory, tail = text.split("|   Memory Map   |", 1)[1].split("|   Module Segments   |", 1)
     owners, addresses, exports = {}, {}, {}
     module = None
@@ -196,7 +219,7 @@ def parse_map(text):
 
 def native_module(image, name, blob, tables):
     """Reconstruct WLINK operands independently from OMF addends and the provider map."""
-    module = ("audio\\" if name in AUDIO else "") + name.lower() + ".obj"
+    module = str(PureWindowsPath(object_path(name))).lower()
     placements, symbols, exports = tables
     spans = placements[module]
     segments, labels = link.read_object(blob, include_static=True, track_data=True)
@@ -245,7 +268,6 @@ def native_module(image, name, blob, tables):
     return scope
 
 
-
 def audio_layout_rows():
     audio = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["audio"]
     rows = {}
@@ -260,12 +282,23 @@ def audio_layout_rows():
     return rows
 
 
+def runtime_rows():
+    """Credit one placement per linked member, using the first live _fmemcpy."""
+    rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["sections"]
+    selected = {}
+    for row in sorted(runtime_layout.placements(rows), key=lambda r: int(r["address"], 16)):
+        if row.get("object", 1) != 1:
+            raise ValueError("Unexpected Watcom CODE placement")
+        selected.setdefault(row["member"].upper(), row)
+    return selected
+
+
 def placements():
     """These verifier-side ranges never enter the conventional build."""
     rows = {m.name if not m.assembly_source else "RASTER": (m.base, m.size)
             for m in link.MODULES}
     rows.update({name: (int(row["address"], 16), row["size"])
-                 for name, row in audio_layout_rows().items()})
+                 for name, row in (audio_layout_rows() | runtime_rows()).items()})
     return rows
 
 
@@ -332,10 +365,21 @@ def original_modules(objects):
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
         yield name, 1, int(row["address"], 16), symbols
 
+    archive = INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
+    members = dict(link_libraries.members(archive.read_bytes()))
+    for name, row in runtime_rows().items():
+        key = row["member"]
+        blob = members[key]
+        if sha256(blob).hexdigest() != row["sha256"]:
+            raise ValueError(f"Unexpected runtime member: {key}")
+        runtime_layout.qualify(key, blob, objects[name])
+        symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
+        yield name, 1, int(row["address"], 16), symbols
+
 
 def verify(work, original, objects, rekit=None):
     """Require exact linked bytes, symbolic operands and LE targets at both layouts."""
-    if set(objects) != set(BUILD + AUDIO):
+    if set(objects) != set(TRIAL_MODULES):
         raise ValueError("Incomplete WMAKE trial")
     tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
     path = work / "DEERLE.EXE"
@@ -419,7 +463,7 @@ def read_measurements(measurements=None, src=None):
         src = sources()
     if measurements is None:
         measurements = json.loads(LEDGER.read_bytes())
-    if (measurements["sources_sha256"] != engine110.source_id(src)
+    if (measurements["sources_sha256"] != audio_source_id(src)
             or measurements["kit_sha256"] != AUDIO_SHA
             or set(measurements["modules"]) != set(AUDIO_C)
             or set(measurements["patterns"]) != set(helpers(src))):
@@ -492,7 +536,8 @@ def build(watcom, audio, original, dosbox, rekit, *, audit=False, write=False):
         if audit and measured != json.loads(LEDGER.read_bytes()):
             raise ValueError("Apogee inline audit differs from the recorded sites")
     engine = {m.name: objects[m.name] for m in engine110.MODULES}
-    return engine, {k: objects[k] for k in AUDIO}, totals, result
+    runtime = {name.lower(): objects[name] for name in RUNTIME}
+    return engine, {k: objects[k] for k in AUDIO}, runtime, totals, result
 
 
 def main():
@@ -505,7 +550,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     original = Image(args.reference.read_bytes())
-    _, _, totals, _ = build(args.watcom110, args.apogee, original, args.dosbox,
+    _, _, _, totals, _ = build(args.watcom110, args.apogee, original, args.dosbox,
                             args.rekit, audit=True, write=args.write)
     for key in ("compiler", "assembly", "inline", "expansions"):
         print(f"{key}: {sum(row[key] for row in totals.values()):,}")
