@@ -12,10 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#include "cfgtext.h"
+
 typedef unsigned int uint32;
-extern const char source_file[], controls[], clicked_button[];
-extern const char digital_negative[], digital_positive[], analog_axis[], analog_scale[];
-extern const char mouse_button[], sensitivity[];
 void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 uint32 __cdecl format_key(uint32 destination, uint32 format, ...);
@@ -42,7 +41,7 @@ void map_analog_axis(int axis, int function);
 #pragma aux map_analog_axis parm [eax] [edx] modify exact [eax ebx ecx edx]
 void set_axis_scale(int axis, int scale);
 #pragma aux set_axis_scale parm [eax] [edx] modify exact [eax ebx ecx edx]
-void set_sensitivity(int sensitivity);
+void set_sensitivity(int cfg_sensitivity);
 #pragma aux set_sensitivity parm [eax] modify exact [eax ebx ecx edx]
 void setup_mouse(int handle);
 #pragma aux setup_mouse parm [eax] modify exact [eax]
@@ -52,48 +51,48 @@ void setup_mouse(int handle)
     char key[80], value[80];
     int function, scale;
     for (i = 0; i < 3; ++i) {
-        debug_line((uint32)source_file, 341);
-        format_key((uint32)key, (uint32)mouse_button, i);
-        clear_value(value, fill_byte(0), 80, source_file, 342, 80);
-        get_string(handle, controls, key, value);
+        debug_line((uint32)cfg_source, 341);
+        format_key((uint32)key, (uint32)cfg_mouse_button, i);
+        clear_value(value, fill_byte(0), 80, cfg_source, 342, 80);
+        get_string(handle, cfg_controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_button(function, i, 0);
-        debug_line((uint32)source_file, 347);
-        format_key((uint32)key, (uint32)clicked_button, i);
-        clear_value(value, fill_byte(0), 80, source_file, 348, 80);
-        get_string(handle, controls, key, value);
+        debug_line((uint32)cfg_source, 347);
+        format_key((uint32)key, (uint32)cfg_mouse_clicked, i);
+        clear_value(value, fill_byte(0), 80, cfg_source, 348, 80);
+        get_string(handle, cfg_controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_button(function, i, 1);
     }
     for (i = 0; i < 2; ++i) {
-        debug_line((uint32)source_file, 357);
-        format_key((uint32)key, (uint32)analog_axis, i);
-        clear_value(value, fill_byte(0), 80, source_file, 358, 80);
-        get_string(handle, controls, key, value);
+        debug_line((uint32)cfg_source, 357);
+        format_key((uint32)key, (uint32)cfg_mouse_analog, i);
+        clear_value(value, fill_byte(0), 80, cfg_source, 358, 80);
+        get_string(handle, cfg_controls, key, value);
         function = analog_name_to_index((uint32)value);
         if (function != -1)
             map_analog_axis(i, function);
-        debug_line((uint32)source_file, 365);
-        format_key((uint32)key, (uint32)digital_negative, i);
-        clear_value(value, fill_byte(0), 80, source_file, 366, 80);
-        get_string(handle, controls, key, value);
+        debug_line((uint32)cfg_source, 365);
+        format_key((uint32)key, (uint32)cfg_mouse_negative, i);
+        clear_value(value, fill_byte(0), 80, cfg_source, 366, 80);
+        get_string(handle, cfg_controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_digital_axis(i, function, 0);
-        debug_line((uint32)source_file, 371);
-        format_key((uint32)key, (uint32)digital_positive, i);
-        clear_value(value, fill_byte(0), 80, source_file, 372, 80);
-        get_string(handle, controls, key, value);
+        debug_line((uint32)cfg_source, 371);
+        format_key((uint32)key, (uint32)cfg_mouse_positive, i);
+        clear_value(value, fill_byte(0), 80, cfg_source, 372, 80);
+        get_string(handle, cfg_controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_digital_axis(i, function, 1);
-        debug_line((uint32)source_file, 377);
-        format_key((uint32)key, (uint32)analog_scale, i);
-        get_number(handle, controls, key, &scale);
+        debug_line((uint32)cfg_source, 377);
+        format_key((uint32)key, (uint32)cfg_mouse_scale, i);
+        get_number(handle, cfg_controls, key, &scale);
         set_axis_scale(i, scale);
     }
-    get_number(handle, controls, sensitivity, &function);
+    get_number(handle, cfg_controls, cfg_sensitivity, &function);
     set_sensitivity(function);
 }

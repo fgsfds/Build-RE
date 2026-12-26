@@ -29,6 +29,14 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Check production overrides: ENGINE often prefers B; `/os` helps MemCheck
   and prevents constant hoisting in A's mode setters.
   P did not remove guards in `code_5d8cc`, `get_inc_angle` or `code_629c5`.
+- For MemCheck and the handle store, also try `/4r /s /of /os /zp1`
+  with instruction reordering omitted. Use `C_NO_REORDER` for whole units
+  that verify this way. `/zgp` keeps GS fixed across calls and avoids extra
+  PUSH/POP pairs. For `mc_log_summary`, `/ol` produces the separate loop
+  counter for the bit index. The caller preserves EBX. An assignment in
+  the short-circuit test materializes the intermediate integer in
+  `mc_is_active` and `mc_is_logging`. `mc_is_checking` still needs a
+  different branch layout to accommodate the slow entry.
 - Pinned Watcom rejects `long long`, `__int64`, `__inline`, `_inline`, `/ob`,
   `/or-` and `/ol-`. Static helpers can remain out of line even with `/oe=100`.
   Ordinary 32-bit decompositions can model bounded wide arithmetic; qualify
@@ -307,6 +315,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   19-character cap.
   `work/memcheck-report-probe/`, `work/memcheck-compat-probe/`,
   `work/memcheck-metric-probe/`.
+- **Config reader**. The nine consumers share one verified C string block.
+  In `read_setup` the first argument lookup holds the NAME index in EDX
+  while MAP keeps it in EAX. Constraining just the first lookup also
+  changes MAP. Constraining both can reverse the second pair of loads.
+  Retain the 28-byte guard and its switch adjustment until both sites match.
 - **Config chooser**: `/of+ /5r /otexan` matches directly where
   `/of+ /os` needs 315 guarded bytes. Keep
   numfiles=0 and unentered menu/cleanup paths. `work/config-select-probe/`.

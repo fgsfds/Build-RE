@@ -118,23 +118,38 @@ void mc_log_settings(void);
 int mc_log_close(void);
 #pragma aux mc_log_close modify exact [eax]
 int __cdecl mc_log_printf(const char *,...);
+/* Preserve EBX across the summary. The caller treats all four
+ * argument registers as scratch at the variadic boundary. */
+#pragma aux (__cdecl) mc_log_printf modify exact [eax ebx ecx edx]
 void __pascal mc_log_write(const char *);
 int mc_log_flush(void);
 #pragma aux mc_log_flush modify exact [eax edx]
 uint8 __pascal mc_log_autoflush(uint8);
 #pragma aux (__pascal) mc_log_autoflush value [al] modify exact [eax]
 void mc_log_summary(void);
-#pragma aux mc_log_summary modify exact [eax ebx ecx edx]
+#pragma aux mc_log_summary modify exact [eax ecx edx]
 
-void mc_log_summary(void) {
- uint32 errors,mask;int i;
- if(!(mc_flags1&16)) return;
- mc_log_printf(mc_s_88e7);
- if(mc_stack_state&1) mc_log_printf(mc_s_8908,mc_s_88fd,mc_stack_metric(3),mc_stack_metric(3),mc_stack_metric(0),mc_stack_metric(0));
- mc_log_printf(mc_s_8945,mc_s_8930,mc_max_memory,mc_max_memory);
- errors=mc_error_bits();if(mc_error_bits()) {
-  mc_log_printf(mc_s_8960);
-  for(i=0;i<32;i++) {mask=i?1u<<(i-1):0;if(errors&mask) mc_log_printf(mc_s_8973,mc_error_name(i));}
- }
- mc_log_printf(mc_s_897c);
+void mc_log_summary(void)
+{
+    uint32 errors, mask;
+    int i;
+    int enabled = (mc_flags1 & 16) != 0;
+    if (!enabled)
+        return;
+    mc_log_printf(mc_s_88e7);
+    if (mc_stack_state & 1)
+        mc_log_printf(mc_s_8908, mc_s_88fd, mc_stack_metric(3),
+                      mc_stack_metric(3), mc_stack_metric(0), mc_stack_metric(0));
+    mc_log_printf(mc_s_8945, mc_s_8930, mc_max_memory, mc_max_memory);
+
+    errors = mc_error_bits();
+    if (mc_error_bits()) {
+        mc_log_printf(mc_s_8960);
+        for (i = 0; i < 32; i++) {
+            mask = i ? 1u << (i - 1) : 0;
+            if (errors & mask)
+                mc_log_printf(mc_s_8973, mc_error_name(i));
+        }
+    }
+    mc_log_printf(mc_s_897c);
 }

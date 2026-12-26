@@ -56,7 +56,7 @@ def inputs():
 
 
 def flags(name):
-    return ["/4r", "/s", "/or", *control.C_COMPILE_OPTIONS.get(name, ()), "/bt=dos"]
+    return control.compiler_flags(name)
 
 
 def registered(name):
@@ -222,11 +222,15 @@ def focused(args):
     state = args.build / "units.json"
     previous = read(state) if state.exists() else []
     names = list(dict.fromkeys(registered(n) for n in [*previous, *args.units]))
+    if set(names).intersection(control.CONFIG_TEXT_UNITS) and "config_select" not in names:
+        names.append("config_select")
     raw = compile_units(names, args, runner)
     totals = []
     for name in names:
         address, size, fields = REGISTERED[name]
         compiled = control.parse_c_object(name, raw[name])
+        if name == "config_select":
+            engine.verify_span(image, *control.config_text_span(compiled))
         code = control.linked_c_payload(name, address, fields, compiled)
         if len(code) != size:
             raise ValueError(f"Wrong compiled length for {name}: {len(code)}, expected {size}")
@@ -257,8 +261,7 @@ def probe(args):
     if output.exists():
         raise ValueError("Use a fresh probe directory")
     raw = control.compile_c_objects([args.source], control.DEFAULT_C_COMPILER, control.DEFAULT_C_RUNNER,
-                                    args.dosbox, flags={stem: control.C_COMPILE_OPTIONS.get(name, ())},
-                                    includes={stem: control.C_COMPILE_INCLUDE_FILES.get(name, ())})[stem]
+                                    args.dosbox, aliases={stem: name})[stem]
     output.write_bytes(raw)
     code, fixes, externals, sections, symbols = control.parse_c_object(name, raw)
     info = {"unit": args.unit, "address": hex(address), "flags": flags(name),

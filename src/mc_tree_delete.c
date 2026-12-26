@@ -392,4 +392,14 @@ uint32 mc_tree_count(void);
 int mc_tree_status(void);
 #pragma aux mc_tree_status modify exact [eax]
 
-uint32 __pascal mc_tree_delete(uint32 address) {struct tree_key key;key.key=address;key.value=0;key.flags=0;mc_tree_status_value=(short)erase_handle_entry(mc_tree_handle,&key);if(!mc_tree_status_value && mc_tree_count_value) --mc_tree_count_value;return mc_tree_status_value;}
+uint32 __pascal mc_tree_delete(uint32 address)
+{
+    struct tree_key key;
+    key.key = address;
+    key.value = 0;
+    key.flags = 0;
+    mc_tree_status_value = (short)erase_handle_entry(mc_tree_handle, &key);
+    if (!mc_tree_status_value && mc_tree_count_value > 0)
+        --mc_tree_count_value;
+    return mc_tree_status_value;
+}

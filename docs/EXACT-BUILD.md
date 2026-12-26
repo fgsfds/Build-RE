@@ -79,6 +79,17 @@ runner to terminate, including killing and waiting on timeout. Serialize runs
 and confirm that this checkout's runner has exited before another launch.
 The default CI command continues to use the bundled runner.
 
+## Configuration strings
+
+The CONFIG routines share [cfgtext.h](../src/cfgtext.h). Following the
+[fixed-size string placement in Fate-RE](https://github.com/fgsfds/Fate-RE/blob/2d790fadfdca386db7f680633b732f376bce247f/src/fate/save_game_strings.c),
+`config_select.c` defines the writable strings once in Watcom's `_DATA`
+segment. The other units use external declarations. The verifier compares
+all 89 public offsets with the nine consumers' bindings, checks termination
+and four-byte alignment, and verifies all 1,512 bytes at `0xa0278..0xa085f`.
+These bytes count as initialized data and make no contribution to the code
+percentages.
+
 ## Assembly attribution
 
 After exact acceptance of current sources, run:

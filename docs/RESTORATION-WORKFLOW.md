@@ -47,7 +47,11 @@ patches, fake clobbers or undefined behavior just to improve the result.
 ## Probe and integrate
 
 Use unique directories in ignored `work/`. Probe a private C candidate with
-the selected unit's flags and bindings. Inspect the raw object before any
+the selected unit's flags and bindings. The probe maps the scratch filename
+to its registered unit for compiler flags and include aliases. Check the
+flags in `context` before changing source. For size-optimized library code,
+try omitting `/or` and check whether `/zgp` avoids redundant GS saves.
+Inspect the raw object before any
 adjustments. Use the plugin for ordered symbol, frame, displacement and
 addend comparisons. For a new Build routine, use the original public name.
 

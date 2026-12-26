@@ -13,6 +13,34 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
+    def test_config_data_checks_each_public_and_terminator(self):
+        first = control.CONFIG_TEXT_ADDRESS - control.OBJECTS[2].base
+        labels = sorted({(1, off - first, symbol)
+                         for name in control.CONFIG_TEXT_UNITS
+                         for symbol, (obj, off) in control.C_SYMBOL_BINDINGS[name].items()
+                         if obj == 3 and first <= off < first + control.CONFIG_TEXT_SIZE})
+        self.assertEqual(len(labels), 89)
+        payload = bytearray(b"x" * control.CONFIG_TEXT_SIZE)
+        for end in [off for _, off, _ in labels[1:]] + [len(payload)]:
+            payload[end - 1] = 0
+        section = {"name": "_DATA", "cls": "DATA", "data": payload}
+
+        def span():
+            return control.config_text_span((b"", (), (), [None, section], labels))
+
+        self.assertEqual(span(), ("config_text", 0xa0278, bytes(payload), {}))
+        original = labels[1]
+        labels[1] = (1, original[1] + 4, original[2])
+        with self.assertRaisesRegex(ValueError, "CONFIG symbols"):
+            span()
+        labels[1] = original
+        payload[original[1] - 1] = ord("x")
+        with self.assertRaisesRegex(ValueError, "terminator"):
+            span()
+        payload.pop()
+        with self.assertRaisesRegex(ValueError, "storage"):
+            span()
+
     def test_shared_logging_transfers_and_rebased_operands(self):
         from omf_fixups import Fixup
         group = control.MC_LOG_GROUPS[1]
@@ -86,6 +114,18 @@ class RestorationTests(unittest.TestCase):
                                 {unit: (("mc_tree_read_current.c", "ALIAS.C"),)}):
                     restore.compile_units(args.units, args, "two")
                     self.assertEqual(len(compiler.call_args.args[0]), 1)
+
+    def test_probe_uses_unit_scheduling_and_includes(self):
+        with patch.object(control, "_compile_batch", return_value={}) as batch, \
+                patch.object(control, "compiler_slot", contextlib.nullcontext):
+            control.compile_c_objects([Path("a.c"), Path("b.c")], None, None, None,
+                                      aliases={"a": "mc_enter", "b": "read_setup"})
+            flags, includes = batch.call_args.args[-2:]
+        self.assertEqual(flags["a"], restore.flags("mc_enter"))
+        self.assertEqual(flags["b"], restore.flags("read_setup"))
+        self.assertNotIn("/or", flags["a"])
+        self.assertIn("/or", flags["b"])
+        self.assertIn(("cfgtext.h", "cfgtext.h"), includes["b"])
 
     def test_compiler_serializes_bounded_groups(self):
         sources = [Path(f"source{i}.c") for i in range(401)]

@@ -12,8 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#include "cfgtext.h"
+
 extern int script_handle;
-extern const char key_definitions[], source_file[];
 int number_entries(int handle, const char *section);
 #pragma aux number_entries parm [eax] [edx] value [eax] modify [eax ebx ecx edx]
 char *script_entry(int handle, const char *section, int index);
@@ -35,15 +36,15 @@ void read_keys(void)
     int i, count, action;
     char first[80], second[80];
     unsigned char key1, key2;
-    count = number_entries(script_handle, key_definitions);
+    count = number_entries(script_handle, cfg_key_definitions);
     for (i = 0; i < count; ++i) {
         action = action_lookup((unsigned int)
-            script_entry(script_handle, key_definitions, i));
+            script_entry(script_handle, cfg_key_definitions, i));
         if (action != -1) {
-            clear_buffer(first, 0, 80, source_file, 298, 80);
-            clear_buffer(second, 0, 80, source_file, 299, 80);
-            get_double_string(script_handle, key_definitions,
-                script_entry(script_handle, key_definitions, i), first, second);
+            clear_buffer(first, 0, 80, cfg_source, 298, 80);
+            clear_buffer(second, 0, 80, cfg_source, 299, 80);
+            get_double_string(script_handle, cfg_key_definitions,
+                script_entry(script_handle, cfg_key_definitions, i), first, second);
             key1 = 0;
             key2 = 0;
             if (first[0])

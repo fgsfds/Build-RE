@@ -10322,21 +10322,21 @@ C_SYMBOL_BINDINGS = {
     'config_select': {
         'CONFIG_SET_SOURCE': (1, 305970),
         '_config_argv': (3, 43976),
-        '_config_default': (3, 644),
-        '_config_pattern': (3, 656),
+        '_cfg_default_file': (3, 644),
+        '_cfg_pattern': (3, 656),
         '_config_printf': (1, 306180),
-        '_config_s_29c': (3, 668),
-        '_config_s_2c8': (3, 712),
-        '_config_s_2f4': (3, 756),
-        '_config_s_340': (3, 832),
-        '_config_s_358': (3, 856),
-        '_config_s_360': (3, 864),
-        '_config_s_374': (3, 884),
-        '_config_s_378': (3, 888),
-        '_config_s_3b8': (3, 952),
-        '_config_s_3cc': (3, 972),
-        '_config_s_3d0': (3, 976),
-        '_config_source': (3, 632),
+        '_cfg_multiple_files': (3, 668),
+        '_cfg_separator': (3, 712),
+        '_cfg_choose_file': (3, 756),
+        '_cfg_choose_letter': (3, 832),
+        '_cfg_choice': (3, 856),
+        '_cfg_default_choice': (3, 864),
+        '_cfg_newline': (3, 884),
+        '_cfg_timeout': (3, 888),
+        '_cfg_countdown': (3, 952),
+        '_cfg_blank_line': (3, 972),
+        '_cfg_selected': (3, 976),
+        '_cfg_source': (3, 632),
         '_config_stdout': (3, 44702),
         '_setupfilename': (3, 38048),
         'config_check_parameter_': (1, 305120),
@@ -16536,81 +16536,81 @@ C_SYMBOL_BINDINGS = {
         "safe_free_": (1, 0x4AB14),
     },
     "read_setup": {
-        "_data_624": (3, 0x624),
+        "_cfg_player_name": (3, 0x624),
         "_data_bfa74": (3, 0xBFA74),
-        "_data_658": (3, 0x658),
+        "_cfg_rts_name": (3, 0x658),
         "_data_bfb2f": (3, 0xBFB2F),
-        "_data_660": (3, 0x660),
+        "_cfg_shadows": (3, 0x660),
         "_data_bf9f4": (3, 0xBF9F4),
-        "_data_678": (3, 0x678),
+        "_cfg_password": (3, 0x678),
         "_data_bffcb": (3, 0xBFFCB),
-        "_data_684": (3, 0x684),
+        "_cfg_detail": (3, 0x684),
         "_data_bfb2b": (3, 0xBFB2B),
-        "_data_68c": (3, 0x68C),
+        "_cfg_tilt": (3, 0x68C),
         "_data_bfb33": (3, 0xBFB33),
-        "_data_694": (3, 0x694),
+        "_cfg_messages": (3, 0x694),
         "_data_c0080": (3, 0xC0080),
-        "_data_6a0": (3, 0x6A0),
+        "_cfg_screen_width": (3, 0x6A0),
         "_data_c0064": (3, 0xC0064),
-        "_data_6ac": (3, 0x6AC),
+        "_cfg_screen_height": (3, 0x6AC),
         "_data_c0070": (3, 0xC0070),
-        "_data_6bc": (3, 0x6BC),
+        "_cfg_screen_mode": (3, 0x6BC),
         "_data_bffb3": (3, 0xBFFB3),
-        "_data_6c8": (3, 0x6C8),
+        "_cfg_screen_gamma": (3, 0x6C8),
         "_data_bfb4f": (3, 0xBFB4F),
-        "_data_6d4": (3, 0x6D4),
+        "_cfg_screen_size": (3, 0x6D4),
         "_data_bfb53": (3, 0xBFB53),
-        "_data_6e0": (3, 0x6E0),
-        "_data_6e4": (3, 0x6E4),
+        "_cfg_out": (3, 0x6E0),
+        "_cfg_executions": (3, 0x6E4),
         "_data_bfb57": (3, 0xBFB57),
-        "_data_700": (3, 0x700),
+        "_cfg_crosshairs": (3, 0x700),
         "_data_c00b8": (3, 0xC00B8),
-        "_data_71c": (3, 0x71C),
+        "_cfg_fx_device": (3, 0x71C),
         "_data_c00b4": (3, 0xC00B4),
-        "_data_734": (3, 0x734),
+        "_cfg_music_device": (3, 0x734),
         "_data_c00a0": (3, 0xC00A0),
-        "_data_740": (3, 0x740),
+        "_cfg_fx_volume": (3, 0x740),
         "_data_c00a4": (3, 0xC00A4),
-        "_data_74c": (3, 0x74C),
+        "_cfg_music_volume": (3, 0x74C),
         "_data_c0058": (3, 0xC0058),
-        "_data_758": (3, 0x758),
+        "_cfg_sound_toggle": (3, 0x758),
         "_data_c0054": (3, 0xC0054),
-        "_data_764": (3, 0x764),
+        "_cfg_music_toggle": (3, 0x764),
         "_data_c005c": (3, 0xC005C),
-        "_data_770": (3, 0x770),
+        "_cfg_voice_toggle": (3, 0x770),
         "_data_c0060": (3, 0xC0060),
-        "_data_77c": (3, 0x77C),
+        "_cfg_ambience_toggle": (3, 0x77C),
         "_data_c00a8": (3, 0xC00A8),
-        "_data_78c": (3, 0x78C),
+        "_cfg_voices": (3, 0x78C),
         "_data_c00ac": (3, 0xC00AC),
-        "_data_798": (3, 0x798),
+        "_cfg_channels": (3, 0x798),
         "_data_c00b0": (3, 0xC00B0),
-        "_data_7a4": (3, 0x7A4),
+        "_cfg_bits": (3, 0x7A4),
         "_data_c0068": (3, 0xC0068),
-        "_data_7ac": (3, 0x7AC),
+        "_cfg_mix_rate": (3, 0x7AC),
         "_data_c0074": (3, 0xC0074),
-        "_data_7b4": (3, 0x7B4),
+        "_cfg_midi_port": (3, 0x7B4),
         "_data_bfffb": (3, 0xBFFFB),
-        "_data_838": (3, 0x838),
+        "_cfg_mouse_flip": (3, 0x838),
         "_data_c006c": (3, 0xC006C),
-        "_data_844": (3, 0x844),
+        "_cfg_mouse_aiming": (3, 0x844),
         "_data_8c36a": (3, 0x8C36A),
-        "_data_850": (3, 0x850),
-        "_data_7c0": (3, 0x7C0),
+        "_cfg_game_mouse_aiming": (3, 0x850),
+        "_cfg_blaster_address": (3, 0x7C0),
         "_data_c0084": (3, 0xC0084),
-        "_data_7d0": (3, 0x7D0),
+        "_cfg_blaster_type": (3, 0x7D0),
         "_data_c0088": (3, 0xC0088),
-        "_data_7dc": (3, 0x7DC),
+        "_cfg_blaster_interrupt": (3, 0x7DC),
         "_data_c008c": (3, 0xC008C),
-        "_data_7f0": (3, 0x7F0),
+        "_cfg_blaster_dma8": (3, 0x7F0),
         "_data_c0090": (3, 0xC0090),
-        "_data_7fc": (3, 0x7FC),
+        "_cfg_blaster_dma16": (3, 0x7FC),
         "_data_c0094": (3, 0xC0094),
-        "_data_80c": (3, 0x80C),
+        "_cfg_blaster_emu": (3, 0x80C),
         "_data_c009c": (3, 0xC009C),
-        "_data_818": (3, 0x818),
+        "_cfg_reverse_stereo": (3, 0x818),
         "_data_c007c": (3, 0xC007C),
-        "_data_828": (3, 0x828),
+        "_cfg_controller_type": (3, 0x828),
         "_sound": (3, 0xC0058),
         "_music": (3, 0xC0054),
         "_voice": (3, 0xC005C),
@@ -16635,27 +16635,27 @@ C_SYMBOL_BINDINGS = {
         "setup_gamepad_": (1, 0x84C),
         "_setup_path": (3, 0x94A0),
         "_script_handle": (3, 0xC0050),
-        "_config_source": (3, 0x278),
-        "_controls": (3, 0x450),
-        "_comm_setup": (3, 0x618),
-        "_screen_setup": (3, 0x668),
-        "_sound_setup": (3, 0x728),
-        "_misc_setup": (3, 0x6F0),
+        "_cfg_source": (3, 0x278),
+        "_cfg_controls": (3, 0x450),
+        "_cfg_comm_setup": (3, 0x618),
+        "_cfg_screen_setup": (3, 0x668),
+        "_cfg_sound_setup": (3, 0x728),
+        "_cfg_misc": (3, 0x6F0),
         "_controller_type": (3, 0xC0078),
         "_setup_read": (3, 0x9520),
-        "_missing_setup_message": (3, 0x5D8),
+        "_cfg_missing_file": (3, 0x5D8),
         "_map_path": (3, 0x95B8),
         "_chat_macros": (3, 0xBF788),
         "_player_name": (3, 0xBFFFF),
         "_argument_vector": (3, 0xABC8),
-        "_name_option": (3, 0x630),
-        "_map_option": (3, 0x638),
-        "_map_extension": (3, 0x63C),
-        "_map_message": (3, 0x644),
-        "_choice_format": (3, 0x70C),
+        "_cfg_name_option": (3, 0x630),
+        "_cfg_map_option": (3, 0x638),
+        "_cfg_map_extension": (3, 0x63C),
+        "_cfg_map_message": (3, 0x644),
+        "_cfg_weapon_choice": (3, 0x70C),
         "_text_buffer": (3, 0x8BCC0),
         "_data_bfb3b": (3, 0xBFB3B),
-        "_data_6f8": (3, 0x6F8),
+        "_cfg_run_mode": (3, 0x6F8),
         "SET_FORMAT_CONTEXT": (1, 0x4AB32),
         "SET_INDEX_CONTEXT": (1, 0x4D849),
         "_setup_error": (1, 0x4A77C),
@@ -16672,18 +16672,18 @@ C_SYMBOL_BINDINGS = {
         "_current_player": (3, 0xcf65e),
         "_players": (3, 0x8c36a),
         "_weapon_choice": (3, 0xbfb5b),
-        "_screen": (3, 0x668),
-        "_sound": (3, 0x728),
-        "_misc": (3, 0x6f0),
-        "_controls": (3, 0x450),
+        "_cfg_screen_setup": (3, 0x668),
+        "_cfg_sound_setup": (3, 0x728),
+        "_cfg_misc": (3, 0x6f0),
+        "_cfg_controls": (3, 0x450),
         "_setup_path": (3, 0x94a0),
-        "_source_file": (3, 0x278),
-        "_password_key": (3, 0x678),
+        "_cfg_source": (3, 0x278),
+        "_cfg_password": (3, 0x678),
         "_password": (3, 0xbf9f4),
-        "_aim_key": (3, 0x850),
-        "_choice_format": (3, 0x70c),
+        "_cfg_game_mouse_aiming": (3, 0x850),
+        "_cfg_weapon_choice": (3, 0x70c),
         "_choice_buffer": (3, 0x8bcc0),
-        "_sensitivity_key": (3, 0x4cc),
+        "_cfg_sensitivity": (3, 0x4cc),
         "put_number_": (1, 0x4be74),
         "put_string_": (1, 0x4be10),
         "DEBUG_LINE": (1, 0x4d849),
@@ -16691,41 +16691,41 @@ C_SYMBOL_BINDINGS = {
         "mouse_sensitivity_": (1, 0x4c000),
         "save_script_": (1, 0x4b24c),
         "free_script_": (1, 0x4b0b4),
-        "_key_660": (3, 0x660),
+        "_cfg_shadows": (3, 0x660),
         "_data_bfb2f": (3, 0xbfb2f),
-        "_key_684": (3, 0x684),
+        "_cfg_detail": (3, 0x684),
         "_data_bffcb": (3, 0xbffcb),
-        "_key_68c": (3, 0x68c),
+        "_cfg_tilt": (3, 0x68c),
         "_data_bfb2b": (3, 0xbfb2b),
-        "_key_694": (3, 0x694),
+        "_cfg_messages": (3, 0x694),
         "_data_bfb33": (3, 0xbfb33),
-        "_key_6e0": (3, 0x6e0),
+        "_cfg_out": (3, 0x6e0),
         "_data_bfb53": (3, 0xbfb53),
-        "_key_740": (3, 0x740),
+        "_cfg_fx_volume": (3, 0x740),
         "_data_c00a0": (3, 0xc00a0),
-        "_key_74c": (3, 0x74c),
+        "_cfg_music_volume": (3, 0x74c),
         "_data_c00a4": (3, 0xc00a4),
-        "_key_758": (3, 0x758),
+        "_cfg_sound_toggle": (3, 0x758),
         "_data_c0058": (3, 0xc0058),
-        "_key_770": (3, 0x770),
+        "_cfg_voice_toggle": (3, 0x770),
         "_data_c005c": (3, 0xc005c),
-        "_key_77c": (3, 0x77c),
+        "_cfg_ambience_toggle": (3, 0x77c),
         "_data_c0060": (3, 0xc0060),
-        "_key_764": (3, 0x764),
+        "_cfg_music_toggle": (3, 0x764),
         "_data_c0054": (3, 0xc0054),
-        "_key_818": (3, 0x818),
+        "_cfg_reverse_stereo": (3, 0x818),
         "_data_c007c": (3, 0xc007c),
-        "_key_6d4": (3, 0x6d4),
+        "_cfg_screen_size": (3, 0x6d4),
         "_data_bfb4f": (3, 0xbfb4f),
-        "_key_6c8": (3, 0x6c8),
+        "_cfg_screen_gamma": (3, 0x6c8),
         "_data_bffb3": (3, 0xbffb3),
-        "_key_6e4": (3, 0x6e4),
+        "_cfg_executions": (3, 0x6e4),
         "_data_bfb37": (3, 0xbfb37),
-        "_key_6f8": (3, 0x6f8),
+        "_cfg_run_mode": (3, 0x6f8),
         "_data_bfb3b": (3, 0xbfb3b),
-        "_key_700": (3, 0x700),
+        "_cfg_crosshairs": (3, 0x700),
         "_data_bfb57": (3, 0xbfb57),
-        "_key_838": (3, 0x838),
+        "_cfg_mouse_flip": (3, 0x838),
         "_data_bfffb": (3, 0xbfffb),
     },
     "cache_display": {
@@ -16739,9 +16739,9 @@ C_SYMBOL_BINDINGS = {
         "print_text_": (1, 0x36E99),
     },
     "read_save_names": {
-        "_save_filename": (3, 0x5C8),
-        "_read_binary": (3, 0x5D4),
-        "_source_file": (3, 0x278),
+        "_cfg_save_filename": (3, 0x5C8),
+        "_cfg_read_binary": (3, 0x5D4),
+        "_cfg_source": (3, 0x278),
         "_save_names": (3, 0xBF918),
         "DEBUG_LINE": (1, 0x4AB32),
         "file_open_": (1, 0x4DB41),
@@ -16749,11 +16749,11 @@ C_SYMBOL_BINDINGS = {
         "read_data_": (1, 0x2160A),
     },
     "setup_mouse": {
-        "_source_file": (3, 0x278),
-        "_controls": (3, 0x450),
-        "_clicked_button": (3, 0x45c),
-        "_digital_negative": (3, 0x488),
-        "_digital_positive": (3, 0x4a0),
+        "_cfg_source": (3, 0x278),
+        "_cfg_controls": (3, 0x450),
+        "_cfg_mouse_clicked": (3, 0x45c),
+        "_cfg_mouse_negative": (3, 0x488),
+        "_cfg_mouse_positive": (3, 0x4a0),
         "DEBUG_LINE": (1, 0x4d849),
         "format_key_": (1, 0x4d8cc),
         "clear_value_": (1, 0x4bf59),
@@ -16766,19 +16766,19 @@ C_SYMBOL_BINDINGS = {
         "map_analog_axis_": (1, 0x4caf4),
         "set_axis_scale_": (1, 0x4cb34),
         "set_sensitivity_": (1, 0x4c00c),
-        "_mouse_button": (3, 0x440),
-        "_analog_axis": (3, 0x474),
-        "_analog_scale": (3, 0x4b8),
-        "_sensitivity": (3, 0x4cc),
+        "_cfg_mouse_button": (3, 0x440),
+        "_cfg_mouse_analog": (3, 0x474),
+        "_cfg_mouse_scale": (3, 0x4b8),
+        "_cfg_sensitivity": (3, 0x4cc),
     },
     "setup_joystick": {
-        "_source_file": (3, 0x278),
-        "_controls": (3, 0x450),
-        "_joystick_button": (3, 0x4e0),
-        "_clicked_button": (3, 0x4f4),
-        "_digital_negative": (3, 0x568),
-        "_digital_positive": (3, 0x584),
-        "_port_key": (3, 0x540),
+        "_cfg_source": (3, 0x278),
+        "_cfg_controls": (3, 0x450),
+        "_cfg_joystick_button": (3, 0x4e0),
+        "_cfg_joystick_clicked": (3, 0x4f4),
+        "_cfg_joystick_negative": (3, 0x568),
+        "_cfg_joystick_positive": (3, 0x584),
+        "_cfg_joystick_port": (3, 0x540),
         "_joystick_port": (3, 0xb0ac),
         "DEBUG_LINE": (1, 0x4d849),
         "format_key_": (1, 0x4d8cc),
@@ -16792,18 +16792,18 @@ C_SYMBOL_BINDINGS = {
         "map_analog_axis_": (1, 0x4caf4),
         "set_axis_scale_": (1, 0x4cb34),
         "_rudder_state": (3, 0xb09c),
-        "_enable_rudder": (3, 0x5b8),
-        "_analog_axis": (3, 0x550),
-        "_analog_scale": (3, 0x5a0),
+        "_cfg_enable_rudder": (3, 0x5b8),
+        "_cfg_joystick_analog": (3, 0x550),
+        "_cfg_joystick_scale": (3, 0x5a0),
     },
     "setup_gamepad": {
-        "_source_file": (3, 0x278),
-        "_controls": (3, 0x450),
-        "_joystick_button": (3, 0x4E0),
-        "_clicked_button": (3, 0x4F4),
-        "_digital_negative": (3, 0x510),
-        "_digital_positive": (3, 0x528),
-        "_port_key": (3, 0x540),
+        "_cfg_source": (3, 0x278),
+        "_cfg_controls": (3, 0x450),
+        "_cfg_joystick_button": (3, 0x4E0),
+        "_cfg_joystick_clicked": (3, 0x4F4),
+        "_cfg_gamepad_negative": (3, 0x510),
+        "_cfg_gamepad_positive": (3, 0x528),
+        "_cfg_joystick_port": (3, 0x540),
         "_joystick_port": (3, 0xB0AC),
         "DEBUG_LINE": (1, 0x4D849),
         "format_key_": (1, 0x4D8CC),
@@ -16816,8 +16816,8 @@ C_SYMBOL_BINDINGS = {
     },
     "read_keys": {
         "_script_handle": (3, 0xC0050),
-        "_key_definitions": (3, 0x430),
-        "_source_file": (3, 0x278),
+        "_cfg_key_definitions": (3, 0x430),
+        "_cfg_source": (3, 0x278),
         "number_entries_": (1, 0x4B918),
         "script_entry_": (1, 0x4B964),
         "action_lookup_": (1, 0x328),
@@ -17048,10 +17048,10 @@ C_SYMBOL_BINDINGS = {
     },
     "analog_lookup": {
         "call_5ac26_": (1, 0x4AC26),
-        "_analog_turning": (3, 0x3E8),
-        "_analog_strafing": (3, 0x3F8),
-        "_analog_moving": (3, 0x408),
-        "_analog_looking": (3, 0x418),
+        "_cfg_turning": (3, 0x3E8),
+        "_cfg_strafing": (3, 0x3F8),
+        "_cfg_moving": (3, 0x408),
+        "_cfg_looking": (3, 0x418),
     },
     "action_name": {"_action_names": (3, 0x93D0)},
     "code_64035": {"___psp": (3, 0xC8CC)},
@@ -17148,6 +17148,39 @@ C_PADDING_SYMBOLS = {
     "code_88e92": {"_code_88e92_tail": 1},
     "audio_init_flags": {"_audio_init_flags_tail": 2},
 }
+# Size-optimized library units that preserve the original instruction order.
+# Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
+C_NO_REORDER = frozenset({
+    "mc_allocation_size",
+    "mc_check_access",
+    "mc_check_nulls",
+    "mc_check_small_pointer",
+    "mc_context",
+    "mc_enter",
+    "mc_format_location",
+    "mc_initialize_allocation",
+    "mc_leave",
+    "mc_log_summary",
+    "mc_mark_allocation",
+    "mc_operation_name",
+    "mc_parse_options",
+    "mc_read_options_block",
+    "mc_record_text",
+    "mc_report_allocations",
+    "mc_report_one_allocation",
+    "mc_reportable_record",
+    "mc_set_heap_mode",
+    "mc_set_stack_callback",
+    "mc_test_guard",
+    "mc_tree_delete",
+    "mc_tree_find",
+    "mc_tree_open",
+    "mc_tree_step",
+    "mc_write_guard",
+    "merge_handle_nodes",
+    "open_handle_store",
+    "release_handle_records",
+})
 C_COMPILE_OPTIONS = {
     "action_name": ("/of+",),
     "code_8ac7c": ("/of+", "/os"),
@@ -17373,7 +17406,7 @@ C_COMPILE_OPTIONS = {
     'mc_reset_far_null': ('/of+', '/os', '/zp1'),
     'mc_heap_trace': ('/of+', '/zp1', '/5r', '/otexan'),
     'mc_reset_nulls': ('/os', '/zp1'),
-    'mc_check_nulls': ('/os', '/zp1'),
+    "mc_check_nulls": ("/of", "/os", "/zp1"),
     'mc_signal_stack_failure': ('/os', '/zp1'),
     'mc_mark_stack_failure': ('/os', '/zp1'),
     'mc_clear_stack_failure': ('/os', '/zp1'),
@@ -17387,13 +17420,13 @@ C_COMPILE_OPTIONS = {
     'mc_stop_runtime': ('/zp1', '/5r', '/otexan'),
     'mc_near_pointer_small': ('/of+', '/os', '/zp1'),
     'mc_far_pointer_small': ('/of+', '/os', '/zp1'),
-    'mc_check_access': ('/of+', '/os', '/zp1'),
+    "mc_check_access": ("/of", "/os", "/zp1", "/zgp"),
     'mc_allocation_size': ('/of+', '/os', '/zp1'),
     'mc_make_tree_filename': ('/of+', '/os', '/zp1'),
     'mc_tree_open': ('/of+', '/os', '/zp1'),
     'mc_tree_close': ('/os', '/zp1'),
     'mc_tree_insert': ('/of+', '/os', '/zp1'),
-    'mc_tree_delete': ('/of+', '/os', '/zp1'),
+    "mc_tree_delete": ("/of", "/os", "/zp1"),
     'mc_tree_find': ('/of+', '/os', '/zp1'),
     'mc_tree_read_current': ('/os', '/zp1'),
     'mc_tree_step': ('/of+', '/os', '/zp1'),
@@ -17405,20 +17438,20 @@ C_COMPILE_OPTIONS = {
     'mc_allocate': ('/of+', '/os', '/zp1'),
     'mc_free': ('/of+', '/os', '/zp1'),
     'mc_checked_format': ('/of+', '/zp1', '/5r', '/oxs'),
-    'mc_set_heap_mode': ('/of+', '/os', '/zp1'),
+    "mc_set_heap_mode": ("/of", "/os", "/zp1", "/zgp"),
     'mc_set_heap_handler': ('/of+', '/os', '/zp1'),
     'mc_basename': ('/of+', '/os', '/zp1'),
     'mc_initialize_allocation': ('/of+', '/os', '/zp1'),
     'mc_add_allocation': ('/of+', '/os', '/zp1'),
     'mc_remove_allocation': ('/of+', '/os', '/zp1'),
     'mc_find_record': ('/of+', '/os', '/zp1'),
-    'mc_mark_allocation': ('/of+', '/zp1', '/5r', '/otexan'),
+    "mc_mark_allocation": ("/of", "/os", "/zp1", "/zgp"),
     'mc_uses_guards': ('/of+', '/os', '/zp1'),
     'mc_describe_allocation': ('/of+', '/os', '/zp1'),
     'mc_origin_prefix': ('/os', '/zp1'),
-    'mc_format_location': ('/of+', '/os', '/zp1'),
-    'mc_context': ('/of+', '/os', '/zp1'),
-    'mc_record_text': ('/of+', '/os', '/zp1'),
+    "mc_format_location": ("/of", "/os", "/zp1", "/zgp"),
+    "mc_context": ("/of", "/os", "/zp1", "/zgp"),
+    "mc_record_text": ("/of", "/os", "/zp1", "/zgp"),
     'mc_adjust_allocation': ('/of+', '/os', '/zp1'),
     'mc_unadjust_allocation': ('/of+', '/os', '/zp1'),
     'mc_raise': ('/of+', '/os', '/zp1'),
@@ -17437,11 +17470,11 @@ C_COMPILE_OPTIONS = {
     'mc_is_checking': ('/os', '/zp1'),
     'mc_slow_active': ('/os', '/zp1'),
     'mc_ensure_initialized': ('/of+', '/os', '/zp1'),
-    'mc_enter': ('/of+', '/zp1', '/5r', '/otexan'),
+    "mc_enter": ("/of", "/os", "/zp1"),
     'mc_leave': ('/os', '/zp1'),
     'mc_enter_preserved': ('/of+', '/os', '/zp1'),
     'mc_leave_preserved': ('/of+', '/os', '/zp1'),
-    'mc_check_small_pointer': ('/of+', '/os', '/zp1'),
+    "mc_check_small_pointer": ("/of", "/os", "/zp1", "/zgp"),
     'mc_in_stack': ('/of+', '/os', '/zp1'),
     'mc_check_record_range': ('/of+', '/os', '/zp1'),
     'mc_check_buffers': ('/of+', '/os', '/zp1'),
@@ -17458,7 +17491,7 @@ C_COMPILE_OPTIONS = {
     "mc_log_write": ("/of", "/os", "/zp1"),
     "mc_log_flush": ("/of", "/os", "/zp1"),
     'mc_log_autoflush': ('/of+', '/os', '/zp1'),
-    'mc_log_summary': ('/of+', '/os', '/zp1'),
+    "mc_log_summary": ("/of", "/os", "/ol", "/zp1", "/zgp"),
 
     'insert_handle_node': ('/of+', '/4r', '/otexan', '/zp1'),
     'grow_handle_root': ('/of+', '/os', '/zp1'),
@@ -18113,7 +18146,18 @@ C_COMPILE_OPTIONS = {
     "code_5e9ab": ("/of+", "/os"),
 }
 
+# CONFIG.C shares one run of four-byte-rounded strings. Keep data outside
+# the CODE registry and check every consumer against the compiler's labels.
+CONFIG_TEXT_ADDRESS = 0xA0278
+CONFIG_TEXT_SIZE = 0x860 - 0x278
+CONFIG_TEXT_UNITS = (
+    "config_select", "analog_lookup", "read_keys", "setup_mouse", "setup_gamepad",
+    "setup_joystick", "read_save_names", "read_setup", "write_setup",
+)
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     "DPMI_int86": (("vesregs.h", "VESREGS.H"),),
     "DPMI_int86x": (("vesregs.h", "VESREGS.H"),),
     "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
@@ -19843,11 +19887,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89d08b048500000000e800000000ebe3"), {3: 5, 8: 10}, {}, {}),
     ),
 
-    # mc_operation_name: complete-instruction allocation, scheduling and stack layout.
-    'mc_operation_name': (
-        (bytes.fromhex("0fb64508568cd98cda8b1c8500000000b800000000e800000000b800000000c68600000000005e5dc20400"),
-         bytes.fromhex("560fb645088cd98b1c85000000008cdab800000000e800000000c6860000000000b8000000005e5dc20400"), {12: 10, 17: 17, 22: 22, 27: 28, 33: 34}, {}, {}),
-    ),
     # mc_calloc: complete-instruction allocation, scheduling and stack layout.
     'mc_calloc': (
         (bytes.fromhex("0fafc231f68945e030d289c78855e430e48a35000000008865ecf6c6207406c645e824eb04c645e80e31c08a45e8"),
@@ -19904,38 +19943,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("e80000000083c410"), {3: 1}, {}, {}),
     ),
 
-    # mc_parse_options: complete-instruction allocation, scheduling and stack layout.
-    'mc_parse_options': (
-        (bytes.fromhex("ba00000000800b01e80000000085c07505"),
-         bytes.fromhex("800b01ba00000000e80000000085c07505"), {1: 4, 9: 9}, {}, {}),
-        (bytes.fromhex("8d45988b1d000000008cd98cdae8000000008d4598"),
-         bytes.fromhex("8cd98b1d000000008cda8d4598e8000000008d4598"), {5: 4, 14: 14}, {}, {}),
-    ),
-    # mc_read_options_block: complete-instruction allocation, scheduling and stack layout.
-    'mc_read_options_block': (
-        (bytes.fromhex("6800020000ff7508b9ffffffffe800000000"),
-         bytes.fromhex("b9ffffffff6800020000ff7508e800000000"), {14: 14}, {}, {}),
-    ),
-    # mc_reportable_record: complete-instruction allocation, scheduling and stack layout.
-    'mc_reportable_record': (
-        (bytes.fromhex("8b520a01db29da83fa08750231c0"),
-         bytes.fromhex("01db8b520a29da83fa08750231c0"), {}, {}, {}),
-    ),
-    # mc_report_one_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_report_one_allocation': (
-        (bytes.fromhex("a1000000000fb63d000000008b500a01ff29fa89d780780404"),
-         bytes.fromhex("0fb63d0000000001ffa1000000008b500a29fa89d780780404"), {1: 10, 8: 3}, {}, {}),
-        (bytes.fromhex("ff050000000083c40c833d0000000001753c"),
-         bytes.fromhex("83c40cff0500000000833d0000000001753c"), {2: 5, 11: 11}, {}, {}),
-        (bytes.fromhex("ff3500000000c6050000000003e80000000083c404ff3500000000e80000000083c404ff3500000000"),
-         bytes.fromhex("c6050000000003ff3500000000e80000000083c404ff3500000000e80000000083c404ff3500000000"), {2: 9, 8: 2, 14: 14, 23: 23, 28: 28, 37: 37}, {}, {}),
-    ),
-    # mc_report_allocations: complete-instruction allocation, scheduling and stack layout.
-    'mc_report_allocations': (
-        (bytes.fromhex("8a4508c705000000000000000031f6a200000000e80000000085c0751c6800000000"),
-         bytes.fromhex("31f68a4508a200000000c7050000000000000000e80000000085c0751c6800000000"), {5: 12, 9: 16, 16: 6, 21: 21, 30: 30}, {}, {}),
-    ),
-
     # mc_has_severity: complete-instruction allocation, scheduling and stack layout.
     'mc_has_severity': (
         (bytes.fromhex("0f95c025ff000000c3"),
@@ -19972,11 +19979,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8d65ec0fa95e5a595b5dc3"),
          bytes.fromhex("8d65f05e5a595b5dc3"), {}, {}, {}),
     ),
-    # mc_check_nulls: complete-instruction allocation, scheduling and stack layout.
-    'mc_check_nulls': (
-        (bytes.fromhex("6a08e80000000031f6803d0000000000"),
-         bytes.fromhex("31f66a08e800000000803d0000000000"), {3: 5, 11: 11}, {}, {}),
-    ),
     # mc_mark_stack_failure: complete-instruction allocation, scheduling and stack layout.
     'mc_mark_stack_failure': (
         (bytes.fromhex("526a0ff60500000000020f95c2800d00000000020fb6d2e80000000089d05ac3"),
@@ -19992,11 +19994,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("779653e80000000085c0751b"), {3: 4}, {}, {}),
         (bytes.fromhex("ff1500000000fe0d00000000c3"),
          bytes.fromhex("ff1500000000fe0d000000005bc3"), {2: 2, 8: 8}, {}, {}),
-    ),
-    # mc_set_stack_callback: complete-instruction allocation, scheduling and stack layout.
-    'mc_set_stack_callback': (
-        (bytes.fromhex("8b5508a1000000008915000000005dc20400"),
-         bytes.fromhex("a1000000008b55088915000000005dc20400"), {4: 1, 10: 10}, {}, {}),
     ),
     # mc_has_environment: complete-instruction allocation, scheduling and stack layout.
     'mc_has_environment': (
@@ -20073,29 +20070,10 @@ C_CODE_PATCHES = {
         (bytes.fromhex("3b45080f97c05dc20400"),
          bytes.fromhex("ebea"), {}, {}, {}),
     ),
-    # mc_check_access: complete-instruction allocation, scheduling and stack layout.
-    'mc_check_access': (
-        (bytes.fromhex("0fa8ff750ce800000000"),
-         bytes.fromhex("ff750ce800000000"), {6: 4}, {}, {}),
-        (bytes.fromhex("89f00fa95e5dc20c00"),
-         bytes.fromhex("89f05e5dc20c00"), {}, {}, {}),
-    ),
-    # mc_allocation_size: complete-instruction allocation, scheduling and stack layout.
-    'mc_allocation_size': (
-        (bytes.fromhex("6a4ee800000000e80000000031f684c0750b89f8"),
-         bytes.fromhex("31f66a4ee800000000e80000000084c0750b89f8"), {3: 5, 8: 10}, {}, {}),
-    ),
     # mc_make_tree_filename: complete-instruction allocation, scheduling and stack layout.
     'mc_make_tree_filename': (
         (bytes.fromhex("803b007505bb00000000ff3500000000536800000000"),
          bytes.fromhex("ff3500000000803b007505bb00000000536800000000"), {6: 12, 12: 2, 18: 18}, {}, {}),
-    ),
-    # mc_tree_open: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_open': (
-        (bytes.fromhex("8b4514800d0800000003a300000000837d0c00"),
-         bytes.fromhex("800d08000000038b4514a300000000837d0c00"), {5: 2, 11: 11}, {}, {}),
-        (bytes.fromhex("0fb74d146a00837d10017507b804000000"),
-         bytes.fromhex("6a000fb74d14837d10017507b804000000"), {}, {}, {}),
     ),
     # mc_tree_insert: complete-instruction allocation, scheduling and stack layout.
     'mc_tree_insert': (
@@ -20104,27 +20082,10 @@ C_CODE_PATCHES = {
         (bytes.fromhex("a1000000005dc20800"),
          bytes.fromhex("07a1000000005dc20800"), {1: 2}, {}, {}),
     ),
-    # mc_tree_delete: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_delete': (
-        (bytes.fromhex("c745f8000000008d55f48945f4a10000000066c745fc0000e80000000098a300000000"),
-         bytes.fromhex("8945f4c745f80000000066c745fc0000a1000000008d55f4e80000000098a300000000"), {14: 17, 25: 25, 31: 31}, {}, {}),
-        (bytes.fromhex("7406ff0d00000000"),
-         bytes.fromhex("7606ff0d00000000"), {4: 4}, {}, {}),
-    ),
-    # mc_tree_find: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_find': (
-        (bytes.fromhex("ba00000000a304000000a100000000e80000000098a300000000"),
-         bytes.fromhex("a304000000a100000000ba00000000e80000000098a300000000"), {1: 11, 6: 1, 11: 6, 16: 16, 22: 22}, {}, {}),
-    ),
     # mc_tree_read_current: complete-instruction allocation, scheduling and stack layout.
     'mc_tree_read_current': (
         (bytes.fromhex("ba00000000a100000000e80000000098a300000000"),
          bytes.fromhex("a100000000ba00000000e80000000098a300000000"), {1: 6, 6: 1, 11: 11, 17: 17}, {}, {}),
-    ),
-    # mc_tree_step: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_step': (
-        (bytes.fromhex("ba00000000a304000000a100000000e80000000098a300000000"),
-         bytes.fromhex("a304000000a100000000ba00000000e80000000098a300000000"), {1: 11, 6: 1, 11: 6, 16: 16, 22: 22}, {}, {}),
     ),
 
     # mc_allocate: complete-instruction allocation, scheduling and stack layout.
@@ -20150,22 +20111,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("7404b01ceb02b00f0fb6c08945e850e800000000e80000000084c0"), {22: 16, 27: 21}, {}, {}),
         (bytes.fromhex("8d65ec5f5e5a595b5dc3"),
          bytes.fromhex("e970ffffff"), {}, {}, {}),
-    ),
-    # mc_set_heap_mode: complete-instruction allocation, scheduling and stack layout.
-    'mc_set_heap_mode': (
-        (bytes.fromhex("0fa883ec0c833d0000000000"),
-         bytes.fromhex("83ec0c833d0000000000"), {7: 5}, {}, {}),
-        (bytes.fromhex("c745f400000000c745f8000000008945f085c0751f833d0000000000"),
-         bytes.fromhex("8945f4c745f800000000c745fc0000000085c0751f833d0000000000"), {3: 6, 23: 23}, {}, {}),
-        (bytes.fromhex("8d45f050ff1500000000"),
-         bytes.fromhex("8d45f450ff1500000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("8d65fc0fa95dc20400"),
-         bytes.fromhex("89ec5dc20400"), {}, {}, {}),
-    ),
-    # mc_initialize_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_initialize_allocation': (
-        (bytes.fromhex("b9160000008cda89f031dbe8000000008a4510"),
-         bytes.fromhex("8cdab91600000031db89f0e8000000008a4510"), {12: 12}, {}, {}),
     ),
     # mc_add_allocation: complete-instruction allocation, scheduling and stack layout.
     'mc_add_allocation': (
@@ -20206,38 +20151,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b45088b1d000000008cd98cdae80000000089f08d65f80fa95e5dc20800"),
          bytes.fromhex("8cd98b1d000000008cda8b4508e80000000089f08d65fc5e5dc20800"), {5: 4, 14: 14}, {}, {}),
     ),
-    # mc_mark_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_mark_allocation': (
-        (bytes.fromhex("0fa88b75088a66058b1680cc0852886605"),
-         bytes.fromhex("8b7508804e0508ff36"), {}, {}, {}),
-        (bytes.fromhex("8b1e5356e8000000000fa95e5dc20400"),
-         bytes.fromhex("ff3656e8000000005e5dc20400"), {5: 4}, {}, {}),
-    ),
-    # mc_format_location: complete-instruction allocation, scheduling and stack layout.
-    'mc_format_location': (
-        (bytes.fromhex("0fa8ff7508ff750c"),
-         bytes.fromhex("ff7508ff750c"), {}, {}, {}),
-        (bytes.fromhex("83c4100fa95dc20c00"),
-         bytes.fromhex("83c4105dc20c00"), {}, {}, {}),
-    ),
-    # mc_context: complete-instruction allocation, scheduling and stack layout.
-    'mc_context': (
-        (bytes.fromhex("0fa883ec208d45dc50ff3500000000"),
-         bytes.fromhex("83ec208d45e050ff3500000000"), {11: 9}, {}, {}),
-        (bytes.fromhex("8d45dc50e800000000"),
-         bytes.fromhex("8d45e050e800000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("b80000000083c4148d65fc0fa95dc3"),
-         bytes.fromhex("83c414b80000000089ec5dc3"), {1: 4}, {}, {}),
-    ),
-    # mc_record_text: complete-instruction allocation, scheduling and stack layout.
-    'mc_record_text': (
-        (bytes.fromhex("0fa883ec208b75088d45d850ff760eff7612"),
-         bytes.fromhex("83ec208b75088d45dc50ff760eff7612"), {}, {}, {}),
-        (bytes.fromhex("8d45d850f6460501"),
-         bytes.fromhex("8d45dc50f6460501"), {}, {}, {}),
-        (bytes.fromhex("8d65f80fa95e5dc20400"),
-         bytes.fromhex("8d65fc5e5dc20400"), {}, {}, {}),
-    ),
     # mc_adjust_allocation: complete-instruction allocation, scheduling and stack layout.
     'mc_adjust_allocation': (
         (bytes.fromhex("75190fb6150000000001d229500a0fb615000000008048050201105dc20400"),
@@ -20253,22 +20166,12 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b450889c1a30000000085c0740f8d48ffb80100000083e11fd3e089c1090d00000000"),
          bytes.fromhex("8b4d08890d0000000085c9740a49b801000000d3e089c1090d00000000"), {6: 5, 31: 25}, {}, {}),
     ),
-    # mc_write_guard: complete-instruction allocation, scheduling and stack layout.
-    'mc_write_guard': (
-        (bytes.fromhex("ba000000008b45080fb61d00000000e800000000"),
-         bytes.fromhex("0fb61d00000000ba000000008b4508e800000000"), {1: 8, 11: 3, 16: 16}, {}, {}),
-    ),
     # mc_write_end_guard: complete-instruction allocation, scheduling and stack layout.
     'mc_write_end_guard': (
         (bytes.fromhex("8b550c31c08b5d08a00000000001da"),
          bytes.fromhex("0fb605000000008b5508"), {9: 3}, {}, {}),
         (bytes.fromhex("52e8000000005dc20800"),
          bytes.fromhex("89d003450c50e8000000005dc20800"), {2: 7}, {}, {}),
-    ),
-    # mc_test_guard: complete-instruction allocation, scheduling and stack layout.
-    'mc_test_guard': (
-        (bytes.fromhex("bb000000000fb605000000008cda508cd989f0e8000000005e"),
-         bytes.fromhex("0fb60500000000508cda8cd9bb0000000089f0e8000000005e"), {1: 13, 8: 3, 20: 20}, {}, {}),
     ),
     # mc_test_end_guard: complete-instruction allocation, scheduling and stack layout.
     'mc_test_end_guard': (
@@ -20316,20 +20219,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("e9b8feffff"), {}, {}, {}),
     ),
 
-    # mc_is_active: complete-instruction allocation, scheduling and stack layout.
-    'mc_is_active': (
-        (bytes.fromhex("741e803d00000000017515f6050000000004"),
-         bytes.fromhex("742b803d00000000017522f6050000000004"), {4: 4, 13: 13}, {}, {}),
-        (bytes.fromhex("7403b001c330c0c3"),
-         bytes.fromhex("7407b801000000eb0231c085c07403b001c330c0c3"), {}, {}, {}),
-    ),
-    # mc_is_logging: complete-instruction allocation, scheduling and stack layout.
-    'mc_is_logging': (
-        (bytes.fromhex("7427803d0000000001751ef6050000000004"),
-         bytes.fromhex("7434803d0000000001752bf6050000000004"), {4: 4, 13: 13}, {}, {}),
-        (bytes.fromhex("740cf60500000000407403"),
-         bytes.fromhex("7407b801000000eb0231c085c0740cf60500000000407403"), {4: 17}, {}, {}),
-    ),
     # mc_is_checking: complete-instruction allocation, scheduling and stack layout.
     'mc_is_checking': (
         (bytes.fromhex("741e803d00000000017515f6050000000004"),
@@ -20346,20 +20235,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("7503b001c330c0c3"),
          bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
     ),
-    # mc_enter: complete-instruction allocation, scheduling and stack layout.
-    'mc_enter': (
-        (bytes.fromhex("0fa8833d000000000074108b1d0000000085db750653"),
-         bytes.fromhex("833d00000000007418833d00000000000f94c00fb6c085c074076a00"), {4: 2, 13: 11}, {}, {}),
-        (bytes.fromhex("8a2500000000fec48a150000000088250000000084d2741d80fc01751831c9a200000000890d00000000890d00000000e8000000000fa95dc20400"),
-         bytes.fromhex("fe0500000000803d00000000007427803d0000000001751ea200000000c7050000000000000000c7050000000000000000e8000000005dc20400"), {2: 2, 10: 8, 16: 17, 32: 25, 38: 31, 44: 41, 49: 50}, {}, {}),
-    ),
-    # mc_leave: complete-instruction allocation, scheduling and stack layout.
-    'mc_leave': (
-        (bytes.fromhex("0fa8803d0000000000"),
-         bytes.fromhex("803d0000000000"), {4: 2}, {}, {}),
-        (bytes.fromhex("e8000000000fa9c3"),
-         bytes.fromhex("e800000000c3"), {1: 1}, {}, {}),
-    ),
     # mc_enter_preserved: complete-instruction allocation, scheduling and stack layout.
     'mc_enter_preserved': (
         (bytes.fromhex("8d65f45a595b5dc3"),
@@ -20369,13 +20244,6 @@ C_CODE_PATCHES = {
     'mc_leave_preserved': (
         (bytes.fromhex("8d65f45a595b5dc3"),
          bytes.fromhex("e90cffffff"), {}, {}, {}),
-    ),
-    # mc_check_small_pointer: complete-instruction allocation, scheduling and stack layout.
-    'mc_check_small_pointer': (
-        (bytes.fromhex("0fa8837d10100f92c0"),
-         bytes.fromhex("837d10100f92c0"), {}, {}, {}),
-        (bytes.fromhex("89f00fa95e5dc20c00"),
-         bytes.fromhex("89f05e5dc20c00"), {}, {}, {}),
     ),
     # mc_check_record_range: complete-instruction allocation, scheduling and stack layout.
     'mc_check_record_range': (
@@ -20480,19 +20348,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("e8000000008d65fc0fa95dc3"),
          bytes.fromhex("e8000000008d65fc5e5dc3"), {1: 1}, {}, {}),
     ),
-    # mc_log_summary: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_summary': (
-        (bytes.fromhex("560fa8f60500000000100f84c40000006800000000"),
-         bytes.fromhex("53565750f60500000000100f95c00fb6c085c00f84ce0000006800000000"), {5: 6, 17: 26}, {}, {}),
-        (bytes.fromhex("89c6e80000000085c074416800000000e80000000031db83c40485db740eb8010000008d4bffd3e089c1eb02"),
-         bytes.fromhex("89c7e80000000085c0744b6800000000e80000000083c40431f6c745f0ffffffff85f6740e8a4df0b801000000d3e089c1eb02"), {3: 3, 12: 12, 17: 17}, {}, {}),
-        (bytes.fromhex("85ce741453e800000000506800000000"),
-         bytes.fromhex("85cf741456e800000000506800000000"), {6: 6, 12: 12}, {}, {}),
-        (bytes.fromhex("4383fb207cce6800000000e800000000"),
-         bytes.fromhex("ff45f04683fe207ccb6800000000e800000000"), {7: 10, 12: 15}, {}, {}),
-        (bytes.fromhex("8d65f80fa95e5dc3"),
-         bytes.fromhex("8d65f45f5e5b5dc3"), {}, {}, {}),
-    ),
 
     # insert_handle_node: complete-instruction allocation, scheduling and stack layout.
     'insert_handle_node': (
@@ -20594,11 +20449,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b15000000000fbf5de0c1e30201d88b1a89580c8b5204"), {5: 2}, {}, {}),
         (bytes.fromhex("66894812ff48688d65ec"),
          bytes.fromhex("66897012ff48688d65ec"), {}, {}, {}),
-    ),
-    # merge_handle_nodes: complete-instruction allocation, scheduling and stack layout.
-    'merge_handle_nodes': (
-        (bytes.fromhex("89cf0fbf5a040fbf400483c20cc1e00283c70cc1e30201f8e800000000668b4604"),
-         bytes.fromhex("0fbf5a04c1e30283c20c0fbf4004c1e00289cf83c70c01f8e800000000668b4604"), {25: 25}, {}, {}),
     ),
     # shrink_handle_root: complete-instruction allocation, scheduling and stack layout.
     'shrink_handle_root': (
@@ -20758,11 +20608,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8d43208b15000000008b4a4c31f68db900080000897a4c89088998f00000008d90fc00000089500881c1000100004689d06683fe0872e08d8204ffffffc74008000000008d65ec5fe91dffffff"), {2: 5}, {}, {}),
     ),
 
-    # open_handle_store: complete-instruction allocation, scheduling and stack layout.
-    'open_handle_store': (
-        (bytes.fromhex("0fb7d2530fb7d98b4d08e800000000"),
-         bytes.fromhex("530fb7d90fb7d28b4d08e800000000"), {11: 11}, {}, {}),
-    ),
     # insert_handle_entry: complete-instruction allocation, scheduling and stack layout.
     'insert_handle_entry': (
         (bytes.fromhex("755889d0e800000000"),
@@ -20851,11 +20696,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("0fb7c9"), {}, {}, {}),
         (bytes.fromhex("f7f16689839a000000"),
          bytes.fromhex("b8e8070000f7f16689839a000000"), {}, {}, {}),
-    ),
-    # release_handle_records: complete-instruction allocation, scheduling and stack layout.
-    'release_handle_records': (
-        (bytes.fromhex("8b150000000089d83b9a8400000075e5a100000000"),
-         bytes.fromhex("89d88b15000000003b9a8400000075e5a100000000"), {2: 4, 17: 17}, {}, {}),
     ),
 
     # render_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
@@ -23886,18 +23726,40 @@ def remaining_data():
     yield "watcom_callback_records", address, payload, fixups
 
 
-def data_spans():
+def config_text_span(compiled):
+    _, _, _, sections, publics = compiled
+    loaded = [(i, row) for i, row in enumerate(sections)
+              if row and row["cls"] == "DATA" and row["data"]]
+    if (len(loaded) != 1 or loaded[0][1]["name"] != "_DATA"
+            or len(loaded[0][1]["data"]) != CONFIG_TEXT_SIZE):
+        raise ValueError("Unexpected CONFIG string storage")
+    index, segment = loaded[0]
+    labels = [(offset, symbol) for i, offset, symbol in publics if i == index]
+    first = CONFIG_TEXT_ADDRESS - OBJECTS[2].base
+    expected = {(offset - first, symbol)
+                for unit in CONFIG_TEXT_UNITS
+                for symbol, (obj, offset) in C_SYMBOL_BINDINGS[unit].items()
+                if obj == 3 and first <= offset < first + CONFIG_TEXT_SIZE}
+    if (len(labels) != 89 or len(set(off for off, _ in labels)) != len(labels)
+            or len({sym for _, sym in labels}) != len(labels) or set(labels) != expected):
+        raise ValueError("CONFIG symbols or references disagree")
+    data = bytes(segment["data"])
+    limits = sorted(off for off, _ in labels) + [len(data)]
+    for start, end in zip(limits, limits[1:]):
+        text, nul, padding = data[start:end].partition(b"\0")
+        if start % 4 or not text or not nul or len(padding) > 3 or any(padding):
+            raise ValueError("Unexpected CONFIG string alignment or terminator")
+    return "config_text", CONFIG_TEXT_ADDRESS, data, {}
+
+
+def data_spans(c_payloads):
+    """A complete verification always requires the compiled CONFIG provider."""
+    return (*static_data_spans(), config_text_span(c_payloads["config_select"]))
+
+
+def static_data_spans():
     strings, pointers, fixups = action_data()
     default_strings, default_pointers, default_fixups = default_binding_data()
-    config_messages = (
-        b"HUNTING.CFG", b"SETUPFILE", b"\nMultiple Configuration Files Encountered\n",
-        b"=" * 40 + b"\n",
-        b"Please choose a configuration file from the following list by pressing its\n",
-        b"corresponding letter:\n", b"%c. %s\n", b"%c. %s <DEFAULT>\n", b"\n",
-        b"(%s will be used if no selection is made within 10 seconds.)\n\n",
-        b"%ld seconds left. \r", b"\n\n", b"Using Setup file: '%s'\n",
-    )
-    config_strings = b"".join(message + bytes(4 - len(message) % 4) for message in config_messages)
     keywords, keyword_pointers, keyword_fixups = script_keyword_data()
     lexer_messages = b"".join(message + bytes(4 - len(message) % 4) for message in (
         b"gamedef1.c",
@@ -23909,35 +23771,6 @@ def data_spans():
         b"  * ERROR!(L%ld) Symbol '%s' is a key word.\n",
         b"  * ERROR!(L%ld) Parameter '%s' is undefined.\n",
     ))
-    analog = b"".join((name + b"\0").ljust(16, b"\0") for name in (
-        b"analog_turning", b"analog_strafing", b"analog_moving", b"analog_lookingupanddown",
-    ))
-    mouse = b"".join(name + bytes(4 - len(name) % 4) for name in (
-        b"MouseButton%ld", b"Controls", b"MouseButtonClicked%ld", b"MouseAnalogAxes%ld",
-        b"MouseDigitalAxes%ld_0", b"MouseDigitalAxes%ld_1", b"MouseAnalogScale%ld",
-        b"MouseSensitivity",
-    ))
-    gamepad = b"".join(name + bytes(4 - len(name) % 4) for name in (
-        b"JoystickButton%ld", b"JoystickButtonClicked%ld", b"GamePadDigitalAxes%ld_0",
-        b"GamePadDigitalAxes%ld_1", b"JoystickPort",
-    ))
-    joystick = b"".join(name + bytes(4 - len(name) % 4) for name in (
-        b"JoystickAnalogAxes%ld", b"JoystickDigitalAxes%ld_0", b"JoystickDigitalAxes%ld_1",
-        b"JoystickAnalogScale%ld", b"EnableRudder",
-    ))
-    setup_names = (
-        b"ReadSetup: %s does not exist\n           Please run SETUP.EXE\n",
-        b"Comm Setup", b"PlayerName", b"NAME", b"MAP", b".map", b"Using level: '%s'.\n",
-        b"RTSName", b"Shadows", b"Screen Setup", b"Password", b"Detail", b"Tilt", b"Messages",
-        b"ScreenWidth", b"ScreenHeight", b"ScreenMode", b"ScreenGamma", b"ScreenSize", b"Out",
-        b"Executions", b"Misc", b"RunMode", b"Crosshairs", b"WeaponChoice%ld", b"FXDevice",
-        b"Sound Setup", b"MusicDevice", b"FXVolume", b"MusicVolume", b"SoundToggle",
-        b"MusicToggle", b"VoiceToggle", b"AmbienceToggle", b"NumVoices", b"NumChannels",
-        b"NumBits", b"MixRate", b"MidiPort", b"BlasterAddress", b"BlasterType",
-        b"BlasterInterrupt", b"BlasterDma8", b"BlasterDma16", b"BlasterEmu", b"ReverseStereo",
-        b"ControllerType", b"MouseFlip", b"MouseAiming",
-    )
-    setup_strings = b"".join(name + bytes(4 - len(name) % 4) for name in setup_names)
     packet_strings = b"".join(name + bytes(4 - len(name) % 4) for name in (
         b"game1.c", b"\nYou cannot play Redneck with different versions.",
         b"DAGNABIT GAME PACKET!!! (%ld too many bytes)\n", b" ",
@@ -24287,14 +24120,6 @@ def data_spans():
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("action_strings", 0xA0004, strings, {}),
             ("action_pointers", 0xA93D0, pointers, fixups),
-            ("analog_strings", 0xA03E8, analog, {}),
-            ("config_source_name", 0xA0278, b"config.c\0\0\0\0", {}),
-            ("key_definitions_name", 0xA0430, b"KeyDefinitions\0\0", {}),
-            ("mouse_config_names", 0xA0440, mouse, {}),
-            ("gamepad_config_names", 0xA04E0, gamepad, {}),
-            ("joystick_config_names", 0xA0550, joystick, {}),
-            ("save_file_names", 0xA05C8, b"game_.sav\0\0\0rb\0\0", {}),
-            ("setup_strings", 0xA05D8, setup_strings, {}),
             ("packet_strings", 0xA0860, packet_strings, {}),
             ("cache_display_format", 0xA08D0, b"Locked- %ld: Leng:%ld, Lock:%ld\0", {}),
             ("sync_strings", 0xA08F0, sync_strings, {}),
@@ -24323,8 +24148,6 @@ def data_spans():
             ("audio_level_strings", 0xA32F0, audio_level_strings, {}),
             ("level_entry_strings", 0xA3474, level_entry_strings, {}),
             ("engine_bridge_strings", 0xA3A00, bridge_strings, {}),
-            ("config_selection_strings", 0xA0284, config_strings, {}),
-            ("game_mouse_aiming_name", 0xA0850, b"GameMouseAiming\0", {}),
             ("default_binding_strings", 0xA3584, default_strings, {}),
             ("default_binding_pointers", 0xA99F0, default_pointers, default_fixups),
             ("diagnostic_strings", 0xA3DB4, diagnostic_strings, {}),
@@ -24355,14 +24178,24 @@ def compiler_slot():
         yield
 
 
-def compile_c_objects(sources, compiler, runner, dosbox, *, flags=None, includes=None):
+def compiler_flags(name, options=None):
+    """Return the complete flags used by DOS, focused cache keys and probes."""
+    options = C_COMPILE_OPTIONS if options is None else options
+    order = () if name in C_NO_REORDER else ("/or",)
+    return ["/4r", "/s", *order, *options.get(name, ()), "/bt=dos"]
+
+
+def compile_c_objects(sources, compiler, runner, dosbox, *, flags=None, includes=None, aliases=None):
     """Return raw objects for a production build or an isolated probe."""
     if not sources:
         return {}
     if len({p.stem.lower() for p in sources}) != len(sources):
         raise ValueError("Duplicate compiler unit")
-    flags = C_COMPILE_OPTIONS if flags is None else flags
+    aliases = aliases or {}
+    names = {p.stem: aliases.get(p.stem, p.stem) for p in sources}
+    flags = {key: compiler_flags(name, flags) for key, name in names.items()}
     includes = C_COMPILE_INCLUDE_FILES if includes is None else includes
+    includes = {key: includes.get(name, ()) for key, name in names.items()}
     objects = {}
     with compiler_slot():
         for first in range(0, len(sources), 192):
@@ -24387,10 +24220,10 @@ def _compile_batch(sources, compiler, runner, dosbox, flags, includes):
             for include, alias in includes.get(source.stem, ()):
                 shutil.copyfile((ROOT / "src" / include).resolve(strict=True),
                                 work / alias)
-            extra_options = " ".join(flags.get(source.stem, ()))
+            options = " ".join(flags[source.stem])
             batch.extend((
                 f"echo {short} > active.txt",
-                f"wcc386 {short}.c /4r /s /or {extra_options} /bt=dos /fo={short}.obj > {short}.log",
+                f"wcc386 {short}.c {options} /fo={short}.obj > {short}.log",
                 "if errorlevel 1 goto failed",
             ))
             rows.append((source.stem, work / f"{short}.obj", work / f"{short}.log"))
@@ -24803,7 +24636,7 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 
     The name-option patch adds one byte before every switch target. OMF table
     addends refer to the unpatched section; validate their final placements
-    against the same dispatch data emitted by data_spans().
+    against the dispatch data emitted by static_data_spans().
     """
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
@@ -24811,7 +24644,7 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
         raise ValueError("Unexpected setup reader function placement")
     if code[:16] != b"RedneckMacro# \0\x90":
         raise ValueError("Unexpected setup reader macro template")
-    table = next(row for row in data_spans() if row[0] == "device_dispatch_table")
+    table = next(row for row in static_data_spans() if row[0] == "device_dispatch_table")
     expected_targets = struct.unpack("<6I", table[2])
     table_fixups = [fix for fix in omf_fixups if fix.offset < 40]
     if [fix.offset for fix in table_fixups] != list(range(16, 40, 4)):
@@ -25077,7 +24910,7 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
 
     if replacements:
         raise ValueError(f"Unused registered replacements: {sorted(replacements)}")
-    for name, address, payload, fixups in data_spans():
+    for name, address, payload, fixups in data_spans(c_payloads):
         (output / f"{name}.bin").write_bytes(payload)
         spans.append((name, address, payload, fixups))
     for name, address, payload, fixups in spans:

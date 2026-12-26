@@ -5,7 +5,7 @@ from pathlib import Path
 
 from link_enginera import MODULES
 from rdh import Image, OBJECTS, ROOT
-from verify_control import CODE, data_spans
+from verify_control import CODE, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE, static_data_spans
 
 
 def object_spans(manifest):
@@ -15,7 +15,8 @@ def object_spans(manifest):
         if any(m.base <= address < address + size <= m.base + m.size for m in MODULES):
             continue
         yield 1, address, size
-    for _, address, data, _ in data_spans():
+    yield 3, CONFIG_TEXT_ADDRESS, CONFIG_TEXT_SIZE
+    for _, address, data, _ in static_data_spans():
         yield (1 if address < OBJECTS[2].base else 3), address, len(data)
     for module in MODULES:
         yield module.object_number, module.base, module.size

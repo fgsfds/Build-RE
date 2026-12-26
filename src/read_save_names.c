@@ -1,6 +1,6 @@
+#include "cfgtext.h"
+
 typedef unsigned int uint32;
-extern char save_filename[];
-extern const char read_binary[], source_file[];
 extern char save_names[][22];
 void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
@@ -13,20 +13,20 @@ uint32 read_data(void *destination, uint32 size, uint32 count, void *handle);
 void read_save_names(void)
 {
     short slot;
-    char *filename = save_filename;
+    char *filename = cfg_save_filename;
     void *handle;
     uint32 header;
     for (slot = 0; slot < 10; ++slot) {
         filename[4] = (char)(slot + '0');
-        debug_line((uint32)source_file, 511);
-        handle = file_open(save_filename, read_binary);
+        debug_line((uint32)cfg_source, 511);
+        handle = file_open(cfg_save_filename, cfg_read_binary);
         if (handle) {
             read_data(&header, 4, 1, handle);
             if (header != 108)
                 break;
             read_data(&header, 4, 1, handle);
             read_data(save_names[slot], 19, 1, handle);
-            debug_line((uint32)source_file, 517);
+            debug_line((uint32)cfg_source, 517);
             file_close(handle);
         }
     }

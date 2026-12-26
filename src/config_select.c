@@ -9,13 +9,13 @@
  * Reference revision: 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#define CONFIG_TEXT_OWNER
+#include "cfgtext.h"
+
 typedef unsigned char uint8;
 typedef unsigned uint32;
 extern char setupfilename[];
 extern char **config_argv;
-extern const char config_source[],config_default[],config_pattern[];
-extern const char config_s_29c[],config_s_2c8[],config_s_2f4[],config_s_340[];
-extern const char config_s_358[],config_s_360[],config_s_374[],config_s_378[],config_s_3b8[],config_s_3cc[],config_s_3d0[];
 extern char config_stdout[];
 char *config_copy(char *,const char *,uint32,const char *,uint32);
 #pragma aux config_copy parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
@@ -48,34 +48,34 @@ void config_select(void);
 
 void config_select(void) {
  char extension[10];char *src;char *filenames[20];int numfiles,i;
- config_copy(setupfilename,config_default,128,config_source,0x4a);
+ config_copy(setupfilename,cfg_default_file,128,cfg_source,0x4a);
  src=setupfilename+strlen(setupfilename)-1;
  while(*src!='.') --src;
- config_copy(&extension[1],src,4,config_source,0x54);extension[0]='*';
+ config_copy(&extension[1],src,4,cfg_source,0x54);extension[0]='*';
  /* Deer omits the reference's DOS file enumeration. */
- numfiles=0;i=config_check_parameter(config_pattern);
- if(i!=0) config_copy(setupfilename,config_argv[i+1],128,config_source,0x6a);
+ numfiles=0;i=config_check_parameter(cfg_pattern);
+ if(i!=0) config_copy(setupfilename,config_argv[i+1],128,cfg_source,0x6a);
  if(numfiles>1) {
   uint32 time,oldtime;int count;
-  config_set_source(config_source,0x72);config_printf(config_s_29c);
-  config_set_source(config_source,0x73);config_printf(config_s_2c8);
-  config_set_source(config_source,0x74);config_printf(config_s_2f4);
-  config_set_source(config_source,0x75);config_printf(config_s_340);
+  config_set_source(cfg_source,0x72);config_printf(cfg_multiple_files);
+  config_set_source(cfg_source,0x73);config_printf(cfg_separator);
+  config_set_source(cfg_source,0x74);config_printf(cfg_choose_file);
+  config_set_source(cfg_source,0x75);config_printf(cfg_choose_letter);
   for(i=0;i<numfiles;i++) {
-   if(config_compare(filenames[i],config_default)) {config_set_source(config_source,0x7a);config_printf(config_s_358,'a'+(uint8)i,filenames[i]);}
-   else {config_set_source(config_source,0x7e);config_printf(config_s_360,'a'+(uint8)i,filenames[i]);}
+   if(config_compare(filenames[i],cfg_default_file)) {config_set_source(cfg_source,0x7a);config_printf(cfg_choice,'a'+(uint8)i,filenames[i]);}
+   else {config_set_source(cfg_source,0x7e);config_printf(cfg_default_choice,'a'+(uint8)i,filenames[i]);}
   }
-  config_set_source(config_source,0x81);config_printf(config_s_374);
-  config_set_source(config_source,0x82);config_printf(config_s_378,config_default);
+  config_set_source(cfg_source,0x81);config_printf(cfg_newline);
+  config_set_source(cfg_source,0x82);config_printf(cfg_timeout,cfg_default_file);
   config_flush_keys();config_clear_keys();count=9;oldtime=config_clock();time=config_clock()+1000;
   while(config_clock()<time) {
-   if(config_clock()>oldtime) {config_set_source(config_source,0x8c);config_printf(config_s_3b8,count);config_flush(config_stdout);oldtime=config_clock()+100;--count;}
-   if(config_key_waiting()) {int ch=config_get_key();ch-='a';if(ch>=0 && ch<numfiles) {config_copy(setupfilename,filenames[ch],128,config_source,0x97);break;}}
+   if(config_clock()>oldtime) {config_set_source(cfg_source,0x8c);config_printf(cfg_countdown,count);config_flush(config_stdout);oldtime=config_clock()+100;--count;}
+   if(config_key_waiting()) {int ch=config_get_key();ch-='a';if(ch>=0 && ch<numfiles) {config_copy(setupfilename,filenames[ch],128,cfg_source,0x97);break;}}
   }
-  config_set_source(config_source,0x9c);config_printf(config_s_3cc);
+  config_set_source(cfg_source,0x9c);config_printf(cfg_blank_line);
  }
- if(numfiles==1) config_copy(setupfilename,filenames[0],128,config_source,0x9f);
- config_set_source(config_source,0xa0);config_printf(config_s_3d0,setupfilename);
+ if(numfiles==1) config_copy(setupfilename,filenames[0],128,cfg_source,0x9f);
+ config_set_source(cfg_source,0xa0);config_printf(cfg_selected,setupfilename);
  i=config_clock()+75;while(config_clock()<(uint32)i) {}
  for(i=0;i<numfiles;i++) config_free(filenames[i]);
 }

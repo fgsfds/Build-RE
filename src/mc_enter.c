@@ -55,6 +55,7 @@ void mc_stack_trace(void);
 void mc_initialize_runtime(void);
 #pragma aux mc_initialize_runtime modify exact [eax ebx ecx edx]
 void __pascal mc_set_heap_mode(uint32);
+#pragma aux (__pascal) mc_set_heap_mode modify exact [eax ebx ecx edx]
 void __pascal mc_raise(uint32);
 char *mc_context(void);
 #pragma aux mc_context modify exact [eax ebx ecx edx]
@@ -110,8 +111,19 @@ uint32 mc_checked_size(uint32);
 uint32 mc_checked_realloc(uint32,uint32);
 #pragma aux mc_checked_realloc modify exact [eax edx]
 
-void __pascal mc_enter(uint8 operation) {
- if(mc_heap_pending && !mc_heap_busy) mc_set_heap_mode(0);
- mc_operation=operation;++mc_depth;
- if(mc_enabled && mc_depth==1) {mc_last_operation=operation;mc_active_record=0;mc_last_source=0;mc_begin_operation();}
+void __pascal mc_enter(uint8 operation)
+{
+    if (mc_heap_pending) {
+        int idle = !mc_heap_busy;
+        if (idle)
+            mc_set_heap_mode(0);
+    }
+    mc_operation = operation;
+    ++mc_depth;
+    if (mc_enabled && mc_depth == 1) {
+        mc_last_operation = operation;
+        mc_active_record = 0;
+        mc_last_source = 0;
+        mc_begin_operation();
+    }
 }

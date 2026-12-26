@@ -110,4 +110,9 @@ uint32 mc_checked_size(uint32);
 uint32 mc_checked_realloc(uint32,uint32);
 #pragma aux mc_checked_realloc modify exact [eax edx]
 
-uint8 mc_is_active(void) {return mc_enabled && mc_depth==1 && (!(mc_flags1&4) || mc_suppressed); }
+uint8 mc_is_active(void)
+{
+    int allowed;
+    return mc_enabled && mc_depth == 1 &&
+           (allowed = !(mc_flags1 & 4) || mc_suppressed);
+}
