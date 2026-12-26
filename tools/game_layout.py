@@ -122,6 +122,8 @@ UNITS = {
     "RSTINTER": "restore_interpolations",
     "SETSEC": "set_sector_interpolation",
     "CLRSEC": "clear_sector_interpolation",
+    "WALLMOVE": "move_sector_walls",
+    "HUNTKEYS": "handle_hunt_keys",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -181,7 +183,8 @@ PROVIDERS = {
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
-        "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "getzrange_", "setsprite_",
+        "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "dragpoint_", "getzrange_",
+        "rotatepoint_", "setsprite_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
@@ -194,7 +197,11 @@ PROVIDERS = {
     r"game\cfgclock.obj": ("config_clock_",),
     r"game\random.obj": ("select_random_",),
     r"game\tgtspeed.obj": ("random_target_speed_",),
-    r"game\huntdef.obj": ("_random_initialized", "_hunt_pause", "_hunt_request", "_hunt_request_value"),
+    r"game\huntdef.obj": (
+        "_random_initialized", "_hunt_key_step", "_hunt_pause", "_hunt_request", "_hunt_request_value",
+    ),
+    r"game\togmap.obj": ("toggle_hunt_map_",),
+    r"game\tictog.obj": ("toggle_tics_",),
     r"game\textpair.obj": ("draw_text_",),
     r"game\getdecoy.obj": ("get_decoy_count_",),
     r"game\huntdata.obj": (
@@ -220,7 +227,7 @@ PROVIDERS = {
 }
 
 # The dispatch table precedes the entry and has one address per case.
-PREFIX_DATA = {"INITIAL": 35 * 4}
+PREFIX_DATA = {"INITIAL": 35 * 4, "HUNTKEYS": 6 * 4}
 
 
 def sources():
@@ -277,7 +284,7 @@ def entry_labels(tag):
 
 
 def check_entry(tag, labels, fields):
-    """Qualify the two nontrivial public layouts and the raw switch operands."""
+    """Qualify public layouts and the raw switch operands."""
     prefix = PREFIX_DATA.get(tag, 0)
     if labels != entry_labels(tag):
         raise ValueError(f"Unexpected game entries: {tag}")

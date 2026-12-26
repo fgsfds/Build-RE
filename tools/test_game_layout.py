@@ -54,7 +54,7 @@ class GameLinkTests(TestCase):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 383534
+        size = 399918
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
@@ -68,6 +68,7 @@ class GameLinkTests(TestCase):
             (5, 382626, "_animatesect"), (5, 382754, "_animateptr"), (5, 383010, "_animatevel"),
             (5, 383266, "_animategoal"), (5, 383522, "_animatecnt"), (5, 383526, "_mouse_yaw"),
             (5, 383530, "_buttonstat"), (5, 383532, "_myconnectindex"),
+            (5, 383534, "_msy"), (5, 391726, "_msx"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -81,7 +82,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_myconnectindex")]):
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, size - 3, "_msx")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -103,6 +104,19 @@ class GameLinkTests(TestCase):
         for bad in ((1, 0x8BE10), (3, 0x8BE11), (3, 0x8C0F4)):
             with self.assertRaisesRegex(ValueError, "BSS target"):
                 game.check_bss_imports("clear_frags", {"_players": bad})
+
+    def test_moving_wall_offsets_follow_the_build_rotation_arguments(self):
+        unit = "move_sector_walls"
+        self.assertNotIn(unit, control.C_CODE_PATCHES)
+        bindings = control.C_SYMBOL_BINDINGS[unit]
+        self.assertEqual(bindings["_msx"], (3, 0xBAC90))
+        self.assertEqual(bindings["_msy"], (3, 0xB8C90))
+        self.assertEqual(control.GAME_BSS["_msy"], (0xB8C90, 2048 * 4))
+        self.assertEqual(control.GAME_BSS["_msx"], (0xBAC90, 2048 * 4))
+        for symbol in ("dragpoint_", "rotatepoint_"):
+            self.assertIn(symbol, game.PROVIDERS["engine.obj"])
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports(unit, {"_msx": bindings["_msy"]})
 
     def test_map_uses_the_viewed_player_and_engine_line_drawer(self):
         self.assertEqual(game.ALIASES["_screenpeek"], "_view_player")
@@ -311,12 +325,19 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
         game.check_entry("TEXTPAIR", [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")], [])
         with self.assertRaisesRegex(ValueError, "entries"):
             game.check_entry("TEXTPAIR", [(0, "draw_text_")], [])
+        labels = [(24, "handle_hunt_keys_")]
+        fields = [(i, False, "@segment:_TEXT", 24) for i in range(0, 24, 4)]
+        game.check_entry("HUNTKEYS", labels, fields)
+        with self.assertRaisesRegex(ValueError, "dispatch"):
+            game.check_entry("HUNTKEYS", labels, fields[:-1])
         labels = [(140, "read_initial_key_")]
         fields = [(i, False, "@segment:_TEXT", 140) for i in range(0, 140, 4)]
         game.check_entry("INITIAL", labels, fields)
         with self.assertRaisesRegex(ValueError, "dispatch"):
             game.check_entry("INITIAL", labels, fields[1:])
         trial = json.loads(conventional.TRIAL.read_bytes())
+        hunt = conventional.read_trial(trial)["modules"]["HUNTKEYS"]
+        self.assertEqual((hunt["bytes"], hunt["data_bytes"]), (307, 24))
         row = conventional.read_trial(trial)["modules"]["INITIAL"]
         self.assertEqual((row["bytes"], row["data_bytes"], row["sites"]), (517, 140, 64))
         trial["modules"]["INITIAL"]["bytes"] += 140

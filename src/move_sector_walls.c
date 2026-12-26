@@ -63,8 +63,9 @@ void setinterpolation(int *);
 #pragma aux setinterpolation modify exact [eax]
 void stopinterpolation(int *);
 #pragma aux stopinterpolation modify exact [eax]
+/* Build takes X in EBX and Y in ECX. The angle is promoted on the stack. */
 void rotatepoint(long,long,long,long,long,long *,long *);
-#pragma aux rotatepoint parm [eax] [edx] [ecx] [ebx] modify exact [eax ebx ecx edx]
+#pragma aux rotatepoint parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void dragpoint(short,int,int);
 #pragma aux dragpoint modify exact [eax ebx edx]
 int movesprite(short,int,int,int,unsigned);

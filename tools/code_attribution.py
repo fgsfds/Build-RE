@@ -683,7 +683,7 @@ def report(executable):
                 raise ValueError("Player step dispatch data no longer matches")
             embedded_data = len(table)
             data += embedded_data
-        if name in ("configure_hunt_level", "randomize_hunt_population"):
+        if name in ("configure_hunt_level", "handle_hunt_keys"):
             # Compiler-generated dispatch data precedes each restored body.
             targets = ((0x427d8, 0x427e7, 0x427f5, 0x42804, 0x42899,
                         0x428d4, 0x428d4, 0x4290c, 0x42940)

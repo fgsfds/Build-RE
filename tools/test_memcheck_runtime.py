@@ -95,6 +95,29 @@ class MemCheckRuntimeTests(unittest.TestCase):
             self.assertEqual(control.C_SYMBOL_BINDINGS["mc_calloc"][symbol],
                              control.C_SYMBOL_BINDINGS["mc_realloc_compat"][symbol])
 
+    def test_stack_diagnostic_calls_and_far_base(self):
+        entries = {name: (1, address - 0x10000) for name, address, _, _ in control.CODE}
+        calls = {
+            "mc_log_stack_base": {"main_": "main", "_mc_log_printf": "mc_log_printf"},
+            "mc_trace_stack": {"MC_ENTER": "mc_enter", "mc_leave_": "mc_leave",
+                               "mc_log_stack_base_": "mc_log_stack_base"},
+            "mc_report_stack_margin": {"mc_context_": "mc_context", "_mc_report": "code_734d7",
+                                       "mc_log_flush_": "mc_log_flush"},
+            "mc_trace_error": {"MC_TRACE_STACK": "mc_trace_stack", "MC_SET_SOURCE": "mc_set_source",
+                               "mc_get_last_operation_": "mc_get_last_operation",
+                               "_mc_print_line": "mc_print_line"},
+            "mc_error_callback": {"_mc_trace_error": "mc_trace_error"},
+        }
+        for caller, references in calls.items():
+            with self.subTest(caller=caller):
+                self.assertNotIn(caller, control.C_CODE_PATCHES)
+                for symbol, target in references.items():
+                    self.assertEqual(control.C_SYMBOL_BINDINGS[caller][symbol], entries[target])
+        # The metric dispatch table precedes the public entry by seven dwords.
+        metric = entries["mc_stack_metric"][1]
+        self.assertEqual(control.C_SYMBOL_BINDINGS["mc_report_stack_margin"]["MC_STACK_METRIC"],
+                         (1, metric + 28))
+
     def test_shared_return_and_conversion(self):
         contexts = (
             ("mc_has_environment", 504, ((67, b"\x75", 59), (76, b"\x74", 59),

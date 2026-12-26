@@ -692,6 +692,19 @@
       "sites": 9,
       "wmake": true
     },
+    "WALLMOVE": {
+      "start": "0x24a8c",
+      "bytes": 317,
+      "sites": 9,
+      "wmake": true
+    },
+    "HUNTKEYS": {
+      "start": "0x5317c",
+      "bytes": 307,
+      "sites": 33,
+      "wmake": true,
+      "data_bytes": 24
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -1390,6 +1403,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "46220fabea1bce3b00f9171259d80dd21ea5d21ea9363b7c41e484d1bc3a7dbd",
-  "trial_sha256": "d7e1640f6b2ab61452934a3704e63e63886143098df8651f6b326c3dc0961f54"
+  "sources_sha256": "0997931d4169081aa66c1e8b56c7c2089882c7457b6edcb8049759ebd8e5e8a4",
+  "trial_sha256": "7d40cbba3561ded87c6de5a2a7b13b00ecc0833942216557018856f12708abd9"
 }

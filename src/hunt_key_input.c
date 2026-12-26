@@ -2,15 +2,15 @@
 struct control_info {int dx,dy,dz,dyaw,dpitch,droll;};
 struct player {char prefix[0x2d4];short newowner;char gap2d6[0x266];unsigned char gm;char gap53d[0xe2];int mode;};
 extern struct player players[16];
-extern volatile unsigned char keys[256];
+extern volatile unsigned char KB_KeyDown[128];
 extern unsigned char input_blocked,menu_blocked,ready_to_send;
 extern int multimode,record_state,hunt_request,level;
 extern int hunt_request_value;
 extern short myconnectindex,view_player;
 void get_control_input(struct control_info *);
 #pragma aux get_control_input modify exact [eax]
-void randomize_hunt_population(void);
-#pragma aux randomize_hunt_population modify exact [eax]
+void handle_hunt_keys(void);
+#pragma aux handle_hunt_keys modify exact [eax]
 void flush_keyboard(void);
 #pragma aux flush_keyboard modify exact [eax]
 void stop_all_sounds(void);
@@ -49,9 +49,9 @@ void hunt_action2_3(void);
 void hunt_key_input(void) {
     struct control_info info;
     get_control_input(&info);
-    if(keys[101] || keys[56] || keys[54] || keys[42]) return;
-    randomize_hunt_population();
-    if((keys[1] || hunt_request) && !input_blocked && !menu_blocked && players[myconnectindex].newowner==-1 && (players[myconnectindex].gm&1)!=1 && !(players[myconnectindex].gm&16)) {
+    if(KB_KeyDown[101] || KB_KeyDown[56] || KB_KeyDown[54] || KB_KeyDown[42]) return;
+    handle_hunt_keys();
+    if((KB_KeyDown[1] || hunt_request) && !input_blocked && !menu_blocked && players[myconnectindex].newowner==-1 && (players[myconnectindex].gm&1)!=1 && !(players[myconnectindex].gm&16)) {
         flush_keyboard();
         stop_all_sounds();
         if(multimode<2 && record_state!=2) ready_to_send=0;
@@ -64,10 +64,10 @@ void hunt_key_input(void) {
         }
         view_player=myconnectindex;
         players[myconnectindex].gm|=1;
-        keys[1]=0;
+        KB_KeyDown[1]=0;
     }
-    if(keys[59]) {
-        keys[59]=0;
+    if(KB_KeyDown[59]) {
+        KB_KeyDown[59]=0;
         switch(players[myconnectindex].mode) {
             case 0:
             hunt_action0_0();
@@ -84,8 +84,8 @@ void hunt_key_input(void) {
             break;
         }
     }
-    if(keys[60]) {
-        keys[60]=0;
+    if(KB_KeyDown[60]) {
+        KB_KeyDown[60]=0;
         switch(players[myconnectindex].mode) {
             case 0:
             hunt_action1_0();
@@ -102,8 +102,8 @@ void hunt_key_input(void) {
             break;
         }
     }
-    if(keys[61]) {
-        keys[61]=0;
+    if(KB_KeyDown[61]) {
+        KB_KeyDown[61]=0;
         switch(players[myconnectindex].mode) {
             case 0:
             hunt_action2_0();
@@ -120,25 +120,25 @@ void hunt_key_input(void) {
             break;
         }
     }
-    if(keys[62]) {
-        keys[62]=0;
+    if(KB_KeyDown[62]) {
+        KB_KeyDown[62]=0;
         select_hunt_weapon(myconnectindex,level);
     }
-    if(keys[63]) {
-        keys[63]=0;
+    if(KB_KeyDown[63]) {
+        KB_KeyDown[63]=0;
         hunt_player_sound(40);
     }
-    if(keys[64]) {
-        keys[64]=0;
+    if(KB_KeyDown[64]) {
+        KB_KeyDown[64]=0;
         hunt_player_sound(42);
     }
-    if(keys[65]) {
-        keys[65]=0;
+    if(KB_KeyDown[65]) {
+        KB_KeyDown[65]=0;
         hunt_player_sound(41);
     }
-    if(keys[66]) {
-        keys[66]=0;
+    if(KB_KeyDown[66]) {
+        KB_KeyDown[66]=0;
         hunt_player_sound(43);
     }
-    if(keys[31]) keys[31]=0;
+    if(KB_KeyDown[31]) KB_KeyDown[31]=0;
 }

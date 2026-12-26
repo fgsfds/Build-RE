@@ -321,240 +321,279 @@ long dmulscale16(long,long,long,long);
 long klabs(long);
 #pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
 
+/* Hold the status-1 marker scale in EDX without emitting instructions. */
+long marker_scale_edx(long);
+#pragma aux marker_scale_edx = parm [edx] value [edx] modify exact [];
+
 /* Guarded replacements preserve original stack slots and register scheduling. */
 void draw_overhead_map(long cposx, long cposy, long czoom, short cang)
 {
-        long i, j, k, l, x1, y1, x2, y2, x3, y3, x4, y4, ox, oy, xoff, yoff;
-        long dax, day, cosang, sinang, xspan, yspan, sprx, spry;
-        long xrepeat, yrepeat, z1, z2, startwall, endwall, tilenum, daang;
-        long xvect, yvect, xvect2, yvect2;
-        short p, nextp;
-        char col;
-        walltype *wal, *wal2;
-        spritetype *spr;
-struct {long x,y,zoom;} coords;
-coords.x=cposx;coords.y=cposy;coords.zoom=czoom;
+    long i, j, k, l, x1, y1, x2, y2, x3, y3, x4, y4, ox, oy, xoff, yoff;
+    long dax, day, cosang, sinang, xspan, yspan, sprx, spry;
+    long xrepeat, yrepeat, z1, z2, startwall, endwall, tilenum, daang;
+    long xvect, yvect, xvect2, yvect2;
+    short p, nextp;
+    char col;
+    walltype *wal, *wal2;
+    spritetype *spr;
 
+    xvect = sintable[(-cang) & 2047] * czoom;
+    yvect = sintable[(1536 - cang) & 2047] * czoom;
+    xvect2 = mulscale16(xvect, yxaspect);
+    yvect2 = mulscale16(yvect, yxaspect);
 
-        xvect = sintable[(-cang)&2047] * coords.zoom;
-        yvect = sintable[(1536-cang)&2047] * coords.zoom;
-        xvect2 = mulscale16(xvect,yxaspect);
-        yvect2 = mulscale16(yvect,yxaspect);
+    // Draw red lines
+    for (i = 0; i < numsectors; i++) {
+        if (!(show2dsector[i >> 3] & (1 << (i & 7))))
+            continue;
 
-                //Draw red lines
-        for(i=0;i<numsectors;i++)
-        {
-                if (!(show2dsector[i>>3]&(1<<(i&7)))) continue;
+        startwall = sector[i].wallptr;
+        endwall = sector[i].wallptr + sector[i].wallnum;
 
-                startwall = sector[i].wallptr;
-                endwall = sector[i].wallptr + sector[i].wallnum;
+        z1 = sector[i].ceilingz;
+        z2 = sector[i].floorz;
 
-                z1 = sector[i].ceilingz; z2 = sector[i].floorz;
+        for (j = startwall, wal = &wall[startwall]; j < endwall; j++, wal++) {
+            k = wal->nextwall;
+            if (k < 0)
+                continue;
 
-                for(j=startwall,wal=&wall[startwall];j<endwall;j++,wal++)
-                {
-                        k = wal->nextwall; if (k < 0) continue;
+            if (sector[wal->nextsector].ceilingz == z1)
+                if (sector[wal->nextsector].floorz == z2)
+                    if (((wal->cstat | wall[wal->nextwall].cstat) & (16 + 32)) == 0)
+                        continue;
 
-                        //if ((show2dwall[j>>3]&(1<<(j&7))) == 0) continue;
-                        //if ((k > j) && ((show2dwall[k>>3]&(1<<(k&7))) > 0)) continue;
+            col = 139; // red
+            if ((wal->cstat | wall[wal->nextwall].cstat) & 1)
+                col = 234; // magenta
 
-                        if (sector[wal->nextsector].ceilingz == z1)
-                                if (sector[wal->nextsector].floorz == z2)
-                                        if (((wal->cstat|wall[wal->nextwall].cstat)&(16+32)) == 0) continue;
+            if (!(show2dsector[wal->nextsector >> 3] & (1 << (wal->nextsector & 7))))
+                col = 24;
+            else
+                continue;
 
-                        col = 139; //red
-                        if ((wal->cstat|wall[wal->nextwall].cstat)&1) col = 234; //magenta
+            ox = wal->x - cposx;
+            oy = wal->y - cposy;
+            x1 = dmulscale16(ox, xvect, -oy, yvect) + (xdim << 11);
+            y1 = dmulscale16(oy, xvect2, ox, yvect2) + (ydim << 11);
 
-                        if (!(show2dsector[wal->nextsector>>3]&(1<<(wal->nextsector&7))))
-                                col = 24;
-            else continue;
+            wal2 = &wall[wal->point2];
+            ox = wal2->x - cposx;
+            oy = wal2->y - cposy;
+            x2 = dmulscale16(ox, xvect, -oy, yvect) + (xdim << 11);
+            y2 = dmulscale16(oy, xvect2, ox, yvect2) + (ydim << 11);
 
-                        ox = wal->x-coords.x; oy = wal->y-coords.y;
-                        x1 = dmulscale16(ox,xvect,-oy,yvect)+(xdim<<11);
-                        y1 = dmulscale16(oy,xvect2,ox,yvect2)+(ydim<<11);
-
-                        wal2 = &wall[wal->point2];
-                        ox = wal2->x-coords.x; oy = wal2->y-coords.y;
-                        x2 = dmulscale16(ox,xvect,-oy,yvect)+(xdim<<11);
-                        y2 = dmulscale16(oy,xvect2,ox,yvect2)+(ydim<<11);
-
-                        drawline256(x1,y1,x2,y2,col);
-                }
+            drawline256(x1, y1, x2, y2, col);
         }
+    }
 
-                //Draw sprites
-        k = ps[screenpeek].i;
-        for(i=0;i<numsectors;i++)
+    // Draw sprites
+    k = ps[screenpeek].i;
+    for (i = 0; i < numsectors; i++) {
+        if (!(show2dsector[i >> 3] & (1 << (i & 7))))
+            continue;
+        for (j = headspritesect[i]; j >= 0; j = nextspritesect[j])
+
         {
-                if (!(show2dsector[i>>3]&(1<<(i&7)))) continue;
-                for(j=headspritesect[i];j>=0;j=nextspritesect[j])
-                        //if ((show2dsprite[j>>3]&(1<<(j&7))) > 0)
-                        {
-                spr = &sprite[j];
+            spr = &sprite[j];
 
-                if (j == k || (spr->cstat&0x8000) || spr->cstat == 257 || spr->xrepeat == 0) continue;
+            if (j == k || (spr->cstat & 0x8000) || spr->cstat == 257 || spr->xrepeat == 0)
+                continue;
 
-                                col = 71; //cyan
-                                if (spr->cstat&1) col = 234; //magenta
+            col = 71; // cyan
+            if (spr->cstat & 1)
+                col = 234; // magenta
 
-                                sprx = spr->x;
-                                spry = spr->y;
+            sprx = spr->x;
+            spry = spr->y;
 
-                if( (spr->cstat&257) != 0) switch (spr->cstat&48)
-                                {
-                    case 0: break;
-                    case 16: break;
+            if ((spr->cstat & 257) != 0)
+                switch (spr->cstat & 48) {
+                    case 0:
+                        break;
+                    case 16:
+                        break;
                     case 32:
 
-                                                tilenum = spr->picnum;
-                                                xoff = (long)((signed char)((picanm[tilenum]>>8)&255))+((long)spr->xoffset);
-                                                yoff = (long)((signed char)((picanm[tilenum]>>16)&255))+((long)spr->yoffset);
-                                                if ((spr->cstat&4) > 0) xoff = -xoff;
-                                                if ((spr->cstat&8) > 0) yoff = -yoff;
+                        tilenum = spr->picnum;
+                        xoff = (long)((signed char)((picanm[tilenum] >> 8) & 255)) +
+                               ((long)spr->xoffset);
+                        yoff = (long)((signed char)((picanm[tilenum] >> 16) & 255)) +
+                               ((long)spr->yoffset);
+                        if ((spr->cstat & 4) > 0)
+                            xoff = -xoff;
+                        if ((spr->cstat & 8) > 0)
+                            yoff = -yoff;
 
-                                                k = spr->ang;
-                                                cosang = sintable[(k+512)&2047]; sinang = sintable[k];
-                                                xspan = tilesizx[tilenum]; xrepeat = spr->xrepeat;
-                                                yspan = tilesizy[tilenum]; yrepeat = spr->yrepeat;
+                        k = spr->ang;
+                        cosang = sintable[(k + 512) & 2047];
+                        sinang = sintable[k];
+                        xspan = tilesizx[tilenum];
+                        xrepeat = spr->xrepeat;
+                        yspan = tilesizy[tilenum];
+                        yrepeat = spr->yrepeat;
 
-                                                dax = ((xspan>>1)+xoff)*xrepeat; day = ((yspan>>1)+yoff)*yrepeat;
-                                                x1 = sprx + dmulscale16(sinang,dax,cosang,day);
-                                                y1 = spry + dmulscale16(sinang,day,-cosang,dax);
-                                                l = xspan*xrepeat;
-                                                x2 = x1 - mulscale16(sinang,l);
-                                                y2 = y1 + mulscale16(cosang,l);
-                                                l = yspan*yrepeat;
-                                                k = -mulscale16(cosang,l); x3 = x2+k; x4 = x1+k;
-                                                k = -mulscale16(sinang,l); y3 = y2+k; y4 = y1+k;
+                        dax = ((xspan >> 1) + xoff) * xrepeat;
+                        day = ((yspan >> 1) + yoff) * yrepeat;
+                        x1 = sprx + dmulscale16(sinang, dax, cosang, day);
+                        y1 = spry + dmulscale16(sinang, day, -cosang, dax);
+                        l = xspan * xrepeat;
+                        x2 = x1 - mulscale16(sinang, l);
+                        y2 = y1 + mulscale16(cosang, l);
+                        l = yspan * yrepeat;
+                        k = -mulscale16(cosang, l);
+                        x3 = x2 + k;
+                        x4 = x1 + k;
+                        k = -mulscale16(sinang, l);
+                        y3 = y2 + k;
+                        y4 = y1 + k;
 
-                                                ox = x1-coords.x; oy = y1-coords.y;
-                                                x1 = dmulscale16(ox,xvect,-oy,yvect);
-                                                y1 = dmulscale16(oy,xvect2,ox,yvect2);
+                        ox = x1 - cposx;
+                        oy = y1 - cposy;
+                        x1 = dmulscale16(ox, xvect, -oy, yvect);
+                        y1 = dmulscale16(oy, xvect2, ox, yvect2);
 
-                                                ox = x2-coords.x; oy = y2-coords.y;
-                                                x2 = dmulscale16(ox,xvect,-oy,yvect);
-                                                y2 = dmulscale16(oy,xvect2,ox,yvect2);
+                        ox = x2 - cposx;
+                        oy = y2 - cposy;
+                        x2 = dmulscale16(ox, xvect, -oy, yvect);
+                        y2 = dmulscale16(oy, xvect2, ox, yvect2);
 
-                                                ox = x3-coords.x; oy = y3-coords.y;
-                                                x3 = dmulscale16(ox,xvect,-oy,yvect);
-                                                y3 = dmulscale16(oy,xvect2,ox,yvect2);
+                        ox = x3 - cposx;
+                        oy = y3 - cposy;
+                        x3 = dmulscale16(ox, xvect, -oy, yvect);
+                        y3 = dmulscale16(oy, xvect2, ox, yvect2);
 
-                                                ox = x4-coords.x; oy = y4-coords.y;
-                                                x4 = dmulscale16(ox,xvect,-oy,yvect);
-                                                y4 = dmulscale16(oy,xvect2,ox,yvect2);
+                        ox = x4 - cposx;
+                        oy = y4 - cposy;
+                        x4 = dmulscale16(ox, xvect, -oy, yvect);
+                        y4 = dmulscale16(oy, xvect2, ox, yvect2);
 
-                                                drawline256(x1+(xdim<<11),y1+(ydim<<11),
-                                                                                x2+(xdim<<11),y2+(ydim<<11),col);
+                        drawline256(x1 + (xdim << 11), y1 + (ydim << 11), x2 + (xdim << 11),
+                                    y2 + (ydim << 11), col);
 
-                                                drawline256(x2+(xdim<<11),y2+(ydim<<11),
-                                                                                x3+(xdim<<11),y3+(ydim<<11),col);
+                        drawline256(x2 + (xdim << 11), y2 + (ydim << 11), x3 + (xdim << 11),
+                                    y3 + (ydim << 11), col);
 
-                                                drawline256(x3+(xdim<<11),y3+(ydim<<11),
-                                                                                x4+(xdim<<11),y4+(ydim<<11),col);
+                        drawline256(x3 + (xdim << 11), y3 + (ydim << 11), x4 + (xdim << 11),
+                                    y4 + (ydim << 11), col);
 
-                                                drawline256(x4+(xdim<<11),y4+(ydim<<11),
-                                                                                x1+(xdim<<11),y1+(ydim<<11),col);
+                        drawline256(x4 + (xdim << 11), y4 + (ydim << 11), x1 + (xdim << 11),
+                                    y1 + (ydim << 11), col);
 
-                                                break;
-                                }
-                        }
-        }
-
-                //Draw white lines
-        for(i=0;i<numsectors;i++)
-        {
-                if (!(show2dsector[i>>3]&(1<<(i&7)))) continue;
-
-                startwall = sector[i].wallptr;
-                endwall = sector[i].wallptr + sector[i].wallnum;
-
-                k = -1;
-                for(j=startwall,wal=&wall[startwall];j<endwall;j++,wal++)
-                {
-                        if (wal->nextwall >= 0) continue;
-
-                        //if ((show2dwall[j>>3]&(1<<(j&7))) == 0) continue;
-
-                        if (tilesizx[wal->picnum] == 0) continue;
-                        if (tilesizy[wal->picnum] == 0) continue;
-
-                        if (j == k)
-                                { x1 = x2; y1 = y2; }
-                        else
-                        {
-                                ox = wal->x-coords.x; oy = wal->y-coords.y;
-                                x1 = dmulscale16(ox,xvect,-oy,yvect)+(xdim<<11);
-                                y1 = dmulscale16(oy,xvect2,ox,yvect2)+(ydim<<11);
-                        }
-
-                        k = wal->point2; wal2 = &wall[k];
-                        ox = wal2->x-coords.x; oy = wal2->y-coords.y;
-                        x2 = dmulscale16(ox,xvect,-oy,yvect)+(xdim<<11);
-                        y2 = dmulscale16(oy,xvect2,ox,yvect2)+(ydim<<11);
-
-                        drawline256(x1,y1,x2,y2,24);
+                        break;
                 }
         }
+    }
 
-         /* Deer additionally draws status-1 markers before the player list.
-          * After reading picnum, the original indexes sprite fields by that
-          * tile value; preserve the measured behavior. */
-         for(p=headspritestat[1];p>=0;p=nextp)
-         {
-          nextp=nextspritestat[p];
-          ox=sprite[p].x-coords.x;oy=sprite[p].y-coords.y;
-          daang=(sprite[p].ang-cang)&2047;
-          x1=mulscale(ox,xvect,16)-mulscale(oy,yvect,16);
-          y1=mulscale(oy,xvect2,16)+mulscale(ox,yvect2,16);
-          p=sprite[p].picnum;
-          j=mulscale(coords.zoom*(sprite[p].yrepeat+1),yxaspect,16);
-          if(j<22000)j=22000;
-          else if(j>(65536<<1))j=(65536<<1);
-          rotatesprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),j,
-           daang,p,sprite[p].shade,sprite[p].pal,
-           (sprite[p].cstat&2)>>1,windowx1,windowy1,windowx2,windowy2);
-         }
+    // Draw white lines
+    for (i = 0; i < numsectors; i++) {
+        if (!(show2dsector[i >> 3] & (1 << (i & 7))))
+            continue;
 
-         for(p=connecthead;p >= 0;p=connectpoint2[p])
-         {
-          if(ud.scrollmode && p == screenpeek) continue;
+        startwall = sector[i].wallptr;
+        endwall = sector[i].wallptr + sector[i].wallnum;
 
-          ox = sprite[ps[p].i].x-coords.x; oy = sprite[ps[p].i].y-coords.y;
-                  daang = (sprite[ps[p].i].ang-cang)&2047;
-                  if (p == screenpeek) { ox = 0; oy = 0; daang = 0; }
-                  x1 = mulscale(ox,xvect,16) - mulscale(oy,yvect,16);
-                  y1 = mulscale(oy,xvect2,16) + mulscale(ox,yvect2,16);
+        k = -1;
+        for (j = startwall, wal = &wall[startwall]; j < endwall; j++, wal++) {
+            if (wal->nextwall >= 0)
+                continue;
 
-          if(p == screenpeek || ud.coop == 1 )
-          {
-              if (ps[p].OnMotorcycle)
-                  i = RRTILE7169;
-              else if (ps[p].OnBoat)
-                  i = RRTILE7191;
-              else
-                if(sprite[ps[p].i].xvel > 16 && ps[p].on_ground)
-                    i = APLAYERTOP+((totalclock>>4)&3);
-                else
-                    i = APLAYERTOP;
+            if (tilesizx[wal->picnum] == 0)
+                continue;
+            if (tilesizy[wal->picnum] == 0)
+                continue;
 
-                j = klabs(ps[p].truefz-ps[p].posz)>>8;
-                j = mulscale(coords.zoom*(sprite[ps[p].i].yrepeat+j),yxaspect,16);
+            if (j == k) {
+                x1 = x2;
+                y1 = y2;
+            } else {
+                ox = wal->x - cposx;
+                oy = wal->y - cposy;
+                x1 = dmulscale16(ox, xvect, -oy, yvect) + (xdim << 11);
+                y1 = dmulscale16(oy, xvect2, ox, yvect2) + (ydim << 11);
+            }
 
-                if(j < 22000) j = 22000;
-                else if(j > (65536<<1)) j = (65536<<1);
+            k = wal->point2;
+            wal2 = &wall[k];
+            ox = wal2->x - cposx;
+            oy = wal2->y - cposy;
+            x2 = dmulscale16(ox, xvect, -oy, yvect) + (xdim << 11);
+            y2 = dmulscale16(oy, xvect2, ox, yvect2) + (ydim << 11);
 
-                if (ps[p].OnMotorcycle)
-                    rotatesprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),j>>1,
-                        daang,i,sprite[ps[p].i].shade,sprite[ps[p].i].pal,
-                        (sprite[ps[p].i].cstat&2)>>1,windowx1,windowy1,windowx2,windowy2);
-                else if(ps[p].OnBoat)
-                    rotatesprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),j>>1,
-                        daang,i,sprite[ps[p].i].shade,sprite[ps[p].i].pal,
-                        (sprite[ps[p].i].cstat&2)>>1,windowx1,windowy1,windowx2,windowy2);
-                else
-                rotatesprite((x1<<4)+(xdim<<15),(y1<<4)+(ydim<<15),j,
-                    daang,i,sprite[ps[p].i].shade,sprite[ps[p].i].pal,
-                    (sprite[ps[p].i].cstat&2)>>1,windowx1,windowy1,windowx2,windowy2);
-          }
-         }
+            drawline256(x1, y1, x2, y2, 24);
+        }
+    }
+
+    /* Deer additionally draws status-1 markers before the player list.
+     * After reading picnum, the original indexes sprite fields by that
+     * tile value; preserve the measured behavior. */
+    for (p = headspritestat[1]; p >= 0; p = nextp) {
+        ox = sprite[p].x - cposx;
+        oy = sprite[p].y - cposy;
+        daang = (sprite[p].ang - cang) & 2047;
+        x1 = mulscale(ox, xvect, 16) - mulscale(oy, yvect, 16);
+        y1 = mulscale(oy, xvect2, 16) + mulscale(ox, yvect2, 16);
+        nextp = nextspritestat[p];
+        p = sprite[p].picnum;
+        j = mulscale(czoom * (sprite[p].yrepeat + 1), yxaspect, 16);
+        j = marker_scale_edx(j);
+        if (j < 22000)
+            j = 22000;
+        else if (j > (65536 << 1))
+            j = (65536 << 1);
+        rotatesprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), j, daang, p,
+                     sprite[p].shade, sprite[p].pal, (sprite[p].cstat & 2) >> 1, windowx1,
+                     windowy1, windowx2, windowy2);
+    }
+
+    for (p = connecthead; p >= 0; p = connectpoint2[p]) {
+        if (ud.scrollmode && p == screenpeek)
+            continue;
+
+        ox = sprite[ps[p].i].x - cposx;
+        oy = sprite[ps[p].i].y - cposy;
+        daang = (sprite[ps[p].i].ang - cang) & 2047;
+        if (p == screenpeek) {
+            ox = 0;
+            oy = 0;
+            daang = 0;
+        }
+        x1 = mulscale(ox, xvect, 16) - mulscale(oy, yvect, 16);
+        y1 = mulscale(oy, xvect2, 16) + mulscale(ox, yvect2, 16);
+
+        if (p == screenpeek || ud.coop == 1) {
+            if (ps[p].OnMotorcycle)
+                i = RRTILE7169;
+            else if (ps[p].OnBoat)
+                i = RRTILE7191;
+            else if (sprite[ps[p].i].xvel > 16 && ps[p].on_ground)
+                i = APLAYERTOP + ((totalclock >> 4) & 3);
+            else
+                i = APLAYERTOP;
+
+            j = klabs(ps[p].truefz - ps[p].posz) >> 8;
+            j = mulscale(czoom * (sprite[ps[p].i].yrepeat + j), yxaspect, 16);
+
+            if (j < 22000)
+                j = 22000;
+            else if (j > (65536 << 1))
+                j = (65536 << 1);
+
+            if (ps[p].OnMotorcycle)
+                rotatesprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), j >> 1, daang,
+                             i, sprite[ps[p].i].shade, sprite[ps[p].i].pal,
+                             (sprite[ps[p].i].cstat & 2) >> 1, windowx1, windowy1, windowx2,
+                             windowy2);
+            else if (ps[p].OnBoat)
+                rotatesprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), j >> 1, daang,
+                             i, sprite[ps[p].i].shade, sprite[ps[p].i].pal,
+                             (sprite[ps[p].i].cstat & 2) >> 1, windowx1, windowy1, windowx2,
+                             windowy2);
+            else
+                rotatesprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), j, daang, i,
+                             sprite[ps[p].i].shade, sprite[ps[p].i].pal,
+                             (sprite[ps[p].i].cstat & 2) >> 1, windowx1, windowy1, windowx2,
+                             windowy2);
+        }
+    }
 }

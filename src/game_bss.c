@@ -14,6 +14,8 @@ struct water_record water_sprites[4096];
 short view_player, numplayers, myconnectindex;
 
 struct hit_state hittype[4096];
+/* Each moving sector indexes parallel offsets relative to its pivot. */
+int msx[2048], msy[2048];
 short connecthead, connectpoint2[16];
 long *interpolation_targets[MAX_INTERPOLATIONS];
 long interpolation_previous[MAX_INTERPOLATIONS], interpolation_saved[MAX_INTERPOLATIONS];

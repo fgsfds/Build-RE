@@ -98,10 +98,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Game, configuration and sound
 
-- **Early diagnostics** (`code_88d83`, `code_88e27`). Preserve segment
-  values and cdecl cleanup sharing. `mc_bootstrap_reset` starts after a
-  16-byte data prefix. Binding nheapwal as an absolute offset added an
-  erroneous `0x10000`.
+- **MemCheck stack diagnostics** now compile without guards. The stack base
+  uses a far pointer to `main` for the `%Fp` conversion. Pass the format, context
+  and stack metric separately to `mc_report` for the shared 12-byte cleanup.
+  `mc_bootstrap_reset` starts after a 16-byte data prefix. Binding nheapwal as
+  an absolute offset added an erroneous `0x10000`.
 - **Interpolation/configuration**: upstream assignment order and P removed
   early registration/sector-predicate guards. Config defaults needed the
   measured packed aggregate. For mouse, joystick and gamepad setup bind
@@ -262,16 +263,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   use shared sprite records. Deer needs signed sprite and sector shades.
   The vertical clamps, close approach and trace tail still differ.
   `work/dec25/gtest447/v22.c`, `work/dec25/gtest454/v0.c`.
-- **Actor helpers/map**: rotation helper uses EAX/EDX/ECX/EBX plus promoted
-  stack angle. Overhead map includes Deer's extra status-1 loop and unusual
-  picnum-as-sprite-index reads;
-  twelve full-width draw arguments plus three-long coordinate struct reduced
-  guards 3,404 -> 3,130. Separate tile index raised guards to 3,584; explicit
-  `while` raised them to 3,327. Keep the `for` loop and shared cursor/tile;
-  test another routine or compilation context. `/os` cannot balance LE fixups;
-  `/ox` raises guards to 3,647. `work/engine-overhead-status1-probe/`,
-  `work/engine-overhead-status1-while-probe/`.
-  `work/actor-update-probe/`, `work/actor-movers-probe/`, `work/map-sector-probe/`.
+- **Actor helpers/map**. The rotation helper receives EAX/EDX/EBX/ECX
+  and a promoted stack angle. Read X from `0xbac90` and Y from `0xb8c90`
+  for the original independent loads. On the overhead map, use the camera
+  parameters directly. Save the next status-1 sprite immediately before
+  reusing the cursor as a tile index. Keep the marker scale in EDX for the
+  clamp. All twelve draw arguments are promoted. This reduces the guarded
+  bytes from 3,130 to 2,101. Reading the next index first changes stack
+  assignments throughout the body. Splitting the sprite pointer also
+  changes the relocation set. Compare `work/dec25/gtest535/v23.c` with the
+  early-read and pointer candidates in `work/dec25/gtest533/`.
 - **Player input/movement**: getinput keeps helper context, delayed bits store,
   volatile sneak declared first and long/short mulscale9 formals. Long/long
   changes sine fixup bases. Movement ksgn formal must be signed char: long

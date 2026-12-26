@@ -111,6 +111,10 @@ The [sector animation setter](../src/set_animation.c) registers each
 coordinate with [the interpolation routine](../src/set_interpolation.c).
 It shares the count and pointer array with [the lookup](../src/get_animation_goal.c).
 
+The [wall mover](../src/move_sector_walls.c) passes the X offset in EBX
+and Y in ECX to Build's [rotation routine](../src/rotatepoint.c).
+Check both offset arrays in the WLINK map and the calls to `rotatepoint` and `dragpoint`.
+
 The same makefile builds `GAMEVARS.OBJ` for routines that use player,
 actor, network, water-sprite and sound state. Following
 [Fate's network storage checks](https://github.com/fgsfds/Fate-RE/blob/7817e66024e02b8948006d39bf0818704bf66dbb/experiments/conventional/check_netlink.py),
@@ -174,7 +178,10 @@ Following [Fate's keyboard and menu link](https://github.com/fgsfds/Fate-RE/blob
 verify complete tables along with their code. In Deer, the initials
 reader starts after a 35-entry switch table. Its 64 relocation sites
 count toward the site total. Of the 657 linked bytes, 517 contribute
-to code coverage. The other 140 are data. Both text drawing entries in
+to code coverage. The other 140 are data. The [hidden key handler](../src/handle_hunt_keys.c)
+has six dispatch entries and 307 code bytes. It reads the MACT scan array,
+advances the step in the hunting defaults and calls the map and frame-rate
+toggles. Both text drawing entries in
 `TEXTPAIR` share a single object and count once.
 
 ## Run a full checkpoint

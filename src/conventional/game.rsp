@@ -149,6 +149,8 @@ file game\dointer.obj
 file game\rstinter.obj
 file game\setsec.obj
 file game\clrsec.obj
+file game\wallmove.obj
+file game\huntkeys.obj
 file game\gamedef.obj
 file game\cfgstate.obj
 file game\huntdef.obj
