@@ -94,7 +94,8 @@ def abs32_bindings(records):
         if bindings not in (HEAP_TAIL_BINDINGS,EXIT_DISPATCH_BINDINGS):raise ValueError('Wrong canonical three-operand absolute declarations')
         return bindings
     if len(bindings)==1 and bindings[0].offset==1:
-        if bindings!=(ERRNO_ADDRESS_BINDING,):raise ValueError('Wrong errno address declaration')
+        if bindings[0] not in {binding for binding, _ in SCALAR_GETTERS.values()}:
+            raise ValueError('Wrong runtime getter declaration')
         return bindings
     if len(bindings) != 1 or bindings[0].offset not in (2, 36):
         raise ValueError("Only the observed fade-pointer and digit-table absolute operands are qualified")
@@ -1366,10 +1367,11 @@ def extract_absolute_leaf(blob, symbol, declarations):
             raise ValueError("Wrong canonical heap-tail absolute bindings")
         check_legacy_flat_records(blob,heap_tail_record_shape())
         return Abs32Fragment(HEAP_TAIL_TEMPLATE,bindings)
-    if bindings==(ERRNO_ADDRESS_BINDING,):
-        if symbol!=ERRNO_ADDRESS_PUBLIC:raise ValueError('Wrong errno address public')
-        check_legacy_flat_records(blob,errno_address_record_shape())
-        return Abs32Fragment(ERRNO_ADDRESS_TEMPLATE,bindings)
+    if bindings[0].offset == 1 or symbol in SCALAR_GETTERS:
+        if symbol not in SCALAR_GETTERS or bindings != (SCALAR_GETTERS[symbol][0],):
+            raise ValueError("Wrong public or DATA target for runtime getter")
+        check_legacy_flat_records(blob, errno_address_record_shape(symbol))
+        return Abs32Fragment(SCALAR_GETTERS[symbol][1], bindings)
     if bindings[0].offset == 2:
         return extract_fade_predicate(blob, symbol, bindings)
     data = _read_leaf(blob, symbol, bindings, absolute=True)
@@ -1696,7 +1698,28 @@ ERRNO_INVALID_PUBLIC='lot7p_invalid_argument_error_'
 ERRNO_INVALID_TEMPLATE=bytes.fromhex('e800000000c70009000000b8ffffffffc3')
 ERRNO_INVALID_BINDING=Rel32Binding(1,'lot7p_errno_address_','ERRNO_ADDRESS','src/game/errno_address.asm')
 
-def errno_address_record_shape():
+# The three address getters use MOV EAX,imm32. The temporary-name seed
+# uses the same OMF frame and fixup but MOV EAX,[moffs32] returns a value.
+SCALAR_GETTERS = {
+    ERRNO_ADDRESS_PUBLIC: (ERRNO_ADDRESS_BINDING, ERRNO_ADDRESS_TEMPLATE),
+    "lot7p_random_state_address_": (
+        Abs32Binding(1, "_lot7p_random_state", "RANDOM_STATE", "src/game/runtime_initialized_state.asm"),
+        ERRNO_ADDRESS_TEMPLATE),
+    "lot7p_dos_error_address_": (
+        Abs32Binding(1, "_lot7p_dos_error_value", "DOS_ERROR_VALUE", "src/game/runtime_entry.asm"),
+        ERRNO_ADDRESS_TEMPLATE),
+    "lot7p_temp_name_seed_": (
+        Abs32Binding(1, "_lot7p_temp_seed_value", "STATE_2740", "src/game/sound_driver_data.asm"),
+        bytes.fromhex("a100000000c3")),
+}
+
+
+def errno_address_record_shape(symbol=ERRNO_ADDRESS_PUBLIC):
+    binding, code = SCALAR_GETTERS[symbol]
+
+    def named(value):
+        return bytes([len(value)]) + value.encode("ascii")
+
     return [
         (0x80,bytes.fromhex('09433a5c4c4541462e43')),
         (0x88,bytes.fromhex('80aa4f53323230')),
@@ -1717,10 +1740,10 @@ def errno_address_record_shape():
         (0x99,bytes.fromhex('a9000000000b0401')),
         (0x9a,bytes.fromhex('06ff02ff03ff04ff05')),
         (0x9a,bytes.fromhex('05')),
-        (0x8c,bytes.fromhex('125f6c6f7437705f6572726e6f5f76616c756500')),
-        (0xa1,bytes.fromhex('0100000000b800000000c3')),
+        (0x8c,named(binding.symbol) + b"\0"),
+        (0xa1,b"\x01" + bytes(4) + code),
         (0x9d,bytes.fromhex('e401160201')),
-        (0x91,bytes.fromhex('0201146c6f7437705f6572726e6f5f616464726573735f0000000000')),
+        (0x91,b"\x02\x01" + named(symbol) + bytes(5)),
         (0x88,bytes.fromhex('809f6d61746833383772')),
         (0x88,bytes.fromhex('809f656d75333837')),
         (0x8a,bytes.fromhex('00')),

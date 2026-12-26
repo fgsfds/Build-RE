@@ -28,6 +28,15 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(coverage.instruction_map(listing, 22),
                          bytes([coverage.ASM])*12 + bytes(5) + bytes([coverage.ASM])*3 + bytes(2))
 
+    def test_macro_operand_comments_require_the_same_definition(self):
+        listing = """\
+  1                                  db 0x8b, 0xd0 ; mov edx, eax
+  2                                  db 0x8b, 0xcd ; mov ecx, ebp
+  1 00000000 8BD0               <1>  db 0x8b, 0xd0
+  2 00000002 1122               <1>  db 0x11, 0x22
+"""
+        self.assertEqual(coverage.instruction_map(listing, 4), bytes([coverage.ASM])*2 + bytes(2))
+
     def test_listing_continuation_uses_original_directive(self):
         listing = " 1 00000000 123456-  db 1,2,3,4\n 1 00000003 04  \n 2 00000004 C3   ret\n"
         self.assertEqual(coverage.instruction_map(listing, 5), bytes(4) + bytes([coverage.ASM]))

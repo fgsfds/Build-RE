@@ -1,4 +1,4 @@
-/* The assembly getter modifies only EAX and returns the live 32-bit state. */
+/* The state getter modifies only EAX and returns the live 32-bit state. */
 extern unsigned long *lot7p_random_state_address(void);
 #pragma aux lot7p_random_state_address modify [eax]
 

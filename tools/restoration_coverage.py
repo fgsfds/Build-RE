@@ -8,8 +8,9 @@ from build_c import REPLACEMENTS, c_attribution, c_byte_kinds
 from build_dos_stub import STUB_SIZE
 
 START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
-# Build's self-modifying pixel loops and their instruction patchers.
+# Watcom's rotating fill helpers and Build's self-modifying loops and patchers.
 KEEP = {
+    "src/game/fill_pattern.asm",
     "src/game/renderer_columns.asm", "src/game/renderer_patch_modes.asm",
     "src/game/renderer_patch_setup.asm", "src/game/renderer_span_3bbfa.asm",
     "src/game/renderer_span_3bd6c.asm",
@@ -48,15 +49,25 @@ def mnemonic(text):
 
 def instruction_map(listing, size):
     """Use NASM's emitted offsets. One source line may span multiple listing rows."""
-    rows = []
+    rows, definitions = [], {}
     for line in listing.splitlines():
         match = ROW.match(line)
         if not match:
+            # NASM strips comments when it lists a macro expansion. Recover
+            # annotations only from an identical source line in its definition.
+            if ";" in line:
+                decl = re.match(r"^\s*(\d+)\s+(d[bwd]\s+[^;]+);\s*(.*)$", line)
+                if decl:
+                    definitions[decl[1], decl[2].strip()] = decl[3]
             continue
         offset = int(match[1], 16)
         parts = re.split(r"\s{2,}", match[2], maxsplit=1)
         source = LABEL.sub("", parts[1].strip(), count=1) if len(parts) > 1 else ""
         if source:
+            if "<" in match[2] and ";" not in source:
+                note = definitions.get((line.split()[0], source))
+                if note:
+                    source += " ; " + note
             rows.append((offset, source))
         elif not rows:
             raise ValueError("NASM listing starts with a continuation")
@@ -89,9 +100,10 @@ def instruction_map(listing, size):
     return labels
 
 
-def measure(manifest, compiled, audit, images):
+def measure(manifest, compiled, audit, images, native=None):
     """Only count actual placements in pinned files. The shared launcher occurs once."""
-    cache, rows = {}, []
+    cache, rows, used = {}, [], set()
+    native = native or {}
     stub = instruction_map((audit / "dos-stub.lst").read_text(errors="replace"), STUB_SIZE)
     expected = c_attribution(manifest, compiled)
     for image, attribution in zip(manifest["images"], expected["images"]):
@@ -100,7 +112,7 @@ def measure(manifest, compiled, audit, images):
         blob = path.read_bytes()
         if len(blob) != image["size"] or hashlib.sha256(blob).hexdigest() != image["sha256"]:
             raise ValueError(f"Unverified image {path}")
-        labels = bytearray(len(blob))
+        labels, linked = bytearray(len(blob)), bytearray(len(blob))
         if image["prefix_size"]:
             labels[:STUB_SIZE] = stub
         for piece in image["pieces"]:
@@ -120,6 +132,11 @@ def measure(manifest, compiled, audit, images):
             kinds = cache[index][start:start + count]
             if len(kinds) != count or offset < 0 or offset + count > len(labels):
                 raise ValueError(f"Invalid coverage slice for {source}")
+            if source in native:
+                if start or len(native[source]) != count or native[source] != blob[offset:offset+count]:
+                    raise ValueError(f"WLINK bytes differ at {path}+{offset:#x}")
+                used.add(source)
+                linked[offset:offset+count] = bytes(kind in (C, INLINE, ASM, HAND) for kind in kinds)
             for at, kind in enumerate(kinds, offset):
                 if kind:
                     if labels[at] not in (OTHER, kind):
@@ -131,10 +148,13 @@ def measure(manifest, compiled, audit, images):
             if counts[kind] != attribution[key]:
                 raise ValueError(f"Incorrect {key} attribution in {path}")
         rows.append(dict(version=version, program=program, c=counts[C], c_data=counts[DATA],
-                         asm=counts[ASM], hand=counts[HAND], inline=counts[INLINE], other=counts[OTHER]))
-    counts = {k: sum(row[k] for row in rows) for k in ("c", "c_data", "asm", "hand", "inline", "other")}
-    # The source-only production build uses no binary objects or native linker.
-    counts.update(precompiled=0, wlink=0)
+                         asm=counts[ASM], hand=counts[HAND], inline=counts[INLINE], other=counts[OTHER],
+                         wlink=linked.count(1)))
+    if used != set(native):
+        raise ValueError("Unused WLINK claim")
+    counts = {k: sum(row[k] for row in rows) for k in ("c", "c_data", "asm", "hand", "inline", "other", "wlink")}
+    # All shipped game bytes come from source in both build modes.
+    counts["precompiled"] = 0
     counts["code"] = sum(counts[k] for k in ("c", "asm", "hand", "inline", "precompiled"))
     if counts["code"] + counts["c_data"] + counts["other"] != expected["total_file_bytes"]:
         raise ValueError("Inconsistent coverage denominator")

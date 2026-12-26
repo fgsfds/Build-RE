@@ -18,9 +18,14 @@ repository root. Use independent pinned originals, including both copies of
   "wcc386": "work/watcom105/binw/wcc386.exe",
   "wcc386_901": "work/watcom901/binw/wcc386.exe",
   "wcc386_95b": "work/watcom95b/binw/wcc386.exe",
-  "dosbox": "work/dosbox-staging/dosbox.exe"
+  "dosbox": "work/dosbox-staging/dosbox.exe",
+  "native": "work/watcom105-full"
 }
 ```
+
+`native` is the optional Watcom 10.5 root with the pinned DOS link tools
+in `BINW`. Set it for the published WMAKE / WLINK measurement. Without it
+the source build works and the checkpoint records no native-link credit.
 
 ```powershell
 $plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
@@ -113,13 +118,21 @@ iteration. Acceptance always recompiles all units.
 
 ## Historical linking
 
-Keep `build_game.py` as the default. Preserve symbolic OMF references and
-record types on the way to WMAKE and WLINK. Build experimental objects from
-source and use only source-level symbols and independently derived linker
-directives. The original, manifest offsets, placement tables and prior
-binaries may serve as verification oracles only after linking. Count only
-the CODE independently built and linked by this route. Promote it when
-all outputs, loader records and isolated builds pass.
+Keep `build_game.py` as the default. With `native` configured, `validate`
+and `batch --finish` run a separate WMAKE build. `tools/build_native.py`
+stages source and pinned tools, emits a DOS makefile and lets WLINK choose
+the layout. The link consumes no original, placement manifest, prior objects
+or reference libraries. Run no game or trial executable.
+
+The DOS/4G trial links the C runtime units in `UNITS` and the two Watcom
+pattern fills. Lot7P uses the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
+with its own shorter block loop and encodings in `src/game/rtfill.inc`.
+`verify_native.py` checks the resulting LE page, map ownership, object
+contents and both fill entries. The coverage check compares linked bytes
+at every original placement. Exclude the exit harness, gaps, unplaced
+companions and additional aliases of a single public. Add modules with
+relocations only after their linked targets can be independently verified.
+Keep the exact build until every output and loader record matches.
 
 ## Commands
 
@@ -259,13 +272,13 @@ field. Exclude headers, tables, non-instruction directives, repeated padding
 and unidentified bytes. See `coverage.json` for the per-image totals.
 `C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
 
-C counts only compiler instructions from the accepted build. The five
-self-modifying renderer and patch units in `restoration_coverage.KEEP` and
-qualified inline blocks are ASM to keep. All other identified assembly,
+C counts only compiler instructions from the accepted build. The Watcom
+fill routines, five self-modifying renderer and patch units in
+`restoration_coverage.KEEP` and qualified inline blocks are ASM to keep. All other identified assembly,
 including launcher code, is a reconstruction candidate. Precompiled
 instructions stay in the denominator and earn no source credit. The current
 source build uses none. WMAKE / WLINK measures the overlapping share built
-through the [independent linker](#historical-linking), currently zero.
+through the [independent linker](#historical-linking).
 Report standalone plus inline assembly as the remaining percentage.
 
 Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.

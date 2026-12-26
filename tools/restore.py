@@ -66,7 +66,10 @@ def context(unit):
 
 def configuration(path):
     config = load(path)
-    return {k: (ROOT / config[k]).resolve(strict=True) for k in ("references", "nasm", *TOOLS)}
+    keys = ("references", "nasm", *TOOLS)
+    if "native" in config:
+        keys += ("native",)
+    return {k: (ROOT / config[k]).resolve(strict=True) for k in keys}
 
 
 def doctor(config, rekit=None):
@@ -214,7 +217,15 @@ def isolated(config, build, profiles):
     rows = qualify(config["references"], compiled)
     check_placements(manifest, compiled, rows)
     save(build / "qualification.json", rows)
-    result = measure(manifest, compiled, audit, images)
+    native = {}
+    if "native" in config:
+        import build_native
+        import verify_native
+        directory = build / "native"
+        build_native.link(directory, config)
+        native = verify_native.verify(directory, compiled)
+        save(directory / "linked.json", {s: dict(size=len(b), sha256=sha(b)) for s, b in native.items()})
+    result = measure(manifest, compiled, audit, images, native)
     save(build / "coverage.json", result)
     print(f"Qualified {len(compiled)} units at {len(rows)} placements")
     return result["totals"]
@@ -235,6 +246,7 @@ def validate(config, build, inputs, profiles, finish):
     print(f"{counts['c']:,} C instruction bytes, {counts['c_data']:,} C data bytes")
     print(f"Remaining assembly {assembly:,}/{total:,} ({assembly / total:.6%}), "
           f"including {inline:,} inline ({inline / total:.6%})")
+    print(f"WMAKE / WLINK {counts['wlink']:,} instruction bytes ({counts['wlink'] / total:.6%})")
     if finish:
         readme = ROOT / "README.md"
         before = readme.read_text(encoding="utf-8")

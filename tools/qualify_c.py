@@ -346,6 +346,108 @@ def heap_growth_targets(fragment,row,edition,start,version,name,defines,blob):
     return expected,[dict(offset=2,symbol=b.symbol,target_source=b.target_source,target_object=2,target_offset=target,record_width=2)]
 
 
+# Offsets in the pinned LE CODE objects, independent of the replacement and
+# the data directives used to assemble its operands.
+RUNTIME_HELPER_STARTS = {
+    #                        random   DOS err  temp     OUT8     OUT16
+    ("retail-1.00", "LAART000.DAT"): (0x253b8, 0x2654c, 0x2dda3, 0x23642, 0x25f7e),
+    ("retail-1.00", "LTART000.DAT"): (0x1d860, 0x1e824, 0x26923, 0x1b942, 0x1e256),
+    ("patched-1994-11-04", "LAART000.DAT"): (0x25248, 0x26410, 0x2dc73, 0x234d2, 0x25e2a),
+    ("patched-1994-11-04", "LTART000.DAT"): (0x1d82b, 0x1e808, 0x26903, 0x1b8f2, 0x1e222),
+}
+RUNTIME_GETTERS = {
+    "random_state_address": (0, "lot7p_random_state_address_", 864, 76, 1),
+    "dos_error_address": (1, "lot7p_dos_error_address_", None, None, None),
+    "shared_library_2dda3": (2, "lot7p_temp_name_seed_", 2044, 2000, 0),
+}
+PORT_WRITERS = {
+    "write_port_byte": (3, bytes.fromhex("535189c389d189c288c8ee595bc3"), [10, 1]),
+    "write_port_word": (4, bytes.fromhex("5389d389c289d866ef5bc3"), [7, 2]),
+}
+
+
+def complete_placement(image, manifest, source, size):
+    matches = [(piece, manifest["assemblies"][piece["assembly"]]) for piece in image["pieces"]
+               if manifest["assemblies"][piece["assembly"]]["source"] == source]
+    if len(matches) != 1:
+        raise ValueError(f"Missing or duplicate placement of {source}")
+    piece, assembly = matches[0]
+    if piece["start"] or piece["size"] != size or assembly["size"] != size:
+        raise ValueError(f"Incomplete placement of {source}")
+    return piece["offset"]
+
+
+def runtime_helper_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import c_byte_kinds
+    from omf_leaf import SCALAR_GETTERS
+
+    source = row["source"]
+    key = version, name
+    manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_bytes())
+    images = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
+    identity = TARGETS[key]
+    if (manifest.get("format") != 1 or len(images) != 1 or images[0]["size"] != len(blob)
+            or images[0]["sha256"] != identity or hashlib.sha256(blob).hexdigest() != identity):
+        raise ValueError("Runtime helper requires a pinned image")
+    image = images[0]
+    layout, pages, data_at = parse(blob)
+    unit = f"src/game/{source}.asm"
+    size = len(fragment)
+    index = (RUNTIME_GETTERS if source in RUNTIME_GETTERS else PORT_WRITERS)[source][0]
+    if (start != RUNTIME_HELPER_STARTS[key][index] or start + size > layout.code_size or
+            complete_placement(image, manifest, unit, size) != data_at + start):
+        raise ValueError(f"Wrong runtime helper location for {source}")
+    if source in PORT_WRITERS:
+        _, template, span = PORT_WRITERS[source]
+        entry = REPLACEMENTS[unit]
+        if (fragment != template or entry["inline_ranges"] != [span] or
+                c_byte_kinds(entry).count(1) != size - span[1]):
+            raise ValueError("Port output instructions or inline attribution differ")
+        return {}, []
+
+    _, public, parent_size, member, initial = RUNTIME_GETTERS[source]
+    binding, template = SCALAR_GETTERS[public]
+    if (not isinstance(fragment, Abs32Fragment) or fragment.bindings != (binding,) or
+            fragment.data != template or REPLACEMENTS[unit]["symbol"] != public):
+        raise ValueError("Wrong runtime getter or addressing mode")
+    # The raw DOS error dword follows errno in the range zeroed at startup.
+    if source == "dos_error_address":
+        slot = runtime_errno_target(blob, manifest, version, name) + 4
+        width = 4
+    else:
+        data_start = data_at + layout.code_pages * 4096
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        parent = complete_placement(image, manifest, binding.target_source, parent_size)
+        if (parent < data_start or parent + parent_size >
+                min(len(blob), data_start + stored, data_start + layout.data_size)):
+            raise ValueError("Runtime getter parent outside stored DATA")
+        slot = parent - data_start + member
+        width = 2
+        if blob[parent+member:parent+member+4] != initial.to_bytes(4, "little"):
+            raise ValueError("Wrong runtime getter initializer")
+    if slot % 4 or not 0 <= slot <= layout.data_size - 4:
+        raise ValueError("Runtime getter requires an aligned DATA dword")
+    require_no_intersecting_fixups(pages, layout.code_pages * 4096 + slot, 4)
+    fields = [dict(symbol=binding.define, target=2, width=width, delta=None, sites=[1])]
+    if (row["fields"] != fields or edition.get("fields", fields) != fields or
+            edition["values"] != {binding.define: slot} or defines.get(binding.define, slot) != slot):
+        raise ValueError("Runtime getter target or record width differs from DATA anchor")
+    defines[binding.define] = slot
+    return {1: (2, slot, width)}, [dict(offset=1, symbol=binding.symbol, target_source=binding.target_source,
+                                      target_object=2, target_offset=slot, record_width=width)]
+
+
+def require_runtime_editions(row):
+    source = row["source"]
+    size = 6 if source in RUNTIME_GETTERS else len(PORT_WRITERS[source][1])
+    editions = row["editions"]
+    if (len(editions) != 4 or {(e["version"], e["name"]) for e in editions} != set(RUNTIME_HELPER_STARTS)
+            or row["size"] != size or any(e.get("size", size) != size or e.get("calls") or
+                                          e.get("fields", row["fields"]) != row["fields"] for e in editions)
+            or (source in PORT_WRITERS and row["fields"])):
+        raise ValueError("Expected all four complete runtime helper variants")
+
+
 def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name, defines, blob=None):
     """Resolve the observed CS alphabet load and require its exact LE declaration."""
     if row.get('source') in ('available_stack_bytes','voice_operation_30140'):
@@ -6082,6 +6184,9 @@ def qualify(reference, replacements):
         if len(matches) != 1:
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
+        runtime_helper = row["source"] in RUNTIME_GETTERS or row["source"] in PORT_WRITERS
+        if runtime_helper:
+            require_runtime_editions(row)
         if row['source'] in PORT_READER_SIZES:require_port_reader_editions(row)
         if row['source'] in CALLBACK_SETTER_SOURCES:require_callback_setter_editions(row)
         if row['source']=='fx_operation_10':require_fx10_editions(row)
@@ -6114,7 +6219,10 @@ def qualify(reference, replacements):
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
-            if isinstance(fragment, Abs32Fragment):
+            if runtime_helper:
+                expected_fixups, absolute_targets = runtime_helper_targets(
+                    fragment, row, edition, start, version, name, defines, blob)
+            elif isinstance(fragment, Abs32Fragment):
                 expected_fixups, absolute_targets = absolute_leaf_targets(
                     fragment, row, edition, mapping, start, version, name, defines, blob)
             elif isinstance(fragment, Mixed32Fragment):
@@ -6126,7 +6234,7 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if runtime_helper or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
@@ -6168,8 +6276,11 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if runtime_helper or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if row['source'] in PORT_WRITERS:
+                inline = PORT_WRITERS[row['source']][2][1]
+                results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)
             if row['source'] in CALLBACK_SETTER_SOURCES:
                 results[-1]['inline_assembly_instruction_bytes']=7
                 results[-1]['c_instruction_bytes']=33

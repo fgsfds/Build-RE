@@ -14,16 +14,17 @@ reconstruction is on [`assembly`](https://github.com/fgsfds/Lot7P-RE/tree/assemb
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| C | **4.052%** | `█░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to reconstruct | **94.792%** | `██████████████████████▊░` |
-| ASM to keep | **1.157%** | `▎░░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| C | **4.063%** | `█░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **94.722%** | `██████████████████████▊░` |
+| ASM to keep | **1.215%** | `▎░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **0.475%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | Precompiled code | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 
 [Measurement details](docs/RESTORATION-WORKFLOW.md#measured-coverage) cover
-the shared launcher, DOS stub, inline assembly and native linker progress.
+the shared launcher, DOS stub, inline assembly and the
+[WMAKE / WLINK trial](docs/RESTORATION-WORKFLOW.md#historical-linking).
 See the [November 1994 patch comparison](docs/PATCH-1994-11-04.md) for the
 changes between releases.
 

@@ -4535,6 +4535,77 @@ REPLACEMENTS = {
         "size": 4,
         "sha256": "7b45794b251d1f851cb7fc0557c6e98d5b2ccef84c8af4eddfbea128fb72f545",
     },
+    "src/game/random_state_address.asm": {
+        "source": "src/c/random_state_address.c",
+        "symbol": "lot7p_random_state_address_",
+        "profile": "watcom-10.5",
+        "size": 6,
+        "sha256": "fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82",
+        "abs32": [
+            {
+                "offset": 1,
+                "symbol": "_lot7p_random_state",
+                "define": "RANDOM_STATE",
+                "target_source": "src/game/runtime_initialized_state.asm"
+            }
+        ]
+    },
+    "src/game/dos_error_address.asm": {
+        "source": "src/c/dos_error_address.c",
+        "symbol": "lot7p_dos_error_address_",
+        "profile": "watcom-10.5",
+        "size": 6,
+        "sha256": "fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82",
+        "abs32": [
+            {
+                "offset": 1,
+                "symbol": "_lot7p_dos_error_value",
+                "define": "DOS_ERROR_VALUE",
+                "target_source": "src/game/runtime_entry.asm"
+            }
+        ]
+    },
+    "src/game/shared_library_2dda3.asm": {
+        "source": "src/c/temp_name_seed.c",
+        "symbol": "lot7p_temp_name_seed_",
+        "profile": "watcom-10.5",
+        "size": 6,
+        "sha256": "76811197299fd7215ff45276752d25eaa8889353ee70ada1fd839c8a55d34ffc",
+        "abs32": [
+            {
+                "offset": 1,
+                "symbol": "_lot7p_temp_seed_value",
+                "define": "STATE_2740",
+                "target_source": "src/game/sound_driver_data.asm"
+            }
+        ]
+    },
+    "src/game/write_port_byte.asm": {
+        "source": "src/c/write_port_byte.c",
+        "symbol": "lot7p_write_port_byte_",
+        "profile": "watcom-9.5b-386",
+        "size": 14,
+        "sha256": "1c5067f15c8a9792efb6f49e65d66e066970c8964034e869f5f840811c848d75",
+        "inline_ranges": [
+            [
+                10,
+                1
+            ]
+        ]
+    },
+    "src/game/write_port_word.asm": {
+        "source": "src/c/write_port_word.c",
+        "symbol": "lot7p_write_port_word_",
+        "profile": "watcom-9.5b-386",
+        "size": 11,
+        "sha256": "e45a282e4dfcbaf8c82000743d3f3941b66539f8142fee03a5cc10d0ff848da6",
+        "inline_ranges": [
+            [
+                7,
+                2
+            ]
+        ]
+    },
 }
 
 
@@ -4550,6 +4621,39 @@ INLINE_ASSEMBLY_FORMS={source:dict(symbol=public,size=40,
     profile='watcom-9.5b-386-frame',inline_ranges=[[15,7]],directives=[CALLBACK_INLINE_PRAGMA])
     for source,public in CALLBACK_INLINE_PUBLICS.items()}
 INLINE_ASSEMBLY_FORMS.update({'src/c/read_port_byte.c': {'symbol': 'lot7p_read_port_byte_', 'size': 8, 'sha256': 'c2fea8efd05d30a531673734e1bbf8b5af3c162cfae6bbad9160aab020bb54fc', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 3]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in al,dx" parm [edx] value [eax] modify exact [eax]']}, 'src/c/read_port_word.c': {'symbol': 'lot7p_read_port_word_', 'size': 9, 'sha256': '2cfcf08c43044e1ff2f75d7ca28b346b5358a798452febc17a997033f4c9730b', 'profile': 'watcom-9.5b-386', 'inline_ranges': [[3, 4]], 'directives': ['#pragma aux lot7p_port_in = "sub eax,eax" "in ax,dx" parm [edx] value [eax] modify exact [eax]']}})
+
+INLINE_ASSEMBLY_FORMS.update({
+    "src/c/write_port_byte.c": {
+        "symbol": "lot7p_write_port_byte_",
+        "profile": "watcom-9.5b-386",
+        "size": 14,
+        "sha256": "1c5067f15c8a9792efb6f49e65d66e066970c8964034e869f5f840811c848d75",
+        "inline_ranges": [
+            [
+                10,
+                1
+            ]
+        ],
+        "directives": [
+            "#pragma aux lot7p_port_out_byte = \"out dx,al\" parm [edx] [al] modify exact []"
+        ]
+    },
+    "src/c/write_port_word.c": {
+        "symbol": "lot7p_write_port_word_",
+        "profile": "watcom-9.5b-386",
+        "size": 11,
+        "sha256": "e45a282e4dfcbaf8c82000743d3f3941b66539f8142fee03a5cc10d0ff848da6",
+        "inline_ranges": [
+            [
+                7,
+                2
+            ]
+        ],
+        "directives": [
+            "#pragma aux lot7p_port_out_word = \"out dx,ax\" parm [edx] [eax] modify exact []"
+        ]
+    }
+})
 
 
 def inline_assembly_ranges(entry):
@@ -4778,7 +4882,10 @@ def require_compile_success(directory):
     directory=Path(directory)
     if (directory/'STATUS.TXT').read_text(encoding='ascii').strip()!='OK':
         raise ValueError(f"C compilation failed; see {directory / 'COMPILE.LOG'}")
-    log=directory/'COMPILE.LOG'
+    check_diagnostics(directory / "COMPILE.LOG")
+
+
+def check_diagnostics(log):
     if not log.is_file():
         raise ValueError(f'Missing compiler diagnostics; see {log}')
     diagnostics=log.read_bytes()
@@ -4827,18 +4934,25 @@ def run_compiler(dosbox, mount, directory, jobs):
             batch.extend(["d:", "subst c: /d"])
     batch.extend(["goto done", ":failed", "echo FAILED>STATUS.TXT", ":done", "exit", ""])
     (directory / "BUILD.BAT").write_text("\n".join(batch), encoding="ascii", newline="\r\n")
+    run_dosbox(dosbox, directory, drive=drive, mount=mount, timeout=max(120, 6 * len(jobs)))
+
+
+def run_dosbox(dosbox, directory, *, drive="c", mount=None, timeout=120):
+    """Execute BUILD.BAT under the caller's exclusive compiler slot."""
     config = ("[sdl]\nfullscreen=false\noutput=texture\n[dosbox]\nmemsize=32\n"
               "[cpu]\ncycles=max\n[mixer]\nnosound=true\n")
     (directory / "DOSBOX.CONF").write_text(config, encoding="ascii", newline="\n")
     environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
     command = [str(dosbox), "-conf", str(directory / "DOSBOX.CONF"), "-noautoexec",
-               "-noconsole", "-c", f'mount {drive} "{directory}"', "-c",
-               f'mount w "{mount}"', "-c", drive + ":", "-c", "call build.bat"]
+               "-noconsole", "-c", f'mount {drive} "{directory}"']
+    if mount:
+        command.extend(["-c", f'mount w "{mount}"'])
+    command.extend(["-c", drive + ":", "-c", "call build.bat"])
     with (directory / "HOST.LOG").open("wb") as log:
         # run() waits for exit and kills/reaps the owned process on timeout.
         subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT,
                        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-                       check=True, timeout=max(120, 6 * len(jobs)))
+                       check=True, timeout=timeout)
 
 
 def extract_compiled(obj, entry):

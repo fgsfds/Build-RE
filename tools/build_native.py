@@ -1,0 +1,129 @@
+"""WMAKE inputs for a source-only Watcom runtime link, independent of game placement."""
+
+from pathlib import Path
+import hashlib
+import re
+
+from build_c import (LEGACY_TOOL_HASHES, RUNTIME_TOOL_HASHES, TOOL_HASHES, compiler_slot,
+                     stage_compiler, check_diagnostics, run_dosbox)
+
+ROOT = Path(__file__).resolve().parents[1]
+NATIVE = {
+    "WMAKE.EXE": "2d4c45ea2cea86f1fb9e601a3ec09e1d0c3fb797291ffd0e9e9d9664e47cc535",
+    "WLINK.EXE": "a0f1162b3e68a80bdee2cf6d10db9b33235fb1f074146e3d0a08f928f4a1685c",
+    "WLINK.LNK": "41698b441c9d5fed7f985077d95a919751b5a6fd640981335b3a6cbd22d46286",
+    "WLSYSTEM.LNK": "98c3b63e490e53a3518da65fd5611d96ed731edec2ee27854f6bf20cd756b0e2",
+    "WSTUB.EXE": "78e532cf0a7461b07e901779bdf2257bfb058a8ab3a416ed4edcbf66edd3ad18",
+    "DOS4GW.EXE": "b8265123ac8a189637448618409ef3ecd2e9f3e1a47062c685a02240f688dec1",
+    "WASM.EXE": "06c5bb2488d3b5f936d01c1006712ba618c8c802e1cecb8372db16d5e75adad8",
+}
+
+# DOS filenames and compiler options. No addresses, original image or placement tables.
+UNITS = {
+    "w105": ("-3r -mf -s -os", {
+        "absi": "absolute", "hex": "hex_digit", "upper": "ascii_uppercase",
+        "zero": "runtime_zero_result", "empty": "empty_callback",
+    }),
+    "w901": ("-4r -ms -fpc -s -or", {
+        "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
+        "lower": "ascii_lowercase", "emit": "buffer_emit_byte",
+        "stricmp": "compare_strings_ignore_case", "strnicmp": "compare_string_prefix_ignore_case",
+        "strncpy": "copy_string_padded", "strget": "scan_string_read_byte",
+        "strunget": "scan_string_unread_byte",
+    }),
+    "w901-386": ("-3r -ms -fpc -s -or", {
+        "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
+    }),
+    "w95": ("-3r -mf -s -ot -or", {
+        "listadd": "list_insert", "inbyte": "read_port_byte",
+        "outbyte": "write_port_byte", "outword": "write_port_word",
+    }),
+    "w95-frame": ("-3r -mf -s -ot -or -of+", {
+        "half": "voice_support_35a80", "midi": "music_operation_316c4",
+        "callback": "set_voice_callback",
+    }),
+}
+HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h")
+
+
+def text(path, value):
+    path.write_text(value, encoding="ascii", newline="\r\n")
+
+
+def stage(directory, config):
+    directory.mkdir(parents=True, exist_ok=False)
+    binw = directory / "BINW"
+    binw.mkdir()
+    for name, expected in NATIVE.items():
+        data = (config["native"] / "BINW" / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError(f"Unqualified Watcom 10.5 link tool {name}")
+        (binw / name).write_bytes(data)
+    default = {k: v for k, v in TOOL_HASHES.items() if k != "dosbox.exe"}
+    stage_compiler(config["wcc386"], default, directory / "w105")
+    stage_compiler(config["wcc386_901"], RUNTIME_TOOL_HASHES, directory / "w901")
+    stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
+    for header in HEADERS:
+        (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
+    (directory / "rtfill.inc").write_bytes((ROOT / "src/game/rtfill.inc").read_bytes())
+    text(directory / "rtfill.asm", """.386
+.model flat
+_TEXT segment para public use32 'CODE'
+public fill_pattern, fill_pattern_dwords
+include rtfill.inc
+_TEXT ends
+end
+""")
+    objects, rules = ["rtfill.obj"], ["rtfill.obj : rtfill.asm rtfill.inc", "    wasm -q rtfill.asm"]
+    for profile, (flags, sources) in UNITS.items():
+        tool = profile.split("-")[0]
+        for name, unit in sources.items():
+            (directory / f"{name}.c").write_bytes((ROOT / f"src/c/{unit}.c").read_bytes())
+            obj = f"{name}.obj"
+            objects.append(obj)
+            rules.extend([f"{obj} : {name}.c", f"    copy {name}.c LEAF.C",
+                          f"    {tool}\\binw\\wcc386.exe LEAF.C {flags} -fo={obj} >{name}.log"])
+    text(directory / "start.asm", """.386
+.model flat
+.stack 4096
+.code
+public trial_start
+trial_start:
+    mov eax, 4c00h
+    int 21h
+end trial_start
+""")
+    text(directory / "makefile", "trial.exe : start.obj &\n    " + " &\n    ".join(objects) +
+         "\n    wlink @trial.rsp\nstart.obj : start.asm\n    wasm -q start.asm\n" +
+         "\n".join(rules) + "\n")
+    text(directory / "trial.rsp", "system dos4g\nname trial.exe\noption map=trial.map\n"
+         "option verbose\noption nodefaultlibs\nfile start.obj\n" +
+         "".join(f"file {name}\n" for name in objects))
+    text(directory / "build.bat", r"""@echo off
+set WATCOM=C:
+set PATH=C:\BINW;C:\w105\BINW;C:\w901\BINW;C:\w95\BINW;Z:\
+wmake -h >build.log
+if errorlevel 1 goto end
+echo OK>done.txt
+:end
+exit
+""")
+
+
+def link(directory, config):
+    stage(directory, config)
+    dosbox = config["dosbox"]
+    if hashlib.sha256(dosbox.read_bytes()).hexdigest() != TOOL_HASHES["dosbox.exe"]:
+        raise ValueError("Unqualified DOSBox Staging")
+    with compiler_slot(dosbox):
+        run_dosbox(dosbox, directory, timeout=180)
+    marker, log = directory / "DONE.TXT", directory / "BUILD.LOG"
+    if not marker.exists() or marker.read_text(encoding="ascii").strip() != "OK":
+        raise ValueError(f"WMAKE failed, inspect {log}")
+    diagnostics = log.read_text(encoding="ascii")
+    if ("WATCOM Linker Version 10.5" not in diagnostics or
+            re.search(r"(?im)^(?:fatal )?(?:warning|error)\b", diagnostics)):
+        raise ValueError(f"Unexpected WLINK diagnostics, inspect {log}")
+    for _, sources in UNITS.values():
+        for unit in sources:
+            check_diagnostics(directory / (unit.upper() + ".LOG"))
