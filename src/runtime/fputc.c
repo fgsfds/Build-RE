@@ -1,8 +1,8 @@
 #include "rtstream.h"
 
-extern int set_errno(int);
+extern void set_errno(int);
 #pragma aux set_errno "__set_errno_" modify exact [eax];
-extern unsigned char *allocate_stream_buffer(RuntimeStream *);
+extern void allocate_stream_buffer(RuntimeStream *);
 #pragma aux allocate_stream_buffer "__ioalloc_" modify exact [eax];
 extern int flush_stream(RuntimeStream *);
 #pragma aux flush_stream "__flush_" modify exact [eax];

@@ -21,6 +21,8 @@ comparison objects and the members still awaiting source recovery.
 | `ascii_lowercase.c`, `stdio_helpers.c`, `stdio_write_character.c`, `rtstream.h` | `tolower`, `toupper`, `flushall`, `fputc` and stream types |
 | `memory_copy.c`, `far_memory_copy.c`, `string_length.c` | Intrinsic wrappers for `memcpy`, `fmemcpy`, `strlen` |
 | `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
+| `dos_interrupt.c` and its register definitions | Separate `int386` and `intx386` wrappers using [Deer's DPMI types](../dpmireg.h) |
+| `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
 
 The additional string and far-memory wrappers, delimiter map, stream and
 heap routines were recovered by comparing Deer's library members with
@@ -29,12 +31,30 @@ The compiler expands intrinsic calls. The small instruction sequences
 needed for hardware access, stack allocation and register preservation
 are counted separately.
 
+## Runtime conventions
+
+[rtargs.h](rtargs.h) describes the stack cursor that Watcom 10.5 uses
+for variable arguments. The `printf` and `fprintf` entry points pass the
+cursor to `__fprtf`. Each of `sprintf` and `vsprintf` owns a local
+`mem_putc` callback from [rtput.h](rtput.h). Both names must resolve
+inside their own object. `sscanf` similarly keeps its two local callbacks.
+
+The stream routines preserve the original buffer flags. In particular,
+`fputs` restores unbuffered mode even on a failed write. `fgets` reads
+the last character slot after the loop, so a caller must supply room for
+at least one character and a terminator to initialize that slot.
+
+For four file services the C compiler places the DOS function number in
+AH. The inline interrupt and two rotations move carry into the sign bit
+of the result. `kbhit` uses the console status interrupt and returns
+the signed byte in AL. The verifier checks each inline range separately.
+
 ## Verification
 
 [Runtime layout](../../tools/runtime_layout.py) selects complete members.
 [OMF checks](../../tools/omf_contributions.py) compare loaded segments,
 attributes, data, public and local labels, externals, relocation frames,
-targets and addends. The linker resolves three alternate public names at
+targets and addends. The linker resolves alternate public names at
 the same checked entry addresses. A difference fails the build.
 
 The far copy member appears twice at `0x61987` and `0x62a66`. Both ranges

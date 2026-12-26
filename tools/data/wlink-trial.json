@@ -626,16 +626,52 @@
       "sites": 57,
       "wmake": true
     },
+    "PRINTF": {
+      "start": "0x5ac04",
+      "bytes": 34,
+      "sites": 1,
+      "wmake": true
+    },
+    "STRICMP": {
+      "start": "0x5ac26",
+      "bytes": 71,
+      "sites": 0,
+      "wmake": true
+    },
     "TOUPPER": {
       "start": "0x5e8c3",
       "bytes": 14,
       "sites": 0,
       "wmake": true
     },
+    "UNLNK": {
+      "start": "0x5e95b",
+      "bytes": 33,
+      "sites": 0,
+      "wmake": true
+    },
+    "PUTS": {
+      "start": "0x5e9d9",
+      "bytes": 45,
+      "sites": 2,
+      "wmake": true
+    },
     "RAND": {
       "start": "0x611e9",
       "bytes": 58,
       "sites": 1,
+      "wmake": true
+    },
+    "INT386": {
+      "start": "0x6125b",
+      "bytes": 29,
+      "sites": 0,
+      "wmake": true
+    },
+    "INTX386": {
+      "start": "0x61278",
+      "bytes": 25,
+      "sites": 0,
       "wmake": true
     },
     "STRTOK": {
@@ -680,9 +716,21 @@
       "sites": 0,
       "wmake": true
     },
+    "FPRINTF": {
+      "start": "0x61e8c",
+      "bytes": 33,
+      "sites": 0,
+      "wmake": true
+    },
     "FLUSHALL": {
       "start": "0x61ead",
       "bytes": 52,
+      "sites": 1,
+      "wmake": true
+    },
+    "KBHIT": {
+      "start": "0x61fc4",
+      "bytes": 23,
       "sites": 1,
       "wmake": true
     },
@@ -704,15 +752,63 @@
       "sites": 0,
       "wmake": true
     },
+    "SSCANF": {
+      "start": "0x634ce",
+      "bytes": 117,
+      "sites": 2,
+      "wmake": true
+    },
+    "VSPRINTF": {
+      "start": "0x63d5f",
+      "bytes": 40,
+      "sites": 1,
+      "wmake": true
+    },
     "TOLOWER": {
       "start": "0x63d87",
       "bytes": 14,
       "sites": 0,
       "wmake": true
     },
+    "SETERRNO": {
+      "start": "0x63d95",
+      "bytes": 52,
+      "sites": 0,
+      "wmake": true
+    },
+    "CHKTTY": {
+      "start": "0x64004",
+      "bytes": 49,
+      "sites": 0,
+      "wmake": true
+    },
     "FTELL": {
       "start": "0x6403b",
       "bytes": 48,
+      "sites": 0,
+      "wmake": true
+    },
+    "_CLSE": {
+      "start": "0x6406b",
+      "bytes": 53,
+      "sites": 0,
+      "wmake": true
+    },
+    "GETENV": {
+      "start": "0x64103",
+      "bytes": 97,
+      "sites": 1,
+      "wmake": true
+    },
+    "CHDIR": {
+      "start": "0x64164",
+      "bytes": 33,
+      "sites": 0,
+      "wmake": true
+    },
+    "FPUTS": {
+      "start": "0x642be",
+      "bytes": 123,
       "sites": 0,
       "wmake": true
     },
@@ -728,10 +824,22 @@
       "sites": 5,
       "wmake": true
     },
+    "IOALLOC": {
+      "start": "0x6da73",
+      "bytes": 119,
+      "sites": 0,
+      "wmake": true
+    },
     "BITS": {
       "start": "0x73118",
       "bytes": 62,
       "sites": 1,
+      "wmake": true
+    },
+    "QREAD": {
+      "start": "0x731e7",
+      "bytes": 31,
+      "sites": 0,
       "wmake": true
     },
     "STRNCPY": {
@@ -752,6 +860,12 @@
       "sites": 0,
       "wmake": true
     },
+    "SPRINTF": {
+      "start": "0x75f2b",
+      "bytes": 67,
+      "sites": 1,
+      "wmake": true
+    },
     "FMEMCMP": {
       "start": "0x75f6e",
       "bytes": 37,
@@ -764,6 +878,12 @@
       "sites": 0,
       "wmake": true
     },
+    "STRNICMP": {
+      "start": "0x7608c",
+      "bytes": 83,
+      "sites": 0,
+      "wmake": true
+    },
     "STRCAT": {
       "start": "0x760df",
       "bytes": 51,
@@ -773,6 +893,12 @@
     "REWIND": {
       "start": "0x76a48",
       "bytes": 23,
+      "sites": 0,
+      "wmake": true
+    },
+    "FGETS": {
+      "start": "0x76a5f",
+      "bytes": 105,
       "sites": 0,
       "wmake": true
     },
@@ -809,6 +935,12 @@
     "OUTPW": {
       "start": "0x873e0",
       "bytes": 11,
+      "sites": 0,
+      "wmake": true
+    },
+    "TIME": {
+      "start": "0x88a13",
+      "bytes": 47,
       "sites": 0,
       "wmake": true
     },
@@ -898,6 +1030,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "a28ae593d9c5f10b32442cb5404810103c32f35bb58c3d7b6c1effb6fd2906d1",
-  "trial_sha256": "fe36c7f225983cc777f33f24498dbda5f19ff785a6447ee464de5b020ab21f88"
+  "sources_sha256": "4314c426423bb34baf29e6275332b2a88d90cab5848de693c154e4d138512586",
+  "trial_sha256": "52b28243b33d6be29575b0b7bbc77d88208c806e4df4b1743455e09ed7518110"
 }

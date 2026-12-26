@@ -9,11 +9,18 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 MEMBERS = tuple("""
-bits cmain386 div filelen flushall fmemcmp fmemcpy fmemset fputc fstrcpy fstrlen
-ftell getch gtche inp inpw iobaddr memcpy min nmsize outp outpw rand rewind
-strcat strchr strlen strncmp strncpy strtok tell tolower toupper vprintf
+_clse bits chdir chktty cmain386 div fgets filelen flushall fmemcmp fmemcpy
+fmemset fprintf fputc fputs fstrcpy fstrlen ftell getch getenv gtche inp inpw
+int386 intx386 ioalloc iobaddr kbhit memcpy min nmsize outp outpw printf puts
+qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
+strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf
 """.split())
-STREAMS = ("flushall", "fputc", "ftell", "iobaddr", "rewind", "vprintf")
+HEADERS = {
+    "rtstream.h": SOURCE / "rtstream.h",
+    "rtargs.h": SOURCE / "rtargs.h",
+    "rtput.h": SOURCE / "rtput.h",
+    "dpmireg.h": SOURCE.parent / "dpmireg.h",
+}
 # The library publishes these alternate spellings at the same entry. WCC386
 # emits only the canonical name. Resolve aliases before comparing both PUBDEF
 # and local symbol lists, without introducing extra routines or code bytes.
@@ -21,13 +28,19 @@ ALIASES = {
     "tolower": (("tolower_", "_tolower_"),),
     "toupper": (("toupper_", "_toupper_"),),
     "nmsize": (("_nmsize_", "_msize_"),),
+    "stricmp": (("stricmp_", "_stricmp_"), ("stricmp_", "strcmpi_")),
+    "strnicmp": (("strnicmp_", "_strnicmp_"),),
 }
 
 
 def compile_sources(compiler, runner, dosbox):
     sources = [SOURCE / f"{name}.c" for name in MEMBERS]
     flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in MEMBERS}
-    includes = {name: (("runtime/rtstream.h", "rtstream.h"),) for name in STREAMS}
+    includes = {}
+    for path in sources:
+        names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
+        includes[path.stem] = tuple((HEADERS[n].relative_to(SOURCE.parent).as_posix(), n)
+                                    for n in names)
     return control.compile_c_objects(sources, compiler, runner, dosbox, flags=flags, includes=includes)
 
 
@@ -40,6 +53,11 @@ def qualify(name, original, candidate):
 # Explicit instruction text, offset in the complete _TEXT and the bytes there.
 # Empty register constraints emit nothing. Intrinsics are compiler expansions.
 INLINE = {
+    "_clse": (('"int 21h" "rcl eax,1" "ror eax,1"', 9, "cd21d1d0d1c8"),),
+    "chdir": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
+    "kbhit": (('"int 21h"', 17, "cd21"),),
+    "qread": (('"int 21h" "rcl eax,1" "ror eax,1"', 7, "cd21d1d0d1c8"),),
+    "unlnk": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
     "cmain386": (('"sub esp,eax"', 27, "29c4"),),
     "fputc": (('"push ebp" "mov ebx, eax"', 4, "5589c3"),
               ('"pop ebp"', 158, "5d"),
@@ -84,7 +102,8 @@ def placements(rows):
 
 def measure(image, rows):
     """Count complete qualified CLIB sections, excluding all DATA."""
-    inline_bytes("rtstream.h", (SOURCE / "rtstream.h").read_text(encoding="ascii"), b"")
+    for name, path in HEADERS.items():
+        inline_bytes(name, path.read_text(encoding="ascii"), b"")
     report = {}
     for row in placements(rows):
         name = row["member"]

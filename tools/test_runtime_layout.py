@@ -69,6 +69,25 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "alias"):
             runtime.qualify("toupper", original, original)
 
+    def test_case_comparison_aliases_share_the_checked_entry(self):
+        for name, alternatives in (("stricmp", ("_stricmp_", "strcmpi_")),
+                                   ("strnicmp", ("_strnicmp_",))):
+            aliases = b"".join(bytes([len(s)]) + s.encode("ascii") + bytes(5) for s in alternatives)
+            original = self.objects[name]
+            candidate = change_record(original, 0x91, lambda data: data.removesuffix(aliases))
+            with self.subTest(name=name):
+                self.assertIs(runtime.qualify(name, original, candidate), candidate)
+                moved = change_record(original, 0x91, lambda data: data[:-5] + bytes([1]) + bytes(4))
+                with self.assertRaisesRegex(ValueError, "labels"):
+                    runtime.qualify(name, moved, candidate)
+
+    def test_formatting_callbacks_remain_private_and_at_their_original_offsets(self):
+        for name in ("sprintf", "vsprintf", "sscanf"):
+            original = self.objects[name]
+            moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "local labels"):
+                runtime.qualify(name, original, moved)
+
     def test_reject_altered_code_data_symbols_and_fixup_class(self):
         cases = (
             ("getch", 0xa1, lambda d: d[:-1] + b"\x90", "sections"),
@@ -92,7 +111,11 @@ class RuntimeTests(unittest.TestCase):
                 code[runtime.INLINE[n][0][1]] ^= 1
                 with self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, code)
-        self.assertEqual(sum(counts.values()), 23)
+        self.assertEqual(sum(counts.values()), 49)
+        self.assertEqual({n: counts[n] for n in ("kbhit", "_clse", "chdir", "qread", "unlnk")},
+                         {"kbhit": 2, "_clse": 6, "chdir": 6, "qread": 6, "unlnk": 6})
+        for name, path in runtime.HEADERS.items():
+            self.assertEqual(runtime.inline_bytes(name, path.read_text(encoding="ascii"), b""), 0)
         with self.assertRaisesRegex(ValueError, "Unreviewed"):
             runtime.inline_bytes("min", '#pragma aux foo = "nop" modify exact [];', b"\x90")
 

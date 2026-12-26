@@ -57,6 +57,12 @@ of `fmemcpy` in Deer use the same archive member. The independent link
 uses a single object and receives credit for the first placement only.
 Both copies must still match in the full image.
 
+For the case-insensitive comparisons, `_stricmp_` and `strcmpi_` refer
+to the same `stricmp_` entry. The bounded comparison has its own
+`_strnicmp_` alias. The two `mem_putc_` callbacks used for formatted
+output are local symbols, so WLINK must resolve each one within its
+own object.
+
 ## Game code
 
 The [game makefile](../src/conventional/game.mak) uses Watcom 10.5 for

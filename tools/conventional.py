@@ -53,8 +53,11 @@ def sources(*, mact=True):
     src = engine110.sources()
     src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
-    for file in [name + ".c" for name in runtime_layout.MEMBERS] + ["rtstream.h"]:
-        src["CRT/" + file.upper()] = (runtime_layout.SOURCE / file).read_text(encoding="ascii")
+    for name in runtime_layout.MEMBERS:
+        path = runtime_layout.SOURCE / (name + ".c")
+        src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
+    for name, path in runtime_layout.HEADERS.items():
+        src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
     if mact:
         src.update(game_layout.sources())
@@ -447,7 +450,7 @@ def original_modules(objects):
 
 
 def runtime_aliases(tables):
-    """WLINK reports only canonical names for alternate entries used by MACT."""
+    """Resolve library spellings at their checked canonical WLINK entries."""
     _, symbols, exports = tables
     for member, pairs in runtime_layout.ALIASES.items():
         provider = symbols[str(PureWindowsPath(object_path(member.upper()))).lower()]
