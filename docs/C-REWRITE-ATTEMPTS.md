@@ -28,7 +28,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - `B` means Watcom 10.5 `/4r /s /or`; `P` adds `/of+ /5r /otexan /zp1`.
   Check production overrides: ENGINE often prefers B; `/os` helps MemCheck
   and prevents constant hoisting in A's mode setters.
-  P did not remove guards in `code_5d8cc`, `get_inc_angle` or `code_629c5`.
+  P did not remove guards in `code_5d8cc` or `code_629c5`.
 - For MemCheck, also try `/4r /s /of /os /zp1`
   with instruction reordering omitted. Use `C_NO_REORDER` for whole units
   that verify this way. `/zgp` keeps GS fixed across calls and avoids extra
@@ -110,9 +110,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   append-extension order. Constraining the name option index in EDX can
   shift the map option register allocation and the switch table. Check
   both calls and all six dispatch targets together.
-- **get_inc_angle**: short EAX/EDX parameters, int EAX result. Full-width
-  formals or production speed flags alone do not recover BH/EBX masking.
-  Accepted guards retain that allocation; changing return to short gives E1121.
+- **Angle differences** use the short return type from the Rides Again
+  callers and the shared Build `klabs`. Changing the return type alone leaves
+  an incompatible explicit EAX result contract. Use the default short ABI
+  with `/of+`. The six inline bytes begin at offset 21.
 - **Sound panning**: P leaves EDX distance-copy/ECX traversal differences.
   Divider, angle ABI and empty EDX identities did not remove them; isolate
   temporary-distance lifetime next. `work/sound-control-probe/`.
@@ -413,6 +414,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   parameters regress. `work/memcheck-settings-probe/`,
   `work/memcheck-trace-probe/`, `work/memcheck-heap-probe/`,
   `work/memcheck-tree-probe/`, `work/memcheck-register-probe/`.
+- **MemCheck runtime**. The Pascal start routine ends in `ret 12` at
+  `0x73cb1`. The exit callback calls `mc_stop_runtime` at `0x73cb4`.
+  Use separate flag updates in startup and integer temporaries in the
+  shutdown tests. The environment and initializer entries share the return
+  at `0x738c4`. Switches preserve the distinction between zero, a sentinel
+  and a positive override. The trace setting alone uses 27 instead of 26.
+  The stack scan loads its frequency before incrementing the tick. Its
+  normal exits reach `0x737dd` and its low-stack path falls through to the
+  separately callable dispatcher at `0x73847`. The settings logger needs
+  `/ol`, independent loop indices and the checked formatter's EAX clobber.
 - **MemCheck shared entries**: `mc_slow_active` (37 bytes) now compiles beside
   `mc_is_checking`; 23 compiler bytes plus 14 guarded bytes preserve shared
   targets `0x6211c`/`0x620fa`. The log indent and detail entries share a call

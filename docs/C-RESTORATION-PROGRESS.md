@@ -10,9 +10,9 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 382,697 | 74.466% |
-| Guarded replacements | 17,820 | 3.467% |
-| Verified inline ASM | 15,837 | 3.082% |
+| Compiler-generated C | 383,920 | 74.704% |
+| Guarded replacements | 16,589 | 3.228% |
+| Verified inline ASM | 15,845 | 3.083% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 88,736 | 17.267% |
@@ -22,9 +22,9 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 360,737 | 70.193% |
-| Guarded replacements | 17,820 | 3.467% |
-| Verified inline ASM | 15,598 | 3.035% |
+| Compiler-generated C | 361,960 | 70.431% |
+| Guarded replacements | 16,589 | 3.228% |
+| Verified inline ASM | 15,606 | 3.037% |
 | Assembly source | 8,737 | 1.700% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 111,028 | 21.604% |
@@ -34,9 +34,9 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 295,325 | 57.465% |
-| Guarded replacements | 17,820 | 3.467% |
-| Verified inline ASM | 15,026 | 2.924% |
+| Compiler-generated C | 296,548 | 57.703% |
+| Guarded replacements | 16,589 | 3.228% |
+| Verified inline ASM | 15,034 | 2.925% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 179,035 | 34.837% |
@@ -46,9 +46,9 @@ the [measurement rules](EXACT-BUILD.md#assembly-attribution) for what counts as 
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 183,329 | 35.673% |
-| Guarded replacements | 41,999 | 8.172% |
-| Verified inline ASM | 4,624 | 0.900% |
+| Compiler-generated C | 184,552 | 35.911% |
+| Guarded replacements | 40,768 | 7.933% |
+| Verified inline ASM | 4,632 | 0.901% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 277,254 | 53.949% |

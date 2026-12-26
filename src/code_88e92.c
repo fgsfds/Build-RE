@@ -1,18 +1,14 @@
-typedef unsigned char uint8;
-
-extern volatile uint8 data_b888;
-extern volatile uint8 data_b890;
-extern volatile uint8 data_b806;
-extern void call_73cb4(void);
+/* Auto-initialized MemCheck sessions are closed by this exit callback. */
+#include "MCRUN.H"
 
 void code_88e92(void);
 #pragma aux code_88e92 modify [eax]
 
 void code_88e92(void)
 {
-    data_b888 |= 0x80;
-    if (data_b890 != 0 && (data_b806 & 0x40) != 0)
-        call_73cb4();
+    mc_trace_flags |= 0x80;
+    if (mc_enabled != 0 && (mc_flags0 & 0x40) != 0)
+        mc_stop_runtime();
 }
 
 const uint8 code_88e92_tail = 0xc3;

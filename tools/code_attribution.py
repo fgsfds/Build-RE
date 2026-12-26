@@ -525,6 +525,7 @@ def game_clear_bytes(name, text, payload):
 # Two independent marker builds per caller isolate the six bytes at each offset.
 # Offsets are relative to the registered function, including the prologue.
 HUNT_KLABS = {
+    "get_inc_angle": (84, (21,)),
     "aim_at_nearest_bait": (585, (192, 216, 299, 323, 368, 392)),
     "leave_hunt_tracks": (208, (129,)),
     "leave_hunt_droppings": (208, (129,)),
@@ -545,7 +546,7 @@ def hunt_klabs_bytes(name, text, payload):
             or len(re.findall(r"\bklabs\s*\(", text)) != len(offsets) + 1
             or len(payload) != size or payload.count(expected) != len(offsets)
             or any(not payload.startswith(expected, offset) for offset in offsets)):
-        raise ValueError(f"Hunting klabs helper changed in {name}")
+        raise ValueError(f"Shared klabs helper changed in {name}")
     return len(expected) * len(offsets)
 
 
@@ -588,6 +589,19 @@ def engine_helper_bytes(name, text, payload, patches):
             or payload.index(save) >= payload.index(restore)):
         raise ValueError(f"Segment register inline attribution changed in {name}")
     return len(save) + len(restore)
+
+
+def tree_insert_inline_bytes(text, payload):
+    """Two marker builds isolate the ES save and restore at 19 and 51."""
+    bodies = re.findall(r"^#pragma aux .*?=.*$", text, re.M)
+    calls = re.findall(r"\b(save_es|restore_es)\s*\(\s*\)", text)
+    if (bodies != ['#pragma aux save_es = "push es" modify exact [];',
+                   '#pragma aux restore_es = "pop es" modify exact [];']
+            or calls != ["save_es", "restore_es"]
+            or re.search(r"\b(?:__asm|_asm)\b", text)
+            or len(payload) != 61 or payload[19] != 0x06 or payload[51] != 0x07):
+        raise ValueError("Unexpected MemCheck insertion segment save or restore")
+    return 2
 
 
 def report(executable):
@@ -864,6 +878,12 @@ def report(executable):
         if re.search(r"\b(?:__asm|_asm)\b", text):
             instruction_body = True
         inline_bytes = 0
+        if name == "mc_tree_insert":
+            if replacement_bytes:
+                raise ValueError("Unexpected correction to the MemCheck insertion wrapper")
+            start = image.file_offset(address)
+            inline_bytes = tree_insert_inline_bytes(text, blob[start:start + size])
+            instruction_body = False
         if name in GAME_CLEARS:
             if replacement_bytes:
                 raise ValueError("Unexpected correction to a Build clear caller")
@@ -967,7 +987,7 @@ def report(executable):
             instruction_body = False
         if name in HUNT_KLABS:
             if replacement_bytes:
-                raise ValueError("Unexpected correction to hunting klabs caller")
+                raise ValueError("Unexpected correction to shared klabs caller")
             start = image.file_offset(address)
             inline_bytes = hunt_klabs_bytes(name, text, blob[start:start + size])
             instruction_body = False

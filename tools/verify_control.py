@@ -9321,7 +9321,7 @@ CODE = (
     ('mc_stack_failed', 0x737d0, 14, {
         0x737d2: (7, 16, 3, 2289280),
     }),
-    ('mc_stack_trace', 0x737de, 144, {
+    ('mc_stack_trace', 0x737de, 105, {
         0x737e0: (7, 16, 3, 2289280),
         0x737e9: (7, 16, 3, 2289280),
         0x737f3: (7, 0, 3, 47160),
@@ -9334,6 +9334,8 @@ CODE = (
         0x73836: (7, 16, 3, 2289272),
         0x7383b: (7, 16, 3, 2289272),
         0x73841: (7, 16, 3, 2289268),
+    }),
+    ('mc_dispatch_stack_failure', 0x73847, 39, {
         0x73853: (7, 0, 3, 47239),
         0x73859: (7, 16, 3, 84044),
         0x73862: (7, 16, 3, 84044),
@@ -9400,7 +9402,7 @@ CODE = (
         0x73a66: (7, 0, 3, 33057),
         0x73a6e: (7, 16, 3, 84040),
     }),
-    ('mc_start_runtime', 0x73a81, 561, {
+    ('mc_start_runtime', 0x73a81, 563, {
         0x73a95: (7, 0, 3, 47252),
         0x73a9b: (7, 0, 3, 47252),
         0x73aa8: (7, 0, 3, 47250),
@@ -9450,7 +9452,7 @@ CODE = (
         0x73c9d: (7, 0, 3, 43956),
         0x73ca6: (7, 0, 3, 53948),
     }),
-    ('mc_stop_runtime', 0x73cb2, 205, {
+    ('mc_stop_runtime', 0x73cb4, 203, {
         0x73cb6: (7, 0, 3, 47240),
         0x73cbf: (7, 0, 3, 47110),
         0x73ccd: (7, 0, 3, 47248),
@@ -9981,7 +9983,7 @@ CODE = (
                             for site, obj, target in (
         (0x640A6, 3, 0x22EFC0), (0x640AC, 3, 0x22EFC4),
     )}),
-    ("code_64185", 0x64185, 122,
+    ("mc_append_text", 0x64185, 122,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x641A3, 3, 0xB71F), (0x641B5, 3, 0xB71B),
@@ -10654,16 +10656,18 @@ C_SYMBOL_BINDINGS = {
         '_mc_stack_state': (3, 2289280),
     },
     'mc_stack_trace': {
-        '_mc_callback_depth': (3, 47239),
         '_mc_scan_frequency': (3, 47160),
         '_mc_scan_tick': (3, 2345664),
-        '_mc_stack_callback': (3, 84044),
         '_mc_stack_danger': (3, 2289268),
         '_mc_stack_minimum': (3, 2289272),
         '_mc_stack_state': (3, 2289280),
         'mc_current_stack_': (1, 508787),
-        'mc_mark_stack_failure_': (1, 407464),
         'mc_scan_stack_': (1, 508947),
+    },
+    'mc_dispatch_stack_failure': {
+        '_mc_callback_depth': (3, 47239),
+        '_mc_stack_callback': (3, 84044),
+        'mc_mark_stack_failure_': (1, 407464),
     },
     'mc_set_stack_callback': {
         '_mc_stack_callback': (3, 84044),
@@ -10702,6 +10706,7 @@ C_SYMBOL_BINDINGS = {
         '_mc_stack_danger': (3, 2289268),
         '_mc_stack_state': (3, 2289280),
         '_mc_trace_flags': (3, 47240),
+        'mc_bootstrap_noop_': (1, 468107),
         'mc_bootstrap_reset_': (1, 338373),
         'mc_has_environment_': (1, 407689),
         'mc_post_start_': (1, 508994),
@@ -17013,16 +17018,16 @@ C_SYMBOL_BINDINGS = {
         "_debug_string_8fbc": (3, 0x8FBC),
         "_debug_string_8fc6": (3, 0x8FC6),
     },
-    "code_64185": {
-        "CALL_62160": (1, 0x52160),
-        "call_6211f_": (1, 0x5211F),
-        "CALL_6224C": (1, 0x5224C),
-        "call_61c2a_": (1, 0x51C2A),
-        "CALL_6236D": (1, 0x5236D),
-        "call_760df_": (1, 0x660DF),
-        "call_621c6_": (1, 0x521C6),
-        "_data_b71f": (3, 0xB71F),
-        "_data_b71b": (3, 0xB71B),
+    "mc_append_text": {
+        "MC_ENTER": (1, 0x52160),
+        "mc_slow_active_": (1, 0x5211F),
+        "_mc_destination_role": (3, 0xB71F),
+        "MC_CHECK_SMALL_POINTER": (1, 0x5224C),
+        "_mc_source_role": (3, 0xB71B),
+        "mc_string_length_": (1, 0x51C2A),
+        "MC_CHECK_BUFFERS": (1, 0x5236D),
+        "mc_raw_append_": (1, 0x660DF),
+        "mc_leave_": (1, 0x521C6),
     },
     "store_slot": {"_slot_table": (3, 0x218060)},
     "code_759c3": {
@@ -17102,10 +17107,10 @@ C_SYMBOL_BINDINGS = {
         "call_8c364_": (1, 0x7C364),
     },
     "code_88e92": {
-        "_data_b888": (3, 0xB888),
-        "_data_b890": (3, 0xB890),
-        "_data_b806": (3, 0xB806),
-        "call_73cb4_": (1, 0x63CB4),
+        "_mc_trace_flags": (3, 0xB888),
+        "_mc_enabled": (3, 0xB890),
+        "_mc_flags0": (3, 0xB806),
+        "mc_stop_runtime_": (1, 0x63CB4),
     },
     "code_8b2ec": {"call_8bd7a_": (1, 0x7BD7A)},
     "code_5e403": {
@@ -17136,6 +17141,22 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "code_88e92",
+    "mc_append_text",
+    "mc_dispatch_stack_failure",
+    "mc_has_environment",
+    "mc_has_severity",
+    "mc_initialize_runtime",
+    "mc_is_suppressed",
+    "mc_log_settings",
+    "mc_logging_enabled",
+    "mc_make_tree_filename",
+    "mc_mark_stack_failure",
+    "mc_stack_failed",
+    "mc_stack_trace",
+    "mc_start_runtime",
+    "mc_stop_runtime",
+    "mc_tree_insert",
     "mc_check_guards", "mc_lookup_allocation",
     "allocate_handle_node",
     "allocate_handle_node_block",
@@ -17225,6 +17246,8 @@ C_NO_REORDER = frozenset({
     "update_handle_record",
 })
 C_COMPILE_OPTIONS = {
+    "mc_dispatch_stack_failure": ("/os", "/zp1", "/zgp"),
+    "mc_append_text": ("/of+", "/os", "/zgp", "/zp1"),
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
     "config_clock": ("/5r", "/otexan", "/zp1"),
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -17442,7 +17465,7 @@ C_COMPILE_OPTIONS = {
     'mc_free_calls': ('/os',),
     'mc_logging_enabled': ('/os',),
     'mc_is_suppressed': ('/os',),
-    'mc_has_severity': ('/5r', '/otexan'),
+    "mc_has_severity": ("/os",),
     'mc_error_bits': ('/os',),
     'mc_leak_bytes': ('/os',),
     'mc_error_name': ('/of+', '/os'),
@@ -17456,21 +17479,21 @@ C_COMPILE_OPTIONS = {
     'mc_reset_nulls': ('/os', '/zp1'),
     "mc_check_nulls": ("/of", "/os", "/zp1"),
     'mc_signal_stack_failure': ('/os', '/zp1'),
-    'mc_mark_stack_failure': ('/os', '/zp1'),
+    "mc_mark_stack_failure": ("/os", "/zp1", "/zgp"),
     'mc_clear_stack_failure': ('/os', '/zp1'),
-    'mc_stack_failed': ('/os', '/zp1'),
-    'mc_stack_trace': ('/os', '/zp1'),
+    "mc_stack_failed": ("/os", "/zp1", "/zgp"),
+    "mc_stack_trace": ("/os", "/zp1", "/zgp"),
     'mc_set_stack_callback': ('/of+', '/os', '/zp1'),
     'mc_get_stack_callback': ('/os', '/zp1'),
-    'mc_has_environment': ('/os', '/zp1'),
-    'mc_initialize_runtime': ('/zp1', '/5r', '/otexan'),
-    'mc_start_runtime': ('/of+', '/os', '/zp1'),
-    'mc_stop_runtime': ('/zp1', '/5r', '/otexan'),
+    "mc_has_environment": ("/os", "/zp1", "/zgp"),
+    "mc_initialize_runtime": ("/os", "/zp1", "/zgp"),
+    "mc_start_runtime": ("/os", "/zp1", "/zgp", "/of"),
+    "mc_stop_runtime": ("/os", "/zp1", "/zgp"),
     "mc_near_pointer_small": ("/os", "/zp1"),
     "mc_far_pointer_small": ("/os", "/zp1"),
     "mc_check_access": ("/of", "/os", "/zp1", "/zgp"),
     'mc_allocation_size': ('/of+', '/os', '/zp1'),
-    'mc_make_tree_filename': ('/of+', '/os', '/zp1'),
+    "mc_make_tree_filename": ("/os", "/of", "/zgp", "/zp1"),
     'mc_tree_open': ('/of+', '/os', '/zp1'),
     'mc_tree_close': ('/os', '/zp1'),
     'mc_tree_insert': ('/of+', '/os', '/zp1'),
@@ -17533,7 +17556,7 @@ C_COMPILE_OPTIONS = {
     'mc_log_indent': ('/of+', '/os', '/zp1'),
     'mc_log_detail': ('/of+', '/os', '/zp1'),
     "mc_log_open": ("/of+", "/os", "/zp1"),
-    'mc_log_settings': ('/of+', '/os', '/zp1'),
+    "mc_log_settings": ("/os", "/of", "/zgp", "/zp1", "/ol"),
     'mc_log_close': ('/of+', '/os', '/zp1'),
     "mc_log_printf": ("/of", "/os", "/zp1"),
     "mc_log_write": ("/of", "/os", "/zp1"),
@@ -18255,6 +18278,7 @@ HUNT_UNITS = (
     "update_hunt_baits", "update_hunt_clock", "update_hunt_weather", "update_range_clock",
     "valid_hunt_sector",
 )
+KLABS_HEADER = (("huntabs.h", "HUNTABS.H"),)
 HUNT_ABS_UNITS = (
     "aim_at_nearest_bait", "is_upwind_of_player", "is_upwind_of_sprite",
     "leave_hunt_droppings", "leave_hunt_tracks", "render_hunt_status",
@@ -18291,6 +18315,16 @@ DPMI_UNITS = (
 )
 
 C_COMPILE_INCLUDE_FILES = {
+    "code_88e92": (("mcrun.h", "MCRUN.H"),),
+    "mc_dispatch_stack_failure": (("mc_stack_failed.c", "MCSTACK.C"),),
+    "mc_has_environment": (("mcrun.h", "MCRUN.H"),),
+    "mc_has_severity": (("mc_logging_enabled.c", "MCFLAGS.C"),),
+    "mc_initialize_runtime": (("mc_has_environment.c", "MCENV.C"), ("mcrun.h", "MCRUN.H")),
+    "mc_is_suppressed": (("mc_logging_enabled.c", "MCFLAGS.C"),),
+    "mc_stack_trace": (("mc_stack_failed.c", "MCSTACK.C"),),
+    "mc_start_runtime": (("mcrun.h", "MCRUN.H"),),
+    "mc_stop_runtime": (("mcrun.h", "MCRUN.H"),),
+    "mc_tree_insert": (("handles.h", "HANDLES.H"),),
     "mc_check_guards": (("mcblock.h", "MCBLOCK.H"),),
     "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"), ("mcblock.h", "MCBLOCK.H")),
     "get_packets": (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")),
@@ -18306,7 +18340,8 @@ C_COMPILE_INCLUDE_FILES = {
        for name in ("phrase_hunt_feedback", "initialize_hunt_feedback", "update_hunt_feedback")},
     "flag_hunt_feedback": (("update_hunt_feedback.c", "HFEED.C"),) + FEEDBACK_HEADERS,
     **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
-    **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
+    "get_inc_angle": KLABS_HEADER,
+    **{name: HUNT_HEADERS + (KLABS_HEADER if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
     "game_bss": MOTION_HEADERS + INTERPOL_HEADERS,
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
@@ -20143,11 +20178,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("e80000000083c410"), {3: 1}, {}, {}),
     ),
 
-    # mc_has_severity: complete-instruction allocation, scheduling and stack layout.
-    'mc_has_severity': (
-        (bytes.fromhex("0f95c025ff000000c3"),
-         bytes.fromhex("ebe8"), {}, {}, {}),
-    ),
     # mc_trace_event: complete-instruction allocation, scheduling and stack layout.
     'mc_trace_event': (
         (bytes.fromhex("0f86b40000006681fe80000f8273010000761f6681fe81000f847e000000e9610100006683fe010f848a000000e9520100006800000000"),
@@ -20179,104 +20209,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8d65ec0fa95e5a595b5dc3"),
          bytes.fromhex("8d65f05e5a595b5dc3"), {}, {}, {}),
     ),
-    # mc_mark_stack_failure: complete-instruction allocation, scheduling and stack layout.
-    'mc_mark_stack_failure': (
-        (bytes.fromhex("526a0ff60500000000020f95c2800d00000000020fb6d2e80000000089d05ac3"),
-         bytes.fromhex("56f60500000000020f95c00fb6f0800d00000000026a0fe80000000089f05ec3"), {5: 3, 15: 16, 24: 24}, {}, {}),
-    ),
-    # mc_stack_trace: complete-instruction allocation, scheduling and stack layout.
-    'mc_stack_trace': (
-        (bytes.fromhex("0f8484000000f6050000000008"),
-         bytes.fromhex("74f6f6050000000008"), {8: 4}, {}, {}),
-        (bytes.fromhex("8a1d000000000fb6c30fb70d0000000099"),
-         bytes.fromhex("0fb70d000000008a1d000000000fb6c399"), {2: 9, 12: 3}, {}, {}),
-        (bytes.fromhex("7724e80000000085c0751b"),
-         bytes.fromhex("779653e80000000085c0751b"), {3: 4}, {}, {}),
-        (bytes.fromhex("ff1500000000fe0d00000000c3"),
-         bytes.fromhex("ff1500000000fe0d000000005bc3"), {2: 2, 8: 8}, {}, {}),
-    ),
-    # mc_has_environment: complete-instruction allocation, scheduling and stack layout.
-    'mc_has_environment': (
-        (bytes.fromhex("52a100000000e800000000"),
-         bytes.fromhex("a100000000e800000000"), {2: 1, 7: 6}, {}, {}),
-        (bytes.fromhex("0f95c00fb6d089d085d27512b800000000e800000000"),
-         bytes.fromhex("750eb800000000e800000000"), {13: 3, 18: 8}, {}, {}),
-        (bytes.fromhex("0f95c00fb6c085c0"),
-         bytes.fromhex("7405b80100000085c0"), {}, {}, {}),
-        (bytes.fromhex("800d00000000045ac3"),
-         bytes.fromhex("800d0000000004c3"), {2: 2}, {}, {}),
-    ),
-    # mc_initialize_runtime: complete-instruction allocation, scheduling and stack layout.
-    'mc_initialize_runtime': (
-        (bytes.fromhex("0fa8f60500000000040f85b3010000e800000000"),
-         bytes.fromhex("f605000000000475f6e800000000"), {4: 2, 16: 10}, {}, {}),
-        (bytes.fromhex("0f84a6010000e8000000008a150000000080ca046800000000881500000000e8000000008a350000000083c40484f67509802500000000bfeb0c80fe1a7407800d00000000408a2d0000000084ed7509"),
-         bytes.fromhex("74ede800000000800d00000000046800000000e80000000083c404a00000000084c076063c1a7412eb09802500000000bfeb07800d0000000040a00000000084c076063c1a7412eb09"), {7: 3, 13: 9, 21: 15, 32: 20, 38: 28, 51: 53, 65: 44, 72: 59}, {27: 13}, {}),
-        (bytes.fromhex("eb0c80fd1a7407800d00000000088a350000000084f67509"),
-         bytes.fromhex("eb07800d0000000008a00000000084c076063c1a7412eb09"), {9: 4, 16: 10}, {}, {}),
-        (bytes.fromhex("eb0c80fe1a7407800d0000000080"),
-         bytes.fromhex("eb07800d0000000080"), {9: 4}, {}, {}),
-        (bytes.fromhex("30c0a200000000c6050000000001668b15000000006685d27509802500000000f7eb146683fa1a740e66891500000000"),
-         bytes.fromhex("c6050000000000c605000000000166a1000000006685c07608663d1a00741eeb09802500000000f7eb1366a10000000066a300000000"), {3: 2, 9: 9, 17: 16, 28: 35, 44: 50}, {}, {44: 17}),
-        (bytes.fromhex("668b0d000000006681f91aff740766890d000000008a1d0000000084db7509"),
-         bytes.fromhex("66a100000000663d1aff740666a300000000a00000000084c076063c1a7412eb09"), {3: 2, 17: 14, 23: 19}, {}, {}),
-        (bytes.fromhex("eb0c80fb1a7407800d0000000010"),
-         bytes.fromhex("eb07800d0000000010"), {9: 4}, {}, {}),
-        (bytes.fromhex("7509802500000000bfeb0b3c1b7407800d00000000408a1d0000000084db7509802500000000dfeb0c80fb1a7407800d0000000020"),
-         bytes.fromhex("76063c1b7412eb09802500000000bfeb07800d0000000040a00000000084c076063c1a7412eb09802500000000dfeb07800d0000000020"), {4: 10, 17: 19, 24: 25, 34: 41, 48: 50}, {}, {}),
-        (bytes.fromhex("31c066a100000000a300000000a1000000008b150000000001d0"),
-         bytes.fromhex("0fb70500000000a30000000089c2a10000000001d0"), {4: 3, 9: 8, 14: 15}, {20: 9}, {}),
-        (bytes.fromhex("7515802500000000f731c066a30000000066a300000000"),
-         bytes.fromhex("7519802500000000f766c70500000000000066c705000000000000"), {4: 4, 13: 12, 19: 21}, {}, {}),
-        (bytes.fromhex("741868000000006a008b1d0000000053e800000000e8000000000fa9c3"),
-         bytes.fromhex("0f845ffeffff68000000006a00ff3500000000e800000000e800000000e90aea0000"), {3: 7, 11: 15, 17: 20, 22: 25}, {}, {}),
-    ),
-    # mc_start_runtime: complete-instruction allocation, scheduling and stack layout.
-    'mc_start_runtime': (
-        (bytes.fromhex("0fa8837d08007408"),
-         bytes.fromhex("56837d08007408"), {}, {}, {}),
-        (bytes.fromhex("0f8503020000c6050000000001"),
-         bytes.fromhex("0f8509020000c6050000000001"), {8: 8}, {}, {}),
-        (bytes.fromhex("0f84ac010000c6050000000000"),
-         bytes.fromhex("0f84b2010000c6050000000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("fe0500000000a300000000a3000000008b450cfe0500000000a300000000a300000000ff1500000000fe0d00000000"),
-         bytes.fromhex("a300000000a3000000008b450ca300000000a300000000fe0500000000fe0500000000ff1500000000fe0d00000000"), {2: 25, 7: 1, 12: 6, 21: 31, 26: 14, 31: 19, 37: 37, 43: 43}, {}, {}),
-        (bytes.fromhex("c70500000000ffffffff83c404e969010000a00000000024e30c04a200000000"),
-         bytes.fromhex("83c404c70500000000ffffffff5e5dc20c00802500000000e3800d0000000004"), {2: 5, 19: 20, 28: 27}, {}, {}),
-        (bytes.fromhex("89c285c0743b83f8077510ff3500000000"),
-         bytes.fromhex("89c685c0743e83f8077513ff3500000000"), {13: 13}, {}, {}),
-        (bytes.fromhex("e957ffffff6a09e800000000526800000000e800000000"),
-         bytes.fromhex("83c4045e5dc20c006a09e800000000566800000000e800000000"), {8: 11, 14: 17, 19: 22}, {}, {}),
-        (bytes.fromhex("e9a2000000e800000000"),
-         bytes.fromhex("5e5dc20c00e800000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("eb1d833d0000000000"),
-         bytes.fromhex("5e5dc20c00833d0000000000"), {4: 7}, {}, {}),
-        (bytes.fromhex("e8000000000fa95dc20c00"),
-         bytes.fromhex("e8000000005e5dc2"), {1: 1}, {}, {}),
-    ),
-    # mc_stop_runtime: complete-instruction allocation, scheduling and stack layout.
-    'mc_stop_runtime': (
-        (bytes.fromhex("0fa8f6050000000080"),
-         bytes.fromhex("0c00f6050000000080"), {4: 4}, {}, {}),
-        (bytes.fromhex("0f8493000000803d00000000000f8586000000f60500000000010f8579000000f60500000000407409f60500000000807467b0016a01a200000000e800000000"),
-         bytes.fromhex("0f849c000000803d00000000000f858f000000f60500000000010f94c00fb6c085c00f847a000000f60500000000400f94c00fb6c085c07509f60500000000807460c60500000000016a01e800000000"), {8: 8, 21: 21, 34: 42, 43: 59, 55: 68, 60: 76}, {}, {}),
-        (bytes.fromhex("30ff8a0d00000000883d0000000080e1fb883d00000000883d00000000880d00000000"),
-         bytes.fromhex("c6050000000000802500000000fbc6050000000000c6050000000000"), {4: 9, 10: 2, 19: 16, 25: 23}, {31: 4}, {}),
-        (bytes.fromhex("a1000000000fa9c3"),
-         bytes.fromhex("a100000000c3"), {1: 1}, {}, {}),
-    ),
-    # mc_make_tree_filename: complete-instruction allocation, scheduling and stack layout.
-    'mc_make_tree_filename': (
-        (bytes.fromhex("803b007505bb00000000ff3500000000536800000000"),
-         bytes.fromhex("ff3500000000803b007505bb00000000536800000000"), {6: 12, 12: 2, 18: 18}, {}, {}),
-    ),
-    # mc_tree_insert: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_insert': (
-        (bytes.fromhex("ba00000000a304000000a100000000e80000000098a300000000"),
-         bytes.fromhex("a30400000006a100000000ba00000000e80000000098a300000000"), {1: 12, 6: 1, 11: 7, 16: 17, 22: 23}, {}, {}),
-        (bytes.fromhex("a1000000005dc20800"),
-         bytes.fromhex("07a1000000005dc20800"), {1: 2}, {}, {}),
-    ),
 
     # mc_is_checking: complete-instruction allocation, scheduling and stack layout.
     'mc_is_checking': (
@@ -20293,27 +20225,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("803d000000000175eb"), {2: 2}, {}, {}),
         (bytes.fromhex("7503b001c330c0c3"),
          bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
-    ),
-    # mc_log_settings: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_settings': (
-        (bytes.fromhex("0fa881ec00010000"),
-         bytes.fromhex("5681ec00010000"), {}, {}, {}),
-        (bytes.fromhex("0f84890500006800000000c6050000000001e800000000a300000000"),
-         bytes.fromhex("0f95c00fb6c085c00f8491050000c60500000000016800000000e800000000a300000000"), {7: 22, 13: 16, 19: 27, 24: 32}, {}, {}),
-        (bytes.fromhex("e96005000031c0e800000000"),
-         bytes.fromhex("e96805000031c0e800000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("8d85fcfeffff8b1500000000e8000000006800000000ff3500000000e800000000833d00000000000f84bc000000a100000000"),
-         bytes.fromhex("8b15000000008d85fcfeffffe8000000006800000000ff3500000000e800000000833d00000000000f84c2000000a100000000"), {8: 2, 13: 13, 18: 18, 24: 24, 29: 29, 35: 35, 47: 47}, {}, {}),
-        (bytes.fromhex("7e566800000000ff3500000000"),
-         bytes.fromhex("7e5c6800000000ff3500000000"), {3: 3, 9: 9}, {}, {}),
-        (bytes.fromhex("bb01000000eb27b8000000008b1500000000e8000000008b0d0000000089d88b15000000008b0481e800000000433b1d000000007cd1b8000000008b1500000000e800000000680000000068000000006800000000"),
-         bytes.fromhex("b901000000be04000000eb288b1500000000b800000000e8000000008b15000000008b1d000000008b041ee80000000083c604413b0d000000007cd08b1500000000b800000000e800000000680000000068000000006800000000"), {8: 19, 14: 14, 19: 24, 25: 36, 33: 30, 41: 44, 48: 54, 55: 67, 61: 62, 66: 72, 71: 77, 76: 82, 81: 87}, {}, {}),
-        (bytes.fromhex("31db6bc30780b800000000ff742a0fb6800000000050"),
-         bytes.fromhex("31c931db80bb00000000ff742d0fb6830000000050"), {7: 6, 17: 16}, {}, {}),
-        (bytes.fromhex("8d55ec83c40c8d85fcfeffff43e800000000ebca85db7510ba00000000"),
-         bytes.fromhex("83c40c8d55ec8d85fcfeffffe80000000083c30741ebca85c97510ba00000000"), {14: 13, 25: 28}, {}, {}),
-        (bytes.fromhex("e8000000008d65fc0fa95dc3"),
-         bytes.fromhex("e8000000008d65fc5e5dc3"), {1: 1}, {}, {}),
     ),
 
     # render_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
@@ -21651,19 +21562,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b55e6b9ffffffff6a01bb1f00000031c06800000000c1fa10"),
          bytes.fromhex("b9ffffffff6a018b55e6bb1f0000006800000000c1fa1031c0"), {18: 16}),
     ),
-    "get_inc_angle": (
-        (bytes.fromhex("80e407"), bytes.fromhex("89c380e707")),
-        (bytes.fromhex("0fbfd8"), bytes.fromhex("0fbfc3")),
-        (bytes.fromhex("29cb"), bytes.fromhex("29c8")),
-        (bytes.fromhex("85db"), bytes.fromhex("85c0")),
-        (bytes.fromhex("7d02"), bytes.fromhex("7902")),
-        (bytes.fromhex("f7db"), bytes.fromhex("f7d8")),
-        (bytes.fromhex("81fb00040000"), bytes.fromhex("3d00040000")),
-        (bytes.fromhex("7c25"), bytes.fromhex("7c26")),
-        (bytes.fromhex("663d00047e0681e80008000081ea0008000081e800080000"),
-         bytes.fromhex("6681fb00047e0681eb0008000081ea0008000081eb00080000")),
-        (bytes.fromhex("0fbfda9829c389d8"), bytes.fromhex("29da89d0")),
-    ),
     "code_5d849": (
         (bytes.fromhex("7410"), bytes.fromhex("7418")),
         (bytes.fromhex("7507"), bytes.fromhex("0f94c00fb6c085c07407")),
@@ -21743,37 +21641,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("8d8530ffffff31d2508955f8"),
         bytes.fromhex("c745f8000000008d8530ffffff50"),
     )),
-    "code_64185": ((
-        bytes.fromhex("565789c689d7"),
-        bytes.fromhex("5589e55351565789c689d7"),
-    ), (
-        bytes.fromhex("84c07446"),
-        bytes.fromhex("84c07444"),
-    ), (
-        bytes.fromhex("8b15"),
-        bytes.fromhex("ff35"),
-    ), (
-        bytes.fromhex("526a01"),
-        bytes.fromhex("6a01"),
-    ), (
-        bytes.fromhex("8b1d"),
-        bytes.fromhex("ff35"),
-    ), (
-        bytes.fromhex("5350"),
-        bytes.fromhex("50"),
-    ), (
-        bytes.fromhex("85c07533"),
-        bytes.fromhex("85c07532"),
-    ), (
-        bytes.fromhex("89c3"),
-        bytes.fromhex("89c2"),
-    ), (
-        bytes.fromhex("5601d8574050"),
-        bytes.fromhex("01d040565750"),
-    ), (
-        bytes.fromhex("89f05f5ec3"),
-        bytes.fromhex("89f08d65f05f5e595b5dc3"),
-    )),
     "store_slot": ((
         bytes.fromhex("83f809"),
         bytes.fromhex("5589e583f809"),
@@ -21792,13 +21659,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("8b55f089f389f8"),
         bytes.fromhex("89f38b55f089f8"),
     ),),
-    "code_88e92": ((
-        bytes.fromhex("89e5800d"),
-        bytes.fromhex("89e5535152800d"),
-    ), (
-        bytes.fromhex("89ec5dc3"),
-        bytes.fromhex("8d65f45a595b5dc3"),
-    )),
     "code_5e403": ((
         bytes.fromhex("89d689c7"),
         bytes.fromhex("89c789d6"),
@@ -23668,6 +23528,14 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
 SHARED_C_GROUPS = (
+    (("mc_has_environment", "mc_has_environment_", 0),
+     ("mc_initialize_runtime", "mc_initialize_runtime_", 60)),
+    (("mc_logging_enabled", "mc_logging_enabled_", 0),
+     ("mc_is_suppressed", "mc_is_suppressed_", 14),
+     ("mc_has_severity", "mc_has_severity_", 22)),
+    (("mc_stack_failed", "mc_stack_failed_", 0),
+     ("mc_stack_trace", "mc_stack_trace_", 14),
+     ("mc_dispatch_stack_failure", "mc_dispatch_stack_failure_", 119)),
     (("erase_handle_entry", "erase_handle_entry_", 0),
      ("erase_handle_node", "erase_handle_node_", 96),
      ("merge_handle_nodes", "merge_handle_nodes_", 1058),
@@ -23732,6 +23600,55 @@ SHARED_C_GROUPS = (
      ("flag_hunt_feedback", "flag_hunt_feedback_", 548)),
 )
 SHARED_C_REFS = {
+    "mc_has_environment": ((1, "_mc_environment", False), (6, "mc_get_environment_", True),
+                           (15, "_mc_s_811c", False), (20, "mc_get_environment_", True),
+                           (39, "_mc_environment_tries", False),
+                           (45, "_mc_environment_tries", False), (54, "_mc_trace_flags", False)),
+    "mc_initialize_runtime": ((62, "_mc_trace_flags", False), (70, "mc_has_environment_", True),
+                              (79, "mc_bootstrap_reset_", True), (85, "_mc_trace_flags", False),
+                              (91, "_mc_flags0", False), (96, "_mc_parse_options", True),
+                              (104, "_mc_override_autoinit", False), (120, "_mc_flags0", False),
+                              (129, "_mc_flags0", False), (135, "_mc_override_profile", False),
+                              (151, "_mc_flags1", False), (160, "_mc_flags1", False),
+                              (166, "_mc_override_validation", False), (182, "_mc_flags1", False),
+                              (191, "_mc_flags1", False), (198, "_mc_flags1", False),
+                              (207, "_mc_search_heap", False), (214, "_mc_code_writes", False),
+                              (221, "_mc_override_frequency", False),
+                              (240, "_mc_stack_state", False),
+                              (249, "_mc_override_frequency", False),
+                              (255, "_mc_scan_frequency", False), (261, "_mc_stack_state", False),
+                              (268, "_mc_override_danger", False),
+                              (280, "_mc_danger_zone", False),
+                              (285, "_mc_override_logging", False), (301, "_mc_flags1", False),
+                              (310, "_mc_flags1", False), (316, "_mc_override_trace", False),
+                              (332, "_mc_flags1", False), (341, "_mc_flags1", False),
+                              (347, "_mc_override_flush", False), (363, "_mc_flags1", False),
+                              (372, "_mc_flags1", False), (380, "_mc_danger_zone", False),
+                              (390, "_mc_danger_zone", False), (399, "_mc_danger_zone", False),
+                              (404, "_mc_danger_bytes", False), (411, "_mc_stack_bottom", False),
+                              (418, "_mc_stack_danger", False), (424, "_mc_flags0", False),
+                              (433, "_mc_flags1", False), (441, "_mc_danger_zone", False),
+                              (450, "_mc_scan_frequency", False), (458, "_mc_flags1", False),
+                              (465, "_mc_flags0", False), (477, "_mc_s_8121", False),
+                              (485, "_mc_initial_configuration", False),
+                              (490, "MC_START_RUNTIME", True), (495, "mc_post_start_", True),
+                              (500, "mc_bootstrap_noop_", True)),
+    "mc_logging_enabled": ((2, "_mc_enabled", False),),
+    "mc_is_suppressed": ((17, "_mc_suppressed", False),),
+    "mc_has_severity": ((24, "_mc_severity", False),),
+    "mc_stack_failed": ((2, "_mc_stack_state", False),),
+    "mc_stack_trace": ((16, "_mc_stack_state", False), (25, "_mc_stack_state", False),
+                       (35, "_mc_scan_frequency", False), (41, "_mc_scan_tick", False),
+                       (55, "_mc_scan_tick", False), (64, "mc_scan_stack_", True),
+                       (70, "_mc_stack_minimum", False), (77, "_mc_stack_minimum", False),
+                       (84, "mc_current_stack_", True), (90, "_mc_stack_minimum", False),
+                       (97, "_mc_stack_minimum", False), (102, "_mc_stack_minimum", False),
+                       (107, "_mc_stack_minimum", False), (113, "_mc_stack_danger", False)),
+    "mc_dispatch_stack_failure": ((121, "mc_mark_stack_failure_", True),
+                                  (131, "_mc_callback_depth", False),
+                                  (137, "_mc_stack_callback", False),
+                                  (146, "_mc_stack_callback", False),
+                                  (152, "_mc_callback_depth", False)),
     "erase_handle_entry": ((7, "_active_handle", False), (14, "find_handle_entry_", True),
                            (37, "_active_handle", False), (48, "load_handle_record_", True),
                            (53, "_active_handle", False), (61, "release_handle_record_", True),
@@ -23981,6 +23898,9 @@ SHARED_C_REFS = {
 # Intra-object transfers are resolved by Watcom and carry no OMF fixup.
 # Offsets in each row are measured from the group's first entry.
 SHARED_C_TRANSFERS = {
+    "mc_has_environment": ((67, 0x75, 59), (76, 0x74, 59), (470, 0xf84, 59)),
+    "mc_logging_enabled": ((29, 0xeb, 7),),
+    "mc_stack_failed": ((21, 0x74, 13), (117, 0x77, 13)),
     "erase_handle_entry": ((1208, 0xe9, 1052),),
     "mc_check_guards": ((513, 0xe9, 190),),
     "mc_log_indent": ((45, 0xeb, 13),),

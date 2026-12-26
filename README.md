@@ -52,29 +52,29 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 382,697 instruction bytes (74.466%).**
-Source assembly covers up to **24,667 bytes (4.800%)**.
-This includes 15,837 verified inline bytes (3.082%) and
+**C generated at least 383,920 instruction bytes (74.704%).**
+Source assembly covers up to **24,675 bytes (4.801%)**.
+This includes 15,845 verified inline bytes (3.083%) and
 8,830 bytes from assembly files (1.718%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 382,697 | 74.466% |
-| Guarded replacements | 17,820 | 3.467% |
-| Verified inline ASM | 15,837 | 3.082% |
+| Compiler-generated C | 383,920 | 74.704% |
+| Guarded replacements | 16,589 | 3.228% |
+| Verified inline ASM | 15,845 | 3.083% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 88,736 | 17.267% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **25.534%**.
-This includes 17,820 bytes of guarded replacements and 88,736
+The conservative upper bound on all remaining assembly is **25.296%**.
+This includes 16,589 bytes of guarded replacements and 88,736
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
 Within the 425,184 local bytes alone, the assembly upper bound is
-9.993%. The separate WLINK trial does not change these counts.
+9.705%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 Source builds cover the three Build objects and all 22,292 bytes of MACT386.LIB
@@ -121,14 +121,14 @@ The original Redneck Rampage
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
 and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **64.327%**.
+Its assembly upper bound is **64.089%**.
 Both builds reproduce the same executable.
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 183,329 | 35.673% |
-| Guarded replacements | 41,999 | 8.172% |
-| Verified inline ASM | 4,624 | 0.900% |
+| Compiler-generated C | 184,552 | 35.911% |
+| Guarded replacements | 40,768 | 7.933% |
+| Verified inline ASM | 4,632 | 0.901% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 277,254 | 53.949% |
