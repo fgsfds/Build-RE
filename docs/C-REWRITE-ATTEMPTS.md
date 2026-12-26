@@ -207,20 +207,23 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Shared networking returns**: quit_wait owns `0x11fa5`, also reached by
   get_packets and game_input_timer. Keep gametext/gametext2 together for
   the same optimizer sharing reason. `work/packet-probe/`, `work/text-probe/`.
-- **Input timer**: isolated C changes shared exits. A frozen 680-byte discarded
-  context retains near branches; original klabs/ksgn pragmas recover the body.
-  Extraction validates nine return operands and all prefix metadata. Pure C
-  copy/abs and a 32-byte prefix alone did not qualify. `work/input-timer-probe/`.
+- **Input timer**. Compile the actual quit loop, packet receiver and
+  input timer in that order. Watcom places their entries at offsets
+  0, 140 and 4,056. The original 7,931-byte unit preserves both short
+  receiver returns and all nine near timer returns to `0x11fa5`.
+  Keep the signed packet length and Build copy, absolute-value and sign
+  helpers. The artificial prefix and return fixups are retired.
+  `work/dec25/gtest487/`.
 - **Packet receiver**. Include the actual quit loop and its alignment byte.
   The link check fixes both short branches at `0x11fa5`. Following
   [Fate's receiver](https://github.com/fgsfds/Fate-RE/blob/41e01fd28bf5d28f2117b3dfdebde5ec299627f7/src/fate/receive_packets.c),
   a compiler barrier keeps the master checksum byte store before the head
-  increment. Deer's packet layout and FIFO remain distinct. All seven Build
-  copies are outside the 358 bytes of scheduling guards. The remaining
-  334 bytes of frame guards permute sender, length and FIFO slots. Swapping
-  the short declarations alone had no effect. Volatile counters and broad
-  register constraints worsened the match. Retry the live ranges in the
-  client and peer checksum loops. `work/dec25/gtest209/`.
+  increment. The transport returns a short in AX. Model the register
+  result at the call site and narrow immediately to signed short. Using
+  a short-returning declaration directly in the receiver moved its stack
+  slots and changed register allocation in several switch cases. The
+  complete 3,915-byte body now matches without guards. Check all seven
+  inline Build copies in the raw object. `work/dec25/gtest486/`.
 - **Menu helpers/dispatcher**: promote shade/palette/tile arguments; narrow
   angle only. Volatile keys/clock restore input/reset order. Keep per-case
   locals rather than one shared tile/angle slot. Dispatcher keeps 494 guarded

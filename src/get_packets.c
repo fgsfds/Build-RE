@@ -36,8 +36,11 @@ extern int move_fifo_plc, move_fifo_send_plc, fake_move_fifo_plc, sync_total_tai
 extern struct input input_fifo[256][16];
 extern const char source_name[], version_error[], packet_length_warning[], quit_message[];
 
-short get_packet(short *, unsigned char *);
-#pragma aux get_packet modify exact [eax edx]
+/* The transport returns its signed length in AX. The receiver takes
+ * the low word of EAX before testing or using that result. The upper
+ * half is unspecified on the saved-packet path. */
+unsigned get_packet_result(short *, char *);
+#pragma aux get_packet_result "get_packet_" modify exact [eax edx];
 void game_exit(const char *);
 #pragma aux game_exit modify exact [eax]
 void reset_weapons(short);
@@ -100,7 +103,7 @@ void get_packets(void)
 
     if (numplayers < 2)
         return;
-    while ((packet_length = get_packet(&other, packet_buffer)) > 0) {
+    while ((packet_length = (short)get_packet_result(&other, (char *)packet_buffer)) > 0) {
         switch (packet_buffer[0]) {
             case 0: //[0] (receive master sync buffer)
                 j = 1;

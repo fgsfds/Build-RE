@@ -47,7 +47,10 @@ class FrameSlotTests(unittest.TestCase):
 
 class PacketReceiverContextTests(unittest.TestCase):
     def fixture(self):
-        code = bytearray(PREFIX + bytes(3914))
+        code = bytearray(PREFIX + bytes(3915))
+        for offset in (0x229, 0x4b6, 0x58c, 0x7ac, 0xac3, 0xc49, 0xe48):
+            start = len(PREFIX) + offset
+            code[start:start + len(control.COPYBUFBYTE)] = control.COPYBUFBYTE
         externals = [None]
         specs = [(14, "_ready2send", False),
                  (25, "_totalclock", False), (34, "_totalclock", False),
@@ -69,25 +72,28 @@ class PacketReceiverContextTests(unittest.TestCase):
     def test_discards_context_preserves_relocation_identity_and_short_return_target(self):
         args = self.fixture()
         body, fixes = control.split_packet_receiver_context(*args)
-        self.assertEqual(len(body), 3914)
+        self.assertEqual(len(body), 3915)
         self.assertEqual(fixes, [replace(args[1][-1], offset=100)])
         for offset in (19, 43):
             delta = int.from_bytes(body[offset+1:offset+2], "little", signed=True)
             self.assertEqual(0x11fb0 + offset + 2 + delta, 0x11fa5)
 
-    def test_guards_cannot_consume_a_copy_after_earlier_code_moves(self):
-        copy = control.COPYBUFBYTE
-        self.assertEqual(len(copy), 61)
-        original = b"initial" + copy * 6 + b"last" + copy + b"end"
-        edits = ((b"initial", b"moved"), (b"last", b"setup"))
-        with patch.dict(control.C_CODE_PATCHES, {"get_packets": edits}):
-            out, _ = control.apply_c_code_patches("get_packets", original, [])
-            self.assertEqual(out, b"moved" + copy * 6 + b"setup" + copy + b"end")
-        for site in (b"setup" + copy[:1], copy[-1:] + b"end", b"setup" + copy):
-            with self.subTest(site=site), patch.dict(control.C_CODE_PATCHES, {
-                "get_packets": edits + ((site, b"x"),)
-            }), self.assertRaisesRegex(ValueError, "overlaps or loses"):
-                control.apply_c_code_patches("get_packets", original, [])
+    def test_receiver_is_unpatched_and_keeps_all_inline_copies(self):
+        self.assertNotIn("get_packets", control.C_CODE_PATCHES)
+        self.assertNotIn("get_packets", control.C_FRAME_SLOT_PATCHES)
+        self.assertEqual(len(control.COPYBUFBYTE), 61)
+        for offset in (0x229, 0x4b6, 0x58c, 0x7ac, 0xac3, 0xc49, 0xe48):
+            with self.subTest(offset=offset):
+                args = self.fixture()
+                args[0][len(PREFIX) + offset] ^= 1
+                with self.assertRaisesRegex(ValueError, "inline copies"):
+                    control.split_packet_receiver_context(*args)
+
+    def test_rejects_incorrect_body_size(self):
+        args = self.fixture()
+        args[0].pop()
+        with self.assertRaisesRegex(ValueError, "optimizer context"):
+            control.split_packet_receiver_context(*args)
 
     def test_rejects_changed_context_publics_or_fixup_identity(self):
         for kind in ("bytes", "public", "fixup", "missing"):

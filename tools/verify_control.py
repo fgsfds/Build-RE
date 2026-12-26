@@ -13865,37 +13865,36 @@ C_SYMBOL_BINDINGS = {
         '_avghorz': (3, 775972),
         '_avgsvel': (3, 775960),
         '_bufferjitter': (3, 37804),
+        '_connect_next': (3, 849216),
         '_connecthead': (3, 849496),
-        '_connectpoint2': (3, 849216),
-        '_inputfifo': (3, 638640),
+        '_input_fifo': (3, 638640),
         '_loc': (3, 783664),
-        '_movefifoend': (3, 422968),
-        '_movefifosendplc': (3, 783248),
-        '_movesperpacket': (3, 37794),
-        '_myconnectindex': (3, 849502),
+        '_local_player': (3, 849502),
+        '_move_fifo_end': (3, 422968),
+        '_move_fifo_send_plc': (3, 783248),
+        '_moves_per_packet': (3, 37794),
         '_mymaxlag': (3, 773272),
         '_myminlag': (3, 102400),
         '_networkmode': (3, 37793),
         '_numplayers': (3, 849500),
-        '_otherminlag': (3, 773276),
+        '_other_min_lag': (3, 773276),
         '_ototalclock': (3, 775928),
-        '_packbuf': (3, 572032),
-        '_playerquitflag': (3, 439248),
+        '_packet_buffer': (3, 572032),
+        '_player_quit': (3, 439248),
         '_ps': (3, 574397),
         '_ready2send': (3, 786505),
-        '_syncval': (3, 110656),
-        '_syncvalhead': (3, 114752),
+        '_sync_head': (3, 114752),
+        '_sync_values': (3, 110656),
         '_syncvaltail': (3, 773288),
         '_totalclock': (3, 2191228),
         '_ud': (3, 783728),
         'computergetinput_': (1, 111664),
+        'get_packets_': (1, 8112),
         'getinput_': (1, 104980),
         'getinputboat_': (1, 106692),
         'getinputmotorcycle_': (1, 106684),
         'getoutputcirclesize_': (1, 131228),
-        'getpackets_': (1, 8112),
-        'sendpacket_': (1, 131248),
-        'timer_restore_': (1, 8101),
+        'send_packet_': (1, 131248),
     },
 
     "menus": {
@@ -18318,6 +18317,9 @@ DPMI_UNITS = (
     "dpmi_init", "dpmi_uninit", "dpmi_temp_buffer",
 )
 
+RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H"))
+TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
+
 C_COMPILE_INCLUDE_FILES = {
     **{name: (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H"))
        for name in ("mc_calloc", "mc_realloc_compat")},
@@ -18334,8 +18336,8 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_tree_insert": (("handles.h", "HANDLES.H"),),
     "mc_check_guards": (("mcblock.h", "MCBLOCK.H"),),
     "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"), ("mcblock.h", "MCBLOCK.H")),
-    "get_packets": (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")),
-    "game_input_timer": (("bufcopy.h", "BUFCOPY.H"),),
+    "get_packets": RECEIVER_INCLUDES,
+    "game_input_timer": TIMER_INCLUDES,
     **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
     **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
     **{name: PLAYER_HEADERS for name in ("reset_weapons", "made_noise", "wake_up", "myos")},
@@ -18473,62 +18475,6 @@ C_FRAME_SLOT_PATCHES = {
         (bytes.fromhex("8945d8"), bytes.fromhex("8945d0"), 1),
         (bytes.fromhex("8b5dd8"), bytes.fromhex("8b5dd0"), 1),
         (bytes.fromhex("8b45d0"), bytes.fromhex("8b45d8"), 1),
-    ),
-    "get_packets": (
-        (bytes.fromhex("8d45e8"), bytes.fromhex("8d45e4"), 1),
-        (bytes.fromhex("668945e4"), bytes.fromhex("668945e8"), 1),
-        (bytes.fromhex("8b45e6"), bytes.fromhex("8b45e2"), 23),
-        (bytes.fromhex("894dac"), bytes.fromhex("894dc0"), 1),
-        (bytes.fromhex("895dc0"), bytes.fromhex("895db8"), 1),
-        (bytes.fromhex("8955b4"), bytes.fromhex("8955b0"), 1),
-        (bytes.fromhex("8b5db4"), bytes.fromhex("8b5db0"), 1),
-        (bytes.fromhex("8945d0"), bytes.fromhex("8945c4"), 1),
-        (bytes.fromhex("897db4"), bytes.fromhex("897db0"), 1),
-        (bytes.fromhex("8b45d0"), bytes.fromhex("8b45c4"), 7),
-        (bytes.fromhex("8b5dd0"), bytes.fromhex("8b5dc4"), 1),
-        (bytes.fromhex("8b5dc0"), bytes.fromhex("8b5db8"), 2),
-        (bytes.fromhex("8b75ac"), bytes.fromhex("8b75c0"), 1),
-        (bytes.fromhex("895db0"), bytes.fromhex("895dac"), 1),
-        (bytes.fromhex("f645d001"), bytes.fromhex("f645c401"), 1),
-        (bytes.fromhex("8b5db0"), bytes.fromhex("8b5dac"), 1),
-        (bytes.fromhex("f645d002"), bytes.fromhex("f645c402"), 1),
-        (bytes.fromhex("8b4dc0"), bytes.fromhex("8b4db8"), 3),
-        (bytes.fromhex("f645d004"), bytes.fromhex("f645c404"), 1),
-        (bytes.fromhex("f645d008"), bytes.fromhex("f645c408"), 1),
-        (bytes.fromhex("0345c0"), bytes.fromhex("0345b8"), 4),
-        (bytes.fromhex("f645d010"), bytes.fromhex("f645c410"), 1),
-        (bytes.fromhex("f645d020"), bytes.fromhex("f645c420"), 1),
-        (bytes.fromhex("f645d040"), bytes.fromhex("f645c440"), 1),
-        (bytes.fromhex("f645d080"), bytes.fromhex("f645c480"), 1),
-        (bytes.fromhex("8b45e2"), bytes.fromhex("8b45e6"), 3),
-        (bytes.fromhex("8945c4"), bytes.fromhex("8945bc"), 1),
-        (bytes.fromhex("8b45c0"), bytes.fromhex("8b45b8"), 1),
-        (bytes.fromhex("8b4dc4"), bytes.fromhex("8b4dbc"), 1),
-        (bytes.fromhex("8945bc"), bytes.fromhex("8945d0"), 1),
-        (bytes.fromhex("8b7dc4"), bytes.fromhex("8b7dbc"), 1),
-        (bytes.fromhex("8b75bc"), bytes.fromhex("8b75d0"), 1),
-        (bytes.fromhex("8945b8"), bytes.fromhex("8945b4"), 1),
-        (bytes.fromhex("894dd4"), bytes.fromhex("894dc8"), 1),
-        (bytes.fromhex("8a5db8"), bytes.fromhex("8a5db4"), 1),
-        (bytes.fromhex("0345d4"), bytes.fromhex("0345c8"), 3),
-        (bytes.fromhex("f645b802"), bytes.fromhex("f645b402"), 1),
-        (bytes.fromhex("f645b804"), bytes.fromhex("f645b404"), 1),
-        (bytes.fromhex("8b4dd4"), bytes.fromhex("8b4dc8"), 3),
-        (bytes.fromhex("f645b808"), bytes.fromhex("f645b408"), 1),
-        (bytes.fromhex("f645b810"), bytes.fromhex("f645b410"), 1),
-        (bytes.fromhex("f645b820"), bytes.fromhex("f645b420"), 1),
-        (bytes.fromhex("8b75d4"), bytes.fromhex("8b75c8"), 2),
-        (bytes.fromhex("f645b840"), bytes.fromhex("f645b440"), 1),
-        (bytes.fromhex("8b7dd4"), bytes.fromhex("8b7dc8"), 1),
-        (bytes.fromhex("f645b880"), bytes.fromhex("f645b480"), 1),
-        (bytes.fromhex("8b45e8"), bytes.fromhex("8b45e4"), 1),
-        (bytes.fromhex("894dc8"), bytes.fromhex("894dd4"), 1),
-        (bytes.fromhex("8b55e6"), bytes.fromhex("8b55e2"), 8),
-        (bytes.fromhex("8b4dc8"), bytes.fromhex("8b4dd4"), 2),
-        (bytes.fromhex("0355c8"), bytes.fromhex("0355d4"), 4),
-        (bytes.fromhex("8b5dc8"), bytes.fromhex("8b5dd4"), 1),
-        (bytes.fromhex("8b7dc8"), bytes.fromhex("8b7dd4"), 1),
-        (bytes.fromhex("8b75e2"), bytes.fromhex("8b75e6"), 1),
     ),
 }
 
@@ -20794,53 +20740,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("897de083ff22"), {}),
     ),
 
-    # Receiver registers and branch distances. No guard covers an inline copy.
-    "get_packets": (
-        (bytes.fromhex("0f86cc090000"),
-         bytes.fromhex("0f86cb090000")),
-        (bytes.fromhex("0f86450b0000"),
-         bytes.fromhex("0f86440b0000")),
-        (bytes.fromhex("0f86d60e0000"),
-         bytes.fromhex("0f86d70e0000")),
-        (bytes.fromhex("0f84de0e0000"),
-         bytes.fromhex("0f84df0e0000")),
-        (bytes.fromhex("0f84ef0a0000"),
-         bytes.fromhex("0f84ee0a0000")),
-        # Master checksums and sender slot.
-        (bytes.fromhex("8b4dcc8b04950000000089d625ff000000c1e6088a8900000000888c0600000000"),
-         bytes.fromhex("8b5dcc8b04950000000089d725ff000000c1e7088a9b00000000889c0700000000"), {6: 6, 22: 22, 29: 29}),
-        (bytes.fromhex("31c08b75e6"),
-         bytes.fromhex("31c08b75e2")),
-        # Client checksum loop.
-        (bytes.fromhex("8d1c85000000008bb300000000"),
-         bytes.fromhex("8d3485000000008bbe00000000"), {9: 9}),
-        (bytes.fromhex("81e6ff00000089d701c68a87000000008bbb00000000424788860000000089bb00000000"),
-         bytes.fromhex("81e7ff00000089d301c78a83000000008887000000008bbe00000000474289be00000000"), {12: 12, 18: 24, 26: 18, 32: 32}),
-        # Player resets and name offsets.
-        (bytes.fromhex("a35f0a000085d27c1f0fbfda89d8e80000000089d8"),
-         bytes.fromhex("a35f0a000085d27c1f0fbff289f0e80000000089f0"), {1: 1, 15: 15}),
-        (bytes.fromhex("8d1c108aaa01000000"),
-         bytes.fromhex("8d34108aaa01000000"), {5: 5}),
-        (bytes.fromhex("88830600000084ed"),
-         bytes.fromhex("88860600000084ed"), {2: 2}),
-        # Weapon preferences and user map reset.
-        (bytes.fromhex("8b5de2c1fb1039da0f8d37f6ffff8b75e6c1fe106bf64431db83c0048a9a0000000042899c06e30500008b5de2c1fb1039da0f8d0df6ffffebd4"),
-         bytes.fromhex("8b75e6c1fe1039f20f8d37f6ffff8b7de2c1ff106bff4483c0040fb6b2000000004289b407e30500008b75e6c1fe1039f20f8d0ef6ffffebd5"), {30: 29, 38: 37}),
-        (bytes.fromhex("c1fa1085d27c1f0fbfda89d8e80000000089d8"),
-         bytes.fromhex("c1fa1085d27c1f0fbff289f0e80000000089f0"), {13: 13}),
-        (bytes.fromhex("e9b5f4ffff"),
-         bytes.fromhex("e9b6f4ffff")),
-        # Peer input copy setup and checksum order.
-        (bytes.fromhex("8b1c85000000006bc00a81e3ff00000069dba0000000bf000000008b75c8b90a00000001df01c601c7"),
-         bytes.fromhex("8b3485000000006bc00a81e6ff00000069f6a0000000bf00000000b90a00000001f78b75d401c701c6"), {3: 3, 23: 23}),
-        (bytes.fromhex("0f842af1ffff8b45e2c1f8108d1485000000008bb200000000c1e00881e6ff00000001c68a87000000008886000000008bb2000000008d4f0146894de089b200000000ebb0"),
-         bytes.fromhex("0f842bf1ffff8b45e289fec1f81089f38d14850000000043c1e008895de08bba000000008b8a0000000081e7ff0000004101c78a8600000000898a00000000888700000000ebae"), {21: 32, 38: 53, 44: 65, 50: 59, 63: 38}),
-        (bytes.fromhex("e9daf0ffff"),
-         bytes.fromhex("e9d9f0ffff")),
-        (bytes.fromhex("e9cbf0ffff"),
-         bytes.fromhex("e9caf0ffff")),
-    ),
-
     # Menu dispatcher: table placement, equivalent register/frame scheduling,
     # and branch encodings after those narrowly guarded changes.
     "menus": (
@@ -22618,7 +22517,7 @@ def compiler_flags(name, options=None):
 
 
 def shared_c_objects(sources, flags, includes):
-    """Use a selected owner only for a plain include of that exact translation unit."""
+    """Reuse selected procedures from a matching include chain or a plain wrapper."""
     selected = {p.stem: p for p in sources if p.parent == ROOT / "src" and p.suffix == ".c"}
     shared = {}
     for group in SHARED_C_GROUPS:
@@ -22634,6 +22533,13 @@ def shared_c_objects(sources, flags, includes):
             text = selected[name].read_text(encoding="ascii").strip()
             wrapper = r'(?:/\*[^*\n]*\*/\s*)?#include "' + re.escape(files[0][1]) + '"'
             if re.fullmatch(wrapper, text):
+                shared[name] = owner
+    # The timer compiles both preceding procedures in full. Keep standalone
+    # builds and probes independent when their flags or includes differ.
+    owner = "game_input_timer"
+    if owner in selected and includes[owner] == TIMER_INCLUDES:
+        for name, required in (("get_packets", RECEIVER_INCLUDES), ("quit_wait", ())):
+            if name in selected and flags[name] == flags[owner] and includes[name] == required:
                 shared[name] = owner
     return shared
 
@@ -22902,11 +22808,6 @@ def apply_c_code_patches(name, code, omf_fixups):
         if offset < 0 or code.find(old, offset + 1) >= 0:
             raise ValueError(f"Expected one C code patch site in {name}")
         end = offset + len(old)
-        if name == "get_packets":
-            # Earlier edits can move the following code. Use the current preimage.
-            sites = list(re.finditer(re.escape(COPYBUFBYTE), code))
-            if len(sites) != 7 or any(s.start() < end and offset < s.end() for s in sites):
-                raise ValueError("Receiver guard overlaps or loses a Build copy")
         delta = len(new) - len(old)
         adjusted = []
         seen_duplicates = set()
@@ -23003,7 +22904,7 @@ def split_packet_receiver_context(code, omf_fixups, externals, sections, publics
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
     if (publics != [(segment, 0, "quit_wait_"), (segment, prefix, "get_packets_")]
-            or len(code) != 4054
+            or len(code) != prefix + 3915
             or sha256(code[:prefix]).hexdigest()
                != "3a420f26e259b674420efc45aa656d411b1be3bb3f07d3743cefc8abcaae1f5c"
             or code[129:139] != bytes.fromhex("8d65ec5f5e5a595b5dc3")):
@@ -23026,6 +22927,10 @@ def split_packet_receiver_context(code, omf_fixups, externals, sections, publics
     if actual != expected:
         raise ValueError("Packet receiver context relocation set no longer matches")
     body = code[prefix:]
+    # Seven original Build string copies remain inline at their raw offsets.
+    copies = [s.start() for s in re.finditer(re.escape(COPYBUFBYTE), body)]
+    if copies != [0x229, 0x4b6, 0x58c, 0x7ac, 0xac3, 0xc49, 0xe48]:
+        raise ValueError("Packet receiver inline copies no longer match")
     # Removing the prefix leaves target -11, exactly 0x11fa5 from 0x11fb0.
     for offset, opcode in ((19, 0x7c), (43, 0x7e)):
         if (body[offset] != opcode
@@ -23041,65 +22946,59 @@ def split_packet_receiver_context(code, omf_fixups, externals, sections, publics
     return bytes(body), adjusted
 
 
-def split_input_timer_context(code, omf_fixups, externals, sections, publics):
-    """Discard C optimizer context and bind nine shared epilogue branches.
+NETWORK_UNITS = ("quit_wait", "get_packets", "game_input_timer")
 
-    Watcom /or reuses a preceding function's identical register restore.
-    The C-only prefix makes that optimization available when this function
-    is compiled separately. It is never linked into the executable.
-    """
-    prefix = 680
-    segment = next(index for index, section in enumerate(sections)
-                   if section and section["cls"] == "CODE")
-    expected_publics = [(segment, 0, "previous_frame_"),
-                        (segment, 32, "prefix_gap_"),
-                        (segment, prefix, "game_input_timer_")]
-    if (publics != expected_publics or len(code) != prefix + 3875
-            or sha256(code[:prefix]).hexdigest()
-               != "8b5d659542a3ed0a2b2ab46be8056307dd3c12749e4f40876c562e40f7732d16"
-            or code[21:31] != bytes.fromhex("8d65ec5f5e5a595b5dc3")):
-        raise ValueError("Input timer optimizer context no longer matches")
-    context = [fix for fix in omf_fixups if fix.offset < prefix]
-    expected = [(17, "shared_call_", True), (40, "_prefix_memory", False)]
-    expected += [(offset, "_prefix_memory", False) for offset in range(46, 667, 10)]
-    actual = []
-    for fix in context:
-        if (fix.segment != segment or fix.width != 4 or fix.location != 9
-                or fix.frame != (1, 2) or fix.target[0] != 2
-                or not 0 < fix.target[1] < len(externals) or fix.displacement):
-            raise ValueError("Unexpected input timer context relocation")
-        actual.append((fix.offset, externals[fix.target[1]], fix.relative))
-    if actual != expected:
-        raise ValueError("Input timer context relocation set no longer matches")
-    body = bytearray(code[prefix:])
-    adjusted = []
-    for fix in omf_fixups:
-        if fix.offset < prefix:
-            continue
-        if fix.segment != segment or fix.target[0] != 2:
-            raise ValueError("Unexpected internal input timer relocation")
-        adjusted.append(replace(fix, offset=fix.offset - prefix))
-    externals = list(externals)
-    if "timer_restore_" in externals:
-        raise ValueError("Unexpected input timer restore alias")
-    externals.append("timer_restore_")
-    template = next((fix for fix in adjusted if fix.relative), None)
-    if template is None or template.width != 4 or template.location != 9:
-        raise ValueError("Missing input timer relative relocation template")
+
+def check_timer_returns(body, fixups):
+    """Check the original long branches, leaving all nine operands untouched."""
     branches = ((25, 0x8f), (38, 0x84), (62, 0x8d), (115, 0x8f),
                 (657, 0x8e), (674, 0x8c), (1856, 0x8c),
                 (2724, 0x8c), (2823, 0x8d))
     for offset, opcode in branches:
         site = offset + 2
-        target = prefix + offset + 6 + struct.unpack_from("<i", body, site)[0]
-        if (body[offset:site] != bytes((0x0f, opcode)) or target != 21
+        target = 0x12efc + offset + 6 + struct.unpack_from("<i", body, site)[0]
+        if (body[offset:site] != bytes((0x0f, opcode)) or target != 0x11fa5
                 or any(fix.offset < site + 4 and fix.offset + fix.width > offset
-                       for fix in adjusted)):
+                       for fix in fixups)):
             raise ValueError("Input timer shared epilogue branch no longer matches")
-        struct.pack_into("<I", body, site, 0)
-        adjusted.append(replace(template, offset=site,
-                                target=(2, len(externals) - 1), displacement=0))
-    return bytes(body), adjusted, externals
+
+
+def split_network_context(name, code, omf_fixups, externals, sections, publics):
+    """Keep all three procedures in one compilation while checking each span."""
+    segment = next(index for index, section in enumerate(sections)
+                   if section and section["cls"] == "CODE")
+    timer = 4056
+    entries = [(segment, 0, "quit_wait_"), (segment, 140, "get_packets_"),
+               (segment, timer, "game_input_timer_")]
+    if (name not in NETWORK_UNITS or publics != entries or len(code) != timer + 3875
+            or code[timer - 1] != 0x90):
+        raise ValueError("Unexpected network unit layout")
+    prefix, fields = [], []
+    for fix in omf_fixups:
+        if (fix.segment != segment or fix.width != 4 or fix.location != 9
+                or fix.frame != (1, 2) or fix.target[0] != 2 or fix.displacement
+                or not 0 < fix.target[1] < len(externals) or not 0 <= fix.offset <= len(code) - 4
+                or any(fix.offset < end <= fix.offset + 4 for end in (140, timer))):
+            raise ValueError("Unexpected network unit relocation")
+        if fix.offset < timer:
+            prefix.append(fix)
+        else:
+            fields.append(replace(fix, offset=fix.offset - timer))
+
+    # Check the entire preceding context even in a focused timer-only build.
+    receiver, receiver_fields = split_packet_receiver_context(
+        code[:timer - 1], prefix, externals, sections, publics[:2])
+    _, address, size, expected = next(row for row in CODE if row[0] == "get_packets")
+    linked = link_c_span("get_packets", address, receiver, receiver_fields, externals, expected)
+    if (len(linked) != size or sha256(linked).hexdigest()
+            != "271f0f7bc5f0ce4b52ce5ba5385ad48d469035e9532e12ea6f79e563ac3cc09d"):
+        raise ValueError("Packet receiver context differs from the original")
+    check_timer_returns(code[timer:], fields)
+    if name == "quit_wait":
+        return code[:139], [f for f in prefix if f.offset < 139]
+    if name == "get_packets":
+        return receiver, receiver_fields
+    return code[timer:], fields
 
 
 def split_read_setup_data(code, omf_fixups, externals, sections, publics):
@@ -23697,11 +23596,11 @@ def linked_c_payload(name, address, fixups, compiled):
     if name == "script_execute":
         code, omf_fixups = split_script_interpreter_context(
             code, omf_fixups, externals, sections, publics)
-    if name == "get_packets":
+    if name == "game_input_timer" or (name in NETWORK_UNITS and len(publics) == 3):
+        code, omf_fixups = split_network_context(
+            name, code, omf_fixups, externals, sections, publics)
+    elif name == "get_packets":
         code, omf_fixups = split_packet_receiver_context(
-            code, omf_fixups, externals, sections, publics)
-    if name == "game_input_timer":
-        code, omf_fixups, externals = split_input_timer_context(
             code, omf_fixups, externals, sections, publics)
     if name in SHARED_C_REFS:
         code, omf_fixups = split_shared_c_context(

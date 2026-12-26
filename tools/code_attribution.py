@@ -869,6 +869,12 @@ def report(executable):
         # changes conservatively, without attributing them to generated C.
         replacement_bytes = min(code_size, replacement_bytes)
         pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
+        if name in ("get_packets", "game_input_timer"):
+            # The receiver names its transport's external symbol in quotes.
+            symbol = '#pragma aux get_packet_result "get_packet_" modify exact [eax edx];'
+            if pragmas.count(symbol) != 1:
+                raise ValueError("Unexpected packet transport declaration")
+            pragmas.remove(symbol)
         instruction_body = any("=" in pragma and '"' in pragma for pragma in pragmas)
         if re.search(r"\b(?:__asm|_asm)\b", text):
             instruction_body = True
@@ -1121,7 +1127,8 @@ def report(executable):
             if (bodies != expected_bodies
                     or any(len(re.findall(r"\b" + helper + r"\s*\(", text)) != count
                            for helper, count in (("klabs", 5), ("ksgn", 3),
-                                                 ("copybufbyte", 2)))
+                                                 # Declaration, seven receiver copies, one timer copy.
+                                                 ("copybufbyte", 9)))
                     or any(blob[start:start + size].count(bytes.fromhex(sequence)) != count
                            for sequence, count in sequences)):
                 raise ValueError("Input timer inline attribution no longer matches")
