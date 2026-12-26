@@ -804,7 +804,7 @@ update_prologue_player:
     movsx eax, word [NEAR_TAG_WALL]
     shl eax, byte 0x5
     mov ax, [eax + WALL_PIC]
-    db 0x81, 0xe8
+    db 0x81, 0xe8  ; sub eax, imm32
     dd 0x32a  ; sub eax, 0x32a
     cmp ax, strict word 0x9
     ja near .operate_nearby_geometry
@@ -943,7 +943,7 @@ update_prologue_player:
     movsx eax, word [NEAR_TAG_WALL]
     shl eax, byte 0x5
     mov ax, [eax + WALL_PIC]
-    db 0x81, 0xe8
+    db 0x81, 0xe8  ; sub eax, imm32
     dd 0x32a  ; sub eax, 0x32a
     cmp ax, strict word 0x9
     ja near .operate_nearby_geometry
@@ -1026,7 +1026,7 @@ update_prologue_player:
     cmp word [SELECTOR_ACTIVE], 0x0
     jz near .dispatch_inactive_selector
     mov ax, [eax + WALL_PIC]
-    db 0x81, 0xe8
+    db 0x81, 0xe8  ; sub eax, imm32
     dd 0x334  ; sub eax, 0x334
     cmp ax, strict word 0x9
     ja near .operate_nearby_geometry

@@ -8,7 +8,7 @@ bits 32
 
 ; Keep the original index-only SIB encoding for scale two.
 %macro indexed_word 3
-    db 0x66, %1, %2, %3
+    db 0x66, %1, %2, %3  ; @code indexed word with disp32
 %endmacro
 
 ; Arguments are the head table, next-index table, and sprite field.
@@ -75,12 +75,12 @@ bits 32
     cwde
     indexed_word 0xc7, 0x04, 0x45
     dd %2 + MAX_SPRITES*2
-    dw -1
+    dw -1  ; @code immediate
 %%insert:
     movsx edx, cx
     indexed_word 0xc7, 0x04, 0x55
     dd %2 + MAX_SPRITES*2
-    dw -1
+    dw -1  ; @code immediate
     movsx eax, bx
     add eax, eax
     mov si, [eax + %1]
@@ -208,7 +208,7 @@ unlink_sprite:
     mov eax, ebx
     indexed_word 0xc7, 0x04, 0x5d  ; mov word [ebx*2 + previous], -1
     dd previous
-    dw -1
+    dw -1  ; @code immediate
     mov cx, [free_head]
     indexed_word 0x89, 0x0c, 0x5d  ; mov [ebx*2 + next], cx
     dd %2

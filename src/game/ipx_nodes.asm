@@ -43,7 +43,7 @@ register_node:
 .check_free_slot:
     db 0x66, 0x83, 0x3c, 0x75  ; cmp word [esi*2 + SLOT_TO_NODE], 0x0
     dd SLOT_TO_NODE
-    db 0
+    db 0  ; @code compare immediate
     jl short .check_capacity
     cmp esi, 0x10
     jnl short .check_capacity
@@ -92,7 +92,7 @@ register_node:
     movsx eax, word [ecx + NODE_TO_SLOT]
     db 0x66, 0xc7, 0x04, 0x45  ; mov word [eax*2 + NEXT_SLOT], 0xffff
     dd NEXT_SLOT
-    dw -1
+    dw -1  ; @code immediate
     movsx eax, word [NODE_LIST_HEAD]
     db 0x66, 0x8b, 0x04, 0x45  ; mov ax, [eax*2 + SLOT_TO_NODE]
     dd SLOT_TO_NODE
@@ -235,7 +235,7 @@ unregister_node:
     movsx eax, dx
     db 0x66, 0xc7, 0x04, 0x45  ; mov word [eax*2 + NEXT_SLOT], 0xffff
     dd NEXT_SLOT
-    dw -1
+    dw -1  ; @code immediate
     xor eax, eax
     pop edi
     pop edx

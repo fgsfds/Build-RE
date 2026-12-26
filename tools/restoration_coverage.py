@@ -1,0 +1,165 @@
+"""Measure compiler and assembly instructions from an audited five-image build."""
+
+from collections import Counter
+import hashlib
+import re
+
+from build_c import REPLACEMENTS, c_attribution, c_byte_kinds
+from build_dos_stub import STUB_SIZE
+
+START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
+# Build's self-modifying pixel loops and their instruction patchers.
+KEEP = {
+    "src/game/renderer_columns.asm", "src/game/renderer_patch_modes.asm",
+    "src/game/renderer_patch_setup.asm", "src/game/renderer_span_3bbfa.asm",
+    "src/game/renderer_span_3bd6c.asm",
+}
+OTHER, C, DATA, INLINE, ASM, HAND = range(6)
+
+MNEMONICS = set("""
+aaa aad aam aas adc add and arpl bsf bsr bswap bt btc btr bts call cbw cdq clc cld cli
+cmc cmp cmpsb cmpsw cmpsd cwd cwde daa das dec div enter hlt idiv imul in inc insb insw
+insd int int3 into iret iretd jmp jcxz jecxz lahf lar lds lea leave les lfs lgdt lgs
+lidt lodsb lodsw lodsd loop loope loopne loopz loopnz lss mov movsb movsw movsd movsx
+movzx mul neg nop not or out outsb outsw outsd pop popa popad popf popfd popfw push
+pusha pushad pushf pushfd pushfw rcl rcr ret retn retf rol ror sahf sal sar sbb scasb
+scasw scasd shl shld shr shrd sidt smsw stc std sti stosb stosw stosd sub test wait
+xchg xlat xlatb xor
+""".split())
+MNEMONICS.update("""f2xm1 fabs fadd faddp fbld fbstp fchs fclex fcom fcomi fcomip fcomp
+fcompp fcos fdecstp fdiv fdivp fdivr fdivrp ffree fiadd ficom ficomp fidiv fidivr
+fild fimul fincstp finit fist fistp fisub fisubr fld fld1 fldcw fldenv fldl2e fldl2t
+fldlg2 fldln2 fldpi fldz fmul fmulp fnclex fninit fnop fnsave fnstcw fnstenv fnstsw
+fpatan fprem fprem1 fptan frndint frstor fsave fscale fsin fsincos fsqrt fst fstcw
+fstenv fstp fstsw fsub fsubp fsubr fsubrp ftst fucom fucomi fucomip fucomp fucompp
+fwait fxam fxch fxtract fyl2x fyl2xp1""".split())
+MNEMONICS.update(p + c for p in ("j", "set") for c in
+                 "a ae b be c e g ge l le na nae nb nbe nc ne ng nge nl nle no np ns nz o p pe po s z".split())
+PREFIXES = set("cs ds es fs gs ss o16 o32 a16 a32 lock rep repe repne repz repnz".split())
+DIRECTIVES = set("db dw dd dq dt times".split())
+ROW = re.compile(r"^\s*\d+\s+([0-9A-F]{8})\s+(.*)$")
+LABEL = re.compile(r"^(?:<\d+>\s*)*(?:[\w.$?]+:\s*)?")
+
+
+def mnemonic(text):
+    words = text.lower().split()
+    return next((word for word in words if word not in PREFIXES), "")
+
+
+def instruction_map(listing, size):
+    """Use NASM's emitted offsets. One source line may span multiple listing rows."""
+    rows = []
+    for line in listing.splitlines():
+        match = ROW.match(line)
+        if not match:
+            continue
+        offset = int(match[1], 16)
+        parts = re.split(r"\s{2,}", match[2], maxsplit=1)
+        source = LABEL.sub("", parts[1].strip(), count=1) if len(parts) > 1 else ""
+        if source:
+            rows.append((offset, source))
+        elif not rows:
+            raise ValueError("NASM listing starts with a continuation")
+    if size and (not rows or rows[0][0]):
+        raise ValueError("Incomplete NASM listing")
+    labels = bytearray(size)
+    operand = ""
+    for i, (start, source) in enumerate(rows):
+        end = rows[i + 1][0] if i + 1 < len(rows) else size
+        if not 0 <= start <= end <= size:
+            raise ValueError("Nonlinear NASM listing")
+        code, _, note = source.partition(";")
+        op = mnemonic(code)
+        if op in DIRECTIVES:
+            # Some NASM encodings use db for the opcode and a following dd
+            # for the indexed displacement. Never infer code from raw bytes.
+            part = op == "dd" and operand and (code.split()[1] in operand or
+                                               "disp32" in operand or "imm32" in operand)
+            encoded = op != "times" and (mnemonic(note) in MNEMONICS or note.strip().startswith("@code"))
+            operand = note if encoded and op == "db" else ""
+            if not (part or encoded):
+                continue
+        elif op not in MNEMONICS:
+            raise ValueError(f"Unclassified NASM emission at {start:#x}: {source}")
+        else:
+            operand = ""
+        if not 1 <= end - start <= 15:
+            raise ValueError(f"Invalid instruction size at {start:#x}: {source}")
+        labels[start:end] = bytes([ASM]) * (end - start)
+    return labels
+
+
+def measure(manifest, compiled, audit, images):
+    """Only count actual placements in pinned files. The shared launcher occurs once."""
+    cache, rows = {}, []
+    stub = instruction_map((audit / "dos-stub.lst").read_text(errors="replace"), STUB_SIZE)
+    expected = c_attribution(manifest, compiled)
+    for image, attribution in zip(manifest["images"], expected["images"]):
+        version, program = image["version"], image["program"]
+        path = (images if version == "shared" else images / version) / program
+        blob = path.read_bytes()
+        if len(blob) != image["size"] or hashlib.sha256(blob).hexdigest() != image["sha256"]:
+            raise ValueError(f"Unverified image {path}")
+        labels = bytearray(len(blob))
+        if image["prefix_size"]:
+            labels[:STUB_SIZE] = stub
+        for piece in image["pieces"]:
+            index = piece["assembly"]
+            entry = manifest["assemblies"][index]
+            source = entry["source"]
+            if index not in cache:
+                if source in compiled:
+                    kinds = c_byte_kinds(REPLACEMENTS[source])
+                else:
+                    listing = (audit / f"assembly-{index:05}.lst").read_text(errors="replace")
+                    kinds = instruction_map(listing, entry["size"])
+                    if source in KEEP:
+                        kinds = kinds.replace(bytes([ASM]), bytes([HAND]))
+                cache[index] = kinds
+            start, count, offset = piece["start"], piece["size"], piece["offset"]
+            kinds = cache[index][start:start + count]
+            if len(kinds) != count or offset < 0 or offset + count > len(labels):
+                raise ValueError(f"Invalid coverage slice for {source}")
+            for at, kind in enumerate(kinds, offset):
+                if kind:
+                    if labels[at] not in (OTHER, kind):
+                        raise ValueError(f"Conflicting coverage at {path}+{at:#x}")
+                    labels[at] = kind
+        counts = Counter(labels)
+        for kind, key in ((C, "c_code_bytes"), (DATA, "c_data_bytes"),
+                          (INLINE, "inline_assembly_instruction_bytes")):
+            if counts[kind] != attribution[key]:
+                raise ValueError(f"Incorrect {key} attribution in {path}")
+        rows.append(dict(version=version, program=program, c=counts[C], c_data=counts[DATA],
+                         asm=counts[ASM], hand=counts[HAND], inline=counts[INLINE], other=counts[OTHER]))
+    counts = {k: sum(row[k] for row in rows) for k in ("c", "c_data", "asm", "hand", "inline", "other")}
+    # The source-only production build uses no binary objects or native linker.
+    counts.update(precompiled=0, wlink=0)
+    counts["code"] = sum(counts[k] for k in ("c", "asm", "hand", "inline", "precompiled"))
+    if counts["code"] + counts["c_data"] + counts["other"] != expected["total_file_bytes"]:
+        raise ValueError("Inconsistent coverage denominator")
+    return dict(images=rows, totals=counts)
+
+
+def progress_table(counts):
+    """Use the same 24-cell Markdown bars as Deer-RE and Fate-RE."""
+    total = counts["code"]
+    measures = (("C", counts["c"]), ("ASM to reconstruct", counts["asm"]),
+                ("ASM to keep", counts["hand"] + counts["inline"]),
+                ("WMAKE / WLINK", counts["wlink"]), ("Precompiled code", counts["precompiled"]))
+    if (total <= 0 or any(not 0 <= size <= total for _, size in measures) or
+            sum(n for label, n in measures if label != "WMAKE / WLINK") != total):
+        raise ValueError("Inconsistent CODE attribution")
+    lines = ["| Measure | Share of CODE | Progress |", "| --- | ---: | --- |"]
+    for label, n in measures:
+        full, part = divmod(round(192 * n / total), 8)
+        fill = "█" * full + (" ▏▎▍▌▋▊▉"[part] if part else "")
+        lines.append(f"| {label} | **{n / total:.3%}** | `{fill.ljust(24, '░')}` |")
+    return "\n".join(lines)
+
+
+def readme_text(text, counts):
+    if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
+        raise ValueError("Expected one Markdown attribution block")
+    return (text.split(START)[0] + START + "\n\n" + progress_table(counts) +
+            "\n\n" + END + text.split(END)[1])

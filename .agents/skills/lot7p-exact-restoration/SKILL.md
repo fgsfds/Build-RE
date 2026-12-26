@@ -1,19 +1,12 @@
 ---
 name: lot7p-exact-restoration
-description: Restore Lot7P-RE as standalone matching assembly, then convert the accepted assembly to matching C, with exact bytes, LE relocations, whole-image hashes, and honest coverage.
+description: Recover matching Lot7P C on main and verify code, inline assembly, LE fixups and all five production images.
 ---
 
-Read repository `AGENTS.md` and `docs/RESTORATION-WORKFLOW.md` once per task. Load the coordination skill for delegation; compiler research applies only when a concrete C-stage question exists.
-
-## Assembly stage
-
-- Check branch and working tree; preserve unrelated and in-progress edits. Identify each original by the pinned hashes in `tools/verify.py:TARGETS`, not its filename alone.
-- Work on complete bounded routines in ignored scratch. Trace callers, field widths, record strides, dispatch tables, interior labels, and shared returns before assigning semantic names. Label uncertain names as hypotheses.
-- Restore instruction source and explicit code/data/layout symbols. Reference files may guide analysis and verification; no production fallback may copy unknown spans or load original relocation records.
-- Compare the entire proposed span and every LE relocation site, object, target, and record width in all affected builds. Integrate serially into the real source/verifier. A source or metadata change invalidates prior acceptance evidence.
-- Run the current verifier and appropriate tests from the workflow. Record source revision, commands, tool identities, output, and first mismatch in scratch. Report only verified comparison ranges, with shared ranges counted once.
-- The launcher and LE loader fragments have standalone hash-checked builds. Game span verification still parses references to locate payloads and check fixups. Loader fragments emit tracked declarations without reading those references. Do not confuse a green span verifier with completed game images.
-- Before declaring stage one complete, build all four game images and the launcher from source without original files, then compare complete fresh outputs to every pinned whole-file SHA. Only after this passes may C conversion start.
+Follow [AGENTS.md](../../../AGENTS.md) and the [workflow](../../../docs/RESTORATION-WORKFLOW.md).
+Use matching-decomp on demand. Start with `restore.py context`. Load compiler
+research for a concrete ABI or allocation question and coordination only for
+independent work. Keep the accepted assembly as the comparison baseline.
 
 ## C stage
 

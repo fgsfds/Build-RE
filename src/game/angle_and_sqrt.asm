@@ -78,8 +78,7 @@ vector_angle:
     mov eax, edx
     sar edx, byte 0x1f
     idiv ebx
-    ; movsx edx, word [eax * 2 + RADAR_ANGLE + 0x140]
-    db 0x0f, 0xbf, 0x14, 0x45
+    db 0x0f, 0xbf, 0x14, 0x45  ; movsx edx, word [eax * 2 + RADAR_ANGLE + 0x140]
     dd RADAR_ANGLE + 0x140
     test ebx, ebx
     jmp short .quadrant
@@ -93,8 +92,7 @@ vector_angle:
     idiv ecx
     mov edx, 0xa0
     sub edx, eax
-    ; movsx eax, word [edx * 2 + RADAR_ANGLE]
-    db 0x0f, 0xbf, 0x04, 0x55
+    db 0x0f, 0xbf, 0x04, 0x55  ; movsx eax, word [edx * 2 + RADAR_ANGLE]
     dd RADAR_ANGLE
     lea edx, [eax + 0x200]
     test ecx, ecx

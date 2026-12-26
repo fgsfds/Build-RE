@@ -8,8 +8,8 @@ from build_dos_stub import build_dos_stub
 from build_le_loader import LOADER_TARGETS, build_le_loader
 
 
-def build_game_prefix(nasm, work, version, name):
-    return build_dos_stub(nasm, work) + build_le_loader(nasm, work, version, name)
+def build_game_prefix(nasm, work, version, name, *, audit=False):
+    return build_dos_stub(nasm, work, audit=audit) + build_le_loader(nasm, work, version, name)
 
 
 def main():

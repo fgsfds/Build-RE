@@ -11,10 +11,11 @@ STUB_SIZE = 0x28B8
 STUB_SHA256 = "07e5121527210a212101d84253200892b61840fc02925c2638753392cc72c9d4"
 
 
-def build_dos_stub(nasm, work):
+def build_dos_stub(nasm, work, *, audit=False):
     output = Path(work) / "dos-stub.bin"
+    listing = ["-l", str(output.with_suffix(".lst"))] if audit else []
     subprocess.run([str(nasm), "-f", "bin", str(ROOT / "src/game/dos_stub.asm"),
-                    "-o", str(output)], check=True)
+                    "-o", str(output), *listing], check=True)
     stub = output.read_bytes()
     if len(stub) != STUB_SIZE or hashlib.sha256(stub).hexdigest() != STUB_SHA256:
         raise ValueError("DOS stub differs from its pinned size or SHA-256")

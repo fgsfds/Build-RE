@@ -1,8 +1,43 @@
-# Restoration workflow
+# Matching C restoration workflow
 
-The standalone assembly stage is complete. Continue C restoration on
-`c-restoration`, preserving exact bytes and loader behavior. Current coverage is
-in [README](../README.md); failed hypotheses are in [attempts](C-RESTORATION-ATTEMPTS.md).
+Work on `main` with Python 3.12. Keep the completed assembly reconstruction on
+`assembly`. Use the installed matching-decomp plugin on demand. Start with
+`match-binary` for compiler matching and `verify-reconstruction` for OMF and
+LE comparisons. The plugin and reference files stay outside production inputs.
+
+## Plan a batch
+
+Copy your local paths into ignored `work/restore.json`. Paths resolve from the
+repository root. Use independent pinned originals, including both copies of
+`75.EXE`. See [tool recovery](TOOLCHAIN-RECOVERY.md) for the Watcom siblings.
+
+```json
+{
+  "references": "work/originals",
+  "nasm": "work/nasm/nasm.exe",
+  "wcc386": "work/watcom105/binw/wcc386.exe",
+  "wcc386_901": "work/watcom901/binw/wcc386.exe",
+  "wcc386_95b": "work/watcom95b/binw/wcc386.exe",
+  "dosbox": "work/dosbox-staging/dosbox.exe"
+}
+```
+
+```powershell
+$plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
+$kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+$rekit = Join-Path $kit.FullName 'scripts/rekit.py'
+python tools/restore.py doctor --rekit $rekit
+python tools/restore.py context available_stack_bytes
+python tools/restore.py batch available_stack_bytes --reuse-checks
+python tools/restore.py batch --finish
+```
+
+Check the current Deer and Fate sources and [historical references](RECONSTRUCTION.md#historical-sources).
+Choose complete game, engine and library units. Compare plausible measured
+profiles together. Keep reusable tests close to each ABI or fixup rule.
+Use focused checks between edits, then freeze a group of matches for one
+fresh checkpoint. The [batch guidance](../AGENTS.md) applies to compiler
+output before counting repeated placements across editions.
 
 ## Choosing a matching C implementation
 
@@ -36,9 +71,8 @@ exports in `work/ghidra/<release>/<program>/`.
 
 Headless Ghidra can import the original through an installed LE loader.
 For extracted raw game spans, use BinaryLoader with `x86:LE:32:default` and
-an explicit loaded base; raw imports do not apply LE relocations. Lot7P supplies manifest/LE verification,
-not Fate's `restore.py` context exporter or `FateContext.java`; mapped-image
-automation needs a Lot7P-specific implementation.
+an explicit loaded base; raw imports do not apply LE relocations. Lot7P's `restore.py context` reports file placements and compiler bindings.
+Use the edition's LE layout for the corresponding loaded addresses.
 
 REA is optional and does not load LE/LX. Use supported inputs or extracted raw
 spans for a second static view. Its pseudocode/references establish neither
@@ -69,6 +103,23 @@ No prefix, equal-size object, old build, synthetic fixture or private probe gran
 production credit. Keep the assembly baseline until its replacement qualifies.
 Do not copy unknown bytes/fixups from originals into production or rewrite emitted
 instructions to force a match.
+
+`python tools/restore.py validate` runs the isolated build, reference
+qualification and attribution. `batch --finish` also runs the tests and
+refreshes the README. Use `--build work/<batch>` for a named fresh evidence
+directory. A focused batch takes registered source stems and qualifies them
+against every affected original. Reuse is limited to matching inputs during
+iteration. Acceptance always recompiles all units.
+
+## Historical linking
+
+Keep `build_game.py` as the default. Preserve symbolic OMF references and
+record types on the way to WMAKE and WLINK. Build experimental objects from
+source and use only source-level symbols and independently derived linker
+directives. The original, manifest offsets, placement tables and prior
+binaries may serve as verification oracles only after linking. Count only
+the CODE independently built and linked by this route. Promote it when
+all outputs, loader records and isolated builds pass.
 
 ## Commands
 
@@ -136,7 +187,9 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.5b-frame` | `-4r -mf -s -ot -or -of+` |
 
 Required siblings are `w32run.exe` (10.5), `386wcgl.exe` (9.01), and `dos4gw.exe`
-(9.5b). Only checksum-verified copies are mounted. See [recovery](TOOLCHAIN-RECOVERY.md).
+(9.5b). Only checksum-verified copies are mounted. The compiler groups leaves by
+toolchain and uses DOS `SUBST` to retain `C:\LEAF.C` and isolated headers.
+Each launch finishes before the next. See [recovery](TOOLCHAIN-RECOVERY.md).
 Headers must be declared under `src/`, with unique case-insensitive DOS 8.3 `.H`
 names; no ambient SDK include tree is mounted.
 
@@ -196,10 +249,23 @@ resume it. Use [routing](RESTORATION-AGENTS.md) for independent research/review.
 For aliased spans, keep one verified canonical production placement. Update the
 manifest recorder so regeneration does not restore a redundant ASM writer.
 
-Count only replacements used by the accepted complete build, taking the union
-of placements. Keep C instructions, C data, handwritten inline assembly and
-unclassified bytes separate. Report remaining assembly including the launcher
-and inline code. Time estimates use actual instruction-acceptance timestamps
-and active work intervals; data conversions do not enter instruction pace.
+## Measured coverage
+
+Use the union of identified instructions per file in the four games and shared
+launcher. The DOS extender runs in each game and counts in each. NASM 3.02
+listings supply emitted instruction lengths, including explicitly labelled
+alternate encodings and their operands. `@code` marks a split instruction
+field. Exclude headers, tables, non-instruction directives, repeated padding
+and unidentified bytes. See `coverage.json` for the per-image totals.
+`C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
+
+C counts only compiler instructions from the accepted build. The five
+self-modifying renderer and patch units in `restoration_coverage.KEEP` and
+qualified inline blocks are ASM to keep. All other identified assembly,
+including launcher code, is a reconstruction candidate. Precompiled
+instructions stay in the denominator and earn no source credit. The current
+source build uses none. WMAKE / WLINK measures the overlapping share built
+through the [independent linker](#historical-linking), currently zero.
+Report standalone plus inline assembly as the remaining percentage.
 
 Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.

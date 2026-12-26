@@ -1,0 +1,122 @@
+"""Check compiler orchestration, focused reuse and Markdown source ownership."""
+
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import build_c
+import restoration_coverage as coverage
+import restore
+
+
+class ProgressTests(unittest.TestCase):
+    def test_emitted_instructions_split_fields_and_constants(self):
+        listing = """\
+  1 00000000 8BC0                    start: mov eax, eax
+  2 00000002 66891C45            <1>     db 0x66, 0x89, 0x1c, 0x45  ; mov [eax*2 + TABLE], bx
+  3 00000006 12345678            <1>     dd TABLE
+  4 0000000A FFFF                    dw -1 ; @code immediate
+  5 0000000C BEEF                    dw 0xbeef
+  6 0000000E 90<rep 3h>              times 3 nop
+  7 00000011 66C400                  o16 les ax, [eax]
+  8 00000014 0405                    db 4, 5 ; MIDI note 4
+"""
+        self.assertEqual(coverage.instruction_map(listing, 22),
+                         bytes([coverage.ASM])*12 + bytes(5) + bytes([coverage.ASM])*3 + bytes(2))
+
+    def test_listing_continuation_uses_original_directive(self):
+        listing = " 1 00000000 123456-  db 1,2,3,4\n 1 00000003 04  \n 2 00000004 C3   ret\n"
+        self.assertEqual(coverage.instruction_map(listing, 5), bytes(4) + bytes([coverage.ASM]))
+
+    def test_incomplete_unknown_and_oversize_fail(self):
+        for line, size in (("", 2), ("1 00000001 C3  ret", 2), ("1 00000000 C3  surprise", 1),
+                           ("1 00000000 90  nop", 16)):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                coverage.instruction_map(line, size)
+
+    def test_shared_denominator_with_precompiled_and_inline(self):
+        counts = dict(code=1000, c=600, c_data=120, asm=160, hand=115, inline=25,
+                      wlink=230, precompiled=100)
+        body = coverage.progress_table(counts)
+        for piece in ("C | **60.000%", "ASM to keep | **14.000%", "ASM to reconstruct | **16.000%",
+                      "Precompiled code | **10.000%", "WMAKE / WLINK | **23.000%"):
+            self.assertIn(piece, body)
+        for line in body.splitlines()[2:]:
+            self.assertEqual(len(line.split(chr(96))[1]), 24)
+        text = "heading\n" + coverage.START + "\n" + coverage.END + "\nend\n"
+        updated = coverage.readme_text(text, counts)
+        self.assertEqual(updated, coverage.readme_text(updated, counts))
+        self.assertTrue(updated.endswith("\nend\n"))
+        with self.assertRaises(ValueError):
+            coverage.readme_text(text + text, counts)
+        with self.assertRaises(ValueError):
+            coverage.progress_table(dict(counts, c=700))
+
+
+class BatchTests(unittest.TestCase):
+    def test_context_reports_real_four_edition_bindings(self):
+        ctx = restore.context("available_stack_bytes")
+        self.assertEqual(ctx["replacement"]["symbol"], "lot7p_available_stack_bytes_")
+        self.assertEqual(len(ctx["placements"]), 4)
+        self.assertEqual({item["size"] for item in ctx["placements"]}, {9})
+
+    def test_focused_reuse_observes_source_headers_and_verifier(self):
+        name = "src/game/leaf.asm"
+        entry = dict(source="src/c/leaf.c", headers=["src/c/key.h"])
+        inputs = {"src/c/leaf.c": "1", "src/c/key.h": "2", name: "3", "tools/verify.py": "4"}
+        with patch.dict(build_c.REPLACEMENTS, {name: entry}):
+            key = restore.focused_signature(name, inputs)
+            for path in inputs:
+                self.assertNotEqual(key, restore.focused_signature(name, {**inputs, path: "new"}))
+            self.assertEqual(key, restore.focused_signature(name, {**inputs, "src/c/other.c": "x"}))
+
+    def test_missing_duplicate_or_shifted_qualification_fails(self):
+        manifest = dict(assemblies=[dict(source="leaf")], images=[dict(version="r", program="p",
+                        pieces=[dict(assembly=0, offset=10, size=4)])])
+        row = dict(source="leaf", version="r", program="p", file_offset=10, size=4)
+        restore.check_placements(manifest, {"leaf"}, [row])
+        for rows in ([], [row, row], [dict(row, file_offset=11)]):
+            with self.assertRaises(ValueError):
+                restore.check_placements(manifest, {"leaf"}, rows)
+
+    def test_compiler_slot_closes_on_failure(self):
+        with TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "dosbox.exe"
+            with self.assertRaisesRegex(ValueError, "stop"):
+                with build_c.compiler_slot(exe):
+                    with self.assertRaises(RuntimeError), build_c.compiler_slot(exe):
+                        self.fail("Concurrent emulator acquired the slot")
+                    raise ValueError("stop")
+            with build_c.compiler_slot(exe):
+                pass
+
+    def test_multi_job_drive_and_termination(self):
+        with TemporaryDirectory() as tmp, patch("build_c.subprocess.run") as run:
+            root = Path(tmp)
+            build_c.run_compiler(root / "dosbox.exe", root, root,
+                                 [("c000", ("-4r",)), ("c012", ("-3r",))])
+            batch = (root / "BUILD.BAT").read_text()
+            self.assertEqual(batch.count("subst c: /d"), 2)
+            self.assertLess(batch.index("subst c: /d"), batch.index("subst c: d:\\c012"))
+            self.assertIn("LEAF.C -4r -fo=LEAF.OBJ", batch)
+            self.assertIn("LEAF.C -3r -fo=LEAF.OBJ", batch)
+            self.assertEqual(batch.count("echo OK>STATUS.TXT"), 2)
+            self.assertTrue(batch.endswith("exit\n"))
+            run.assert_called_once()
+            self.assertEqual(run.call_args.kwargs["env"]["SDL_VIDEODRIVER"], "dummy")
+            self.assertTrue(run.call_args.kwargs["check"])
+            with self.assertRaises(ValueError):
+                build_c.run_compiler("dosbox", root, root, [("../bad", ())])
+
+    def test_acceptance_cannot_use_focused_cache(self):
+        with patch.object(sys, "argv", ["restore", "batch", "--finish", "--reuse-checks"]), \
+                patch("sys.stderr"), self.assertRaises(SystemExit):
+            restore.main()
+
+
+if __name__ == "__main__":
+    unittest.main()

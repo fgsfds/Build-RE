@@ -19,7 +19,7 @@ get_attributes:
     jc short .failed
     les bx, [bp + 10]
     mov [es:bx], cx
-    db 0x33, 0xc0
+    db 0x33, 0xc0  ; xor ax, ax
     jmp short .done
 .failed:
     push ax
@@ -38,7 +38,7 @@ set_attributes:
     int 0x21
     pop ds
     jc short .failed
-    db 0x33, 0xc0
+    db 0x33, 0xc0  ; xor ax, ax
     jmp short .done
 .failed:
     push ax
@@ -80,7 +80,7 @@ set_attributes:
     popf
     pop ds
     jc short %%failed
-    db 0x33, 0xc0
+    db 0x33, 0xc0  ; xor ax, ax
     jmp short %%done
 %%failed:
     push bx

@@ -75,7 +75,7 @@ startup:
     mov al, 1
     db 0x8c, 0xdb       ; mov ebx, ds
     mov [STACK_BASE], es
-    db 0x66, 0x26, 0x8b, 0x0d
+    db 0x66, 0x26, 0x8b, 0x0d  ; @code segment override and MOV opcode
     dd 0x2c            ; mov cx, [es:0x2c] with original prefix order
     jmp short .read_psp
 .default_selectors:

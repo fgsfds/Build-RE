@@ -1,5 +1,7 @@
 """Compile qualified C leaves; reject object features without binding support."""
 
+from contextlib import contextmanager
+from tempfile import gettempdir
 import hashlib
 import json
 import os
@@ -4786,6 +4788,76 @@ def require_compile_success(directory):
         raise ValueError(f'C compiler reported errors; see {log}')
 
 
+@contextmanager
+def compiler_slot(dosbox):
+    """Lock this emulator across callers, including isolated source builds."""
+    identity = os.path.normcase(str(Path(dosbox).resolve())).encode()
+    key = hashlib.sha256(identity).hexdigest()
+    with (Path(gettempdir()) / f"lot7p-{key}.lock").open("a+b") as lock:
+        if not lock.tell():
+            lock.write(b"\0")
+            lock.flush()
+        lock.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("Lot7P compiler already in use") from exc
+        yield  # Closing the descriptor releases the lock even on compiler failure.
+
+
+def run_compiler(dosbox, mount, directory, jobs):
+    """Run one pinned toolchain. Jobs keep separate DOS directories and logs."""
+    drive = "d" if jobs[0][0] else "c"
+    batch = ["@echo off", "set PATH=W:\\BINW;Z:\\", "set WATCOM=W:\\", drive + ":"]
+    for name, flags in jobs:
+        if name:
+            if not re.fullmatch(r"c[0-9]{3,7}", name):
+                raise ValueError("Invalid DOS compiler job name")
+            # The Watcom source and timestamp records must say C:\LEAF.C.
+            batch.extend([f"subst c: d:\\{name}", "c:", "if not exist LEAF.C goto failed"])
+        batch.extend(["W:\\BINW\\WCC386.EXE LEAF.C " + " ".join(flags) +
+                      " -fo=LEAF.OBJ >COMPILE.LOG",
+                      "if errorlevel 1 goto failed", "echo OK>STATUS.TXT"])
+        if name:
+            batch.extend(["d:", "subst c: /d"])
+    batch.extend(["goto done", ":failed", "echo FAILED>STATUS.TXT", ":done", "exit", ""])
+    (directory / "BUILD.BAT").write_text("\n".join(batch), encoding="ascii", newline="\r\n")
+    config = ("[sdl]\nfullscreen=false\noutput=texture\n[dosbox]\nmemsize=32\n"
+              "[cpu]\ncycles=max\n[mixer]\nnosound=true\n")
+    (directory / "DOSBOX.CONF").write_text(config, encoding="ascii", newline="\n")
+    environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+    command = [str(dosbox), "-conf", str(directory / "DOSBOX.CONF"), "-noautoexec",
+               "-noconsole", "-c", f'mount {drive} "{directory}"', "-c",
+               f'mount w "{mount}"', "-c", drive + ":", "-c", "call build.bat"]
+    with (directory / "HOST.LOG").open("wb") as log:
+        # run() waits for exit and kills/reaps the owned process on timeout.
+        subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                       creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                       check=True, timeout=max(120, 6 * len(jobs)))
+
+
+def extract_compiled(obj, entry):
+    """Apply the same OMF, size and template checks to fresh and retained objects."""
+    storage = leaf_storage(entry)
+    for mode, extract in (("rel32", extract_relocatable_leaf), ("abs32", extract_absolute_leaf),
+                          ("mixed32", extract_mixed_leaf)):
+        if entry.get(mode):
+            fragment = extract(obj, entry["symbol"], entry[mode])
+            break
+    else:
+        fragment = (extract_data_leaf(obj, entry["symbol"], expected_size=entry["size"])
+                    if storage == "data" else extract_leaf(obj, entry["symbol"]))
+    code = template_bytes(fragment)
+    if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:
+        raise ValueError(f"{entry['source']}: unqualified compiler bytes")
+    return fragment
+
+
 def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wcc386_901=None):
     """Compile each leaf with its pinned profile; never fall back to assembly."""
     production=entries is None or entries is REPLACEMENTS
@@ -4797,7 +4869,8 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
     if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"} and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
-    storage = {name: leaf_storage(entry) for name, entry in entries.items()}
+    for entry in entries.values():
+        leaf_storage(entry)
     headers = {name: header_inputs(entry) for name, entry in entries.items()}
     dosbox = Path(dosbox).resolve(strict=True)
     dosbox_hash = hashlib.sha256(dosbox.read_bytes()).hexdigest()
@@ -4805,48 +4878,57 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         raise ValueError("Unqualified tool identity: dosbox.exe")
     profiles = {name: compiler_profile(name, wcc386, wcc386_95b, wcc386_901)
                 for name in sorted(requested)}
-    mounts = {name: stage_compiler(compiler, hashes, Path(work)/"toolchains"/name)
-              for name, (compiler, _, hashes) in profiles.items()}
-    results = {}
+    work = Path(work).resolve()
+    mounts, groups, inputs = {}, {}, {}
     for number, (assembly, entry) in enumerate(entries.items()):
         profile = entry.get("profile", "watcom-10.5")
         compiler, flags, tools = profiles[profile]
-        directory = (Path(work) / f"c{number:03}").resolve()
+        if compiler not in mounts:
+            mounts[compiler] = stage_compiler(compiler, tools, work / "toolchains" / profile)
+        jobs = groups.setdefault(compiler, [])
+        directory = work / f"c{number:03}"
         directory.mkdir(parents=True, exist_ok=False)
-        source = ROOT / entry["source"]
-        source_data = source.read_bytes()
-        if production:validate_inline_assembly(entry,source_data,[data for _,_,data in headers[assembly]])
+        source_data = (ROOT / entry["source"]).read_bytes()
+        if production or REPLACEMENTS.get(assembly) is entry:
+            validate_inline_assembly(entry, source_data, [data for _, _, data in headers[assembly]])
         (directory / "LEAF.C").write_bytes(source_data)
         header_evidence = []
         for name, path, data in headers[assembly]:
             (directory / name).write_bytes(data)
             header_evidence.append(dict(source=path, name=name, sha256=hashlib.sha256(data).hexdigest()))
-        batch = ("@echo off\nset PATH=W:\\BINW\nset WATCOM=W:\\\nc:\n"
-                 "W:\\BINW\\WCC386.EXE LEAF.C " + " ".join(flags) +
-                 " -fo=LEAF.OBJ >COMPILE.LOG\nif errorlevel 1 goto failed\n"
-                 "echo OK>STATUS.TXT\ngoto done\n:failed\necho FAILED>STATUS.TXT\n:done\nexit\n")
-        (directory / "BUILD.BAT").write_text(batch, encoding="ascii", newline="\r\n")
-        config = "[sdl]\nfullscreen=false\noutput=texture\n[dosbox]\nmemsize=32\n[cpu]\ncycles=max\n[mixer]\nnosound=true\n"
-        (directory / "DOSBOX.CONF").write_text(config, encoding="ascii", newline="\n")
-        environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-        command = [str(dosbox), "-conf", str(directory / "DOSBOX.CONF"), "-noautoexec",
-                   "-noconsole", "-c", f'mount c "{directory}"', "-c",
-                   f'mount w "{mounts[profile]}"', "-c", "c:", "-c", "call build.bat"]
-        with (directory / "HOST.LOG").open("wb") as log:
-            subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT,
-                           creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-                           check=True, timeout=120)
-        require_compile_success(directory)
+        inputs[assembly] = directory, source_data, header_evidence
+        jobs.append((directory, flags))
+
+    with compiler_slot(dosbox):
+        for group, (compiler, jobs) in enumerate(groups.items()):
+            if len(jobs) == 1:
+                directory, flags = jobs[0]
+                run_compiler(dosbox, mounts[compiler], directory, [("", flags)])
+            else:
+                # Expose only this group's input directories to the guest.
+                guest = work / f"guest{group}"
+                guest.mkdir()
+                try:
+                    for directory, _ in jobs:
+                        directory.rename(guest / directory.name)
+                    run_compiler(dosbox, mounts[compiler], guest,
+                                 [(path.name, flags) for path, flags in jobs])
+                finally:
+                    for directory, _ in jobs:
+                        staged = guest / directory.name
+                        if staged.exists():
+                            staged.rename(directory)
+            for directory, _ in jobs:
+                require_compile_success(directory)
+
+    results = {}
+    for assembly, entry in entries.items():
+        directory, source_data, header_evidence = inputs[assembly]
+        profile = entry.get("profile", "watcom-10.5")
+        _, flags, tools = profiles[profile]
         obj = (directory / "LEAF.OBJ").read_bytes()
-        fragment = (extract_relocatable_leaf(obj, entry["symbol"], entry["rel32"])
-                    if entry.get("rel32") else
-                    extract_absolute_leaf(obj, entry["symbol"], entry["abs32"]) if entry.get("abs32") else
-                    extract_mixed_leaf(obj, entry["symbol"], entry["mixed32"]) if entry.get("mixed32") else
-                    extract_data_leaf(obj, entry["symbol"], expected_size=entry["size"]) if storage[assembly] == "data" else
-                    extract_leaf(obj, entry["symbol"]))
+        fragment = extract_compiled(obj, entry)
         code = template_bytes(fragment)
-        if len(code) != entry["size"] or hashlib.sha256(code).hexdigest() != entry["sha256"]:
-            raise ValueError(f"{entry['source']}: unqualified compiler bytes")
         (directory / "LEAF.BIN").write_bytes(code)
         evidence = dict(entry, profile=profile, flags=flags,
                         tools=dict(tools, **{"dosbox.exe": dosbox_hash}), assembly=assembly,

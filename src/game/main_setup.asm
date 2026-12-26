@@ -62,7 +62,7 @@ org SETUP_OFFSET
     mov word [SETUP_HEADER + 0x98 + 8 * !RETAIL_BUILD], 0xa0
     cmp word [SETUP_WORDS], byte 0x18
     ; NASM cannot encode a short branch to an absolute external address.
-    db 0x75, REMAINING_SETUP - ($ - $$ + SETUP_OFFSET + 2)
+    db 0x75, REMAINING_SETUP - ($ - $$ + SETUP_OFFSET + 2)  ; jne short REMAINING_SETUP
 %else
     jmp short .done
 .missing_setup:

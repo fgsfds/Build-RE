@@ -4,26 +4,28 @@ Byte-identical reconstruction of Legend of the Seven Paladins 3D for DOS.
 Both releases of `LAART000.DAT` (campaign), `LTART000.DAT` (prologue), and the
 shared `75.EXE` launcher build entirely from tracked source.
 
-C conversion is on [`c-restoration`](https://github.com/fgsfds/Lot7P-RE/tree/c-restoration).
-The complete assembly baseline is
-[`95d1638`](https://github.com/fgsfds/Lot7P-RE/commit/95d1638e7067c37d363ccc94b3bad8846a7a3617).
+## Restoration
 
-## Current coverage
+**100% binary match.** All 1,436,064 bytes match across the four game images
+and one shared launcher. C restoration continues on `main`. The original
+reconstruction is on [`assembly`](https://github.com/fgsfds/Lot7P-RE/tree/assembly).
 
-All five complete output hashes match in both assembly and C modes. The C build
-uses 150 code registrations and nine data registrations; the launcher remains assembly.
+<!-- code-attribution:start -->
 
-| Classification across all five files | Bytes |
-| --- | ---: |
-| C instructions | 38,776 |
-| C data | 29,208 |
-| Remaining known assembly instructions | 869,648 |
-| Unclassified data, instructions or padding | 498,432 |
+| Measure | Share of CODE | Progress |
+| --- | ---: | --- |
+| C | **4.052%** | `█░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **94.792%** | `██████████████████████▊░` |
+| ASM to keep | **1.157%** | `▎░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled code | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
-C supplies 67,984 of 1,436,064 complete-file bytes (4.734051%). Remaining assembly
-is **95.731509–97.243783% of instruction bytes**, depending on how unclassified
-bytes are assigned. This includes the launcher and the C build's 84 handwritten
-inline instruction bytes, counted as assembly above. Shared ranges count once.
+<!-- code-attribution:end -->
+
+[Measurement details](docs/RESTORATION-WORKFLOW.md#measured-coverage) cover
+the shared launcher, DOS stub, inline assembly and native linker progress.
+See the [November 1994 patch comparison](docs/PATCH-1994-11-04.md) for the
+changes between releases.
 
 ## Build
 
@@ -54,8 +56,8 @@ python -m unittest discover -s tests
 ```
 
 Set `LOT7P_TEST_NASM` to enable isolated assembly builds in the test suite.
-C qualification, optional C integration tests and partial builders are documented
-in the [workflow](docs/RESTORATION-WORKFLOW.md).
+For matching C, [configure the pinned paths](docs/RESTORATION-WORKFLOW.md#plan-a-batch)
+then use `python tools/restore.py batch --finish`.
 
 - [Restoration workflow, Ghidra and compiler profiles](docs/RESTORATION-WORKFLOW.md)
 - [Executable layout, source references and porting pitfalls](docs/RECONSTRUCTION.md)
