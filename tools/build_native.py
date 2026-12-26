@@ -33,7 +33,7 @@ UNITS = {
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
         "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
-        "segread": "save_segment_registers", "isatty": "is_terminal",
+        "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
     "w95": ("-3r -mf -s -ot -or", {
         "listadd": "list_insert", "inbyte": "read_port_byte",

@@ -9,9 +9,9 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (DOS_SERVICES, Abs32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
+from omf_leaf import (DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
-                      VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_voice_operands, rel32_bindings,
+                      VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
                       bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
                       template_bytes, Rel32Fragment, Abs32Fragment, Mixed32Fragment, DATA_LEAF_LIMIT)
 
@@ -41,13 +41,30 @@ RUNTIME_TOOL_HASHES = {
 }
 
 
+LEGACY_PROFILES = {
+    "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
+    "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
+    "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS,
+    "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS,
+}
+RUNTIME_PROFILES = {
+    "watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
+    "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
+}
+PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
 def dos_entry(stem):
     code, bindings, ranges = DOS_SERVICES[stem]
+    profile = "watcom-9.5b-loops" if stem in OPTION_LOOKUPS else "watcom-9.01-386"
     result = dict(source=f"src/c/{stem}.c", symbol=f"lot7p_{stem}_", size=len(code),
-                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
+                  sha256=hashlib.sha256(code).hexdigest(), profile=profile)
     if bindings:
-        mode = "abs32" if isinstance(bindings[0], Abs32Binding) else "rel32"
-        result[mode] = [vars(b).copy() for b in bindings]
+        mode = ("mixed32" if isinstance(bindings[0], Mixed32Binding) else
+                "abs32" if isinstance(bindings[0], Abs32Binding) else "rel32")
+        result[mode] = declared_external_operands(bindings)
+    if stem in ("raw_write_handle", "write_handle"):
+        result["headers"] = ["src/c/doswrite.h"]
     if ranges:
         result["inline_ranges"] = [list(span) for span in ranges]
     return result
@@ -63,7 +80,7 @@ def voice_entry(symbol):
                   profile="watcom-9.5b-frame" if ports or symbol in (VOICE_PRIORITY, VOICE_DMA_MASK)
                   else "watcom-9.5b-386-frame",
                   size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    result[kind] = declared_voice_operands(bindings)
+    result[kind] = declared_external_operands(bindings)
     if symbol == VOICE_DMA_MASK:
         result["headers"] = ["src/c/voiceio.h"]
     elif symbol != VOICE_IDLE_PUBLIC:
@@ -4657,6 +4674,12 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/parse_command_arguments.asm": dos_entry("parse_command_arguments"),
+    "src/game/build_command_arguments.asm": dos_entry("build_command_arguments"),
+    "src/game/raw_write_handle.asm": dos_entry("raw_write_handle"),
+    "src/game/write_handle.asm": dos_entry("write_handle"),
+    "src/game/has_command_line_option.asm": dos_entry("has_command_line_option"),
+    "src/game/command_line_option_value.asm": dos_entry("command_line_option_value"),
     "src/game/save_segment_registers.asm": dos_entry("save_segment_registers"),
     "src/game/is_terminal.asm": dos_entry("is_terminal"),
     "src/game/read_console_input.asm": dos_entry("read_console_input"),
@@ -4776,6 +4799,14 @@ DOS_INLINE_DIRECTIVES = {
         "#pragma aux read_vector = \"push es\" \"int 21h\" 0x8c 0xc2 \"pop es\"     parm [ax] [cl] value [dx ebx] modify exact [eax ebx ecx edx]"
     ]
 }
+DOS_INLINE_DIRECTIVES["raw_write_handle"] = [
+    "#pragma aux dos_seek = \"mov ah,42h\" 0x8b 0xca \"shr ecx,16\" \"int 21h\" \"rcl dx,1\" \"ror dx,1\" \"shl edx,16\" 0x66 0x8b 0xd0     parm [bx] [edx] [al] value [edx] modify exact [eax ebx ecx edx]",
+    "#pragma aux dos_write = \"mov ah,40h\" \"int 21h\" \"rcl eax,1\" \"ror eax,1\"     parm [bx] [edx] [ecx] value [eax] modify exact [eax ebx edx ecx]"
+]
+DOS_INLINE_DIRECTIVES["write_handle"] = [
+    "#pragma aux reserve = \"sub esp,eax\" \"mov eax,esp\" parm [eax] value [eax] modify exact [esp eax]",
+    *DOS_INLINE_DIRECTIVES["raw_write_handle"],
+]
 for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
     _form = dos_entry(_stem)
     INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=_directives)
@@ -4924,20 +4955,16 @@ def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
     if profile == "watcom-10.5":
         compiler, flags = Path(wcc386), FLAGS
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
-    elif profile in ("watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame"):
+    elif profile in LEGACY_PROFILES:
         if wcc386_95b is None:
             raise ValueError("watcom-9.5b replacements require --wcc386-95b")
         compiler, hashes = Path(wcc386_95b), LEGACY_TOOL_HASHES
-        flags = {"watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
-                 "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS, "watcom-9.5b-frame": LEGACY_486_FRAME_FLAGS}[profile]
-    elif profile in ("watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"):
+        flags = LEGACY_PROFILES[profile]
+    elif profile in RUNTIME_PROFILES:
         if wcc386_901 is None:
             raise ValueError("watcom-9.01 replacements require --wcc386-901")
-        compiler = Path(wcc386_901)
-        flags = {"watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
-                 "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS,
-                 "watcom-9.01-loops": RUNTIME_LOOP_FLAGS}[profile]
-        hashes = RUNTIME_TOOL_HASHES
+        compiler, hashes = Path(wcc386_901), RUNTIME_TOOL_HASHES
+        flags = RUNTIME_PROFILES[profile]
     else:
         raise ValueError(f"Unknown qualified compiler profile: {profile}")
     compiler = compiler.resolve(strict=True)
@@ -5105,11 +5132,11 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
     production=entries is None or entries is REPLACEMENTS
     entries = REPLACEMENTS if entries is None else entries
     requested = {entry.get("profile", "watcom-10.5") for entry in entries.values()}
-    if requested - {"watcom-10.5", "watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame", "watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"}:
+    if requested - PROFILE_FLAGS.keys():
         raise ValueError("Unknown qualified compiler profile")
-    if requested & {"watcom-9.5b", "watcom-9.5b-386", "watcom-9.5b-386-frame", "watcom-9.5b-386-stack", "watcom-9.5b-frame"} and wcc386_95b is None:
+    if requested & LEGACY_PROFILES.keys() and wcc386_95b is None:
         raise ValueError("watcom-9.5b replacements require --wcc386-95b")
-    if requested & {"watcom-9.01", "watcom-9.01-386", "watcom-9.01-386-native", "watcom-9.01-loops"} and wcc386_901 is None:
+    if requested & RUNTIME_PROFILES.keys() and wcc386_901 is None:
         raise ValueError("watcom-9.01 replacements require --wcc386-901")
     for entry in entries.values():
         leaf_storage(entry)

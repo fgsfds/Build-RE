@@ -4349,7 +4349,7 @@ def verify(reference, nasm):
             wrapper = assemble(nasm, work, "game/main_wrapper",
                                f"-DSTACK_BASE={stack_base}", f"-DARGUMENTS={arguments}",
                                f"-DSTACK_AVAILABLE={0x35A + retail}",
-                               f"-DPREPARE_ARGS={0x6345 + retail}", f"-DGAME_MAIN={game_main}",
+                               f"-DINITIALIZE_HEAP_GROWTH={0x6345 + retail}", f"-DGAME_MAIN={game_main}",
                                f"-DRUNTIME_EXIT={runtime_exit}", f"-DRETAIL_BUILD={int(retail)}")
             if len(wrapper) != init - main_wrapper:
                 raise ValueError(f"{label}: wrapper does not end at initializer")

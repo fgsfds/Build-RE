@@ -11,7 +11,7 @@ from pathlib import Path
 
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
-from omf_leaf import Abs32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
+from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
 from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
 
 
@@ -439,6 +439,12 @@ def require_voice_editions(row):
 DOS_ORDER = (("retail-1.00", "LAART000.DAT"), ("retail-1.00", "LTART000.DAT"),
              ("patched-1994-11-04", "LAART000.DAT"), ("patched-1994-11-04", "LTART000.DAT"))
 DOS_STARTS = {
+    "parse_command_arguments": (0x2e86b, 0x26b4b, 0x2e73b, 0x26b2b),
+    "build_command_arguments": (0x2e7b4, 0x26a94, 0x2e684, 0x26a74),
+    "raw_write_handle": (0x2efcd, 0x272ad, 0x2ee9d, 0x2728d),
+    "write_handle": (0x25c06, 0x1dede, 0x25ab2, 0x1deaa),
+    "has_command_line_option": (0x2f490, 0x27770, 0x2f360, 0x27750),
+    "command_line_option_value": (0x2f4ec, 0x277cc, 0x2f3bc, 0x277ac),
     "save_segment_registers": (0x25fd2, 0x1e2aa, 0x25e7e, 0x1e276),
     "is_terminal": (0x2e945, 0x26c25, 0x2e815, 0x26c05),
     "read_stream_handle": (0x2672e, 0x1ea06, 0x265f2, 0x1e9ea),
@@ -460,9 +466,12 @@ def require_dos_editions(row):
     stem = row["source"]
     code, bindings, _ = DOS_SERVICES[stem]
     starts = DOS_STARTS[stem]
-    fields = []
-    if bindings and isinstance(bindings[0], Abs32Binding):
-        fields = [dict(symbol=bindings[0].define, target=2, width=2, delta=None, sites=[b.offset for b in bindings])]
+    sites = {}
+    for b in bindings:
+        if isinstance(b, Abs32Binding) or getattr(b, "kind", None) == "abs32":
+            sites.setdefault(b.define, []).append(b.offset)
+    fields = [dict(symbol=name, target=2, width=4 if name.startswith("GAME_") else 2, delta=None, sites=offsets)
+              for name, offsets in sites.items()]
     eds = row["editions"]
     if (len(eds) != 4 or {(e["version"], e["name"]) for e in eds} != set(DOS_ORDER)
             or row["size"] != (len(code) if starts[0] else 0) or row["fields"] != (fields if starts[0] else [])):
@@ -474,6 +483,92 @@ def require_dos_editions(row):
                 or e.get("fields", row["fields"]) != (fields if present else []) or e["types"]
                 or (not present and (e["calls"] or e["values"]))):
             raise ValueError("Unexpected DOS service variant or relocation field")
+
+
+def argument_state_targets(image, manifest, layout, pages, data_at, blob):
+    """Cross-check the two runtime pointer pairs and the game's BSS argv/argc."""
+    data_base = layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+
+    def position(stem, size):
+        return complete_placement(image, manifest, f"src/game/{stem}.asm", size) - data_at
+
+    def pair(stem, size, offset):
+        parent = position(stem, size) - data_base
+        start = parent + offset
+        if (parent < 0 or parent + size > min(stored, layout.data_size)
+                or start % 4 or start + 8 > 0x10000):
+            raise ValueError("Invalid initialized command-line pair")
+        p = data_at + data_base + start
+        if blob[p:p+8] != bytes(8):
+            raise ValueError("Command-line pointers must start clear")
+        require_no_intersecting_fixups(pages, data_base + start, 8)
+        return start
+
+    def reference(start, opcode, target, width, obj=2):
+        site = data_at + start
+        if (blob[site-len(opcode):site] != opcode
+                or blob[site:site + 4] != target.to_bytes(4, "little")):
+            raise ValueError("Unexpected command-line state reference")
+        require_canonical_page_fixups(pages, start, 4, {0: (obj, target, width)})
+
+    raw = pair("sound_driver_data", 2044, 1992)
+    count = pair("runtime_initialized_state", 864, 88)
+    entry = position("runtime_entry", 721)
+    reference(entry + 535, b"\xa3", raw, 2)
+    reference(entry + 541, b"\x89\x35", raw + 4, 2)
+    options = position("has_command_line_option", 92)
+    reference(options + 15, b"\x8b\x15", count, 2)
+    reference(options + 31, b"\xa1", count + 4, 2)
+
+    # The first priority-32 startup callback builds the vector. The wrapper
+    # sets heap growth separately before passing the two BSS slots to main.
+    # The six-byte records end exactly one byte past the last stored page.
+    # Require the original prefix and account for the loader's high zero.
+    callback = data_base + stored - 95
+    pieces = [(p, manifest["assemblies"][p["assembly"]]) for p in image["pieces"]
+              if manifest["assemblies"][p["assembly"]]["source"] == "src/game/callback_records.asm"]
+    if (len(pieces) != 1 or pieces[0][1]["size"] != 96 or pieces[0][0]["start"] != 0
+            or pieces[0][0]["size"] != 95 or pieces[0][0]["offset"] != callback + data_at
+            or stored >= layout.data_size):
+        raise ValueError("Unexpected startup callback table or zero-fill boundary")
+    reference(callback + 2, b"\0\x20", position("build_command_arguments", 183), 4, 1)
+    wrapper = position("main_wrapper", 75 if image["version"] == "retail-1.00" else 74)
+    site = data_at + wrapper
+    target = wrapper + 53 + int.from_bytes(blob[site+49:site+53], "little", signed=True)
+    if blob[site+48] != 0xe8 or target != position("initialize_heap_growth", 11):
+        raise ValueError("Wrong startup heap initializer")
+    require_no_intersecting_fixups(pages, wrapper + 48, 5)
+    from verify import MAIN_WRAPPER_LAYOUTS
+    vector = MAIN_WRAPPER_LAYOUTS[image["version"], image["program"]][0]
+    if vector < stored or vector + 8 > layout.data_size or vector <= 0xffff or vector % 4:
+        raise ValueError("Invalid game argument BSS position")
+    reference(wrapper + 55, b"\x8b\x15", vector, 4)
+    reference(wrapper + 60, b"\xa1", vector + 4, 4)
+    return {"RAW_COMMAND_LINE": raw, "PROGRAM_NAME": raw + 4, "ARGUMENT_COUNT": count,
+            "ARGUMENT_VECTOR": count + 4, "GAME_ARGUMENT_VECTOR": vector, "GAME_ARGUMENT_COUNT": vector + 4}
+
+
+def check_runtime_calls(bindings, image, manifest, data_at, layout, start, edition):
+    """Resolve each call to the beginning of a separately placed member."""
+    calls = {}
+    for b in bindings:
+        if getattr(b, "kind", "rel32") != "rel32":
+            continue
+        target_entry = REPLACEMENTS.get(b.target_source)
+        if target_entry:
+            size, public = target_entry["size"], target_entry["symbol"]
+        else:
+            size, public = {
+                "src/game/allocate_memory.asm": (107, "lot7p_allocate_memory_"),
+                "src/game/stack_overflow.asm": (15, "lot7p_stack_overflow_"),
+            }.get(b.target_source, (0, None))
+        target = complete_placement(image, manifest, b.target_source, size) - data_at
+        if not 0 <= target <= layout.code_size - size or public != b.symbol:
+            raise ValueError("DOS service references a different routine")
+        calls[b.define] = target - start
+    if edition["calls"] != calls:
+        raise ValueError("Wrong DOS service call target")
 
 
 def dos_service_targets(fragment, row, edition, start, version, name, defines, blob):
@@ -496,20 +591,30 @@ def dos_service_targets(fragment, row, edition, start, version, name, defines, b
         if fragment != code or edition["calls"] or edition["values"]:
             raise ValueError("Expected a complete DOS service without external operands")
         return {}, []
-    cls = Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment
+    cls = (Mixed32Fragment if isinstance(bindings[0], Mixed32Binding) else
+           Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment)
     if type(fragment) is not cls or fragment.data != code or fragment.bindings != bindings:
         raise ValueError("Wrong DOS service object or external operands")
-    if cls is Rel32Fragment:
-        calls = {}
-        for b in bindings:
-            target_entry = REPLACEMENTS[b.target_source]
-            target = complete_placement(image, manifest, b.target_source, target_entry["size"]) - data_at
-            if not 0 <= target <= layout.code_size - target_entry["size"] or target_entry["symbol"] != b.symbol:
-                raise ValueError("DOS service references a different routine")
-            calls[b.define] = target - start
-        if edition["values"] or edition["calls"] != calls:
-            raise ValueError("Wrong DOS service call target")
-        return {}, []
+    if cls is not Abs32Fragment:
+        check_runtime_calls(bindings, image, manifest, data_at, layout, start, edition)
+        if cls is Rel32Fragment:
+            if edition["values"]:
+                raise ValueError("Unexpected absolute state in a DOS writer")
+            return {}, []
+        locations = argument_state_targets(image, manifest, layout, pages, data_at, blob)
+        operands = [b for b in bindings if b.kind == "abs32"]
+        values = {b.define: locations[b.define] for b in operands}
+        if edition["values"] != values:
+            raise ValueError("Wrong command-line target")
+        defines.update(values)
+        fixups, evidence = {}, []
+        for b in operands:
+            slot = values[b.define]
+            width = 4 if b.define.startswith("GAME_") else 2
+            fixups[b.offset] = (2, slot, width)
+            evidence.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                 target_object=2, target_offset=slot, record_width=width))
+        return fixups, evidence
 
     symbol = bindings[0].define
     if symbol == "HANDLE_FLAGS_POINTER":
@@ -6545,7 +6650,7 @@ def qualify(reference, replacements):
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
                                                      unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
             relative_targets = mixed_relative_targets
-            if isinstance(fragment, Rel32Fragment) or (voice_memory and isinstance(fragment, Mixed32Fragment)):
+            if isinstance(fragment, Rel32Fragment) or ((dos_service or voice_memory) and isinstance(fragment, Mixed32Fragment)):
                 for binding in fragment.bindings:
                     if isinstance(fragment, Mixed32Fragment) and binding.kind != "rel32":
                         continue

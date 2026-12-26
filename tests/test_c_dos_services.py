@@ -1,4 +1,4 @@
-"""DOS 9.01 service objects, patched console placements and shared WASM code."""
+"""DOS and command-line objects, patched console placements and shared WASM code."""
 
 from copy import deepcopy
 import json
@@ -47,7 +47,8 @@ class DosServiceTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             build_c.extract_compiled(module([*shape[:i], (tag, changed), *shape[i+1:]]), entry)
                 for i, b in enumerate(bindings):
-                    key = "abs32" if isinstance(b, omf.Abs32Binding) else "rel32"
+                    key = ("mixed32" if isinstance(b, omf.Mixed32Binding) else
+                           "abs32" if isinstance(b, omf.Abs32Binding) else "rel32")
                     for field, value in (("offset", 1.5), ("target_source", "other.asm"),
                                          ("symbol", "other_"), ("define", "DIFFERENT_TARGET")):
                         bad = deepcopy(entry)
@@ -72,19 +73,77 @@ class DosServiceTests(unittest.TestCase):
             "delete_file": "b441cd21d1d0d1c8",
             "close_handle": "b43ecd21d1d0d1c8",
             "set_handle_flags": "",
+            "raw_write_handle": "b4428bcac1e910cd2166d1d266d1cac1e210668bd0 b440cd21d1d0d1c8",
+            "write_handle": ("b4428bcac1e910cd2166d1d266d1cac1e210668bd0 b440cd21d1d0d1c8 "
+                             "29c489e0 b440cd21d1d0d1c8 b440cd21d1d0d1c8 b440cd21d1d0d1c8"),
+            "parse_command_arguments": "",
+            "build_command_arguments": "",
+            "has_command_line_option": "",
+            "command_line_option_value": "",
         }
         for stem, expected in hardware.items():
             entry = build_c.dos_entry(stem)
             code = omf.DOS_SERVICES[stem][0]
             data = (build_c.ROOT / entry["source"]).read_bytes()
-            build_c.validate_inline_assembly(entry, data)
+            headers = [(build_c.ROOT / f).read_bytes() for f in entry.get("headers", [])]
+            build_c.validate_inline_assembly(entry, data, headers)
             ranges = build_c.inline_assembly_ranges(entry)
             self.assertEqual([code[i:i+n].hex() for i, n in ranges], expected.split())
             self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - len(bytes.fromhex(expected)))
             with self.assertRaises(ValueError):
                 build_c.c_byte_kinds(dict(entry, inline_ranges=[[1, 1]]))
             with self.assertRaises(ValueError):
-                build_c.validate_inline_assembly(entry, data + b'\n#pragma aux extra = "nop"\n')
+                build_c.validate_inline_assembly(entry, data + b'\n#pragma aux extra = "nop"\n', headers)
+
+    def test_dos_record_boundaries_and_external_ordinals(self):
+        for stem, sizes, last in (
+                ("parse_command_arguments", [173, 45], None),
+                ("build_command_arguments", [171, 12], b"\xe4\x01\x56\x08"),
+                ("write_handle", [174, 172, 121], b"\xa4\x60\x56\x02")):
+            with self.subTest(stem=stem):
+                entry = build_c.dos_entry(stem)
+                parts = omf.dos_service_records(entry["symbol"])
+                loads = [(i, data) for i, (t, data) in enumerate(parts) if t == 0xa1]
+                self.assertEqual([len(d) - 6 for _, d in loads], sizes)
+                i, data = loads[1]
+                self.assertEqual(int.from_bytes(data[2:6], "little"), sizes[0])
+                # Even a valid OMF checksum must not hide a shifted second chunk.
+                damaged = parts.copy()
+                damaged[i] = (0xa1, data[:2] + bytes(4) + data[6:])
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(module(damaged), entry)
+                if last:
+                    self.assertEqual([d for t, d in parts if t == 0x9d][-1], last)
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(module(parts[:i] + parts[i+1:]), entry)
+
+    def test_command_line_widths_and_shared_profile(self):
+        row = next(r for r in ENGINE_HELPER_LAYOUTS if r["source"] == "build_command_arguments")
+        qc.require_dos_editions(row)
+        for i in range(len(row["fields"])):
+            changed = deepcopy(row)
+            changed["fields"][i]["width"] ^= 6
+            with self.assertRaises(ValueError):
+                qc.require_dos_editions(changed)
+        for stem in ("has_command_line_option", "command_line_option_value"):
+            entry = build_c.dos_entry(stem)
+            self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], ("-4r", "-mf", "-s", "-ot", "-or", "-ol"))
+            for attr, value in (("kind", "abs32"), ("symbol_addend", 1), ("offset", 54.0)):
+                bad = deepcopy(entry)
+                bad["mixed32"][2][attr] = value
+                with self.assertRaises(ValueError):
+                    build_c.leaf_storage(bad)
+
+    def test_writers_require_verified_dos_header(self):
+        for stem in ("write_handle", "raw_write_handle"):
+            entry = build_c.dos_entry(stem)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            header = (build_c.ROOT / entry["headers"][0]).read_bytes()
+            for headers in ([], [header.replace(b"40h", b"41h")], [header, header]):
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source, headers)
+            with self.assertRaises(ValueError):
+                build_c.c_byte_kinds(dict(entry, headers=[]))
 
     def test_patched_only_console_entries_and_zero_alignment(self):
         manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())

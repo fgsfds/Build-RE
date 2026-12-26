@@ -145,9 +145,9 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
-    voice = voice_mixed_bindings(records)
-    if voice:
-        return voice
+    pinned = pinned_mixed_bindings(records)
+    if pinned:
+        return pinned
     if (isinstance(records,list) and len(records)==11 and all(isinstance(item,dict) and set(item)==required for item in records)
             and [item['offset'] for item in records]==[b.offset for b in MUSIC_CONFIG2_BINDINGS]):
         bindings=tuple(Mixed32Binding(**item) for item in records)
@@ -775,8 +775,102 @@ def console_operands(*sites):
                               "src/game/sound_driver_data.asm") for site in sites)
 
 
+
+# Ordered OMF references from the allocator. Program startup sets the first
+# pair, the CRT owns the second, and the main wrapper consumes the BSS pair.
+ARGUMENT_STATE = {
+    "RAW_COMMAND_LINE": "sound_driver_data", "PROGRAM_NAME": "sound_driver_data",
+    "ARGUMENT_COUNT": "runtime_initialized_state", "ARGUMENT_VECTOR": "runtime_initialized_state",
+    "GAME_ARGUMENT_COUNT": "main_wrapper", "GAME_ARGUMENT_VECTOR": "main_wrapper",
+}
+
+
+def argument_operand(site, define):
+    if define in ARGUMENT_STATE:
+        return Mixed32Binding("abs32", site, f"_lot7p_{define.lower()}", define,
+                              f"src/game/{ARGUMENT_STATE[define]}.asm")
+    return Mixed32Binding("rel32", site, f"lot7p_{define.lower()}_", define, f"src/game/{define.lower()}.asm")
+
+
+COMMAND_OPERANDS = tuple(argument_operand(site, name) for site, name in (
+    (15, "RAW_COMMAND_LINE"), (22, "PARSE_COMMAND_ARGUMENTS"), (35, "RAW_COMMAND_LINE"),
+    (49, "ALLOCATE_MEMORY"), (61, "RAW_COMMAND_LINE"), (70, "ARGUMENT_VECTOR"),
+    (97, "ARGUMENT_VECTOR"), (103, "PROGRAM_NAME"), (111, "ARGUMENT_VECTOR"),
+    (126, "PARSE_COMMAND_ARGUMENTS"), (135, "ARGUMENT_VECTOR"), (149, "ARGUMENT_VECTOR"),
+    (154, "ARGUMENT_COUNT"), (162, "GAME_ARGUMENT_COUNT"), (167, "ARGUMENT_VECTOR"),
+    (172, "GAME_ARGUMENT_VECTOR"),
+))
+
+
+def runtime_call(site, name):
+    return Rel32Binding(site, f"lot7p_{name.lower()}_", name, f"src/game/{name.lower()}.asm")
+
+
+DOS_RECORD_CUTS = {"parse_command_arguments": (173,), "build_command_arguments": (171,), "write_handle": (174, 346)}
+
+
+OPTION_LOOKUPS = ("has_command_line_option", "command_line_option_value")
+
+
+def option_operands(value):
+    comparison = Mixed32Binding("rel32", 54, "lot7p_compare_strings_ignore_case_",
+                                "COMPARE_STRING_IGNORE_CASE", "src/game/compare_strings_ignore_case.asm")
+    return (argument_operand(15, "ARGUMENT_COUNT"), argument_operand(31, "ARGUMENT_VECTOR"),
+            comparison, *((argument_operand(63, "ARGUMENT_VECTOR"),) if value else ()),
+            argument_operand(75 if value else 71, "ARGUMENT_COUNT"))
+
+
 DOS_SERVICES = {
     # Complete CODE, external operands, handwritten hardware instructions.
+    "parse_command_arguments": (
+        bytes.fromhex("5156575589e583ec0c89d6895df431c98038207405803809750340ebf38038000f84a800000080382275"
+                      "3a408945f889c28038220f845b0000008038000f845200000080385c750d8078012274068078015c7501"
+                      "408d580185f674058a0088024289d8ebcc8945f889c280380074268038207421803809741c80385c7507"
+                      "807801227501408d580185f674058a0088024289d8ebd58d5801895dfc8d590185f6741d8b7df8893c8e"
+                      "89d98038007505c60200eb1a8b45fcc60200e951ffffff89d980380074088b45fce942ffffff8b55f489"
+                      "0289c8c95f5e59c3"),
+        (), ()),
+    "build_command_arguments": (
+        bytes.fromhex("53515256575589e583ec088d5df8a10000000031d2e800000000408b4df88945fc2b0d00000000c1e002"
+                      "4183c00401c8e80000000089c285c074598b350000000001c889d7a300000000068cd88ec05789c8c1e9"
+                      "02f2a58ac880e103f2a45f07a1000000008b1d0000000089188b0d000000008d5df883c10489d089cae8"
+                      "000000008b45fc8b1500000000c7048200000000eb05a300000000a3000000008b45fca300000000a100"
+                      "000000a300000000c95f5e5a595bc3"),
+        COMMAND_OPERANDS, ()),
+    "raw_write_handle": (
+        bytes.fromhex("5156575589e583ec0889c68955f8895dfce800000000a880742cb0026689f331d2b4428bcac1e910cd21"
+                      "66d1d266d1cac1e210668bd089d785d27d0a0fb7c2e800000000eb328b55f88b4dfc6689f3b440cd21d1"
+                      "d0d1c889c689c789c285c07d050fb7c0ebd93b45fc740be800000000c7000c00000089d0c95f5e59c3"),
+        (runtime_call(18, "GET_HANDLE_FLAGS"), dos_error_call(64), runtime_call(108, "ERRNO_ADDRESS")),
+        ((33, 21), (79, 8))),
+    "write_handle": (
+        bytes.fromhex("5156575589e583ec18505253e80000000089c28945ec85c07515e800000000c70004000000b8ffffffff"
+                      "e99f010000a802750de800000000c70006000000ebe5a8807432668b5de431c2b002b4428bcac1e910cd"
+                      "2166d1d266d1cac1e210668bd08955e885d27d0e0fb745e8e800000000e958010000f645ec407437668b"
+                      "5de48b55e08b4ddcb440cd21d1d0d1c889c68945e885c07cd13b45dc0f842b010000e8000000008975dc"
+                      "c7000c000000e918010000e80000000089c63db00000007305e800000000bf0002000081fe3002000073"
+                      "05bf8000000089f829c489e08945f031c08945fc8945f88b45e031f68945f48b45fc3b45dc0f83960000"
+                      "008b45f480380a754a8b45f0c604060d4639fe753e668b5de489c289f9b440cd21d1d0d1c889c68945e8"
+                      "85c00f8c3affffff39f87415e800000000c7000c0000008b45f801f0e9870000008b45fc31f68945f88b"
+                      "55f48b45f08a12ff45fc88140646ff45f439fe758c668b5de489c289f9b440cd21d1d0d1c889c68945e8"
+                      "85c00f8ce6feffff39f875ac8b45fc31f68945f8e95effffff85f67434668b5de48b55f089f1b440cd21"
+                      "d1d0d1c889c28945e885c00f8cb3feffff39f07412e800000000c7000c0000008b45f801d0eb038b45dc"
+                      "c95f5e59c3"),
+        (runtime_call(13, "GET_HANDLE_FLAGS"), runtime_call(27, "ERRNO_ADDRESS"),
+         runtime_call(52, "ERRNO_ADDRESS"), dos_error_call(109), runtime_call(161, "ERRNO_ADDRESS"),
+         runtime_call(180, "AVAILABLE_STACK_BYTES"), runtime_call(194, "STACK_OVERFLOW"),
+         runtime_call(307, "ERRNO_ADDRESS"), runtime_call(442, "ERRNO_ADDRESS")),
+        ((76, 21), (134, 8), (218, 4), (281, 8), (365, 8), (416, 8))),
+    "has_command_line_option": (
+        bytes.fromhex("53515256575589c6bb010000008b150000000031ff39da7e3ab904000000a1000000008b14018a2280fc"
+                      "2d740580fc2f75134289f0e80000000085c07507bf01000000eb0e8b2d000000004383c10439eb7ccb89"
+                      "f85d5f5e5a595bc3"),
+        option_operands(False), ()),
+    "command_line_option_value": (
+        bytes.fromhex("53515256575589c6bb010000008b150000000031ff39da7e3eb904000000a1000000008b14018a2280fc"
+                      "2d740580fc2f75174289f0e80000000085c0750ba100000000438b3c98eb0e8b2d000000004383c10439"
+                      "eb7cc789f85d5f5e5a595bc3"),
+        option_operands(True), ()),
     "save_segment_registers": (
         bytes.fromhex("5289c28cc8668942028cd8668942068cc06689028cd0668942048ce0668942088ce86689420a5ac3"),
         (), ((3, 2), (9, 2), (15, 2), (20, 2), (26, 2), (32, 2))),
@@ -824,22 +918,36 @@ def dos_service_records(symbol):
         raise ValueError("Unexpected DOS service public")
     stem = DOS_PUBLICS[symbol]
     code, bindings, _ = DOS_SERVICES[stem]
+    if stem in OPTION_LOOKUPS:
+        return framed_external_records(symbol, code, bindings, None, (b"C:\\LEAF.C",), ())
 
     def named(value):
         return bytes([len(value)]) + value.encode("ascii")
 
     records = errno_invalid_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
-    externals = list(dict.fromkeys(b.symbol for b in bindings))
+    # Watcom 9.01 emits the public after the first LEDATA. Each following
+    # EXTDEF adds to the same ordinal space, but fixup sites restart at zero.
+    cuts = DOS_RECORD_CUTS.get(stem, ())
+    externals = []
     body = []
-    if externals:
-        body.append((0x8c, b"".join(named(name) + b"\0" for name in externals)))
-    body.append((0xa1, b"\x80\x01" + bytes(4) + code))
-    if externals:
-        fixups = b"".join(bytes((0xe4 if isinstance(b, Abs32Binding) else 0xa4, b.offset,
-                                 0x56, externals.index(b.symbol) + 1)) for b in bindings)
-        body.append((0x9d, fixups))
-    body.append((0x91, b"\0\1" + named(symbol) + bytes(5)))
+    for lo, hi in zip((0, *cuts), (*cuts, len(code))):
+        part = [b for b in bindings if lo <= b.offset < hi]
+        added = list(dict.fromkeys(b.symbol for b in part if b.symbol not in externals))
+        if added:
+            body.append((0x8c, b"".join(named(name) + b"\0" for name in added)))
+            externals.extend(added)
+        body.append((0xa1, b"\x80\x01" + lo.to_bytes(4, "little") + code[lo:hi]))
+        if part:
+            fixups = bytearray()
+            for b in part:
+                if b.offset + 4 > hi:
+                    raise ValueError("DOS operand straddles OMF records")
+                absolute = isinstance(b, Abs32Binding) or getattr(b, "kind", None) == "abs32"
+                fixups.extend((0xe4 if absolute else 0xa4, b.offset - lo, 0x56, externals.index(b.symbol) + 1))
+            body.append((0x9d, bytes(fixups)))
+        if not lo:
+            body.append((0x91, b"\0\1" + named(symbol) + bytes(5)))
     records[17:21] = body
     if stem == "set_handle_flags":
         records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
@@ -855,6 +963,8 @@ def extract_dos_service(blob, symbol, bindings):
     check_legacy_flat_records(blob, dos_service_records(symbol))
     if not bindings:
         return code
+    if isinstance(bindings[0], Mixed32Binding):
+        return Mixed32Fragment(code, bindings)
     cls = Abs32Fragment if isinstance(bindings[0], Abs32Binding) else Rel32Fragment
     return cls(code, bindings)
 
@@ -1172,16 +1282,18 @@ VOICE_MIXED_MODULES = {**VOICE_PORT_MODULES, **VOICE_STATE_MODULES}
 VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
 
 
-def declared_voice_operands(bindings):
+def declared_external_operands(bindings):
     return [{k: v for k, v in vars(b).items() if k != "symbol_addend" or v} for b in bindings]
 
 
-def voice_mixed_bindings(records):
+def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for _, bindings, _ in VOICE_MIXED_MODULES.values():
-        if len(bindings) == len(records) and records == declared_voice_operands(bindings):
+    for _, bindings, _ in (*VOICE_MIXED_MODULES.values(), *DOS_SERVICES.values()):
+        if not bindings or not isinstance(bindings[0], Mixed32Binding):
+            continue
+        if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
     return None
 
@@ -3232,6 +3344,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
+        return extract_dos_service(blob, symbol, bindings)
     if symbol in VOICE_MIXED_MODULES or any(bindings == b for _, b, _ in VOICE_MIXED_MODULES.values()):
         return extract_voice_memory(blob, symbol, bindings)
     if symbol in VOICE_CONFIG_PUBLICS or bindings in (VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS):

@@ -1,7 +1,7 @@
 bits 32
 
-; Allocate runtime scratch space when the stack limit allows it, prepare
-; argv, call main, and pass its return value to the runtime exit routine.
+; Allocate runtime scratch space when the stack limit allows it, set the
+; heap growth size, call main, and pass its return value to the runtime exit routine.
     push edx
     push ebp
     mov ebp, esp
@@ -21,7 +21,7 @@ bits 32
     mov edx, [STACK_BASE + 12]
     add eax, edx
     mov [STACK_BASE + 16], eax
-    call PREPARE_ARGS
+    call INITIALIZE_HEAP_GROWTH
     mov edx, [ARGUMENTS]
     mov eax, [ARGUMENTS + 4]
     call GAME_MAIN

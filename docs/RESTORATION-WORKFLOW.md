@@ -150,6 +150,20 @@ and [Deer's DOS services](https://github.com/fgsfds/Deer-RE/tree/66896e14ee563ca
 The patched-only console status routine ends at its return. Its following
 zero belongs to `runtime_padding_8.asm`, also used after the delay thunk.
 
+The startup callback table begins with the priority-32 argument builder.
+`main_wrapper` sets heap growth, then reads the game vector and count from
+BSS. Check both paths when moving startup code. The Watcom 9.01 compiler
+generates the complete argument copy from `_inline_memcpy`. The two option
+lookups use the 9.5b loop profile. Their register hints emit no instructions.
+
+The allocator follows [Fate's argument initialization](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime/initialize_arguments.c).
+The text writer shares its buffering strategy with
+[Deer's writer](https://github.com/fgsfds/Deer-RE/blob/27755ac8bea78c80421f09707dd345cc62f7f870/src/runtime/write.c)
+and [Fate's descriptor writer](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime/write_descriptor.c).
+Count each expansion of the DOS services in `doswrite.h` and the dynamic
+stack allocation as assembly. Check LEDATA offsets within each record and
+external ordinals across the complete object.
+
 ## Commands
 
 Complete assembly verification and source-only build:
@@ -210,6 +224,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
+| `watcom-9.5b-loops` | `-4r -mf -s -ot -or -ol` |
 | `watcom-9.5b-386` | `-3r -mf -s -ot -or` |
 | `watcom-9.5b-386-frame` | `-3r -mf -s -ot -or -of+` |
 | `watcom-9.5b-386-stack` | `-3r -mf -ot -or` |

@@ -110,14 +110,6 @@ Next: establish the native shutdown contracts and a period register-lifetime
 policy before trying further source variants. Evidence:
 `work/stop-music-research/EVIDENCE.JSON`, `work/stop-music-probe{1,2,3}/`.
 
-## Command-line splitter — 218 bytes (`parse_command_arguments`)
-
-`watcom-9.01-386` recovers LEAVE but emits 220 bytes, first differing at `+0x0a`
-with an extra `MOV ESI,EAX`. Flat/time flags, cursor identities and vector hints
-leave wrong homes or grow the routine (230/242 bytes); size profiles use ENTER.
-Next: identify the preserved `_SplitParms` member and its compiler/debug metadata.
-Evidence: `work/command-parser-research/`, `work/command-parse-*-probe/`.
-
 ## Scanner character destination — 109 bytes (`scan_read_characters`)
 
 9.01 486/386 emits 115 bytes: `+3` saves EDI instead of ES. ES:ECX identities,
@@ -232,16 +224,6 @@ CODE. Removing `-ot` with `-4r -mf -s -or -ol` removes loop alignment and recove
 the 126-byte body length, but ESI/EDI end/base homes differ at `+17` and the
 two-byte post-return NOP is missing. Next: allocation/alignment policy; preserve
 native x87 rounding and unsigned conversion. Evidence: `work/pitch-scale-research/EVIDENCE.JSON`.
-
-## Command-line option lookup — presence 92 / value 96 bytes (`has_command_line_option / command_line_option_value`)
-
-Argv slots can be unaligned after a copied string; lookup starts at argument one
-and compares slash/dash options case-insensitively. Presence trials emit 87/85/97
-total CODE: 9.5b-386 time flags scale indices; `-4r -mf -s -or -ol` restores byte
-induction but loses the initial argc test; explicit guards/hints add saves/copies.
-Value lookup was not compiled after the shared presence model failed. Next:
-ESI option, EDI result, EBX index, ECX offset and EBP count lifetime evidence.
-Evidence: `work/option-parser-research/EVIDENCE.JSON`.
 
 ## Tile animation offset — 144 bytes (`tile_animation_offset`)
 
