@@ -32,7 +32,7 @@ struct player_record {
     int posyv;
     int poszv;
     int last_pissed_time;
-    char reserved_25c[8];
+    long truefz, truecz;
     int player_par;
     int visibility;
     int bobcounter;

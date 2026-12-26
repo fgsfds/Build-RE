@@ -12952,35 +12952,36 @@ C_SYMBOL_BINDINGS = {
         'print_notice_': (1, 267020),
     },
 
-    'draw_overhead_map': {
-        '_connecthead': (3, 849496),
-        '_connectpoint2': (3, 849216),
-        '_headspritesect': (3, 2193294),
-        '_headspritestat': (3, 2191244),
-        '_nextspritesect': (3, 1617768),
-        '_nextspritestat': (3, 1625960),
-        '_numsectors': (3, 2195406),
-        '_picanm': (3, 1520232),
-        '_ps': (3, 572944),
-        '_screenpeek': (3, 783714),
-        '_sector': (3, 2138216),
-        '_show2dsector': (3, 1479912),
-        '_sintable': (3, 1824104),
-        '_sprite': (3, 1643368),
-        '_tilesizx': (3, 1560296),
-        '_tilesizy': (3, 1578728),
-        '_totalclock': (3, 2191228),
-        '_ud': (3, 783728),
-        '_wall': (3, 1828200),
-        '_windowx1': (3, 2186384),
-        '_windowx2': (3, 2186380),
-        '_windowy1': (3, 2186376),
-        '_windowy2': (3, 2186372),
-        '_xdim': (3, 2191240),
-        '_ydim': (3, 2191236),
-        '_yxaspect': (3, 2191212),
-        'drawline256_': (1, 217559),
-        'rotatesprite_': (1, 229251),
+    "draw_overhead_map": {
+        "_connecthead": (3, 849496),
+        "_connectpoint2": (3, 849216),
+        "_coop": (3, 785227),
+        "_headspritesect": (3, 2193294),
+        "_headspritestat": (3, 2191244),
+        "_nextspritesect": (3, 1617768),
+        "_nextspritestat": (3, 1625960),
+        "_numsectors": (3, 2195406),
+        "_picanm": (3, 1520232),
+        "_players": (3, 572944),
+        "_screenpeek": (3, 783714),
+        "_scroll_mode": (3, 783734),
+        "_sectors": (3, 2138216),
+        "_show2dsector": (3, 1479912),
+        "_sintable": (3, 1824104),
+        "_sprites": (3, 1643368),
+        "_tilesizx": (3, 1560296),
+        "_tilesizy": (3, 1578728),
+        "_totalclock": (3, 2191228),
+        "_view_x1": (3, 2186384),
+        "_view_x2": (3, 2186380),
+        "_view_y1": (3, 2186376),
+        "_view_y2": (3, 2186372),
+        "_walls": (3, 1828200),
+        "_xdim": (3, 2191240),
+        "_ydim": (3, 2191236),
+        "_yxaspect": (3, 2191212),
+        "draw_line_": (1, 217559),
+        "rotate_sprite_": (1, 229251),
     },
 
     'palette_fade': {
@@ -18408,6 +18409,7 @@ C_COMPILE_INCLUDE_FILES = {
         "clear_sound_locks", "load_sound", "script_parser", "stop_sound", "stop_environment_sound",
     )},
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
+    "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS,
     "insert_sprite_queue": WEAPON_HEADERS,
     "cache_sprite_tiles": WEAPON_HEADERS,
     "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
@@ -20298,75 +20300,73 @@ C_CODE_PATCHES = {
 
     # Overhead map: original complete-instruction scheduling and stack layout.
     "draw_overhead_map": (
-        (bytes.fromhex("81ec14010000"), bytes.fromhex("81ec18010000")),
         (bytes.fromhex("66894df08b45ee"), bytes.fromhex("66894de88b45e6")),
-        (bytes.fromhex("8955ac"), bytes.fromhex("8955a4")),
-        (bytes.fromhex("8b45ac8b55ac"), bytes.fromhex("8b45a48b55a4")),
-        (bytes.fromhex("8b55ac8b9204000000"), bytes.fromhex("8b55a48b9204000000"), {5: 5}),
-        (bytes.fromhex("8b55ac8b9208000000"), bytes.fromhex("8b55a48b9208000000"), {5: 5}),
+        (bytes.fromhex("8995e4feffffe9df020000"), bytes.fromhex("8955a4e9cd020000")),
+        (bytes.fromhex("0f84a40200008b85e4feffff8b95e4feffff"), bytes.fromhex("0f84980200008b45a48b55a4")),
+        (bytes.fromhex("8b95e4feffff8b9204000000"), bytes.fromhex("8b55a48b9204000000"), {8: 5}),
+        (bytes.fromhex("8b95e4feffff8b9208000000"), bytes.fromhex("8b55a48b9208000000"), {8: 5}),
         (bytes.fromhex("8b85f8feffff8b4008c1f81085c00f8cf50100008b95f8feffff8b520ac1fa106bd2288bbd18ffffff3bba04000000"), bytes.fromhex("8b95f8feffff8b5208c1fa1085d20f8cf50100008b85f8feffff8b400ac1f8106bc0288bbd18ffffff3bb804000000"), {43: 43}),
-        (bytes.fromhex("3b9a080000007522c1e0058b95f8feffff8b800c0000008b520cc1f810"), bytes.fromhex("3b98080000007522c1e2058b85f8feffff8b920c0000008b400c"), {2: 2, 19: 19}),
-        (bytes.fromhex("09d0a830"), bytes.fromhex("c1f81009d0a830")),
-        (bytes.fromhex("8b4dac"), bytes.fromhex("8b4da4")),
-        (bytes.fromhex("894dac"), bytes.fromhex("894da4")),
-        (bytes.fromhex("8975e8c1f8108975b0898564ffffffe99e05000089f8c1f8038a800000000089f9ba0100000083e10725ff000000d3e285d00f846a0500008b45b0"), bytes.fromhex("8975e4c1f8108975a8898564ffffffe99005000089f889f931d2c1f80383e1078a9000000000b801000000d3e085c20f845f0500008b45a8"), {27: 34}),
-        (bytes.fromhex("0f8c53050000"), bytes.fromhex("0f8c48050000")),
-        (bytes.fromhex("0f8421050000"), bytes.fromhex("0f8416050000")),
-        (bytes.fromhex("0f85120500006681790c01010f8406050000807914000f84fc040000"), bytes.fromhex("0f85070500006681790c01010f84fb040000807914000f84f1040000")),
-        (bytes.fromhex("0f84ce040000"), bytes.fromhex("0f84c3040000")),
-        (bytes.fromhex("0f82bf0400000f86b90400006683fe200f85af0400008b410c8b79138b7114"), bytes.fromhex("0f82b40400000f86ae0400006683fe200f85a40400008b410c8b7914")),
-        (bytes.fromhex("c1fe188b1485000000008b1c8500000000c1fa10c1fb0881e2ff00000081e3ff0000000fbed2895d8c01d6668b510c8a5d8c30f60fbedb80e20401df6685d27e02f7df"), bytes.fromhex("8b1c85000000008b148500000000c1fb08c1fa1081e3ff00000081e2ff000000895dd00fbed28a5dd001d70fbef3668b510c8b591330f6c1fb1880e20401de6685d27e02f7de"), {6: 3, 13: 10}),
-        (bytes.fromhex("f7de8b511a"), bytes.fromhex("f7df8b511a")),
-        (bytes.fromhex("01f80fafc8"), bytes.fromhex("01f00fafc8")),
-        (bytes.fromhex("01f00fafd0"), bytes.fromhex("01f80fafd0")),
-        (bytes.fromhex("8975c0"), bytes.fromhex("8975b8")),
-        (bytes.fromhex("8b45c08b8d58ffffff"), bytes.fromhex("8b45b88b8d58ffffff")),
-        (bytes.fromhex("8945c0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff")),
-        (bytes.fromhex("8b45c08b8d50ffffff"), bytes.fromhex("8b45b88b8d50ffffff")),
-        (bytes.fromhex("8945c0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580")),
-        (bytes.fromhex("8b45c08b8d48ffffff"), bytes.fromhex("8b45b88b8d48ffffff")),
-        (bytes.fromhex("8945c0f7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588")),
-        (bytes.fromhex("8b45c089ce"), bytes.fromhex("8b45b889ce")),
-        (bytes.fromhex("89c7a1000000008b9d78ffffffc1e00b8b150000000001c3c1e20b895d8c8b9d74ffffff"), bytes.fromhex("8b9d78ffffff89c7a1000000008b1500000000c1e00bc1e20b8945d001c38b8574ffffff"), {3: 9, 18: 15}),
+        (bytes.fromhex("3b9a080000007522c1e0058b900c0000008b85f8feffff"), bytes.fromhex("3b98080000007522c1e2058b85f8feffff8b920c000000"), {2: 2, 13: 19}),
+        (bytes.fromhex("8b8de4feffff"), bytes.fromhex("8b4da4")),
+        (bytes.fromhex("898de4feffff"), bytes.fromhex("894da4")),
+        (bytes.fromhex("0f8f0bfdffff"), bytes.fromhex("0f8f1dfdffff")),
+        (bytes.fromhex("8975a4898564ffffffe997050000"), bytes.fromhex("8975a8898564ffffffe990050000")),
+        (bytes.fromhex("0f84660500008b45a4"), bytes.fromhex("0f845f0500008b45a8")),
+        (bytes.fromhex("0f8c4f050000"), bytes.fromhex("0f8c48050000")),
+        (bytes.fromhex("0f841d050000"), bytes.fromhex("0f8416050000")),
+        (bytes.fromhex("0f850e0500006681790c01010f8402050000807914000f84f8040000"), bytes.fromhex("0f85070500006681790c01010f84fb040000807914000f84f1040000")),
+        (bytes.fromhex("0f84ca040000"), bytes.fromhex("0f84c3040000")),
+        (bytes.fromhex("0f82bb0400000f86b50400006683fe200f85ab040000"), bytes.fromhex("0f82b40400000f86ae0400006683fe200f85a4040000")),
+        (bytes.fromhex("895db40fbed28a5db4"), bytes.fromhex("895dd00fbed28a5dd0")),
+        (bytes.fromhex("8955b48b953cffffff"), bytes.fromhex("8955d08b953cffffff")),
+        (bytes.fromhex("8b55b429c28b8538ffffff"), bytes.fromhex("8b55d029c28b8538ffffff")),
+        (bytes.fromhex("8b45b48bbde8feffff"), bytes.fromhex("8b45d08bbde8feffff")),
+        (bytes.fromhex("8b4db4"), bytes.fromhex("8b4dd0")),
+        (bytes.fromhex("8975bc"), bytes.fromhex("8975b8")),
+        (bytes.fromhex("8b45bc8b8d58ffffff"), bytes.fromhex("8b45b88b8d58ffffff")),
+        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff")),
+        (bytes.fromhex("8b45bc8b8d50ffffff"), bytes.fromhex("8b45b88b8d50ffffff")),
+        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580")),
+        (bytes.fromhex("8b45bc8b8d48ffffff"), bytes.fromhex("8b45b88b8d48ffffff")),
+        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588")),
+        (bytes.fromhex("8b45bc89ce"), bytes.fromhex("8b45b889ce")),
+        (bytes.fromhex("89c7a1000000008b9d78ffffffc1e00b8b150000000001c3c1e20b895db48b9d74ffffff"), bytes.fromhex("8b9d78ffffff89c7a1000000008b1500000000c1e00bc1e20b8945d001c38b8574ffffff"), {3: 9, 18: 15}),
         (bytes.fromhex("01da8b9d70ffffff"), bytes.fromhex("01c28b8570ffffff")),
-        (bytes.fromhex("01d88b5d8c"), bytes.fromhex("0345d0")),
-        (bytes.fromhex("8b1500000000a100000000c1e20b"), bytes.fromhex("a1000000008b1500000000"), {2: 1, 7: 7}),
-        (bytes.fromhex("8955d001d38b957cffffff01c1"), bytes.fromhex("c1e20b8945d001c38b857cffffff01d1")),
-        (bytes.fromhex("89558c8b55d05601d08b558ce8000000008b5d888b150000000089f8c1e20b8b4d8401d05689458ca10000000001cac1e00b8b4d8001c301c88b4d8ce8000000008b8574ffffff8b9d70ffffff568b35000000008b0d00000000c1e60bc1e10b01f08d143e8b7d8801cb01cf89c189f8"), bytes.fromhex("560345d0e8000000008b5d88a1000000008b5584c1e00b568945d08d0c380355d0a1000000008955d0c1e00b8b558001c301d08b55d0e8000000008b8d74ffffffa1000000008b1d00000000568bb570ffffffc1e00bc1e30b01c18d14078b458801de01d889f3"), {13: 5, 22: 13, 41: 34, 61: 55, 80: 66, 86: 72}),
-        (bytes.fromhex("0f8dadfaffff8b75b08b7de883c602478975b0897de8"), bytes.fromhex("0f8db8faffff8b5da88b4de483c30241895da8894de4")),
-        (bytes.fromhex("8b7de8c1f81039f80f8f4ffaffff31c08945e48985e4feffffe91502000089d08b4de4c1f803"), bytes.fromhex("8b7de4c1f81039f80f8f5dfaffff31c08945e08985e4feffffe91d02000089f089f1")),
-        (bytes.fromhex("83e1078a9000000000b801000000d3e085c20f84dd010000"), bytes.fromhex("c1f80383e1078a9000000000b801000000d3e085c20f84e6010000"), {5: 8}),
-        (bytes.fromhex("8d1c10895db889c2bbffffffffc1e205895dd4bb000000008945d801d38b4db8895db439c80f8d940100008b45b46683780a000f8d6b010000"), bytes.fromhex("bfffffffff8d1c10897dd4895db089c2bb00000000c1e2058945d801d38b55b0895dac39d00f8d9d0100008b45ac6683780a000f8d74010000"), {20: 17}),
-        (bytes.fromhex("0f84550100006683b800000000000f8447010000"), bytes.fromhex("0f845e0100006683b800000000000f8450010000"), {9: 9}),
-        (bytes.fromhex("75148b8558ffffff8945c88b8554ffffffe97e0000008b4db48bb5e8feffff8b45b48bbdecfeffff8b9508ffffff8b098b400429f129f88bbd04ffffff89c68945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8945c8"), bytes.fromhex("75178b8558ffffff8985f4feffff8b8554ffffffe9810000008b4dac8b85e8feffff8b0929c18b45ac8b95ecfeffff8b40048bbd04ffffff29d08b9508ffffff89c68945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8985f4feffff"), {90: 93}),
-        (bytes.fromhex("8945908b45b4"), bytes.fromhex("8945bc8b45ac")),
-        (bytes.fromhex("8b95e8feffff05000000008b9decfeffff"), bytes.fromhex("8b9de8feffff05000000008bb5ecfeffff"), {7: 7}),
-        (bytes.fromhex("29d129d88b9508ffffff89c68945d0"), bytes.fromhex("8b9508ffffff29f029d989c68945d0")),
-        (bytes.fromhex("8b5590"), bytes.fromhex("8b55bc")),
-        (bytes.fromhex("8b45c8e8000000008b75d88b7db48b55b84683c7208975d8897db439d60f8c6cfeffff8b8de4feffff8b75e483c12846898de4feffff8975e4a1feffffff8b55e4c1f81039d00f8fd8fdffff"), bytes.fromhex("8b85f4feffffe8000000008b5dd88b4dac8b75b04383c120895dd8894dac39f30f8c63feffff8bbde4feffff8b45e083c7284089bde4feffff8945e0a1feffffff8b75e0c1f81039f00f8fd0fdffff"), {4: 7, 58: 61}),
-        (bytes.fromhex("0f8c640100000fbfc689458c6bf02c8b8de8feffff8b55ee8b85ecfeffff8b9e04000000c1fa1029c38b861a0000008bbe00000000c1f81029cf29d0b91000000025ff0700008b9508ffffff89850cffffff89f8f7ea0fadd08b9504ffffff8945d089d8f7ea0fadd08b55d029c28955cc89d88b9500fffffff7ea0fadd08b95fcfeffff89c389f8f7ea0fadd0668bb60e00000001c30fbfc66bc02c8b7d8c8b1500000000895dc4668b3c7d00000000"), bytes.fromhex("0f8c620100000fbffe668b047d000000006bff2c8b95e8feffff8b8decfeffff8945f08bb7000000008b45e629d68b971a000000c1f810c1fa108b9f0400000029c229cb89d0b91000000025ff0700008b9508ffffff89850cffffff89f0f7ea0fadd08b9504ffffff8945d089d8f7ea0fadd08b55d029c28955cc89d88b9500fffffff7ea0fadd08b95fcfeffff89c389f0f7ea0fadd0668bb70e00000001c30fbfc66bc02c8b1500000000895dc4"), {32: 60, 43: 48, 49: 37, 144: 154, 161: 168, 172: 13}),
-        (bytes.fromhex("8b9df0feffff400fafc3"), bytes.fromhex("8bbdf0feffff400fafc7")),
-        (bytes.fromhex("b8f0550000eb0c3d000002007e05b8000002008b1500000000528b1d00000000538b0d000000008b1500000000510fbfde526bd32c668b8a0c000000"), bytes.fromhex("baf0550000eb0c3d000002007e05ba000002008b1d00000000538b0d00000000518b3d00000000a100000000570fbfde506bc32c668b880c000000"), {21: 21, 28: 28, 35: 35, 41: 40, 56: 55}),
-        (bytes.fromhex("8a8a110000008b920d00000051c1fa18528b1500000000538b5dc4c1e20fc1e3048b350000000001da8b5dccc1e60fc1e3048b8d0cffffff01de89c389f0e80000000089fe6685ff0f8d9cfeffff"), bytes.fromhex("8a88110000008b800d00000051c1f8188b350000000050c1e60f8b45c453c1e0048b5dcc01c6a100000000c1e304c1e00f8b8d0cffffff01d889d389f28b75f0e8000000006685f60f8d9efeffff"), {2: 2, 8: 8, 19: 18, 35: 39, 63: 65}),
-        (bytes.fromhex("0f8c4c030000"), bytes.fromhex("0f8c3f030000")),
-        (bytes.fromhex("0f8422030000"), bytes.fromhex("0f8415030000")),
-        (bytes.fromhex("8b9decfeffff8b90040000008b8de8feffff29da8bb8000000008955bc8b981a0000008b55eec1fb10c1fa1029cf29d3"), bytes.fromhex("8b95e8feffff8bb8000000008b9decfeffff29d78b90040000008b801a00000029da8b5de6c1f810c1fb1029d88955b489c3"), {8: 22, 22: 8, 31: 28}),
-        (bytes.fromhex("897dbc"), bytes.fromhex("897db4")),
-        (bytes.fromhex("89458c8b45bcf7ea0fadd08b558c29c28b45bc8995f4feffff"), bytes.fromhex("8945d08b45b4f7ea0fadd08b55d029c28b45b48955c8")),
-        (bytes.fromhex("895594"), bytes.fromhex("8955c0")),
-        (bytes.fromhex("0f855b020000"), bytes.fromhex("0f854f020000")),
-        (bytes.fromhex("7409c745e0011c0000eb4d83b8d1050000007409c745e0171c0000eb3b"), bytes.fromhex("7407bf011c0000eb4883b8d1050000007407bf171c0000eb38"), {13: 11}),
-        (bytes.fromhex("7e1e80b842050000007415a100000000c1f80483e00305000f00008945e0eb07c745e0000f0000"), bytes.fromhex("7e1d80b8420500000074148b3d00000000c1ff0483e70381c7000f0000eb05bf000f0000"), {4: 4, 12: 13}),
-        (bytes.fromhex("8b3d00000000c1f808"), bytes.fromhex("8b0d00000000c1f808894dd0"), {2: 2}),
-        (bytes.fromhex("89faf7ea"), bytes.fromhex("8b55d0f7ea")),
-        (bytes.fromhex("89559889c2d1fa89559c8b15000000008bbdf4feffffc1e20fc1e7048955a08b15000000008b4da0c1e20f01cf8955a48b55948b4da4c1e204"), bytes.fromhex("8b4dc8c1e104894d948b0d00000000c1e10f898de0feffff8b4dc089558c89c2c1e104d1fa894d988955908b15000000008b4d94c1e20f"), {12: 45, 33: 11}),
-        (bytes.fromhex("894da883baad050000007462"), bytes.fromhex("894d9c8b8de0feffff01ca8955a08b558c83baad050000007459"), {5: 19}),
-        (bytes.fromhex("8b45988b80f6020000c1f8106bc02c8b150000000052668b900c00000030f680e2020fbfd2"), bytes.fromhex("8b458c8b80f6020000c1f8106bc02c8b150000000052668b900c00000030f680e2020fbfd2"), {5: 5, 17: 17, 25: 25}),
-        (bytes.fromhex("8b4de08b55a85189f889d98b5d9ce9cc00000083bad105000000745f8b0d0000000051a100000000508b45988b80f6020000c1f8106bc02c8b150000000052668b900c00000030f680e2028b0d000000000fbfd251"), bytes.fromhex("89d98b5d90e9b900000083bad1050000007455a100000000508b1500000000528b0d0000000051a100000000508b458c8b80f6020000c1f8106bc02c668b900c00000030f680e2020fbfd2"), {21: 12, 30: 20, 36: 27, 46: 50, 58: 34, 66: 63, 77: 40}),
-        (bytes.fromhex("89d9508b45e08b5d9c508b55a889f8eb64"), bytes.fromhex("5089d98b5d90eb5b")),
-        (bytes.fromhex("8b55988b92f6020000"), bytes.fromhex("8b558c8b92f6020000"), {5: 5}),
-        (bytes.fromhex("89d9528b55e089c35289f88b55a8e8000000000fbfc6668b344500000000"), bytes.fromhex("5289d989c3578b55a08b459ce8000000000fbff6668b347500000000"), {15: 13, 26: 24}),
-        (bytes.fromhex("0f8db4fcffff"), bytes.fromhex("0f8dc1fcffff")),
+        (bytes.fromhex("01d88b5db4"), bytes.fromhex("0345d0")),
+        (bytes.fromhex("a1000000008b957cffffffc1e00b568945b401c1a1000000000355b4c1e00b8955b48b9578ffffff01c301d08b55b4"), bytes.fromhex("a1000000008b1500000000c1e00bc1e20b8945d001c38b857cffffff01d101c28b8578ffffff560345d0"), {1: 7, 21: 1}),
+        (bytes.fromhex("8945b48d0c380355b4a1000000008955b4"), bytes.fromhex("8945d08d0c380355d0a1000000008955d0"), {10: 10}),
+        (bytes.fromhex("8b55b4e8000000008b8d74ffffff"), bytes.fromhex("8b55d0e8000000008b8d74ffffff"), {4: 4}),
+        (bytes.fromhex("0f8db1faffff8b5da4"), bytes.fromhex("0f8db8faffff8b5da8")),
+        (bytes.fromhex("895da4"), bytes.fromhex("895da8")),
+        (bytes.fromhex("0f8f56faffff"), bytes.fromhex("0f8f5dfaffff")),
+        (bytes.fromhex("8945a8e911020000"), bytes.fromhex("8985e4feffffe91d020000")),
+        (bytes.fromhex("0f84e00100008b45a88b55a8"), bytes.fromhex("0f84e60100008b85e4feffff8b95e4feffff")),
+        (bytes.fromhex("8945b4f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8985f4feffff8b45b4"), bytes.fromhex("8945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8985f4feffff8b45d0"), {27: 27}),
+        (bytes.fromhex("8945c0"), bytes.fromhex("8945bc")),
+        (bytes.fromhex("8945b4f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff898558ffffff8b45b4"), bytes.fromhex("8945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff898558ffffff8b45d0"), {27: 27}),
+        (bytes.fromhex("8b55c0"), bytes.fromhex("8b55bc")),
+        (bytes.fromhex("8b7da8"), bytes.fromhex("8bbde4feffff")),
+        (bytes.fromhex("897da8"), bytes.fromhex("89bde4feffff")),
+        (bytes.fromhex("0f8fdcfdffff"), bytes.fromhex("0f8fd0fdffff")),
+        (bytes.fromhex("8945e88bb7000000008b45ee"), bytes.fromhex("8945f08bb7000000008b45e6"), {5: 5}),
+        (bytes.fromhex("8945b489d8f7ea0fadd08b55b429c28955d0"), bytes.fromhex("8945d089d8f7ea0fadd08b55d029c28955cc")),
+        (bytes.fromhex("895dc8"), bytes.fromhex("895dc4")),
+        (bytes.fromhex("8b45c853c1e0048b5dd0"), bytes.fromhex("8b45c453c1e0048b5dcc")),
+        (bytes.fromhex("8b75e8"), bytes.fromhex("8b75f0")),
+        (bytes.fromhex("0f8c40030000"), bytes.fromhex("0f8c3f030000")),
+        (bytes.fromhex("0f8416030000"), bytes.fromhex("0f8415030000")),
+        (bytes.fromhex("8b5dee"), bytes.fromhex("8b5de6")),
+        (bytes.fromhex("8955b8"), bytes.fromhex("8955b4")),
+        (bytes.fromhex("897db8"), bytes.fromhex("897db4")),
+        (bytes.fromhex("8945b48b45b8f7ea0fadd08b55b429c28b45b88955cc"), bytes.fromhex("8945d08b45b4f7ea0fadd08b55d029c28b45b48955c8")),
+        (bytes.fromhex("8945b489f8f7ea0fadd08b55b401c28955c4"), bytes.fromhex("8945d089f8f7ea0fadd08b55d001c28955c0")),
+        (bytes.fromhex("0f8550020000"), bytes.fromhex("0f854f020000")),
+        (bytes.fromhex("894db4"), bytes.fromhex("894dd0")),
+        (bytes.fromhex("8b55b4f7ea"), bytes.fromhex("8b55d0f7ea")),
+        (bytes.fromhex("89558c89c2d1fa8995e0feffff8b1500000000c1e20f8955908b55cc8b4dc4c1e204c1e104895594894d988b4d948b1500000000034d90c1e20f894d9c8b4d9801d18b558c894da083baad05000000745c"), bytes.fromhex("8b4dc8c1e104894d948b0d00000000c1e10f898de0feffff8b4dc089558c89c2c1e104d1fa894d988955908b15000000008b4d94c1e20f01d18b5598894d9c8b8de0feffff01ca8955a08b558c83baad050000007459"), {15: 45, 48: 11, 74: 79}),
+        (bytes.fromhex("8b9de0feffffe9bc00000083bad1050000007458"), bytes.fromhex("8b5d90e9b900000083bad1050000007455"), {13: 10}),
+        (bytes.fromhex("8b9de0feffffeb5b"), bytes.fromhex("8b5d90eb5b")),
+        (bytes.fromhex("0f8dc0fcffff"), bytes.fromhex("0f8dc1fcffff")),
     ),
 
     # Actor movement: register/frame choices and one restored common load.
@@ -22486,7 +22486,7 @@ def split_c_padding(name, code, omf_fixups, sections, publics):
     return bytes(code), omf_fixups, bytes(padding)
 
 
-def apply_c_frame_slots(name, code, omf_fixups):
+def apply_c_frame_slots(name, code, omf_fixups, *, covered=None):
     """Rebind explicitly counted EBP stack operands simultaneously.
 
     These complete instructions are counted as assembly. Matching all
@@ -22527,6 +22527,8 @@ def apply_c_frame_slots(name, code, omf_fixups):
     result = bytearray(code)
     for offset, end, new in edits:
         result[offset:end] = new
+        if covered is not None:
+            covered[offset:end] = bytes([1]) * len(new)
     return bytes(result)
 
 
@@ -22543,7 +22545,43 @@ C_CODE_PATCH_ASSEMBLY_BYTES = {
 }
 
 
-def apply_c_code_patches(name, code, omf_fixups):
+# Guard writes can intersect each other and verified inline math. Reproduce
+# the two counts on the compiled object before crediting any additional C.
+# The first column is overwritten coverage, the second is covered inline.
+GAME_GUARD_OVERLAPS = {
+    "animate_sprites": (8, 0),
+    "predict_movement": (3, 0),
+    "render_hunt_mirrors": (3, 0),
+    "draw_overhead_map": (0, 107),
+    "get_player_input": (0, 12),
+}
+
+GUARDED_KERNELS = {
+    "draw_overhead_map": (
+        ("mulscale", "f7ea0fadd0", 10),
+        ("mulscale16", "f7ea0facd010", 6),
+        ("dmulscale16", "f7ea89c389f089d6f7ef01d811f20facd010", 18),
+        ("klabs", "85c07902f7d8", 1),
+    ),
+    "get_player_input": (("mulscale9", "f7ea0facd009", 4),),
+}
+
+
+def verify_guard_coverage(name, code, covered):
+    """Check the union after all size changes, including partial instructions."""
+    written = sum(len(t[1]) for t in C_CODE_PATCHES.get(name, ()))
+    written += sum(len(old) * count for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
+    inline = 0
+    for _, pattern, count in GUARDED_KERNELS.get(name, ()):
+        hits = list(re.finditer(re.escape(bytes.fromhex(pattern)), code))
+        if len(hits) != count:
+            raise ValueError(f"Guarded math instructions differ in {name}")
+        inline += sum(sum(covered[m.start():m.end()]) for m in hits)
+    if len(covered) != len(code) or (written - sum(covered), inline) != GAME_GUARD_OVERLAPS[name]:
+        raise ValueError(f"Guard coverage differs in {name}")
+
+
+def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
     """Adjust compiler-equivalent instruction choices to the original encoding.
 
     A fourth patch item maps removed duplicate operands to retained old operands.
@@ -22606,6 +22644,8 @@ def apply_c_code_patches(name, code, omf_fixups):
             occupied.append((destination, destination + 4))
         omf_fixups = adjusted
         code = code[:offset] + new + code[end:]
+        if covered is not None:
+            covered[offset:end] = bytes([1]) * len(new)
     return code, omf_fixups
 
 
@@ -23366,8 +23406,11 @@ def linked_c_payload(name, address, fixups, compiled):
             name, code, omf_fixups, externals, sections, publics)
     code, omf_fixups, padding = split_c_padding(
         name, code, omf_fixups, sections, publics)
-    code = apply_c_frame_slots(name, code, omf_fixups)
-    code, omf_fixups = apply_c_code_patches(name, code, omf_fixups)
+    covered = bytearray(len(code)) if name in GAME_GUARD_OVERLAPS else None
+    code = apply_c_frame_slots(name, code, omf_fixups, covered=covered)
+    code, omf_fixups = apply_c_code_patches(name, code, omf_fixups, covered=covered)
+    if covered is not None:
+        verify_guard_coverage(name, code, covered)
     if name == "read_setup":
         code, omf_fixups, externals = split_read_setup_data(
             code, omf_fixups, externals, sections, publics)

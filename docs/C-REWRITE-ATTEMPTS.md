@@ -268,14 +268,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Actor helpers/map**. The rotation helper receives EAX/EDX/EBX/ECX
   and a promoted stack angle. Read X from `0xbac90` and Y from `0xb8c90`
   for the original independent loads. On the overhead map, use the camera
-  parameters directly. Save the next status-1 sprite immediately before
-  reusing the cursor as a tile index. Keep the marker scale in EDX for the
-  clamp. All twelve draw arguments are promoted. This reduces the guarded
-  bytes from 3,130 to 2,101. Retaining matching instructions at the
-  edges of these regions reduces this to 1,806. Reading the next index first changes stack
-  assignments throughout the body. Splitting the sprite pointer also
-  changes the relocation set. Compare `work/dec25/gtest535/v23.c` with the
-  early-read and pointer candidates in `work/dec25/gtest533/`.
+  parameters directly. Read the next status-1 index at the top of the
+  loop. It lives in SI across the draw call. Keep the two relative
+  coordinates and scale local to the marker loop. The player record
+  supplies the floor height at `0x25c`. Promote all twelve draw arguments
+  and sign-extend the sprite offsets. Swapping the X and Y offset
+  declarations changes the registers used for floor-aligned sprites.
+  The first wall test, the four perimeter lines and the stack order
+  still differ. Compare `work/dec25/gtest560/v349.c` with the shared
+  records in `work/dec25/gtest562/v0.c`. Of 949 replacement bytes,
+  107 are already verified inline instructions.
 - **Player input/movement**: getinput keeps helper context, delayed bits store,
   volatile sneak declared first and long/short mulscale9 formals. Long/long
   changes sine fixup bases. Movement ksgn formal must be signed char: long

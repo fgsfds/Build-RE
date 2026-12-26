@@ -10,7 +10,7 @@ from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (CODE, COPYBUFBYTE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
                             C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
-                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS)
+                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GUARDED_KERNELS)
 
 
 # Native clear primitives and their overlap with already-guarded instructions.
@@ -865,8 +865,9 @@ def report(executable):
         if name in ("menus", "script_execute"):
             # The separately verified first guard adjusts data, not instructions.
             replacement_bytes -= embedded_data
-        # Counting entire replacements also covers overlaps and encoding-only
-        # changes conservatively, without attributing them to generated C.
+        # Count each written byte once. Checked inline kernels retain ownership.
+        replacement_bytes -= sum(GAME_GUARD_OVERLAPS.get(name, ()))
+        # Remaining replacements include conservative encoding-only changes.
         replacement_bytes = min(code_size, replacement_bytes)
         pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
         if name in ("get_packets", "game_input_timer"):
@@ -1041,10 +1042,7 @@ def report(executable):
                                "imul edx", "mov ebx,eax", "mov eax,esi", "mov esi,edx",
                                "imul edi", "add eax,ebx", "adc edx,esi", "shrd eax,edx,16",
                                "test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
-            kernels = (("mulscale", "f7ea0fadd0", 10),
-                       ("mulscale16", "f7ea0facd010", 6),
-                       ("dmulscale16", "f7ea89c389f089d6f7ef01d811f20facd010", 18),
-                       ("klabs", "85c07902f7d8", 1))
+            kernels = GUARDED_KERNELS[name]
             start = image.file_offset(address)
             if (bodies != expected_bodies
                     or any(len(re.findall(r"\b" + helper + r"\s*\(", text)) != count + 1
@@ -1057,12 +1055,13 @@ def report(executable):
         if name == "get_player_input" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))
             start = image.file_offset(address)
-            sequence = bytes.fromhex("f7ea0facd009")
+            (_, pattern, repeats), = GUARDED_KERNELS[name]
+            sequence = bytes.fromhex(pattern)
             if (bodies != ["imul edx", "shrd eax,edx,9"]
                     or len(re.findall(r"\bmulscale9\s*\(", text)) != 5
-                    or blob[start:start + size].count(sequence) != 4):
+                    or blob[start:start + size].count(sequence) != repeats):
                 raise ValueError("Player input inline attribution no longer matches")
-            inline_bytes = 24
+            inline_bytes = len(sequence) * repeats
             instruction_body = False
         if name == "process_player_input" and instruction_body:
             bodies = re.findall(r'"([^"]*)"', " ".join(pragmas))

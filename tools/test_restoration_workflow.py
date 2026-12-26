@@ -38,6 +38,43 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_palookup"],
                          control.C_SYMBOL_BINDINGS["set_fog"]["_palookup"])
 
+    def test_guard_coverage_tracks_frame_reuse_and_partial_inline_math(self):
+        name = "sample"
+        old = bytes.fromhex("8b45d0")
+        shifted = bytes.fromhex("8b45d4")
+        kernel = bytes.fromhex("f7ea0fadd0")
+        # The second guard spans two bytes of the first one. The third
+        # replaces only the IMUL in a five-byte fixed-point operation.
+        guards = ((shifted, b"abcd"), (b"cd!", b"xy"), (b"??", kernel[:2]))
+        with (patch.dict(control.C_FRAME_SLOT_PATCHES, {name: ((old, shifted, 1),)}),
+              patch.dict(control.C_CODE_PATCHES, {name: guards}),
+              patch.dict(control.GUARDED_KERNELS, {name: (("mulscale", kernel.hex(), 1),)}),
+              patch.dict(control.GAME_GUARD_OVERLAPS, {name: (5, 2)})):
+            code = old + b"!??" + kernel[2:]
+            covered = bytearray(len(code))
+            code = control.apply_c_frame_slots(name, code, [], covered=covered)
+            code, _ = control.apply_c_code_patches(name, code, [], covered=covered)
+            self.assertEqual(code, b"abxy" + kernel)
+            self.assertEqual(covered, bytes([1] * 6 + [0] * 3))
+            control.verify_guard_coverage(name, code, covered)
+            with self.assertRaisesRegex(ValueError, "math instructions"):
+                control.verify_guard_coverage(name, code[:-1] + b"!", covered)
+            covered[0], covered[6] = 0, 1
+            with self.assertRaisesRegex(ValueError, "Guard coverage"):
+                control.verify_guard_coverage(name, code, covered)
+
+    def test_overhead_map_imports_shared_records(self):
+        name = "draw_overhead_map"
+        bindings = control.C_SYMBOL_BINDINGS[name]
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name],
+                         control.WEAPON_HEADERS + control.WALL_HEADERS)
+        for key in ("_players", "_walls", "draw_line_"):
+            self.assertEqual(bindings[key], control.C_SYMBOL_BINDINGS["draw_hunt_map"][key])
+        self.assertEqual(bindings["_coop"], control.C_SYMBOL_BINDINGS["reset_pre_stats"]["_coop"])
+        self.assertEqual(bindings["_scroll_mode"], (3, 0xbf576))
+        self.assertEqual((sum(len(p[1]) for p in control.C_CODE_PATCHES[name]),
+                          control.GAME_GUARD_OVERLAPS[name]), (949, (0, 107)))
+
     def test_range_target_tables_share_one_entry(self):
         from dataclasses import replace
         import struct
