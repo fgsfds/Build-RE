@@ -934,11 +934,29 @@
       "sites": 0,
       "wmake": true
     },
+    "EXIT": {
+      "start": "0x5e97c",
+      "bytes": 47,
+      "sites": 4,
+      "wmake": true
+    },
     "PUTS": {
       "start": "0x5e9d9",
       "bytes": 45,
       "sites": 2,
       "wmake": true
+    },
+    "__STOS": {
+      "start": "0x5ea10",
+      "bytes": 163,
+      "sites": 0,
+      "wmake": false
+    },
+    "CMP386": {
+      "start": "0x60140",
+      "bytes": 161,
+      "sites": 0,
+      "wmake": false
     },
     "ATOL": {
       "start": "0x601e1",
@@ -1018,10 +1036,22 @@
       "sites": 0,
       "wmake": true
     },
+    "SEGREAD": {
+      "start": "0x6195f",
+      "bytes": 40,
+      "sites": 0,
+      "wmake": true
+    },
     "FMEMCPY": {
       "start": "0x61987",
       "bytes": 40,
       "sites": 0,
+      "wmake": true
+    },
+    "ATEXIT": {
+      "start": "0x619af",
+      "bytes": 115,
+      "sites": 8,
       "wmake": true
     },
     "STRNCMP": {
@@ -1090,6 +1120,12 @@
       "sites": 0,
       "wmake": true
     },
+    "FPRTF": {
+      "start": "0x62a8f",
+      "bytes": 144,
+      "sites": 1,
+      "wmake": true
+    },
     "CLOCK": {
       "start": "0x62b1f",
       "bytes": 142,
@@ -1156,6 +1192,18 @@
       "sites": 0,
       "wmake": true
     },
+    "STRERROR": {
+      "start": "0x640b1",
+      "bytes": 23,
+      "sites": 2,
+      "wmake": true
+    },
+    "ACCSS": {
+      "start": "0x640c8",
+      "bytes": 59,
+      "sites": 0,
+      "wmake": true
+    },
     "GETENV": {
       "start": "0x64103",
       "bytes": 97,
@@ -1166,6 +1214,12 @@
       "start": "0x64164",
       "bytes": 33,
       "sites": 0,
+      "wmake": true
+    },
+    "D_GETVEC": {
+      "start": "0x641ff",
+      "bytes": 50,
+      "sites": 1,
       "wmake": true
     },
     "DOSRET": {
@@ -1240,6 +1294,12 @@
       "sites": 0,
       "wmake": true
     },
+    "SET386": {
+      "start": "0x73370",
+      "bytes": 24,
+      "sites": 0,
+      "wmake": false
+    },
     "STRNCPY": {
       "start": "0x73388",
       "bytes": 37,
@@ -1274,6 +1334,12 @@
       "start": "0x73e4d",
       "bytes": 158,
       "sites": 1,
+      "wmake": true
+    },
+    "INTD386": {
+      "start": "0x74a04",
+      "bytes": 78,
+      "sites": 0,
       "wmake": true
     },
     "INITFILE": {
@@ -1336,6 +1402,12 @@
       "sites": 0,
       "wmake": true
     },
+    "D_SETVEC": {
+      "start": "0x76112",
+      "bytes": 45,
+      "sites": 1,
+      "wmake": true
+    },
     "REWIND": {
       "start": "0x76a48",
       "bytes": 23,
@@ -1354,10 +1426,22 @@
       "sites": 0,
       "wmake": true
     },
+    "STRTOL": {
+      "start": "0x76b86",
+      "bytes": 467,
+      "sites": 2,
+      "wmake": true
+    },
     "GTCHE": {
       "start": "0x80fbd",
       "bytes": 29,
       "sites": 2,
+      "wmake": true
+    },
+    "XMSG": {
+      "start": "0x81f97",
+      "bytes": 34,
+      "sites": 0,
       "wmake": true
     },
     "NMSIZE": {
@@ -1372,6 +1456,18 @@
       "sites": 1,
       "wmake": true,
       "data_bytes": 37
+    },
+    "NOEFGFMT": {
+      "start": "0x82965",
+      "bytes": 18,
+      "sites": 1,
+      "wmake": true
+    },
+    "INI87386": {
+      "start": "0x86118",
+      "bytes": 39,
+      "sites": 0,
+      "wmake": false
     },
     "NHEAPWAL": {
       "start": "0x86b0a",
@@ -1432,6 +1528,12 @@
       "bytes": 46,
       "sites": 0,
       "wmake": false
+    },
+    "LOCALTIM": {
+      "start": "0x8af01",
+      "bytes": 94,
+      "sites": 4,
+      "wmake": true
     },
     "ERROR386": {
       "start": "0x8b336",
@@ -1532,6 +1634,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "468d281ffd07caf3e4da800b547b82a7f42bf741433b7e735d3075eb5a642bfe",
-  "trial_sha256": "7cd495ac91cc8e30d4fd96e22b622081f676c9edfa696cc1150302e3535dba15"
+  "sources_sha256": "c1ec3857804d1b85baef78484a03250c281faeb4a557275455b9b51f4169f158",
+  "trial_sha256": "21e2429c42100697baf6aa72d0ae635b89980edd8af8a480dfd6697986e6e4f7"
 }

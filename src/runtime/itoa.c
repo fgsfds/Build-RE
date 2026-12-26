@@ -1,9 +1,5 @@
-static const char __based(__segname("_CODE")) Alphabet[] = "0123456789abcdefghijklmnopqrstuvwxyz";
-
-/* Save the quotient in the radix slot and return the remainder. */
-extern unsigned next_digit(unsigned, unsigned *);
-#pragma aux next_digit = "xor edx,edx" "div dword ptr [ebx]" "mov [ebx],eax" \
-    parm [eax] [ebx] value [edx] modify exact [eax edx];
+/* Watcom register bindings adapted from Fate-RE. See README.md. */
+#include "rtdigits.h"
 
 char *utoa(unsigned int value, char *out, int radix)
 {
@@ -14,8 +10,13 @@ char *utoa(unsigned int value, char *out, int radix)
 
     reversed[0] = 0;
     do {
-        digit = radix;
-        *p++ = Alphabet[next_digit(value, &digit)];
+        unsigned *slot;
+        unsigned rem;
+        digit = (unsigned)radix;
+        slot = divisor_slot(&digit, value);
+        rem = value_in_eax() % *slot;
+        *slot = value_in_eax();
+        *p++ = Alphabet[rem];
         value = digit;
     } while (value);
     do {

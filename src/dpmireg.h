@@ -15,6 +15,13 @@
 #ifndef RDH_DPMIREG_H
 #define RDH_DPMIREG_H
 
+struct segments {
+    unsigned short es, cs, ss, ds, fs, gs;
+};
+
+/* CLIB's segread needs only the layout. Extra file-scope typedefs
+ * make WCC386 add a BSS segment to this member. */
+#ifndef RDH_SEGMENTS_ONLY
 union registers {
     struct {
         unsigned eax, ebx, ecx, edx, esi, edi, cflag;
@@ -36,10 +43,6 @@ union registers {
     } h;
 };
 
-struct segments {
-    unsigned short es, cs, ss, ds, fs, gs;
-};
-
 struct real_request {
     unsigned edi, esi, ebp, reserved, ebx, edx, ecx, eax;
     unsigned short flags, es, ds, fs, gs, ip, cs, sp, ss;
@@ -53,4 +56,5 @@ typedef char segments_size_check[sizeof(struct segments) == 12 ? 1 : -1];
 unsigned short pointer_segment(const void __far *);
 #pragma aux pointer_segment = parm caller [eax dx] value [dx];
 
+#endif
 #endif

@@ -197,8 +197,7 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
   assembly, the x87 emulator and startup jumps, the Apogee mixer and reverb assembly, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, and runtime DOS, stack, port and
-  [radix division](../src/runtime/README.md#decimal-input-radix-output-and-substring-search)
-  operations selected in [the coverage tool](../tools/restoration_coverage.py).
+  selector operations selected in [the coverage tool](../tools/restoration_coverage.py).
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
   still under review, their alignment, and any unclassified mixed code.
   Inline workarounds for register or frame allocation stay here until
@@ -233,7 +232,8 @@ the repository.
 ## Watcom runtime
 
 All exact builds use the [recovered runtime](../src/runtime/README.md).
-The bundled compiler builds the C members and NASM assembles the DOS services.
+The bundled compiler builds the C members. NASM assembles the DOS
+services, string comparison, memory fills and x87 initializer.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison

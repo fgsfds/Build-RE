@@ -13,14 +13,16 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 C_MEMBERS = tuple("""
-_clse allocfp atoi atol bits chdir chktty clock cmain386 div dosret fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
-fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw
-int386 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit lseek ltoa memcpy min nfree nheapwal nmalloc nmsize nrealloc
-open outp outpw printf puts
-qread qwrit rand read rewind setefg seterrno sprintf sscanf stack386 strcat strchr stricmp strlen strncmp
-strncpy strnicmp strstr strtok tell time tolower toupper unlnk vprintf vsprintf write
+_clse accss allocfp atexit atoi atol bits chdir chktty clock cmain386 d_getvec d_setvec div dosret
+exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche initfile inp inpw int386 intd386
+intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min nfree nheapwal
+nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind segread
+setefg seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
+strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("chint386", "drive386", "error386", "file386", "intxa386", "io386")
+CLIB_ASSEMBLY = ("__stos", "chint386", "cmp386", "drive386", "error386", "file386",
+                 "ini87386", "intxa386", "io386", "set386")
 CLIB_MEMBERS = C_MEMBERS + CLIB_ASSEMBLY
 ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + emu387.MEMBERS
 MEMBERS = CLIB_MEMBERS + emu387.MEMBERS
@@ -30,6 +32,8 @@ SOURCES = MEMBERS + DATA_MEMBERS
 RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
 PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
 HEADERS = {
+    "rtdigits.h": SOURCE / "rtdigits.h",
+    "rtexit.h": SOURCE / "rtexit.h",
     "rtparse.h": SOURCE / "rtparse.h",
     "rtstream.h": SOURCE / "rtstream.h",
     "rtregion.h": SOURCE / "rtregion.h",
@@ -43,6 +47,7 @@ HEADERS = {
 # emits only the canonical name. Resolve aliases before comparing both PUBDEF
 # and local symbol lists, without introducing extra routines or code bytes.
 ALIASES = {
+    "accss": (("access_", "_access_"),),
     "itoa": (("itoa_", "_itoa_"),),
     "ltoa": (("ltoa_", "_ltoa_"),),
     "tolower": (("tolower_", "_tolower_"),),
@@ -71,7 +76,7 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES]
     flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in C_SOURCES}
-    for name in ("atoi", "atol"):
+    for name in ("atexit", "atoi", "atol", "strtol"):
         flags[name] += ("/ol",)
     includes = {}
     for path in sources:
@@ -92,14 +97,31 @@ def qualify(name, original, candidate):
         raise ValueError(f"Unexpected Watcom runtime member {name}")
     if name in emu387.MEMBERS:
         return emu387.qualify(name, original, candidate)
-    return omf_contributions.qualify(name, original, candidate, aliases=ALIASES.get(name, ()))
+    # memset_ and the STOS entries share the same code object in both links.
+    near = ((17, "__STOSB"),) if name == "set386" else ()
+    return omf_contributions.qualify(name, original, candidate,
+                                     aliases=ALIASES.get(name, ()), near_calls=near)
 
 
 # Explicit instruction text, offset in the complete _TEXT and the bytes there.
 # Empty register constraints emit nothing. Intrinsics are compiler expansions.
 INLINE = {
-    "itoa": (('"xor edx,edx" "div dword ptr [ebx]" "mov [ebx],eax"', 0x43, "31d2f7338903"),),
-    "ltoa": (('"xor edx,edx" "div dword ptr [ebx]" "mov [ebx],edx"', 0x43, "31d2f7338913"),),
+    "accss": (('"mov ah,43h" "int 21h" "jc done" "test bl,2" "jz done" "test cl,1" '
+               '"jz done" "mov al,0" "mov ah,6" "stc" "done:" "sbb ecx,ecx" "mov cx,ax" '
+               '"mov eax,ecx"', 8, "b443cd21720ff6c302740af6c1017405b000b406f919c96689c189c8"),),
+    "d_getvec": (('"push es" "int 21h" 0x8c 0xc2 "pop es" "mov eax,ebx"', 0x27, "06cd218cc20789d8"),),
+    "d_setvec": (('"push ds" "mov ds,cx" "mov cl,al" "mov al,4" "mov ah,25h" "int 21h" "pop ds"',
+                  0x15, "1e8ed988c1b004b425cd211f"),
+                 ('"push ds" "mov ds,cx" "mov ah,25h" "int 21h" "pop ds"', 0x23, "1e8ed9b425cd211f")),
+    "intd386": (('"push ebp" "push edx" "mov eax,[edi]" "mov ebx,[edi+4]" "mov ecx,[edi+8]" '
+                 '"mov edx,[edi+12]" "mov esi,[edi+16]" "mov edi,[edi+20]" "clc" "int 21h" '
+                 '"mov ebp,edi" "pop edi" "mov [edi],eax" "mov [edi+4],ebx" "mov [edi+8],ecx" '
+                 '"mov [edi+12],edx" "mov [edi+16],esi" "mov [edi+20],ebp" "sbb eax,eax" '
+                 '"pop ebp"', 9, "55528b078b5f048b4f088b570c8b77108b7f14f8cd2189fd5f8907895f04"
+                 "894f0889570c897710896f1419c05d"),),
+    "segread": (("0x8c 0xc8", 3, "8cc8"), ("0x8c 0xd8", 9, "8cd8"),
+                ("0x8c 0xc0", 15, "8cc0"), ("0x8c 0xd0", 20, "8cd0"),
+                ("0x8c 0xe0", 26, "8ce0"), ("0x8c 0xe8", 32, "8ce8")),
     "_clse": (('"int 21h" "rcl eax,1" "ror eax,1"', 9, "cd21d1d0d1c8"),),
     "chdir": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
     "isatt": (('"mov al,0" "mov ah,44h" "int 21h" "rcl edx,1" "ror edx,1"', 5,
@@ -146,7 +168,7 @@ def inline_sites(name):
 
 
 def inline_bytes(name, source, code):
-    source = source.replace("\\\n", " ")
+    source = re.sub(r"[ \t]*\\\n[ \t]*", " ", source)
     if re.search(r"\b_*asm\b|\b__emit\b", source, re.I):
         raise ValueError(f"Unreviewed assembly block in runtime {name}")
     bodies = re.findall(r"^\s*#\s*pragma\s+aux\s+\w+\s*=\s*(.*)$", source, re.M | re.I)

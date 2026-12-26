@@ -1,7 +1,9 @@
 # Watcom 10.5, small-model CLIB3R. Use a clean CRT directory.
 CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 
-all : _clse.obj allocfp.obj atoi.obj atol.obj bits.obj chdir.obj chktty.obj cmain386.obj &
+all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
+      chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
+      localtim.obj noefgfmt.obj segread.obj strerror.obj strtol.obj xmsg.obj &
       clock.obj div.obj dosret.obj fclose.obj fgetc.obj fgets.obj filelen.obj flush.obj flushall.obj &
       fmemcmp.obj fread.obj fseek.obj isatt.obj itoa.obj lseek.obj ltoa.obj &
       fmemcpy.obj fmemset.obj fopen.obj fprintf.obj fputc.obj fputs.obj &
@@ -16,6 +18,12 @@ all : _clse.obj allocfp.obj atoi.obj atol.obj bits.obj chdir.obj chktty.obj cmai
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
+
+atexit.obj : atexit.c rtexit.h
+    wcc386 atexit.c $(CFLAGS) /ol /fo=$@
+
+strtol.obj : strtol.c
+    wcc386 strtol.c $(CFLAGS) /ol /fo=$@
 
 atoi.obj : atoi.c rtparse.h
     wcc386 atoi.c $(CFLAGS) /ol /fo=$@

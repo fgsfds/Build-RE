@@ -131,6 +131,52 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(data["bits"], ("0x9254", 8))
         self.assertEqual(data["nmalloc"], ("0xd298", 12))
 
+    def test_memset_calls_the_same_code_frame_and_byte_fill_entry(self):
+        original = self.objects["set386"]
+        _, calls, entries, _ = link_libraries.read_section(original, 1)
+        self.assertEqual(entries, [(0, "memset_")])
+        self.assertEqual(calls, [(17, True, "__STOSB", 0)])
+        _, _, fills, _ = link_libraries.read_section(self.objects["__stos"], 1)
+        self.assertEqual(fills, [(0, "__STOSB"), (55, "__STOSD")])
+        rows = {row["member"]: row for row in self.rows}
+        self.assertEqual(rows["set386"]["bindings"]["__STOSB"],
+                         [1, hex(int(rows["__stos"]["address"], 16) - 0x10000)])
+
+        # The assembler emits a segment frame instead of the target frame.
+        candidate = change_record(original, 0x9d, lambda d: d[:2] + b"\x06\x01\x01")
+        self.assertIs(runtime.qualify("set386", original, candidate), candidate)
+        for index, value in ((1, 16), (2, 0x16), (3, 2)):
+            changed = change_record(candidate, 0x9d,
+                                    lambda d: d[:index] + bytes([value]) + d[index + 1:])
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "fixups"):
+                runtime.qualify("set386", original, changed)
+
+    def test_runtime_exit_callbacks_and_capacity(self):
+        state, fields, names, _ = link_libraries.read_section(self.objects["exit"], 4)
+        self.assertEqual(state, bytes(12))
+        self.assertEqual(names, [(0, "___atexit"), (4, "___int23_exit"), (8, "___FPE_handler_exit")])
+        self.assertEqual(fields, [(0, False, "_null_exit_rtn_", 0), (4, False, "__null_int23_exit_", 0),
+                                  (8, False, "_null_exit_rtn_", 0)])
+        rows = {row["member"]: row for row in self.rows}
+        self.assertEqual(rows["exit"]["data"][0]["offset"], rows["atexit"]["bindings"]["___atexit"][1])
+        space, fields, names, _ = link_libraries.read_section(self.objects["atexit"], 5)
+        self.assertEqual((len(space), fields, names), (132, [], [(0, "__ExitList"), (128, "__ExitCount")]))
+
+    def test_radix_limits_and_error_table(self):
+        code, fields, labels, _ = link_libraries.read_section(self.objects["strtol"], 1)
+        self.assertEqual((len(code), labels), (467, [(355, "strtoul_"), (365, "strtol_")]))
+        self.assertIn((213, False, "_nearly_overflowing", -8), fields)
+        data = link_libraries.read_section(self.objects["strtol"], 4)[0]
+        self.assertEqual(struct.unpack("<35I", data), tuple(0xffffffff // n for n in range(2, 37)))
+
+        data, fields, _, _ = link_libraries.read_section(self.objects["strerror"], 4)
+        strings = link_libraries.read_section(self.objects["strerror"], 2)[0]
+        self.assertEqual(struct.unpack_from("<I", data)[0], 15)
+        self.assertEqual(len(fields), 16)
+        self.assertEqual(strings[303:], b"unknown error\0")
+        self.assertTrue(all(not rel and target == "@segment:CONST" and 0 <= addend < 303
+                            for _, rel, target, addend in fields))
+
     def test_interrupt_frames_share_the_vector_table(self):
         blob = self.objects["intxa386"]
         code, fields, publics, _ = link_libraries.read_section(blob, 1)
@@ -230,7 +276,7 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
                              row["bytes"])
             if row["member"] in ("itoa", "ltoa"):
-                self.assertEqual((row["compiler"], row["inline"], row["data_bytes"]), (95, 6, 37))
+                self.assertEqual((row["compiler"], row["inline"], row["data_bytes"]), (101, 0, 37))
                 image.blob[int(address, 16)] ^= 1
                 with self.assertRaisesRegex(ValueError, "radix alphabet"):
                     runtime.measure(image, self.rows)
@@ -400,8 +446,10 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 206)
-        self.assertEqual((counts["itoa"], counts["ltoa"]), (6, 6))
+        self.assertEqual(sum(counts.values()), 307)
+        self.assertEqual((counts["itoa"], counts["ltoa"]), (0, 0))
+        self.assertEqual((counts["accss"], counts["intd386"], counts["segread"]), (28, 45, 12))
+        self.assertEqual((counts["d_getvec"], counts["d_setvec"]), (8, 20))
         self.assertEqual(counts["open"], 58)
         self.assertEqual((counts["qwrit"], counts["read"], counts["write"]), (14, 12, 34))
         self.assertEqual((counts["isatt"], counts["lseek"]), (10, 17))

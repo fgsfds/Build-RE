@@ -142,12 +142,23 @@ accumulator also handles the magnitude of the most negative input.
 An empty register binding keeps the product in EBX.
 
 [itoa](itoa.c) and [ltoa](ltoa.c) each put a 37-byte alphabet before the
-unsigned entry. Each supplies 95 compiler bytes and six inline bytes.
-The two forms of `DIV` store different results through EBX. C division
-and remainder generated two divides under this compiler. The later Open
+unsigned entry. All 101 instruction bytes per object come from WCC386.
+[The shared register bindings](rtdigits.h) follow [Fate's revision](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime)
+of Deer's conversion loops. A single unsigned remainder expression emits
+`DIV`. EAX then holds the quotient and EDX the remainder. The int
+version stores the quotient through EBX. The long version stores the
+remainder and keeps the quotient in EAX. The later Open
 Watcom [int](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/convert/c/itoa.c)
 and [long](https://github.com/open-watcom/open-watcom-v2/blob/master/bld/clib/convert/c/ltoa.c)
 sources also use these two register conventions.
+
+The [base parser](strtol.c) shares a private conversion loop between
+`strtol` and `strtoul`. The 35 dwords in DATA hold the largest
+multiplicand for each base from 2 to 36. The test for wraparound also
+catches overflow in the final addition. An empty conversion puts the
+end pointer back at the original text, including any whitespace and sign.
+The parser and [atexit](atexit.c) use the same `/ol` switch as the
+decimal input loops.
 
 The [substring search](strstr.c) returns the input for an empty pattern
 and uses `strchr` for a single character. Longer searches use Watcom's
@@ -156,7 +167,49 @@ The comparison with [Fate's runtime](https://github.com/fgsfds/Fate-RE/tree/7ed1
 covered `atoi.c`, `digit_tables.c`, `format_radix.c` and `strstr.c`.
 Deer's loops and bindings were matched against its own CLIB3R members.
 
+## Runtime callbacks and diagnostics
+
+[Exit](exit.c) adapts `dos_exit.c` from [Fate-RE](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime).
+The three initialized pointers occupy twelve bytes. Watcom folds the
+public and private empty handlers to the same address. [atexit](atexit.c)
+reserves 32 pointers and the count in BSS. The dispatcher sets the count
+to 32 before invoking handlers in reverse order. This prevents a callback
+from registering another handler while the list is unwinding.
+
+[The file formatter](fprtf.c) saves EOF and error flags, temporarily
+buffers unbuffered output and restores the flags after checking for a new
+error. The private character callback increments the count at offset 16.
+[The default floating-point hooks](noefgfmt.c) share a diagnostic until
+[setefg](setefg.c) installs the conversion functions.
+[The fatal-error path](xmsg.c) offers the message to the debugger before
+calling the startup exit routine. [strerror](strerror.c) uses 15 as the last
+valid index in its 16-entry table.
+
+[Local time](localtim.c) calls the calendar converter with the day
+offset between 1900 and 1970. If daylight saving applies, it repeats
+the calculation with the adjusted offset. Its public wrapper reuses
+a 36-byte private result.
+
 ## DOS services
+
+[Access checks](accss.c), [vector reads](d_getvec.c), [vector writes](d_setvec.c)
+and [selector reads](segread.c) adapt `dos_access.c`,
+`dos_interrupt_vectors.c` and `segread.c` from [Fate-RE](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime).
+The two vector services use the extender path for types 2 through 8.
+Watcom 10.5 adds an operand-size prefix to 16-bit selector reads and
+rejects the corresponding 32-bit destination syntax. The source spells
+out those seven two-byte MOVs, each counted as inline assembly.
+[INTDOS](intd386.c) preserves the output pointer while INT 21h consumes
+the input registers. Its 45-byte transfer block ends by expanding carry
+for [DOS status handling](dosret.c).
+
+[The byte and dword fill routines](__stos.asm) share the
+`rtfill.inc` implementation from [Fate-RE](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime). The
+[memset entry](set386.asm) broadcasts the byte before calling `__STOSB`.
+[The comparison routine](cmp386.asm) tests four dwords per pass. A mismatch
+falls back to byte order to respect an earlier terminator.
+[The x87 initializer](ini87386.asm) compares opposite infinities and loads
+the caller's control word. All four are retained assembly.
 
 The [interrupt dispatchers](intxa386.asm) and [descriptor I/O](io386.asm)
 adapt the [Fate-RE frame](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dosframe.inc)

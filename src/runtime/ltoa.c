@@ -1,9 +1,8 @@
-static const char __based(__segname("_CODE")) Alphabet[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+/* Watcom register bindings adapted from Fate-RE. See README.md. */
+#include "rtdigits.h"
 
-/* Save the remainder in the radix slot and return the quotient. */
-extern unsigned next_digit(unsigned, unsigned *);
-#pragma aux next_digit = "xor edx,edx" "div dword ptr [ebx]" "mov [ebx],edx" \
-    parm [eax] [ebx] value [eax] modify exact [eax edx];
+extern unsigned remainder_in_edx(unsigned);
+#pragma aux remainder_in_edx = parm [edx] value [edx] modify exact [];
 
 char *ultoa(unsigned long value, char *out, int radix)
 {
@@ -14,8 +13,11 @@ char *ultoa(unsigned long value, char *out, int radix)
 
     reversed[0] = 0;
     do {
-        digit = radix;
-        value = next_digit(value, &digit);
+        unsigned *slot;
+        digit = (unsigned)radix;
+        slot = divisor_slot(&digit, value);
+        *slot = remainder_in_edx(value_in_eax() % *slot);
+        value = value_in_eax();
         *p++ = Alphabet[digit];
     } while (value);
     do {
