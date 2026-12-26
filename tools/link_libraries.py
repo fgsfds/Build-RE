@@ -43,9 +43,10 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
     if mact_objects is not None and (set(mact) != set(mact_layout.MODULES) or "mact" not in libraries):
         raise ValueError("Expected the complete source-built MACT set")
     if runtime_objects is not None:
-        if set(runtime_objects) != set(runtime_layout.MEMBERS) or "watcom" not in libraries:
+        if set(runtime_objects) != set(runtime_layout.SOURCES) or "watcom" not in libraries:
             raise ValueError("Expected the complete source-built Watcom runtime set")
         runtime_layout.placements(manifest["watcom"]["sections"])
+        runtime_layout.data_placements(manifest["watcom"]["data"])
     pending = {} if audio_objects is None else dict(audio_objects)
     if audio_objects is not None and set(pending) != set(audio_layout.AUDIO):
         raise ValueError("Expected the complete Apogee driver and mixer set")
@@ -124,6 +125,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
+            if library == "watcom" and runtime_objects is not None and name in runtime_layout.DATA_MEMBERS:
+                blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             link_data(row, blob)
         report[library] = dict(counts)
     if mact:

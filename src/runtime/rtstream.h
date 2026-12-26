@@ -24,4 +24,14 @@ typedef struct StreamLink {
     RuntimeStream *stream;
 } StreamLink;
 
+enum { STANDARD_STREAMS = 5, STREAM_SLOTS = 20, STREAM_OPEN = 3, HEAP_OWNED = 0x4000 };
+extern RuntimeStream __iob[STREAM_SLOTS];
+extern StreamLink *__OpenStreams, *__ClosedStreams;
+
+RuntimeStream *__allocfp(int reserved);
+void __freefp(RuntimeStream *);
+void __purgefp(void);
+int __doclose(RuntimeStream *, int close_descriptor);
+int __shutdown_stream(RuntimeStream *, int close_descriptor);
+
 #endif

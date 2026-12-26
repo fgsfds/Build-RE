@@ -41,12 +41,14 @@ file audio\mvreverb.obj
 file audio\mv_mix.obj
 file audio\mv_mix16.obj
 file crt\_clse.obj
+file crt\allocfp.obj
 file crt\bits.obj
 file crt\chdir.obj
 file crt\chktty.obj
 file crt\clock.obj
 file crt\cmain386.obj
 file crt\div.obj
+file crt\fclose.obj
 file crt\fgetc.obj
 file crt\fgets.obj
 file crt\filelen.obj
@@ -55,6 +57,7 @@ file crt\flushall.obj
 file crt\fmemcmp.obj
 file crt\fmemcpy.obj
 file crt\fmemset.obj
+file crt\fopen.obj
 file crt\fprintf.obj
 file crt\fputc.obj
 file crt\fputs.obj
@@ -72,7 +75,9 @@ file crt\inpw.obj
 file crt\int386.obj
 file crt\intx386.obj
 file crt\ioalloc.obj
+file crt\iob.obj
 file crt\iobaddr.obj
+file crt\ioexit.obj
 file crt\isatt.obj
 file crt\kbhit.obj
 file crt\lseek.obj

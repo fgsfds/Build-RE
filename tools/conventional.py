@@ -39,9 +39,11 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO
                       "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split())
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
+RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
 BASE_MODULES = BUILD + AUDIO + RUNTIME
+BASE_INPUTS = BASE_MODULES + RUNTIME_DATA
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
-TRIAL_INPUTS = TRIAL_MODULES + tuple(game_layout.STATE_UNITS)
+TRIAL_INPUTS = TRIAL_MODULES + RUNTIME_DATA + tuple(game_layout.STATE_UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -53,7 +55,7 @@ def sources(*, mact=True):
     src = engine110.sources()
     src.update({d: (RECIPES / p).read_text(encoding="ascii") for d, p in MAKEFILES.items()})
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
-    for name in runtime_layout.MEMBERS:
+    for name in runtime_layout.SOURCES:
         path = runtime_layout.SOURCE / (name + ".c")
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
@@ -117,7 +119,7 @@ def audio_jobs(directory="AUDIO"):
 
 def object_path(name):
     folder = ""
-    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME), ("MACT", mact_layout.MODULES),
+    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME + RUNTIME_DATA), ("MACT", mact_layout.MODULES),
                          ("GAME", game_layout.SOURCES)):
         if name in names:
             folder = group
@@ -130,7 +132,7 @@ def produce(work, dosbox, src, kit, *, audit=False):
     jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
                                         "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
     jobs += [("CRT", "wmake -h")]
-    modules = BASE_MODULES
+    modules = BASE_INPUTS
     if "MACT/MAKEFILE" in src:
         modules = TRIAL_INPUTS
         # Game code uses the same bundled Watcom 10.5 tools as the runtime.
@@ -289,11 +291,11 @@ def native_module(image, name, blob, tables, *, section=1):
             continue
         base = image.objects[number - 1].base + offset
         if cls == "BSS":
+            # BSS reserves address space. Reading past the last physical
+            # page would compare unrelated bytes in the following object.
+            if any(desc["initialized"]) or any(base <= a < base + size for a in image.fixups):
+                raise ValueError(f"Unexpected initialized storage in {module} BSS")
             if section == desc["name"]:
-                # BSS reserves address space. Reading past the last physical
-                # page would compare unrelated bytes in the following object.
-                if any(desc["initialized"]) or any(base <= a < base + size for a in image.fixups):
-                    raise ValueError(f"Unexpected initialized storage in {module} BSS")
                 scope = (base, size, 0)
             continue
         data, fixups, publics, _ = link.read_section(blob, idx)
@@ -406,7 +408,7 @@ def expected_scope(*, mact=True):
 
 
 def original_modules(objects):
-    """Rebase each freshly produced CODE section separately to its Deer location."""
+    """Rebase each freshly produced section separately to its Deer location."""
     directory = INPUTS / "rides-again"
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
     rows = audio_layout_rows()
@@ -431,14 +433,19 @@ def original_modules(objects):
 
     archive = INPUTS / "watcom/LIB386/DOS/CLIB3R.LIB"
     members = dict(link_libraries.members(archive.read_bytes()))
-    for name, row in runtime_rows().items():
+    rows = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]["data"]
+    data = {r["member"].upper(): r for r in runtime_layout.data_placements(rows)}
+    for name, row in (runtime_rows() | data).items():
         key = row["member"]
         blob = members[key]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected runtime member: {key}")
         runtime_layout.qualify(key, blob, objects[name])
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
-        yield name, 1, int(row["address"], 16), symbols
+        if name in data:
+            yield name, 3, OBJECTS[2].base + int(row["offset"], 16), symbols
+        else:
+            yield name, 1, int(row["address"], 16), symbols
 
     if set(objects) == set(TRIAL_INPUTS):
         yield from game_layout.original_modules(objects)
@@ -466,7 +473,7 @@ def runtime_aliases(tables):
 def verify(work, original, objects, rekit=None):
     """Require exact linked bytes, symbolic operands and LE targets at both layouts."""
     mact = set(objects) == set(TRIAL_INPUTS)
-    if not mact and set(objects) != set(BASE_MODULES):
+    if not mact and set(objects) != set(BASE_INPUTS):
         raise ValueError("Incomplete WMAKE trial")
     tables = parse_map((work / "TRIAL.MAP").read_text(encoding="latin1"))
     runtime_aliases(tables)
@@ -497,17 +504,23 @@ def verify(work, original, objects, rekit=None):
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         section = 3 if name == "JOYSTICK" else 1
+        if name in RUNTIME_DATA:
+            section = 4
         start, size, count = native_module(image, name, blob, tables, section=section)
         native.append((start, size))
-        code, fields, labels, _ = link.read_section(blob, section)
-        expected = link.apply_fixups(code, fields, labels, number, addr, symbols)
-        link.verify_span(original, name, addr, code, expected)
+        payload, fields, labels, _ = link.read_section(blob, section)
+        expected = link.apply_fixups(payload, fields, labels, number, addr, symbols)
+        link.verify_span(original, name, addr, payload, expected)
+        if {a - addr for a in expected} != {a - start for a in image.fixups if start <= a < start + size}:
+            raise ValueError(f"WLINK relocation offsets differ for {name}")
+        if name in RUNTIME_DATA:
+            if size != len(payload) or count != len(expected):
+                raise ValueError(f"Unexpected WLINK runtime data extent for {name}")
+            continue
         row = report["modules"][name]
         if (size != row["bytes"] + row.get("data_bytes", 0)
                 or count != row["sites"] or len(expected) != count):
             raise ValueError(f"WLINK coverage differs for {name}")
-        if {a - addr for a in expected} != {a - start for a in image.fixups if start <= a < start + size}:
-            raise ValueError(f"WLINK relocation offsets differ for {name}")
     check_disjoint(native)
     return report
 
@@ -669,7 +682,7 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
                 raise ValueError(f"Inline audit differs from {path.name}")
     return NativeBuild({m.name: objects[m.name] for m in engine110.MODULES},
                        {k: objects[k] for k in AUDIO},
-                       {k.lower(): objects[k] for k in RUNTIME},
+                       {k.lower(): objects[k] for k in RUNTIME + RUNTIME_DATA},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
                        {stem: objects[tag] for tag, stem in game_layout.SOURCES.items()}
                        if expanded else None, totals, counts, result)

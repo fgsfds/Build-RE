@@ -35,7 +35,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_complete_inventory_and_repeated_placement(self):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
-        self.assertEqual(sources, set(runtime.MEMBERS))
+        self.assertEqual(sources, set(runtime.SOURCES))
         repeated = [r for r in self.rows if r["member"] == "fmemcpy"]
         self.assertEqual([r["address"] for r in repeated], ["0x61987", "0x62a66"])
         for invalid in (self.rows + [repeated[0]], [r for r in self.rows if r != repeated[0]],
@@ -148,8 +148,43 @@ class RuntimeTests(unittest.TestCase):
         _, _, publics, _ = link_libraries.read_section(self.objects["lseek"], 1)
         self.assertEqual(publics, [(0, "lseek_"), (0, "_lseek_")])
 
+    def test_stream_lifecycle_preserves_internal_calls(self):
+        for name, helper, offsets in (("fopen", "__doopen_", [450, 630]),
+                                      ("fopen", "close_file_", [597]),
+                                      ("fclose", "__hex_", [107, 134, 147]),
+                                      ("ioexit", "docloseall_", [3])):
+            with self.subTest(name=name, helper=helper):
+                _, fields, publics, _ = link_libraries.read_section(self.objects[name], 1)
+                self.assertNotIn(helper, dict(publics).values())
+                self.assertEqual([at for at, rel, target, addend in fields
+                                  if rel and target == helper and not addend], offsets)
+        _, _, publics, _ = link_libraries.read_section(self.objects["allocfp"], 1)
+        self.assertEqual(publics, [(0, "__allocfp_"), (166, "__freefp_"), (223, "__purgefp_")])
+
+    def test_stream_table_keeps_data_pointer_and_bss(self):
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
+        rows = runtime.data_placements(layout["watcom"]["data"])
+        row = next(r for r in rows if r["member"] == "iob")
+        self.assertEqual((row["offset"], row["size"]), ("0xae84", 529))
+        for invalid in ([], rows + [row], [dict(row, section=1)]):
+            with self.assertRaisesRegex(ValueError, "placements"):
+                runtime.data_placements(invalid)
+        original = self.objects["iob"]
+        self.assertIs(runtime.qualify("iob", original, original), original)
+        data, fields, publics, sections = link_libraries.read_section(original, 4)
+        self.assertEqual(publics, [(0, "___iob"), (520, "___tmpfnext"), (521, "__fmode")])
+        self.assertEqual(fields, [(525, False, "___OpenStreams", 0)])
+        self.assertEqual(data[520:525], b"a\0\1\0\0")
+        self.assertEqual((sections[5]["cls"], len(sections[5]["data"])), ("BSS", 4))
+        for kind, mutate, error in (
+            (0xa1, lambda d: d[:17] + b"\2" + d[18:], "sections"),
+            (0x9d, lambda d: bytes([d[0] ^ 0x40]) + d[1:], "fixups"),
+        ):
+            with self.subTest(record=kind), self.assertRaisesRegex(ValueError, error):
+                runtime.qualify("iob", original, change_record(original, kind, mutate))
+
     def test_local_helpers_remain_private_and_at_their_original_offsets(self):
-        for name in ("sprintf", "vsprintf", "sscanf", "fseek"):
+        for name in ("sprintf", "vsprintf", "sscanf", "fseek", "fopen", "fclose", "ioexit", "iob"):
             original = self.objects[name]
             moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "local labels"):

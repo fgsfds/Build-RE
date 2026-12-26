@@ -9,13 +9,15 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 MEMBERS = tuple("""
-_clse bits chdir chktty clock cmain386 div fgetc fgets filelen flush flushall fmemcmp fmemcpy
-fmemset fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche inp inpw
-int386 intx386 ioalloc iobaddr isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
+_clse allocfp bits chdir chktty clock cmain386 div fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy
+fmemset fopen fprintf fputc fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gtche inp inpw
+int386 intx386 ioalloc iobaddr ioexit isatt kbhit lseek memcpy min nfree nheapwal nmalloc nmsize nrealloc
 outp outpw printf puts
 qread rand rewind seterrno sprintf sscanf strcat strchr stricmp strlen strncmp
 strncpy strnicmp strtok tell time tolower toupper unlnk vprintf vsprintf
 """.split())
+DATA_MEMBERS = ("iob",)
+SOURCES = MEMBERS + DATA_MEMBERS
 HEADERS = {
     "rtstream.h": SOURCE / "rtstream.h",
     "rtregion.h": SOURCE / "rtregion.h",
@@ -41,8 +43,8 @@ ALIASES = {
 
 
 def compile_sources(compiler, runner, dosbox):
-    sources = [SOURCE / f"{name}.c" for name in MEMBERS]
-    flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in MEMBERS}
+    sources = [SOURCE / f"{name}.c" for name in SOURCES]
+    flags = {name: ("/ms", "/r", "/zp1", "/5r") for name in SOURCES}
     includes = {}
     for path in sources:
         names = re.findall(r'^#include "([^"]+)"', path.read_text(encoding="ascii"), re.M)
@@ -52,7 +54,7 @@ def compile_sources(compiler, runner, dosbox):
 
 
 def qualify(name, original, candidate):
-    if name not in MEMBERS:
+    if name not in SOURCES:
         raise ValueError(f"Unexpected Watcom runtime member {name}")
     return omf_contributions.qualify(name, original, candidate, aliases=ALIASES.get(name, ()))
 
@@ -109,6 +111,15 @@ def placements(rows):
             or len({int(row["address"], 16) for row in selected}) != len(selected)
             or len({row["sha256"] for row in selected if row["member"] == "fmemcpy"}) != 1):
         raise ValueError("Unexpected Watcom runtime placements")
+    return selected
+
+
+def data_placements(rows):
+    """These members contribute initialized data and no executable bytes."""
+    selected = [row for row in rows if row["member"] in DATA_MEMBERS]
+    if (Counter(row["member"] for row in selected) != Counter(DATA_MEMBERS)
+            or any(row["section"] != 4 for row in selected)):
+        raise ValueError("Unexpected Watcom data placements")
     return selected
 
 

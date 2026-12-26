@@ -22,6 +22,10 @@ comparison objects and the members still awaiting source recovery.
 | `memory_copy.c`, `far_memory_copy.c`, `string_length.c` | Intrinsic wrappers for `memcpy`, `fmemcpy`, `strlen` |
 | `string_format_helpers.c`, `tokenize.c`, `port_word_io.c` | `strncmp`, `strncpy`, `strtok` and port I/O |
 | `dos_interrupt.c` and its register definitions | Separate `int386` and `intx386` wrappers using [Deer's DPMI types](../dpmireg.h) |
+| `allocate_stream.c`, `recycle_stream.c` | `allocfp` and its stream recycling and purge entries |
+| `parse_stdio_mode.c`, `open_stdio_stream.c`, `close_file.c` | `fopen` with private open and reopen helpers |
+| `stdio_close.c`, `make_temporary_filename.c`, `close_stream_resources.c` | `fclose` and temporary file cleanup |
+| `close_streams_from_index.c` | `ioexit` and `fcloseall` |
 | `stdio_read_items.c` | `fread` with the DOS block and text paths |
 | `stdio_write_items.c` | `fwrite` with Deer's direct writes and text-mode buffering |
 | `flush_stream.c` | `flush` with Deer's short-write handling |
@@ -30,6 +34,14 @@ comparison objects and the members still awaiting source recovery.
 | `seek_dos_descriptor.c`, `dos_descriptor_mode.c` | `lseek`, `isatt` |
 | `near_malloc.c`, `dos_free.c` | `nmalloc`, `nfree`, shared heap region layout and entry aliases |
 | `environment_lookup.c`, `compare_ascii_case.c` | `getenv`, `stricmp`, `strnicmp` with Deer's byte registers and exported aliases |
+
+The allocation, open, close and shutdown paths use
+[Fate-RE at 44d8dad3](https://github.com/fgsfds/Fate-RE/tree/44d8dad39728b8d4d833581ecb2d16896b86dff4/src/runtime).
+Deer keeps the private helpers inside each CLIB member. The
+[stream table](iob.c) comes from the Deer object. Twenty packed records
+occupy 520 bytes. Five start with DOS handles and the others are available
+to [the allocator](allocfp.c). A filename suffix, default file mode and
+pointer to the open list follow the table. The closed list starts in BSS.
 
 The stream read, write, flush, seek and device checks above use
 [Fate-RE at b9f8f57c](https://github.com/fgsfds/Fate-RE/tree/b9f8f57c4f0d746c0145f954b603f1208db7d1bd/src/runtime).

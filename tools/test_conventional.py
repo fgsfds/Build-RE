@@ -113,7 +113,11 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         native = conventional.expected_scope()["modules"]
         self.assertNotIn("0x62a66", [row["start"] for row in native.values()])
         recipe = conventional.sources()["TRIAL.RSP"].splitlines()
-        for name in rows:
+        self.assertFalse(set(conventional.RUNTIME_DATA) & set(native))
+        self.assertIn("IOB", conventional.RUNTIME_DATA)
+        self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.BASE_INPUTS))
+        self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.TRIAL_INPUTS))
+        for name in (*rows, *conventional.RUNTIME_DATA):
             option = "file " + str(PureWindowsPath(conventional.object_path(name))).lower()
             self.assertEqual(recipe.count(option), 1)
         aliases = {"alias " + alias + "=" + canonical

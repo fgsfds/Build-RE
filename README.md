@@ -18,24 +18,25 @@ replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
 also restores [all 12 MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
-[68 Watcom runtime members](src/runtime/README.md) from source.
+[72 Watcom runtime code members](src/runtime/README.md) and
+the [standard stream table](src/runtime/iob.c) from source.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
 
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **246,511 bytes (47.967%)** in 213 source units.
-WLINK placed **253,506 bytes (49.328%)** in an isolated DOS/4G image.
+WMAKE built **247,834 bytes (48.224%)** in 217 source units.
+WLINK placed **254,829 bytes (49.585%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
 engine, cache, rasterizer, 24 Apogee audio modules, 12 MACT modules,
-68 Watcom runtime members and
+72 Watcom runtime code members and
 [107 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
-contain **12,016 of 24,141 unique LE sites (49.774%)** in
+contain **12,037 of 24,141 unique LE sites (49.861%)** in
 Deer's three code-bearing objects, including the five references in the
 [joystick routine](src/mact/joystick.asm). Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.
@@ -52,42 +53,42 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 390,866 instruction bytes (76.056%).**
+**C generated at least 392,189 instruction bytes (76.313%).**
 Source assembly covers up to **24,708 bytes (4.808%)**.
 This includes 15,878 verified inline bytes (3.090%) and
 8,830 bytes from assembly files (1.718%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 390,866 | 76.056% |
+| Compiler-generated C | 392,189 | 76.313% |
 | Guarded replacements | 12,216 | 2.377% |
 | Verified inline ASM | 15,878 | 3.090% |
 | Assembly source | 8,830 | 1.718% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 86,130 | 16.759% |
+| Precompiled code | 84,807 | 16.502% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **23.944%**.
-This includes 12,216 bytes of guarded replacements and 86,130
+The conservative upper bound on all remaining assembly is **23.687%**.
+This includes 12,216 bytes of guarded replacements and 84,807
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
-Within the 427,790 local bytes alone, the assembly upper bound is
-8.631%. The separate WLINK trial does not change these counts.
+Within the 429,113 local bytes alone, the assembly upper bound is
+8.605%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 Source builds cover the three Build objects and all 22,292 bytes of MACT386.LIB
-used by Deer. They also replace 68,007 bytes of AUDIO_WF.LIB and 5,441
+used by Deer. They also replace 68,007 bytes of AUDIO_WF.LIB and 6,764
 bytes of CLIB3R.LIB. The table counts only CODE still supplied by binary dependencies.
 
 | Remaining library code | Bytes | Share of CODE |
 | --- | ---: | ---: |
 | AUDIO_WF.LIB | 45,378 | 8.830% |
-| CLIB3R.LIB | 23,596 | 4.591% |
+| CLIB3R.LIB | 22,273 | 4.334% |
 | EMU387.LIB | 12,838 | 2.498% |
 | MATH387R.LIB | 4,318 | 0.840% |
-| **Total** | **86,130** | **16.759%** |
+| **Total** | **84,807** | **16.502%** |
 
 </details>
 
@@ -121,17 +122,17 @@ The original Redneck Rampage
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
 and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **62.738%**.
+Its assembly upper bound is **62.480%**.
 Both builds reproduce the same executable.
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 191,498 | 37.262% |
+| Compiler-generated C | 192,821 | 37.520% |
 | Guarded replacements | 36,395 | 7.082% |
 | Verified inline ASM | 4,665 | 0.908% |
 | Assembly source | 6,714 | 1.306% |
 | Unclassified mixed code | 0 | 0.000% |
-| Precompiled code | 274,648 | 53.442% |
+| Precompiled code | 273,325 | 53.184% |
 | **Total** | **513,920** | **100%** |
 
 </details>

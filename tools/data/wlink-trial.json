@@ -818,6 +818,18 @@
       "sites": 0,
       "wmake": true
     },
+    "FOPEN": {
+      "start": "0x5d973",
+      "bytes": 642,
+      "sites": 6,
+      "wmake": true
+    },
+    "FCLOSE": {
+      "start": "0x5dbf5",
+      "bytes": 323,
+      "sites": 1,
+      "wmake": true
+    },
     "TOUPPER": {
       "start": "0x5e8c3",
       "bytes": 14,
@@ -986,6 +998,12 @@
       "sites": 0,
       "wmake": true
     },
+    "ALLOCFP": {
+      "start": "0x63dc9",
+      "bytes": 253,
+      "sites": 11,
+      "wmake": true
+    },
     "FSEEK": {
       "start": "0x63ec6",
       "bytes": 318,
@@ -1098,6 +1116,12 @@
       "start": "0x73e4d",
       "bytes": 158,
       "sites": 1,
+      "wmake": true
+    },
+    "IOEXIT": {
+      "start": "0x74ac9",
+      "bytes": 105,
+      "sites": 3,
       "wmake": true
     },
     "FMEMSET": {
@@ -1288,6 +1312,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "e7af7217f9e882a03758b9f3b9b7aae1ae66299dfcf7149ae841a3251f591aac",
-  "trial_sha256": "9229014e8a4cd3cae36971da96b1d7330b935baa748c3d455020221e5acc1f72"
+  "sources_sha256": "f0fa8e3de444d0f9edd328db486cbfe564761eafb936db01abd1a8ab37302543",
+  "trial_sha256": "9f2c0cf8f28c6aa9a7cb6217892a53fe71ff8acc51ce1f0eb2a090d76448e201"
 }

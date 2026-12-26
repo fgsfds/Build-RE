@@ -72,6 +72,10 @@ own object. The `_lseek_` alternate name resolves to `lseek_` at the
 start of the same DOS seek member. The two calls from `fseek_` to
 `__update_buffer_` stay local to their object. The stream refill entries
 `__filbuf_` and `__fill_buffer_` are public in the `fgetc` member.
+The allocation, open, close and exit paths link as whole code members.
+The [stream table](../src/runtime/iob.c) is a separate data object.
+Check its initialized bytes, the pointer to `___OpenStreams` and the BSS
+for `___ClosedStreams` without adding any code bytes or code sites.
 
 ## Game code
 

@@ -187,7 +187,8 @@ replacements. The [audio build](docs/CONVENTIONAL.md) adds 21 C modules
 and three assembly modules from the Apogee Sound System. The full profile
 also restores [all {len(mact)} MACT modules](src/mact/README.md) with Watcom 10.0 GA and 10.5.
 All builds compile
-[{runtime_members} Watcom runtime members](src/runtime/README.md) from source.
+[{runtime_members} Watcom runtime code members](src/runtime/README.md) and
+the [standard stream table](src/runtime/iob.c) from source.
 
 ![Deer-RE source restoration, WMAKE and WLINK coverage](docs/restoration-progress.svg)
 
@@ -200,7 +201,7 @@ The extra {linked - made:,} bytes are the rasterizer, assembled separately by NA
 
 The linker map and the emitted code and relocations were checked for the
 engine, cache, rasterizer, 24 Apogee audio modules, {len(mact)} MACT modules,
-{len(conventional.RUNTIME)} Watcom runtime members and
+{len(conventional.RUNTIME)} Watcom runtime code members and
 [{len(game_layout.UNITS)} Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude {sum(game_layout.PREFIX_DATA.values()):,} bytes of switch data.
 Together the verified ranges

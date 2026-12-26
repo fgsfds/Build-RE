@@ -1,6 +1,5 @@
 #include "rtstream.h"
 
-extern RuntimeStream __iob[];
 extern int fputs(const char *, RuntimeStream *);
 extern int fputc(int, RuntimeStream *);
 

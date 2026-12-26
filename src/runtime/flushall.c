@@ -1,6 +1,5 @@
 #include "rtstream.h"
 
-extern StreamLink *__OpenStreams;
 extern int flush_stream(RuntimeStream *);
 #pragma aux flush_stream "__flush_" modify exact [eax];
 
