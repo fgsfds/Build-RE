@@ -6831,6 +6831,9 @@ MATH_ANCHORS = {
     DOS_ORDER[3]: (0x3369b, 0x1434, 0x5908, 0x3e50),
 }
 MATH_MEMBERS = {
+    "runtime_float_3ae5c": (-0x57f, 162), "runtime_float_3aefe": (-0x4dd, 103),
+    "truncate_floating_integer": (-0xaa0b, 31),
+    "bind_fpu_runtime": (-0x4a79, 41), "probe_fpu_generation": (-0x75f, 45),
     "runtime_binary64_helpers": (0, 386), "math_error_dispatch": (-0x6ba, 224),
     "runtime_math_error_callback": (-0x79, 99), "math_error_stack_entry": (-0x732, 120),
     "power_error_dispatch": (-0x493f, 119), "runtime_float_3af65": (-0x476, 589),
@@ -6848,6 +6851,10 @@ MATH_MEMBERS = {
 # Prove the stack entries from external direct calls, including both
 # formatter consumers and the two distinct dispatcher addresses.
 MATH_INCOMING = {
+    "runtime_float_3af65": (("format_floating_argument", 159, 101), ("runtime_float_3af65", 578, 0)),
+    "runtime_float_3ae5c": (("runtime_float_3af65", 512, 0),),
+    "runtime_float_3aefe": (("runtime_float_3af65", 451, 0), ("runtime_float_3af65", 553, 0)),
+    "fill_bytes": (("runtime_float_3af65", 91, 0), ("runtime_float_3af65", 294, 0)),
     "format_floating_argument": (),  # indirect through the callback initializer
     "parse_floating_text": (("scan_floating_argument", 5, 0),),
     "format_float_decimal": (("runtime_float_3af65", 405, 0),),
@@ -6865,6 +6872,12 @@ MATH_INCOMING = {
     "power_error_dispatch": (("floating_power", 34, 0),),
 }
 MATH_CALLS = {
+    "lot7p_adjust_field_": ("runtime_float_3af65", 0),
+    "lot7p_fill_bytes_": ("fill_bytes", 0),
+    "__CHP": ("truncate_floating_integer", 0),
+    "lot7p_format_decimal_": ("format_float_decimal", 0),
+    "lot7p_format_exponent_": ("runtime_float_3ae5c", 0),
+    "lot7p_format_mantissa_": ("runtime_float_3aefe", 0),
     "lot7p_float_to_text_": ("runtime_float_3af65", 101),
     "lot7p_copy_floating_result_": ("copy_floating_result", 0),
     "lot7p_classify_": ("runtime_binary64_helpers", 0),
@@ -6945,13 +6958,20 @@ def math_data_targets(blob, pages, data_at, layout, image, manifest, key, member
 
 
 def qualify_math(reference, assembly, fragment):
-    from build_c import math_entry
-    from omf_leaf import MATH_EXPORTS, MATH_UNITS, MathFragment
+    from build_c import math_entry, numeric_entry
+    from omf_leaf import MATH_EXPORTS, MATH_UNITS, MathFragment, NUMERIC_LEAVES, check_decimal_returns, check_x87_member
 
     stem = Path(assembly).stem
-    size = MATH_MEMBERS[stem][1]
-    if (type(fragment) is not MathFragment or (fragment.data, fragment.bindings) != MATH_UNITS[stem]
-            or len(fragment) != size or assembly != f"src/game/{stem}.asm" or REPLACEMENTS[assembly] != math_entry(stem)):
+    size = 30 if stem == "fill_bytes" else MATH_MEMBERS[stem][1]
+    if len(fragment) != size or assembly != f"src/game/{stem}.asm":
+        raise ValueError("Wrong Watcom math member size or source")
+    if stem in NUMERIC_LEAVES:
+        if (type(fragment) is not bytes or fragment != NUMERIC_LEAVES[stem][2]
+                or REPLACEMENTS[assembly] != numeric_entry(stem)):
+            raise ValueError("Expected a complete numeric leaf")
+        fragment = MathFragment(fragment, ())
+    elif (type(fragment) is not MathFragment or (fragment.data, fragment.bindings) != MATH_UNITS[stem]
+            or REPLACEMENTS[assembly] != math_entry(stem)):
         raise ValueError("Expected a complete Watcom math member")
     results = []
     for key, (base, _, _, _) in MATH_ANCHORS.items():
@@ -6960,7 +6980,8 @@ def qualify_math(reference, assembly, fragment):
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
         err = (-0x14e95, -0x14e9d, -0x14ea1, -0x14e99)[DOS_ORDER.index(key)]
-        spans = dict(MATH_MEMBERS, errno_address=(err, 6), allocate_stream_buffer=(err + 12, 107),
+        fill = (-0x17d18, -0x17cf8, -0x17d58, -0x17d28)[DOS_ORDER.index(key)]
+        spans = dict(MATH_MEMBERS, fill_bytes=(fill, 30), errno_address=(err, 6), allocate_stream_buffer=(err + 12, 107),
                      flush_stream=(err - 171, 171), shared_library_2e64e=(-0xcd8d + (version != "retail-1.00"), 153),
                      initialize_standard_streams=(-0x6aed if name == "LAART000.DAT" else -0x6a4e, 61))
         members = {}
@@ -6973,6 +6994,18 @@ def qualify_math(reference, assembly, fragment):
         for caller, site, entry in MATH_INCOMING[stem]:
             direct_transfer(blob, pages, data_at, members[caller] + site, b"\xe8", start + entry)
         data = math_data_targets(blob, pages, data_at, layout, image, manifest, key, members)
+        if stem in ("runtime_float_3ae5c", "runtime_float_3aefe", "runtime_float_3af65"):
+            fields = members["runtime_float_3ae5c"]
+            check_decimal_returns(blob[data_at+fields:data_at+fields+265])
+            require_no_intersecting_fixups(pages, fields, 265)
+        if stem == "runtime_float_3af65":
+            chop = members["truncate_floating_integer"]
+            check_x87_member("chp", blob[data_at+chop:data_at+chop+31])
+            require_no_intersecting_fixups(pages, chop, 31)
+            probe = members["probe_fpu_generation"]
+            direct_transfer(blob, pages, data_at, members["bind_fpu_runtime"] + 36, b"\xe9", probe)
+            check_x87_member("ini87386", blob[data_at+probe:data_at+probe+45])
+            require_no_intersecting_fixups(pages, probe, 45)
         if stem == "format_floating_argument":
             targets = runtime_callback_init_targets(blob, manifest, version, name)
             if targets["FLOAT_OUTPUT_HANDLER"] != (1, start, 4):

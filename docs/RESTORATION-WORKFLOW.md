@@ -162,6 +162,13 @@ Exclude the exit harness, extra restore paths, BSS, gaps, unplaced companions
 and additional aliases of a single public. Keep the exact build until every
 output and loader record matches.
 
+Compile both field writers together. The mantissa has three short branches
+back to the exponent writer's `pop esi` and `ret`. Check both entries and
+all three targets in the full 265-byte object, the game and the native link.
+For general format, `-om` emits the logarithm on the x87 stack. Check the
+cast's call to `__CHP` and the FPU setup jump to `__init_80x87`. Both
+assembly helpers use the same sources under NASM and WASM.
+
 Watcom 9.01's x87 modules require `__init_387_emulator` and `__8087` in
 the native link. Some also reference `_fltused_`. Include them when the
 actual runtime dependencies are available from source. Preserve all public
@@ -267,6 +274,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386` | `-3r -ms -fpc -s -or` |
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |
 | `watcom-9.01-386-native-loops` | `-3r -ms -fpi -s -or -ol` |
+| `watcom-9.01-386-native-math` | `-3r -ms -fpi -s -or -ol -om` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
 | `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |

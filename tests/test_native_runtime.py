@@ -11,6 +11,20 @@ import verify_native as native
 
 
 class NativeRuntime(unittest.TestCase):
+    def test_x87_control_word_and_generation_test(self):
+        for name, size, symbol in (("chp", 31, "__CHP"), ("ini87386", 45, "__init_80x87")):
+            self.assertEqual(native.ASSEMBLY_SPANS[name][1:], (size, {symbol: 0}))
+            code = omf_leaf.X87_ASSEMBLY[name]
+            self.assertEqual(len(code), size)
+            native.check_x87_member(name, code)
+            for index in range(size):
+                wrong = bytearray(code)
+                wrong[index] ^= 1
+                with self.assertRaises(ValueError):
+                    native.check_x87_member(name, wrong)
+        self.assertIn(b"\xc6\x44\x24\x01\x1f", omf_leaf.X87_ASSEMBLY["chp"])
+        self.assertIn(b"\x0f\x84\x02\0\0\0\xb0\x03", omf_leaf.X87_ASSEMBLY["ini87386"])
+
     def test_shared_decimal_calls_and_power_table(self):
         fraction = bytearray(302)
         for site in (114, 201):

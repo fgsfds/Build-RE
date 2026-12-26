@@ -12,6 +12,7 @@ START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 KEEP = {
     "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
     "src/game/interrupt_stubs.asm",
+    "src/game/truncate_floating_integer.asm", "src/game/probe_fpu_generation.asm",
     # Watcom AMODF386 and I64TS386. The CS-relative power table is data.
     "src/game/runtime_decimal_digits.asm", "src/game/split_floating_fraction.asm",
     "src/game/runtime_output_and_digits.asm", "src/game/get_decimal_power_table.asm",

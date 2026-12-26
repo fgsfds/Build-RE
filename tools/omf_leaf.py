@@ -944,7 +944,64 @@ def small_model_body(code, bindings, cuts, exports):
 
 # Watcom 9.01 small-model x87 modules. Each member may publish several
 # routines, including an EXTDEF resolved back to a PUBDEF in the same member.
+# One 9.01 object for both decimal fields. The mantissa jumps back into
+# the exponent's POP ESI / RET. Accept only the complete object and its
+# actual public offsets, then select the span for each original placement.
+FIELD_PUBLICS = {"lot7p_format_exponent_": 0, "lot7p_format_mantissa_": 162}
+FIELD_CODE = bytes.fromhex("56575589e583ec0c89d7894df489c689d885d27d08c645fc2df7dfeb04c645fc2bbb64000000b9030000"
+                      "0039df7d15bb0a000000b90200000039df7d07b90100000089cb85c0750cb80200000083f903750289c8"
+                      "8d50018955f83b55f47f3c39c17f348a55fc88164639c87e0648c60630ebf589f899f7fb83c030880689"
+                      "f899f7fbb90a00000089d889d799f7f94689c385c07406ebdc41894df88b45f8c95f5ec35689de85c975"
+                      "0e85db7f0ac6003040c6002e40ebe985f67e0e803a0074094e8a1a42881840ebee85f67e074ec6003040"
+                      "ebf5c6002e4085c97e0e85f6740a4946c600304085c975f285c97eb2803a00740b498a1a4288184085c9"
+                      "75f085c9749e49c6003040ebf5")
+FILL_CODE = bytes.fromhex("515789d989c788d0061e075788c4d1e9f266ab11c9f2aa5f0789f85f59c3")
+NUMERIC_LEAVES = {
+    "runtime_float_3ae5c": ("format_exponent", "lot7p_format_exponent_", FIELD_CODE[:162]),
+    "runtime_float_3aefe": ("format_exponent", "lot7p_format_mantissa_", FIELD_CODE[162:]),
+    "fill_bytes": ("fill_bytes", "lot7p_fill_bytes_", FILL_CODE),
+}
+NUMERIC_PUBLICS = {public: code for _, public, code in NUMERIC_LEAVES.values()}
+
+
+# Lot7P waits before loading the control word and uses a near branch
+# in the 287/387 test. Keep the original instruction streams intact.
+X87_ASSEMBLY = {
+    "chp": bytes.fromhex("509bd93c249bff3424c64424011f9bd92c24d9fc9bd96c24049b8d642408c3"),
+    "ini87386": bytes.fromhex("66509bdbe3d9e8d9eedef9d9c0d9e0ded99bdfe0b0029e0f8402000000b003"
+                              "9bdbe39bd92c24668704246658c3"),
+}
+
+
+def check_x87_member(module, code):
+    if module not in X87_ASSEMBLY or code != X87_ASSEMBLY[module]:
+        raise ValueError("Wrong x87 truncation, generation test or control-word restoration")
+
+
+def check_decimal_returns(code):
+    """All three short branches target the same POP ESI / RET."""
+    if len(code) != 265 or code[160:162] != b"\x5e\xc3":
+        raise ValueError("Missing decimal fields' shared exit")
+    for site, opcode in ((181, 0xeb), (236, 0x7e), (256, 0x74)):
+        if code[site:site+2] != bytes([opcode, (160 - site - 2) & 0xff]):
+            raise ValueError("Misdirected mantissa return")
+
+
+def numeric_records(symbol):
+    if symbol not in NUMERIC_PUBLICS:
+        raise ValueError("Unknown decimal field or buffer fill")
+    if symbol in FIELD_PUBLICS:
+        code, cuts, exports = FIELD_CODE, (171,), FIELD_PUBLICS
+    else:
+        code, cuts, exports = FILL_CODE, (), {symbol: 0}
+    records = errno_invalid_record_shape()
+    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
+    records[17:21] = small_model_body(code, (), cuts, exports)
+    return records
+
+
 MATH_EXPORTS = {
+    "runtime_float_3af65": {"lot7p_adjust_field_": 0, "lot7p_float_to_text_": 101},
     "format_floating_argument": {"lot7p_format_floating_argument_": 0},
     "format_float_decimal": {"lot7p_format_decimal_": 0},
     "parse_floating_text": {"lot7p_parse_floating_text_": 0},
@@ -959,7 +1016,8 @@ MATH_EXPORTS = {
     "power_error_dispatch": {"lot7p_power_error_": 0},
 }
 MATH_PUBLICS = {next(iter(exports)): stem for stem, exports in MATH_EXPORTS.items()}
-MATH_CUTS = {"runtime_binary64_helpers": (171, 343), "math_error_dispatch": (172,),
+MATH_CUTS = {"runtime_float_3af65": (172, 343, 517),
+             "runtime_binary64_helpers": (171, 343), "math_error_dispatch": (172,),
              "format_floating_argument": (173,), "format_float_decimal": (173, 345),
              "parse_floating_text": (171, 346)}
 MATH_SOFTWARE = {"format_floating_argument", "put_string", "math_errno", "set_math_error_handler"}
@@ -975,6 +1033,32 @@ def math_call(site, name, define, owner):
 
 
 MATH_UNITS = {
+    "runtime_float_3af65": (
+        bytes.fromhex("5156575589e583ec0489c789d639da744f897dfc8a68018d140301f04e484a8a084b880a3b45fc75f380"
+                      "3f2e75094b8d041fc60030eb1d803f2b7405803f2d751380fd2e750e8d041f4bc600308d041f8a178810"
+                      "ba2000000089f8e800000000c95f5e59c356575589e583ec348b7d108945f088cd8d45cc50ff7204ff32"
+                      "e80000000085c0741f8b45f031f6eb0c39fe7d068a5435cc88104046807c35cc0075ede98d0100008a4d"
+                      "2080f9477558dd02d9e1dd5de0d9eedc5de0dfe09e743edd45e0d9ecd9c9d9f1dd55e0e800000000db5d"
+                      "fc837dfcfc7c053b5dfc7f04b145eb24d9eedc5de0dfe09e7703ff45fcc7451400000000b1462b5dfceb"
+                      "09c7451400000000b14680f945752589d8f7d83b45147d088d43023b45147f148b45f0ba2a00000089fb"
+                      "e800000000e91701000089de807d20457512837d14007e058d7301eb077d058b751401de8b028945e88b"
+                      "42048945ecd9eedc5de8dfe09e741c80f9457417837d14007411ff7514ff75ecff75e8e800000000dd5d"
+                      "e88d45cc500fb6c1508d45f4508d45f85056ff75ecff75e88b55f0e8000000008d4201837df4007405c6"
+                      "022deb0784ed7405c6022b89c280f94575538b5d1489f189d08d55cc2b4d14e80000000089c389c689c2"
+                      "2b75f0807d1c00740d39fe7d098a451c468d53018803d9eedc5de8dfe09e74068b45142945f88b5d1889"
+                      "f989d08b55f829f1e80000000001c6eb2a8b5df889d0432b45f001f301d839c77d058d7701eb148b5df8"
+                      "89f189d08d55cce80000000089c62b75f039fe0f8fe1feffff8b45f089f289fbe800000000c95f5ec214"
+                      "00"),
+        (math_call(92, "fill_bytes", "236C3", "fill_bytes"),
+         math_call(127, "classify", "3B3DB", "runtime_binary64_helpers"),
+         Mixed32Binding("rel32", 204, "__CHP", "FUNCTION_309D0", "src/game/truncate_floating_integer.asm"),
+         math_call(295, "fill_bytes", "236C3", "fill_bytes"),
+         math_call(372, "scale_decimal", "3B48A", "runtime_binary64_helpers"),
+         math_call(406, "format_decimal", "3B55D", "format_float_decimal"),
+         math_call(452, "format_mantissa", "3AEFE", "runtime_float_3aefe"),
+         math_call(513, "format_exponent", "3AE5C", "runtime_float_3ae5c"),
+         math_call(554, "format_mantissa", "3AEFE", "runtime_float_3aefe"),
+         math_call(579, "adjust_field", None, "runtime_float_3af65"))),
     "format_floating_argument": (
         bytes.fromhex("5156575589e583ec0c89c689df31c9894f0c894dfc8a6f158cdb88e980fd47721d762880fd66720c7638"
                       "80fd67741ce99900000080fd657422e98f00000080fd450f82860000007612eb17837f08007507c74708"
@@ -1180,6 +1264,11 @@ def extract_dos_service(blob, symbol, bindings):
 
 
 def extract_leaf(blob, symbol):
+    if symbol in NUMERIC_PUBLICS:
+        check_legacy_flat_records(blob, numeric_records(symbol))
+        if symbol in FIELD_PUBLICS:
+            check_decimal_returns(FIELD_CODE)
+        return NUMERIC_PUBLICS[symbol]
     if symbol in DOS_PUBLICS:
         return extract_dos_service(blob, symbol, ())
     if symbol in PORT_READER_TEMPLATES:

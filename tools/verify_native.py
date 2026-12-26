@@ -7,7 +7,7 @@ from struct import pack, unpack_from
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
+from omf_leaf import (check_decimal_returns, check_x87_member, FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -152,6 +152,8 @@ def linked_symbols(text):
 
 
 ASSEMBLY_SPANS = {
+    "chp": ("truncate_floating_integer", 31, {"__CHP": 0}),
+    "ini87386": ("probe_fpu_generation", 45, {"__init_80x87": 0}),
     "amodf": ("split_floating_fraction", 302,
               {"lot7p_split_fraction_": 0, "lot7p_digits_to_double_": 144, "lot7p_normalize_binary64_": 219}),
     "intdec": ("runtime_output_and_digits", 467,
@@ -339,6 +341,8 @@ def verify(directory, compiled):
         if begin is None or symbols[module] != {k: begin+v for k, v in exports.items()}:
             raise ValueError("Displaced WASM public")
         fresh = wasm_code((directory / (module.upper() + ".OBJ")).read_bytes(), module)
+        if module in ("chp", "ini87386"):
+            check_x87_member(module, fresh)
         if module == "intslot":
             check_interrupt_slots(fresh)
         if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
@@ -364,7 +368,11 @@ def verify(directory, compiled):
             if fresh != compiled[source] or start is None:
                 raise ValueError(f"Unverified native object for {source}")
             operands = ()
-            if type(fresh) in (EngineFragment, EngineExitFragment):
+            if stem == "format_exponent":
+                first = symbols[name].get("lot7p_format_exponent_")
+                if first is None or symbols[name] != {k: first+v for k, v in FIELD_PUBLICS.items()}:
+                    raise ValueError("Displaced exponent or mantissa entry")
+            elif type(fresh) in (EngineFragment, EngineExitFragment):
                 if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
                 operands, writes = engine_targets(fresh, start, symbols["engstate"], symbols["restregs"],
@@ -381,6 +389,8 @@ def verify(directory, compiled):
     text = trial_code(code, fixups, state_size)
     if text[:7] != bytes.fromhex("b8004c0000cd21"):
         raise ValueError("Changed native entry")
+    fields = symbols["fmtexp"]["lot7p_format_exponent_"]
+    check_decimal_returns(text[fields:fields+265])
     spans = {}
     for source, (start, template, operands) in claims.items():
         actual = text[start:start+len(template)]

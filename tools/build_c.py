@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
+from omf_leaf import (NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
@@ -52,9 +52,17 @@ LEGACY_PROFILES = {
 RUNTIME_PROFILES = {
     "watcom-9.01": RUNTIME_FLAGS, "watcom-9.01-386": RUNTIME_386_FLAGS,
     "watcom-9.01-386-native-loops": RUNTIME_NATIVE_386_FLAGS + ("-ol",),
+    "watcom-9.01-386-native-math": RUNTIME_NATIVE_386_FLAGS + ("-ol", "-om"),
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
 PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
+def numeric_entry(stem):
+    name, public, code = NUMERIC_LEAVES[stem]
+    return dict(source=f"src/c/{name}.c", symbol=public, size=len(code),
+                sha256=hashlib.sha256(code).hexdigest(), headers=["src/c/floatfmt.h"],
+                profile="watcom-9.01" if stem == "fill_bytes" else "watcom-9.01-386")
 
 
 def math_entry(stem):
@@ -74,7 +82,10 @@ def math_entry(stem):
     if stem in ("put_string", "runtime_math_error_callback"):
         entry.setdefault("headers", []).append("src/c/stream.h")
     elif stem == "format_floating_argument":
-        entry["headers"] = ["src/c/fmtstate.h"]
+        entry["headers"] = ["src/c/fmtstate.h", "src/c/floatfmt.h"]
+    elif stem == "runtime_float_3af65":
+        entry.update(source="src/c/float_to_text.c", headers=["src/c/floatfmt.h"],
+                     profile="watcom-9.01-386-native-math")
     return entry
 
 
@@ -3071,13 +3082,10 @@ REPLACEMENTS = {
             }
         ]
     },
-    "src/game/runtime_float_3ae5c.asm": {
-        "source": "src/c/format_exponent.c",
-        "symbol": "lot7p_format_exponent_",
-        "profile": "watcom-9.01-386",
-        "size": 162,
-        "sha256": "954c8c9103a1edc70fbf2bd1bd66280df46236d70aa19fd94620b79fdce9bad0"
-    },
+    "src/game/runtime_float_3ae5c.asm": numeric_entry("runtime_float_3ae5c"),
+    "src/game/runtime_float_3aefe.asm": numeric_entry("runtime_float_3aefe"),
+    "src/game/fill_bytes.asm": numeric_entry("fill_bytes"),
+    "src/game/runtime_float_3af65.asm": math_entry("runtime_float_3af65"),
     "src/game/shared_library_2e17c.asm": {
         "source": "src/c/format_fixed_point.c",
         "headers": [

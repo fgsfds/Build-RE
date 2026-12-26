@@ -112,3 +112,14 @@ supplies the integer comparison, rounding, decimal output and CS-relative
 power table. The corresponding Lot7P routines retain their own encodings
 and control flow, including the multiply by ten in the rounding path.
 Only their instructions count as retained assembly. The power table is data.
+
+`src/c/float_to_text.c` and the mantissa in `src/c/format_exponent.c`
+adapt [Deer's ftos.c](https://github.com/fgsfds/Deer-RE/blob/f0647b9be627640adf48db6c2e4feddf61051132/src/runtime/ftos.c).
+Lot7P uses its own width checks and truncates the base-ten logarithm
+toward zero. The exponent and mantissa share a register restore and return.
+
+[Fate's CHP](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8a5b050b540335a/src/runtime/chp.asm)
+and [INI87386](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8a5b050b540335a/src/runtime/ini87386.asm)
+identify the Watcom assembly helpers for truncation and coprocessor
+detection. The latter also appears in [Deer](https://github.com/fgsfds/Deer-RE/blob/f0647b9be627640adf48db6c2e4feddf61051132/src/runtime/ini87386.asm).
+The shared Lot7P sources preserve extra waits and the near conditional jump.

@@ -25,7 +25,7 @@ UNITS = {
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
-        "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
+        "fillbyte": "fill_bytes", "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
         "lower": "ascii_lowercase", "emit": "buffer_emit_byte",
         "stricmp": "compare_strings_ignore_case", "strnicmp": "compare_string_prefix_ignore_case",
         "strncpy": "copy_string_padded", "strget": "scan_string_read_byte",
@@ -52,8 +52,9 @@ UNITS = {
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
-HEADERS = ("fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
+HEADERS = ("floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
 ASSEMBLY = {
+    "chp": ("__CHP",), "ini87386": ("__init_80x87",),
     "amodf": ("lot7p_split_fraction_", "lot7p_digits_to_double_", "lot7p_normalize_binary64_"),
     "intdec": ("lot7p_digit_count_", "lot7p_round_integer_", "lot7p_digits_string_", "lot7p_get_powers_"),
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
@@ -109,8 +110,9 @@ def stage(directory, config):
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"intslot": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
+        floating = ".387\n" if module in ("chp", "ini87386") else ""
         text(directory / f"{module}.asm", f""".386
-.model flat
+{floating}.model flat
 _TEXT segment para public use32 'CODE'
 public {", ".join(publics)}
 {prefix}{includes}

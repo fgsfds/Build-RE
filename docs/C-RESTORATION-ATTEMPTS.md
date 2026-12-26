@@ -140,15 +140,6 @@ not explain the period reload. Next: legal EBP allocation plus stack-read policy
 Evidence: `work/list-remove-research/EVIDENCE.JSON`,
 `work/list-remove-volatile-policy/EVIDENCE.md`.
 
-## Decimal mantissa and shared return — 103 bytes
-
-Combined with the accepted 162-byte exponent helper, 9.01 naturally shares its
-POP ESI/RET tail. Expected module: 265 bytes. Straight C, goto and `-ol` emit the
-same 266; at module `+201` an extra LEA moves the cursor ahead, and decrements
-move to loop tails. Ordering identities grow it to 274. Next: loop-motion/source
-sequencing evidence; the preserved FTOS member has different ordering.
-Evidence: `work/mantissa-candidates/`, `work/mantissa-loop-probe/`.
-
 ## Task creation — 107 bytes (`create_task`)
 
 9.01 emits 106, first differing at `+3` with an EBP frame, priority spill and CDQ.

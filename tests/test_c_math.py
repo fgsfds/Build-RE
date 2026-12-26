@@ -19,7 +19,7 @@ def extract(stem):
 
 class MathRuntime(unittest.TestCase):
     def test_small_model_members_and_support_externals(self):
-        self.assertEqual(set(omf.MATH_UNITS), set(qc.MATH_INCOMING))
+        self.assertEqual(set(omf.MATH_UNITS) | set(omf.NUMERIC_LEAVES), set(qc.MATH_INCOMING))
         for stem, (code, bindings) in omf.MATH_UNITS.items():
             with self.subTest(stem=stem):
                 entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
@@ -29,6 +29,8 @@ class MathRuntime(unittest.TestCase):
                 options = (cpu, "-ms", fp, "-s", "-or")
                 if stem == "parse_floating_text":
                     options += ("-ol",)
+                elif stem == "runtime_float_3af65":
+                    options += ("-ol", "-om")
                 self.assertEqual(build_c.PROFILE_FLAGS[entry["profile"]], options)
                 self.assertEqual(extract(stem), omf.MathFragment(code, bindings))
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code))
@@ -44,6 +46,45 @@ class MathRuntime(unittest.TestCase):
                     bad["mixed32"][0][field] = wrong
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(module(records), bad)
+
+    def test_numeric_object_owns_both_fields_and_their_return(self):
+        slices = []
+        for stem, (_, public, expected) in omf.NUMERIC_LEAVES.items():
+            entry = build_c.numeric_entry(stem)
+            records = omf.numeric_records(public)
+            raw = build_c.extract_compiled(module(records), entry)
+            self.assertEqual(raw, expected)
+            if public in omf.FIELD_PUBLICS:
+                slices.append((omf.FIELD_PUBLICS[public], raw))
+                self.assertEqual(records, omf.numeric_records("lot7p_format_exponent_"))
+            for index, (tag, body) in enumerate(records):
+                changed = records.copy()
+                changed[index] = tag, body[:-1] + bytes([body[-1] ^ 1])
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(module(changed), entry)
+        self.assertEqual(sorted((off, len(raw)) for off, raw in slices), [(0, 162), (162, 103)])
+        code = bytearray(b"".join(raw for _, raw in sorted(slices)))
+        omf.check_decimal_returns(code)
+        with self.assertRaises(ValueError):
+            omf.check_decimal_returns(code[:-1])
+        for index in (160, 161, 181, 182, 236, 237, 256, 257):
+            changed = code.copy()
+            changed[index] ^= 1
+            with self.assertRaises(ValueError):
+                omf.check_decimal_returns(changed)
+
+    def test_field_conversion_uses_x87_logarithm_and_integer_cast(self):
+        formatter = extract("runtime_float_3af65")
+        self.assertEqual(formatter.data[174:178], b"\xdd\x02\xd9\xe1")  # FLD / FABS
+        self.assertEqual(formatter.data[194:200], b"\xd9\xec\xd9\xc9\xd9\xf1")  # log10
+        self.assertEqual(formatter.data[203], 0xe8)
+        self.assertEqual(formatter.data[208:211], b"\xdb\x5d\xfc")
+        self.assertEqual([(b.offset, b.symbol) for b in formatter.bindings
+                          if b.symbol in ("__CHP", *omf.FIELD_PUBLICS)], [
+            (204, "__CHP"), (452, "lot7p_format_mantissa_"),
+            (513, "lot7p_format_exponent_"), (554, "lot7p_format_mantissa_")])
+        defs = {b.define: 0 for b in formatter.bindings if b.define != "LOCAL_PUBLIC"}
+        qc.direct_transfer(formatter.bind(defs), [[]], 0, 578, b"\xe8", 0)
 
     def test_calls_to_second_public_cannot_be_redirected(self):
         for stem, site, dest in (("math_error_dispatch", 4, 10), ("runtime_binary64_helpers", 142, 175)):

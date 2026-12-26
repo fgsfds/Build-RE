@@ -1,11 +1,11 @@
 #include "fmtstate.h"
+#include "floatfmt.h"
 
 /* Keep the conversion letter in CH across the switch. This identity
    binds the register without emitting an instruction. */
 unsigned char mode_ch(unsigned char);
 #pragma aux mode_ch = parm [ch] value [ch] modify exact []
 
-extern void lot7p_float_to_text(char *, const double *, unsigned long, int, int, int, int, int, int);
 extern void lot7p_copy_floating_result(char *, struct lot7p_output_state *);
 
 typedef char lot7p_float_args[sizeof(double) == 8 && sizeof(char __far *) == 6 ? 1 : -1];

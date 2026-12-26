@@ -1,3 +1,5 @@
+#include "floatfmt.h"
+
 /* Complete signed decimal exponent field. The original formatter supplies
    requested=3 and capacity=39 minus prior mantissa length. It provides live
    writable scratch for that allowance and owns the terminating NUL. Finite
@@ -67,4 +69,46 @@ int lot7p_format_exponent(char *buffer_argument,int exponent_argument,int reques
         } else length=digits+1;
     }
     return length;
+}
+
+/* Emit the integer and fractional parts around the decimal point.
+   The compiler shares the POP ESI / RET with the exponent routine. */
+char *lot7p_format_mantissa(char *p, const char *s, int dec, int precision)
+{
+    if (precision == 0 && dec <= 0) {
+        *p++ = '0';
+        *p++ = '.';
+        return p;
+    }
+    while (dec > 0 && *s) {
+        *p++ = *s++;
+        --dec;
+    }
+    if (dec > 0) {
+        do {
+            *p++ = '0';
+            --dec;
+        } while (dec > 0);
+    }
+    *p++ = '.';
+    if (precision > 0) {
+        do {
+            if (dec == 0)
+                break;
+            *p++ = '0';
+            ++dec;
+        } while (--precision);
+    }
+    if (precision <= 0)
+        return p;
+    do {
+        if (*s == 0)
+            break;
+        *p++ = *s++;
+    } while (--precision);
+    while (precision) {
+        *p++ = '0';
+        --precision;
+    }
+    return p;
 }
