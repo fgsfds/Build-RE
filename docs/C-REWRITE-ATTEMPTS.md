@@ -358,8 +358,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   limit and depth in that order after the other short locals. Separate
   the two status tests and step through the selected half with a `for`
   loop. Word copies match with a post-decrement count.
-  For deletion keep the left-merge parent restoration and right-sibling
-  preference.
+  The four deletion entries compile together in 1,213 bytes. Preserve
+  the separate right and left word counts and the order of the six
+  spilled shorts. Reuse the current slot for the right count after
+  removal. Prefer the right sibling and restore the parent slot on a
+  left merge. Both cases remove the separator at the parent level.
+  The final jump from the root shrink at 0x869e5 targets the shared
+  return at 0x86949.
   `work/handle-runtime-probe/`, `work/handle-storage-probe/`,
   `work/handle-mutation-probe/`.
 - **MemCheck diagnostics/heap/tree**: use Pascal auxiliary convention, original

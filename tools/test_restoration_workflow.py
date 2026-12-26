@@ -137,6 +137,41 @@ class RestorationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "entries"):
             split()
 
+    def test_handle_deletion_keeps_the_shared_return_and_symbolic_calls(self):
+        from omf_fixups import Fixup
+        group, = [g for g in control.SHARED_C_GROUPS if g[0][0] == "erase_handle_entry"]
+        labels = [(1, offset, label) for _, label, offset in group]
+        self.assertEqual([offset for _, offset, _ in labels], [0, 96, 1058, 1122])
+        names, fixes = [None], []
+        for member, _, _ in group:
+            self.assertNotIn(member, control.C_CODE_PATCHES)
+            self.assertNotIn(member, control.C_FRAME_SLOT_PATCHES)
+            for site, symbol, relative in control.SHARED_C_REFS[member]:
+                names.append(symbol)
+                fixes.append(Fixup(1, site, 4, 9, relative, (5, None), (2, len(names) - 1), 0))
+        raw = bytearray(1213)
+        raw[1208] = 0xe9
+        raw[1209:] = (1052 - len(raw)).to_bytes(4, "little", signed=True)
+
+        def split(member):
+            return control.split_shared_c_context(
+                member, raw, fixes, names, [None, {"cls": "CODE"}], labels)
+
+        code, rebased = split("shrink_handle_root")
+        self.assertEqual(code, raw[1122:])
+        self.assertEqual([f.offset for f in rebased], [9, 25, 57, 62, 79])
+        _, rebased = split("erase_handle_node")
+        self.assertEqual([f.offset for f in rebased if names[f.target[1]] == "merge_handle_nodes_"],
+                         [506, 786])
+        for site in (1208, 1209, 1212):
+            raw[site] ^= 1
+            with self.subTest(site=site), self.assertRaisesRegex(ValueError, "transfer"):
+                split("erase_handle_entry")
+            raw[site] ^= 1
+        names[names.index("erase_handle_node_")] = "merge_handle_nodes_"
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            split("merge_handle_nodes")
+
     def test_handle_nodes_check_both_near_conditions_and_rebase_calls(self):
         from omf_fixups import Fixup
         group, = [g for g in control.SHARED_C_GROUPS if g[0][0] == "configure_handle_nodes"]
