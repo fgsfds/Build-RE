@@ -377,19 +377,196 @@ def complete_placement(image, manifest, source, size):
     return piece["offset"]
 
 
+def pinned_image(blob, key):
+    manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_bytes())
+    images = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
+    identity = TARGETS[key]
+    if (manifest.get("format") != 1 or len(images) != 1 or images[0]["size"] != len(blob)
+            or images[0]["sha256"] != identity or hashlib.sha256(blob).hexdigest() != identity):
+        raise ValueError("Expected a unique pinned image")
+    image = images[0]
+    return manifest, image
+
+
+# Offsets within the voice code are stable relative to the 15-byte block writer.
+VOICE_BASE = {
+    ("retail-1.00", "LAART000.DAT"): 0x309f0,
+    ("retail-1.00", "LTART000.DAT"): 0x28cd0,
+    ("patched-1994-11-04", "LAART000.DAT"): 0x308c0,
+    ("patched-1994-11-04", "LTART000.DAT"): 0x28cb0,
+}
+VOICE_MEMORY = {
+    "voice_operation_309f0": (0, 60, "lot7p_voice_write_block_"),
+    "voice_operation_30a2c": (60, 56, "lot7p_voice_read_block_"),
+    "voice_support_3608c": (22172, 24, "lot7p_voice_is_idle_"),
+    "voice_support_36370": (22912, 124, "lot7p_voice_read_"),
+    "voice_support_363ec": (23036, 128, "lot7p_voice_write_"),
+    "voice_support_362fc": (22796, 56, "lot7p_release_voice_"),
+    "voice_support_36334": (22852, 49, "lot7p_add_voice_priority_"),
+    "runtime_platform_36cd0": (25312, 40, "lot7p_mask_voice_dma_"),
+}
+VOICE_HELPERS = {
+    "voice_support_35bfb": (21003, 8),
+    "voice_support_35c22": (21042, 54),
+    "voice_support_35dcc": (21468, 280),
+    "voice_support_36370": (22912, 124),
+    "voice_support_363ec": (23036, 128),
+}
+
+
+def require_voice_editions(row):
+    _, size, _ = VOICE_MEMORY[row["source"]]
+    editions = row["editions"]
+    if (len(editions) != len(VOICE_BASE) or {(e["version"], e["name"]) for e in editions} != set(VOICE_BASE)
+            or row["size"] != size or any(e.get("size", size) != size or e.get("defines") or e.get("types")
+                                          or e.get("fields", row["fields"]) != row["fields"] for e in editions)):
+        raise ValueError("Expected four complete voice routines with identical operands")
+
+
+def voice_pool_targets(fragment, row, edition, defines, blob, manifest, image, layout, pages, data_at):
+    """Derive the voice pool from the bounded BSS depth word and independent users."""
+    key = edition["version"], edition["name"]
+    context, _ = voice_critical_context(blob, manifest, *key)
+    depth = context["VOICE_CRITICAL_DEPTH"]
+    pool = depth + 72
+    mask = pool + 32 * 12
+    dma = mask + 16
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if pool % 4 or not stored <= pool < dma <= layout.data_size - 2 * 17:
+        raise ValueError("Voice slots or DMA channels outside zero-initialized DATA")
+    require_no_intersecting_fixups(pages, layout.code_pages * 4096 + pool, mask + 4 - pool)
+    require_no_intersecting_fixups(pages, layout.code_pages * 4096 + dma, 2 * 17)
+
+    # The initializer clears the allocation mask and the first two fields.
+    # Allocation writes all three fields. DMA configuration uses a separate pair.
+    for stem, delta, extent, operands in (
+        ("voice_support_36140", 22352, 76, {17: mask, 44: pool, 52: pool + 4}),
+        ("voice_support_3618c", 22428, 368, {58: mask, 98: pool + 4, 105: pool, 113: pool + 8}),
+        ("runtime_platform_36b20", 24880, 140, {14: dma}),
+    ):
+        address = VOICE_BASE[key] + delta
+        source = f"src/game/{stem}.asm"
+        if address + extent > layout.code_size or complete_placement(image, manifest, source, extent) != data_at + address:
+            raise ValueError("Voice storage user position differs")
+        for off, target in operands.items():
+            site = data_at + address + off
+            if int.from_bytes(blob[site:site+4], "little") != target:
+                raise ValueError("Voice storage user selects a different slot")
+            require_canonical_page_fixups(pages, address + off, 4, {0: (2, target, 4)})
+
+    symbol, slot, addend, sites = {
+        "voice_support_362fc": ("STATE_F5F6C", mask, 0, [26, 36]),
+        "voice_support_36334": ("STATE_F5DF0", pool + 4, 4, [31]),
+        "runtime_platform_36cd0": ("STATE_F5F7C", dma, 0, [12]),
+    }[row["source"]]
+    if (row["fields"] != [dict(symbol=symbol, target=2, width=4, delta=None, sites=sites)]
+            or edition["values"] != {symbol: slot}):
+        raise ValueError("Voice slot field, address or width differs")
+    defines[symbol] = slot
+    absolute = []
+    for b in fragment.bindings:
+        if b.kind != "abs32":
+            continue
+        if (b.define != symbol or b.symbol_addend != addend or
+                fragment.data[b.offset:b.offset+4] != addend.to_bytes(4, "little")):
+            raise ValueError("Wrong channel record member")
+        absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                             target_object=2, target_offset=slot, record_width=4, symbol_addend=addend))
+    return {site: (2, slot, 4) for site in sites}, absolute
+
+
+def voice_memory_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import c_byte_kinds
+    from omf_leaf import (VOICE_MEMORY_MODULES, VOICE_IDLE_PUBLIC, VOICE_MIXED_MODULES,
+                          VOICE_STATE_MODULES, VOICE_DMA_MASK)
+
+    key = version, name
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+    base = VOICE_BASE[key]
+
+    def check_unit(source, address, size):
+        if (address < 0 or address + size > layout.code_size or
+                complete_placement(image, manifest, source, size) != data_at + address):
+            raise ValueError(f"Wrong voice placement for {source}")
+
+    source = f"src/game/{row['source']}.asm"
+    offset, size, public = VOICE_MEMORY[row["source"]]
+    check_unit(source, base + offset, size)
+    template, bindings, _ = VOICE_MEMORY_MODULES[public]
+    idle, mixed = public == VOICE_IDLE_PUBLIC, public in VOICE_MIXED_MODULES
+    cls = Mixed32Fragment if mixed else (Abs32Fragment if idle else Rel32Fragment)
+    item = REPLACEMENTS[source]
+    if (start != base + offset or item["symbol"] != public or not isinstance(fragment, cls) or
+            fragment.data != template or fragment.bindings != bindings or
+            c_byte_kinds(item).count(1) != size - (0 if idle or public == VOICE_DMA_MASK else 5)):
+        raise ValueError("Wrong voice instructions, operands or attribution")
+
+    # The port function addresses move independently of the voice module.
+    out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
+    helpers = {stem: (base + delta, length) for stem, (delta, length) in VOICE_HELPERS.items()}
+    helpers.update(write_port_byte=(out8, 14), read_port_byte=(out8 + 14, 8), write_port_word=(out16, 11))
+    calls = {}
+    for b in bindings:
+        if idle or (mixed and b.kind == "abs32"):
+            continue
+        target, extent = helpers[Path(b.target_source).stem]
+        check_unit(b.target_source, target, extent)
+        calls[b.define] = target - start
+    if edition["calls"] != calls:
+        raise ValueError("Wrong voice memory call targets")
+    if public in VOICE_STATE_MODULES:
+        return voice_pool_targets(fragment, row, edition, defines, blob, manifest, image, layout, pages, data_at)
+    if not (idle or mixed):
+        if row["fields"] or edition["values"]:
+            raise ValueError("Unexpected DATA operands in voice block transfer")
+        return {}, []
+
+    # All five words/dwords live in the same initialized parent as the callbacks.
+    data, parent_size, digest = VOICE_INIT_DATA_ANCHORS[key]
+    parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", parent_size)
+    data_start = data_at + layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if (parent != data_start + data or data % 4 or data + parent_size > min(stored, layout.data_size)
+            or hashlib.sha256(blob[parent:parent+parent_size]).hexdigest() != digest):
+        raise ValueError("Wrong initialized voice DATA parent")
+    if idle:
+        # Independently confirm the compare and store in voice start.
+        writer, extent = helpers["voice_support_35dcc"]
+        check_unit("src/game/voice_support_35dcc.asm", writer, extent)
+        for site in (29, 55):
+            require_canonical_page_fixups(pages, writer + site, 4, {0: (2, data + 200, 2)})
+        members = {"STATE_336C": (200, 4, 1)}
+    else:
+        # Register select, low address, high address and sample I/O.
+        members = {"VOICE_REGISTER_PORT": (66, 2, 803), "STATE_32E8": (68, 2, 804),
+                   "VOICE_DATA_PORT": (70, 2, 805), "STATE_32EC": (72, 2, 807)}
+    fields, values, expected, absolute = [], {}, {}, []
+    for symbol, (member, width, initial) in members.items():
+        slot = values[symbol] = data + member
+        if blob[parent+member:parent+member+width] != initial.to_bytes(width, "little"):
+            raise ValueError("Wrong initial voice data")
+        require_no_intersecting_fixups(pages, layout.code_pages * 4096 + slot, width)
+        sites = [b.offset for b in bindings if b.define == symbol]
+        fields.append(dict(symbol=symbol, target=2, width=2, delta=None, sites=sites))
+    if row["fields"] != fields or edition["values"] != values:
+        raise ValueError("Wrong voice DATA reference or record width")
+    defines.update(values)
+    for b in bindings:
+        if b.define in values:
+            expected[b.offset] = (2, values[b.define], 2)
+            absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                 target_object=2, target_offset=values[b.define], record_width=2))
+    return expected, absolute
+
+
 def runtime_helper_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import c_byte_kinds
     from omf_leaf import SCALAR_GETTERS
 
     source = row["source"]
     key = version, name
-    manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_bytes())
-    images = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
-    identity = TARGETS[key]
-    if (manifest.get("format") != 1 or len(images) != 1 or images[0]["size"] != len(blob)
-            or images[0]["sha256"] != identity or hashlib.sha256(blob).hexdigest() != identity):
-        raise ValueError("Runtime helper requires a pinned image")
-    image = images[0]
+    manifest, image = pinned_image(blob, key)
     layout, pages, data_at = parse(blob)
     unit = f"src/game/{source}.asm"
     size = len(fragment)
@@ -6185,6 +6362,9 @@ def qualify(reference, replacements):
             raise ValueError(f"Expected one qualified helper layout for {assembly}")
         row = matches[0]
         runtime_helper = row["source"] in RUNTIME_GETTERS or row["source"] in PORT_WRITERS
+        voice_memory = row["source"] in VOICE_MEMORY
+        if voice_memory:
+            require_voice_editions(row)
         if runtime_helper:
             require_runtime_editions(row)
         if row['source'] in PORT_READER_SIZES:require_port_reader_editions(row)
@@ -6219,7 +6399,10 @@ def qualify(reference, replacements):
             expected_fixups, absolute_targets, mixed_relative_targets = {}, [], []
             if row['source'] in CALLBACK_SETTER_SOURCES:qualify_callback_setter(fragment,row,edition,start,version,name,blob)
             if row['source'] in PORT_READER_SIZES:qualify_port_reader(fragment,row,edition,start,version,name,blob)
-            if runtime_helper:
+            if voice_memory:
+                expected_fixups, absolute_targets = voice_memory_targets(
+                    fragment, row, edition, start, version, name, defines, blob)
+            elif runtime_helper:
                 expected_fixups, absolute_targets = runtime_helper_targets(
                     fragment, row, edition, start, version, name, defines, blob)
             elif isinstance(fragment, Abs32Fragment):
@@ -6234,14 +6417,16 @@ def qualify(reference, replacements):
             if blob[data_at+start:data_at+start+len(code)] != code:
                 raise ValueError(f"{version}/{name}: C code differs at {start:#x}")
             compare_fixups(pages, start, len(code), expected_fixups, f"{version}/{name} C leaf")
-            if runtime_helper or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if runtime_helper or voice_memory or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 physical_fixups=require_canonical_page_fixups(pages,start,len(code),expected_fixups)
             else:
                 require_expected_intersecting_fixups(pages, start, len(code), expected_fixups,
                                                      unique=isinstance(fragment, (Mixed32Fragment, Abs32Fragment)))
             relative_targets = mixed_relative_targets
-            if isinstance(fragment, Rel32Fragment):
+            if isinstance(fragment, Rel32Fragment) or (voice_memory and isinstance(fragment, Mixed32Fragment)):
                 for binding in fragment.bindings:
+                    if isinstance(fragment, Mixed32Fragment) and binding.kind != "rel32":
+                        continue
                     if row['source']=='scan_floating_argument':
                         manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
                         relative_targets.append(scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name))
@@ -6276,8 +6461,10 @@ def qualify(reference, replacements):
                                 le_fixups=[dict(offset=offset, target_object=target[0],
                                                 target_offset=target[1], record_width=target[2])
                                            for offset, target in sorted(expected_fixups.items())]))
-            if runtime_helper or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
+            if runtime_helper or voice_memory or row['source'] in ('music_runtime_error_message','initialize_runtime_callbacks','shared_library_2dc8e','shared_library_2dc62','voice_support_35be8','voice_support_35bfb','available_stack_bytes','voice_operation_30140','voice_support_35c70','voice_support_35c94','fx_operation_01','set_voice_callback','set_voice_callback_alternate','read_port_byte','voice_support_35c58'):
                 results[-1]['le_physical_fixup_records']=physical_fixups
+            if voice_memory and REPLACEMENTS[assembly].get("inline_ranges"):
+                results[-1].update(inline_assembly_instruction_bytes=5, c_instruction_bytes=len(code)-5)
             if row['source'] in PORT_WRITERS:
                 inline = PORT_WRITERS[row['source']][2][1]
                 results[-1].update(inline_assembly_instruction_bytes=inline, c_instruction_bytes=len(code)-inline)

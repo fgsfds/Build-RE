@@ -259,15 +259,6 @@ and scaled LEAs replace shorter shift/add forms. A 486 retry is byte-identical.
 Next: source-lifetime/codegen evidence covering scheduling and arithmetic together.
 Evidence: `work/tile-animation-research/EVIDENCE.JSON`.
 
-## Voice idle predicate — 24 bytes (`voice_support_3608c`)
-
-9.5b-frame matches 22 body bytes but lacks the two-byte MOV EAX,EAX alignment.
-A companion goes to +32 with ten padding bytes; 386 targeting uses MOVZX and
-places it at +20. Descendant policy relates 486/386 alignment and extension to
-size/time weighting, but does not establish the historical +24 boundary/encoding.
-Next: period alignment or original module context. Evidence:
-`work/voice-idle-research/`, `work/voice-alignment-policy/EVIDENCE.md`.
-
 ## FPU port probe — 95 bytes (`runtime_platform_37680`)
 
 9.5b-frame emits 101/91/95, retaining LEA setup, wrong port homes or copies.

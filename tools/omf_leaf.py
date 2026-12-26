@@ -78,6 +78,8 @@ class Abs32Binding:
 def abs32_bindings(records):
     bindings = tuple(Abs32Binding(item.offset, item.symbol, item.define, item.target_source)
                      for item in rel32_bindings(records))
+    if bindings == (VOICE_IDLE_SLOT,):
+        return bindings
     if any(b.symbol in ('_lot7p_stack_bottom','_lot7p_voice_runtime_flag_1') or b.define in ('STACK_BOTTOM','VOICE_RUNTIME_FLAG_1') for b in bindings):
         if bindings not in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):raise ValueError('Wrong runtime small-leaf declarations')
         return bindings
@@ -143,6 +145,9 @@ class Mixed32Binding:
 
 def mixed32_bindings(records):
     required={'kind','offset','symbol','define','target_source'}
+    voice = voice_mixed_bindings(records)
+    if voice:
+        return voice
     if (isinstance(records,list) and len(records)==11 and all(isinstance(item,dict) and set(item)==required for item in records)
             and [item['offset'] for item in records]==[b.offset for b in MUSIC_CONFIG2_BINDINGS]):
         bindings=tuple(Mixed32Binding(**item) for item in records)
@@ -958,8 +963,202 @@ def vector_get_record_shape():
     ]
 
 
+VOICE_IDLE_PUBLIC = "lot7p_voice_is_idle_"
+VOICE_READ_PUBLIC = "lot7p_voice_read_block_"
+VOICE_WRITE_PUBLIC = "lot7p_voice_write_block_"
+VOICE_IDLE_SLOT = Abs32Binding(5, "_lot7p_voice_busy", "STATE_336C", "src/game/runtime_voice_music_fpu_data.asm")
+
+
+def voice_block_calls(read):
+    enter, access, leave = (11, 24, 40) if read else (12, 33, 43)
+    callee = "36370" if read else "363ec"
+    return (Rel32Binding(enter, "lot7p_increment_voice_critical_depth_", "VOICE_ENTER_CRITICAL",
+                         "src/game/voice_support_35bfb.asm"),
+            Rel32Binding(access, "lot7p_voice_read_" if read else "lot7p_voice_write_",
+                         "VOICE_HELPER_" + callee.upper(), f"src/game/voice_support_{callee}.asm"),
+            Rel32Binding(leave, "lot7p_leave_voice_critical_", "VOICE_LEAVE_CRITICAL",
+                         "src/game/voice_support_35c22.asm"))
+
+
+VOICE_MEMORY_MODULES = {
+    VOICE_IDLE_PUBLIC: (
+        bytes.fromhex("5589e5833d00000000000f94c025ff00000089ec5dc38bc0"),
+        (VOICE_IDLE_SLOT,), "lot7p_voice_idle_end_"),
+    VOICE_READ_PUBLIC: (
+        bytes.fromhex("5589e5535189c3669cfae80000000089d131d2eb0d89d8e80000000041424388"
+                      "41ff83fa0f72eee800000000669d8d65f8595b5dc38d4000"),
+        voice_block_calls(True), "lot7p_read_voice_tail_"),
+    VOICE_WRITE_PUBLIC: (
+        bytes.fromhex("5589e553515689c3669cfae80000000089d631c9eb0f89d84631d2418a56ff43"
+                      "e80000000083f90f72ece800000000669d8d65f45e595b5dc38d4000"),
+        voice_block_calls(False), "lot7p_write_voice_tail_"),
+}
+
+
+VOICE_PORT_READ = "lot7p_voice_read_"
+VOICE_PORT_WRITE = "lot7p_voice_write_"
+
+
+def voice_port_operands(read):
+    def call(offset, name, define, target):
+        return Mixed32Binding("rel32", offset, f"lot7p_{name}_", define, f"src/game/{target}.asm")
+
+    def port(offset, role, define):
+        return Mixed32Binding("abs32", offset, f"_lot7p_voice_{role}_port", define,
+                              "src/game/runtime_voice_music_fpu_data.asm")
+
+    def out(offset):
+        return call(offset, "write_port_byte", "WRITE_PORT_BYTE", "write_port_byte")
+
+    d = 0 if read else 2
+    return (call(11+d, "increment_voice_critical_depth", "FUNCTION_35BFB", "voice_support_35bfb"),
+            port(24+d, "select", "VOICE_REGISTER_PORT"), out(29+d),
+            port(39+d, "address", "STATE_32E8"),
+            call(44+d, "write_port_word", "FUNCTION_25F7E", "write_port_word"),
+            port(57+d, "select", "VOICE_REGISTER_PORT"), out(62+d),
+            port(84+d, "data", "VOICE_DATA_PORT"), out(89+d),
+            port(97 if read else 101, "value", "STATE_32EC"),
+            call(102, "read_port_byte", "FUNCTION_23650", "read_port_byte") if read else out(108),
+            call(109 if read else 113, "leave_voice_critical", "FUNCTION_35C22", "voice_support_35c22"))
+
+
+VOICE_PORT_MODULES = {
+    VOICE_PORT_READ: (
+        bytes.fromhex("5589e5535289c3669cfae80000000031c0ba4300000066a100000000e800000000"
+                      "31c089da66a100000000e80000000031c0ba4400000066a100000000e800000000"
+                      "89d8c1e81031d225ff00000088c231c066a100000000e80000000031c066a10000"
+                      "0000e80000000089c3e800000000669d88d88d65f85a5b5dc3"),
+        voice_port_operands(True), None),
+    VOICE_PORT_WRITE: (
+        bytes.fromhex("5589e5535189c388d1669cfae80000000031c0ba4300000066a100000000e800000000"
+                      "31c089da66a100000000e80000000031c0ba4400000066a100000000e800000000"
+                      "89d8c1e81031d225ff00000088c231c066a100000000e80000000031c031d266a1"
+                      "0000000088cae800000000e800000000669d8d65f8595b5dc38bc0"),
+        voice_port_operands(False), "lot7p_voice_write_tail_"),
+}
+VOICE_RELEASE = "lot7p_release_voice_"
+VOICE_PRIORITY = "lot7p_add_voice_priority_"
+VOICE_DMA_MASK = "lot7p_mask_voice_dma_"
+
+
+def voice_enter(site):
+    return Mixed32Binding("rel32", site, "lot7p_increment_voice_critical_depth_", "FUNCTION_35BFB",
+                          "src/game/voice_support_35bfb.asm")
+
+
+def voice_leave(site):
+    return Mixed32Binding("rel32", site, "lot7p_leave_voice_critical_", "FUNCTION_35C22",
+                          "src/game/voice_support_35c22.asm")
+
+
+VOICE_STATE_MODULES = {
+    VOICE_RELEASE: (
+        bytes.fromhex("5589e5515289c1669cfae800000000b801000000d3e089c18b1500000000f7d1"
+                      "21ca891500000000e800000000669d8d65f85a595dc38bc0"),
+        (voice_enter(11),
+         Mixed32Binding("abs32", 26, "_lot7p_active_voices", "STATE_F5F6C", "src/game/voice_support_36140.asm"),
+         Mixed32Binding("abs32", 36, "_lot7p_active_voices", "STATE_F5F6C", "src/game/voice_support_36140.asm"),
+         voice_leave(41)), "lot7p_release_voice_tail_"),
+    VOICE_PRIORITY: (
+        bytes.fromhex("5589e5535189c189d3669cfa89cae8000000008d04950000000029d0011c8504"
+                      "000000e800000000669d8d65f8595b5dc3"),
+        (voice_enter(15),
+         Mixed32Binding("abs32", 31, "_lot7p_voice_slots", "STATE_F5DF0", "src/game/voice_support_36140.asm", 4),
+         voice_leave(36)), None),
+    VOICE_DMA_MASK: (
+        bytes.fromhex("5589e55289c2c1e00401d0050000000031d28a10668b400925ffff0000e8000000008d65fc5a5dc3"),
+        (Mixed32Binding("abs32", 12, "_lot7p_voice_dma", "STATE_F5F7C", "src/game/runtime_platform_36b20.asm"),
+         Mixed32Binding("rel32", 30, "lot7p_write_port_byte_", "WRITE_PORT_BYTE", "src/game/write_port_byte.asm")),
+        None),
+}
+VOICE_MIXED_MODULES = {**VOICE_PORT_MODULES, **VOICE_STATE_MODULES}
+VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
+
+
+def declared_voice_operands(bindings):
+    return [{k: v for k, v in vars(b).items() if k != "symbol_addend" or v} for b in bindings]
+
+
+def voice_mixed_bindings(records):
+    if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
+                                                and type(item.get("symbol_addend", 0)) is int for item in records):
+        return None
+    for _, bindings, _ in VOICE_MIXED_MODULES.values():
+        if len(bindings) == len(records) and records == declared_voice_operands(bindings):
+            return bindings
+    return None
+
+
+def voice_sources(symbol):
+    if symbol == VOICE_IDLE_PUBLIC:
+        return (b"C:\\LEAF.C",)
+    if symbol == VOICE_DMA_MASK:
+        return b"C:\\voiceio.h", b"C:\\LEAF.C"
+    if symbol in VOICE_PORT_MODULES:
+        return b"C:\\voiceirq.h", b"C:\\voiceio.h", b"C:\\LEAF.C"
+    return b"C:\\voiceirq.h", b"C:\\LEAF.C"
+
+
+def framed_external_records(symbol, code, bindings, tail, sources, cuts):
+    """9.5b flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
+    def named(value):
+        raw = value.encode("ascii") if isinstance(value, str) else value
+        return bytes([len(raw)]) + raw
+
+    module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
+    records = fade_record_shape(symbol, bindings[0].symbol)
+    records[8] = (0x99, b"\x69" + len(module).to_bytes(4, "little") + b"\x07\x02\x01")
+    publics = b"\2\1" + named(symbol) + bytes(5)
+    if tail:
+        publics += named(tail) + len(code).to_bytes(4, "little") + b"\0"
+
+    body = []
+    ordinals = {}
+    begin = 0
+    for end in (*cuts, len(module)):
+        names = bytearray()
+        fixups = bytearray()
+        for b in bindings:
+            if not begin <= b.offset < end:
+                continue
+            if b.offset + 4 > end:
+                raise ValueError("OMF operand split between CODE records")
+            if b.symbol not in ordinals:
+                names.extend(named(b.symbol) + b"\0")
+                ordinals[b.symbol] = len(ordinals) + 1
+            absolute = isinstance(b, Abs32Binding) or (isinstance(b, Mixed32Binding) and b.kind == "abs32")
+            fixups.extend((0xe4 if absolute else 0xa4, b.offset-begin, 0x16, 2, ordinals[b.symbol]))
+        if names:
+            body.append((0x8c, bytes(names)))
+        body.append((0xa1, b"\1" + begin.to_bytes(4, "little") + module[begin:end]))
+        if fixups:
+            body.append((0x9d, bytes(fixups)))
+        begin = end
+    records[20:24] = [*body, (0x91, publics)]
+    records[4:5] = [(0x88, b"\x80\xe9" + bytes(4) + named(name)) for name in sources]
+    return records
+
+
+def voice_memory_record_shape(symbol):
+    code, bindings, tail = VOICE_MEMORY_MODULES[symbol]
+    cuts = {VOICE_PORT_READ: (106,), VOICE_PORT_WRITE: (117,)}.get(symbol, ())
+    return framed_external_records(symbol, code, bindings, tail, voice_sources(symbol), cuts)
+
+
+def extract_voice_memory(blob, symbol, bindings):
+    if symbol not in VOICE_MEMORY_MODULES or bindings != VOICE_MEMORY_MODULES[symbol][1]:
+        raise ValueError("Wrong voice public, operand or target")
+    check_legacy_flat_records(blob, voice_memory_record_shape(symbol), timestamp_sources=voice_sources(symbol))
+    fragment = Abs32Fragment if symbol == VOICE_IDLE_PUBLIC else Rel32Fragment
+    if symbol in VOICE_MIXED_MODULES:
+        fragment = Mixed32Fragment
+    return fragment(VOICE_MEMORY_MODULES[symbol][0], bindings)
+
+
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC) or bindings in (voice_block_calls(True), voice_block_calls(False)):
+        return extract_voice_memory(blob, symbol, bindings)
     if symbol==VECTOR_GET_PUBLIC or bindings==(VECTOR_GET_BINDING,):
         if symbol!=VECTOR_GET_PUBLIC or bindings!=(VECTOR_GET_BINDING,):raise ValueError("Wrong canonical vector-get binding")
         check_legacy_flat_records(blob,vector_get_record_shape())
@@ -1331,6 +1530,8 @@ def exit_dispatch_record_shape():
 
 def extract_absolute_leaf(blob, symbol, declarations):
     bindings = abs32_bindings(declarations)
+    if symbol == VOICE_IDLE_PUBLIC or bindings == (VOICE_IDLE_SLOT,):
+        return extract_voice_memory(blob, symbol, bindings)
     if symbol in RUNTIME_SMALL_PUBLICS or bindings in (STACK_DISTANCE_BINDINGS,VOICE_FLAG_BINDINGS):
         stem=RUNTIME_SMALL_PUBLICS.get(symbol)
         if stem is None:raise ValueError('Wrong runtime small-leaf public')
@@ -2930,6 +3131,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in VOICE_MIXED_MODULES or any(bindings == b for _, b, _ in VOICE_MIXED_MODULES.values()):
+        return extract_voice_memory(blob, symbol, bindings)
     if symbol in VOICE_CONFIG_PUBLICS or bindings in (VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS):
         stem=VOICE_CONFIG_PUBLICS.get(symbol)
         if stem is None:raise ValueError('Wrong voice configuration public')

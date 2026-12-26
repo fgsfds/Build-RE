@@ -9,7 +9,10 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
+from omf_leaf import (VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
+                      VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
+                      VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_voice_operands, rel32_bindings,
+                      bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
                       template_bytes, Rel32Fragment, Abs32Fragment, Mixed32Fragment, DATA_LEAF_LIMIT)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +39,34 @@ RUNTIME_TOOL_HASHES = {
     "wcc386.exe": "55c7fe3e85109317fc79bfb95f10305c98d94338ed18dbef2b95566cef416fac",
     "386wcgl.exe": "c049dae5cd704817158ecac53e1cc813060af447b9a5f2251030370298b2ba6e",
 }
+
+
+def voice_entry(symbol):
+    """Build a fresh declaration from the pinned 9.5b module and its ABI."""
+    code, bindings, _ = VOICE_MEMORY_MODULES[symbol]
+    ports = symbol in VOICE_PORT_MODULES
+    name = symbol[len("lot7p_"):-1]
+    kind = "mixed32" if symbol in VOICE_MIXED_MODULES else ("abs32" if symbol == VOICE_IDLE_PUBLIC else "rel32")
+    result = dict(source=f"src/c/{name}.c", symbol=symbol,
+                  profile="watcom-9.5b-frame" if ports or symbol in (VOICE_PRIORITY, VOICE_DMA_MASK)
+                  else "watcom-9.5b-386-frame",
+                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
+    result[kind] = declared_voice_operands(bindings)
+    if symbol == VOICE_DMA_MASK:
+        result["headers"] = ["src/c/voiceio.h"]
+    elif symbol != VOICE_IDLE_PUBLIC:
+        result["headers"] = ["src/c/voiceirq.h"] + (["src/c/voiceio.h"] if ports else [])
+        result["inline_ranges"] = {
+            VOICE_READ_PUBLIC: [[7, 3], [44, 2]],
+            VOICE_WRITE_PUBLIC: [[8, 3], [47, 2]],
+            VOICE_PORT_READ: [[7, 3], [113, 2]],
+            VOICE_PORT_WRITE: [[9, 3], [117, 2]],
+            VOICE_RELEASE: [[7, 3], [45, 2]],
+            VOICE_PRIORITY: [[9, 3], [40, 2]],
+        }[symbol]
+    return result
+
+
 REPLACEMENTS = {
     "src/game/midi_channel_payload_lengths.asm": {
         "source": "src/c/midi_payload_lengths.c",
@@ -4606,6 +4637,14 @@ REPLACEMENTS = {
             ]
         ]
     },
+    "src/game/voice_support_3608c.asm": voice_entry(VOICE_IDLE_PUBLIC),
+    "src/game/voice_operation_30a2c.asm": voice_entry(VOICE_READ_PUBLIC),
+    "src/game/voice_operation_309f0.asm": voice_entry(VOICE_WRITE_PUBLIC),
+    "src/game/voice_support_36370.asm": voice_entry(VOICE_PORT_READ),
+    "src/game/voice_support_363ec.asm": voice_entry(VOICE_PORT_WRITE),
+    "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
+    "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
+    "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
 }
 
 
@@ -4656,6 +4695,22 @@ INLINE_ASSEMBLY_FORMS.update({
 })
 
 
+def voice_inline_forms():
+    forms = {}
+    for public in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC, VOICE_PORT_READ, VOICE_PORT_WRITE,
+                   VOICE_RELEASE, VOICE_PRIORITY):
+        form = voice_entry(public)
+        form["directives"] = [
+            '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
+            '#pragma aux lot7p_irq_restore = "popf" modify exact []',
+        ]
+        forms[form["source"]] = form
+    return forms
+
+
+INLINE_ASSEMBLY_FORMS.update(voice_inline_forms())
+
+
 def inline_assembly_ranges(entry):
     """Accept only source/object/range combinations qualified as inline forms."""
     ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(entry.get('source'))
@@ -4665,8 +4720,10 @@ def inline_assembly_ranges(entry):
     if (any(entry.get(k)!=form[k] for k in ('symbol','size','sha256','profile','inline_ranges')) or
             type(entry.get('size')) is not int or any(type(v) is not int for r in ranges for v in r) or
             entry.get('kind','code')!='code' or entry.get('storage','code')!='code' or entry.get('le_object',1)!=1 or
-            entry.get('data_ranges',[])!=[] or entry.get('entry_offset',0)!=0 or entry.get('headers',[])!=[] or
-            any(k in entry for k in ('rel32','abs32','mixed32'))):
+            entry.get('data_ranges',[])!=[] or entry.get('entry_offset',0)!=0 or entry.get('headers',[])!=form.get('headers',[]) or
+            any((k in entry) != (k in form) for k in ('abs32', 'mixed32', 'rel32')) or
+            ('rel32' in form and rel32_bindings(entry['rel32']) != rel32_bindings(form['rel32'])) or
+            ('mixed32' in form and mixed32_bindings(entry['mixed32']) != mixed32_bindings(form['mixed32']))):
         raise ValueError('Wrong qualified inline assembly attribution')
     return ranges
 
