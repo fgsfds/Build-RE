@@ -43,11 +43,11 @@ class RestorationTests(unittest.TestCase):
 
     def test_shared_logging_transfers_and_rebased_operands(self):
         from omf_fixups import Fixup
-        group = control.MC_LOG_GROUPS[1]
+        group = control.MC_SHARED_GROUPS[1]
         names = [None]
         fixes = []
         for member, _, _ in group:
-            for site, symbol, relative in control.MC_LOG_REFS[member]:
+            for site, symbol, relative in control.MC_SHARED_REFS[member]:
                 names.append(symbol)
                 fixes.append(Fixup(1, site, 4, 9, relative, (5, None), (2, len(names) - 1), 0))
         labels = [(1, offset, label) for _, label, offset in group]
@@ -61,7 +61,7 @@ class RestorationTests(unittest.TestCase):
             raw[site:site + 2] = bytes([0x74, (145 - site - 2) & 255])
 
         def split():
-            return control.split_mc_log_shared_context(
+            return control.split_mc_shared_context(
                 "mc_log_flush", raw, fixes, names, sections, labels)
 
         code, relative = split()
@@ -75,6 +75,67 @@ class RestorationTests(unittest.TestCase):
         names[1] = "_unrelated"
         with self.assertRaisesRegex(ValueError, "relocation layout"):
             split()
+
+    def test_preserved_operation_wrappers_share_the_initializer_return(self):
+        from omf_fixups import Fixup
+        group, = [g for g in control.MC_SHARED_GROUPS if g[0][0] == "mc_ensure_initialized"]
+        labels = [(1, offset, label) for _, label, offset in group]
+        sections = [None, {"cls": "CODE"}]
+        names, fixes = [None], []
+        for member, _, _ in group:
+            for site, symbol, relative in control.MC_SHARED_REFS[member]:
+                names.append(symbol)
+                fixes.append(Fixup(1, site, 4, 9, relative, (5, None), (2, len(names) - 1), 0))
+        raw = bytearray(264)
+        for site in (243, 259):
+            raw[site] = 0xe9
+            raw[site + 1:site + 5] = (20 - site - 5).to_bytes(4, "little", signed=True)
+
+        def split():
+            return control.split_mc_shared_context(
+                "mc_leave_preserved", raw, fixes, names, sections, labels)
+
+        code, relative = split()
+        self.assertEqual(len(code), 16)
+        self.assertEqual([f.offset for f in relative], [7])
+        for site in (244, 260):
+            raw[site] ^= 1
+            with self.assertRaisesRegex(ValueError, "transfer"):
+                split()
+            raw[site] ^= 1
+        labels[1] = (1, 29, "MC_ENTER")
+        with self.assertRaisesRegex(ValueError, "entries"):
+            split()
+
+    def test_attribution_follows_nested_dos_includes_once(self):
+        from code_attribution import attribution_source
+        text = attribution_source("mc_free")
+        self.assertEqual(text.count("struct mc_allocation {"), 1)
+        self.assertIn("void mc_free(uint32 pointer)", text)
+        self.assertNotIn("#include", text)
+        with patch.dict(control.C_COMPILE_INCLUDE_FILES,
+                        {"mc_free": (("mc_free.c", "MCHEAP.C"),)}):
+            with self.assertRaisesRegex(ValueError, "repeated include"):
+                attribution_source("mc_free")
+        with patch.dict(control.C_COMPILE_INCLUDE_FILES,
+                        {"mc_free": control.C_COMPILE_INCLUDE_FILES["mc_free"][:-1]}):
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                attribution_source("mc_free")
+
+    def test_joint_compilation_requires_identical_context(self):
+        names = ["mc_allocate", "mc_free"]
+        paths = [restore.ROOT / "src" / (name + ".c") for name in names]
+        flags = {name: control.compiler_flags(name) for name in names}
+        files = {name: control.C_COMPILE_INCLUDE_FILES[name] for name in names}
+        self.assertEqual(control.shared_mc_objects(paths, flags, files), {"mc_free": "mc_allocate"})
+        self.assertEqual(control.shared_mc_objects(paths[1:], flags, files), {})
+        with patch.object(Path, "read_text", return_value='#include "MCHEAP.C"\nint extra;'):
+            self.assertEqual(control.shared_mc_objects(paths, flags, files), {})
+        flags["mc_free"].append("/or")
+        self.assertEqual(control.shared_mc_objects(paths, flags, files), {})
+        flags["mc_free"].pop()
+        files["mc_free"] = files["mc_free"][:-1]
+        self.assertEqual(control.shared_mc_objects(paths, flags, files), {})
 
     def test_full_and_focused_are_disjoint(self):
         for argv in (["batch"], ["batch", "loadvoxel", "--finish"],

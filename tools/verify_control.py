@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -17151,19 +17152,33 @@ C_PADDING_SYMBOLS = {
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
 C_NO_REORDER = frozenset({
+    "mc_adjust_allocation",
+    "mc_allocate",
+    "mc_allocate_compat",
     "mc_allocation_size",
     "mc_check_access",
     "mc_check_nulls",
     "mc_check_small_pointer",
     "mc_context",
+    "mc_ensure_initialized",
     "mc_enter",
+    "mc_enter_preserved",
+    "mc_far_pointer_small",
+    "mc_find_record",
     "mc_format_location",
+    "mc_free",
+    "mc_free_compat",
     "mc_initialize_allocation",
     "mc_leave",
+    "mc_leave_preserved",
     "mc_log_summary",
     "mc_mark_allocation",
+    "mc_near_pointer_small",
     "mc_operation_name",
     "mc_parse_options",
+    "mc_pascal_allocate",
+    "mc_pascal_free",
+    "mc_raise",
     "mc_read_options_block",
     "mc_record_text",
     "mc_report_allocations",
@@ -17171,17 +17186,23 @@ C_NO_REORDER = frozenset({
     "mc_reportable_record",
     "mc_set_heap_mode",
     "mc_set_stack_callback",
+    "mc_test_end_guard",
     "mc_test_guard",
     "mc_tree_delete",
     "mc_tree_find",
+    "mc_tree_first",
     "mc_tree_open",
+    "mc_tree_read_current",
     "mc_tree_step",
+    "mc_unadjust_allocation",
+    "mc_write_end_guard",
     "mc_write_guard",
     "merge_handle_nodes",
     "open_handle_store",
     "release_handle_records",
 })
 C_COMPILE_OPTIONS = {
+    "mc_tree_first": ("/os", "/zp1"),
     "action_name": ("/of+",),
     "code_8ac7c": ("/of+", "/os"),
     'preparemirror': (),
@@ -17362,10 +17383,10 @@ C_COMPILE_OPTIONS = {
 
     'config_select': ('/of+', '/5r', '/otexan'),
 
-    'mc_pascal_allocate': ('/of+', '/os', '/zp1'),
-    'mc_allocate_compat': ('/of+', '/os', '/zp1'),
-    'mc_pascal_free': ('/of+', '/os', '/zp1'),
-    'mc_free_compat': ('/of+', '/os', '/zp1'),
+    "mc_pascal_allocate": ("/of+", "/os", "/oa", "/zp1"),
+    "mc_allocate_compat": ("/of+", "/os", "/oa", "/zp1"),
+    "mc_pascal_free": ("/of+", "/os", "/oa", "/zp1"),
+    "mc_free_compat": ("/of+", "/os", "/oa", "/zp1"),
     'mc_realloc_compat': ('/of+', '/os', '/zp1'),
 
     'mc_selector_description': ('/of+', '/os', '/zp1'),
@@ -17418,8 +17439,8 @@ C_COMPILE_OPTIONS = {
     'mc_initialize_runtime': ('/zp1', '/5r', '/otexan'),
     'mc_start_runtime': ('/of+', '/os', '/zp1'),
     'mc_stop_runtime': ('/zp1', '/5r', '/otexan'),
-    'mc_near_pointer_small': ('/of+', '/os', '/zp1'),
-    'mc_far_pointer_small': ('/of+', '/os', '/zp1'),
+    "mc_near_pointer_small": ("/os", "/zp1"),
+    "mc_far_pointer_small": ("/os", "/zp1"),
     "mc_check_access": ("/of", "/os", "/zp1", "/zgp"),
     'mc_allocation_size': ('/of+', '/os', '/zp1'),
     'mc_make_tree_filename': ('/of+', '/os', '/zp1'),
@@ -17435,8 +17456,8 @@ C_COMPILE_OPTIONS = {
     'mc_tree_count': ('/os', '/zp1'),
     'mc_tree_status': ('/os', '/zp1'),
 
-    'mc_allocate': ('/of+', '/os', '/zp1'),
-    'mc_free': ('/of+', '/os', '/zp1'),
+    "mc_allocate": ("/of", "/os", "/zp1", "/zgp", "/oa"),
+    "mc_free": ("/of", "/os", "/zp1", "/zgp", "/oa"),
     'mc_checked_format': ('/of+', '/zp1', '/5r', '/oxs'),
     "mc_set_heap_mode": ("/of", "/os", "/zp1", "/zgp"),
     'mc_set_heap_handler': ('/of+', '/os', '/zp1'),
@@ -17444,7 +17465,7 @@ C_COMPILE_OPTIONS = {
     'mc_initialize_allocation': ('/of+', '/os', '/zp1'),
     'mc_add_allocation': ('/of+', '/os', '/zp1'),
     'mc_remove_allocation': ('/of+', '/os', '/zp1'),
-    'mc_find_record': ('/of+', '/os', '/zp1'),
+    "mc_find_record": ("/of", "/os", "/zp1", "/zgp"),
     "mc_mark_allocation": ("/of", "/os", "/zp1", "/zgp"),
     'mc_uses_guards': ('/of+', '/os', '/zp1'),
     'mc_describe_allocation': ('/of+', '/os', '/zp1'),
@@ -17452,13 +17473,13 @@ C_COMPILE_OPTIONS = {
     "mc_format_location": ("/of", "/os", "/zp1", "/zgp"),
     "mc_context": ("/of", "/os", "/zp1", "/zgp"),
     "mc_record_text": ("/of", "/os", "/zp1", "/zgp"),
-    'mc_adjust_allocation': ('/of+', '/os', '/zp1'),
-    'mc_unadjust_allocation': ('/of+', '/os', '/zp1'),
-    'mc_raise': ('/of+', '/os', '/zp1'),
-    'mc_write_guard': ('/of+', '/os', '/zp1'),
-    'mc_write_end_guard': ('/of+', '/zp1', '/5r', '/otexan'),
-    'mc_test_guard': ('/of+', '/os', '/zp1'),
-    'mc_test_end_guard': ('/of+', '/os', '/zp1'),
+    "mc_adjust_allocation": ("/of", "/os", "/zp1"),
+    "mc_unadjust_allocation": ("/of", "/os", "/zp1"),
+    "mc_raise": ("/of", "/os", "/zp1"),
+    "mc_write_guard": ("/of", "/os", "/zp1"),
+    "mc_write_end_guard": ("/of", "/os", "/zp1"),
+    "mc_test_guard": ("/of", "/os", "/zp1"),
+    "mc_test_end_guard": ("/of", "/os", "/zp1"),
     'mc_check_guards': ('/of+', '/os', '/zp1'),
     'mc_lookup_allocation': ('/of+', '/os', '/zp1'),
 
@@ -17469,11 +17490,11 @@ C_COMPILE_OPTIONS = {
     'mc_is_logging': ('/os', '/zp1'),
     'mc_is_checking': ('/os', '/zp1'),
     'mc_slow_active': ('/os', '/zp1'),
-    'mc_ensure_initialized': ('/of+', '/os', '/zp1'),
+    "mc_ensure_initialized": ("/of", "/os", "/zp1"),
     "mc_enter": ("/of", "/os", "/zp1"),
-    'mc_leave': ('/os', '/zp1'),
-    'mc_enter_preserved': ('/of+', '/os', '/zp1'),
-    'mc_leave_preserved': ('/of+', '/os', '/zp1'),
+    "mc_leave": ("/of", "/os", "/zp1"),
+    "mc_enter_preserved": ("/of", "/os", "/zp1"),
+    "mc_leave_preserved": ("/of", "/os", "/zp1"),
     "mc_check_small_pointer": ("/of", "/os", "/zp1", "/zgp"),
     'mc_in_stack': ('/of+', '/os', '/zp1'),
     'mc_check_record_range': ('/of+', '/os', '/zp1'),
@@ -18163,7 +18184,32 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
     "mc_log_write": (("mc_log_printf.c", "MCLOGPR.C"),),
     "mc_log_flush": (("mc_log_printf.c", "MCLOGPR.C"),),
+    "mc_adjust_allocation": (("mcblock.h", "MCBLOCK.H"),),
+    "mc_allocate": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
+    "mc_allocate_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
+                           ("mcblock.h", "MCBLOCK.H"),
+                           ("mcalloc.h", "MCALLOC.H")),
+    "mc_enter": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_enter_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_far_pointer_small": (("mc_near_pointer_small.c", "MCPTR.C"),),
+    "mc_find_record": (("mcblock.h", "MCBLOCK.H"),),
+    "mc_free": (("mc_allocate.c", "MCHEAP.C"), ("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
+    "mc_free_compat": (("mc_pascal_allocate.c", "MCPHEAP.C"),
+                       ("mcblock.h", "MCBLOCK.H"),
+                       ("mcalloc.h", "MCALLOC.H")),
+    "mc_leave": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_leave_preserved": (("mc_ensure_initialized.c", "MCOPS.C"),),
+    "mc_pascal_allocate": (("mcblock.h", "MCBLOCK.H"), ("mcalloc.h", "MCALLOC.H")),
+    "mc_pascal_free": (("mc_pascal_allocate.c", "MCPHEAP.C"),
+                       ("mcblock.h", "MCBLOCK.H"),
+                       ("mcalloc.h", "MCALLOC.H")),
+    "mc_raise": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
+    "mc_test_end_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
+    "mc_test_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_tree_first": (("mc_tree_read_current.c", "MCTREERC.C"),),
+    "mc_unadjust_allocation": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
+    "mc_write_end_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
+    "mc_write_guard": (("mc_adjust_allocation.c", "MCGUARD.C"), ("mcblock.h", "MCBLOCK.H")),
     "mc_slow_active": (("mc_is_checking.c", "MCISCHEC.C"),),
 }
 
@@ -19904,31 +19950,6 @@ C_CODE_PATCHES = {
     ),
 
 
-    # mc_pascal_allocate: complete-instruction allocation, scheduling and stack layout.
-    'mc_pascal_allocate': (
-        (bytes.fromhex("f60500000000207407ba24000000eb05ba4d0000000fb6c2"),
-         bytes.fromhex("c645f400f60500000000207404b024eb02b04d"), {2: 6}, {}, {}),
-        (bytes.fromhex("50c645f4008945ece800000000e800000000"),
-         bytes.fromhex("8945ec50e800000000e800000000"), {9: 5, 14: 10}, {}, {}),
-        (bytes.fromhex("8b550801c001c2ff050000000083fadf7606c645f401"),
-         bytes.fromhex("01c0ff05000000008b550801c283fadf7606c645f401"), {9: 4}, {}, {}),
-    ),
-    # mc_pascal_free: complete-instruction allocation, scheduling and stack layout.
-    'mc_pascal_free': (
-        (bytes.fromhex("743e837d08007504"),
-         bytes.fromhex("743d837d08007504"), {}, {}, {}),
-        (bytes.fromhex("eb108b450850578d45e050e80000000089c6"),
-         bytes.fromhex("eb0fff7508578d75e056e80000000089c6"), {12: 11}, {}, {}),
-        (bytes.fromhex("8d45e050e8000000000fb60500000000294508"),
-         bytes.fromhex("8d7de057e8000000000fb63d00000000297d08"), {5: 5, 12: 12}, {}, {}),
-        (bytes.fromhex("8d65f85f5e5dc20400"),
-         bytes.fromhex("e961ffffff"), {}, {}, {}),
-    ),
-    # mc_free_compat: complete-instruction allocation, scheduling and stack layout.
-    'mc_free_compat': (
-        (bytes.fromhex("8d65f45a595b5dc3"),
-         bytes.fromhex("e965ffffff"), {}, {}, {}),
-    ),
     # mc_realloc_compat: complete-instruction allocation, scheduling and stack layout.
     'mc_realloc_compat': (
         (bytes.fromhex("6a4bc645ec00e800000000e80000000031f684c075118b45cc89fae80000000089c6e9a80000000fb6050000000089fa01c001c2ff05000000008955e883fadf7604"),
@@ -20065,11 +20086,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("a1000000000fa9c3"),
          bytes.fromhex("a100000000c3"), {1: 1}, {}, {}),
     ),
-    # mc_far_pointer_small: complete-instruction allocation, scheduling and stack layout.
-    'mc_far_pointer_small': (
-        (bytes.fromhex("3b45080f97c05dc20400"),
-         bytes.fromhex("ebea"), {}, {}, {}),
-    ),
     # mc_make_tree_filename: complete-instruction allocation, scheduling and stack layout.
     'mc_make_tree_filename': (
         (bytes.fromhex("803b007505bb00000000ff3500000000536800000000"),
@@ -20082,36 +20098,7 @@ C_CODE_PATCHES = {
         (bytes.fromhex("a1000000005dc20800"),
          bytes.fromhex("07a1000000005dc20800"), {1: 2}, {}, {}),
     ),
-    # mc_tree_read_current: complete-instruction allocation, scheduling and stack layout.
-    'mc_tree_read_current': (
-        (bytes.fromhex("ba00000000a100000000e80000000098a300000000"),
-         bytes.fromhex("a100000000ba00000000e80000000098a300000000"), {1: 6, 6: 1, 11: 11, 17: 17}, {}, {}),
-    ),
 
-    # mc_allocate: complete-instruction allocation, scheduling and stack layout.
-    'mc_allocate': (
-        (bytes.fromhex("0fa883ec1089c7c745e000000000c645e400f60500000000207407b824000000eb05b8100000000fb6c0508945d8e800000000e800000000"),
-         bytes.fromhex("83ec0c5031ffc645e800f60500000000207404b024eb02b0100fb6c08945e450e800000000e800000000"), {20: 12, 47: 33, 52: 38}, {}, {}),
-        (bytes.fromhex("89f8e8000000008945e0e9830000000fb6150000000001d201fa"),
-         bytes.fromhex("8b45dce80000000089c7e9800000000fb6050000000001c0"), {3: 4, 18: 18}, {}, {}),
-        (bytes.fromhex("83fadf7606c645e401eb2a89d0e800000000"),
-         bytes.fromhex("8b55dc01c283fadf7606c645e801eb2789d0e800000000"), {14: 19}, {}, {}),
-        (bytes.fromhex("8945dc85c074eaff75d85052e800000000"),
-         bytes.fromhex("8945e085c074eaff75e45052e800000000"), {13: 13}, {}, {}),
-        (bytes.fromhex("0fb6050000000001c68975e0807de40074376a0de800000000"),
-         bytes.fromhex("0fb63d0000000001f7807de80074346a0de800000000"), {3: 3, 21: 18}, {}, {}),
-        (bytes.fromhex("57e80000000050ff3500000000"),
-         bytes.fromhex("ff75dce80000000050ff3500000000"), {2: 4, 9: 11}, {}, {}),
-        (bytes.fromhex("837ddc0074088b45dce800000000c745e000000000e8000000008b45e08d65e80fa95f5e5a595b5d"),
-         bytes.fromhex("837de00074088b45e0e80000000031ffe80000000089f88d65ec5f5e5a595b5d"), {10: 10, 22: 17}, {}, {}),
-    ),
-    # mc_free: complete-instruction allocation, scheduling and stack layout.
-    'mc_free': (
-        (bytes.fromhex("7407b81c000000eb05b80f0000000fb6c0508945e8e800000000e80000000084c0"),
-         bytes.fromhex("7404b01ceb02b00f0fb6c08945e850e800000000e80000000084c0"), {22: 16, 27: 21}, {}, {}),
-        (bytes.fromhex("8d65ec5f5e5a595b5dc3"),
-         bytes.fromhex("e970ffffff"), {}, {}, {}),
-    ),
     # mc_add_allocation: complete-instruction allocation, scheduling and stack layout.
     'mc_add_allocation': (
         (bytes.fromhex("0fa883ec188d45e050"),
@@ -20141,42 +20128,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89c78945f485c074236a09e800000000576800000000e800000000"), {11: 12, 17: 18, 22: 23}, {}, {}),
         (bytes.fromhex("89f80fa95f5e5dc20400"),
          bytes.fromhex("8b45f48d65f85f5e5dc20400"), {}, {}, {}),
-    ),
-    # mc_find_record: complete-instruction allocation, scheduling and stack layout.
-    'mc_find_record': (
-        (bytes.fromhex("0fa883ec18ff750c8d45e05031f6a300000000e80000000085c07422"),
-         bytes.fromhex("83ec1831f68d45e4a300000000ff750c50e80000000085c07422"), {15: 9, 20: 18}, {}, {}),
-        (bytes.fromhex("8b103b550c770d03500a3b550c7605"),
-         bytes.fromhex("8b183b5d0c770d03580a3b5d0c7605"), {}, {}, {}),
-        (bytes.fromhex("8b45088b1d000000008cd98cdae80000000089f08d65f80fa95e5dc20800"),
-         bytes.fromhex("8cd98b1d000000008cda8b4508e80000000089f08d65fc5e5dc20800"), {5: 4, 14: 14}, {}, {}),
-    ),
-    # mc_adjust_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_adjust_allocation': (
-        (bytes.fromhex("75190fb6150000000001d229500a0fb615000000008048050201105dc20400"),
-         bytes.fromhex("75170fb615000000008d1c1229580a8b1801d38918804805025dc20400"), {5: 5}, {17: 5}, {}),
-    ),
-    # mc_unadjust_allocation: complete-instruction allocation, scheduling and stack layout.
-    'mc_unadjust_allocation': (
-        (bytes.fromhex("74190fb6150000000001d201500a0fb61500000000806005fd29105dc20400"),
-         bytes.fromhex("74130fb615000000008d1c1201580a2910806005fd5dc20400"), {5: 5}, {17: 5}, {}),
-    ),
-    # mc_raise: complete-instruction allocation, scheduling and stack layout.
-    'mc_raise': (
-        (bytes.fromhex("8b450889c1a30000000085c0740f8d48ffb80100000083e11fd3e089c1090d00000000"),
-         bytes.fromhex("8b4d08890d0000000085c9740a49b801000000d3e089c1090d00000000"), {6: 5, 31: 25}, {}, {}),
-    ),
-    # mc_write_end_guard: complete-instruction allocation, scheduling and stack layout.
-    'mc_write_end_guard': (
-        (bytes.fromhex("8b550c31c08b5d08a00000000001da"),
-         bytes.fromhex("0fb605000000008b5508"), {9: 3}, {}, {}),
-        (bytes.fromhex("52e8000000005dc20800"),
-         bytes.fromhex("89d003450c50e8000000005dc20800"), {2: 7}, {}, {}),
-    ),
-    # mc_test_end_guard: complete-instruction allocation, scheduling and stack layout.
-    'mc_test_end_guard': (
-        (bytes.fromhex("8b450c0fb6150000000003450829d0"),
-         bytes.fromhex("0fb605000000008b550829c289d003450c"), {6: 3}, {}, {}),
     ),
     # mc_check_guards: complete-instruction allocation, scheduling and stack layout.
     'mc_check_guards': (
@@ -20234,16 +20185,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("803d000000000175eb"), {2: 2}, {}, {}),
         (bytes.fromhex("7503b001c330c0c3"),
          bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
-    ),
-    # mc_enter_preserved: complete-instruction allocation, scheduling and stack layout.
-    'mc_enter_preserved': (
-        (bytes.fromhex("8d65f45a595b5dc3"),
-         bytes.fromhex("e91cffffff"), {}, {}, {}),
-    ),
-    # mc_leave_preserved: complete-instruction allocation, scheduling and stack layout.
-    'mc_leave_preserved': (
-        (bytes.fromhex("8d65f45a595b5dc3"),
-         bytes.fromhex("e90cffffff"), {}, {}, {}),
     ),
     # mc_check_record_range: complete-instruction allocation, scheduling and stack layout.
     'mc_check_record_range': (
@@ -24185,22 +24126,48 @@ def compiler_flags(name, options=None):
     return ["/4r", "/s", *order, *options.get(name, ()), "/bt=dos"]
 
 
+def shared_mc_objects(sources, flags, includes):
+    """Use a selected owner only for a plain include of that exact translation unit."""
+    selected = {p.stem: p for p in sources if p.parent == ROOT / "src" and p.suffix == ".c"}
+    shared = {}
+    for group in MC_SHARED_GROUPS:
+        owner = group[0][0]
+        if owner not in selected:
+            continue
+        for name, _, _ in group[1:]:
+            if name not in selected or flags[name] != flags[owner]:
+                continue
+            files = includes[name]
+            if not files or files[0][0] != owner + ".c" or files[1:] != includes[owner]:
+                continue
+            text = selected[name].read_text(encoding="ascii").strip()
+            wrapper = r'(?:/\*[^*\n]*\*/\s*)?#include "' + re.escape(files[0][1]) + '"'
+            if re.fullmatch(wrapper, text):
+                shared[name] = owner
+    return shared
+
+
 def compile_c_objects(sources, compiler, runner, dosbox, *, flags=None, includes=None, aliases=None):
     """Return raw objects for a production build or an isolated probe."""
     if not sources:
         return {}
     if len({p.stem.lower() for p in sources}) != len(sources):
         raise ValueError("Duplicate compiler unit")
+    production = aliases is None and flags is None and includes is None
     aliases = aliases or {}
     names = {p.stem: aliases.get(p.stem, p.stem) for p in sources}
     flags = {key: compiler_flags(name, flags) for key, name in names.items()}
     includes = C_COMPILE_INCLUDE_FILES if includes is None else includes
     includes = {key: includes.get(name, ()) for key, name in names.items()}
+    shared = shared_mc_objects(sources, flags, includes) if production else {}
+    sources = [path for path in sources if path.stem not in shared]
     objects = {}
     with compiler_slot():
         for first in range(0, len(sources), 192):
             objects.update(_compile_batch(sources[first:first + 192], compiler, runner,
                                           dosbox, flags, includes))
+    for name, owner in shared.items():
+        objects[name] = objects[owner]
     return objects
 
 
@@ -24682,14 +24649,36 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
-MC_LOG_GROUPS = (
+MC_SHARED_GROUPS = (
     (("mc_log_indent", "MC_LOG_INDENT", 0),
      ("mc_log_detail", "MC_LOG_DETAIL", 32)),
     (("mc_log_printf", "_mc_log_printf", 0),
      ("mc_log_write", "MC_LOG_WRITE", 146),
      ("mc_log_flush", "mc_log_flush_", 229)),
+    (("mc_tree_read_current", "mc_tree_read_current_", 0),
+     ("mc_tree_first", "mc_tree_first_", 22)),
+    (("mc_near_pointer_small", "MC_NEAR_POINTER_SMALL", 0),
+     ("mc_far_pointer_small", "MC_FAR_POINTER_SMALL", 20)),
+    (("mc_ensure_initialized", "mc_ensure_initialized_", 0),
+     ("mc_enter", "MC_ENTER", 28),
+     ("mc_leave", "mc_leave_", 130),
+     ("mc_enter_preserved", "mc_enter_preserved_", 228),
+     ("mc_leave_preserved", "mc_leave_preserved_", 248)),
+    (("mc_adjust_allocation", "MC_ADJUST_ALLOCATION", 0),
+     ("mc_unadjust_allocation", "MC_UNADJUST_ALLOCATION", 39),
+     ("mc_raise", "MC_RAISE", 74),
+     ("mc_write_guard", "MC_WRITE_GUARD", 110),
+     ("mc_write_end_guard", "MC_WRITE_END_GUARD", 137),
+     ("mc_test_guard", "MC_TEST_GUARD", 167),
+     ("mc_test_end_guard", "MC_TEST_END_GUARD", 233)),
+    (("mc_allocate", "mc_allocate_", 0),
+     ("mc_free", "mc_free_", 214)),
+    (("mc_pascal_allocate", "MC_PASCAL_ALLOCATE", 0),
+     ("mc_allocate_compat", "mc_allocate_compat_", 212),
+     ("mc_pascal_free", "MC_PASCAL_FREE", 232),
+     ("mc_free_compat", "mc_free_compat_", 362)),
 )
-MC_LOG_REFS = {
+MC_SHARED_REFS = {
     "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
                       (24, "mc_put_string_", True)),
     "mc_log_detail": ((41, "_mc_s_856b", False),),
@@ -24704,37 +24693,101 @@ MC_LOG_REFS = {
                      (204, "_mc_print_stream", True), (213, "_mc_flags1", False)),
     "mc_log_flush": ((231, "_mc_flags1", False), (248, "_mc_log_stream", False),
                      (256, "_mc_log_stream", False), (261, "mc_flush_stream_", True)),
+    "mc_tree_read_current": ((1, "_mc_tree_handle", False), (6, "_mc_tree_key", False),
+                             (11, "update_handle_record_", True),
+                             (17, "_mc_tree_status_value", False)),
+    "mc_tree_first": ((23, "_mc_tree_handle", False), (30, "lookup_handle_entry_", True)),
+    "mc_near_pointer_small": ((6, "_mc_near_extent", False),),
+    "mc_far_pointer_small": ((26, "_mc_far_extent", False),),
+    "mc_ensure_initialized": ((8, "_mc_initialized", False), (16, "mc_initialize_runtime_", True)),
+    "mc_enter": ((33, "_mc_heap_pending", False), (42, "_mc_heap_busy", False),
+                 (60, "MC_SET_HEAP_MODE", True), (68, "_mc_operation", False),
+                 (74, "_mc_depth", False), (80, "_mc_enabled", False), (89, "_mc_depth", False),
+                 (97, "_mc_last_operation", False), (103, "_mc_active_record", False),
+                 (113, "_mc_last_source", False), (122, "mc_begin_operation_", True)),
+    "mc_leave": ((132, "_mc_enabled", False), (141, "_mc_depth", False),
+                 (150, "_mc_suppressed", False), (159, "_mc_suppressed", False),
+                 (165, "_mc_suppressed", False), (174, "_mc_limit", False),
+                 (183, "mc_end_operation_", True), (189, "_mc_depth", False),
+                 (198, "_mc_depth", False), (204, "_mc_depth", False),
+                 (213, "_mc_heap_pending", False), (223, "MC_SET_HEAP_MODE", True)),
+    "mc_enter_preserved": ((239, "MC_ENTER", True),),
+    "mc_leave_preserved": ((255, "mc_leave_", True),),
+    "mc_adjust_allocation": ((15, "_mc_guard_width", False),),
+    "mc_unadjust_allocation": ((54, "_mc_guard_width", False),),
+    "mc_raise": ((82, "_mc_status", False), (102, "_mc_error_bits_value", False)),
+    "mc_write_guard": ((116, "_mc_guard_width", False), (121, "_mc_guard_pattern", False),
+                       (129, "mc_write_bytes_", True)),
+    "mc_write_end_guard": ((143, "_mc_guard_width", False), (159, "MC_WRITE_GUARD", True)),
+    "mc_test_guard": ((176, "_mc_guard_width", False), (189, "_mc_guard_pattern", False),
+                      (207, "_mc_guard_width", False), (217, "_mc_guard_pattern", False),
+                      (224, "mc_compare_far_", True)),
+    "mc_test_end_guard": ((239, "_mc_guard_width", False), (255, "MC_TEST_GUARD", True)),
+    "mc_allocate": ((20, "_mc_trace_flags", False), (41, "MC_ENTER", True),
+                    (46, "mc_is_active_", True), (58, "mc_raw_allocate_", True),
+                    (72, "_mc_guard_width", False), (80, "_mc_realloc_count", False),
+                    (103, "mc_raw_allocate_", True), (122, "MC_ADD_ALLOCATION", True),
+                    (133, "_mc_guard_width", False), (148, "MC_RAISE", True),
+                    (154, "_mc_realloc_count", False), (162, "mc_context_", True),
+                    (169, "_mc_msg_nomemory", False), (174, "_mc_report", True),
+                    (191, "mc_raw_free_", True), (198, "mc_leave_", True)),
+    "mc_free": ((234, "_mc_trace_flags", False), (255, "MC_ENTER", True),
+                (260, "mc_is_active_", True), (285, "MC_LOOKUP_ALLOCATION", True),
+                (301, "MC_REMOVE_ALLOCATION", True), (308, "_mc_guard_width", False),
+                (334, "mc_raw_free_", True), (339, "mc_leave_", True)),
+    "mc_pascal_allocate": ((19, "_mc_trace_flags", False), (40, "MC_ENTER", True),
+                           (45, "mc_is_active_", True), (57, "mc_raw_allocate_", True),
+                           (71, "_mc_guard_width", False), (79, "_mc_allocation_sequence", False),
+                           (102, "mc_raw_allocate_", True), (121, "MC_ADD_ALLOCATION", True),
+                           (132, "_mc_guard_width", False), (147, "MC_RAISE", True),
+                           (153, "_mc_allocation_sequence", False), (161, "mc_context_", True),
+                           (168, "_mc_msg_nomemory", False), (173, "_mc_report", True),
+                           (190, "mc_raw_free_", True), (197, "mc_leave_", True)),
+    "mc_allocate_compat": ((220, "MC_PASCAL_ALLOCATE", True),),
+    "mc_pascal_free": ((247, "_mc_trace_flags", False), (265, "MC_ENTER", True),
+                       (270, "mc_is_active_", True), (297, "MC_LOOKUP_ALLOCATION", True),
+                       (313, "MC_REMOVE_ALLOCATION", True), (320, "_mc_guard_width", False),
+                       (348, "mc_raw_free_", True), (353, "mc_leave_", True)),
+    "mc_free_compat": ((370, "MC_PASCAL_FREE", True),),
 }
 
 
-def split_mc_log_shared_context(name, code, omf_fixups, externals, sections, publics):
+# Intra-object transfers are resolved by Watcom and carry no OMF fixup.
+# Offsets in each row are measured from the group's first entry.
+MC_SHARED_TRANSFERS = {
+    "mc_log_indent": ((45, 0xeb, 13),),
+    "mc_log_printf": ((122, 0xe8, 229), (220, 0xe8, 229), (244, 0x74, 145), (253, 0x74, 145)),
+    "mc_tree_read_current": ((34, 0xeb, 15),),
+    "mc_near_pointer_small": ((30, 0xeb, 10),),
+    "mc_ensure_initialized": ((243, 0xe9, 20), (259, 0xe9, 20)),
+    "mc_allocate": ((343, 0xe9, 204),),
+    "mc_pascal_allocate": ((357, 0xe9, 203), (374, 0xe9, 224)),
+}
+
+
+def split_mc_shared_context(name, code, omf_fixups, externals, sections, publics):
     """Check the complete translation unit, including its internal transfers."""
-    group = next(g for g in MC_LOG_GROUPS if any(n == name for n, _, _ in g))
+    group = next(g for g in MC_SHARED_GROUPS if any(n == name for n, _, _ in g))
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
     entries = [(offset, public) for seg, offset, public in publics if seg == segment]
     if entries != [(offset, label) for _, label, offset in group]:
-        raise ValueError("Unexpected MemCheck logging entries")
-    spans = {n: (address, size) for n, address, size, _ in CODE if n in MC_LOG_REFS}
+        raise ValueError("Unexpected MemCheck entries")
+    spans = {n: (address, size) for n, address, size, _ in CODE if n in MC_SHARED_REFS}
     base = spans[group[0][0]][0]
     end = 0
     for member, _, offset in group:
         address, size = spans[member]
         if address != base + offset or offset != end:
-            raise ValueError("Non-contiguous MemCheck logging entries")
+            raise ValueError("Non-contiguous MemCheck entries")
         end += size
     if len(code) != end:
-        raise ValueError("Unexpected MemCheck logging size")
-    if group == MC_LOG_GROUPS[0]:
-        # DETAIL jumps straight to INDENT's first call after setting EDX and EAX.
-        transfers = ((45, 0xeb, 13),)
-    else:
-        # Both callers reach FLUSH. Both early exits from FLUSH reuse PRINTF's RET.
-        transfers = ((122, 0xe8, 229), (220, 0xe8, 229), (244, 0x74, 145), (253, 0x74, 145))
-        if code[145] != 0xc3:
-            raise ValueError("Missing shared MemCheck return")
-    for offset, opcode, destination in transfers:
-        width = 4 if opcode == 0xe8 else 1
+        raise ValueError("Unexpected MemCheck unit size")
+    lead = group[0][0]
+    if lead == "mc_log_printf" and code[145] != 0xc3:
+        raise ValueError("Missing shared MemCheck return")
+    for offset, opcode, destination in MC_SHARED_TRANSFERS.get(lead, ()):
+        width = 4 if opcode in (0xe8, 0xe9) else 1
         after = offset + 1 + width
         if (code[offset] != opcode or after + int.from_bytes(
                 code[offset + 1:after], "little", signed=True) != destination):
@@ -24751,48 +24804,8 @@ def split_mc_log_shared_context(name, code, omf_fixups, externals, sections, pub
         actual.append((fix.offset, externals[fix.target[1]], fix.relative))
         if start <= fix.offset < stop:
             adjusted.append(replace(fix, offset=fix.offset - start))
-    if actual != [row for n, _, _ in group for row in MC_LOG_REFS[n]]:
+    if actual != [row for n, _, _ in group for row in MC_SHARED_REFS[n]]:
         raise ValueError(f"Unexpected MemCheck relocation layout in {name}")
-    return bytes(code[start:stop]), adjusted
-
-
-def split_mc_tree_shared_context(name, code, omf_fixups, externals, sections, publics):
-    """Select one entry from the shared MemCheck tree-read translation unit."""
-    segment = next(index for index, section in enumerate(sections)
-                   if section and section["cls"] == "CODE")
-    entries = [(offset, public) for seg, offset, public in publics
-               if seg == segment]
-    if (len(code) != 36 or entries != [(0, "mc_tree_read_current_"),
-                                      (22, "mc_tree_first_")]):
-        raise ValueError("Unexpected MemCheck tree-read shared context")
-    bounds = {"mc_tree_read_current": (0, 22), "mc_tree_first": (22, 36)}
-    expected = {
-        "mc_tree_read_current": [(1, "_mc_tree_key", False),
-                                 (6, "_mc_tree_handle", False),
-                                 (11, "update_handle_record_", True),
-                                 (17, "_mc_tree_status_value", False)],
-        "mc_tree_first": [(23, "_mc_tree_handle", False),
-                          (30, "lookup_handle_entry_", True)],
-    }
-    if name not in bounds:
-        raise ValueError(f"Unknown MemCheck tree-read entry {name}")
-    start, stop = bounds[name]
-    actual = []
-    adjusted = []
-    for fix in omf_fixups:
-        if fix.segment != segment or fix.width != 4 or fix.location != 9:
-            raise ValueError(f"Unexpected MemCheck tree relocation in {name}")
-        if start <= fix.offset < stop:
-            if fix.target[0] != 2 or fix.target[1] >= len(externals):
-                raise ValueError(f"Unexpected MemCheck tree target in {name}")
-            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
-            adjusted.append(replace(fix, offset=fix.offset - start))
-        elif fix.offset < start and fix.offset + fix.width > start:
-            raise ValueError(f"MemCheck tree relocation crosses into {name}")
-        elif fix.offset < stop and fix.offset + fix.width > stop:
-            raise ValueError(f"MemCheck tree relocation crosses out of {name}")
-    if actual != expected[name]:
-        raise ValueError(f"Unexpected MemCheck tree relocation layout in {name}: {actual}")
     return bytes(code[start:stop]), adjusted
 
 
@@ -24849,11 +24862,8 @@ def linked_c_payload(name, address, fixups, compiled):
     if name == "game_input_timer":
         code, omf_fixups, externals = split_input_timer_context(
             code, omf_fixups, externals, sections, publics)
-    if name in MC_LOG_REFS:
-        code, omf_fixups = split_mc_log_shared_context(
-            name, code, omf_fixups, externals, sections, publics)
-    if name in ("mc_tree_read_current", "mc_tree_first"):
-        code, omf_fixups = split_mc_tree_shared_context(
+    if name in MC_SHARED_REFS:
+        code, omf_fixups = split_mc_shared_context(
             name, code, omf_fixups, externals, sections, publics)
     if name == "mc_slow_active":
         code, omf_fixups = split_mc_slow_shared_context(

@@ -470,17 +470,27 @@ def cache_report_inline_bytes(text, payload, patches):
 
 
 def attribution_source(name):
-    """Include the shared headers staged by the Watcom driver."""
-    text = (ROOT / "src" / (name + ".c")).read_text(encoding="utf-8")
-    for include, alias in C_COMPILE_INCLUDE_FILES.get(name, ()):
-        if Path(include).suffix.lower() != ".h":
-            continue
-        header = (ROOT / "src" / include).read_text(encoding="utf-8")
-        pattern = r'^\s*#include\s+"' + re.escape(alias) + r'"'
-        text, count = re.subn(pattern, lambda _: header, text, flags=re.I | re.M)
-        if count != 1:
-            raise ValueError(f"Expected one include of {alias} in {name}")
-    return text
+    """Follow the same registered DOS include names as the compiler, once each."""
+    files = C_COMPILE_INCLUDE_FILES.get(name, ())
+    remaining = {alias.upper(): source for source, alias in files}
+    if len(remaining) != len(files):
+        raise ValueError(f"Duplicate include alias in {name}")
+
+    def expand(include):
+        alias = include[1].upper()
+        path = remaining.pop(alias, None)
+        if path is None:
+            raise ValueError(f"Unexpected or repeated include of {alias} in {name}")
+        return read(path)
+
+    def read(path):
+        text = (ROOT / "src" / path).read_text(encoding="utf-8")
+        return re.sub(r'^[ \\t]*#[ \\t]*include[ \\t]+"([^"\\n]+)"', expand, text, flags=re.M)
+
+    result = read(name + ".c")
+    if remaining:
+        raise ValueError(f"Unused include in {name}: {sorted(remaining)}")
+    return result
 
 
 def engine_helper_bytes(name, text, payload, patches):

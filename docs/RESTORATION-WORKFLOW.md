@@ -92,6 +92,14 @@ reference. Reuse applies only to unchanged compiler inputs. Recheck the
 linked bytes and LE fields every time. Failed trials and cached objects
 are development evidence only. Use a new build directory for a new batch.
 
+Following [Fate's grouped source objects](https://github.com/fgsfds/Fate-RE/blob/eb0533487c7b28ee64277fc43699abe078b5172f/src/fate/record_lookups.c),
+keep adjacent entries with shared returns in the same translation unit.
+In a joint MemCheck build each plain include can use its owner's object
+when the owner is selected with identical flags and dependencies. A lone
+wrapper or a private probe compiles independently. The verifier checks
+the complete public layout, direct transfers between entries and ordered
+symbolic operands before checking individual spans against the original.
+
 Aim for a coherent module, 500–1,000 new compiler bytes, a linker milestone
 or 60–90 minutes of productive work. Close earlier for risk, owner direction
 or a quota boundary. Freeze the source and tools before finishing. The final

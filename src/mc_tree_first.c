@@ -1,2 +1,2 @@
-/* Shared Watcom translation unit preserves the common tree-read tail. */
+/* Shared Watcom unit with mc_tree_read_current. */
 #include "MCTREERC.C"

@@ -212,7 +212,8 @@ def compile_units(names, args, runner):
             raise ValueError(f"Changed compiler inputs for {name}")
         (cache / (name + ".obj")).write_bytes(blob)
         save(cache / (name + ".json"), {"inputs": keys[name], "object": sha256(blob).hexdigest()})
-    print(f"Compiled {len(new)} units, reused {len(blobs)} raw objects")
+    compiled = len({id(blob) for blob in new.values()})
+    print(f"Compiled {compiled} objects for {len(new)} entries, reused {len(blobs)} cached entries")
     return {**blobs, **new}
 
 

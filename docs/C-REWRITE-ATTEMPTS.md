@@ -307,7 +307,13 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   targets `0x6211c`/`0x620fa`. The log indent and detail entries share a call
   at `0x81745`. Compile printf, write and flush together with `/of /os /zp1`.
   The two local calls target `0x81e58` and the fast exits reuse the return
-  at `0x81e04`. `mc_tree_first` retains its short shared-tail jump. For `mc_stack_metric`, an
+  at `0x81e04`. The tree read and pointer pairs share short jumps to their
+  first member. Three explicit `frame` attributes in the operation unit
+  let both preserved wrappers return through the initializer at `0x62158`
+  while `mc_leave` stays frameless. Both heap units need `/oa`. Use
+  `/zgp` as well on `mc_allocate` and preserve the original overflow
+  cleanup path. The `uint8 *` address in `mcblock.h` matters
+  for both record lookup and guard adjustment. For `mc_stack_metric`, an
   explicit local disabled Boolean preserves SETE/MOVZX/TEST and table targets;
   combined flag test shifts targets eight bytes. Compatibility realloc `0x88ebf`
   differs from `0x73e4d` for foreign pointers; volatile pointer parameters help
