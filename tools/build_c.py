@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
+from omf_leaf import (ENGINE_MODULES, ENGINE_HEADERS, DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
                       bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
@@ -42,6 +42,7 @@ RUNTIME_TOOL_HASHES = {
 
 
 LEGACY_PROFILES = {
+    "watcom-9.5b-default": ("-4r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
     "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
     "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS,
@@ -52,6 +53,16 @@ RUNTIME_PROFILES = {
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
 PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
+def engine_entry(stem):
+    code, bindings = ENGINE_MODULES[stem]
+    entry = dict(source=f"src/c/{stem}.c", symbol=f"lot7p_{stem}_", size=len(code),
+                 sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default",
+                 abs32=declared_external_operands(bindings))
+    if stem in ENGINE_HEADERS:
+        entry["headers"] = [f"src/c/{ENGINE_HEADERS[stem]}"]
+    return entry
 
 
 def dos_entry(stem):
@@ -4674,6 +4685,10 @@ REPLACEMENTS = {
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
     "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/neighbor_height.asm": engine_entry("neighbor_height"),
+    "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
+    "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
+    "src/game/packet_checksum.asm": engine_entry("packet_checksum"),
     "src/game/parse_command_arguments.asm": dos_entry("parse_command_arguments"),
     "src/game/build_command_arguments.asm": dos_entry("build_command_arguments"),
     "src/game/raw_write_handle.asm": dos_entry("raw_write_handle"),
@@ -4868,7 +4883,7 @@ def validate_inline_assembly(entry,source,headers=()):
     space=r'[ \t\f\v]'
     directive=space+r'*(?:#|%:)'+space+r'*'
     macros=set(re.findall(r'^'+directive+r'define'+space+r'+([A-Za-z_]\w*)',contents,re.M))
-    register=r'(?:e[abcd]x|e[sd]i|e[bs]p|[abcd][xlh]|[cdefgs]s|8087)'
+    register=r'(?:e[abcd]x|e?[sd]i|e[bs]p|[abcd][xlh]|[cdefgs]s|8087)'
     group=r'\[\s*(?:'+register+r'(?:\s+'+register+r')*)?\s*\]'
     contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?\s*(?:'+group+r'\s*)+)|'
               r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?\s*'+group+r'\s*))+')

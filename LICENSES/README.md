@@ -51,3 +51,19 @@ source under the same GPL-2.0-or-later terms and copyright notices. Modified on
 and volatile cached error state, while preserving the recursive switch. Its
 compiler-generated jump table remains CODE data; its interior entry, internal
 relocations, padding and unplaced companion are qualified separately.
+
+## Build engine
+
+`src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from
+[engine.c at f3dce0a](https://github.com/icculus/buildengine/blob/f3dce0a10bff90e1ed5cf8ec186b3731237a86da/engine.c).
+The variant in [Fate-RE](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/engine/animateoffs.c)
+uses the later two-argument ABI. Lot7P takes one signed tile index and uses
+its own state declarations. The [Build source license](../BUILDLIC.TXT)
+accompanies the code.
+
+The adjacent-sector query in `src/c/neighbor_height.c` follows Lot7P's
+own signed index loop, 32-byte records and register convention. For
+comparison, the later Build implementations in
+[Fate](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/engine/neighbor_height.c)
+and [Deer](https://github.com/fgsfds/Deer-RE/blob/e47e477/src/nextsectorneighborz.c)
+walk a wall pointer and use a different record layout.

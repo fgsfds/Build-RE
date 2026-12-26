@@ -164,6 +164,16 @@ Count each expansion of the DOS services in `doswrite.h` and the dynamic
 stack allocation as assembly. Check LEDATA offsets within each record and
 external ordinals across the complete object.
 
+For the Build engine, start with `watcom-9.5b-default`. Its byte-aligned
+CODE and default scheduling recover `animateoffs`, the packet checksum and
+both sector queries. Accept an empty Watcom register contract only when
+the pinned object shows the actual instructions and operand widths.
+The real-mode and audio modules have their own profiles. Keep the compiler's
+distinct external symbols even when the assembly build passes one map
+anchor. Check array offsets and LE widths against another original user,
+including the checksum initializer and the ART loader. Retain the
+[Build license and attribution](../LICENSES/README.md#build-engine).
+
 ## Commands
 
 Complete assembly verification and source-only build:
@@ -223,6 +233,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386` | `-3r -ms -fpc -s -or` |
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
+| `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
 | `watcom-9.5b-loops` | `-4r -mf -s -ot -or -ol` |
 | `watcom-9.5b-386` | `-3r -mf -s -ot -or` |

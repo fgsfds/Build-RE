@@ -140,15 +140,6 @@ not explain the period reload. Next: legal EBP allocation plus stack-read policy
 Evidence: `work/list-remove-research/EVIDENCE.JSON`,
 `work/list-remove-volatile-policy/EVIDENCE.md`.
 
-## Packet checksum — 68 bytes (`packet_checksum`)
-
-The table has 256 zero-extended 16-bit polynomial-`0x1021` dwords; signed low-16-bit
-lengths at or below zero read nothing. 10.5/9.01 emit 71, 386 emits 66, and later
-9.5b/9.01 trials emit 74/67/68 with wrong extension, homes or scheduling. Original
-homes are EAX index, EDX accumulator, ECX byte and EBX table index. Next: historical
-source/allocation evidence covering these lifetimes together; equal size failed.
-Evidence: `work/checksum-candidates/`, `work/packet-checksum-research/EVIDENCE.JSON`.
-
 ## Decimal mantissa and shared return — 103 bytes
 
 Combined with the accepted 162-byte exponent helper, 9.01 naturally shares its
@@ -224,15 +215,6 @@ CODE. Removing `-ot` with `-4r -mf -s -or -ol` removes loop alignment and recove
 the 126-byte body length, but ESI/EDI end/base homes differ at `+17` and the
 two-byte post-return NOP is missing. Next: allocation/alignment policy; preserve
 native x87 rounding and unsigned conversion. Evidence: `work/pitch-scale-research/EVIDENCE.JSON`.
-
-## Tile animation offset — 144 bytes (`tile_animation_offset`)
-
-Build `animateoffs` confirms signed tick shift, oscillating/forward/backward cases
-and zero-frame guards. 10.5 and 9.01 emit 122/121 with wrong homes/merged returns.
-9.5b-386 restores registers/returns but emits 152: at `+5` MOVSX precedes zeroing,
-and scaled LEAs replace shorter shift/add forms. A 486 retry is byte-identical.
-Next: source-lifetime/codegen evidence covering scheduling and arithmetic together.
-Evidence: `work/tile-animation-research/EVIDENCE.JSON`.
 
 ## FPU port probe — 95 bytes (`runtime_platform_37680`)
 

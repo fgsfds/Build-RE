@@ -6564,9 +6564,98 @@ def format_parser_module_context(blob,manifest,version,name):
     return dict(code_offset=first-data_at,size=320,procedure_offsets=[0,250],procedure_sizes=[250,70],shared_return_offset=249,internal_call_operand=16)
 
 
+# Build CODE outside the Watcom runtime helper table. These anchor offsets
+# come from the original engine layout and separate users of each DATA array.
+ENGINE_SPANS = {
+    "neighbor_height": (0x538, 195, (
+        (44, "sectors", 0), (51, "sectors", 2), (75, "walls", 20), (97, "walls", 20),
+        (106, "sectors", 20), (141, "walls", 20), (150, "sectors", 8), (175, "walls", 20))),
+    "tile_animation_offset": (-0x90, 144, ((15, "tile_flags", 0), (27, "animation_tick", 0),
+                                           (35, "tile_flags", 0), (48, "tile_flags", 0))),
+    "packet_checksum": (0x5b1c, 68, ((44, "packet_checksum_table", 0),)),
+    "point_in_sector": (-0x358b, 224, (
+        (19, "sector_count", 0), (51, "sectors", 0), (58, "sectors", 2),
+        (83, "walls", 0), (90, "walls", 8), (99, "walls", 0),
+        (120, "walls", 4), (127, "walls", 8), (136, "walls", 4))),
+}
+
+# Anchor, displacement, byte length, LE target width, independent instruction.
+ENGINE_STATE = {
+    "sector_count": ("SECTOR_COUNT", 0, 2, 4, "load_map", 490, 353, b"\x0f\xbf\x05"),
+    "sectors": ("SECTORS", 0, 1024 * 32, 4, "load_map_file", 428, 270, b"\xba"),
+    "walls": ("SECTORS", 0x8000, 4096 * 32, 4, "load_map_file", 428, 313, b"\x81\xc2"),
+    "tile_flags": ("MAP_VERSION", -0x689d4, 4096 * 4, 4, "initialize_art", 743, 76, b"\x89\x34\x95"),
+    "animation_tick": ("MAP_VERSION", -0x610, 4, 4, "draw_rooms", 939, 64, b"\xa3"),
+    "packet_checksum_table": ("MAP_VERSION", -0xe234c, 256 * 4, 2, "init_packet_checksum", 87, 69, b"\x89\x14\xbd"),
+}
+
+
+def engine_reference(blob, pages, data_at, start, opcode, target, width):
+    site = data_at + start
+    if (blob[site-len(opcode):site] != opcode or blob[site:site+4] != target.to_bytes(4, "little")):
+        raise ValueError("Unexpected Build array reference")
+    require_canonical_page_fixups(pages, start, 4, {0: (2, target, width)})
+
+
+def qualify_engine(reference, assembly, fragment):
+    from omf_leaf import EngineFragment, ENGINE_MODULES
+    from build_c import engine_entry
+
+    stem = Path(assembly).stem
+    delta, size, sites = ENGINE_SPANS[stem]
+    if (type(fragment) is not EngineFragment or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
+            or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
+            or len(fragment.bindings) != len(sites) or assembly != f"src/game/{stem}.asm"):
+        raise ValueError("Expected a complete Build engine module")
+    results = []
+    for key in DOS_ORDER:
+        version, name = key
+        blob = (Path(reference) / version / name).read_bytes()
+        manifest, image = pinned_image(blob, key)
+        layout, pages, data_at = parse(blob)
+        mapping = MAP_LOAD_LAYOUT[key]
+        start = mapping[0] + mapping[3] + delta
+        anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
+                   "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+        at = complete_placement(image, manifest, assembly, size)
+        if at != data_at + start or not 0 <= start <= layout.code_size - size:
+            raise ValueError("Unexpected engine placement")
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        fixups, absolute = {}, []
+        for binding, (site, variable, addend) in zip(fragment.bindings, sites):
+            anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
+            source = f"src/game/{owner}.asm"
+            base = anchors[anchor] + rel
+            if (binding != Abs32Binding(site, f"_lot7p_{variable}", anchor, source)
+                    or base < stored or base + length > layout.data_size
+                    or base % min(length, 4) or not 0 <= addend < length
+                    or base + addend >= 1 << (width * 8)
+                    or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
+                raise ValueError("Invalid engine array or disallowed LE width")
+            witness = complete_placement(image, manifest, source, owner_size) - data_at
+            engine_reference(blob, pages, data_at, witness + other, opcode, base, width)
+            fixups[site] = (2, base + addend, width)
+            absolute.append(dict(offset=site, symbol=binding.symbol, target_source=source, target_object=2,
+                                 target_offset=base + addend, symbol_addend=addend, record_width=width))
+        code = fragment.bind(anchors)
+        if blob[at:at+size] != code:
+            raise ValueError("Bound engine CODE differs")
+        compare_fixups(pages, start, size, fixups, stem)
+        physical = require_canonical_page_fixups(pages, start, size, fixups)
+        results.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
+                            size=size, kind="code", sha256=hashlib.sha256(code).hexdigest(),
+                            omf_rel32_targets=[], omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                            le_fixups=[dict(offset=o, target_object=obj, target_offset=t, record_width=w)
+                                       for o, (obj, t, w) in sorted(fixups.items())]))
+    return results
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
+        if Path(assembly).stem in ENGINE_SPANS:
+            results.extend(qualify_engine(reference, assembly, fragment))
+            continue
         if REPLACEMENTS[assembly].get("le_object", 1) == 2:
             manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text(encoding="utf-8"))
             results.extend(qualify_data_object(reference, assembly, fragment, manifest))
