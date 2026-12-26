@@ -17157,10 +17157,12 @@ C_NO_REORDER = frozenset({
     "configure_handle_records",
     "create_handle_store",
     "fetch_handle_node",
+    "find_handle_entry",
     "first_handle_entry",
     "grow_handle_root",
     "insert_handle_entry",
     "insert_handle_node",
+    "insert_handle_words",
     "last_handle_entry",
     "load_handle_record",
     "mc_adjust_allocation",
@@ -17216,6 +17218,7 @@ C_NO_REORDER = frozenset({
     "release_handle_node_block",
     "release_handle_nodes",
     "release_handle_records",
+    "remove_handle_words",
     "replace_handle_record",
     "shift_handle_path",
     "step_handle_store",
@@ -17545,7 +17548,7 @@ C_COMPILE_OPTIONS = {
     'shrink_handle_root': ('/of+', '/os', '/zp1'),
     'lookup_handle_entry': ('/of+', '/os', '/zp1'),
 
-    'find_handle_entry': ('/of+', '/zp1'),
+    "find_handle_entry": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     "store_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'allocate_handle_record_block': ('/of+', '/os', '/zp1'),
     'release_handle_record': ('/of+', '/5r', '/otexan', '/zp1'),
@@ -17553,8 +17556,8 @@ C_COMPILE_OPTIONS = {
     "load_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     "replace_handle_record": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     'locate_handle_record': ('/of+', '/os', '/zp1'),
-    'insert_handle_words': ('/of+', '/os', '/zp1'),
-    'remove_handle_words': ('/of+', '/5r', '/otexan', '/zp1'),
+    "insert_handle_words": ("/of+", "/os", "/ol", "/oa", "/zp1"),
+    "remove_handle_words": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     "configure_handle_nodes": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     "release_handle_nodes": ("/of+", "/os", "/ol", "/oa", "/zp1"),
     "allocate_handle_node": ("/of+", "/os", "/ol", "/oa", "/zp1"),
@@ -18232,6 +18235,7 @@ C_COMPILE_INCLUDE_FILES = {
     "last_handle_entry": (("next_handle_entry.c", "HTRAVEL.C"), ("handles.h", "HANDLES.H")),
     "previous_handle_entry": (("next_handle_entry.c", "HTRAVEL.C"), ("handles.h", "HANDLES.H")),
     "shift_handle_path": (("insert_handle_entry.c", "HINSERT.C"), ("handles.h", "HANDLES.H")),
+    "remove_handle_words": (("insert_handle_words.c", "HWORDS.C"), ("handles.h", "HANDLES.H")),
     "DPMI_int86": (("vesregs.h", "VESREGS.H"),),
     "DPMI_int86x": (("vesregs.h", "VESREGS.H"),),
     "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
@@ -20423,13 +20427,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8d65f0e95fffffff"), {}, {}, {}),
     ),
 
-    # find_handle_entry: complete-instruction allocation, scheduling and stack layout.
-    'find_handle_entry': (
-        (bytes.fromhex("89c6bb030000008b1500000000895ddc668b5a0c8b7a506685db751189d1ff51446685c0750731d1e9a0010000a1000000006683780c08750ab901000000e98701000066837f0400751866c7400c0800a10000000066c74018feffa100000000ebd731db66c7400c0400895de0f64706047407c745dc02000000668b47040fbf4ddc0fbfd0"),
-         bytes.fromhex("508b15000000008b5a50c745e80300000066837a0c00750f89d7ff57446685c07519e96701000066837a0c08750d895a54b801000000e95301000066837b04007516a10000000066c7400c080066c74018feff895854ebd9c745e000000000a10000000066c7400c0400f64306047407c745e802000000668b4304"), {9: 3, 46: 67, 81: 96}, {92: 9}, {}),
-        (bytes.fromhex("89d0c1fa1ff7f9d1f80fafc18d570c89c398c1e0028b0d0000000001c289f0ff514489c26685c07505895de8eb4d7d128b45dc895de48945e8f7d831db8945e8eb088b4ddc895de801cb663b5de47d2b8b0d000000000fbfd38d470cc1e20201c289f0ff514489c26685c07f04750cebb88b45dc895de801c3ebcf0fbf45e089c1c1e10229c1a1000000008b5de866895c48186685d2753ca1000000006689500c0fbfc3c1e00201f88b0d000000008b700c89318b0d000000008b7010897104f647060475698b0d000000008b4014894108eb5bf647060474378b4de86685c97c4d663b4f047d47a10000000066c7400c00000fbfc18b0d000000008b74870c89318b0d000000008b448710894104eb1e8b5de00fbf45e8438b5487140fbfc3895de0e80000000089c7e9b6feffffa1000000008b5de066895812a10000000089d189785489c8"),
-         bytes.fromhex("980fbf7de899f7ffd1f80fafc789c18b3d0000000098c1e0028d530c01c28b45d8ff574489c76685c0750489ceeb1f7d0c8b75e8f7de894de431c9eb0589ce034de88d430c8945dc663b4de47c420fbf45e06bd006a10000000066897402186685ff75586689780c0fbfd6c1e20201da8b4a0c89088b4a10894804f64306040f857a0000008b5214895008e96f0000008b3d000000000fbfc1c1e0028b55dc01c28b45d8ff574489c76685c07f07759ee976ffffff89ce034de8eb8cf643060474236685f67c38663b73047d3266c7400c00000fbfd68b4c930c89088b549310895004eb1a0fbfc68b548314ff45e00fbf45e0e80000000089c3e9edfeffffa1000000008b55e06689501289585489f8"), {23: 17, 82: 86, 135: 146, 153: 256, 292: 244}, {171: 23, 182: 23, 200: 23, 233: 23, 248: 23, 260: 23, 304: 23, 316: 23}, {}),
-    ),
     # allocate_handle_record_block: complete-instruction allocation, scheduling and stack layout.
     'allocate_handle_record_block': (
         (bytes.fromhex("85c075208b15000000008b8288000000c78288000000000000008b1500000000804a0f048b1500000000894278c740040000000066c7400810008b1500000000668b929800000083c2106689500a8b1d0000000083bb840000000075298980fc0700008980f80700008b150000000089828c0000008b1500000000898290000000"),
@@ -20473,22 +20470,6 @@ C_CODE_PATCHES = {
     'locate_handle_record': (
         (bytes.fromhex("89d88d65f85a5b5dc3"),
          bytes.fromhex("89d8e90dfcffff"), {}, {}, {}),
-    ),
-    # insert_handle_words: complete-instruction allocation, scheduling and stack layout.
-    'insert_handle_words': (
-        (bytes.fromhex("74340fbfca8d580cc1e10201cb"),
-         bytes.fromhex("74320fbfda"), {}, {}, {}),
-        (bytes.fromhex("c1e10201cb83eb0489df29cf29f289f94a0fbffa83ffff740c"),
-         bytes.fromhex("01cbc1e30283eb048d780c01fbc1e10289df29cf89f929f24a6683faff740c"), {}, {}, {}),
-        (bytes.fromhex("83e904893b83eb04ebeb0fbfd6c1e2028b1d0000000001c28b1b895a0c8b1d000000008b5b04895a10f6400604750c8b1d000000008b5b08"),
-         bytes.fromhex("893b83e90483eb04ebed8b1d000000000fbfd6c1e20201c28b0b894a0c8b4b04894a10f640060475068b5b08"), {18: 12}, {31: 18, 49: 18}, {}),
-    ),
-    # remove_handle_words: complete-instruction allocation, scheduling and stack layout.
-    'remove_handle_words': (
-        (bytes.fromhex("6689d6668b500429da6689500489d06639f2742b0fbfd683c10c0fbfdb"),
-         bytes.fromhex("89d6668b400429d8668941046639d074280fbfd2"), {}, {}, {}),
-        (bytes.fromhex("c1e30201ca29f001d3480fbfc883f9ff740d83c2048b0b83c304894afcebea8d65f85e595d"),
-         bytes.fromhex("83c10c01d10fbfd3c1e20201ca29f048663dffff740c8b1a891983c20483c104ebed8d65f85e595d"), {}, {}, {}),
     ),
     # render_hunt_mirrors: complete-instruction allocation, scheduling and stack layout.
     'render_hunt_mirrors': (
@@ -24548,6 +24529,8 @@ SHARED_C_GROUPS = (
      ("insert_handle_node", "insert_handle_node_", 113),
      ("grow_handle_root", "grow_handle_root_", 328),
      ("shift_handle_path", "shift_handle_path_", 485)),
+    (("insert_handle_words", "insert_handle_words_", 0),
+     ("remove_handle_words", "remove_handle_words_", 123)),
 )
 SHARED_C_REFS = {
     "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
@@ -24694,6 +24677,8 @@ SHARED_C_REFS = {
                          (430, "handle_copy_memory_", True), (435, "shift_handle_path_", True),
                          (443, "_active_handle", False)),
     "shift_handle_path": ((494, "_active_handle", False), (515, "_active_handle", False)),
+    "insert_handle_words": ((73, "_active_handle", False),),
+    "remove_handle_words": (),
 }
 
 

@@ -3,11 +3,15 @@
 short find_handle_entry(struct handle_record *key)
 {
     struct handle_node *node = active_handle->root;
-    int width = 3;
-    short depth, limit, slot, previous, result;
-    if (active_handle->status == 0 && active_handle->compare(key, active_handle) == 0)
-        return 0;
-    if (active_handle->status == 8) {
+    short slot, previous, result;
+    short width = 3;
+    short limit;
+    short depth;
+    if (active_handle->status == 0) {
+        result = active_handle->compare(key, active_handle);
+        if (!result)
+            return result;
+    } else if (active_handle->status == 8) {
         active_handle->current = node;
         return 1;
     }
@@ -23,7 +27,8 @@ short find_handle_entry(struct handle_record *key)
         if (node->flags & 4)
             width = 2;
         limit = node->count;
-        slot = (short)(((int)limit / (short)width >> 1) * (short)width);
+        /* Search the half containing the key, keeping the preceding slot. */
+        slot = ((limit / width) >> 1) * width;
         result = active_handle->compare(key, &node->data[slot]);
         if (result == 0)
             previous = slot;
@@ -36,20 +41,19 @@ short find_handle_entry(struct handle_record *key)
                 previous = slot;
                 slot += width;
             }
-            while (slot < limit) {
+            for (; slot < limit; slot += width) {
                 result = active_handle->compare(key, &node->data[slot]);
                 if (result <= 0) {
-                    if (result == 0)
+                    if (!result)
                         previous = slot;
                     break;
                 }
                 previous = slot;
-                slot += width;
             }
         }
         active_handle->path[depth].slot = previous;
-        if (result == 0) {
-            active_handle->status = result;
+        if (!result) {
+            active_handle->status = 0;
             active_handle->key = node->data[previous];
             active_handle->value = node->data[previous + 1];
             if (!(node->flags & 4))

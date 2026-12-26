@@ -295,9 +295,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   Include the descending path shift in the insertion unit. Without it
   Watcom chooses the opposite owner for the shared return at `0x8637e`.
   Preserve negative search slots, split 54 and 24/30, widths 2/3 and
-  the context tail at `0x8a1d1`. Search and deletion still need work.
-  A short `find_handle_entry` width takes 398 guarded bytes instead of
-  395. Keep the left-merge parent restoration and right-sibling preference.
+  the context tail at `0x8a1d1`. The search matches with short width,
+  limit and depth in that order after the other short locals. Separate
+  the two status tests and step through the selected half with a `for`
+  loop. Word copies match with a post-decrement count.
+  For deletion keep the left-merge parent restoration and right-sibling
+  preference.
   `work/handle-runtime-probe/`, `work/handle-storage-probe/`,
   `work/handle-mutation-probe/`.
 - **MemCheck diagnostics/heap/tree**: use Pascal auxiliary convention, original

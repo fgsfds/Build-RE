@@ -48,29 +48,29 @@ when the historical compilers are available.
 <details>
 <summary>CODE attribution and precompiled libraries</summary>
 
-**C generated at least 362,459 instruction bytes (70.528%).**
+**C generated at least 362,994 instruction bytes (70.632%).**
 Source assembly covers up to **23,833 bytes (4.637%)**.
 This includes 15,091 verified inline bytes (2.936%) and
 8,742 bytes from assembly files (1.701%).
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 362,459 | 70.528% |
-| Guarded replacements | 28,652 | 5.575% |
+| Compiler-generated C | 362,994 | 70.632% |
+| Guarded replacements | 28,117 | 5.471% |
 | Verified inline ASM | 15,091 | 2.936% |
 | Assembly source | 8,742 | 1.701% |
 | Unclassified mixed code | 0 | 0.000% |
 | Precompiled code | 98,976 | 19.259% |
 | **Total** | **513,920** | **100%** |
 
-The conservative upper bound on all remaining assembly is **29.472%**.
-This includes 28,652 bytes of guarded replacements and 98,976
+The conservative upper bound on all remaining assembly is **29.368%**.
+This includes 28,117 bytes of guarded replacements and 98,976
 bytes from precompiled libraries whose source language is unclassified.
 Some spans contain embedded data or alignment. The total excludes 2,229
 declared data bytes and separate alignment ranges.
 
 Within the 414,944 local bytes alone, the assembly upper bound is
-12.649%. The separate WLINK trial does not change these counts.
+12.520%. The separate WLINK trial does not change these counts.
 See the [measurement rules](docs/EXACT-BUILD.md#assembly-attribution).
 
 The three Build objects contribute zero precompiled bytes in this profile.
@@ -118,13 +118,13 @@ The original Redneck Rampage
 The [bundled build](docs/EXACT-BUILD.md) needs only this checkout.
 It uses Watcom 10.5 replacements for parts of ENGINE and CACHE1D
 and links the precompiled sound and MACT libraries.
-Its assembly upper bound is **66.576%**.
+Its assembly upper bound is **66.472%**.
 Both builds reproduce the same executable.
 
 | Category | Bytes | Share |
 | --- | ---: | ---: |
-| Compiler-generated C | 171,772 | 33.424% |
-| Guarded replacements | 52,831 | 10.280% |
+| Compiler-generated C | 172,307 | 33.528% |
+| Guarded replacements | 52,296 | 10.176% |
 | Verified inline ASM | 3,893 | 0.758% |
 | Assembly source | 6,719 | 1.307% |
 | Unclassified mixed code | 0 | 0.000% |
