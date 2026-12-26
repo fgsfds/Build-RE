@@ -74,7 +74,8 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
-The game makefile builds `HUNTDEF.OBJ`, `HUNTDATA.OBJ`, `SCORDATA.OBJ` and `SCOPDATA.OBJ`.
+The game makefile builds `GAMEDEF.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
+`SCORDATA.OBJ` and `SCOPDATA.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
 and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
 verify each block at its WLINK location and in the
@@ -92,6 +93,15 @@ sprite initializer and the actor predicate are direct game providers.
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
 when the import uses the alternate name `_screenpeek`.
+
+The [sprite mover](../src/move_sprite_engine.c) calls Build's `clipmove_`,
+`changespritesect_` and `setsprite_`. The velocity helper calls the mover
+directly. Both network player searches read `connecthead` and `connectpoint2`
+from `GAMEVARS.OBJ`. The two sector loops call the game providers that
+add and remove interpolations. Keep the two initialized counters in
+`GAMEDEF.OBJ` and the three arrays in `GAMEVARS.OBJ`. Only the
+[fixed-point interpolation loop](../src/do_interpolations.c) requires
+`/ol /ot` in this group. Its six inline bytes stay in the assembly total.
 
 The [random selector](../src/select_random.c) seeds the DOS generator
 once in single player. Multiplayer calls Build's `krand`. WLINK resolves

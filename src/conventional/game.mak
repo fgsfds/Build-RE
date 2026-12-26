@@ -18,13 +18,21 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       badguy.obj badpic.obj hitdst.obj farangle.obj farpoint.obj &
       icrc.obj gcrc.obj scpspr.obj waterini.obj killinfo.obj &
       huntmap.obj cfgclock.obj random.obj randspot.obj randpct.obj &
-      trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj huntdef.obj &
+      trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj &
+      movespr.obj movevel.obj plyrdist.obj plyrsect.obj setinter.obj &
+      delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
+      clrsec.obj gamedef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
 
 # The runtime clock wrapper is a tail jump without a stack frame.
 CLOCKFLAGS = /4r /s /or /5r /otexan /zp1 /bt=dos
 cfgclock.obj : cfgclock.c
     wcc386 cfgclock.c $(CLOCKFLAGS) /fo=$@
+
+# The fixed-point loop uses the original /ol /ot instruction order.
+INTERFLAGS = /4r /s /or /of+ /ol /ot /zp1 /bt=dos
+dointer.obj : dointer.c
+    wcc386 dointer.c $(INTERFLAGS) /fo=$@
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

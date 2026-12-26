@@ -292,10 +292,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   remaining stores. For deer droppings declare the drop index before the
   four range outputs and the angle after them to match the stack frame.
   `work/hunt-actions-probe/`, `work/hunt-weapons-probe/`, `work/hunt-tracks-probe/`.
-- **World/projectiles/map**: keep unwrapped wind tests, unsigned timers and
-  constant boar tile with redundant level test. Wide/pointer formals change
-  original targets. Direct updates to the clock counters and range score
-  globals match. Volatile arrow accesses regress. Arrow notice target is `0x5a250`, not `0x59304`. Keep direct wall
+  For boar droppings keep both short locals ahead of the four range
+  outputs. The redundant level check selects tile 983 in both cases.
+  Keep the level in EBX and the incremented drop count in ECX.
+- **World/projectiles/map**. Keep unwrapped wind tests and unsigned timers.
+  Wide or pointer formals change original targets. Direct updates to the
+  clock counters and range score globals match. For moving arrows save
+  the next link first. Sign-extend the sprite index in EAX. Carry the
+  masked hit index through the trophy call in EBX and pass it in EAX
+  to the range target. The arrow notice target is `0x5a250`. Keep direct wall
   coordinates in the hunting map. Reuse the two wall X endpoints as the
   projected X and Y of each marker, in both the sprite and player passes.
   Declare width before height and compute the local vertical center inside
@@ -314,6 +319,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   two-register convention. A preserve-EDX declaration adds a push and pop.
   In the decoy display use a level switch and initialize the X coordinate
   inside the positive-count path.
+- **Interpolation**. In the removal loop keep the target in EAX until the
+  count load, then spill it. Read the fixed count again in the loop setup.
+  Constrain the final count store to ECX. Introducing a volatile fixed
+  count or forcing the entry count into ECX changes the instruction order.
 - **Feedback/bait/mirrors**. Feedback uses seven distinct aliases for nine
   source calls to retain seven emitted calls. One or nine aliases merge or
   add calls. Test the high bits directly on the flags word. Compile the

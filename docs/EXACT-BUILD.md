@@ -98,14 +98,18 @@ compiles them alongside the other C units.
 
 | Source | Original address | Bytes | Public globals |
 | --- | --- | ---: | ---: |
+| [game_defaults.c](../src/game_defaults.c) | `0xa9370` | 92 | 22 |
 | [hunt_defaults.c](../src/hunt_defaults.c) | `0xaa258` | 168 | 12 |
 | [score_state.c](../src/score_state.c) | `0xaa300` | 144 | 14 |
 | [scope_state.c](../src/scope_state.c) | `0xaa394` | 40 | 9 |
 | [hunt_state.c](../src/hunt_state.c) | `0xaaab0` | 260 | 34 |
 
 Each object must supply exactly one fully initialized `_DATA` block.
-Check every name and offset against its consumers, then compare all 612
-bytes. The four sound lists supply 17, 18, 18 and 14 sound numbers to
+Check every name and offset against its consumers, then compare all 704
+bytes. In the world and network defaults, match each alternate spelling
+to the same public offset. The two interpolation counts start at `0xa93b0`
+and `0xa93b4`. The four bytes before the action pointer table stay separate.
+The four sound lists supply 17, 18, 18 and 14 sound numbers to
 [the level loader](../src/configure_hunt_level.c). Include the alignment
 after the fourth list, the packed score table and the water waveform.
 The menu reads the low word of the four-byte hunt request value.
@@ -114,13 +118,16 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 48,196 bytes in eleven public variables.
+[game_bss.c](../src/game_bss.c) reserves 363,622 bytes in 17 public variables.
 The [player layout](../src/player.h) gives the noise, scoring, view and
 weapon code the same 1,571-byte stride. The 16 players occupy 25,136
 bytes before the quote table. Each water-sprite record occupies three
-bytes. The other reservations hold actor types, frag counts, the network
-checksum table, player count, actor script pointer, viewed player and
-three level settings.
+bytes. Each [actor state](../src/motion.h) occupies 71 bytes. The
+4,096 actors use 290,816 bytes. The target, previous and saved
+[interpolation arrays](../src/interpol.h) each hold 2,048 entries.
+The remaining reservations hold actor types, frag counts, the network
+checksum table, player count, connection list, actor script pointer,
+viewed player and three level settings.
 
 Check every symbol boundary against its declared size. Each original
 range must fit entirely past the file-backed pages in LE object three.

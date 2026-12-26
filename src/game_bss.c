@@ -1,5 +1,6 @@
 /* Uninitialized storage. The arrays have separate positions in Deer's data object. */
-#include "WEAPONS.H"
+#include "MOTION.H"
+#include "INTERPOL.H"
 
 struct player_record players[16];
 char actor_type[9216];
@@ -9,3 +10,8 @@ int *g_t;
 int multimode, player_skill, level_number;
 struct water_record water_sprites[4096];
 short view_player, numplayers;
+
+struct hit_state hittype[4096];
+short connecthead, connectpoint2[16];
+long *interpolation_targets[MAX_INTERPOLATIONS];
+long interpolation_previous[MAX_INTERPOLATIONS], interpolation_saved[MAX_INTERPOLATIONS];

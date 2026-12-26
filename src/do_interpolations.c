@@ -12,14 +12,12 @@
  *
  * Reference revision 0752cbc8d55af21dfe77a33e15fedbd7b7b1bc31.
  */
-extern long interpolation_count;
-extern long *interpolation_targets[];
-extern long interpolation_previous[], interpolation_saved[];
+#include "INTERPOL.H"
+
 // Return the low 32 bits of the signed 64-bit product shifted right by 16.
 long scale16(long difference, long factor);
 #pragma aux scale16 = "imul edx" "shrd eax,edx,16" parm [eax] [edx] value [eax] modify exact [eax edx];
-void do_interpolations(long ratio);
-#pragma aux do_interpolations parm [eax] modify exact [eax]
+
 void do_interpolations(long ratio)
 {
     long i, scaled, previous_difference, difference;
@@ -32,7 +30,7 @@ void do_interpolations(long ratio)
                             (unsigned long)interpolation_previous[i]);
         if (previous_difference != difference)
             scaled = scale16(difference, ratio);
-        *interpolation_targets[i] = (long)((unsigned long)interpolation_previous[i] +
-                                          (unsigned long)scaled);
+        *interpolation_targets[i] =
+            (long)((unsigned long)interpolation_previous[i] + (unsigned long)scaled);
     }
 }

@@ -16,15 +16,7 @@
 
 /* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
 #include "HUNT.H"
-
-struct wall_record {
-    long x, y;
-    short point2, nextwall, nextsector, cstat, picnum, overpicnum;
-    char shade;
-    unsigned char pal, xrepeat, yrepeat, xpanning, ypanning;
-    short lotag, hitag, extra;
-};
-extern struct wall_record walls[8192];
+#include "WALL.H"
 
 extern long yxaspect, windowx1, windowy1, windowx2, windowy2;
 void draw_line(long, long, long, long, unsigned char);

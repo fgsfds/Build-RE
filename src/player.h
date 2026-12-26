@@ -22,9 +22,10 @@ struct player_record {
     long posx, posy, posz;
     long horiz;
     int ohoriz;
-    char reserved_228[4];
+    long ohorizoff;
     int invdisptime;
-    char reserved_230[20];
+    long bobposx, bobposy;
+    long oposx, oposy, oposz;
     long pyoff;
     int opyoff;
     int posxv;

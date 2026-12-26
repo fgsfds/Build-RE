@@ -94,12 +94,23 @@ UNITS = {
     "GETPAUSE": "get_hunt_pause",
     "TOGPAUSE": "toggle_hunt_pause",
     "RNDSCORE": "random_score_fraction",
+    "MOVESPR": "move_sprite_engine",
+    "MOVEVEL": "move_sprite_velocity",
+    "PLYRDIST": "find_other_player_distance",
+    "PLYRSECT": "check_player_sector",
+    "SETINTER": "set_interpolation",
+    "DELINTER": "stop_interpolation",
+    "UPDINTER": "update_interpolations",
+    "DOINTER": "do_interpolations",
+    "RSTINTER": "restore_interpolations",
+    "SETSEC": "set_sector_interpolation",
+    "CLRSEC": "clear_sector_interpolation",
 }
 
 # Data and BSS providers are required but earn no code credit.
 STATE_UNITS = {
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
-    "GAMEVARS": "game_bss", "HUNTDEF": "hunt_defaults",
+    "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
 SOURCES = {**UNITS, **STATE_UNITS}
 
@@ -145,6 +156,7 @@ PROVIDERS = {
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
+        "changespritesect_", "clipmove_", "setsprite_",
         "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
@@ -166,6 +178,10 @@ PROVIDERS = {
     r"game\scordata.obj": ("_current_score",),
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
+    r"game\gamedef.obj": ("_interpolation_count", "_interpolation_fixed_count"),
+    r"game\setinter.obj": ("set_interpolation_",),
+    r"game\delinter.obj": ("stop_interpolation_",),
+    r"game\movespr.obj": ("move_sprite_engine_",),
     r"game\badguy.obj": ("badguy_",),
     r"game\scpspr.obj": ("initialize_scope_sprites_",),
     CONTROL: ("CONTROL_DefineFlag_",),

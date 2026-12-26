@@ -12,17 +12,16 @@
  *
  * Reference revision 0752cbc8d55af21dfe77a33e15fedbd7b7b1bc31.
  */
-extern long interpolation_count;
-extern long *interpolation_targets[];
-extern long interpolation_previous[];
-void set_interpolation(long *target);
-#pragma aux set_interpolation parm [eax] modify exact [eax]
+#include "INTERPOL.H"
+
 void set_interpolation(long *target)
 {
     long i;
-    if (interpolation_count >= 2048) return;
+    if (interpolation_count >= MAX_INTERPOLATIONS)
+        return;
     for (i = interpolation_count - 1; i >= 0; --i)
-        if (interpolation_targets[i] == target) return;
+        if (interpolation_targets[i] == target)
+            return;
     interpolation_targets[interpolation_count] = target;
     interpolation_previous[interpolation_count] = *target;
     ++interpolation_count;

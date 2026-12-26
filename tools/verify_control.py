@@ -13047,8 +13047,8 @@ C_SYMBOL_BINDINGS = {
     'check_player_sector': {
         '_connecthead': (3, 849496),
         '_connectpoint2': (3, 849216),
-        '_ps': (3, 572944),
-        '_sprite': (3, 1643368),
+        '_players': (3, 572944),
+        '_sprites': (3, 1643368),
     },
     'sprite_distance_2d': {
         'FindDistance2D_': (1, 329888),
@@ -13067,8 +13067,8 @@ C_SYMBOL_BINDINGS = {
     'find_other_player_distance': {
         '_connecthead': (3, 849496),
         '_connectpoint2': (3, 849216),
-        '_ps': (3, 572944),
-        '_sprite': (3, 1643368),
+        '_players': (3, 572944),
+        '_sprites': (3, 1643368),
     },
     'do_animations': {
         '_animatecnt': (3, 776032),
@@ -13403,8 +13403,8 @@ C_SYMBOL_BINDINGS = {
     },
     'move_sprite_engine': {
         '_hittype': (3, 132152),
-        '_sector': (3, 2138216),
-        '_sprite': (3, 1643368),
+        '_sectors': (3, 2138216),
+        '_sprites': (3, 1643368),
         '_tilesizy': (3, 1578728),
         'badguy_': (1, 18452),
         'changespritesect_': (1, 200953),
@@ -13414,8 +13414,8 @@ C_SYMBOL_BINDINGS = {
     },
     'move_sprite_velocity': {
         '_sintable': (3, 1824104),
-        '_sprite': (3, 1643368),
-        'movesprite_': (1, 81956),
+        '_sprites': (3, 1643368),
+        'move_sprite_engine_': (1, 81956),
     },
     'insert_sprite_queue': {
         '_sprite': (3, 1643368),
@@ -13454,16 +13454,16 @@ C_SYMBOL_BINDINGS = {
         'krand_': (1, 225184),
     },
     'set_sector_interpolation': {
-        '_sector': (3, 2138216),
-        '_sprite': (3, 1643368),
-        '_wall': (3, 1828200),
-        'setinterpolation_': (1, 81316),
+        '_sectors': (3, 2138216),
+        '_sprites': (3, 1643368),
+        '_walls': (3, 1828200),
+        'set_interpolation_': (1, 81316),
     },
     'clear_sector_interpolation': {
-        '_sector': (3, 2138216),
-        '_sprite': (3, 1643368),
-        '_wall': (3, 1828200),
-        'stopinterpolation_': (1, 81400),
+        '_sectors': (3, 2138216),
+        '_sprites': (3, 1643368),
+        '_walls': (3, 1828200),
+        'stop_interpolation_': (1, 81400),
     },
     'move_sector_walls': {
         '_hittype': (3, 132152),
@@ -17227,6 +17227,7 @@ C_NO_REORDER = frozenset({
 C_COMPILE_OPTIONS = {
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
     "config_clock": ("/5r", "/otexan", "/zp1"),
+    "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
     "action_name": ("/of+",),
@@ -18148,15 +18149,15 @@ C_COMPILE_OPTIONS = {
     "setup_gamepad": ("/of+", "/5r", "/otexan"),
     "read_keys": ("/of+", "/5r", "/otexan"),
     "config_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
-    "do_interpolations": ("/of+", "/ol", "/ot"),
-    "stop_interpolation": ("/of+", "/5r", "/otexan"),
-    "restore_interpolations": ("/of+", "/ol", "/ot"),
+    "do_interpolations": ("/of+", "/ol", "/ot", "/zp1"),
+    "stop_interpolation": ("/of+", "/5r", "/otexan", "/zp1"),
+    "restore_interpolations": ("/of+", "/5r", "/otexan", "/zp1"),
     "ceiling_space": ("/of+", "/5r", "/otexan", "/zp1"),
     "floor_space": ("/of+", "/5r", "/otexan", "/zp1"),
     "add_ammo": ("/of+", "/ot"),
     "add_weapon": ("/of+", "/ot"),
-    "set_interpolation": ("/of+", "/5r", "/otexan"),
-    "update_interpolations": ("/of+", "/ol", "/ot"),
+    "set_interpolation": ("/of+", "/5r", "/otexan", "/zp1"),
+    "update_interpolations": ("/of+", "/5r", "/otexan", "/zp1"),
     "code_23ffc": ("/of+", "/ot"),
     "code_24004": ("/of+", "/ot"),
     "check_available_inventory": ("/of+", "/ot"),
@@ -18239,12 +18240,13 @@ WEAPON_UNITS = (
 HUNT_UNITS = (
     "acquire_hunt_timer0", "acquire_hunt_timer1", "acquire_hunt_timer2",
     "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
-    "aim_at_nearest_bait", "draw_decoy_count", "draw_hunt_ammo", "draw_hunt_map", "draw_kill_info",
+    "aim_at_nearest_bait", "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info",
     "draw_range_clock", "draw_range_score", "flag_hunt_status", "get_decoy_count",
     "get_hunt_wind_angle", "hunt_state", "initialize_hunt_mirrors", "initialize_hunt_tracks",
     "is_upwind_of_player", "is_upwind_of_sprite", "leave_boar_droppings",
     "leave_boar_track", "leave_deer_droppings", "leave_deer_track", "leave_hunt_droppings",
-    "leave_hunt_tracks", "move_hunt_snow", "oldest_boar_track", "oldest_deer_track",
+    "leave_hunt_tracks", "move_hunt_arrows", "move_hunt_snow", "oldest_boar_track",
+    "oldest_deer_track",
     "redraw_hunt_status", "register_kill_info", "render_hunt_status", "reset_hunt_decoys",
     "reset_hunt_map", "reset_hunt_status", "set_range_time", "toggle_hunt_map",
     "update_hunt_clock", "update_hunt_weather", "valid_hunt_sector",
@@ -18256,6 +18258,9 @@ HUNT_ABS_UNITS = (
 PLAYER_HEADERS = (("player.h", "PLAYER.H"),)
 WEAPON_HEADERS = (("weapons.h", "WEAPONS.H"),) + PLAYER_HEADERS
 HUNT_HEADERS = (("hunt.h", "HUNT.H"),) + WEAPON_HEADERS
+MOTION_HEADERS = (("motion.h", "MOTION.H"),) + WEAPON_HEADERS
+WALL_HEADERS = (("wall.h", "WALL.H"),)
+INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
 
 
 TROPHY_UNITS = (
@@ -18299,8 +18304,19 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
     **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
+    "game_bss": MOTION_HEADERS + INTERPOL_HEADERS,
+    "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
+    **{name: MOTION_HEADERS for name in (
+        "move_sprite_engine", "move_sprite_velocity", "find_other_player_distance", "check_player_sector",
+    )},
+    **{name: INTERPOL_HEADERS for name in (
+        "set_interpolation", "stop_interpolation", "do_interpolations",
+        "restore_interpolations", "update_interpolations",
+    )},
+    **{name: INTERPOL_HEADERS + WALL_HEADERS + WEAPON_HEADERS
+       for name in ("set_sector_interpolation", "clear_sector_interpolation")},
     **{name: WEAPON_HEADERS
-       for name in (*WEAPON_UNITS, "game_bss", "ceiling_space", "floor_space", "spawn_hunt_arrow",
+       for name in (*WEAPON_UNITS, "ceiling_space", "floor_space", "spawn_hunt_arrow",
                     "initialize_scope_sprites", "draw_scope_reticle")},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
@@ -20420,43 +20436,7 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b7de085ff0f8dd5feffff833d0000000003"),
          bytes.fromhex("8b7de485ff0f8dcdfeffff833d0000000003"), {13: 13}, {}, {}),
     ),
-    # move_hunt_arrows: complete-instruction allocation, scheduling and stack layout.
-    'move_hunt_arrows': (
-        (bytes.fromhex("8945e00fbfc66bfe2c"),
-         bytes.fromhex("8945d40fbfc66bfe2c"), {}, {}, {}),
-        (bytes.fromhex("8945d48b4704c1f910"),
-         bytes.fromhex("8945dc8b4704c1f910"), {}, {}, {}),
-        (bytes.fromhex("8945dc668b4718c1fa10"),
-         bytes.fromhex("8945e0668b4718c1fa10"), {}, {}, {}),
-        (bytes.fromhex("8b45d489078b45d8"),
-         bytes.fromhex("8b45dc89078b45d8"), {}, {}, {}),
-        (bytes.fromhex("8b45dcc1fa10894708"),
-         bytes.fromhex("8b45e0c1fa10894708"), {}, {}, {}),
-        (bytes.fromhex("0fbffb89c289f8e80000000089f8e800000000eb26"),
-         bytes.fromhex("0fbfdb89c289d8e80000000089d8e800000000eb26"), {8: 8, 15: 15}, {}, {}),
-        (bytes.fromhex("8b75e085f60f8de7feffff"),
-         bytes.fromhex("8b75d485f60f8de7feffff"), {}, {}, {}),
-    ),
 
-    # leave_boar_droppings: complete-instruction allocation, scheduling and stack layout.
-    'leave_boar_droppings': (
-        (bytes.fromhex("668945e431d28b3d00000000"),
-         bytes.fromhex("668945e831d28b3d00000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("0f8d440100008b75e2c1fe108d04b500000000"),
-         bytes.fromhex("0f8d480100008b75e6c1fe108d04b500000000"), {}, {}, {}),
-        (bytes.fromhex("668945e86685c07c06"),
-         bytes.fromhex("668945e46685c07c06"), {}, {}, {}),
-        (bytes.fromhex("e9fd0000000fbff0"),
-         bytes.fromhex("e9010100000fbff0"), {}, {}, {}),
-        (bytes.fromhex("8b5f16c1fb108d049d0000000001c3"),
-         bytes.fromhex("8b5716c1fa108d1c950000000001d3"), {}, {}, {}),
-        (bytes.fromhex("8b45e68b4dd48b5f04"),
-         bytes.fromhex("8b45e28b4dd48b5f04"), {}, {}, {}),
-        (bytes.fromhex("8b45e46689461e833d00000000030f95c0"),
-         bytes.fromhex("8b45e88b1d000000006689461e83fb0366c7460ed703"), {9: 5}, {}, {}),
-        (bytes.fromhex("c646122066c7462a000084c066c7460ed703ff0500000000"),
-         bytes.fromhex("8b0d00000000c64612204166c7462a0000890d00000000"), {20: 19}, {}, {2: 20}),
-    ),
     # random_target_speed: complete-instruction allocation, scheduling and stack layout.
     'random_target_speed': (
         (bytes.fromhex("8d42408d65f85a5b"),
@@ -21789,12 +21769,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b55e6b9ffffffff6a01bb1f00000031c06800000000c1fa10"),
          bytes.fromhex("b9ffffffff6a018b55e6bb1f0000006800000000c1fa1031c0"), {18: 16}),
     ),
-    # Restore independent count/spill/bound scheduling and discard the unused
-    # ECX-to-ESI copy. ESI is overwritten at the loop head before its first use.
-    "stop_interpolation": (
-        (bytes.fromhex("8945e88b0d0000000089ce8d59ff8b150000000039d37c52"),
-         bytes.fromhex("8b0d000000008945e88b15000000008d59ff39d37c52"), {5: 2, 16: 11}),
-    ),
     "get_inc_angle": (
         (bytes.fromhex("80e407"), bytes.fromhex("89c380e707")),
         (bytes.fromhex("0fbfd8"), bytes.fromhex("0fbfc3")),
@@ -22508,8 +22482,20 @@ def code_alignment():
 
 
 # Data-only C sources are compiled in the same batch without owning CODE spans.
+# Original names still used by the script, input and level units.
+GAME_DEFAULT_ALIASES = {
+    "_rdnk_friction": "_rdnkfriction",
+    "_moves_per_packet": "_movesperpacket",
+    "_gametype": "_movesperpacket",
+    "_buffer_jitter": "_bufferjitter",
+    "_numinterpolations": "_interpolation_count",
+    "_startofdynamicinterpolations": "_interpolation_fixed_count",
+    "_wind_direction": "_WindDir",
+}
+
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "game_defaults": (0xA9370, 92, 22),
     "hunt_defaults": (0xAA258, 168, 12),
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
@@ -22518,7 +22504,11 @@ GAME_STATE_LAYOUTS = {
 # Each BSS symbol has a separate location in Deer's third LE object.
 # Watcom is free to arrange the objects differently in the WLINK trial.
 GAME_BSS = {
+    "_interpolation_saved": (0x15000, 2048 * 4),
+    "_interpolation_previous": (0x17000, 2048 * 4),
+    "_interpolation_targets": (0x19040, 2048 * 4),
     "_frags": (0x1C080, 16 * 16 * 2),
+    "_hittype": (0x20438, 4096 * 71),
     "_actor_type": (0x68FD0, 9216),
     "_players": (0x8BE10, 16 * 1571),
     "_view_player": (0xBF562, 2),
@@ -22527,6 +22517,8 @@ GAME_BSS = {
     "_level_number": (0xBFFEB, 4),
     "_g_t": (0xC3360, 4),
     "_crctable": (0xCEEB0, 256 * 4),
+    "_connectpoint2": (0xCF540, 16 * 2),
+    "_connecthead": (0xCF658, 2),
     "_numplayers": (0xCF65C, 2),
     "_water_sprites": (0x218280, 4096 * 3),
 }
@@ -22576,10 +22568,14 @@ def game_state_span(unit, compiled):
             or len(part["initialized"]) != size or not all(part["initialized"])):
         raise ValueError(f"Unexpected {unit} storage")
     start = address - OBJECTS[2].base
-    expected = {(number, off - start, label)
-                for imports in C_SYMBOL_BINDINGS.values()
-                for label, (obj, off) in imports.items()
-                if obj == 3 and start <= off < start + size}
+    aliases = GAME_DEFAULT_ALIASES if unit == "game_defaults" else {}
+    expected = set()
+    for imports in C_SYMBOL_BINDINGS.values():
+        for label, (obj, off) in imports.items():
+            if obj == 3 and start <= off < start + size:
+                expected.add((number, off - start, aliases.get(label, label)))
+            elif label in aliases:
+                raise ValueError(f"{unit} alias outside provider: {label}")
     if (len(publics) != count or len({off for _, off, _ in publics}) != count
             or len({sym for _, _, sym in publics}) != count or set(publics) != expected):
         raise ValueError(f"{unit} symbols or references disagree")
@@ -22587,6 +22583,7 @@ def game_state_span(unit, compiled):
 
 
 def game_object_defaults():
+    yield "before_action_pointers", 0xA93CC, bytes(4), {}
     yield "hunt_data_alignment", 0xAA255, bytes(3), {}
     yield "score_text_pointer", 0xAA390, struct.pack("<I", 0x435C), {0xAA390: (7, 0, 3, 0x435C)}
 
@@ -22742,10 +22739,7 @@ def remaining_data():
     for name, address, offset, strings, head, tail, callback in (
         ("memcheck_error_pointers", 0xB4CE0, 0, (), b"", b"", None),
         ("math_function_pointers", 0xB4DF6, 0x9058, math_names.split(), bytes(2), b"", 0x7BD98),
-        ("math_error_pointers", 0xA934C, 0x90C4, math_errors, bytes(4),
-         struct.pack("<5I15H2x5I32x", 0, 0, 64, 768, 768,
-                     23, 22, 42, 44, 44, 57, 54, 53, 55, 44, 44, 23, 44, 24, 37,
-                     0xCC00, 0x1FF00, 0, 3, 1), None),
+        ("math_error_pointers", 0xA934C, 0x90C4, math_errors, bytes(4), bytes(8), None),
     ):
         payload = bytearray(head)
         fixups = {}

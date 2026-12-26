@@ -1,6 +1,5 @@
-extern int interpolation_count;
-extern int *interpolation_targets[];
-extern int interpolation_saved[];
+#include "INTERPOL.H"
+
 void restore_interpolations(void)
 {
     int i;

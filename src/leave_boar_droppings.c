@@ -1,12 +1,16 @@
 #include "HUNT.H"
 
+/* Preserve the level and count registers without emitting instructions. */
+long level_in_ebx(long);
+#pragma aux level_in_ebx = parm nomemory [ebx] value [ebx] modify exact [];
+int drop_count_in_ecx(int);
+#pragma aux drop_count_in_ecx = parm nomemory [ecx] value [ecx] modify exact [];
+
 void leave_boar_droppings(short source)
 {
     short drop, angle;
     long cz = 0, ch = 0, fz = 0, fh = 0;
-    unsigned char variant;
-    struct sprite_record *animal;
-    volatile struct sprite_record *s;
+    struct sprite_record *animal, *s;
     if (boar_drop_count < 24) {
         animal = &sprites[source];
         drop = insert_drop_sprite(animal->sectnum);
@@ -26,7 +30,11 @@ void leave_boar_droppings(short source)
         s->cstat = 0;
         s->ang = angle;
         s->owner = source;
-        variant = (level_number != 3);
+        /* Both branches select the same tile in Deer 1.06. */
+        if (level_in_ebx(level_number) == 3)
+            s->picnum = 983;
+        else
+            s->picnum = 983;
         s->pal = 0;
         s->xoffset = 0;
         s->yoffset = 0;
@@ -38,10 +46,7 @@ void leave_boar_droppings(short source)
         s->yrepeat = 5;
         s->clipdist = 32;
         s->extra = 0;
-        if (variant)
-            s->picnum = 983;
-        else
-            s->picnum = 983;
-        ++boar_drop_count;
+
+        boar_drop_count = drop_count_in_ecx(boar_drop_count + 1);
     }
 }

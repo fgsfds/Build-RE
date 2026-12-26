@@ -1,6 +1,5 @@
-extern int interpolation_count;
-extern int *interpolation_targets[];
-extern int interpolation_previous[];
+#include "INTERPOL.H"
+
 void update_interpolations(void)
 {
     int i;
