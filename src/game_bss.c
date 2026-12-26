@@ -1,0 +1,11 @@
+/* Uninitialized storage. The arrays have separate positions in Deer's data object. */
+#include "WEAPONS.H"
+
+struct player_record players[16];
+char actor_type[9216];
+short frags[16][16];
+long crctable[256];
+int *g_t;
+int multimode, player_skill, level_number;
+struct water_record water_sprites[4096];
+short view_player;

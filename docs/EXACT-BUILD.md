@@ -108,6 +108,24 @@ bytes, including the alignment after the packed score table and the water
 waveform. Reject code, fixups and holes. The four bytes at `0xaa390`
 remain a separate relocated pointer to the score text buffer.
 
+## Uninitialized game storage
+
+[game_bss.c](../src/game_bss.c) reserves 48,194 bytes in ten public variables.
+The [player layout](../src/player.h) gives the noise, scoring, view and
+weapon code the same 1,571-byte stride. The 16 players occupy 25,136
+bytes before the quote table. Each water-sprite record occupies three
+bytes. The other reservations hold actor types, frag counts, the network
+checksum table, the actor script pointer, the viewed player and three
+level settings.
+
+Check every symbol boundary against its declared size. Each original
+range must fit entirely past the file-backed pages in LE object three.
+The independent link can place these variables in a different order.
+The map and OMF labels must agree and every selected caller must resolve
+to its original target when linked into Deer. Reject initializers,
+relocations, missing labels, gaps and overlaps. These reservations add no
+bytes to the file or to CODE coverage.
+
 ## Assembly attribution
 
 After exact acceptance of current sources, run:

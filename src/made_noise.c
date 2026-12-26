@@ -12,8 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/noise.c
  */
-struct player { char prefix[532]; int posx,posy; char gap[106]; int noise_x,noise_y; short noise; int radius; char tail[911]; };
-extern struct player players[16];
-struct sprite { int x,y; char prefix[9]; unsigned char pal; char tail[26]; };
-extern struct sprite sprites[4096];
-int made_noise(short snum) { struct player *p; p=&players[snum]; p->noise=1;p->noise_x=p->posx;p->noise_y=p->posy;return 1; }
+#include "PLAYER.H"
+
+int made_noise(short snum)
+{
+    struct player_record *p;
+    p = &players[snum];
+    p->noise = 1;
+    p->noise_x = p->posx;
+    p->noise_y = p->posy;
+    return 1;
+}

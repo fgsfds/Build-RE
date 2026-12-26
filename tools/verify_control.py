@@ -17603,6 +17603,7 @@ C_COMPILE_OPTIONS = {
     'hunt_state': ("/of+", "/5r", "/otexan", "/zp1"),
     'score_state': ("/of+", "/5r", "/otexan", "/zp1"),
     'scope_state': ("/of+", "/5r", "/otexan", "/zp1"),
+    'game_bss': ("/of+", "/5r", "/otexan", "/zp1"),
     'draw_decoy_count': ("/of+", "/5r", "/otexan", "/zp1"),
     'redraw_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
     'flag_hunt_status': ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18244,7 +18245,9 @@ HUNT_ABS_UNITS = (
     "aim_at_nearest_bait", "is_upwind_of_player", "is_upwind_of_sprite",
     "leave_hunt_droppings", "leave_hunt_tracks", "render_hunt_status",
 )
-HUNT_HEADERS = (("hunt.h", "HUNT.H"), ("weapons.h", "WEAPONS.H"))
+PLAYER_HEADERS = (("player.h", "PLAYER.H"),)
+WEAPON_HEADERS = (("weapons.h", "WEAPONS.H"),) + PLAYER_HEADERS
+HUNT_HEADERS = (("hunt.h", "HUNT.H"),) + WEAPON_HEADERS
 
 
 TROPHY_UNITS = (
@@ -18256,7 +18259,7 @@ TROPHY_UNITS = (
 
 
 SCOPE_UNITS = ("initialize_hunt_scope", "prepare_hunt_scope", "draw_hunt_scope", "scope_state")
-FEEDBACK_HEADERS = (("feedback.h", "FEEDBACK.H"), ("weapons.h", "WEAPONS.H"))
+FEEDBACK_HEADERS = (("feedback.h", "FEEDBACK.H"),) + WEAPON_HEADERS
 
 
 CD_UNITS = (
@@ -18273,8 +18276,10 @@ DPMI_UNITS = (
 C_COMPILE_INCLUDE_FILES = {
     **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
     **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
+    **{name: PLAYER_HEADERS for name in ("reset_weapons", "made_noise", "wake_up", "myos")},
+    "clear_frags": PLAYER_HEADERS + (("bufclear.h", "BUFCLEAR.H"),),
     **{name: (("bufclear.h", "BUFCLEAR.H"),) for name in
-       ("clear_fifo", "clear_frags", "cache_needed_tiles", "enter_level", "player_level_setup")},
+       ("clear_fifo", "cache_needed_tiles", "enter_level", "player_level_setup")},
     **{name: HUNT_HEADERS + (("scope.h", "SCOPE.H"),) for name in SCOPE_UNITS},
     **{name: FEEDBACK_HEADERS
        for name in ("phrase_hunt_feedback", "initialize_hunt_feedback", "update_hunt_feedback")},
@@ -18282,8 +18287,8 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: HUNT_HEADERS + (("trophy.h", "TROPHY.H"),) for name in TROPHY_UNITS},
     **{name: HUNT_HEADERS + ((("huntabs.h", "HUNTABS.H"),) if name in HUNT_ABS_UNITS else ())
        for name in HUNT_UNITS},
-    **{name: (("weapons.h", "WEAPONS.H"),)
-       for name in (*WEAPON_UNITS, "ceiling_space", "floor_space", "spawn_hunt_arrow",
+    **{name: WEAPON_HEADERS
+       for name in (*WEAPON_UNITS, "game_bss", "ceiling_space", "floor_space", "spawn_hunt_arrow",
                     "initialize_scope_sprites", "draw_scope_reticle")},
     **{name: (("cfgtext.h", "cfgtext.h"),) for name in CONFIG_TEXT_UNITS},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
@@ -22682,7 +22687,51 @@ GAME_STATE_LAYOUTS = {
     "scope_state": (0xAA394, 40, 9),
     "hunt_state": (0xAAAB0, 260, 34),
 }
-C_DATA_UNITS = tuple(GAME_STATE_LAYOUTS)
+# Each BSS symbol has a separate location in Deer's third LE object.
+# Watcom is free to arrange the objects differently in the WLINK trial.
+GAME_BSS = {
+    "_frags": (0x1C080, 16 * 16 * 2),
+    "_actor_type": (0x68FD0, 9216),
+    "_players": (0x8BE10, 16 * 1571),
+    "_view_player": (0xBF562, 2),
+    "_multimode": (0xBFFE3, 4),
+    "_player_skill": (0xBFFE7, 4),
+    "_level_number": (0xBFFEB, 4),
+    "_g_t": (0xC3360, 4),
+    "_crctable": (0xCEEB0, 256 * 4),
+    "_water_sprites": (0x218280, 4096 * 3),
+}
+C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss")
+
+
+def game_bss_size(compiled):
+    """Verify uninitialized storage without producing a file-backed span."""
+    code, fixups, _, sections, publics = compiled
+    loaded = [(i, part) for i, part in enumerate(sections) if part and part["data"]]
+    if code or fixups or len(loaded) != 1:
+        raise ValueError("Unexpected code, relocation or extent in game_bss")
+    number, part = loaded[0]
+    size = sum(length for _, length in GAME_BSS.values())
+    if (part["name"] != "_BSS" or part["cls"] != "BSS" or len(part["data"]) != size
+            or len(part["initialized"]) != size or any(part["initialized"])):
+        raise ValueError("Unexpected game_bss storage")
+
+    # The original groups these arrays with other globals. No byte may
+    # overlap an initialized page or another reservation.
+    end = OBJECTS[2].pages * 4096
+    for start, length in sorted(GAME_BSS.values()):
+        if start < end or start + length > OBJECTS[2].size or length <= 0:
+            raise ValueError("Invalid original game_bss reservation")
+        end = start + length
+
+    if len(publics) != len(GAME_BSS) or {name for _, _, name in publics} != GAME_BSS.keys():
+        raise ValueError("Unexpected game_bss symbols")
+    offset = 0
+    for segment, position, name in sorted(publics, key=lambda entry: entry[1]):
+        if segment != number or position != offset:
+            raise ValueError(f"Unexpected game_bss offset for {name}")
+        offset += GAME_BSS[name][1]
+    return size
 
 
 def game_state_span(unit, compiled):
@@ -22952,8 +23001,9 @@ def config_text_span(compiled):
 
 def data_spans(c_payloads):
     """Require the compiled data providers in every build profile."""
+    game_bss_size(c_payloads["game_bss"])
     return (*static_data_spans(), config_text_span(c_payloads["config_select"]),
-            *(game_state_span(name, c_payloads[name]) for name in C_DATA_UNITS))
+            *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
 
 
 def static_data_spans():

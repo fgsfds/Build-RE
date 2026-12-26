@@ -25,17 +25,17 @@ All builds compile
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built **226,103 bytes (43.996%)** in 132 source units.
-WLINK placed **233,098 bytes (45.357%)** in an isolated DOS/4G image.
+WMAKE built **228,933 bytes (44.546%)** in 147 source units.
+WLINK placed **235,928 bytes (45.908%)** in an isolated DOS/4G image.
 The extra 6,995 bytes are the rasterizer, assembled separately by NASM.
 
 The linker map and the emitted code and relocations were checked for the
 engine, cache, rasterizer, 24 Apogee audio modules, 11 MACT modules,
 34 Watcom runtime members and
-[61 Deer game units](docs/CONVENTIONAL.md#game-code).
+[76 Deer game units](docs/CONVENTIONAL.md#game-code).
 The byte counts exclude 140 bytes of switch data.
 Together the verified ranges
-contain **11,232 of 24,141 unique LE sites (46.527%)** in
+contain **11,310 of 24,141 unique LE sites (46.850%)** in
 Deer's three code-bearing objects, including the five references in the
 [joystick routine](src/mact/joystick.asm). Cross-page records count once per site.
 WLINK places `fmemcpy` once. Only the first of Deer's two placements counts here.

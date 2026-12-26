@@ -12,8 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-struct player { char prefix[708]; short frag,fraggedself; char tail[859]; };
-extern struct player players[16];
+#include "PLAYER.H"
 extern short frags[16][16];
 #include "BUFCLEAR.H"
 

@@ -69,10 +69,28 @@ UNITS = {
     "GETTIME": "get_time",
     "SCORE": "set_hunt_score",
     "SCOPE": "initialize_hunt_scope",
+    "FRAGCLR": "clear_frags",
+    "WEAPINIT": "reset_weapons",
+    "NOISE": "made_noise",
+    "WAKEUP": "wake_up",
+    "MYOS": "myos",
+    "BADGUY": "badguy",
+    "BADPIC": "badguypic",
+    "HITDST": "hit_sprite_distance",
+    "FARANGLE": "furthest_angle",
+    "FARPOINT": "furthest_can_see_point",
+    "ICRC": "init_crc",
+    "GCRC": "get_crc",
+    "SCPSPR": "initialize_scope_sprites",
+    "WATERINI": "initialize_water_sprites",
+    "KILLINFO": "draw_kill_info",
 }
 
-# Initialized globals are required at link time and excluded from code coverage.
-STATE_UNITS = {"HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state"}
+# Data and BSS providers are required but earn no code credit.
+STATE_UNITS = {
+    "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
+    "GAMEVARS": "game_bss",
+}
 SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
@@ -83,6 +101,7 @@ ALIASES = {
     "_last_scan": "_KB_LastScan",
     "define_control_flag_": "CONTROL_DefineFlag_",
     "get_zs_of_slope_": "getzsofslope_",
+    "can_see_": "cansee_",
     "_sectors": "_sector",
     "_walls": "_wall",
     "long_to_string_": "ltoa_",
@@ -112,7 +131,7 @@ PROVIDERS = {
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "getzsofslope_",
-        "allocatepermanenttile_", "hitscan_", "inside_", "krand_", "rotatesprite_",
+        "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\keyboard.obj": ("_KB_LastScan",),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
@@ -121,12 +140,15 @@ PROVIDERS = {
     r"game\getdecoy.obj": ("get_decoy_count_",),
     r"game\huntdata.obj": (
         "_decoy_clock", "_decoy_count", "_hunt_minutes", "_hunt_seconds", "_hunt_subsecond",
-        "_hunt_ticks", "_kill_icon", "_kill_weight", "_map_enabled", "_range_minutes",
+        "_hunt_ticks", "_kill_distance", "_kill_icon", "_kill_weight", "_map_enabled", "_range_minutes",
         "_range_score", "_range_seconds", "_range_state", "_range_tick_clock", "_status_flags",
         "_timer0", "_timer1", "_timer2", "_timer3", "_wind_angle",
     ),
     r"game\scordata.obj": ("_current_score",),
-    r"game\scopdata.obj": ("_scope_width", "_scope_height"),
+    r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
+    r"game\gamevars.obj": tuple(control.GAME_BSS),
+    r"game\badguy.obj": ("badguy_",),
+    r"game\scpspr.obj": ("initialize_scope_sprites_",),
     CONTROL: ("CONTROL_DefineFlag_",),
     LTOA: ("ltoa_",),
 }
@@ -196,6 +218,13 @@ def check_entry(tag, labels, fields):
             raise ValueError(f"Unexpected game dispatch table: {tag}")
 
 
+def check_bss_imports(stem, symbols):
+    """Selected units refer to the bases of these individual reservations."""
+    for symbol in control.GAME_BSS.keys() & symbols.keys():
+        if list(symbols[symbol]) != [3, control.GAME_BSS[symbol][0]]:
+            raise ValueError(f"Wrong BSS target for {stem} {symbol}")
+
+
 def original_modules(objects):
     """Use Deer's bindings only after the independent WMAKE and WLINK run."""
     locations = placements()
@@ -209,6 +238,7 @@ def original_modules(objects):
             raise ValueError(f"Unexpected game section: {stem}")
         check_entry(tag, labels, fields)
         symbols = {key: list(value) for key, value in control.C_SYMBOL_BINDINGS[stem].items()}
+        check_bss_imports(stem, symbols)
         if tag in PREFIX_DATA:
             symbols["@segment:_TEXT"] = [1, start - OBJECTS[0].base]
         if {name for _, _, name, _ in fields} != set(symbols):

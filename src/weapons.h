@@ -1,24 +1,9 @@
 #ifndef RDH_WEAPONS_H
 #define RDH_WEAPONS_H
 
-/* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
-struct player_record {
-    char prefix[0x214];
-    long posx, posy, posz, horiz;
-    char gap224[0x20];
-    long pyoff;
-    char gap248[0x4c];
-    short ang, oang, angvel, cursectnum;
-    char gap29c[0x5c];
-    short i;
-    char gap2fa[0x242];
-    unsigned char game_mode;
-    char gap53d[0xd6];
-    long moving, running;
-    char tail[4];
-    long range_weapon;
-};
+#include "PLAYER.H"
 
+/* Restored from the original Deer RDH.EXE instructions; see docs/RDH.md. */
 struct sprite_record {
     long x, y, z;
     short cstat, picnum;
@@ -49,7 +34,6 @@ struct weapon_frame {
     unsigned duration;
     long tile, x, y, next;
 };
-extern struct player_record players[16];
 extern struct sprite_record sprites[4096];
 extern struct sector_record sectors[1024];
 extern struct water_record water_sprites[4096];
@@ -113,7 +97,6 @@ void record_trophy_hit(short, int);
 #pragma aux record_trophy_hit modify exact [eax edx]
 void damage_hunt_sprite(long);
 #pragma aux damage_hunt_sprite modify exact [eax]
-typedef char player_stride_check[sizeof(struct player_record) == 0x623 ? 1 : -1];
 typedef char sprite_stride_check[sizeof(struct sprite_record) == 44 ? 1 : -1];
 typedef char sector_stride_check[sizeof(struct sector_record) == 40 ? 1 : -1];
 typedef char water_stride_check[sizeof(struct water_record) == 3 ? 1 : -1];

@@ -279,9 +279,17 @@ def native_module(image, name, blob, tables, *, section=1):
         cls, number, offset, size = spans[desc["name"]]
         if cls != desc["cls"] or size != len(desc["data"]):
             raise ValueError(f"Wrong WLINK section size for {module}")
-        if not size or cls == "BSS":
+        if not size:
             continue
         base = image.objects[number - 1].base + offset
+        if cls == "BSS":
+            if section == desc["name"]:
+                # BSS reserves address space. Reading past the last physical
+                # page would compare unrelated bytes in the following object.
+                if any(desc["initialized"]) or any(base <= a < base + size for a in image.fixups):
+                    raise ValueError(f"Unexpected initialized storage in {module} BSS")
+                scope = (base, size, 0)
+            continue
         data, fixups, publics, _ = link.read_section(blob, idx)
         refs = link.apply_fixups(data, fixups, publics, number, base, names, objects=image.objects)
         if idx != 1 and not all(desc["initialized"]):
@@ -465,13 +473,19 @@ def verify(work, original, objects, rekit=None):
     report = scope(original.fixups, mact=mact)
     native = []
     if mact:
-        # Check every initialized block in both layouts without counting it as code.
+        # Check data and BSS in both layouts without counting them as code.
         for tag, unit in game_layout.STATE_UNITS.items():
             blob = objects[tag]
-            state = verify_control.game_state_span(unit, verify_control.parse_c_object(unit, blob))
-            link.verify_span(original, *state)
-            start, size, count = native_module(image, tag, blob, tables, section="_DATA")
-            if size != len(state[2]) or count:
+            compiled = verify_control.parse_c_object(unit, blob)
+            if unit == "game_bss":
+                expected_size = verify_control.game_bss_size(compiled)
+                section = "_BSS"
+            else:
+                state = verify_control.game_state_span(unit, compiled)
+                link.verify_span(original, *state)
+                expected_size, section = len(state[2]), "_DATA"
+            start, size, count = native_module(image, tag, blob, tables, section=section)
+            if size != expected_size or count:
                 raise ValueError(f"Unexpected WLINK data extent for {unit}")
             native.append((start, size))
     for name, number, addr, symbols in original_modules(objects):

@@ -12,15 +12,23 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/noise.c
  */
-struct player { char prefix[532]; int posx,posy; char gap[106]; int noise_x,noise_y; short noise; int radius; char tail[911]; };
-extern struct player players[16];
+#include "PLAYER.H"
 struct sprite { int x,y; char prefix[9]; unsigned char pal; char tail[26]; };
 extern struct sprite sprites[4096];
-int wake_up(short i,short snum) {
-    struct player *p;int radius;p=&players[snum];
-    if(!p->noise) return 0;
-    if(sprites[i].pal==30 || sprites[i].pal==32 || sprites[i].pal==33 || sprites[i].pal==8) return 0;
-    radius=p->radius;
-    if(sprites[i].x>p->noise_x-radius && sprites[i].x<p->noise_x+radius && sprites[i].y>p->noise_y-radius && sprites[i].y<p->noise_y+radius) return 1;
+
+int wake_up(short i, short snum)
+{
+    struct player_record *p;
+    int radius;
+    p = &players[snum];
+    if (!p->noise)
+        return 0;
+    if (sprites[i].pal == 30 || sprites[i].pal == 32 || sprites[i].pal == 33 ||
+        sprites[i].pal == 8)
+        return 0;
+    radius = p->radius;
+    if (sprites[i].x > p->noise_x - radius && sprites[i].x < p->noise_x + radius &&
+        sprites[i].y > p->noise_y - radius && sprites[i].y < p->noise_y + radius)
+        return 1;
     return 0;
 }

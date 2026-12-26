@@ -12,18 +12,23 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
-struct player { char prefix[666];short cursectnum;char gap[72];short fta,ftq;char tail[827]; };
-extern struct player players[16];
+#include "PLAYER.H"
 struct sector { char prefix[29];char floorpal;char tail[10]; };
 extern struct sector sectors[1024];
 extern short view_player;
 extern int window_x1,window_y1,window_x2,window_y2;
 void rotate_sprite(int,int,int,short,short,signed char,unsigned char,unsigned char,int,int,int,int);
 #pragma aux rotate_sprite modify exact [eax ebx ecx edx]
-void myos(long x,long y,short tile,signed char shade,char orientation)
+
+void myos(long x, long y, short tile, signed char shade, char orientation)
 {
-    char pal;short angle;
-    if(orientation&4) angle=1024;else angle=0;
-    pal=sectors[players[view_player].cursectnum].floorpal;
-    rotate_sprite(x<<16,y<<16,65536L,angle,tile,shade,pal,2|orientation,window_x1,window_y1,window_x2,window_y2);
+    char pal;
+    short angle;
+    if (orientation & 4)
+        angle = 1024;
+    else
+        angle = 0;
+    pal = sectors[players[view_player].cursectnum].floorpal;
+    rotate_sprite(x << 16, y << 16, 65536L, angle, tile, shade, pal, 2 | orientation, window_x1,
+                  window_y1, window_x2, window_y2);
 }

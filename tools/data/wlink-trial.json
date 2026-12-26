@@ -386,6 +386,96 @@
       "sites": 7,
       "wmake": true
     },
+    "FRAGCLR": {
+      "start": "0x2e200",
+      "bytes": 123,
+      "sites": 3,
+      "wmake": true
+    },
+    "WEAPINIT": {
+      "start": "0x2cfa4",
+      "bytes": 241,
+      "sites": 1,
+      "wmake": true
+    },
+    "NOISE": {
+      "start": "0x2f2e0",
+      "bytes": 60,
+      "sites": 1,
+      "wmake": true
+    },
+    "WAKEUP": {
+      "start": "0x2f31c",
+      "bytes": 162,
+      "sites": 4,
+      "wmake": true
+    },
+    "MYOS": {
+      "start": "0x14924",
+      "bytes": 157,
+      "sites": 7,
+      "wmake": true
+    },
+    "BADGUY": {
+      "start": "0x14814",
+      "bytes": 82,
+      "sites": 1,
+      "wmake": true
+    },
+    "BADPIC": {
+      "start": "0x14868",
+      "bytes": 67,
+      "sites": 1,
+      "wmake": true
+    },
+    "HITDST": {
+      "start": "0x296d0",
+      "bytes": 324,
+      "sites": 14,
+      "wmake": true
+    },
+    "FARANGLE": {
+      "start": "0x1cf14",
+      "bytes": 289,
+      "sites": 4,
+      "wmake": true
+    },
+    "FARPOINT": {
+      "start": "0x1d038",
+      "bytes": 428,
+      "sites": 6,
+      "wmake": true
+    },
+    "ICRC": {
+      "start": "0x2ff34",
+      "bytes": 103,
+      "sites": 1,
+      "wmake": true
+    },
+    "GCRC": {
+      "start": "0x2ffe0",
+      "bytes": 82,
+      "sites": 1,
+      "wmake": true
+    },
+    "SCPSPR": {
+      "start": "0x550f0",
+      "bytes": 146,
+      "sites": 12,
+      "wmake": true
+    },
+    "WATERINI": {
+      "start": "0x55184",
+      "bytes": 12,
+      "sites": 0,
+      "wmake": true
+    },
+    "KILLINFO": {
+      "start": "0x58d14",
+      "bytes": 554,
+      "sites": 22,
+      "wmake": true
+    },
     "FX_MAN": {
       "start": "0x5eac0",
       "bytes": 2648,
@@ -802,6 +892,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "7693011dc9f235e1b45b5467e248cc275500be3fa95650dacdf67886a5d5fca6",
-  "trial_sha256": "6730569357a46e0f94f807b2e38c739cb31e29359f4ffd721e0e2d5688c1586e"
+  "sources_sha256": "59b8cc75c012de8f5379babd2466923342b0d07d13bd1518ab2f93f50585d19d",
+  "trial_sha256": "cef57e32f0c8063ab01d471a29ad18735b79d7f2cb10843452544e50e7aaf538"
 }

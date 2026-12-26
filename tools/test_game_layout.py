@@ -48,6 +48,51 @@ class GameLinkTests(TestCase):
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
 
+    def test_game_bss_has_the_exact_uninitialized_extent(self):
+        size = 48194
+        part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
+        # Watcom collects the reservations in a different order from Deer.
+        labels = [
+            (5, 0, "_actor_type"), (5, 9216, "_crctable"), (5, 10240, "_frags"),
+            (5, 10752, "_players"), (5, 35888, "_water_sprites"),
+            (5, 48176, "_level_number"), (5, 48180, "_g_t"),
+            (5, 48184, "_player_skill"), (5, 48188, "_multimode"), (5, 48192, "_view_player"),
+        ]
+
+        def extent(publics=labels, storage=part, code=b"", fixes=()):
+            compiled = code, fixes, (), [None] * 5 + [storage], publics
+            return control.game_bss_size(compiled)
+
+        self.assertEqual(extent(), size)
+        self.assertEqual(extent(list(reversed(labels))), size)
+        for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),
+                       dict(initialized=bytes(size - 1)), dict(initialized=bytes(size - 1) + b"\1")):
+            with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
+                extent(storage={**part, **change})
+        for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
+                    [(4, 0, "_actor_type")] + labels[1:], labels[:-1] + [(5, 48191, "_view_player")]):
+            with self.assertRaisesRegex(ValueError, "game_bss"):
+                extent(bad)
+        for args in (dict(code=b"X"), dict(fixes=[0])):
+            with self.assertRaisesRegex(ValueError, "extent"):
+                extent(**args)
+
+        for offset in (0, 0x68FD0, control.OBJECTS[2].size - 4):
+            with patch.dict(control.GAME_BSS, {"_players": (offset, 16 * 1571)}):
+                with self.assertRaisesRegex(ValueError, "reservation"):
+                    extent()
+
+    def test_game_bss_references_target_the_original_reservations(self):
+        used = set()
+        for stem in game.UNITS.values():
+            symbols = control.C_SYMBOL_BINDINGS[stem]
+            game.check_bss_imports(stem, symbols)
+            used.update(control.GAME_BSS.keys() & symbols.keys())
+        self.assertEqual(used, control.GAME_BSS.keys())
+        for bad in ((1, 0x8BE10), (3, 0x8BE11), (3, 0x8C0F4)):
+            with self.assertRaisesRegex(ValueError, "BSS target"):
+                game.check_bss_imports("clear_frags", {"_players": bad})
+
     def test_hunting_state_layout_and_initialization(self):
         names = ("deer_track_count deer_drop_count deer_track_limit boar_track_count "
                  "boar_drop_count boar_track_limit wind_angle hunt_ticks hunt_subsecond "
@@ -149,6 +194,7 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
     def test_changed_game_source_invalidates_the_trial(self):
         src = conventional.sources()
         for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/SCORDATA.C", "GAME/SCOPDATA.C",
+                     "GAME/GAMEVARS.C", "GAME/PLAYER.H", "GAME/BUFCLEAR.H",
                      "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Stale WLINK"):
                 conventional.read_trial(src={**src, path: src[path] + "\n"})
