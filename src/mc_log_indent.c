@@ -126,5 +126,19 @@ uint8 __pascal mc_log_autoflush(uint8);
 void mc_log_summary(void);
 #pragma aux mc_log_summary modify exact [eax ebx ecx edx]
 
-void __pascal mc_log_indent(const char *text,void *stream) {mc_put_string(mc_s_8568,stream);mc_put_string(text,stream);}
-void __pascal mc_log_detail(const char *text,void *stream) {mc_put_string(mc_s_856b,stream);mc_put_string(text,stream);}
+/* The detail entry sets up its own prefix, then jumps to the first
+ * put call in the indentation entry with the stream already in EDX. */
+extern void *stream_in_edx(void *);
+#pragma aux stream_in_edx = parm [edx] value [edx] modify exact [];
+
+void __pascal mc_log_indent(const char *text, void *stream)
+{
+    mc_put_string(mc_s_8568, stream_in_edx(stream));
+    mc_put_string(text, stream_in_edx(stream));
+}
+
+void __pascal mc_log_detail(const char *text, void *stream)
+{
+    mc_put_string(mc_s_856b, stream_in_edx(stream));
+    mc_put_string(text, stream_in_edx(stream));
+}

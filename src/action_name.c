@@ -7,9 +7,9 @@ uint32 action_name(int index);
 
 uint32 action_name(int index)
 {
-    if (index >= 52)
-        return 0;
-    return action_names[index];
+    if (index < 52)
+        return action_names[index];
+    return 0;
 }
 
 const unsigned char action_name_tail[3] = { 0x8d, 0x40, 0x00 };

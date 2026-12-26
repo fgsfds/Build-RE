@@ -205,4 +205,9 @@ extern uint32 mc_error_bits_value;
 int mc_format_arguments(char *,const char *,char **);
 #pragma aux mc_format_arguments modify exact [eax edx ebx]
 
-uint32 __pascal mc_uses_guards(uint8 operation) {if(operation==4 || operation==5 || (operation>=0x56 && operation<=0x59)) return 0;return 1;}
+uint32 __pascal mc_uses_guards(uint8 operation)
+{
+    if (operation >= 4 && (operation <= 5 || (operation >= 0x56 && operation <= 0x59)))
+        return 0;
+    return 1;
+}

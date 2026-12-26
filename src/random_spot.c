@@ -10,10 +10,13 @@ int keep_si(int);
 #pragma aux keep_si = parm nomemory [esi] value [esi] modify exact [];
 int keep_di(int);
 #pragma aux keep_di = parm nomemory [edi] value [edi] modify exact [];
-/* Zero-byte identities retain the original coordinate registers. Two guards
- * consistently rename three parameter stack slots (22 guarded bytes).
- * Only the low eleven RNG bits are consumed. */
-int random_spot(int *x,int *y,short *sect) {
+/* Volatile pointer locals preserve the original order of the three
+ * argument homes. Only the low eleven RNG bits are consumed. */
+int random_spot(int *out_x,int *out_y,short *out_sect) {
+    int *volatile x = out_x;
+    int *volatile y = out_y;
+    short *volatile sect = out_sect;
+
     short tries,s;
     int py,px;
     if(numsectors<0 || numsectors>=1024) return 0;

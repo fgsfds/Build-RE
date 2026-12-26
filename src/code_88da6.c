@@ -17,9 +17,11 @@ extern void code_88d83(void);
 extern short call_8c543(void);
 #pragma aux call_8c543 value [ax] modify [eax ecx edx]
 
+extern int status_in_esi(int);
+#pragma aux status_in_esi = parm [esi] value [esi] modify exact [];
 int __pascal code_88da6(uint32 value)
 {
-    int result = 0;
+    int result = status_in_esi(0);
 
     call_62160(12);
     if (state_b890 != 0 && diagnostic_active_23f1ed == 0)

@@ -126,10 +126,49 @@ uint8 __pascal mc_log_autoflush(uint8);
 void mc_log_summary(void);
 #pragma aux mc_log_summary modify exact [eax ebx ecx edx]
 
-int __cdecl mc_log_printf(const char *format,...) {
- char buffer[256];char *arguments;
- if(!(mc_flags1&16)) return 1;
- if(!mc_log_initialized) mc_log_settings();
- if(mc_log_stream) {arguments=(char *)&format+sizeof(format);mc_format_arguments(buffer,format,&arguments);arguments=0;mc_print_stream(mc_log_stream,mc_s_88e3,buffer);if(mc_flags1&32) mc_log_flush();}
- return mc_log_stream==0;
+/* FLUSH reuses the return instruction at the end of PRINTF. */
+extern int log_enabled(int);
+#pragma aux log_enabled = parm [eax] value [eax] modify exact [];
+
+int __cdecl mc_log_printf(const char *format, ...)
+{
+    char buffer[256];
+    char *arguments;
+    int enabled = (mc_flags1 & 16) != 0;
+    if (!enabled)
+        return 1;
+    if (!mc_log_initialized)
+        mc_log_settings();
+    if (mc_log_stream) {
+        arguments = (char *)&format + sizeof(format);
+        mc_format_arguments(buffer, format, &arguments);
+        /* The runtime clears its vararg cursor before writing the text. */
+        *(char *volatile *)&arguments = 0;
+        mc_print_stream(mc_log_stream, mc_s_88e3, buffer);
+        if (mc_flags1 & 32)
+            mc_log_flush();
+    }
+    return mc_log_stream == 0;
+}
+
+void __pascal mc_log_write(const char *text)
+{
+    int enabled = (mc_flags1 & 16) != 0;
+    if (enabled) {
+        if (!mc_log_initialized)
+            mc_log_settings();
+        if (mc_log_stream) {
+            mc_print_stream(mc_log_stream, mc_s_88e3, text);
+            if (mc_flags1 & 32)
+                mc_log_flush();
+        }
+    }
+}
+
+int mc_log_flush(void)
+{
+    int enabled = log_enabled((mc_flags1 & 16) != 0);
+    if (enabled && mc_log_stream)
+        enabled = mc_flush_stream(mc_log_stream);
+    return enabled;
 }

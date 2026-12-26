@@ -13,6 +13,41 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
+    def test_shared_logging_transfers_and_rebased_operands(self):
+        from omf_fixups import Fixup
+        group = control.MC_LOG_GROUPS[1]
+        names = [None]
+        fixes = []
+        for member, _, _ in group:
+            for site, symbol, relative in control.MC_LOG_REFS[member]:
+                names.append(symbol)
+                fixes.append(Fixup(1, site, 4, 9, relative, (5, None), (2, len(names) - 1), 0))
+        labels = [(1, offset, label) for _, label, offset in group]
+        sections = [None, {"cls": "CODE"}]
+        raw = bytearray(265)
+        for site in (122, 220):
+            raw[site] = 0xe8
+            raw[site + 1:site + 5] = (229 - (site + 5)).to_bytes(4, "little")
+        raw[145] = 0xc3
+        for site in (244, 253):
+            raw[site:site + 2] = bytes([0x74, (145 - site - 2) & 255])
+
+        def split():
+            return control.split_mc_log_shared_context(
+                "mc_log_flush", raw, fixes, names, sections, labels)
+
+        code, relative = split()
+        self.assertEqual(code, raw[229:])
+        self.assertEqual([f.offset for f in relative], [2, 19, 27, 32])
+        for index in (123, 145, 221, 245, 254):
+            raw[index] ^= 1
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                split()
+            raw[index] ^= 1
+        names[1] = "_unrelated"
+        with self.assertRaisesRegex(ValueError, "relocation layout"):
+            split()
+
     def test_full_and_focused_are_disjoint(self):
         for argv in (["batch"], ["batch", "loadvoxel", "--finish"],
                      ["batch", "--finish", "--reuse-checks"]):

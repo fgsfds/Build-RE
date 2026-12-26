@@ -205,8 +205,17 @@ extern uint32 mc_error_bits_value;
 int mc_format_arguments(char *,const char *,char **);
 #pragma aux mc_format_arguments modify exact [eax edx ebx]
 
-char *__pascal mc_basename(const char *path) {
- uint32 index=(uint8)mc_string_length(path);const char *end=path+index;
- while(index) {--end;--index;if(*end==92) {++index;break;}}
- return (char *)path+index;
+char *__pascal mc_basename(const char *path)
+{
+    uint32 index = (uint8)mc_string_length(path);
+    const char *end = (const char *)(index + (uint32)path);
+    while (index) {
+        --end;
+        --index;
+        if (*end == '\\') {
+            ++index;
+            break;
+        }
+    }
+    return (char *)path + index;
 }

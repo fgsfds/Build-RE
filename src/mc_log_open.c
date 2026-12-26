@@ -126,6 +126,16 @@ uint8 __pascal mc_log_autoflush(uint8);
 void mc_log_summary(void);
 #pragma aux mc_log_summary modify exact [eax ebx ecx edx]
 
-void *__pascal mc_log_open(const char *mode) {
- void *result=0;if(mc_flags1&16) {result=mc_open_stream(mc_log_filename,mode);mc_log_stream=result;}return result;
+extern char *log_name(char *);
+#pragma aux log_name = parm [eax] value [eax] modify exact [];
+
+void *__pascal mc_log_open(const char *mode)
+{
+    int enabled = (mc_flags1 & 16) != 0;
+    void *result;
+    if (!enabled)
+        return 0;
+    result = mc_open_stream(log_name(mc_log_filename), mode);
+    mc_log_stream = result;
+    return result;
 }

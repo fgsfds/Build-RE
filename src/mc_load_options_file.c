@@ -129,8 +129,12 @@ int mc_load_options_file(const char *filename,void *options);
 #pragma aux (__pascal) mc_check_guards modify exact [eax ebx ecx edx]
 
 
+/* The cdecl caller drops its three arguments before widening AX. */
+extern int options_status(int);
+#pragma aux options_status = parm [eax] value [eax] modify exact [];
 int mc_load_options_file(const char *filename,void *options) {
- struct mc_options_block block;int status=(short)mc_read_options_block(filename,&block,56);
+ struct mc_options_block block;
+ int status = (short)options_status(mc_read_options_block(filename, &block, 56));
  if(!status) {
   if(block.magic!=0x10f23bc4) {mc_runtime_label(mc_s_8ca5,mc_s_8ca9);mc_wait_tick();}
   else mc_write_bytes(options,block.options,52);

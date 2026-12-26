@@ -87,18 +87,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 ## Game, configuration and sound
 
 - **Early diagnostics** (`code_5d849`, `code_5d8a9`, `code_88d83`,
-  `code_5d8cc`, `code_629c5`, `code_88e27`, `code_88da6`):
+  `code_5d8cc`, `code_629c5`, `code_88e27`):
   remaining guards cover Boolean expansion, direct memory pushes, save/restore,
   segment values, immediate stores and scheduling. Preserve Pascal argument
   order and cdecl cleanup sharing. `code_629c5` starts after a 16-byte data
   prefix. Binding nheapwal as an absolute offset added an erroneous `0x10000`.
 - **Interpolation/configuration**: upstream assignment order and P removed
   early registration/sector-predicate guards. Config defaults needed the
-  measured packed aggregate; early short drafts were superseded. Mouse,
-  joystick and gamepad retain only independent setup-order guards. Setup reader
-  needs LOAD_SCRIPT EAX-only and destination/source append-extension order;
-  writer needs original aim-byte lifetime. Evidence: `work/read-setup-probe/`;
-  early details also live in source/commit history.
+  measured packed aggregate. For mouse, joystick and gamepad setup bind
+  the fill byte in EDX. A local player index in ECX preserves the writer's
+  aim-byte load. The reader needs LOAD_SCRIPT EAX-only and destination/source
+  append-extension order. Constraining the name option index in EDX can
+  shift the map option register allocation and the switch table. Check
+  both calls and all six dispatch targets together.
 - **get_inc_angle**: short EAX/EDX parameters, int EAX result. Full-width
   formals or production speed flags alone do not recover BH/EBX masking.
   Accepted guards retain that allocation; changing return to short gives E1121.
@@ -161,7 +162,8 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   trace tail and short DI/DI classification identity (AX result has undefined
   upper bits). This reduces guards to 1,217; 24 local permutations and broad
   volatility did not help. wall_normal requires X/Y snapshot order;
-  random_spot still has six frame-slot differences. Preserve original pointer
+  random_spot uses volatile pointer locals to preserve all three homes.
+  Preserve original pointer
   comparisons and sector-as-Z call. `work/actor-move-probe/`,
   `work/actor-move-final/`, `work/diagnostics-probe/`.
 - **Hunting audio/input**: keep gunfire fallthrough, sound-99's read of
@@ -294,8 +296,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/memcheck-tree-probe/`, `work/memcheck-register-probe/`.
 - **MemCheck shared entries**: `mc_slow_active` (37 bytes) now compiles beside
   `mc_is_checking`; 23 compiler bytes plus 14 guarded bytes preserve shared
-  targets `0x6211c`/`0x620fa`. `mc_log_detail` enters frame `0x81745`, and
-  `mc_tree_first` retains its short shared-tail jump. For `mc_stack_metric`, an
+  targets `0x6211c`/`0x620fa`. The log indent and detail entries share a call
+  at `0x81745`. Compile printf, write and flush together with `/of /os /zp1`.
+  The two local calls target `0x81e58` and the fast exits reuse the return
+  at `0x81e04`. `mc_tree_first` retains its short shared-tail jump. For `mc_stack_metric`, an
   explicit local disabled Boolean preserves SETE/MOVZX/TEST and table targets;
   combined flag test shifts targets eight bytes. Compatibility realloc `0x88ebf`
   differs from `0x73e4d` for foreign pointers; volatile pointer parameters help

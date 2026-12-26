@@ -126,6 +126,13 @@ uint8 __pascal mc_log_autoflush(uint8);
 void mc_log_summary(void);
 #pragma aux mc_log_summary modify exact [eax ebx ecx edx]
 
-int mc_log_close(void) {
- int result=0;if(mc_flags1&16) {result=mc_close_stream(mc_log_stream);mc_log_stream=0;}return result;
+int mc_log_close(void)
+{
+    int enabled = (mc_flags1 & 16) != 0;
+    int result;
+    if (!enabled)
+        return enabled;
+    result = mc_close_stream(mc_log_stream);
+    mc_log_stream = 0;
+    return result;
 }

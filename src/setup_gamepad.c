@@ -20,6 +20,9 @@ void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 uint32 __cdecl format_key(uint32 destination, uint32 format, ...);
 #pragma aux format_key modify exact [eax ebx ecx edx]
+/* Place the fill byte in EDX before forming the local buffer address. */
+extern int fill_byte(int);
+#pragma aux fill_byte = parm [edx] value [edx] modify exact [];
 void clear_value(void *destination, int value, int length,
                  const char *file, int line, int checked_length);
 #pragma aux clear_value parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx edx]
@@ -43,14 +46,14 @@ void setup_gamepad(int handle)
     for (i = 0; i < 8; ++i) {
         debug_line((uint32)source_file, 404);
         format_key((uint32)key, (uint32)joystick_button, i);
-        clear_value(value, 0, 80, source_file, 405, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 405, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_button(function, i, 0);
         debug_line((uint32)source_file, 410);
         format_key((uint32)key, (uint32)clicked_button, i);
-        clear_value(value, 0, 80, source_file, 411, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 411, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
@@ -59,14 +62,14 @@ void setup_gamepad(int handle)
     for (i = 0; i < 2; ++i) {
         debug_line((uint32)source_file, 420);
         format_key((uint32)key, (uint32)digital_negative, i);
-        clear_value(value, 0, 80, source_file, 421, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 421, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_digital_axis(i, function, 0);
         debug_line((uint32)source_file, 426);
         format_key((uint32)key, (uint32)digital_positive, i);
-        clear_value(value, 0, 80, source_file, 427, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 427, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)

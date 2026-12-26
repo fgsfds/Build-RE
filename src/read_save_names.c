@@ -2,9 +2,6 @@ typedef unsigned int uint32;
 extern char save_filename[];
 extern const char read_binary[], source_file[];
 extern char save_names[][22];
-// No instructions are emitted; preserve the observed filename register lifetime.
-char *path_in_edi(char *path);
-#pragma aux path_in_edi = parm [edi] value [edi] modify exact [];
 void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 void *file_open(char *filename, const char *mode);
@@ -16,7 +13,7 @@ uint32 read_data(void *destination, uint32 size, uint32 count, void *handle);
 void read_save_names(void)
 {
     short slot;
-    char *filename = path_in_edi(save_filename);
+    char *filename = save_filename;
     void *handle;
     uint32 header;
     for (slot = 0; slot < 10; ++slot) {

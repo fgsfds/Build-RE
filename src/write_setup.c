@@ -57,6 +57,10 @@ extern const char key_700[];
 extern int data_bfb57;
 extern const char key_838[];
 extern int data_bfffb;
+/* Keep the current player's index in ECX through the aim-mode lookup. */
+extern int player_number(int);
+#pragma aux player_number = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+
 void write_setup(void)
 {
     int i, sensitivity;
@@ -81,7 +85,10 @@ void write_setup(void)
     put_number(script_handle, misc, key_6f8, data_bfb3b, 0, 0);
     put_number(script_handle, misc, key_700, data_bfb57, 0, 0);
     put_number(script_handle, controls, key_838, data_bfffb, 0, 0);
-    put_number(script_handle, controls, aim_key, players[current_player].aim_mode, 0, 0);
+    {
+        int index = player_number(current_player);
+        put_number(script_handle, controls, aim_key, players[index].aim_mode, 0, 0);
+    }
     for (i = 0; i < 10; ++i) {
         debug_line((uint32)source_file, 719);
         format_key((uint32)choice_buffer, (uint32)choice_format, i);

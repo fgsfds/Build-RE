@@ -21,6 +21,9 @@ void __pascal debug_line(uint32 file, uint32 line);
 #pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
 uint32 __cdecl format_key(uint32 destination, uint32 format, ...);
 #pragma aux format_key modify exact [eax edx]
+/* Place the fill byte in EDX before forming the local buffer address. */
+extern int fill_byte(int);
+#pragma aux fill_byte = parm [edx] value [edx] modify exact [];
 void clear_value(void *destination, int value, int length,
                  const char *file, int line, int checked_length);
 #pragma aux clear_value parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx edx]
@@ -51,14 +54,14 @@ void setup_joystick(int handle)
     for (i = 0; i < 8; ++i) {
         debug_line((uint32)source_file, 454);
         format_key((uint32)key, (uint32)joystick_button, i);
-        clear_value(value, 0, 80, source_file, 455, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 455, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_button(function, i, 0);
         debug_line((uint32)source_file, 460);
         format_key((uint32)key, (uint32)clicked_button, i);
-        clear_value(value, 0, 80, source_file, 461, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 461, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
@@ -67,21 +70,21 @@ void setup_joystick(int handle)
     for (i = 0; i < 4; ++i) {
         debug_line((uint32)source_file, 470);
         format_key((uint32)key, (uint32)analog_axis, i);
-        clear_value(value, 0, 80, source_file, 471, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 471, 80);
         get_string(handle, controls, key, value);
         function = analog_name_to_index((uint32)value);
         if (function != -1)
             map_analog_axis(i, function);
         debug_line((uint32)source_file, 478);
         format_key((uint32)key, (uint32)digital_negative, i);
-        clear_value(value, 0, 80, source_file, 479, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 479, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)
             map_digital_axis(i, function, 0);
         debug_line((uint32)source_file, 484);
         format_key((uint32)key, (uint32)digital_positive, i);
-        clear_value(value, 0, 80, source_file, 485, 80);
+        clear_value(value, fill_byte(0), 80, source_file, 485, 80);
         get_string(handle, controls, key, value);
         function = action_lookup((uint32)value);
         if (function != -1)

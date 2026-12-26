@@ -11333,7 +11333,6 @@ C_SYMBOL_BINDINGS = {
         '_mc_print_stream': (1, 335500),
         '_mc_s_88e3': (3, 35043),
         'mc_format_arguments_': (1, 343410),
-        'mc_log_flush_': (1, 466520),
         'mc_log_settings_': (1, 464785),
     },
     'mc_log_write': {
@@ -11342,7 +11341,6 @@ C_SYMBOL_BINDINGS = {
         '_mc_log_stream': (3, 2354940),
         '_mc_print_stream': (1, 335500),
         '_mc_s_88e3': (3, 35043),
-        'mc_log_flush_': (1, 466520),
         'mc_log_settings_': (1, 464785),
     },
     'mc_log_flush': {
@@ -17151,6 +17149,8 @@ C_PADDING_SYMBOLS = {
     "audio_init_flags": {"_audio_init_flags_tail": 2},
 }
 C_COMPILE_OPTIONS = {
+    "action_name": ("/of+",),
+    "code_8ac7c": ("/of+", "/os"),
     'preparemirror': (),
 
     'raytrace': (),
@@ -17451,12 +17451,12 @@ C_COMPILE_OPTIONS = {
     'mc_log_noop': ('/os', '/zp1'),
     'mc_log_indent': ('/of+', '/os', '/zp1'),
     'mc_log_detail': ('/of+', '/os', '/zp1'),
-    'mc_log_open': ('/of+', '/zp1'),
+    "mc_log_open": ("/of+", "/os", "/zp1"),
     'mc_log_settings': ('/of+', '/os', '/zp1'),
     'mc_log_close': ('/of+', '/os', '/zp1'),
-    'mc_log_printf': ('/of+', '/os', '/zp1'),
-    'mc_log_write': ('/of+', '/os', '/zp1'),
-    'mc_log_flush': ('/of+', '/os', '/zp1'),
+    "mc_log_printf": ("/of", "/os", "/zp1"),
+    "mc_log_write": ("/of", "/os", "/zp1"),
+    "mc_log_flush": ("/of", "/os", "/zp1"),
     'mc_log_autoflush': ('/of+', '/os', '/zp1'),
     'mc_log_summary': ('/of+', '/os', '/zp1'),
 
@@ -18079,7 +18079,7 @@ C_COMPILE_OPTIONS = {
     "is_alt_token": ("/of+", "/ot"),
     "is_special": ("/of+", "/ot"),
     "get_inc_angle": ("/of+",),
-    "code_88da6": ("/of+",),
+    "code_88da6": ("/of+", "/os"),
     "code_75f93": ("/of+", "/os"),
     "code_5d849": ("/of+",),
     "code_5d8a9": ("/of+", "/os"),
@@ -18095,7 +18095,7 @@ C_COMPILE_OPTIONS = {
     "code_75ff0": ("/of+", "/os"),
     "code_76020": ("/of+",),
     "code_5ab32": ("/of+", "/os"),
-    "analog_lookup": ("/os",),
+    "analog_lookup": ("/of+", "/os"),
     "code_64231": ("/of+",),
     "code_88a03": ("/of+", "/os"),
     "code_8b349": ("/of+", "/os"),
@@ -18117,6 +18117,8 @@ C_COMPILE_INCLUDE_FILES = {
     "DPMI_int86": (("vesregs.h", "VESREGS.H"),),
     "DPMI_int86x": (("vesregs.h", "VESREGS.H"),),
     "mc_log_detail": (("mc_log_indent.c", "MCLOGIND.C"),),
+    "mc_log_write": (("mc_log_printf.c", "MCLOGPR.C"),),
+    "mc_log_flush": (("mc_log_printf.c", "MCLOGPR.C"),),
     "mc_tree_first": (("mc_tree_read_current.c", "MCTREERC.C"),),
     "mc_slow_active": (("mc_is_checking.c", "MCISCHEC.C"),),
 }
@@ -19914,11 +19916,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("6800020000ff7508b9ffffffffe800000000"),
          bytes.fromhex("b9ffffffff6800020000ff7508e800000000"), {14: 14}, {}, {}),
     ),
-    # mc_load_options_file: complete-instruction allocation, scheduling and stack layout.
-    'mc_load_options_file': (
-        (bytes.fromhex("0fbfc883c40c85c97531817dbcc43bf210"),
-         bytes.fromhex("83c40c0fbfc885c97531817dbcc43bf210"), {}, {}, {}),
-    ),
     # mc_reportable_record: complete-instruction allocation, scheduling and stack layout.
     'mc_reportable_record': (
         (bytes.fromhex("8b520a01db29da83fa08750231c0"),
@@ -20165,11 +20162,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8d65fc0fa95dc20400"),
          bytes.fromhex("89ec5dc20400"), {}, {}, {}),
     ),
-    # mc_basename: complete-instruction allocation, scheduling and stack layout.
-    'mc_basename': (
-        (bytes.fromhex("8d140385c074084a"),
-         bytes.fromhex("8d141885c074084a"), {}, {}, {}),
-    ),
     # mc_initialize_allocation: complete-instruction allocation, scheduling and stack layout.
     'mc_initialize_allocation': (
         (bytes.fromhex("b9160000008cda89f031dbe8000000008a4510"),
@@ -20220,11 +20212,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b7508804e0508ff36"), {}, {}, {}),
         (bytes.fromhex("8b1e5356e8000000000fa95e5dc20400"),
          bytes.fromhex("ff3656e8000000005e5dc20400"), {5: 4}, {}, {}),
-    ),
-    # mc_uses_guards: complete-instruction allocation, scheduling and stack layout.
-    'mc_uses_guards': (
-        (bytes.fromhex("740c3c0574083c56720a3c59"),
-         bytes.fromhex("72123c0576083c56720a3c59"), {}, {}, {}),
     ),
     # mc_format_location: complete-instruction allocation, scheduling and stack layout.
     'mc_format_location': (
@@ -20472,22 +20459,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b45e88d65f05f5e595b5dc3"), {}, {}, {}),
     ),
 
-    # mc_log_indent: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_indent': (
-        (bytes.fromhex("b80000000089dae8000000008b450c89dae8000000005dc20800"),
-         bytes.fromhex("89dab800000000e80000000089da8b450ce8000000005dc20800"), {1: 3, 8: 8, 18: 18}, {}, {}),
-    ),
-    'mc_log_detail': (
-        (bytes.fromhex("8b5d08b800000000ebde"),
-         bytes.fromhex("8b5d0889dab800000000ebde"), {4: 6}),
-    ),
-    # mc_log_open: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_open': (
-        (bytes.fromhex("8a150000000031c0f6c210"),
-         bytes.fromhex("f60500000000100f95c00fb6c085c0"), {2: 2}, {}, {}),
-        (bytes.fromhex("8b5508a100000000e800000000a300000000"),
-         bytes.fromhex("a1000000008b5508e800000000a300000000"), {4: 1, 9: 9, 14: 14}, {}, {}),
-    ),
     # mc_log_settings: complete-instruction allocation, scheduling and stack layout.
     'mc_log_settings': (
         (bytes.fromhex("0fa881ec00010000"),
@@ -20508,34 +20479,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("83c40c8d55ec8d85fcfeffffe80000000083c30741ebca85c97510ba00000000"), {14: 13, 25: 28}, {}, {}),
         (bytes.fromhex("e8000000008d65fc0fa95dc3"),
          bytes.fromhex("e8000000008d65fc5e5dc3"), {1: 1}, {}, {}),
-    ),
-    # mc_log_close: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_close': (
-        (bytes.fromhex("31c0f60500000000107414a100000000e800000000"),
-         bytes.fromhex("f60500000000100f95c00fb6c085c07414a100000000e800000000"), {4: 2, 12: 18, 17: 23}, {}, {}),
-    ),
-    # mc_log_printf: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_printf': (
-        (bytes.fromhex("7507b801000000eb6a"),
-         bytes.fromhex("0f95c00fb6c085c07507b801000000eb6a"), {}, {}, {}),
-        (bytes.fromhex("8d5df88b55088945f88d85f8feffff"),
-         bytes.fromhex("8945f88d5df88b55088d85f8feffff"), {}, {}, {}),
-        (bytes.fromhex("8d85f8feffff506800000000"),
-         bytes.fromhex("c745f8000000008d85f8feffff506800000000"), {8: 15}, {}, {}),
-        (bytes.fromhex("c745f800000000e800000000"),
-         bytes.fromhex("e800000000"), {8: 1}, {}, {}),
-    ),
-    # mc_log_write: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_write': (
-        (bytes.fromhex("743b803d0000000000"),
-         bytes.fromhex("0f95c00fb6c085c0743b803d0000000000"), {4: 12}, {}, {}),
-    ),
-    # mc_log_flush: complete-instruction allocation, scheduling and stack layout.
-    'mc_log_flush': (
-        (bytes.fromhex("5589e5f6050000000010"),
-         bytes.fromhex("f6050000000010"), {5: 2}, {}, {}),
-        (bytes.fromhex("89c285c07417833d0000000000740ea100000000e80000000089ec5dc389d089ec5dc3"),
-         bytes.fromhex("85c0749b833d00000000007492a100000000e900000000"), {8: 6, 16: 14, 21: 19}, {}, {}),
     ),
     # mc_log_summary: complete-instruction allocation, scheduling and stack layout.
     'mc_log_summary': (
@@ -20665,11 +20608,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8951088d500c8d410cbbe4000000e800000000a100000000"), {17: 15, 22: 20}, {}, {}),
         (bytes.fromhex("8d65f05e5a595b5dc3"),
          bytes.fromhex("8d65f0e95fffffff"), {}, {}, {}),
-    ),
-    # lookup_handle_entry: complete-instruction allocation, scheduling and stack layout.
-    'lookup_handle_entry': (
-        (bytes.fromhex("31c0eb44bb01000000f6420802"),
-         bytes.fromhex("31dbeb42bb01000000f6420802"), {}, {}, {}),
     ),
 
     # find_handle_entry: complete-instruction allocation, scheduling and stack layout.
@@ -21626,33 +21564,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("8b55ec8b0d00000000a10000000051c1e210508955ec8b1500000000528b0d00000000516a0a6a00c1e7108b45ec6a0089fa31c953bb008000008b7de8e800000000"), {1: 5, 8: 10, 15: 24, 21: 31, 55: 62}, {}, {}),
     ),
 
-    # show_hunt_summary: complete-instruction allocation, scheduling and stack layout.
-    'show_hunt_summary': (
-        (bytes.fromhex("89c783f802750ae800000000"),
-         bytes.fromhex("89c683f802750ae800000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("83ff0175298b1d00000000895de48b1d00000000895de08b1d00000000895de88b1d000000008b3500000000eb27"),
-         bytes.fromhex("83fe0175298b1d00000000895de08b1d00000000895de48b1d00000000895de88b1d000000008b3d00000000eb27"), {7: 7, 16: 16, 25: 25, 34: 34, 40: 40}, {}, {}),
-        (bytes.fromhex("895de48b1d00000000895de08b1d00000000895de88b1d000000008b3500000000895ddc837de40076328b1d00000000"),
-         bytes.fromhex("895de08b1d00000000895de48b1d00000000895de88b1d000000008b3d00000000895ddc837de00076328b1d00000000"), {5: 5, 14: 14, 23: 23, 29: 29, 44: 44}, {}, {}),
-        (bytes.fromhex("837de00076358b1d00000000"),
-         bytes.fromhex("837de40076358b1d00000000"), {8: 8}, {}, {}),
-        (bytes.fromhex("85f676358b1d00000000"),
-         bytes.fromhex("85ff76358b1d00000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("85ff7507bb00000000"),
-         bytes.fromhex("85f67507bb00000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b55e4526800000000"),
-         bytes.fromhex("8b55e0526800000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("8b4de0516800000000"),
-         bytes.fromhex("8b4de4516800000000"), {5: 5}, {}, {}),
-        (bytes.fromhex("5668000000008b1500000000"),
-         bytes.fromhex("5768000000008b1500000000"), {2: 2, 8: 8}, {}, {}),
-        (bytes.fromhex("85ff0f85990000008b3d00000000a1000000008b5de801c701fb01de83fe06"),
-         bytes.fromhex("85f60f85990000008b3500000000a1000000008b55e801c601d601f783ff06"), {10: 10, 15: 15}, {}, {}),
-        (bytes.fromhex("83fe047e20bb00000000"),
-         bytes.fromhex("83ff047e20bb00000000"), {6: 6}, {}, {}),
-        (bytes.fromhex("83fe017c20bb00000000"),
-         bytes.fromhex("83ff017c20bb00000000"), {6: 6}, {}, {}),
-    ),
     # prepare_hunt_scope: complete-instruction allocation, scheduling and stack layout.
     'prepare_hunt_scope': (
         (bytes.fromhex("8b0d000000008b3d00000000"),
@@ -22681,13 +22592,6 @@ C_CODE_PATCHES = {
     "ambient_loop_poll": ((bytes.fromhex("8d5a46"), bytes.fromhex("83c346")),
                           (bytes.fromhex("8d5a4b"), bytes.fromhex("83c34b"))),
 
-    # Collision helpers: frame-slot renaming and independent address setup.
-    'random_spot': (
-        (bytes.fromhex("8945e48955ec895de8"),
-         bytes.fromhex("8945ec8955e8895de4")),
-        (bytes.fromhex("8b45e489308b45ec89388b45e8"),
-         bytes.fromhex("8b45ec89308b45e889388b45e4")),
-    ),
     'find_new_spot': (
         (bytes.fromhex("8d5de801c1ba0000000089c8"),
          bytes.fromhex("01c1ba0000000089c88d5de8"), {6: 3}),
@@ -23009,57 +22913,12 @@ C_CODE_PATCHES = {
          bytes.fromhex("74 24 68 2b 02 00 00 89 c2 a1 00 00 00 00 b9 00 00 00 00 bb 0d 00 00 00 8b 54 90 04"),
          {9: 10, 14: 15}),
     ),
-    # Reproduce the original masked aim-byte argument and loop initialization.
-    # Every moved external operand, including the relative call, is remapped.
-    "write_setup": (
-        (bytes.fromhex("0f8401030000"), bytes.fromhex("0f8406030000")),
-        (bytes.fromhex("a1feffffffc1f81069c02306000031f66a00bb00000000ba0000000031c96a008a8800000000a10000000031ffe800000000"),
-         bytes.fromhex("8b0dfeffffffc1f91069c9230600006a006a008a8900000000bb00000000ba00000000a10000000081e1ff000000e80000000031f631ff"), {1: 2, 19: 26, 24: 31, 34: 21, 39: 36, 46: 47}),
-    ),
     # Restore the original draw-call argument scheduling and move the text
     # pointer's relocation with its PUSH. The resulting flag state also
     # matches the original XOR immediately before the call.
     "cache_display": (
         (bytes.fromhex("8b55e6b9ffffffff6a01bb1f00000031c06800000000c1fa10"),
          bytes.fromhex("b9ffffffff6a018b55e6bb1f0000006800000000c1fa1031c0"), {18: 16}),
-    ),
-    # Zero the independent counter before loading the filename pointer.
-    # MOV preserves flags, so both orders establish identical flags and values.
-    "read_save_names": (
-        (bytes.fromhex("bf0000000031d2"), bytes.fromhex("31d2bf00000000"), {1: 3}),
-    ),
-    "setup_mouse": (
-        (bytes.fromhex("68560100008d8544ffffff31d2"),
-         bytes.fromhex("685601000031d28d8544ffffff")),
-        (bytes.fromhex("685c0100008d8544ffffff31d2"),
-         bytes.fromhex("685c01000031d28d8544ffffff")),
-        (bytes.fromhex("68660100008d8544ffffff31d2"),
-         bytes.fromhex("686601000031d28d8544ffffff")),
-        (bytes.fromhex("686e0100008d8544ffffff31d2"),
-         bytes.fromhex("686e01000031d28d8544ffffff")),
-        (bytes.fromhex("68740100008d8544ffffff31d2"),
-         bytes.fromhex("687401000031d28d8544ffffff")),
-    ),
-    "setup_joystick": (
-        (bytes.fromhex("68c70100008d459431d2"),
-         bytes.fromhex("68c701000031d28d4594")),
-        (bytes.fromhex("68cd0100008d459431d2"),
-         bytes.fromhex("68cd01000031d28d4594")),
-        (bytes.fromhex("68d70100008d459431d2"),
-         bytes.fromhex("68d701000031d28d4594")),
-        (bytes.fromhex("68df0100008d459431d2"),
-         bytes.fromhex("68df01000031d28d4594")),
-        (bytes.fromhex("68e50100008d459431d2"),
-         bytes.fromhex("68e501000031d28d4594")),
-    ),
-    # Restore the original order of independent EDX zeroing and local-buffer
-    # address formation. LEA preserves flags; XOR establishes the same flags
-    # in either order. Include each line argument to guard one unique site.
-    "setup_gamepad": (
-        (bytes.fromhex("68950100008d459831d2"), bytes.fromhex("689501000031d28d4598")),
-        (bytes.fromhex("689b0100008d459831d2"), bytes.fromhex("689b01000031d28d4598")),
-        (bytes.fromhex("68a50100008d459831d2"), bytes.fromhex("68a501000031d28d4598")),
-        (bytes.fromhex("68ab0100008d459831d2"), bytes.fromhex("68ab01000031d28d4598")),
     ),
     # Restore independent count/spill/bound scheduling and discard the unused
     # ECX-to-ESI copy. ESI is overwritten at the loop head before its first use.
@@ -23129,18 +22988,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("83c404"), b""),
         (bytes.fromhex("83c408"), bytes.fromhex("83c40c")),
     ),
-    "code_88da6": (
-        (bytes.fromhex("6a0c31f6"), bytes.fromhex("31f66a0c")),
-        (bytes.fromhex("b301881d00000000"),
-         bytes.fromhex("c6050000000001"), ((4, 2),)),
-        (bytes.fromhex("001d00000000"),
-         bytes.fromhex("fe0500000000"), ((2, 2),)),
-        (bytes.fromhex("3a1d00000000"),
-         bytes.fromhex("803d0000000001"), ((2, 2),)),
-        (bytes.fromhex("30ed882d00000000"),
-         bytes.fromhex("c6050000000000"), ((4, 2),)),
-        (bytes.fromhex("744e"), bytes.fromhex("744d")),
-    ),
     "code_5abc7": ((
         bytes.fromhex("8b542404"),
         bytes.fromhex("5589e5"),
@@ -23193,19 +23040,6 @@ C_CODE_PATCHES = {
         bytes.fromhex("5bc3"),
         bytes.fromhex("8d65fc5b5dc3"),
     )),
-    "code_8ac7c": ((
-        bytes.fromhex("538b54240852"),
-        bytes.fromhex("5589e553ff7508"),
-    ), (
-        bytes.fromhex("3c0a0f95c025ff000000"),
-        bytes.fromhex("3c0a0f95c00fb6c085c0"),
-    ), (
-        bytes.fromhex("3c010f95c025ff000000"),
-        bytes.fromhex("3c010f95c00fb6c085c0"),
-    ), (
-        bytes.fromhex("5bc3"),
-        bytes.fromhex("5b5dc3"),
-    )),
     "code_64185": ((
         bytes.fromhex("565789c689d7"),
         bytes.fromhex("5589e55351565789c689d7"),
@@ -23243,32 +23077,6 @@ C_CODE_PATCHES = {
     ), (
         bytes.fromhex("c3"),
         bytes.fromhex("89ec5dc3"),
-    )),
-    "analog_lookup": ((
-        bytes.fromhex("535289c3"),
-        bytes.fromhex("5589e5535289c3"),
-    ), (
-        bytes.fromhex("744d"),
-        bytes.fromhex("744a"),
-    ), (
-        bytes.fromhex("7508b8010000005a5bc3"),
-        bytes.fromhex("7507b801000000eb33"),
-    ), (
-        bytes.fromhex("7508b8050000005a5bc3"),
-        bytes.fromhex("7507b805000000eb1c"),
-    ), (
-        bytes.fromhex("7508b8020000005a5bc3"),
-        bytes.fromhex("7507b802000000eb05"),
-    ), (
-        bytes.fromhex("b8ffffffff5a5bc3"),
-        bytes.fromhex("b8ffffffff8d65f85a5b5dc3"),
-    )),
-    "action_name": ((
-        bytes.fromhex("83f8347c0331c0c3"),
-        bytes.fromhex("5589e583f8347d0b"),
-    ), (
-        bytes.fromhex("c3"),
-        bytes.fromhex("89ec5dc331c089ec5dc3"),
     )),
     "code_61e3b": ((
         bytes.fromhex("74115657536a0468118000006a00"),
@@ -24770,7 +24578,6 @@ def apply_c_frame_slots(name, code, omf_fixups):
 
 
 C_CODE_PATCH_ASSEMBLY_BYTES = {
-    "mc_log_detail": (2,),
     "mc_slow_active": (1, 1, 12),
 }
 
@@ -25040,40 +24847,78 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
     return bytes(code[40:]), adjusted, externals
 
 
+# Adjacent procedures in each original Watcom unit share calls or a return.
+# Keep the individual RDH entries addressable for focused checks.
+MC_LOG_GROUPS = (
+    (("mc_log_indent", "MC_LOG_INDENT", 0),
+     ("mc_log_detail", "MC_LOG_DETAIL", 32)),
+    (("mc_log_printf", "_mc_log_printf", 0),
+     ("mc_log_write", "MC_LOG_WRITE", 146),
+     ("mc_log_flush", "mc_log_flush_", 229)),
+)
+MC_LOG_REFS = {
+    "mc_log_indent": ((9, "_mc_s_8568", False), (14, "mc_put_string_", True),
+                      (24, "mc_put_string_", True)),
+    "mc_log_detail": ((41, "_mc_s_856b", False),),
+    "mc_log_printf": ((12, "_mc_flags1", False), (36, "_mc_log_initialized", False),
+                      (44, "mc_log_settings_", True), (50, "_mc_log_stream", False),
+                      (76, "mc_format_arguments_", True), (95, "_mc_s_88e3", False),
+                      (101, "_mc_log_stream", False), (106, "_mc_print_stream", True),
+                      (115, "_mc_flags1", False), (129, "_mc_log_stream", False)),
+    "mc_log_write": ((151, "_mc_flags1", False), (168, "_mc_log_initialized", False),
+                     (176, "mc_log_settings_", True), (182, "_mc_log_stream", False),
+                     (193, "_mc_s_88e3", False), (199, "_mc_log_stream", False),
+                     (204, "_mc_print_stream", True), (213, "_mc_flags1", False)),
+    "mc_log_flush": ((231, "_mc_flags1", False), (248, "_mc_log_stream", False),
+                     (256, "_mc_log_stream", False), (261, "mc_flush_stream_", True)),
+}
+
+
 def split_mc_log_shared_context(name, code, omf_fixups, externals, sections, publics):
-    """Select one entry from the shared mc_log_indent/detail C translation unit."""
+    """Check the complete translation unit, including its internal transfers."""
+    group = next(g for g in MC_LOG_GROUPS if any(n == name for n, _, _ in g))
     segment = next(index for index, section in enumerate(sections)
                    if section and section["cls"] == "CODE")
-    entries = [(offset, public) for seg, offset, public in publics
-               if seg == segment]
-    if (len(code) != 45 or entries != [(0, "MC_LOG_INDENT"),
-                                      (32, "MC_LOG_DETAIL")]):
-        raise ValueError("Unexpected MemCheck shared logging context")
-    bounds = {"mc_log_indent": (0, 32), "mc_log_detail": (32, 45)}
-    expected = {
-        "mc_log_indent": [(7, "_mc_s_8568", False),
-                          (14, "mc_put_string_", True),
-                          (24, "mc_put_string_", True)],
-        "mc_log_detail": [(39, "_mc_s_856b", False)],
-    }
-    if name not in bounds:
-        raise ValueError(f"Unknown MemCheck shared entry {name}")
-    start, stop = bounds[name]
+    entries = [(offset, public) for seg, offset, public in publics if seg == segment]
+    if entries != [(offset, label) for _, label, offset in group]:
+        raise ValueError("Unexpected MemCheck logging entries")
+    spans = {n: (address, size) for n, address, size, _ in CODE if n in MC_LOG_REFS}
+    base = spans[group[0][0]][0]
+    end = 0
+    for member, _, offset in group:
+        address, size = spans[member]
+        if address != base + offset or offset != end:
+            raise ValueError("Non-contiguous MemCheck logging entries")
+        end += size
+    if len(code) != end:
+        raise ValueError("Unexpected MemCheck logging size")
+    if group == MC_LOG_GROUPS[0]:
+        # DETAIL jumps straight to INDENT's first call after setting EDX and EAX.
+        transfers = ((45, 0xeb, 13),)
+    else:
+        # Both callers reach FLUSH. Both early exits from FLUSH reuse PRINTF's RET.
+        transfers = ((122, 0xe8, 229), (220, 0xe8, 229), (244, 0x74, 145), (253, 0x74, 145))
+        if code[145] != 0xc3:
+            raise ValueError("Missing shared MemCheck return")
+    for offset, opcode, destination in transfers:
+        width = 4 if opcode == 0xe8 else 1
+        after = offset + 1 + width
+        if (code[offset] != opcode or after + int.from_bytes(
+                code[offset + 1:after], "little", signed=True) != destination):
+            raise ValueError(f"Unexpected internal MemCheck transfer at {offset:#x}")
+
+    start = spans[name][0] - base
+    stop = start + spans[name][1]
     actual = []
     adjusted = []
     for fix in omf_fixups:
-        if fix.segment != segment or fix.width != 4 or fix.location != 9:
+        if (fix.segment != segment or fix.width != 4 or fix.location != 9
+                or fix.target[0] != 2 or fix.target[1] >= len(externals)):
             raise ValueError(f"Unexpected MemCheck relocation in {name}")
+        actual.append((fix.offset, externals[fix.target[1]], fix.relative))
         if start <= fix.offset < stop:
-            if fix.target[0] != 2 or fix.target[1] >= len(externals):
-                raise ValueError(f"Unexpected MemCheck target in {name}")
-            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
             adjusted.append(replace(fix, offset=fix.offset - start))
-        elif fix.offset < start and fix.offset + fix.width > start:
-            raise ValueError(f"MemCheck relocation crosses into {name}")
-        elif fix.offset < stop and fix.offset + fix.width > stop:
-            raise ValueError(f"MemCheck relocation crosses out of {name}")
-    if actual != expected[name]:
+    if actual != [row for n, _, _ in group for row in MC_LOG_REFS[n]]:
         raise ValueError(f"Unexpected MemCheck relocation layout in {name}")
     return bytes(code[start:stop]), adjusted
 
@@ -25171,7 +25016,7 @@ def linked_c_payload(name, address, fixups, compiled):
     if name == "game_input_timer":
         code, omf_fixups, externals = split_input_timer_context(
             code, omf_fixups, externals, sections, publics)
-    if name in ("mc_log_indent", "mc_log_detail"):
+    if name in MC_LOG_REFS:
         code, omf_fixups = split_mc_log_shared_context(
             name, code, omf_fixups, externals, sections, publics)
     if name in ("mc_tree_read_current", "mc_tree_first"):
