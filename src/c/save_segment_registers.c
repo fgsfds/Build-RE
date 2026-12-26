@@ -1,9 +1,6 @@
 /* Segment ABI adapted from Fate-RE and Deer-RE (src/runtime/segread.c).
    The selector loads are MOV EAX,Sreg. MOV AX,Sreg adds an unwanted prefix. */
-struct lot7p_segments {
-    unsigned short es, cs, ss, ds, fs, gs;
-};
-typedef char segment_record_size[sizeof(struct lot7p_segments) == 12 ? 1 : -1];
+#include "dosregs.h"
 
 unsigned short read_cs(void);
 #pragma aux read_cs = 0x8c 0xc8 value [ax] modify exact [eax]

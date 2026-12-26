@@ -7,7 +7,8 @@ from struct import pack, unpack_from
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (check_decimal_returns, check_x87_member, FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
+from omf_leaf import (SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
+                      FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -152,6 +153,7 @@ def linked_symbols(text):
 
 
 ASSEMBLY_SPANS = {
+    "memalloc": ("heap_allocate", 443, {"__MemAllocator": 0, "__MemFree": 176}),
     "chp": ("truncate_floating_integer", 31, {"__CHP": 0}),
     "ini87386": ("probe_fpu_generation", 45, {"__init_80x87": 0}),
     "amodf": ("split_floating_fraction", 302,
@@ -347,7 +349,11 @@ def verify(directory, compiled):
             check_interrupt_slots(fresh)
         if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
             raise ValueError("Unexpected native register restores")
-        if module in DECIMAL_PAIRS:
+        if module == "memalloc":
+            check_heap_module(fresh)
+            claim(source, begin, fresh[:171])
+            claim("src/game/heap_release.asm", begin + 171, fresh[171:])
+        elif module in DECIMAL_PAIRS:
             check_decimal_module(module, fresh)
             seam, second = DECIMAL_PAIRS[module]
             claim(source, begin, fresh[:seam])
@@ -368,7 +374,10 @@ def verify(directory, compiled):
             if fresh != compiled[source] or start is None:
                 raise ValueError(f"Unverified native object for {source}")
             operands = ()
-            if stem == "format_exponent":
+            if stem in ("runtime_strings", "string_tail", "copy_bytes", "heap_expand"):
+                if symbols[name] != {k: start+v for k, v in SUPPORT_EXPORTS[stem].items()}:
+                    raise ValueError("Displaced memory or string public")
+            elif stem == "format_exponent":
                 first = symbols[name].get("lot7p_format_exponent_")
                 if first is None or symbols[name] != {k: first+v for k, v in FIELD_PUBLICS.items()}:
                     raise ValueError("Displaced exponent or mantissa entry")

@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
+from omf_leaf import (SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_EXITS,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
@@ -56,6 +56,24 @@ RUNTIME_PROFILES = {
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
 PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
+def support_entry(stem):
+    code, bindings = SUPPORT_UNITS[stem]
+    entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
+                 sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
+    if stem in ("runtime_strings", "string_tail"):
+        entry["profile"] = "watcom-9.01"
+    elif stem in ("dos_interrupt", "dos_interrupt_segments"):
+        entry.update(headers=["src/c/dosregs.h"], rel32=declared_external_operands(bindings))
+    elif stem in ("allocate_memory", "release_memory"):
+        read_ds = 29 if stem == "allocate_memory" else 9
+        entry.update(headers=["src/c/heapreg.h"], mixed32=declared_external_operands(bindings),
+                     inline_ranges=[[read_ds, 2]])
+    elif stem == "check_8087":
+        # FSAVE, FRSTOR and the control-word probe. Both RETs are compiler output.
+        entry.update(mixed32=declared_external_operands(bindings), inline_ranges=[[0, 4], [5, 3], [78, 11]])
+    return entry
 
 
 def numeric_entry(stem):
@@ -110,6 +128,8 @@ def dos_entry(stem):
         result[mode] = declared_external_operands(bindings)
     if stem in ("raw_write_handle", "write_handle"):
         result["headers"] = ["src/c/doswrite.h"]
+    if stem == "save_segment_registers":
+        result["headers"] = ["src/c/dosregs.h"]
     if ranges:
         result["inline_ranges"] = [list(span) for span in ranges]
     return result
@@ -555,7 +575,7 @@ REPLACEMENTS = {
                 "offset": 24,
                 "symbol": "lot7p_environment_string_length_",
                 "define": "STRING_LENGTH",
-                "target_source": "src/game/runtime_strings.asm"
+                "target_source": "src/game/string_tail.asm"
             },
             {
                 "kind": "rel32",
@@ -4447,12 +4467,6 @@ REPLACEMENTS = {
         "size": 14,
         "sha256": "d32141fef1fb39b8b6434770fc9f4d965064aa13f3aed7d48087011f114d6575",
     },
-    "src/game/heap_expand.asm": {
-        "source": "src/c/runtime_zero_result.c",
-        "symbol": "lot7p_runtime_zero_result_",
-        "size": 3,
-        "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
-    },
     "src/game/absolute_integer.asm": {
         "source": "src/c/absolute.c",
         "symbol": "lot7p_absolute_",
@@ -4736,6 +4750,15 @@ REPLACEMENTS = {
     "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
     "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
     "src/game/packet_checksum.asm": engine_entry("packet_checksum"),
+    "src/game/allocate_memory.asm": support_entry("allocate_memory"),
+    "src/game/release_memory.asm": support_entry("release_memory"),
+    "src/game/heap_expand.asm": support_entry("heap_expand"),
+    "src/game/runtime_strings.asm": support_entry("runtime_strings"),
+    "src/game/string_tail.asm": support_entry("string_tail"),
+    "src/game/copy_bytes.asm": support_entry("copy_bytes"),
+    "src/game/dos_interrupt.asm": support_entry("dos_interrupt"),
+    "src/game/dos_interrupt_segments.asm": support_entry("dos_interrupt_segments"),
+    "src/game/check_8087.asm": support_entry("check_8087"),
     "src/game/parse_command_arguments.asm": dos_entry("parse_command_arguments"),
     "src/game/build_command_arguments.asm": dos_entry("build_command_arguments"),
     "src/game/raw_write_handle.asm": dos_entry("raw_write_handle"),
@@ -4869,6 +4892,24 @@ DOS_INLINE_DIRECTIVES["write_handle"] = [
     "#pragma aux reserve = \"sub esp,eax\" \"mov eax,esp\" parm [eax] value [eax] modify exact [esp eax]",
     *DOS_INLINE_DIRECTIVES["raw_write_handle"],
 ]
+_form = support_entry("allocate_memory")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux lot7p_allocate_block "__MemAllocator" modify exact [eax ebx edx]',
+    '#pragma aux heap_segment = 0x8c 0xda parm [eax] value [dx] modify exact [ebx edx]',
+])
+_form = support_entry("release_memory")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux lot7p_release_block "__MemFree" modify exact [eax ebx edx]',
+    '#pragma aux heap_segment = 0x8c 0xda parm [eax] value [dx] modify exact [edx]',
+])
+_form = support_entry("check_8087")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux __init_80x87 "*" parm [eax] value [al] modify exact [eax]',
+    '#pragma aux save_state = "fsave [eax]" "fwait" parm [eax] modify exact []',
+    '#pragma aux restore_state = "frstor [eax]" "fwait" parm [eax] modify exact []',
+    '#pragma aux probe_control = 0x2b 0xc0 "push eax" "fninit" "fnstcw word ptr [esp]" '
+    '"pop eax" 0x8a 0xc4 value [al] modify exact [eax]',
+])
 for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
     _form = dos_entry(_stem)
     INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=_directives)

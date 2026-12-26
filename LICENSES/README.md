@@ -123,3 +123,26 @@ and [INI87386](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8
 identify the Watcom assembly helpers for truncation and coprocessor
 detection. The latter also appears in [Deer](https://github.com/fgsfds/Deer-RE/blob/f0647b9be627640adf48db6c2e4feddf61051132/src/runtime/ini87386.asm).
 The shared Lot7P sources preserve extra waits and the near conditional jump.
+
+## Watcom startup, interrupts, strings and heap
+
+The 8087 startup code and DOS interrupt wrappers adapt Deer's
+[chk8087.c](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/chk8087.c),
+[int386.c](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/int386.c) and
+[intx386.c](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/intx386.c).
+Lot7P tests the high control byte directly and calls its own 45-byte coprocessor probe.
+The save, restore and detection instructions contribute 18 inline bytes per image.
+
+The [Deer string and memory sources](https://github.com/fgsfds/Deer-RE/tree/a460e199377549d06688a05ea40e061aefd4a826/src/runtime)
+informed `strchr`, `strncmp` and the `strlen`, `strcat` and `memcpy` intrinsics.
+Lot7P compares the complete character argument and uses the Watcom 9.01
+intrinsic spellings. The 33-byte paired copy is still in its own assembly file.
+
+[Deer memalloc](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/memalloc.asm)
+and [Fate memallocator](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8a5b050b540335a/src/runtime/memallocator.asm)
+confirm the selector and block layout. Lot7P has one near heap and uses
+different allocation and release wrappers. Each wrapper reads DS in two
+inline bytes. Both assemblers use the original Lot7P block operations.
+The 443 instruction bytes match member 17 of the local Watcom 9.01
+`CLIB3R.LIB` (SHA-256 `ecd2de252a68b2504fe89f97085dc6bce6f6a2cf62435ebdb9b6d325762b58a0`).
+The archive is only a comparison input.

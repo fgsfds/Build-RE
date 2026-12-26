@@ -127,13 +127,27 @@ the layout. The link consumes no original, placement manifest, prior objects
 or reference libraries. Run no game or trial executable.
 
 The DOS/4G trial links the C runtime and engine units in `UNITS` and assembles
-the shared fill, comparison, return, decimal and interrupt sources with WASM.
+the shared fill, comparison, return, heap, x87, decimal and interrupt sources
+with WASM.
 The pattern fills
 use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
 with Lot7P's shorter block loop. The four-dword string comparison follows
 the same scan as [Deer-RE](https://github.com/fgsfds/Deer-RE/blob/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime/cmp386.asm)
 with Lot7P's original register encodings. Two register frame loaders index
 `intslot.inc` by vector times three. Preserve the extra NOP after INT3.
+
+Preserve the complete 204-byte string anchor for the environment and patch
+readers. It consists of two C entries, the paired assembly copy, then three
+more C entries. The heap allocator and release procedure share one object.
+`__MemFree` starts five bytes past the release span's early return jump.
+The allocation loop calls `heap_retry_allocation` to grow the heap.
+The historical name `heap_expand` identifies the default failure hook.
+
+For `check_8087`, verify the priority-2 detection entry, both initial no-op
+callbacks, two private CODE addresses with addends 0 and 5, and the reset
+branch into the initializer. Check the control word and flags against the
+initialized DATA owners. Count both private callback returns as C.
+See [the runtime sources](../LICENSES/README.md#watcom-startup-interrupts-strings-and-heap).
 
 Watcom's decimal members each join two adjacent source spans. Verify the
 normalizer from both callers. The integer converter recovers its power
@@ -358,9 +372,9 @@ and unidentified bytes. See `coverage.json` for the per-image totals.
 `C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
 
 C counts only compiler instructions from the accepted build. Retained
-assembly covers Watcom's fill, comparison and decimal conversion routines,
-the interrupt slots, five self-modifying renderer and patch units, and
-qualified inline blocks. See `restoration_coverage.KEEP` and the
+assembly covers Watcom's fill, comparison, heap block manager, x87 setup
+and decimal conversion routines, the interrupt slots, five self-modifying
+renderer and patch units, and qualified inline blocks. See `restoration_coverage.KEEP` and the
 [decimal conversion evidence](../LICENSES/README.md#decimal-conversion). All other identified assembly,
 including launcher code, is a reconstruction candidate. Precompiled
 instructions stay in the denominator and earn no source credit. The current

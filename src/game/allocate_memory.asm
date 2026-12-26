@@ -1,7 +1,7 @@
 bits 32
 
-; Allocate through the heap selector record with retry and expansion paths.
-; EAX: byte count. Preserve zero-size, retry/expansion order, and selector-based heap arguments.
+; Try the heap, grow it once, then consult the out-of-memory hook.
+; EAX: byte count. HEAP_RETRY_ALLOCATION grows the heap. HEAP_EXPAND is the retry hook.
 allocate_memory:
     push ebx
     push ecx

@@ -326,8 +326,8 @@ class MixedQualificationTests(unittest.TestCase):
         rows += [dict(source=name, offset=offset, size=size, fields=[], editions=[dict(self.edition)])
                  for name, offset, size in (("read", 67, 29), ("unread", 96, 4), ("scan_formatted_input", 200, 100))]
         self.entries = {"src/game/wrapper.asm": {},
-                        "src/game/read.asm": dict(symbol="read_"),
-                        "src/game/unread.asm": dict(symbol="unread_")}
+                        "src/game/read.asm": dict(symbol="read_", size=29),
+                        "src/game/unread.asm": dict(symbol="unread_", size=4)}
         self.pages = [[(109, 1, 67, 4), (122, 1, 96, 4)]]
         for name, value in (("ENGINE_HELPER_LAYOUTS", rows), ("REPLACEMENTS", self.entries),
                             ("MAP_LOAD_LAYOUT", {("release", "game"): (0, 0, 0, 0x40c4)}),
@@ -347,6 +347,16 @@ class MixedQualificationTests(unittest.TestCase):
         self.assertEqual(len(row["le_fixups"]), 2)
         self.assertEqual([x["target_offset"] for x in row["omf_abs32_targets"]], [67, 96])
         self.assertEqual(row["omf_rel32_targets"][0]["code_offset"], 200)
+
+    def test_reject_callback_without_an_exact_sized_target(self):
+        for field in (None, True, 29.0, 28):
+            entry = self.entries["src/game/read.asm"]
+            if field is None:
+                del entry["size"]
+            else:
+                entry["size"] = field
+            with self.assertRaises(ValueError):
+                self.qualify()
 
     def test_reject_wrong_callback_symbol_missing_callback_and_wrong_call_target(self):
         self.entries["src/game/read.asm"]["symbol"] = "other_"

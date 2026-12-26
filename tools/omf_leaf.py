@@ -1,7 +1,7 @@
 """Strict OMF32 CODE/DATA leaves and qualified external binding forms."""
 
 from dataclasses import dataclass
-
+from hashlib import sha256
 import re
 
 DATA_LEAF_LIMIT = 1 << 20
@@ -922,7 +922,8 @@ def small_model_body(code, bindings, cuts, exports):
     body = []
     for lo, hi in zip((0, *cuts), (*cuts, len(code))):
         part = [b for b in bindings if lo <= b.offset < hi]
-        added = list(dict.fromkeys(b.symbol for b in part if b.symbol not in externals))
+        added = list(dict.fromkeys(b.symbol for b in part
+                                   if b.symbol != "_TEXT" and b.symbol not in externals))
         if added:
             body.append((0x8c, b"".join(named(name) + b"\0" for name in added)))
             externals.extend(added)
@@ -933,7 +934,12 @@ def small_model_body(code, bindings, cuts, exports):
                 if b.offset + 4 > hi:
                     raise ValueError("Small-model operand straddles OMF records")
                 absolute = isinstance(b, Abs32Binding) or getattr(b, "kind", None) == "abs32"
-                fixups.extend((0xe4 if absolute else 0xa4, b.offset - lo, 0x56, externals.index(b.symbol) + 1))
+                if b.symbol == "_TEXT":
+                    if not absolute or code[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little"):
+                        raise ValueError("Expected a local CODE pointer with its exact offset")
+                    fixups.extend((0xe4, b.offset - lo, 0x54, 1))
+                else:
+                    fixups.extend((0xe4 if absolute else 0xa4, b.offset - lo, 0x56, externals.index(b.symbol) + 1))
             body.append((0x9d, bytes(fixups)))
         publics = b"".join(named(name) + offset.to_bytes(4, "little") + b"\0"
                            for name, offset in exports.items() if lo <= offset < hi)
@@ -971,6 +977,14 @@ X87_ASSEMBLY = {
     "ini87386": bytes.fromhex("66509bdbe3d9e8d9eedef9d9c0d9e0ded99bdfe0b0029e0f8402000000b003"
                               "9bdbe39bd92c24668704246658c3"),
 }
+
+
+def check_heap_module(code):
+    # CLIB3R member 17. The first five bytes of the release span branch
+    # to cleanup. __MemFree starts after this branch at +176.
+    if (len(code) != 443 or code[171:176] != b"\xe9\x06\x01\0\0"
+            or sha256(code).hexdigest() != "615794c906ab573e453ec7233fa9563852d1df4ba4b4fbbed8f68cdcd4e1d808"):
+        raise ValueError("Wrong Watcom near heap block manager")
 
 
 def check_x87_member(module, code):
@@ -1263,7 +1277,101 @@ def extract_dos_service(blob, symbol, bindings):
     return cls(code, bindings)
 
 
+# The 8087 unit starts with private save/restore callbacks. Their two
+# addresses bind to _TEXT plus the original addends, not an external.
+SUPPORT_EXPORTS = {
+    "allocate_memory": {"lot7p_allocate_memory_": 0},
+    "release_memory": {"lot7p_release_memory_": 0},
+    "heap_expand": {"lot7p_need_memory_": 0},
+    "runtime_strings": {"lot7p_strupr_": 0, "lot7p_strncmp_": 31},
+    "string_tail": {"lot7p_strchr_": 0, "lot7p_strlen_": 23, "lot7p_strcat_": 48},
+    "copy_bytes": {"lot7p_copy_bytes_": 0},
+    "dos_interrupt": {"lot7p_dos_interrupt_": 0},
+    "dos_interrupt_segments": {"lot7p_dos_interrupt_segments_": 0},
+    "check_8087": {"__init_8087_": 9, "_fpreset_": 50, "__chk8087_": 60},
+}
+SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
+SUPPORT_UNITS = {
+    "allocate_memory": (
+        bytes.fromhex("535152060fa00fa85589e583ec0489c185c0744dc645fc00b8000000008cdabb000000000fb7d289c8e8"
+                      "0000000089c385c07524807dfc00750b89c8e80000000085c0750d89c8e80000000085c07408ebc2c645"
+                      "fc01ebc0c605000000000089d8c90fa90fa1075a595bc3"),
+        (Mixed32Binding("abs32", 25, "_lot7p_heap_anchor", "HEAP_SELECTOR_RECORD", "src/game/engine_data.asm"),
+         Mixed32Binding("abs32", 32, "_lot7p_heap", "HEAP_STATE", "src/game/engine_data.asm"),
+         Mixed32Binding("rel32", 42, "__MemAllocator", "HEAP_ALLOCATE", "src/game/heap_allocate.asm"),
+         Mixed32Binding("rel32", 61, "lot7p_grow_heap_", "HEAP_RETRY_ALLOCATION", "src/game/heap_retry_allocation.asm"),
+         Mixed32Binding("rel32", 72, "lot7p_need_memory_", "HEAP_EXPAND", "src/game/heap_expand.asm"),
+         Mixed32Binding("abs32", 90, "_lot7p_heap_clean", "HEAP_ACTIVITY", "src/game/runtime_entry.asm"))),
+    "release_memory": (
+        bytes.fromhex("535289c3b8000000008cda0fb7d289d8bb00000000e800000000c60500000000005a5bc3"),
+        (Mixed32Binding("abs32", 5, "_lot7p_heap_anchor", "HEAP_SELECTOR_RECORD", "src/game/engine_data.asm"),
+         Mixed32Binding("abs32", 17, "_lot7p_heap", "HEAP_STATE", "src/game/engine_data.asm"),
+         Mixed32Binding("rel32", 22, "__MemFree", "HEAP_RELEASE", "src/game/heap_release.asm"),
+         Mixed32Binding("abs32", 28, "_lot7p_heap_clean", "HEAP_ACTIVITY", "src/game/runtime_entry.asm"))),
+    "heap_expand": (bytes.fromhex("31c0c3"), ()),
+    "runtime_strings": (bytes.fromhex("535289c38a1084d2741080ea6180fa19770580c241881040ebea89d85a5bc35185db750431c0eb1a8a08"
+                      "3a0a740a0fb6000fb61229d0eb0a80380074e74b4240ebde59c3"), ()),
+    "string_tail": (bytes.fromhex("5389d331d28a1039da740a89c240803a0075f031c05bc3515789c7068cd88ec029c94931c0f2aef7d149"
+                      "0789c85f59c351565789c789d6068cd88ec05729c94931c0f2ae4f66ad84c0741366ab84e4740e66ad84"
+                      "c0740766ab84e475e8a8aa5f0789f85f5e59c3"), ()),
+    "copy_bytes": (bytes.fromhex("51565789c789d689d9068cd88ec05789c8c1e902f2a58ac880e103f2a45f0789f85f5e59c3"), ()),
+    "dos_interrupt": (
+        bytes.fromhex("515589e583ec0c89c18d45f4e80000000089c88d4df4e800000000c959c3"),
+        (Rel32Binding(13, "lot7p_save_segment_registers_", "SAVE_SEGMENT_REGISTERS",
+                      "src/game/save_segment_registers.asm"),
+         Rel32Binding(23, "lot7p_dos_interrupt_segments_", "DOS_INTERRUPT_SEGMENTS",
+                      "src/game/dos_interrupt_segments.asm"))),
+    "dos_interrupt_segments": (
+        bytes.fromhex("56575589e55389cb89c689d78b55fce8000000008b45fc8b00c95f5ec3"),
+        (Rel32Binding(16, "lot7p_execute_interrupt_", "EXECUTE_DOS_INTERRUPT",
+                      "src/game/execute_dos_interrupt.asm"),)),
+    "check_8087": (
+        bytes.fromhex("9bdd309bc3dd209bc3803d00000000007414c7050000000000000000c70500000000050000000fb70500"
+                      "000000e900000000803d000000000075cec352803d0000000000753330d28815000000002bc050dbe3d9"
+                      "3c24588ac43c037507e80000000088c2803d0000000000750c8815000000008815000000005ac3"),
+        (Mixed32Binding("abs32", 11, "__real87", "FPU_PRESENT", "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("abs32", 20, "___Save8087", "STATE_3774", "src/game/runtime_voice_music_fpu_data.asm"),
+         Mixed32Binding("abs32", 24, "_TEXT", "CODE_36959", "src/game/check_8087.asm"),
+         Mixed32Binding("abs32", 30, "___Rest8087", "STATE_3778", "src/game/runtime_voice_music_fpu_data.asm"),
+         Mixed32Binding("abs32", 34, "_TEXT", "CODE_3695E", "src/game/check_8087.asm", 5),
+         Mixed32Binding("abs32", 41, "__8087cw", "FPU_CONTROL_WORD", "src/game/runtime_voice_music_fpu_data.asm"),
+         Mixed32Binding("rel32", 46, "__init_80x87", "FUNCTION_3AC7C", "src/game/probe_fpu_generation.asm"),
+         Mixed32Binding("abs32", 52, "__real87", "FPU_PRESENT", "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("abs32", 63, "__8087", "FPU_KIND", "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("abs32", 74, "__real87", "FPU_PRESENT", "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("rel32", 94, "__init_8087_", "BIND_FPU_RUNTIME", "src/game/check_8087.asm"),
+         Mixed32Binding("abs32", 102, "__no87", "STATE_2760", "src/game/sound_driver_data.asm"),
+         Mixed32Binding("abs32", 111, "__8087", "FPU_KIND", "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("abs32", 117, "__real87", "FPU_PRESENT", "src/game/runtime_file_and_opl_data.asm"))),
+}
+SUPPORT_OPERANDS = {bindings for _, bindings in SUPPORT_UNITS.values() if bindings}
+
+
+def support_records(stem):
+    code, bindings = SUPPORT_UNITS[stem]
+    records = errno_invalid_record_shape()
+    records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
+    records[17:21] = small_model_body(code, bindings, (), SUPPORT_EXPORTS[stem])
+    return records
+
+
+def extract_support(blob, symbol, bindings):
+    if symbol not in SUPPORT_PUBLICS:
+        raise ValueError("Unexpected Watcom support public")
+    stem = SUPPORT_PUBLICS[symbol]
+    code, expected = SUPPORT_UNITS[stem]
+    if bindings != expected:
+        raise ValueError("Wrong Watcom support operands")
+    check_legacy_flat_records(blob, support_records(stem))
+    if not bindings:
+        return code
+    cls = Mixed32Fragment if isinstance(bindings[0], Mixed32Binding) else Rel32Fragment
+    return cls(code, bindings)
+
+
 def extract_leaf(blob, symbol):
+    if symbol in SUPPORT_PUBLICS:
+        return extract_support(blob, symbol, ())
     if symbol in NUMERIC_PUBLICS:
         check_legacy_flat_records(blob, numeric_records(symbol))
         if symbol in FIELD_PUBLICS:
@@ -1589,7 +1697,7 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for bindings in MATH_OPERANDS:
+    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS:
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
     for stem in ENGINE_EXITS:
@@ -1937,6 +2045,8 @@ def extract_voice_memory(blob, symbol, bindings):
 
 def extract_relocatable_leaf(blob, symbol, declarations):
     bindings = rel32_bindings(declarations)
+    if symbol in SUPPORT_PUBLICS or bindings in SUPPORT_OPERANDS:
+        return extract_support(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)
     if symbol in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC) or bindings in (voice_block_calls(True), voice_block_calls(False)):
@@ -2654,7 +2764,7 @@ ENVIRONMENT_PUBLIC='lot7p_find_environment_value_'
 ENVIRONMENT_TEMPLATE=bytes.fromhex('53515256575589e5508b3d0000000085ff743585c07431e80000000089c6eb228b55fc89c889f3e80000000085c0750f8d043180383d75078d460101c8eb0b83c7048b0f85c975d831c0c95f5e5a595bc3')
 ENVIRONMENT_BINDINGS=(
     Mixed32Binding(**{'kind': 'abs32', 'offset': 11, 'symbol': '_lot7p_environment_vector', 'define': 'ENVIRONMENT_VECTOR', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
-    Mixed32Binding(**{'kind': 'rel32', 'offset': 24, 'symbol': 'lot7p_environment_string_length_', 'define': 'STRING_LENGTH', 'target_source': 'src/game/runtime_strings.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 24, 'symbol': 'lot7p_environment_string_length_', 'define': 'STRING_LENGTH', 'target_source': 'src/game/string_tail.asm'}),
     Mixed32Binding(**{'kind': 'rel32', 'offset': 40, 'symbol': 'lot7p_compare_string_prefix_ignore_case_', 'define': 'COMPARE_STRING_PREFIX', 'target_source': 'src/game/compare_string_prefix_ignore_case.asm'}),
 )
 
@@ -3924,6 +4034,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in SUPPORT_PUBLICS or bindings in SUPPORT_OPERANDS:
+        return extract_support(blob, symbol, bindings)
     if symbol in MATH_PUBLICS or bindings in MATH_OPERANDS:
         return extract_math_module(blob, symbol, bindings)
     if symbol in ENGINE_PUBLICS or bindings in ENGINE_OPERANDS:

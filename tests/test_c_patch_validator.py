@@ -54,15 +54,22 @@ class ValidatorAnchorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with TemporaryDirectory() as tmp:
-            out=Path(tmp)/'strings.bin';subprocess.run([NASM,'-f','bin',str(ROOT/'src/game/runtime_strings.asm'),'-o',str(out)],check=True,capture_output=True)
-            cls.strings=out.read_bytes()
+            out = Path(tmp) / 'strings.bin'
+            cls.strings = b""
+            for stem in ("runtime_strings", "string_copy", "string_tail"):
+                subprocess.run([NASM, "-f", "bin", str(ROOT / f"src/game/{stem}.asm"), "-o", str(out)],
+                               check=True, capture_output=True)
+                cls.strings += out.read_bytes()
 
     def fixture(self):
         b=bytearray(12288);b[64:268]=self.strings;b[4096+1017:4096+1029]=b'GF1PATCH110\0';b[4096+1029:4096+1033]=b'110\0'
         layout=SimpleNamespace(code_pages=1,code_size=4096)
         sources=[('patch_file_open',44),('patch_file_close',28),('patch_file_read',48),('compare_strings_words',161)]
         rows=[dict(source=s,size=n,offset=512+i*200,editions=[dict(version='unit',name='v.exe')]) for i,(s,n) in enumerate(sources)]
-        m=dict(images=[dict(version='unit',program='v.exe',pieces=[dict(assembly=0,start=0,size=204,offset=64)])],assemblies=[dict(source='src/game/runtime_strings.asm',size=204)])
+        anchors = [("runtime_strings", 64, 68), ("string_copy", 132, 33), ("string_tail", 165, 103)]
+        pieces = [dict(assembly=i, start=0, size=n, offset=o) for i, (_, o, n) in enumerate(anchors)]
+        m = dict(images=[dict(version="unit", program="v.exe", pieces=pieces)],
+                 assemblies=[dict(source=f"src/game/{s}.asm", size=n) for s, _, n in anchors])
         return bytes(b),layout,[[] for _ in range(3)],rows,m
 
     def resolve(self,b,l,p,r,m):

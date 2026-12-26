@@ -1,6 +1,6 @@
 bits 32
 
-; Return zero for the heap expansion callback.
+; The default out-of-memory hook declines a retry.
 heap_expand:
     xor eax, eax
     ret

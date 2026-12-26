@@ -12,6 +12,7 @@ START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 KEEP = {
     "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
     "src/game/interrupt_stubs.asm",
+    "src/game/heap_allocate.asm", "src/game/heap_release.asm",
     "src/game/truncate_floating_integer.asm", "src/game/probe_fpu_generation.asm",
     # Watcom AMODF386 and I64TS386. The CS-relative power table is data.
     "src/game/runtime_decimal_digits.asm", "src/game/split_floating_fraction.asm",
@@ -49,7 +50,7 @@ LABEL = re.compile(r"^(?:<\d+>\s*)*(?:[\w.$?]+:\s*)?")
 
 def mnemonic(text):
     words = text.lower().split()
-    return next((word for word in words if word not in PREFIXES), "")
+    return next((word.rstrip(",") for word in words if word not in PREFIXES), "")
 
 
 def instruction_map(listing, size):

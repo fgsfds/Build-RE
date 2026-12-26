@@ -4298,7 +4298,9 @@ def verify(reference, nasm):
         sound_data = assemble(nasm, work, "game/sound_driver_data")
         engine_data = assemble(nasm, work, "game/engine_data")
         music_defaults = assemble(nasm, work, "game/music_defaults")
-        strings = assemble(nasm, work, "game/runtime_strings")
+        strings = (assemble(nasm, work, "game/runtime_strings")
+                   + assemble(nasm, work, "game/string_copy")
+                   + assemble(nasm, work, "game/string_tail"))
         thunks = assemble(nasm, work, "game/runtime_callback_thunks")
         for (version, name), sha256 in TARGETS.items():
             label = f"{version}/{name}"

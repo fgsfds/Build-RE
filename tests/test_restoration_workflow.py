@@ -37,6 +37,11 @@ class ProgressTests(unittest.TestCase):
 """
         self.assertEqual(coverage.instruction_map(listing, 4), bytes([coverage.ASM])*2 + bytes(2))
 
+    def test_annotated_word_fill_includes_both_prefixes(self):
+        listing = " 16 00000000 F266AB        db 0xf2, 0x66, 0xab ; repne stosw, with the original prefix order"
+        self.assertEqual(coverage.instruction_map(listing, 3),
+                         bytes([coverage.ASM])*3)
+
     def test_listing_continuation_uses_original_directive(self):
         listing = " 1 00000000 123456-  db 1,2,3,4\n 1 00000003 04  \n 2 00000004 C3   ret\n"
         self.assertEqual(coverage.instruction_map(listing, 5), bytes(4) + bytes([coverage.ASM]))

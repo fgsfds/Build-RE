@@ -389,6 +389,19 @@ def complete_placement(image, manifest, source, size):
     return piece["offset"]
 
 
+def string_block(blob, manifest, image, layout, pages, data_at):
+    """Preserve the original 204-byte anchor across the three source modules."""
+    first = complete_placement(image, manifest, "src/game/runtime_strings.asm", 68)
+    if (complete_placement(image, manifest, "src/game/string_copy.asm", 33) != first + 68
+            or complete_placement(image, manifest, "src/game/string_tail.asm", 103) != first + 101
+            or not data_at <= first <= min(len(blob), data_at + layout.code_size) - 204
+            or hashlib.sha256(blob[first:first+204]).hexdigest() !=
+            "17a232b4793e8217e92fe47625b9d45c90f79ebffb96e92ea1474faf78ab7b9d"):
+        raise ValueError("Changed string support boundaries or bytes")
+    require_no_intersecting_fixups(pages, first - data_at, 204)
+    return first
+
+
 def pinned_image(blob, key):
     manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_bytes())
     images = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
@@ -1096,7 +1109,6 @@ MIXED_ASSEMBLY_TARGETS = {
     "src/game/remove_task.asm": "lot7p_remove_task_",
     "src/game/shared_library_2e08d.asm": "lot7p_format_parse_flags_",
     "src/game/close_handle.asm": "lot7p_close_handle_",
-    "src/game/release_memory.asm": "lot7p_release_memory_",
     "src/game/shared_library_2dda3.asm": "lot7p_temp_name_seed_",
     "src/game/write_handle.asm": "lot7p_write_handle_",
     "src/game/shared_library_2e64e.asm": "lot7p_write_text_byte_",
@@ -1106,7 +1118,6 @@ MIXED_ASSEMBLY_TARGETS = {
     "src/game/errno_address.asm": "lot7p_errno_address_",
     "src/game/read_console_input.asm": "lot7p_read_console_input_",
     "src/game/read_stream_handle.asm": "lot7p_read_stream_handle_",
-    "src/game/allocate_memory.asm": "lot7p_allocate_memory_",
     "src/game/is_terminal.asm": "lot7p_is_terminal_",
     "src/game/tell_handle.asm": "lot7p_tell_handle_",
     "src/game/open_shared_handle.asm": "lot7p_open_shared_handle_",
@@ -1797,12 +1808,7 @@ def patch_validator_targets(blob,version,name):
         if not 0<=target<=65535 or blob[data_start+target:data_start+target+len(text)]!=text:raise ValueError('Wrong independent patch text')
     images=[i for i in manifest['images'] if (i['version'],i['program'])==(version,name)]
     if len(images)!=1:raise ValueError('Missing unique patch comparator image')
-    pieces=[p for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_strings.asm']
-    if len(pieces)!=1:raise ValueError('Missing unique complete prefix comparator block')
-    p=pieces[0];a=manifest['assemblies'][p['assembly']];at=p['offset']
-    if p['start']!=0 or p['size']!=204 or a['size']!=204 or not data_at<=at<=data_at+layout.code_size-204:raise ValueError('Prefix comparator block bounds differ')
-    if hashlib.sha256(blob[at:at+204]).hexdigest()!='17a232b4793e8217e92fe47625b9d45c90f79ebffb96e92ea1474faf78ab7b9d':raise ValueError('Complete runtime string block differs')
-    require_no_intersecting_fixups(pages,at-data_at,204)
+    at = string_block(blob, manifest, images[0], layout, pages, data_at)
     out['COMPARE_STRING_LIMIT']=at-data_at+31
     mapping=MAP_LOAD_LAYOUT[version,name]
     for define,source,size in [('PATCH_FILE_OPEN','patch_file_open',44),('PATCH_FILE_CLOSE','patch_file_close',28),('PATCH_FILE_READ','patch_file_read',48),('COMPARE_PATCH_VERSION','compare_strings_words',161)]:
@@ -5884,12 +5890,13 @@ def environment_lookup_targets(blob,manifest,version,name):
     vector=begin+32
     if vector%4 or vector>0xffff or blob[parent+32:parent+36]!=bytes(4):raise ValueError('Environment pointer slot differs')
     require_no_intersecting_fixups(pages,layout.code_pages*4096+vector,4)
-    strings=locate('src/game/runtime_strings.asm',204)
+    strings = string_block(blob, manifest, images[0], layout, pages, data_at)
     prefix=locate('src/game/compare_string_prefix_ignore_case.asm',66)
-    for at,length,digest in ((strings,204,'17a232b4793e8217e92fe47625b9d45c90f79ebffb96e92ea1474faf78ab7b9d'),(prefix,66,'5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8')):
-        if not data_at<=at<=min(len(blob),data_at+layout.code_size)-length or hashlib.sha256(blob[at:at+length]).hexdigest()!=digest:
-            raise ValueError('Complete environment CODE anchor differs or exceeds CODE')
-        require_no_intersecting_fixups(pages,at-data_at,length)
+    if (not data_at <= prefix <= min(len(blob), data_at+layout.code_size)-66 or
+            hashlib.sha256(blob[prefix:prefix+66]).hexdigest() !=
+            "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8"):
+        raise ValueError("Complete environment prefix comparator differs or exceeds CODE")
+    require_no_intersecting_fixups(pages, prefix-data_at, 66)
     if blob[strings+124:strings+149]!=ENVIRONMENT_LENGTH_CODE:raise ValueError('Environment length entry differs')
     entry=REPLACEMENTS.get('src/game/compare_string_prefix_ignore_case.asm')
     if not entry or entry['symbol']!='lot7p_compare_string_prefix_ignore_case_' or entry['size']!=66 or entry.get('kind','code')!='code':
@@ -6367,6 +6374,8 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         target_entry = REPLACEMENTS.get(binding.target_source)
         if target_entry and (target_entry["symbol"] != binding.symbol or
                              target_entry.get("kind", "code") != "code" or
+                             type(target_entry.get("size")) is not int or
+                             target_entry["size"] != editions[0].get("size", target_row["size"]) or
                              target_entry.get("le_object", 1) != 1):
             raise ValueError("Mixed target symbol/object does not identify a CODE routine")
         target = (mapping[0] + mapping[3] - 0x40c4 + target_row["offset"] +
@@ -6833,7 +6842,7 @@ MATH_ANCHORS = {
 MATH_MEMBERS = {
     "runtime_float_3ae5c": (-0x57f, 162), "runtime_float_3aefe": (-0x4dd, 103),
     "truncate_floating_integer": (-0xaa0b, 31),
-    "bind_fpu_runtime": (-0x4a79, 41), "probe_fpu_generation": (-0x75f, 45),
+    "check_8087": (-0x4a82, 123), "probe_fpu_generation": (-0x75f, 45),
     "runtime_binary64_helpers": (0, 386), "math_error_dispatch": (-0x6ba, 224),
     "runtime_math_error_callback": (-0x79, 99), "math_error_stack_entry": (-0x732, 120),
     "power_error_dispatch": (-0x493f, 119), "runtime_float_3af65": (-0x476, 589),
@@ -7003,7 +7012,7 @@ def qualify_math(reference, assembly, fragment):
             check_x87_member("chp", blob[data_at+chop:data_at+chop+31])
             require_no_intersecting_fixups(pages, chop, 31)
             probe = members["probe_fpu_generation"]
-            direct_transfer(blob, pages, data_at, members["bind_fpu_runtime"] + 36, b"\xe9", probe)
+            direct_transfer(blob, pages, data_at, members["check_8087"] + 45, b"\xe9", probe)
             check_x87_member("ini87386", blob[data_at+probe:data_at+probe+45])
             require_no_intersecting_fixups(pages, probe, 45)
         if stem == "format_floating_argument":
@@ -7054,9 +7063,183 @@ def qualify_math(reference, assembly, fragment):
     return results
 
 
+SUPPORT_STARTS = {
+    "allocate_memory": (0x23658, 0x1b958, 0x234e8, 0x1b908),
+    "release_memory": (0x23a08, 0x1bd08, 0x23898, 0x1bcb8),
+    "heap_expand": (0x26498, 0x1e770, 0x2635c, 0x1e754),
+    "runtime_strings": (0x251b8, 0x1d4f8, 0x25048, 0x1d4a8),
+    "string_tail": (0x2521d, 0x1d55d, 0x250ad, 0x1d50d),
+    "copy_bytes": (0x255c1, 0x1d89a, 0x2546c, 0x1d865),
+    "dos_interrupt": (0x25f43, 0x1e21b, 0x25def, 0x1e1e7),
+    "dos_interrupt_segments": (0x25f61, 0x1e239, 0x25e0d, 0x1e205),
+    "check_8087": (0x36959, 0x2ec39, 0x36829, 0x2ec19),
+}
+
+
+def fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start):
+    from omf_leaf import check_x87_member
+
+    def pos(name, size):
+        return complete_placement(image, manifest, f"src/game/{name}.asm", size) - data_at
+
+    base = layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if not 95 <= stored <= layout.data_size or data_at + base + stored > len(blob):
+        raise ValueError("Unexpected initialized DATA extent")
+
+    def slot(name, size, offset, initial):
+        origin = pos(name, size) - base
+        address = base + origin + offset
+        if (not 0 <= origin <= stored - size or offset + len(initial) > size
+                or blob[data_at+address:data_at+address+len(initial)] != initial):
+            raise ValueError("Changed initial x87 state")
+        require_no_intersecting_fixups(pages, address, len(initial))
+        return origin + offset
+
+    size = 1336 if image["program"] == "LAART000.DAT" else 1324
+    control = slot("runtime_voice_music_fpu_data", size, size-236, b"\x7f\x12")
+    kind = slot("runtime_file_and_opl_data", 2372, 128, b"\0\0")
+    disabled = slot("sound_driver_data", 2044, 2032, b"\0")
+    # The two function pointers initially point to one RET. The hardware
+    # branch installs the private save/restore entries at +0 and +5.
+    save = control + 132
+    stub = pos("extended_math_tail", 859) + 858
+    table = base + save
+    if (blob[data_at+stub] != 0xc3 or save + 8 > stored
+            or blob[data_at+table:data_at+table+8] != stub.to_bytes(4, "little") * 2):
+        raise ValueError("Wrong default x87 callbacks")
+    require_no_intersecting_fixups(pages, stub, 1)
+    require_canonical_page_fixups(pages, table, 8, {0: (1, stub, 4), 4: (1, stub, 4)})
+    # The last high zero of the 96-byte initialization table is loader-supplied.
+    records = [p for p in image["pieces"] if
+               manifest["assemblies"][p["assembly"]]["source"] == "src/game/callback_records.asm"]
+    xi = base + stored - 95
+    if (len(records) != 1 or records[0]["offset"] != data_at + xi or records[0]["start"]
+            or records[0]["size"] != 95 or manifest["assemblies"][records[0]["assembly"]]["size"] != 96
+            or blob[data_at+xi+36:data_at+xi+42] != b"\0\2" + (start+60).to_bytes(4, "little")):
+        raise ValueError("Wrong priority-2 x87 detection entry")
+    require_canonical_page_fixups(pages, xi+36, 6, {2: (1, start+60, 4)})
+    probe = pos("probe_fpu_generation", 45)
+    check_x87_member("ini87386", blob[data_at+probe:data_at+probe+45])
+    require_no_intersecting_fixups(pages, probe, 45)
+    if (probe != start + 17187 or blob[data_at+start+57:data_at+start+60] != b"\x75\xce\xc3"):
+        raise ValueError("Wrong x87 probe or reset branch")
+    return {"__real87": kind+1, "__8087": kind, "__no87": disabled, "__8087cw": control,
+            "___Save8087": save, "___Rest8087": save+4, "_TEXT": start}
+
+
+def qualify_support(reference, assembly, fragment):
+    from build_c import support_entry
+    from omf_leaf import SUPPORT_UNITS, check_heap_module, template_bytes
+
+    stem = Path(assembly).stem
+    code, bindings = SUPPORT_UNITS[stem]
+    size = len(code)
+    cls = (Mixed32Fragment if bindings and isinstance(bindings[0], Mixed32Binding)
+           else Rel32Fragment if bindings else bytes)
+    if (assembly != f"src/game/{stem}.asm" or REPLACEMENTS[assembly] != support_entry(stem)
+            or type(fragment) is not cls or template_bytes(fragment) != code
+            or getattr(fragment, "bindings", ()) != bindings):
+        raise ValueError("Unexpected runtime support object")
+    rows = []
+    for index, (version, name) in enumerate(DOS_ORDER):
+        blob = (Path(reference) / version / name).read_bytes()
+        manifest, image = pinned_image(blob, (version, name))
+        layout, pages, data_at = parse(blob)
+
+        def position(source, length):
+            address = complete_placement(image, manifest, source, length) - data_at
+            if not 0 <= address <= layout.code_size - length:
+                raise ValueError("Incomplete runtime code placement")
+            return address
+
+        start = position(assembly, size)
+        if start != SUPPORT_STARTS[stem][index]:
+            raise ValueError("Wrong runtime support placement")
+        data = {}
+        if stem in ("runtime_strings", "string_tail"):
+            string_block(blob, manifest, image, layout, pages, data_at)
+            delta = int(version != "retail-1.00")
+            caller = position("src/game/main_options.asm", 426 - delta - 10*(index % 2))
+            for site, entry in ((35, 0), (50, 31)) if stem == "runtime_strings" else ((84, 0), (98, 23), (125, 48)):
+                direct_transfer(blob, pages, data_at, caller + site - delta, b"\xe8", start + entry)
+        elif stem == "copy_bytes":
+            caller = position("src/game/ipx_and_serial_send.asm", 758)
+            for site in (115, 234, 360):
+                direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
+        elif stem in ("allocate_memory", "release_memory", "heap_expand"):
+            anchor = heap_tail_targets(blob, manifest, version, name)["HEAP_BLOCK_HEAD"]
+            # The runtime clears this BSS byte four bytes before errno.
+            clean = runtime_errno_target(blob, manifest, version, name) - 4
+            stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+            if clean < stored or clean != (968480, 970160, 978480, 978908)[index]:
+                raise ValueError("Wrong near heap activity flag")
+            require_no_intersecting_fixups(pages, layout.code_pages*4096 + clean, 1)
+            data = {"_lot7p_heap_anchor": anchor, "_lot7p_heap": anchor + 8, "_lot7p_heap_clean": clean}
+            allocator = position("src/game/heap_allocate.asm", 171)
+            release = position("src/game/heap_release.asm", 272)
+            if release != allocator + 171:
+                raise ValueError("Split Watcom heap member")
+            check_heap_module(blob[data_at+allocator:data_at+allocator+443])
+            require_no_intersecting_fixups(pages, allocator, 443)
+            if stem == "heap_expand":
+                caller = position("src/game/allocate_memory.asm", 107)
+                direct_transfer(blob, pages, data_at, caller + 71, b"\xe8", start)
+            else:
+                caller = position("src/game/early_video_interface.asm", (2210, 2439, 2054, 2262)[index])
+                for site in (140, 169) if stem == "allocate_memory" else (662, 674):
+                    direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
+        elif stem == "check_8087":
+            data = fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start)
+        else:
+            caller = position("src/game/dos_memory_and_interrupt.asm", 267)
+            site = 31 if stem == "dos_interrupt" else 244
+            direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
+
+        defs, fixups, relative, absolute = {}, {}, [], []
+        for b in bindings:
+            if getattr(b, "kind", None) == "abs32":
+                obj = 1 if b.symbol == "_TEXT" else 2
+                width = 4 if obj == 1 or b.symbol == "_lot7p_heap_clean" else 2
+                target = data[b.symbol] + b.symbol_addend
+                defs[b.define] = target
+                fixups[b.offset] = (obj, target, width)
+                absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                     target_object=obj, target_offset=target,
+                                     symbol_addend=b.symbol_addend, record_width=width))
+            else:
+                length, entry = {"__MemAllocator": (171, 0), "__MemFree": (272, 5),
+                                 "lot7p_grow_heap_": (491, 0), "lot7p_need_memory_": (3, 0),
+                                 "lot7p_save_segment_registers_": (40, 0),
+                                 "lot7p_dos_interrupt_segments_": (29, 0),
+                                 "lot7p_execute_interrupt_": (55, 0),
+                                 "__init_80x87": (45, 0), "__init_8087_": (123, 9)}[b.symbol]
+                target = position(b.target_source, length) + entry
+                opcode = b"\xe9" if b.symbol == "__init_80x87" else b"\xe8"
+                direct_transfer(blob, pages, data_at, start + b.offset - 1, opcode, target)
+                defs[b.define] = target - start
+                relative.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                     code_offset=target, target_source_offset=entry))
+        raw = bind_replacement(fragment, defs)
+        at = data_at + start
+        if raw != blob[at:at+size]:
+            raise ValueError("Bound runtime support differs")
+        compare_fixups(pages, start, size, fixups, stem)
+        physical = require_canonical_page_fixups(pages, start, size, fixups)
+        rows.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
+                         size=size, kind="code", sha256=hashlib.sha256(raw).hexdigest(),
+                         omf_rel32_targets=relative, omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                         le_fixups=[dict(offset=o, target_object=obj, target_offset=t, record_width=w)
+                                    for o, (obj, t, w) in sorted(fixups.items())]))
+    return rows
+
+
 def qualify(reference, replacements):
     results = []
     for assembly, fragment in replacements.items():
+        if Path(assembly).stem in SUPPORT_STARTS:
+            results.extend(qualify_support(reference, assembly, fragment))
+            continue
         if Path(assembly).stem in MATH_INCOMING:
             results.extend(qualify_math(reference, assembly, fragment))
             continue

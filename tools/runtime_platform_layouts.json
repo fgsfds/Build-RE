@@ -903,87 +903,9 @@
     ]
   },
   {
-    "source": "save_fpu_context",
+    "source": "check_8087",
     "offset": 132146,
-    "size": 5,
-    "fields": [],
-    "editions": [
-      {
-        "version": "retail-1.00",
-        "name": "LAART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {}
-      },
-      {
-        "version": "retail-1.00",
-        "name": "LTART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": -33
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LAART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": 45
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LTART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": -7
-      }
-    ]
-  },
-  {
-    "source": "restore_fpu_context",
-    "offset": 132151,
-    "size": 4,
-    "fields": [],
-    "editions": [
-      {
-        "version": "retail-1.00",
-        "name": "LAART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {}
-      },
-      {
-        "version": "retail-1.00",
-        "name": "LTART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": -33
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LAART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": 45
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LTART000.DAT",
-        "values": {},
-        "types": {},
-        "calls": {},
-        "offset_delta": -7
-      }
-    ]
-  },
-  {
-    "source": "bind_fpu_runtime",
-    "offset": 132155,
-    "size": 41,
+    "size": 123,
     "fields": [
       {
         "symbol": "FPU_PRESENT",
@@ -991,7 +913,10 @@
         "width": 2,
         "delta": null,
         "sites": [
-          2
+          11,
+          52,
+          74,
+          117
         ]
       },
       {
@@ -1000,16 +925,16 @@
         "width": 2,
         "delta": null,
         "sites": [
-          11
+          20
         ]
       },
       {
         "symbol": "CODE_36959",
         "target": 1,
         "width": 4,
-        "delta": -9,
+        "delta": 0,
         "sites": [
-          15
+          24
         ]
       },
       {
@@ -1018,16 +943,16 @@
         "width": 2,
         "delta": null,
         "sites": [
-          21
+          30
         ]
       },
       {
         "symbol": "CODE_3695E",
         "target": 1,
         "width": 4,
-        "delta": -4,
+        "delta": 5,
         "sites": [
-          25
+          34
         ]
       },
       {
@@ -1036,7 +961,26 @@
         "width": 2,
         "delta": null,
         "sites": [
-          32
+          41
+        ]
+      },
+      {
+        "symbol": "FPU_KIND",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          63,
+          111
+        ]
+      },
+      {
+        "symbol": "STATE_2760",
+        "target": 2,
+        "width": 2,
+        "delta": null,
+        "sites": [
+          102
         ]
       }
     ],
@@ -1048,11 +992,14 @@
           "FPU_PRESENT": 10221,
           "STATE_3774": 14196,
           "STATE_3778": 14200,
-          "FPU_CONTROL_WORD": 14064
+          "FPU_CONTROL_WORD": 14064,
+          "FPU_KIND": 10220,
+          "STATE_2760": 10080
         },
         "types": {},
         "calls": {
-          "FUNCTION_3AC7C": 17178
+          "FUNCTION_3AC7C": 17187,
+          "BIND_FPU_RUNTIME": 9
         }
       },
       {
@@ -1062,11 +1009,14 @@
           "FPU_PRESENT": 10121,
           "STATE_3774": 14084,
           "STATE_3778": 14088,
-          "FPU_CONTROL_WORD": 13952
+          "FPU_CONTROL_WORD": 13952,
+          "FPU_KIND": 10120,
+          "STATE_2760": 9980
         },
         "types": {},
         "calls": {
-          "FUNCTION_3AC7C": 17178
+          "FUNCTION_3AC7C": 17187,
+          "BIND_FPU_RUNTIME": 9
         },
         "offset_delta": -33
       },
@@ -1077,11 +1027,14 @@
           "FPU_PRESENT": 18589,
           "STATE_3774": 22564,
           "STATE_3778": 22568,
-          "FPU_CONTROL_WORD": 22432
+          "FPU_CONTROL_WORD": 22432,
+          "FPU_KIND": 18588,
+          "STATE_2760": 18448
         },
         "types": {},
         "calls": {
-          "FUNCTION_3AC7C": 17178
+          "FUNCTION_3AC7C": 17187,
+          "BIND_FPU_RUNTIME": 9
         },
         "offset_delta": 45
       },
@@ -1092,169 +1045,14 @@
           "FPU_PRESENT": 18821,
           "STATE_3774": 22784,
           "STATE_3778": 22788,
-          "FPU_CONTROL_WORD": 22652
-        },
-        "types": {},
-        "calls": {
-          "FUNCTION_3AC7C": 17178
-        },
-        "offset_delta": -7
-      }
-    ]
-  },
-  {
-    "source": "fpu_runtime_callback",
-    "offset": 132196,
-    "size": 10,
-    "fields": [
-      {
-        "symbol": "FPU_PRESENT",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          2
-        ]
-      }
-    ],
-    "editions": [
-      {
-        "version": "retail-1.00",
-        "name": "LAART000.DAT",
-        "values": {
-          "FPU_PRESENT": 10221
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -41
-        }
-      },
-      {
-        "version": "retail-1.00",
-        "name": "LTART000.DAT",
-        "values": {
-          "FPU_PRESENT": 10121
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -41
-        },
-        "offset_delta": -33
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LAART000.DAT",
-        "values": {
-          "FPU_PRESENT": 18589
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -41
-        },
-        "offset_delta": 45
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LTART000.DAT",
-        "values": {
-          "FPU_PRESENT": 18821
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -41
-        },
-        "offset_delta": -7
-      }
-    ]
-  },
-  {
-    "source": "detect_fpu_runtime",
-    "offset": 132206,
-    "size": 63,
-    "fields": [
-      {
-        "symbol": "FPU_KIND",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          3,
-          51
-        ]
-      },
-      {
-        "symbol": "FPU_PRESENT",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          14,
-          57
-        ]
-      },
-      {
-        "symbol": "STATE_2760",
-        "target": 2,
-        "width": 2,
-        "delta": null,
-        "sites": [
-          42
-        ]
-      }
-    ],
-    "editions": [
-      {
-        "version": "retail-1.00",
-        "name": "LAART000.DAT",
-        "values": {
-          "FPU_KIND": 10220,
-          "FPU_PRESENT": 10221,
-          "STATE_2760": 10080
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -51
-        }
-      },
-      {
-        "version": "retail-1.00",
-        "name": "LTART000.DAT",
-        "values": {
-          "FPU_KIND": 10120,
-          "FPU_PRESENT": 10121,
-          "STATE_2760": 9980
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -51
-        },
-        "offset_delta": -33
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LAART000.DAT",
-        "values": {
-          "FPU_KIND": 18588,
-          "FPU_PRESENT": 18589,
-          "STATE_2760": 18448
-        },
-        "types": {},
-        "calls": {
-          "BIND_FPU_RUNTIME": -51
-        },
-        "offset_delta": 45
-      },
-      {
-        "version": "patched-1994-11-04",
-        "name": "LTART000.DAT",
-        "values": {
+          "FPU_CONTROL_WORD": 22652,
           "FPU_KIND": 18820,
-          "FPU_PRESENT": 18821,
           "STATE_2760": 18680
         },
         "types": {},
         "calls": {
-          "BIND_FPU_RUNTIME": -51
+          "FUNCTION_3AC7C": 17187,
+          "BIND_FPU_RUNTIME": 9
         },
         "offset_delta": -7
       }

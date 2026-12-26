@@ -25,6 +25,7 @@ UNITS = {
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
+        "strhead": "runtime_strings", "strtail": "string_tail",
         "fillbyte": "fill_bytes", "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
         "lower": "ascii_lowercase", "emit": "buffer_emit_byte",
         "stricmp": "compare_strings_ignore_case", "strnicmp": "compare_string_prefix_ignore_case",
@@ -33,6 +34,7 @@ UNITS = {
         "radix": "radix_value", "fmtupper": "format_uppercase",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
+        "copybyte": "copy_bytes", "nomem": "heap_expand",
         "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
         "scanhex": "scan_decode_hex_digit", "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
@@ -52,8 +54,9 @@ UNITS = {
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
-HEADERS = ("floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
+HEADERS = ("dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
 ASSEMBLY = {
+    "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
     "amodf": ("lot7p_split_fraction_", "lot7p_digits_to_double_", "lot7p_normalize_binary64_"),
     "intdec": ("lot7p_digit_count_", "lot7p_round_integer_", "lot7p_digits_string_", "lot7p_get_powers_"),
@@ -62,7 +65,10 @@ ASSEMBLY = {
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
 }
-MODULE_INCLUDES = {"amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers")}
+MODULE_INCLUDES = {
+    "memalloc": ("alloc386", "free386"),
+    "amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers"),
+}
 VECTOR_MACRO = """vector_four macro v
     int v
     ret

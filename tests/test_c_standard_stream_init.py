@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from build_c import REPLACEMENTS
 from omf_leaf import (STANDARD_INIT_PUBLIC,STANDARD_INIT_TEMPLATE,STANDARD_INIT_BINDINGS,
                       standard_init_record_shape,extract_mixed_leaf,mixed32_bindings)
-from qualify_c import mixed_leaf_targets,MIXED_ASSEMBLY_TARGETS
+from qualify_c import mixed_leaf_targets
 from verify import ENGINE_HELPER_LAYOUTS,MAP_LOAD_LAYOUT
 
 ENTRY=REPLACEMENTS['src/game/initialize_standard_streams.asm'];DECL=ENTRY['mixed32']
@@ -73,6 +73,13 @@ class StandardStreamInitTests(unittest.TestCase):
             for field,value in [('target',1),('width',4 if i!=1 else 2),('sites',[4]),('delta',0)]:
                 bad=copy.deepcopy(row);bad['fields'][i][field]=value
                 with self.assertRaises(ValueError):call(r=bad)
-        with patch.dict(MIXED_ASSEMBLY_TARGETS,{'src/game/allocate_memory.asm':'other_'}),self.assertRaises(ValueError):call()
+        allocator = "src/game/allocate_memory.asm"
+        for field, value in (("symbol", "other_"), ("kind", "data"), ("le_object", 2), ("size", 106)):
+            with patch.dict(REPLACEMENTS[allocator], {field: value}), self.assertRaises(ValueError):
+                call()
+        with patch.dict(REPLACEMENTS):
+            del REPLACEMENTS[allocator]
+            with self.assertRaises(ValueError):
+                call()
 
 if __name__=='__main__':unittest.main()
