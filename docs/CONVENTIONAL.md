@@ -108,6 +108,9 @@ once in single player. Multiplayer calls Build's `krand`. WLINK resolves
 both `game_random_` and `hunt_random_` to `select_random_`. Check the owner
 of each exported symbol and the actual operands, following
 [Fate's menu lifecycle checks](https://github.com/fgsfds/Fate-RE/blob/670129fb1d3f1c9ba7a76b3755933f3fbe3ff88f/experiments/conventional/check_menus.py).
+The [range setup](../src/initialize_range_targets.c) resets the shared hit
+counter, changes sprite status via Build's `changespritestat_` and takes a
+short speed from [the range helper](../src/random_target_speed.c).
 The [clock wrapper](../src/config_clock.c) needs a separate recipe without
 `/of+` to retain its five-byte tail jump. Verify the local start time and
 the clock reader within [the clock object](../src/runtime/clock.c).

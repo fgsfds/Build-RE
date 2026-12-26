@@ -62,8 +62,12 @@ void check_high_score(void);
 #pragma aux check_high_score modify exact [eax]
 void show_quote(long, struct player_record *);
 #pragma aux show_quote modify exact [eax edx]
-int random_target_speed(void);
+short random_target_speed(void);
 #pragma aux random_target_speed modify exact [eax]
+void randomize_hunt_target(short);
+#pragma aux randomize_hunt_target modify exact [eax]
+void update_range_clock(void);
+#pragma aux update_range_clock modify exact [eax]
 
 extern unsigned status_flags, status_frames, range_score, decoy_clock;
 extern short kill_icon;

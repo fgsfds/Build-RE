@@ -1,5 +1,6 @@
 alias game_random_=select_random_
 alias hunt_random_=select_random_
+alias change_sprite_status_=changespritestat_
 alias _map_sectors=_show2dsector
 alias _map_walls=_show2dwall
 alias _screenpeek=_view_player
@@ -109,6 +110,8 @@ file game\killinfo.obj
 file game\huntmap.obj
 file game\cfgclock.obj
 file game\random.obj
+file game\tgtspeed.obj
+file game\targinit.obj
 file game\randspot.obj
 file game\randpct.obj
 file game\trphyok.obj

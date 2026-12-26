@@ -13,6 +13,35 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
+    def test_range_target_tables_share_one_entry(self):
+        from dataclasses import replace
+        import struct
+        from omf_fixups import Fixup
+
+        check = control.verify_range_target_tables
+        self.assertNotIn("hit_range_target", control.C_CODE_PATCHES)
+        code = bytearray(587)
+        struct.pack_into("<10I", code, 0, 348, 351, 356, 361, 366, 414, 417, 432, 422, 429)
+        sites = [*range(0, 40, 4), 344, 410]
+        for site, base in ((344, 0), (410, 20)):
+            code[site - 4:site] = bytes.fromhex("2eff2485")
+            struct.pack_into("<I", code, site, base)
+        fixups = [Fixup(1, at, 4, 9, False, (1, 2), (0, 1), 0) for at in sites]
+        entry = [(1, 40, "hit_range_target_")]
+        check(code, fixups, entry)
+        with self.assertRaisesRegex(ValueError, "entry"):
+            check(code, fixups, [(1, 20, "hit_range_target_")])
+        for bad in (fixups[:-1], fixups[1:], fixups + fixups[:1],
+                    [replace(fixups[0], frame=(1, 1)), *fixups[1:]],
+                    [*fixups[:-1], replace(fixups[-1], relative=True)]):
+            with self.assertRaisesRegex(ValueError, "relocations"):
+                check(code, bad, entry)
+        for offset, value in ((0, 39), (20, 348), (36, 587), (344, 20), (410, 0), (406, 0)):
+            changed = code.copy()
+            struct.pack_into("<I", changed, offset, value)
+            with self.assertRaisesRegex(ValueError, "case|dispatch"):
+                check(changed, fixups, entry)
+
     def test_config_data_checks_each_public_and_terminator(self):
         first = control.CONFIG_TEXT_ADDRESS - control.OBJECTS[2].base
         labels = sorted({(1, off - first, symbol)
@@ -309,7 +338,7 @@ class RestorationTests(unittest.TestCase):
                 coverage.counts(data | bad)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (234236, 191, 241231, 192, 11462, 24141))
+        self.assertEqual(coverage.conventional_counts(), (234556, 193, 241551, 194, 11484, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

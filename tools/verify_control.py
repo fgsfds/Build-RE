@@ -11938,7 +11938,7 @@ C_SYMBOL_BINDINGS = {
         'print_notice_': (1, 267020),
         'randomize_hunt_target_': (1, 296100),
         'register_kill_info_': (1, 297984),
-        'set_current_hunt_score_': (1, 276552),
+        'set_hunt_score_': (1, 276552),
     },
 
     'move_range_targets': {
@@ -18242,14 +18242,15 @@ HUNT_UNITS = (
     "acquire_hunt_timer3", "add_range_score", "age_boar_tracks", "age_deer_tracks",
     "aim_at_nearest_bait", "draw_decoy_count", "draw_hunt_ammo", "draw_kill_info",
     "draw_range_clock", "draw_range_score", "flag_hunt_status", "get_decoy_count",
-    "get_hunt_wind_angle", "hunt_state", "initialize_hunt_mirrors", "initialize_hunt_tracks",
+    "get_hunt_wind_angle", "hit_range_target", "hunt_state", "initialize_hunt_mirrors",
+    "initialize_hunt_tracks", "initialize_range_targets",
     "is_upwind_of_player", "is_upwind_of_sprite", "leave_boar_droppings",
     "leave_boar_track", "leave_deer_droppings", "leave_deer_track", "leave_hunt_droppings",
-    "leave_hunt_tracks", "move_hunt_arrows", "move_hunt_snow", "oldest_boar_track",
-    "oldest_deer_track",
+    "leave_hunt_tracks", "move_hunt_arrows", "move_hunt_snow", "move_range_targets",
+    "oldest_boar_track", "oldest_deer_track", "random_target_speed", "randomize_hunt_target",
     "redraw_hunt_status", "register_kill_info", "render_hunt_status", "reset_hunt_decoys",
     "reset_hunt_map", "reset_hunt_status", "set_range_time", "toggle_hunt_map",
-    "update_hunt_clock", "update_hunt_weather", "valid_hunt_sector",
+    "update_hunt_clock", "update_hunt_weather", "update_range_clock", "valid_hunt_sector",
 )
 HUNT_ABS_UNITS = (
     "aim_at_nearest_bait", "is_upwind_of_player", "is_upwind_of_sprite",
@@ -20391,56 +20392,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("b89200000066c7430ea01b89ca66c7430c0000e800000000eb3466c7430c00008a630d80cc80"), {20: 20}, {}, {}),
         (bytes.fromhex("e8000000008b97f6020000"),
          bytes.fromhex("88630db89400000066c7430ea11be8000000008b97f6020000"), {1: 15, 7: 21}, {}, {}),
-    ),
-
-    # hit_range_target: complete-instruction allocation, scheduling and stack layout.
-    'hit_range_target': (
-        (bytes.fromhex("55010000580100005d0100006201000067010000970100009a010000a90100009f010000a6010000"),
-         bytes.fromhex("5c0100005f01000064010000690100006e0100009e010000a1010000b0010000a6010000ad010000"), {0: 0, 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 28: 28, 32: 32, 36: 36}, {}, {}),
-        (bytes.fromhex("0f85c50100008d0c9d00000000"),
-         bytes.fromhex("0f85e10100008d0c9d00000000"), {}, {}, {}),
-        (bytes.fromhex("7510ff0500000000b901000000e9850100006681b91a00000028030f858701000089d1"),
-         bytes.fromhex("75178b0d0000000041b801000000890d00000000e99c0100006681b91a00000028030f859c01000089d1"), {4: 4, 21: 28}, {}, {16: 4}),
-        (bytes.fromhex("e9700100006681fac61b0f8565010000b901000000"),
-         bytes.fromhex("e9850100006681fac61b0f857a010000b901000000"), {}, {}, {}),
-        (bytes.fromhex("808b0d0000008080a30d000000fea1feffffffc1f81069c0230600008b90f6020000"),
-         bytes.fromhex("8aa30d00000080cc8088e288a30d00000080e2fe88930d0000008b15feffffffc1fa1069d2230600008b92f6020000"), {2: 2, 9: 13, 15: 28, 30: 43}, {}, {22: 9}),
-        (bytes.fromhex("010d0000000089c8e800000000a100000000"),
-         bytes.fromhex("8b1d0000000001cb89c8891d00000000e800000000a100000000"), {2: 2, 9: 17, 14: 12}, {}, {22: 14}),
-    ),
-
-    # move_range_targets: complete-instruction allocation, scheduling and stack layout.
-    'move_range_targets': (
-        (bytes.fromhex("8955dc8955d831d2c1ff10"),
-         bytes.fromhex("8955d88955dc31d2c1ff10"), {}, {}, {}),
-        (bytes.fromhex("0f8c2b0100008b047dfeffffff"),
-         bytes.fromhex("0f8c330100008b047dfeffffff"), {9: 9}, {}, {}),
-        (bytes.fromhex("8945e00fbfc76bf72c"),
-         bytes.fromhex("8945e40fbfc76bf72c"), {}, {}, {}),
-        (bytes.fromhex("8945e4e800000000"),
-         bytes.fromhex("8945e0e800000000"), {4: 4}, {}, {}),
-        (bytes.fromhex("8945dc8b46088945d8668b46188b15fe0b0000"),
-         bytes.fromhex("8945d88b46088945dc668b46188b15fe0b0000"), {15: 15}, {}, {}),
-        (bytes.fromhex("8b45e4c1fa0ee800000000"),
-         bytes.fromhex("8b45e0c1fa0ee800000000"), {7: 7}, {}, {}),
-        (bytes.fromhex("8b45e8663b46180f849c0000008b45d4"),
-         bytes.fromhex("8b5de8663b5e180f84a40000008b45d4"), {}, {}, {}),
-        (bytes.fromhex("8b45dc8b55e68946048b45d8c1fa10894608"),
-         bytes.fromhex("8b45d88b55e68946048b45dcc1fa10894608"), {}, {}, {}),
-        (bytes.fromhex("8d5a4066895e208b4620c1f81083f8ff7508"),
-         bytes.fromhex("89d383c34066895e208b4620c1f81083f8ff7508"), {}, {}, {}),
-        (bytes.fromhex("743c804e0d018a760d66c7462a0000"),
-         bytes.fromhex("74428a560d80ca0188560d88d666c7462a0000"), {}, {}, {}),
-        (bytes.fromhex("8d5a4066895e208b4620c1f81083f8ff7506"),
-         bytes.fromhex("89d383c34066895e208b4620c1f81083f8ff7506"), {}, {}, {}),
-        (bytes.fromhex("8b7de085ff0f8dd5feffff833d0000000003"),
-         bytes.fromhex("8b7de485ff0f8dcdfeffff833d0000000003"), {13: 13}, {}, {}),
-    ),
-
-    # random_target_speed: complete-instruction allocation, scheduling and stack layout.
-    'random_target_speed': (
-        (bytes.fromhex("8d42408d65f85a5b"),
-         bytes.fromhex("89d005400000008d65f85a5b"), {}, {}, {}),
     ),
 
     # move_hunt_snow: complete-instruction allocation, scheduling and stack layout.
@@ -24225,9 +24176,32 @@ def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, pu
     return bytes(code[start:stop]), adjusted
 
 
+def verify_range_target_tables(code, fixups, publics):
+    """The sector and weapon switches own adjacent tables before one entry."""
+    if len(code) != 587 or publics != [(1, 40, "hit_range_target_")]:
+        raise ValueError("Unexpected range target entry")
+    # All ten destinations and both CS-relative dispatch operands are
+    # local FLAT offsets. Resolve them against the LE targets as usual.
+    local = [fix for fix in fixups if fix.target[0] != 2]
+    if ([fix.offset for fix in local] != [*range(0, 40, 4), 344, 410]
+            or any(fix.segment != 1 or fix.target != (0, 1) or fix.frame != (1, 2)
+                   or fix.location != 9 or fix.width != 4 or fix.relative or fix.displacement
+                   for fix in local)):
+        raise ValueError("Unexpected range target table relocations")
+    for site, base in ((344, 0), (410, 20)):
+        if (code[site - 4:site] != bytes.fromhex("2eff2485")
+                or struct.unpack_from("<I", code, site)[0] != base):
+            raise ValueError("Unexpected range target dispatch")
+    cases = (348, 351, 356, 361, 366, 414, 417, 432, 422, 429)
+    if struct.unpack_from("<10I", code) != cases:
+        raise ValueError("Unexpected range target case destination")
+
+
 def linked_c_payload(name, address, fixups, compiled):
     """Apply the same context, padding and binding checks in focused and full builds."""
     code, omf_fixups, externals, sections, publics = compiled
+    if name == "hit_range_target":
+        verify_range_target_tables(code, omf_fixups, publics)
     if name == "script_execute":
         code, omf_fixups = split_script_interpreter_context(
             code, omf_fixups, externals, sections, publics)

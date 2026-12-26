@@ -149,6 +149,15 @@ class GameLinkTests(TestCase):
         state = control.C_SYMBOL_BINDINGS["set_hunt_request"]["_hunt_request_value"]
         self.assertEqual(control.C_SYMBOL_BINDINGS["hunt_key_input"]["_hunt_request_value"], state)
 
+    def test_range_setup_uses_build_status_and_short_speed(self):
+        self.assertEqual(game.UNITS["TARGINIT"], "initialize_range_targets")
+        self.assertEqual(game.UNITS["TGTSPEED"], "random_target_speed")
+        self.assertEqual(game.ALIASES["change_sprite_status_"], "changespritestat_")
+        self.assertIn("changespritestat_", game.PROVIDERS["engine.obj"])
+        self.assertIn("_range_hits", game.PROVIDERS[r"game\huntdata.obj"])
+        self.assertEqual(game.PROVIDERS[r"game\tgtspeed.obj"], ("random_target_speed_",))
+        self.assertEqual(game.placements()["TGTSPEED"], (0x57FB0, 36))
+
     def test_movement_and_interpolation_imports(self):
         for name in ("clipmove_", "changespritesect_", "setsprite_"):
             self.assertIn(name, game.PROVIDERS["engine.obj"])

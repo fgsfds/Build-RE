@@ -295,6 +295,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   For boar droppings keep both short locals ahead of the four range
   outputs. The redundant level check selects tile 983 in both cases.
   Keep the level in EBX and the incremented drop count in ECX.
+- **Range movement**. Keep the signed remainder as an integer and narrow
+  the sum to a short. Watcom then emits the move and add for the speed
+  helper and both inlined uses. Group the saved position in one structure,
+  write X, Y and Z in order, and put the velocity before the sine table
+  lookup in the product to recover the original stack and register order.
+- **Range scoring**. Handle tile 1076 with its own scoring calls and return.
+  Keep separate 7110 and 7111 cases. These choices let Watcom reproduce
+  both the score increments and the byte stores to the sprite flags.
+  The two adjacent five-entry tables precede one public. Matching-decomp
+  2.5.225 does not infer both with automatic switch detection. As in
+  [Fate's renderer checks](https://github.com/fgsfds/Fate-RE/blob/0469d1eebf97b7ba834a68067f9d66738e719351/experiments/conventional/check_render.py),
+  verify the indexed jumps and local destinations before linking. Deer
+  uses table bases 0 and 20 and starts the function at byte 40.
 - **World/projectiles/map**. Keep unwrapped wind tests and unsigned timers.
   Wide or pointer formals change original targets. Direct updates to the
   clock counters and range score globals match. For moving arrows save

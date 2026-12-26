@@ -494,6 +494,18 @@
       "sites": 4,
       "wmake": true
     },
+    "TGTSPEED": {
+      "start": "0x57fb0",
+      "bytes": 36,
+      "sites": 0,
+      "wmake": true
+    },
+    "TARGINIT": {
+      "start": "0x58388",
+      "bytes": 284,
+      "sites": 22,
+      "wmake": true
+    },
     "RANDSPOT": {
       "start": "0x517ac",
       "bytes": 182,
@@ -1156,6 +1168,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "2c2627aa1ff466bd3dee42eba675883fe0524b193e94e3699562934d4e597c05",
-  "trial_sha256": "c674cc4917654775f84ca4dcf35983de56469b5aac5e4105c33b2c814c8be5dd"
+  "sources_sha256": "d8046addfbf167e2fc4fceebe2e7c3308dd5b7c8a049222da5f7513d156982fe",
+  "trial_sha256": "42d604436146dab2749e755713d74180b666a7f0a725769f6a497acbf9f9697b"
 }

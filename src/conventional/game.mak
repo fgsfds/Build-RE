@@ -17,7 +17,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       fragclr.obj weapinit.obj noise.obj wakeup.obj myos.obj &
       badguy.obj badpic.obj hitdst.obj farangle.obj farpoint.obj &
       icrc.obj gcrc.obj scpspr.obj waterini.obj killinfo.obj &
-      huntmap.obj cfgclock.obj random.obj randspot.obj randpct.obj &
+      huntmap.obj cfgclock.obj random.obj tgtspeed.obj targinit.obj &
+      randspot.obj randpct.obj &
       trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj &
       movespr.obj movevel.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &

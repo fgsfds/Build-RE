@@ -838,15 +838,6 @@ def report(executable):
             start = image.file_offset(address)
             if blob[start:start + len(table)] != table:
                 raise ValueError("Range target dispatch data no longer matches")
-            expected_patch = (
-                bytes.fromhex("55010000580100005d0100006201000067010000970100009a010000a90100009f010000a6010000"),
-                b"".join((target - (address - 0x10000)).to_bytes(4, "little")
-                         for target in targets),
-                {site: site for site in range(0, 40, 4)}, {}, {},
-            )
-            patches = C_CODE_PATCHES.get(name, ())
-            if not patches or patches[0] != expected_patch:
-                raise ValueError("Range target table patch no longer matches")
             embedded_data = len(table)
             data += embedded_data
         code_size = size - padding - embedded_data
@@ -862,7 +853,7 @@ def report(executable):
             replacement_bytes = sum(byte_counts)
         replacement_bytes += sum(len(old) * count
                                  for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
-        if name in ("menus", "script_execute", "fire_hunt_shotgun", "hit_range_target"):
+        if name in ("menus", "script_execute", "fire_hunt_shotgun"):
             # The separately verified first guard adjusts data, not instructions.
             replacement_bytes -= embedded_data
         # Counting entire replacements also covers overlaps and encoding-only

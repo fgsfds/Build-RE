@@ -126,8 +126,6 @@ void check_high_score(void);
 #pragma aux check_high_score modify exact [eax]
 void show_quote(long,struct player_record *);
 #pragma aux show_quote modify exact [eax edx]
-int random_target_speed(void);
-#pragma aux random_target_speed modify exact [eax]
 
 extern unsigned status_flags,range_score,feedback_flags;
 extern volatile short kill_icon;
