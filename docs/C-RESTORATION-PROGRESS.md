@@ -5,29 +5,29 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-141 registered C units across both releases.
+146 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 647,296 | 636,418 |
-| Restored C instructions | 19,951 (3.082%) | 19,948 (3.134%) |
-| Standalone ASM | 317,058 (48.982%) | 306,181 (48.110%) |
-| Audited inline ASM | 793 (0.123%) | 795 (0.125%) |
+| Measured CODE bytes | 647,241 | 636,363 |
+| Restored C instructions | 26,210 (4.049%) | 26,207 (4.118%) |
+| Standalone ASM | 317,058 (48.986%) | 306,181 (48.114%) |
+| Audited inline ASM | 911 (0.141%) | 913 (0.143%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 317,851 (49.104%) | 306,976 (48.235%) |
-| ASM to reconstruct | 317,641 (49.072%) | 306,766 (48.202%) |
+| Total ASM | 317,969 (49.127%) | 307,094 (48.258%) |
+| ASM to reconstruct | 317,759 (49.094%) | 306,884 (48.225%) |
 | ASM to keep | 210 (0.032%) | 210 (0.033%) |
-| Precompiled CODE | 309,494 (47.813%) | 309,494 (48.631%) |
-| ASM as a share of source-owned instructions | 94.094% | 93.898% |
-| Excluded table and padding bytes in audited sections | 5,430 | 5,265 |
-| Active placements | 137 | 138 |
-| Replaced historical sections | 103 | 104 |
-| Placements with audited inline ASM | 35 | 36 |
-| Compiled CODE definitions | 292 | 293 |
+| Precompiled CODE | 303,062 (46.824%) | 303,062 (47.624%) |
+| ASM as a share of source-owned instructions | 92.385% | 92.137% |
+| Excluded table and padding bytes in audited sections | 5,485 | 5,320 |
+| Active placements | 142 | 143 |
+| Replaced historical sections | 108 | 109 |
+| Placements with audited inline ASM | 40 | 41 |
+| Compiled CODE definitions | 337 | 338 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
-| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 111,011 | 111,011 |
+| `Redneck-Rampage-RE/AUDIO_WF.LIB` | 104,579 | 104,579 |
 | `Redneck-Rampage-RE/BUILD.LIB` | 133,646 | 133,646 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 33,351 | 33,351 |
 | `watcom-startup.obj` | 743 | 743 |

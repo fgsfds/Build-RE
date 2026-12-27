@@ -52,6 +52,14 @@ class RegistrationTests(unittest.TestCase):
                 rb.load_units(self.manifest([{'source': 'game/test', 'name': 'test',
                                              'flags': flags}]))
 
+    def test_extended_debug_flag_is_a_single_watcom_option(self):
+        row = {'source': 'audio/gf1isr', 'name': 'gf1isr'}
+        unit, = rb.load_units(self.manifest([dict(row, flags='/5r /of+ /d1+ /otxan')]))
+        self.assertIn(' /d1+ /otxan ', unit.command)
+        for flags in ('/d1++', '/d1+&exit', '/d1+ >other', '/other+'):
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                rb.load_units(self.manifest([dict(row, flags=flags)]))
+
     def test_reject_duplicate_dos_names(self):
         path = self.manifest([{'source': 'game/test', 'name': 'test'}] * 2)
         with self.assertRaises(ValueError):

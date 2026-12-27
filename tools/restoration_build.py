@@ -61,7 +61,7 @@ def load_units(path=MANIFEST):
         flags = row.get('flags', DEFAULT_FLAGS)
         if (not re.fullmatch(r'[a-z0-9_]+(?:/[a-z0-9_]+)*', source)
                 or not re.fullmatch(r'[a-z0-9_]{1,8}', name)
-                or not all(f.lower() == '/of+' or re.fullmatch(r'/[A-Za-z0-9_=]+', f)
+                or not all(f.lower() in ('/of+', '/d1+') or re.fullmatch(r'/[A-Za-z0-9_=]+', f)
                            for f in flags.split())):
             raise ValueError(f'Unsafe restoration unit: {name}')
         units.append(Unit(source, name, flags))
