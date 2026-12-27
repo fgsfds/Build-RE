@@ -1784,6 +1784,16 @@ GF1_DMA_CONFIG = "lot7p_configure_voice_channel_"
 GF1_DMA_PROGRAM = "lot7p_program_voice_dma_"
 GF1_DMA_MASK = "lot7p_mask_voice_dma_"
 GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
+GF1_CLEAR = "lot7p_clear_voice_interrupts_"
+GF1_VECTORS = "lot7p_install_voice_vectors_"
+GF1_INIT = "lot7p_initialize_voice_card_"
+GF1_DOWN = "lot7p_ramp_down_voices_"
+GF1_LOAD = "lot7p_load_voice_driver_"
+GF1_UNLOAD = "lot7p_unload_voice_driver_"
+GF1_INTERFACE = "lot7p_set_voice_interface_"
+GF1_RESET = "lot7p_reset_voice_card_"
+GF1_CARD = (GF1_CLEAR, GF1_DOWN, GF1_RESET)
+GF1_DRIVER = (GF1_INIT, GF1_LOAD, GF1_UNLOAD, GF1_INTERFACE)
 GF1_XFER_SETUP = "lot7p_start_dram_transfer_"
 GF1_XFER_START = "lot7p_transfer_voice_data_"
 GF1_XFER_NEXT = "lot7p_voice_startup_callback_"
@@ -1813,6 +1823,14 @@ GF1_SHARED = {
 GF1_SHARED_TAIL = {"gf1_dma": "lot7p_voice_dma_remaining_end_", "gf1_irq": "lot7p_voice_irq_end_"}
 GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "music_operation_33f20": GF1_CLEAR,
+    "music_operation_34020": GF1_VECTORS,
+    "music_operation_34050": GF1_INIT,
+    "music_operation_34100": GF1_DOWN,
+    "music_operation_3429c": GF1_LOAD,
+    "music_operation_34388": GF1_UNLOAD,
+    "music_operation_343ec": GF1_INTERFACE,
+    "music_operation_34580": GF1_RESET,
     "voice_support_35d18": GF1_XFER_SETUP,
     "voice_support_35dcc": GF1_XFER_START,
     "voice_support_35ee4": GF1_XFER_NEXT,
@@ -1856,6 +1874,14 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_CONFIG: ("gf1cfg.h",),
+    GF1_CLEAR: ("voiceio.h", "gf1card.h"),
+    GF1_INIT: ("gf1os.h", "gf1drv.h", "gf1card.h"),
+    GF1_DOWN: ("voiceio.h", "gf1irq.h", "gf1card.h"),
+    GF1_LOAD: ("voiceio.h", "gf1os.h", "gf1drv.h", "gf1cfg.h"),
+    GF1_UNLOAD: ("gf1irq.h", "gf1drv.h", "gf1card.h"),
+    GF1_INTERFACE: ("voiceio.h", "gf1irq.h", "gf1drv.h"),
+    GF1_RESET: ("voiceio.h", "gf1irq.h", "gf1card.h"),
     GF1_PIC: ("voiceio.h",),
     GF1_VOICE_INIT: ("gfslots.h",),
     GF1_DMA_STOP: ("voiceio.h", "voiceirq.h", "gf1xfer.h"),
@@ -1900,7 +1926,8 @@ def gf1_voice_operands(*groups):
     bindings = []
     for define, sites in groups:
         kind, name, owner = GF1_OPERANDS[define]
-        symbol = f"_lot7p_{name}" if kind == "abs32" else f"lot7p_{name}_"
+        variable = kind == "abs32" and not define.startswith("CODE_")
+        symbol = f"_lot7p_{name}" if variable else f"lot7p_{name}_"
         for site in sites:
             bindings.append(Mixed32Binding(kind, site, symbol, define, f"src/game/{owner}.asm",
                                            GF1_ADDENDS.get(define, 0)))
@@ -1910,6 +1937,31 @@ def gf1_voice_operands(*groups):
 GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
                "STATE_F5DCE": 2, "STATE_F5DD0": 4, "STATE_F5DD4": 8, "STATE_F5DD8": 12}
 GF1_OPERANDS = {
+    "CODE_37580": ("abs32", "gf1_irq_service", "runtime_platform_37580"),
+    "CODE_375FC": ("abs32", "midi_irq_service", "runtime_platform_375fc"),
+    "FUNCTION_33F20": ("rel32", "clear_voice_interrupts", "music_operation_33f20"),
+    "FUNCTION_34000": ("rel32", "music_operation_34000", "music_operation_34000"),
+    "FUNCTION_34020": ("rel32", "install_voice_vectors", "music_operation_34020"),
+    "FUNCTION_34050": ("rel32", "initialize_voice_card", "music_operation_34050"),
+    "FUNCTION_34100": ("rel32", "ramp_down_voices", "music_operation_34100"),
+    "FUNCTION_343EC": ("rel32", "set_voice_interface", "music_operation_343ec"),
+    "FUNCTION_34580": ("rel32", "reset_voice_card", "music_operation_34580"),
+    "FUNCTION_35530": ("rel32", "initialize_voice_callbacks", "initialize_voice_callbacks"),
+    "FUNCTION_35B9D": ("rel32", "rebase_voice_ports", "voice_support_35b9d"),
+    "FUNCTION_35BE8": ("rel32", "reset_voice_critical_state", "voice_support_35be8"),
+    "FUNCTION_36E0C": ("rel32", "install_voice_irq", "runtime_platform_36e0c"),
+    "FUNCTION_37680": ("rel32", "gf1_detect_card", "runtime_platform_37680"),
+    "FUNCTION_376E0": ("rel32", "voice_asm_init", "runtime_platform_376e0"),
+    "STATE_32A8": ("abs32", "voice_users", "runtime_voice_music_fpu_data"),
+    "STATE_32AC": ("abs32", "irq_latch", "runtime_voice_music_fpu_data"),
+    "STATE_32D4": ("abs32", "mixer_port", "runtime_voice_music_fpu_data"),
+    "STATE_32DC": ("abs32", "irq_dma_port", "runtime_voice_music_fpu_data"),
+    "STATE_32DE": ("abs32", "control_port", "runtime_voice_music_fpu_data"),
+    "STATE_32EE": ("abs32", "voice_index_bytes", "runtime_voice_music_fpu_data"),
+    "STATE_F5DA2": ("abs32", "voice_pending_flags", "voice_support_35c22"),
+    "STATE_F5DA8": ("abs32", "mixer_mask", "music_operation_3429c"),
+    "STATE_F5DAB": ("abs32", "midi_irq", "music_operation_34050"),
+    "STATE_F5DAC": ("abs32", "gf1_irq", "music_operation_34050"),
     "STATE_F5DCC": ("abs32", "voice_transfer", "voice_support_35d18"),
     "STATE_F5DCE": ("abs32", "voice_transfer", "voice_support_35d18"),
     "STATE_F5DD0": ("abs32", "voice_transfer", "voice_support_35d18"),
@@ -2005,6 +2057,118 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_CLEAR: (
+        bytes.fromhex("5589e55231c0ba4100000066a100000000e80000000031c031d266a100000000e80000000031c0ba4500"
+                      "000066a100000000e80000000031c031d266a100000000e80000000031c0ba4900000066a100000000e8"
+                      "0000000031c031d266a100000000e80000000031c066a100000000e80000000031c0ba4100000066a100"
+                      "000000e80000000031c066a100000000e80000000031c0ba4900000066a100000000e80000000031c066"
+                      "a100000000e80000000031c0ba8f00000066a100000000e80000000031d231c066a10000000042e80000"
+                      "000083fa207ced8d65fc5a5dc390"),
+        gf1_voice_operands(
+            ("VOICE_REGISTER_PORT", (13, 46, 79, 125, 156, 187)),
+            ("VOICE_DATA_PORT", (28, 61, 94, 138, 169, 202)), ("STATE_32D6", (107,)),
+            ("WRITE_PORT_BYTE", (18, 33, 51, 66, 84, 99, 130, 161, 192)),
+            ("FUNCTION_23650", (112, 143, 174, 208))), "lot7p_clear_voice_interrupts_end_"),
+    GF1_VECTORS: (
+        bytes.fromhex("5589e553515689c6bb000000008cc9e80000000039d6740ebb000000008cc989d0e8000000008d65f45e"
+                      "595b5dc38bc0"),
+        gf1_voice_operands(
+            ("CODE_37580", (9,)), ("CODE_375FC", (25,)), ("FUNCTION_36E0C", (16, 34))), "lot7p_install_voice_vectors_end_"),
+    GF1_INIT: (
+        bytes.fromhex("5589e5565783ec048b7d0c89c68855f4669cfa89f0e80000000089c285c07409669d89d0e97d000000e8"
+                      "00000000e80000000031c08a45f480b800000000007510669db8020000008d65f85f5e5dc20800a20000"
+                      "000031c088d880b800000000007510669db8020000008d65f85f5e5dc20800881d000000008a4508880d"
+                      "0000000031d2a2000000008a150000000031c0a000000000e80000000089f8e800000000669d31c08d65"
+                      "f85f5e5dc2080090"),
+        gf1_voice_operands(
+            ("STATE_32AC", (58, 92)), ("STATE_F5DAC", (82, 146)), ("STATE_F5DAB", (117, 139)),
+            ("STATE_F5DA9", (126,)), ("STATE_F5DAA", (133,)), ("FUNCTION_35B9D", (22,)),
+            ("FUNCTION_35BE8", (42,)), ("FUNCTION_35530", (47,)), ("FUNCTION_34020", (151,)),
+            ("FUNCTION_34580", (158,))), "lot7p_initialize_voice_card_end_"),
+    GF1_DOWN: (
+        bytes.fromhex("5589e55352669cfae80000000031db663b1d00000000720731dbe96501000031c031d266a10000000066"
+                      "89dae80000000031c0ba0d00000066a100000000e80000000031c0ba0300000066a100000000e8000000"
+                      "00e80000000031c0ba0300000066a100000000e800000000e80000000031c0ba8900000066a100000000"
+                      "e80000000031c066a100000000e800000000c1e80883f805766c31c0ba0700000066a100000000e80000"
+                      "000031c0ba0500000066a100000000e80000000031c0ba0600000066a100000000e80000000031c0ba01"
+                      "00000066a100000000e80000000031c0ba0d00000066a100000000e80000000031c0ba4000000066a100"
+                      "000000e80000000043663b1d000000000f820dffffff31dbeb6e31c031d266a1000000006689dae80000"
+                      "000031c0ba8d00000066a100000000e80000000031c066a100000000e800000000a80374dd31c031d266"
+                      "a100000000e80000000031c0ba0300000066a100000000e800000000e80000000031c0ba0300000066a1"
+                      "0000000043e800000000663b1d000000007289e800000000669d8d65f85a5b5dc390"),
+        gf1_voice_operands(
+            ("VOICE_COUNT", (18, 264, 391)), ("VOICE_SELECT_PORT", (37, 284)),
+            ("VOICE_REGISTER_PORT", (58, 122, 161, 197, 233, 305, 337)),
+            ("VOICE_DATA_PORT", (76, 99, 179, 215, 251, 318, 355, 378)), ("STATE_32E8", (135,)),
+            ("VOICE_ENTER_CRITICAL", (9,)),
+            ("WRITE_PORT_BYTE", (45, 63, 81, 104, 127, 166, 184, 202, 220, 238, 256, 292, 310, 342, 360, 384)),
+            ("VOICE_IO_DELAY", (86, 109, 365)), ("READ_PORT_WORD", (140,)), ("FUNCTION_23650", (323,)),
+            ("VOICE_LEAVE_CRITICAL", (398,))), "lot7p_ramp_down_voices_end_"),
+    GF1_LOAD: (
+        bytes.fromhex("5589e55351525689c68b150000000085d274108d5a0131c0891d00000000e9bf00000031d26689150000"
+                      "0000669cfa31c0668b4602e80000000085c07510669db80a0000008d65f05e5a595b5dc3c60500000000"
+                      "0331d28a150000000031c0668b460231c9e80000000031c031db668b068a4e075031c08a5e058a460631"
+                      "d25031c08a5604668b4602e80000000089c285c0740d669d89d08d65f05e5a595b5dc3e800000000668b"
+                      "1d0000000080cb0166891d00000000ff0500000000669de80000000085c0751a802500000000fd31d28a"
+                      "1500000000668b4602e80000000031c08d65f05e5a595b5dc390"),
+        gf1_voice_operands(
+            ("STATE_32A8", (11, 26, 185)), ("STATE_F5DA2", (40, 169, 179)),
+            ("STATE_F5DA8", (80, 89, 202, 211)), ("FUNCTION_37680", (54,)),
+            ("WRITE_PORT_BYTE", (102, 220)), ("FUNCTION_34050", (138,)), ("FUNCTION_343EC", (162,)),
+            ("FUNCTION_376E0", (192,))), "lot7p_load_voice_driver_end_"),
+    GF1_UNLOAD: (
+        bytes.fromhex("5589e55352668b1500000000f6c2017507b805000000eb438b15000000004a8915000000007532669cfa"
+                      "e800000000e8000000008a150000000031c0a000000000e800000000669d668b1d0000000080e3fe6689"
+                      "1d0000000031c08d65f85a5b5dc38bc0"),
+        gf1_voice_operands(
+            ("STATE_F5DA2", (8, 75, 85)), ("STATE_32A8", (26, 33)), ("STATE_F5DAB", (54,)),
+            ("STATE_F5DAC", (61,)), ("FUNCTION_34100", (43,)), ("FUNCTION_33F20", (48,)),
+            ("FUNCTION_34000", (66,))), "lot7p_unload_voice_driver_end_"),
+    GF1_INTERFACE: (
+        bytes.fromhex("5589e553515231db8a1d000000008abb00000000a0000000003a0500000000750580cf40eb1231c0a000"
+                      "0000008a8000000000c0e00308c731c0a0000000008a15000000008a980000000038d0750580cb40eb0f"
+                      "31c088d08a8000000000c0e00308c3669cfa31c0ba0500000066a100000000e80000000031d28a150000"
+                      "000031c066a100000000e80000000031c031d266a100000000e80000000031c031d266a100000000e800"
+                      "00000031d28a150000000031c066a100000000e80000000088d831d20c8088c231c066a100000000e800"
+                      "000000a0000000000c4031d288c231c031c966a10000000088f9e80000000031c089ca66a100000000e8"
+                      "0000000031d28a150000000031c066a100000000e80000000031c031d266a10000000088dae800000000"
+                      "a0000000000c4031d288c231c066a100000000e80000000031c089ca66a100000000e80000000031c031"
+                      "d266a100000000e800000000800d000000000831d28a150000000031c066a100000000e80000000031c0"
+                      "31d266a100000000e800000000669d8d65f45a595b5dc38d4000"),
+        gf1_voice_operands(
+            ("STATE_F5DAC", (10, 21)), ("STATE_32AC", (16, 47)), ("STATE_F5DAB", (27, 41)),
+            ("STATE_F5DA9", (59,)), ("STATE_F5DAA", (65,)), ("STATE_32EE", (71, 90)),
+            ("STATE_32DE", (111, 162, 339, 382)), ("STATE_F5DA8", (124, 175, 214, 260, 295, 350, 359)),
+            ("STATE_32D4", (132, 183, 230, 268, 309, 367)), ("STATE_32DC", (147, 204, 247, 283, 324)),
+            ("WRITE_PORT_BYTE", (116, 137, 152, 167, 188, 209, 237, 252, 273, 290, 314, 329, 344, 372, 387))), "lot7p_set_voice_interface_end_"),
+    GF1_RESET: (
+        bytes.fromhex("5589e553515289c383f80e7d05bb0e00000083fb207e05bb20000000ba20000000669cfa668915000000"
+                      "0031c0ba4c00000066a100000000e80000000031c031d266a100000000e800000000e800000000e80000"
+                      "000031c0ba4c00000066a100000000e80000000031c0ba0100000066a100000000e800000000e8000000"
+                      "00e80000000031c0ba0e00000066a100000000e800000000a000000000fec831d20cc088c231c066a100"
+                      "00000031c9e800000000e800000000e9df01000031c031d266a1000000006689cae80000000031c031d2"
+                      "66a100000000e80000000031c0ba0300000066a100000000e800000000e80000000031c0ba0300000066"
+                      "a100000000e80000000031c0ba0d00000066a100000000e80000000031c0ba0300000066a100000000e8"
+                      "00000000e80000000031c0ba0300000066a100000000e80000000031c0ba0200000066a100000000e800"
+                      "00000031c031d266a100000000e80000000031c0ba0300000066a100000000e80000000031c031d266a1"
+                      "00000000e80000000031c0ba0400000066a100000000e80000000031c031d266a100000000e800000000"
+                      "31c0ba0500000066a100000000e80000000031c031d266a100000000e80000000031c0ba0600000066a1"
+                      "00000000e80000000031c0ba3f00000066a100000000e80000000031c0ba0700000066a100000000e800"
+                      "00000031c0ba0500000066a100000000e80000000031c0ba0800000066a100000000e80000000031c0ba"
+                      "fb00000066a100000000e80000000031c0ba0900000066a100000000e80000000031c0ba0005000066a1"
+                      "00000000e80000000031c0ba0a00000066a100000000e80000000031c031d266a100000000e800000000"
+                      "31c0ba0b00000066a100000000e80000000031c0ba0060000066a10000000041e800000000663b0d0000"
+                      "00000f8214feffffe80000000066891d0000000031c0ba0e00000066a100000000e800000000a0000000"
+                      "00fec831d20cc088c231c066a100000000e800000000e80000000031c0ba4c00000066a100000000e800"
+                      "00000031c0ba0700000066a100000000e800000000e800000000e800000000669d8d65f45a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_COUNT", (39, 151, 670, 688, 711)),
+            ("VOICE_REGISTER_PORT", (52, 95, 141, 212, 271, 330, 363, 396, 429, 462, 498, 534, 570, 606, 639, 701, 750)),
+            ("VOICE_DATA_PORT", (67, 113, 167, 230, 253, 289, 312, 480, 516, 552, 727, 768)),
+            ("VOICE_SELECT_PORT", (194,)), ("STATE_32E8", (345, 378, 411, 444, 588, 621, 657)),
+            ("WRITE_PORT_BYTE", (57, 72, 100, 118, 146, 174, 202, 217, 235, 258, 276, 294, 317, 335, 368, 401, 434, 467, 485, 503, 521, 539, 557, 575, 611, 644, 706, 732, 755, 773)),
+            ("VOICE_IO_DELAY", (77, 82, 123, 128, 240, 299, 778, 783)),
+            ("FUNCTION_33F20", (179, 681, 737)), ("FUNCTION_25F7E", (350, 383, 416, 449, 593, 626, 663))), None),
     GF1_XFER_SETUP: (
         bytes.fromhex("5589e55689c66631c6c1ee106689350200000066a3000000008915040000008b450866a30100000031d2"
                       "89150800000089150c00000088ca8a650880ca04f6c4017442f6c1047514803d0000000004720b89d8e8"
@@ -2374,7 +2538,9 @@ def gf1_sources(symbol):
 def gf1_record_shape(symbol):
     cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
-            GF1_CONFIG: (172,), GF1_UPLOAD: (173,),
+            GF1_CONFIG: (172,), GF1_UPLOAD: (173,), GF1_CLEAR: (173,), GF1_INIT: (137,),
+            GF1_DOWN: (139, 314), GF1_LOAD: (173,), GF1_INTERFACE: (128, 301),
+            GF1_RESET: (173, 349, 525, 699),
             GF1_XFER_SETUP: (131,), GF1_XFER_START: (173,), GF1_XFER_NEXT: (173,)}
     if symbol in GF1_SHARED_SOURCE:
         # Require all publics and external ordinals, including those in
@@ -2392,7 +2558,8 @@ def gf1_record_shape(symbol):
         code, bindings, tail = GF1_MODULES[symbol]
         # PIC acknowledgement only calls outp. Watcom omits _BSS altogether.
         records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
-                                          bss_size=None if symbol == GF1_PIC else 0)
+                                          bss_size=None if symbol == GF1_PIC else 0,
+                                          bss_attributes=0x69 if symbol == GF1_VECTORS else 0xa9)
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
     records[index:index+2] = [(0x96, records[index][1] + records[index+1][1])]

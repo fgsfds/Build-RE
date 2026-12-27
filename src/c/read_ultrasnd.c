@@ -1,14 +1,7 @@
 /* Adapted from Deer's GF1UTILS and GF1ABI. See LICENSES/README.md.
    ULTRASND has a hexadecimal port, then decimal DMA and IRQ pairs.
    The second DMA byte precedes the first in the configuration record. */
-struct gf1_config {
-    unsigned short voices;
-    unsigned short base;
-    unsigned char forced_gf1_irq, midi_irq;
-    unsigned char dma2, dma1;
-};
-
-typedef char gf1_config_size[sizeof(struct gf1_config) == 8 ? 1 : -1];
+#include "gf1cfg.h"
 
 extern unsigned char *lot7p_find_environment_value(const unsigned char *);
 extern long lot7p_strtol(const char *, char **, int);

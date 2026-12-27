@@ -10,8 +10,8 @@ from omf_leaf import (GF1_SHARED, Mixed32Binding, Mixed32Fragment,
 # Initialized state is emitted before either module's BSS. The DMA table
 # shares its parent with the saved vectors and MIDI tables in both builds.
 GF_DATA = {
-    "_lot7p_voice_ports": 0, "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20,
-    "_lot7p_voice_data_port": 22,
+    "_lot7p_voice_ports": 0, "_lot7p_voice_status_port": 2, "_lot7p_voice_page_port": 16,
+    "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20, "_lot7p_voice_data_port": 22,
     "_lot7p_voice_state": 26, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
     "_lot7p_voice_init_data": 820,
 }
@@ -102,6 +102,8 @@ C_MODULES = {
     "gfstop": {"lot7p_stop_voice_dma_": 0},
     "gfxsetup": {"lot7p_start_dram_transfer_": 0, "lot7p_start_dram_transfer_end_": 180},
     "gfxnext": {"lot7p_voice_startup_callback_": 0},
+    "gfclear": {"lot7p_clear_voice_interrupts_": 0, "lot7p_clear_voice_interrupts_end_": 224},
+    "gfreset": {"lot7p_reset_voice_card_": 0},
     "gfpic": {"lot7p_acknowledge_pic_": 0},
     "gfslots": {"lot7p_gf1_voice_init_": 0, "lot7p_gf1_voice_init_end_": 76},
     "gfdepth": {"lot7p_reset_voice_critical_state_": 0, "lot7p_increment_voice_critical_depth_": 20},
@@ -129,7 +131,7 @@ def check_companions(code, targets):
     # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
     tails = (targets["lot7p_gf1_voice_init_end_"], targets["lot7p_voice_dma_remaining_end_"],
-             targets["lot7p_start_dram_transfer_end_"])
+             targets["lot7p_start_dram_transfer_end_"], targets["lot7p_clear_voice_interrupts_end_"])
     if code[filler:filler+1] != b"\x90" or any(code[p:p+7] != bytes.fromhex("5589e589ec5dc3") for p in tails):
         raise ValueError("Incorrect GF1 alignment or companion")
 

@@ -30,6 +30,8 @@ class NativeGF1(unittest.TestCase):
     def test_data_precedes_both_zero_fill_segments(self):
         state = native.GF_STATE
         self.assertEqual(state["_lot7p_voice_ports"], 68)
+        self.assertEqual(state["_lot7p_voice_status_port"], 68 + 2)
+        self.assertEqual(state["_lot7p_voice_page_port"], 68 + 16)
         self.assertEqual(state["_lot7p_voice_select_port"], 68 + 18)
         self.assertEqual(state["_lot7p_voice_data_port"], 68 + 22)
         self.assertEqual(state["_lot7p_dma_page_bytes"], 100)
@@ -59,11 +61,12 @@ class NativeGF1(unittest.TestCase):
         tail = targets["lot7p_gf1_voice_init_end_"]
         dma = targets["lot7p_voice_dma_remaining_end_"]
         setup = targets["lot7p_start_dram_transfer_end_"]
+        clear = targets["lot7p_clear_voice_interrupts_end_"]
         code = bytearray(max(targets.values()) + 8)
         code[filler] = 0x90
-        code[setup:setup+7] = code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
+        code[clear:clear+7] = code[setup:setup+7] = code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
         gf1.check_companions(code, targets)
-        for site in (filler, tail, tail + 6, dma, dma + 6, setup, setup + 6):
+        for site in (filler, tail, tail + 6, dma, dma + 6, setup, setup + 6, clear, clear + 6):
             code[site] ^= 1
             with self.assertRaises(ValueError):
                 gf1.check_companions(code, targets)

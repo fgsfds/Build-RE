@@ -104,6 +104,14 @@ Lot7P uses its own block transfer routines, loop tests and register
 constraints. All four allocation, release and query paths preserve
 the original interrupt guards, including three exits from allocation.
 
+The driver load, unload, card setup, vector installation, interrupt
+clearing, interface, ramp-down and reset routines adapt
+[Deer's GF1INIT](https://github.com/fgsfds/Deer-RE/blob/e679ca2bba12d7a3b322bd258971bed47b257951/src/audio/gf1init.c).
+Lot7P passes the input selector through a 32-bit stack argument,
+uses its own interrupt service addresses and preserves the requested
+voice count while resetting all 32 voices. The loader shares the
+ULTRASND record in `src/c/gf1cfg.h` with the parser.
+
 [Deer's GF1INIT2](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1init2.asm)
 and [GF1SEM](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1sem.asm)
 identify the original assembly port delay, 13-word relocation loop and

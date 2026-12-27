@@ -30,7 +30,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD))
+                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -60,12 +60,14 @@ class GravisModules(unittest.TestCase):
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
             shared_only = (omf.GF1_TIMER_INIT, omf.GF1_DMA_CONFIG, omf.GF1_DMA_MASK, omf.GF1_MEM_INIT)
-            irq = {"voiceirq.h", "gf1irq.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
+            irq = {"voiceirq.h", "gf1irq.h", "gf1os.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
             inline = (irq or public in omf.GF1_DMA) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START):
                 instructions.append(b"\x66\x9d")
-            if public == omf.GF1_MEM_ALLOC:
+            if public == omf.GF1_INIT:
+                instructions.extend([b"\x66\x9d"] * 3)
+            if public in (omf.GF1_MEM_ALLOC, omf.GF1_LOAD):
                 instructions.extend([b"\x66\x9d", b"\x66\x9d"])
             if public == omf.GF1_DMA_WAIT:
                 instructions[1:1] = [b"\xfa", b"\xfa"]
@@ -124,6 +126,18 @@ class GravisModules(unittest.TestCase):
                                                          124: data + 68, 177: data + 72}),
                                 ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
                                                          65: depth - 2, 77: depth - 2, 95: data + 200}),
+                                ("music_operation_33f20", {13: data + 66, 28: data + 70, 107: data + 50}),
+                                ("music_operation_34020", {9: base + 27536, 25: base + 27660}),
+                                ("music_operation_34050", {58: data + 8, 82: depth + 8, 117: depth + 7,
+                                                           126: depth + 5, 133: depth + 6}),
+                                ("music_operation_34100", {18: depth - 4, 37: data + 64, 135: data + 68}),
+                                ("music_operation_3429c", {11: data + 4, 40: depth - 2, 80: depth + 4}),
+                                ("music_operation_34388", {8: depth - 2, 26: data + 4, 54: depth + 7, 61: depth + 8}),
+                                ("music_operation_343ec", {16: data + 8, 59: depth + 5, 65: depth + 6,
+                                                           71: data + 74, 111: data + 58, 124: depth + 4,
+                                                           132: data + 48, 147: data + 56}),
+                                ("music_operation_34580", {39: depth - 4, 52: data + 66, 67: data + 70,
+                                                           194: data + 64, 345: data + 68, 688: depth - 4}),
                                 ("music_operation_33e20", {9: data, 19: depth - 32, 194: depth - 32}),
                                 ("voice_support_36140", {11: end - 238, 17: depth + 456, 44: depth + 72,
                                                          52: depth + 76, 59: depth - 4}),
@@ -340,6 +354,42 @@ class GravisModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(public)
             pages[start//4096].pop()
+
+    def test_vector_pair_requires_code_fixups_with_cs(self):
+        # Place the first offset across two pages to exercise both projections.
+        start = 4094 - 9
+        base = start - 13872
+        blob = bytearray(8192)
+        code = omf.GF1_MODULES[omf.GF1_VECTORS][0]
+        blob[start:start+len(code)] = code
+        pages = [[], []]
+        targets = [("CODE_37580", 9, base+27536), ("CODE_375FC", 25, base+27660)]
+        for _, offset, target in targets:
+            site = start + offset
+            blob[site:site+4] = target.to_bytes(4, "little")
+            for page in range(site//4096, (site+3)//4096+1):
+                pages[page].append((site-page*4096, 1, target, 4))
+
+        def check():
+            placed = lambda stem, delta, size: base + delta
+            self.assertEqual(list(qc.gf1_vector_fields(blob, pages, 0, placed, start)), targets)
+
+        check()
+        for page in pages:
+            for i, record in enumerate(page):
+                offset, obj, target, width = record
+                for wrong in ((offset, 2, target, width), (offset, obj, target+1, width),
+                              (offset, obj, target, 2), (offset+1, obj, target, width)):
+                    page[i] = wrong
+                    with self.assertRaises(ValueError):
+                        check()
+                page[i] = record
+        for _, offset, _ in targets:
+            for change in (-1, 0, 4, 5):
+                blob[start+offset+change] ^= 1
+                with self.assertRaises(ValueError):
+                    check()
+                blob[start+offset+change] ^= 1
 
     def test_dma_cursor_requires_the_primary_and_continuation_increment(self):
         key = qc.DOS_ORDER[0]

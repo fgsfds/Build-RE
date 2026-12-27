@@ -3,10 +3,14 @@
 
 ; The GF1 base relocation updates all thirteen words in place.
 .data
-public _lot7p_voice_ports, _lot7p_voice_select_port
+public _lot7p_voice_ports, _lot7p_voice_status_port
+public _lot7p_voice_page_port, _lot7p_voice_select_port
 public _lot7p_voice_address_port, _lot7p_voice_data_port
 public _lot7p_voice_state, _lot7p_voice_busy, _lot7p_dma_page_bytes, _lot7p_voice_init_data
-_lot7p_voice_ports dw 544, 550, 552, 553, 555, 559, 800, 801, 802
+_lot7p_voice_ports dw 544
+_lot7p_voice_status_port dw 550
+    dw 552, 553, 555, 559, 800, 801
+_lot7p_voice_page_port dw 802
 _lot7p_voice_select_port dw 803
 _lot7p_voice_address_port dw 804
 _lot7p_voice_data_port dw 805

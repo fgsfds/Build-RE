@@ -1,5 +1,5 @@
 extern volatile unsigned char lot7p_voice_startup_active;
-extern volatile unsigned char lot7p_voice_selector_first,lot7p_voice_selector_second;
+extern unsigned char lot7p_voice_selector_first,lot7p_voice_selector_second;
 extern volatile unsigned lot7p_voice_startup_state;
 extern unsigned char lot7p_voice_configure_first(unsigned);
 #pragma aux lot7p_voice_configure_first parm [eax] value [al] modify exact [eax]

@@ -166,9 +166,11 @@ DATA and project loader writes relative to the start of each object.
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
 Check all four controller entries, the DRAM setup and page callback,
-the port routines and the interrupt guard against the new link map. The GF1 semaphore increment follows one alignment
-byte. Exclude it along with the empty functions after the DMA reader,
-DRAM setup and voice initializer.
+the port routines, interrupt clearing, card reset and the interrupt
+guard against the new link map. The status and page selectors occupy
+offsets 2 and 16 of the 13-word port block. Exclude the alignment byte
+before the GF1 semaphore increment and the empty functions after the DMA
+reader, DRAM setup, interrupt clearing and voice initializer.
 The original interrupt release stays in assembly. Its call to the shared
 interrupt service routine remains outside the current link. Only linked
 instruction spans count toward WMAKE / WLINK coverage.
@@ -257,6 +259,14 @@ Its callback is at index 14. The priority field at +4 and the DMA flags
 at +1 are OMF addends. LE already names each field's final address.
 The `ULTRASND` parser calls the signed public at +10 in `integer_wrappers.c`
 five times. Verify both the pointer to the environment name and its text.
+
+The vector installer passes two far handler addresses to the IRQ
+routine. Check each CODE offset with its CS selector and four-byte
+loader record. Cross-check the DMA selectors against channel setup and
+the active count against both the ramp-down and card reset loops. The
+reset visits all 32 voices before restoring the requested count clamped
+to 14–32. Count every POPF, including the three error exits in card setup
+and both error exits in the loader.
 
 All four DMA functions share `gf1_dma.c`. Check all 583 bytes of CODE,
 including the seven-byte companion after `runtime_platform_36cf8`.

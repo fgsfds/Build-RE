@@ -791,6 +791,14 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "music_operation_33f20": (13616, 224, ("music_operation_34580", 15248, 797, 178, 680, 736)),
+    "music_operation_34020": (13872, 48, ("music_operation_34050", 13920, 176, 150)),
+    "music_operation_34050": (13920, 176, ("music_operation_3429c", 14508, 236, 137)),
+    "music_operation_34100": (14096, 412, ("music_operation_34388", 14744, 100, 42)),
+    "music_operation_3429c": (14508, 236, ("audio_backend_query_2d180", -14448, 2213, 1791)),
+    "music_operation_34388": (14744, 100, ("audio_backend_query_2d180", -14448, 2213, 1735, 1882, 2204)),
+    "music_operation_343ec": (14844, 404, ("music_operation_3429c", 14508, 236, 161)),
+    "music_operation_34580": (15248, 797, ("music_operation_34050", 13920, 176, 157)),
     "voice_support_35d18": (21288, 180, ("voice_support_35dcc", 21468, 280, 255)),
     "voice_support_35dcc": (21468, 280, ("voice_operation_30150", -2208, 760, 324, 474)),
     "voice_support_35ee4": (21748, 300, ("voice_support_35d18", 21288, 180, 166)),
@@ -1078,22 +1086,102 @@ def gf1_dma_page_bytes(blob, pages, layout, data_at, key):
     return table
 
 
+def gf1_status_port(blob, pages, layout, data_at, key, placed):
+    status = VOICE_INIT_DATA_ANCHORS[key][0] + 50
+    location = layout.code_pages * 4096 + status
+    if blob[data_at+location:data_at+location+2] != b"\x26\x02":
+        raise ValueError("Incorrect GF1 interrupt status port")
+    require_no_intersecting_fixups(pages, location, 2)
+    data_reference(blob, pages, data_at, placed("voice_support_35728", 19768, 124) + 19,
+                   b"\x66\xa1", status, 2)
+    return status
+
+
+def gf1_reset_fields(blob, pages, layout, data_at, key, manifest, placed, used, state):
+    """Cross-check reset and ramp-down against the active-voice count."""
+    if "STATE_32D6" in used:
+        state("STATE_32D6", gf1_status_port(blob, pages, layout, data_at, key, placed), 2)
+    if "VOICE_COUNT" in used:
+        context, _ = voice_critical_context(blob, manifest, *key)
+        count = context["VOICE_CRITICAL_DEPTH"] - 4
+        init = placed("initialize_voice_runtime", -4976, 216)
+        data_reference(blob, pages, data_at, init + 157, b"\x66\x3b\x0d", count, 4)
+        data_reference(blob, pages, data_at, placed("music_operation_34580", 15248, 797) + 39,
+                       b"\x66\x89\x15", count, 4)
+        data_reference(blob, pages, data_at, placed("music_operation_34100", 14096, 412) + 18,
+                       b"\x66\x3b\x1d", count, 4)
+        state("VOICE_COUNT", count, 4)
+
+
+def gf1_vector_fields(blob, pages, data_at, placed, start):
+    """Check each immediate far offset and the CS half of both vector arguments."""
+    for name, site, owner, delta, size in (
+            ("CODE_37580", 9, "runtime_platform_37580", 27536, 124),
+            ("CODE_375FC", 25, "runtime_platform_375fc", 27660, 126)):
+        target = placed(owner, delta, size)
+        at = data_at + start + site
+        if blob[at-1:at+6] != b"\xbb" + target.to_bytes(4, "little") + b"\x8c\xc9":
+            raise ValueError("Incorrect GF1 interrupt service address or code selector")
+        require_canonical_page_fixups(pages, start + site - 1, 7, {1: (1, target, 4)})
+        yield name, site, target
+
+
+def gf1_driver_fields(blob, pages, layout, data_at, key, manifest, placed, used, state):
+    """Locate the load count, IRQ/DMA selectors, port table and latched mixer state."""
+    data, extent, _ = VOICE_INIT_DATA_ANCHORS[key]
+    page = layout.code_pages * 4096
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    base = data_at + page + data
+    if not 0 <= data < data + 74 + 256 <= data + extent <= min(stored, layout.data_size, 65536):
+        raise ValueError("GF1 startup tables outside stored data")
+    if blob[base+4:base+24] != bytes.fromhex("00000000 00000103 00020004 00000005 06000007"):
+        raise ValueError("Incorrect voice driver count or IRQ lookup table")
+    if blob[base+48:base+60] != bytes.fromhex("20022602280229022b022f02"):
+        raise ValueError("Invalid mixer or interface ports")
+    if blob[base+74:base+82] != bytes.fromhex("0001000200030405"):
+        raise ValueError("Wrong DMA latch values")
+    require_no_intersecting_fixups(pages, page + data + 4, 20)
+    require_no_intersecting_fixups(pages, page + data + 48, 34)
+    context, _ = voice_critical_context(blob, manifest, *key)
+    depth = context["VOICE_CRITICAL_DEPTH"]
+    if not stored <= depth + 4 <= layout.data_size - 5:
+        raise ValueError("Invalid voice selector storage")
+    require_no_intersecting_fixups(pages, page + depth + 4, 5)
+    load = placed("music_operation_3429c", 14508, 236)
+    init = placed("music_operation_34050", 13920, 176)
+    interface = placed("music_operation_343ec", 14844, 404)
+    end = placed("music_operation_34388", 14744, 100)
+    dma = placed("voice_support_35cbc", 21196, 92)
+    positions = (
+        ("STATE_32A8", data+4, 2, load+11, b"\x8b\x15", end+26, b"\x8b\x15"),
+        ("STATE_32AC", data+8, 2, init+58, b"\x80\xb8", interface+16, b"\x8a\xbb"),
+        ("STATE_32EE", data+74, 2, placed("voice_support_35c70", 21120, 36)+6, b"\x80\xb8", interface+71, b"\x8a\x98"),
+        ("STATE_F5DA2", context["VOICE_PENDING_FLAGS"], 4, load+40, b"\x66\x89\x15", end+8, b"\x66\x8b\x15"),
+        ("STATE_F5DA8", depth+4, 4, load+80, b"\xc6\x05", interface+124, b"\x8a\x15"),
+        ("STATE_F5DA9", depth+5, 4, dma+13, b"\xa0", init+126, b"\x88\x0d"),
+        ("STATE_F5DAA", depth+6, 4, dma+38, b"\xa0", init+133, b"\xa2"),
+        ("STATE_F5DAB", depth+7, 4, init+117, b"\x88\x1d", end+54, b"\x8a\x15"),
+        ("STATE_F5DAC", depth+8, 4, init+82, b"\xa2", end+61, b"\xa0"))
+    for name, address, width, a, op_a, b, op_b in positions:
+        if name in used:
+            data_reference(blob, pages, data_at, a, op_a, address, width)
+            data_reference(blob, pages, data_at, b, op_b, address, width)
+            state(name, address, width)
+    for name, offset in (("STATE_32D4", 48), ("STATE_32DC", 56), ("STATE_32DE", 58)):
+        if name in used:
+            state(name, data + offset, 2)
+
+
 def gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state):
     context, _ = voice_critical_context(blob, manifest, *key)
     pending = context["VOICE_PENDING_FLAGS"]
     data, _, _ = VOICE_INIT_DATA_ANCHORS[key]
-    page = layout.code_pages * 4096
-    if blob[data_at+page+data+50:data_at+page+data+52] != b"\x26\x02":
-        raise ValueError("Invalid GF1 status port")
-    require_no_intersecting_fixups(pages, page + data + 50, 2)
     data_reference(blob, pages, data_at, placed("voice_support_3608c", 22172, 24) + 5,
                    b"\x83\x3d", data + 200, 2)
-    data_reference(blob, pages, data_at, placed("voice_support_35728", 19768, 124) + 19,
-                   b"\x66\xa1", data + 50, 2)
     data_reference(blob, pages, data_at, placed("voice_support_35c22", 21042, 54) + 26,
                    b"\xf6\x05", pending, 4)
     state("STATE_336C", data + 200, 2)
-    state("STATE_32D6", data + 50, 2)
+    state("STATE_32D6", gf1_status_port(blob, pages, layout, data_at, key, placed), 2)
     state("VOICE_PENDING_FLAGS", pending, 4)
 
 
@@ -1188,7 +1276,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
-                          GF1_TRANSFERS, GF1_XFER_START)
+                          GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1230,6 +1318,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_CLEAR:
+        direct_transfer(blob, pages, data_at, placed("music_operation_34388", 14744, 100) + 47, b"\xe8", start)
     if public == GF1_XFER_START:
         direct_transfer(blob, pages, data_at, placed("load_patch_file", 2040, 1132) + 933, b"\xe8", start)
     if public == GF1_PIC:
@@ -1248,7 +1338,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     helpers = {**VOICE_HELPERS, "write_port_byte": (out8 - base, 14),
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
                "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
-               "voice_support_35a80": (20624, 28),
+               "voice_support_35a80": (20624, 28), "music_operation_34000": (13840, 32),
+               "voice_support_35b9d": (20909, 74), "voice_support_35be8": (20984, 19),
+               "initialize_voice_callbacks": (19264, 92), "runtime_platform_376e0": (27888, 107),
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
                "voice_operation_2ff04": (-2796, 308), "voice_support_357e0": (19952, 661),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
@@ -1301,6 +1393,15 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             state("STATE_33D0", gf1_dma_page_bytes(blob, pages, layout, data_at, key), 2)
     if public == GF1_DMA_WAIT:
         gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state)
+    if public == GF1_VECTORS:
+        for symbol, site, target in gf1_vector_fields(blob, pages, data_at, placed, start):
+            defines[symbol] = target
+            expected[site] = (1, target, 4)
+            fields.append(dict(symbol=symbol, target=1, width=4, delta=target-start, sites=[site]))
+    if public in GF1_CARD:
+        gf1_reset_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
+    if public in GF1_DRIVER:
+        gf1_driver_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public in GF1_TRANSFERS:
         gf1_transfer_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public == GF1_DMA_STOP:
@@ -1390,8 +1491,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
-    if public in GF1_TRANSFERS:
-        # The packed record fields and port accesses are interleaved.
+    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER):
+        # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")

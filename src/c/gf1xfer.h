@@ -2,7 +2,7 @@
 #define LOT7P_GF1_XFER_H
 
 extern volatile unsigned long lot7p_voice_busy;
-extern volatile unsigned char lot7p_voice_selector_first, lot7p_voice_selector_second;
+extern unsigned char lot7p_voice_selector_first, lot7p_voice_selector_second;
 extern volatile unsigned short lot7p_voice_pending_flags;
 
 #pragma pack(1)

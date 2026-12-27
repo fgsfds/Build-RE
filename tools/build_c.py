@@ -13,6 +13,8 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
+                      GF1_CLEAR, GF1_VECTORS, GF1_INIT, GF1_DOWN, GF1_LOAD, GF1_UNLOAD,
+                      GF1_INTERFACE, GF1_RESET,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
                       GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT, GF1_DMA_COUNT,
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
@@ -199,6 +201,12 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_INIT: (16, 32, 65, 99, 162),
+    GF1_DOWN: (5, 402),
+    GF1_LOAD: (44, 62, 148, 189),
+    GF1_UNLOAD: (39, 70),
+    GF1_INTERFACE: (99, 391),
+    GF1_RESET: (33, 787),
     GF1_XFER_START: (19, 41, 265), GF1_XFER_NEXT: (101, 258),
     GF1_DMA_COUNT: (20, 62), GF1_IRQ_SET: (19, 140), GF1_IRQ_REMOVE: (8, 121), GF1_UPLOAD: (45, 208),
     GF1_MEM_INIT: (), GF1_MEM_ALLOC: (16, 145, 247, 291), GF1_MEM_FREE: (18, 215),
@@ -220,7 +228,8 @@ def gf1_entry(public):
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if public in (*GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD):
+    if public in (*GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
+                  GF1_DOWN, GF1_RESET):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -254,6 +263,14 @@ REPLACEMENTS = {
     "src/game/runtime_platform_3730c.asm": gf1_entry(GF1_TIMER_OFF1),
     "src/game/runtime_platform_37378.asm": gf1_entry(GF1_TIMER_OFF2),
     "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
+    "src/game/music_operation_33f20.asm": gf1_entry(GF1_CLEAR),
+    "src/game/music_operation_34020.asm": gf1_entry(GF1_VECTORS),
+    "src/game/music_operation_34050.asm": gf1_entry(GF1_INIT),
+    "src/game/music_operation_34100.asm": gf1_entry(GF1_DOWN),
+    "src/game/music_operation_3429c.asm": gf1_entry(GF1_LOAD),
+    "src/game/music_operation_34388.asm": gf1_entry(GF1_UNLOAD),
+    "src/game/music_operation_343ec.asm": gf1_entry(GF1_INTERFACE),
+    "src/game/music_operation_34580.asm": gf1_entry(GF1_RESET),
     "src/game/acknowledge_pic.asm": gf1_entry(GF1_PIC),
     "src/game/voice_support_36140.asm": gf1_entry(GF1_VOICE_INIT),
     "src/game/voice_support_35d18.asm": gf1_entry(GF1_XFER_SETUP),
@@ -4982,7 +4999,7 @@ def voice_inline_forms():
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
         ]
-        if public in GF1_DMA:
+        if public in GF1_DMA or "gf1os.h" in GF1_HEADERS.get(public, ()):
             form["directives"] = [s.replace("modify exact", "modify") for s in form["directives"]]
         if "gf1irq.h" in GF1_HEADERS.get(public, ()):
             form["directives"][0] = '#pragma aux lot7p_irq_off = "pushf" "cli" modify []'
