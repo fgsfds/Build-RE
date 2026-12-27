@@ -274,6 +274,20 @@ class GameLinkTests(TestCase):
                      "new_game", "get_packets", "script_parser", "script_execute", "resize_view"):
             self.assertIn("_ud", control.C_SYMBOL_BINDINGS[unit])
 
+    def test_chase_camera_calls_the_game_and_build_providers(self):
+        locations = game.placements()
+        self.assertEqual(locations["CAMERA"], (0x15470, 771))
+        self.assertEqual(game.ALIASES["get_angle_"], "getangle_")
+        self.assertIn("getangle_", game.PROVIDERS["engine.obj"])
+        self.assertIn("update_sector_z_", game.PROVIDERS[r"game\sectorz.obj"])
+        symbols = control.C_SYMBOL_BINDINGS[game.UNITS["CAMERA"]]
+        for label, offset in (("_camera_distance", 0x9524), ("_camera_clock", 0x9528)):
+            self.assertIn(label, game.PROVIDERS[r"game\cfgstate.obj"])
+            self.assertEqual(symbols[label], (3, offset))
+        with patch.dict(symbols, {"get_angle_": (1, 0x2B4FD)}):
+            with self.assertRaisesRegex(ValueError, "Wrong CODE target for view get_angle_"):
+                game.check_code_imports(locations)
+
     def test_viewport_links_to_build_and_shared_screen_flags(self):
         self.assertEqual(game.placements()["RESIZE"], (0x2C814, 363))
         symbols = control.C_SYMBOL_BINDINGS["resize_view"]

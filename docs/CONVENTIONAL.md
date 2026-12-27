@@ -184,6 +184,15 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
+The [chase camera](../src/view.c) calls the game's sector lookup in
+`SECTORZ.OBJ` and Build's `hitscan_` and `getangle_`. Its distance and
+clock are initialized in `CFGSTATE.OBJ`. The original empty game entries
+and constant returns each keep their public name and compiler-generated
+body. For example, the four CD audio entries at `0x2fdd0` through
+`0x2fde8` are separate from the drive detection code. The real-mode
+dispatcher calls MemCheck's `mc_fill_` at `0x61915`, which in turn calls
+`memset_` at `0x73370`.
+
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ` and `PKTDEF.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)

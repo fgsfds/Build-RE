@@ -122,6 +122,12 @@
       "sites": 11,
       "wmake": true
     },
+    "CAMERA": {
+      "start": "0x15470",
+      "bytes": 771,
+      "sites": 22,
+      "wmake": true
+    },
     "RESIZE": {
       "start": "0x2c814",
       "bytes": 363,
@@ -781,6 +787,156 @@
       "start": "0x1a5f4",
       "bytes": 131,
       "sites": 5,
+      "wmake": true
+    },
+    "WALLSW": {
+      "start": "0x15ecc",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "UNSHKEY": {
+      "start": "0x16fd4",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "GAME7EMP": {
+      "start": "0x16fe0",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "STARTEMP": {
+      "start": "0x170a0",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "STARTEND": {
+      "start": "0x17274",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "CYCLERS": {
+      "start": "0x24bcc",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "PREWEAP": {
+      "start": "0x25520",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "MOVEWEAP": {
+      "start": "0x25528",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "PLAYEMP": {
+      "start": "0x29570",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "BIKEIN": {
+      "start": "0x2a0bc",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "BOATIN": {
+      "start": "0x2a0c4",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "INCZERO": {
+      "start": "0x2a0cc",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "INVZERO": {
+      "start": "0x2a0d8",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "INCEMPTY": {
+      "start": "0x2a0e4",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "HASKEY": {
+      "start": "0x2b41c",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "CACHEGD": {
+      "start": "0x2d734",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "CDSTOP": {
+      "start": "0x2fdd0",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "CDSTART": {
+      "start": "0x2fdd8",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "CDSTUB1": {
+      "start": "0x2fde0",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "CDSTUB2": {
+      "start": "0x2fde8",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "NETDONE": {
+      "start": "0x30034",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "LOGON": {
+      "start": "0x3003c",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "OUTSIZE": {
+      "start": "0x3009c",
+      "bytes": 9,
+      "sites": 0,
+      "wmake": true
+    },
+    "SOCKET": {
+      "start": "0x300a8",
+      "bytes": 7,
+      "sites": 0,
+      "wmake": true
+    },
+    "FLUSHPKT": {
+      "start": "0x30790",
+      "bytes": 7,
+      "sites": 0,
       "wmake": true
     },
     "FX_MAN": {
@@ -2054,6 +2210,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "53c4c68de508843ca1c83697b5daa939d41414e30867401e7e8f926f3b9ea92e",
-  "trial_sha256": "031d205a55f975925bdfcb96aa5bb9edc120aee8d7b07bb63e836f4b48adbb92"
+  "sources_sha256": "ef08bbc145d7f8ac26b9d538d09009b3c11c2e37645520536a132d3e16f177a5",
+  "trial_sha256": "e6fc6a76f2d82751db93da16977abfa9747d0d188921c920a76398aa6690eb25"
 }

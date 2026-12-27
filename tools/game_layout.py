@@ -26,6 +26,7 @@ UNITS = {
     "SKIPDUMP": "play_run_skip_dump",
     "INITIAL": "read_initial_key",
     "VIEW": "scan_player_view",
+    "CAMERA": "view",
     "RESIZE": "resize_view",
     "BUTTONS": "setup_game_buttons",
     "MENUSET": "bar",
@@ -136,6 +137,32 @@ UNITS = {
     "ALTTOKEN": "is_alt_token",
     "GETLABEL": "get_label",
     "KEYWORD": "keyword",
+    # Original empty and constant-return game entries, in executable order.
+    "WALLSW": "wall_switch_check",
+    "UNSHKEY": "nonshared_keys",
+    "GAME7EMP": "game7_empty_entry",
+    "STARTEMP": "startup_empty_entry",
+    "STARTEND": "startup_empty_tail",
+    "CYCLERS": "move_cyclers",
+    "PREWEAP": "empty_before_weapons",
+    "MOVEWEAP": "move_weapons",
+    "PLAYEMP": "empty_player_entry",
+    "BIKEIN": "get_motorcycle_input",
+    "BOATIN": "get_boat_input",
+    "INCZERO": "player_increment_zero",
+    "INVZERO": "player_inventory_zero",
+    "INCEMPTY": "player_increment_empty",
+    "HASKEY": "player_has_key",
+    "CACHEGD": "cache_good_sprites",
+    "CDSTOP": "shutdown_cdrom",
+    "CDSTART": "startup_cdrom",
+    "CDSTUB1": "cdrom_stub_2fde0",
+    "CDSTUB2": "cdrom_stub_2fde8",
+    "NETDONE": "uninit_multiplayers",
+    "LOGON": "send_logon",
+    "OUTSIZE": "get_output_circle_size",
+    "SOCKET": "set_socket",
+    "FLUSHPKT": "flush_packets",
 }
 
 # Data and BSS providers are required but earn no code credit.
@@ -148,6 +175,7 @@ STATE_UNITS = {
 SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
+    "get_angle_": "getangle_",
     "_character_class": "__IsTable",
     "compare_text_": "strcmp_",
     "game_random_": "select_random_",
@@ -191,6 +219,7 @@ ALIASES = {
     "_window_y2": "_windowy2",
 }
 PROVIDERS = {
+    r"game\sectorz.obj": ("update_sector_z_",),
     r"crt\istable.obj": ("__IsTable",),
     r"crt\cmp386.obj": ("strcmp_",),
     r"game\alttoken.obj": ("is_alt_token_",),
@@ -204,7 +233,7 @@ PROVIDERS = {
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",
         "changespritesect_", "changespritestat_", "clipmove_", "deletesprite_", "dragpoint_", "getzrange_",
         "rotatepoint_", "setbrightness_", "setsprite_", "setview_", "flushperms_",
-        "allocatepermanenttile_", "cansee_", "hitscan_", "inside_", "krand_", "rotatesprite_",
+        "allocatepermanenttile_", "cansee_", "getangle_", "hitscan_", "inside_", "krand_", "rotatesprite_",
     ),
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
     r"mact\keyboard.obj": ("_KB_LastScan", "_KB_KeyDown", "KB_Getch_", "KB_KeyWaiting_"),
@@ -232,7 +261,7 @@ PROVIDERS = {
     r"game\scordata.obj": ("_current_score",),
     r"game\scopdata.obj": ("_scope_width", "_scope_height", "_water_count", "_water_phase"),
     r"game\gamevars.obj": tuple(control.GAME_BSS),
-    r"game\cfgstate.obj": ("_input_length", "_show_tics"),
+    r"game\cfgstate.obj": ("_camera_distance", "_camera_clock", "_input_length", "_show_tics"),
     r"game\weapinit.obj": ("reset_weapons_",),
     r"game\inventry.obj": ("reset_inventory_",),
     r"game\gamedef.obj": (
