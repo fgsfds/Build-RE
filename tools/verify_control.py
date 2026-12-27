@@ -12738,7 +12738,6 @@ C_SYMBOL_BINDINGS = {
     "draw_overhead_map": {
         "_connecthead": (3, 849496),
         "_connectpoint2": (3, 849216),
-        "_coop": (3, 785227),
         "_headspritesect": (3, 2193294),
         "_headspritestat": (3, 2191244),
         "_nextspritesect": (3, 1617768),
@@ -12747,7 +12746,6 @@ C_SYMBOL_BINDINGS = {
         "_picanm": (3, 1520232),
         "_players": (3, 572944),
         "_screenpeek": (3, 783714),
-        "_scroll_mode": (3, 783734),
         "_sectors": (3, 2138216),
         "_show2dsector": (3, 1479912),
         "_sintable": (3, 1824104),
@@ -12755,6 +12753,7 @@ C_SYMBOL_BINDINGS = {
         "_tilesizx": (3, 1560296),
         "_tilesizy": (3, 1578728),
         "_totalclock": (3, 2191228),
+        "_ud": (3, 0xbf570),
         "_view_x1": (3, 2186384),
         "_view_x2": (3, 2186380),
         "_view_y1": (3, 2186376),
@@ -18180,7 +18179,7 @@ C_COMPILE_INCLUDE_FILES = {
         "clear_sound_locks", "load_sound", "stop_sound", "stop_environment_sound",
     )},
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
-    "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS,
+    "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS + USER_HEADER,
     "view": WEAPON_HEADERS + WALL_HEADERS,
     "animate_sprites": MOTION_HEADERS + USER_HEADER,
     "get_player_input": INPUT_HEADERS,
@@ -20020,77 +20019,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f8ccbfeffff"), bytes.fromhex("0f8cc7feffff")),
     ),
 
-    # Overhead map: original complete-instruction scheduling and stack layout.
-    "draw_overhead_map": (
-        (bytes.fromhex("66894df08b45ee"), bytes.fromhex("66894de88b45e6")),
-        (bytes.fromhex("8995e4feffffe9df020000"), bytes.fromhex("8955a4e9cd020000")),
-        (bytes.fromhex("0f84a40200008b85e4feffff8b95e4feffff"), bytes.fromhex("0f84980200008b45a48b55a4")),
-        (bytes.fromhex("8b95e4feffff8b9204000000"), bytes.fromhex("8b55a48b9204000000"), {8: 5}),
-        (bytes.fromhex("8b95e4feffff8b9208000000"), bytes.fromhex("8b55a48b9208000000"), {8: 5}),
-        (bytes.fromhex("8b85f8feffff8b4008c1f81085c00f8cf50100008b95f8feffff8b520ac1fa106bd2288bbd18ffffff3bba04000000"), bytes.fromhex("8b95f8feffff8b5208c1fa1085d20f8cf50100008b85f8feffff8b400ac1f8106bc0288bbd18ffffff3bb804000000"), {43: 43}),
-        (bytes.fromhex("3b9a080000007522c1e0058b900c0000008b85f8feffff"), bytes.fromhex("3b98080000007522c1e2058b85f8feffff8b920c000000"), {2: 2, 13: 19}),
-        (bytes.fromhex("8b8de4feffff"), bytes.fromhex("8b4da4")),
-        (bytes.fromhex("898de4feffff"), bytes.fromhex("894da4")),
-        (bytes.fromhex("0f8f0bfdffff"), bytes.fromhex("0f8f1dfdffff")),
-        (bytes.fromhex("8975a4898564ffffffe997050000"), bytes.fromhex("8975a8898564ffffffe990050000")),
-        (bytes.fromhex("0f84660500008b45a4"), bytes.fromhex("0f845f0500008b45a8")),
-        (bytes.fromhex("0f8c4f050000"), bytes.fromhex("0f8c48050000")),
-        (bytes.fromhex("0f841d050000"), bytes.fromhex("0f8416050000")),
-        (bytes.fromhex("0f850e0500006681790c01010f8402050000807914000f84f8040000"), bytes.fromhex("0f85070500006681790c01010f84fb040000807914000f84f1040000")),
-        (bytes.fromhex("0f84ca040000"), bytes.fromhex("0f84c3040000")),
-        (bytes.fromhex("0f82bb0400000f86b50400006683fe200f85ab040000"), bytes.fromhex("0f82b40400000f86ae0400006683fe200f85a4040000")),
-        (bytes.fromhex("895db40fbed28a5db4"), bytes.fromhex("895dd00fbed28a5dd0")),
-        (bytes.fromhex("8955b48b953cffffff"), bytes.fromhex("8955d08b953cffffff")),
-        (bytes.fromhex("8b55b429c28b8538ffffff"), bytes.fromhex("8b55d029c28b8538ffffff")),
-        (bytes.fromhex("8b45b48bbde8feffff"), bytes.fromhex("8b45d08bbde8feffff")),
-        (bytes.fromhex("8b4db4"), bytes.fromhex("8b4dd0")),
-        (bytes.fromhex("8975bc"), bytes.fromhex("8975b8")),
-        (bytes.fromhex("8b45bc8b8d58ffffff"), bytes.fromhex("8b45b88b8d58ffffff")),
-        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff898578ffffff")),
-        (bytes.fromhex("8b45bc8b8d50ffffff"), bytes.fromhex("8b45b88b8d50ffffff")),
-        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108bbdfcfeffff8b9500ffffff894580")),
-        (bytes.fromhex("8b45bc8b8d48ffffff"), bytes.fromhex("8b45b88b8d48ffffff")),
-        (bytes.fromhex("8945bcf7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588"), bytes.fromhex("8945b8f7de89c8f7ea89c389f089d6f7ef01d811f20facd010894588")),
-        (bytes.fromhex("8b45bc89ce"), bytes.fromhex("8b45b889ce")),
-        (bytes.fromhex("89c7a1000000008b9d78ffffffc1e00b8b150000000001c3c1e20b895db48b9d74ffffff"), bytes.fromhex("8b9d78ffffff89c7a1000000008b1500000000c1e00bc1e20b8945d001c38b8574ffffff"), {3: 9, 18: 15}),
-        (bytes.fromhex("01da8b9d70ffffff"), bytes.fromhex("01c28b8570ffffff")),
-        (bytes.fromhex("01d88b5db4"), bytes.fromhex("0345d0")),
-        (bytes.fromhex("a1000000008b957cffffffc1e00b568945b401c1a1000000000355b4c1e00b8955b48b9578ffffff01c301d08b55b4"), bytes.fromhex("a1000000008b1500000000c1e00bc1e20b8945d001c38b857cffffff01d101c28b8578ffffff560345d0"), {1: 7, 21: 1}),
-        (bytes.fromhex("8945b48d0c380355b4a1000000008955b4"), bytes.fromhex("8945d08d0c380355d0a1000000008955d0"), {10: 10}),
-        (bytes.fromhex("8b55b4e8000000008b8d74ffffff"), bytes.fromhex("8b55d0e8000000008b8d74ffffff"), {4: 4}),
-        (bytes.fromhex("0f8db1faffff8b5da4"), bytes.fromhex("0f8db8faffff8b5da8")),
-        (bytes.fromhex("895da4"), bytes.fromhex("895da8")),
-        (bytes.fromhex("0f8f56faffff"), bytes.fromhex("0f8f5dfaffff")),
-        (bytes.fromhex("8945a8e911020000"), bytes.fromhex("8985e4feffffe91d020000")),
-        (bytes.fromhex("0f84e00100008b45a88b55a8"), bytes.fromhex("0f84e60100008b85e4feffff8b95e4feffff")),
-        (bytes.fromhex("8945b4f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8985f4feffff8b45b4"), bytes.fromhex("8945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff8985f4feffff8b45d0"), {27: 27}),
-        (bytes.fromhex("8945c0"), bytes.fromhex("8945bc")),
-        (bytes.fromhex("8945b4f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff898558ffffff8b45b4"), bytes.fromhex("8945d0f7de89c8f7ea89c389f089d6f7ef01d811f20facd0108b15000000008bbdfcfeffffc1e20b89ce01d08b9500ffffff898558ffffff8b45d0"), {27: 27}),
-        (bytes.fromhex("8b55c0"), bytes.fromhex("8b55bc")),
-        (bytes.fromhex("8b7da8"), bytes.fromhex("8bbde4feffff")),
-        (bytes.fromhex("897da8"), bytes.fromhex("89bde4feffff")),
-        (bytes.fromhex("0f8fdcfdffff"), bytes.fromhex("0f8fd0fdffff")),
-        (bytes.fromhex("8945e88bb7000000008b45ee"), bytes.fromhex("8945f08bb7000000008b45e6"), {5: 5}),
-        (bytes.fromhex("8945b489d8f7ea0fadd08b55b429c28955d0"), bytes.fromhex("8945d089d8f7ea0fadd08b55d029c28955cc")),
-        (bytes.fromhex("895dc8"), bytes.fromhex("895dc4")),
-        (bytes.fromhex("8b45c853c1e0048b5dd0"), bytes.fromhex("8b45c453c1e0048b5dcc")),
-        (bytes.fromhex("8b75e8"), bytes.fromhex("8b75f0")),
-        (bytes.fromhex("0f8c40030000"), bytes.fromhex("0f8c3f030000")),
-        (bytes.fromhex("0f8416030000"), bytes.fromhex("0f8415030000")),
-        (bytes.fromhex("8b5dee"), bytes.fromhex("8b5de6")),
-        (bytes.fromhex("8955b8"), bytes.fromhex("8955b4")),
-        (bytes.fromhex("897db8"), bytes.fromhex("897db4")),
-        (bytes.fromhex("8945b48b45b8f7ea0fadd08b55b429c28b45b88955cc"), bytes.fromhex("8945d08b45b4f7ea0fadd08b55d029c28b45b48955c8")),
-        (bytes.fromhex("8945b489f8f7ea0fadd08b55b401c28955c4"), bytes.fromhex("8945d089f8f7ea0fadd08b55d001c28955c0")),
-        (bytes.fromhex("0f8550020000"), bytes.fromhex("0f854f020000")),
-        (bytes.fromhex("894db4"), bytes.fromhex("894dd0")),
-        (bytes.fromhex("8b55b4f7ea"), bytes.fromhex("8b55d0f7ea")),
-        (bytes.fromhex("89558c89c2d1fa8995e0feffff8b1500000000c1e20f8955908b55cc8b4dc4c1e204c1e104895594894d988b4d948b1500000000034d90c1e20f894d9c8b4d9801d18b558c894da083baad05000000745c"), bytes.fromhex("8b4dc8c1e104894d948b0d00000000c1e10f898de0feffff8b4dc089558c89c2c1e104d1fa894d988955908b15000000008b4d94c1e20f01d18b5598894d9c8b8de0feffff01ca8955a08b558c83baad050000007459"), {15: 45, 48: 11, 74: 79}),
-        (bytes.fromhex("8b9de0feffffe9bc00000083bad1050000007458"), bytes.fromhex("8b5d90e9b900000083bad1050000007455"), {13: 10}),
-        (bytes.fromhex("8b9de0feffffeb5b"), bytes.fromhex("8b5d90eb5b")),
-        (bytes.fromhex("0f8dc0fcffff"), bytes.fromhex("0f8dc1fcffff")),
-    ),
-
     # Remaining actor jump, velocity and trace registers and branch distances.
     "move_actor": (
         (bytes.fromhex("7538"), bytes.fromhex("753a")),
@@ -21928,10 +21856,9 @@ C_CODE_PATCH_ASSEMBLY_BYTES = {
 GAME_GUARD_OVERLAPS = {
     "predict_movement": (2, 0),
     "render_hunt_mirrors": (3, 0),
-    "draw_overhead_map": (0, 107),
 }
 
-GUARDED_KERNELS = {
+GAME_INLINE_KERNELS = {
     "draw_overhead_map": (
         ("mulscale", "f7ea0fadd0", 10),
         ("mulscale16", "f7ea0facd010", 6),
@@ -21946,7 +21873,7 @@ def verify_guard_coverage(name, code, covered):
     written = sum(len(t[1]) for t in C_CODE_PATCHES.get(name, ()))
     written += sum(len(old) * count for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
     inline = 0
-    for _, pattern, count in GUARDED_KERNELS.get(name, ()):
+    for _, pattern, count in GAME_INLINE_KERNELS.get(name, ()):
         hits = list(re.finditer(re.escape(bytes.fromhex(pattern)), code))
         if len(hits) != count:
             raise ValueError(f"Guarded math instructions differ in {name}")

@@ -16,6 +16,7 @@
 
 #include "WEAPONS.H"
 #include "WALL.H"
+#include "USERDEFS.H"
 
 #define APLAYERTOP 3840
 #define RRTILE7169 7169
@@ -26,8 +27,7 @@ extern short tilesizx[9216], tilesizy[9216];
 extern short headspritesect[1025], nextspritesect[4096];
 extern short headspritestat[1025], nextspritestat[4096];
 extern short connecthead, connectpoint2[16], screenpeek;
-extern char show2dsector[128], scroll_mode;
-extern int coop;
+extern char show2dsector[128];
 void draw_line(long, long, long, long, unsigned char);
 #pragma aux draw_line modify exact [eax ebx ecx edx]
 long mulscale(long,long,long);
@@ -39,19 +39,15 @@ long dmulscale16(long,long,long,long);
 long klabs(long);
 #pragma aux klabs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
 
-/* SI holds the next index across the draw call. */
-short next_marker(short);
-#pragma aux next_marker = parm nomemory [si] value [si] modify exact nomemory [];
-
 void draw_overhead_map(long cposx, long cposy, long czoom, short cang)
 {
     /* Declaration order controls the shared projection and wall stack slots. */
-    long i, j, k, x1, edge_length, y1, x2, y2, x3, y3, x4, y4;
-    long ox, oy, yoff, xoff;
+    long i, j, k, edge_length, x1, y1, x2, y2, x3, y3, x4, y4;
+    long ox, oy, xoff, yoff;
     long dax, day, cosang, sinang, xspan, yspan, sprx, spry;
-    long xrepeat, yrepeat, z1, z2, endwall, startwall, tilenum, daang;
+    long xrepeat, yrepeat, z1, z2, startwall, endwall, tilenum, daang;
     long xvect, yvect, xvect2, yvect2;
-    short p, nextp;
+    short p;
     char col;
     struct wall_record *wal, *wal2;
     struct sprite_record *spr;
@@ -241,31 +237,36 @@ void draw_overhead_map(long cposx, long cposy, long czoom, short cang)
         }
     }
 
-    /* Deer additionally draws status-1 markers before the player list.
-     * After reading picnum, the original indexes sprite fields by that
-     * tile value. Keep the next status index before reusing p. */
-    for (p = headspritestat[1]; p >= 0; p = next_marker(nextp)) {
-        long rel_x, rel_y, marker_scale;
+    /* Deer draws status-1 markers before the players. Save the link first.
+     * The original indexes the remaining sprite fields by the tile number. */
+    {
+        short marker = headspritestat[1];
+        while (marker >= 0) {
+            short next = nextspritestat[marker];
 
-        nextp = nextspritestat[p];
-        rel_x = sprites[p].x - cposx;
-        rel_y = sprites[p].y - cposy;
-        daang = (sprites[p].ang - cang) & 2047;
-        x1 = mulscale(rel_x, xvect, 16) - mulscale(rel_y, yvect, 16);
-        y1 = mulscale(rel_y, xvect2, 16) + mulscale(rel_x, yvect2, 16);
-        p = sprites[p].picnum;
-        marker_scale = mulscale(czoom * (sprites[p].yrepeat + 1), yxaspect, 16);
-        if (marker_scale < 22000)
-            marker_scale = 22000;
-        else if (marker_scale > (65536 << 1))
-            marker_scale = (65536 << 1);
-        rotate_sprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), marker_scale, daang,
-                      p, sprites[p].shade, sprites[p].pal, (sprites[p].cstat & 2) >> 1, view_x1,
-                      view_y1, view_x2, view_y2);
+            ox = sprites[marker].x - cposx;
+            oy = sprites[marker].y - cposy;
+            daang = (sprites[marker].ang - cang) & 2047;
+            x1 = mulscale(ox, xvect, 16) - mulscale(oy, yvect, 16);
+            y1 = mulscale(oy, xvect2, 16) + mulscale(ox, yvect2, 16);
+
+            marker = sprites[marker].picnum;
+            j = 1;
+            j = mulscale(czoom * (sprites[marker].yrepeat + j), yxaspect, 16);
+            if (j < 22000)
+                j = 22000;
+            else if (j > (65536 << 1))
+                j = (65536 << 1);
+
+            rotate_sprite((x1 << 4) + (xdim << 15), (y1 << 4) + (ydim << 15), j, daang,
+                          marker, sprites[marker].shade, sprites[marker].pal,
+                          (sprites[marker].cstat & 2) >> 1, view_x1, view_y1, view_x2, view_y2);
+            marker = next;
+        }
     }
 
     for (p = connecthead; p >= 0; p = connectpoint2[p]) {
-        if (scroll_mode && p == screenpeek)
+        if (ud.scrollmode && p == screenpeek)
             continue;
 
         ox = sprites[players[p].i].x - cposx;
@@ -279,7 +280,7 @@ void draw_overhead_map(long cposx, long cposy, long czoom, short cang)
         x1 = mulscale(ox, xvect, 16) - mulscale(oy, yvect, 16);
         y1 = mulscale(oy, xvect2, 16) + mulscale(ox, yvect2, 16);
 
-        if (p == screenpeek || coop == 1) {
+        if (p == screenpeek || ud.coop == 1) {
             if (players[p].OnMotorcycle)
                 i = RRTILE7169;
             else if (players[p].OnBoat)

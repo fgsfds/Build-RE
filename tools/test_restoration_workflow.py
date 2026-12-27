@@ -57,7 +57,7 @@ class RestorationTests(unittest.TestCase):
         guards = ((shifted, b"abcd"), (b"cd!", b"xy"), (b"??", kernel[:2]))
         with (patch.dict(control.C_FRAME_SLOT_PATCHES, {name: ((old, shifted, 1),)}),
               patch.dict(control.C_CODE_PATCHES, {name: guards}),
-              patch.dict(control.GUARDED_KERNELS, {name: (("mulscale", kernel.hex(), 1),)}),
+              patch.dict(control.GAME_INLINE_KERNELS, {name: (("mulscale", kernel.hex(), 1),)}),
               patch.dict(control.GAME_GUARD_OVERLAPS, {name: (5, 2)})):
             code = old + b"!??" + kernel[2:]
             covered = bytearray(len(code))
@@ -208,17 +208,23 @@ class RestorationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.apply_c_frame_slots(name, before.replace(b"\x89\x55", b"\x8b\x55", 1), ())
 
-    def test_overhead_map_imports_shared_records(self):
+    def test_overhead_map_uses_compiler_layout_and_shared_records(self):
         name = "draw_overhead_map"
-        bindings = control.C_SYMBOL_BINDINGS[name]
+        address, size, fields = restore.REGISTERED[name]
+        self.assertEqual((address, size, len(fields)), (0x27a60, 4191, 121))
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertNotIn(name, control.GAME_GUARD_OVERLAPS)
         self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name],
-                         control.WEAPON_HEADERS + control.WALL_HEADERS)
+                         control.WEAPON_HEADERS + control.WALL_HEADERS + control.USER_HEADER)
+        bindings = control.C_SYMBOL_BINDINGS[name]
         for key in ("_players", "_walls", "draw_line_"):
             self.assertEqual(bindings[key], control.C_SYMBOL_BINDINGS["draw_hunt_map"][key])
-        self.assertEqual(bindings["_coop"], (3, control.GAME_BSS["_ud"][0] + 0x5DB))
-        self.assertEqual(bindings["_scroll_mode"], (3, 0xbf576))
-        self.assertEqual((sum(len(p[1]) for p in control.C_CODE_PATCHES[name]),
-                          control.GAME_GUARD_OVERLAPS[name]), (949, (0, 107)))
+        self.assertEqual(bindings["_ud"], control.C_SYMBOL_BINDINGS["menus"]["_ud"])
+        for site, delta in ((0x2877b, 6), (0x2884a, 0x5db)):
+            self.assertEqual(fields[site], (7, 16, 3, bindings["_ud"][1] + delta))
+        self.assertEqual(sum(len(bytes.fromhex(code)) * count
+                             for _, code, count in control.GAME_INLINE_KERNELS[name]), 416)
 
     def test_menu_units_use_the_same_state(self):
         bindings = control.C_SYMBOL_BINDINGS
@@ -677,7 +683,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (281786, 311, 305543, 339, 13510, 24141))
+        self.assertEqual(coverage.conventional_counts(), (285977, 312, 309734, 340, 13631, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

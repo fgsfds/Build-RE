@@ -49,6 +49,7 @@ extern struct user_defs ud;
 
 #define USER_OFFSET(field) ((unsigned)&(((struct user_defs *)0)->field))
 typedef char user_size_check[sizeof(struct user_defs) == 0xa8f ? 1 : -1];
+typedef char user_scroll_check[USER_OFFSET(scrollmode) == 6 ? 1 : -1];
 typedef char user_camera_check[USER_OFFSET(camerasprite) == 0x58b ? 1 : -1];
 typedef char user_coop_check[USER_OFFSET(coop) == 0x5db ? 1 : -1];
 typedef char user_filter_check[USER_OFFSET(lockout) == 0x5e3 ? 1 : -1];

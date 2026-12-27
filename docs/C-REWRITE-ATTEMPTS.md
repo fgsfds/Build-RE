@@ -301,17 +301,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   stored. Both six-byte absolute-value operations remain inline assembly.
 - **Actor helpers/map**. The rotation helper receives EAX/EDX/EBX/ECX
   and a promoted stack angle. Read X from `0xbac90` and Y from `0xb8c90`
-  for the original independent loads. On the overhead map, use the camera
-  parameters directly. Read the next status-1 index at the top of the
-  loop. It lives in SI across the draw call. Keep the two relative
-  coordinates and scale local to the marker loop. The player record
-  supplies the floor height at `0x25c`. Promote all twelve draw arguments
-  and sign-extend the sprite offsets. Swapping the X and Y offset
-  declarations changes the registers used for floor-aligned sprites.
-  The first wall test, the four perimeter lines and the stack order
-  still differ. Compare `work/dec25/gtest560/v349.c` with the shared
-  records in `work/dec25/gtest562/v0.c`. Of 949 replacement bytes,
-  107 are already verified inline instructions.
+  for the original independent loads.
+- **Overhead map**. Keep the declaration order from Rides Again's
+  `menus3.c` and the same projection coordinates in each pass. Deer
+  adds a separate short status-1 index. Initialize its next link inside
+  the loop before reusing the index for the tile. Seed the shared scale
+  with one before adding the sprite repeat. Folding that one into the
+  expression changes register allocation even in the earlier wall pass.
+  With these lifetimes Watcom emits all 4,191 bytes directly, including
+  416 bytes of inline helpers. The two user settings share the `_ud`
+  symbol at offsets 6 and `0x5db`.
 - **Player input and movement**. Input now compiles without corrections.
   Preserve the volatile keyboard array and the boolean key macro. A direct
   zero test loses the original `SETE`. Compare the player height to the last

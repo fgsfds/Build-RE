@@ -554,6 +554,12 @@
       "sites": 30,
       "wmake": true
     },
+    "OVERMAP": {
+      "start": "0x27a60",
+      "bytes": 4191,
+      "sites": 121,
+      "wmake": true
+    },
     "CFGCLOCK": {
       "start": "0x5aed8",
       "bytes": 5,
@@ -2048,6 +2054,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "2634887c87e3821d8fd4bdb02f0c566a5b5d90d701c296ae8b6cf76a267e0aa1",
-  "trial_sha256": "f5f3721375f3e56932160fef265645c4f646866104900f72b155db30afdcc42c"
+  "sources_sha256": "53c4c68de508843ca1c83697b5daa939d41414e30867401e7e8f926f3b9ea92e",
+  "trial_sha256": "031d205a55f975925bdfcb96aa5bb9edc120aee8d7b07bb63e836f4b48adbb92"
 }

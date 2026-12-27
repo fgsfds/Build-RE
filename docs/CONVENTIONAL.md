@@ -230,7 +230,10 @@ the same bitset (`_gotpic`) as `mark_tile`.
 
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
-when the import uses the alternate name `_screenpeek`.
+when the import uses the alternate name `_screenpeek`. The
+[overhead map](../src/draw_overhead_map.c) also imports Build's
+`_picanm` for the signed sprite offsets. Its scroll and cooperative
+settings both resolve through `_ud` in `GAMEVARS.OBJ`.
 
 The [sprite mover](../src/move_sprite_engine.c) calls Build's `clipmove_`,
 `changespritesect_` and `setsprite_`. The velocity helper calls the mover

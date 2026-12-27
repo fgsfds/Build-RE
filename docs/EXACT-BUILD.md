@@ -219,9 +219,9 @@ A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)
 tracks written bytes as the code changes length. It checks repeated writes
 and intersections with inline instructions against `GAME_GUARD_OVERLAPS`.
-For example, the overhead map has 949 guarded bytes, of which 107 occur
-in inline math. The report assigns those bytes to inline assembly once,
-leaving 842 bytes under guarded replacements.
+The [overhead map](../src/draw_overhead_map.c) now compiles without
+substitutions. Its 416 bytes of fixed-point math and absolute value
+instructions still count as inline assembly.
 
 The README uses the full source build. Its four source rows partition the
 code-bearing bytes. The WMAKE / WLINK bar overlaps these rows and shows

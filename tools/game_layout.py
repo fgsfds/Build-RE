@@ -98,6 +98,7 @@ UNITS = {
     "WATERINI": "initialize_water_sprites",
     "KILLINFO": "draw_kill_info",
     "HUNTMAP": "draw_hunt_map",
+    "OVERMAP": "draw_overhead_map",
     "CFGCLOCK": "config_clock",
     "RANDOM": "select_random",
     "TGTSPEED": "random_target_speed",
@@ -197,7 +198,7 @@ PROVIDERS = {
     r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount"),
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
-        "_numsectors", "_numwalls", "_randomseed", "_sector",
+        "_numsectors", "_numwalls", "_picanm", "_randomseed", "_sector",
         "_show2dsector", "_show2dwall", "_sintable", "_sprite", "_tilesizx", "_tilesizy", "_totalclock",
         "_vgacompatible", "_vidoption", "_waloff", "_wall", "_windowx1",
         "_windowx2", "_windowy1", "_windowy2", "_xdim", "_ydim", "_yxaspect", "drawline256_", "getzsofslope_",

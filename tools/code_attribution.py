@@ -14,7 +14,7 @@ from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (ALIGNMENTS, CODE, COPYBUFBYTE, C_CODE_PATCHES,
                             C_CODE_PATCH_ASSEMBLY_BYTES, C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
-                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GUARDED_KERNELS,
+                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GAME_INLINE_KERNELS,
                             PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
 
 
@@ -1066,7 +1066,7 @@ def report(executable):
                                "imul edx", "mov ebx,eax", "mov eax,esi", "mov esi,edx",
                                "imul edi", "add eax,ebx", "adc edx,esi", "shrd eax,edx,16",
                                "test eax,eax", "jns abs_done", "neg eax", "abs_done:"]
-            kernels = GUARDED_KERNELS[name]
+            kernels = GAME_INLINE_KERNELS[name]
             start = image.file_offset(address)
             if (bodies != expected_bodies
                     or any(len(re.findall(r"\b" + helper + r"\s*\(", text)) != count + 1
