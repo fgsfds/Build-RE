@@ -8,18 +8,22 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 49,818 | 382,687 | 14,378 |
-| Exhumed EU retail | 451,137 | 49,608 | 387,151 | 14,378 |
-| September 24 modified | 441,724 | 46,125 | 381,221 | 14,378 |
-| **Total** | **1,339,744** | **145,551** | **1,151,059** | **43,134** |
+| PowerSlave US retail | 446,883 | 50,208 | 382,297 | 14,378 |
+| Exhumed EU retail | 451,137 | 49,998 | 386,761 | 14,378 |
+| September 24 modified | 441,724 | 46,515 | 380,831 | 14,378 |
+| **Total** | **1,339,744** | **146,721** | **1,149,889** | **43,134** |
 
-**89.136% remains in assembly** including inline code. Each release includes
-82 bytes of original inline instructions in the retained assembly total. The [independent build](INDEPENDENT-BUILD.md)
-uses assembly throughout and consumes no precompiled game code. WMAKE / WLINK
-measures a separate, overlapping share. The [numeric subsystem](../experiments/conventional/README.md)
-links 450 matching instruction bytes with 21 native relocations per release.
-Its 1,350 bytes overlap the C total. The three complete builds still use the
-assembly versions.
+**89.049% remains in assembly** including inline code. Each release includes
+82 bytes of original inline instructions in the retained assembly total.
+The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
+and consumes no precompiled code.
+
+WMAKE / WLINK covers a separate, overlapping share. The [numeric and cache
+subsystems](../experiments/conventional/README.md) link 2,926 matching
+instruction bytes and 163 native relocations per release. The 8,778
+verified bytes also count toward C. The cache test uses a historical CRT.
+Its runtime and test entry receive no credit. The three complete builds
+still use the assembly versions.
 
 ### What counts
 
@@ -46,15 +50,15 @@ assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 73 units. Ten use whole
+The [C verifier](../tools/c_restoration.py) checks 74 units. Twelve use whole
 modules in every release. `aistuff` also uses a whole module in both retail
 releases. The other selections depend on the release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 50,528 | 445,051 | 49,818 |
-| Exhumed EU retail | 50,318 | 449,309 | 49,608 |
-| September 24 modified | 46,835 | 439,915 | 46,125 |
+| PowerSlave US retail | 50,918 | 445,051 | 50,208 |
+| Exhumed EU retail | 50,708 | 449,309 | 49,998 |
+| September 24 modified | 47,225 | 439,915 | 46,515 |
 
 The verifier counts the union of the matched spans. In each release
 628 bytes are tables or alignment and 82 are inline assembly. The README
@@ -106,7 +110,19 @@ and Deer's [name lookup](https://github.com/fgsfds/Deer-RE/blob/dd0a759bbf55f103
 and [grouped reads](https://github.com/fgsfds/Deer-RE/blob/dd0a759bbf55f10387c251dd3bb27446bc0100a8/src/kread.c)
 under [BUILDLIC.TXT](../BUILDLIC.TXT). This version supports a single
 group file, folds names through `{` and manages locked cache entries
-in a ring. The [palette loader](../src/c/light.c) shares its declarations.
+in a ring. The [file slots](../src/c/grpslot.c) link before the arena
+tables to preserve the complete BSS layout. The [palette loader](../src/c/light.c) shares its declarations.
+
+## Game angles
+
+[trigdat.c](../src/c/trigdat.c) matches as a complete 518-byte module.
+Its [PCExhumed table](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/trigdat.cpp)
+agrees with all 2,048 [computed angles](../tools/angle_table.py). The
+data and adapted octant logic are covered by [GPL version 2](../licenses/GPL-2.0.txt).
+`GetMyAngle` returns a 16-bit result. Its first octant indexes the table
+by byte displacement after a wrapped 32-bit scale and signed division.
+`AngleDelta` calls [abs](../src/c/abs.c), which matches seven instruction
+bytes before linker alignment.
 
 ## Movement
 

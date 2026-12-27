@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * (NBlood 6f382f3) for the DOS sprite layout, ABI and September release.
  * See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#include "trigdat.h"
 
 extern short nFreeze;
 extern short levelnum;
@@ -60,7 +61,6 @@ extern void DoRegenerates(void);
 extern void DoFinale(void);
 extern void BendAmbientSound(void);
 extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
-extern int GetMyAngle(int dx, int dy);
 extern int ksqrt(int n);
 extern short NearSector[];
 extern short NearCount;

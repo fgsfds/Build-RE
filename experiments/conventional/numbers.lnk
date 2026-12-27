@@ -2,5 +2,5 @@ system dos4g
 name numerics.exe
 option map=numerics.map,verbose
 option nodefaultlibs
-file random.obj,crc.obj,ctstate.obj
+file random.obj,trigdat.obj,ctstate.obj,crc.obj,abs.obj
 library tables.lib

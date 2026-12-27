@@ -11,7 +11,9 @@ The Watcom 10.0 GA ZIP is pinned by the
 SHA-256 `8e5869e78cda5c42b1fd5aa0675abe52ed03217b4f835bfe4a9dc133d26158aa`.
 Its `LIB386/DOS/clib3r.lib` has SHA-256
 `6f250d0e791ba05c6857d57de1ac5e65b6a5db7cb390a7e8f48035e5a4bd4363`.
-The archive and library were verified in full and used for analysis only.
+The archive and library were verified in full. This alignment study used
+them for analysis. The independent [cache test](../experiments/conventional/README.md)
+also links this library. The three complete builds use no vendor library.
 
 | Preceding member | Segment | Declared bytes | Following member | Fill bytes |
 | --- | --- | ---: | --- | ---: |

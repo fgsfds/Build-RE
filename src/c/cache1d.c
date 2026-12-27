@@ -9,6 +9,7 @@
  * This earlier engine has one archive and a ring of 4096 cache entries.
  */
 #include "cache1d.h"
+#include "grpslot.h"
 
 extern void *_nmalloc(unsigned);
 extern void _nfree(void *ptr);
@@ -16,22 +17,23 @@ extern int close(int fd);
 extern long filelength(int fd);
 extern long _lseek(int fd, long offset, int origin);
 
-extern long cachestart;
-extern long cachesize;
-extern long cacheplc;
-extern long cachelistplc;
-extern long cachelistend;
-extern long groupfil;
-extern unsigned char *filelist;
-extern long *fileoffs;
-extern long filepos[];
-extern long filehandle[];
-
 #define CACHE_MASK 4095
 
-extern long cacheleng[], *handleptr[];
-extern unsigned char *cachelock[];
-extern long numfiles, groupfilpos;
+long cachestart = 0;
+long cachesize = 0;
+long cacheplc = 0;
+long cachelistplc = 0;
+long cachelistend = 0;
+long groupfil = -1;
+
+unsigned char *cachelock[CACHE_MASK + 1];
+long cacheleng[CACHE_MASK + 1];
+long *handleptr[CACHE_MASK + 1];
+unsigned char *filelist;
+long numfiles;
+long groupfilpos;
+long *fileoffs;
+
 extern int printf(const char *, ...);
 extern void exit(int);
 extern int open(const char *, int, ...);
@@ -123,7 +125,7 @@ long initgroupfile(const char *name) {
 
     /* GRP uses a 16-byte header and 12-byte names followed by LE32 sizes. */
     uninitgroupfile();
-    for (i = 0; i < 64; ++i) filehandle[i] = -1;
+    for (i = 0; i < CACHE_FILES; ++i) filehandle[i] = -1;
     groupfil = open(name, 0x202, 0x100);
     if (groupfil != -1) {
         groupfilpos = 0;
@@ -176,7 +178,7 @@ long kopen4load(const char *filename, char searchfirst) {
     long i, j, native, handle;
     unsigned char a, b, bad;
 
-    handle = 63;
+    handle = CACHE_FILES - 1;
     while (filehandle[handle] != -1) {
         if (--handle < 0) {
             printf("TOO MANY FILES OPEN IN FILE GROUPING SYSTEM!");

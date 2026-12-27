@@ -114,12 +114,7 @@
       "name": "trigdat",
       "source": "trigdat.c",
       "flags": "/4r /s /or /bt=dos",
-      "span": "trigdat.s",
-      "functions": [
-        "AngleDiff_",
-        "AnglePick_",
-        "AngleDelta_"
-      ]
+      "span": "trigdat.s"
     },
     {
       "name": "mono",
@@ -1762,6 +1757,12 @@
         "RGB_GetBestColor_",
         "RGB_FindEGAColors_"
       ]
+    },
+    {
+      "name": "abs",
+      "source": "abs.c",
+      "flags": "/4r /s /or /bt=dos",
+      "span": "abs.s"
     }
   ]
 }

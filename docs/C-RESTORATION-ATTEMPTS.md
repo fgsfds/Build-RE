@@ -1,14 +1,5 @@
 # Unresolved C restoration attempts
 
-## `trigdat.c` (`GetMyAngle_`, `AngleDelta_`)
-
-Under Watcom 10.0 GA `/5r /s /or /bt=dos`, `AngleDiff_` (`30/30`), `AnglePick_`
-(`27/27`), and `AngleDelta_` (`78/78`, 1-byte `edx`/`ecx` reg diff) match
-sizes/structure, and `GetMyAngle_` matches the exact register assignment
-(`ebx=-x, ecx=y, esi=y<<11`) at `385/383` bytes without `push edi` (`0x57`)
-(`work/c-probe/batch2_c/`). Next hypothesis: force `edi` spill on
-`512 - AngTable[...]` in `GetMyAngle_`.
-
 ## `aistuff.c` (September `aistuff_early.s`)
 
 US and EU `aistuff.s` (`InitTimeSlot_`, `GrabTimeSlot_`) match 33/33 bytes under
