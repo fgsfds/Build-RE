@@ -2932,7 +2932,7 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"draw_map_grid": -0x6b25, "view_window": -0xa1ab,
+ENGINE_EXITS = {"draw_vga_line": -0x6336, "draw_map_grid": -0x6b25, "view_window": -0xa1ab,
                 "draw_planar_text": -0xa699, "screen_text_and_projection": -0xa9c0,
                 "can_see": -0x3853, "draw_atlas_text": -0x875, "draw_number": -0xad7,
                 "screen_capture": 0x96d5, "communications_interrupts": 596, "report_profile": -6,
@@ -2967,7 +2967,7 @@ MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "COD
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
     "view_window": {"MAP_VERSION", "SECTORS", "SPRITES", "SECTOR_COUNT"},
-    "draw_map_grid": {"SCREEN_HEIGHT"},
+    "draw_vga_line": {"SCREEN_HEIGHT", "VIDEO_OFFSET"}, "draw_map_grid": {"SCREEN_HEIGHT"},
     "vga_modes": {"SCREEN_HEIGHT", "SAVED_MODE_HEIGHT"},
     "draw_planar_text": {"SPRITES"},
     "screen_text_and_projection": {"MAP_VERSION", "SPRITES", "SECTOR_COUNT", "STRING_LENGTH"},
@@ -3111,6 +3111,45 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "draw_vga_line": (
+        bytes.fromhex("56575583ec145052535185c07d0885db0f8c96050000817c240c800200007c0e817c2404800200000f8d"
+                      "7e050000837c2408007d0a833c24000f8c6d0500008b4424088b150000000039d07c093b14240f8e5605"
+                      "000031c08a44243466bace0366c1e00866ef8b44240c8b4c240439c80f85930000008b04248b74240839"
+                      "f07d0789442408893424837c2408007d0631ed896c24088b04248b150000000039d07c068d42ff890424"
+                      "8b04248b5c240829d8408944241489d8c1e30201c3c1e3078b4c240c01cb031d00000000c1fb0381c300"
+                      "000a00bace030000b808000000ee83e10780f107b801000000d3e0bacf030000ee89df8b4c241489fea4"
+                      "83c74f83c64fe2f7e9a30400008b4424088b342439f00f85060100008b5c240c39d97d08894c240c895c"
+                      "2404837c240c007d0631f68974240c817c2404800200007c08c74424047f0200008b4c240c83e107b8ff"
+                      "000000d3f88844241c8b4c240483e107b880ff0000d3f8884424208b44240889c3c1e30201c3c1e30703"
+                      "5c240c031d00000000c1fb0381c300000a00bace030000b808000000ee8b74240c6683ce078b4c240480"
+                      "c90739ce752331c08a44241c31d28a54242021d0bacf030000ee89df31c08a0789df8807e9df030000ba"
+                      "cf03000031c08a44241cee89df31c08a0789df880743bacf030000b8ff000000ee29f1c1f90349894c24"
+                      "1885c97e1489df89c8c1e902f3ab89c183e103f3aa89f889c3bacf03000031c08a442420eb9f8b7c240c"
+                      "85ff7d2039cf741c89f229c20fafd789cb29fb89d0c1fa1ff7fb2944240831ff897c240c8b6c240485ed"
+                      "7d268b44240c39e8741e8b14242b54240889eb0fafd529c389d0c1fa1ff7fb29042431ed896c24048b44"
+                      "240885c07d263b042474218b5424042b54240c0fafd08b1c2429c389d0c1fa1ff7fb2944240c31ed896c"
+                      "2408833c24007d2b8b4424083b042474228b5424042b54240c8b0c240fafd189cb29c389d0c1fa1ff7fb"
+                      "2944240431ed892c248b44240c3d800200007c343b442404742e8b14242b542408b87f0200008b4c240c"
+                      "29c80fafd08b5c240429cb89d0c1fa1ff7fb01442408c744240c7f020000817c2404800200007c378b44"
+                      "240c3b442404742d8b04242b442408ba7f0200008b4c240429ca0fafd089cb2b5c240c89d0c1fa1ff7fb"
+                      "010424c74424047f0200008b4424088b150000000039d07c343b0424742f8d5aff89d82b4424088b5424"
+                      "048b74240c29f20fafd08b0c242b4c240889d0c1fa1ff7f98d2c06896c240c895c24088b04248b150000"
+                      "000039d07c308b4424083b042474278d5aff89da8b0c2429ca8b4424042b44240c0fafd02b4c240889d0"
+                      "c1fa1ff7f901442404891c24837c240c007d0b837c2404000f8cc8010000817c240c800200007c0e817c"
+                      "2404800200000f8db0010000837c2408007d0a833c24000f8c9f0100008b4424088b2d0000000039e87c"
+                      "093b2c240f8e880100008b4424048b5c240c39d87e0429d8eb0689d82b44240440894424188b04248b7c"
+                      "240839f87e0429f8eb0589f82b042440894424148b4424183b4424140f8c9b0000008b4424048b4c240c"
+                      "39c87d168944240c894c24048b6c24088b042489442408892c248b44240889c3c1e30201c3c1e307035c"
+                      "240c031d0000000031f68b04243b4424087e0ac744241080020000eb08c744241080fdffff8b6c2418eb"
+                      "3a89df6689f980e10780f107b401d2e466bace03b00866efc1ef038a8700000a00888700000a00037424"
+                      "148b44241839c67c0629c6035c2410434d85ed7fc28b4424183b4424140f8d9d0000008b04243b442408"
+                      "7d178b6c240c8b4424048944240c896c24048b0424894424088b44240889c3c1e30201c3c1e3078b6c24"
+                      "0c01eb031d0000000031f63b6c24047d0ac744241001000000eb08c7442410ffffffff8b6c2414eb3f89"
+                      "df6689f980e10780f107b401d2e466bace03b00866efc1ef038a8700000a00888700000a00037424188b"
+                      "54241439d67c0629d6035c241081c3800200004d85ed7fbd83c424e900000000"),
+        engine_calls({
+            "planar_height": (69, 154, 857, 922, 1043), "video_offset": (200, 383, 1180, 1349)},
+            ("return_grid", "RETURN_SAVED", "timing_and_box_test", (1456,)))),
     "view_window": (
         bytes.fromhex("53515256575583ec045031ede99900000089eac1e20f89d0c1fa1ff7fb8db00080ffff89f389f00fafc6"
                       "c1f80f8944240489c2f7da89542404b903000000eb1b0faf5c240489cfc1e70f89d889dac1fa1ff7ff01"
@@ -4280,7 +4319,9 @@ def engine_anchors(stem, defines):
                     or values["SECTOR_COUNT"] != mv + 0x10f6):
                 raise ValueError("Inconsistent view, sprite or sector address")
             return values
-        if stem in ("draw_map_grid", "vga_modes"):
+        if stem in ("draw_vga_line", "draw_map_grid", "vga_modes"):
+            if stem == "draw_vga_line" and values["VIDEO_OFFSET"] != values["SCREEN_HEIGHT"] + 4:
+                raise ValueError("Inconsistent planar height and bit offset")
             anchors = {"MAP_VERSION": values["SCREEN_HEIGHT"] + 0x5a4}
             if stem == "vga_modes":
                 anchors["MODE_HEIGHT"] = values["SAVED_MODE_HEIGHT"]
@@ -4457,6 +4498,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+    "draw_vga_line": (175, 349, 527, 700, 873, 1047, 1219, 1406),
     "view_window": (173, 310, 488), "draw_map_grid": (175, 362, 549), "vga_modes": (176, 348, 523),
     "draw_planar_text": (173, 346, 518, 691), "screen_text_and_projection": (172, 349, 522),
                       "can_see": (174, 347), "draw_number": (173, 347),

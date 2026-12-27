@@ -226,6 +226,16 @@ restores together. Lot7P jumps from the end of the ART initializer to the
 serial installer's exit. Check both return paths and both animation entry
 points against callers in each game.
 
+The text renderers use the last six bytes of the wall column drawer.
+The palette remapper uses the five-register exit at +1131 in the wall
+visibility module. The map grid and line drawer share the box test's
+RET 4. Assemble these returns from the same includes with NASM and WASM.
+Omit their bytes from WLINK credit.
+Verify the planar text call back to its own drawing entry separately
+from the string length, allocation, cache reset and remapping calls
+between modules. Keep Build's random seed in engine state. The runtime
+generator owns a separate seed.
+
 `verify_native.py` checks the LE objects, page map, loader records, OMF
 contents, map ownership and all 256 vectors. Every instruction outside
 a symbolic operand must match exactly. Resolve each field and relative
@@ -371,6 +381,11 @@ display. The saved mode height and change flag have two-byte LE targets.
 The planar row count and display offset have four-byte targets. Follow
 the map's grid and line calls through the shared RET 4. Count the latch
 read, grouped column writes and clear loops in the inline ranges.
+For a vertical line Watcom keeps the column in ECX across the mask
+index write when the row is expressed as five times Y shifted by seven.
+Use the byte address for horizontal and vertical spans. Only diagonals
+advance one bit at a time. Include both 36-byte pixel writers and the
+three-byte stack release in the 130 inline bytes.
 
 The viewport builds a symmetric angle table, fills both initial clip
 arrays, then exposes a separate cache entry at +434. Verify the sector

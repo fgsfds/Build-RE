@@ -712,7 +712,4 @@ draw_wall_columns:
     mov dword [PROFILE_INDEX], 1
 .done:
     add esp, 0xb0
-    pop ebp
-    pop edi
-    pop esi
-    ret 8
+%include "textret.inc"

@@ -60,6 +60,9 @@ UNITS = {
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
         "drag": "drag_point", "sectinp": "sector_and_input",
         "artcache": "tile_cache", "engstate": "engine_state",
+        "angle": "angle_and_sqrt", "pltext": "draw_planar_text", "screen": "screen_text_and_projection",
+        "vgaline": "draw_vga_line", "mapgrid": "draw_map_grid",
+        "vgamodes": "vga_modes", "remap": "remap_palette", "effect": "setup_effect_palette",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
@@ -91,7 +94,7 @@ UNITS = {
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
 HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "stream.h", "strglob.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
+           "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
@@ -100,13 +103,15 @@ ASSEMBLY = {
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
     "rtcmp": ("compare_strings_words",),
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
-    "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
+    "restregs": ("lot7p_return_six_", "lot7p_return_five_",
+                 "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_"),
     "wallret": ("lot7p_return_wall_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
     "gfleave": ("lot7p_leave_voice_critical_",),
 }
 MODULE_INCLUDES = {
+    "restregs": ("restregs", "textret", "palret", "gridret"),
     "memalloc": ("alloc386", "free386"),
     "gfports": ("gfdelay", "gfports"),
     "amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers"),

@@ -140,6 +140,11 @@ uses the later two-argument ABI. Lot7P takes one signed tile index and uses
 its own state declarations. The [Build source license](../BUILDLIC.TXT)
 accompanies the code.
 
+`src/c/draw_vga_line.c` adapts the planar spans and register contracts
+from [Fate's line drawer](https://github.com/fgsfds/Fate-RE/blob/a4192fe66d6fe329aeaa7f7b6aaaacf53d4e5ca1/src/engine/drawline16.c).
+Lot7P clips the endpoints in a different order, uses separate byte writes
+for the VGA mask and shares its stack return with the box test.
+
 `src/c/draw_map_grid.c` follows [Fate's Build grid](https://github.com/fgsfds/Fate-RE/blob/2cac815ce213741c28f7068cbb56d2aef6d94343/src/engine/draw2dgrid.c).
 Compare [Deer's latch and column writes](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/src/draw2dgrid.c).
 Lot7P computes each mask by shifting and uses the variable-count

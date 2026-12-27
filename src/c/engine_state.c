@@ -5,6 +5,8 @@
 #include "animlist.h"
 #include "sprlist.h"
 #include "tileart.h"
+#include "engtabs.h"
+#include "palettes.h"
 
 long lot7p_animation_tick;
 short lot7p_tile_widths[4096], lot7p_tile_heights[4096];
@@ -31,3 +33,18 @@ struct sprite lot7p_sprites[MAX_SPRITES];
 short lot7p_sector_heads[MAX_LISTS + 1], lot7p_status_heads[MAX_LISTS + 1];
 short lot7p_next_sector[MAX_SPRITES], lot7p_prev_sector[MAX_SPRITES];
 short lot7p_next_status[MAX_SPRITES], lot7p_prev_status[MAX_SPRITES];
+
+short lot7p_radar_angle[320];
+unsigned lot7p_sqrt_table[2048];
+unsigned char lot7p_setup[6];
+long lot7p_mode_height, lot7p_mode_change, lot7p_video_offset, lot7p_planar_height;
+unsigned char *lot7p_linear_framebuffer;
+long lot7p_video_page;
+unsigned char lot7p_font[1024], lot7p_small_font[1024];
+long lot7p_projected_depth[MAX_SPRITES], lot7p_projected_x[MAX_SPRITES];
+short lot7p_projected_sprite[MAX_SPRITES], lot7p_projected_tile[MAX_SPRITES];
+long lot7p_view_z, lot7p_view_center_y;
+unsigned long lot7p_engine_seed;
+unsigned char lot7p_palette_loaded, lot7p_rgb_palette[768], lot7p_effect_remap[256];
+short lot7p_shade_count;
+unsigned long lot7p_shade_tables[16];

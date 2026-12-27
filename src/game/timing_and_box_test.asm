@@ -135,7 +135,4 @@ segment_crosses_box:
     xor eax, eax
 .return:
     add esp, 0x1c
-    pop ebp
-    pop edi
-    pop esi
-    ret word 0x4
+%include "gridret.inc"

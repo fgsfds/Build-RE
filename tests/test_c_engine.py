@@ -35,7 +35,7 @@ class EngineModules(unittest.TestCase):
                           "communications_interrupts": 6, "can_see": 3, "draw_number": 3,
                           "screen_capture": 18, "draw_atlas_text": 25,
                           "draw_planar_text": 71, "screen_text_and_projection": 24,
-                          "draw_map_grid": 138, "vga_modes": 132, "view_window": 27,
+                          "draw_vga_line": 130, "draw_map_grid": 138, "vga_modes": 132, "view_window": 27,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -61,11 +61,15 @@ class EngineModules(unittest.TestCase):
         span = ("8a0789c8c1e90288078847508887a00000008887f000000081c740010000e2e7"
                 "89c183e1037407880783c750e2f9")
         clear = color + "66b808ff66efc1e90581c700000a00f3ab"
+        pixel = "6689f980e10780f107b401d2e466bace03b00866efc1ef038a8700000a00888700000a00"
+        line = ([color, "ee", "ee", "89fea483c74f83c64fe2f7", "ee"] + ["ee", "31c08a07", "8807"] * 2
+                + ["ee", "89c8c1e902f3ab89c183e103f3aa89f8", pixel, pixel, "83c424"])
         grid = [scale, scale, color, "ee", scale, scale, "ee", span, "ee", span, scale, scale, "83c420"]
         crtc = ["ee"] * 3 + ["ec", "ee", "ee", "ec", "ee"]
         modes = ["cd10"] + ["ee"] * 6 + [clear, "cd10"] + crtc + ["ee"] * 6 + [clear] * 3
         view = ["83c408"] + ["89c2c1fa1f0fa5c2d3e0f7fb"] * 2
         for stem, exports, instructions, change in (
+                ("draw_vga_line", [0], line, b"loop column"),
                 ("draw_map_grid", [0], grid, b"loop group4"),
                 ("vga_modes", [0, 181, 490], modes, b"rep stosd"),
                 ("view_window", [0, 191, 434], view, b"idiv ebx")):
@@ -77,6 +81,21 @@ class EngineModules(unittest.TestCase):
             build_c.validate_inline_assembly(entry, source)
             with self.assertRaises(ValueError):
                 build_c.validate_inline_assembly(entry, source.replace(change, b"nop"))
+
+    def test_line_register_hints_and_distinct_video_arguments(self):
+        stem = "draw_vga_line"
+        jump, = qc.ENGINE_TRANSFERS[stem]
+        self.assertEqual(jump, (1456, b"\xe9", "return_grid", "RETURN_SAVED", "timing_and_box_test", 365, 359))
+        args = ["-DSCREEN_HEIGHT=12340", "-DVIDEO_OFFSET=12344"]
+        self.assertEqual(omf.engine_anchors(stem, args), {"MAP_VERSION": 12340 + 0x5a4})
+        for wrong in (args[:-1], args + args, [args[0], "-DVIDEO_OFFSET=12348"]):
+            with self.assertRaises(ValueError):
+                omf.engine_anchors(stem, wrong)
+        entry = build_c.engine_entry(stem)
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        for extra in (b'"nop" parm nomemory', b'parm nomemory "mov edi,esi"', b"parm nomemory_extra"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(b"parm nomemory", extra))
 
     def test_view_tile_indices_and_callers(self):
         self.assertEqual([(site, name, field) for site, name, field in qc.ENGINE_SPANS["view_window"][2] if field],

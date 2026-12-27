@@ -186,6 +186,10 @@ def engine_entry(stem):
             [44, 2], [74, 1], [88, 1], [96, 1], [107, 1], [118, 1], [129, 1], [139, 27], [225, 2],
             [237, 1], [248, 1], [259, 1], [265, 1], [278, 1], [289, 1], [295, 1], [306, 1], [328, 1],
             [342, 1], [350, 1], [361, 1], [372, 1], [383, 1], [393, 27], [432, 27], [540, 27]]
+    if stem == "draw_vga_line":
+        entry["inline_ranges"] = [
+            [92, 10], [223, 1], [242, 1], [249, 11], [406, 1], [445, 1], [448, 4], [454, 2], [472, 1],
+            [475, 4], [481, 2], [494, 1], [511, 16], [1221, 36], [1387, 36], [1452, 3]]
     if stem == "can_see":
         entry["inline_ranges"] = [[372, 3]]
     if stem == "communications_interrupts":
@@ -4973,6 +4977,7 @@ REPLACEMENTS = {
     "src/game/view_window.asm": engine_entry("view_window"),
     "src/game/draw_map_grid.asm": engine_entry("draw_map_grid"),
     "src/game/vga_modes.asm": engine_entry("vga_modes"),
+    "src/game/draw_vga_line.asm": engine_entry("draw_vga_line"),
     "src/game/can_see.asm": engine_entry("can_see"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
@@ -5301,6 +5306,18 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux vga_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
     '#pragma aux clear_planes = "mov dx,0x3ce" "shl ax,8" "out dx,ax" "mov ax,0xff08"     "out dx,ax" "shr ecx,5" "add edi,0xa0000" "rep stosd"     parm [edi] [eax] [ecx] modify exact [eax ecx edx edi]',
 ])
+_form = engine_entry("draw_vga_line")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux setcolor16 = "mov dx,0x3ce" "shl ax,8" "out dx,ax" parm [eax] modify exact [eax edx]',
+    '#pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux mask_register = "out dx,al" parm [edx] [eax] [ecx] value [ecx] modify exact [eax edx]',
+    '#pragma aux vlin16 = "mov esi,edi" "column: movsb" "add edi,79" "add esi,79" "loop column"     parm [edi] [ecx] modify exact [ecx esi edi]',
+    '#pragma aux readpixel = "xor eax,eax" "mov al,[edi]" parm [edi] value [eax] modify exact [eax edi]',
+    '#pragma aux drawpixel = "mov [edi],al" parm [edi] [eax] modify exact []',
+    '#pragma aux clearbufbyte = "mov eax,ecx" "shr ecx,2" "rep stosd" "mov ecx,eax"     "and ecx,3" "rep stosb" "mov eax,edi" parm [edi] [ecx] value [eax] modify exact [eax ecx edi]',
+    '#pragma aux drawpixel16 =     "mov cx,di"     "and cl,7"     "xor cl,7"     "mov ah,1"     "shl ah,cl"     "mov dx,0x3ce"     "mov al,8"     "out dx,ax"     "shr edi,3"     "mov al,[edi+0xa0000]"     "mov [edi+0xa0000],al"     parm [edi] modify exact [eax ecx edx edi]',
+    '#pragma aux release_line = "add esp,36" modify exact []',
+])
 _form = engine_entry("can_see")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux release_visibility = "add esp,40" parm [eax] value [eax] modify exact []',
@@ -5439,8 +5456,8 @@ def validate_inline_assembly(entry,source,headers=()):
     macros=set(re.findall(r'^'+directive+r'define'+space+r'+([A-Za-z_]\w*)',contents,re.M))
     register=r'(?:e[abcd]x|e?[sd]i|e[bs]p|[abcd][xlh]|[cdefgs]s|8087)'
     group=r'\[\s*(?:'+register+r'(?:\s+'+register+r')*)?\s*\]'
-    contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?\s*(?:'+group+r'\s*)+)|'
-              r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?\s*'+group+r'\s*))+')
+    contract=(r'(?:(?:parm(?:\s+(?:caller|routine))?(?:\s+nomemory)?\s*(?:'+group+r'\s*)+)|'
+              r'(?:value\s*'+group+r'\s*)|(?:modify(?:\s+exact)?(?:\s+nomemory)?\s*'+group+r'\s*))+')
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
@@ -5458,6 +5475,7 @@ def validate_inline_assembly(entry,source,headers=()):
              "src/c/screen_text_and_projection.c": "lot7p_return_screen_text",
              "src/c/view_window.c": "lot7p_return_six",
              "src/c/draw_map_grid.c": "lot7p_return_grid",
+             "src/c/draw_vga_line.c": "lot7p_return_grid",
              "src/c/draw_atlas_text.c": "lot7p_return_text",
              "src/c/draw_number.c": "lot7p_return_text",
              "src/c/communications_interrupts.c": "lot7p_interrupt_return",

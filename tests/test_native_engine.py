@@ -20,9 +20,9 @@ class NativeEngine(unittest.TestCase):
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
         self.assertEqual(set(expected), required)
-        self.assertEqual(expected["_lot7p_sine"], 0x5400)
-        self.assertEqual(expected["_lot7p_sectors"], 0x6bc00)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x74c20)
+        self.assertEqual(expected["_lot7p_sine"], 0x6500)
+        self.assertEqual(expected["_lot7p_sectors"], 0x7aac0)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x83b0c)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -31,6 +31,41 @@ class NativeEngine(unittest.TestCase):
                 changed[i] = tag, data[:-2] + bytes([data[-2] ^ 1, data[-1]])
                 with self.assertRaises(ValueError):
                     omf.check_legacy_flat_records(module(changed), records, native.STATE_HEADERS)
+
+    def test_display_exits_and_palette_calls_keep_their_owners(self):
+        returns = native.ASSEMBLY_SPANS["restregs"]
+        self.assertEqual(returns, (None, 25, {
+            "lot7p_return_six_": 0, "lot7p_return_five_": 1,
+            "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13, "lot7p_return_grid_": 19,
+        }))
+        symbols = {"restregs": {k: 0x200 + v for k, v in returns[2].items()},
+                   "wallret": {}, "inside": {}, "strtail": {"lot7p_strlen_": 0x310},
+                   "malloc": {"lot7p_allocate_memory_": 0x500},
+                   "artcache": {"lot7p_reset_tile_cache_": 0x600},
+                   "remap": {"lot7p_remap_palette_": 0x800},
+                   "vgaline": {"lot7p_draw_vga_line_": 0x900}}
+        targets = native.engine_callees(symbols)
+        state = native.state_symbols()
+        for stem, calls in (
+                ("draw_planar_text", {718: 0x207, 796: 0x1000}),
+                ("screen_text_and_projection", {479: 0x310, 499: 0x207}),
+                ("remap_palette", {18: 0x20d, 47: 0x500, 62: 0x600, 171: 0x20d}),
+                ("setup_effect_palette", {87: 0x800, 102: 0x800}),
+                ("draw_map_grid", {680: 0x900, 714: 0x213}), ("draw_vga_line", {1456: 0x213}),
+                ("angle_and_sqrt", {}), ("vga_modes", {})):
+            with self.subTest(stem=stem):
+                fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
+                local = {name: 0x1000 + offset for name, offset in omf.ENGINE_EXPORTS[stem].items()}
+                refs, writes = native.engine_targets(fragment, 0x1000, state, targets, local)
+                self.assertEqual({p: 0x1004 + p + delta for p, name, delta in refs if name not in state}, calls)
+                self.assertEqual(len(writes) + len(calls), len(refs))
+                if stem == "angle_and_sqrt":
+                    self.assertIn((0x1000 + 156, state["_lot7p_radar_angle"] + 320), writes)
+                if stem == "screen_text_and_projection":
+                    self.assertIn((0x1000 + 529, state["_lot7p_engine_seed"]), writes)
+        for owner in ("strtail", "malloc", "artcache", "remap", "vgaline"):
+            with self.assertRaises(ValueError):
+                native.engine_callees(symbols | {owner: {}})
 
     def test_sector_search_calls_the_linked_point_query(self):
         fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["sector_and_input"])
@@ -79,7 +114,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x4bc08), writes)
+                self.assertIn((0x900 + 90, 0x5aac8), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)

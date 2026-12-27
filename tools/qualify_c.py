@@ -7417,6 +7417,10 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "draw_vga_line": (0x28b4, 1460, (
+        (69, "planar_height", 0), (154, "planar_height", 0), (200, "video_offset", 0), (383, "video_offset", 0),
+        (857, "planar_height", 0), (922, "planar_height", 0), (1043, "planar_height", 0),
+        (1180, "video_offset", 0), (1349, "video_offset", 0))),
     "view_window": (0x63c8, 608, (
         (135, "view_angles", 0), (155, "view_angles", 0), (165, "view_angles", 0), (201, "view_left", 0),
         (207, "view_top", 0), (213, "view_right", 0), (219, "view_bottom", 0), (228, "view_width", 0),
@@ -8083,6 +8087,8 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "draw_vga_line": (
+        (1456, b"\xe9", "return_grid", "RETURN_SAVED", "timing_and_box_test", 365, 359),),
     "view_window": (
         (187, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
         (306, b"\xe8", "build_view_angles", "LOCAL_PUBLIC", "view_window", 608, 0),
@@ -8703,7 +8709,7 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
         network_edges(blob, pages, data_at, position, key, stem, start)
     elif stem == "view_window":
         view_edges(blob, pages, data_at, position, key, start)
-    elif stem in ("draw_map_grid", "vga_modes"):
+    elif stem in ("draw_vga_line", "draw_map_grid", "vga_modes"):
         grid_edges(blob, pages, data_at, position, key)
     elif stem in ("draw_planar_text", "screen_text_and_projection"):
         font_edges(blob, pages, data_at, position, key, stem, start)

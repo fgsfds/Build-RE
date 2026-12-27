@@ -25,9 +25,20 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
     "_lot7p_packet_checksum_table": 256 * 4,
+    "_lot7p_projected_tile": 4096 * 2,
+    "_lot7p_effect_remap": 256,
+    "_lot7p_projected_depth": 4096 * 4,
+    "_lot7p_sine": 2048 * 2,
+    "_lot7p_projected_x": 4096 * 4,
+    "_lot7p_small_font": 1024,
+    "_lot7p_font": 1024,
+    "_lot7p_projected_sprite": 4096 * 2,
+    "_lot7p_sqrt_table": 2048 * 4,
+    "_lot7p_rgb_palette": 768,
+    "_lot7p_radar_angle": 320 * 2,
     "_lot7p_fifo_tile": 4096 * 4,
     "_lot7p_tile_log_size": 4096,
-    "_lot7p_sine": 2048 * 2,
+    "_lot7p_shade_tables": 16 * 4,
     "_lot7p_tile_flags": 4096 * 4,
     "_lot7p_fifo_offset": 4096 * 4,
     "_lot7p_tile_cache": 4096 * 4,
@@ -44,6 +55,15 @@ STATE = {
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_engine_seed": 4,
+    "_lot7p_view_center_y": 4,
+    "_lot7p_view_z": 4,
+    "_lot7p_linear_framebuffer": 4,
+    "_lot7p_video_page": 4,
+    "_lot7p_video_offset": 4,
+    "_lot7p_mode_change": 4,
+    "_lot7p_planar_height": 4,
+    "_lot7p_mode_height": 4,
     "_lot7p_cache_size": 4,
     "_lot7p_cache_base": 4,
     "_lot7p_cache_cursor": 4,
@@ -51,11 +71,15 @@ STATE = {
     "_lot7p_fifo_head": 4,
     "_lot7p_animation_tick": 4,
     "_lot7p_animation_count": 4,
+    "_lot7p_setup": 6,
     "_lot7p_status_heads": 1025 * 2,
     "_lot7p_sector_heads": 1025 * 2,
+    "_lot7p_shade_count": 2,
     "_lot7p_sector_count": 2,
+    "_lot7p_palette_loaded": 1,
 }
-STATE_HEADERS = (b"C:\\tileart.h", b"C:\\sprlist.h", b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
+STATE_HEADERS = (b"C:\\palettes.h", b"C:\\engtabs.h", b"C:\\tileart.h", b"C:\\sprlist.h",
+                 b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
 
 
 def state_symbols(offset=0):
@@ -69,7 +93,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 25, len(definitions))
+    cuts = (0, 8, 16, 24, 33, 41, 49, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -315,8 +339,10 @@ ASSEMBLY_SPANS = {
     "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
     "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
     "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
-    # No additional credit for the native exit paths shared by two engine units.
-    "restregs": (None, 7, {"lot7p_return_six_": 0, "lot7p_return_five_": 1}),
+    # Shared returns belong to the original callers' neighboring units.
+    "restregs": (None, 25, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
+                            "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13,
+                            "lot7p_return_grid_": 19}),
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
     "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
@@ -542,6 +568,19 @@ class AssembledSpan(LinkedSpan):
         return self.agrees(module) and original == module.bind(defines)
 
 
+def engine_callees(symbols):
+    # Verify each public through its owning WLINK module. In particular the
+    # tile reset also has a local call that must stay inside its own module.
+    result = symbols["restregs"] | symbols["wallret"] | symbols["inside"]
+    for owner, name in (("strtail", "lot7p_strlen_"), ("malloc", "lot7p_allocate_memory_"),
+                        ("artcache", "lot7p_reset_tile_cache_"), ("remap", "lot7p_remap_palette_"),
+                        ("vgaline", "lot7p_draw_vga_line_")):
+        if name not in symbols[owner]:
+            raise ValueError(f"Missing WLINK public {name} in {owner}")
+        result[name] = symbols[owner][name]
+    return result
+
+
 def engine_targets(fragment, start, state, exits, local=None):
     resolved, fixups = [], []
     for binding in fragment.bindings:
@@ -617,7 +656,7 @@ def verify(directory, compiled):
             check_x87_member(module, fresh)
         if module == "intslot":
             check_interrupt_slots(fresh)
-        if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3"):
+        if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400"):
             raise ValueError("Unexpected native register restores")
         if module == "wallret" and fresh != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected shared wall return")
@@ -661,9 +700,8 @@ def verify(directory, compiled):
             elif type(fresh) in (EngineFragment, EngineExitFragment):
                 if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
-                operands, writes = engine_targets(fresh, start, symbols["engstate"],
-                                                  symbols["restregs"] | symbols["wallret"] | symbols["inside"],
-                                                  symbols[name])
+                callees = engine_callees(symbols)
+                operands, writes = engine_targets(fresh, start, symbols["engstate"], callees, symbols[name])
                 fixups.extend(writes)
             elif name in gf1.C_MODULES:
                 if entry["symbol"] not in gf1.C_MODULES[name]:

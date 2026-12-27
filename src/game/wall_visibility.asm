@@ -338,12 +338,7 @@ compare_wall_segments:
     mov eax, -2
 .return:
     add esp, 0x24
-    pop ebp
-    pop edi
-    pop esi
-    pop ecx
-    pop ebx
-    ret
+%include "palret.inc"
 
 sprite_on_wall_side:
     push ebx
