@@ -161,6 +161,13 @@ def produce(work, dosbox, src, kit, *, audit=False):
 INLINE = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=[ \t]*\\\n)((?:[ \t]*"[^"\n]*",?[ \t]*\\\n)+)')
 
 
+# A register identity has no instruction body. Only accept the complete
+# declaration, with the same register for argument and result.
+REGISTER_IDENTITY = re.compile(
+    r"^#pragma aux \w+ = parm nomemory \[([abcd][lh]|e[abcd]x|e[sd]i)\] "
+    r"value \[\1\] modify exact \[\];$", re.M)
+
+
 def helpers(src):
     """Read assembly-bearing pragmas, ignoring ABI-only calling conventions."""
     bodies = {}
@@ -168,6 +175,7 @@ def helpers(src):
         if name.endswith(".ASM"):
             continue
         code = re.sub(r"/\*.*?\*/|//[^\n]*", "", src["AUDIO/" + name], flags=re.S)
+        code = REGISTER_IDENTITY.sub("", code)
         for match in INLINE.finditer(code):
             key, value = match[2], re.sub("[ \t]+", " ", match[3])
             if bodies.setdefault(key, value) != value:

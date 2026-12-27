@@ -31,7 +31,7 @@ extern void save_flags(void);
 extern void restore_flags(void);
 #pragma aux restore_flags = \
     "popf" \
-    modify exact [];
+    modify [];
 
 long convert_to_16bit(long addr);
 unsigned char gf1_peek(unsigned long address);

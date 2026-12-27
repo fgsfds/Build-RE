@@ -123,6 +123,24 @@ class AudioTrialTests(TestCase):
             helpers = [helper for _, helper in sites[unit]]
             self.assertCountEqual(helpers, ["save_flags"] * saves + ["restore_flags"] * restores)
 
+    def test_gf1_dos_alignment_and_register_constraint(self):
+        labels = {"_dma_page": 0, "_os_irq_table": 18}
+        self.assertEqual(list(audio_layout.alignment("OS", "_DATA", bytes(146), labels)),
+                         [(16, bytes.fromhex("6566"))])
+        labels["_os_irq_table"] += 1
+        with self.assertRaisesRegex(ValueError, "field alignment"):
+            list(audio_layout.alignment("OS", "_DATA", bytes(146), labels))
+
+        src = conventional.sources(mact=False)
+        self.assertNotIn("dma_byte", conventional.helpers(src))
+        for bad in ('"nop" parm nomemory [al]', "parm nomemory [dl]"):
+            changed = src["AUDIO/OS.C"].replace("parm nomemory [al]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/OS.C": changed})
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]
+        self.assertCountEqual([helper for _, helper in sites["OS"]],
+                              ["save_flags"] * 4 + ["restore_flags"] * 4)
+
     def test_gf1_data_in_code(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         objects = dict(link_libraries.members(archive.read_bytes()))
@@ -139,19 +157,19 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 164)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 172)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 81)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=73225, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=73225, runtime_sections={},
+        old.update(whole_code_bearing_bytes=75177, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=75177, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (70210, 0, 676, 2336, 0, 3))
+        self.assertEqual(restoration_coverage.counts(new), (72142, 0, 696, 2336, 0, 3))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 73225)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 75177)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):

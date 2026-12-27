@@ -1,5 +1,5 @@
 {
-  "sources_sha256": "da6aee5d968436a5080ac439a76702645db65617549680c9e984a3b92a43980d",
+  "sources_sha256": "cecb209bfb1362cd3fb38f959899b9215e9848288b5a2c08fd9e9e2aa327b925",
   "kit_sha256": "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d",
   "patterns": {
     "SetES": "31c0668cc0668cdb8ec3",
@@ -721,6 +721,41 @@
       ],
       [
         1054,
+        "restore_flags"
+      ]
+    ],
+    "GF1MIDI": [],
+    "OS": [
+      [
+        267,
+        "save_flags"
+      ],
+      [
+        419,
+        "restore_flags"
+      ],
+      [
+        492,
+        "save_flags"
+      ],
+      [
+        534,
+        "restore_flags"
+      ],
+      [
+        767,
+        "save_flags"
+      ],
+      [
+        888,
+        "restore_flags"
+      ],
+      [
+        908,
+        "save_flags"
+      ],
+      [
+        1021,
         "restore_flags"
       ]
     ]

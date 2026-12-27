@@ -940,6 +940,12 @@
       "sites": 19,
       "wmake": true
     },
+    "GF1MIDI": {
+      "start": "0x80c50",
+      "bytes": 877,
+      "sites": 23,
+      "wmake": true
+    },
     "GF1ADDR": {
       "start": "0x871e0",
       "bytes": 257,
@@ -969,6 +975,12 @@
       "start": "0x87ad0",
       "bytes": 915,
       "sites": 15,
+      "wmake": true
+    },
+    "OS": {
+      "start": "0x87e70",
+      "bytes": 1075,
+      "sites": 14,
       "wmake": true
     },
     "GF1WISR": {
@@ -1986,6 +1998,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "e421978e1b88033b5c0cfebc4e352804c1eb810bddf03c5c0982b278cefeac79",
-  "trial_sha256": "2f79dab56c4bd9e81a6368eed3af07003881d39764d7d79d7b16248620141b9f"
+  "sources_sha256": "5cdfedd88021ed4d5f8d98c5016930a0c3467579c5fe37433d53a2c1fff1e28d",
+  "trial_sha256": "1193ba40887326792ddbe3245cbf3281bc0e65fe3e2c60f5bb2a9738962ccd9c"
 }

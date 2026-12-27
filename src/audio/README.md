@@ -2,7 +2,7 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-Thirteen Gravis modules also build from source. The other Gravis and Creative
+Fifteen Gravis modules also build from source. The other Gravis and Creative
 modules still come from the library. This directory contains no sound banks
 or game assets.
 
@@ -35,8 +35,8 @@ opaque fields.
 The GF1 sources were reconstructed from the Gravis members of the pinned
 `AUDIO_WF.LIB`. Watcom 10.5 builds banked sample addressing, card detection,
 error messages, IRQ handlers, voice allocation, the ULTRASND parser,
-waveform register values, both timers, DRAM transfers and sample allocation.
-TASM 3.1 with `/ml` assembles
+waveform register values, both timers, DRAM transfers, sample allocation,
+MIDI controllers and DOS services. TASM 3.1 with `/ml` assembles
 the port relocation, semaphore and startup routines. The initialization
 list has six-byte records between `Gf1InitStart` and `Gf1InitEnd`. Its boundary
 segments must survive even though they contain no storage.
@@ -60,6 +60,14 @@ the sample. The allocator splits only when the tail can hold another header
 and sample, and merges adjacent free blocks within a bank. Compile GF1MEM
 without inline expansion so the block transfers remain separate calls.
 
+GF1MIDI stores seven arrays of sixteen channel settings. Pitch bend uses
+the coarse sensitivity and interpolates between semitones. OS keeps two
+17-byte DMA descriptors and sixteen interrupt vectors. It uses byte counts
+on the first controller and word counts on the second. Two bytes separate
+the page ports and the first vector. The verifier checks both symbols
+before restoring the alignment bytes. OS keeps the vector wrappers as
+calls and uses a register constraint for the high count byte.
+
 The error switch has a 76-byte dispatch table and the delay module starts
 with five zero bytes. Both regions participate in the binary checks and
 are excluded from instruction counts. Saving flags, disabling interrupts
@@ -72,4 +80,4 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 37 modules and the provider for its other linked members.
+reference for all 39 modules and the provider for its other linked members.
