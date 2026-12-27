@@ -3,8 +3,8 @@
 struct lot7p_environment_slot { unsigned char *text; };
 #pragma pack()
 extern struct lot7p_environment_slot *lot7p_environment_vector;
-extern unsigned long lot7p_environment_string_length(const unsigned char *);
-#pragma aux lot7p_environment_string_length parm [eax] value [eax] modify exact [eax]
+extern unsigned lot7p_strlen(const char *);
+#pragma aux lot7p_strlen parm [eax] value [eax] modify exact [eax]
 extern int lot7p_compare_string_prefix_ignore_case(const unsigned char *,const unsigned char *,unsigned long);
 #pragma aux lot7p_compare_string_prefix_ignore_case parm [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
 struct lot7p_environment_alignment { unsigned char byte; struct lot7p_environment_slot slot; };
@@ -16,7 +16,7 @@ unsigned char *lot7p_find_environment_value(const unsigned char *name)
     unsigned long length;
     unsigned char *entry;
     if (cursor==0 || name==0) return 0;
-    length=lot7p_environment_string_length(name);
+    length=lot7p_strlen((const char *)name);
     goto more_entries;
 compare_entry:
     if (lot7p_compare_string_prefix_ignore_case(entry,name,length)==0 && entry[length]=='=')

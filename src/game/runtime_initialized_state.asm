@@ -1,5 +1,17 @@
 bits 32
 
+%macro initial_slot 2
+    dd 0, 0, 0, %2, %1, 0
+    dw 0
+%endmacro
+%macro initial_modes 5
+    initial_slot 0, %1
+    initial_slot 1, %2
+    initial_slot 2, %3
+    initial_slot 3, %4
+    initial_slot 4, %5
+%endmacro
+
 ; Typed initialized-data declarations; selected at assembly time.
 runtime_initialized_state:
 %if EDITION == 0
@@ -40,19 +52,8 @@ runtime_initialized_state:
 .stack_overflow_message:
     db "Stack Overflow!", 13, 10, 0
 .standard_streams:
-; Twenty packed 26-byte records: six dwords and one trailing word
-    dd 0, 0, 0, 1, 0, 0
-    dw 0
-    dd 0, 0, 0, 2, 1, 0
-    dw 0
-    dd 0, 0, 0, 2, 2, 0
-    dw 0
-    dd 0, 0, 0, 3, 3, 0
-    dw 0
-    dd 0, 0, 0, 2, 4, 0
-    dw 0
-; Fifteen inactive stream records
-    times 390 db 0
+%include "ioslots.inc"
+    times 15 * 26 db 0
 .stream_end_layout_byte:
     db 0x61
 .default_stream_translation:
@@ -154,19 +155,8 @@ runtime_initialized_state:
 .stack_overflow_message:
     db "Stack Overflow!", 13, 10, 0
 .standard_streams:
-; Twenty packed 26-byte records: six dwords and one trailing word
-    dd 0, 0, 0, 1, 0, 0
-    dw 0
-    dd 0, 0, 0, 2, 1, 0
-    dw 0
-    dd 0, 0, 0, 2, 2, 0
-    dw 0
-    dd 0, 0, 0, 3, 3, 0
-    dw 0
-    dd 0, 0, 0, 2, 4, 0
-    dw 0
-; Fifteen inactive stream records
-    times 390 db 0
+%include "ioslots.inc"
+    times 15 * 26 db 0
 .stream_end_layout_byte:
     db 0x61
 .default_stream_translation:
@@ -268,19 +258,8 @@ runtime_initialized_state:
 .stack_overflow_message:
     db "Stack Overflow!", 13, 10, 0
 .standard_streams:
-; Twenty packed 26-byte records: six dwords and one trailing word
-    dd 0, 0, 0, 1, 0, 0
-    dw 0
-    dd 0, 0, 0, 2, 1, 0
-    dw 0
-    dd 0, 0, 0, 2, 2, 0
-    dw 0
-    dd 0, 0, 0, 3, 3, 0
-    dw 0
-    dd 0, 0, 0, 2, 4, 0
-    dw 0
-; Fifteen inactive stream records
-    times 390 db 0
+%include "ioslots.inc"
+    times 15 * 26 db 0
 .stream_end_layout_byte:
     db 0x61
 .default_stream_translation:
@@ -382,19 +361,8 @@ runtime_initialized_state:
 .stack_overflow_message:
     db "Stack Overflow!", 13, 10, 0
 .standard_streams:
-; Twenty packed 26-byte records: six dwords and one trailing word
-    dd 0, 0, 0, 1, 0, 0
-    dw 0
-    dd 0, 0, 0, 2, 1, 0
-    dw 0
-    dd 0, 0, 0, 2, 2, 0
-    dw 0
-    dd 0, 0, 0, 3, 3, 0
-    dw 0
-    dd 0, 0, 0, 2, 4, 0
-    dw 0
-; Fifteen inactive stream records
-    times 390 db 0
+%include "ioslots.inc"
+    times 15 * 26 db 0
 .stream_end_layout_byte:
     db 0x61
 .default_stream_translation:

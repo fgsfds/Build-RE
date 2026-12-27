@@ -17,11 +17,15 @@ class NativeRuntime(unittest.TestCase):
     def test_stored_runtime_and_zero_fill(self):
         self.assertEqual(sha256(native.RT_INITIAL[:257]).hexdigest(),
                          "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
-        self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256))
+        self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256) + bytes(36))
         self.assertEqual(native.RT_STATE, {
             "_lot7p_character_class": 1008, "_lot7p_console_lookahead": 1268,
-            "_lot7p_default_stream_translation": 1272, "_lot7p_stream_list": 8828})
-        records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 4)
+            "_lot7p_default_stream_translation": 1272, "_lot7p_raw_command_line": 1276,
+            "_lot7p_program_name": 1280, "_lot7p_argument_count": 1284, "_lot7p_argument_vector": 1288,
+            "_lot7p_environment_source": 1292, "_lot7p_dos_major_version": 1298,
+            "_lot7p_environment_vector": 1300, "_lot7p_environment_mask": 1304, "_lot7p_temp_seed_value": 1308,
+            "_lot7p_stream_list": 9500, "_lot7p_game_argument_vector": 9504, "_lot7p_game_argument_count": 9508})
+        records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 12)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):
             kind, data = records[index]
@@ -30,6 +34,69 @@ class NativeRuntime(unittest.TestCase):
                 damaged[index] = kind, data[:i] + bytes([data[i] ^ 1]) + data[i+1:]
                 with self.assertRaises(ValueError):
                     omf_leaf.check_legacy_flat_records(module(damaged), records, ())
+
+    def test_initial_handles_and_twenty_packed_streams(self):
+        data = native.io_initial(0)
+        self.assertEqual(data[:20], bytes.fromhex("000901010b06040505050203ffff0708060801ff"))
+        self.assertEqual(data[20:28], pack("<II", 0, 20))
+        self.assertEqual(data[28:108], pack("<5I", 1, 2, 2, 3, 2) + bytes(60))
+        self.assertEqual(data[108:112], pack("<I", 28))
+        self.assertEqual(native.io_initial(native.IO_BASE), data[:108] + pack("<I", 1340) + data[112:])
+        for handle in range(5):
+            at = 112 + handle * 26
+            mode = data[28+4*handle]
+            self.assertEqual(data[at:at+26], bytes(12) + pack("<II", mode, handle) + bytes(6))
+        self.assertEqual(data[242:], bytes(390) + b"a\0\0\0")
+        start = native.IO_STATE["_lot7p_standard_streams"]
+        self.assertEqual(native.IO_STATE["_lot7p_stderr_buffer_flags"], start + 2 * 26 + 13)
+        self.assertEqual(native.IO_STATE["_lot7p_standard_streams_end"], start + 20 * 26)
+        records = native.data_state_records("iostate", native.IO_DATA, native.IO_BSS, data, 4, native.IO_LINKS)
+        self.assertEqual(records[-2], (0x9d, bytes.fromhex("e46c5402")))
+        omf_leaf.check_legacy_flat_records(module(records), records, ())
+        for index in (6, 7, 9, 10):
+            tag, body = records[index]
+            mutated = records.copy()
+            mutated[index] = tag, body[:-1] + bytes([body[-1] ^ 1])
+            with self.assertRaises(ValueError):
+                omf_leaf.check_legacy_flat_records(module(mutated), records, ())
+
+    def test_environment_pair_and_string_public(self):
+        code, fields = omf_leaf.SUPPORT_UNITS["runtime_platform_3774b"]
+        env = omf_leaf.Mixed32Fragment(code, fields)
+        table = {"rtstate": native.RT_STATE, "malloc": {"lot7p_allocate_memory_": 120},
+                 "free": {"lot7p_release_memory_": 700}}
+        _, writes = native.runtime_operands("copy_environment", env, 200, table)
+        self.assertEqual(writes[:3], [(210, 1300), (223, 1296), (233, 1292)])
+        for bad in (replace(env, data=code[:23] + bytes(4) + code[27:]),
+                    replace(env, bindings=(fields[0], replace(fields[1], symbol_addend=0), *fields[2:]))):
+            with self.assertRaises(ValueError):
+                native.runtime_operands("copy_environment", bad, 200, table)
+        reader = omf_leaf.Mixed32Fragment(omf_leaf.ENVIRONMENT_TEMPLATE, omf_leaf.ENVIRONMENT_BINDINGS)
+        table["strtail"] = {"lot7p_strchr_": 400, "lot7p_strlen_": 423, "lot7p_strcat_": 448}
+        table["strnicmp"] = {"lot7p_compare_string_prefix_ignore_case_": 600}
+        ops, writes = native.runtime_operands("find_environment_value", reader, 100, table)
+        self.assertEqual(ops[1], (24, "lot7p_strlen_", 295))
+        self.assertEqual(writes, [(111, 1300)])
+        table["strtail"]["lot7p_strlen_"] += 1
+        with self.assertRaises(ValueError):
+            native.runtime_operands("find_environment_value", reader, 100, table)
+
+    def test_file_data_owner_and_remove_tail_jump(self):
+        entry = build_c.REPLACEMENTS["src/game/set_handle_flags.asm"]
+        fields = omf_leaf.abs32_bindings(entry["abs32"])
+        flags = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
+        _, writes = native.runtime_operands("set_handle_flags", flags, 300, {"iostate": native.IO_STATE})
+        self.assertEqual(writes, [(300 + fields[0].offset, 1420)])
+        with self.assertRaises(ValueError):
+            native.runtime_operands("set_handle_flags", flags, 300, {"rtstate": native.IO_STATE})
+        entry = build_c.REPLACEMENTS["src/game/shared_library_2dda9.asm"]
+        fields = omf_leaf.rel32_bindings(entry["rel32"])
+        thunk = omf_leaf.Rel32Fragment(b"\xe9" + bytes(4), fields)
+        table = {"dropfile": {"lot7p_delete_file_": 260}}
+        ops, writes = native.runtime_operands("remove_file", thunk, 128, table)
+        self.assertEqual((ops, writes), (((1, "lot7p_delete_file_", 127),), []))
+        with self.assertRaises(ValueError):
+            native.runtime_operands("remove_file", replace(thunk, data=b"\xe8" + bytes(4)), 128, table)
 
     def test_mixed_calls_and_data_require_their_own_publics(self):
         entry = build_c.REPLACEMENTS["src/game/runtime_platform_373f0.asm"]

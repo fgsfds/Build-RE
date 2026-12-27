@@ -21,7 +21,8 @@ NATIVE = {
 # DOS filenames and compiler options. No addresses, original image or placement tables.
 UNITS = {
     "w105": ("-3r -mf -s -os", {
-        "erraddr": "errno_address",
+        "erraddr": "errno_address", "dosaddr": "dos_error_address",
+        "remove": "remove_file", "tempseed": "temp_name_seed",
         "absi": "absolute", "hex": "hex_digit", "upper": "ascii_uppercase",
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
@@ -39,10 +40,23 @@ UNITS = {
         "radix": "radix_value", "fmtupper": "format_uppercase",
         "badarg": "invalid_argument_error", "strto": "string_to_integer", "intwrap": "integer_wrappers",
         "atoi": "ascii_to_integer", "scanopt": "scan_parse_specifier",
+        "fopen": "open_stream", "fsopen": "open_shared_stream", "opnstrm": "open_stream_handle",
+        "newslot": "allocate_stream_slot", "getflags": "get_handle_flags", "filelen": "handle_length",
+        "fread": "read_stream_items", "fgets": "read_stream_line", "fgetc": "read_stream_byte",
+        "readtxt": "read_text_byte", "getbyte": "read_unbuffered_byte", "refill": "refill_stream",
+        "fflush": "flush_stream", "flushall": "flush_streams_with_flags", "ftell": "tell_stream",
+        "fseek": "seek_stream", "fclose": "close_stream", "closestr": "close_stream_internal",
+        "tempname": "make_temp_name",
         "strmode": "initialize_stream_mode", "strbuf": "allocate_stream_buffer",
         "mode": "parse_stream_mode", "strslot": "release_stream_slot",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
+        "getenv": "find_environment_value", "buildarg": "build_command_arguments",
+        "stdfiles": "initialize_standard_streams", "sopen": "open_shared_handle",
+        "setflags": "set_handle_flags", "rawmode": "set_handle_raw_mode", "doserr": "set_dos_error",
+        "readfd": "read_handle", "rawread": "read_stream_handle", "rawwrite": "raw_write_handle",
+        "seekfd": "seek_handle", "tellfd": "tell_handle", "closefd": "close_handle",
+        "freopen": "reopen_stream", "dropfile": "delete_file", "closeall": "close_runtime_streams_from",
         "int386": "dos_interrupt", "int386x": "dos_interrupt_segments",
         "scanskip": "scan_skip_whitespace", "matherr": "math_errno",
         "readcon": "read_console_input", "conbyte": "read_console_byte",
@@ -97,9 +111,14 @@ UNITS = {
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices",
     }),
-    "w901-loop": ("-4r -ms -fpc -s -or -ol", {"fmthex": "format_hex_field", "growheap": "heap_retry_allocation"}),
+    "w901-loop": ("-4r -ms -fpc -s -or -ol", {
+        "fmthex": "format_hex_field", "growheap": "heap_retry_allocation", "setenvp": "copy_environment",
+    }),
+    "w95-loops": ("-4r -mf -s -ot -or -ol", {
+        "checkopt": "has_command_line_option", "getopt": "command_line_option_value",
+    }),
 }
-HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
+HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
@@ -166,14 +185,15 @@ def stage(directory, config):
     stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
     for header in HEADERS:
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
-    for name in ("hpstate.asm", "gfstate.asm", "rtstate.asm"):
+    for name in ("hpstate.asm", "gfstate.asm", "rtstate.asm", "iostate.asm"):
         (directory / name).write_bytes((ROOT / "src/conventional" / name).read_bytes())
-    (directory / "gfdmatab.inc").write_bytes((ROOT / "src/game/gfdmatab.inc").read_bytes())
-    (directory / "ctype.inc").write_bytes((ROOT / "src/game/ctype.inc").read_bytes())
-    objects = ["hpstate.obj", "gfstate.obj", "rtstate.obj"]
+    for name in ("gfdmatab.inc", "ctype.inc", "dosmap.inc", "ioslots.inc"):
+        (directory / name).write_bytes((ROOT / "src/game" / name).read_bytes())
+    objects = ["hpstate.obj", "gfstate.obj", "rtstate.obj", "iostate.obj"]
     rules = ["hpstate.obj : hpstate.asm", "    wasm -q hpstate.asm",
              "gfstate.obj : gfstate.asm gfdmatab.inc", "    wasm -q gfstate.asm",
-             "rtstate.obj : rtstate.asm ctype.inc", "    wasm -q rtstate.asm"]
+             "rtstate.obj : rtstate.asm ctype.inc", "    wasm -q rtstate.asm",
+             "iostate.obj : iostate.asm dosmap.inc ioslots.inc", "    wasm -q iostate.asm"]
     for module, publics in ASSEMBLY.items():
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:

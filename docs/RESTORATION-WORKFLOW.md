@@ -185,10 +185,24 @@ NASM and WASM share the [character classes](../src/game/ctype.inc).
 Derive all 257 entries from ASCII rules, including the initial EOF slot
 and 128 unclassified high bytes. After three pad bytes, check the empty
 console lookahead and the default stream translation flag (0x100).
-Heap, GF1 and stream BSS occupy 8, 7,540 and 4 bytes in that order.
-The framed vector wrapper contributes an empty paragraph-aligned BSS
-segment. WLINK starts BSS at 1,280 after four alignment bytes. Engine
-arrays follow at 8,832. The timer wrapper uses the same instructions
+The runtime and game argument pairs occupy distinct slots. Resolve both
+parts of the original far environment pointer against the same public.
+Its selector at +4 ends just before the DOS version bytes. The lookup
+calls `lot7p_strlen_` at +23 in the three-entry string module.
+
+The fourth block, [iostate.asm](../src/conventional/iostate.asm), shares
+[dosmap.inc](../src/game/dosmap.inc) and [ioslots.inc](../src/game/ioslots.inc)
+with NASM. Verify the 20 error codes, the 20 handle modes and the 20 packed
+streams separately. The pointer at +108 addresses the modes at +28.
+Check its WASM fixup, WLINK address and LE loader write. The five active
+streams occupy 26 bytes each. The second byte of the third flags word
+is the stderr public. The 15 unused records end just before the 0x61
+marker. The remove wrapper jumps directly to the DOS delete routine.
+
+Heap, GF1, argument and file BSS occupy 8, 7,540, 12 and 4 bytes in that
+order. The framed vector wrapper contributes an empty paragraph-aligned
+BSS segment. WLINK starts BSS at 1,952 after four alignment bytes. Engine
+arrays follow at 9,516. The timer wrapper uses the same instructions
 and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 

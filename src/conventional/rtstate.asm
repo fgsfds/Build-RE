@@ -15,7 +15,26 @@ include ctype.inc
 _lot7p_console_lookahead dd 0
 _lot7p_default_stream_translation dd 100h
 
+; Loader arguments, runtime argument pair and original far environment.
+public _lot7p_raw_command_line, _lot7p_program_name
+public _lot7p_argument_count, _lot7p_argument_vector
+public _lot7p_environment_source, _lot7p_dos_major_version
+public _lot7p_environment_vector, _lot7p_environment_mask, _lot7p_temp_seed_value
+_lot7p_raw_command_line dd 0
+_lot7p_program_name dd 0
+_lot7p_argument_count dd 0
+_lot7p_argument_vector dd 0
+_lot7p_environment_source dd 0
+    dw 0
+_lot7p_dos_major_version db 0
+    db 0
+_lot7p_environment_vector dd 0
+_lot7p_environment_mask dd 0
+_lot7p_temp_seed_value dd 0
+
 .data?
-public _lot7p_stream_list
+public _lot7p_stream_list, _lot7p_game_argument_vector, _lot7p_game_argument_count
 _lot7p_stream_list dd ?
+_lot7p_game_argument_vector dd ?
+_lot7p_game_argument_count dd ?
 end

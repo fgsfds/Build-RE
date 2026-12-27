@@ -821,7 +821,7 @@ REPLACEMENTS = {
             {
                 "kind": "rel32",
                 "offset": 24,
-                "symbol": "lot7p_environment_string_length_",
+                "symbol": "lot7p_strlen_",
                 "define": "STRING_LENGTH",
                 "target_source": "src/game/string_tail.asm"
             },

@@ -137,19 +137,45 @@ def character_table():
     return bytes(result)
 
 
-RT_DATA = {"_lot7p_character_class": 0, "_lot7p_console_lookahead": 260, "_lot7p_default_stream_translation": 264}
-RT_BSS = {"_lot7p_stream_list": 0}
-RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100)
-# The three initialized blocks precede the heap, GF1 and stream BSS.
+RT_DATA = {
+    "_lot7p_character_class": 0, "_lot7p_console_lookahead": 260, "_lot7p_default_stream_translation": 264,
+    "_lot7p_raw_command_line": 268, "_lot7p_program_name": 272,
+    "_lot7p_argument_count": 276, "_lot7p_argument_vector": 280,
+    "_lot7p_environment_source": 284, "_lot7p_dos_major_version": 290,
+    "_lot7p_environment_vector": 292, "_lot7p_environment_mask": 296, "_lot7p_temp_seed_value": 300,
+}
+RT_BSS = {"_lot7p_stream_list": 0, "_lot7p_game_argument_vector": 4, "_lot7p_game_argument_count": 8}
+RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100) + bytes(36)
 RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
-# The vector wrapper contributes an empty paragraph-aligned _BSS
-# after the engine. WLINK aligns both the class base and that last piece.
-BSS_START = (RT_BASE + len(RT_INITIAL) + 15) & ~15
+
+IO_DATA = {
+    "_lot7p_dos_error_table": 0, "_lot7p_file_create_mask": 20, "_lot7p_handle_table_count": 24,
+    "_lot7p_handle_flags": 108, "_lot7p_standard_streams": 112, "_lot7p_stderr_buffer_flags": 177,
+    "_lot7p_standard_streams_end": 632,
+}
+IO_BSS = {"_lot7p_dos_error_value": 0}
+IO_BASE = RT_BASE + len(RT_INITIAL)
+IO_LINKS = ((108, 28),)
+
+
+def io_initial(base):
+    """WASM supplies a local offset. WLINK rebases the pointer into DATA."""
+    modes = (1, 2, 2, 3, 2) + (0,) * 15
+    records = b"".join(pack("<6IH", 0, 0, 0, flags, fd if flags else 0, 0, 0)
+                       for fd, flags in enumerate(modes))
+    errors = bytes((0, 9, 1, 1, 11, 6, 4, 5, 5, 5, 2, 3, 255, 255, 7, 8, 6, 8, 1, 255))
+    return errors + pack("<23I", 0, 20, *modes, base + 28) + records + pack("<I", 0x61)
+
+
+# The last, empty paragraph-aligned vector BSS fixes the class alignment.
+BSS_START = (IO_BASE + len(io_initial(0)) + 15) & ~15
 HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
 GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
 RT_ZERO = BSS_START + 8 + gf1.GF_ZERO
-RT_STATE = {**{k: RT_BASE + v for k, v in RT_DATA.items()}, "_lot7p_stream_list": RT_ZERO}
-ENGINE_BASE = RT_ZERO + 4
+RT_STATE = {**{k: RT_BASE + v for k, v in RT_DATA.items()}, **{k: RT_ZERO + v for k, v in RT_BSS.items()}}
+IO_ZERO = RT_ZERO + 12
+IO_STATE = {**{k: IO_BASE + v for k, v in IO_DATA.items()}, "_lot7p_dos_error_value": IO_ZERO}
+ENGINE_BASE = IO_ZERO + 4
 HEAP_UNITS = {
     "erraddr": "errno_address", "heapinit": "initialize_heap_growth", "heaptail": "heap_tail_size",
     "dpmialoc": "allocate_dpmi_region", "rtbrk": "runtime_break", "growheap": "heap_retry_allocation",
@@ -333,7 +359,7 @@ def linked_symbols(text):
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate", "rtstate") else "0001"):
+            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate", "rtstate", "iostate") else "0001"):
                 raise ValueError("Unowned, misplaced or duplicate WLINK public")
             result[name][public[3]] = int(public[2], 16)
             names.add(public[3])
@@ -510,6 +536,23 @@ def runtime_transfer(stem, fragment, start, symbols):
 # three math entries that share a single external errno call.
 INTEGER_WRAPPERS = {INTEGER_WRAPPER_PUBLIC: 0, INTEGER_WRAPPER_SIGNED_PUBLIC: INTEGER_WRAPPER_SIGNED_OFFSET}
 RUNTIME_OWNERS = {
+    "lot7p_set_dos_error_": "doserr", "lot7p_get_handle_flags_": "getflags",
+    "lot7p_set_handle_flags_": "setflags", "lot7p_read_stream_handle_": "rawread",
+    "lot7p_raw_write_handle_": "rawwrite", "lot7p_open_shared_handle_": "sopen",
+    "lot7p_close_handle_": "closefd", "lot7p_seek_handle_": "seekfd", "lot7p_tell_handle_": "tellfd",
+    "lot7p_allocate_stream_slot_": "newslot", "lot7p_release_stream_slot_": "strslot",
+    "lot7p_allocate_stream_buffer_": "strbuf", "lot7p_parse_stream_mode_": "mode",
+    "lot7p_open_stream_handle_": "opnstrm", "lot7p_open_shared_stream_": "fsopen",
+    "lot7p_flush_streams_with_flags_": "flushall", "lot7p_flush_stream_": "fflush",
+    "lot7p_close_stream_internal_": "closestr", "lot7p_close_stream_": "fclose",
+    "lot7p_seek_stream_": "fseek", "lot7p_tell_stream_": "ftell", "lot7p_refill_stream_": "refill",
+    "lot7p_read_unbuffered_byte_": "getbyte", "lot7p_read_stream_byte_": "fgetc",
+    "lot7p_read_text_byte_": "readtxt", "lot7p_read_console_input_": "readcon",
+    "lot7p_make_temp_name_": "tempname", "lot7p_temp_name_seed_": "tempseed",
+    "lot7p_remove_file_": "remove", "lot7p_delete_file_": "dropfile", "lot7p_hex_digit_": "hex",
+    "lot7p_copy_bytes_": "copybyte", "lot7p_parse_command_arguments_": "splitarg",
+    "lot7p_compare_strings_ignore_case_": "stricmp", "lot7p_compare_string_prefix_ignore_case_": "strnicmp",
+    "lot7p_strlen_": "strtail",
     "lot7p_signed_integer_to_string_": "itoa",
     "lot7p_save_segment_registers_": "segread", "lot7p_dos_interrupt_segments_": "int386x",
     "lot7p_execute_interrupt_": "int386xa",
@@ -519,6 +562,18 @@ RUNTIME_OWNERS = {
     "lot7p_allocate_memory_": "malloc", "lot7p_release_memory_": "free",
 }
 RUNTIME_STATE = {
+    **{key: ("runtime_file_and_opl_data", IO_STATE[key]) for key in
+       ("_lot7p_handle_flags", "_lot7p_handle_table_count", "_lot7p_file_create_mask", "_lot7p_dos_error_table")},
+    **{key: ("runtime_initialized_state", IO_STATE[key]) for key in
+       ("_lot7p_standard_streams", "_lot7p_standard_streams_end", "_lot7p_stderr_buffer_flags")},
+    "_lot7p_dos_error_value": ("dos_error_address", IO_STATE["_lot7p_dos_error_value"]),
+    **{key: ("sound_driver_data", RT_STATE[key]) for key in
+       ("_lot7p_raw_command_line", "_lot7p_program_name", "_lot7p_environment_source",
+        "_lot7p_temp_seed_value", "_lot7p_dos_major_version")},
+    **{key: ("runtime_voice_music_fpu_data", RT_STATE[key]) for key in
+       ("_lot7p_environment_vector", "_lot7p_environment_mask")},
+    **{key: ("runtime_initialized_state", RT_STATE[key]) for key in ("_lot7p_argument_count", "_lot7p_argument_vector")},
+    **{key: ("main_wrapper", RT_STATE[key]) for key in ("_lot7p_game_argument_count", "_lot7p_game_argument_vector")},
     "_lot7p_console_lookahead": ("sound_driver_data", RT_STATE["_lot7p_console_lookahead"]),
     "_lot7p_character_class": ("shared_data", RT_STATE["_lot7p_character_class"]),
     "_lot7p_default_stream_translation": ("runtime_initialized_state", RT_STATE["_lot7p_default_stream_translation"]),
@@ -526,6 +581,17 @@ RUNTIME_STATE = {
     "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
 }
 RUNTIME_TYPES = {
+    **dict.fromkeys(("dos_error_address", "temp_name_seed", "set_handle_flags"), Abs32Fragment),
+    **dict.fromkeys(("close_handle", "delete_file", "raw_write_handle", "read_handle", "read_stream_handle",
+                     "read_stream_line", "remove_file", "seek_handle", "set_handle_raw_mode", "tell_handle"),
+                    Rel32Fragment),
+    **dict.fromkeys(("allocate_stream_slot", "close_runtime_streams_from", "close_stream", "close_stream_internal",
+                     "flush_stream", "flush_streams_with_flags", "get_handle_flags", "handle_length",
+                     "initialize_standard_streams", "make_temp_name", "open_shared_handle", "open_shared_stream",
+                     "open_stream", "open_stream_handle", "read_stream_byte", "read_stream_items", "read_text_byte",
+                     "read_unbuffered_byte", "refill_stream", "reopen_stream", "seek_stream", "set_dos_error",
+                     "tell_stream", "build_command_arguments", "has_command_line_option", "command_line_option_value",
+                     "copy_environment", "find_environment_value"), Mixed32Fragment),
     "format_fixed_point": Mixed32Fragment,
     "dos_interrupt": Rel32Fragment, "dos_interrupt_segments": Rel32Fragment,
     "integer_wrappers": Rel32Fragment, "math_errno": MathFragment,
@@ -545,29 +611,42 @@ def runtime_operands(stem, fragment, start, symbols):
     for b in fragment.bindings:
         pos, public = b.offset, b.symbol
         kind = "rel32" if type(fragment) is Rel32Fragment else getattr(b, "kind", "abs32")
+        # The DOS environment selector is the high word of a 16:32 pointer.
+        addend = 4 if (stem, pos, public, kind) == ("copy_environment", 23, "_lot7p_environment_source", "abs32") else 0
         if (kind not in ("abs32", "rel32") or type(pos) is not int or pos < 1
-                or fragment.data[pos:pos+4] != bytes(4) or getattr(b, "symbol_addend", 0)):
+                or fragment.data[pos:pos+4] != pack("<I", addend) or getattr(b, "symbol_addend", 0) != addend):
             raise ValueError("Unexpected runtime field or addend")
         if kind == "rel32":
             module = RUNTIME_OWNERS.get(public)
             owner = symbols.get(module, {})
             target = owner.get(public)
-            if module is None or type(target) is not int or target < 7 or fragment.data[pos-1:pos] != b"\xe8":
+            opcode = 0xe9 if (stem, pos, public) == ("remove_file", 1, "lot7p_delete_file_") else 0xe8
+            if module is None or type(target) is not int or target < 7 or fragment.data[pos-1] != opcode:
                 raise ValueError("Incorrect native runtime call")
             if module == "int386xa":
                 source, _, exports = ASSEMBLY_SPANS[module]
                 if (b.target_source != f"src/game/{source}.asm"
                         or owner != {name: target + n for name, n in exports.items()}):
                     raise ValueError("Incorrect native interrupt dispatcher")
+            elif module == "strtail":
+                exports = SUPPORT_EXPORTS["string_tail"]
+                base = target - exports[public]
+                if (b.target_source != "src/game/string_tail.asm" or base < 7
+                        or owner != {key: base + off for key, off in exports.items()}):
+                    raise ValueError("Incorrect length entry in the string module")
             elif owner != {public: target} or REPLACEMENTS.get(b.target_source, {}).get("symbol") != public:
                 raise ValueError("Incorrect native runtime owner")
             value = target - (start + pos + 4)
         else:
             source, value = RUNTIME_STATE.get(public, (None, None))
-            module = "hpstate" if public == "_lot7p_dos_extender_kind" else "rtstate"
+            # The error accessor anchors BSS in the startup module. Other users refer to the accessor.
+            if stem == "dos_error_address" and public == "_lot7p_dos_error_value":
+                source = "runtime_entry"
+            module = "hpstate" if public in HEAP_STATE else "iostate" if public in IO_STATE else "rtstate"
             if (source is None or b.target_source != f"src/game/{source}.asm"
                     or symbols.get(module, {}).get(public) != value):
                 raise ValueError("Incorrect native runtime data reference")
+            value += addend
             writes.append((start + pos, value))
         operands.append((pos, public, value))
     return tuple(operands), writes
@@ -674,7 +753,7 @@ def engine_targets(fragment, start, state, exits, local=None):
 def verify(directory, compiled):
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
-    if (list(symbols) != ["start", "hpstate", "gfstate", "rtstate", *ASSEMBLY_SPANS, *modules]
+    if (list(symbols) != ["start", "hpstate", "gfstate", "rtstate", "iostate", *ASSEMBLY_SPANS, *modules]
             or symbols["start"] != {"trial_start": 0} or symbols["engstate"] != state_symbols(ENGINE_BASE)):
         raise ValueError("Unexpected WLINK module order, start or data ownership")
     check_legacy_flat_records((directory / "ENGSTATE.OBJ").read_bytes(), state_records(), STATE_HEADERS)
@@ -686,9 +765,14 @@ def verify(directory, compiled):
     if symbols["gfstate"] != GF_STATE:
         raise ValueError("Incorrect GF1 data ownership or offset")
     rt_object = (directory / "RTSTATE.OBJ").read_bytes()
-    check_legacy_flat_records(rt_object, data_state_records("rtstate", RT_DATA, RT_BSS, RT_INITIAL, 4), ())
+    check_legacy_flat_records(rt_object, data_state_records("rtstate", RT_DATA, RT_BSS, RT_INITIAL, 12), ())
     if symbols["rtstate"] != RT_STATE:
         raise ValueError("Incorrect runtime data ownership or offset")
+    io_object = (directory / "IOSTATE.OBJ").read_bytes()
+    io_records = data_state_records("iostate", IO_DATA, IO_BSS, io_initial(0), 4, IO_LINKS)
+    check_legacy_flat_records(io_object, io_records, ())
+    if symbols["iostate"] != IO_STATE:
+        raise ValueError("Incorrect file table or stream ownership")
     gf_targets = gf1.code_symbols(symbols)
     heap_targets = heap_symbols(symbols)
     state_size = (ENGINE_BASE + sum(STATE.values()) + 15) & ~15
@@ -833,7 +917,9 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial + RT_INITIAL, HEAP_LINKS, code_fixups)
+    initial = HEAP_INITIAL + gf_initial + RT_INITIAL + io_initial(IO_BASE)
+    links = HEAP_LINKS + tuple((IO_BASE + site, IO_BASE + target) for site, target in IO_LINKS)
+    text = trial_code(code, fixups, state_size, initial, links, code_fixups)
     if len(text) != max(occupied) + 1:
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):

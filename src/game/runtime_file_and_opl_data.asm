@@ -1,36 +1,22 @@
 bits 32
 
+%macro initial_modes 5
+    dd %1, %2, %3, %4, %5
+%endmacro
+
 ; Typed initialized-data declarations; selected at assembly time.
 runtime_file_and_opl_data:
 %if EDITION == 0
 .floating_exception_callback:
     dd CODE_2E731_W4
 .dos_error_to_errno:
-    db 0x0, 0x9, 0x1, 0x1, 0xb, 0x6, 0x4, 0x5, 0x5, 0x5, 0x2, 0x3, 0xff, 0xff, 0x7, 0x8, 0x6, 0x8, 0x1, 0xff
+%include "dosmap.inc"
 .file_create_mask_and_handle_count:
     dd 0x00000000
     dd 0x00000014
 .initial_handle_flags:
-    dd 0x00000001
-    dd 0x00000002
-    dd 0x00000002
-    dd 0x00000003
-    dd 0x00000002
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
+%include "ioslots.inc"
+    times 15 dd 0
 .handle_table_pointer_heap_growth_dma_error_and_pitch_ready:
     dd STATE_278C_W2
     dd 0x00000010
@@ -377,31 +363,13 @@ runtime_file_and_opl_data:
 .floating_exception_callback:
     dd CODE_26A11_W4
 .dos_error_to_errno:
-    db 0x0, 0x9, 0x1, 0x1, 0xb, 0x6, 0x4, 0x5, 0x5, 0x5, 0x2, 0x3, 0xff, 0xff, 0x7, 0x8, 0x6, 0x8, 0x1, 0xff
+%include "dosmap.inc"
 .file_create_mask_and_handle_count:
     dd 0x00000000
     dd 0x00000014
 .initial_handle_flags:
-    dd 0x00000001
-    dd 0x00000002
-    dd 0x00000002
-    dd 0x00000003
-    dd 0x00000002
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
+%include "ioslots.inc"
+    times 15 dd 0
 .handle_table_pointer_heap_growth_dma_error_and_pitch_ready:
     dd STATE_2728_W2
     dd 0x00000010
@@ -748,31 +716,13 @@ runtime_file_and_opl_data:
 .floating_exception_callback:
     dd CODE_2DC7E_W4
 .dos_error_to_errno:
-    db 0x0, 0x9, 0x1, 0x1, 0xb, 0x6, 0x4, 0x5, 0x5, 0x5, 0x2, 0x3, 0xff, 0xff, 0x7, 0x8, 0x6, 0x8, 0x1, 0xff
+%include "dosmap.inc"
 .file_create_mask_and_handle_count:
     dd 0x00000000
     dd 0x00000014
 .initial_handle_flags:
-    dd 0x00000001
-    dd 0x00000002
-    dd 0x00000002
-    dd 0x00000003
-    dd 0x00000002
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
+%include "ioslots.inc"
+    times 15 dd 0
 .handle_table_pointer_heap_growth_dma_error_and_pitch_ready:
     dd STATE_483C_W2
     dd 0x00000010
@@ -1119,31 +1069,13 @@ runtime_file_and_opl_data:
 .floating_exception_callback:
     dd CODE_2690E_W4
 .dos_error_to_errno:
-    db 0x0, 0x9, 0x1, 0x1, 0xb, 0x6, 0x4, 0x5, 0x5, 0x5, 0x2, 0x3, 0xff, 0xff, 0x7, 0x8, 0x6, 0x8, 0x1, 0xff
+%include "dosmap.inc"
 .file_create_mask_and_handle_count:
     dd 0x00000000
     dd 0x00000014
 .initial_handle_flags:
-    dd 0x00000001
-    dd 0x00000002
-    dd 0x00000002
-    dd 0x00000003
-    dd 0x00000002
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
-    dd 0x00000000
+%include "ioslots.inc"
+    times 15 dd 0
 .handle_table_pointer_heap_growth_dma_error_and_pitch_ready:
     dd STATE_4924_W2
     dd 0x00000010

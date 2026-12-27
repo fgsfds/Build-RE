@@ -6267,7 +6267,7 @@ ENVIRONMENT_PUBLIC='lot7p_find_environment_value_'
 ENVIRONMENT_TEMPLATE=bytes.fromhex('53515256575589e5508b3d0000000085ff743585c07431e80000000089c6eb228b55fc89c889f3e80000000085c0750f8d043180383d75078d460101c8eb0b83c7048b0f85c975d831c0c95f5e5a595bc3')
 ENVIRONMENT_BINDINGS=(
     Mixed32Binding(**{'kind': 'abs32', 'offset': 11, 'symbol': '_lot7p_environment_vector', 'define': 'ENVIRONMENT_VECTOR', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm'}),
-    Mixed32Binding(**{'kind': 'rel32', 'offset': 24, 'symbol': 'lot7p_environment_string_length_', 'define': 'STRING_LENGTH', 'target_source': 'src/game/string_tail.asm'}),
+    Mixed32Binding(**{'kind': 'rel32', 'offset': 24, 'symbol': 'lot7p_strlen_', 'define': 'STRING_LENGTH', 'target_source': 'src/game/string_tail.asm'}),
     Mixed32Binding(**{'kind': 'rel32', 'offset': 40, 'symbol': 'lot7p_compare_string_prefix_ignore_case_', 'define': 'COMPARE_STRING_PREFIX', 'target_source': 'src/game/compare_string_prefix_ignore_case.asm'}),
 )
 
@@ -6290,7 +6290,7 @@ def environment_record_shape():
         (0x96,bytes.fromhex('045f425353')),
         (0x99,bytes.fromhex('a9000000000a0401')),
         (0x9a,bytes.fromhex('05ff02ff03ff04ff05')),
-        (0x8c,bytes.fromhex('195f6c6f7437705f656e7669726f6e6d656e745f766563746f7200206c6f7437705f656e7669726f6e6d656e745f737472696e675f6c656e6774685f00286c6f7437705f636f6d706172655f737472696e675f7072656669785f69676e6f72655f636173655f00')),
+        (0x8c,bytes.fromhex('195f6c6f7437705f656e7669726f6e6d656e745f766563746f72000d6c6f7437705f7374726c656e5f00286c6f7437705f636f6d706172655f737472696e675f7072656669785f69676e6f72655f636173655f00')),
         (0xa1,bytes.fromhex('80010000000053515256575589e5508b3d0000000085ff743585c07431e80000000089c6eb228b55fc89c889f3e80000000085c0750f8d043180383d75078d460101c8eb0b83c7048b0f85c975d831c0c95f5e5a595bc3')),
         (0x9d,bytes.fromhex('e40b5601a4185602a4285603')),
         (0x91,bytes.fromhex('00011d6c6f7437705f66696e645f656e7669726f6e6d656e745f76616c75655f0000000000')),
