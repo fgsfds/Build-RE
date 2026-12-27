@@ -9,7 +9,7 @@ from wlink_verification import contributions, require, verify_layout, verify_obj
 
 
 SOURCES = ("runlist.c", "switch.c", "build95.h", "player.h", "channel.h",
-           "status.h", "runlist.h", "switch.h")
+           "status.h", "runlist.h", "switch.h", "sound.h")
 PINS = {"H/stdarg.h": "ddc782c553543ad86ac7bdca6d4270f34ccb989871cd7c6832d8bab87df817fc"}
 
 

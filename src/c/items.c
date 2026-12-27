@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 /* Item behavior and tables adapted from PCExhumed items.cpp (NBlood 6f382f3).
  * See licenses/GPL-2.0.txt and docs/ITEM-DATA-NOTICE.txt. */
 #include "build95.h"
+#include "sound.h"
 #include "player.h"
 #include "status.h"
 #include "anims.h"
@@ -57,7 +58,6 @@ extern short nPlayerInvisible[];
 extern short nPlayerFloorSprite[];
 extern short nPlayerTorch[];
 extern short nPlayerDouble[];
-extern unsigned short StaticSound[];
 
 #pragma data_seg("_BSS", "BSS")
 short nLastRegenerate = 0;
@@ -67,7 +67,6 @@ short nMagicCount = 0;
 #pragma data_seg()
 
 extern void TintPalette(int r, int g, int b);
-extern void D3PlayFX(int nSound, int nSprite);
 extern void SetTorch(short nPlayer, short val);
 extern void AddFlash(short sect, int x, int y, int z, int val);
 

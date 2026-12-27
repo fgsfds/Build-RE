@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * See licenses/GPL-2.0.txt. The DOS releases store 16-bit animation IDs
  * and use the sprite's high tag to track a burning target. */
 #include "build95.h"
+#include "sound.h"
 #include "anims.h"
 #ifdef RELEASE_SEPT
 #include <stdio.h>
@@ -52,7 +53,6 @@ Anim AnimList[MAX_LIL_ANIM] = { 0 };
 unsigned char AnimFlags[MAX_LIL_ANIM] = { 0 };
 #pragma data_seg()
 
-extern unsigned short StaticSound[];
 extern unsigned short SectFlag[];
 
 extern void StopSpriteSound(int nSprite);
@@ -62,7 +62,6 @@ extern void DamageEnemy(int nSprite, int nSource, int nDamage);
 #else
 extern void DamageEnemy(short nSprite, short nSource, short nDamage);
 #endif
-extern void D3PlayFX(int nSound, int nSprite);
 
 void InitAnims(void) {
     int i;

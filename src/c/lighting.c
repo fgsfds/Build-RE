@@ -1,5 +1,6 @@
 #include <string.h>
 #include "build95.h"
+#include "sound.h"
 
 typedef struct {
     unsigned char field_0;
@@ -61,7 +62,6 @@ extern short nextspritesect[];
 
 extern int Cos(short ang);
 extern int Sin(short ang);
-extern void PlayLocalSound(int nSound, int b);
 extern int StatusMessage(int duration, const char *fmt, ...);
 extern void __assert(int a, char *expr, char *file, int line);
 

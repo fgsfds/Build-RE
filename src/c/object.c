@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "sound.h"
 
 extern short ObjectCount;
 extern short nTraps;
@@ -17,7 +18,6 @@ extern short nSmokeSparks;
 extern short ElevCount;
 extern short nElevSound;
 extern short nStoneSound;
-extern unsigned short StaticSound[];
 extern short WallFaceCount;
 extern short PointCount;
 extern short PointFree[];
@@ -27,7 +27,6 @@ extern short headspritesect[];
 extern short nextspritesect[];
 
 extern void *memset(void *dst, int c, unsigned int n);
-extern void D3PlayFX(int nSound, int nSprite);
 extern void BuildTrap(int nSprite, int nType, int a3, int a4);
 extern int GetSpriteHeight(int nSprite);
 extern void BuildSpark(int nSprite, int a2);

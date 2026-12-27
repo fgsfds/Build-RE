@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * See licenses/GPL-2.0.txt. */
 #include <stdarg.h>
 #include "build95.h"
+#include "sound.h"
 #include "player.h"
 #include "channel.h"
 #include "status.h"
@@ -196,8 +197,6 @@ int BuildSwStepOn(short nChannel, short nLink, short nSector) {
 }
 
 extern short nSwitchSound;
-extern unsigned short StaticSound[];
-extern short PlayFXAtXYZ(int sound, long x, long y, long z, int sect);
 
 void FuncSwStepOn(int a, int b, short nRun) {
     short sw;

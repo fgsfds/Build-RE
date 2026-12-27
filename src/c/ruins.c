@@ -1,5 +1,6 @@
 #include <string.h>
 #include "build95.h"
+#include "sound.h"
 #include "sequence.h"
 
 extern int _toupper(int c);
@@ -72,11 +73,7 @@ extern short nBestLevel;
 extern short levelnew;
 extern short bCamera;
 extern short bMapMode;
-extern unsigned short StaticSound[];
 extern short nPlayerLives;
-extern void StopAllSounds(void);
-extern void SetLocalChan(int ch);
-extern void PlayLocalSound(int nSound, int b);
 extern void WaitTicks(int n);
 extern void WaitVBL(void);
 extern void RefreshBackground(void);

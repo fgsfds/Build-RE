@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "sound.h"
 
 typedef struct {
     short f0;
@@ -14,14 +15,11 @@ typedef struct {
     int f1c;
 } GrenadeRec;
 
-extern void D3PlayFX(int nSound, int nSprite);
-
 extern int nGrenadeCount;
 extern short GrenadeFree[50];
 extern int nGrenadesFree;
 extern GrenadeRec GrenadeList[];
 extern short sintable[];
-extern unsigned short StaticSound[];
 
 void InitGrenades(void) {
     short i;

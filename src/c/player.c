@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "sound.h"
 #include "player.h"
 #include "status.h"
 
@@ -15,9 +16,6 @@ extern short PlayerCount;
 extern int nLocalPlayer;
 extern short nCounterBullet;
 extern short nPistolClip[];
-extern unsigned short StaticSound[];
-
-extern void PlayLocalSound(int nSound, int b);
 
 void RestoreSavePoint(short nPlayer, int *x, int *y, int *z, short *nSector, short *nAngle) {
     PlayerSave *p = &sPlayerSave[nPlayer];

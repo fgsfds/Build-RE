@@ -103,7 +103,7 @@ btest.obj: btest.c build95.h cache1d.h makefile
 engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk clib3r.lib
     wlink @engine.lnk
 
-eventhdr = build95.h player.h channel.h
+eventhdr = build95.h player.h channel.h sound.h
 switchhdr = $(eventhdr) status.h switch.h stdarg.h
 testhdr = $(eventhdr) status.h switch.h runlist.h
 

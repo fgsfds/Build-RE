@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * (NBlood 6f382f3). The DOS renderer uses the original Build sprite layout,
  * VGA flags and page coordinates. See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#include "sound.h"
 #include "sequence.h"
 #include "trigdat.h"
 
@@ -54,8 +55,6 @@ extern void overwritesprite(int x, int y, int tilenum, int shade, int stat, int 
 extern void rotatesprite(int sx, int sy, int z, short angle, short picnum,
                          signed char shade, char pal, int stat,
                          int x1, int y1, int x2, int y2);
-extern void D3PlayFX(int nSound, int nSprite);
-extern void PlayLocalSound(int nSound, int b);
 
 extern short sequences;
 extern const char *SeqNames[];

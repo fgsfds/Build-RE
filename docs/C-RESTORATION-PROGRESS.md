@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 68,791 | 363,542 | 14,550 |
-| Exhumed EU retail | 451,137 | 68,575 | 368,012 | 14,550 |
-| September 24 modified | 441,724 | 66,290 | 360,884 | 14,550 |
-| **Total** | **1,339,744** | **203,656** | **1,092,438** | **43,650** |
+| PowerSlave US retail | 446,883 | 69,764 | 362,569 | 14,550 |
+| Exhumed EU retail | 451,137 | 69,548 | 367,039 | 14,550 |
+| September 24 modified | 441,724 | 67,456 | 359,718 | 14,550 |
+| **Total** | **1,339,744** | **206,768** | **1,089,326** | **43,650** |
 
-**84.799% remains in assembly** including inline code. Each release includes
+**84.567% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -60,9 +60,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 69,700 | 445,051 | 68,791 |
-| Exhumed EU retail | 69,484 | 449,309 | 68,575 |
-| September 24 modified | 67,199 | 439,915 | 66,290 |
+| PowerSlave US retail | 70,673 | 445,051 | 69,764 |
+| Exhumed EU retail | 70,457 | 449,309 | 69,548 |
+| September 24 modified | 68,365 | 439,915 | 67,456 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -216,6 +216,21 @@ camera and interpolation state.
 The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
 draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Sound
+
+The [sound module](../src/c/sound.c) matches 27 functions, 1,600 instruction
+bytes and 75 LE records per retail release. September matches 26 functions,
+1,622 bytes and 72 records. Its initializer loads 76 static effects.
+Retail loads 80 and clears the ambient channel when local playback takes
+it over. The shared [sound declarations](../src/c/sound.h) keep the
+16-bit pitch adjustment and channel selector consistent at call sites.
+
+The DOS code uses 64-byte active sound records and calls the Miles sample
+API. The first block type follows the 26-byte VOC header. Pan and pitch
+updates use the original clock, sine table and random-size helper. The
+behavior draws on [PCExhumed sound.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sound.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Input and packet handling
