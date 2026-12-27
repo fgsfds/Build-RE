@@ -1,30 +1,30 @@
 extern char *_itoa(int value, char *buffer, int radix);
 
-void monoStringOut(int x, int y, char *s)
+void monoStringOut(int x, int y, char *pString)
 {
-    char *p;
-    p = (char *)0xb0000;
-    p += y * 160 + x * 2;
-    while (*s) {
-        *p++ = *s++;
-        *p++ = 7;
+    char *lpPtr;
+    lpPtr = (char *)0xb0000;
+    lpPtr += y * 160 + x * 2;
+    while (*pString) {
+        *lpPtr++ = *pString++;
+        *lpPtr++ = 7;
     }
 }
 
-void monoDecimalOut(int x, int y, int val)
+void monoDecimalOut(int x, int y, int dwNumber)
 {
-    char buf[12];
+    char bBuffer[12];
     monoStringOut(x, y, "                ");
-    _itoa(val, buf, 10);
-    monoStringOut(x, y, buf);
+    _itoa(dwNumber, bBuffer, 10);
+    monoStringOut(x, y, bBuffer);
 }
 
 void monoClearScreen(void)
 {
-    unsigned short *p;
-    int i;
-    p = (unsigned short *)0xb0000;
-    for (i = 0; i < 0x800; i++) {
-        *p++ = 0x720;
+    unsigned short *lpPtr;
+    int wIndex;
+    lpPtr = (unsigned short *)0xb0000;
+    for (wIndex = 0; wIndex < 0x800; wIndex++) {
+        *lpPtr++ = 0x720;
     }
 }

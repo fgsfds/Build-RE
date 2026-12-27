@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 54,352 | 378,153 | 14,378 |
-| Exhumed EU retail | 451,137 | 54,142 | 382,617 | 14,378 |
-| September 24 modified | 441,724 | 50,608 | 376,738 | 14,378 |
-| **Total** | **1,339,744** | **159,102** | **1,137,508** | **43,134** |
+| PowerSlave US retail | 446,883 | 55,401 | 377,104 | 14,378 |
+| Exhumed EU retail | 451,137 | 55,191 | 381,568 | 14,378 |
+| September 24 modified | 441,724 | 51,657 | 375,689 | 14,378 |
+| **Total** | **1,339,744** | **162,249** | **1,134,361** | **43,134** |
 
-**88.124% remains in assembly** including inline code. Each release includes
+**87.890% remains in assembly** including inline code. Each release includes
 82 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -49,15 +49,15 @@ receive no credit. The complete builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Sixteen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Seventeen
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 55,064 | 445,051 | 54,352 |
-| Exhumed EU retail | 54,854 | 449,309 | 54,142 |
-| September 24 modified | 51,320 | 439,915 | 50,608 |
+| PowerSlave US retail | 56,113 | 445,051 | 55,401 |
+| Exhumed EU retail | 55,903 | 449,309 | 55,191 |
+| September 24 modified | 52,369 | 439,915 | 51,657 |
 
 The verifier counts the union of the matched spans. In each release
 630 bytes are tables or alignment and 82 are inline assembly. The README
@@ -139,6 +139,29 @@ and the message handler draw on [PCExhumed bubbles.cpp](https://github.com/NBloo
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## HMI network drivers
+
+The [Watcom object check](../tools/hmi_debug.py) uses the pinned
+[demand records](../tools/inputs/debug-demand.json) for all six HMI C
+modules. It compares 77 routine extents, prologues, epilogues, return
+locations and parameter conventions, plus 300 local names and frame
+offsets. Type indices are local to each compilation. Matching debug
+records alone gives no instruction credit.
+
+The [configuration parser](../src/c/profile.c) matches all 20 functions
+and 4,473 bytes in each release. It shares a 172-byte [instance](../src/c/hmiini.h)
+with the [voice initializer](../src/c/vinit.c). The list cursor is a
+pointer, and the hexadecimal lookup uses a string pointer and eight
+multipliers. Their 36 bytes of initialized data have a separate
+[verification model](../tools/hmi_hex_data.py). The [hardware settings](../src/c/hmisos.h)
+are four words each, including the parameter that initialization leaves
+untouched.
+
+The [network dispatcher](../src/c/netnow.c) shares a 16-byte node address
+and 24-byte transfer header with its [driver interface](../src/c/hminet.h).
+Private structures preserve all 49 field positions across IPX (5,024 bytes),
+NetBIOS (4,644 bytes) and NETNOW (60 bytes). The verifier compares the
+compiler's structure members and local symbols to the original module's
+storage. These uninitialized fields contribute no instruction bytes.
 
 The complete [IPX driver](../src/c/ipx.c) matches all 20 entry points
 and 4,241 bytes in each release. The [NetBIOS driver](../src/c/netbios.c)

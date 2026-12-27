@@ -1,3 +1,5 @@
+#include "hmiini.h"
+
 extern int open(const char *path, int oflag, ...);
 extern int read(int fd, void *buf, unsigned int n);
 extern int write(int fd, const void *buf, unsigned int n);
@@ -13,537 +15,495 @@ extern char *_itoa(int value, char *buffer, int radix);
 extern int _toupper(int c);
 extern void *memmove(void *dst, const void *src, unsigned int n);
 
-extern unsigned long szHexNumbers[];
+/* wPlaces counts the remaining digits, starting at one for units. */
+static char *szHexNumbers = "0123456789ABCDEF";
+static unsigned long wMultiplier[8] = {
+    0x1, 0x10, 0x100, 0x1000, 0x10000, 0x100000, 0x1000000, 0x10000000
+};
 
-typedef struct {
-    unsigned short wFlags;
-    unsigned short pad;
-    char szName[128];
-    char *pData;
-    unsigned long wSize;
-    unsigned long wMaxSize;
-    char *pCurrent;
-    unsigned long wCurrent;
-    char *pSection;
-    char *pItem;
-    char *pItemPtr;
-    unsigned long wItemSize;
-    char *pListPtr;
-} INIInstance;
+int hmiINIGetHexIndex(unsigned char bValue);
+unsigned long hmiINIHex2Decimal(char *szHexValue);
 
-extern int __cdecl hmiINILocateSection(INIInstance *inst, char *szSection);
-extern int __cdecl hmiINILocateItem(INIInstance *inst, char *szItem);
-extern int __cdecl hmiINIGetDecimal(INIInstance *inst, int *pwValue);
-extern int __cdecl hmiINIGetString(INIInstance *inst, char *szString, unsigned int wMaxSize);
-extern int __cdecl hmiINIWriteDecimal(INIInstance *inst, int wValue);
-extern int __cdecl hmiINIWriteString(INIInstance *inst, char *szString);
-
-int __cdecl hmiINIClose(INIInstance *inst) {
-    int fd;
-    if (inst->wFlags & 0x8000) {
-        fd = open(inst->szName, 0x262, 0);
-        if (fd == -1) {
-            _nfree(inst->pData);
-            return 0;
-        }
-        write(fd, inst->pData, inst->wSize);
-        close(fd);
+int __cdecl hmiINIOpen(INIInstance *sInstance, char *szName) {
+    int hFile;
+    strcpy(sInstance->szName, szName);
+    hFile = open(szName, 0x200);
+    if (hFile == -1) {
+        return 0;
     }
-    _nfree(inst->pData);
+    sInstance->wSize = lseek(hFile, 0, 2);
+    sInstance->wMaxSize = sInstance->wSize + 0x400;
+    lseek(hFile, 0, 0);
+    if (!(sInstance->pData = _nmalloc(sInstance->wMaxSize))) {
+        close(hFile);
+        return 0;
+    }
+    if (read(hFile, sInstance->pData, sInstance->wSize) != (int)sInstance->wSize) {
+        close(hFile);
+        _nfree(sInstance->pData);
+        return 0;
+    }
+    close(hFile);
+    sInstance->pCurrent = sInstance->pData;
+    sInstance->wCurrent = 0;
+    sInstance->pItem = 0;
+    sInstance->pList = 0;
+    sInstance->pItemPtr = 0;
+    sInstance->pListPtr = 0;
+    sInstance->wFlags &= ~0x8000;
     return 1;
 }
 
-int __cdecl hmiINIGetQuery(INIInstance *inst, char *szItem) {
-    char szBuffer[32];
-    if (!hmiINILocateItem(inst, szItem)) {
+int __cdecl hmiINIClose(INIInstance *sInstance) {
+    int hFile;
+    if (sInstance->wFlags & 0x8000) {
+        hFile = open(sInstance->szName, 0x262, 0);
+        if (hFile == -1) {
+            _nfree(sInstance->pData);
+            return 0;
+        }
+        write(hFile, sInstance->pData, sInstance->wSize);
+        close(hFile);
+    }
+    _nfree(sInstance->pData);
+    return 1;
+}
+
+int __cdecl hmiINILocateSection(INIInstance *sInstance, char *szName) {
+    char *pDataPtr;
+    char *pSectionPtr;
+    char *szSection;
+    unsigned long wIndex;
+    int wFoundFlag;
+
+    wFoundFlag = 0;
+    pDataPtr = sInstance->pData;
+    wIndex = 0;
+    do {
+        if (*pDataPtr == '[') {
+            pSectionPtr = pDataPtr;
+            pDataPtr++;
+            szSection = szName;
+            while (*pDataPtr == *szSection && wIndex < sInstance->wSize) {
+                szSection++;
+                pDataPtr++;
+                wIndex++;
+            }
+            if (*pDataPtr == ']' && *szSection == 0) {
+                wFoundFlag = 1;
+                while (*pDataPtr != '\n') {
+                    pDataPtr++;
+                }
+                pDataPtr++;
+                sInstance->pListPtr = pDataPtr;
+                sInstance->pCurrent = pDataPtr;
+                sInstance->wCurrent = wIndex;
+                sInstance->pSection = pSectionPtr;
+            }
+        }
+        pDataPtr++;
+        wIndex++;
+    } while (!wFoundFlag && wIndex < sInstance->wSize);
+    return wFoundFlag;
+}
+
+int __cdecl hmiINILocateItem(INIInstance *sInstance, char *szItem) {
+    char *pDataPtr;
+    char *pItemPtr;
+    char *szSearch;
+    unsigned long wIndex;
+    int wFoundFlag;
+
+    wFoundFlag = 0;
+    pDataPtr = sInstance->pCurrent;
+    wIndex = sInstance->wCurrent;
+    do {
+        szSearch = szItem;
+        if (*pDataPtr == *szSearch) {
+            pItemPtr = pDataPtr;
+            pDataPtr++;
+            szSearch++;
+            wIndex++;
+            while (*pDataPtr == *szSearch && wIndex < sInstance->wSize) {
+                pDataPtr++;
+                szSearch++;
+                wIndex++;
+            }
+            if (*szSearch == 0) {
+                while (*pDataPtr != '=' && *pDataPtr != '\r') {
+                    pDataPtr++;
+                    wIndex++;
+                }
+                if (*pDataPtr == '=') {
+                    pDataPtr++;
+                    wIndex++;
+                    sInstance->pItem = pDataPtr;
+                } else {
+                    sInstance->pItem = 0;
+                }
+                sInstance->pItemPtr = pItemPtr;
+                sInstance->pList = 0;
+                wFoundFlag = 1;
+            }
+        }
+        pDataPtr++;
+        wIndex++;
+    } while (!wFoundFlag && wIndex < sInstance->wSize && *pDataPtr != '[');
+    return wFoundFlag;
+}
+
+int __cdecl hmiINIGetDecimal(INIInstance *sInstance, unsigned *wValue) {
+    char *pDataPtr;
+    int wDValue;
+    int wIndex;
+    char bBuffer[32];
+
+    if (sInstance->pList != 0) {
+        pDataPtr = sInstance->pList;
+    } else {
+        pDataPtr = sInstance->pItem;
+    }
+    if (pDataPtr == 0) {
         return 0;
     }
-    if (!hmiINIGetString(inst, szBuffer, 0x20)) {
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    if (*pDataPtr == '\r') {
         return 0;
     }
-    if (stricmp(szBuffer, "YES") == 0) {
+    wIndex = 0;
+    while (*pDataPtr != '\r' && *pDataPtr != ',' && *pDataPtr != ' ') {
+        bBuffer[wIndex++] = *pDataPtr++;
+    }
+    bBuffer[wIndex] = 0;
+    if (wIndex == 0) {
+        return 0;
+    }
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    if (*pDataPtr == ',') {
+        ++pDataPtr;
+        sInstance->pList = pDataPtr;
+    } else {
+        sInstance->pList = pDataPtr;
+    }
+    if (bBuffer[1] == 'x') {
+        wDValue = hmiINIHex2Decimal(&bBuffer[2]);
+    } else {
+        wDValue = atoi(bBuffer);
+    }
+    *wValue = wDValue;
+    return 1;
+}
+
+int __cdecl hmiINIGetString(INIInstance *sInstance, char *pString, unsigned int wMaxLength) {
+    char *pDataPtr;
+    unsigned int wIndex;
+
+    if (sInstance->pList != 0) {
+        pDataPtr = sInstance->pList;
+    } else {
+        pDataPtr = sInstance->pItem;
+    }
+    if (pDataPtr == 0) {
+        return 0;
+    }
+    wIndex = 0;
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    while (*pDataPtr != '\r' && *pDataPtr != ',' && wIndex < wMaxLength - 1) {
+        pString[wIndex++] = *pDataPtr++;
+    }
+    pString[wIndex] = 0;
+    if (wIndex == wMaxLength - 1) {
+        while (*pDataPtr != '\r' && *pDataPtr != ',') {
+            pDataPtr++;
+        }
+    }
+    if (*pDataPtr == ',') {
+        ++pDataPtr;
+        sInstance->pList = pDataPtr;
+    } else {
+        sInstance->pList = pDataPtr;
+    }
+    return 1;
+}
+
+int __cdecl hmiINIGetRawString(INIInstance *sInstance, char *pString, unsigned int wMaxLength) {
+    char *pDataPtr;
+    char *pEOFPtr;
+    int wIndex;
+
+    pDataPtr = sInstance->pListPtr;
+    if (pDataPtr == 0 || *pDataPtr == '[' || *pDataPtr == '\r') {
+        return 0;
+    }
+    pEOFPtr = sInstance->pData + sInstance->wSize;
+    wIndex = 0;
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    while (*pDataPtr != '\r' && wIndex < wMaxLength - 1) {
+        pString[wIndex++] = *pDataPtr++;
+    }
+    pString[wIndex] = 0;
+    pDataPtr += 2;
+    if (pDataPtr >= pEOFPtr) {
+        sInstance->pListPtr = 0;
+    } else {
+        sInstance->pListPtr = pDataPtr;
+    }
+    return 1;
+}
+
+int __cdecl hmiINIWriteDecimal(INIInstance *sInstance, int wValue) {
+    char *pDataPtr;
+    char *pValuePtr;
+    unsigned long wIndex;
+    unsigned long wStringSize;
+    unsigned long wDecimalSize;
+    unsigned long wMoveSize;
+    char bBuffer[32];
+
+    if (sInstance->pItem == 0) {
+        return 0;
+    }
+    pDataPtr = sInstance->pItem;
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    pValuePtr = pDataPtr;
+    wStringSize = 0;
+    while (*pDataPtr != '\r') {
+        bBuffer[wStringSize++] = *pDataPtr++;
+    }
+    bBuffer[wStringSize] = 0;
+    if (bBuffer[1] == 'x') {
+        _itoa(wValue, &bBuffer[2], 16);
+    } else {
+        _itoa(wValue, bBuffer, 10);
+    }
+    wDecimalSize = strlen(bBuffer);
+    if (wDecimalSize < wStringSize) {
+        wMoveSize = (sInstance->pData + sInstance->wSize - pValuePtr) - (wStringSize - wDecimalSize);
+        memmove(pValuePtr, pValuePtr + (wStringSize - wDecimalSize), wMoveSize);
+        sInstance->wSize -= (wStringSize - wDecimalSize);
+    } else if (wDecimalSize > wStringSize) {
+        if (sInstance->wSize + (wDecimalSize - wStringSize) > sInstance->wMaxSize) {
+            return 0;
+        }
+        wMoveSize = (sInstance->pData + sInstance->wSize - pValuePtr) + (wDecimalSize - wStringSize);
+        memmove(pValuePtr + (wDecimalSize - wStringSize), pValuePtr, wMoveSize);
+        sInstance->wSize += (wDecimalSize - wStringSize);
+    }
+    wIndex = 0;
+    while (bBuffer[wIndex] != 0) {
+        *pValuePtr++ = bBuffer[wIndex++];
+    }
+    sInstance->wFlags |= 0x8000;
+    return 1;
+}
+
+int __cdecl hmiINIWriteString(INIInstance *sInstance, char *szString) {
+    char *pDataPtr;
+    char *pStringPtr;
+    unsigned long wMoveSize;
+    unsigned long wSourceSize;
+    unsigned long wDestSize;
+
+    pDataPtr = sInstance->pItem;
+    if (pDataPtr == 0) {
+        return 0;
+    }
+    wDestSize = 0;
+    while (*pDataPtr == ' ') {
+        pDataPtr++;
+    }
+    pStringPtr = pDataPtr;
+    while (*pDataPtr++ != '\r') {
+        wDestSize++;
+    }
+    wSourceSize = strlen(szString);
+    if (wSourceSize < wDestSize) {
+        wMoveSize = (sInstance->pData + sInstance->wSize - pStringPtr) - (wDestSize - wSourceSize);
+        memmove(pStringPtr, pStringPtr + (wDestSize - wSourceSize), wMoveSize);
+        sInstance->wSize -= (wDestSize - wSourceSize);
+    } else if (wSourceSize > wDestSize) {
+        if (sInstance->wSize + (wSourceSize - wDestSize) > sInstance->wMaxSize) {
+            return 0;
+        }
+        wMoveSize = (sInstance->pData + sInstance->wSize - pStringPtr) + (wSourceSize - wDestSize);
+        memmove(pStringPtr + (wSourceSize - wDestSize), pStringPtr, wMoveSize);
+        sInstance->wSize += (wSourceSize - wDestSize);
+    }
+    while (*szString != 0) {
+        *pStringPtr++ = *szString++;
+    }
+    sInstance->wFlags |= 0x8000;
+    return 1;
+}
+
+int __cdecl hmiINIGetQuery(INIInstance *sInstance, char *szItem) {
+    char bBuffer[32];
+    if (!hmiINILocateItem(sInstance, szItem)) {
+        return 0;
+    }
+    if (!hmiINIGetString(sInstance, bBuffer, 0x20)) {
+        return 0;
+    }
+    if (stricmp(bBuffer, "YES") == 0) {
         return 1;
     }
     return 0;
 }
 
-int __cdecl hmiINIGetItemDecimal(INIInstance *inst, char *szItem, int *pwValue) {
-    if (!hmiINILocateItem(inst, szItem)) {
+int __cdecl hmiINIGetItemDecimal(INIInstance *sInstance, char *szItem, unsigned *wValue) {
+    if (!hmiINILocateItem(sInstance, szItem)) {
         return 0;
     }
-    if (!hmiINIGetDecimal(inst, pwValue)) {
-        return 0;
-    }
-    return 1;
-}
-
-int __cdecl hmiINIGetItemString(INIInstance *inst, char *szItem, char *szString, int wMaxSize) {
-    if (!hmiINILocateItem(inst, szItem)) {
-        return 0;
-    }
-    if (!hmiINIGetString(inst, szString, wMaxSize)) {
+    if (!hmiINIGetDecimal(sInstance, wValue)) {
         return 0;
     }
     return 1;
 }
 
-int __cdecl hmiINIWriteQuery(INIInstance *inst, char *szItem, int wFlag) {
-    if (!hmiINILocateItem(inst, szItem)) {
+int __cdecl hmiINIGetItemString(INIInstance *sInstance, char *szItem, char *pString, int wMaxSize) {
+    if (!hmiINILocateItem(sInstance, szItem)) {
         return 0;
     }
-    if (wFlag) {
-        if (!hmiINIWriteString(inst, "Yes")) {
+    if (!hmiINIGetString(sInstance, pString, wMaxSize)) {
+        return 0;
+    }
+    return 1;
+}
+
+int __cdecl hmiINIWriteQuery(INIInstance *sInstance, char *szItem, int wState) {
+    if (!hmiINILocateItem(sInstance, szItem)) {
+        return 0;
+    }
+    if (wState) {
+        if (!hmiINIWriteString(sInstance, "Yes")) {
             return 0;
         }
     } else {
-        if (!hmiINIWriteString(inst, "No")) {
+        if (!hmiINIWriteString(sInstance, "No")) {
             return 0;
         }
     }
     return 1;
 }
 
-int __cdecl hmiINIDeleteItem(INIInstance *inst, char *szItem) {
-    char *pData;
-    int wIndex;
-    wIndex = 0;
-    if (!hmiINILocateItem(inst, szItem)) {
+int __cdecl hmiINIDeleteItem(INIInstance *sInstance, char *szItem) {
+    char *pDataPtr;
+    int wStrSize;
+    wStrSize = 0;
+    if (!hmiINILocateItem(sInstance, szItem)) {
         return 0;
     }
-    pData = inst->pItem;
-    while (pData[wIndex] != '\n') {
-        wIndex++;
+    pDataPtr = sInstance->pItemPtr;
+    while (pDataPtr[wStrSize] != '\n') {
+        wStrSize++;
     }
-    wIndex++;
-    memmove(pData, pData + wIndex, (inst->pData + inst->wSize) - (pData + wIndex));
-    inst->wSize -= wIndex;
-    inst->wFlags |= 0x8000;
+    wStrSize++;
+    memmove(pDataPtr, pDataPtr + wStrSize, (sInstance->pData + sInstance->wSize) - (pDataPtr + wStrSize));
+    sInstance->wSize -= wStrSize;
+    sInstance->wFlags |= 0x8000;
     return 1;
 }
 
-int __cdecl hmiINIDeleteSection(INIInstance *inst, char *szSection) {
-    char *pData;
-    char *pEOF;
-    int wIndex;
-    if (!hmiINILocateSection(inst, szSection)) {
+int __cdecl hmiINIDeleteSection(INIInstance *sInstance, char *szSection) {
+    char *pDataPtr;
+    char *pEOFPtr;
+    int wSize;
+    if (!hmiINILocateSection(sInstance, szSection)) {
         return 0;
     }
-    pData = inst->pSection;
-    pEOF = inst->pData + inst->wSize;
-    wIndex = 1;
-    while (pData[wIndex] != '[' && pData + wIndex < pEOF) {
-        wIndex++;
+    pDataPtr = sInstance->pSection;
+    pEOFPtr = sInstance->pData + sInstance->wSize;
+    wSize = 1;
+    while (pDataPtr[wSize] != '[' && pDataPtr + wSize < pEOFPtr) {
+        wSize++;
     }
-    memmove(pData, pData + wIndex, pEOF - (pData + wIndex));
-    inst->wSize -= wIndex;
-    inst->wFlags |= 0x8000;
+    memmove(pDataPtr, pDataPtr + wSize, pEOFPtr - (pDataPtr + wSize));
+    sInstance->wSize -= wSize;
+    sInstance->wFlags |= 0x8000;
     return 1;
 }
 
-int __cdecl hmiINIOpen(INIInstance *inst, char *szName) {
-    int fd;
-    strcpy(inst->szName, szName);
-    fd = open(szName, 0x200);
-    if (fd == -1) {
-        return 0;
-    }
-    inst->wSize = lseek(fd, 0, 2);
-    inst->wMaxSize = inst->wSize + 0x400;
-    lseek(fd, 0, 0);
-    inst->pData = _nmalloc(inst->wMaxSize);
-    if (!inst->pData) {
-        close(fd);
-        return 0;
-    }
-    if (read(fd, inst->pData, inst->wSize) != (int)inst->wSize) {
-        close(fd);
-        _nfree(inst->pData);
-        return 0;
-    }
-    close(fd);
-    inst->pCurrent = inst->pData;
-    inst->wCurrent = 0;
-    inst->pItemPtr = 0;
-    inst->wItemSize = 0;
-    inst->pItem = 0;
-    inst->pListPtr = 0;
-    inst->wFlags &= ~0x8000;
-    return 1;
-}
-
-int __cdecl hmiINILocateSection(INIInstance *inst, char *szSection) {
-    char *pData;
-    char *pSection;
-    char *pName;
-    unsigned long wIndex;
-    int wFound;
-
-    wFound = 0;
-    pData = inst->pData;
-    wIndex = 0;
-    do {
-        if (*pData == '[') {
-            pSection = pData;
-            pData++;
-            pName = szSection;
-            while (*pData == *pName && wIndex < inst->wSize) {
-                pName++;
-                pData++;
-                wIndex++;
-            }
-            if (*pData == ']' && *pName == 0) {
-                wFound = 1;
-                while (*pData != '\n') {
-                    pData++;
-                }
-                pData++;
-                inst->pListPtr = pData;
-                inst->pCurrent = pData;
-                inst->wCurrent = wIndex;
-                inst->pSection = pSection;
-            }
-        }
-        pData++;
-        wIndex++;
-    } while (!wFound && wIndex < inst->wSize);
-    return wFound;
-}
-
-int __cdecl hmiINILocateItem(INIInstance *inst, char *szItem) {
-    char *pData;
-    char *pItem;
-    char *pName;
-    unsigned long wIndex;
-    int wFound;
-
-    wFound = 0;
-    pData = inst->pCurrent;
-    wIndex = inst->wCurrent;
-    do {
-        pName = szItem;
-        if (*pData == *pName) {
-            pItem = pData;
-            pData++;
-            pName++;
-            wIndex++;
-            while (*pData == *pName && wIndex < inst->wSize) {
-                pData++;
-                pName++;
-                wIndex++;
-            }
-            if (*pName == 0) {
-                while (*pData != '=' && *pData != '\r') {
-                    pData++;
-                    wIndex++;
-                }
-                if (*pData == '=') {
-                    pData++;
-                    wIndex++;
-                    inst->pItemPtr = pData;
-                } else {
-                    inst->pItemPtr = 0;
-                }
-                inst->pItem = pItem;
-                inst->wItemSize = 0;
-                wFound = 1;
-            }
-        }
-        pData++;
-        wIndex++;
-    } while (!wFound && wIndex < inst->wSize && *pData != '[');
-    return wFound;
-}
-
-int __cdecl hmiINIGetRawString(INIInstance *inst, char *szString, unsigned int wMaxSize) {
-    char *pData;
-    char *pEOF;
-    int wIndex;
-
-    pData = inst->pListPtr;
-    if (pData == 0 || *pData == '[' || *pData == '\r') {
-        return 0;
-    }
-    pEOF = inst->pData + inst->wSize;
-    wIndex = 0;
-    while (*pData == ' ') {
-        pData++;
-    }
-    while (*pData != '\r' && wIndex < wMaxSize - 1) {
-        szString[wIndex++] = *pData++;
-    }
-    szString[wIndex] = 0;
-    pData += 2;
-    if (pData >= pEOF) {
-        inst->pListPtr = 0;
-    } else {
-        inst->pListPtr = pData;
-    }
-    return 1;
-}
-
-int hmiINIGetHexIndex(unsigned char ch) {
-    unsigned long wIndex;
-    for (wIndex = 0; wIndex < 0x10; wIndex++) {
-        if (((unsigned char *)szHexNumbers[0])[wIndex] == _toupper(ch)) {
-            return wIndex;
-        }
-    }
-    return -1;
-}
-
-unsigned long hmiINIHex2Decimal(char *szHex) {
-    unsigned long wDecimal;
-    unsigned long wDigits;
-    unsigned long wPad;
-    unsigned long wIndex;
-
-    wDecimal = 0;
-    wDigits = strlen(szHex);
-    wIndex = 0;
-    do {
-        wDecimal += hmiINIGetHexIndex(szHex[wIndex++]) * szHexNumbers[wDigits];
-        wDigits--;
-    } while (wDigits > 0);
-    return wDecimal;
-}
-
-int __cdecl hmiINIGetDecimal(INIInstance *inst, int *pwValue) {
-    char *pData;
-    int wDecimal;
-    int wIndex;
-    char szBuffer[32];
-
-    if (inst->wItemSize != 0) {
-        pData = (char *)inst->wItemSize;
-    } else {
-        pData = inst->pItemPtr;
-    }
-    if (pData == 0) {
-        return 0;
-    }
-    while (*pData == ' ') {
-        pData++;
-    }
-    if (*pData == '\r') {
-        return 0;
-    }
-    wIndex = 0;
-    while (*pData != '\r' && *pData != ',' && *pData != ' ') {
-        szBuffer[wIndex++] = *pData++;
-    }
-    szBuffer[wIndex] = 0;
-    if (wIndex == 0) {
-        return 0;
-    }
-    while (*pData == ' ') {
-        pData++;
-    }
-    if (*pData == ',') {
-        ++pData;
-        inst->wItemSize = (unsigned long)pData;
-    } else {
-        inst->wItemSize = (unsigned long)pData;
-    }
-    if (szBuffer[1] == 'x') {
-        wDecimal = hmiINIHex2Decimal(&szBuffer[2]);
-    } else {
-        wDecimal = atoi(szBuffer);
-    }
-    *pwValue = wDecimal;
-    return 1;
-}
-
-int __cdecl hmiINIGetString(INIInstance *inst, char *szString, unsigned int wMaxSize) {
-    char *pData;
-    unsigned int wIndex;
-
-    if (inst->wItemSize != 0) {
-        pData = (char *)inst->wItemSize;
-    } else {
-        pData = inst->pItemPtr;
-    }
-    if (pData == 0) {
-        return 0;
-    }
-    wIndex = 0;
-    while (*pData == ' ') {
-        pData++;
-    }
-    while (*pData != '\r' && *pData != ',' && wIndex < wMaxSize - 1) {
-        szString[wIndex++] = *pData++;
-    }
-    szString[wIndex] = 0;
-    if (wIndex == wMaxSize - 1) {
-        while (*pData != '\r' && *pData != ',') {
-            pData++;
-        }
-    }
-    if (*pData == ',') {
-        ++pData;
-        inst->wItemSize = (unsigned long)pData;
-    } else {
-        inst->wItemSize = (unsigned long)pData;
-    }
-    return 1;
-}
-
-int __cdecl hmiINIWriteDecimal(INIInstance *inst, int wValue) {
-    char *pData;
-    char *pStart;
-    unsigned long wIndex;
-    unsigned long wOldSize;
-    unsigned long wNewSize;
-    unsigned long wMoveSize;
-    char szBuffer[32];
-
-    if (inst->pItemPtr == 0) {
-        return 0;
-    }
-    pData = inst->pItemPtr;
-    while (*pData == ' ') {
-        pData++;
-    }
-    pStart = pData;
-    wOldSize = 0;
-    while (*pData != '\r') {
-        szBuffer[wOldSize++] = *pData++;
-    }
-    szBuffer[wOldSize] = 0;
-    if (szBuffer[1] == 'x') {
-        _itoa(wValue, &szBuffer[2], 16);
-    } else {
-        _itoa(wValue, szBuffer, 10);
-    }
-    wNewSize = strlen(szBuffer);
-    if (wNewSize < wOldSize) {
-        wMoveSize = (inst->pData + inst->wSize - pStart) - (wOldSize - wNewSize);
-        memmove(pStart, pStart + (wOldSize - wNewSize), wMoveSize);
-        inst->wSize -= (wOldSize - wNewSize);
-    } else if (wNewSize > wOldSize) {
-        if (inst->wSize + (wNewSize - wOldSize) > inst->wMaxSize) {
-            return 0;
-        }
-        wMoveSize = (inst->pData + inst->wSize - pStart) + (wNewSize - wOldSize);
-        memmove(pStart + (wNewSize - wOldSize), pStart, wMoveSize);
-        inst->wSize += (wNewSize - wOldSize);
-    }
-    wIndex = 0;
-    while (szBuffer[wIndex] != 0) {
-        *pStart++ = szBuffer[wIndex++];
-    }
-    inst->wFlags |= 0x8000;
-    return 1;
-}
-
-int __cdecl hmiINIWriteString(INIInstance *inst, char *szString) {
-    char *pData;
-    char *pStart;
-    unsigned long wMoveSize;
-    unsigned long wNewSize;
-    unsigned long wOldSize;
-
-    pData = inst->pItemPtr;
-    if (pData == 0) {
-        return 0;
-    }
-    wOldSize = 0;
-    while (*pData == ' ') {
-        pData++;
-    }
-    pStart = pData;
-    while (*pData++ != '\r') {
-        wOldSize++;
-    }
-    wNewSize = strlen(szString);
-    if (wNewSize < wOldSize) {
-        wMoveSize = (inst->pData + inst->wSize - pStart) - (wOldSize - wNewSize);
-        memmove(pStart, pStart + (wOldSize - wNewSize), wMoveSize);
-        inst->wSize -= (wOldSize - wNewSize);
-    } else if (wNewSize > wOldSize) {
-        if (inst->wSize + (wNewSize - wOldSize) > inst->wMaxSize) {
-            return 0;
-        }
-        wMoveSize = (inst->pData + inst->wSize - pStart) + (wNewSize - wOldSize);
-        memmove(pStart + (wNewSize - wOldSize), pStart, wMoveSize);
-        inst->wSize += (wNewSize - wOldSize);
-    }
-    while (*szString != 0) {
-        *pStart++ = *szString++;
-    }
-    inst->wFlags |= 0x8000;
-    return 1;
-}
-
-int __cdecl hmiINIAddSection(INIInstance *inst, char *szSection) {
-    char *pData;
+int __cdecl hmiINIAddSection(INIInstance *sInstance, char *szSection) {
+    char *pDataPtr;
     unsigned long wSize;
 
-    if (hmiINILocateSection(inst, szSection)) {
+    if (hmiINILocateSection(sInstance, szSection)) {
         return 0;
     }
-    pData = inst->pData + inst->wSize;
+    pDataPtr = sInstance->pData + sInstance->wSize;
     wSize = strlen(szSection) + 6;
-    if (inst->wSize + wSize > inst->wMaxSize) {
+    if (sInstance->wSize + wSize > sInstance->wMaxSize) {
         return 0;
     }
-    *pData++ = '\r';
-    *pData++ = '\n';
-    inst->pSection = pData;
-    *pData++ = '[';
+    *pDataPtr++ = '\r';
+    *pDataPtr++ = '\n';
+    sInstance->pSection = pDataPtr;
+    *pDataPtr++ = '[';
     while (*szSection != 0) {
-        *pData++ = *szSection++;
+        *pDataPtr++ = *szSection++;
     }
-    *pData++ = ']';
-    *pData++ = '\r';
-    *pData++ = '\n';
-    inst->pListPtr = pData;
-    inst->pCurrent = pData;
-    inst->wSize += wSize;
-    inst->wFlags |= 0x8000;
+    *pDataPtr++ = ']';
+    *pDataPtr++ = '\r';
+    *pDataPtr++ = '\n';
+    sInstance->pListPtr = pDataPtr;
+    sInstance->pCurrent = pDataPtr;
+    sInstance->wSize += wSize;
+    sInstance->wFlags |= 0x8000;
     return 1;
 }
 
-int __cdecl hmiINIAddItemString(INIInstance *inst, char *szItem, char *szString, int wJustify) {
-    char *pData;
+int __cdecl hmiINIAddItemString(INIInstance *sInstance, char *szItem, char *szString, unsigned long wJustify) {
+    char *pDataPtr;
     unsigned long wSize;
 
-    if (hmiINILocateItem(inst, szItem)) {
-        hmiINIWriteString(inst, szString);
+    if (hmiINILocateItem(sInstance, szItem)) {
+        hmiINIWriteString(sInstance, szString);
         return 1;
     }
-    pData = inst->pCurrent;
-    wSize = strlen(szString) + (wJustify + 4);
-    if (inst->wSize + wSize > inst->wMaxSize) {
+    pDataPtr = sInstance->pCurrent;
+    wSize = wJustify + 4 + strlen(szString);
+    if (sInstance->wSize + wSize > sInstance->wMaxSize) {
         return 0;
     }
-    memmove(pData + wSize, pData, inst->pData + inst->wSize - pData);
+    memmove(pDataPtr + wSize, pDataPtr, sInstance->pData + sInstance->wSize - pDataPtr);
     while (*szItem != 0) {
-        *pData++ = *szItem++;
+        *pDataPtr++ = *szItem++;
         wJustify--;
     }
-    while (wJustify-- != 0) {
-        *pData++ = ' ';
+    while ((int)wJustify-- != 0) {
+        *pDataPtr++ = ' ';
     }
-    *pData++ = '=';
-    *pData++ = ' ';
+    *pDataPtr++ = '=';
+    *pDataPtr++ = ' ';
     while (*szString != 0) {
-        *pData++ = *szString++;
+        *pDataPtr++ = *szString++;
     }
-    *pData++ = '\r';
-    *pData++ = '\n';
-    inst->wSize += wSize;
-    inst->wFlags |= 0x8000;
+    *pDataPtr++ = '\r';
+    *pDataPtr++ = '\n';
+    sInstance->wSize += wSize;
+    sInstance->wFlags |= 0x8000;
     return 1;
 }
 
-int __cdecl hmiINIAddItemDecimal(INIInstance *inst, char *szItem, int wValue, int wJustify, int wRadix) {
-    char *pData;
+int __cdecl hmiINIAddItemDecimal(INIInstance *sInstance, char *szItem,
+        int wValue, unsigned long wJustify, int wRadix) {
+    char *pDataPtr;
     unsigned long wSize;
     unsigned long wIndex;
     char szBuffer[32];
 
-    if (hmiINILocateItem(inst, szItem)) {
-        hmiINIWriteDecimal(inst, wValue);
+    if (hmiINILocateItem(sInstance, szItem)) {
+        hmiINIWriteDecimal(sInstance, wValue);
         return 1;
     }
     if (wRadix == 16) {
@@ -553,28 +513,54 @@ int __cdecl hmiINIAddItemDecimal(INIInstance *inst, char *szItem, int wValue, in
     } else {
         _itoa(wValue, szBuffer, 10);
     }
-    pData = inst->pCurrent;
-    wSize = strlen(szBuffer) + (wJustify + 4);
-    if (inst->wSize + wSize > inst->wMaxSize) {
+    pDataPtr = sInstance->pCurrent;
+    wSize = wJustify + 4 + strlen(szBuffer);
+    if (sInstance->wSize + wSize > sInstance->wMaxSize) {
         return 0;
     }
-    memmove(pData + wSize, pData, inst->pData + inst->wSize - pData);
+    memmove(pDataPtr + wSize, pDataPtr, sInstance->pData + sInstance->wSize - pDataPtr);
     while (*szItem != 0) {
-        *pData++ = *szItem++;
+        *pDataPtr++ = *szItem++;
         wJustify--;
     }
-    while (wJustify-- != 0) {
-        *pData++ = ' ';
+    while ((int)wJustify-- != 0) {
+        *pDataPtr++ = ' ';
     }
-    *pData++ = '=';
-    *pData++ = ' ';
+    *pDataPtr++ = '=';
+    *pDataPtr++ = ' ';
     wIndex = 0;
     while (szBuffer[wIndex] != 0) {
-        *pData++ = szBuffer[wIndex++];
+        *pDataPtr++ = szBuffer[wIndex++];
     }
-    *pData++ = '\r';
-    *pData++ = '\n';
-    inst->wSize += wSize;
-    inst->wFlags |= 0x8000;
+    *pDataPtr++ = '\r';
+    *pDataPtr++ = '\n';
+    sInstance->wSize += wSize;
+    sInstance->wFlags |= 0x8000;
     return 1;
+}
+
+unsigned long hmiINIHex2Decimal(char *szHexValue) {
+    unsigned long wDecimal;
+    unsigned long wPlaces;
+    unsigned long wMultIndex;
+    unsigned long wIndex;
+
+    wDecimal = 0;
+    wPlaces = strlen(szHexValue);
+    wIndex = 0;
+    do {
+        wDecimal += hmiINIGetHexIndex(szHexValue[wIndex++]) * wMultiplier[wPlaces - 1];
+        wPlaces--;
+    } while (wPlaces > 0);
+    return wDecimal;
+}
+
+int hmiINIGetHexIndex(unsigned char bValue) {
+    unsigned long wIndex;
+    for (wIndex = 0; wIndex < 0x10; wIndex++) {
+        if (szHexNumbers[wIndex] == _toupper(bValue)) {
+            return wIndex;
+        }
+    }
+    return -1;
 }

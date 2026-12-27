@@ -1,25 +1,19 @@
 #ifndef PS_HMIREGS_H
 #define PS_HMIREGS_H
 
-/* The real-mode register block follows Lot7P-RE f10552e4, src/c/dosregs.h.
- * Both HMI drivers clear a complete 52-byte slot for the 50-byte image. */
-#pragma pack(1)
+/* DPMI real-mode call layout, also used by Lot7P-RE f10552e4 in
+ * src/c/dosregs.h. Both drivers clear the alignment tail after SS. */
+#pragma pack(4)
 typedef struct {
-    unsigned edi, esi, ebp, reserved, ebx, edx, ecx;
+    unsigned long EDI, ESI, EBP, reserved_by_system, EBX, EDX, ECX;
     union {
-        unsigned eax;
-        struct { unsigned char al, ah; unsigned short high; };
+        unsigned long EAX;
+        struct { unsigned char AL, AH; unsigned short high; };
     };
-    unsigned short flags, es, ds, fs, gs, ip, cs, sp, ss;
-} HMIRegisters;
+    unsigned short flags, ES, DS, FS, GS, IP, CS, SP, SS;
+} HMIInterrupt;
 #pragma pack()
 
-typedef union {
-    HMIRegisters regs;
-    unsigned char bytes[52];
-} HMIInterrupt;
-
-typedef char HMIRegisterSize[sizeof(HMIRegisters) == 50 ? 1 : -1];
 typedef char HMIInterruptSize[sizeof(HMIInterrupt) == 52 ? 1 : -1];
 
 #endif

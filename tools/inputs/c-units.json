@@ -1428,26 +1428,7 @@
         "powerslave-us-retail": "profile.s",
         "exhumed-eu-retail": "profile_eu.s",
         "powerslave-1996-09-24-modified": "profile_early.s"
-      },
-      "functions": [
-        "_hmiINIClose",
-        "_hmiINILocateSection",
-        "_hmiINILocateItem",
-        "_hmiINIGetDecimal",
-        "_hmiINIGetString",
-        "_hmiINIGetRawString",
-        "_hmiINIWriteDecimal",
-        "_hmiINIWriteString",
-        "_hmiINIGetQuery",
-        "_hmiINIGetItemDecimal",
-        "_hmiINIGetItemString",
-        "_hmiINIWriteQuery",
-        "_hmiINIDeleteItem",
-        "_hmiINIDeleteSection",
-        "_hmiINIAddSection",
-        "hmiINIHex2Decimal_",
-        "hmiINIGetHexIndex_"
-      ]
+      }
     },
     {
       "name": "ipx_mono",

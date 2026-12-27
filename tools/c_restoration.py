@@ -26,6 +26,7 @@ from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import resolve_literal
+import hmi_debug
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
 from omf_fixups import read_externals, read_fixups
@@ -311,6 +312,20 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
     }
 
 
+def _object_tables(blob, unit, release, target_info, release_spans, debug):
+    local_publics = []
+    secs, pubs = read_object(blob, local_publics=local_publics)
+    code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
+    tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
+    if "/d2" in unit.get("flags", "").split():
+        private = hmi_debug.verify_object(
+            release, debug, tables["offset"], tables["expected_size"],
+            blob, secs, code_idx, local_publics,
+        )
+        tables["bindings"] = tables["bindings"] | private
+    return secs, pubs, code_idx, tables
+
+
 def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_name, release,
                       reloc_sites, *, slice_shift=0, reloc_offset=None, got_pub_to_ref=None):
     """Apply a single OMF CODE fixup; slice_shift maps .obj offset -> reference offset."""
@@ -431,11 +446,9 @@ def code_entries(debug, offset, size):
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,
                         selected_fns, *, scratch=None, nasm=None, matched_ranges=None):
     """Link and verify a subset of functions in a unit against the assembled reference."""
-    secs, pubs = read_object(obj_bytes)
-    code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
+    secs, pubs, code_idx, tables = _object_tables(obj_bytes, unit, release, target_info, release_spans, debug)
     code = bytearray(secs[code_idx]["data"])
     exts = read_externals(obj_bytes)
-    tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
 
     offset = tables["offset"]
     expected_size = tables["expected_size"]
@@ -525,11 +538,9 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
             selected_fns, scratch=scratch, nasm=nasm, matched_ranges=matched_ranges,
         )
 
-    secs, pubs = read_object(obj_bytes)
-    code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
+    secs, pubs, code_idx, tables = _object_tables(obj_bytes, unit, release, target_info, release_spans, debug)
     code = bytearray(secs[code_idx]["data"])
     exts = read_externals(obj_bytes)
-    tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
 
     offset = tables["offset"]
     expected_size = tables["expected_size"]

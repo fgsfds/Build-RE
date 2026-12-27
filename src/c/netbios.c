@@ -1,334 +1,332 @@
-#include <dos.h>
+#include "hminet.h"
 #include "hmiregs.h"
 
-typedef long time_t;
-struct tm {
-    int tm_sec;
-    int tm_min;
-    int tm_hour;
-    int tm_mday;
-    int tm_mon;
-    int tm_year;
-    int tm_wday;
-    int tm_yday;
-    int tm_isdst;
-};
-
-extern time_t time(time_t *timer);
-extern struct tm *_gmtime(const time_t *timer, struct tm *tmbuf);
-
-extern void *memcpy(void *dst, const void *src, unsigned int n);
-extern void *memset(void *dst, int c, unsigned int n);
-extern int memcmp(const void *s1, const void *s2, unsigned int n);
 extern char *strcpy(char *dst, const char *src);
 extern char *strcat(char *dst, const char *src);
 extern unsigned int strlen(const char *s);
 extern char *_itoa(int value, char *buffer, int radix);
 extern int __cdecl hmiNETBIOSCancelAll(void);
-extern int __cdecl hmiNETBIOSAddName(char *szNameIn);
-extern int __cdecl hmiNETBIOSDeleteName(char *name);
-extern int __cdecl hmiNETBIOSAddNode(void *pNode);
-extern int __cdecl hmiNETBIOSPostListen(void);
-extern void __cdecl hmiNETBIOSListenForPacket(void *pNCBIn, unsigned char **ppPacket);
-extern int __cdecl hmiNETNOWAllocateRealMem(unsigned long wSize, void **ppPtr, unsigned short *pwSeg);
-extern unsigned short __cdecl hmiGetDS(void);
-extern int __cdecl hmiINT386x(int inter, union REGS *inregs, union REGS *outregs, struct SREGS *segregs);
+extern int __cdecl hmiNETBIOSAddName(char *szName);
+extern int __cdecl hmiNETBIOSDeleteName(char *szName);
 
 typedef struct {
-    unsigned char bCommand;
-    unsigned char bRetCode;
-    unsigned char bLSN;
-    unsigned char bNum;
+    unsigned char bCardID[6], bReleaseLevel, bReserved1;
+    unsigned char bTypeOfAdapter, bOldOrNewParameters;
+    unsigned short wReportingPeriodMinutes;
+    unsigned short wFrameRejectReceivedCount, wFrameRejectSentCount;
+    unsigned short wReceivedDataFrameErrors, wUnsuccessfulTransmissions;
+    unsigned long dwGoodTransmissions, dwGoodReceptions;
+    unsigned short wRetransmissions, wExhaustedResourceCount;
+    unsigned short wT1TimerExpiredCount, wTITimerExpiredCount;
+    unsigned char bReserved2[4];
+    unsigned short wAvailableNCBS, wMaxNCBSConfigured, wMaxNCBSPossible;
+    unsigned short wBufferOrStationBusyCount, wMaxDatagramSize;
+    unsigned short wPendingSessions, wMaxSessionsConfigured, wMaxSessionsPossible;
+    unsigned short wMaxFrameSize, wNameCount;
+    struct {
+        unsigned char bName[16], bNameNumber, bNameStatus;
+    } sNameTable[20];
+} NETBIOSAdapterStatus;
+
+typedef char AdapterStatusSize[sizeof(NETBIOSAdapterStatus) == 420 ? 1 : -1];
+
+#pragma pack(1)
+typedef struct {
+    unsigned char bCommand, bReturnCode, bLocalSession, bNetworkNameNumber;
     union {
-        struct { unsigned short wBufOff, wBufSeg; };
-        void *pBuffer;
-    };
+        struct { unsigned char *pData; } sPointer;
+        struct { short wOffset, wSegment; } sRealPtr;
+    } sPtr;
     unsigned short wLength;
-    unsigned char sCallName[16];
-    unsigned char sName[16];
-    unsigned char bRTO;
-    unsigned char bSTO;
-    void *pPost;
-    unsigned char bLanaNum;
-    unsigned char bCmdComplete;
-    unsigned char sReserve[14];
+    unsigned char bCallName[16], bName[16];
+    unsigned char bReceiveTimeOut, bSendTimeOut;
+    unsigned char *pPostFunction;
+    unsigned char bAdapter, bCompletionCode;
+    unsigned char bReserve[14];
 } NETBIOSNCB;
-typedef char NCBSize[sizeof(NETBIOSNCB) == 64 ? 1 : -1];
 
 typedef struct {
-    unsigned short wFlags;
-    unsigned short wOffset;
-    NETBIOSNCB ncb;
-    unsigned char *pPacket;
-    unsigned char pad2[6];
+    unsigned short wFlags, wOffset;
+    NETBIOSNCB sNCB;
+    NETBIOSNCB *pNCB;
+    unsigned char *pHeader;
+    unsigned short wHSize;
 } NETBIOSListenElem;
+#pragma pack()
+
+typedef char NCBSize[sizeof(NETBIOSNCB) == 64 ? 1 : -1];
 typedef char ListenElemSize[sizeof(NETBIOSListenElem) == 78 ? 1 : -1];
 
-extern unsigned char *pSendPacketPtr;
-extern unsigned char *pSendPacket;
-extern unsigned char *pListenPacketPtr;
-extern unsigned char *pListenPacket;
-extern unsigned short wNCBOffset;
-extern unsigned char sNetworkAddr[16];
-extern unsigned char sNetNOWAddr[16];
-extern unsigned char sNodes[18][16];
-extern NETBIOSListenElem pSendElements[24];
-extern NETBIOSListenElem pListenElements[24];
-extern unsigned long wActiveNodes;
-extern unsigned long wMaxNodes;
-extern unsigned long wConsoleNode;
-extern unsigned long wSendSequence;
-extern HMIInterrupt sRMIRegs;
-extern unsigned short wSendSegment;
-extern unsigned short wListenSegment;
-extern NETBIOSNCB sNCBAddName;
-extern unsigned char sAdapterStatus[0x1a4];
+extern void __cdecl hmiNETBIOSListenForPacket(NETBIOSNCB *sNCB, NETBIOSNCB **pPacket);
+/* Private driver storage in the order recorded by Watcom. */
+#pragma pack(4)
+static struct {
+    NETBIOSLocalTarget sNodes[18];
+    NETBIOSListenElem pListenElements[24];
+    NETBIOSListenElem pSendElements[24];
+    NETBIOSNCB sNCBAddName;
+    NETNOWNode sNetNOWAddr;
+    NETBIOSLocalTarget sNetworkAddr;
+    unsigned long wMaxNodes;
+    unsigned long wActiveNodes;
+    unsigned char *pListenPacket;
+    unsigned char *pSendPacket;
+    NETBIOSAdapterStatus sAdapterStatus;
+    unsigned char *pListenPacketPtr;
+    unsigned char *pSendPacketPtr;
+    HMIInterrupt sRMIRegs;
+    unsigned long wSendSequence;
+    unsigned long wConsoleNode;
+    unsigned long wListenSegment;
+    unsigned long wSendSegment;
+    unsigned short wNCBOffset;
+} netbios;
+#pragma pack()
 
 extern int __cdecl hmiNETBIOSInstalled(void);
-extern void __cdecl hmiNETBIOSSendPacket(NETBIOSNCB *pNCBIn, unsigned char **ppPacket,
-                                          void *pHeader, unsigned long wHeaderSize);
+extern void __cdecl hmiNETBIOSSendPacket(NETBIOSNCB *sNCB, NETBIOSNCB **pPacket,
+                                          void *pHeader, unsigned long wSize);
 extern int __cdecl hmiNETBIOSGetAdapterStatus(void);
 
 int __cdecl hmiNETBIOSInitSystem(unsigned long wNodes) {
-    unsigned long wSendOff;
-    unsigned long wListenOff;
-    /* Both unoptimized InitSystem frames reserve two separate dwords
-     * between the packet offsets and the loop index. */
-    unsigned long wPad1;
-    unsigned long wPad2;
-    unsigned long wIndex;
-    time_t sTime;
-    char szName[20];
-    struct tm sTM;
+    unsigned short wSOffset;
+    unsigned short wLOffset;
+    unsigned wMIndex;
+    unsigned wNIndex;
+    unsigned wIndex;
+    time_t sTimeOfDay;
+    char szTempName[18];
+    struct tm sTime;
 
-    wActiveNodes = 0;
-    if (!hmiNETNOWAllocateRealMem(0x3600, (void **)&pSendPacketPtr, &wSendSegment)) {
+    netbios.wActiveNodes = 0;
+    if (!hmiNETNOWAllocateRealMem(0x3600, &netbios.pSendPacketPtr, &netbios.wSendSegment)) {
         return 1;
     }
-    if (!hmiNETNOWAllocateRealMem(0x3600, (void **)&pListenPacketPtr, &wListenSegment)) {
+    if (!hmiNETNOWAllocateRealMem(0x3600, &netbios.pListenPacketPtr, &netbios.wListenSegment)) {
         return 1;
     }
-    wSendSequence = 0;
-    wMaxNodes = wNodes;
-    pSendPacket = pSendPacketPtr;
-    pListenPacket = pListenPacketPtr;
+    netbios.wSendSequence = 0;
+    netbios.wMaxNodes = wNodes;
+    netbios.pSendPacket = netbios.pSendPacketPtr;
+    netbios.pListenPacket = netbios.pListenPacketPtr;
     if (!hmiNETBIOSInstalled()) {
         return 2;
     }
-    sTime = time(0);
-    _gmtime(&sTime, &sTM);
+    sTimeOfDay = time(0);
+    _gmtime(&sTimeOfDay, &sTime);
     wIndex = 0;
-    _itoa(sTM.tm_hour, szName, 16);
-    wIndex += strlen(szName);
-    _itoa(sTM.tm_min, &szName[wIndex], 16);
+    _itoa(sTime.tm_hour, szTempName, 16);
+    wIndex += strlen(szTempName);
+    _itoa(sTime.tm_min, &szTempName[wIndex], 16);
     /* The DOS binary passes the unsigned character itself as a low-memory
      * address here. The first strlen above takes the string's address. */
-    wIndex += strlen((char *)(unsigned long)(unsigned char)szName[wIndex]);
-    _itoa(sTM.tm_sec, &szName[wIndex], 16);
-    if (!hmiNETBIOSAddName(szName)) {
+    wIndex += strlen((char *)(unsigned long)(unsigned char)szTempName[wIndex]);
+    _itoa(sTime.tm_sec, &szTempName[wIndex], 16);
+    if (!hmiNETBIOSAddName(szTempName)) {
         return 3;
     }
     hmiNETBIOSGetAdapterStatus();
-    if (!hmiNETBIOSDeleteName(szName)) {
+    if (!hmiNETBIOSDeleteName(szTempName)) {
         return 3;
     }
-    memcpy(sNetNOWAddr, sNetworkAddr, 0x10);
-    hmiNETBIOSAddNode(sNetNOWAddr);
-    wSendOff = 0;
-    wListenOff = 0;
+    memcpy(&netbios.sNetNOWAddr, &netbios.sNetworkAddr, 0x10);
+    hmiNETBIOSAddNode(&netbios.sNetNOWAddr);
+    wSOffset = 0;
+    wLOffset = 0;
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        pSendElements[wIndex].wFlags = 0;
-        pSendElements[wIndex].wOffset = wSendOff;
-        pSendElements[wIndex].pPacket = 0;
-        wSendOff += 0x240;
+        netbios.pSendElements[wIndex].wFlags = 0;
+        netbios.pSendElements[wIndex].wOffset = wSOffset;
+        netbios.pSendElements[wIndex].pNCB = 0;
+        wSOffset += 0x240;
     }
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        pListenElements[wIndex].wFlags = 0;
-        pListenElements[wIndex].wOffset = wListenOff;
-        pListenElements[wIndex].pPacket = 0;
+        netbios.pListenElements[wIndex].wFlags = 0;
+        netbios.pListenElements[wIndex].wOffset = wLOffset;
+        netbios.pListenElements[wIndex].pNCB = 0;
         if (wIndex < 0xc) {
-            pListenElements[wIndex].ncb.bCommand = 0xa1;
+            netbios.pListenElements[wIndex].sNCB.bCommand = 0xa1;
         } else {
-            pListenElements[wIndex].ncb.bCommand = 0xa3;
+            netbios.pListenElements[wIndex].sNCB.bCommand = 0xa3;
         }
-        wListenOff += 0x240;
+        wLOffset += 0x240;
     }
-    memset(sNodes[17], 0xff, 6);
+    memset(&netbios.sNodes[17], 0xff, 6);
     return 0;
 }
 
 int __cdecl hmiNETBIOSUnInitSystem(void) {
     hmiNETBIOSCancelAll();
-    pListenPacket = pListenPacketPtr;
-    wNCBOffset = 0;
-    if (!hmiNETBIOSDeleteName(sNetworkAddr)) {
+    netbios.pListenPacket = netbios.pListenPacketPtr;
+    netbios.wNCBOffset = 0;
+    if (!hmiNETBIOSDeleteName((char *)netbios.sNetworkAddr.bNode)) {
         return 3;
     }
     return 1;
 }
 
 int __cdecl hmiNETBIOSGetActiveNodes(void) {
-    return wActiveNodes;
+    return netbios.wActiveNodes;
 }
 
 int __cdecl hmiNETBIOSGetConsoleNode(void) {
-    return wConsoleNode;
+    return netbios.wConsoleNode;
 }
 
 void __cdecl hmiNETBIOSSortNodes(void) {
-    unsigned char sTemp[16];
-    unsigned long wIndex;
-    int wSwapped;
+    NETBIOSLocalTarget sTemp;
+    unsigned wIndex;
+    int wSwapFlag;
 
     do {
-        wSwapped = 0;
-        for (wIndex = 0; wIndex < wActiveNodes - 1; wIndex++) {
-            if (memcmp(sNodes[wIndex], sNodes[wIndex + 1], 16) < 0) {
-                wSwapped = 1;
-                memcpy(sTemp, sNodes[wIndex], 16);
-                memcpy(sNodes[wIndex], sNodes[wIndex + 1], 16);
-                memcpy(sNodes[wIndex + 1], sTemp, 16);
+        wSwapFlag = 0;
+        for (wIndex = 0; wIndex < netbios.wActiveNodes - 1; wIndex++) {
+            if (memcmp(&netbios.sNodes[wIndex], &netbios.sNodes[wIndex + 1], 16) < 0) {
+                wSwapFlag = 1;
+                memcpy(&sTemp, &netbios.sNodes[wIndex], 16);
+                memcpy(&netbios.sNodes[wIndex], &netbios.sNodes[wIndex + 1], 16);
+                memcpy(&netbios.sNodes[wIndex + 1], &sTemp, 16);
             }
         }
-    } while (wSwapped);
+    } while (wSwapFlag);
 
-    for (wIndex = 0; wIndex < wActiveNodes; wIndex++) {
-        if (memcmp(sNodes[wIndex], sNetworkAddr, 16) == 0) {
-            wConsoleNode = wIndex;
+    for (wIndex = 0; wIndex < netbios.wActiveNodes; wIndex++) {
+        if (memcmp(&netbios.sNodes[wIndex], &netbios.sNetworkAddr, 16) == 0) {
+            netbios.wConsoleNode = wIndex;
         }
     }
 }
 
-int __cdecl hmiNETBIOSGetNetworkAddr(void *addr) {
-    memcpy(addr, sNetworkAddr, 0x10);
+int __cdecl hmiNETBIOSGetNetworkAddr(NETNOWNode *sNode) {
+    memcpy(sNode, &netbios.sNetworkAddr, 0x10);
     return 1;
 }
 
-int __cdecl hmiNETBIOSAddNode(void *pNode) {
-    unsigned long wIndex;
-    if (wActiveNodes == 0) {
-        memcpy(sNodes[0], pNode, 16);
-        wActiveNodes++;
+int __cdecl hmiNETBIOSAddNode(NETNOWNode *sNewNetwork) {
+    unsigned wIndex;
+    if (netbios.wActiveNodes == 0) {
+        memcpy(&netbios.sNodes[0], sNewNetwork, 16);
+        netbios.wActiveNodes++;
         return 0;
     }
-    if (wActiveNodes == wMaxNodes) {
+    if (netbios.wActiveNodes == netbios.wMaxNodes) {
         return 2;
     }
-    for (wIndex = 0; wIndex < wActiveNodes; wIndex++) {
-        if (memcmp(sNodes[wIndex], pNode, 16) == 0) {
+    for (wIndex = 0; wIndex < netbios.wActiveNodes; wIndex++) {
+        if (memcmp(&netbios.sNodes[wIndex], sNewNetwork, 16) == 0) {
             return 1;
         }
     }
-    memcpy(sNodes[wActiveNodes], pNode, 16);
-    wActiveNodes++;
+    memcpy(&netbios.sNodes[netbios.wActiveNodes], sNewNetwork, 16);
+    netbios.wActiveNodes++;
     return 0;
 }
 
 int __cdecl hmiNETBIOSInstalled(void) {
     NETBIOSNCB sNCB;
-    union REGS sRegs;
-    struct SREGS sSegs;
-    unsigned char *pNCB;
+    union REGS regs;
+    struct SREGS sregs;
+    NETBIOSNCB *pNCB;
 
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
     memset(&sNCB, 0, sizeof(sNCB));
 
     sNCB.bCommand = 0x7f;
-    sNCB.bCmdComplete = 0xff;
-    memcpy(pListenPacket, &sNCB, sizeof(sNCB));
-    pNCB = (unsigned char *)pListenPacket;
+    sNCB.bCompletionCode = 0xff;
+    memcpy(netbios.pListenPacket, &sNCB, sizeof(sNCB));
+    pNCB = (NETBIOSNCB *)netbios.pListenPacket;
 
-    sRMIRegs.regs.es = wListenSegment;
-    sRMIRegs.regs.ebx = 0;
-    sRMIRegs.regs.eax = 0x100;
+    netbios.sRMIRegs.ES = netbios.wListenSegment;
+    netbios.sRMIRegs.EBX = 0;
+    netbios.sRMIRegs.EAX = 0x100;
 
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
 
-    if (pNCB[0x31] == 3) {
+    if (pNCB->bCompletionCode == 3) {
         return 1;
     }
     return 0;
 }
 
-int __cdecl hmiNETBIOSGetData(void *pHeader, unsigned long wSize, void *pData, unsigned long wDataSize) {
-    unsigned long wIndex;
-    unsigned long wLowestSeq;
-    unsigned long wLowestIndex;
-    unsigned char *pPacket;
+int __cdecl hmiNETBIOSGetData(void *pHeader, unsigned long wHSize, void *pData, unsigned long wDSize) {
+    unsigned wIndex;
+    unsigned long wLowest;
+    unsigned long wPacket;
+    NETBIOSNCB *pNCB;
 
-    wLowestSeq = 0xffffffff;
-    wLowestIndex = 0xffffffff;
+    wLowest = 0xffffffff;
+    wPacket = 0xffffffff;
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        pPacket = pListenElements[wIndex].pPacket;
-        if (pPacket[0x31] != 0xff) {
-            if (*(unsigned long *)(pPacket + 0x40) < wLowestSeq) {
-                wLowestSeq = *(unsigned long *)(pPacket + 0x40);
-                wLowestIndex = wIndex;
+        pNCB = netbios.pListenElements[wIndex].pNCB;
+        if (pNCB->bCompletionCode != 0xff) {
+            if (*(unsigned long *)((unsigned char *)(pNCB + 1)) < wLowest) {
+                wLowest = *(unsigned long *)((unsigned char *)(pNCB + 1));
+                wPacket = wIndex;
             }
         }
     }
-    if ((int)wLowestIndex == -1) {
+    if ((int)wPacket == -1) {
         return 0;
     }
-    pPacket = pListenElements[wLowestIndex].pPacket;
-    memcpy(pHeader, pPacket + 0x40, wSize);
-    if (wDataSize > 0) {
-        memcpy(pData, pPacket + 0x40 + wSize, wDataSize);
+    pNCB = netbios.pListenElements[wPacket].pNCB;
+    memcpy(pHeader, (unsigned char *)(pNCB + 1), wHSize);
+    if (wDSize > 0) {
+        memcpy(pData, (unsigned char *)(pNCB + 1) + wHSize, wDSize);
     }
-    pListenElements[wLowestIndex].wFlags = 0;
+    netbios.pListenElements[wPacket].wFlags = 0;
     hmiNETBIOSPostListen();
     return 1;
 }
 
-int __cdecl hmiNETBIOSGetHeader(void *pHeader, unsigned long wSize, unsigned char **pData) {
-    unsigned long wIndex;
-    unsigned long wLowestSeq;
-    unsigned long wLowestIndex;
-    unsigned char *pPacket;
+int __cdecl hmiNETBIOSGetHeader(void *pHeader, unsigned long wHSize, unsigned char **pPacket) {
+    unsigned wIndex;
+    unsigned long wLowest;
+    unsigned long wPacket;
+    NETBIOSNCB *pNCB;
 
-    wLowestSeq = 0xffffffff;
-    wLowestIndex = 0xffffffff;
+    wLowest = 0xffffffff;
+    wPacket = 0xffffffff;
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        pPacket = pListenElements[wIndex].pPacket;
-        if (pPacket[0x31] != 0xff) {
-            if (*(unsigned long *)(pPacket + 0x40) < wLowestSeq) {
-                wLowestSeq = *(unsigned long *)(pPacket + 0x40);
-                wLowestIndex = wIndex;
+        pNCB = netbios.pListenElements[wIndex].pNCB;
+        if (pNCB->bCompletionCode != 0xff) {
+            if (*(unsigned long *)((unsigned char *)(pNCB + 1)) < wLowest) {
+                wLowest = *(unsigned long *)((unsigned char *)(pNCB + 1));
+                wPacket = wIndex;
             }
         }
     }
-    if ((int)wLowestIndex == -1) {
+    if ((int)wPacket == -1) {
         return 0;
     }
-    pPacket = pListenElements[wLowestIndex].pPacket;
-    memcpy(pHeader, pPacket + 0x40, wSize);
-    *pData = pPacket + 0x40 + wSize;
-    pListenElements[wLowestIndex].wFlags = 0;
+    pNCB = netbios.pListenElements[wPacket].pNCB;
+    memcpy(pHeader, (unsigned char *)(pNCB + 1), wHSize);
+    *pPacket = (unsigned char *)(pNCB + 1) + wHSize;
+    netbios.pListenElements[wPacket].wFlags = 0;
     return 1;
 }
 
-int __cdecl hmiNETBIOSSendData(void *pHeader, unsigned long wHeaderSize, void *pData, unsigned long wDataSize, unsigned long wNode) {
-    unsigned long wIndex;
-    NETBIOSListenElem *pElem;
-    unsigned long *pSeq;
+int __cdecl hmiNETBIOSSendData(void *pHeader, unsigned long wHSize,
+        void *pData, unsigned long wDSize, unsigned long wNode) {
+    unsigned wIndex;
+    NETBIOSListenElem *sElement;
+    unsigned long *pSequence;
 
-    if (wNode >= wActiveNodes && wNode != 0x11) {
+    if (wNode >= netbios.wActiveNodes && wNode != 0x11) {
         return 0;
     }
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        if (!(pSendElements[wIndex].wFlags & 0x8000)) {
+        if (!(netbios.pSendElements[wIndex].wFlags & 0x8000)) {
             break;
         }
     }
     if (wIndex == 0x18) {
         for (wIndex = 0; wIndex < 0x18; wIndex++) {
-            if (pSendElements[wIndex].pPacket[0x31] != 0xff) {
+            if (netbios.pSendElements[wIndex].pNCB->bCompletionCode != 0xff) {
                 break;
             }
         }
@@ -336,285 +334,287 @@ int __cdecl hmiNETBIOSSendData(void *pHeader, unsigned long wHeaderSize, void *p
             return 0;
         }
     }
-    pElem = &pSendElements[wIndex];
-    pElem->wFlags = 0x9000;
-    pSendPacket = pSendPacketPtr + (pElem->wOffset & 0xffff);
-    wNCBOffset = pElem->wOffset;
-    memset(&pElem->ncb, 0, sizeof(pElem->ncb));
+    sElement = &netbios.pSendElements[wIndex];
+    sElement->wFlags = 0x9000;
+    netbios.pSendPacket = netbios.pSendPacketPtr + sElement->wOffset;
+    netbios.wNCBOffset = sElement->wOffset;
+    memset(&sElement->sNCB, 0, sizeof(sElement->sNCB));
     if (wNode == 0x11) {
-        pElem->ncb.bCommand = 0xa2;
+        sElement->sNCB.bCommand = 0xa2;
     } else {
-        pElem->ncb.bCommand = 0xa0;
+        sElement->sNCB.bCommand = 0xa0;
     }
-    pElem->ncb.bNum = sNCBAddName.bNum;
-    pElem->ncb.wLength = wDataSize;
-    pElem->ncb.pBuffer = pData;
-    pElem->ncb.bCmdComplete = 0xff;
+    sElement->sNCB.bNetworkNameNumber = netbios.sNCBAddName.bNetworkNameNumber;
+    sElement->sNCB.wLength = wDSize;
+    sElement->sNCB.sPtr.sPointer.pData = pData;
+    sElement->sNCB.bCompletionCode = 0xff;
     if (wNode != 0x11) {
-        memcpy(pElem->ncb.sCallName, sNodes[wNode], 0x10);
+        memcpy(sElement->sNCB.bCallName, &netbios.sNodes[wNode], 0x10);
     }
-    pSeq = (unsigned long *)pHeader;
-    *pSeq = wSendSequence++;
-    hmiNETBIOSSendPacket(&pElem->ncb, &pElem->pPacket, pHeader, wHeaderSize);
+    pSequence = (unsigned long *)pHeader;
+    *pSequence = netbios.wSendSequence++;
+    hmiNETBIOSSendPacket(&sElement->sNCB, &sElement->pNCB, pHeader, wHSize);
     return 1;
 }
 
 int __cdecl hmiNETBIOSPostListen(void) {
-    unsigned char bCmd;
-    unsigned long wIndex;
-    NETBIOSListenElem *pElem;
+    unsigned char bLastCommand;
+    unsigned wIndex;
+    NETBIOSListenElem *sElement;
 
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        if (!(pListenElements[wIndex].wFlags & 0x8000)) {
+        if (!(netbios.pListenElements[wIndex].wFlags & 0x8000)) {
             break;
         }
     }
     if (wIndex == 0x18) {
         return 0;
     }
-    pElem = &pListenElements[wIndex];
-    pElem->wFlags = 0xa000;
-    pListenPacket = pListenPacketPtr + (pElem->wOffset & 0xffff);
-    wNCBOffset = pElem->wOffset;
-    bCmd = pElem->ncb.bCommand;
-    memset(&pElem->ncb, 0, sizeof(pElem->ncb));
-    pElem->ncb.bCommand = bCmd;
-    pElem->ncb.bNum = 0xff;
-    pElem->ncb.wLength = 0x200;
-    pElem->ncb.pBuffer = 0;
-    pElem->ncb.bCmdComplete = 0xff;
-    hmiNETBIOSListenForPacket(&pElem->ncb, &pElem->pPacket);
+    sElement = &netbios.pListenElements[wIndex];
+    sElement->wFlags = 0xa000;
+    netbios.pListenPacket = netbios.pListenPacketPtr + (sElement->wOffset & 0xffff);
+    netbios.wNCBOffset = sElement->wOffset;
+    bLastCommand = sElement->sNCB.bCommand;
+    memset(&sElement->sNCB, 0, sizeof(sElement->sNCB));
+    sElement->sNCB.bCommand = bLastCommand;
+    sElement->sNCB.bNetworkNameNumber = 0xff;
+    sElement->sNCB.wLength = 0x200;
+    sElement->sNCB.sPtr.sPointer.pData = 0;
+    sElement->sNCB.bCompletionCode = 0xff;
+    hmiNETBIOSListenForPacket(&sElement->sNCB, &sElement->pNCB);
     return 1;
 }
 
-void __cdecl hmiNETBIOSSendPacket(NETBIOSNCB *pNCBIn, unsigned char **ppPacket,
-                                   void *pHeader, unsigned long wHeaderSize) {
-    NETBIOSNCB *pNCB;
-    unsigned char *pData;
-    struct SREGS sSegs;
-    union REGS sRegs;
+void __cdecl hmiNETBIOSSendPacket(NETBIOSNCB *sNCB, NETBIOSNCB **pPacket,
+                                   void *pHeader, unsigned long wSize) {
+    NETBIOSNCB *sNETBIOSNCB;
+    unsigned char *pNETBIOSData;
+    struct SREGS sregs;
+    union REGS regs;
 
-    pNCB = (NETBIOSNCB *)pSendPacket;
-    pData = pSendPacket + sizeof(*pNCB);
-    *ppPacket = (unsigned char *)pNCB;
-    memcpy(pNCB, pNCBIn, sizeof(*pNCB));
+    sNETBIOSNCB = (NETBIOSNCB *)netbios.pSendPacket;
+    pNETBIOSData = netbios.pSendPacket + sizeof(*sNETBIOSNCB);
+    *pPacket = sNETBIOSNCB;
+    memcpy(sNETBIOSNCB, sNCB, sizeof(*sNETBIOSNCB));
     if (pHeader) {
-        memcpy(pData, pHeader, wHeaderSize);
-        if (pNCBIn->wLength > 0) {
-            memcpy(pData + wHeaderSize, pNCBIn->pBuffer, pNCBIn->wLength);
+        memcpy(pNETBIOSData, pHeader, wSize);
+        if (sNCB->wLength > 0) {
+            memcpy(pNETBIOSData + wSize, sNCB->sPtr.sPointer.pData, sNCB->wLength);
         }
-        pNCB->wLength += wHeaderSize;
+        sNETBIOSNCB->wLength += wSize;
     } else {
-        if (pNCBIn->wLength > 0) {
-            memcpy(pData, pNCBIn->pBuffer, pNCBIn->wLength);
+        if (sNCB->wLength > 0) {
+            memcpy(pNETBIOSData, sNCB->sPtr.sPointer.pData, sNCB->wLength);
         }
     }
     /* The buffer follows its NCB in the same real-mode segment. */
-    pNCB->wBufOff = (wNCBOffset + sizeof(NETBIOSNCB)) & 0xffff;
-    pNCB->wBufSeg = wSendSegment;
+    sNETBIOSNCB->sPtr.sRealPtr.wOffset = (netbios.wNCBOffset + sizeof(NETBIOSNCB)) & 0xffff;
+    sNETBIOSNCB->sPtr.sRealPtr.wSegment = netbios.wSendSegment;
 
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
 
-    sRMIRegs.regs.es = wSendSegment;
-    sRMIRegs.regs.ebx = wNCBOffset;
-    sRMIRegs.regs.eax = 0x100;
+    netbios.sRMIRegs.ES = netbios.wSendSegment;
+    netbios.sRMIRegs.EBX = netbios.wNCBOffset;
+    netbios.sRMIRegs.EAX = 0x100;
 
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
 }
 
-void __cdecl hmiNETBIOSListenForPacket(void *pNCBIn, unsigned char **ppPacket) {
+void __cdecl hmiNETBIOSListenForPacket(NETBIOSNCB *sNCB, NETBIOSNCB **pPacket) {
+    NETBIOSNCB *sNETBIOSNCB;
+    unsigned char *pNETBIOSData;
+    struct SREGS sregs;
+    union REGS regs;
+
+    sNETBIOSNCB = (NETBIOSNCB *)netbios.pListenPacket;
+    pNETBIOSData = netbios.pListenPacket + sizeof(*sNETBIOSNCB);
+    *pPacket = sNETBIOSNCB;
+    memcpy(sNETBIOSNCB, sNCB, sizeof(*sNETBIOSNCB));
+    sNETBIOSNCB->sPtr.sRealPtr.wOffset = (netbios.wNCBOffset + sizeof(NETBIOSNCB)) & 0xffff;
+    sNETBIOSNCB->sPtr.sRealPtr.wSegment = netbios.wListenSegment;
+
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
+
+    netbios.sRMIRegs.ES = netbios.wListenSegment;
+    netbios.sRMIRegs.EBX = netbios.wNCBOffset;
+    netbios.sRMIRegs.EAX = 0x100;
+
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
+}
+
+int __cdecl hmiNETBIOSAddName(char *szName) {
     NETBIOSNCB *pNCB;
-    unsigned char *pData;
-    struct SREGS sSegs;
-    union REGS sRegs;
-
-    pNCB = (NETBIOSNCB *)pListenPacket;
-    pData = pListenPacket + sizeof(*pNCB);
-    *ppPacket = (unsigned char *)pNCB;
-    memcpy(pNCB, pNCBIn, sizeof(*pNCB));
-    pNCB->wBufOff = (wNCBOffset + sizeof(NETBIOSNCB)) & 0xffff;
-    pNCB->wBufSeg = wListenSegment;
-
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
-
-    sRMIRegs.regs.es = wListenSegment;
-    sRMIRegs.regs.ebx = wNCBOffset;
-    sRMIRegs.regs.eax = 0x100;
-
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
-}
-
-int __cdecl hmiNETBIOSAddName(char *szNameIn) {
-    unsigned char *pNCB;
-    struct SREGS sSegs;
-    char szName[16];
-    union REGS sRegs;
+    struct SREGS sregs;
+    char bName[16];
+    union REGS regs;
     NETBIOSNCB sNCB;
 
-    strcpy(szName, szNameIn);
-    while (strlen(szName) < 15) {
-        strcat(szName, " ");
+    strcpy(bName, szName);
+    while (strlen(bName) < 15) {
+        strcat(bName, " ");
     }
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
     memset(&sNCB, 0, sizeof(sNCB));
 
     sNCB.bCommand = 0xb0;
-    sNCB.bCmdComplete = 0xff;
-    strcpy((char *)sNCB.sName, szName);
-    memcpy(pListenPacket, &sNCB, sizeof(sNCB));
-    pNCB = pListenPacket;
+    sNCB.bCompletionCode = 0xff;
+    strcpy((char *)sNCB.bName, bName);
+    memcpy(netbios.pListenPacket, &sNCB, sizeof(sNCB));
+    pNCB = (NETBIOSNCB *)netbios.pListenPacket;
 
-    sRMIRegs.regs.es = wListenSegment;
-    sRMIRegs.regs.ebx = 0;
-    sRMIRegs.regs.eax = 0x100;
+    netbios.sRMIRegs.ES = netbios.wListenSegment;
+    netbios.sRMIRegs.EBX = 0;
+    netbios.sRMIRegs.EAX = 0x100;
 
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
 
-    while ((int)pNCB[0x31] == 0xff) {
+    while ((int)pNCB->bCompletionCode == 0xff) {
     }
-    memcpy(&sNCBAddName, pListenPacket, sizeof(sNCBAddName));
-    if (sNCBAddName.bCmdComplete != 0) {
+    memcpy(&netbios.sNCBAddName, netbios.pListenPacket, sizeof(netbios.sNCBAddName));
+    if (netbios.sNCBAddName.bCompletionCode != 0) {
         return 0;
     }
     return 1;
 }
 
-int __cdecl hmiNETBIOSDeleteName(char *szNameIn) {
-    unsigned char *pNCB;
-    struct SREGS sSegs;
-    char szName[16];
-    union REGS sRegs;
+int __cdecl hmiNETBIOSDeleteName(char *szName) {
+    NETBIOSNCB *pNCB;
+    struct SREGS sregs;
+    char bName[16];
+    union REGS regs;
     NETBIOSNCB sNCB;
 
-    strcpy(szName, szNameIn);
-    while (strlen(szName) < 15) {
-        strcat(szName, " ");
+    strcpy(bName, szName);
+    while (strlen(bName) < 15) {
+        strcat(bName, " ");
     }
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
     memset(&sNCB, 0, sizeof(sNCB));
 
     sNCB.bCommand = 0xb1;
-    sNCB.bCmdComplete = 0xff;
-    strcpy((char *)sNCB.sName, szName);
-    memcpy(pListenPacket, &sNCB, sizeof(sNCB));
-    pNCB = pListenPacket;
+    sNCB.bCompletionCode = 0xff;
+    strcpy((char *)sNCB.bName, bName);
+    memcpy(netbios.pListenPacket, &sNCB, sizeof(sNCB));
+    pNCB = (NETBIOSNCB *)netbios.pListenPacket;
 
-    sRMIRegs.regs.es = wListenSegment;
-    sRMIRegs.regs.ebx = 0;
-    sRMIRegs.regs.eax = 0x100;
+    netbios.sRMIRegs.ES = netbios.wListenSegment;
+    netbios.sRMIRegs.EBX = 0;
+    netbios.sRMIRegs.EAX = 0x100;
 
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
 
-    while ((int)pNCB[0x31] == 0xff) {
+    while ((int)pNCB->bCompletionCode == 0xff) {
     }
-    if (pNCB[0x31] != 0) {
+    if (pNCB->bCompletionCode != 0) {
         return 0;
     }
     return 1;
 }
 
 int __cdecl hmiNETBIOSGetAdapterStatus(void) {
-    unsigned char *pNCB;
-    unsigned long wIndex;
-    struct SREGS sSegs;
-    union REGS sRegs;
+    NETBIOSNCB *pNCB;
+    unsigned wIndex;
+    struct SREGS sregs;
+    union REGS regs;
     NETBIOSNCB sNCB;
 
-    memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-    memset(&sSegs, 0, sizeof(sSegs));
+    memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+    memset(&sregs, 0, sizeof(sregs));
     memset(&sNCB, 0, sizeof(sNCB));
 
     sNCB.bCommand = 0xb3;
-    sNCB.bCmdComplete = 0xff;
+    sNCB.bCompletionCode = 0xff;
     sNCB.wLength = 0x1a4;
-    sNCB.wBufSeg = wListenSegment;
-    sNCB.wBufOff = 0x40;
-    strcpy((char *)sNCB.sCallName, (char *)sNCBAddName.sName);
-    memcpy(pListenPacket, &sNCB, sizeof(sNCB));
-    pNCB = pListenPacket;
+    sNCB.sPtr.sRealPtr.wSegment = netbios.wListenSegment;
+    sNCB.sPtr.sRealPtr.wOffset = 0x40;
+    strcpy((char *)sNCB.bCallName, (char *)netbios.sNCBAddName.bName);
+    memcpy(netbios.pListenPacket, &sNCB, sizeof(sNCB));
+    pNCB = (NETBIOSNCB *)netbios.pListenPacket;
 
-    sRMIRegs.regs.es = wListenSegment;
-    sRMIRegs.regs.ebx = 0;
-    sRMIRegs.regs.eax = 0x100;
+    netbios.sRMIRegs.ES = netbios.wListenSegment;
+    netbios.sRMIRegs.EBX = 0;
+    netbios.sRMIRegs.EAX = 0x100;
 
-    sRegs.w.ax = 0x300;
-    sRegs.w.bx = 0x5c;
-    sRegs.w.cx = 0;
-    sSegs.es = hmiGetDS();
-    sRegs.x.edi = (unsigned long)&sRMIRegs;
-    hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+    regs.w.ax = 0x300;
+    regs.w.bx = 0x5c;
+    regs.w.cx = 0;
+    sregs.es = hmiGetDS();
+    regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+    hmiINT386x(0x31, &regs, &regs, &sregs);
 
-    while ((int)pNCB[0x31] == 0xff) {
+    while ((int)pNCB->bCompletionCode == 0xff) {
     }
-    memcpy(sAdapterStatus, pListenPacket + 0x40, 0x1a4);
-    memcpy(sNetworkAddr, sAdapterStatus, 6);
+    memcpy(&netbios.sAdapterStatus, netbios.pListenPacket + sizeof(NETBIOSNCB),
+           sizeof(netbios.sAdapterStatus));
+    memcpy(netbios.sNetworkAddr.bNode, netbios.sAdapterStatus.bCardID, sizeof(netbios.sAdapterStatus.bCardID));
     for (wIndex = 0; wIndex < 6; wIndex++) {
-        if (sNetworkAddr[wIndex] == 0) {
-            sNetworkAddr[wIndex] = 1;
+        if (netbios.sNetworkAddr.bNode[wIndex] == 0) {
+            netbios.sNetworkAddr.bNode[wIndex] = 1;
         }
     }
     for (wIndex = 6; wIndex < 0x10; wIndex++) {
-        sNetworkAddr[wIndex] = 0x20;
+        netbios.sNetworkAddr.bNode[wIndex] = 0x20;
     }
-    if (hmiNETBIOSAddName((char *)sNetworkAddr)) {
+    if (hmiNETBIOSAddName((char *)netbios.sNetworkAddr.bNode)) {
         return 1;
     }
     return 0;
 }
 
 int __cdecl hmiNETBIOSCancelAll(void) {
-    unsigned long wIndex;
-    unsigned long wPad;
-    struct SREGS sSegs;
-    union REGS sRegs;
+    unsigned wIndex;
+    NETBIOSNCB *pNCB;
+    struct SREGS sregs;
+    union REGS regs;
     NETBIOSNCB sNCB;
 
     for (wIndex = 0; wIndex < 0x18; wIndex++) {
-        if (pListenElements[wIndex].pPacket != 0 && pListenElements[wIndex].pPacket[0x31] == 0xff) {
-            memset(&sRMIRegs, 0, sizeof(sRMIRegs));
-            memset(&sSegs, 0, sizeof(sSegs));
+        if (netbios.pListenElements[wIndex].pNCB != 0 &&
+                netbios.pListenElements[wIndex].pNCB->bCompletionCode == 0xff) {
+            memset(&netbios.sRMIRegs, 0, sizeof(netbios.sRMIRegs));
+            memset(&sregs, 0, sizeof(sregs));
             memset(&sNCB, 0, sizeof(sNCB));
 
             sNCB.bCommand = 0x35;
-            sNCB.bCmdComplete = 0xff;
-            sNCB.wBufSeg = wListenSegment;
-            sNCB.wBufOff = pListenElements[wIndex].wOffset;
-            memcpy(pSendPacketPtr, &sNCB, sizeof(sNCB));
+            sNCB.bCompletionCode = 0xff;
+            sNCB.sPtr.sRealPtr.wSegment = netbios.wListenSegment;
+            sNCB.sPtr.sRealPtr.wOffset = netbios.pListenElements[wIndex].wOffset;
+            memcpy(netbios.pSendPacketPtr, &sNCB, sizeof(sNCB));
 
-            sRMIRegs.regs.es = wSendSegment;
-            sRMIRegs.regs.ebx = 0;
-            sRMIRegs.regs.eax = 0x100;
+            netbios.sRMIRegs.ES = netbios.wSendSegment;
+            netbios.sRMIRegs.EBX = 0;
+            netbios.sRMIRegs.EAX = 0x100;
 
-            sRegs.w.ax = 0x300;
-            sRegs.w.bx = 0x5c;
-            sRegs.w.cx = 0;
-            sSegs.es = hmiGetDS();
-            sRegs.x.edi = (unsigned long)&sRMIRegs;
-            hmiINT386x(0x31, &sRegs, &sRegs, &sSegs);
+            regs.w.ax = 0x300;
+            regs.w.bx = 0x5c;
+            regs.w.cx = 0;
+            sregs.es = hmiGetDS();
+            regs.x.edi = (unsigned long)&netbios.sRMIRegs;
+            hmiINT386x(0x31, &regs, &regs, &sregs);
         }
     }
     return 1;

@@ -37,7 +37,8 @@ def index(data, offset):
     return value, offset+1
 
 
-def read_object(blob):
+def read_object(blob, *, local_publics=None):
+    """Optionally collect LPUBDEFs without exporting module-local names."""
     names = ['']
     segments = [None]
     publics = []
@@ -81,19 +82,19 @@ def read_object(blob):
             if start+len(payload) > len(segments[seg]['data']):
                 raise ValueError('LEDATA exceeds segment')
             segments[seg]['data'][start:start+len(payload)] = payload
-        elif kind in (0x90, 0x91):
-            group, cursor = index(data, 0)
-            seg, cursor = index(data, cursor)
-            if seg == 0:
-                cursor += 2
+        elif kind in (0x90, 0x91, 0xb6, 0xb7):
+            destination = publics if kind in (0x90, 0x91) else local_publics
+            reader = Reader(data)
+            reader.index()  # group
+            seg = reader.index()
+            if not seg:
+                reader.number(2)  # explicit frame
             width = 4 if metaware_386 or kind & 1 else 2
-            while cursor < len(data):
-                size = data[cursor]
-                name = data[cursor+1:cursor+1+size].decode('ascii')
-                cursor += size+1
-                address = int.from_bytes(data[cursor:cursor+width], 'little')
-                cursor += width
-                type_index, cursor = index(data, cursor)
-                publics.append((seg, address, name))
+            while reader.pos < len(data):
+                name = reader.name()
+                address = reader.number(width)
+                reader.index()  # type
+                if destination is not None:
+                    destination.append((seg, address, name))
         offset = end
     return segments, publics

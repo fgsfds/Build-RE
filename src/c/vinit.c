@@ -1,147 +1,108 @@
-typedef struct {
-    unsigned short wFlags;
-    unsigned short pad;
-    char szName[128];
-    char *pData;
-    unsigned long wSize;
-    unsigned long wMaxSize;
-    char *pCurrent;
-    unsigned long wCurrent;
-    char *pSection;
-    char *pItem;
-    char *pItemPtr;
-    unsigned long wItemSize;
-    char *pListPtr;
-} INIInstance;
-
-extern int __cdecl hmiINIOpen(INIInstance *inst, char *szName);
-extern int __cdecl hmiINIClose(INIInstance *inst);
-extern int __cdecl hmiINILocateSection(INIInstance *inst, char *szSection);
-extern int __cdecl hmiINIGetQuery(INIInstance *inst, char *szItem);
-extern int __cdecl hmiINIGetItemDecimal(INIInstance *inst, char *szItem, int *pwValue);
-
-extern int wNETDebugFlag;
-extern int wNETAutoDetectFlag;
-extern int wNETAutoSettingsFlag;
-extern int wNETQuietFlag;
-extern int wNETInfoFlag;
-extern int wNETASyncFlag;
-extern int wNETRecordEnableFlag;
-extern int wNETSocket;
-extern int wNETNodes;
-extern int wNETDMABufferSize;
-extern int wNETTimerRate;
-extern int wNETSampleRate;
-extern int wNETVoiceBufferSize;
-extern int wNETVoiceBuffers;
-extern int wNETRecordBufferSize;
-extern int wNETPlayDeviceID;
-extern int sNETPlaySettings[3];
-extern int wNETRecordDeviceID;
-extern int sNETRecordSettings[3];
+#include "hmiini.h"
+#include "hmisos.h"
 
 int hmiVCHATInit(void) {
-    INIInstance sINI;
+    INIInstance sInstance;
 
-    if (!hmiINIOpen(&sINI, "netnow.ini")) {
+    if (!hmiINIOpen(&sInstance, "netnow.ini")) {
         return 0;
     }
-    if (!hmiINILocateSection(&sINI, "SYSTEM")) {
-        hmiINIClose(&sINI);
+    if (!hmiINILocateSection(&sInstance, "SYSTEM")) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    wNETDebugFlag = hmiINIGetQuery(&sINI, "DebugMono");
-    wNETAutoDetectFlag = hmiINIGetQuery(&sINI, "AutoDetect");
-    wNETAutoSettingsFlag = hmiINIGetQuery(&sINI, "AutoSettings");
-    wNETQuietFlag = hmiINIGetQuery(&sINI, "Quiet");
-    wNETInfoFlag = hmiINIGetQuery(&sINI, "NETInfo");
-    wNETASyncFlag = hmiINIGetQuery(&sINI, "Async");
-    wNETRecordEnableFlag = hmiINIGetQuery(&sINI, "RecordEnable");
+    wNETDebugFlag = hmiINIGetQuery(&sInstance, "DebugMono");
+    wNETAutoDetectFlag = hmiINIGetQuery(&sInstance, "AutoDetect");
+    wNETAutoSettingsFlag = hmiINIGetQuery(&sInstance, "AutoSettings");
+    wNETQuietFlag = hmiINIGetQuery(&sInstance, "Quiet");
+    wNETInfoFlag = hmiINIGetQuery(&sInstance, "NETInfo");
+    wNETASyncFlag = hmiINIGetQuery(&sInstance, "Async");
+    wNETRecordEnableFlag = hmiINIGetQuery(&sInstance, "RecordEnable");
 
-    if (!hmiINILocateSection(&sINI, "NETWORK")) {
-        hmiINIClose(&sINI);
+    if (!hmiINILocateSection(&sInstance, "NETWORK")) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "Socket", &wNETSocket)) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "Socket", &wNETSocket)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "Nodes", &wNETNodes)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-
-    if (!hmiINILocateSection(&sINI, "VOICECHAT")) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "DMABuffer", &wNETDMABufferSize)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "TimerRate", &wNETTimerRate)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "SampleRate", &wNETSampleRate)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "VBuffer", &wNETVoiceBufferSize)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "NBuffers", &wNETVoiceBuffers)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "RBuffer", &wNETRecordBufferSize)) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "Nodes", &wNETNodes)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
 
-    if (!hmiINILocateSection(&sINI, "PLAYDRV")) {
-        hmiINIClose(&sINI);
+    if (!hmiINILocateSection(&sInstance, "VOICECHAT")) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceID", &wNETPlayDeviceID)) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "DMABuffer", &wNETDMABufferSize)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DevicePort", &sNETPlaySettings[0])) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "TimerRate", &wNETTimerRate)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceIRQ", &sNETPlaySettings[1])) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "SampleRate", &wNETSampleRate)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceDMA", &sNETPlaySettings[2])) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "VBuffer", &wNETVoiceBufferSize)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-
-    if (!hmiINILocateSection(&sINI, "RECORDDRV")) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "NBuffers", &wNETVoiceBuffers)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceID", &wNETRecordDeviceID)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "DevicePort", &sNETRecordSettings[0])) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceIRQ", &sNETRecordSettings[1])) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "DeviceDMA", &sNETRecordSettings[2])) {
-        hmiINIClose(&sINI);
+    if (!hmiINIGetItemDecimal(&sInstance, "RBuffer", &wNETRecordBufferSize)) {
+        hmiINIClose(&sInstance);
         return 0;
     }
 
-    hmiINIClose(&sINI);
+    if (!hmiINILocateSection(&sInstance, "PLAYDRV")) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceID", &wNETPlayDeviceID)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DevicePort", &sNETPlaySettings.wPort)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceIRQ", &sNETPlaySettings.wIRQ)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceDMA", &sNETPlaySettings.wDMA)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+
+    if (!hmiINILocateSection(&sInstance, "RECORDDRV")) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceID", &wNETRecordDeviceID)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DevicePort", &sNETRecordSettings.wPort)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceIRQ", &sNETRecordSettings.wIRQ)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sInstance, "DeviceDMA", &sNETRecordSettings.wDMA)) {
+        hmiINIClose(&sInstance);
+        return 0;
+    }
+
+    hmiINIClose(&sInstance);
     return 1;
 }
