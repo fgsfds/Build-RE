@@ -96,7 +96,7 @@ def source_stub(nasm, scratch):
     return bytes(result), mask
 
 
-def source_executable(nasm, scratch, stub, target, registration):
+def source_executable(nasm, scratch, stub, target, registration, jobs=1):
     api = build_api()
     release, name, size, crc, pin, seed, shared_return = target
     layout, debug = api.restored_layout(release), api.restored_debug(release)
@@ -121,13 +121,11 @@ def source_executable(nasm, scratch, stub, target, registration):
     offset, span_size, span_pin = registration['angle_table.asm']
     put(payload, mask, offset, api.assemble(nasm, scratch, 'angle_table.asm'),
         'AngTable', span_size, span_pin)
-    for span in registration['extra_sources']:
-        code = api.assemble(nasm, scratch, span['source'], **span['bindings'])
+    for span, code in api.assemble_spans(nasm, scratch, registration['extra_sources'], jobs):
         api.verify_module_relocations(code, span)
         api.verify_covered_subspans(registration, span, code)
         put(payload, mask, span['offset'], code, span['source'], span['size'], span['sha256'])
-    for span in api.object_source_spans(registration):
-        code = api.assemble(nasm, scratch, span['source'], **span['bindings'])
+    for span, code in api.assemble_spans(nasm, scratch, api.object_source_spans(registration), jobs):
         physical = api.physical_object_span(span, registration, image)
         api.verify_module_relocations(code, physical)
         put(payload, mask, physical['offset'], code, span['source'], span['size'], span['sha256'])
@@ -170,6 +168,8 @@ def main(argv=None):
     parser.add_argument('--diagnostics', type=Path,
                         help='Retain nonaccepted .candidate.bin files and a construction report')
     parser.add_argument('--nasm', help='NASM executable override, as in the reference-assisted builder')
+    parser.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 1),
+                        help='Parallel host assemblers (1 for serial construction)')
     args = parser.parse_args(argv)
     audit = SourceInputAudit(args.out)
     sys.addaudithook(audit)
@@ -185,7 +185,7 @@ def main(argv=None):
             stub, stub_mask = source_stub(nasm, scratch)
             for target in api.TARGETS:
                 release, name, size, crc, pin, *_ = target
-                result, stats = source_executable(nasm, scratch, stub, target, registrations[release])
+                result, stats = source_executable(nasm, scratch, stub, target, registrations[release], args.jobs)
                 actual = file_pin(result)
                 matched = actual == (size, crc, pin)
                 results[release] = result

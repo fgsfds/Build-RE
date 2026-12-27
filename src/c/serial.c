@@ -257,7 +257,7 @@ void PacketTest(void) {
     int vals[15];
 
     do {
-        printf("PacketTest: %d\n", count++);
+        printf("testing... (%d)\n", count++);
         ResetPacket();
         for (i = 1; i <= 10; i++) {
             vals[i] = RandomSize((short)i);

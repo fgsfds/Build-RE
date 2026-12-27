@@ -225,7 +225,7 @@ void LoadFX(void) {
         for (i = 0; i < 80; i++) {
             StaticSound[i] = LoadSound(SoundFiles[i]);
             if (StaticSound[i] < 0) {
-                bail2dos("Unable to load sound %d: %s", i, SoundFiles[i]);
+                bail2dos("error loading static sound #%d ('%.8s')\n", i, SoundFiles[i]);
             }
         }
     }

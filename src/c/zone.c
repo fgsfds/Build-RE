@@ -28,14 +28,14 @@ extern int MemInfo[];
 
 void *Z_GetZonePtr(int zone) {
     if (zone < 0 || zone >= 8) {
-        Error("Z_GetZonePtr: invalid zone");
+        Error("Z_GetZonePtr: zonenum out of range.");
     }
     return MemoryZone[zone];
 }
 
 void Z_SetZonePtr(int zone, void *ptr) {
     if (zone < 0 || zone >= 8) {
-        Error("Z_SetZonePtr: invalid zone");
+        Error("Z_SetZonePtr: zonenum out of range.");
     }
     MemoryZone[zone] = (memzone_t *)ptr;
 }
@@ -50,7 +50,7 @@ int Z_GetFreeZone(void) {
         }
     }
     if (freezone == -1) {
-        Error("Z_GetFreeZone: no free zones");
+        Error("Z_GetFreeZone: No inactive zones available.");
     }
     return freezone;
 }
@@ -117,7 +117,7 @@ void Z_FreeTags(int zone, int lowtag, int hightag) {
 int Z_ZoneSize(int zone) {
     memzone_t *z = (memzone_t *)Z_GetZonePtr(zone);
     if (z == 0) {
-        Error("Z_ZoneSize: invalid zone %d", zone);
+        Error("Z_ZoneSize: Zone %d not active.", zone);
     }
     return z->size;
 }
@@ -139,7 +139,7 @@ void Z_Free(void *ptr) {
     memblock_t *other;
 
     if (!zone) {
-        Error("Z_Free: invalid zone", block->zone);
+        Error("Z_Free: Tried to free a pointer with inactive zone %d.", block->zone);
     }
     if (!block->user) {
         Error("Z_Free: freed a freed pointer");
@@ -175,7 +175,7 @@ void Z_Free(void *ptr) {
 int Z_GetSize(void *ptr) {
     memblock_t *block = (memblock_t *)((unsigned char *)ptr - sizeof(memblock_t));
     if (!Z_GetZonePtr(block->zone)) {
-        Error("Z_GetSize: invalid zone", block->zone);
+        Error("Z_GetSize: Received pointer to inactive zone %d.", block->zone);
     }
     return block->size - sizeof(memblock_t);
 }
@@ -183,7 +183,7 @@ int Z_GetSize(void *ptr) {
 void Z_ChangeTag(void *ptr, int tag) {
     memblock_t *block = (memblock_t *)((unsigned char *)ptr - sizeof(memblock_t));
     if (!Z_GetZonePtr(block->zone)) {
-        Error("Z_ChangeTag: invalid zone", block->zone);
+        Error("Z_ChangeTag: Received pointer to inactive zone %d.", block->zone);
     }
     block->tag = (short)tag;
 }
@@ -200,16 +200,16 @@ void Z_CheckHeap(void) {
         }
         for (block = z->blocklist.next; block->next != &z->blocklist; block = block->next) {
             if ((unsigned char *)block + block->size != (unsigned char *)block->next) {
-                Error("Z_CheckHeap: block size");
+                Error("Z_CheckHeap: block size does not touch the next block\n");
             }
             if (block->next->prev != block) {
-                Error("Z_CheckHeap: back link");
+                Error("Z_CheckHeap: next block doesn't have proper back link\n");
             }
             if (!block->user && !block->next->user) {
-                Error("Z_CheckHeap: two free");
+                Error("Z_CheckHeap: two consecutive free blocks\n");
             }
             if (block->tag > 0 && block->user > 0 && block->pad0 != 0x1a2b3c4d) {
-                Error("Z_CheckHeap: bad id");
+                Error("Z_CheckHeap: Corrupted pretag\n");
             }
         }
     }

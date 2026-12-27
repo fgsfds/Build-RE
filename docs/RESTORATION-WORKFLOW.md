@@ -93,6 +93,7 @@ the specified build directory.
 ## Historical linking
 
 Keep the [source-only build](INDEPENDENT-BUILD.md) independent and exact.
+Start from the [numeric subsystem](../experiments/conventional/README.md).
 For WMAKE / WLINK trials build source objects in isolation and let the
 historical linker place them. Do not feed original bytes, expected addresses
 or placement inventories to the linker. Compare the resulting map, bytes,
@@ -108,7 +109,10 @@ runner. Inspect whole units, selected entries, aliases, shared tails and
 tables in all three releases. Verify full bytes and symbolic fixups including
 LE sites, classes, widths, targets and split records. The verifier compares
 the source descriptors with the ordered, fingerprinted LE loader and checks
-each selected absolute OMF target. Reject fabricated clobbers, undefined C, patched
+each selected absolute OMF target. For strings, require a unique
+[content and module match](../tools/c_literals.py). If a field is missing,
+recover it from the source catalogs and check its owner. Keep manual address
+maps out of the manifest. Reject fabricated clobbers, undefined C, patched
 instructions, unverified prefixes and behavior-only matches.
 
 ```powershell
@@ -119,6 +123,12 @@ python -B tools/build_source_only.py --out work/source-only-executables
 python -B -m unittest discover -s tools/tests
 python -B tools/restoration_coverage.py
 ```
+
+The two host assembly commands use up to eight workers with independent
+scratch directories. Results pass through the original checks in source
+order. Use `--jobs 1` for serial diagnosis. DOSBox remains serialized.
+Run the [native build check](../experiments/conventional/README.md#check-from-the-host)
+when changing its inputs. Use separate fresh directories to test reproducibility.
 
 Stop on any failed command. Require all three complete size, CRC32 and SHA-256
 pins. Reconcile the inline audit and [instruction counts](C-RESTORATION-PROGRESS.md#measured-coverage).

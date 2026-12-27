@@ -140,11 +140,11 @@ void DoBubbleMachines(void) {
     int i;
     MachineRec *m = Machine;
     for (i = 0; i < nMachineCount; i++, m++) {
-        short t = m->nTimer - 1;
-        m->nTimer = t;
-        if (t <= 0) {
+        if (--m->nTimer <= 0) {
+            spritetype *spr;
             m->nTimer = (short)(RandomWord() % m->nPeriod + 30);
-            BuildBubble(sprite[m->nSprite].x, sprite[m->nSprite].y, sprite[m->nSprite].z, sprite[m->nSprite].sectnum);
+            spr = &sprite[m->nSprite];
+            BuildBubble(spr->x, spr->y, spr->z, spr->sectnum);
         }
     }
 }
@@ -152,7 +152,7 @@ void DoBubbleMachines(void) {
 void BuildBubbleMachine(short nSprite) {
     MachineRec *m;
     if ((int)nMachineCount >= 125) {
-        bail2dos("Too many bubble machines in level %d", (int)levelnew);
+        bail2dos("too many bubble machines in level %d\n", (int)levelnew);
     }
     m = &Machine[nMachineCount];
     m->nPeriod = 75;

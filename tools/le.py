@@ -21,7 +21,7 @@ class Image:
         return (self.objects[selector - 1][3] - 1) * PAGE
 
 
-def read_image(blob, stub):
+def read_image(blob, stub, *, object_count=3):
     if blob[:len(stub)] != stub or unpack_from("<I", blob, 60)[0] != len(stub):
         raise ValueError("Unexpected DOS stub")
     le = len(stub)
@@ -29,11 +29,11 @@ def read_image(blob, stub):
     def field(offset):
         return unpack_from("<I", blob, le + offset)[0]
 
-    if (field(0), field(0x44), field(0x28)) != (0x454C, 3, PAGE):
-        raise ValueError("Expected a three-object LE with 4 KiB pages")
+    if object_count not in (2, 3) or (field(0), field(0x44), field(0x28)) != (0x454C, object_count, PAGE):
+        raise ValueError(f"Expected {object_count} LE objects with 4 KiB pages")
     page_count = field(0x14)
     object_at = le + field(0x40)
-    objects = tuple(iter_unpack("<6I", blob[object_at:object_at + 72]))
+    objects = tuple(iter_unpack("<6I", blob[object_at:object_at + 24 * object_count]))
     names_at = le + field(0x58)
     name = blob[names_at + 1:names_at + 1 + blob[names_at]]
     payload_at = field(0x80)
@@ -52,6 +52,8 @@ def read_image(blob, stub):
         while cursor < limit:
             kind, flags, source, obj = unpack_from("<BBhB", blob, cursor)
             width = target_width(kind, flags, source, obj)
+            if obj > object_count:
+                raise ValueError("LE fixup references a missing object")
             site = index * PAGE + source
             if site < 0 or site >= len(payload):
                 raise ValueError("Fixup operand lies outside the stored pages")

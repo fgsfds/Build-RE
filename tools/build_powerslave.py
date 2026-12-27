@@ -1,11 +1,13 @@
 """Build and verify PowerSlave / Exhumed using three pinned reference images."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 import os
 import subprocess
 import tempfile
+import threading
 import zlib
 
 from angle_table import nasm_source
@@ -25,7 +27,7 @@ from xmidi_tag_retention import nasm_source as xmidi_tag_nasm_source
 from file_record_retention import nasm_source as file_retention_nasm_source
 from player_gun_data import nasm_source as player_gun_nasm_source
 from dos_stub_sources import LOAD_BASE, LOAD_SIZE, restored_le_padding, restored_mz_header, stub_source_bytes, stub_source_spans, verify_stub_code, verify_stub_relocations
-from gnu_assembly import assemble_gnu
+from gnu_assembly import assemble_gnu, select_tools
 from legacy_nasm import select_legacy_nasm
 from le_metadata import restored_image, restored_layout
 from runtime import link_clib, read_clib
@@ -59,6 +61,35 @@ def select_nasm(override=None):
         if hashlib.sha256((INPUTS / relative).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Bundled NASM input failed SHA-256 verification: {relative}")
     return str(INPUTS / "nasm" / "nasm.exe")
+
+
+def assemble_spans(nasm, scratch, spans, jobs):
+    """Assemble every span in private worker scratch and consume it in input order."""
+    if jobs < 1:
+        raise ValueError("Expected at least one assembler worker")
+    spans = list(spans)
+    if jobs == 1:
+        for span in spans:
+            yield span, assemble(nasm, scratch, span["source"], **span["bindings"])
+        return
+
+    # Check the pinned GNU suite at the boundaries of this frozen batch.
+    # The standalone and serial paths still verify it on each invocation.
+    tools = select_tools() if any(x["source"].endswith(".s") for x in spans) else None
+    local = threading.local()
+
+    def assemble_one(span):
+        if not hasattr(local, "directory"):
+            local.directory = Path(tempfile.mkdtemp(prefix="assembler-", dir=scratch))
+        name = span["source"]
+        if name.endswith(".s"):
+            return assemble_gnu(ROOT / "src" / name, local.directory, span["bindings"], tools=tools)
+        return assemble(nasm, local.directory, name, **span["bindings"])
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        yield from zip(spans, pool.map(assemble_one, spans))
+    if tools is not None and select_tools() != tools:
+        raise ValueError("GNU tool selection changed during assembly")
 
 
 def assemble(nasm, scratch, filename, **bindings):

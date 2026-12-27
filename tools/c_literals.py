@@ -1,0 +1,72 @@
+"""Resolve OMF string references by content and Watcom module, for verification only."""
+from collections import defaultdict
+from functools import lru_cache
+
+import diagnostics_state_data
+import file_input_data
+import miles_debug_data
+import miles_protocol_data
+import plain_text_data
+import remaining_literal_data
+import session_text_data
+import slot_control_data
+
+
+@lru_cache(maxsize=3)
+def literal_index(release):
+    """Use previously verified ASCIIZ fields, excluding padding, tags and scalars."""
+    addresses = defaultdict(list)
+    for block in plain_text_data.restored_blocks(release):
+        offset = block.offset
+        for _, text in block.strings:
+            value = text.encode("ascii") + b"\0"
+            addresses[value].append(offset)
+            offset += len(value)
+    for item in (
+        *remaining_literal_data.literals(release, "asciiz"),
+        *diagnostics_state_data.diagnostics(release),
+        *file_input_data.fields(release, "file_util_fields"),
+        *miles_debug_data.fields(release).values(),
+        *miles_protocol_data.protocol_fields(release),
+        *session_text_data.fields(release, "torch_cd_text_fields").values(),
+        *slot_control_data.fields(release, "control_diagnostic_fields").values(),
+    ):
+        if item.body.endswith(b"\0") and b"\0" not in item.body[:-1]:
+            addresses[item.body].append(item.origin)
+    return {text: tuple(sites) for text, sites in addresses.items()}
+
+
+def module_at(debug, selector, site, size):
+    """Use the module index. Two different modules can share a source basename."""
+    owners = []
+    for origin, obj, _, parts in debug.segments:
+        if obj != selector:
+            continue
+        for length, module in parts:
+            if origin <= site and site + size <= origin + length:
+                owners.append(module)
+            origin += length
+    if len(owners) != 1:
+        raise ValueError(f"Expected one module for object {selector} at {site:#x}")
+    return owners[0]
+
+
+def resolve_literal(release, debug, code_site, segment, addend):
+    """Require a complete OMF literal, with a unique match in the calling module."""
+    data = segment["data"]
+    # Watcom may leave up to three nonzero buffer bytes after a NUL when
+    # aligning the next string. Never include this residue in the string.
+    if (segment["name"] != "CONST" or not 0 <= addend < len(data)
+            or (addend and data[addend - 1] != 0
+                and (addend % 4 or 0 not in data[addend - 4:addend]))):
+        raise ValueError(f"Expected start of a CONST literal at {addend:#x}")
+    end = data.find(b"\0", addend)
+    if end <= addend:
+        raise ValueError(f"Empty or unterminated CONST literal at {addend:#x}")
+    value = bytes(data[addend:end + 1])
+    owner = module_at(debug, 1, code_site, 1)
+    choices = [offset for offset in literal_index(release).get(value, ())
+               if module_at(debug, 3, offset, len(value)) == owner]
+    if len(choices) != 1:
+        raise ValueError(f"{release}: {len(choices)} matches for CONST+{addend:#x} in module {owner}")
+    return choices[0]

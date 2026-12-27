@@ -63,7 +63,7 @@ extern short SeqSize[];
 extern short NewRun;
 
 extern int RandomSize(short n);
-extern unsigned short RandomWord(void);
+extern unsigned RandomWord(void);
 extern int insertsprite(short sectnum, short statnum);
 extern void mydeletesprite(short nSprite);
 extern int HeadRun(void);

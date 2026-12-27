@@ -61,7 +61,7 @@ int __cdecl hmiINIGetQuery(INIInstance *inst, char *szItem) {
     if (!hmiINIGetString(inst, szBuffer, 0x20)) {
         return 0;
     }
-    if (stricmp(szBuffer, "yes") == 0) {
+    if (stricmp(szBuffer, "YES") == 0) {
         return 1;
     }
     return 0;
@@ -92,11 +92,11 @@ int __cdecl hmiINIWriteQuery(INIInstance *inst, char *szItem, int wFlag) {
         return 0;
     }
     if (wFlag) {
-        if (!hmiINIWriteString(inst, "YES")) {
+        if (!hmiINIWriteString(inst, "Yes")) {
             return 0;
         }
     } else {
-        if (!hmiINIWriteString(inst, "NO")) {
+        if (!hmiINIWriteString(inst, "No")) {
             return 0;
         }
     }

@@ -23,6 +23,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 from build_powerslave import TARGETS, assemble, select_nasm
+from c_literals import resolve_literal
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
 from omf_fixups import read_externals, read_fixups
@@ -131,6 +132,15 @@ def compiler_slot():
 
 def run_dosbox_batch(dosbox, build_dir):
     """Run inside compiler_slot. subprocess.run kills and reaps its child on timeout."""
+    conf = (
+        "[sdl]\nfullscreen=false\noutput=surface\n"
+        "[dosbox]\nmemsize=31\n"
+        "[cpu]\ncore=dynamic\ncycles=max\n"
+        "[mixer]\nnosound=true\n"
+        "[midi]\nmididevice=none\n"
+        f"[autoexec]\nmount c \"{build_dir}\"\nc:\ncall compile.bat\nexit\n"
+    )
+    (build_dir / "dosbox.conf").write_text(conf, encoding="ascii")
     done = build_dir / "done.txt"
     done.unlink(missing_ok=True)
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
@@ -205,15 +215,6 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean):
             ])
         cmds.extend(["echo PASS>done.txt", "goto done", ":failed", "echo FAIL>done.txt", ":done"])
         (build_dir / "compile.bat").write_text("\r\n".join(cmds) + "\r\n", encoding="ascii", newline="")
-        conf = (
-            "[sdl]\nfullscreen=false\noutput=surface\n"
-            "[dosbox]\nmemsize=31\n"
-            "[cpu]\ncore=dynamic\ncycles=max\n"
-            "[mixer]\nnosound=true\n"
-            "[midi]\nmididevice=none\n"
-            f"[autoexec]\nmount c \"{build_dir}\"\nc:\ncall compile.bat\nexit\n"
-        )
-        (build_dir / "dosbox.conf").write_text(conf, encoding="ascii")
         run_dosbox_batch(dosbox, build_dir)
         for unit, obj_stem, _, key in dirty:
             obj = build_dir / f"{obj_stem}.obj"
@@ -277,17 +278,7 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
         expected_relocs = rows
         descriptors = {site: (kind, flags, obj, target) for site, kind, flags, obj, target, _ in rows}
 
-    bss_offsets = {}
-    if "bss_order" in unit:
-        base_kind = unit.get("bss_base")
-        base_addr = target_info[base_kind] if base_kind in target_info else bindings[base_kind]
-        for idx, sym in enumerate(unit["bss_order"]):
-            bss_offsets[sym] = base_addr + idx * 4
-
     symbol_map = unit.get("symbol_map", {})
-    const_offsets = unit.get("const_offsets", {})
-    if release in const_offsets and isinstance(const_offsets[release], dict):
-        const_offsets = const_offsets[release]
     debug_globals = {}
     for address, selector, _, _, name in debug.globals:
         debug_globals.setdefault(name.decode("ascii"), set()).add((selector, address))
@@ -300,9 +291,8 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
         "bindings": bindings,
         "expected_relocs": expected_relocs,
         "descriptors": descriptors,
-        "bss_offsets": bss_offsets,
         "symbol_map": symbol_map,
-        "const_offsets": const_offsets,
+        "debug": debug,
         "debug_globals": debug_globals,
         "pub_map": {name: off for sec, off, name in pubs if sec == code_idx},
     }
@@ -339,18 +329,14 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
             absolute(offset + addend + slice_shift, 1)
         return
     if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
-        if str(addend) not in tables["const_offsets"]:
-            raise ValueError(f"{unit_name} ({release}): unmapped CONST/DATA offset {addend}")
-        base = tables["bindings"]["__nullarea"]
-        absolute(base + tables["const_offsets"][str(addend)], 3)
+        target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend)
+        absolute(target, 3)
         return
     if method != 2:
         raise ValueError(f"{unit_name}: unsupported OMF target method {method} at {fixup.offset:#x}")
     raw_sym = exts[idx]
     sym = tables["symbol_map"].get(raw_sym, raw_sym)
-    if sym in tables["bss_offsets"]:
-        absolute(tables["bss_offsets"][sym] + addend, 3)
-    elif sym in tables["pub_map"]:
+    if sym in tables["pub_map"]:
         target = offset + tables["pub_map"][sym] + addend
         if fixup.relative:
             pack_into("<i", code, fixup.offset, target - pc)
@@ -592,8 +578,8 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     nasm = select_nasm()
     with tempfile.TemporaryDirectory() as tmp_dir:
         scratch = Path(tmp_dir)
-        for release, _, _, _, _, seed, shared_return in TARGETS:
-            target_info = {"seed": seed, "shared_return": shared_return, "loader": loader_records(release)}
+        for release, *_ in TARGETS:
+            target_info = {"loader": loader_records(release)}
             debug = restored_debug(release)
             unit_sizes = []
             matched_ranges = []

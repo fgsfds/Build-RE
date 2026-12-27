@@ -90,7 +90,7 @@ void ResetKeyTimer(void) {
 short GameLoad(short slot) {
     void *fp;
     memset(&GameStats, 0, sizeof(GameStats));
-    fp = fopen("game.sav", "rb");
+    fp = fopen("savgamea.sav", "rb");
     if (fp == 0) {
         return 0;
     }
@@ -106,7 +106,7 @@ void GameSave(short slot) {
     if (slot < 0) {
         return;
     }
-    fp = fopen("game.sav", "rb+");
+    fp = fopen("savgamea.sav", "rb+");
     if (fp != 0) {
         fseek(fp, 0x7d, 0);
         fseek(fp, (int)slot * sizeof(GameStats), 1);

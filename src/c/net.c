@@ -48,7 +48,7 @@ void AbortNetworkPlay(void) {
         }
     }
     nNetPlayerCount = 0;
-    StatusMessage(500, "NETWORK PLAY ABORTED!");
+    StatusMessage(500, "Aborting network play");
     if (bSerialPlay) {
         if (bModemPlay) {
             HangUp();

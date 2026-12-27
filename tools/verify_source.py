@@ -2,10 +2,11 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build_powerslave import INPUTS, TARGETS, assemble, select_nasm
+from build_powerslave import INPUTS, TARGETS, assemble, assemble_spans, select_nasm
 from watcom_metadata import restored_debug
 from watcom_debug import encode_debug
 from le_metadata import restored_layout, STUB_SIZE
@@ -17,7 +18,10 @@ from dos_stub_sources import restored_le_padding, restored_mz_header, stub_sourc
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nasm", help="NASM executable or absolute path")
-    nasm = select_nasm(parser.parse_args().nasm)
+    parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1),
+                        help="Parallel host assemblers (1 for serial verification)")
+    args = parser.parse_args()
+    nasm = select_nasm(args.nasm)
     manifest = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
     with TemporaryDirectory(prefix="ps-source-", dir=Path.cwd()) as temporary:
         scratch = Path(temporary)
@@ -43,15 +47,13 @@ def main():
                     raise ValueError(f"{release}/{source} at payload offset {offset:#x} failed verification")
                 if source not in covered:
                     total += len(code)
-            for span in spans.get("extra_sources", []):
-                code = assemble(nasm, scratch, span["source"], **span["bindings"])
+            for span, code in assemble_spans(nasm, scratch, spans.get("extra_sources", []), args.jobs):
                 if (len(code), sha256(code).hexdigest()) != (span["size"], span["sha256"]):
                     raise ValueError(f"{release}/{span['source']} failed verification")
                 verify_module_relocations(code, span)
                 verify_covered_subspans(spans, span, code)
                 total += len(code)
-            for span in object_source_spans(spans):
-                code = assemble(nasm, scratch, span["source"], **span["bindings"])
+            for span, code in assemble_spans(nasm, scratch, object_source_spans(spans), args.jobs):
                 if (len(code), sha256(code).hexdigest()) != (span["size"], span["sha256"]):
                     raise ValueError(f"{release}/{span['source']} failed verification")
                 verify_module_relocations(code, span)

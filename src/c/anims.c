@@ -33,7 +33,6 @@ extern void PlotSequence(int nSprite, int nSeq, int nFrame, int a);
 extern void mychangespritesect(int nSprite, int nSector);
 extern void DamageEnemy(int a, int b, int c);
 extern void mydeletesprite(int nSprite);
-extern unsigned short RandomWord(void);
 extern void D3PlayFX(int nSound, int nSprite);
 extern void __assert(int a, char *expr, char *file, int line);
 

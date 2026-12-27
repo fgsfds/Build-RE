@@ -123,7 +123,7 @@ void UnGetToken(void) {
 
 void CheckParseOverflow(void) {
     if (script_p >= scriptend_p) {
-        Error("Script buffer overflow");
+        Error("End of script reached prematurely\n");
     }
 }
 
@@ -149,7 +149,7 @@ ScriptEntry_t *EntryExists(ScriptSection_t *section, char *entryname) {
 
 void OpenSaveScript(char *filename) {
     if (scriptsaveactive) {
-        Error("OpenSaveScript: Script save already active");
+        Error("OpenSaveScript called while another script is still open\n");
     }
     scriptsaveactive = 1;
     scripthandle = SafeOpenWrite(filename, 1);
@@ -173,7 +173,7 @@ void AddScriptSection(char *sectionname) {
 void AddScriptEntry(char *entryname, char *entryvalue) {
     ScriptEntry_t *entry;
     if (!currentsection) {
-        Error("AddScriptEntry: no current section", entryname);
+        Error("No current section adding %s", entryname);
     }
     if (!EntryExists(currentsection, entryname)) {
         entry = (ScriptEntry_t *)SafeMalloc(sizeof(ScriptEntry_t));
@@ -207,7 +207,8 @@ char *ScriptSection(int which) {
         i++;
     }
     if (node == script) {
-        Error("ScriptSection: bad index", NumberOfScriptSections(), which);
+        Error("There are only %ld section, section %ld could not be found\n",
+              (long)NumberOfScriptSections(), (long)which);
     }
     return node->name;
 }
@@ -237,7 +238,8 @@ char *ScriptEntry(char *sectionname, int which) {
         i++;
     }
     if (node == section->entries) {
-        Error("ScriptEntry: bad index", NumberOfScriptEntries(sectionname), sectionname, which);
+        Error("There are only %ld entries in section %s, entry %ld could not be found\n",
+              (long)NumberOfScriptEntries(sectionname), sectionname, (long)which);
     }
     return node->name;
 }

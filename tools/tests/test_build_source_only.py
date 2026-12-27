@@ -169,7 +169,7 @@ targets=tuple((r,'PS.EXE',*m.file_pin(b),0,0) for r,b in results.items())
 m.ROOT=root/'repo'
 m.build_api=lambda:SimpleNamespace(TARGETS=targets,INPUTS=inputs,select_nasm=lambda override:'unused')
 m.source_stub=lambda *a:(b'stub',bytearray([1]*4))
-m.source_executable=lambda nasm,scratch,stub,target,reg:((b'wrong' if target[0]=='third' else results[target[0]]),{})
+m.source_executable=lambda nasm,scratch,stub,target,reg,jobs:((b'wrong' if target[0]=='third' else results[target[0]]),{})
 sys.exit(m.main(['--out',str(root/'accepted'),'--diagnostics',str(root/'diagnostics')]))
 '''
         with TemporaryDirectory() as directory:

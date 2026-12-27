@@ -45,8 +45,9 @@ def module_bounds(symbol_listing, origin):
     return symbols["ps_module_end"] - origin
 
 
-def assemble_gnu(source, scratch, bindings):
-    tools = select_tools()
+def assemble_gnu(source, scratch, bindings, *, tools=None):
+    if tools is None:
+        tools = select_tools()
     origin = bindings["CODE_ORG"]
     if not 0 <= origin < 2**32:
         raise ValueError("Invalid GNU code origin")

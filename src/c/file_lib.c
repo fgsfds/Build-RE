@@ -39,7 +39,7 @@ int SafeOpenWrite(const char *filename, int filetype) {
     } else if (filetype == 1) {
         return SafeOpen(filename, 0x162, 0x180);
     } else {
-        Error("SafeOpenWrite: Illegal filetype");
+        Error("SafeOpenWrite: Illegal filetype specified");
         return -1;
     }
 }
@@ -50,7 +50,7 @@ int SafeOpenRead(const char *filename, int filetype) {
     } else if (filetype == 1) {
         return SafeOpen(filename, 0x100, 0);
     } else {
-        Error("SafeOpenRead: Illegal filetype");
+        Error("SafeOpenRead: Illegal filetype specified");
         return -1;
     }
 }
@@ -83,7 +83,8 @@ void SafeRead(int handle, void *buffer, long count) {
         iocount = count > 0x7fff ? 0x7fff : count;
         r = read(handle, buffer, iocount);
         if (r != iocount) {
-            Error("File read failure %ld of %ld on file %s", r, iocount, FileNames[handle]);
+            Error("File read failure read only %ld bytes out of %ld from file %s",
+                  (long)r, (long)iocount, FileNames[handle]);
         }
         buffer = (void *)((unsigned char *)buffer + iocount);
         count -= iocount;
@@ -95,7 +96,7 @@ void SafeWrite(int handle, void *buffer, long count) {
     while (count) {
         iocount = count > 0x7fff ? 0x7fff : count;
         if (write(handle, buffer, iocount) != iocount) {
-            Error("File write failure %ld on file %s", count, FileNames[handle]);
+            Error("File write failure writing %ld bytes to file %s", count, FileNames[handle]);
         }
         buffer = (void *)((unsigned char *)buffer + iocount);
         count -= iocount;
@@ -141,7 +142,7 @@ int SafeOpen(const char *filename, int mode, int permission) {
         handle = open(filename, mode);
     }
     if (handle == -1) {
-        Error("SafeOpen: error opening", filename, strerror(errno), mode);
+        Error("Error opening %s: %s\nflags: %ld", filename, strerror(errno), (long)mode);
     }
     if (handle < 20) {
         if (FileNames[handle]) {

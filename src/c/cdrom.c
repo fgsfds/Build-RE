@@ -13,9 +13,9 @@ short checkcdrom(void) {
     if (!(GetCDDeviceStatus() & 0x800) && DataTrackOnCD()) {
         FILE *fp;
 #ifdef RELEASE_SEPT
-        strcpy(buf, "X:\\12345678.12");
+        strcpy(buf, "X:pwrslave.lid");
 #else
-        strcpy(buf, "X:\\1234.12");
+        strcpy(buf, "X:demo.vcr");
 #endif
         buf[0] = (char)(drv + 'A');
         fp = fopen(buf, "rb");

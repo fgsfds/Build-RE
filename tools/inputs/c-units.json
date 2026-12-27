@@ -12,13 +12,7 @@
       "name": "random",
       "source": "random.c",
       "flags": "/5r /s /ox /bt=dos",
-      "span": "random.asm",
-      "bss_order": [
-        "_randseedA",
-        "_randseedB",
-        "_randseedC"
-      ],
-      "bss_base": "seed"
+      "span": "random.asm"
     },
     {
       "name": "crc",
@@ -34,17 +28,6 @@
         "powerslave-us-retail": "timer.s",
         "exhumed-eu-retail": "timer_eu.s",
         "powerslave-1996-09-24-modified": "timer_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 6620
-        },
-        "exhumed-eu-retail": {
-          "0": 6628
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 6736
-        }
       }
     },
     {
@@ -56,20 +39,6 @@
         "powerslave-us-retail": "cdrom.s",
         "exhumed-eu-retail": "cdrom_eu.s",
         "powerslave-1996-09-24-modified": "cdrom_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 13964,
-          "11": 13975
-        },
-        "exhumed-eu-retail": {
-          "0": 13440,
-          "11": 13451
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 13836,
-          "15": 13851
-        }
       }
     },
     {
@@ -80,17 +49,6 @@
         "powerslave-us-retail": "save.s",
         "exhumed-eu-retail": "save_eu.s",
         "powerslave-1996-09-24-modified": "save_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 1432
-        },
-        "exhumed-eu-retail": {
-          "0": 1440
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 1344
-        }
       }
     },
     {
@@ -101,23 +59,6 @@
         "powerslave-us-retail": "light.s",
         "exhumed-eu-retail": "light_eu.s",
         "powerslave-1996-09-24-modified": "light_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 911,
-          "12": 923,
-          "49": 960
-        },
-        "exhumed-eu-retail": {
-          "0": 919,
-          "12": 931,
-          "49": 968
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 851,
-          "12": 863,
-          "49": 900
-        }
       },
       "functions": [
         "MyLoadPalette_",
@@ -150,22 +91,12 @@
         "exhumed-eu-retail": "bubbles_eu.s",
         "powerslave-1996-09-24-modified": "bubbles_early.s"
       },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "91": 6494
-        },
-        "exhumed-eu-retail": {
-          "91": 6502
-        },
-        "powerslave-1996-09-24-modified": {
-          "91": 6610
-        }
-      },
       "functions": {
         "powerslave-us-retail": [
           "InitBubbles_",
           "DestroyBubble_",
           "GetBubbleSprite_",
+          "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
         ],
@@ -173,12 +104,14 @@
           "InitBubbles_",
           "DestroyBubble_",
           "GetBubbleSprite_",
+          "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
         ],
         "powerslave-1996-09-24-modified": [
           "InitBubbles_",
           "GetBubbleSprite_",
+          "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
         ]
@@ -410,14 +343,17 @@
       "functions": {
         "powerslave-us-retail": [
           "FindChannel_",
-          "RadialDamageEnemy_"
+          "RadialDamageEnemy_",
+          "PopMoveRun_"
         ],
         "exhumed-eu-retail": [
           "FindChannel_",
-          "RadialDamageEnemy_"
+          "RadialDamageEnemy_",
+          "PopMoveRun_"
         ],
         "powerslave-1996-09-24-modified": [
-          "FindChannel_"
+          "FindChannel_",
+          "PopMoveRun_"
         ]
       }
     },
@@ -501,14 +437,6 @@
           "SetLocalChan_",
           "PlayLogoSound_"
         ]
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 4437
-        },
-        "exhumed-eu-retail": {
-          "0": 4445
-        }
       }
     },
     {
@@ -786,29 +714,6 @@
       "name": "paul",
       "source": "paul.c",
       "flags": "/4r /s /ox /bt=dos",
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 13237,
-          "3": 13240,
-          "12": 13288,
-          "16": 13292,
-          "20": 13296
-        },
-        "exhumed-eu-retail": {
-          "0": 12713,
-          "3": 12716,
-          "12": 12764,
-          "16": 12768,
-          "20": 12772
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 13321,
-          "3": 13324,
-          "12": 13372,
-          "16": 13376,
-          "20": 13380
-        }
-      },
       "span": {
         "powerslave-us-retail": "paul.s",
         "exhumed-eu-retail": "paul_eu.s",
@@ -862,17 +767,6 @@
       "name": "net",
       "source": "net.c",
       "flags": "/4r /s /ox /bt=dos",
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 13332
-        },
-        "exhumed-eu-retail": {
-          "0": 12808
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 13416
-        }
-      },
       "span": {
         "powerslave-us-retail": "net.s",
         "exhumed-eu-retail": "net_eu.s",
@@ -1014,17 +908,6 @@
           "Serial_Peek_",
           "PacketTest_"
         ]
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 14662
-        },
-        "exhumed-eu-retail": {
-          "0": 14170
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 14684
-        }
       }
     },
     {
@@ -1407,33 +1290,7 @@
         "SafeRead_",
         "SafeWrite_",
         "SafeOpen_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 18900,
-          "32": 18944,
-          "64": 19084,
-          "104": 19148,
-          "140": 19288,
-          "152": 18868
-        },
-        "exhumed-eu-retail": {
-          "0": 18408,
-          "32": 18452,
-          "64": 18592,
-          "104": 18656,
-          "140": 18796,
-          "152": 18376
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 19456,
-          "32": 19500,
-          "64": 19640,
-          "104": 19704,
-          "140": 19844,
-          "152": 19424
-        }
-      }
+      ]
     },
     {
       "name": "zone",
@@ -1458,51 +1315,7 @@
         "Z_GetSize_",
         "Z_ChangeTag_",
         "Z_CheckHeap_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 15408,
-          "28": 15444,
-          "56": 15532,
-          "88": 16040,
-          "116": 15628,
-          "140": 15684,
-          "172": 15576,
-          "196": 16072,
-          "224": 16428,
-          "248": 16484,
-          "272": 16540,
-          "296": 16584
-        },
-        "exhumed-eu-retail": {
-          "0": 14916,
-          "28": 14952,
-          "56": 15040,
-          "88": 15548,
-          "116": 15136,
-          "140": 15192,
-          "172": 15084,
-          "196": 15580,
-          "224": 15936,
-          "248": 15992,
-          "272": 16048,
-          "296": 16092
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 15964,
-          "28": 16000,
-          "56": 16088,
-          "88": 16596,
-          "116": 16184,
-          "140": 16240,
-          "172": 16132,
-          "196": 16628,
-          "224": 16984,
-          "248": 17040,
-          "272": 17096,
-          "296": 17140
-        }
-      }
+      ]
     },
     {
       "name": "wad",
@@ -1524,36 +1337,7 @@
         "WAD_WriteLump_",
         "WAD_CacheLumpDec_",
         "WAD_CacheLumpHex_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 16928,
-          "36": 16964,
-          "68": 16996,
-          "104": 17032,
-          "136": 17064,
-          "168": 17204,
-          "196": 17264
-        },
-        "exhumed-eu-retail": {
-          "0": 16436,
-          "36": 16472,
-          "68": 16504,
-          "104": 16540,
-          "136": 16572,
-          "168": 16712,
-          "196": 16772
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 17484,
-          "36": 17520,
-          "68": 17552,
-          "104": 17588,
-          "136": 17620,
-          "168": 17760,
-          "196": 17820
-        }
-      }
+      ]
     },
     {
       "name": "control",
@@ -1583,18 +1367,7 @@
         "CONTROL_Ack_",
         "CONTROL_SetJoyScale_",
         "CONTROL_SetupJoy_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 19372
-        },
-        "exhumed-eu-retail": {
-          "0": 18880
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 19928
-        }
-      }
+      ]
     },
     {
       "name": "scriplib",
@@ -1630,33 +1403,7 @@
         "WriteScriptNumber_",
         "CountLinesInFile_",
         "WriteScriptDoubleString_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 17460,
-          "24": 18208,
-          "68": 17428,
-          "104": 17728,
-          "132": 17788,
-          "156": 18268
-        },
-        "exhumed-eu-retail": {
-          "0": 16968,
-          "24": 17716,
-          "68": 16936,
-          "104": 17236,
-          "132": 17296,
-          "156": 17776
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 18016,
-          "24": 18764,
-          "68": 17984,
-          "104": 18284,
-          "132": 18344,
-          "156": 18824
-        }
-      }
+      ]
     },
     {
       "name": "netbios",
@@ -1666,17 +1413,6 @@
         "powerslave-us-retail": "netbios.s",
         "exhumed-eu-retail": "netbios_eu.s",
         "powerslave-1996-09-24-modified": "netbios_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24908
-        },
-        "exhumed-eu-retail": {
-          "0": 24416
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 25464
-        }
       },
       "functions": [
         "_hmiNETBIOSInitSystem",
@@ -1731,23 +1467,6 @@
         "exhumed-eu-retail": "profile_eu.s",
         "powerslave-1996-09-24-modified": "profile_early.s"
       },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24897,
-          "4": 24901,
-          "8": 24905
-        },
-        "exhumed-eu-retail": {
-          "0": 24405,
-          "4": 24409,
-          "8": 24413
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 25453,
-          "4": 25457,
-          "8": 25461
-        }
-      },
       "functions": [
         "_hmiINIClose",
         "_hmiINILocateSection",
@@ -1776,17 +1495,6 @@
         "powerslave-us-retail": "ipx_mono.s",
         "exhumed-eu-retail": "ipx_mono_eu.s",
         "powerslave-1996-09-24-modified": "ipx_mono_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24628
-        },
-        "exhumed-eu-retail": {
-          "0": 24136
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 25184
-        }
       }
     },
     {
@@ -1797,17 +1505,6 @@
         "powerslave-us-retail": "netnow.s",
         "exhumed-eu-retail": "netnow_eu.s",
         "powerslave-1996-09-24-modified": "netnow_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24912
-        },
-        "exhumed-eu-retail": {
-          "0": 24420
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 25468
-        }
       }
     },
     {
@@ -1818,17 +1515,6 @@
         "powerslave-us-retail": "ail.s",
         "exhumed-eu-retail": "ail_eu.s",
         "powerslave-1996-09-24-modified": "ail_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24384
-        },
-        "exhumed-eu-retail": {
-          "0": 23892
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 24940
-        }
       },
       "functions": [
         "_AIL_driver_server",
@@ -1930,66 +1616,7 @@
         "_AIL_restore_interrupts",
         "_AIL_background",
         "AILDEBUG_end_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 19512,
-          "28": 19539,
-          "32": 19541,
-          "36": 19543,
-          "48": 19553,
-          "64": 19567,
-          "68": 19571,
-          "152": 19652,
-          "160": 19657,
-          "232": 19728,
-          "248": 19744,
-          "332": 19826,
-          "348": 19841,
-          "364": 19967,
-          "396": 19998,
-          "424": 20025,
-          "464": 19884
-        },
-        "exhumed-eu-retail": {
-          "0": 19020,
-          "28": 19047,
-          "32": 19049,
-          "36": 19051,
-          "48": 19061,
-          "64": 19075,
-          "68": 19079,
-          "152": 19160,
-          "160": 19165,
-          "232": 19236,
-          "248": 19252,
-          "332": 19334,
-          "348": 19349,
-          "364": 19475,
-          "396": 19506,
-          "424": 19533,
-          "464": 19392
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 20068,
-          "28": 20095,
-          "32": 20097,
-          "36": 20099,
-          "48": 20109,
-          "64": 20123,
-          "68": 20127,
-          "152": 20208,
-          "160": 20213,
-          "232": 20284,
-          "248": 20300,
-          "332": 20382,
-          "348": 20397,
-          "364": 20523,
-          "396": 20554,
-          "424": 20581,
-          "464": 20440
-        }
-      }
+      ]
     },
     {
       "name": "ailss",
@@ -2036,27 +1663,7 @@
         "_AIL_API_start_sample",
         "AILSS_start_",
         "AILSS_end_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 23796,
-          "8": 23804,
-          "40": 23836,
-          "64": 23772
-        },
-        "exhumed-eu-retail": {
-          "0": 23304,
-          "8": 23312,
-          "40": 23344,
-          "64": 23280
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 24352,
-          "8": 24360,
-          "40": 24392,
-          "64": 24328
-        }
-      }
+      ]
     },
     {
       "name": "vinit",
@@ -2066,89 +1673,6 @@
         "powerslave-us-retail": "vinit.s",
         "exhumed-eu-retail": "vinit_eu.s",
         "powerslave-1996-09-24-modified": "vinit_early.s"
-      },
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24648,
-          "11": 24659,
-          "18": 24666,
-          "28": 24676,
-          "39": 24687,
-          "52": 24700,
-          "58": 24706,
-          "66": 24714,
-          "72": 24720,
-          "85": 24733,
-          "93": 24741,
-          "100": 24748,
-          "106": 24754,
-          "116": 24764,
-          "126": 24774,
-          "136": 24784,
-          "147": 24795,
-          "155": 24803,
-          "164": 24812,
-          "172": 24820,
-          "180": 24828,
-          "189": 24837,
-          "200": 24848,
-          "210": 24858,
-          "220": 24868
-        },
-        "exhumed-eu-retail": {
-          "0": 24156,
-          "11": 24167,
-          "18": 24174,
-          "28": 24184,
-          "39": 24195,
-          "52": 24208,
-          "58": 24214,
-          "66": 24222,
-          "72": 24228,
-          "85": 24241,
-          "93": 24249,
-          "100": 24256,
-          "106": 24262,
-          "116": 24272,
-          "126": 24282,
-          "136": 24292,
-          "147": 24303,
-          "155": 24311,
-          "164": 24320,
-          "172": 24328,
-          "180": 24336,
-          "189": 24345,
-          "200": 24356,
-          "210": 24366,
-          "220": 24376
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 25204,
-          "11": 25215,
-          "18": 25222,
-          "28": 25232,
-          "39": 25243,
-          "52": 25256,
-          "58": 25262,
-          "66": 25270,
-          "72": 25276,
-          "85": 25289,
-          "93": 25297,
-          "100": 25304,
-          "106": 25310,
-          "116": 25320,
-          "126": 25330,
-          "136": 25340,
-          "147": 25351,
-          "155": 25359,
-          "164": 25368,
-          "172": 25376,
-          "180": 25384,
-          "189": 25393,
-          "200": 25404,
-          "210": 25414,
-          "220": 25424
-        }
       }
     },
     {
@@ -2208,27 +1732,7 @@
         "AILXMIDI_end_",
         "_AIL_API_set_sequence_volume",
         "_AIL_API_map_sequence_channel"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 24144,
-          "8": 24152,
-          "40": 24184,
-          "68": 24120
-        },
-        "exhumed-eu-retail": {
-          "0": 23652,
-          "8": 23660,
-          "40": 23692,
-          "68": 23628
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 24700,
-          "8": 24708,
-          "40": 24740,
-          "68": 24676
-        }
-      }
+      ]
     },
     {
       "name": "util_lib",
@@ -2249,24 +1753,7 @@
         "SafeMalloc_",
         "SafeFree_",
         "Error_"
-      ],
-      "const_offsets": {
-        "powerslave-us-retail": {
-          "0": 17348,
-          "36": 17384,
-          "80": 17324
-        },
-        "exhumed-eu-retail": {
-          "0": 16856,
-          "36": 16892,
-          "80": 16832
-        },
-        "powerslave-1996-09-24-modified": {
-          "0": 17904,
-          "36": 17940,
-          "80": 17880
-        }
-      }
+      ]
     },
     {
       "name": "mact_random",

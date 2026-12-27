@@ -14,7 +14,7 @@ void monoStringOut(int x, int y, char *s)
 void monoDecimalOut(int x, int y, int val)
 {
     char buf[12];
-    monoStringOut(x, y, "     ");
+    monoStringOut(x, y, "                ");
     _itoa(val, buf, 10);
     monoStringOut(x, y, buf);
 }

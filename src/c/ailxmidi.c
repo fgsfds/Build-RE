@@ -406,7 +406,7 @@ void __cdecl XMI_update_volume(SEQUENCE *S) {
 MDI_DRIVER * __cdecl AIL_API_install_MDI_INI(void) {
     AIL_INI INI;
     if (!AIL_read_INI(&INI, "MDI.INI")) {
-        strcpy(AIL_error, "Unable to read MDI.INI file.");
+        strcpy(AIL_error, "Unable to open file MDI.INI\n");
         return 0;
     }
     return AIL_install_MDI_driver_file(INI.driver_name, &INI.IO);
@@ -422,7 +422,7 @@ SEQUENCE * __cdecl AIL_API_allocate_sequence_handle(MDI_DRIVER *mdi) {
         }
     }
     if (i == mdi->n_sequences) {
-        strcpy(AIL_error, "No free sequence handles");
+        strcpy(AIL_error, "Out of sequence handles\n");
         AIL_unlock();
         return 0;
     }
@@ -440,7 +440,7 @@ MDI_DRIVER * __cdecl AIL_API_install_MDI_driver_file(char *filename, void *IO) {
     MDI_DRIVER *mdi;
     image = FILE_read(filename, 0);
     if (image == 0) {
-        strcpy(AIL_error, "Driver file not found.");
+        strcpy(AIL_error, "Driver file not found\n");
         return 0;
     }
     drvr = AIL_install_driver(image, FILE_size(filename));

@@ -1,21 +1,21 @@
 typedef unsigned long uint32;
 
-static uint32 randseedA;
-static uint32 randseedB;
-static uint32 randseedC;
+uint32 randA;
+uint32 randB;
+uint32 randC;
 
 void InitRandom(void) {
-    randseedA = 0;
-    randseedB = 0x11111111UL;
-    randseedC = 0x01010101UL;
+    randA = 0;
+    randB = 0x11111111UL;
+    randC = 0x01010101UL;
 }
 
 int RandomBit(void) {
-    randseedA = ((((randseedA >> 31) ^ (randseedA >> 6) ^ (randseedA >> 4) ^
-                   (randseedA >> 2) ^ (randseedA >> 1) ^ randseedA) & 1) << 31) | (randseedA >> 1);
-    randseedB = ((((randseedB >> 30) ^ (randseedB >> 2)) & 1) << 30) | (randseedB >> 1);
-    randseedC = ((((randseedC >> 28) ^ (randseedC >> 1)) & 1) << 28) | (randseedC >> 1);
-    return ((randseedA & randseedB) | (randseedC & (randseedA == 0))) & 1;
+    randA = ((((randA >> 31) ^ (randA >> 6) ^ (randA >> 4) ^
+               (randA >> 2) ^ (randA >> 1) ^ randA) & 1) << 31) | (randA >> 1);
+    randB = ((((randB >> 30) ^ (randB >> 2)) & 1) << 30) | (randB >> 1);
+    randC = ((((randC >> 28) ^ (randC >> 1)) & 1) << 28) | (randC >> 1);
+    return ((randA & randB) | (randC & (randA == 0))) & 1;
 }
 
 int RandomByte(void) {
@@ -31,7 +31,7 @@ int RandomByte(void) {
     return r;
 }
 
-int RandomWord(void) {
+unsigned RandomWord(void) {
     int r;
     r = RandomByte() << 8;
     r |= RandomByte();
@@ -39,14 +39,14 @@ int RandomWord(void) {
 }
 
 int RandomLong(void) {
-    int r;
-    r = RandomWord() << 16;
+    uint32 r;
+    r = (uint32)RandomWord() << 16;
     r |= RandomWord();
     return r;
 }
 
 int RandomSize(short nSize) {
-    int r = 0;
+    uint32 r = 0;
     while (nSize-- > 0) {
         r = (r + r) | RandomBit();
     }

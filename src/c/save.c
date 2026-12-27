@@ -26,7 +26,7 @@ int savegame(short slot) {
     if (slot < 0 || (int)slot >= 10) {
         return 0;
     }
-    sprintf(buf, "save%d.sav", (int)slot);
+    sprintf(buf, "save%1d.gam", (int)slot);
     fd = open(buf, 0x261, 0x80);
     if (fd == -1) {
         return 0;
@@ -66,7 +66,7 @@ int loadgame(short slot) {
     if (slot < 0 || (int)slot >= 10) {
         return 0;
     }
-    sprintf(buf, "save%d.sav", (int)slot);
+    sprintf(buf, "save%1d.gam", (int)slot);
     fd = open(buf, 0x202, 0x100);
     if (fd == -1) {
         return 0;

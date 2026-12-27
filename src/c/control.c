@@ -183,7 +183,7 @@ void CONTROL_GetMouseDelta(int *x, int *y) {
 void CONTROL_MapButton(int whichfunction, int whichbutton, int doubleclicked) {
     CONTROL_CheckRange(whichfunction);
     if (whichbutton < 0 || whichbutton >= 16) {
-        Error("CONTROL_MapButton: button %ld out of range (max %ld)", whichbutton, 16);
+        Error("CONTROL_MapButton : button %d out of valid range for %d buttons.", whichbutton, 16);
     }
     if (doubleclicked) {
         CONTROL_DeviceButtonMapping[whichbutton][1] = whichfunction;

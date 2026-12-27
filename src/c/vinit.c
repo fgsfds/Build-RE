@@ -43,101 +43,101 @@ extern int sNETRecordSettings[3];
 int hmiVCHATInit(void) {
     INIInstance sINI;
 
-    if (!hmiINIOpen(&sINI, "HMIVCH.INI")) {
+    if (!hmiINIOpen(&sINI, "netnow.ini")) {
         return 0;
     }
-    if (!hmiINILocateSection(&sINI, "DEBUG1")) {
+    if (!hmiINILocateSection(&sINI, "SYSTEM")) {
         hmiINIClose(&sINI);
         return 0;
     }
-    wNETDebugFlag = hmiINIGetQuery(&sINI, "DEBUGFLAG");
-    wNETAutoDetectFlag = hmiINIGetQuery(&sINI, "AUTODETECT");
-    wNETAutoSettingsFlag = hmiINIGetQuery(&sINI, "AUTOSETTINGS");
-    wNETQuietFlag = hmiINIGetQuery(&sINI, "QUIET");
-    wNETInfoFlag = hmiINIGetQuery(&sINI, "INFOMSG");
-    wNETASyncFlag = hmiINIGetQuery(&sINI, "ASYNC");
-    wNETRecordEnableFlag = hmiINIGetQuery(&sINI, "RECORDENABLE");
+    wNETDebugFlag = hmiINIGetQuery(&sINI, "DebugMono");
+    wNETAutoDetectFlag = hmiINIGetQuery(&sINI, "AutoDetect");
+    wNETAutoSettingsFlag = hmiINIGetQuery(&sINI, "AutoSettings");
+    wNETQuietFlag = hmiINIGetQuery(&sINI, "Quiet");
+    wNETInfoFlag = hmiINIGetQuery(&sINI, "NETInfo");
+    wNETASyncFlag = hmiINIGetQuery(&sINI, "Async");
+    wNETRecordEnableFlag = hmiINIGetQuery(&sINI, "RecordEnable");
 
     if (!hmiINILocateSection(&sINI, "NETWORK")) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "SOCKET", &wNETSocket)) {
+    if (!hmiINIGetItemDecimal(&sINI, "Socket", &wNETSocket)) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "NODES", &wNETNodes)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-
-    if (!hmiINILocateSection(&sINI, "VOICECFG1")) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "DMABUFSIZ", &wNETDMABufferSize)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "TIMERRATE", &wNETTimerRate)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "SAMPLERATE", &wNETSampleRate)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "VBUFSIZ", &wNETVoiceBufferSize)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "VBUFFERS", &wNETVoiceBuffers)) {
-        hmiINIClose(&sINI);
-        return 0;
-    }
-    if (!hmiINIGetItemDecimal(&sINI, "RBUFSIZ", &wNETRecordBufferSize)) {
+    if (!hmiINIGetItemDecimal(&sINI, "Nodes", &wNETNodes)) {
         hmiINIClose(&sINI);
         return 0;
     }
 
-    if (!hmiINILocateSection(&sINI, "PLAYDEV")) {
+    if (!hmiINILocateSection(&sINI, "VOICECHAT")) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DEVICEID", &wNETPlayDeviceID)) {
+    if (!hmiINIGetItemDecimal(&sINI, "DMABuffer", &wNETDMABufferSize)) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "IO_ADDRESS", &sNETPlaySettings[0])) {
+    if (!hmiINIGetItemDecimal(&sINI, "TimerRate", &wNETTimerRate)) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "INTERRUPT", &sNETPlaySettings[1])) {
+    if (!hmiINIGetItemDecimal(&sINI, "SampleRate", &wNETSampleRate)) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DMACHAN01", &sNETPlaySettings[2])) {
+    if (!hmiINIGetItemDecimal(&sINI, "VBuffer", &wNETVoiceBufferSize)) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "NBuffers", &wNETVoiceBuffers)) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "RBuffer", &wNETRecordBufferSize)) {
         hmiINIClose(&sINI);
         return 0;
     }
 
-    if (!hmiINILocateSection(&sINI, "RECORDDEV")) {
+    if (!hmiINILocateSection(&sINI, "PLAYDRV")) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DEVICEID", &wNETRecordDeviceID)) {
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceID", &wNETPlayDeviceID)) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "IO_ADDRESS", &sNETRecordSettings[0])) {
+    if (!hmiINIGetItemDecimal(&sINI, "DevicePort", &sNETPlaySettings[0])) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "INTERRUPT", &sNETRecordSettings[1])) {
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceIRQ", &sNETPlaySettings[1])) {
         hmiINIClose(&sINI);
         return 0;
     }
-    if (!hmiINIGetItemDecimal(&sINI, "DMACHAN01", &sNETRecordSettings[2])) {
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceDMA", &sNETPlaySettings[2])) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+
+    if (!hmiINILocateSection(&sINI, "RECORDDRV")) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceID", &wNETRecordDeviceID)) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "DevicePort", &sNETRecordSettings[0])) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceIRQ", &sNETRecordSettings[1])) {
+        hmiINIClose(&sINI);
+        return 0;
+    }
+    if (!hmiINIGetItemDecimal(&sINI, "DeviceDMA", &sNETRecordSettings[2])) {
         hmiINIClose(&sINI);
         return 0;
     }

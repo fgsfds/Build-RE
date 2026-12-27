@@ -362,7 +362,7 @@ void __cdecl AIL_API_start_sample(SAMPLE *S) {
 DIG_DRIVER * __cdecl AIL_API_install_DIG_INI(void) {
     AIL_INI INI;
     if (!AIL_read_INI(&INI, "DIG.INI")) {
-        strcpy(AIL_error, "Unable to read DIG.INI file.");
+        strcpy(AIL_error, "Unable to open file DIG.INI\n");
         return 0;
     }
     return AIL_install_DIG_driver_file(INI.driver_name, &INI.IO);
@@ -399,7 +399,7 @@ SAMPLE * __cdecl AIL_API_allocate_sample_handle(DIG_DRIVER *dig) {
         }
     }
     if (i == dig->n_samples) {
-        strcpy(AIL_error, "No free sample handles");
+        strcpy(AIL_error, "Out of sample handles\n");
         AIL_unlock();
         return 0;
     }
@@ -416,7 +416,7 @@ DIG_DRIVER * __cdecl AIL_API_install_DIG_driver_file(char *filename, void *IO) {
     DIG_DRIVER *dig;
     image = FILE_read(filename, 0);
     if (image == 0) {
-        strcpy(AIL_error, "Driver file not found.");
+        strcpy(AIL_error, "Driver file not found\n");
         return 0;
     }
     drvr = AIL_install_driver(image, FILE_size(filename));

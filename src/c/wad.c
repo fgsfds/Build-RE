@@ -46,14 +46,14 @@ int WAD_GetNumForName(const char *name) {
 
 int WAD_LumpLength(int lump) {
     if (lump >= numlumps) {
-        Error("WAD_LumpLength: %i >= numlumps", lump);
+        Error("WAD_LumpLength: %ld >= numlumps", (long)lump);
     }
     return lumpinfo[lump].size;
 }
 
 char *WAD_GetNameForNum(int lump) {
     if (lump >= numlumps) {
-        Error("WAD_GetNameForNum: %i >= numlumps", lump);
+        Error("WAD_GetNameForNum: %ld >= numlumps", (long)lump);
     }
     return lumpinfo[lump].name;
 }
@@ -61,7 +61,7 @@ char *WAD_GetNameForNum(int lump) {
 void WAD_ReadLump(int lump, void *dest) {
     lumpinfo_t *l;
     if (lump >= numlumps) {
-        Error("WAD_ReadLump: %i >= numlumps", lump);
+        Error("WAD_ReadLump: %ld >= numlumps", (long)lump);
     }
     l = &lumpinfo[lump];
     _lseek(l->handle, l->position, 0);
@@ -71,7 +71,7 @@ void WAD_ReadLump(int lump, void *dest) {
 void WAD_WriteLump(int lump, void *src) {
     lumpinfo_t *l;
     if (lump >= numlumps) {
-        Error("WAD_WriteLump: %i >= numlumps", lump);
+        Error("WAD_WriteLump: %ld >= numlumps", (long)lump);
     }
     l = &lumpinfo[lump];
     _lseek(l->handle, l->position, 0);
@@ -84,7 +84,7 @@ void *WAD_CacheLumpDec(const char *startname, int num, int zone, int tag) {
     strcpy(name, startname);
     ultoa(num, str, 10);
     if (strlen(str) + strlen(name) > 8) {
-        Error("WAD_CacheLumpDec: >8 chars", name, str, 8);
+        Error("WAD_CacheLumpDec : Combined length of '%s' and '%s' > %d.\n", name, str, 8);
     }
     strcat(name, str);
     return WAD_CacheLumpNum(WAD_GetNumForName(name), zone, tag);
@@ -96,7 +96,7 @@ void *WAD_CacheLumpHex(const char *startname, int num, int zone, int tag) {
     strcpy(name, startname);
     ultoa(num, str, 16);
     if (strlen(str) + strlen(name) > 8) {
-        Error("WAD_CacheLumpHex: >8 chars", name, str, 8);
+        Error("WAD_CacheLumpHex : Combined length of '%s' and '%s' > %d.\n", name, str, 8);
     }
     strcat(name, str);
     return WAD_CacheLumpNum(WAD_GetNumForName(name), zone, tag);

@@ -10,7 +10,7 @@ extern int htimer;
 void inittimer(void) {
     htimer = AIL_register_timer((void *)timerhandler);
     if (htimer == -1) {
-        bail2dos("Error registering timer!");
+        bail2dos("No Timers Available\n");
     }
     AIL_set_timer_frequency(htimer, 120);
     AIL_start_timer(htimer);
