@@ -58,8 +58,20 @@ gtpid.obj : gtpid.c
 remove.obj : remove.c
     $(CC) remove.c $(RT3FLAGS) /nm=remove /fo=$@
 
-rtstate.lib : labs.obj rand.obj argcv386.obj _8087386.obj iob.obj seg386.obj &
+fchop.obj : fchop.asm fchop.inc
+
+ini87386.obj : ini87386.asm ini87386.inc
+
+error386.obj : error386.asm
+
+set386.obj : set386.c
+    $(CC) set386.c $(RT3FLAGS) /or /ot /nm=set386 /fo=$@
+
+__stos.obj : __stos.asm rtfill.inc
+
+rtstate.lib : labs.obj rand.obj argcv386.obj fchop.obj _8087386.obj iob.obj seg386.obj &
               crwd386.obj stinit.obj stack386.obj cinit.obj ___argc.obj environ.obj &
-              stk386.obj errno.obj 8087cw.obj amblksiz.obj nmemneed.obj heapmod.obj &
-              minreal.obj heapen.obj gtpid.obj remove.obj rtstate.lst
+              stk386.obj errno.obj 8087cw.obj ini87386.obj amblksiz.obj nmemneed.obj &
+              heapmod.obj error386.obj minreal.obj heapen.obj set386.obj gtpid.obj &
+              remove.obj __stos.obj rtstate.lst
     $(AR) $@ /n /b @rtstate.lst

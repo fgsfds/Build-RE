@@ -107,7 +107,7 @@ def trials():
     yield check_runtime_process.RANGES
     yield check_runtime_base.RANGES
     yield check_runtime_graphics.RANGES
-    # The stream, update and menu trials already own 162 of these 200 bytes.
+    # The stream, update and menu trials already own 436 of these 474 bytes.
     yield check_runtime_state.RANGES
 
 

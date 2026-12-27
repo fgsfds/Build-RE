@@ -637,7 +637,7 @@ stk386.obj : stk386.asm
 __stos.obj : __stos.asm rtfill.inc
     $(NASM) -o $@ __stos.asm
 
-ini87386.obj : ini87386.asm
+ini87386.obj : ini87386.asm ini87386.inc
     $(NASM) -o $@ ini87386.asm
 
 # WASM preserves the CRT data-in-code boundaries used by WLINK 10.0.
@@ -662,7 +662,7 @@ emu387.obj : emu387.asm
 dosinite.obj : dosinite.asm
     $(NASM) -o $@ dosinite.asm
 
-fchop.obj : fchop.asm
+fchop.obj : fchop.asm fchop.inc
     $(NASM) -o $@ fchop.asm
 
 lib386\math387r.lib : dosinite.obj fchop.obj

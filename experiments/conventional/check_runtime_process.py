@@ -101,6 +101,14 @@ def providers(link_map):
                       link_map.read_text('ascii'), re.I | re.M)
 
 
+def original_provider(library, name):
+    if library == 'rtstate' and name == 'fchop':
+        return 'math387r'
+    if library in ('rtproc', 'rtbase', 'rtstate'):
+        return 'clib3r'
+    return library
+
+
 def check_control(stage, rekit, runtime, digest):
     legacy = runtime == LEGACY
     control = stage / 'control'
@@ -113,7 +121,7 @@ def check_control(stage, rekit, runtime, digest):
             and tuple(m for lib, m in restored if lib == 'rtstate') == STATE
             and all(lib not in ('rtproc', 'rtbase', 'rtstate') for lib, _ in vendor)
             and [(lib, m) for lib, m in vendor if not (lib == 'clib3r' and m in omitted)] ==
-            [('clib3r' if lib in ('rtproc', 'rtbase', 'rtstate') else lib, m) for lib, m in restored],
+            [(original_provider(lib, m), m) for lib, m in restored],
             'Changed runtime member selection or order')
     diff = report(rekit, 'le-summary', stage / 'startup.exe', '--compare', control / 'startup.exe')['comparison']
     require(not diff['control_issues'] and diff['control_sha256'] == (digest if legacy else CONTROL105),

@@ -580,7 +580,7 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 Use matching-decomp 2.5.243 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles use WCC386 10.5 for the process library and WASM 10.5 for the ten
+profiles use WCC386 10.5 for the process library and WASM 10.5 for the fourteen
 assembly members. The state library uses the selected game compiler. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
 `wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
@@ -629,27 +629,39 @@ relative calls. The four boundary pointers agree with the two registration
 tables in each map. The first table has five six-byte initializers and
 the second has one finalizer. The demo has six and two, respectively.
 
-The [state library](rtstate.mak) builds fifteen C and seven WASM modules.
+The [state library](rtstate.mak) builds sixteen C and eleven WASM modules.
 The [member list](rtstate.lst) reverses WLIB insertion order. The startup
 records, BSS state and assembler declarations adapt
 [Deer-RE](https://github.com/fgsfds/Deer-RE/tree/e177404b98490115674a202c9e4e655f25ebc022/src/runtime)
 and its [WASM segment declarations](https://github.com/fgsfds/Deer-RE/tree/e177404b98490115674a202c9e4e655f25ebc022/src/conventional).
 The [state check](check_runtime_state.py) verifies every physical member
 against the loose object, allowing one WLIB timestamp. Twelve C objects
-also match the exact build. All fifteen C objects are identical across
-the two WCC386 versions with `RT3FLAGS` and individual module names.
+also match the exact build. The [fill wrapper](../../src/runtime/fill_memory.c)
+provides the same CODE and call in both builds. Its startup member uses
+`/or /ot` with `RT3FLAGS` to retain paragraph alignment. All sixteen C
+objects are identical across both WCC386 versions.
 
-With `--compare-crt`, all seven WASM objects match complete historical
-members byte for byte. For the C members the comparison joins adjacent
+The [WASM wrappers in Deer-RE](https://github.com/fgsfds/Deer-RE/tree/b587a78bbfaf41a6d132680c7a94fad8588b2e84/src/conventional)
+provide the declarations for four more objects. [The DOS status entry](error386.asm)
+preserves the carry input. The [fill primitives](__stosw.asm) use
+Fate's existing `rtfill.inc`. The [x87 initialization](ini87w.asm)
+and [truncation](fchopw.asm) wrappers share their instructions with
+the flat and menu builds. The startup test checks both the DOS error
+handler and the fill call against the map and the demo.
+
+With `--compare-crt`, ten WASM objects match complete CLIB3R members
+byte for byte. The verifier checks `fchop` separately against the complete
+MATH387R member digest. For `set386` it compares the full aligned `_TEXT`
+and its one relocation. For the other C members it joins adjacent
 LNAMES records. The old `cinit` and `amblksiz` also declare an empty
 `_BSS` in DGROUP. The verifier checks that exact extra declaration.
-All payloads, names and ordered fixups must match. This comparison runs
+Their payloads, names and ordered fixups must match. This comparison runs
 after linking and never supplies input to WLIB or WLINK.
 
-The archive covers 200 CODE bytes with 12 LE sites and four relative
+The archive covers 474 CODE bytes with 12 LE sites and six relative
 calls. Only `labs`, the one-byte null FPE callback, `cinit`, `nmemneed`
 and `heapen` add new ranges, totaling 38 bytes and three sites. The
-stream, menu and board-update trials already covered the other 162.
+stream, menu and board-update trials already covered the other 436.
 WLINK also resolves eight pointers in 682 initialized bytes. They cover
 five startup callbacks, one finalizer, the stream list and the FPE
 handler. `omf-storage` verifies six BSS reservations totaling 30 bytes
@@ -703,9 +715,9 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 50 + 37 | 42,042 | 525 | `1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c` |
+| 10.5 / 10.5 | 45 + 42 | 42,042 | 525 | `1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 50 + 37 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 45 + 42 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
@@ -717,7 +729,7 @@ disappear and 301 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from MATH387R and 49 members from
+Both restored maps select `fchop` from `rtstate.lib` and 45 members from
 CLIB3R, including `cstrt386`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional
@@ -1638,7 +1650,7 @@ timestamp and checksum varied between repeat archives.
 ### Source-built runtime assembly
 
 WMAKE builds `rtasm.lib` with NASM and WLIB. The [stack guard](stk386.asm)
-and [x87 helper](../../src/runtime/ini87386.asm) use the reconstructed Watcom
+and [x87 helper](ini87386.asm) use the reconstructed Watcom
 members from [Deer-RE at d3b24b83](https://github.com/fgsfds/Deer-RE/tree/d3b24b838e0e95dba66b226ebfe33eec83cb61c1/src/runtime).
 Deer's stack guard builds on Fate's earlier source. [The fill wrapper](__stos.asm)
 includes the existing [shared instructions](../../src/runtime/rtfill.inc).
@@ -1674,7 +1686,7 @@ WLIB records input timestamps, so the stage sets all seven NASM object timestamp
 local noon on January 1, 2000. All four fresh stages produced archive SHA-256
 `25aad6cff2fabba62a98a8c4c2da64683f33fbd6bc9511836d4691e1c4b0ebf3`.
 The same rules assemble [dosinite](../../src/runtime/fpu_startup.asm)
-and [fchop](../../src/runtime/chp.asm) into `lib386/math387r.lib`.
+and [fchop](fchop.asm) into `lib386/math387r.lib`.
 Its SHA-256 is `29c5d90ae9a2213c474cf6fe8984190d51bcc76ca78e39bc1061f97a1ed008ed`.
 The stage omits both original math and emulator archives. WCC386 10.5
 builds [hook387.c](../../src/runtime/hook387.c) in both configurations,

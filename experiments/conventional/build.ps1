@@ -357,8 +357,10 @@ if ($Target -eq 'menus') {
         'experiments/conventional/menuhost.c' = 'menuhost.c'
         'experiments/conventional/386inite.asm' = '386inite.asm'
         'experiments/conventional/emu387.asm' = 'emu387.asm'
-        'src/runtime/chp.asm' = 'fchop.asm'
-        'src/runtime/ini87386.asm' = 'ini87386.asm'
+        'experiments/conventional/fchop.asm' = 'fchop.asm'
+        'experiments/conventional/ini87386.asm' = 'ini87386.asm'
+        'src/runtime/fchop.inc' = 'fchop.inc'
+        'src/runtime/ini87386.inc' = 'ini87386.inc'
         'src/runtime/crtentry.inc' = 'crtentry.inc'
         'experiments/conventional/cstrt386.asm' = 'cstrt386.asm'
         'experiments/conventional/__stos.asm' = '__stos.asm'
@@ -893,6 +895,14 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['src/runtime/dos_runtime_state.c'] = 'heapen.c'
         $sources['src/runtime/get_psp_selector.c'] = 'gtpid.c'
         $sources['src/runtime/remove.c'] = 'remove.c'
+        $sources['experiments/conventional/fchopw.asm'] = 'fchop.asm'
+        $sources['experiments/conventional/ini87w.asm'] = 'ini87386.asm'
+        $sources['experiments/conventional/error386.asm'] = 'error386.asm'
+        $sources['experiments/conventional/__stosw.asm'] = '__stos.asm'
+        $sources['src/runtime/fill_memory.c'] = 'set386.c'
+        $sources['src/runtime/fchop.inc'] = 'fchop.inc'
+        $sources['src/runtime/ini87386.inc'] = 'ini87386.inc'
+        $sources['src/runtime/rtfill.inc'] = 'rtfill.inc'
         $sources['experiments/conventional/rtstate.mak'] = 'rtstate.mak'
         $sources['experiments/conventional/rtstate.lst'] = 'rtstate.lst'
         $sources['experiments/conventional/rtseg.inc'] = 'rtseg.inc'
@@ -1275,7 +1285,7 @@ if ($isolated) {
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
                 { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
-                         'seg386', 'crwd386', 'stinit', 'environ' } { "$object.asm" }
+                         'seg386', 'crwd386', 'stinit', 'environ', 'error386' } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }

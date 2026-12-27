@@ -23,8 +23,8 @@ DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db8
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
 # Pinned CLIB3R -> linked image, native LE records and selected runtime members.
 IMAGES = {
-    CLIB105: ('1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c', 525, 50, 0xb0),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 50, 0xb0),
+    CLIB105: ('1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c', 525, 45, 0xb0),
+    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 45, 0xb0),
 }
 
 
@@ -115,7 +115,7 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map)
                if lib not in ('rtproc', 'rtbase', 'rtstate')]
     require(len(runtime) == count and ('clib3r', 'cstrt386') in runtime and
-            [(lib, member) for lib, member in runtime if lib != 'clib3r'] == [('math387r', 'fchop')],
+            all(lib == 'clib3r' for lib, member in runtime),
             'Unexpected CRT or math providers')
     result = report(rekit, 'omf-candidates', image, stage / 'gamecore.lib', stage / 'ksqrt.obj',
                     stage / 'gchost.obj', '--segment', '_TEXT', '--require-all-members',

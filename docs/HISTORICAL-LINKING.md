@@ -130,8 +130,10 @@ still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
 WLINK selects twelve process and path members from `rtproc.lib`, three
-WASM modules from `rtbase.lib` and 22 state and startup members from
-`rtstate.lib`. It still takes 49 members from CLIB3R and one from MATH387R.
+WASM modules from `rtbase.lib` and 27 state and startup members from
+`rtstate.lib`. The remaining 45 vendor members all come from CLIB3R.
+The startup archive supplies `__CHP` from source, so the restored
+link selects no MATH387R member.
 A control link omits all three source libraries.
 Under 10.0a the two outputs are identical, including all 524 LE records.
 With 10.5, selecting the restored members removes eleven additional
@@ -140,14 +142,29 @@ runtime dependencies and reduces the record count from 596 to 525. The
 verifies both maps and every initialized section of the source archive.
 Both profiles use WCC386 10.5 for the process library and WASM 10.5 for
 assembly. The [state check](../experiments/conventional/check_runtime_state.py)
-compares all 22 members. WCC386 10.0a and 10.5 produced identical objects
-for all fifteen C units with the chosen flags. This test does not identify
+compares all 27 members. WCC386 10.0a and 10.5 produced identical objects
+for all sixteen C units with the chosen flags. This test does not identify
 the original compiler version.
 The [assembly check](../experiments/conventional/check_runtime_base.py)
 verifies seven public names, four XI/YI bounds, two extender references
 and two DOS status calls. The state library preserves the 10.0a control
 hash. With 10.5, both fresh links agree on the new hash, the same 525 LE
 records and the eight relocated pointers in the state library.
+
+### Shared startup and menu assembly
+
+[Deer-RE's runtime work](https://github.com/fgsfds/Deer-RE/commit/b587a78bbfaf41a6d132680c7a94fad8588b2e84)
+provided the WASM declarations for the byte and dword fills, the x87
+initialization and truncation helpers, and the DOS carry-to-error entry.
+The two x87 instruction bodies now serve flat NASM, menu NASM and startup
+WASM. The complete objects match CLIB3R members 56, 338 and 35 and
+MATH387R member 31. The [existing C fill wrapper](../src/runtime/fill_memory.c)
+reproduces member 11's 24 CODE bytes, paragraph alignment and call to
+`__STOSB`. WCC386 emits extra empty segments and a 32-bit LEDATA record.
+The DOS error entry needs word alignment and the incoming carry flag.
+The WASM source preserves both, with labels for the two short branches.
+These five replacements remove 274 vendor CODE bytes in the startup
+experiment. The stream, string and menu experiments already cover them.
 
 ### Wall counter binding
 

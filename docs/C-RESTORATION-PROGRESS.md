@@ -33,8 +33,10 @@ is an integer. The [fixture](../tools/check_heap_and_errors.py) exercises
 five exchanges, including non-boolean values, and checks both error addresses.
 
 Twelve exact C objects also link directly in the [startup trial](../experiments/conventional/README.md#native-startup-link).
-Its new library replaces 22 vendor members. Of its 200 CODE bytes, 38
-extend native link coverage. Both exact builds still use zero precompiled CODE.
+Its state library replaces 27 vendor members. Of its 474 CODE bytes, 38
+extend native link coverage. The latest five overlap earlier trials. Both
+exact builds still use zero precompiled CODE. The [startup comparison](HISTORICAL-LINKING.md#shared-startup-and-menu-assembly)
+documents the two reused x87 bodies, fill routines and DOS error entry.
 
 ### Text cells and bitmap characters
 

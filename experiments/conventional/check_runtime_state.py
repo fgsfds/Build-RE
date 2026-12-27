@@ -4,38 +4,47 @@ from pathlib import Path
 import re
 import sys
 
-from check_library import LEGACY
+from check_library import LEGACY, check_sections, compare_code
 from check_runtime_base import bounds
 from verify import DEMO, report, require
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+from historical_vendor import inventory
 from omf_identity import records
 
 
 # WLIB order, physical CLIB3R 10.0a ordinal and exact C object where shared.
+# FCHOP is a MATH387R member, checked against the pinned complete object below.
 MEMBERS = (
-    ('labs', 265, 'labs'), ('rand', 268, 'randcrt'), ('argcv386', 22, None),
+    ('labs', 265, 'labs'), ('rand', 268, 'randcrt'), ('argcv386', 22, None), ('fchop', None, None),
     ('_8087386', 23, None), ('iob', 167, 'strmdefs'), ('seg386', 205, None),
     ('crwd386', 21, None), ('stinit', 24, None), ('stack386', 207, 'rtstack'),
     ('cinit', 190, 'rtcommon'), ('___argc', 209, None), ('environ', 1, None),
     ('stk386', 15, None), ('errno', 194, 'erraddr'), ('8087cw', 186, '8087cw'),
-    ('amblksiz', 287, 'amblksiz'), ('nmemneed', 305, 'nmemneed'), ('heapmod', 292, None),
-    ('minreal', 296, None), ('heapen', 290, 'dosstate'), ('gtpid', 349, 'pspsel'),
-    ('remove', 341, 'remove'),
+    ('ini87386', 338, None),
+    ('amblksiz', 287, 'amblksiz'), ('nmemneed', 305, 'nmemneed'),
+    ('heapmod', 292, None), ('error386', 35, None),
+    ('minreal', 296, None), ('heapen', 290, 'dosstate'),
+    ('set386', 11, 'rtmemst'), ('gtpid', 349, 'pspsel'), ('remove', 341, 'remove'),
+    ('__stos', 56, None),
 )
 NAMES = tuple(name for name, _, _ in MEMBERS)
 # Expected demo address, size, absolute and total FIXUPP operands. Verification only.
 CODE = {
     'labs': (0x602c3, 7, 0, 0), 'rand': (0x602ca, 58, 1, 3),
-    'crwd386': (0x63414, 1, 0, 0), 'stack386': (0x67006, 9, 1, 1),
-    'cinit': (0x67474, 11, 1, 1), 'stk386': (0x67010, 72, 4, 5),
-    'errno': (0x67a09, 12, 2, 2), 'nmemneed': (0x656f0, 3, 0, 0),
-    'heapen': (0x6af59, 16, 2, 2), 'gtpid': (0x64b2b, 6, 1, 1),
-    'remove': (0x64c52, 5, 0, 1),
+    'fchop': (0x60304, 29, 0, 0), 'crwd386': (0x63414, 1, 0, 0), 'stack386': (0x67006, 9, 1, 1),
+    'cinit': (0x67474, 11, 1, 1),
+    'stk386': (0x67010, 72, 4, 5),
+    'errno': (0x67a09, 12, 2, 2), 'ini87386': (0x6ad8e, 39, 0, 0),
+    'nmemneed': (0x656f0, 3, 0, 0), 'error386': (0x6e78e, 19, 0, 1),
+    'heapen': (0x6af59, 16, 2, 2), 'set386': (0x61350, 24, 0, 1),
+    'gtpid': (0x64b2b, 6, 1, 1),
+    'remove': (0x64c52, 5, 0, 1), '__stos': (0x62de0, 163, 0, 0),
 }
 RANGES = tuple(row[:3] for row in CODE.values())
 BSS = {'iob': 4, 'stinit': 4, '___argc': 8, 'errno': 8, 'heapmod': 2, 'minreal': 4}
-WASM = {'argcv386', '_8087386', 'seg386', 'crwd386', 'stinit', 'environ', 'stk386'}
+WASM = {'argcv386', '_8087386', 'seg386', 'crwd386', 'stinit', 'environ', 'stk386',
+        'ini87386', 'error386', '__stos'}
 
 
 def declarations(blob, name, historical):
@@ -70,7 +79,9 @@ def check_archive(stage, rekit, controls, crt):
         original = report(rekit, 'relocs', crt, '--members')
     for member, (name, ordinal, control) in zip(entries, MEMBERS, strict=True):
         obj = (stage / (name + '.obj')).read_bytes()
-        if controls and control:
+        if controls and name == 'set386':
+            compare_code(rekit, stage / 'set386.obj', controls / (control + '.obj'))
+        elif controls and control:
             require(obj == (controls / (control + '.obj')).read_bytes(), f'Changed exact object {name}')
         start = member['offset']
         packed = archive[start:start + member['size']]
@@ -79,11 +90,18 @@ def check_archive(stage, rekit, controls, crt):
         require(stamp.startswith(b'\x88\x08\x00\xc0\xfeT') and not sum(stamp) % 256
                 and end[0] in (0x8a, 0x8b) and packed.endswith(stamp + end)
                 and packed[:-len(stamp + end)] + end == obj, f'Changed WLIB member {name}')
-        if crt:
+        if name == 'fchop':
+            math, = [m for m in inventory('math') if m['name'] == name]
+            require(sha256(obj).hexdigest() == math['sha256'], 'Changed MATH387R truncation helper')
+        elif crt:
             entry = original[ordinal - 1]
             require((entry['ordinal'], entry['name']) == (ordinal, name), f'Wrong CRT member {name}')
             old = vendor[entry['offset']:entry['offset'] + entry['size']]
-            if name in WASM:
+            if name == 'set386':
+                # WCC emits extra empty segments and uses 32-bit data records.
+                # Require the original alignment, bytes and __STOSB call.
+                check_sections(stage, rekit, crt, ((name, (('_TEXT', 24, 1),)),), (ordinal,))
+            elif name in WASM:
                 require(obj == old, f'Changed WASM member {name}')
             else:
                 require(declarations(obj, name, False) == declarations(old, name, True),
@@ -111,6 +129,7 @@ def placements(stage, rekit, image, digest, *, demo):
     require(trial['image_sha256'] == (DEMO if demo else digest) and not source['skipped']
             and source['counts']['modules'] == len(public), 'Missing CRT state member')
     entries = {}
+    calls = {}
     for name, part in zip(public, source['matches'], strict=True):
         address, size, absolute, total = CODE[name]
         pos, = [p for p in part['placements'] if demo or p['wlink']['supported']]
@@ -119,6 +138,20 @@ def placements(stage, rekit, image, digest, *, demo):
                 and len(fields) == total and sum(not f['relative'] for f in fields) == absolute
                 and (not demo or pos['address'] == address), f'Wrong {name} CODE or fixups')
         entries[name] = pos['address']
+        if name in ('set386', 'error386'):
+            call, = fields
+            require(call['relative'] and call['object'] == 1 and not call['addend'],
+                    f'Unexpected runtime call in {name}')
+            calls[name] = call['site'], call['target']['external'], call['offset']
+    if demo:
+        errno_offset = 0x6571d - 0x10000
+    else:
+        location, = re.findall(r'^0001:([0-9a-fA-F]{8})[+*]?\s+__set_errno_dos_\s*$',
+                               (stage / 'startup.map').read_text('ascii'), re.M)
+        errno_offset = int(location, 16)
+    require(calls == {'set386': (17, '__STOSB', entries['__stos'] - 0x10000),
+                      'error386': (9, '__set_errno_dos_', errno_offset)},
+            'Changed memory fill or DOS error target')
     # Several zero runs can look like the extender globals. Require the handler
     # aliases to coincide and the pointer to land on the private procedure.
     options = ['--target-range', '0x14468', '65'] if demo else layout
@@ -176,5 +209,5 @@ def verify(stage, rekit, demo, controls, digest, crt):
     linked = placements(stage, rekit, stage / 'startup.exe', digest, demo=False)
     check_state(stage, rekit, linked)
     return dict(linked=linked, demo=placements(stage, rekit, demo, digest, demo=True),
-                code=200, absolute=12, relative=4, initialized_bytes=682, initialized_fields=8,
+                code=474, absolute=12, relative=6, initialized_bytes=682, initialized_fields=8,
                 bss_bytes=30, absolute_publics=1)

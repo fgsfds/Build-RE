@@ -146,8 +146,8 @@ The dispatcher calls seven complete patrols. All seven call the same
 movement routine. The trial distinguishes
 the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
-The startup link uses 37 source-built CRT members. The 22 in the state
-library supply 200 CODE bytes. The other trials already cover 162 of them.
+The startup link uses 42 source-built runtime members. The 27 in the state
+library supply 474 CODE bytes. The other trials already cover 436 of them.
 The stream trial links 78 entries, the DOS error table, descriptor defaults
 and near-heap state. WLINK resolves allocation, release, the descriptor
 pointer and both references to the interrupt vector table. The total
