@@ -1,6 +1,6 @@
 bits 32
 
-; Shared runtime/library entry at retail campaign 0x2e250; retain register, stack, callback, and shared-exit contracts.
+; Convert a variadic argument and return the text in DX:EAX for the output loop.
 shared_library_2e250:
 .branch_0:
     push ecx

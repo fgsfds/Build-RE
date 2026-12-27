@@ -9453,6 +9453,9 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "shared_library_2e250": (0x2e250, 0x26442, 0x2e121, 0x26422),
+    "shared_library_2e249": (0x2e249, 0x2643b, 0x2e11a, 0x2641b),
+    "fatal_memory_error": (0x3498e, 0x2cbce, 0x3485e, 0x2cbae),
     "shared_library_2ddae": (0x2ddae, 0x25fa0, 0x2dc7f, 0x25f80),
     "runtime_break": (0x2ee8c, 0x2716c, 0x2ed5c, 0x2714c),
     "allocate_dpmi_region": (0x2620d, 0x1e4e5, 0x260d1, 0x1e4c9),
@@ -9581,6 +9584,45 @@ def check_interrupt_dispatcher(blob, pages, data_at, position):
     require_canonical_page_fixups(pages, start, 984, {site: (1, table, 4) for site in INTERRUPT_LEAS})
 
 
+def check_format_lengths(blob, pages, image, manifest, data_at):
+    from omf_leaf import LENGTH_CODE
+
+    narrow = complete_placement(image, manifest, "src/game/shared_library_2e0d3.asm", 34)
+    wide = complete_placement(image, manifest, "src/game/shared_library_2e0f5.asm", 33)
+    if wide != narrow + 34 or blob[narrow:wide+33] != LENGTH_CODE:
+        raise ValueError("Inconsistent narrow and wide string loops or shared return")
+    require_no_intersecting_fixups(pages, narrow - data_at, 67)
+    caller = complete_placement(image, manifest, "src/game/shared_library_2e250.asm", 998)
+    for site, target in ((412, narrow), (585, wide), (972, narrow)):
+        direct_transfer(blob, pages, data_at, caller - data_at + site, b"\xe8", target - data_at)
+
+
+def format_callback_targets(blob, pages, image, manifest, data_at, version, name, layout, position):
+    """Both initial pointers report missing floating support until the installers run."""
+    targets = runtime_callback_init_targets(blob, manifest, version, name)
+    slot = targets["FLOAT_OUTPUT_CALLBACK"][1]
+    origin = data_at + layout.code_pages * 4096
+    fallback = position("src/game/fatal_memory_error.asm", 16)
+    if blob[origin+slot:origin+slot+8] != fallback.to_bytes(4, "little") * 2:
+        raise ValueError("Incorrect initial floating callbacks")
+    install = position("src/game/initialize_runtime_callbacks.asm", 21)
+    dispatch = position("src/game/shared_library_2e249.asm", 7)
+    for site in (install, dispatch):
+        at = data_at + site
+        opcode = b"\xc7\x05" if site == install else b"\xff\x15"
+        if blob[at:at+6] != opcode + slot.to_bytes(4, "little"):
+            raise ValueError("Floating callback slot disagrees with its initializer")
+        require_canonical_page_fixups(pages, site + 2, 4, {0: (2, slot, 2)})
+    formatter = position("src/game/shared_library_2e250.asm", 998)
+    direct_transfer(blob, pages, data_at, formatter + 347, b"\xe8", dispatch)
+    message = complete_placement(image, manifest, "src/game/shared_data.asm", 4008) + 3428
+    text = b"Floating-point support not loaded\r\n\0"
+    if message < origin or blob[message:message+len(text)] != text:
+        raise ValueError("Missing floating support diagnostic")
+    require_no_intersecting_fixups(pages, message - data_at, len(text))
+    return {"_lot7p_float_output_callback": slot, "_lot7p_no_floating_support": message - origin}
+
+
 def qualify_support(reference, assembly, fragment):
     from build_c import support_entry
     from omf_leaf import SUPPORT_UNITS, check_heap_module, template_bytes
@@ -9610,7 +9652,13 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem == "shared_library_2ddae":
+        if stem == "shared_library_2e250":
+            writer = position("src/game/shared_library_2ddae.asm", 485)
+            direct_transfer(blob, pages, data_at, writer + 206, b"\xe8", start)
+            check_format_lengths(blob, pages, image, manifest, data_at)
+        elif stem in ("shared_library_2e249", "fatal_memory_error"):
+            data = format_callback_targets(blob, pages, image, manifest, data_at, version, name, layout, position)
+        elif stem == "shared_library_2ddae":
             buffer = "format_buffer_variadic" if index % 2 else "campaign_format_buffer_variadic"
             for caller, length, site in ((buffer, 51, 32), ("format_stream", 115, 63)):
                 address = position(f"src/game/{caller}.asm", length)
@@ -9681,6 +9729,11 @@ def qualify_support(reference, assembly, fragment):
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
                 length, entry = {"lot7p_format_parse_specifier_": (250, 0), "lot7p_format_value_": (998, 0),
+                                 "lot7p_format_fixed_point_": (205, 0), "lot7p_dispatch_floating_output_": (7, 0),
+                                 "lot7p_signed_long_to_string_": (27, 0), "lot7p_far_string_length_": (34, 0),
+                                 "lot7p_signed_integer_to_string_": (27, 0), "lot7p_wide_string_length_": (33, 0),
+                                 "lot7p_unsigned_long_to_string_": (79, 0), "lot7p_format_uppercase_": (24, 0),
+                                 "lot7p_format_hex_field_": (102, 0), "lot7p_runtime_fatal_": (721, 559),
                                  "__MemAllocator": (171, 0), "__MemFree": (272, 5),
                                  "lot7p_heap_tail_size_": (38, 0), "lot7p_release_memory_": (36, 0),
                                  "lot7p_allocate_dpmi_region_": (160, 0), "lot7p_errno_address_": (6, 0),
@@ -9691,7 +9744,9 @@ def qualify_support(reference, assembly, fragment):
                                  "lot7p_execute_interrupt_": (55, 0),
                                  "__init_80x87": (45, 0), "__init_8087_": (123, 9)}[b.symbol]
                 target = position(b.target_source, length) + entry
-                opcode = b"\xe9" if b.symbol == "__init_80x87" else b"\xe8"
+                if stem == "shared_library_2e250" and REPLACEMENTS[b.target_source]["symbol"] != b.symbol:
+                    raise ValueError("Conversion helper public does not match its original owner")
+                opcode = b"\xe9" if b.symbol in ("__init_80x87", "lot7p_runtime_fatal_") else b"\xe8"
                 direct_transfer(blob, pages, data_at, start + b.offset - 1, opcode, target)
                 defs[b.define] = target - start
                 relative.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
@@ -10412,6 +10467,10 @@ def _qualify(reference, replacements):
             if row['source'] in PORT_READER_SIZES:
                 results[-1]['inline_assembly_instruction_bytes']=len(code)-5
                 results[-1]['c_instruction_bytes']=5
+            if row["source"] in ("shared_library_2e0d3", "shared_library_2e0f5"):
+                manifest, image = pinned_image(blob, (version, name))
+                _, pages, data_at = parse(blob)
+                check_format_lengths(blob, pages, image, manifest, data_at)
             if assembly in FORMAT_PARSER_SOURCES:
                 manifest=game_manifest()
                 results[-1]['full_module_context']=format_parser_module_context(blob,manifest,version,name)

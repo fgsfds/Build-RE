@@ -55,6 +55,50 @@ class RuntimeSupport(unittest.TestCase):
         entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
         self.assertEqual(build_c.c_byte_kinds(entry), b"\1" * 485)
 
+    def test_length_loops_share_the_narrow_return(self):
+        records = omf.support_records("far_string_length")
+        obj = module(records)
+        narrow, wide = [build_c.extract_compiled(obj, build_c.REPLACEMENTS[f"src/game/shared_library_{n}.asm"])
+                        for n in ("2e0d3", "2e0f5")]
+        self.assertEqual((len(narrow), len(wide), narrow[30:]), (34, 33, b"\x07\x5e\x59\xc3"))
+        for site in (24, 28):
+            self.assertEqual(wide[site], 0x74)
+            self.assertEqual(34 + site + 2 + int.from_bytes(wide[site+1:site+2], "little", signed=True), 30)
+        for pos in (30, 34, 58, 63, 66):
+            damaged = bytearray(omf.LENGTH_CODE)
+            damaged[pos] ^= 1
+            changed = [(t, d.replace(omf.LENGTH_CODE, damaged)) for t, d in records]
+            for public in omf.LENGTH_PUBLICS:
+                with self.assertRaises(ValueError):
+                    omf.extract_leaf(module(changed), public)
+
+    def test_format_conversions_keep_both_integer_owners(self):
+        code, refs = omf.SUPPORT_UNITS["shared_library_2e250"]
+        self.assertEqual((len(code), len(refs), len({r.symbol for r in refs})), (998, 13, 9))
+        for r in refs:
+            self.assertEqual(build_c.REPLACEMENTS[r.target_source]["symbol"], r.symbol)
+            self.assertEqual(code[r.offset-1:r.offset+4], b"\xe8\0\0\0\0")
+        self.assertEqual([r.offset for r in refs if r.symbol == "lot7p_signed_long_to_string_"], [384, 444])
+        self.assertEqual([r.offset for r in refs if r.symbol == "lot7p_signed_integer_to_string_"], [486])
+        for suffix in ("integer", "long"):
+            stem = "unsigned_integer_to_ascii" if suffix == "integer" else "unsigned_integer_to_string_late"
+            entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
+            digits, = entry["abs32"]
+            self.assertEqual(digits["symbol"], f"_lot7p_{suffix}_digits")
+            self.assertEqual(build_c.REPLACEMENTS[digits["target_source"]]["symbol"], digits["symbol"])
+
+    def test_float_fallback_requires_a_compiler_tail_jump(self):
+        entry = build_c.REPLACEMENTS["src/game/fatal_memory_error.asm"]
+        src = (ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, src)
+        self.assertEqual(build_c.c_byte_kinds(entry), b"\1" * 16)
+        with self.assertRaises(ValueError):
+            build_c.validate_inline_assembly(entry, src.replace(b"aborts", b"= 0x90 aborts"))
+        code, refs = omf.SUPPORT_UNITS["fatal_memory_error"]
+        self.assertEqual([(r.kind, r.offset) for r in refs], [("abs32", 2), ("rel32", 12)])
+        self.assertEqual(code[11], 0xe9)
+        self.assertEqual(omf.SUPPORT_UNITS["shared_library_2e249"][0], b"\xff\x15\0\0\0\0\xc3")
+
     def test_private_x87_callbacks_and_reset(self):
         stem = "check_8087"
         code, bindings = omf.SUPPORT_UNITS[stem]

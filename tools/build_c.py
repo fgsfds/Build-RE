@@ -106,7 +106,16 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem == "shared_library_2ddae":
+    if stem == "shared_library_2e250":
+        entry.update(source="src/c/format_value.c", profile="watcom-9.01",
+                     headers=["src/c/fmtstate.h"], rel32=declared_external_operands(bindings))
+    elif stem == "shared_library_2e249":
+        entry.update(source="src/c/dispatch_floating_output.c", profile="watcom-9.01",
+                     headers=["src/c/fmtstate.h"], mixed32=declared_external_operands(bindings))
+    elif stem == "fatal_memory_error":
+        entry.update(source="src/c/no_floating_point.c", profile="watcom-9.01",
+                     mixed32=declared_external_operands(bindings))
+    elif stem == "shared_library_2ddae":
         entry.update(source="src/c/format_output.c", profile="watcom-9.01",
                      headers=["src/c/formatcb.h", "src/c/fmtstate.h"],
                      rel32=declared_external_operands(bindings))
@@ -3457,6 +3466,13 @@ REPLACEMENTS = {
             }
         ]
     },
+    "src/game/shared_library_2e0f5.asm": {
+        "source": "src/c/far_string_length.c",
+        "symbol": "lot7p_wide_string_length_",
+        "profile": "watcom-9.01",
+        "size": 33,
+        "sha256": "c5c281348e4260c73b4448c3db606d80547d3159b6b3543c283c9535d2857a0d"
+    },
     "src/game/shared_library_2e0d3.asm": {
         "source": "src/c/far_string_length.c",
         "symbol": "lot7p_far_string_length_",
@@ -4619,6 +4635,7 @@ REPLACEMENTS = {
     },
     "src/game/unsigned_integer_to_ascii.asm": {
         "source": "src/c/unsigned_integer_to_string.c",
+        "headers": ["src/c/utostr.h"],
         "symbol": "lot7p_unsigned_integer_to_string_",
         "profile": "watcom-9.01",
         "size": 79,
@@ -4634,6 +4651,7 @@ REPLACEMENTS = {
     },
     "src/game/signed_integer_to_ascii.asm": {
         "source": "src/c/signed_integer_to_string.c",
+        "headers": ["src/c/sigtostr.h"],
         "symbol": "lot7p_signed_integer_to_string_",
         "profile": "watcom-9.01",
         "size": 27,
@@ -4730,8 +4748,8 @@ REPLACEMENTS = {
         "sha256": "be149e90794daca621037591f18f882d29a217dee550adbd1a9ed33080a7e664",
     },
     "src/game/scan_integer_digits.asm": {
-        "source": "src/c/integer_digits.c",
-        "symbol": "_lot7p_integer_digits",
+        "source": "src/c/long_digits.c",
+        "symbol": "_lot7p_long_digits",
         "kind": "data",
         "size": 37,
         "sha256": "be149e90794daca621037591f18f882d29a217dee550adbd1a9ed33080a7e664",
@@ -4820,21 +4838,23 @@ REPLACEMENTS = {
         "sha256": "5f3bbe2e0c2e8db5222e53f7db332da55db22219292b9d531643c7103ec51fc8",
     },
     "src/game/signed_integer_to_string_late.asm": {
-        "source": "src/c/signed_integer_to_string.c",
-        "symbol": "lot7p_signed_integer_to_string_",
+        "source": "src/c/signed_long_to_string.c",
+        "headers": ["src/c/sigtostr.h"],
+        "symbol": "lot7p_signed_long_to_string_",
         "profile": "watcom-9.01",
         "size": 27,
         "sha256": "bddc3155bbc998cfbe855c8081b1e698a28db7f5966655a3cce521b60329f8b3",
-        "rel32": [{"offset": 19, "symbol": "lot7p_unsigned_integer_to_string_",
+        "rel32": [{"offset": 19, "symbol": "lot7p_unsigned_long_to_string_",
                    "define": "FUNCTION_349C3", "target_source": "src/game/unsigned_integer_to_string_late.asm"}],
     },
     "src/game/unsigned_integer_to_string_late.asm": {
-        "source": "src/c/unsigned_integer_to_string.c",
-        "symbol": "lot7p_unsigned_integer_to_string_",
+        "source": "src/c/unsigned_long_to_string.c",
+        "headers": ["src/c/utostr.h"],
+        "symbol": "lot7p_unsigned_long_to_string_",
         "profile": "watcom-9.01",
         "size": 79,
         "sha256": "ea284874e6a4ab22d0358ea1f25a17e4d75c8811a08baa91289705cd45d2ccf3",
-        "abs32": [{"offset": 36, "symbol": "_lot7p_integer_digits",
+        "abs32": [{"offset": 36, "symbol": "_lot7p_long_digits",
                    "define": "INTEGER_DIGITS", "target_source": "src/game/scan_integer_digits.asm"}],
     },
     "src/game/copy_string_padded.asm": {
@@ -5058,6 +5078,9 @@ REPLACEMENTS = {
     "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
     "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
     "src/game/packet_checksum.asm": engine_entry("packet_checksum"),
+    "src/game/shared_library_2e250.asm": support_entry("shared_library_2e250"),
+    "src/game/shared_library_2e249.asm": support_entry("shared_library_2e249"),
+    "src/game/fatal_memory_error.asm": support_entry("fatal_memory_error"),
     "src/game/shared_library_2ddae.asm": support_entry("shared_library_2ddae"),
     "src/game/runtime_break.asm": support_entry("runtime_break"),
     "src/game/allocate_dpmi_region.asm": support_entry("allocate_dpmi_region"),
@@ -5517,6 +5540,7 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/no_floating_point.c": "#pragma aux lot7p_runtime_fatal aborts parm [eax] [edx] modify exact [eax edx]",
         "src/c/can_see.c": "#pragma aux lot7p_return_visibility aborts parm [eax] modify exact [eax]",
         "src/c/ipx_nodes.c": "#pragma aux lot7p_return_node aborts parm [eax] modify exact []",
         "src/c/prepare_serial_buffers.c": "#pragma aux lot7p_return_serial aborts parm [ecx] modify exact []",

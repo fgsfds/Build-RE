@@ -14,7 +14,7 @@ from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragm
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
                       check_interrupt_module, INTERRUPT_PARTS, INTERRUPT_LEAS, Abs32Binding,
-                      FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
+                      FIELD_PUBLICS, LENGTH_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -746,6 +746,10 @@ def verify(directory, compiled):
             elif stem in ("runtime_strings", "string_copy", "string_tail", "copy_bytes", "heap_expand"):
                 if symbols[name] != {k: start+v for k, v in SUPPORT_EXPORTS[stem].items()}:
                     raise ValueError("Displaced memory or string public")
+            elif stem == "far_string_length":
+                narrow = symbols[name].get("lot7p_far_string_length_")
+                if narrow is None or symbols[name] != {k: narrow+v for k, v in LENGTH_PUBLICS.items()}:
+                    raise ValueError("Displaced wide string loop or shared return")
             elif stem == "format_exponent":
                 first = symbols[name].get("lot7p_format_exponent_")
                 if first is None or symbols[name] != {k: first+v for k, v in FIELD_PUBLICS.items()}:

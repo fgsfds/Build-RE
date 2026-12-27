@@ -313,8 +313,11 @@ Fate's [format_engine.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab62
 showed how to declare the writer's register contract on its function type.
 Lot7P's `format_output.c` keeps the writer in ECX, advances a separate
 argument cursor in ESI and reads conversion data through ES. The buffer
-and stream writers share a 28-byte state. The conversion helper at
-`shared_library_2e250` supplies the length and prefix.
+and stream writers share a 28-byte state. The two-stage conversion in
+`format_value.c` follows the same Watcom design. Lot7P uses a segmented
+result, separate int and long conversion entries, and a length byte or
+word for uppercase S. Its near and far arguments, prefixes and padding
+are checked against the original DOS program.
 
 Two original Watcom assembly members explain the boundaries inside the
 former mixed groups. [AMODF386](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/amodf386.asm) supplies the fraction

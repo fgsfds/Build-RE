@@ -233,6 +233,15 @@ slots must agree in both games. Use the exact path
 `src/game/buffer_emit_byte.asm` to focus the prologue callback. Its C
 source is also compiled for `campaign_buffer_emit_byte`.
 
+The 998-byte value converter has 13 direct calls to nine distinct publics.
+Keep the int and long entry points and their base-36 alphabets separate.
+Compile both bounded length loops together. The two wide exits branch to
+the narrow loop's POP ES at +30. Check their original adjacency and their
+relative WLINK addresses. Both initial floating callbacks point at the
+missing-support diagnostic. Verify its message in `shared_data` and its
+tail jump to the console error path at `runtime_entry` +559. The output
+dispatcher uses the same slot as the initializer's first store.
+
 Watcom's decimal members each join two adjacent source spans. Verify the
 normalizer from both callers. The integer converter recovers its power
 table address from the stack and compares the high dword first. Keep the

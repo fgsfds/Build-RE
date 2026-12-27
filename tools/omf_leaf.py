@@ -1314,8 +1314,12 @@ def heap_operands(*groups):
 
 
 SUPPORT_CUTS = {"runtime_break": (171,), "heap_retry_allocation": (177, 351),
-                "shared_library_2ddae": (172, 344)}
+                "shared_library_2ddae": (172, 344),
+                "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "shared_library_2e250": {"lot7p_format_value_": 0},
+    "shared_library_2e249": {"lot7p_dispatch_floating_output_": 0},
+    "fatal_memory_error": {"lot7p_no_floating_point_": 0},
     "shared_library_2ddae": {"lot7p_format_output_": 0},
     "runtime_break": {"lot7p_allocate_runtime_region_": 0, "lot7p_adjust_program_break_": 150},
     "heap_retry_allocation": {"lot7p_grow_heap_": 0},
@@ -1333,6 +1337,67 @@ SUPPORT_EXPORTS = {
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
 SUPPORT_UNITS = {
+    "shared_library_2e250": (
+        bytes.fromhex("515657065589e583ec1089c689d98cd88ec0c7430c00000000c745fc010000008a431589f73c69721276"
+                      "4c3c75720876163c787412eb4a3c6febf83c58724276063c647432eb3af6411420740a8302048b028b40"
+                      "fceb19f6411410740b8302048b020fb740fceb088302048b028b40fc8945f4806114f9837908ff7404c6"
+                      "4116208a4115c745f80a0000003c6572590f86c20000003c6f72380f86cc0000003c7372210f86430100"
+                      "003c750f828f0200000f86c90100003c780f84a0010000e97c0200003c700f84d7010000e96f0200003c"
+                      "67725a0f867c0000003c690f84c5000000e9580200003c5072300f86b10100003c5872190f8663010000"
+                      "3c630f823c0200000f8616020000e9990000003c530f84d5000000e9240200003c46720b760d3c477431"
+                      "e9150200003c45ebf5f641141074228302048b0289cb8b50fc89f0e800000000bbffffffff8cd88cda8e"
+                      "c089f089f7eb4589f089cbe800000000bbffffffff8ec289c7eb31bb08000000f64114017404c6063046"
+                      "8b45f489f2e800000000837908007509803e30750426c60700bbffffffff8cc289f8e80000000089c2e9"
+                      "b8010000f641142074148302048b5df88b0289f28b40fce800000000ebc2f641141074108302048b5df8"
+                      "8b0289f20fbf40fcebe38302048b5df88b0289f28b40fce800000000eb98f6411480740a8302088b12c4"
+                      "7af8eb10f64114408302048b028cda8ec28b78fc806114f9c745fc0000000080791553751ff641142074"
+                      "0e31d266268b1783c702e92f01000031d2268a1747e924010000f641142074118cc289f88b5908e80000"
+                      "0000e94effffff8cc289f88b5908e93dfffffff64114017414837df400740ec64117308a4115884118c6"
+                      "411900c745f8100000008b45f48b5df889f2e800000000807915580f85edfeffff89f0e800000000e9e1"
+                      "feffff837904007516f64114807409c741040d000000eb07c7410408000000806114f98302048b028b40"
+                      "fc8945f0f6411480742a8302048b02bb040000008b40fc89f225ffff0000e8000000008b45f0bb080000"
+                      "008d5605c646043aeb07bb0800000089f2e800000000807915500f857ffeffff89f0e800000000e973fe"
+                      "ffff8302048b028a40fc880631c0884601ba01000000c74108010000008945fceb1c31d28951048a4115"
+                      "88068856018955fcc7410801000000ba01000000806114f9837dfc00743a26803f2d75084ac641172d47"
+                      "eb16f64114027406c6411720eb0af64114047408c641172bc64118003b51087e05895108eb088b710829"
+                      "d689710c8079162a7508c6411700806114f9837908ff74053b51087d09807915637403895108bbffffff"
+                      "ff8d41178cdae80000000003410803410c8cc229410489f889ec5d075f5e59c3"),
+        (Rel32Binding(322, "lot7p_format_fixed_point_", "FUNCTION_2E17C",
+                      "src/game/shared_library_2e17c.asm"),
+         Rel32Binding(348, "lot7p_dispatch_floating_output_", "FUNCTION_2E249",
+                      "src/game/shared_library_2e249.asm"),
+         Rel32Binding(384, "lot7p_signed_long_to_string_", "FUNCTION_34A12",
+                      "src/game/signed_integer_to_string_late.asm"),
+         Rel32Binding(413, "lot7p_far_string_length_", "FUNCTION_2E0D3",
+                      "src/game/shared_library_2e0d3.asm"),
+         Rel32Binding(444, "lot7p_signed_long_to_string_", "FUNCTION_34A12",
+                      "src/game/signed_integer_to_string_late.asm"),
+         Rel32Binding(486, "lot7p_signed_integer_to_string_", "FUNCTION_2519D",
+                      "src/game/signed_integer_to_ascii.asm"),
+         Rel32Binding(586, "lot7p_wide_string_length_", "FUNCTION_2E0F5",
+                      "src/game/shared_library_2e0f5.asm"),
+         Rel32Binding(649, "lot7p_unsigned_long_to_string_", "FUNCTION_349C3",
+                      "src/game/unsigned_integer_to_string_late.asm"),
+         Rel32Binding(666, "lot7p_format_uppercase_", "FUNCTION_2E636",
+                      "src/game/shared_library_2e636.asm"),
+         Rel32Binding(745, "lot7p_format_hex_field_", "FUNCTION_2E116",
+                      "src/game/shared_library_2e116.asm"),
+         Rel32Binding(774, "lot7p_format_hex_field_", "FUNCTION_2E116",
+                      "src/game/shared_library_2e116.asm"),
+         Rel32Binding(791, "lot7p_format_uppercase_", "FUNCTION_2E636",
+                      "src/game/shared_library_2e636.asm"),
+         Rel32Binding(973, "lot7p_far_string_length_", "FUNCTION_2E0D3",
+                      "src/game/shared_library_2e0d3.asm"))),
+    "shared_library_2e249": (
+        bytes.fromhex("ff1500000000c3"),
+        (Mixed32Binding("abs32", 2, "_lot7p_float_output_callback", "FLOAT_OUTPUT_CALLBACK",
+                        "src/game/runtime_voice_music_fpu_data.asm"),)),
+    "fatal_memory_error": (
+        bytes.fromhex("52b800000000ba01000000e900000000"),
+        (Mixed32Binding("abs32", 2, "_lot7p_no_floating_support", "MEMORY_ERROR_MESSAGE",
+                        "src/game/shared_data.asm"),
+         Mixed32Binding("rel32", 12, "lot7p_runtime_fatal_", "FUNCTION_25817",
+                        "src/game/runtime_entry.asm"))),
     "shared_library_2ddae": (
         bytes.fromhex("5657065589e583ec4c89de8945dc31c089d78845f08945eceb4f8d5ddc89f2e80000000089c78a004788"
                       "45f184c00f84a70100003c6e0f858a000000f645f0207445f645f08074108306088b06c450f88b45ec26"
@@ -1456,11 +1521,25 @@ SUPPORT_UNITS = {
 SUPPORT_OPERANDS = {bindings for _, bindings in SUPPORT_UNITS.values() if bindings}
 
 
+# The wide loop branches back to the narrow routine's POP ES / POP ESI /
+# POP ECX / RET at +30. Both publics belong to a single compiler member.
+LENGTH_PUBLICS = {"lot7p_far_string_length_": 0, "lot7p_wide_string_length_": 34}
+LENGTH_CODE = bytes.fromhex("51560689d96689d689c231c08ec689d34226803b00740739c8740340ebee075e59c351560689d96689d6"
+                      "89c231c08ec689d383c2026626833b0074e239c874de40ebeb")
+
+
 def support_records(stem):
-    code, bindings = SUPPORT_UNITS[stem]
+    if stem == "far_string_length":
+        code, bindings, exports = LENGTH_CODE, (), LENGTH_PUBLICS
+    else:
+        code, bindings = SUPPORT_UNITS[stem]
+        exports = SUPPORT_EXPORTS[stem]
     records = errno_invalid_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
-    records[17:21] = small_model_body(code, bindings, SUPPORT_CUTS.get(stem, ()), SUPPORT_EXPORTS[stem])
+    records[17:21] = small_model_body(code, bindings, SUPPORT_CUTS.get(stem, ()), exports)
+    if stem == "fatal_memory_error":
+        # The nonreturning diagnostic object omits the empty BSS segment.
+        records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]
     return records
 
 
@@ -1479,6 +1558,9 @@ def extract_support(blob, symbol, bindings):
 
 
 def extract_leaf(blob, symbol):
+    if symbol in LENGTH_PUBLICS:
+        check_legacy_flat_records(blob, support_records("far_string_length"))
+        return LENGTH_CODE[:34] if LENGTH_PUBLICS[symbol] == 0 else LENGTH_CODE[34:]
     if symbol in SUPPORT_PUBLICS:
         return extract_support(blob, symbol, ())
     if symbol in NUMERIC_PUBLICS:
