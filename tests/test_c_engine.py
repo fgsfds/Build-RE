@@ -26,7 +26,7 @@ class EngineModules(unittest.TestCase):
                 mixed = stem in qc.ENGINE_RETURNS or stem in qc.ENGINE_TRANSFERS
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
-                inline = 43 if stem == "sector_and_input" else 0
+                inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
                 for index, (tag, data) in enumerate(shape):
@@ -150,12 +150,7 @@ class EngineModules(unittest.TestCase):
                     definitions = manifest["assemblies"][position["assembly"]]["defines"]
                     fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
                     bound = omf.bind_replacement(fragment, definitions)
-                    anchors = {"MAP_VERSION": layout[6], "SECTOR_COUNT": layout[8],
-                               "SECTORS": layout[-2], "SPRITES": layout[-1]}
-                    if stem == "tile_cache":
-                        anchors["CACHE_BASE"] = qc.ENGINE_DATA_LAYOUT[key][0] + 0xc8
-                    if stem == "load_tile":
-                        anchors["OPEN_FILE"] = qc.TILE_OPEN_OFFSETS[key]
+                    anchors = qc.engine_layout(key, stem)
                     self.assertEqual(fragment.bind(anchors), bound)
                     for off, symbol, field in sites:
                         anchor, bias = qc.ENGINE_STATE[symbol][:2]
@@ -167,6 +162,67 @@ class EngineModules(unittest.TestCase):
                         fragment.bind(definitions + definitions)
                     with self.assertRaises(ValueError):
                         fragment.bind(dict.fromkeys(anchors, -1))
+
+    def test_art_and_vector_assembly_boundaries(self):
+        for stem, site, expected, instruction in (
+                ("initialize_art", 734, b"\x83\xc4\x04\x5d", b"add esp,4"),
+                ("install_serial_vectors", 161, b"\x8c\xca", b"0x8c 0xca")):
+            code = omf.ENGINE_MODULES[stem][0]
+            entry = build_c.engine_entry(stem)
+            self.assertEqual(entry["inline_ranges"], [[site, len(expected)]])
+            self.assertEqual(code[site:site+len(expected)], expected)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(instruction, b"nop"))
+
+    def test_serial_handler_is_a_code_pointer_inside_the_vector_setup(self):
+        start = 604
+        source = "src/game/communications_interrupts.asm"
+        manifest = {"assemblies": [{"size": start, "source": source}]}
+        image = {"pieces": [{"assembly": 0, "start": 0, "size": start, "offset": 0}]}
+        handler = bytes.fromhex("601e060fa00fa889e5fc") + bytes(361) + bytes.fromhex("0fa90fa1071f61cf")
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["install_serial_vectors"])
+        anchors = qc.engine_layout(qc.DOS_ORDER[0], "install_serial_vectors")
+        code = fragment.bind(dict(anchors, SERIAL_HANDLER=225))
+        blob = bytes(225) + handler + code
+        site = start + 153
+        record = (site, 1, 225, 4)
+
+        def check(records, raw=blob, addr=225):
+            return qc.serial_handler_target(raw, [records], 0, manifest, image, start, omf.SERIAL_HANDLER, addr)
+
+        self.assertEqual(check([record])["target_object"], 1)
+        for bad in ([], [(site, 2, 225, 4)], [(site, 1, 225, 2)], [(site, 1, 226, 4)]):
+            with self.assertRaises(ValueError):
+                check(bad)
+        for offset in (225, start - 1, site - 1, site):
+            with self.assertRaises(ValueError):
+                check([record], blob[:offset] + b"\x90" + blob[offset+1:])
+        with self.assertRaises(ValueError):
+            check([(site, 1, 226, 4)], blob[:site] + b"\xe2" + blob[site+1:], 226)
+
+    def test_serial_and_art_bindings_are_not_interchangeable(self):
+        for stem, left, right in (("install_serial_vectors", "dos_offset", "dpmi_offset"),
+                                  ("restore_serial_vectors", "dos_segment", "dpmi_segment"),
+                                  ("initialize_art", "first_tile", "last_tile")):
+            entry = build_c.engine_entry(stem)
+            shape = omf.engine_record_shape(entry["symbol"])
+            a, b = [omf.named_record("_lot7p_" + x) + b"\0" for x in (left, right)]
+            i, = (i for i, (tag, data) in enumerate(shape) if tag == 0x8c and a in data)
+            tag, names = shape[i]
+            self.assertIn(a, names)
+            self.assertIn(b, names)
+            shape[i] = tag, names.replace(a, b"@").replace(b, a).replace(b"@", b)
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(shape), entry)
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            anchors = qc.engine_layout(qc.DOS_ORDER[0], stem)
+            for name in ("DPMI_REGISTERS", "SERIAL_HANDLER", "ALLOCATE_BYTES", "NORMALIZE_PATH", "OPEN_FILE"):
+                if name in anchors:
+                    for bad in (None, True, 0, -1, 1 << 32):
+                        with self.assertRaises(ValueError):
+                            fragment.bind(dict(anchors, **{name: bad}))
 
     def test_fifo_stores_with_identical_instructions_must_keep_their_symbols(self):
         entry = build_c.engine_entry("tile_cache")
@@ -215,7 +271,7 @@ class EngineModules(unittest.TestCase):
 
     def test_reject_inconsistent_geometry_labels_and_redirected_calls(self):
         manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
-        for stem in ("sprite_movement", "tile_copy"):
+        for stem in ("sprite_movement", "tile_copy", "restore_serial_vectors"):
             fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
             defines = next(e["defines"] for e in manifest["assemblies"] if e["source"] == f"src/game/{stem}.asm")
             for i, arg in enumerate(defines):
@@ -223,8 +279,9 @@ class EngineModules(unittest.TestCase):
                     name, value = arg.split("=")
                     changed = defines.copy()
                     changed[i] = f"{name}={int(value, 0) + 1}"
-                    with self.assertRaises(ValueError):
-                        fragment.bind(changed)
+                    if stem != "restore_serial_vectors" or name != "-DMAP_VERSION":
+                        with self.assertRaises(ValueError):
+                            fragment.bind(changed)
                     with self.assertRaises(ValueError):
                         fragment.bind(defines[:i] + defines[i+1:])
 

@@ -4,17 +4,12 @@
 // This file has been modified from Ken Silverman's original release
 
 #include "tileart.h"
+#include "artio.h"
 
-extern int lot7p_open_handle(const char *, unsigned, unsigned);
-#pragma aux lot7p_open_handle parm caller [] value [eax] modify exact [eax ebx ecx edx]
-extern int lot7p_close_handle(int);
-#pragma aux lot7p_close_handle modify exact [eax]
 extern void lot7p_allocate_tile(int);
 #pragma aux lot7p_allocate_tile modify exact [eax]
 extern unsigned long lot7p_seek_handle(int, unsigned long, int);
 #pragma aux lot7p_seek_handle modify exact [eax edx ebx]
-extern int lot7p_read_handle(int, void *, unsigned);
-#pragma aux lot7p_read_handle modify exact [eax edx ebx]
 
 /* Each exit shares the register restore with the serial installer. */
 extern void lot7p_return_five(void);

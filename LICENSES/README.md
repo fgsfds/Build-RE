@@ -108,6 +108,14 @@ Lot7P reserves space at the end of the cache, leaves at least 256 KiB
 for temporary tiles and returns -1 on failure. The two other entries
 implement its own circular queue and invalidation rules.
 
+The archive initialization loop follows
+[Deer's loadpics.c](https://github.com/fgsfds/Deer-RE/blob/15612f8f2ae1f37f75846cf75402ae90e4c0d12b/src/loadpics.c)
+with Lot7P's per-archive ranges and tile lengths. The frame release in
+`src/c/initialize_art.c` follows the register convention in
+[Fate's cansee.c](https://github.com/fgsfds/Fate-RE/blob/eb4acfb19ebfb9188fc0f7f271eb41546409b935/src/engine/cansee.c).
+It accounts for four inline bytes before the external jump. The serial
+installer uses another two bytes for its code segment selector.
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

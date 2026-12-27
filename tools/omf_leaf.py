@@ -1824,6 +1824,17 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_serial_irq": ("MAP_VERSION", -0x69c, "serial_init_and_ipx_shutdown"),
+    "_lot7p_dos_segment": ("MAP_VERSION", -0x66c, "restore_serial_vectors"),
+    "_lot7p_dos_offset": ("MAP_VERSION", -0x6a4, "restore_serial_vectors"),
+    "_lot7p_dpmi_segment": ("MAP_VERSION", -0x670, "restore_serial_vectors"),
+    "_lot7p_dpmi_offset": ("MAP_VERSION", -0x6a0, "restore_serial_vectors"),
+    "_lot7p_total_tile_bytes": ("CACHE_BASE", 8, "initialize_art"),
+    "_lot7p_archive_number": ("MAP_VERSION", -0x61c, "initialize_art"),
+    "_lot7p_art_version": ("MAP_VERSION", 4, "initialize_art"),
+    "_lot7p_tile_count": ("MAP_VERSION", 0x1c, "initialize_art"),
+    "_lot7p_first_tile": ("MAP_VERSION", -0xd7994, "initialize_art"),
+    "_lot7p_last_tile": ("MAP_VERSION", -0xd7584, "initialize_art"),
     "_lot7p_cache_base": ("CACHE_BASE", 0, "load_palette"),
     "_lot7p_cache_size": ("CACHE_BASE", 4, "load_palette"),
     "_lot7p_cache_cursor": ("MAP_VERSION", 8, "tile_cache"),
@@ -1887,10 +1898,27 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 # Distance from the start of the calling routine to the shared restore sequence.
 ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
-                "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6}
-# The four DOS file entry points move together relative to open.
-ENGINE_FILE_CALLS = {"OPEN_FILE": 0, "CLOSE_FILE": 0x339, "SEEK_FILE": 0x5b3, "READ_FILE": 0x269}
+                "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6, "initialize_art": 0x9d1d}
+# Distances to the runtime vary by edition. Calls in a single family
+# move together relative to its base procedure.
+ENGINE_RUNTIME_CALLS = {
+    "OPEN_FILE": ("OPEN_FILE", 0), "CLOSE_FILE": ("OPEN_FILE", 0x339),
+    "SEEK_FILE": ("OPEN_FILE", 0x5b3), "READ_FILE": ("OPEN_FILE", 0x269),
+    "NORMALIZE_PATH": ("NORMALIZE_PATH", 0), "ALLOCATE_BYTES": ("ALLOCATE_BYTES", 0),
+    "DPMI_REGISTERS": ("DPMI_REGISTERS", 0), "SIMULATE_INTERRUPT": ("DPMI_REGISTERS", 30),
+}
+ENGINE_ARGUMENTS = {
+    "load_tile": {"MAP_VERSION", "OPEN_FILE"},
+    "initialize_art": {"MAP_VERSION", "CACHE_BASE", "OPEN_FILE", "NORMALIZE_PATH", "ALLOCATE_BYTES"},
+    "install_serial_vectors": {"MAP_VERSION", "DPMI_REGISTERS", "SERIAL_HANDLER"},
+    "restore_serial_vectors": {"MAP_VERSION", "SIMULATE_INTERRUPT", "INTERRUPT_REGISTERS"},
+}
+SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
+                                "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "initialize_art": {"RESET_TILE_CACHE": -0x3c5},
+    "install_serial_vectors": {"PREPARE_SERIAL_BUFFERS": 0x179},
+    "restore_serial_vectors": {},
     "load_tile": {"ALLOCATE_TILE": -0x25d},
     "sector_and_input": {"POINT_IN_SECTOR": -0x5c98},
     "tile_copy": {"LOAD_TILE": -0xe91},
@@ -1899,12 +1927,12 @@ ENGINE_CALLS = {
 ENGINE_MIXED = ENGINE_EXITS.keys() | ENGINE_CALLS.keys()
 
 
-def engine_calls(arrays, *transfers, witnesses=None):
+def engine_calls(arrays, *transfers, witnesses=None, pointers=()):
     sites = engine_operands(*((off, name) for name, offsets in arrays.items() for off in offsets))
     # When the usual witness is the routine being compiled, use another
     # independent reference to that same array.
     witnesses = witnesses or {}
-    result = []
+    result = list(pointers)
     for b in sites:
         owner = witnesses.get(b.symbol.removeprefix("_lot7p_"))
         target = f"src/game/{owner}.asm" if owner else b.target_source
@@ -1945,6 +1973,71 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "initialize_art": (
+        bytes.fromhex("53515256575583ec0489c231db0fbfc331c9890c8500000000436681fb00107cece800000000b8000000"
+                      "00e80000000031db0fbfd331c966890c550000000066890c550000000031f689349500000000436681fb"
+                      "00107cda89350000000089350000000066a100000000668904240fbff0bb0a00000089f089f2c1fa1ff7"
+                      "fb83c23088150700000089f089f2c1fa1ff7fb89c2c1fa1ff7fb83c230881506000000bb6400000089f0"
+                      "89f2c1fa1ff7fb89c2bb0a000000c1fa1ff7fb83c2308815050000006800010000680002000068000000"
+                      "00e80000000083c40c89c70fbfc883f9ff0f843c01000089c8ba00000000bb04000000e800000000833d"
+                      "0000000001740abaffffffffe9cf01000089c8ba00000000bb04000000e800000000c1e602ba00000000"
+                      "01f289c8bb04000000e800000000ba0000000001f289c8bb04000000e8000000008b9e000000008b9600"
+                      "00000029d301db83c30201d281c20000000089c8e8000000008b86000000002b860000000001c08d5802"
+                      "8b960000000001d281c20000000089c8e8000000008b9e000000008bae0000000029ebc1e30283c30489"
+                      "eac1e20281c20000000089c8e8000000008b86000000002b8600000000c1e0038d4818668b9e00000000"
+                      "eb378a042488820000000089d0890c95000000000fbf3455000000000fbf1455000000000fafd6891485"
+                      "0000000089d501d1012d00000000430fbf04240fbfd33b1485000000007eb90fbfc7e800000000ff0500"
+                      "0000000fbf04243b05000000000f852ffeffffa100000000a300000000a100000000e800000000a30000"
+                      "000085c0750c812d0000000000000100ebe131dbb80f000000eb06486685c07e190fbfd30fbf34550000"
+                      "00000fbfc8ba01000000d3e239f27fe10fbfd3888200000000b80f000000eb06486685c07e190fbfd30f"
+                      "bf3455000000000fbfc8ba01000000d3e239f27fe10fbfd3c0e004008200000000436681fb00107c97be"
+                      "ffffffff89350000000089350000000031d289d083c4045de900000000"),
+        engine_calls(
+            {"tile_length": (21, 504), "archive_name": (39, 132, 157, 192, 207),
+             "tile_widths": (59, 350, 486, 628), "tile_heights": (67, 388, 494, 675),
+             "tile_flags": (76, 426), "total_tile_bytes": (90, 514, 566),
+             "archive_number": (96, 102, 545, 555), "art_version": (236, 252),
+             "tile_count": (272,), "first_tile": (290, 335, 369, 380, 407, 445, 458),
+             "last_tile": (309, 329, 363, 401, 439, 529), "tile_archive": (469,),
+             "tile_file_offset": (478,), "cache_size": (571, 576, 596), "cache_base": (586,),
+             "tile_log_size": (651, 701), "archive_handle": (720,), "open_archive": (726,)},
+            ("reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", (34,)),
+            ("string_copy", "NORMALIZE_PATH", "string_copy", (44,)),
+            ("open_handle", "OPEN_FILE", "runtime_entry", (212,)),
+            ("read_handle", "READ_FILE", "read_handle", (246, 282, 304, 323, 357, 395, 433)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (539,)),
+            ("allocate_memory", "ALLOCATE_BYTES", "allocate_memory", (581,)),
+            ("return_five", "RETURN_SAVED", "install_serial_vectors", (739,)),
+            witnesses={"tile_widths": "tile_cache", "tile_heights": "tile_cache",
+                       "tile_length": "tile_cache", "tile_flags": "tile_cache", "tile_log_size": "tile_cache",
+                       "archive_name": "load_tile", "tile_archive": "load_tile", "tile_file_offset": "load_tile",
+                       "archive_handle": "load_tile", "open_archive": "load_tile"})),
+    "install_serial_vectors": (
+        bytes.fromhex("535152565783ec28b8003500008b150000000001d089042431d2668954241c6689542422b82100000089"
+                      "e289e38d4c241ce80000000031c0668b44241ca3000000008b442404a300000000c7042400020000a000"
+                      "00000088442404b83100000089e289e3e80000000031c0668b442408a30000000031c0668b44240ca300"
+                      "000000e80000000089c6b8002500008b0d0000000001c8890424bf00000000897c240c8cca89f8668954"
+                      "242231c966894c241cb82100000089e289e38d4c241ce800000000c7042401020000a000000000884424"
+                      "04c1fe0481e6ffff000089742408c744240c15000000b83100000089e289e3e80000000083c4285f5e5a"
+                      "595bc3"),
+        engine_calls(
+            {"serial_irq": (15, 83, 143, 203), "dos_segment": (62,), "dos_offset": (71,),
+             "dpmi_segment": (113,), "dpmi_offset": (125,)},
+            ("dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", (50, 191)),
+            ("dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", (101, 242)),
+            ("prepare_serial_buffers", "PREPARE_SERIAL_BUFFERS", "prepare_serial_buffers", (130,)),
+            pointers=(SERIAL_HANDLER,))),
+    "restore_serial_vectors": (
+        bytes.fromhex("53515283ec28b8002500008b150000000001d0890424a1000000008944240c66a1000000006689442422"
+                      "31d2668954241cb82100000089e289e38d4c241ce800000000c7042401020000a00000000088442404a1"
+                      "0000000089442408a1000000008944240cb83100000089e289e3e80000000083c4285a595bc3"),
+        engine_calls(
+            {"serial_irq": (13, 75), "dos_offset": (23,), "dos_segment": (33,),
+             "dpmi_segment": (84,), "dpmi_offset": (93,)},
+            ("dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", (63,)),
+            ("dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", (111,)),
+            witnesses={name: "install_serial_vectors"
+                       for name in ("dos_segment", "dos_offset", "dpmi_segment", "dpmi_offset")})),
     "tile_cache": (
         bytes.fromhex("535152575531d2bfffffffff8b0d0000000089d0c1e0028b1d0000000001cb3b9800000000760689b800"
                       "0000004281fa001000007cdc31ed892d00000000892d00000000892d000000005d5f5a595bc353515256"
@@ -2177,7 +2270,8 @@ def bound_array_target(binding, code, defines):
 
 def engine_anchors(stem, defines):
     """Some NASM units name individual fields. Recover and cross-check the array bases."""
-    if isinstance(defines, dict) or stem not in {"drag_point", "sprite_movement", "tile_copy", "load_tile"}:
+    if isinstance(defines, dict) or (stem not in ENGINE_ARGUMENTS and
+                                     stem not in {"drag_point", "sprite_movement", "tile_copy"}):
         return defines
     values = {}
     for arg in defines:
@@ -2185,9 +2279,14 @@ def engine_anchors(stem, defines):
         if not arg.startswith("-D") or not sep or name in values:
             raise ValueError("Invalid or repeated engine definition")
         values[name] = int(number, 0)
-    if stem == "load_tile":
-        if values.keys() != {"MAP_VERSION", "OPEN_FILE"}:
-            raise ValueError("Expected tile state and file entry point")
+    if stem in ENGINE_ARGUMENTS:
+        if values.keys() != ENGINE_ARGUMENTS[stem]:
+            raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem == "restore_serial_vectors":
+            registers = values.pop("INTERRUPT_REGISTERS")
+            if values.pop("SIMULATE_INTERRUPT") != registers + 30:
+                raise ValueError("Inconsistent DOS interrupt entry points")
+            values["DPMI_REGISTERS"] = registers
         return values
     try:
         if stem == "drag_point":
@@ -2248,17 +2347,21 @@ def bind_engine(fragment, defines):
             elif binding.define in ("RETURN_SAVED", "RETURN_GREATER", "RETURN_EQUAL",
                                       "RETURN_NONPOSITIVE", "RETURN_NONNEGATIVE"):
                 target = ENGINE_EXITS[stem]
-            elif binding.define in ENGINE_FILE_CALLS:
-                base = defines.get("OPEN_FILE")
-                if type(base) is not int or not 0 < base < 1 << 31:
-                    raise ValueError("Missing or invalid file runtime entry")
-                target = base + ENGINE_FILE_CALLS[binding.define]
-                if target >= 1 << 31:
-                    raise ValueError("File entry outside relative reach")
+            elif binding.define in ENGINE_RUNTIME_CALLS:
+                anchor, offset = ENGINE_RUNTIME_CALLS[binding.define]
+                base = defines.get(anchor)
+                if type(base) is not int or not 0 < base < (1 << 31) - offset:
+                    raise ValueError("Missing or out-of-range engine runtime entry")
+                target = base + offset
             else:
                 target = ENGINE_CALLS[stem][binding.define]
             displacement = target - (site + 4)
             relocated[site:site+4] = displacement.to_bytes(4, "little", signed=True)
+        elif binding == SERIAL_HANDLER:
+            target = defines.get("SERIAL_HANDLER")
+            if type(target) is not int or not 0 < target < 1 << 32:
+                raise ValueError("Missing or invalid serial handler address")
+            relocated[site:site+4] = target.to_bytes(4, "little")
         else:
             target = bound_array_target(binding, fragment.data, defines)
             relocated[site:site+4] = target.to_bytes(4, "little")
@@ -2282,7 +2385,9 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
-    "load_tile": ("tileart.h",), "tile_cache": ("tileart.h",),
+    "initialize_art": ("tileart.h", "artio.h"), "load_tile": ("tileart.h", "artio.h"),
+    "install_serial_vectors": ("vectors.h", "dosregs.h"), "restore_serial_vectors": ("vectors.h", "dosregs.h"),
+    "tile_cache": ("tileart.h",),
     "sector_and_input": ("maptypes.h",),
     "point_in_sector": ("maptypes.h",), "neighbor_height": ("maptypes.h",), "drag_point": ("maptypes.h",),
     "animation_register": ("animlist.h",), "animation_advance": ("animlist.h",),
@@ -2292,7 +2397,8 @@ ENGINE_HEADERS = {
 ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
                       "sprite_lists": (174, 347, 519, 694, 871, 1044), "sprite_movement": (173, 346),
                       "drag_point": (173,), "tile_copy": (173,), "sector_and_input": (174, 350),
-                      "load_tile": (174,), "tile_cache": (174, 346, 519)}
+                      "load_tile": (174,), "tile_cache": (174, 346, 519),
+                      "initialize_art": (100, 276, 449, 621), "install_serial_vectors": (157,)}
 
 
 def engine_sources(stem):

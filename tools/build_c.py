@@ -122,6 +122,10 @@ def engine_entry(stem):
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "initialize_art":
+        entry["inline_ranges"] = [[734, 4]]
+    if stem == "install_serial_vectors":
+        entry["inline_ranges"] = [[161, 2]]
     if stem == "sector_and_input":
         entry["inline_ranges"] = [[241, 5], [296, 5], [331, 5], [360, 5], [392, 12], [406, 9], [420, 2]]
     if stem in ENGINE_HEADERS:
@@ -4754,6 +4758,9 @@ REPLACEMENTS = {
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
     "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
     "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
+    "src/game/initialize_art.asm": engine_entry("initialize_art"),
+    "src/game/install_serial_vectors.asm": engine_entry("install_serial_vectors"),
+    "src/game/restore_serial_vectors.asm": engine_entry("restore_serial_vectors"),
     "src/game/tile_cache.asm": engine_entry("tile_cache"),
     "src/game/load_tile.asm": engine_entry("load_tile"),
     "src/game/sector_and_input.asm": engine_entry("sector_and_input"),
@@ -4959,6 +4966,14 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
     'modify exact [eax ebx]',
 ])
+_form = engine_entry("initialize_art")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_art_frame = "add esp,4" "pop ebp" parm [eax] modify exact []',
+])
+_form = engine_entry("install_serial_vectors")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux code_selector = 0x8c 0xca value [edx] modify exact [edx]',
+])
 _form = engine_entry("sector_and_input")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
@@ -5034,7 +5049,8 @@ def validate_inline_assembly(entry,source,headers=()):
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
-    exits = {"src/c/tile_cache.c": "lot7p_return_six",
+    exits = {"src/c/initialize_art.c": "lot7p_return_five",
+             "src/c/tile_cache.c": "lot7p_return_six",
              "src/c/load_tile.c": "lot7p_return_five",
              "src/c/sprite_lists.c": "lot7p_return_five",
              "src/c/init_packet_checksum.c": "lot7p_return_five",

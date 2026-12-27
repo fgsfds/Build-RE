@@ -12,7 +12,8 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
 from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
-from verify import (COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT, ENGINE_HELPER_LAYOUTS,
+from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
+                    ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT,
                     MAP_LOAD_LAYOUT, RUNTIME_GLOBALS, TARGETS, TILE_OPEN_OFFSETS, compare_fixups)
 
 
@@ -6599,6 +6600,28 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "install_serial_vectors": (0x5b60, 255, (
+        (15, "serial_irq", 0), (62, "dos_segment", 0), (71, "dos_offset", 0), (83, "serial_irq", 0),
+        (113, "dpmi_segment", 0), (125, "dpmi_offset", 0), (143, "serial_irq", 0), (203, "serial_irq", 0))),
+    "restore_serial_vectors": (0x5c5f, 122, (
+        (13, "serial_irq", 0), (23, "dos_offset", 0), (33, "dos_segment", 0), (75, "serial_irq", 0),
+        (84, "dpmi_segment", 0), (93, "dpmi_offset", 0))),
+    "initialize_art": (-0x40c4, 743, (
+        (21, "tile_length", 0), (39, "archive_name", 0), (59, "tile_widths", 0), (67, "tile_heights", 0),
+        (76, "tile_flags", 0), (90, "total_tile_bytes", 0), (96, "archive_number", 0),
+        (102, "archive_number", 0), (132, "archive_name", 7), (157, "archive_name", 6),
+        (192, "archive_name", 5), (207, "archive_name", 0), (236, "art_version", 0), (252, "art_version", 0),
+        (272, "tile_count", 0), (290, "first_tile", 0), (309, "last_tile", 0),
+        (329, "last_tile", 0), (335, "first_tile", 0), (350, "tile_widths", 0),
+        (363, "last_tile", 0), (369, "first_tile", 0), (380, "first_tile", 0), (388, "tile_heights", 0),
+        (401, "last_tile", 0), (407, "first_tile", 0), (426, "tile_flags", 0),
+        (439, "last_tile", 0), (445, "first_tile", 0), (458, "first_tile", 0), (469, "tile_archive", 0),
+        (478, "tile_file_offset", 0), (486, "tile_widths", 0), (494, "tile_heights", 0),
+        (504, "tile_length", 0), (514, "total_tile_bytes", 0), (529, "last_tile", 0),
+        (545, "archive_number", 0), (555, "archive_number", 0), (566, "total_tile_bytes", 0),
+        (571, "cache_size", 0), (576, "cache_size", 0), (586, "cache_base", 0), (596, "cache_size", 0),
+        (628, "tile_widths", 0), (651, "tile_log_size", 0), (675, "tile_heights", 0),
+        (701, "tile_log_size", 0), (720, "archive_handle", 0), (726, "open_archive", 0))),
     "tile_cache": (-0x4489, 685, CACHE_SITES),
     "load_tile": (-0x41dc, 280, (
         (17, "tile_length", 0), (30, "tile_cache", 0), (43, "diagnostic_stage", 0),
@@ -6650,6 +6673,17 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "serial_irq": ("MAP_VERSION", -0x69c, 4, 4, "serial_init_and_ipx_shutdown", 579, 39, b"\xa3"),
+    "dos_segment": ("MAP_VERSION", -0x66c, 4, 4, "restore_serial_vectors", 122, 33, b"\x66\xa1"),
+    "dos_offset": ("MAP_VERSION", -0x6a4, 4, 4, "restore_serial_vectors", 122, 23, b"\xa1"),
+    "dpmi_segment": ("MAP_VERSION", -0x670, 4, 4, "restore_serial_vectors", 122, 84, b"\xa1"),
+    "dpmi_offset": ("MAP_VERSION", -0x6a0, 4, 4, "restore_serial_vectors", 122, 93, b"\xa1"),
+    "total_tile_bytes": ("CACHE_BASE", 8, 4, 2, "initialize_art", 743, 566, b"\xa1"),
+    "archive_number": ("MAP_VERSION", -0x61c, 4, 4, "initialize_art", 743, 96, b"\x89\x35"),
+    "art_version": ("MAP_VERSION", 4, 4, 4, "initialize_art", 743, 252, b"\x83\x3d"),
+    "tile_count": ("MAP_VERSION", 0x1c, 4, 4, "initialize_art", 743, 272, b"\xba"),
+    "first_tile": ("MAP_VERSION", -0xd7994, 260 * 4, 4, "initialize_art", 743, 290, b"\xba"),
+    "last_tile": ("MAP_VERSION", -0xd7584, 260 * 4, 4, "initialize_art", 743, 309, b"\xba"),
     "cache_base": ("CACHE_BASE", 0, 4, 2, "load_palette", 467, 184, b"\xa1"),
     "cache_size": ("CACHE_BASE", 4, 4, 2, "load_palette", 467, 179, b"\x89\x1d"),
     "cache_cursor": ("MAP_VERSION", 8, 4, 4, "tile_cache", 685, 70, b"\x89\x2d"),
@@ -6689,14 +6723,30 @@ ENGINE_STATE = {
 }
 
 
-# When qualifying an array's usual witness, require a different routine.
-# The FIFO is private to this module. Pair each original store with a
-# distinct load from the allocation or eviction path.
-CACHE_READS = {
+# Private fields pair an initialization or read request with a later
+# access in the same object. The ART header's reported count is read
+# once and never consumed. Check that request separately.
+ENGINE_PRIVATE_SITES = {
+    "total_tile_bytes": (514, b"\x01\x2d"), "archive_number": (102, b"\x66\xa1"),
+    "art_version": (236, b"\xba"), "first_tile": (335, b"\x8b\x96"), "last_tile": (329, b"\x8b\x9e"),
     "cache_cursor": (92, b"\xa1"), "fifo_head": (133, b"\xa1"), "fifo_tail": (122, b"\x8b\x35"),
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "dos_segment": ("install_serial_vectors", 255, 62, b"\xa3"),
+    "dos_offset": ("install_serial_vectors", 255, 71, b"\xa3"),
+    "dpmi_segment": ("install_serial_vectors", 255, 113, b"\xa3"),
+    "dpmi_offset": ("install_serial_vectors", 255, 125, b"\xa3"),
+    "tile_length": ("tile_cache", 685, 99, b"\x03\x04\x95"),
+    "tile_flags": ("tile_cache", 685, 593, b"\x89\x14\x85"),
+    "tile_log_size": ("tile_cache", 685, 627, b"\x88\x82"),
+    "tile_widths": ("tile_cache", 685, 569, b"\x66\x89\x34\x55"),
+    "tile_heights": ("tile_cache", 685, 577, b"\x66\x89\x1c\x55"),
+    "tile_archive": ("load_tile", 280, 59, b"\x8a\x9b"),
+    "archive_handle": ("load_tile", 280, 83, b"\x8b\x15"),
+    "archive_name": ("load_tile", 280, 199, b"\x68"),
+    "tile_file_offset": ("load_tile", 280, 229, b"\x8b\x14\x8d"),
+    "open_archive": ("load_tile", 280, 71, b"\x3b\x1d"),
     "tile_cache": ("tile_cache", 685, 33, b"\x3b\x98"),
     "animation_count": ("animation_register", 153, 14, b"\x8b\x15"),
     "animation_pointers": ("animation_register", 153, 23, b"\x3b\x1c\x85"),
@@ -6791,6 +6841,24 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "install_serial_vectors": (
+        (50, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
+        (101, b"\xe8", "dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", 30, 0),
+        (130, b"\xe8", "prepare_serial_buffers", "PREPARE_SERIAL_BUFFERS", "prepare_serial_buffers", 177, 0),
+        (191, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
+        (242, b"\xe8", "dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", 30, 0)),
+    "restore_serial_vectors": (
+        (63, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
+        (111, b"\xe8", "dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", 30, 0)),
+    "initialize_art": (
+        (34, b"\xe8", "reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", 685, 0),
+        (44, b"\xe8", "string_copy", "NORMALIZE_PATH", "string_copy", 33, 0),
+        (212, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        *((site, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0)
+          for site in (246, 282, 304, 323, 357, 395, 433)),
+        (539, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (581, b"\xe8", "allocate_memory", "ALLOCATE_BYTES", "allocate_memory", 107, 0),
+        (739, b"\xe9", "return_five", "RETURN_SAVED", "install_serial_vectors", 255, 249)),
     "tile_cache": (
         (464, b"\x0f\x84", "return_six", "RETURN_EQUAL", "initialize_art", 743, 737),
         (483, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
@@ -6848,6 +6916,27 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
         if blob[data_at+tail:data_at+tail+7] != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected previous-wall return sequence")
         require_no_intersecting_fixups(pages, tail, 7)
+    elif stem == "install_serial_vectors":
+        direct_transfer(blob, pages, data_at, position("serial_init_and_ipx_shutdown", 579) + 43, b"\xe8", start)
+        if shared_engine_exit(blob, pages, data_at, position, False) != start + 249:
+            raise ValueError("Missing shared serial exit")
+    elif stem == "restore_serial_vectors":
+        direct_transfer(blob, pages, data_at, position("serial_shutdown", 271) + 262, b"\xe8", start)
+    elif stem == "initialize_art":
+        length, *calls = ((2210, 1784, 1912, 2029), (2439, 1784, 1912, 2029),
+                          (2054, 1741, 1815, 1878), (2262, 1740, 1814, 1877))[DOS_ORDER.index(key)]
+        video = position("early_video_interface", length)
+        for site in calls:
+            direct_transfer(blob, pages, data_at, video + site, b"\xe8", start)
+        # EBX, ECX, EDX, ESI, EDI, EBP and the archive number are saved.
+        # EAX carries the result while the caller's stack is restored.
+        art = blob[data_at+start:data_at+start+743]
+        if (art[:9] != bytes.fromhex("53515256575583ec04")
+                or art[732:739] != bytes.fromhex("89d083c4045de9")
+                or shared_engine_exit(blob, pages, data_at, position, True) != start + 737):
+            raise ValueError("Unexpected art initialization frame or shared exit")
+        if art[269:272] != b"\x89\xc8\xba" or art[276:282] != b"\xbb\x04\0\0\0\xe8":
+            raise ValueError("Expected a four-byte tile count read")
     elif stem == "tile_cache":
         for owner, size, site in (("load_palette", 467, 160), ("load_palette", 467, 245),
                                   ("initialize_art", 743, 33), ("remap_palette", 175, 61)):
@@ -6938,6 +7027,41 @@ def data_reference(blob, pages, data_at, start, opcode, target, width):
     require_canonical_page_fixups(pages, start, 4, {0: (2, target, width)})
 
 
+def engine_layout(key, stem):
+    mapping = MAP_LOAD_LAYOUT[key]
+    anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
+               "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+    if stem in ("tile_cache", "initialize_art"):
+        anchors["CACHE_BASE"] = ENGINE_DATA_LAYOUT[key][0] + 0xc8
+    if stem == "load_tile":
+        anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key]
+    if stem == "initialize_art":
+        anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] - 280
+        anchors["NORMALIZE_PATH"], anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key]
+    if stem in ("install_serial_vectors", "restore_serial_vectors"):
+        # The DOS wrapper follows get_vector by 0x12d. Both interrupt
+        # wrappers have moved together in the two executable revisions.
+        anchors["DPMI_REGISTERS"] = IPX_INIT_LAYOUT[key][2] + 0x12d + 0x44d7 - ENGINE_SPANS[stem][0]
+        if stem == "install_serial_vectors":
+            anchors["SERIAL_HANDLER"] = mapping[0] + mapping[3] + 0x4fc8
+    return anchors
+
+
+def serial_handler_target(blob, pages, data_at, manifest, image, start, binding, target):
+    source = "src/game/communications_interrupts.asm"
+    expected = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER", source)
+    owner = complete_placement(image, manifest, source, 604) - data_at
+    handler = blob[data_at+owner+225:data_at+owner+604]
+    if (binding != expected or target != owner + 225
+            or not handler.startswith(bytes.fromhex("601e060fa00fa889e5fc"))
+            or not handler.endswith(bytes.fromhex("0fa90fa1071f61cf"))
+            or blob[data_at+start+152:data_at+start+157] != b"\xbf" + target.to_bytes(4, "little")):
+        raise ValueError("Invalid serial interrupt entry or handler reference")
+    require_canonical_page_fixups(pages, start + 153, 4, {0: (1, target, 4)})
+    return dict(offset=153, symbol=binding.symbol, target_source=source, target_object=1,
+                target_offset=target, symbol_addend=0, record_width=4)
+
+
 def qualify_engine(reference, assembly, fragment):
     from omf_leaf import engine_type, ENGINE_MODULES
     from build_c import engine_entry
@@ -6945,6 +7069,7 @@ def qualify_engine(reference, assembly, fragment):
     stem = Path(assembly).stem
     delta, size, sites = ENGINE_SPANS[stem]
     extra = len(SPRITE_INTERNAL) if stem == "sprite_lists" else len(ENGINE_TRANSFERS.get(stem, ()))
+    extra += stem == "install_serial_vectors"
     if (type(fragment) is not engine_type(stem) or (fragment.data, fragment.bindings) != ENGINE_MODULES[stem]
             or len(fragment) != size or REPLACEMENTS[assembly] != engine_entry(stem)
             or len(fragment.bindings) != len(sites) + (stem in ENGINE_RETURNS) + extra
@@ -6958,35 +7083,41 @@ def qualify_engine(reference, assembly, fragment):
         layout, pages, data_at = parse(blob)
         mapping = MAP_LOAD_LAYOUT[key]
         start = mapping[0] + mapping[3] + delta
-        anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
-                   "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
-        if stem == "load_tile":
-            anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key]
+        anchors = engine_layout(key, stem)
         at = complete_placement(image, manifest, assembly, size)
         if at != data_at + start or not 0 <= start <= layout.code_size - size:
             raise ValueError("Unexpected engine placement")
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
-        if stem == "tile_cache":
-            # These two initialized globals use small LE targets. Both
-            # contain zero until the art loader establishes the cache.
-            cache = ENGINE_DATA_LAYOUT[key][0] + 0xc8
+        if "CACHE_BASE" in anchors:
+            # The cache address, size and total tile bytes are initially
+            # zero in the stored DATA object and have two-byte LE targets.
+            cache = anchors["CACHE_BASE"]
             data = layout.code_pages * 4096
             location = complete_placement(image, manifest, "src/game/engine_data.asm", 976) + 0xc8
-            if (location != data_at + data + cache or cache + 8 > stored
-                    or blob[location:location+8] != bytes(8)):
-                raise ValueError("Invalid initial cache address and size")
-            require_no_intersecting_fixups(pages, data + cache, 8)
-            anchors["CACHE_BASE"] = cache
+            if (location != data_at + data + cache or cache + 12 > stored
+                    or blob[location:location+12] != bytes(12)):
+                raise ValueError("Invalid initial cache state")
+            require_no_intersecting_fixups(pages, data + cache, 12)
         relative = engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment)
         fixups, absolute = {}, []
         arrays = [b for b in fragment.bindings if getattr(b, "kind", "abs32") == "abs32"]
+        if stem == "install_serial_vectors":
+            pointer, = (b for b in arrays if b.offset == 153)
+            arrays.remove(pointer)
+            target = anchors["SERIAL_HANDLER"]
+            absolute.append(serial_handler_target(blob, pages, data_at, manifest, image, start, pointer, target))
+            fixups[153] = (1, target, 4)
         if len(arrays) != len(sites):
             raise ValueError("Unrecognized engine array operands")
         for binding, (site, variable, addend) in zip(arrays, sites):
             anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
-            if owner == stem and variable in CACHE_READS:
+            if owner == stem and variable in ENGINE_PRIVATE_SITES:
                 if site == other:
-                    other, opcode = CACHE_READS[variable]
+                    other, opcode = ENGINE_PRIVATE_SITES[variable]
+            elif owner == stem and variable == "tile_count":
+                # This destination is only passed to read_handle once.
+                if site != 272 or anchors[anchor] + rel != mapping[6] + 28:
+                    raise ValueError("Unexpected ART header count field")
             elif owner == stem and variable in ("prev_sector", "prev_status"):
                 # Only the sprite module writes these arrays. Corroborate
                 # each list operation with another entry in the same module.
@@ -7011,6 +7142,7 @@ def qualify_engine(reference, assembly, fragment):
             fixups[site] = (2, base + addend, width)
             absolute.append(dict(offset=site, symbol=binding.symbol, target_source=source, target_object=2,
                                  target_offset=base + addend, symbol_addend=addend, record_width=width))
+        absolute.sort(key=lambda field: field["offset"])
         code = fragment.bind(anchors)
         if blob[at:at+size] != code:
             raise ValueError("Bound engine CODE differs")
