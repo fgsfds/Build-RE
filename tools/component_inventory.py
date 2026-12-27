@@ -157,7 +157,6 @@ def instructions(row, markers):
             'graphics_reuse_960ff_': (),
             'graphics_reuse_985f8_': (),
             'graphics_reuse_98680_': (),
-            'graphics_reuse_99141_': (),
             'line_signed_argument_load_973ab_': (),
             'line_step_left_9734f_': (),
             'line_step_up_97364_': (),
@@ -170,15 +169,6 @@ def instructions(row, markers):
             'graphics_constant_987f2_': (),
             'graphics_constant_95d95_': (),
               'extended_mode_saved_registers_': (),
-              'line_byte_load_a_': (),
-              'line_byte_load_b_': (),
-              'line_byte_load_c_': (),
-              'line_byte_load_d_': (),
-              'line_signed_argument_load_': (),
-            'line_sub_prefix_': (),
-            'line_add_prefix_': (),
-            **{f'line_append_byte_{i}_': () for i in range(3)},
-            'emit_line_opcodes_slice_': (),
             **{f'bitmap_select_{op}_{part}_': () for op in ('replace', 'and', 'or', 'xor') for part in ('mask', 'run', 'return')},
         }
         spans = inline_by_symbol.get(row['symbol'])

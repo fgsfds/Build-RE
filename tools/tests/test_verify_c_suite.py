@@ -183,6 +183,12 @@ class CompilerGroups(unittest.TestCase):
         self.assertEqual(GROUPS['gfxclip'][0], 470)
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 315))
 
+    def test_line_buffer_replaces_all_opcode_slices(self):
+        self.assertNotIn('lnemit', GROUPS)
+        self.assertEqual(GROUPS['gkernel'], (448, ('_L0DrawLine_',)))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gkernel'], (('_L0DrawLine_', 0),))
+        self.assertEqual(OBJECT_NAMES['_L0DrawLine_'], 'gkernel')
+
     def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
         self.assertNotIn('gettxtw', GROUPS)
         self.assertEqual(GROUPS['stdrows'][0], 1533)

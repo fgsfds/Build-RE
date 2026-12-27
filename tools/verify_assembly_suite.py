@@ -390,8 +390,6 @@ ROUTINES = [
     ('check_stack_space', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x6702b, 30,
      {0xa: 0x9447c, 0x17: 0x96c50}),
     ('report_stack_overflow', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67049, 15, {1: 0x96c52}),
-    ('execute_graphics_line_kernel', 'runtime/graphics_line_kernel.asm', 'graphics_line_kernel.bin', 0x73988, 448,
-     {101: 0x96c66}),
     ('replace_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b60, 15, {}),
     ('replace_byte_run', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b6f, 26, {}),
     ('and_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b89, 12, {}),
@@ -1147,7 +1145,6 @@ DATA_POINTER_SITES = {
     'draw_patterned_mono_span': (6, 29, 93),
     'draw_patterned_two_bit_span': (47, 76, 143),
     'select_bitmap_action': (4,),
-    'execute_graphics_line_kernel': (101,),
     'select_bitmap_replace': (3, 14),
     'select_bitmap_and': (3, 14),
     'select_bitmap_or': (3, 14),
@@ -1641,8 +1638,6 @@ def _split_assembly_c_slices(symbol, c_slices, label, c_relocations=None):
 
 # Reuse compiler-generated fragments while retaining their original flat bins.
 _split_assembly_c_slices('address_cga_two_bit_pixel', ((0, 22),), 'cga')
-_split_assembly_c_slices('execute_graphics_line_kernel',
-                          ((194, 212), (270, 288), (375, 393)), 'copy')
 
 _split_assembly_c_slices('strcat_', ((0, 7), (7, 10), (10, 25), (31, 45), (47, 48), (48, 49), (49, 55)), 'intrinsic')
 _split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
@@ -2034,24 +2029,6 @@ for _symbol, _raw, _public, _lo, _hi, _size, _object in RENDER_NATIVE_SLICES:
     _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _hi - _lo - _row[3]),),
                              f'render_native_{_raw:x}', _relocations)
 
-# The line renderer's opcode writes are emitted by the C helper.
-_address = 0x99017 - 0x25600
-_row = next(row for row in ROUTINES if row[3] <= _address and _address + 12 <= row[3] + row[4])
-_split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 12 - _row[3]),),
-                         'line_opcodes')
-
-for _raw in (0x99026, 0x990c6, 0x9912d):
-    _address = _raw - 0x25600
-    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
-    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 3 - _row[3]),),
-                             f'line_byte_{_raw:x}')
-
-for _raw in (0x990aa, 0x990c9):
-    _address = _raw - 0x25600
-    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 8 <= row[3] + row[4])
-    _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 8 - _row[3]),),
-                             f'line_prefix_{_raw:x}')
-
 # Reuse the verified C cursor steps in the two graphics renderers.
 _cursor_steps = {}
 for _raw in (630031, 630173, 631740, 631770, 631843, 631884):
@@ -2084,14 +2061,6 @@ _start = _address - _row[3]
 SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
 _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'sqrt_special_exponent')
 
-
-
-# The generated row-copy prologue saves ESI, EDI and ES.
-_address = 0x98f88 - 0x25600
-_row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
-_start = _address - _row[3]
-SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-_split_assembly_c_slices(_row[0], ((_start, _start + 3),), 'graphics_row_register_saves')
 
 
 # Native binary64 exponent assignments.

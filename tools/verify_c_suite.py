@@ -680,9 +680,6 @@ OBJECT_NAMES.update({
 OBJECT_NAMES['seek_within_buffer_'] = 'rtfseek'
 OBJECT_NAMES.update({'atoi_': 'rtatoi', 'strlen_': 'rtstrlen', 'memcpy_': 'rtmemcpy',
                      '_fmemcpy_': 'rtfmemcp'})
-from verify_c_leaf import GRAPHICS_LINE_COPY_ALIASES
-OBJECT_NAMES.update({alias['symbol']: 'rtfmemcp'
-                     for alias in GRAPHICS_LINE_COPY_ALIASES})
 DOS_PATH_HELPERS = ('dos_find_close_', 'dos_find_next_', 'dos_find_first_')
 OBJECT_NAMES.update(dict.fromkeys(DOS_PATH_HELPERS, 'dospath'))
 OBJECT_NAMES['dos_search_status_'] = 'dossstat'
@@ -5071,7 +5068,7 @@ OBJECT_NAMES.update(dict.fromkeys(GROUPS['bmsel'][1], 'bmsel'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['bmsel'] = (('select_bitmap_replace_', 0), ('select_bitmap_and_', 21), ('select_bitmap_or_', 42), ('select_bitmap_xor_', 63))
 
 from verify_c_leaf import (TEXT_POSITION_LAYOUT, TEXT_COLOR_LAYOUT, TEXT_WINDOW_LAYOUT,
-                           GRAPHICS_CLEAR_LAYOUT, DISPLAY_CURSOR_LAYOUT)
+                           GRAPHICS_CLEAR_LAYOUT, DISPLAY_CURSOR_LAYOUT, LINE_KERNEL_LAYOUT)
 
 for _unit, (_size, _publics) in {
     'txtpos': (202, TEXT_POSITION_LAYOUT),
@@ -5079,6 +5076,7 @@ for _unit, (_size, _publics) in {
     'txtwind': (177, TEXT_WINDOW_LAYOUT),
     'txtclear': (602, GRAPHICS_CLEAR_LAYOUT),
     'txtcurs': (18, DISPLAY_CURSOR_LAYOUT),
+    'gkernel': (448, LINE_KERNEL_LAYOUT),
 }.items():
     GROUPS[_unit] = (_size, tuple(name for name, _ in _publics))
     OBJECT_NAMES.update(dict.fromkeys(GROUPS[_unit][1], _unit))
@@ -5325,10 +5323,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['presext'] = (
 from verify_c_leaf import RENDER_NATIVE_SLICES
 OBJECT_NAMES.update({symbol: obj for symbol, _, _, _, _, _, obj in RENDER_NATIVE_SLICES})
 
-GROUPS['lnemit'] = (35, ('emit_line_opcodes_slice_',) + tuple(f'line_append_byte_{i}_' for i in range(3)) + ('line_sub_prefix_', 'line_add_prefix_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['lnemit'][1], 'lnemit'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['lnemit'] = (('emit_line_opcodes_', 0), ('emit_line_byte_', 13), ('emit_line_sub_prefix_', 17), ('emit_line_add_prefix_', 26))
-
 
 for _i in range(4):
     OBJECT_NAMES[f'nextpage_planar_width_{_i}_'] = 'planpair'
@@ -5394,8 +5388,6 @@ OBJECT_NAMES['save_interrupt_register_block_'] = 'regsav'
 OBJECT_NAMES['load_interrupt_register_block_'] = 'regsav'
 OBJECT_NAMES['sqrt_special_exponent_compare_'] = 'pksngl'
 
-
-OBJECT_NAMES['graphics_row_register_saves_'] = 'txtscrl'
 
 
 OBJECT_NAMES.update(dict.fromkeys(('extended_special_exponent_', 'extended_denormal_exponent_'), 'expbits'))

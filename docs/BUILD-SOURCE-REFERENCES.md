@@ -35,6 +35,38 @@ The raster readme calls `A.C` a nonexact C port of `A.ASM`: four-column variants
 are omitted, and its ksqrt/krecip can desynchronize demos/network games.
 Use it to understand behavior, not as a drop-in replacement.
 
+## Comparing the archived 1996 objects
+
+The [same Build tree](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/origobjs)
+includes seven non-editor objects. These are useful for comparing
+individual routines with the October 1995 [Build objects](BINARY-DEPENDENCIES.md).
+Keep the earliest occurrence of each candidate in date order. Require
+the same CODE address, public name and full extent in the older object.
+Then compare the ordered fixups by site, relative mode, target name,
+visibility, addend and frame.
+
+| Earliest candidate | Same name and extent | Same fields | CODE bytes with the same fields |
+| --- | ---: | ---: | ---: |
+| 19960118 MMULTI | 1 | 1 | 89 |
+| 19960319 CACHE1D | 7 | 7 | 787 |
+| 19960320 ENGINE | 39 | 38 | 10,161 |
+| **Total** | **47** | **46** | **11,037** |
+
+Run matching-decomp `omf-candidates` on the demo with the seven files
+under `origobjs` named `MMULTI.OBJ`, `CACHE1D.OBJ` or `ENGINE.OBJ`.
+Use `--all-code --each-public --include-locals --min-literal-bytes 8`
+and the default ownership report. Of 454 compared ranges, the candidate
+union covers 11,253 bytes. Later revisions add no new placements.
+The 71-byte `getcrc_` stops a byte short and the second `resettiming_`
+hit at 0x366c6 is outside the engine. In `showengineinfo_`, the CONST
+addend at +106 is 577 instead of Fate's 667.
+
+The 46 remaining ranges contain 386 fixups. All 11,037 bytes already
+belong to restored source, including 1,152 inline bytes. The largest
+matches are `setxmode_`, `owallmost_`, `drawline16_` and `drawline256_`.
+Use the early revision guards when checking these functions. This survey
+does not establish object-wide identity or a compiler version for Fate.
+
 ## Early square-root initializer
 
 The [restored initializer](../src/engine/initksqrt.c) adapts the branch

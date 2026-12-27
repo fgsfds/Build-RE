@@ -3,6 +3,23 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### Device line buffer
+
+The [line renderer](../src/runtime/graphics_line_kernel.c) replaces 26
+assembly fragments and 30 C placements with one 448-byte GRAPH member.
+It reads length-prefixed operations from the selected video device,
+checks stack space and builds the solid or patterned line loop. Watcom's
+`movedata` intrinsic makes all three copies. The stack allocation still
+uses a two-byte inline subtraction.
+
+The [marker comparison](../tools/data/watcom-graphics-line-kernel-transfer.json)
+counts 446 compiler bytes, including the 163 previously recovered in C.
+The net gain is 283 bytes. The [fixture](../tools/check_graphics_line_buffer.py)
+compares 256 cases at both addresses. It checks the stack guard, branch
+destinations, copied operations and pixel registers up to dispatch.
+It stops before the device loop runs. The conventional front end checks
+the stack-bound call and error word in its own link and in the demo.
+
 ### Text window state and screen clearing
 
 Five source-built GRAPH members cover 1,133 bytes across 11 routines.
@@ -1581,11 +1598,11 @@ The [text carriage-return helper](../src/runtime/graphics_text_output.c) supplie
 
 The graphics routines now reuse nine verified C-generated stack loads and epilogues. Thirty-six bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
 
-The [line opcode emitter](../src/runtime/graphics_line_emit.c) now supplies the subtraction and addition prefixes. Sixteen bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
+The [line opcode emitter](../src/runtime/graphics_line_kernel.c) now supplies the subtraction and addition prefixes. Sixteen bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
 
 The [line argument setup](../src/runtime/graphics_lines.c) supplies two additional push and signed-load sequences. Ten bytes moved from standalone assembly to C. The exact executable and all 505 fixtures pass.
 
-The [line opcode emitter](../src/runtime/graphics_line_emit.c) now supplies three byte stores and pointer increments. Twelve bytes moved from standalone assembly to C. The exact executable and all 505 fixtures pass.
+The [line opcode emitter](../src/runtime/graphics_line_kernel.c) now supplies three byte stores and pointer increments. Twelve bytes moved from standalone assembly to C. The exact executable and all 505 fixtures pass.
 
 The [graphics row mover](../src/runtime/txtscrl.c) supplies the identical frame allocation instruction in the line renderer. Four additional bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
 
@@ -1944,15 +1961,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 377,722 | 91.097% |
+| Compiler-generated instructions | 378,005 | 91.165% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,082 | 3.396% |
-| Standalone assembly, tables and alignment | 17,456 | 4.210% |
+| Inline assembly in C objects | 14,084 | 3.397% |
+| Standalone assembly, tables and alignment | 17,171 | 4.141% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,538 bytes (7.606% of CODE).**
+**Remaining assembly is 31,255 bytes (7.538% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

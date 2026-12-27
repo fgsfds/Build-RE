@@ -136,6 +136,9 @@ startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.li
 startup.exe : .SYMBOLIC
     wmake startup.exe RTPROC=1 CC105=$(CC105)
 
+# DOS WMAKE has limited space for rules. The historical GRAPH stage
+# builds the front end only and needs no board or navigation targets.
+!ifndef GRAPH100
 paths : paths.exe routes.exe .SYMBOLIC
 
 # Keep each board entry intact without coalescing common instruction tails.
@@ -183,6 +186,8 @@ defaults.lib : actinit.obj initseq.obj crushers.obj flatsp.obj crushvw.obj &
 
 defaults.exe : defaults.lib interp.obj statadj.obj inithost.obj defaults.rsp
     $(LD) @defaults.rsp
+
+!endif
 
 # Self-contained string and memory routines. Keep the CODE order in strings.rsp.
 strings : strings.exe .SYMBOLIC
@@ -491,10 +496,6 @@ frontend : front.exe .SYMBOLIC
 !ifdef GRAPH100
 GRAPHDEP = rtgraph.lib
 GRAPHLIB = library rtgraph.lib
-!else
-GRAPHDEP =
-GRAPHLIB =
-!endif
 
 GRAPHFLAGS = /3r /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
 
@@ -537,9 +538,16 @@ txtclear.obj : txtclear.c
 txtcurs.obj : txtcurs.c
     $(CC105) txtcurs.c $(GRAPHFLAGS) /ors /nm=dispcursr /fo=$@
 
+gkernel.obj : gkernel.c
+    $(CC105) gkernel.c $(GRAPHFLAGS) /ors /nm=l0drwlinr /fo=$@
+
 rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj &
-    txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj rtgraph.lst
+    txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
+!else
+GRAPHDEP =
+GRAPHLIB =
+!endif
 
 grownear.obj : grownear.c rtbreak.h
     $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@

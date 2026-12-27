@@ -17,18 +17,20 @@ MEMBERS = (('svgainfo', (('graph_text', 920, 20), ('CONST', 27, 0))),
            ('txtcolor', (('graph_text', 134, 12),)),
            ('txtwind', (('graph_text', 177, 15),)),
            ('txtclear', (('graph_text', 602, 50),)),
-           ('txtcurs', (('graph_text', 18, 2),)))
+           ('txtcurs', (('graph_text', 18, 2),)),
+           ('gkernel', (('graph_text', 448, 2),)))
 RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39),
           (0x6e912, 686, 35), (0x71c23, 417, 9), (0x735c4, 251, 16), (0x736bf, 713, 17),
           (0x6f9a9, 559, 25), (0x6f5cf, 986, 44), (0x6ebc0, 202, 17),
-          (0x6f22c, 134, 9), (0x6f2b2, 177, 12), (0x6f363, 602, 32), (0x6f5bd, 18, 2))
+          (0x6f22c, 134, 9), (0x6f2b2, 177, 12), (0x6f363, 602, 32), (0x6f5bd, 18, 2),
+          (0x73988, 448, 1))
 MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr',
                 'txtchr': 'putcharr', 'txtscrl': 'scrollwr', 'txtpos': 'textposr',
                 'txtcolor': 'textcolr', 'txtwind': 'textwindr',
-                'txtclear': 'clearscrr', 'txtcurs': 'dispcursr'}
+                'txtclear': 'clearscrr', 'txtcurs': 'dispcursr', 'gkernel': 'l0drwlinr'}
 PROVIDERS = ('outtextr', 'textposr', 'textcolr', 'textwindr', 'clearscrr',
              'dispcursr', 'scrollwr', 'putcharr', 'grsvgar', 'setrowsr',
-             'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
+             'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
 
 
 def check_device(code, data, demo):
@@ -64,7 +66,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
     check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
-                   (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147))
+                   (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -118,6 +120,12 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 require(private == [('_L0Line_', 236)] and
                         calls == [(site, '_L0Line_', True, 1, 236) for site in (59, 217)],
                         'Both line wrappers must call their own private dispatcher')
+            elif module == 'l0drwlinr':
+                stack, status = (0x61b86, 0x16c66) if demo else (0xa1b6, 0x87e)
+                require([(b['site'], b['relative'], b['target']['external'], b['object'], b['offset'])
+                         for b in pos['bindings']] == [(79, True, '_GetStackLow_', 1, stack),
+                                                       (101, False, '__ErrorStatus', 2, status)],
+                        'Line buffer must use the stack bound and graphics error word')
             elif module == 'dispcursr':
                 # Several GRAPH state swaps use this instruction sequence.
                 # Both references must select the actual cursor state word.
@@ -173,7 +181,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (33, 128, 15),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (34, 128, 16),
                     'Incomplete graphics map')
         return addresses
 

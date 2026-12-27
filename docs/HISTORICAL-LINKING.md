@@ -1004,11 +1004,11 @@ keep the source-built formatter in both kits.
 ## Source-built graphics
 
 The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
-uses 14 C objects in place of GRAPH 10.0a members 50, 54, 104, 116,
-124, 71, 130, 111, 107, 95, 96, 94, 153 and 147 in WLIB order. WLINK
+uses 15 C objects in place of GRAPH 10.0a members 50, 54, 104, 116,
+124, 71, 130, 111, 107, 95, 96, 94, 153, 147 and 73 in WLIB order. WLINK
 10.0 selects text output, position, color, window bounds, screen clearing,
 cursor state, scrolling, character rendering, the Super VGA driver, text
-rows, line drawing, adapter detection, span drawing and clipping. Both fresh
+rows, line drawing, adapter detection, spans, clipping and the line buffer. Both fresh
 links reproduce the previous front-end executable, including all 2,189
 LE records. The map and demo agree on 128 referenced symbols at 127
 destinations. The Cirrus and Paradise page
@@ -1021,7 +1021,9 @@ The [scroll module](../src/runtime/txtscrl.c) keeps `GrShift_` and
 `TxtShift_` private. Their calls resolve within the member. WLINK also
 resolves both clear helpers in the source-built [screen module](../src/runtime/clear_screen.c).
 The row length and stack bound still come from the vendor archive.
-The selected CODE totals 8,827 bytes with 347 absolute and 104 relative
+The [line buffer](../src/runtime/graphics_line_kernel.c) calls the stack
+bound at member offset 79 and stores the error status at offset 101.
+The selected CODE totals 9,275 bytes with 348 absolute and 105 relative
 fields. The 607 initialized bytes include 112 callback pointers. Each
 object agrees with the historical member on all initialized segments and
 ordered fixups. The raw object streams differ in declaration record
@@ -1032,7 +1034,7 @@ In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
-uses source for all 14 modules in both profiles.
+uses source for all 15 modules in both profiles.
 
 ## x87 library and fixup order
 

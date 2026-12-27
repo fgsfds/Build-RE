@@ -941,6 +941,7 @@ fate/board_actor_indices aidx3 /3r /s /bt=dos /dSAVED_OFFSET
 fate/board_actor_indices aidx4 /3r /s /bt=dos /dTILE_OFFSET
 fate/board_actor_direct actdir /3r /s /bt=dos
 fate/board_slot numslot /3r /s /or /bt=dos
+runtime/graphics_line_kernel gkernel /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l0drwlinr
 runtime/txtscrl txtscrl /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=scrollwr
 runtime/near_malloc nearmal /4r /s /or /ms /r /bt=dos
 runtime/near_heap_defaults heapvars
@@ -1050,7 +1051,6 @@ runtime/graphics_bank_cursor bankcur /4r /s /or /os /bt=dos
 runtime/graphics_span_offsets spanoffs /4r /s /or /os /bt=dos
 runtime/graphics_byte_operations gfxbytes /4r /s /or /os /bt=dos
 runtime/graphics_register_ops gfxregs /4r /s /or /os /bt=dos
-runtime/graphics_line_emit lnemit /4r /s /or /os /ms /r /bt=dos
 engine/capture_write_full_buffer capfull
 engine/capture_read_pixel capread
 engine/nextpage_planar_pair_count planpair

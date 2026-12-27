@@ -145,8 +145,8 @@ class CompiledLeaf(unittest.TestCase):
             self.assertNotIn(name, LEAF_CODE_SLICES)
             address += size
         self.assertEqual(address, 0x73988)
-        self.assertEqual(LEAF_CODE_SLICES['line_byte_load_a_'], ('_L0LineClip_', 333, 338, 349))
-        self.assertEqual(LEAF_CODE_SLICES['line_byte_load_d_'], ('_L0BlockClip_', 39, 43, 130))
+        self.assertNotIn('line_byte_load_a_', LEAF_CODE_SLICES)
+        self.assertNotIn('line_byte_load_d_', LEAF_CODE_SLICES)
 
     def test_span_entry_and_clipper_are_complete_functions(self):
         for symbol, address, size in (('_L1Fill_', 0x735c4, 182), ('_L1ClipFill_', 0x7367a, 69)):
@@ -168,11 +168,13 @@ class CompiledLeaf(unittest.TestCase):
             self.assertEqual(FUNCTION_ADDRESSES[symbol], address)
             self.assertEqual(LEAVES[symbol], (address + 0x25600, size))
             self.assertNotIn(symbol, LEAF_CODE_SLICES)
-        for symbol, start, stop in (('graphics_row_register_saves_', 0, 3),
-                                    ('native_graphics_frame_98f8b_', 3, 7),
-                                    ('graphics_registers_98ff8_', 74, 79),
-                                    ('graphics_reuse_99141_', 298, 302)):
-            self.assertEqual(LEAF_CODE_SLICES[symbol], ('GrShift_', start, stop, 305))
+
+    def test_line_kernel_owns_the_complete_device_loop(self):
+        self.assertEqual(LEAVES['_L0DrawLine_'], (0x98f88, 448))
+        self.assertNotIn('_L0DrawLine_', LEAF_CODE_SLICES)
+        overlapping = {name for name, (raw, size) in LEAVES.items()
+                       if raw < 0x99148 and raw + size > 0x98f88}
+        self.assertEqual(overlapping, {'_L0DrawLine_'})
 
     def test_device_line_dispatcher_is_a_complete_private_function(self):
         symbol = '_L0Line_'
@@ -183,7 +185,7 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(CODE_OFFSETS[symbol], 0x9730f)
         self.assertEqual(LEAVES[symbol], (0x9730f, 181))
         self.assertNotIn(symbol, LEAF_CODE_SLICES)
-        self.assertEqual(LEAF_CODE_SLICES['line_signed_argument_load_'], (symbol, 156, 160, 181))
+        self.assertNotIn('line_signed_argument_load_', LEAF_CODE_SLICES)
 
     def test_slope_setup_is_c_at_original_span_with_typed_fixups(self):
         symbol = 'setupslopevlin_'

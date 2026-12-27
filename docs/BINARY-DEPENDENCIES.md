@@ -1102,7 +1102,7 @@ candidate. Review the generated ownership ranges before updating the inventory.
 ## Optional historical graphics and math libraries
 
 The pinned Watcom 10.0a `GRAPH.LIB` and `MATH387R.LIB` provide another
-577 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
+10 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
 owners remain in place. These bytes receive zero reconstructed C credit.
 The [complete adapter detector](RECONSTRUCTION.md#super-vga-detection)
 replaces the last 562 assembly bytes of the 920-byte `svgainfor` member
@@ -1116,8 +1116,10 @@ removes the final 14-byte selection from `grsvgar`. The complete
 replaces the last 53 bytes of `l1liner`. The [span routines](RECONSTRUCTION.md#horizontal-spans)
 remove the final 46-byte selection from `l1fillr`. The complete
 [clipping module](RECONSTRUCTION.md#line-and-block-clipping) replaces
-the last 43 bytes of `l1clipr`. Both profiles build all seven members
-from source.
+the last 43 bytes of `l1clipr`. The character and scrolling members now
+build entirely from source. The [line buffer](../src/runtime/graphics_line_kernel.c)
+also retires all 285 assembly bytes selected from `l0drwlinr`. Only three
+ranges of `grcgar` remain in the optional graphics comparison.
 
 In the earlier optional CRT and vendor experiment, 15,347 bytes had
 historical library owners, including the then-default graphics and emulator

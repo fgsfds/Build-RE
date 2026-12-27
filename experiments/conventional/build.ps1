@@ -484,6 +484,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/get_text_window.c' = 'txtwind.c'
         'src/runtime/clear_screen.c' = 'txtclear.c'
         'src/runtime/display_cursor.c' = 'txtcurs.c'
+        'src/runtime/graphics_line_kernel.c' = 'gkernel.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
         'experiments/conventional/rtgraph.lst' = 'rtgraph.lst'

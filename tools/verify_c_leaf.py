@@ -1406,6 +1406,7 @@ LEAVES.update({
     'getpid_': (0x8a12b, 6),
     'disabled_positioned_sound_': (0x5a571, 8),
     '_displaycursor_': (0x94bbd, 18),
+    '_L0DrawLine_': (0x98f88, 448),
     'fill_graphics_rectangle_': (0x97082, 73),
     'OutputString_': (0x93f12, 412),
     '_outtext_': (0x940ae, 61),
@@ -3119,18 +3120,6 @@ LEAF_CODE_SLICES = {
     'round_double_overflow_mask_': ('round_double_overflow_mask', 0, 13, 14),
 }
 
-GRAPHICS_LINE_COPY_ALIASES = tuple(
-    dict(symbol=f'graphics_line_fmemcpy_slice_{index}_',
-         address=address, begin=14, end=32, public='_fmemcpy_')
-    for index, address in enumerate((0x73a4a, 0x73a96, 0x73aff))
-)
-for _alias in GRAPHICS_LINE_COPY_ALIASES:
-    LEAVES[_alias['symbol']] = (_alias['address'] + 0x25600,
-                                _alias['end'] - _alias['begin'])
-    LEAF_CODE_SLICES[_alias['symbol']] = (
-        _alias['public'], _alias['begin'], _alias['end'], 40)
-
-
 
 LEAVES['receive_packets_'] = (0x57a07, 916)
 DATA_OFFSETS.update({
@@ -3374,6 +3363,8 @@ RUNTIME_MEMBERS = (
      '8f3f43f1c4f80e8b82dc1e30445b846d5984c68f39757b18dcdd796014646f4f'),
     (('_L2clearscreen_', '_clearscreen_', '_GrClear_', '_TxtClear_'),
      'e090aa291a9b022016498aa22b30b49aad507aae1662d408a9268d9bd8fae63f'),
+    (('_L0DrawLine_',),
+     '3c21d013cc6701448c0a91b0fc20cbf2896d1a7f2a3d7edac1780bc0e3816470'),
     (('_displaycursor_',),
      '5370d5e870f21695e9370cef79788c46198b31a423433926e13d5038ccc13a7f'),
     (('_ScrollWindow_', 'GrShift_', 'TxtShift_'),
@@ -21532,6 +21523,7 @@ GRAPHICS_CLEAR_LAYOUT = (
     ('_GrClear_', 329), ('_TxtClear_', 423),
 )
 DISPLAY_CURSOR_LAYOUT = (('_displaycursor_', 0),)
+LINE_KERNEL_LAYOUT = (('_L0DrawLine_', 0),)
 
 
 def bind_text_position_module(blob, address):
@@ -21557,6 +21549,10 @@ def bind_display_cursor_module(blob, address):
 def bind_scroll_module(blob, address):
     layout = (('_ScrollWindow_', 0), ('GrShift_', 455), ('TxtShift_', 760))
     return _bind_runtime_member(blob, address, layout)[0]
+
+
+def bind_line_kernel(blob, address):
+    return _bind_runtime_member(blob, address, LINE_KERNEL_LAYOUT)
 
 
 def bind_graphics_lines(blob, address):
@@ -22229,29 +22225,15 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['formstring_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('line_byte_load_a_', 626619, '_L0LineClip_', 333, 338, 349, 'gclrect'),
-    ('line_byte_load_b_', 626626, '_L0BlockClip_', 115, 120, 130, 'gclrect'),
-    ('line_byte_load_c_', 626729, '_L0LineClip_', 334, 338, 349, 'gclrect'),
-    ('line_byte_load_d_', 626802, '_L0BlockClip_', 39, 43, 130, 'gclrect'),
-    ('line_signed_argument_load_', 0x9911a, '_L0Line_', 156, 160, 181, 'gclipwr'),
-    ('graphics_reuse_99141_', 0x99141, 'GrShift_', 298, 302, 305, 'txtscrl'),
-    ('native_graphics_frame_98f8b_', 0x98f8b, 'GrShift_', 3, 7, 305, 'txtscrl'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981b4_', 0x981b4, 'zx_di_to_esi_', 0, 3, 4, 'gfxregs'),
     ('native_register_98224_', 0x98224, 'zx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9822f_', 0x9822f, 'zx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_98fdd_', 0x98fdd, 'sx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
 
     ('native_register_9818d_', 0x9818d, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981bf_', 0x981bf, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981f7_', 0x981f7, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_99089_', 0x99089, 'zx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
-    ('native_register_9903d_', 0x9903d, 'zx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
-    ('native_register_990f2_', 0x990f2, 'zx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
-    ('native_register_99082_', 0x99082, 'zx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_99034_', 0x99034, 'zx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_990eb_', 0x990eb, 'zx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
 
 
     ('native_register_8c740_', 0x8c740, 'presentation_greater_', 5, 10, 11, 'pbyteval'),
@@ -22259,7 +22241,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd0f_', 0x8dd0f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_99001_', 0x99001, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
     ('graphics_byte_op_98099_', 0x98099, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980b2_', 0x980b2, 'inc_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980ca_', 0x980ca, 'dec_al_', 0, 2, 3, "gfxbytes"),
@@ -22280,8 +22261,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_byte_op_9918d_', 0x9918d, 'invert_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97ebd_', 0x97ebd, 'mask_high_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97efb_', 0x97efb, 'mask_high_al_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_99129_', 0x99129, 'dec_al_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_990c4_', 0x990c4, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_9765c_', 0x9765c, 'invert_ch_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97702_', 0x97702, 'invert_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97511_', 0x97511, 'invert_ch_', 0, 2, 3, "gfxbytes"),
@@ -22303,8 +22282,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_offset_99255_', 0x99255, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_9771e_', 0x9771e, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97725_', 0x97725, 'advance_packed_source_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_990b8_', 0x990b8, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_990dd_', 0x990dd, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cdc_', 0x97cdc, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cee_', 0x97cee, 'advance_plane_source_', 0, 3, 4, "spanoffs"),
@@ -22372,7 +22349,6 @@ RENDER_NATIVE_SLICES = (
     ('bank_state_98057_', 0x98057, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
     ('controller_bank_compare_', 0x97f13, 'select_crtc_bank_', 2, 8, 58, 'crtcsel'),
     ('controller_bank_store_', 0x97f1c, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
-    ('graphics_registers_98ff8_', 0x98ff8, 'GrShift_', 74, 79, 305, 'txtscrl'),
     ('mono_pattern_count_', 0x97547, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_pattern_count_', 0x97584, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_scan_count_', 0x9763f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
@@ -22394,25 +22370,6 @@ for _symbol, _raw, _public, _lo, _hi, _size, _object in RENDER_NATIVE_SLICES:
     LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, _size)
 
 DATA_OFFSETS.update({"_drawing_action": 0x16c9f, "_pattern_transparent": 0x16c95})
-
-# Compiler-generated opcode stores in the graphics line fragment.
-LEAF_CONTEXT_SHA256['emit_line_opcodes_'] = '201eb50e958875fbb26ed94bdcb48facf630599d583ea9b2f2ccffdfa720476c'
-LEAVES['emit_line_opcodes_slice_'] = (0x99017, 12)
-LEAF_CODE_SLICES['emit_line_opcodes_slice_'] = ('emit_line_opcodes_', 0, 12, 13)
-
-LEAF_CONTEXT_SHA256['emit_line_byte_'] = '9c5571df3c1e58837d033a7327c09c75560fb9ad1e3ca49203967832771c8b61'
-for _i, _raw in enumerate((0x99026, 0x990c6, 0x9912d)):
-    _symbol = f'line_append_byte_{_i}_'
-    LEAVES[_symbol] = (_raw, 3)
-    LEAF_CODE_SLICES[_symbol] = ('emit_line_byte_', 0, 3, 4)
-
-LEAF_CONTEXT_SHA256['emit_line_sub_prefix_'] = '3ab19c4fec327778d37f908e562a7ee639e6205e4f5870bdd7c703013a21545f'
-LEAVES['line_sub_prefix_'] = (0x990aa, 8)
-LEAF_CODE_SLICES['line_sub_prefix_'] = ('emit_line_sub_prefix_', 0, 8, 9)
-
-LEAF_CONTEXT_SHA256['emit_line_add_prefix_'] = '9429b82b6eee1978136add5abeda665e1ee020e2b5c4beaf24a5a8b21450a86c'
-LEAVES['line_add_prefix_'] = (0x990c9, 8)
-LEAF_CODE_SLICES['line_add_prefix_'] = ('emit_line_add_prefix_', 0, 8, 9)
 
 # Keep the split PCX objects as independent controls in check_screencapture.
 LEAF_CONTEXT_FIXUPS['capture_write_full_buffer_'] = {6: ('_capture_buffer', False), 15: ('write_', True)}
@@ -22536,11 +22493,6 @@ for _n, _raw in ((1, 0x70cb4), (2, 0x70d14), (4, 0x70d75), (8, 0x70dd8)):
     LEAVES[_symbol] = (_raw, 5)
     LEAF_CODE_SLICES[_symbol] = (_public, 0, 5, 6)
 LEAF_CONTEXT_FIXUPS['capture_byte_value_'] = {}
-
-
-# Watcom saves the row-copy registers and ES in the generated prologue.
-LEAVES['graphics_row_register_saves_'] = (0x98f88, 3)
-LEAF_CODE_SLICES['graphics_row_register_saves_'] = ('GrShift_', 0, 3, 305)
 
 # The binary64 expansion sets these exponent words while retaining ECX's upper word.
 for _public, _raw, _hash in (
