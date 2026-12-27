@@ -251,6 +251,16 @@ def parse_map(text):
                 add_unique(addresses[module], item[4], addr)
             if item[3] != "s":
                 add_unique(exports, item[4], addr)
+    if "_cstart_" in exports:
+        # WLINK synthesizes these symbols without listing them as publics.
+        # STACK starts on a paragraph boundary, possibly beyond _end.
+        bss = re.findall(r"^_BSS\s+BSS\s+DGROUP\s+([0-9a-f]{4}):([0-9a-f]{8})\s+([0-9a-f]{8})\s*$",
+                         text.split("|   Memory Map   |", 1)[0], re.M)
+        if len(bss) != 1:
+            raise ValueError("Expected one WLINK DGROUP _BSS segment")
+        number, offset, size = (int(field, 16) for field in bss[0])
+        add_unique(exports, "_edata", [number, offset])
+        add_unique(exports, "_end", [number, offset + size])
     segments = {key: {} for key in owners}
     files = {name: key for key, name in owners.items()}
     if len(files) != len(owners):
@@ -277,6 +287,8 @@ def native_module(image, name, blob, tables, *, section=1):
     wanted = {s["name"] for s in segments[1:] if s["cls"] in {"CODE", "DATA", "BSS", "FAR_DATA", "CONST"}}
     if name == "JOYSTICK":
         wanted.add("TEXT")
+    if name == "CSTRT386":
+        wanted.update(("_NULL", "_AFTERNULL", "STACK"))
     if set(spans) != wanted:
         raise ValueError(f"Incomplete WLINK layout for {name}: {set(spans) ^ wanted}")
     names = dict(exports)
@@ -299,8 +311,8 @@ def native_module(image, name, blob, tables, *, section=1):
         if not size:
             continue
         base = image.objects[number - 1].base + offset
-        if cls == "BSS":
-            # BSS reserves address space. Reading past the last physical
+        if cls in ("BSS", "STACK"):
+            # BSS and STACK reserve address space. Reading past the last physical
             # page would compare unrelated bytes in the following object.
             if any(desc["initialized"]) or any(base <= a < base + size for a in image.fixups):
                 raise ValueError(f"Unexpected initialized storage in {module} BSS")
@@ -355,6 +367,8 @@ def runtime_rows():
     for row in sorted(restored, key=lambda r: int(r["address"], 16)):
         if row.get("object", 1) != 1:
             raise ValueError("Unexpected Watcom CODE placement")
+        if row["member"] == runtime_layout.STARTUP and row["section"] == 3:
+            continue  # BEGTEXT belongs to the same object as the startup entry.
         selected.setdefault(row["member"].upper(), row)
     for row in emu387.placements(layout["emu"]):
         add_unique(selected, row["member"].upper(), row)
@@ -399,7 +413,13 @@ def site_counts(spans, sites):
 
 def scope(sites, *, mact=True):
     spans = placements(mact=mact)
+    # Include both disjoint startup segments in one module. The null-call
+    # trap is at the start of object 1, away from _cstart_ in _TEXT.
+    spans["BEGTEXT"] = (OBJECTS[0].base, 16)
     available, counts = site_counts(spans, sites)
+    _, begtext_size = spans.pop("BEGTEXT")
+    if counts.pop("BEGTEXT"):
+        raise ValueError("Unexpected relocation in the null-call trap")
     modules = {}
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
@@ -407,6 +427,11 @@ def scope(sites, *, mact=True):
         data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.PREFIX_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
+        if name == "CSTRT386":
+            padding = sum(len(data) for _, data in runtime_layout.STARTUP_DATA[3])
+            row["begtext_size"] = begtext_size
+            row["bytes"] += begtext_size - padding
+            data_size += padding
         if data_size:
             row["data_bytes"] = data_size
         modules[name] = row
@@ -550,6 +575,18 @@ def verify(work, original, objects, rekit=None):
                 raise ValueError(f"Unexpected WLINK runtime data extent for {name}")
             continue
         row = report["modules"][name]
+        if name == "CSTRT386":
+            # Check the actual LE entry in addition to the WLINK public.
+            if [image.field(0x18), image.field(0x1c)] != tables[2]["_cstart_"]:
+                raise ValueError("WLINK entry is not _cstart_")
+            # The three-byte trap lives in the separate BEGTEXT segment.
+            beg, span, fixups = native_module(image, name, blob, tables, section=3)
+            if span != row["begtext_size"] or fixups:
+                raise ValueError("Unexpected WLINK BEGTEXT extent")
+            native.append((beg, span))
+            startup = link.read_section(blob, 3)[0]
+            link.verify_span(original, "BEGTEXT", OBJECTS[0].base, startup, {})
+            size += span
         if (size != row["bytes"] + row.get("data_bytes", 0)
                 or count != row["sites"] or len(expected) != count):
             raise ValueError(f"WLINK coverage differs for {name}")

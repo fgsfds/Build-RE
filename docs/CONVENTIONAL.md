@@ -63,6 +63,15 @@ the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32
 use seven references to `DATA32`. WLINK resolves all 64 pointers back
 into `_TEXT`. Only the code ranges count toward the progress bars.
 
+[Watcom startup](../src/runtime/cstrt386.asm) contributes two disjoint code
+segments. The trial checks that WLINK starts the image at `_cstart_`, verifies
+the 16-byte `BEGTEXT` segment separately and counts the three-byte trap with
+the startup instructions. Both the uninitialized stack and the protected
+null area in `BEGDATA` are checked outside the code counts.
+WLINK omits `_edata` and `_end` from its public symbols. The verifier
+derives both from the map's `_BSS` address and size, excluding the gap
+before the paragraph-aligned stack.
+
 The [floating-point output wrapper](../src/runtime/efgfmt.c) uses
 `/fpc /ol /zl` to pass the packed double on to `_FtoS` without
 pulling in another x87 support symbol. The input path runs through

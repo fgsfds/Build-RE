@@ -202,6 +202,20 @@ original diagnostic, code and XI record are separate OMF contributions.
 NASM writes the code fixups before those for XI. The verifier checks
 the order within each segment.
 
+[DOS startup](cstrt386.asm) adapts [Fate's startup](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/runtime/cstart.asm)
+and [selector reload](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/runtime/getds.asm)
+to Deer's 10.5 member. NASM keeps all 23 external declarations and binds
+the end-of-data symbols relative to DGROUP. Both the original MODEND and
+the NASM MODEND32 select offset zero in `_TEXT`. The verifier checks all
+18 segments and the order of the group members, symbols in each segment
+and 34 fixups.
+
+At startup, the program skips the runtime notice, the pointer to
+`___begtext` and the console name. The DS selector lives after `__GETDS`.
+These fields and the alignment account for 123 bytes of `_TEXT`. The
+null-call trap in `BEGTEXT` occupies three bytes before 13 alignment NOPs.
+Together the two code segments contain 607 bytes of retained instructions.
+
 [The Pentium FDIV check](chipbug.c) supplies the priority-3 record at
 `0xb4e92`. The volatile operands keep the division in the startup code.
 WCC386 emits both the eight-byte tolerance and the six-byte XI record.

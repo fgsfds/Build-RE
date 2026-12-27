@@ -22,7 +22,8 @@ nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand re
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "cmp386", "disable", "drive386",
+CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "cmp386", "cstrt386",
+                 "disable", "drive386",
                  "enable", "error386", "fdfs386", "file386", "ini87386", "inirt386",
                  "intxa386", "io386", "memalloc", "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
@@ -55,6 +56,18 @@ POWER_TABLE = b"".join(struct.pack("<II", v >> 32, v & 0xffffffff)
 TEXT_DATA = {"i64ts386": (0x114, POWER_TABLE), "enterdb": (0x14, b"WVIDEO")}
 EMBEDDED_DATA = {n.upper(): len(data) for n, (_, data) in TEXT_DATA.items()}
 EMBEDDED_DATA[emu387.NAME.upper()] = emu387.DATA_BYTES
+# The startup jump skips the copyright, alignment, BEGTEXT pointer and
+# console name. The exit handler ends before the aligned __GETDS entry.
+# The last word is a writable selector. BEGTEXT has its own null-call trap.
+STARTUP = "cstrt386"
+STARTUP_PADDING = b"\x8d\x40\x00"
+STARTUP_DATA = {
+    1: ((2, b"WATCOM C/C++32 Run-Time system. (c) Copyright by WATCOM International Corp. "
+            b"1988-1995. All rights reserved." + STARTUP_PADDING + struct.pack("<I", 3) + b"con\0"),
+        (713, STARTUP_PADDING), (725, bytes(2))),
+    3: ((3, b"\x90" * 13),),
+}
+EMBEDDED_DATA[STARTUP.upper()] = sum(len(data) for _, data in STARTUP_DATA[1])
 HEADERS = {
     "rtbreak.h": SOURCE / "rtbreak.h",
     "rtcvt.h": SOURCE / "rtcvt.h",
@@ -170,9 +183,43 @@ def division_contribution(blob, *, archive=False):
     return sections, publics, private, fields
 
 
+def startup_contribution(blob):
+    """Qualify Watcom's single entry, two code segments and DGROUP as a unit."""
+    groups = []
+    sections, publics = omf_contributions.read_object(blob, track_data=True, groups=groups)
+    if (len(sections) != 19 or sections[1]["name"] != "_TEXT"
+            or (1, 0, "_cstart_") not in publics
+            or omf_contributions.read_object(blob, include_static=True)[1] != publics):
+        raise ValueError("Unexpected Watcom startup sections or symbols")
+
+    # Both MODEND encodings select _TEXT:0. The original 16-bit record
+    # takes the frame from the target. NASM gives the frame explicitly.
+    pos = 0
+    while pos < len(blob):
+        kind, length = struct.unpack_from("<BH", blob, pos)
+        end = pos + 3 + length
+        if kind in (0x8a, 0x8b):
+            expected = b"\xc1\x50\x01\0\0" if kind == 0x8a else b"\xc1\0\x01\x01\0\0\0\0"
+            if end != len(blob) or blob[pos + 3:end - 1] != expected:
+                raise ValueError("Unexpected Watcom startup entry")
+            break
+        pos = end
+    else:
+        raise ValueError("Missing Watcom startup entry")
+
+    # Each assembler orders PUBDEF groups by segment differently. Retain
+    # symbol order inside each group and all EXTDEF indices and FIXUPPs.
+    return (sections, groups, sorted(publics, key=lambda row: row[0]),
+            omf_contributions.read_externals(blob), omf_contributions.read_fixups(blob))
+
+
 def qualify(name, original, candidate):
     if name not in SOURCES:
         raise ValueError(f"Unexpected Watcom runtime member {name}")
+    if name == STARTUP:
+        if startup_contribution(original) != startup_contribution(candidate):
+            raise ValueError("Watcom startup sections, symbols or fixups differ")
+        return candidate
     if name == "chipd32":
         if division_contribution(original, archive=True) != division_contribution(candidate):
             raise ValueError("CHIPD32 sections, symbols or fixups differ")
@@ -324,12 +371,16 @@ def inline_bytes(name, source, code):
 
 
 def placements(rows):
-    """_fmemcpy has two distinct, live copies of the same CLIB member."""
+    """Keep both _fmemcpy copies and both CODE segments of the startup member."""
     selected = [row for row in rows if row["member"] in CLIB_MEMBERS]
-    if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, "fmemcpy"))
-            or any(row["section"] != 1 for row in selected)
+    startup = [r for r in selected if r["member"] == STARTUP]
+    if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, "fmemcpy", STARTUP))
+            or any(row["section"] != 1 for row in selected if row["member"] != STARTUP)
+            or sorted((r["section"], r["size"]) for r in startup) != [(1, 727), (3, 16)]
+            or any(r["section"] == 3 and int(r["address"], 16) != 0x10000 for r in startup)
             or len({int(row["address"], 16) for row in selected}) != len(selected)
-            or len({row["sha256"] for row in selected if row["member"] == "fmemcpy"}) != 1):
+            or any(len({row["sha256"] for row in selected if row["member"] == name}) != 1
+                   for name in ("fmemcpy", STARTUP))):
         raise ValueError("Unexpected Watcom runtime placements")
     return selected
 
@@ -364,6 +415,11 @@ def measure(image, rows, math_rows):
         data = PREFIX_DATA.get(name.upper(), 0)
         if data and code[:data] != RADIX_DIGITS:
             raise ValueError(f"Unexpected radix alphabet in {name}")
+        if name == STARTUP:
+            for offset, expected in STARTUP_DATA[row["section"]]:
+                if code[offset:offset + len(expected)] != expected:
+                    raise ValueError("Unexpected startup data or alignment")
+                data += len(expected)
         if name in TEXT_DATA:
             offset, expected = TEXT_DATA[name]
             data = len(expected)

@@ -80,7 +80,7 @@ The Watcom sections include the 727-byte startup code at `0x5fe60`.
 Discovery compared each complete CODE section outside the OMF operand fields.
 The verifier then applies the recorded symbol bindings and checks all emitted
 bytes and LE relocation sites, including the absence of unexpected relocations.
-The verifier also links and compares 123 initialized data sections in LE
+The verifier also links and compares 124 initialized data sections in LE
 object 3. Placements come from symbol references in matched code or a
 unique comparison of the section outside its OMF operand fields. The
 relocated sections include the floating-point dispatch table in
@@ -92,6 +92,8 @@ References from matched code locate data-only members such as Watcom's
 character classification table and the audio library's General MIDI timbre
 bank. Identical `strcpy` and `_fmemcpy` bodies each occur at two distinct
 addresses. Both copies are verified and counted.
+[Watcom startup](../src/runtime/cstrt386.asm) supplies the null-call trap,
+the protected-mode entry and the four-byte null area at LE object 3 offset zero.
 The [x87 startup member](../src/runtime/386inite.asm) supplies two jumps
 at `0x635c0` and two relocated callbacks in XI and YI. The
 [emulator](../src/runtime/emu387.asm) fills the CODE range from `0x82dc4` to

@@ -55,6 +55,31 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(link_libraries.read_section(self.objects[name], row["section"])[:3],
                              (body, [], [(0, symbol)]))
 
+    def test_startup_owns_entry_and_null_area(self):
+        blob = self.objects["cstrt386"]
+        self.assertIs(runtime.qualify("cstrt386", blob, blob), blob)
+        sections, groups, entries, names, fields = runtime.startup_contribution(blob)
+        self.assertEqual([(sections[i]["name"], len(sections[i]["data"])) for i in (1, 2, 3, 4, 18)],
+                         [("_TEXT", 727), ("_DATA", 8), ("BEGTEXT", 16),
+                          ("_NULL", 4), ("STACK", 4096)])
+        self.assertEqual(groups, [("DGROUP", (18, 17, 15, 14, 13, 12, 11, 10, 9, 8, 7, 16, 6, 5, 4, 2))])
+        self.assertEqual([e for e in entries if e[0] == 1],
+                         [(1, 0, "_cstart_"), (1, 655, "__exit_"),
+                          (1, 657, "__do_exit_with_msg__"), (1, 716, "__GETDS")])
+        self.assertEqual(sections[4]["data"], b"\x01\x01\x01\0")
+        self.assertEqual((len(names) - 1, len(fields), sum(f.relative for f in fields)), (23, 34, 3))
+        self.assertFalse(any(sections[18]["initialized"]))
+        rows = [r for r in self.rows if r["member"] == "cstrt386"]
+        self.assertEqual([r["address"] for r in rows], ["0x10000", "0x5fe60"])
+        for row in rows:
+            with self.assertRaisesRegex(ValueError, "placements"):
+                runtime.placements([r for r in self.rows if r != row])
+
+        for kind, segment in ((0x8a, None), (0x9a, None), (0x9d, None), (0xa0, 3), (0xa0, 4)):
+            changed = change_record(blob, kind, lambda d: d[:-1] + bytes((d[-1] ^ 1,)), segment=segment)
+            with self.assertRaises(ValueError):
+                runtime.qualify("cstrt386", blob, changed)
+
     def test_checked_division_dispatch_and_private_call_targets(self):
         blob = self.objects["chipd32"]
         self.assertIs(runtime.qualify("chipd32", blob, blob), blob)
@@ -358,11 +383,13 @@ class RuntimeTests(unittest.TestCase):
         members = self.objects | self.math
         for row in self.rows + self.math_rows:
             start = int(row["address"], 16)
-            code = link_libraries.read_section(members[row["member"]], 1)[0]
+            code = link_libraries.read_section(members[row["member"]], row["section"])[0]
             image.blob.extend(bytes(max(0, start + len(code) - len(image.blob))))
             image.blob[start:start + len(code)] = code
         report = runtime.measure(image, self.rows, self.math_rows)
-        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176 + 6)
+        self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176 + 6 + 123 + 13)
+        self.assertEqual(report["0x10000"]["assembly"], 3)
+        self.assertEqual(report["0x5fe60"]["assembly"], 604)
         for address, row in report.items():
             self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
                              row["bytes"])

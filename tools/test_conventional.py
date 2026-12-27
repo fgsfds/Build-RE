@@ -256,13 +256,35 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             conventional.parse_map(text.replace("12s _state", "12  load_"))
 
+    def test_linker_startup_symbols_exclude_stack_alignment(self):
+        text = r"""|   Segments   |
+_BSS     BSS       DGROUP   0003:0000de60   001d676c
+BSS32    BSS       DGROUP   0003:001e45cc   00000000
+STACK    STACK     DGROUP   0003:001e45d0   00001000
+|   Memory Map   |
+Module: crt\cstrt386.obj(CSTRT386.ASM)
+0001:0003ba84  _cstart_
+|   Module Segments   |
+"""
+        _, _, names = conventional.parse_map(text)
+        self.assertEqual(names["_edata"], [3, 0xde60])
+        self.assertEqual(names["_end"], [3, 0x1e45cc])
+        with self.assertRaisesRegex(ValueError, "DGROUP _BSS"):
+            conventional.parse_map(text.replace("_BSS", "OTHER"))
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            conventional.parse_map(text.replace("_cstart_", "_cstart_\n0003:001e45d0  _end"))
+
     def test_runtime_symbols_have_one_native_provider(self):
         rows = conventional.runtime_rows()
         self.assertEqual(set(rows), {name.upper() for name in runtime_layout.MEMBERS})
         self.assertEqual(len(conventional.TRIAL_MODULES), len(set(conventional.TRIAL_MODULES)))
         self.assertEqual(rows["FMEMCPY"]["address"], "0x61987")
+        self.assertEqual(rows["CSTRT386"]["section"], 1)
         native = conventional.expected_scope()["modules"]
         self.assertNotIn("0x62a66", [row["start"] for row in native.values()])
+        self.assertEqual(native["CSTRT386"], {"start": "0x5fe60", "wmake": False,
+                                             "begtext_size": 16, "bytes": 607,
+                                             "data_bytes": 136, "sites": 31})
         recipe = conventional.sources()["TRIAL.RSP"].splitlines()
         self.assertFalse(set(conventional.RUNTIME_DATA) & set(native))
         self.assertIn("IOB", conventional.RUNTIME_DATA)

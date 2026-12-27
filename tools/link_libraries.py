@@ -66,7 +66,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
         payload, fixes, publics, sections = (
             audio_layout.data_section(blob, section, source) if source else read_section(blob, section)
         )
-        if sections[section]["cls"] != "DATA" or len(payload) != row["size"]:
+        expected_class = "BEGDATA" if (row["member"], section) == ("cstrt386", 4) else "DATA"
+        if sections[section]["cls"] != expected_class or len(payload) != row["size"]:
             raise ValueError(f"Unexpected initialized DATA section: {row['member']}")
         address = data_base + int(row["offset"], 16)
         if address < data_base or address + len(payload) > data_base + OBJECTS[2].pages * 4096:

@@ -20413,7 +20413,6 @@ def initialized_defaults():
     struct.pack_into("<HHH", level_defaults, 4, 0xFFFF, 0, 1)
     struct.pack_into("<H", level_defaults, 0x10, 0xFFFF)
     return (
-        ("startup_flags", 0xA0000, bytes((1, 1, 1, 0)), {}),
         ("level_defaults", 0xA9988, level_defaults, {}),
         ("palette_defaults", 0xA99E4, struct.pack("<III", 0, 9, 0), {}),
         ("initial_sync_state", 0xA9E40, bytes(4), {}),

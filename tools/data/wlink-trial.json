@@ -1092,6 +1092,14 @@
       "sites": 0,
       "wmake": false
     },
+    "CSTRT386": {
+      "start": "0x5fe60",
+      "bytes": 607,
+      "sites": 31,
+      "wmake": false,
+      "begtext_size": 16,
+      "data_bytes": 136
+    },
     "CMP386": {
       "start": "0x60140",
       "bytes": 161,
@@ -2022,6 +2030,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "4d9e9a5b278d855b49e03e89878495c9f6414ef8292ea9bf7f654f39b593b003",
-  "trial_sha256": "975162b54911e582fbf8c0028b8639c05e729889dcfd639a6211cd0f840db7e4"
+  "sources_sha256": "99beea15474c6b6f606172b81859ee7d703aa6855b02195f224373eeebab04e2",
+  "trial_sha256": "0e0eac24a884eb6f3d99ca9ccda8eb498ddcfe5ae3d342f7baa144a7c12be69c"
 }
