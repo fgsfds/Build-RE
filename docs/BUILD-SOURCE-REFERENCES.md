@@ -30,6 +30,16 @@ Latest local profile: `work/shared-engine/compile-20261202T230654222520Z`. Scrat
 
 Integer/address conversion modules establish the pinned flat32 representation only, not bounds/effective-type exemptions. Preserve native IDIV faults, INT_MIN absolute-value behavior, possible nontermination and ordered aliases. See [stopped engine probes](C-RESTORATION-ATTEMPTS.md#engine).
 
+## Gravis UltraSound
+
+The GF1 modules in [src/audio](../src/audio) adapt
+[Deer-RE's Gravis reconstruction](https://github.com/fgsfds/Deer-RE/tree/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/audio).
+Use [its module flags](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/conventional/audio.mak)
+as a starting point with Watcom 10.5. Omit `/zq` so EPB can verify the diagnostic
+summary. Check complete CODE, private definitions, storage and symbolic fixups
+against EPB's `AUDIO_WF.LIB` members. Derive the final bindings for each EPB
+release independently.
+
 ## Duke and AudioLib
 
 - Additional MACT aids at Duke revision `69037cb710a2017f55da983754fc72e225789cc0`: [utilities](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/util_lib.c) and [Pentium timing](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/penttime/penttime.c). The [EPB utility](../src/game/mactutil.c), [fixed-math](../src/math/mactmath.c), [Pentium timing](../src/game/penttime.c) and [keyboard](../src/game/keyboard.c) adaptations are accepted. See [attempts](C-RESTORATION-ATTEMPTS.md) for remaining gates.
