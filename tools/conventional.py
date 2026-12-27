@@ -9,7 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from audio_layout import AUDIO, AUDIO_C, AUDIO_ASM
+from audio_layout import AUDIO, AUDIO_C, AUDIO_ASM, PARTIAL_C, SOURCE_MODULES
 import engine110
 import emu387
 import game_layout
@@ -33,7 +33,7 @@ AUDIO_KIT = ("WCC386.EXE", "W32RUN.EXE", "TASM.EXE") + tuple(
     "H/" + name + ".H" for name in
     "CONIO CTYPE DOS FCNTL I86 IO STDARG STDDEF STDIO STDLIB STRING SYS/STAT SYS/TYPES TIME".split())
 AUDIO_SHA = "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d"
-AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO_ASM) + tuple(
+AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C + PARTIAL_C) + tuple(n + ".ASM" for n in AUDIO_ASM) + tuple(
     n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GF1DRV GUSMIDI "
                       "GUSWAVE INTERRUP IRQ LL_MAN MEMCHECK MIDI MPU401 MULTIVOC MUSIC PAS16 "
                       "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
@@ -46,9 +46,9 @@ RUNTIME_INPUTS = RUNTIME + RUNTIME_DATA + RUNTIME_SUPPORT
 WASM_RUNTIME = {runtime_layout.STARTUP: "crtentry.inc", "memalloc": "memalloc.inc",
                 "inirt386": "inirt.inc", "stk386": "stk.inc"}
 BASE_MODULES = BUILD + AUDIO + RUNTIME
-BASE_INPUTS = BASE_MODULES + RUNTIME_DATA + RUNTIME_SUPPORT
+BASE_INPUTS = BASE_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
-TRIAL_INPUTS = TRIAL_MODULES + RUNTIME_DATA + RUNTIME_SUPPORT + tuple(game_layout.STATE_UNITS)
+TRIAL_INPUTS = TRIAL_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT + tuple(game_layout.STATE_UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -135,7 +135,7 @@ def audio_jobs(directory="AUDIO"):
 
 def object_path(name):
     folder = ""
-    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME_INPUTS), ("MACT", mact_layout.MODULES),
+    for group, names in (("AUDIO", SOURCE_MODULES), ("CRT", RUNTIME_INPUTS), ("MACT", mact_layout.MODULES),
                          ("GAME", game_layout.SOURCES)):
         if name in names:
             folder = group
@@ -189,6 +189,10 @@ def helpers(src):
             continue
         code = re.sub(r"/\*.*?\*/|//[^\n]*", "", src["AUDIO/" + name], flags=re.S)
         code = REGISTER_IDENTITY.sub("", code)
+        if name == "GF1NOTE.C":
+            # This value comes from the caller's EBX. No instructions are emitted.
+            code = re.sub(r"^#pragma aux entry_rate = value \[ebx\] modify exact nomemory \[\];$",
+                          "", code, flags=re.M)
         for match in INLINE.finditer(code):
             key, value = match[2], re.sub("[ \t]+", " ", match[3])
             if bodies.setdefault(key, value) != value:
@@ -220,9 +224,11 @@ def measure(work, dosbox, src, normal):
         jobs += audio_jobs(folder) + [(folder, "wmake -h")]
     staging.run(work, dosbox, jobs)
     modules = {}
-    for name in AUDIO_C:
+    for name in AUDIO_C + PARTIAL_C:
         a, b = [(work / d / (name + ".OBJ")).read_bytes() for d in ("AUDITA", "AUDITB")]
         sites = engine110.measure(normal[name], a, b, widths)
+        if name == "GF1NOTE":
+            sites = [(audio_layout.note_offset(at), helper) for at, helper in sites]
         modules[name] = [[at, helper] for at, helper in sites]
     return {"sources_sha256": audio_source_id(src), "kit_sha256": AUDIO_SHA,
             "patterns": {key: value.hex() for key, value in patterns.items()}, "modules": modules}
@@ -364,16 +370,17 @@ def native_module(image, name, blob, tables, *, section=1):
     return scope
 
 
-def audio_layout_rows():
+def audio_layout_rows(*, partial=False):
+    selected = SOURCE_MODULES if partial else AUDIO
     audio = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["audio"]
     rows = {}
     for row in audio["sections"]:
         name = PureWindowsPath(row["member"]).stem.upper()
-        if name in AUDIO:
+        if name in selected:
             if row["section"] != 1 or row.get("object", 1) != 1:
                 raise ValueError("Unexpected Apogee CODE placement")
             add_unique(rows, name, row)
-    if set(rows) != set(AUDIO):
+    if set(rows) != set(selected):
         raise ValueError("Incomplete Apogee layout")
     return rows
 
@@ -445,7 +452,7 @@ def scope(sites, *, mact=True):
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
-        data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.PREFIX_DATA.get(name, 0)
+        data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.CODE_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in host}
         if name == "CSTRT386":
@@ -471,7 +478,7 @@ def original_modules(objects):
     """Rebase each freshly produced section separately to its Deer location."""
     directory = INPUTS / "rides-again"
     bindings = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())
-    rows = audio_layout_rows()
+    rows = audio_layout_rows(partial=True)
     members = dict(link_libraries.members((directory / "AUDIO_WF.LIB").read_bytes()))
     for module in link.MODULES:
         name = "RASTER" if module.assembly_source else module.name
@@ -487,6 +494,10 @@ def original_modules(objects):
         blob = members[row["member"]]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected audio member: {name}")
+        if name == "GF1NOTE":
+            # Prove the partial object separately. WLINK still uses the library.
+            audio_layout.note_section(blob, objects[name])
+            continue
         audio_layout.qualify(name, blob, objects[name])
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
         yield name, 1, int(row["address"], 16), symbols
@@ -686,13 +697,13 @@ def read_measurements(measurements=None, src=None):
         measurements = json.loads(LEDGER.read_bytes())
     if (measurements["sources_sha256"] != audio_source_id(src)
             or measurements["kit_sha256"] != AUDIO_SHA
-            or set(measurements["modules"]) != set(AUDIO_C)
+            or set(measurements["modules"]) != set(AUDIO_C + PARTIAL_C)
             or set(measurements["patterns"]) != set(helpers(src))):
         raise ValueError("Stale Apogee measurements. Run conventional.py with --write")
     patterns = {key: bytes.fromhex(value) for key, value in measurements["patterns"].items()}
     members = dict(link_libraries.members((INPUTS / "rides-again/AUDIO_WF.LIB").read_bytes()))
     totals = {}
-    for name, row in audio_layout_rows().items():
+    for name, row in audio_layout_rows(partial=True).items():
         blob = members[row["member"]]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected audio object: {name}")
@@ -701,10 +712,16 @@ def read_measurements(measurements=None, src=None):
             raise ValueError(f"Unexpected Apogee CODE size: {name}")
         sites = measurements["modules"].get(name, [])
         inline = inline_total(code, fields, sites, patterns)
-        data = audio_layout.prefix_size(name, code, fields, publics)
-        if any(at < data for at, _ in sites):
+        start, end = audio_layout.code_data(name, code, fields, publics)
+        data = end - start
+        if any(at < end and at + len(patterns[helper]) > start for at, helper in sites):
             raise ValueError(f"Audio helper overlaps data in {name}")
         size = len(code) - data
+        if name == "GF1NOTE":
+            if any(at < audio_layout.NOTE_OFF and at + len(patterns[helper]) > audio_layout.NOTE_ON
+                   for at, helper in sites):
+                raise ValueError("Audio helper overlaps retained GF1 note-on")
+            size -= audio_layout.NOTE_RETAINED
         assembly = size if name in AUDIO_ASM else 0
         totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,
                         "assembly": assembly, "inline": inline, "expansions": len(sites)}
@@ -713,7 +730,7 @@ def read_measurements(measurements=None, src=None):
 
 def coverage(baseline, modules, *, mact=False):
     """Move a complete qualified library set to the source totals once."""
-    field, expected = ("mact_modules", mact_layout.MODULES) if mact else ("audio_modules", AUDIO)
+    field, expected = ("mact_modules", mact_layout.MODULES) if mact else ("audio_modules", SOURCE_MODULES)
     if field in baseline or set(modules) != set(expected):
         raise ValueError(f"Invalid or already counted {field}")
     data = dict(baseline)
@@ -794,7 +811,7 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
             if audit and data != json.loads(path.read_bytes()):
                 raise ValueError(f"Inline audit differs from {path.name}")
     return NativeBuild({m.name: objects[m.name] for m in engine110.MODULES},
-                       {k: objects[k] for k in AUDIO},
+                       {k: objects[k] for k in SOURCE_MODULES},
                        {k.lower(): objects[k] for k in RUNTIME_INPUTS},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
                        {stem: objects[tag] for tag, stem in game_layout.SOURCES.items()}

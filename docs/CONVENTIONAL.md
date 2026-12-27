@@ -9,6 +9,11 @@ WLINK places all these objects in an isolated DOS/4G executable. The full Deer b
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
 
+WMAKE also builds the 28 recovered [GF1NOTE procedures](../src/audio/gf1note.c).
+The exact link uses them on either side of the original note-on procedure.
+The WLINK trial still resolves GF1NOTE from the library. This partial object
+receives no credit in either historical build percentage.
+
 ## Local inputs
 
 Start with the [independent original, DOSBox Staging and matching-decomp](RESTORATION-WORKFLOW.md#plan-a-batch).
@@ -422,6 +427,12 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    alignment. The verifier requires the empty FAR_DATA segment and rejects
    storage, labels or fixups involving it. The voice state, the configuration
    string pointer and the referenced initialization list match in full.
+   For GF1NOTE the verifier compares the complete object after excluding
+   only the original note-on range [0x10c4, 0x174c) from the expected layout.
+   It checks all 429 remaining fixups by frame, target and operand, then
+   restores the original coordinates for references, symbols and inline sites.
+   The full member must match all 522 fixups after placement. The four
+   vibrato table entries are checked as data inside CODE.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

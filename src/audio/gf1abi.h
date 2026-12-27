@@ -18,18 +18,27 @@ struct load_os {
     unsigned char dma2, dma1;
 };
 
-struct patch { unsigned short nlayers; unsigned char state[26]; };
-
 #pragma pack(1)
+struct patch {
+    short nlayers;
+    struct wave_struct *layer[4];
+    short waves[4];
+    unsigned short detune;
+};
+typedef char patch_size[sizeof(struct patch) == 28 ? 1 : -1];
+
 struct wave_struct {
     unsigned long loop_start, loop_end;
-    unsigned char reserved_08[12];
+    long low_note, high_note, root_note;
     unsigned long address;
-    unsigned short reserved_18, sample_rate, reserved_1c;
+    unsigned short scale_frequency, sample_rate, scale_factor;
     unsigned short start_low, start_high, loop_start_low, loop_start_high;
     unsigned short loop_end_low, loop_end_high, end_low, end_high, rate;
     unsigned long size;
-    unsigned char fractions, reserved_35[19], modes;
+    unsigned char fractions, balance;
+    unsigned char envelope_rate[6], envelope_offset[6];
+    unsigned char tremolo_sweep, tremolo_rate, tremolo_depth;
+    unsigned char vibrato_sweep, vibrato_rate, vibrato_depth, modes;
 };
 typedef char wave_record_size[sizeof(struct wave_struct) == 73 ? 1 : -1];
 

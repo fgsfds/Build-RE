@@ -2,9 +2,9 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-Eighteen Gravis modules also build from source. The other Gravis and Creative
-modules still come from the library. This directory contains no sound banks
-or game assets.
+The exact build also uses eighteen complete Gravis modules and 28 of the
+29 procedures in GF1NOTE. The remaining Gravis and Creative code comes from
+the library. This directory contains no sound banks or game assets.
 
 ## Sources and notices
 
@@ -36,7 +36,7 @@ The GF1 sources were reconstructed from the Gravis members of the pinned
 `AUDIO_WF.LIB`. Watcom 10.5 builds banked sample addressing, card detection,
 error messages, IRQ handlers, voice allocation, the ULTRASND parser,
 waveform register values, both timers, DRAM transfers, sample allocation,
-digital playback, MIDI controllers and DOS services. TASM 3.1 with
+digital playback, MIDI controllers, note handling and DOS services. TASM 3.1 with
 `/ml` assembles the port relocation, semaphore and startup routines. The
 initialization list has six-byte records between `Gf1InitStart` and
 `Gf1InitEnd`. Its boundary segments must survive even though they
@@ -90,8 +90,17 @@ ring after the second channel. The DMA callback polls voices in
 round-robin order. The voice callback retires played buffers and
 requests more data. The application callbacks run with DS saved.
 
-The error switch has a 76-byte dispatch table and the delay module starts
-with five zero bytes. Both regions participate in the binary checks and
+[GF1NOTE](gf1note.c) maintains 32 channels, 32 voices and up to four
+layers per patch. The 33-byte voice record holds the waveform pointer,
+envelope state and per-voice vibrato counters. Timer 2 advances the
+vibrato phase. The zero-amount path in gf1_midi_set_vibrato preserves
+the incoming EBX value for the rate. The compiler emits no instructions
+for that register declaration. Only gf1_midi_note_on remains in the
+library for the exact link.
+
+The error switch has a 76-byte dispatch table, the delay module starts
+with five zero bytes and the vibrato switch has four 32-bit destinations.
+All three regions participate in the binary checks and
 are excluded from instruction counts. Saving flags, disabling interrupts,
 setting ES and saving and restoring DS count as inline assembly.
 Register constraints with empty bodies contribute no instructions.
@@ -103,4 +112,4 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 42 modules and the provider for its other linked members.
+reference for every restored member and supplies the remaining code.

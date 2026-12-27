@@ -1,4 +1,6 @@
 """Qualify AUDIO_WF members independently of debug and source locations."""
+from dataclasses import replace
+
 import link_enginera as link
 import omf_contributions
 
@@ -12,9 +14,22 @@ AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC US
 AUDIO_ASM = ("MVREVERB", "MV_MIX", "MV_MIX16") + GF1_ASM
 AUDIO = AUDIO_C + AUDIO_ASM
 
+# The exact build can use complete procedures from an otherwise pinned member.
+# WLINK must keep resolving the whole member until all its publics are present.
+PARTIAL_C = ("GF1NOTE",)
+SOURCE_MODULES = AUDIO + PARTIAL_C
+NOTE_ON = 0x10C4
+NOTE_OFF = 0x174C
+NOTE_RETAINED = NOTE_OFF - NOTE_ON
+NOTE_SUFFIX = (6, (("gf1note11_DATA", "FAR_DATA", 0x61),))
+
 # The error switch has one entry per result from -1 to 17. GF1INIT2
 # reserves five zero bytes before gf1_delay_. Both remain part of the link.
 PREFIX_DATA = {"GF1ERROR": 19 * 4, "GF1INIT2": 5}
+# Watcom places the phase switch just before do_note_vibrato_, inside _TEXT.
+PHASE_TABLE = 0x854
+PHASE_CASES = (0x8E7, 0x8CC, 0x8D8, 0x8DC)
+CODE_DATA = {**PREFIX_DATA, "GF1NOTE": len(PHASE_CASES) * 4}
 
 # Residue left by Watcom between four-byte-aligned string literals.
 # Values describe bytes following the terminating NUL, never string content.
@@ -92,6 +107,24 @@ def prefix_size(name, code, fields, publics):
     return size
 
 
+def code_data(name, code, fields, publics):
+    """Return the half-open range of data inside an audio code segment."""
+    if name != "GF1NOTE":
+        return 0, prefix_size(name, code, fields, publics)
+    end = PHASE_TABLE + CODE_DATA[name]
+    table = [(PHASE_TABLE + 4 * i, False, "@segment:_TEXT", target)
+             for i, target in enumerate(PHASE_CASES)]
+    dispatch = (0x8C8, False, "@segment:_TEXT", PHASE_TABLE)
+    refs = [f for f in fields if f[2] == "@segment:_TEXT"
+            or PHASE_TABLE <= f[0] < end or f[0] == dispatch[0]]
+    if (refs != [*table, dispatch] or code[0x8C4:0x8C8] != bytes.fromhex("2e ff 24 85")
+            or any(int.from_bytes(code[at:at + 4], "little") != addr
+                   for at, _, _, addr in refs)
+            or any(PHASE_TABLE <= at < end for at, _ in publics)):
+        raise ValueError("Unexpected GF1 vibrato dispatch")
+    return PHASE_TABLE, end
+
+
 def qualify(name, original, candidate):
     if name not in AUDIO:
         raise ValueError(f"Unexpected Apogee module {name}")
@@ -103,3 +136,76 @@ def qualify(name, original, candidate):
         suffix = (6, ((name.lower() + "11_DATA", "FAR_DATA", 0x61),))
     return omf_contributions.qualify(name, original, candidate, data_section=data_section,
                                      empty_suffix=suffix)
+
+
+def note_offset(offset):
+    """Map a position in the reduced object back into GF1NOTE."""
+    return offset if offset < NOTE_ON else offset + NOTE_RETAINED
+
+
+def note_expected(original):
+    """Derive the OMF layout with precisely one procedure omitted."""
+    before = omf_contributions.contributions("GF1NOTE", original, empty_suffix=NOTE_SUFFIX)
+    parts, labels, publics, externals, fields = before
+    if (len(parts[0]["data"]) != 9268
+            or (1, NOTE_ON, "gf1_midi_note_on_") not in publics
+            or (1, NOTE_OFF, "gf1_midi_note_off_") not in publics
+            or [name for seg, pos, name in labels if seg == 1 and NOTE_ON <= pos < NOTE_OFF]
+               != ["gf1_midi_note_on_"]):
+        raise ValueError("Unexpected GF1NOTE procedure boundaries")
+
+    def omitted(pos):
+        return NOTE_ON <= pos < NOTE_OFF
+
+    def compact(pos):
+        return pos if pos < NOTE_ON else pos - NOTE_RETAINED
+
+    def names(rows):
+        return [(seg, compact(pos) if seg == 1 else pos, name)
+                for seg, pos, name in rows if seg != 1 or not omitted(pos)]
+
+    # This member's segment-relative operands name its vibrato table and
+    # handlers, all before the gap. All calls are symbolic external references.
+    data = parts[0]["data"]
+    parts[0]["data"] = data[:NOTE_ON] + data[NOTE_OFF:]
+    visible = []
+    for fix in fields:
+        if (fix.segment != 1 or fix.width != 4 or not 0 <= fix.offset <= len(data) - 4
+                or any(fix.offset < at < fix.offset + 4 for at in (NOTE_ON, NOTE_OFF))):
+            raise ValueError("Invalid GF1NOTE field or split operand")
+        if not omitted(fix.offset):
+            visible.append(replace(fix, offset=compact(fix.offset)))
+
+    def referenced(group):
+        return {target for fix in group for method, target in (fix.frame, fix.target) if method == 2}
+
+    # Declarations used only in the retained procedure disappear with it.
+    for symbol in referenced(fields) - referenced(visible):
+        del externals[symbol]
+    return parts, names(labels), names(publics), externals, visible
+
+
+def note_section(original, candidate):
+    """Qualify and place the two compiled ranges around the retained procedure."""
+    expected = note_expected(original)
+    after = omf_contributions.contributions("GF1NOTE", candidate, empty_suffix=NOTE_SUFFIX)
+    for what, a, b in zip(("sections", "labels", "publics", "externals", "fixups"),
+                          expected, after, strict=True):
+        if a != b:
+            raise ValueError(f"GF1NOTE {what} differ")
+
+    old, original_refs, original_labels, _ = link.read_section(original, 1)
+    new, refs, labels, _ = link.read_section(candidate, 1)
+    code_data("GF1NOTE", old, original_refs, original_labels)
+    code = new[:NOTE_ON] + old[NOTE_ON:NOTE_OFF] + new[NOTE_ON:]
+
+    def restore(rows, saved):
+        return ([row for row in rows if row[0] < NOTE_ON]
+                + [row for row in saved if NOTE_ON <= row[0] < NOTE_OFF]
+                + [(note_offset(pos), *rest) for pos, *rest in rows if pos >= NOTE_ON])
+
+    placed = restore(refs, original_refs)
+    publics = restore(labels, original_labels)
+    if code != old or placed != original_refs or publics != original_labels:
+        raise ValueError("GF1NOTE placement differs")
+    return code, placed, publics

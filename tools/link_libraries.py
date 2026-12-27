@@ -54,7 +54,7 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
         runtime_layout.math_placements(manifest["math"]["sections"])
         runtime_layout.data_placements(manifest["math"]["data"], runtime_layout.MATH_DATA)
     pending = {} if audio_objects is None else dict(audio_objects)
-    if audio_objects is not None and set(pending) != set(audio_layout.AUDIO):
+    if audio_objects is not None and set(pending) != set(audio_layout.SOURCE_MODULES):
         raise ValueError("Expected the complete Apogee driver and mixer set")
     spans = [(m.base, m.base + m.size, m.name) for m in MODULES]
     data_base = OBJECTS[2].base
@@ -105,7 +105,7 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
-            source = None
+            source = note = None
             if runtime_objects is not None and (
                     (library == "watcom" and name in runtime_layout.CLIB_MEMBERS)
                     or (library == "math" and name in runtime_layout.MATH_MEMBERS and name in runtime_objects)
@@ -122,7 +122,16 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 if stem in audio_layout.AUDIO:
                     source = stem
                     blob = audio_layout.qualify(stem, blob, pending.pop(stem))
-            payload, fixes, publics, sections = read_section(blob, row["section"])
+                elif stem == "GF1NOTE":
+                    if row["section"] != 1:
+                        raise ValueError("Unexpected GF1NOTE section")
+                    source, original = stem, blob
+                    blob = pending.pop(stem)
+                    note = audio_layout.note_section(original, blob)
+            if note is None:
+                payload, fixes, publics, _ = read_section(blob, row["section"])
+            else:
+                payload, fixes, publics = note
             if len(payload) != row["size"]:
                 raise ValueError(f"Unexpected CODE size: {name}")
             base = int(row["address"], 16)

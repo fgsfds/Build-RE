@@ -1363,9 +1363,9 @@ def report(executable):
                     for section in library["sections"])
     # These embedded data remain in the bundled archive as well. Keep
     # one code denominator across the pinned and source-built profiles.
-    for name, size in audio_layout.PREFIX_DATA.items():
+    for name, size in audio_layout.CODE_DATA.items():
         external -= size
-        if name in audio_layout.AUDIO_C:
+        if name in audio_layout.AUDIO_C + audio_layout.PARTIAL_C:
             data += size
         else:
             asm_data += size

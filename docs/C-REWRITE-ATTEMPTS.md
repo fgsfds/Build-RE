@@ -98,6 +98,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Game, configuration and sound
 
+- **Gravis note-on**. Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`
+  reproduces the other 28 [GF1NOTE procedures](../src/audio/gf1note.c).
+  The best full unit has the correct length and instruction sequence
+  for `gf1_midi_note_on` with 23 frame displacement differences. Keep
+  the four-element local voice array, the layer and wave loops and the
+  two conditional four-bit shifts around the detune multiply. Compare
+  spill allocation across the whole function before changing individual
+  operands. The original procedure and its 93 fixups remain in the link.
+
 - **MemCheck stack diagnostics** now compile without guards. The stack base
   uses a far pointer to `main` for the `%Fp` conversion. Pass the format, context
   and stack metric separately to `mc_report` for the shared 12-byte cleanup.
