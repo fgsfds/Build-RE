@@ -41,6 +41,30 @@ class RuntimeSupport(unittest.TestCase):
                             with self.assertRaises(ValueError):
                                 build_c.extract_compiled(obj, bad)
 
+    def test_scanner_conversion_block_and_failure_paths(self):
+        stem = "scan_conversion_helpers"
+        code, refs = omf.SUPPORT_UNITS[stem]
+        self.assertEqual(list(omf.SUPPORT_EXPORTS[stem].values()), [0, 109, 324, 386, 467, 661, 1353])
+        self.assertEqual(len(code), 1820)
+        self.assertEqual([(b.offset, b.define) for b in refs if b.kind == "abs32"], [
+            (195, "CHARACTER_CLASS_TABLE"), (275, "CHARACTER_CLASS_TABLE"),
+            (439, "STATE_15A4"), (593, "STATE_15A4"),
+            *((site, "CHARACTER_CLASS_TABLE") for site in (703, 782, 816, 881, 929, 952, 1132, 1175)),
+            (1235, "STATE_32C0"), (1395, "CHARACTER_CLASS_TABLE")])
+        calls = [b for b in refs if b.kind == "rel32"]
+        self.assertEqual(len(calls), 19)
+        self.assertTrue(all(code[b.offset-1] == 0xe8 for b in calls))
+        self.assertEqual([b.offset for b in calls if b.symbol == "lot7p_scan_make_set_"], [507])
+        self.assertEqual([b.offset for b in calls if b.symbol == "__FDFS"], [1338])
+        self.assertEqual(code[315:324], bytes.fromhex("89ec5d075f5e595bc3"))
+        self.assertEqual(code[1348], 0xe9)
+        self.assertEqual(int.from_bytes(code[1349:1353], "little", signed=True), 315 - 1353)
+        # A failed conversion zeroes the double, leaving the fixed slot alone.
+        self.assertEqual(code[1241:1253], bytes.fromhex("31c08945e08945e4f6411001"))
+        self.assertEqual(code[1299:1304], bytes.fromhex("8b45f0eb26"))
+        # Only the count adjustment depends on a positive digit count.
+        self.assertEqual(code[1725:1745], bytes.fromhex("837df42d7503f75dfc85ff7e03037df8f6461001"))
+
     def test_scanner_input_callbacks_and_conversion_ordinals(self):
         stem = "scan_formatted_input"
         code, refs = omf.SUPPORT_UNITS[stem]

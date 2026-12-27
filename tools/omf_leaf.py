@@ -1363,11 +1363,17 @@ def heap_operands(*groups):
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
-SUPPORT_CUTS = {"scan_formatted_input": (171, 344, 516),
+SUPPORT_CUTS = {"scan_conversion_helpers": (171, 343, 517, 688, 863, 1034, 1205, 1377, 1548, 1720),
+                "scan_formatted_input": (171, 344, 516),
                 "find_substring": (173,), "runtime_break": (171,), "heap_retry_allocation": (177, 351),
                 "shared_library_2ddae": (172, 344),
                 "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "scan_conversion_helpers": {
+        "lot7p_scan_characters_": 0, "lot7p_scan_word_": 109, "lot7p_scan_position_": 324,
+        "lot7p_scan_make_set_": 386, "lot7p_scan_set_": 467, "lot7p_scan_number_": 661,
+        "lot7p_scan_integer_": 1353,
+    },
     "scan_formatted_input": {"lot7p_scan_formatted_input_": 0},
     "find_substring": {"lot7p_find_substring_": 0},
     "shared_library_2e250": {"lot7p_format_value_": 0},
@@ -1389,7 +1395,71 @@ SUPPORT_EXPORTS = {
     "check_8087": {"__init_8087_": 9, "_fpreset_": 50, "__chk8087_": 60},
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
+SCAN_CONVERSION_OPERANDS = tuple(sorted((
+    *(Mixed32Binding("abs32", site, "_lot7p_character_class", "CHARACTER_CLASS_TABLE",
+                     "src/game/shared_data.asm")
+      for site in (195, 275, 703, 782, 816, 881, 929, 952, 1132, 1175, 1395)),
+    *(Mixed32Binding("abs32", site, "_lot7p_scan_masks", "STATE_15A4", "src/game/shared_data.asm")
+      for site in (439, 593)),
+    Mixed32Binding("abs32", 1235, "_lot7p_float_input_callback", "STATE_32C0",
+                   "src/game/runtime_voice_music_fpu_data.asm"),
+    *(Mixed32Binding("rel32", site, "lot7p_scan_read_limited_", "SCAN_READ_LIMITED",
+                     "src/game/scan_read_limited.asm")
+      for site in (257, 757, 859, 902, 967, 1079, 1111, 1156, 1463, 1495, 1530, 1587, 1622, 1662, 1683)),
+    *(Mixed32Binding("rel32", site, "lot7p_scan_decode_hex_digit_", "SCAN_HEX",
+                     "src/game/scan_decode_hex_digit.asm")
+      for site in (1639, 1697)),
+    Mixed32Binding("rel32", 507, "lot7p_scan_make_set_", "SCAN_MAKE_SET",
+                   "src/game/scan_conversion_helpers.asm"),
+    Mixed32Binding("rel32", 1338, "__FDFS", "FUNCTION_3782C", "src/game/double_to_float_bits.asm"),
+), key=lambda binding: binding.offset))
 SUPPORT_UNITS = {
+    "scan_conversion_helpers": (
+        bytes.fromhex("5351560689c3f64010017420f6401004740a8302088b02c448f8eb10f64010088302048b028cda8ec28b"
+                      "48fc8b530c31f683faff7505ba0100000085d27e2789d8ff13f6431002751d4a46f643100174eaf64310"
+                      "2074096626890183c102ebdb26880141ebd589f0075e595bc353515657065589e583ec0489c3f6401020"
+                      "7406c645fc02eb08f6401010c645fc01f64310017420f6431004740a8302088b12c44af8eb10f6431008"
+                      "8302048cd98b128ec18b4afc31f689d8ff1389c2fec00fb6f8f6870000000002740346ebe9f643100274"
+                      "0431f6eb4a8b7b0cff4b0c85ff743946f64310017416807dfc017505268811eb046626891131d28a55fc"
+                      "01d189d8e80000000089c283f8ff7415fec00fb6f8f687000000000274c789d089daff5304f643100174"
+                      "12807dfc01750626c60100eb066626c701000089f089ec5d075f5e595bc35106f64010017433f6401004"
+                      "740a8302088b12c452f8eb10f64010088302048cd98b128ec18b52fcf640101074066626891aeb07f640"
+                      "102026891a0759c35351565789c389d6b92000000089d730c0061e075788c4d1e9f266ab11c9f2aa5f07"
+                      "31c08a034385c0741f89c283e007c1fa038a800000000008041631c08a0385c074064383f85d75e189d8"
+                      "5f5e595bc3515657065589e583ec2c89c189d78b0380385e0f94c00fb6c08945f885c07402ff038d55d4"
+                      "8b03e8000000008903f64110017420f6411004740a8307088b07c470f8eb10f64110088307048cda8b07"
+                      "8ec28b70fc8b410cc745f4000000008945fc837dfc00764689c8ff1189c2f6411002753a89c383e207c1"
+                      "fb030fb692000000000fb65c1dd485d30f94c20fb6d23b55f8740789caff5104eb12ff4dfcff45f4f641"
+                      "100174ba26880646ebb4f6411001740426c606008b45f489ec5d075f5e59c353515657065589e583ec70"
+                      "89c18955e831c08d75908945f88945f489c8ff1189c289c3fec00fb6c0f68000000000027405ff45f4eb"
+                      "e5f64110020f85d00100008b410cff490c85c00f84bb01000083fa2b740583fa2d7518ff45f489c8881e"
+                      "e8000000004689c383f8ff0f84a001000088d8fec00fb6c0f6800000000020750983fb2e0f8580010000"
+                      "88d8fec0c745f0000000000fb6c031fff68000000000207441bf01000000881e46f64110107410666b45"
+                      "f20a6601d86683e830668945f289c8ff45f8e80000000089c383f8ff0f843b010000fec00fb6c0f68000"
+                      "0000002075c483fb2e0f859600000089c8881ee8000000004689c383f8ff0f840f01000085ff7512fec0"
+                      "0fb6c0f68000000000200f84f2000000ff45f888d8fec00fb6c0f68000000000207414ff45f889c8881e"
+                      "e8000000004689c383f8ff75dcf64110107435c745fc000000008975ecff4dec8b45ec80382e74188a00"
+                      "2c30bf0a0000008845fe31d28b45fcf7f78945fcebdd668b45fc668945f083fbff0f848e000000f64110"
+                      "100f857d00000083fb65740983fb450f856f000000ff45f889c8881ee8000000004689c289c383f8ff74"
+                      "6083f82b740583f82d7514ff45f889c8881ee8000000004689c383f8ff744288d8fec00fb6c0f6800000"
+                      "0000207509c745f800000000eb22ff45f889c8881ee8000000004689c383f8ff7415fec00fb6c0f68000"
+                      "0000002075de89d889caff5104837df8007e2e8b45f40145f8f6411001742ac60600f6411010740b807d"
+                      "902d751bf75df0eb168d45908d55e0ff1500000000eb0831c08945e08945e4f6411001745af641100474"
+                      "0d8b45e88300088b00c458f8eb13f64110088b45e88300048cda8b008ec28b58fcf641101074058b45f0"
+                      "eb26f64110207506f6411040740f8b45e02689038b45e426894304eb0e8b45e08b55e4e8000000002689"
+                      "038b45f8e9f2fbffff5657065589e583ec1489c68955ec894df031c031ff8945fc8945f889f0ff1689c1"
+                      "89c2fec00fb6c0f68000000000027405ff45f8ebe5f64610020f85340100008b460cff4e0c85c00f841f"
+                      "010000c745f42b000000837df000742283f92b740583f92d7518ff45f889f08955f4e80000000089c283"
+                      "f8ff0f84f700000085db755783fa30754b89f0bf01000000e80000000089c389c283f8ff0f84d5000000"
+                      "83f878740583f8587521ff45f889f031ffe800000000ff45f889c283f8ff0f84b1000000bb10000000eb"
+                      "51bb08000000eb4abb0a000000eb4383fb10753e83fa30753989f0bf01000000e80000000089c189c283"
+                      "f8ff0f847900000083f878740583f8587516ff45f889f031ffe800000000ff45f889c283f8ff745989d0"
+                      "e80000000039d87d158b55fc0fafd34701c289f08955fce800000000ebd983fa3a752df6461080742789"
+                      "f047e80000000089c189c283f8ff741de80000000039d87d0d8b55fc0fafd301c28955fcebd989d089f2"
+                      "ff5604837df42d7503f75dfc85ff7e03037df8f64610017440f6461004740d8b45ec8300088b00c440f8"
+                      "eb13f64610088b45ec8300048cda8b008ec28b40fcf6461010740a668b55fc66268910eb0af64610208b"
+                      "55fc26891089f889ec5d075f5ec3"),
+        SCAN_CONVERSION_OPERANDS),
     "scan_formatted_input": (
         bytes.fromhex("5156575589e583ec0c89c68955f489df31c0806610fd8945f88945fc8b5df4ff45f40fb61b85db0f84cd"
                       "01000088d8fec00fb6c0f6800000000002740f89f0e8000000000145fce97b01000083fb25742489f0ff"
@@ -1632,6 +1702,9 @@ def support_records(stem):
     records = errno_invalid_record_shape()
     records[6] = (0x99, b"\x29" + len(code).to_bytes(4, "little") + b"\x06\x02\x01")
     records[17:21] = small_model_body(code, bindings, SUPPORT_CUTS.get(stem, ()), exports)
+    if stem == "scan_conversion_helpers":
+        # WCC emits an unreferenced floating-runtime marker after the last LEDATA.
+        records.insert(-2, (0x8c, b"\x09_fltused_\0"))
     if stem == "fatal_memory_error":
         # The nonreturning diagnostic object omits the empty BSS segment.
         records[14:17] = [(0x9a, bytes.fromhex("05ff02ff03ff04"))]

@@ -106,7 +106,10 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem == "scan_formatted_input":
+    if stem == "scan_conversion_helpers":
+        entry.update(profile="watcom-9.01", headers=["src/c/scanctx.h"],
+                     mixed32=declared_external_operands(bindings))
+    elif stem == "scan_formatted_input":
         entry.update(profile="watcom-9.01", headers=["src/c/scanctx.h"],
                      mixed32=declared_external_operands(bindings), inline_ranges=[[18, 4]])
     elif stem == "shared_library_2e250":
@@ -5096,6 +5099,7 @@ REPLACEMENTS = {
     "src/game/runtime_strings.asm": support_entry("runtime_strings"),
     "src/game/string_copy.asm": support_entry("string_copy"),
     "src/game/string_tail.asm": support_entry("string_tail"),
+    "src/game/scan_conversion_helpers.asm": support_entry("scan_conversion_helpers"),
     "src/game/scan_formatted_input.asm": support_entry("scan_formatted_input"),
     "src/game/find_substring.asm": support_entry("find_substring"),
     "src/game/copy_bytes.asm": support_entry("copy_bytes"),

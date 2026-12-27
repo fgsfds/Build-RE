@@ -233,6 +233,15 @@ position and text destinations are separate entries. Verify the two
 parser calls and both `%n` paths, including the one after end of input.
 The variadic cursor is a pointer to the current argument slot.
 
+Compile the seven input conversions together. The word and floating
+readers share the return at +315 and the scanset reader calls back into
+the same object at +386. Check the 14 DATA writes by the loader and 19
+relative CALL fields separately. The floating marker `_fltused_` has no
+fixup. Declare register preservation on the callback function types and
+the conversion routines. This keeps ES live across indirect calls.
+A zero result can still modify the destination. The game uses decimal,
+hexadecimal and string conversions for audio configuration.
+
 For formatted output, apply the Watcom register convention to the writer
 function type before compiling the indirect calls. Both callbacks preserve
 ECX. Check all nine CALL ECX sites and the two external calls. The second

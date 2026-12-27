@@ -352,11 +352,15 @@ The inline DOS instructions follow Lot7P's own Watcom 9.01 library.
 
 ## Formatted input
 
-The input loop adapts [Deer's scnf.c](https://github.com/fgsfds/Deer-RE/blob/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime/scnf.c)
+The input loop and conversion routines adapt [Deer's scnf.c](https://github.com/fgsfds/Deer-RE/blob/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime/scnf.c)
 to the Lot7P 9.01 string callbacks and character table. Lot7P consumes a
 literal `%%` without incrementing the count used by `%n`. The first flag
 update is four inline bytes. It clears the end bit in the caller's
 uninitialized flag storage before either callback can read it.
+The callback types in `scanctx.h` express the register preservation needed
+for the 9.01 far destination loops. The seven routines in
+`scan_conversion_helpers.c` keep Lot7P's zero-width and failed conversion
+stores. The scanset mask belongs to the existing shared data.
 
 ## Watcom startup, interrupts, strings and heap
 

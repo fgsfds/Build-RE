@@ -9470,6 +9470,7 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "scan_conversion_helpers": (0x34d8f, 0x2d06f, 0x34c5f, 0x2d04f),
     "scan_formatted_input": (0x34a7a, 0x2cd5a, 0x3494a, 0x2cd3a),
     "shared_library_2e250": (0x2e250, 0x26442, 0x2e121, 0x26422),
     "shared_library_2e249": (0x2e249, 0x2643b, 0x2e11a, 0x2641b),
@@ -9642,9 +9643,39 @@ def format_callback_targets(blob, pages, image, manifest, data_at, version, name
     return {"_lot7p_float_output_callback": slot, "_lot7p_no_floating_support": message - origin}
 
 
+def scan_conversion_targets(blob, pages, data_at, layout, manifest, image, version, name, position, start, code):
+    """Check every driver entry, the shared epilogue, mask and floating input slot."""
+    from omf_leaf import SUPPORT_EXPORTS
+
+    entries = SUPPORT_EXPORTS["scan_conversion_helpers"]
+    caller = position("src/game/scan_formatted_input.asm", 535)
+    if start != caller + 789:
+        raise ValueError("Displaced scanner conversion block")
+    for site, role in ((319, "integer"), (370, "number"), (381, "word"), (395, "set"),
+                       (406, "characters"), (436, "position"), (501, "position")):
+        direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start + entries[f"lot7p_scan_{role}_"])
+    # Floating conversion returns through the last nine bytes of the word scanner.
+    if code[315:324] != bytes.fromhex("89ec5d075f5e595bc3"):
+        raise ValueError("Changed shared scanner return")
+    direct_transfer(blob, pages, data_at, start + 1348, b"\xe9", start + 315)
+    classes = runtime_character_class_target(blob, manifest, version, name)
+    masks = complete_placement(image, manifest, "src/game/shared_data.asm", 4008) + 3988
+    if (blob[masks:masks+8] != bytes(1 << bit for bit in range(8))
+            or masks != data_at + layout.code_pages * 4096 + classes + 260):
+        raise ValueError("Invalid scanset mask")
+    require_no_intersecting_fixups(pages, masks - data_at, 8)
+    slot = runtime_callback_init_targets(blob, manifest, version, name)["FLOAT_INPUT_CALLBACK"][1]
+    installer = position("src/game/initialize_runtime_callbacks.asm", 21)
+    if blob[data_at+installer+10:data_at+installer+16] != b"\xc7\x05" + slot.to_bytes(4, "little"):
+        raise ValueError("Wrong floating input callback")
+    require_canonical_page_fixups(pages, installer + 12, 4, {0: (2, slot, 2)})
+    return {"_lot7p_character_class": classes, "_lot7p_scan_masks": classes + 260,
+            "_lot7p_float_input_callback": slot}
+
+
 def qualify_support(reference, assembly, fragment):
     from build_c import support_entry
-    from omf_leaf import SUPPORT_UNITS, check_heap_module, template_bytes
+    from omf_leaf import SUPPORT_EXPORTS, SUPPORT_UNITS, check_heap_module, template_bytes
 
     stem = Path(assembly).stem
     code, bindings = SUPPORT_UNITS[stem]
@@ -9671,7 +9702,10 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem == "scan_formatted_input":
+        if stem == "scan_conversion_helpers":
+            data = scan_conversion_targets(blob, pages, data_at, layout, manifest, image, version,
+                                           name, position, start, code)
+        elif stem == "scan_formatted_input":
             caller = position("src/game/scan_string_variadic.asm", 35)
             direct_transfer(blob, pages, data_at, caller + 26, b"\xe8", start)
             callbacks = {9: (1, position("src/game/scan_string_read_byte.asm", 29), 4),
@@ -9762,7 +9796,10 @@ def qualify_support(reference, assembly, fragment):
                                      target_object=obj, target_offset=target,
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
-                length, entry = {"lot7p_scan_parse_specifier_": (205, 0),
+                length, entry = {"lot7p_scan_make_set_": (1820, 386),
+                                 "lot7p_scan_read_limited_": (30, 0), "lot7p_scan_decode_hex_digit_": (39, 0),
+                                 "__FDFS": (88, 0),
+                                 "lot7p_scan_parse_specifier_": (205, 0),
                                  "lot7p_scan_skip_whitespace_": (49, 0),
                                  "lot7p_scan_characters_": (1820, 0),
                                  "lot7p_scan_word_": (1820, 109),
@@ -9786,6 +9823,9 @@ def qualify_support(reference, assembly, fragment):
                                  "lot7p_execute_interrupt_": (55, 0),
                                  "__init_80x87": (45, 0), "__init_8087_": (123, 9)}[b.symbol]
                 target = position(b.target_source, length) + entry
+                if b.target_source == "src/game/scan_conversion_helpers.asm":
+                    if SUPPORT_EXPORTS["scan_conversion_helpers"].get(b.symbol) != entry:
+                        raise ValueError("Wrong conversion entry in the scanner object")
                 if stem == "shared_library_2e250" and REPLACEMENTS[b.target_source]["symbol"] != b.symbol:
                     raise ValueError("Conversion helper public does not match its original owner")
                 opcode = b"\xe9" if b.symbol in ("__init_80x87", "lot7p_runtime_fatal_") else b"\xe8"

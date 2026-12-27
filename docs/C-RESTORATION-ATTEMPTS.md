@@ -110,15 +110,6 @@ Next: establish the native shutdown contracts and a period register-lifetime
 policy before trying further source variants. Evidence:
 `work/stop-music-research/EVIDENCE.JSON`, `work/stop-music-probe{1,2,3}/`.
 
-## Scanner character destination — 109 bytes (`scan_read_characters`)
-
-9.01 486/386 emits 115 bytes: `+3` saves EDI instead of ES. ES:ECX identities,
-based pointers and explicit ES preservation emit 134/136 or keep selector copies
-and ES reloads. The argument cursor must be `char **`; wide destinations need
-compatible typed slots. Next: period pointer/segment/varargs evidence across the
-branch join and indirect call. Evidence: `work/scanner-character-candidates/`,
-`work/character-segment-research/FINDINGS.md`.
-
 ## FLI byte-run decoder — retail 200 / patched 190 bytes (`decode_fli_byte_runs`)
 
 Retail includes a ten-byte stack-check prefix. Legal 10.5/9.01/9.5b/experimental

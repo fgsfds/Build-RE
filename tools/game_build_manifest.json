@@ -9683,7 +9683,10 @@
         "-DCODE_BASE=216463",
         "-DCHARACTER_CLASS_TABLE=5280",
         "-DSTATE_15A4=5540",
-        "-DSTATE_32C0=12992"
+        "-DSTATE_32C0=12992",
+        "-DSCAN_READ_LIMITED=1859",
+        "-DSCAN_MAKE_SET=386",
+        "-DSCAN_HEX=1820"
       ],
       "size": 1820
     },
@@ -19264,7 +19267,10 @@
         "-DCODE_BASE=184431",
         "-DCHARACTER_CLASS_TABLE=5136",
         "-DSTATE_15A4=5396",
-        "-DSTATE_32C0=12892"
+        "-DSTATE_32C0=12892",
+        "-DSCAN_READ_LIMITED=1859",
+        "-DSCAN_MAKE_SET=386",
+        "-DSCAN_HEX=1820"
       ],
       "size": 1820
     },
@@ -29702,7 +29708,10 @@
         "-DCODE_BASE=216159",
         "-DCHARACTER_CLASS_TABLE=4704",
         "-DSTATE_15A4=4964",
-        "-DSTATE_32C0=21360"
+        "-DSTATE_32C0=21360",
+        "-DSCAN_READ_LIMITED=1859",
+        "-DSCAN_MAKE_SET=386",
+        "-DSCAN_HEX=1820"
       ],
       "size": 1820
     },
@@ -39267,7 +39276,10 @@
         "-DCODE_BASE=184399",
         "-DCHARACTER_CLASS_TABLE=4892",
         "-DSTATE_15A4=5152",
-        "-DSTATE_32C0=21592"
+        "-DSTATE_32C0=21592",
+        "-DSCAN_READ_LIMITED=1859",
+        "-DSCAN_MAKE_SET=386",
+        "-DSCAN_HEX=1820"
       ],
       "size": 1820
     },
