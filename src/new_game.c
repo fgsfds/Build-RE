@@ -12,14 +12,9 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
+#include "PLAYER.H"
 #include "USERDEFS.H"
 
-struct player {
-    int zoom; char gap[668]; short ammo_amount[17]; char gap2[6];
-    short curr_weapon,last_weapon; char gap3[624]; char gm;
-    char gap4[30]; char gotweapon[17]; char tail[183];
-};
-extern struct player players[16];
 extern char ready2send,display_mirror;
 extern unsigned char playerswhenstarted;
 extern short numplayers,lastsavedpos,connecthead,connectpoint2[16];
@@ -32,7 +27,7 @@ void do_bonus2(int);
 #pragma aux do_bonus2 parm [eax] modify exact [eax]
 void new_game(char vn,char ln,char sk)
 {
-    struct player *p=&players[0];
+    struct player_record *p = &players[0];
     short i;
     ready2send=0;
     wait_for_everybody();
@@ -43,7 +38,8 @@ void new_game(char vn,char ln,char sk)
     ud.level_number=ln;ud.volume_number=vn;ud.player_skill=sk;
     ud.secretlevel=0;ud.from_bonus=0;
     ud.last_level=-1;lastsavedpos=-1;
-    p->zoom=768;p->gm=0;
+    p->zoom = 768;
+    p->game_mode = 0;
     if(ud.m_coop!=1) {
         p->curr_weapon=1;p->gotweapon[1]=1;p->gotweapon[0]=1;
         p->ammo_amount[1]=48;p->gotweapon[15]=1;p->ammo_amount[15]=1;

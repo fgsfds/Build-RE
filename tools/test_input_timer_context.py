@@ -1,4 +1,4 @@
-"""The input timer branches to the quit loop in the same Watcom object."""
+"""Network entry points and shared returns across Watcom procedures."""
 from dataclasses import replace
 import struct
 import unittest
@@ -8,6 +8,49 @@ import verify_control as control
 
 BRANCHES = ((25, 0x8f), (38, 0x84), (62, 0x8d), (115, 0x8f),
             (657, 0x8e), (674, 0x8c), (1856, 0x8c), (2724, 0x8c), (2823, 0x8d))
+
+
+class LevelSetupContextTests(unittest.TestCase):
+    def test_level_setup_reuses_the_multiplayer_wait_object(self):
+        names = control.PREMAP_UNITS
+        owner = names[-1]
+        paths = [control.ROOT / "src" / (name + ".c") for name in names]
+        options = {name: control.compiler_flags(name) for name in names}
+        files = {name: control.C_COMPILE_INCLUDE_FILES.get(name, ()) for name in names}
+        shared = control.shared_c_objects
+        self.assertEqual(shared(paths, options, files), dict.fromkeys(names[:-1], owner))
+        self.assertEqual(shared(paths[:-1], options, files), {})
+        self.assertNotIn(owner, control.C_CODE_PATCHES)
+        self.assertTrue(all(not sym.startswith("_packed_")
+                            for sym in control.C_SYMBOL_BINDINGS[owner]))
+        options["new_game"] = ["/os"]
+        files["clear_frags"] = ()
+        self.assertEqual(set(shared(paths, options, files)),
+                         set(names[:-1]) - {"new_game", "clear_frags"})
+        files[owner] = files[owner][1:]
+        self.assertEqual(shared(paths, options, files), {})
+
+    def test_both_normal_exits_and_the_local_abort_return(self):
+        wait = 4028
+        code = bytearray(wait + 203)
+        returns = (249, wait + 122)
+        branches = (wait + 14, wait + 186)
+        for start in returns:
+            code[start:start + 8] = bytes.fromhex("8d65f45a595b5dc3")
+        for start in branches:
+            struct.pack_into("<BBi", code, start, 0x0f, 0x8c, returns[0] - start - 6)
+        original = bytes(code)
+        control.check_wait_returns(code, wait, [])
+        self.assertEqual(code, original)
+        for start in (*returns, *branches):
+            with self.subTest(offset=start):
+                bad = code.copy()
+                bad[start + 2] ^= 1
+                with self.assertRaisesRegex(ValueError, "wait"):
+                    control.check_wait_returns(bad, wait, [])
+                field = Fixup(1, start - 3, 4, 9, True, (1, 2), (2, 1), 0)
+                with self.assertRaisesRegex(ValueError, "overlaps"):
+                    control.check_wait_returns(code, wait, [field])
 
 
 class InputTimerContextTests(unittest.TestCase):

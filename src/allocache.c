@@ -2,10 +2,9 @@
  * NBlood/Redneck-Rampage-RE revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * See BUILDLIC.TXT and docs/EXACT-BUILD.md for source and license provenance. */
 #define MAXCACHEOBJECTS 9216
-typedef struct {long *hand,leng;char *lock;} cactype;
-typedef char cache_descriptor_is_12[(sizeof(cactype)==12)?1:-1];
-extern cactype cac[];
-extern long cachesize,cachestart,cacnum,cachecount,lockrecip[];
+#include "CACHE.H"
+
+extern long cachesize,cachestart,cachecount,lockrecip[];
 extern char zerochar;
 extern char cache_size_format[],cache_request_format[],cache_too_big[],cache_zero_lock[],cache_all_locked[],cache_too_many[];
 int __cdecl cache_printf(const char *,...);

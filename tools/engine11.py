@@ -13,7 +13,7 @@ from link_enginera import MODULES, Module, read_module, read_section
 from omf_fixups import read_fixups
 from omf_sections import read_object
 from rdh import ROOT
-from verify_control import CODE, link_c_span, parse_c_object
+from verify_control import CACHE_HEADER, CODE, link_c_span, parse_c_object
 
 
 ENGINE = next(m for m in MODULES if m.name == "ENGINE")
@@ -128,6 +128,10 @@ def source_text(stem):
     """Inline the shared declarations for the production and marker builds."""
     directory = SOURCES if stem in UNITS or stem in ALTERNATES else SOURCES.parent
     text = (directory / (stem + ".c")).read_text(encoding="ascii")
+    if stem == "initcache":
+        for source, alias in CACHE_HEADER:
+            text = text.replace(f'#include "{alias}"',
+                                (SOURCES.parent / source).read_text(encoding="ascii"))
     for name in ("../vesregs.h", "vga_io.h", "copybufbyte.h"):
         token = '#include "' + name + '"'
         if token in text:

@@ -14243,7 +14243,7 @@ C_SYMBOL_BINDINGS = {
     },
     'find_new_spot': {
         '_trace1': (3, 16372),
-        'trace_sprite_index_': (1, 267192),
+        'check_sprite_': (1, 267192),
         '_sprites': (3, 1643368),
         '_trace2': (3, 16396),
         'trace_sprite_': (1, 267236),
@@ -14268,7 +14268,7 @@ C_SYMBOL_BINDINGS = {
         '_sprintf': (1, 317644),
         '_debug_y': (3, 2186376),
         '_debug_x': (3, 2186384),
-        'draw_debug_text_': (1, 224921),
+        'printext256_': (1, 224921),
         'verify_buffer_': (1, 311129),
         '_debug_format1': (3, 15828),
         '_debug_format2': (3, 15852),
@@ -15354,12 +15354,12 @@ C_SYMBOL_BINDINGS = {
         "_frame_count": (3, 0x9698),
         "_frame_values": (3, 0xc1040),
         "_game_source_name": (3, 0xd20),
-        "DEBUG_LINE": (1, 0x4d849),
+        "DEBUG_LOCATION": (1, 0x4d849),
         "_tics_format": (3, 0xd28),
-        "_format_text": (1, 0x4d8cc),
+        "_sprintf": (1, 0x4d8cc),
         "_window_y1": (3, 0x215c88),
         "_window_x1": (3, 0x215c90),
-        "print_text_": (1, 0x36e99),
+        "printext256_": (1, 0x36e99),
     },
     "coords": {
         "_coords_notice": (3, 0xd2c),
@@ -15832,12 +15832,12 @@ C_SYMBOL_BINDINGS = {
 
     "wait_for_everybody": {
         "_numplayers": (3, 849500),
-        "_packed_head": (3, 849494),
+        "_connecthead": (3, 849496),
         "_waitabort": (3, 814170),
         "_packbuf": (3, 572032),
-        "_packed_player": (3, 849500),
+        "_myconnectindex": (3, 849502),
         "send_packet_": (1, 131248),
-        "_packed_next": (3, 849214),
+        "_connectpoint2": (3, 849216),
         "_player_ready": (3, 521104),
         "_escape_pressed": (3, 2223057),
         "get_packets_": (1, 8112),
@@ -16448,14 +16448,14 @@ C_SYMBOL_BINDINGS = {
         "_cfg_mouse_flip": (3, 0x838),
     },
     "cache_display": {
-        "_cache_entries": (3, 0xCF7E8),
-        "_cache_count": (3, 0x9E51),
+        "_cac": (3, 0xCF7E4),
+        "_cacnum": (3, 0x9E51),
         "_source_name": (3, 0x860),
         "_cache_format": (3, 0x8D0),
         "_temporary_buffer": (3, 0xA6AB0),
-        "DEBUG_LINE": (1, 0x4D849),
-        "format_text_": (1, 0x4D8CC),
-        "print_text_": (1, 0x36E99),
+        "DEBUG_LOCATION": (1, 0x4D849),
+        "_sprintf": (1, 0x4D8CC),
+        "printext256_": (1, 0x36E99),
     },
     "read_save_names": {
         "_ud": (3, 0xBF570),
@@ -18026,6 +18026,8 @@ SPAWN_HEADER = (("spawn.h", "SPAWN.H"),)
 PACKET_HEADER = (("packet.h", "PACKET.H"),)
 USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
 MENU_HEADER = (("menu.h", "MENU.H"),)
+DEBUG_TEXT_HEADER = (("dbgtext.h", "DBGTEXT.H"),)
+CACHE_HEADER = (("cache.h", "CACHE.H"),)
 INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS + USER_HEADER
 WALL_HEADERS = (("wall.h", "WALL.H"),)
 INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
@@ -18059,7 +18061,26 @@ RECEIVER_INCLUDES = (("quit_wait.c", "QUITWAIT.C"), ("bufcopy.h", "BUFCOPY.H")) 
 TIMER_INCLUDES = (("get_packets.c", "PACKETS.C"), *RECEIVER_INCLUDES)
 
 LEXER_HEADER = (("lexer.h", "LEXER.H"),)
+# The wait loop reaches the sprite cache's return through two near branches.
+# Use the same source files in the grouped build and in standalone C checks.
+PREMAP_SOURCES = (
+    ("cache_sprite_tiles.c", "CACHESPR.C"), ("cache_good_sprites.c", "CACHEGUD.C"),
+    ("player_level_setup.c", "LVLSETUP.C"), ("new_game.c", "NEWGAME.C"),
+    ("reset_player_sprites.c", "RESETSPR.C"), ("clear_frags.c", "FRAGCLR.C"),
+    ("reset_time_vars.c", "TIMEREST.C"), ("generate_sprite_remaps.c", "REMAPS.C"),
+)
+PREMAP_UNITS = tuple(source[:-2] for source, _ in PREMAP_SOURCES) + ("wait_for_everybody",)
+PREMAP_INCLUDES = PREMAP_SOURCES + INPUT_HEADERS + WALL_HEADERS + (("bufclear.h", "BUFCLEAR.H"),)
+
+
 C_COMPILE_INCLUDE_FILES = {
+    **{name: CACHE_HEADER for name in (
+        "agecache", "allocache", "initcache", "reportandexit", "suckcache",
+    )},
+    "cache_display": DEBUG_TEXT_HEADER + CACHE_HEADER,
+    "draw_player_debug": DEBUG_TEXT_HEADER + PLAYER_HEADERS,
+    "tics": DEBUG_TEXT_HEADER,
+    "wait_for_everybody": PREMAP_INCLUDES,
     "is_special": LEXER_HEADER,
     "is_alt_token": LEXER_HEADER,
     "get_label": LEXER_HEADER,
@@ -18076,8 +18097,8 @@ C_COMPILE_INCLUDE_FILES = {
     "menus": USER_HEADER + PLAYER_HEADERS + MENU_HEADER,
     "probe": MENU_HEADER,
     "draw_menu_options": MENU_HEADER,
+    "new_game": PLAYER_HEADERS + USER_HEADER,
     **{name: USER_HEADER for name in (
-        "new_game",
         "config_defaults", "show_front_screens", "resize_view", "furthest_can_see_point",
     )},
     "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
@@ -18167,6 +18188,7 @@ C_COMPILE_INCLUDE_FILES = {
     "clear_fifo": INPUT_HEADERS + (("bufclear.h", "BUFCLEAR.H"),),
     "process_player_input": INPUT_HEADERS,
     "insert_sprite_queue": WEAPON_HEADERS,
+    "find_new_spot": WEAPON_HEADERS,
     "cache_sprite_tiles": WEAPON_HEADERS,
     "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
     **{name: MOTION_HEADERS for name in (
@@ -20251,16 +20273,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("c1fe108b7de0"), bytes.fromhex("8b7de0c1fe10")),
     ),
 
-    'find_new_spot': (
-        (bytes.fromhex("8d5de801c1ba0000000089c8"),
-         bytes.fromhex("01c1ba0000000089c88d5de8"), {6: 3}),
-    ),
-
-    # Debug display: third-row register-load order; data operands stay fixed.
-    "draw_player_debug": ((bytes.fromhex("b9ebffffff6a01bb1f0000008b15000000006800000000a10000000083c218"),
-                           bytes.fromhex("bb1f0000006a01b9ebffffff8b15000000006800000000a10000000083c218"),
-                           {14: 14, 19: 19, 24: 24}),),
-
     # Steering: wind registers and coordinate evaluation order.
     "alter_angle": (
         (bytes.fromhex("8b150000000066a1000000006689421c"),
@@ -20314,27 +20326,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b55d48b45f4"), bytes.fromhex("8b55d88b45f4")),
     ),
 
-    # Preserve the original frame-counter print argument scheduling.
-    "tics": ((bytes.fromhex("8d45e46a01b9ebffffff"),
-              bytes.fromhex("b9ebffffff6a018d45e4")),),
-
-    # Retain the shared wait epilogue and checksum packet opcode encoding.
-    "wait_for_everybody": (
-        (bytes.fromhex("0f8cad000000"),
-         bytes.fromhex("0f8c29f1ffff")),
-        (bytes.fromhex("7409c6050000000001eb45"),
-         bytes.fromhex("740fc60500000000018d65f45a595b5dc3"), {4: 4}),
-        (bytes.fromhex("7c0b803d000000000075b4ebbb8d65f45a595b5dc3"),
-         bytes.fromhex("0f8c7df0ffff803d000000000075aaebb7"), {4: 8}),
-    ),
-
-    # Restore the original draw-call argument scheduling and move the text
-    # pointer's relocation with its PUSH. The resulting flag state also
-    # matches the original XOR immediately before the call.
-    "cache_display": (
-        (bytes.fromhex("8b55e6b9ffffffff6a01bb1f00000031c06800000000c1fa10"),
-         bytes.fromhex("b9ffffffff6a018b55e6bb1f0000006800000000c1fa1031c0"), {18: 16}),
-    ),
 }
 
 
@@ -21733,6 +21724,12 @@ def shared_c_objects(sources, flags, includes):
             wrapper = r'(?:/\*[^*\n]*\*/\s*)?#include "' + re.escape(files[0][1]) + '"'
             if re.fullmatch(wrapper, text):
                 shared[name] = owner
+    owner = PREMAP_UNITS[-1]
+    if owner in selected and includes[owner] == PREMAP_INCLUDES:
+        for name in PREMAP_UNITS[:-1]:
+            if (name in selected and flags[name] == flags[owner]
+                    and includes[name] == C_COMPILE_INCLUDE_FILES.get(name, ())):
+                shared[name] = owner
     # The timer compiles both preceding procedures in full. Keep standalone
     # builds and probes independent when their flags or includes differ.
     owner = "game_input_timer"
@@ -22201,6 +22198,66 @@ def check_timer_returns(body, fixups):
                 or any(fix.offset < site + 4 and fix.offset + fix.width > offset
                        for fix in fixups)):
             raise ValueError("Input timer shared epilogue branch no longer matches")
+
+
+def check_wait_returns(code, wait, fixups):
+    """Check both long jumps to the cache return and the local escape return."""
+    shared = 0xf9
+    local = wait + 0x7a
+    epilogue = bytes.fromhex("8d65f45a595b5dc3")
+    ranges = [(shared, shared + len(epilogue)), (local, local + len(epilogue))]
+    if any(code[start:stop] != epilogue for start, stop in ranges):
+        raise ValueError("Unexpected multiplayer wait return")
+    for offset in (wait + 0x0e, wait + 0xba):
+        if (code[offset:offset + 2] != b"\x0f\x8c"
+                or offset + 6 + struct.unpack_from("<i", code, offset + 2)[0] != shared):
+            raise ValueError("Unexpected shared wait branch")
+        ranges.append((offset, offset + 6))
+    for fix in fixups:
+        if any(fix.offset < stop and start < fix.offset + fix.width for start, stop in ranges):
+            raise ValueError("Relocation overlaps multiplayer wait control flow")
+
+
+def split_premap_context(name, code, fixups, externals, sections, publics):
+    """Validate the level setup object before selecting any of its nine entries."""
+    segment = next(i for i, s in enumerate(sections) if s and s["cls"] == "CODE")
+    spans = {n: (a, size, fields) for n, a, size, fields in CODE if n in PREMAP_UNITS}
+    base = spans[PREMAP_UNITS[0]][0]
+    expected = [(segment, spans[n][0] - base, n + "_") for n in PREMAP_UNITS]
+    wait = expected[-1][1]
+    if (name not in spans or publics != expected
+            or len(code) != wait + spans[PREMAP_UNITS[-1]][1]):
+        raise ValueError("Unexpected level setup object layout")
+    check_wait_returns(code, wait, fixups)
+    # Keep the signed short loads at their real symbols with a -2 addend.
+    # A dword bound directly to the preceding global could link identically.
+    operands = []
+    for fix in fixups:
+        if (fix.segment != segment or fix.width != 4 or fix.location != 9
+                or fix.frame != (1, 2) or fix.target[0] != 2 or fix.displacement
+                or not 0 < fix.target[1] < len(externals) or not 0 <= fix.offset <= len(code) - 4):
+            raise ValueError("Unexpected level setup relocation")
+        operands.append((fix.offset, externals[fix.target[1]], fix.relative,
+                         struct.unpack_from("<i", code, fix.offset)[0]))
+    if (len(operands) != 269 or sha256(repr(operands).encode("ascii")).hexdigest()
+            != "9426acc856e47789887015e6ce7a1e3a90f6d88d8d2febfeaed3d0ae5ec92aab"):
+        raise ValueError("Unexpected level setup operands")
+
+    # Include the compiler's alignment bytes in the prefix check. Each callee
+    # still links against its own bindings and original LE sites.
+    prefix = bytearray(code[:wait])
+    for n in PREMAP_UNITS:
+        address, size, fields = spans[n]
+        start = address - base
+        stop = start + size
+        local = [replace(f, offset=f.offset - start) for f in fixups if start <= f.offset < stop]
+        if n == name:
+            selected = code[start:stop], local
+        if start < wait:
+            prefix[start:stop] = link_c_span(n, address, code[start:stop], local, externals, fields)
+    if sha256(prefix).hexdigest() != "189a1c1e29912710a7fe1d7c05384061162678240322bb3d133cd275a0e5998d":
+        raise ValueError("Level setup prefix differs from the original")
+    return selected
 
 
 def split_network_context(name, code, omf_fixups, externals, sections, publics):
@@ -22846,6 +22903,9 @@ def linked_c_payload(name, address, fixups, compiled):
     if name == "script_execute":
         code, omf_fixups = split_script_interpreter_context(
             code, omf_fixups, externals, sections, publics)
+    if name == PREMAP_UNITS[-1] or (name in PREMAP_UNITS and len(publics) == len(PREMAP_UNITS)):
+        code, omf_fixups = split_premap_context(
+            name, code, omf_fixups, externals, sections, publics)
     if name == "game_input_timer" or (name in NETWORK_UNITS and len(publics) == 3):
         code, omf_fixups = split_network_context(
             name, code, omf_fixups, externals, sections, publics)

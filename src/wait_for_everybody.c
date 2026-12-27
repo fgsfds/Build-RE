@@ -12,40 +12,48 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/premap.c
  */
-extern short numplayers;
-extern int packed_head;
-extern volatile int packed_player;
-extern char packed_next[];
+/* Both normal exits use the return at the end of cache_sprite_tiles.
+ * Keep the intervening level routines in their original compile order. */
+#include "CACHESPR.C"
+#include "CACHEGUD.C"
+#include "LVLSETUP.C"
+#include "NEWGAME.C"
+#include "RESETSPR.C"
+#include "FRAGCLR.C"
+#include "TIMEREST.C"
+#include "REMAPS.C"
+
 extern unsigned char player_ready[16];
-extern unsigned char packbuf[576],tempbuf[2048];
-extern unsigned char escape_pressed;
+extern unsigned char packbuf[576];
+extern volatile char escape_pressed;
 extern char waitabort;
-void send_packet(int,void *,int);
-#pragma aux send_packet parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+
+void send_packet(int, unsigned char *, int);
+#pragma aux send_packet modify exact [eax ebx edx]
 void get_packets(void);
 #pragma aux get_packets modify exact [eax]
-/* Empty memory barrier: emits no instructions. */
-void state_barrier(void);
-#pragma aux state_barrier = modify exact [];
+
 void wait_for_everybody(void)
 {
-    int i;
-    if(numplayers<2) return;
-    waitabort=0;packbuf[0]=250;
-    i=packed_head>>16;
-    if(i>=0) do {
-        if(i!=(packed_player>>16)) send_packet(i,packbuf,1);
-        i=*(int *)(packed_next+i*2)>>16;
-    } while(i>=0);
-    player_ready[packed_player>>16]++;
-    state_barrier();
+    long i;
+
+    if (numplayers < 2)
+        return;
+    waitabort = 0;
+    packbuf[0] = 250;
+    for (i = connecthead; i >= 0; i = connectpoint2[i])
+        if (i != myconnectindex)
+            send_packet(i, packbuf, 1);
+
+    player_ready[myconnectindex]++;
     do {
-        if(escape_pressed) { waitabort=1;return; }
+        if (escape_pressed) {
+            waitabort = 1;
+            return;
+        }
         get_packets();
-        i=packed_head>>16;
-        if(i>=0) do {
-            if(player_ready[i]<player_ready[packed_player>>16]) break;
-            i=*(int *)(packed_next+i*2)>>16;
-        } while(i>=0);
-    } while(i>=0);
+        for (i = connecthead; i >= 0; i = connectpoint2[i])
+            if (player_ready[i] < player_ready[myconnectindex])
+                break;
+    } while (i >= 0);
 }

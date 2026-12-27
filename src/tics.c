@@ -12,24 +12,36 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/game2.c
  */
+#include "DBGTEXT.H"
+
 extern volatile long totalclock;
-extern long frame_values[16],frame_count,window_x1,window_y1;
-extern const char game_source_name[],tics_format[];
-void __pascal debug_line(unsigned,unsigned);
-#pragma aux (__pascal) debug_line modify exact [eax ebx ecx edx]
-int __cdecl format_text(char *,const char *,...);
-#pragma aux (__cdecl) format_text modify exact [eax ebx ecx edx]
-void print_text(long,long,short,short,char *,char);
-#pragma aux print_text parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
+extern long frame_values[16], frame_count, window_x1, window_y1;
+extern const char game_source_name[], tics_format[];
+
+/* The frame counter is indexed through EAX. Watcom divides by the
+ * elapsed ticks in EBX and loads ECX before pushing the buffer.
+ * These register constraints emit no instructions. */
+long frame_index(long);
+#pragma aux frame_index = parm nomemory [eax] value [eax] modify exact nomemory [];
+long frame_delta(long);
+#pragma aux frame_delta = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+int text_shade(int);
+#pragma aux text_shade = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+
 void tics(void)
 {
-    long i;char buffer[10];
-    i=totalclock;
-    if(i!=frame_values[frame_count]) {
-        debug_line((unsigned)game_source_name,0x11c);
-        format_text(buffer,tics_format,1920/(i-frame_values[frame_count]));
-        print_text(window_x1,window_y1,31,-21,buffer,1);
-        frame_values[frame_count]=i;
+    int shade;
+    long elapsed, now;
+    char buffer[10];
+
+    now = totalclock;
+    if (now != frame_values[frame_count]) {
+        debug_location((unsigned)game_source_name, 0x11c);
+        elapsed = frame_delta(now - frame_values[frame_index(frame_count)]);
+        sprintf(buffer, tics_format, 1920 / elapsed);
+        shade = text_shade(-21);
+        print_text(window_x1, window_y1, 31, shade, buffer, 1);
+        frame_values[frame_count] = now;
     }
-    frame_count=(frame_count+1)&15;
+    frame_count = (frame_count + 1) & 15;
 }

@@ -14,7 +14,8 @@ from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (ALIGNMENTS, CODE, COPYBUFBYTE, C_CODE_PATCHES,
                             C_CODE_PATCH_ASSEMBLY_BYTES, C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
-                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GUARDED_KERNELS)
+                            C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GUARDED_KERNELS,
+                            PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
 
 
 # Native clear primitives and their overlap with already-guarded instructions.
@@ -476,6 +477,16 @@ def cache_report_inline_bytes(text, payload, patches):
 def attribution_source(name):
     """Follow the same registered DOS include names as the compiler, once each."""
     files = C_COMPILE_INCLUDE_FILES.get(name, ())
+    if name == PREMAP_UNITS[-1]:
+        # The eight preceding functions, including the clearbuf expansions,
+        # have independent attribution. Only the wait loop belongs to this span.
+        text = (ROOT / "src" / (name + ".c")).read_text(encoding="utf-8")
+        prefix = "".join(f'#include "{alias}"\n' for _, alias in PREMAP_SOURCES)
+        before, marker, body = text.partition(prefix)
+        if (files != PREMAP_INCLUDES or not marker
+                or re.search(r"^\s*#\s*include\b", before + body, re.M)):
+            raise ValueError("Unexpected level setup include order")
+        return before + body
     remaining = {alias.upper(): source for source, alias in files}
     if len(remaining) != len(files):
         raise ValueError(f"Duplicate include alias in {name}")

@@ -64,6 +64,44 @@ class RestorationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Guard coverage"):
                 control.verify_guard_coverage(name, code, covered)
 
+    def test_level_cache_key_covers_peers_and_the_wait_loop(self):
+        def key(changed):
+            with patch.object(restore, "digest", side_effect=lambda p: int(p.name == changed)):
+                return restore.fingerprint("clear_frags", "runner")
+        original = key("")
+        for dependency in ("wait_for_everybody.c", "new_game.c", "player.h", "wall.h"):
+            with self.subTest(dependency=dependency):
+                self.assertNotEqual(original, key(dependency))
+
+    def test_spot_search_uses_the_weapon_sprite_record(self):
+        name = "find_new_spot"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.WEAPON_HEADERS)
+        for symbol in ("check_sprite_", "trace_sector_index_", "_sprites", "_sectors"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name][symbol],
+                             control.C_SYMBOL_BINDINGS["fire_hunt_rifle"][symbol])
+
+    def test_diagnostics_share_the_same_three_call_targets(self):
+        for name in ("cache_display", "tics", "draw_player_debug"):
+            with self.subTest(name=name):
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+                self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+                self.assertIn(("dbgtext.h", "DBGTEXT.H"), control.C_COMPILE_INCLUDE_FILES[name])
+                bindings = control.C_SYMBOL_BINDINGS[name]
+                self.assertEqual(bindings["DEBUG_LOCATION"], (1, 0x4d849))
+                self.assertEqual(bindings["_sprintf"], (1, 0x4d8cc))
+                self.assertEqual(bindings["printext256_"], (1, 0x36e99))
+
+    def test_cache_display_uses_the_build_descriptor_base(self):
+        name = "cache_display"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        bindings = control.C_SYMBOL_BINDINGS[name]
+        for unit in ("agecache", "allocache", "initcache", "reportandexit", "suckcache"):
+            self.assertEqual(control.C_COMPILE_INCLUDE_FILES[unit], (("cache.h", "CACHE.H"),))
+            for symbol in ("_cac", "_cacnum"):
+                self.assertEqual(bindings[symbol], tuple(control.C_SYMBOL_BINDINGS[unit][symbol]))
+
     def test_label_reader_uses_compiler_addressing(self):
         name = "get_label"
         address, size, fields = restore.REGISTERED[name]

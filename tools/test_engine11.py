@@ -98,6 +98,11 @@ class Engine11Tests(unittest.TestCase):
                     engine.compile_units(folder.parent, folder)
                 command.assert_not_called()
 
+    def test_initcache_uses_the_bundled_descriptor(self):
+        source = engine.source_text("initcache")
+        self.assertIn((ROOT / "src/cache.h").read_text(encoding="ascii"), source)
+        self.assertNotIn("#include", source)
+
     def test_registered_public_bounds_and_markers(self):
         selected = set()
         for module, names in engine.REGISTERED.items():

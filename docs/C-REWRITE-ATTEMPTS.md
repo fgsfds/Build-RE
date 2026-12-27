@@ -154,8 +154,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/player-spawn-probe/`.
 - **Display/view**: fog needs signed-char RGB; text shade stays plain char.
   Inventory returns short. get_zs_of_slope's first formal is full-width.
-  tics retains a ten-byte independent print-setup guard; flags/barrier/pointer
-  identities did not help. Chase-camera int/long/local-order/register probes
+  The three diagnostic displays use the same MemCheck, sprintf and Build
+  calls. Pass both colors in full registers. In tics keep the frame slot
+  in EAX and the tick difference in EBX before loading ECX for the
+  background color. The cache display shares Build's 12-byte record,
+  including the handle pointer before the length.
+  Chase-camera int/long/local-order/register probes
   failed to remove 15 frame-slot differences. `work/bridge-probe/`,
   `work/display-probe/`, `work/view-probe/`.
 - **EGS/spawn/animation**: EGS caller is int insert_sprite(int,int), modify

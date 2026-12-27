@@ -98,6 +98,16 @@ The input timer includes the receiver, which includes the quit loop.
 Selecting the three entries together uses one compilation when the
 flags and includes match. A focused timer check verifies the earlier
 entries and all eleven branches to the shared return at `0x11fa5`.
+
+The multiplayer wait loop includes eight level setup routines, starting
+with `cache_sprite_tiles`. Both normal exits jump to its return at
+`0x2d729`. Escape uses a local return. Compiling these nine entries together
+checks their public offsets, 269 ordered operands and 229 LE sites.
+The compiler loads signed player indices at a displacement of -2 from
+the short symbols, then shifts by 16. Keep the typed globals and the
+volatile Escape flag. Count each routine's inline instructions once.
+The 16 bytes between functions are alignment.
+
 In the MemCheck and handle-store groups a wrapper can reuse its owner's object
 when the owner is selected with identical flags and dependencies. A lone
 wrapper or a private probe compiles independently. The verifier checks

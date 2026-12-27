@@ -197,6 +197,10 @@ def fingerprint(name, runner):
     paths = [ROOT / "src" / (name + ".c"), control.DEFAULT_C_COMPILER, control.DEFAULT_C_RUNNER,
              Path(control.__file__), Path(__file__)]
     includes = control.C_COMPILE_INCLUDE_FILES.get(name, ())
+    if name in control.PREMAP_UNITS[:-1]:
+        # A focused batch can reuse the wait loop's full level setup object.
+        paths.append(ROOT / "src" / "wait_for_everybody.c")
+        includes = tuple(dict.fromkeys((*includes, *control.PREMAP_INCLUDES)))
     paths += [ROOT / "src" / src for src, _ in includes]
     return sha256(json.dumps([name, flags(name), includes, runner,
                               [digest(path) for path in paths]]).encode()).hexdigest()

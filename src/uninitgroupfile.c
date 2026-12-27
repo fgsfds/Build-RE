@@ -5,11 +5,7 @@
 // Adapted from enginera/CACHE1D.C in NBlood/Redneck-Rampage-RE
 // revision 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
 
-typedef struct {long *hand,leng;char *lock;} cactype;
-typedef char cache_record_size_check[sizeof(cactype)==12?1:-1];
-extern cactype cac[];
-extern long cacnum,numgroupfiles;
-extern char zerochar;
+extern long numgroupfiles;
 extern long groupfil[];
 extern char *gfilelist[];
 extern long *gfileoffs[];
