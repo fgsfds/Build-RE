@@ -346,6 +346,16 @@ routine. The final startup callback has three stored address bytes and one
 loader-supplied zero. Require a four-byte CODE relocation. The 73-byte
 waveform record has two fractional loop offsets in one byte.
 
+For the LTART prologue, start with `watcom-9.5b-386-default`. The player
+tick saves both views before it runs player updates. Cross-check its stores
+with the interpolation loads in `prologue_view.c`. Check the second tick
+public at +193 against the sector and player sound calls. The keyboard
+operands name one array with four scan-code addends. The sector operand
+names the array with a +20 floor displacement while the NASM definition
+already names the member. Bind each displacement once and check both
+editions separately. Count the two-byte BIOS interrupt in the screen
+sequence as inline assembly.
+
 For the Build engine, start with `watcom-9.5b-default`. Its byte-aligned
 CODE and default scheduling recover `animateoffs`, the packet checksum and
 both sector queries. Accept an empty Watcom register contract only when
@@ -510,6 +520,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386-native-math` | `-3r -ms -fpi -s -or -ol -om` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
 | `watcom-9.5b-default` | `-4r -mf -s` |
+| `watcom-9.5b-386-default` | `-3r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
 | `watcom-9.5b-loops` | `-4r -mf -s -ot -or -ol` |
 | `watcom-9.5b-386` | `-3r -mf -s -ot -or` |

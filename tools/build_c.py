@@ -21,7 +21,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
                       GF1_XFER_SETUP, GF1_XFER_START, GF1_XFER_NEXT, GF1_IRQ, GF1_MEMORY,
                       GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
-                      SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
+                      PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, declared_external_operands, rel32_bindings,
@@ -56,6 +56,7 @@ RUNTIME_TOOL_HASHES = {
 
 LEGACY_PROFILES = {
     "watcom-9.5b-default": ("-4r", "-mf", "-s"),
+    "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
     "watcom-9.5b-loops": LEGACY_FLAGS + ("-ol",),
     "watcom-9.5b-386-frame": LEGACY_FRAME_FLAGS, "watcom-9.5b-386-stack": LEGACY_386_STACK_FLAGS,
@@ -73,6 +74,18 @@ WATCOM_105_PROFILES = {
     "watcom-10.5-gf1-loop": ("-5r", "-mf", "-s", "-of+", "-ot", "-or"),
 }
 PROFILE_FLAGS = {**WATCOM_105_PROFILES, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+
+
+def prologue_entry(stem):
+    unit = PROLOGUE_UNITS[stem]
+    entry = dict(source=f"src/c/{stem}.c", symbol=unit.publics[0][0], size=unit.size,
+                 sha256=unit.digest, profile="watcom-9.5b-386-default",
+                 mixed32=declared_external_operands(unit.bindings))
+    if unit.headers:
+        entry["headers"] = [f"src/c/{header}" for header in unit.headers]
+    if stem == "prologue_sequence":
+        entry["inline_ranges"] = [[13, 2]]
+    return entry
 
 
 def support_entry(stem):
@@ -4954,6 +4967,9 @@ REPLACEMENTS = {
     "src/game/draw_atlas_text.asm": engine_entry("draw_atlas_text"),
     "src/game/draw_planar_text.asm": engine_entry("draw_planar_text"),
     "src/game/screen_text_and_projection.asm": engine_entry("screen_text_and_projection"),
+    "src/game/prologue_sequence.asm": prologue_entry("prologue_sequence"),
+    "src/game/prologue_tick.asm": prologue_entry("prologue_tick"),
+    "src/game/prologue_view.asm": prologue_entry("prologue_view"),
     "src/game/view_window.asm": engine_entry("view_window"),
     "src/game/draw_map_grid.asm": engine_entry("draw_map_grid"),
     "src/game/vga_modes.asm": engine_entry("vga_modes"),
@@ -5260,6 +5276,10 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
     '#pragma aux write_pixel = "mov [edi],al" parm [edi] [eax] modify exact []',
     '#pragma aux release_text = "add esp,36" modify exact []',
+])
+_form = prologue_entry("prologue_sequence")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux video_mode = "int 10h" parm [eax] modify exact [eax]',
 ])
 _form = engine_entry("view_window")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

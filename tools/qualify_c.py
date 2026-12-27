@@ -9585,9 +9585,201 @@ def qualify_support(reference, assembly, fragment):
     return rows
 
 
+# The two LTART programs share instructions but reorder player state and
+# initialized data independently. Each row gives both addresses and the
+# storage extent, including both slots of an interpolated player field.
+PROLOGUE_GLOBALS = {
+    "FIRST_PLAYER": (969810, 978550, 2), "NEXT_PLAYER": (535892, 544632, 4),
+    "PLAYER_X": (20380, 29104, 8), "OLD_PLAYER_X": (20372, 29056, 8),
+    "PLAYER_Y": (20396, 29112, 8), "OLD_PLAYER_Y": (20388, 29064, 8),
+    "PLAYER_Z": (20412, 29120, 8), "OLD_PLAYER_Z": (20404, 29072, 8),
+    "PLAYER_ANGLE": (36256, 44980, 4), "OLD_PLAYER_ANGLE": (36244, 44956, 4),
+    "VIEW_PITCH": (20444, 29144, 8), "OLD_VIEW_PITCH": (20364, 29096, 8),
+    "MAP_ZOOM": (20428, 29136, 8), "OLD_MAP_ZOOM": (19700, 29080, 8),
+    "ANIMATION_CLOCK": (36252, 44948, 4), "GAME_CLOCK": (36512, 45240, 4),
+    "TICK_STEP": (37536, 46278, 1), "PREVIOUS_TICK_STEP": (37535, 46277, 1),
+    "LOCAL_PLAYER": (6056, 13302, 2), "PLAYER_SECTOR": (36292, 45020, 4),
+    "VIEW_MODE": (37146, 45874, 2), "INPUT_STATE": (635796, 644536, 256),
+    "FLOOR_Z": (799912, 808652, 32768), "OVERLAY_GATE": (36468, 45200, 4),
+    "OVERLAY_STARTED": (6040, 5798, 2), "OVERLAY_START": (36432, 45144, 4),
+    "OVERLAY_ELAPSED": (36408, 45116, 4),
+    "INTERFACE_STATE": (5855, 5613, 2), "INTERFACE_MODE": (5857, 5615, 2),
+    "TAG_81_COUNT": (6084, 13330, 2), "TAG_82_COUNT": (6086, 13332, 2),
+}
+PROLOGUE_INITIAL = {
+    "OVERLAY_STARTED": (488, 490), "INTERFACE_STATE": (303, 305), "INTERFACE_MODE": (305, 307),
+    "LOCAL_PLAYER": (504, 7994), "TAG_81_COUNT": (532, 8022), "TAG_82_COUNT": (534, 8024),
+}
+PROLOGUE_CALLS = {
+    "SHOW_RESOURCE": ("early_video_interface", 336), "PLAY_SOUND": ("early_video_interface", 1281),
+    "FINISH_SEQUENCE": ("setup_display", 0), "UPDATE_PLAYER": ("prologue_player", 0),
+    "ADVANCE_ANIMATIONS": ("animation_advance", 0), "UPDATE_SECTORS": ("prologue_sector_tags", 0),
+    "DRAW_ROOMS": ("draw_rooms", 0), "DRAW_MASKS": ("draw_masked_pass", 0),
+    "DRAW_SCALED_OVERLAY": ("draw_projected_sprite", 0), "DRAW_MAP_VIEW": ("draw_automap", 0),
+    "DRAW_INTERFACE_ONE": ("prologue_interface", 232), "DRAW_INTERFACE_FOUR": ("prologue_interface", 1477),
+    "DRAW_INTERFACE_MENU": ("prologue_interface", 983), "SHOW_PROLOGUE_SCREENS": ("prologue_sequence", 0),
+    "PRESENT_FRAME": ("present_frame", 20),
+}
+
+
+def prologue_sizes(edition):
+    return {
+        "early_interface_controls": (3795, 3902)[edition], "early_video_interface": (2439, 2262)[edition],
+        "game_initialized_state_tables": (556, 9500)[edition], "keyboard_axes": 507, "load_map_file": 428,
+        "prologue_intro": (1683, 1641)[edition], "prologue_player": 5959, "prologue_interface": 2155,
+        "prologue_sector_tags": (5240, 5242)[edition], "prologue_interface_controls": (4335, 4406)[edition],
+        "prologue_view": 789, "prologue_sequence": 125, "prologue_tick": 269, "setup_display": 676,
+        "animation_advance": 182, "draw_rooms": 939, "draw_masked_pass": 847, "draw_automap": 3112,
+        "draw_projected_sprite": 1403, "present_frame": 682,
+    }
+
+
+def prologue_entries(blob, pages, data_at, pos, edition):
+    view, sequence, tick = (pos(s) for s in ("prologue_view", "prologue_sequence", "prologue_tick"))
+    if view != (0x5b87, 0x5b77)[edition] or sequence != view + 2944 or tick != sequence + 125:
+        raise ValueError("Wrong prologue code layout")
+    direct_transfer(blob, pages, data_at, view + 734, b"\xe8", sequence)
+    controls = pos("early_interface_controls")
+    for offset in (339, 574):
+        direct_transfer(blob, pages, data_at, controls + offset - 13*edition, b"\xe8", view)
+    for offset in (34, 579 - 13*edition):
+        direct_transfer(blob, pages, data_at, controls + offset, b"\xe8", tick)
+    direct_transfer(blob, pages, data_at, pos("prologue_sector_tags") + 892, b"\xe8", tick + 193)
+    for site in (2080, 2255, 2333, 2467):
+        direct_transfer(blob, pages, data_at, pos("prologue_player") + site, b"\xe8", tick + 193)
+
+
+# Each side of interpolation checks the other's loads and stores.
+PROLOGUE_INTERPOLATION = {
+    "FIRST_PLAYER": (4, "66a1", 35, "0fbf15"), "NEXT_PLAYER": (106, "668b0455", 257, "0fbf1455"),
+    "PLAYER_X": (19, "8b1c95", 51, "8b0c95"), "OLD_PLAYER_X": (26, "891c95", 71, "030c95"),
+    "PLAYER_Y": (33, "8b1c95", 81, "8b0c95"), "OLD_PLAYER_Y": (40, "891c95", 101, "030c95"),
+    "PLAYER_Z": (47, "8b1c95", 112, "8b0c95"), "OLD_PLAYER_Z": (54, "891c95", 132, "030c95"),
+    "VIEW_PITCH": (61, "8b1c95", 143, "8b0c95"), "OLD_VIEW_PITCH": (68, "891c95", 163, "8b3495"),
+    "PLAYER_ANGLE": (76, "668b1c55", 177, "0fbf0c55"), "OLD_PLAYER_ANGLE": (84, "66891c55", 185, "0fbf3455"),
+    "MAP_ZOOM": (91, "8b1c95", 225, "8b0c95"), "OLD_MAP_ZOOM": (98, "891c95", 245, "030c95"),
+}
+
+
+def prologue_witnesses(edition):
+    e = edition
+    return {
+        "INPUT_STATE": ("keyboard_axes", 127, "80b8"), "PLAYER_SECTOR": ("prologue_sector_tags", 37, "0fbf0445"),
+        "TICK_STEP": ("prologue_sector_tags", 2809, "0fb615"),
+        "PREVIOUS_TICK_STEP": ("early_interface_controls", 400 - 13*e, "0fb60d"),
+        "GAME_CLOCK": ("early_interface_controls", 458 - 13*e, "a1"),
+        "ANIMATION_CLOCK": ("prologue_interface_controls", 4228 + 71*e, "a3"),
+        "VIEW_MODE": ("prologue_interface_controls", 701 + 71*e, "c682"),
+        "OVERLAY_GATE": ("prologue_interface_controls", 818 + 71*e, "66c70445"),
+        "OVERLAY_ELAPSED": ("prologue_intro", (326, 163)[e], ("813d", "a3")[e]),
+        "FLOOR_Z": ("load_map_file", 270, "ba"),
+    }
+
+
+def prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field):
+    name = field.define
+    value, length = PROLOGUE_GLOBALS[name][edition], PROLOGUE_GLOBALS[name][2]
+    base = value - (20 if name == "FLOOR_Z" else 0)
+    width = 4 if name in ("FIRST_PLAYER", "NEXT_PLAYER", "INPUT_STATE", "FLOOR_Z") else 2
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if (not 0 <= base <= layout.data_size - length or not 0 <= field.symbol_addend < length
+            or name not in PROLOGUE_INITIAL and base < stored):
+        raise ValueError("Invalid prologue data span")
+    if name in PROLOGUE_INITIAL:
+        owner = "game_initialized_state_tables"
+        site = pos(owner) + PROLOGUE_INITIAL[name][edition]
+        check_engine_text(blob, pages, data_at, site, layout.code_pages * 4096, base, stored, length, bytes(length))
+    else:
+        if name in PROLOGUE_INTERPOLATION:
+            row = PROLOGUE_INTERPOLATION[name]
+            if stem == "prologue_tick":
+                owner, (site, opcode) = "prologue_view", row[2:]
+            else:
+                owner, (site, opcode) = "prologue_tick", row[:2]
+        elif name == "OVERLAY_START":
+            owner = "prologue_view"
+            site, opcode = (507, "2b05") if field.offset == 459 else (459, "a3")
+        else:
+            owner, site, opcode = prologue_witnesses(edition)[name]
+        if name == "FLOOR_Z" and base != MAP_LOAD_LAYOUT[key][-2]:
+            raise ValueError("Unexpected prologue sector array")
+        data_reference(blob, pages, data_at, pos(owner) + site, bytes.fromhex(opcode), base, width)
+    if field.target_source != f"src/game/{owner}.asm":
+        raise ValueError("Wrong prologue state owner")
+    return value, base + field.symbol_addend, width
+
+
+def qualify_prologue(reference, assembly, fragment):
+    from omf_leaf import PROLOGUE_UNITS, PrologueFragment
+    from build_c import prologue_entry
+
+    stem = Path(assembly).stem
+    unit = PROLOGUE_UNITS[stem]
+    if (assembly != f"src/game/{stem}.asm" or type(fragment) is not PrologueFragment
+            or fragment.bindings != unit.bindings or REPLACEMENTS[assembly] != prologue_entry(stem)):
+        raise ValueError("Expected a complete prologue unit")
+    results = []
+    for edition, key in enumerate(k for k in DOS_ORDER if k[1] == "LTART000.DAT"):
+        version, name = key
+        blob = (Path(reference) / version / name).read_bytes()
+        manifest, image = pinned_image(blob, key)
+        layout, pages, data_at = parse(blob)
+        sizes = prologue_sizes(edition)
+
+        def pos(owner):
+            if owner == "prologue_intro":
+                # The intro and its audio helper share one NASM source.
+                intro = complete_placement(image, manifest, "src/game/prologue_input.asm", 1159) + 1159
+                timer = complete_placement(image, manifest, "src/game/timer.asm", 626)
+                if timer != intro + sizes[owner] + 97:
+                    raise ValueError("Wrong prologue intro span")
+                return intro - data_at
+            return complete_placement(image, manifest, f"src/game/{owner}.asm", sizes[owner]) - data_at
+
+        prologue_entries(blob, pages, data_at, pos, edition)
+        start, size = pos(stem), unit.size
+        if not 0 <= start <= layout.code_size - size or sizes[stem] != size:
+            raise ValueError("Unexpected prologue placement")
+        at = data_at + start
+        defines, fixups, relative, absolute = {}, {}, [], []
+        for field in fragment.bindings:
+            site = field.offset
+            if field.kind == "rel32":
+                owner, entry = PROLOGUE_CALLS[field.define]
+                if field.target_source != f"src/game/{owner}.asm" or not 0 <= entry < sizes[owner]:
+                    raise ValueError("Wrong prologue callee")
+                target = pos(owner) + entry
+                direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", target)
+                defines[field.define] = target - start
+                relative.append(dict(offset=site, symbol=field.symbol, target_source=field.target_source,
+                                     code_offset=target, target_source_offset=entry))
+                continue
+            value, target, width = prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field)
+            defines[field.define] = value
+            absolute.append(dict(offset=site, symbol=field.symbol, target_source=field.target_source, target_object=2,
+                                 target_offset=target, symbol_addend=field.symbol_addend, record_width=width))
+            fixups[site] = (2, target, width)
+        code = fragment.bind(defines)
+        if blob[at:at+size] != code:
+            raise ValueError("Bound prologue CODE differs")
+        compare_fixups(pages, start, size, fixups, stem)
+        physical = require_canonical_page_fixups(pages, start, size, fixups)
+        results.append(dict(source=assembly, version=version, program=name, code_offset=start, file_offset=at,
+                            size=size, kind="code", sha256=hashlib.sha256(code).hexdigest(),
+                            omf_rel32_targets=relative, omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                            le_fixups=[dict(offset=o, target_object=obj, target_offset=t, record_width=w)
+                                       for o, (obj, t, w) in sorted(fixups.items())]))
+    return results
+
+
 def qualify(reference, replacements):
+    from omf_leaf import PROLOGUE_UNITS
+
     results = []
     for assembly, fragment in replacements.items():
+        if Path(assembly).stem in PROLOGUE_UNITS:
+            results.extend(qualify_prologue(reference, assembly, fragment))
+            continue
         if Path(assembly).stem in SUPPORT_STARTS:
             results.extend(qualify_support(reference, assembly, fragment))
             continue

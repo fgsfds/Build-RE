@@ -75,6 +75,16 @@ class CompilerProfileTests(unittest.TestCase):
         self.assertEqual(set(tools), {"wcc386.exe", "386wcgl.exe"})
         self.assertNotIn("-ot", flags)
 
+    def test_prologue_uses_the_386_default_optimizer(self):
+        compiler, flags, tools = compiler_profile("watcom-9.5b-386-default", self.default, self.legacy)
+        self.assertEqual(compiler, self.legacy)
+        self.assertEqual(flags, ("-3r", "-mf", "-s"))
+        self.assertEqual(set(tools), {"wcc386.exe", "dos4gw.exe"})
+        self.assertEqual(compiler_profile("watcom-9.5b-default", self.default, self.legacy)[1],
+                         ("-4r", "-mf", "-s"))
+        with self.assertRaises(ValueError):
+            compiler_profile("watcom-9.5b-386-default", self.default)
+
     def test_386_profile_is_explicit_and_shares_only_the_pinned_tool_pair(self):
         compiler, flags, hashes = compiler_profile("watcom-9.01-386", self.default, wcc386_901=self.runtime)
         self.assertEqual(compiler, self.runtime)

@@ -2673,7 +2673,7 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS:
+    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS:
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
     for stem in ENGINE_MIXED:
@@ -4476,6 +4476,189 @@ ENGINE_RECORD_CUTS = {
                       "drag_point": (173,), "tile_copy": (173,), "sector_and_input": (174, 350),
                       "load_tile": (174,), "tile_cache": (174, 346, 519),
                       "initialize_art": (100, 276, 449, 621), "install_serial_vectors": (157,)}
+
+
+# The prologue's private globals move between releases. Leave all
+# compiler operands symbolic until the source-only builder binds one image.
+@dataclass(frozen=True)
+class PrologueUnit:
+    size: int
+    digest: str
+    publics: tuple
+    headers: tuple
+    cuts: tuple
+    bindings: tuple
+
+
+def prologue_fields(arrays, calls):
+    fields = []
+    for define, owner, sites in arrays:
+        name = "sectors" if define == "FLOOR_Z" else define.lower()
+        for site in sites:
+            pos, addend = site if isinstance(site, tuple) else (site, 0)
+            fields.append(Mixed32Binding("abs32", pos, f"_lot7p_{name}", define,
+                                         f"src/game/{owner}.asm", addend))
+    for define, name, owner, sites in calls:
+        for pos in sites:
+            fields.append(Mixed32Binding("rel32", pos, f"lot7p_{name}_", define, f"src/game/{owner}.asm"))
+    return tuple(sorted(fields, key=lambda b: b.offset))
+
+
+PROLOGUE_UNITS = {
+    "prologue_sequence": PrologueUnit(
+        125, "b069903cc1442575551780db410b07e44c1cb5c3b440aca3e8e17d01176776cf",
+        (('lot7p_show_prologue_screens_', 0),),
+        (), (),
+        prologue_fields(
+            (
+                ("INPUT_STATE", "keyboard_axes", ((19, 1), (26, 57), (33, 28), (40, 156), (80, 1), (89, 57), (98, 28), (107, 156))),
+            ), (
+                ("SHOW_RESOURCE", "show_resource", "early_video_interface", (57,)),
+                ("PLAY_SOUND", "play_sound", "early_video_interface", (74,)),
+                ("FINISH_SEQUENCE", "setup_display", "setup_display", (117,)),
+            ))),
+    "prologue_tick": PrologueUnit(
+        269, "b638f12d2fc91495e36336cb5f7782dc5f35260353c77b9ca4b17322c8be3adf",
+        (('lot7p_update_prologue_tick_', 0), ('lot7p_prologue_sound_volume_', 193)),
+        ('proplay.h',), (80, 173),
+        prologue_fields(
+            (
+                ("FIRST_PLAYER", "prologue_view", (4, 127)),
+                ("PLAYER_X", "prologue_view", (19, 209)),
+                ("OLD_PLAYER_X", "prologue_view", (26,)),
+                ("PLAYER_Y", "prologue_view", (33, 221)),
+                ("OLD_PLAYER_Y", "prologue_view", (40,)),
+                ("PLAYER_Z", "prologue_view", (47,)),
+                ("OLD_PLAYER_Z", "prologue_view", (54,)),
+                ("VIEW_PITCH", "prologue_view", (61,)),
+                ("OLD_VIEW_PITCH", "prologue_view", (68,)),
+                ("PLAYER_ANGLE", "prologue_view", (76,)),
+                ("OLD_PLAYER_ANGLE", "prologue_view", (84,)),
+                ("MAP_ZOOM", "prologue_view", (91,)),
+                ("OLD_MAP_ZOOM", "prologue_view", (98,)),
+                ("NEXT_PLAYER", "prologue_view", (106, 150)),
+                ("TICK_STEP", "prologue_sector_tags", (115, 159, 174, 185)),
+                ("PREVIOUS_TICK_STEP", "early_interface_controls", (179,)),
+                ("ANIMATION_CLOCK", "prologue_interface_controls", (121,)),
+                ("LOCAL_PLAYER", "game_initialized_state_tables", (202,)),
+            ), (
+                ("UPDATE_PLAYER", "update_prologue_player", "prologue_player", (142,)),
+                ("ADVANCE_ANIMATIONS", "animation_advance", "animation_advance", (164,)),
+                ("UPDATE_SECTORS", "update_prologue_sectors", "prologue_sector_tags", (169,)),
+            ))),
+    "prologue_view": PrologueUnit(
+        789, "f9416381830a1e8dd4460201318c2af071bf62db472eb9c33ab64e578d70d80b",
+        (('lot7p_draw_prologue_view_', 0),),
+        ('maptypes.h', 'proplay.h'), (173, 344, 516, 688),
+        prologue_fields(
+            (
+                ("FIRST_PLAYER", "prologue_tick", (35,)),
+                ("PLAYER_X", "prologue_tick", (51,)),
+                ("OLD_PLAYER_X", "prologue_tick", (58, 71)),
+                ("PLAYER_Y", "prologue_tick", (81,)),
+                ("OLD_PLAYER_Y", "prologue_tick", (88, 101)),
+                ("PLAYER_Z", "prologue_tick", (112, 411, 419)),
+                ("OLD_PLAYER_Z", "prologue_tick", (119, 132)),
+                ("VIEW_PITCH", "prologue_tick", (143, 361, 373, 433)),
+                ("OLD_VIEW_PITCH", "prologue_tick", (150, 163)),
+                ("PLAYER_ANGLE", "prologue_tick", (177,)),
+                ("OLD_PLAYER_ANGLE", "prologue_tick", (185,)),
+                ("MAP_ZOOM", "prologue_tick", (225,)),
+                ("OLD_MAP_ZOOM", "prologue_tick", (232, 245)),
+                ("NEXT_PLAYER", "prologue_tick", (257,)),
+                ("VIEW_MODE", "prologue_interface_controls", (279, 624)),
+                ("PLAYER_SECTOR", "prologue_sector_tags", (293, 385)),
+                ("LOCAL_PLAYER", "game_initialized_state_tables", (340,)),
+                ("OVERLAY_GATE", "prologue_interface_controls", (348,)),
+                ("FLOOR_Z", "load_map_file", ((394, 20),)),
+                ("OVERLAY_STARTED", "game_initialized_state_tables", (446, 466)),
+                ("GAME_CLOCK", "early_interface_controls", (454, 501)),
+                ("OVERLAY_START", "prologue_view", (459, 507)),
+                ("OVERLAY_ELAPSED", "prologue_intro", (474, 486, 512, 518, 527, 544, 570, 616)),
+                ("INTERFACE_STATE", "game_initialized_state_tables", (657, 763)),
+                ("INTERFACE_MODE", "game_initialized_state_tables", (700, 754)),
+                ("TAG_81_COUNT", "game_initialized_state_tables", (720, 730)),
+                ("TAG_82_COUNT", "game_initialized_state_tables", (744, 772)),
+            ), (
+                ("DRAW_ROOMS", "draw_rooms", "draw_rooms", (328,)),
+                ("DRAW_MASKS", "draw_masks", "draw_masked_pass", (333,)),
+                ("DRAW_SCALED_OVERLAY", "draw_scaled_overlay", "draw_projected_sprite", (562,)),
+                ("DRAW_MAP_VIEW", "draw_automap", "draw_automap", (651,)),
+                ("DRAW_INTERFACE_ONE", "draw_interface_one", "prologue_interface", (684,)),
+                ("DRAW_INTERFACE_FOUR", "draw_interface_four", "prologue_interface", (691, 708)),
+                ("DRAW_INTERFACE_MENU", "draw_interface_menu", "prologue_interface", (713,)),
+                ("SHOW_PROLOGUE_SCREENS", "show_prologue_screens", "prologue_sequence", (735,)),
+                ("PRESENT_FRAME", "present_frame", "present_frame", (777,)),
+            ))),
+}
+PROLOGUE_OPERANDS = {u.bindings for u in PROLOGUE_UNITS.values()}
+PROLOGUE_PUBLICS = {u.publics[0][0]: u for u in PROLOGUE_UNITS.values()}
+
+
+def prologue_sources(unit):
+    return tuple(b"C:\\" + name.encode("ascii") for name in reversed(unit.headers)) + (b"C:\\LEAF.C",)
+
+
+def prologue_object(unit, code):
+    return framed_external_records(unit.publics[0][0], code, unit.bindings, None, prologue_sources(unit),
+                                   unit.cuts, attributes=0x29, exports=unit.publics[1:])
+
+
+def check_prologue_code(unit, code):
+    if len(code) != unit.size or sha256(code).hexdigest() != unit.digest:
+        raise ValueError("Unexpected prologue instructions")
+    for field in unit.bindings:
+        p = field.offset
+        if (code[p:p+4] != field.symbol_addend.to_bytes(4, "little")
+                or field.kind == "rel32" and code[p-1] != 0xe8):
+            raise ValueError("Unexpected prologue operand")
+
+
+class PrologueFragment(Mixed32Fragment):
+    def bind(self, defines):
+        unit = next((u for u in PROLOGUE_UNITS.values() if u.bindings == self.bindings), None)
+        if not unit:
+            raise ValueError("Not a complete prologue unit")
+        check_prologue_code(unit, self.data)
+        if not isinstance(defines, dict):
+            values = {}
+            for arg in defines:
+                key, sep, number = arg[2:].partition("=")
+                if not arg.startswith("-D") or not sep or key in values:
+                    raise ValueError("Invalid or duplicate prologue definition")
+                values[key] = int(number, 0)
+            defines = values
+        if defines.keys() != {f.define for f in self.bindings} or any(type(v) is not int for v in defines.values()):
+            raise ValueError("Unexpected prologue definitions")
+        code = bytearray(self.data)
+        for f in self.bindings:
+            value = defines[f.define]
+            relative = f.kind == "rel32"
+            if relative:
+                value -= f.offset + 4
+                if not -(1 << 31) <= value < (1 << 31):
+                    raise ValueError("Prologue call out of reach")
+            else:
+                # NASM names the floor member directly. The compiler names
+                # sectors and supplies the 20-byte member displacement.
+                base = value - (20 if f.define == "FLOOR_Z" else 0)
+                value = base + f.symbol_addend
+                if not 0 <= base <= value < 1 << 32:
+                    raise ValueError("Invalid prologue data address")
+            code[f.offset:f.offset+4] = value.to_bytes(4, "little", signed=relative)
+        return bytes(code)
+
+
+def extract_prologue(blob, symbol, bindings):
+    unit = PROLOGUE_PUBLICS.get(symbol)
+    if not unit or bindings != unit.bindings:
+        raise ValueError("Wrong prologue public or bindings")
+    records = read_legacy_flat_records(blob, prologue_sources(unit))
+    code = b"".join(body[5:] for tag, body in records if tag == 0xa1 and body[:1] == b"\1")
+    check_prologue_code(unit, code)
+    if records != prologue_object(unit, code):
+        raise ValueError("Wrong prologue OMF record layout")
+    return PrologueFragment(code, bindings)
 
 
 def engine_sources(stem):
@@ -6538,6 +6721,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in PROLOGUE_PUBLICS or bindings in PROLOGUE_OPERANDS:
+        return extract_prologue(blob, symbol, bindings)
     if symbol in SUPPORT_PUBLICS or bindings in SUPPORT_OPERANDS:
         return extract_support(blob, symbol, bindings)
     if symbol in MATH_PUBLICS or bindings in MATH_OPERANDS:
