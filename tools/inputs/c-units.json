@@ -293,9 +293,18 @@
       "functions": [
         "precacheanims_",
         "GetFirstSeqPicnum_",
+        "LoadSequences_",
+        "SpriteSequence_",
+        "DrawStatusSequence_",
+        "DrawSequenceT_",
         "GetFrameFlag_",
+        "DrawPilotLightSeq_",
+        "DrawGunSequence_",
+        "FillSequence_",
         "GetFrameSound_",
-        "MoveSequence_"
+        "MoveSequence_",
+        "GetSeqPicnum2_",
+        "GetSeqPicnum_"
       ]
     },
     {

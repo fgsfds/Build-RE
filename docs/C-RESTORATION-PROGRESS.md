@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 62,204 | 370,129 | 14,550 |
-| Exhumed EU retail | 451,137 | 61,994 | 374,593 | 14,550 |
-| September 24 modified | 441,724 | 59,568 | 367,606 | 14,550 |
-| **Total** | **1,339,744** | **183,766** | **1,112,328** | **43,650** |
+| PowerSlave US retail | 446,883 | 63,786 | 368,547 | 14,550 |
+| Exhumed EU retail | 451,137 | 63,576 | 373,011 | 14,550 |
+| September 24 modified | 441,724 | 61,150 | 366,024 | 14,550 |
+| **Total** | **1,339,744** | **188,512** | **1,107,582** | **43,650** |
 
-**86.283% remains in assembly** including inline code. Each release includes
+**85.929% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -58,9 +58,9 @@ functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 63,113 | 445,051 | 62,204 |
-| Exhumed EU retail | 62,903 | 449,309 | 61,994 |
-| September 24 modified | 60,477 | 439,915 | 59,568 |
+| PowerSlave US retail | 64,695 | 445,051 | 63,786 |
+| Exhumed EU retail | 64,485 | 449,309 | 63,576 |
+| September 24 modified | 62,059 | 439,915 | 61,150 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -206,9 +206,22 @@ The [status display](../src/c/status.c) matches 17 of 23 entries and
 1,632 bytes in each release. Watcom places `SetCounterImmediate` and
 `SetItemSeq` directly before the helpers they call. The block before
 `SetItemSeq` also contains part of `SetItemSeq2`. Verify these functions
-together. The [shared sequence interface](../src/c/sequence.h) returns
+together.
+
+## Sequence rendering
+
+The [shared sequence interface](../src/c/sequence.h) returns
 tile numbers, flags and sound IDs in AX. [MoveSequence](../src/c/sequence.c)
 tests the signed sentinel before passing the unsigned sound ID to playback.
+
+The [sequence object](../src/c/sequence.c) matches 14 of 17 entries,
+1,770 instruction bytes and 112 LE records per release. Watcom shares
+the frame and tile lookups in `GetFirstSeqPicnum` with `GetSeqPicnum`
+and `GetSeqPicnum2`. Both jumps depend on the layout of the intervening
+drawing routines. `LoadSequences` initializes 78 file offsets and clears
+the font tile offsets. The reader and both plot routines remain in assembly.
+The C implementation adapts [PCExhumed sequence.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sequence.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## HMI network drivers
 
