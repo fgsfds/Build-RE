@@ -197,3 +197,15 @@ rtio_e.lib: allocf_e.obj fopen_e.obj fclose_e.obj flushall.obj ioexit_e.obj make
 
 streame.exe: iotest_e.obj rtio_e.lib streame.lnk clib3r.lib
     wlink @streame.lnk
+
+mactflags = $(cflags) /5r /otexan /i=.
+scriptobjs = scriplib.obj file_lib.obj sctest.obj
+
+scriplib.obj: scriplib.c scriplib.h file_lib.h stdarg.h string.h makefile
+file_lib.obj: file_lib.c file_lib.h stdarg.h string.h makefile
+sctest.obj: sctest.c scriplib.h file_lib.h string.h makefile
+$(scriptobjs):
+    $(cc) $*.c $(mactflags) /fo=$@
+
+scripts.exe: $(scriptobjs) scripts.lnk clib3r.lib math387r.lib emu387.lib
+    wlink @scripts.lnk

@@ -18,14 +18,14 @@ its own bytes, including shared code. The percentages use the totals below.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [twelve
-targets](../experiments/conventional/README.md) link 35,511 verified
-instruction bytes in US retail, 35,601 in Exhumed and 33,813 in September.
-Both retail releases have 1,389 native relocation records each. September
-has 1,286. The event and stream programs each cover two release profiles.
+WMAKE / WLINK covers a separate, overlapping share. The [thirteen
+targets](../experiments/conventional/README.md) link 41,631 verified
+instruction bytes in US retail, 41,721 in Exhumed and 39,933 in September.
+Both retail releases have 1,569 native relocation records each. September
+has 1,466. The event and stream programs each cover two release profiles.
 The cache, recording and angle modules count once per release even when
 linked into multiple programs.
-Of the 104,925 bytes across the releases, 103,668 also count toward C.
+Of the 123,285 bytes across the releases, 122,028 also count toward C.
 The remaining 1,257 bytes comprise 639 bytes of HMI interrupt helpers
 and 618 inline Build bytes.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -256,6 +256,10 @@ trailing backslash still gets another one.
 
 Path routines and handle tracking adapt [Deer-RE's MACT implementation](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/file_lib.c).
 The source retains the Apogee notice and [GPL terms](../GPL-2.0.TXT).
+
+The [standalone script test](../experiments/conventional/README.md#mact-scripts-and-files)
+links these two complete modules in release order. WLINK supplies the ten
+trailing zeros and all 180 native relocation records.
 
 ## Build geometry
 

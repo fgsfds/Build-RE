@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
 from check_replay_link import expected_recording, expected_save, verify_outputs
+from check_scripts_link import check_alignment
 from check_streams_link import check_archive, check_output
 from omf_fixups import Fixup
 from wlink_program import run_test
@@ -19,6 +20,22 @@ from wlink_verification import compare_operands, contributions, verify_layout
 
 
 class SubsystemTests(unittest.TestCase):
+    def test_mact_paragraph_boundary_excludes_fixups_and_hidden_code(self):
+        library = {"_TEXT": (1, 16, 22)}
+        driver = {"_TEXT": (1, 48, 12)}
+        image = SimpleNamespace(payload=bytes(64), fixup_pages=[[]])
+        check_alignment(image, library, driver)
+        for obj, start in ((2, 48), (1, 47), (1, 64)):
+            with self.subTest(obj=obj, start=start), self.assertRaises(ValueError):
+                check_alignment(image, library, {"_TEXT": (obj, start, 12)})
+        image.payload = bytes(47) + b"\x90" + bytes(16)
+        with self.assertRaises(ValueError):
+            check_alignment(image, library, driver)
+        image.payload = bytes(64)
+        image.fixup_pages = [[(7, 0, 41, 2)]]
+        with self.assertRaises(ValueError):
+            check_alignment(image, library, driver)
+
     def test_stream_archive_requires_each_restored_member_in_link_order(self):
         rows = [f"Module: rtio.lib(C:\\{name}.c)" for name in
                 ("fopen", "flushall", "fclose", "ioexit", "allocfp")]

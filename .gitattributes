@@ -1,3 +1,8 @@
+# Watcom can retain source line endings in string alignment bytes.
+/src/c/file_lib.[ch] text eol=lf
+/src/c/scriplib.[ch] text eol=lf
+/experiments/conventional/sctest.c text eol=lf
+
 *.asm text eol=lf
 *.s text eol=lf
 *.inc text eol=lf
