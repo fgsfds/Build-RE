@@ -12,19 +12,20 @@ reconstruction is on [`assembly`](https://github.com/fgsfds/Lot7P-RE/tree/assemb
 
 <!-- code-attribution:start -->
 
-| Measure | Share of CODE | Progress |
-| --- | ---: | --- |
-| C | **25.618%** | `██████▏░░░░░░░░░░░░░░░░░` |
-| ASM to reconstruct | **71.207%** | `█████████████████▏░░░░░░` |
-| ASM to keep | **3.174%** | `▊░░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **14.127%** | `███▍░░░░░░░░░░░░░░░░░░░░` |
-| Precompiled code | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Measure | Retail 1.00 | Update (1994-11-04) |
+| --- | ---: | ---: |
+| Restored C | **25.164%** `██████░░░░░░░░░░░░░░░░░░` | **25.194%** `██████░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **71.719%** `█████████████████▎░░░░░░` | **71.684%** `█████████████████▎░░░░░░` |
+| ASM to keep | **3.117%** `▊░░░░░░░░░░░░░░░░░░░░░░░` | **3.122%** `▊░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **13.870%** `███▍░░░░░░░░░░░░░░░░░░░░` | **13.898%** `███▍░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled code | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 
-[Measurement details](docs/RESTORATION-WORKFLOW.md#measured-coverage) cover
-the shared launcher, DOS stub, inline assembly and the
-[WMAKE / WLINK trial](docs/RESTORATION-WORKFLOW.md#historical-linking).
+Each column measures instruction bytes in that edition’s campaign, prologue
+and shared `75.EXE` launcher. [ASM to keep](docs/RESTORATION-WORKFLOW.md#measured-coverage)
+includes inline assembly. [WMAKE / WLINK](docs/RESTORATION-WORKFLOW.md#historical-linking)
+measures the share also built with the independent linker.
 See the [November 1994 patch comparison](docs/PATCH-1994-11-04.md) for the
 changes between releases.
 

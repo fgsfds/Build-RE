@@ -105,23 +105,60 @@ class ProgressTests(unittest.TestCase):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 coverage.instruction_map(line, size)
 
-    def test_shared_denominator_with_precompiled_and_inline(self):
-        counts = dict(code=1000, c=600, c_data=120, asm=160, hand=115, inline=25,
-                      wlink=230, precompiled=100)
-        body = coverage.progress_table(counts)
-        for piece in ("C | **60.000%", "ASM to keep | **14.000%", "ASM to reconstruct | **16.000%",
-                      "Precompiled code | **10.000%", "WMAKE / WLINK | **23.000%"):
-            self.assertIn(piece, body)
-        for line in body.splitlines()[2:]:
-            self.assertEqual(len(line.split(chr(96))[1]), 24)
+    @staticmethod
+    def edition_report():
+        def image(version, program, c, asm, hand=0, inline=0, wlink=0, precompiled=0):
+            return dict(version=version, program=program, c=c, asm=asm, hand=hand, inline=inline,
+                        wlink=wlink, precompiled=precompiled, c_data=120, other=80)
+
+        rows = [
+            image(coverage.PATCH, "LTART000.DAT", 120, 100, inline=5, wlink=40),
+            image(coverage.RETAIL, "LAART000.DAT", 500, 30, 100, 25, 130, 100),
+            image("shared", "75.EXE", 0, 100),
+            image(coverage.RETAIL, "LTART000.DAT", 100, 30, 15, wlink=100),
+            image(coverage.PATCH, "LAART000.DAT", 80, 80, 10, 5, 60),
+        ]
+        return dict(images=rows, totals=coverage.coverage_totals(rows))
+
+    def test_edition_columns_sum_bytes_and_include_the_launcher_once_each(self):
+        report = self.edition_report()
+        self.assertEqual(report["totals"]["code"], 1400)  # 1000 + 500 minus the shared 100
+        lines = coverage.progress_table(report).splitlines()
+        self.assertEqual(lines[0], "| Measure | Retail 1.00 | Update (1994-11-04) |")
+        expected = [("Restored C", 60, 40), ("ASM to reconstruct", 16, 56),
+                    ("ASM to keep", 14, 4), ("WMAKE / WLINK", 23, 20), ("Precompiled code", 10, 0)]
+        for line, (measure, retail, update) in zip(lines[2:], expected, strict=True):
+            label, left, right = line.strip("|").split("|")
+            self.assertEqual(label.strip(), measure)
+            for cell, percentage in ((left, retail), (right, update)):
+                self.assertRegex(cell.strip(), rf"^\*\*{percentage}\.000%\*\* `[█▏▎▍▌▋▊▉░]{{24}}`$")
+
+    def test_readme_refresh_is_idempotent_and_requires_one_block(self):
+        report = self.edition_report()
         text = "heading\n" + coverage.START + "\n" + coverage.END + "\nend\n"
-        updated = coverage.readme_text(text, counts)
-        self.assertEqual(updated, coverage.readme_text(updated, counts))
+        updated = coverage.readme_text(text, report)
+        self.assertEqual(updated, coverage.readme_text(updated, report))
         self.assertTrue(updated.endswith("\nend\n"))
         with self.assertRaises(ValueError):
-            coverage.readme_text(text + text, counts)
+            coverage.readme_text(text + text, report)
+
+    def test_progress_rejects_incomplete_duplicate_or_inconsistent_coverage(self):
+        report = self.edition_report()
+        rows = report["images"]
+        for images in (rows[:-1], rows + [rows[2]], rows[1:] + [rows[1]], rows[:2] + rows[3:]):
+            with self.subTest(images=images), self.assertRaises(ValueError):
+                coverage.progress_table(dict(images=images, totals=coverage.coverage_totals(images)))
+        report["totals"]["c"] += 1
         with self.assertRaises(ValueError):
-            coverage.progress_table(dict(counts, c=700))
+            coverage.progress_table(report)
+
+    def test_progress_bars_reserve_empty_and_full_for_exact_endpoints(self):
+        for count, bar in ((0, "░" * 24), (1, "▏" + "░" * 23),
+                           (999, "█" * 23 + "▉"), (1000, "█" * 24)):
+            self.assertIn(f"`{bar}`", coverage.progress_cell(count, 1000))
+        for count, total in ((0, 0), (-1, 10), (11, 10)):
+            with self.assertRaises(ValueError):
+                coverage.progress_cell(count, total)
 
 
 class BatchTests(unittest.TestCase):

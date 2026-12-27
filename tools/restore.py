@@ -235,7 +235,7 @@ def isolated(config, build, profiles):
     result = measure(manifest, compiled, audit, images, native)
     save(build / "coverage.json", result)
     print(f"Qualified {len(compiled)} units at {len(rows)} placements")
-    return result["totals"]
+    return result
 
 
 def validate(config, build, inputs, profiles, finish):
@@ -245,7 +245,8 @@ def validate(config, build, inputs, profiles, finish):
         temp.mkdir()
         env.update(LOT7P_TEST_NASM=str(config["nasm"]), TEMP=str(temp), TMP=str(temp))
         logged(["-m", "unittest", "discover", "-s", "tests"], build / "tests.log", cwd=ROOT, env=env)
-    counts = isolated(config, build, profiles)
+    report = isolated(config, build, profiles)
+    counts = report["totals"]
     if snapshot() != inputs or doctor(config) != profiles:
         raise ValueError("Inputs changed during acceptance")
     total, inline = counts["code"], counts["inline"]
@@ -257,7 +258,7 @@ def validate(config, build, inputs, profiles, finish):
     if finish:
         readme = ROOT / "README.md"
         before = readme.read_text(encoding="utf-8")
-        after = readme_text(before, counts)
+        after = readme_text(before, report)
         if after != before:
             readme.write_text(after, encoding="utf-8", newline="\n")
     save(build / "result.json", dict(finished=finish, inputs=sha((build / "inputs.json").read_bytes()),

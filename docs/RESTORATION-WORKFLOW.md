@@ -769,6 +769,10 @@ field. Exclude headers, tables, non-instruction directives, repeated padding
 and unidentified bytes. See `coverage.json` for the per-image totals.
 `C-ATTRIBUTION.JSON` also reports C data and uses complete file sizes.
 
+Each README column sums the campaign, prologue and shared `75.EXE` instruction
+bytes for that edition before computing percentages. The combined audit and
+console totals count the shared launcher once across all five distinct files.
+
 C counts only compiler instructions from the accepted build. Retained
 assembly covers Watcom's fill, comparison, heap block manager, x87 setup
 and decimal conversion routines, the interrupt slots, five self-modifying

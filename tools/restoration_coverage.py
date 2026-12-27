@@ -6,6 +6,7 @@ import re
 
 from build_c import REPLACEMENTS, c_attribution, c_byte_kinds
 from build_dos_stub import STUB_SIZE
+from verify import PATCH, RETAIL, TARGETS
 
 START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 # Watcom hand assembly, indexed interrupt slots and Build's self-modifying loops and patchers.
@@ -212,34 +213,60 @@ def measure(manifest, compiled, audit, images, native=None):
                          wlink=linked.count(1)))
     if used != set(native):
         raise ValueError("Unused WLINK claim")
-    counts = {k: sum(row[k] for row in rows) for k in ("c", "c_data", "asm", "hand", "inline", "other", "wlink")}
-    # All shipped game bytes come from source in both build modes.
-    counts["precompiled"] = 0
-    counts["code"] = sum(counts[k] for k in ("c", "asm", "hand", "inline", "precompiled"))
+    counts = coverage_totals(rows)
     if counts["code"] + counts["c_data"] + counts["other"] != expected["total_file_bytes"]:
         raise ValueError("Inconsistent coverage denominator")
     return dict(images=rows, totals=counts)
 
 
-def progress_table(counts):
-    """Use the same 24-cell Markdown bars as Deer-RE and Fate-RE."""
-    total = counts["code"]
-    measures = (("C", counts["c"]), ("ASM to reconstruct", counts["asm"]),
-                ("ASM to keep", counts["hand"] + counts["inline"]),
-                ("WMAKE / WLINK", counts["wlink"]), ("Precompiled code", counts["precompiled"]))
-    if (total <= 0 or any(not 0 <= size <= total for _, size in measures) or
-            sum(n for label, n in measures if label != "WMAKE / WLINK") != total):
+def coverage_totals(rows):
+    counts = {k: sum(row[k] for row in rows) for k in ("c", "c_data", "asm", "hand", "inline", "other", "wlink")}
+    # Both current build modes supply all instructions from source.
+    counts["precompiled"] = sum(row.get("precompiled", 0) for row in rows)
+    counts["code"] = sum(counts[k] for k in ("c", "asm", "hand", "inline", "precompiled"))
+    return counts
+
+
+def progress_cell(count, total):
+    """Render a percentage and a 24-cell bar, reserving empty and full for exact endpoints."""
+    if total <= 0 or not 0 <= count <= total:
         raise ValueError("Inconsistent CODE attribution")
-    lines = ["| Measure | Share of CODE | Progress |", "| --- | ---: | --- |"]
-    for label, n in measures:
-        full, part = divmod(round(192 * n / total), 8)
-        fill = "█" * full + (" ▏▎▍▌▋▊▉"[part] if part else "")
-        lines.append(f"| {label} | **{n / total:.3%}** | `{fill.ljust(24, '░')}` |")
+    ticks = round(192 * count / total)
+    if 0 < count < total:
+        ticks = min(191, max(1, ticks))
+    full, part = divmod(ticks, 8)
+    fill = "█" * full + (" ▏▎▍▌▋▊▉"[part] if part else "")
+    return f"**{count / total:.3%}** `{fill.ljust(24, '░')}`"
+
+
+def progress_table(report):
+    """Count the shared launcher once in each edition and once in the overall audit."""
+    rows = report["images"]
+    expected = {("shared" if name == "75.EXE" else version, name) for version, name in TARGETS}
+    if len(rows) != len(expected) or {(r["version"], r["program"]) for r in rows} != expected:
+        raise ValueError("Expected both campaign and prologue pairs and one shared launcher")
+    if coverage_totals(rows) != report["totals"]:
+        raise ValueError("Inconsistent CODE attribution")
+
+    def column(version):
+        counts = coverage_totals([row for row in rows if row["version"] in (version, "shared")])
+        total = counts["code"]
+        return {
+            "Restored C": progress_cell(counts["c"], total),
+            "ASM to reconstruct": progress_cell(counts["asm"], total),
+            "ASM to keep": progress_cell(counts["hand"] + counts["inline"], total),
+            "WMAKE / WLINK": progress_cell(counts["wlink"], total),
+            "Precompiled code": progress_cell(counts["precompiled"], total),
+        }
+
+    retail, update = column(RETAIL), column(PATCH)
+    lines = ["| Measure | Retail 1.00 | Update (1994-11-04) |", "| --- | ---: | ---: |"]
+    lines.extend(f"| {label} | {retail[label]} | {update[label]} |" for label in retail)
     return "\n".join(lines)
 
 
-def readme_text(text, counts):
+def readme_text(text, report):
     if text.count(START) != 1 or text.count(END) != 1 or text.index(START) > text.index(END):
         raise ValueError("Expected one Markdown attribution block")
-    return (text.split(START)[0] + START + "\n\n" + progress_table(counts) +
+    return (text.split(START)[0] + START + "\n\n" + progress_table(report) +
             "\n\n" + END + text.split(END)[1])
