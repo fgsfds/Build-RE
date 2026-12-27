@@ -10,7 +10,7 @@ long convert_to_16bit(long addr)
     return addr | bank;
 }
 
-unsigned long make_physical_address(unsigned short low, unsigned short high, unsigned char flags)
+unsigned long make_physical_address(unsigned short low, unsigned short high, unsigned short flags)
 {
     unsigned short page, offset;
     unsigned long addr;
