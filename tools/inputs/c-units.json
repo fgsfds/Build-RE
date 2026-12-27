@@ -309,6 +309,7 @@
       "functions": {
         "powerslave-us-retail": [
           "SoundCardActive_",
+          "InitFX_",
           "UnInitFX_",
           "InitMusic_",
           "UnInitMusic_",
@@ -318,7 +319,9 @@
           "GetSpriteSoundPitch_",
           "BendAmbientSound_",
           "GetDistFromDXDY_",
+          "MuteSounds_",
           "SetChanPan_",
+          "SoundBigEntrance_",
           "StartSwirly_",
           "StartSwirlies_",
           "UpdateSwirlies_",
@@ -338,6 +341,7 @@
         ],
         "exhumed-eu-retail": [
           "SoundCardActive_",
+          "InitFX_",
           "UnInitFX_",
           "InitMusic_",
           "UnInitMusic_",
@@ -347,7 +351,9 @@
           "GetSpriteSoundPitch_",
           "BendAmbientSound_",
           "GetDistFromDXDY_",
+          "MuteSounds_",
           "SetChanPan_",
+          "SoundBigEntrance_",
           "StartSwirly_",
           "StartSwirlies_",
           "UpdateSwirlies_",
@@ -375,7 +381,9 @@
           "LoadStaticSounds_",
           "GetSpriteSoundPitch_",
           "GetDistFromDXDY_",
+          "MuteSounds_",
           "SetChanPan_",
+          "SoundBigEntrance_",
           "StartSwirly_",
           "StartSwirlies_",
           "UpdateSwirlies_",
@@ -394,7 +402,8 @@
           "GetChunkhdr_"
         ]
       },
-      "per_release": true
+      "per_release": true,
+      "verify_initializers": true
     },
     {
       "name": "status",

@@ -9,6 +9,17 @@ loop has the correct 141-byte size, and the channel processor matches
 through its last local pop. Resolve the sharing decision in the complete
 translation unit before giving these three functions credit.
 
+## Sound loader
+
+In [sound.c](../src/c/sound.c) the original `LoadSound` passes the same
+address in EAX and EBX to `allocache`. Calling a two-argument declaration
+happens to produce those registers in this build, but the cache stores
+the third argument as its lock pointer. Keep the compatible three-argument
+[prototype](../src/c/cache1d.h). Watcom currently spills the file handle,
+lengthening the function by 11 retail bytes and 13 September bytes.
+Check the shared returns from `InitSoundInfo` and `LoadSong` into
+`StartSwirly` again when that changes.
+
 ## Network and display code
 
 - September's `SyncUp` matches all 241 bytes with an unprototyped

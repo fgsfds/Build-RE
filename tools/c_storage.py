@@ -1,4 +1,5 @@
 """Compare complete OMF data contributions with the release catalogs."""
+from dataclasses import replace
 from hashlib import sha256
 from struct import pack, unpack_from
 
@@ -18,29 +19,42 @@ def data_fields(spans):
                    size=size, sha256=digest, relocations=[])
 
 
-def check_initializers(spans, base, data):
-    """Require a contiguous union of complete pinned fields, without fixups."""
+def check_initializers(spans, base, data, fixups, constants, records):
+    """Require contiguous pinned fields, checking pointers relative to each field."""
     limit = base + len(data)
     fields = (row for row in data_fields(spans)
               if row["offset"] < limit
               and base < row["offset"] + row["size"])
     cursor = base
+    pending = iter(sorted(fixups, key=lambda f: f.offset))
+    fixup = next(pending, None)
     for row in sorted(fields, key=lambda f: f["offset"]):
         begin, end = row["offset"], row["offset"] + row["size"]
-        if begin != cursor or not begin < end <= limit or row["relocations"]:
-            raise ValueError("Initializer fields overlap, leave gaps or contain pointers")
-        if sha256(data[begin - base:end - base]).hexdigest() != row["sha256"]:
+        if begin != cursor or not begin < end <= limit:
+            raise ValueError("Initializer fields overlap or leave gaps")
+        body = data[begin - base:end - base]
+        local = []
+        while fixup is not None and base + fixup.offset < end:
+            local.append(replace(fixup, offset=base + fixup.offset - begin))
+            fixup = next(pending, None)
+        if records is not None and records(begin, len(body)) != row["relocations"]:
+            raise ValueError("Data relocations differ from the LE loader")
+        if local or row["relocations"]:
+            if records is None or not local or not row["relocations"]:
+                raise ValueError("Initializer needs matching OMF and LE relocations")
+            check_pointer_field(row, body, local, constants)
+        elif sha256(body).hexdigest() != row["sha256"]:
             raise ValueError(f"Initializer mismatch in {row['source']} at {begin:#x}")
         cursor = end
-    if cursor != limit:
+    if cursor != limit or fixup is not None:
         raise ValueError("Incomplete initializer coverage")
 
 
-def const_alignment(spans, base, size, section):
-    """A Watcom CONST block can end before a catalogued linker alignment field."""
+def verified_alignment(spans, base, size, section, has_pointers):
+    """CONST and pointer tables can end before a pinned linker alignment field."""
     end = base + len(section["data"])
     gap = base + size - end
-    if (section["name"] != "CONST" or section["cls"] != "DATA"
+    if (section["name"] != ("_DATA" if has_pointers else "CONST") or section["cls"] != "DATA"
             or not 0 < gap < 4 or (end + gap) % 4):
         return False
     rows = [field for field in data_fields(spans)
@@ -56,15 +70,8 @@ def const_alignment(spans, base, size, section):
             and ranges[0].get("size") == gap)
 
 
-def check_pointer_field(spans, base, data, fixups, constants, records):
+def check_pointer_field(field, data, fixups, constants):
     """Check a whole initializer with pointers into its own verified CONST."""
-    fields = [field for field in data_fields(spans)
-              if field["offset"] < base + len(data) and base < field["offset"] + field["size"]]
-    if len(fields) != 1 or fields[0]["offset"] != base or fields[0]["size"] != len(data):
-        raise ValueError("Expected one complete pointer field")
-    field = fields[0]
-    if records is None or records(base, len(data)) != field["relocations"]:
-        raise ValueError("Data relocations differ from the LE loader")
     # A page crossing has two records for the same four-byte operand.
     expected = {off: (kind, flags, obj, target)
                 for off, kind, flags, obj, target, page in field["relocations"]}
@@ -91,18 +98,20 @@ def check_pointer_field(spans, base, data, fixups, constants, records):
         raise ValueError("Incomplete or incorrect pointer field")
 
 
-def verify_storage(debug, spans, code_start, sections, publics, fixups, *, records=None):
+def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
+                   records=None, initialized_only=False):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
+    stored = spans["other_object_stored_sizes"]["3"]
     groups = sorted((base, size) for _, (module, obj, base, size) in address_ranges(debug.segments)
-                    if module == owner and obj == 3 and size)
+                    if module == owner and obj == 3 and size
+                    and (not initialized_only or base < stored))
     actual = [(i, s) for i, s in enumerate(sections)
               if s and s["cls"] in ("DATA", "BSS") and s["data"]]
     if not groups or len(groups) != len(actual):
         raise ValueError("Data contribution count differs")
     if any(a + n > b for (a, n), (b, _) in zip(groups, groups[1:])):
         raise ValueError("Overlapping data contributions")
-    stored = spans["other_object_stored_sizes"]["3"]
     extent = spans["other_object_sizes"]["3"]
     locations = []
     indices = {i for i, _ in actual}
@@ -123,25 +132,27 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *, recor
         raise ValueError("Public outside a data contribution")
     for (base, size), (index, section) in zip(groups, actual, strict=True):
         data = section["data"]
-        if base + size > extent or (
-                len(data) != size and not const_alignment(spans, base, size, section)):
-            raise ValueError(f"Data extent differs in {section['name']}")
+        if base + size > extent:
+            raise ValueError(f"Data outside DGROUP in {section['name']}")
+        if len(data) != size:
+            if not verified_alignment(spans, base, size, section, index in pointers):
+                raise ValueError(f"Data extent differs in {section['name']}")
+            if records is not None and records(base + len(data), size - len(data)):
+                raise ValueError("Unexpected relocation in linker alignment")
         if base >= stored:
             if section["cls"] != "BSS" or any(data):
                 raise ValueError("Expected zero-filled BSS")
         else:
             if section["cls"] != "DATA" or base + size > stored:
                 raise ValueError("Expected initialized data")
-            if index in pointers:
-                check_pointer_field(spans, base, data, pointers[index], constants, records)
-            else:
-                check_initializers(spans, base, data)
+            check_initializers(spans, base, data, pointers.get(index, ()), constants, records)
         for seg, off, name in publics:
             if seg == index:
                 if not 0 <= off < len(data):
                     raise ValueError(f"Invalid public offset for {name}")
                 locations.append((base + off, name))
     expected = [(address, name.decode("ascii")) for address, obj, module, _, name in debug.globals
-                if module == owner and obj == 3]
+                if module == owner and obj == 3 and (not initialized_only or address < stored)]
     if sorted(locations) != sorted(expected):
         raise ValueError("Public data names or offsets differ")
+    return {index: base for index, (base, _) in constants.items()}

@@ -95,6 +95,67 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check([ptr], [record])
 
+    def test_initialized_contributions_reject_incomplete_storage(self):
+        check = lambda: verify_storage(self.debug, self.spans, 0, self.sections, self.pubs,
+                                       [], initialized_only=True)
+        with self.assertRaises(ValueError):
+            check()  # This mode requires BSS to be external.
+        self.sections.pop()
+        with self.assertRaises(ValueError):
+            check()  # BSS publics may not remain in the object either.
+        self.pubs = self.pubs[:2]
+        self.assertEqual(check(), {})
+        with self.assertRaises(ValueError):
+            self.check()  # The full check still requires the original BSS.
+        self.pubs.pop()
+        with self.assertRaises(ValueError):
+            check()
+
+    def test_pointers_between_scalars_with_page_crossing_and_alignment(self):
+        # A pointer at DGROUP+4094 has two LE records and one OMF fixup.
+        self.debug.segments = [(0, 1, None, [(10, 5)]), (100, 3, None, [(4, 5)]),
+                               (4092, 3, None, [(12, 5)]), (4200, 3, None, [(8, 5)])]
+        self.debug.globals = [(4094, 3, 5, 2, b"_d"), (4200, 3, 5, 2, b"_a")]
+        self.sections[2].update(name="CONST", data=b"a\0b\0")
+        self.sections[3] = dict(name="_DATA", cls="DATA", data=pack("<HIHH", 7, 2, 8, 9))
+        self.sections.pop()
+        self.pubs = [(3, 2, "_d")]
+        records = [[0, 7, 0, 3, 102, page] for page in (0, 1)]
+        ptr = Fixup(3, 2, 4, 9, False, (1, 1), (0, 2), 0)
+
+        def field(base, data, **kw):
+            return self.field | dict(offset=base, size=len(data), sha256=sha256(data).hexdigest(), **kw)
+
+        del self.spans["angle_table.asm"]
+        self.spans["other_object_stored_sizes"]["3"] = 4104
+        self.spans["other_object_sizes"]["3"] = 4208
+        self.spans["extra_object_sources"] = [
+            field(100, b"a\0b\0"), field(4092, pack("<H", 7)),
+            field(4094, pack("<I", 102), relocations=records), field(4098, pack("<HH", 8, 9)),
+            field(4102, bytes(2), data_ranges=[dict(kind="zero_alignment", offset=0, size=2, boundary=4)]),
+        ]
+
+        def check(fixups, loader):
+            return verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups,
+                                  records=lambda addr, size: loader.get((addr, size), []),
+                                  initialized_only=True)
+
+        valid = {(4094, 4): records}
+        self.assertEqual(check([ptr], valid), {2: 100})
+        for off in (-1, 0, 1, 3, 6, 10):
+            with self.subTest(offset=off), self.assertRaises(ValueError):
+                check([ptr, replace(ptr, offset=off)], valid)
+        for loader in ({}, {(4094, 4): records[:1]}, valid | {(4098, 4): records},
+                       valid | {(4102, 2): records}):
+            with self.subTest(loader=loader), self.assertRaises(ValueError):
+                check([ptr], loader)
+        for off in (0, 2, 6):
+            with self.subTest(offset=off), self.assertRaises(ValueError):
+                body = bytearray(pack("<HIHH", 7, 2, 8, 9))
+                body[off] ^= 1
+                self.sections[3]["data"] = body
+                check([ptr], valid)
+
     def test_const_alignment_must_be_an_entire_pinned_zero_field(self):
         del self.spans["angle_table.asm"]
         self.sections[2].update(name="CONST", data=b"t\0")

@@ -362,9 +362,12 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
     code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
     pubs += local_publics
     tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
-    if unit.get("verify_storage"):
-        verify_storage(debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob),
-                       records=storage_records(release, target_info.get("loader")))
+    if unit.get("verify_storage") or unit.get("verify_initializers"):
+        tables["verified_const"] = verify_storage(
+            debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob),
+            records=storage_records(release, target_info.get("loader")),
+            initialized_only=not unit.get("verify_storage"),
+        )
     demand = {}
     if "/d2" in unit.get("flags", "").split():
         demand = hmi_debug.verify_object(
@@ -414,7 +417,8 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
             absolute(offset + addend + slice_shift, 1)
         return
     if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
-        target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend)
+        target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend,
+                                 verified_base=tables.get("verified_const", {}).get(idx))
         absolute(target, 3)
         return
     if method != 2:

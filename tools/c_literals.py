@@ -54,7 +54,7 @@ def module_at(debug, selector, site, size):
     return owners[0]
 
 
-def resolve_literal(release, debug, code_site, segment, addend):
+def resolve_literal(release, debug, code_site, segment, addend, *, verified_base=None):
     """Require a complete OMF literal, with a unique match in the calling module."""
     data = segment["data"]
     # Watcom may leave up to three nonzero buffer bytes after a NUL when
@@ -68,6 +68,12 @@ def resolve_literal(release, debug, code_site, segment, addend):
         raise ValueError(f"Empty or unterminated CONST literal at {addend:#x}")
     value = bytes(data[addend:end + 1])
     owner = module_at(debug, 1, code_site, 1)
+    if verified_base is not None:
+        # The whole ordered block, including repeated strings, has already
+        # matched the module's complete set of pinned initialized fields.
+        if module_at(debug, 3, verified_base, len(data)) != owner:
+            raise ValueError("Verified CONST belongs to another module")
+        return verified_base + addend
     choices = [offset for offset in literal_index(release).get(value, ())
                if module_at(debug, 3, offset, len(value)) == owner]
     if len(choices) > 1:

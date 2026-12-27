@@ -138,6 +138,10 @@ and supported tables of pointers into the same module's CONST. The
 [storage check](../tools/c_storage.py) verifies initialized fields, BSS
 extents, names and offsets in every release. Pointer fields require the
 original LE records as well as the OMF targets and complete field digest.
+Use `verify_initializers` when the object supplies every initialized
+contribution and all BSS is external. This check rejects BSS definitions.
+Both checks verify each scalar and pointer field separately, including
+both LE records when a pointer crosses a page.
 Keep private definitions local. The verifier resolves LEXTDEF indices
 against LPUBDEF in the owning module, including private callbacks that
 share a name across modules. Reject fabricated clobbers, undefined C, patched

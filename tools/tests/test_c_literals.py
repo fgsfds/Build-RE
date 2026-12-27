@@ -28,6 +28,18 @@ class LiteralTests(unittest.TestCase):
         self.assertEqual(self.resolve(b"x\0ABYES\0", 4), 8)
         self.assertEqual(self.resolve(b"ok\0YES\0", 3), 8)
 
+    def test_verified_block_preserves_duplicate_positions_and_owner(self):
+        segment = dict(name="CONST", data=b"YES\0YES\0")
+
+        def resolve(site, offset):
+            return literals.resolve_literal("sample", self.debug, site, segment, offset, verified_base=8)
+
+        self.assertEqual(resolve(1, 0), 8)
+        self.assertEqual(resolve(1, 4), 12)
+        for site, offset in ((21, 4), (1, 1), (1, 8)):
+            with self.subTest(site=site, offset=offset), self.assertRaises(ValueError):
+                resolve(site, offset)
+
     def test_rejects_wrong_text_offset_and_ambiguous_storage(self):
         for data, pos in ((b"Yes\0", 0), (b"YES", 0), (b"YES\0", -1),
                           (b"YES\0", 4), (b"xYES\0", 1), (b"abcxYES\0", 4), (b"\0", 0)):
