@@ -960,12 +960,7 @@ runtime/draw_text_character txtchr /4r /s /or /os /ms /r /bt=dos
 
 runtime/graphics_action_state gactst /4r /s /or /os /bt=dos
 runtime/graphics_bank_shift_state bnkstate /4r /s /or /os /bt=dos
-runtime/graphics_bank_shift banksh /4r /s /or /os /r /bt=dos
-
-runtime/graphics_vbe_retry vberet /4r /s /or /os /r /bt=dos
-
-runtime/graphics_mode_check modechk /4r /s /or /os /r /bt=dos
-
+runtime/graphics_extended_mode grsvga /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grsvgar
 runtime/graphics_adapter svgainfo /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=svgainfor
 
 runtime/graphics_packed_read pkread /4r /s /or /bt=dos

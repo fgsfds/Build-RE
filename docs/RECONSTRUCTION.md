@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,373 instruction bytes (90.771% of CODE).
+- **Restored C** accounts for 376,808 instruction bytes (90.876% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,766 routines
-  and tables totaling 396,262 bytes (95.57% of CODE).
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,694 routines
+  and tables totaling 396,745 bytes (95.68% of CODE).
   These mixed C/inline-assembly objects include 14,558 inline bytes
-  and 5,331 bytes of compiler tables and alignment.
+  and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 18,377 bytes (4.432% of CODE)
+  The default build uses 17,894 bytes (4.316% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -262,10 +262,32 @@ six-byte BIOS calls. Its far memory scan check accepts the two entries
 into the immediate of TEST only in Watcom's full matching intrinsic.
 The [ownership record](../tools/data/watcom-graphics-adapter-transfer.json)
 traces 562 new instruction bytes and preserves 334 previously recovered
-bytes. A six-byte register setup outside the detector still comes from
-an identical C sequence in the extended mode checker. The focused
-fixtures exercise the complete detector with simulated ROM contents,
+bytes. The focused fixtures exercise the complete detector with simulated ROM contents,
 BIOS responses, writable or fixed VGA registers and transfer buffers.
+
+### Extended graphics modes
+
+The [mode selector](../src/runtime/graphics_extended_mode.c) matches the first
+962 CODE bytes of Watcom 10.0a GRAPH.LIB member 54, `grsvgar`, before linking.
+WCC386 10.5 generates a 48-byte table followed by the 914-byte function
+with `/3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grsvgar`.
+The 10.0a compiler emitted wider comparisons in the tested variants.
+The library identifies the matching object without proving which compiler
+built it.
+
+All 22 OMF fixups agree in location, target, frame, width, addend and
+relative addressing. The table has 12 entries and one dispatch reference.
+The six bank-byte references and three real-mode service calls stay symbolic.
+The small-model binder checks target frames throughout this object.
+The default switch binder still requires empty FLAT frames.
+
+Compare the adapter cases and the VideoInt helper in the pinned Open Watcom
+[mode routines](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/grsvga.c)
+and [BIOS header](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/h/gbios.h).
+Each original BIOS call saves BP across INT 10h. The marker report identifies
+all 102 inline bytes and the [fixture](../tools/check_graphics_extended_mode.py)
+uses a non-flat mode-info buffer to check the three word reads and cleanup.
+The following banked-mode routine remains separate.
 
 ## Near-heap growth
 

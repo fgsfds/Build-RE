@@ -625,6 +625,7 @@ check_extend_integer_model {exe} --object {build}/extint.obj | extint
 check_extend_single_production {exe} {build}/extsgl.obj | extsgl
 check_heap_allocator_model {exe} {build}/heapmod.obj | heapmod
 check_dos_register_save {build}/regsav.obj | regsav
+check_graphics_extended_mode {exe} {build}/grsvga.obj | grsvga
 check_graphics_vga_register_probe {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_adapter_override {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_legacy_bios {exe} {build}/svgainfo.obj | svgainfo

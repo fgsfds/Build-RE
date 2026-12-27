@@ -5140,35 +5140,8 @@ GROUPS['txtchr'] = (558, ('text_character_span_4_', 'text_character_span_a_', 't
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtchr'][1], 'txtchr'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'] = (('draw_text_character_', 0),)
 
-GROUPS['banksh'] = (33, ('graphics_bank_immediate_', 'graphics_bank_divide_', 'graphics_bank_shift_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['banksh'][1], 'banksh'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['banksh'] = (('calculate_bank_shift_', 0),)
-
-GROUPS['vberet'] = (83, ('vbe_retry_span_0_', 'vbe_retry_span_17_',
-                         'vbe_retry_span_22_', 'vbe_retry_span_26_', 'vbe_retry_span_35_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['vberet'][1], 'vberet'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['vberet'] = (('set_vbe_mode_retry_', 0),)
-
-GROUPS['vberet'] = (83, GROUPS['vberet'][1] + ('graphics_legacy_bios_setup_',))
-OBJECT_NAMES['graphics_legacy_bios_setup_'] = 'vberet'
-
-
-GROUPS['modechk'] = (50, (
-    *(f'mode_check_span_{i}_' for i in range(6)),
-    *(f'mode_check_{part}_{i}_' for i in range(6) for part in ('mask', 'clear')),
-    *(f'mode_check_compare_{i}_' for i in (0, 1, 5)),
-))
-GROUPS['modechk'] = (50, GROUPS['modechk'][1] + ('graphics_bios_setup_0_',))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['modechk'][1], 'modechk'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['modechk'] = (('check_extended_mode_', 0),)
-
 GROUPS['svgainfo'] = (920, ('_SuperVGAType_',))
 OBJECT_NAMES['_SuperVGAType_'] = 'svgainfo'
-
-GROUPS['vberet'] = (83, GROUPS['vberet'][1] + ('graphics_vbe_status_setup_',))
-OBJECT_NAMES['graphics_vbe_status_setup_'] = 'vberet'
-GROUPS['modechk'] = (50, GROUPS['modechk'][1] + ('graphics_legacy_mode_compare_',))
-OBJECT_NAMES['graphics_legacy_mode_compare_'] = 'modechk'
 
 # Reused slices do not occupy additional space in the compiler object.
 COMPILER_GROUP_PUBLIC_LAYOUTS['heapul'] = tuple(

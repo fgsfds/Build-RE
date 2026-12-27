@@ -15,9 +15,9 @@ The source figures use the **Default (10.5)** build.
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| Restored C | **90.771%** | `█████████████████████▊░░` |
-| ASM to reconstruct | **0.801%** | `▎░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **7.142%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| Restored C | **90.876%** | `█████████████████████▊░░` |
+| ASM to reconstruct | **0.660%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **7.167%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
 | WMAKE / WLINK | **82.443%** | `███████████████████▊░░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
@@ -25,21 +25,21 @@ The source figures use the **Default (10.5)** build.
 <summary>Default and mixed builds, assembly and precompiled libraries</summary>
 
 **Default (10.5)** uses the Watcom compiler included in this repository.
-Of 414,639 CODE bytes, 18,377 standalone assembly bytes
-(4.432%, including tables and alignment) and 14,558 inline bytes
+Of 414,639 CODE bytes, 17,894 standalone assembly bytes
+(4.316%, including tables and alignment) and 14,558 inline bytes
 (3.511%) make up the remaining assembly.
-Together they account for **7.943%** (32,935 bytes).
+Together they account for **7.827%** (32,452 bytes).
 
-**ASM to keep** covers 29,614 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
+**ASM to keep** covers 29,716 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 3,321 bytes,
+**ASM to reconstruct** covers the remaining 2,736 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
-**Restored C** counts 376,373 instruction bytes (90.771%).
+**Restored C** counts 376,808 instruction bytes (90.876%).
 It excludes precompiled libraries, inline and standalone assembly, tables and alignment.
-Compiler tables and alignment account for 5,331 more bytes.
+Compiler tables and alignment account for 5,379 more bytes.
 All CODE bytes are now accounted for.
 
 Precompiled libraries supply **0 CODE bytes** (0.000%).
@@ -55,8 +55,8 @@ supply 91,445 and 4,080 bytes respectively. GRAPH.LIB supplies
 recompiles 31 functions in 25 complete units with Watcom 10.0a.
 The other C units still use 10.5. Both builds match the same demo byte for byte.
 
-It uses **34,299 assembly bytes (8.272%)**,
-including 18,377 standalone (4.432%)
+It uses **33,816 assembly bytes (8.156%)**,
+including 17,894 standalone (4.316%)
 and 15,922 inline (3.840%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.

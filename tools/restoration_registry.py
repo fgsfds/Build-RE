@@ -58,6 +58,8 @@ def switch_groups():
         ('vmoddsp', 'bind_setgamemode_dispatch', [(0, 32, None, table, 8)], (0, 8, 0)),
         ('boardent', 'bind_board_entry', [(0, 28, None, table, 7),
                                           (28, None, 'initialize_board_entry_', None, 24)], (23, 8, 2)),
+        ('grsvga', 'bind_extended_mode', [(0, 48, None, table, 12),
+                                          (48, None, 'set_extended_graphics_mode_', None, 7)], (6, 13, 3)),
         ('pagefill', 'bind_display_clear', [(0, 32, None, table, 8),
                                            (32, None, 'clearallviews_', None, 12)], (11, 9, 4)),
         ('melee', 'bind_melee_group', [(0, 32, None, table, 8),

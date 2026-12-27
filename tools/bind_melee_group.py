@@ -1,7 +1,8 @@
 """Bind the melee CODE group, including its compiler-generated jump table.
 
-Only the observed empty-FLAT, 32-bit external or same-CODE-segment fixups are
-accepted. This does not patch resolved branches or synthesize original bytes.
+Use empty-FLAT frames by default. GRAPH small-model objects can request
+target frames for the entire group. Both layouts use 32-bit external or
+same-CODE-segment fixups.
 """
 from match_objects import read_object
 from omf_fixups import read_externals, read_fixups
@@ -50,7 +51,7 @@ def bind_menu_dispatch(blob, base, parts, data_targets, call_targets):
 
 
 def bind_switch_groups(blob, *, base, loaded, tables, data_targets, call_targets, word_keys=None,
-                       dense_counts=None, external_code=None):
+                       dense_counts=None, external_code=None, target_frame=False):
     """Bind adjacent publics. Optional key or dense table counts use the prefix start."""
     segments, publics = read_object(blob)
     if publics != [(1, start + size, symbol) for start, size, _, symbol in tables]:
@@ -66,7 +67,9 @@ def bind_switch_groups(blob, *, base, loaded, tables, data_targets, call_targets
     literal_refs = {}
     public_entries = {name: entry for _, entry, name in publics}
     for fix in read_fixups(blob):
-        if fix.segment != 1 or fix.location != 9 or fix.width != 4 or fix.frame[0] != 1 or fix.frame[1] not in flats:
+        valid_frame = (fix.frame == (5, None) if target_frame
+                       else fix.frame[0] == 1 and fix.frame[1] in flats)
+        if fix.segment != 1 or fix.location != 9 or fix.width != 4 or not valid_frame:
             raise ValueError('Unsupported switch-group fixup location/frame')
         off = fix.offset
         if off < 0 or off + 4 > len(code) or occupied.intersection(range(off, off + 4)):

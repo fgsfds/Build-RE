@@ -136,7 +136,9 @@
       },
       "prior_render_owners": {
         "graphics_immediate_98859_": "_SuperVGAType_",
-        "native_register_987ff_": "_SuperVGAType_"
+        "native_register_987ff_": "_SuperVGAType_",
+        "graphics_immediate_960fa_": "set_extended_graphics_mode_",
+        "native_register_95da2_": "set_extended_graphics_mode_"
       }
     }
   ]

@@ -58,7 +58,7 @@ class HistoricalVendorTests(unittest.TestCase):
     def test_pins_and_disjoint_ownership(self):
         from historical_crt import inventory as crt_inventory
         used = positions(crt_inventory())
-        for kind, expected in [('graphics', 1216), ('math', 593)]:
+        for kind, expected in [('graphics', 733), ('math', 593)]:
             rows = vendor.inventory(kind)
             selected = positions(rows)
             self.assertEqual(len(selected), expected)

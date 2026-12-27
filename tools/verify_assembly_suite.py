@@ -533,8 +533,6 @@ ROUTINES = [
      {38: 0x309249, 46: 0x3091e8}),
     ('address_cga_two_bit_pixel', 'runtime/graphics_cga_pixels.asm', 'graphics_cga_pixels.bin', 0x7015e, 109,
      {44: 0x309226, 56: 0x3091f6, 63: 0x3091f0, 69: 0x3091f6, 75: 0x309228, 82: 0x3091ec}),
-    ('set_extended_graphics_mode', 'runtime/graphics_extended_mode.asm', 'graphics_extended_mode.bin', 0x70774, 914,
-     {29: 0x70744, 210: 0x309248, 229: 0x309248, 329: 0x309248, 341: 0x309248, 817: 0x309248, 826: 0x309248}),
     ('set_banked_graphics_mode', 'runtime/graphics_banked_mode.asm', 'graphics_banked_mode.bin', 0x70b1e, 497,
      {47: 0x96f48, 85: 0x971c8, 90: 0x3091e8, 104: 0x309249, 126: 0x70b06, 136: 0x96d0d, 143: 0x96cfd,
       178: 0x309200, 187: 0x309202, 204: 0x96d0d, 211: 0x96cfd, 246: 0x309200, 255: 0x309202, 272: 0x96d0d,
@@ -678,8 +676,6 @@ NON_ROUTINE_UNITS = [
     ('retrace_alignment', 'fate/wait_vertical_retrace.asm', 'wait_vertical_retrace.bin', 0x40b81, 1, {}),
     ('banked_layout_table', 'runtime/graphics_banked_mode.asm', 'graphics_banked_mode.bin', 0x70b06, 24,
      {0: 0x70ba0, 4: 0x70be4, 8: 0x70c28, 12: 0x70c6c, 16: 0x70c91, 20: 0x70cb6}),
-    ('extended_mode_table', 'runtime/graphics_extended_mode.asm', 'graphics_extended_mode.bin', 0x70744, 48,
-     {0: 0x70795, 4: 0x70862, 8: 0x708d3, 12: 0x70915, 16: 0x7096a, 20: 0x7096a, 24: 0x7096a, 28: 0x709e2, 32: 0x70a3c, 36: 0x7096a, 40: 0x7099e, 44: 0x70ab3}),
     ('byte_pixel_action_table', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7278a, 16,
      {0: 0x7276a, 4: 0x71dc5, 8: 0x72765, 12: 0x71ddf}),
     ('bitmap_action_table', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e8b, 16,
@@ -823,8 +819,6 @@ GROUP_SLICES = {
     'draw_text_character': (0, 593),
     'banked_layout_table': (0, 521),
     'set_banked_graphics_mode': (24, 521),
-    'extended_mode_table': (0, 962),
-    'set_extended_graphics_mode': (48, 962),
     'draw_banked_span': (0, 315),
     'draw_patterned_banked_span': (49, 315),
     'blit_banked_pixels': (105, 315),
@@ -1169,7 +1163,6 @@ DATA_POINTER_SITES = {
     'draw_text_character': (15, 25, 33, 40, 47, 54, 60, 66, 83, 94, 112, 140, 147, 166,
                             191, 253, 263, 324, 336, 344, 395, 451, 512, 526, 536),
     'set_banked_graphics_mode': (47, 85, 90, 104, 136, 143, 178, 187, 204, 211, 246, 255, 272, 279, 314, 323, 340, 347, 377, 384, 414, 421, 456, 465, 474, 488),
-    'set_extended_graphics_mode': (210, 229, 329, 341, 817, 826),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
@@ -1834,47 +1827,6 @@ _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap
 _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_suffix_glyph_position_retained_suffix',
     ((20, 30), (30, 35), (46, 51), (57, 83), (97, 108), (134, 139), (148, 160), (164, 172), (190, 195), (210, 226), (230, 238), (250, 255), (265, 303), (303, 308)), "txtchr", {73: 3183122, 275: 617585, 285: 3183108})
 
-_split_assembly_c_slices('set_extended_graphics_mode',
-    ((0xc3, 0xc8), (0xcf, 0xdd), (0xe3, 0xec)), 'bank_shift',
-    {0xd2: 0x309248, 0xe5: 0x309248})
-
-_split_assembly_c_slices('set_extended_graphics_mode_bank_shift_retained_suffix',
-    ((0x13e, 0x153), (0x155, 0x15a), (0x15c, 0x160),
-     (0x162, 0x16c), (0x172, 0x177)), 'vbe_retry')
-
-# Reuse the same verified BIOS sequence at each mode-check placement.
-from verify_c_leaf import GRAPHICS_MODE_CHECK_SPANS as _mode_check_spans
-_mode_splits = {}
-for _target, _start in _mode_check_spans:
-    _row = next(row for row in ROUTINES
-                if row[1] == 'runtime/graphics_extended_mode.asm'
-                and row[3] <= _target and _target + 33 - _start <= row[3] + row[4])
-    _lo = _target - _row[3]
-    _mid = _lo + 31 - _start
-    _mode_splits.setdefault(_row[0], []).extend(((_lo, _mid), (_mid, _mid + 2)))
-for _owner, _spans in _mode_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'mode_check')
-
-# The signed comparison follows the already placed BIOS prefixes.
-_compare_splits = {}
-for _index, (_target, _start) in enumerate(_mode_check_spans):
-    _base = _target - _start
-    _lo, _hi = _base + 33, _base + (43 if _index in (0, 1, 5) else 35)
-    _row = next(row for row in ROUTINES
-                if row[1] == 'runtime/graphics_extended_mode.asm'
-                and row[3] <= _lo and _hi <= row[3] + row[4])
-    _relative = _lo - _row[3]
-    _compare_splits.setdefault(_row[0], []).append((_relative, _relative + 2))
-    if _hi > _lo + 2:
-        _compare_splits[_row[0]].append((_relative + 2, _hi - _row[3]))
-for _owner, _spans in _compare_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'comparison')
-
-# The BIOS setup also occurs in extended mode selection.
-_row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_extended_mode.asm'
-            and row[3] <= 0x70878 and 0x70884 <= row[3] + row[4])
-_split_assembly_c_slices(_row[0], ((0x70878 - _row[3], 0x70884 - _row[3]),), 'bios_setup')
-
 _split_assembly_c_slices('scroll_text_retained_0_save_registers_retained_suffix',
     ((6, 8), (8, 15)), 'entry_test', {10: 0x96c65})
 
@@ -1890,19 +1842,6 @@ for _target, _start, _size, _data_name in _move_load_spans:
     _fields[_site] = _move_data[_data_name] + 0x80000
 for _owner, (_spans, _fields) in _move_load_splits.items():
     _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'pixel_load', _fields)
-
-# The VBE retry supplies the same register transfer and BIOS interrupt.
-_legacy_setup_row = next(row for row in ROUTINES
-    if row[1] == 'runtime/graphics_extended_mode.asm'
-    and row[3] <= 0x70867 and 0x70873 <= row[3] + row[4])
-_split_assembly_c_slices(_legacy_setup_row[0],
-    ((0x70867 - _legacy_setup_row[3], 0x70873 - _legacy_setup_row[3]),), 'legacy_bios_setup')
-
-for _lo, _hi, _label in ((0x70827, 0x70835, 'vbe_status'),
-                         (0x70886, 0x7088e, 'legacy_compare')):
-    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_extended_mode.asm'
-                and row[3] <= _lo and _hi <= row[3] + row[4])
-    _split_assembly_c_slices(_row[0], ((_lo - _row[3], _hi - _row[3]),), _label)
 
 # The complete packed blit wrappers are supplied by C.
 for _symbol in ('blit_two_bit_', 'blit_two_bit_with_action_'):

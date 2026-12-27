@@ -1,4 +1,4 @@
-"""Evidence for Watcom's GRAPH text mode member and its BIOS helpers."""
+"""Evidence for Watcom's GRAPH mode selectors and their BIOS helpers."""
 from hashlib import sha256
 
 
@@ -13,26 +13,33 @@ HELPERS = {
 }
 VIDEO_INT = bytes.fromhex('66 55 cd 10 66 5d')
 FONT = 0x968f0
+# Only attributed inline ranges in these verified GRAPH members may
+# inherit the VideoInt classification. Exclude the selector's switch table.
+MODE_MEMBERS = {
+    'setrows.obj': ('graphics/104', 0x96437, 0x9699e),
+    'grsvga.obj': ('graphics/54', 0x95d74, 0x96106),
+}
 
 
 def tag_helpers(rows, image):
     """Mark only complete BIOS calls and the original 24-byte font loop."""
     for row in rows:
-        if (row.get('object') != 'setrows.obj' or row['region'] != 'CODE'
-                or row.get('alternatives') != ['graphics/104'] or row['implementation'] != 'inline assembly'):
+        member = MODE_MEMBERS.get(row.get('object'))
+        if (not member or row['region'] != 'CODE' or row.get('alternatives') != [member[0]]
+                or row['implementation'] != 'inline assembly'):
             yield row
             continue
         start = int(row['raw_offset'], 16)
         end = start + row['bytes']
-        if not 0x96437 <= start < end <= 0x9699e:
-            raise ValueError('Text helper outside setrowsr')
+        if not member[1] <= start < end <= member[2]:
+            raise ValueError('Mode helper outside its GRAPH routine')
         while start < end:
             if start == FONT and end == FONT + 24 and sha256(image[start:end]).hexdigest() == HELPERS['charset_sha256']:
                 stop, helper = end, 'InitGener'
             elif start + len(VIDEO_INT) <= end and image[start:start + len(VIDEO_INT)] == VIDEO_INT:
                 stop, helper = start + len(VIDEO_INT), 'VideoInt'
             else:
-                raise ValueError('Unrecognized inline text mode operation')
+                raise ValueError('Unrecognized inline graphics mode operation')
             yield dict(row, raw_offset=hex(start), bytes=stop - start,
                        historical_assembly=True, historical_helper=helper)
             start = stop

@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "7366d6c8facf0c047429102414f7fa1d1f8036aa8166bd5fb62ccbf3bf7657e3",
-  "report_sha256": "e3d5d8a1c4dc2e1311857a4991aa5e322e582cebc85573e0902cdb73905645af",
+  "build_inventory_sha256": "41f457b8f695ef79b747fc56db6946a255a88c3815445defba86080b0bad4155",
+  "report_sha256": "ff04fbc97f327473555cae98837207985e51269c154a3880ce5b7302c39a2a2b",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 376373,
-  "compiler_tables_and_alignment": 5331,
+  "compiler_instructions": 376808,
+  "compiler_tables_and_alignment": 5379,
   "inline_assembly": 14558,
-  "standalone_assembly": 18377,
+  "standalone_assembly": 17894,
   "watcom100a_inline_delta": 1364,
-  "preserved_assembly": 29614,
+  "preserved_assembly": 29716,
   "unattributed": 0,
-  "measured_routines": 7766,
+  "measured_routines": 7694,
   "unresolved_routines": 0,
   "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
   "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
@@ -1483,7 +1483,12 @@
     {
       "source": "src/runtime/graphics_lines.c",
       "evidence": "tools/data/watcom-graphics-lines-transfer.json",
-      "sha256": "ecf4c4b474cf0d8de24aeacc00e0cc6fc484d5ddb9aa5071cc37a4e97008e555"
+      "sha256": "e989d6aade24566837b5cb0befe2b5364ac69ecd5951d6b75dfb0c6d5a40a995"
+    },
+    {
+      "source": "src/runtime/graphics_extended_mode.c",
+      "evidence": "tools/data/watcom-graphics-extended-mode-transfer.json",
+      "sha256": "c201b5404fc8d294d707c58ba7dd1115fe479279437120b60291e793663694ad"
     }
   ],
   "text_start_transfer_sha256": "3dc510d969ab9b6e9e4303a270862301002fa7dd39d5b6267b7cce1f2876978f",

@@ -196,8 +196,8 @@ def check_retired_render_source(public, rows, replacements, spans):
     owners = [row for row in measured if row.get('retired_sources', {}).get(source) == public['source_sha256']]
     if not owners or not rows:
         raise ValueError('Missing retired rendering evidence')
-    # A shared fragment may have joined another complete routine before the
-    # last use of its source was retired. Require a named, measured owner.
+    # A shared fragment can join a complete routine before or after the
+    # source retires. Require a named, measured owner in either case.
     earlier = {}
     for owner in owners:
         for symbol, target in owner.get('prior_render_owners', {}).items():

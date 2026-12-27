@@ -1070,7 +1070,7 @@ candidate. Review the generated ownership ranges before updating the inventory.
 ## Optional historical graphics and math libraries
 
 The pinned Watcom 10.0a `GRAPH.LIB` and `MATH387R.LIB` provide another
-1,216 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
+733 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
 owners remain in place. These bytes receive zero reconstructed C credit.
 The [complete adapter detector](RECONSTRUCTION.md#super-vga-detection)
 replaces the last 562 assembly bytes of the 920-byte `svgainfor` member

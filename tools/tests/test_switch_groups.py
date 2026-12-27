@@ -53,7 +53,7 @@ class SwitchGroupBindings(unittest.TestCase):
 
 class ExternalCodeLiteral(unittest.TestCase):
     @staticmethod
-    def fixture(addend):
+    def fixture(addend, *, target_sites=()):
         offset = lambda n: n.to_bytes(4, 'little')
         code = offset(12) + bytes.fromhex('2e ff 24 85') + offset(0)
         code += b'\xa1' + offset(addend) + b'\xc3'
@@ -63,7 +63,27 @@ class ExternalCodeLiteral(unittest.TestCase):
         blob += record(0x8c, b'\x06record\x00')
         blob += record(0xa1, b'\x01' + offset(0) + code)
         blob += record(0x91, b'\x00\x01\x05first' + offset(4) + b'\x00')
-        return blob + record(0x9d, bytes.fromhex('e4 00 14 01 01 e4 08 14 01 01 e4 0d 16 01 01'))
+        def field(site, target):
+            if site in target_sites:
+                return bytes((0xe4, site, 0x54 | target, 1))
+            return bytes((0xe4, site, 0x14 | target, 1, 1))
+        return blob + record(0x9d, field(0, 0) + field(8, 0) + field(13, 2))
+
+    def test_target_frame_requires_opt_in_and_consistent_code_and_data(self):
+        def bind(sites, **kwargs):
+            return bind_switch_groups(self.fixture(2, target_sites=sites), base=BASE, loaded=True,
+                                      tables=((0, 4, None, 'first'),),
+                                      data_targets={'record': 0x3210}, call_targets={}, **kwargs)
+
+        sites = (0, 8, 13)
+        result = bind(sites, target_frame=True)
+        self.assertEqual(result, bind(()))
+        self.assertEqual(result[1:], ({13: 0x83212}, {0: BASE + 12, 8: BASE}, {}))
+        with self.assertRaisesRegex(ValueError, 'frame'):
+            bind(sites)
+        for mixed in ((), (0, 8), (13,)):
+            with self.subTest(target_sites=mixed), self.assertRaisesRegex(ValueError, 'frame'):
+                bind(mixed, target_frame=True)
 
     def bind(self, addend, base=BASE, loaded=True, **kwargs):
         return bind_switch_group(self.fixture(addend), base=base, loaded=loaded,

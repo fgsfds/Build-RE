@@ -21798,56 +21798,10 @@ LEAF_CODE_SLICES['text_character_span_204_'] = ('draw_text_character_', 513, 551
 LEAVES['text_character_span_22a_'] = (0x951d3, 5)
 LEAF_CODE_SLICES['text_character_span_22a_'] = ('draw_text_character_', 553, 558, 558)
 
-# VBE bank granularity calculation. The original loads the divisor between
-# the immediate and CDQ, and uses a near exit branch in the owning routine.
+# The extended-mode selector and the existing banked device callbacks
+# share GRAPH's granularity byte.
 DATA_OFFSETS['_graphics_bank_shift'] = 0x289248
-LEAF_CONTEXT_SHA256['calculate_bank_shift_'] = 'd8d3e636f89011fef2f23674307e2e2de40529b3fc4fea695855f6915de542e1'
-for _label, _target, _start, _end in (
-    ('immediate', 0x95e37, 0, 5),
-    ('divide', 0x95e43, 5, 19),
-    ('shift', 0x95e57, 21, 30),
-):
-    _symbol = 'graphics_bank_' + _label + '_'
-    LEAVES[_symbol] = (_target, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('calculate_bank_shift_', _start, _end, 33)
-
-# VBE mode retry and bank selection. Shared exit branches remain in NASM.
-LEAF_CONTEXT_SHA256['set_vbe_mode_retry_'] = 'ba8e3a9330c17b6c90b83ca040df60a8de05c5624cea920539cc2fba11898922'
-for _target, _start, _end in (
-    (0x7099e, 0, 0x15), (0x709b5, 0x17, 0x1c),
-    (0x709bc, 0x22, 0x26), (0x709c2, 0x26, 0x30),
-    (0x709d2, 0x35, 0x3a),
-):
-    _symbol = f'vbe_retry_span_{_start:x}_'
-    LEAVES[_symbol] = (_target + 0x25600, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('set_vbe_mode_retry_', _start, _end, 83)
-
-# Repeated BIOS mode checks in the extended graphics mode dispatcher.
-LEAF_CONTEXT_SHA256['check_extended_mode_'] = '18f72e80ed34a06daf7e59a694180916e494b694fcf4785d185c4c9bedfb0d92'
-GRAPHICS_MODE_CHECK_SPANS = (
-    (0x708d5, 2), (0x70917, 2), (0x7096a, 0),
-    (0x709e4, 2), (0x70a3e, 2), (0x70ab3, 0),
-)
-for _index, (_target, _start) in enumerate(GRAPHICS_MODE_CHECK_SPANS):
-    _symbol = f'mode_check_span_{_index}_'
-    LEAVES[_symbol] = (_target + 0x25600, 31 - _start)
-    LEAF_CODE_SLICES[_symbol] = ('check_extended_mode_', _start, 31, 50)
-    _base = _target - _start
-    for _label, _at, _lo, _hi in (
-        ('mask', _base + 31, 33, 35),
-        ('clear', _base + 33, 31, 33),
-    ):
-        _part = f'mode_check_{_label}_{_index}_'
-        LEAVES[_part] = (_at + 0x25600, _hi - _lo)
-        LEAF_CODE_SLICES[_part] = ('check_extended_mode_', _lo, _hi, 50)
-    if _index in (0, 1, 5):
-        _part = f'mode_check_compare_{_index}_'
-        LEAVES[_part] = (_base + 35 + 0x25600, 8)
-        LEAF_CODE_SLICES[_part] = ('check_extended_mode_', 35, 43, 50)
-
-# Reuse the register and BIOS interrupt setup for extended mode selection.
-LEAVES['graphics_bios_setup_0_'] = (0x95e78, 12)
-LEAF_CODE_SLICES['graphics_bios_setup_0_'] = ('check_extended_mode_', 2, 14, 50)
+DATA_OFFSETS['__VGAGran'] = DATA_OFFSETS['_graphics_bank_shift']
 
 # Reuse the row mover's pixel-state loads at their other exact placements.
 GRAPHICS_MOVE_LOAD_SPANS = (
@@ -21873,16 +21827,6 @@ FUNCTION_ADDRESSES.update({
     '_RMInterrupt_': FUNCTION_ADDRESSES['call_graphics_real_mode_interrupt_'],
     '_RMFree_': FUNCTION_ADDRESSES['free_graphics_dos_buffer_'],
 })
-
-# Reuse the BIOS register transfer and interrupt from the VBE retry.
-LEAVES['graphics_legacy_bios_setup_'] = (0x95e67, 12)
-LEAF_CODE_SLICES['graphics_legacy_bios_setup_'] = ('set_vbe_mode_retry_', 5, 17, 83)
-
-# Reuse the VBE status check and the mode comparison in legacy paths.
-LEAVES['graphics_vbe_status_setup_'] = (0x95e27, 14)
-LEAF_CODE_SLICES['graphics_vbe_status_setup_'] = ('set_vbe_mode_retry_', 7, 21, 83)
-LEAVES['graphics_legacy_mode_compare_'] = (0x95e86, 8)
-LEAF_CODE_SLICES['graphics_legacy_mode_compare_'] = ('check_extended_mode_', 35, 43, 50)
 
 # The planar controller routines share the saved EDX and VGA port setup.
 LEAF_CONTEXT_SHA256['begin_planar_drawing_'] = '791503effc1adf20efe2d060a10e10c7156f08877fc9c5bd3718d1dcca92ceea'
@@ -22461,7 +22405,6 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('graphics_constant_95d95_', 0x95d95, 'Load_MCGA_', 0x77, 0x7c, 212, 'setrows'),
     ('graphics_local_load_95144_', 0x95144, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('graphics_local_load_95186_', 0x95186, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('scroll_frame_setup_', 0x94bd3, 'dispatch_device_line_prefix_', 0x2, 0x8, 184, 'gfxlpre'),
@@ -22478,7 +22421,6 @@ RENDER_NATIVE_SLICES = (
     ('line_step_down_97369_', 0x97369, 'dispatch_device_line_prefix_', 0x5c, 0x5f, 184, 'gfxlpre'),
     ('line_signed_argument_load_973ab_', 0x973ab, 'dispatch_device_line_prefix_', 0x88, 0x8c, 184, 'gfxlpre'),
     ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
-    ('extended_mode_saved_registers_', 0x95d75, 'Load_EGA_', 0, 4, 149, 'setrows'),
     ('line_byte_load_a_', 626619, 'reconstruct_graphics_line_clip_', 322, 327, 333, 'gfxclip'),
     ('line_byte_load_b_', 626626, 'clip_axis_aligned_line_', 115, 120, 130, 'gfxclip'),
     ('line_byte_load_c_', 626729, 'reconstruct_graphics_line_clip_', 50, 54, 333, 'gfxclip'),
@@ -22491,8 +22433,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_reuse_94e81_', 0x94e81, '_L1Line_', 130, 134, 171, 'gclipwr'),
     ('graphics_reuse_950cd_', 0x950cd, '_L1Line_', 142, 146, 171, 'gclipwr'),
     ('graphics_reuse_95119_', 0x95119, '_L1Line_', 142, 146, 171, 'gclipwr'),
-    ('graphics_reuse_95dad_', 0x95dad, 'clear_graphics_region_', 57, 61, 94, 'gfxclip'),
-    ('graphics_reuse_960ff_', 0x960ff, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
     ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
     ('line_argument_97382_', 0x97382, '_L1Line_', 146, 151, 171, 'gclipwr'),
     ('line_argument_9738b_', 0x9738b, '_L1Line_', 146, 151, 171, 'gclipwr'),
@@ -22506,8 +22446,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_9822f_', 0x9822f, 'zx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98fdd_', 0x98fdd, 'sx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
 
-    ('native_register_95db7_', 0x95db7, 'sx_si_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_95ddc_', 0x95ddc, 'sx_cx_to_eax_', 0, 3, 4, 'gfxregs'),
     ('native_register_95116_', 0x95116, 'sx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98c4c_', 0x98c4c, 'sx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_950da_', 0x950da, 'sx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
@@ -22521,9 +22459,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_99034_', 0x99034, 'zx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_990eb_', 0x990eb, 'zx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
 
-    ('native_register_95f8d_', 0x95f8d, 'sign_extend_si_to_edx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_96005_', 0x96005, 'sign_extend_si_to_edx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_9605f_', 0x9605f, 'sign_extend_si_to_edx_', 0, 3, 4, 'gfxregs'),
 
     ('native_register_8c740_', 0x8c740, 'presentation_greater_', 5, 10, 11, 'pbyteval'),
     ('native_register_8dd3a_', 0x8dd3a, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
@@ -22531,22 +22466,10 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
     ('native_register_9737f_', 0x9737f, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
     ('native_register_97391_', 0x97391, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
-    ('native_register_95da2_', 0x95da2, '_L1SLine_', 24, 27, 65, 'gclipwr'),
-    ('native_register_95dcb_', 0x95dcb, 'set_vbe_mode_retry_', 17, 21, 83, 'vberet'),
     ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_register_9734d_', 0x9734d, 'negate_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_97362_', 0x97362, 'negate_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_95f90_', 0x95f90, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_96062_', 0x96062, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_96095_', 0x96095, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_95f5a_', 0x95f5a, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_95d8a_', 0x95d8a, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_95dbc_', 0x95dbc, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_95e04_', 0x95e04, 'clear_register_eax_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_960f8_', 0x960f8, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_95eb3_', 0x95eb3, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_96008_', 0x96008, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_register_99001_', 0x99001, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
     ('graphics_register_94dab_', 0x94dab, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_register_94e3c_', 0x94e3c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
@@ -22579,10 +22502,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_byte_op_9918d_', 0x9918d, 'invert_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97ebd_', 0x97ebd, 'mask_high_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97efb_', 0x97efb, 'mask_high_al_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_95e84_', 0x95e84, 'clear_ah_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_95f58_', 0x95f58, 'clear_ah_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_96033_', 0x96033, 'clear_ah_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_960f6_', 0x960f6, 'clear_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_99129_', 0x99129, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_990c4_', 0x990c4, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_9765c_', 0x9765c, 'invert_ch_', 0, 2, 3, "gfxbytes"),
@@ -22611,7 +22530,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_offset_990dd_', 0x990dd, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_98c5d_', 0x98c5d, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_95021_', 0x95021, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_95f5b_', 0x95f5b, 'scale_graphics_byte_eax_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_94e95_', 0x94e95, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cdc_', 0x97cdc, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
@@ -22681,23 +22599,13 @@ RENDER_NATIVE_SLICES = (
     ('controller_bank_compare_', 0x97f13, 'select_crtc_bank_', 2, 8, 58, 'crtcsel'),
     ('controller_bank_store_', 0x97f1c, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
     ('graphics_registers_98ff8_', 0x98ff8, 'move_graphics_rows_', 27, 32, 303, 'growmov'),
-    ('graphics_immediate_95dbe_', 0x95dbe, 'set_vbe_mode_retry_', 60, 65, 83, 'vberet'),
-    ('graphics_immediate_95e20_', 0x95e20, 'set_vbe_mode_retry_', 0, 5, 83, 'vberet'),
-    ('graphics_immediate_960fa_', 0x960fa, '_L1Line_', 156, 161, 171, 'gclipwr'),
     ('mono_pattern_count_', 0x97547, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_pattern_count_', 0x97584, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_scan_count_', 0x9763f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('write_restore_sequencer_port_', 0x978f9, 'prepare_planar_write_', 24, 29, 33, 'planwr'),
-    ('extended_first_sequencer_port_', 0x95e94, 'prepare_planar_write_', 24, 29, 33, 'planwr'),
-    ('extended_second_sequencer_port_', 0x96011, 'prepare_planar_write_', 24, 29, 33, 'planwr'),
     ('write_first_data_port_', 0x979db, 'controller_data_port_', 0, 5, 6, 'ctrlport'),
     ('write_second_data_port_', 0x979f3, 'controller_data_port_', 0, 5, 6, 'ctrlport'),
-    ('extended_first_data_port_', 0x96029, 'controller_data_port_', 0, 5, 6, 'ctrlport'),
-    ('extended_second_data_port_', 0x960ec, 'controller_data_port_', 0, 5, 6, 'ctrlport'),
     ('planar_plot_controller_port_', 0x97847, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
-    ('extended_first_controller_port_', 0x95f04, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
-    ('extended_second_controller_port_', 0x96021, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
-    ('extended_third_controller_port_', 0x960e4, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
     ('planar_span_controller_port_', 0x97ad6, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
     ('patterned_span_controller_port_', 0x97b4e, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),
     ('scan_left_controller_port_', 0x97bf9, 'prepare_planar_capture_', 8, 13, 18, 'capprep'),

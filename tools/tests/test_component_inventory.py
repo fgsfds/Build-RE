@@ -22,6 +22,21 @@ class ComponentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(audit.tag_line_rotation([entry], data))
 
+    def test_extended_mode_interrupts_require_the_correct_member_and_body(self):
+        from graph_text_modes import VIDEO_INT, tag_helpers
+        image = bytes(0x95e2b) + VIDEO_INT
+        row = dict(region='CODE', implementation='inline assembly', alternatives=['graphics/54'],
+                   object='grsvga.obj', raw_offset='0x95e2b', bytes=6)
+        self.assertEqual(list(tag_helpers([row], image)),
+                         [dict(row, historical_assembly=True, historical_helper='VideoInt')])
+        for change in (dict(alternatives=['graphics/104']), dict(implementation='compiler instructions')):
+            other = dict(row, **change)
+            self.assertEqual(list(tag_helpers([other], image)), [other])
+        for entry, data in ((dict(row, raw_offset='0x95d44'), bytes(0x95d44) + VIDEO_INT),
+                            (dict(row, bytes=5), image), (row, image[:-1] + b'\x58')):
+            with self.assertRaises(ValueError):
+                list(tag_helpers([entry], data))
+
     def test_text_mode_helpers_must_match_their_member_and_exact_bytes(self):
         from graph_text_modes import FONT, VIDEO_INT, tag_helpers
         # Include the contiguous interrupt and loop reported as one marker interval.
