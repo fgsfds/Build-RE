@@ -11,6 +11,13 @@ from c_restoration import RELEASE_DEFINES, load_manifest, restored_debug
 
 
 class LiteralTests(unittest.TestCase):
+    def test_shared_keyboard_strings_have_one_site_per_address(self):
+        for release in RELEASE_DEFINES:
+            names = literals.keyboard_names.restored_names(release)
+            index = literals.literal_index(release)
+            for field in names.fields:
+                self.assertEqual(index[field.body].count(field.offset), 1)
+
     def setUp(self):
         self.debug = SimpleNamespace(segments=(
             (0, 1, 2, ((20, 1), (10, 2))),

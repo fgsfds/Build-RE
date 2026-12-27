@@ -10,6 +10,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import audio_random_data
+import keyboard_header_retention as key_header
+import keyboard_names
+from c_storage import keyboard_layout
 from c_restoration import _apply_code_fixup
 from c_storage import separate_random_tail
 from mact_random_tail_data import RELEASES, random_tail_field
@@ -169,6 +172,64 @@ class StorageTests(unittest.TestCase):
                         dict(fixups=[replace(references[0], relative=True), *references[1:]])):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 check(**changes)
+
+    def test_name_bank_can_reuse_a_string_but_must_use_every_string_start(self):
+        entries = [Fixup(3, off, 4, 9, False, (5, None), (0, 2), 0) for off in (0, 4, 8)]
+        block = b"A\0XYB\0"
+
+        def check(positions=(0, 4, 0), bank=3, name="_DATA", fixups=entries):
+            sections = [None, None, None, dict(name=name, cls="DATA", data=pack("<3I", *positions))]
+            with patch("c_storage.literal_index", return_value={b"A\0": (100,), b"B\0": (104,)}):
+                return aligned_strings("test", 100, block, sections, fixups, 2, pointer_segment=bank)
+
+        self.assertEqual(check(), {(102, 2)})
+        for change in (dict(positions=(0, 1, 0)), dict(positions=(0, 0, 0)),
+                       dict(bank=None), dict(name="CONST2"),
+                       dict(fixups=[replace(entries[0], relative=True), *entries[1:]])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(**change)
+
+    def test_keyboard_gaps_require_the_original_header_record(self):
+        release = "powerslave-us-retail"
+        group = key_header.groups(release)[0]
+        size = len(group.body)
+        bindings = dict(CODE_ORG=group.offset, TEXT_VARIANT=key_header.VARIANTS.index(release),
+                        HEADER_RETENTION_PART=0)
+        row = dict(source=key_header.SOURCE, object=3, offset=group.offset, size=size,
+                   sha256=sha256(group.body).hexdigest(), bindings=bindings, relocations=[],
+                   data_ranges=[dict(kind=key_header.KIND, offset=0, size=size)])
+
+        def check(field=row, gaps=((group.offset, size),)):
+            check_initializers({"extra_object_sources": [field]}, group.offset, bytes(size), [], {},
+                               lambda at, length: [], release=release, gaps=gaps)
+
+        check()
+        for change in (dict(gaps=()), dict(gaps=((group.offset + 1, size),)),
+                       dict(field=dict(row, bindings=dict(bindings, HEADER_RETENTION_PART=1))),
+                       dict(field=dict(row, sha256=sha256(bytes(size)).hexdigest())),
+                       dict(field=dict(row, bindings=dict(bindings, TEXT_VARIANT=2)))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(**change)
+
+    def test_keyboard_layout_requires_complete_bank_and_last_scan_at_byte_boundary(self):
+        release = "powerslave-us-retail"
+        names = keyboard_names.restored_names(release)
+        groups = [(names.fields[0].offset, 596), (names.bank_offset - 276, 828), (0x20000, 408)]
+        sections = [(2, dict(name="CONST")), (4, dict(name="_DATA", cls="DATA", data=bytes(828))),
+                    (6, dict(name="_BSS", cls="BSS", data=bytes(405)))]
+        symbols = [(4, 12, "_oldkeyboardisr"), (4, 276, "_ScanStrings"), (6, 404, "_KB_LastScan")]
+        pointers = [SimpleNamespace(offset=off) for off in range(276, 700, 4)]
+
+        def check(banks=groups, parts=sections, pubs=symbols, slots=pointers):
+            return keyboard_layout(release, banks, parts, pubs, {4: slots})
+
+        self.assertEqual(check(), (4, (groups[1][0] + 10, 2), 6))
+        for change in (dict(pubs=symbols[:-1]), dict(slots=pointers[1:]),
+                       dict(slots=[pointers[1], *pointers[1:]]),
+                       dict(parts=sections[:2]), dict(banks=[*groups[:2], (0x20000, 409)]),
+                       dict(parts=[*sections[:2], (6, dict(name="_BSS", cls="BSS", data=bytes(404)))])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(**change)
 
     def test_only_pinned_compiler_residue_can_vary_between_literals(self):
         release = "powerslave-us-retail"

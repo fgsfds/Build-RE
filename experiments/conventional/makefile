@@ -216,3 +216,14 @@ $(scriptobjs):
 
 scripts.exe: zone.obj $(scriptobjs) crc.obj tables.lib scripts.lnk clib3r.lib math387r.lib emu387.lib
     wlink @scripts.lnk
+
+ctrlobjs = keyboard.obj control.obj ktest.obj
+
+keyboard.obj: keyboard.c keyboard.h dos.h i86.h conio.h makefile
+control.obj: control.c control.h dos.h i86.h conio.h makefile
+ktest.obj: ktest.c control.h keyboard.h makefile
+$(ctrlobjs):
+    $(cc) $*.c $(mactflags) /fo=$@
+
+controls.exe: $(ctrlobjs) controls.lnk clib3r.lib
+    wlink @controls.lnk

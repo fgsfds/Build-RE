@@ -24,6 +24,8 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "controls": ("ktest", "MACT keyboard, buttons, menu and sticks passed",
+                 "94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37"),
     "scripts": ("sctest", "Adding TEST.WAD.\n    Adding single file SINGLE.DAT.\n"
                 "Wad: Wad Manager Started NUMLUMPS=2\n"
                 "MACT zone, random, archive, script and file checks passed",

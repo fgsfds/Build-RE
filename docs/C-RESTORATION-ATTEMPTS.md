@@ -10,16 +10,6 @@ of ECX. An unconditional zero initializer changes the branch sequence.
 Establish the caller and clock callback contract before representing that
 path in C. Keep the routine outside the verified set until then.
 
-## Keyboard interrupt
-
-The private `KB_Isr` in [keyboard.c](../src/c/keyboard.c) has the original
-452-byte extent, including its alignment byte. All 34 relocation sites
-and their targets match in each release. Watcom clears the extended-key
-flag through ESI. The originals use EBX. The register encodings at
-`+0x1ac` and `+0x1ae` still differ. Keep the byte-sized control port
-sample, the volatile pause counter with a separate post-increment and
-the two queue writes for an extended key.
-
 ## Movement returns
 
 In [move.c](../src/c/move.c), recover the intervening functions before

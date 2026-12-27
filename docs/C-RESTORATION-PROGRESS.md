@@ -8,24 +8,24 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 83,850 | 348,336 | 14,697 |
-| Exhumed EU retail | 451,137 | 89,837 | 346,603 | 14,697 |
-| September 24 modified | 441,724 | 81,298 | 345,729 | 14,697 |
-| **Total** | **1,339,744** | **254,985** | **1,040,668** | **44,091** |
+| PowerSlave US retail | 446,883 | 84,301 | 347,885 | 14,697 |
+| Exhumed EU retail | 451,137 | 90,288 | 346,152 | 14,697 |
+| September 24 modified | 441,724 | 81,749 | 345,278 | 14,697 |
+| **Total** | **1,339,744** | **256,338** | **1,039,315** | **44,091** |
 
-**80.968% remains in assembly** including inline code. Each release includes
+**80.867% remains in assembly** including inline code. Each release includes
 401 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [thirteen
-targets](../experiments/conventional/README.md) link 46,742 verified
-instruction bytes in US retail, 46,832 in Exhumed and 45,044 in September.
-Both retail releases have 1,720 native relocation records each. September
-has 1,617. The event and stream programs each cover two release profiles.
+WMAKE / WLINK covers a separate, overlapping share. The [fourteen
+targets](../experiments/conventional/README.md) link 51,188 verified
+instruction bytes in US retail, 51,278 in Exhumed and 49,490 in September.
+Both retail releases have 1,930 native relocation records each. September
+has 1,827. The event and stream programs each cover two release profiles.
 The cache, recording, CRC and angle modules count once per release even when
 linked into multiple programs.
-Of the 138,618 bytes across the releases, 137,355 also count toward C.
+Of the 151,956 bytes across the releases, 150,693 also count toward C.
 The 1,263 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 618 inline Build bytes and six bytes from Watcom stack allocations.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-five
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-six
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 85,050 | 445,051 | 83,850 |
-| Exhumed EU retail | 91,037 | 449,309 | 89,837 |
-| September 24 modified | 82,498 | 439,915 | 81,298 |
+| PowerSlave US retail | 85,502 | 445,051 | 84,301 |
+| Exhumed EU retail | 91,489 | 449,309 | 90,288 |
+| September 24 modified | 82,950 | 439,915 | 81,749 |
 
 The verifier counts the union of the matched spans. In each release
-799 bytes are tables or alignment and 401 are inline assembly. The README
+800 bytes are tables or alignment and 401 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -288,12 +288,22 @@ driver avoids that path.
 
 ## MACT keyboard and random numbers
 
-The [keyboard module](../src/c/keyboard.c) matches 12 public routines,
-including startup and scan name lookup. Each release contributes 528
-verified C instruction bytes and 45 code relocation sites. Startup installs
-the address of the private interrupt routine and prints a message from the
-[keyboard text catalog](../tools/keyboard_names.py). The [interrupt handler](C-RESTORATION-ATTEMPTS.md#keyboard-interrupt)
-is still excluded from coverage.
+All 13 entries of the [keyboard module](../src/c/keyboard.c) match,
+including the private interrupt handler. Each release has 979 verified
+C instruction bytes and 79 CODE relocation sites. The keypad test and
+the final prefix clear both use EBX. The empty register identity emits
+no instructions. The [standalone controls build](../experiments/conventional/README.md#mact-keyboard-and-controls)
+links the complete handler without installing it.
+
+The [keyboard interface](../src/c/keyboard.h) uses byte scan codes.
+The 106 name pointers share 102 distinct literals, including five references
+to the same `N/A`. The [storage check](../tools/c_storage.py) verifies all
+106 OMF targets and the LE records, the [character maps](KEYBOARD-DATA.md),
+the remaining initialized fields and 405 BSS bytes. WLINK aligns the next
+module after the final byte-sized scan code. The original compiler's
+[header residue](KEYBOARD-HEADER-RETENTION.md) between names and the two
+bytes of [compiler residue](COMPILER-BUFFER-MODEL.md) after the Pause
+sequence remain separate from the C data. The exact build preserves them.
 
 The event logic adapts [Deer-RE's keyboard module](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/keyboard.c).
 The DOS interrupt sequence follows the [Apogee ISR source](../tools/inputs/apogee-keyboard/rott_isr.c).

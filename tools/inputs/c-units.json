@@ -1483,20 +1483,8 @@
         "exhumed-eu-retail": "keyboard_eu.s",
         "powerslave-1996-09-24-modified": "keyboard_early.s"
       },
-      "functions": [
-        "KB_KeyWaiting_",
-        "KB_Getch_",
-        "KB_Addch_",
-        "KB_TurnKeypadOn_",
-        "KB_TurnKeypadOff_",
-        "KB_KeypadActive_",
-        "KB_FlushKeyboardQueue_",
-        "KB_ClearKeysDown_",
-        "KB_ScanCodeToString_",
-        "KB_StringToScanCode_",
-        "KB_Startup_",
-        "KB_Shutdown_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "aildebug",

@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
+from check_controls_link import check_state
 from check_replay_link import expected_recording, expected_save, verify_outputs
 from check_streams_link import check_archive, check_output
 from omf_fixups import Fixup
@@ -19,6 +20,16 @@ from wlink_verification import compare_operands, contributions, verify_layout
 
 
 class SubsystemTests(unittest.TestCase):
+    def test_control_state_requires_only_minimal_scan_byte_alignment(self):
+        keyboard = {"_BSS": (2, 1024, 405), "_DATA": (2, 4, 828)}
+        control = {"_BSS": (2, 1432, 700), "_DATA": (2, 832, 16)}
+        check_state(keyboard, control)
+        for name, value in (("_BSS", (2, 1431, 700)), ("_BSS", (2, 1436, 700)),
+                            ("_BSS", (2, 1432, 699)), ("_DATA", (2, 836, 16)),
+                            ("_DATA", (1, 832, 16))):
+            with self.subTest(name=name, value=value), self.assertRaises(ValueError):
+                check_state(keyboard, {**control, name: value})
+
     def test_mact_paragraph_boundary_excludes_fixups_and_hidden_code(self):
         library = {"_TEXT": (1, 16, 22)}
         driver = {"_TEXT": (1, 48, 12)}

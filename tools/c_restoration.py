@@ -411,7 +411,7 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
             records=storage_records(release, target_info.get("loader"), target_info.get("data_start")),
             initialized_only=not unit.get("verify_storage"),
             string_release=release if unit.get("verify_aligned_strings") else None,
-            include_private=True,
+            include_private=True, keyboard=unit.get("name") == "keyboard",
             random_release=release if unit.get("verify_random_tail") else None,
         )
     if unit.get("verify_const2"):

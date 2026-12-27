@@ -5,6 +5,9 @@ from struct import pack, unpack_from
 
 from audio_random_data import DATA_SHA256 as RANDOM_DATA_SHA256
 from c_literals import literal_index, module_at
+import keyboard_data
+import keyboard_header_retention
+import keyboard_names
 from mact_random_tail_data import random_tail_field, verify_fields as verify_random_tail
 from compiler_buffer_residue import residue_fields, verify_fields as verify_residue
 from watcom_demand import address_ranges
@@ -49,8 +52,8 @@ def callback_targets(debug, base, size, code, publics, private, externals, local
     return targets
 
 
-def aligned_strings(release, base, data, sections, fixups, index):
-    """Check each ASCIIZ literal and every CODE addend in a DWORD-aligned block."""
+def aligned_strings(release, base, data, sections, fixups, index, *, pointer_segment=None):
+    """Check every ASCIIZ literal and each reference from code or a verified pointer bank."""
     fields = sorted((at, text) for text, sites in literal_index(release).items()
                     for at in sites if base <= at < base + len(data))
     starts, gaps = set(), set()
@@ -69,9 +72,11 @@ def aligned_strings(release, base, data, sections, fixups, index):
         if fixup.target != (0, index):
             continue
         source = sections[fixup.segment]
-        if (source["cls"] != "CODE" or fixup.relative or (fixup.location, fixup.width) != (9, 4)
+        bank = (fixup.segment == pointer_segment and source["cls"] == "DATA"
+                and source["name"] == "_DATA")
+        if ((source["cls"] != "CODE" and not bank) or fixup.relative or (fixup.location, fixup.width) != (9, 4)
                 or not 0 <= fixup.offset <= len(source["data"]) - 4):
-            raise ValueError("Expected a CODE reference to a string")
+            raise ValueError("Expected a direct reference to a string")
         addend = unpack_from("<i", source["data"], fixup.offset)[0] + fixup.displacement
         if addend not in starts:
             raise ValueError("Reference outside a string start")
@@ -106,6 +111,18 @@ def check_initializers(spans, base, data, fixups, constants, records, callbacks=
             if records is None or not local or not row["relocations"]:
                 raise ValueError("Initializer needs matching OMF and LE relocations")
             check_pointer_field(row, body, local, constants, callbacks)
+        elif row["source"] == keyboard_header_retention.SOURCE and any(
+                at <= begin and end <= at + size for at, size in gaps):
+            # The restored scan-code declarations account only for bytes
+            # skipped by the compiler between two verified name strings.
+            bindings = row["bindings"]
+            variant = keyboard_header_retention.VARIANTS.index(release)
+            if bindings.get("TEXT_VARIANT") != variant:
+                raise ValueError("Wrong keyboard declaration release")
+            group = keyboard_header_retention.selected(variant, bindings.get("HEADER_RETENTION_PART"))
+            keyboard_header_retention.verify_span(row, group.body)
+            if sha256(group.body).hexdigest() != row["sha256"]:
+                raise ValueError("Wrong keyboard declaration digest")
         elif row["source"] == "compiler_buffer_residue.s" and any(
                 at <= begin and end <= at + size for at, size in gaps):
             # One gap can contain both a pinned metadata byte and residue.
@@ -240,9 +257,32 @@ def check_pointer_field(field, data, fixups, constants, callbacks=None):
         raise ValueError("Incomplete or incorrect pointer field")
 
 
+def keyboard_layout(release, groups, actual, publics, pointers):
+    """Prove the name bank, the Pause alignment gap and the final byte-sized scan code."""
+    names = keyboard_names.restored_names(release)
+    if (len(groups) != 3 or [s["name"] for _, s in actual] != ["CONST", "_DATA", "_BSS"]
+            or actual[1][1]["cls"] != "DATA"):
+        raise ValueError("Unexpected keyboard contributions")
+    (text, _), (base, size), (bss, extent) = groups
+    _, (data_index, data), (bss_index, state) = actual
+    gap = len(keyboard_data.packed_part(0))
+    vector = (gap + 3) & ~3
+    bank = names.bank_offset - base
+    last = len(state["data"]) - 1
+    if (names.fields[0].offset != text or len(data["data"]) != size
+            or size != bank + len(names.bank) + len(keyboard_data.packed_part(2))
+            or (data_index, vector, "_oldkeyboardisr") not in publics
+            or (data_index, bank, "_ScanStrings") not in publics
+            or sorted(f.offset for f in pointers.get(data_index, ())) != list(range(bank, bank + len(names.bank), 4))
+            or state["cls"] != "BSS" or (bss_index, last, "_KB_LastScan") not in publics
+            or (bss + last) % 4 or extent != last + 4):
+        raise ValueError("Wrong keyboard name bank, vector or scan byte")
+    return data_index, (base + gap, vector - gap), bss_index
+
+
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
                    records=None, initialized_only=False, callbacks=None, string_release=None,
-                   include_private=False, random_release=None):
+                   include_private=False, random_release=None, keyboard=False):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
     stored = spans["other_object_stored_sizes"]["3"]
@@ -275,12 +315,18 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         pointers.setdefault(fixup.segment, []).append(fixup)
     if any(i not in indices | code for i, _, _ in publics):
         raise ValueError("Public outside a data contribution")
+    pointer_segment = pause_gap = scan_bss = None
+    if keyboard:
+        if string_release is None or initialized_only:
+            raise ValueError("Keyboard tables require aligned strings and complete BSS")
+        pointer_segment, pause_gap, scan_bss = keyboard_layout(string_release, groups, actual, publics, pointers)
     for (base, size), (index, section) in zip(groups, actual, strict=True):
         data = section["data"]
         if base + size > extent:
             raise ValueError(f"Data outside DGROUP in {section['name']}")
         if len(data) != size:
-            if not (verified_alignment(spans, base, size, section, index in pointers)
+            if not (index == scan_bss
+                    or verified_alignment(spans, base, size, section, index in pointers)
                     or (index not in pointers and separate_random_tail(
                         spans, base, size, section, random_release))):
                 raise ValueError(f"Data extent differs in {section['name']}")
@@ -292,9 +338,10 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         else:
             if section["cls"] != "DATA" or base + size > stored:
                 raise ValueError("Expected initialized data")
-            gaps = ()
+            gaps = (pause_gap,) if index == pointer_segment else ()
             if string_release is not None and index in constants:
-                gaps = aligned_strings(string_release, base, data, sections, fixups, index)
+                gaps = aligned_strings(string_release, base, data, sections, fixups, index,
+                                       pointer_segment=pointer_segment)
             check_initializers(spans, base, data, pointers.get(index, ()), constants, records,
                                callbacks, release=string_release, gaps=gaps)
         for seg, off, name in publics:

@@ -46,7 +46,9 @@ def literal_index(release):
     ):
         if item.body.endswith(b"\0") and b"\0" not in item.body[:-1]:
             addresses[item.body].append(item.origin)
-    return {text: tuple(sites) for text, sites in addresses.items()}
+    # Escape and NumLck also occur in the shared plain-text catalog.
+    # Two proofs of one location still identify a single string.
+    return {text: tuple(dict.fromkeys(sites)) for text, sites in addresses.items()}
 
 
 def module_at(debug, selector, site, size):
