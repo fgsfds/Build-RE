@@ -133,6 +133,8 @@ def engine_entry(stem):
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "setup_effect_palette":
+        entry["inline_ranges"] = [[site, 1] for site in (11, 21, 29, 37, 53, 61, 69)]
     if stem == "initialize_art":
         entry["inline_ranges"] = [[734, 4]]
     if stem == "install_serial_vectors":
@@ -4831,6 +4833,9 @@ REPLACEMENTS = {
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
     "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
     "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
+    "src/game/load_palette.asm": engine_entry("load_palette"),
+    "src/game/remap_palette.asm": engine_entry("remap_palette"),
+    "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
     "src/game/initialize_art.asm": engine_entry("initialize_art"),
     "src/game/install_serial_vectors.asm": engine_entry("install_serial_vectors"),
     "src/game/restore_serial_vectors.asm": engine_entry("restore_serial_vectors"),
@@ -5058,6 +5063,10 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
     'modify exact [eax ebx]',
 ])
+_form = engine_entry("setup_effect_palette")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux palette_out = "out dx, al" parm [edx] [eax] modify exact [eax edx]',
+])
 _form = engine_entry("initialize_art")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux release_art_frame = "add esp,4" "pop ebp" parm [eax] modify exact []',
@@ -5143,6 +5152,8 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     exits = {"src/c/initialize_art.c": "lot7p_return_five",
+             "src/c/load_palette.c": "lot7p_return_five",
+             "src/c/remap_palette.c": "lot7p_return_palette",
              "src/c/tile_cache.c": "lot7p_return_six",
              "src/c/load_tile.c": "lot7p_return_five",
              "src/c/sprite_lists.c": "lot7p_return_five",

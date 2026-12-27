@@ -2282,6 +2282,15 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_palette_filename": ("PALETTE_FILENAME", 0, "shared_data"),
+    "_lot7p_palette_loaded": ("MAP_VERSION", 0x110c, "engine_display_init"),
+    "_lot7p_shade_count": ("MAP_VERSION", 0x10f0, "draw_wall_columns"),
+    "_lot7p_shade_tables": ("MAP_VERSION", -0xd4324, "draw_wall_columns"),
+    "_lot7p_rgb_palette": ("MAP_VERSION", -0xd4624, "setup_display"),
+    "_lot7p_effect_remap": ("MAP_VERSION", -0x6eedc, "draw_rooms"),
+    "_lot7p_current_palette": ("MAP_VERSION", -0x538, "draw_rooms"),
+    "_lot7p_translucency": ("CACHE_BASE", 0x17, "engine_shutdown"),
+    "_lot7p_translucency_enabled": ("CACHE_BASE", 0x1b, "draw_translucent_column"),
     "_lot7p_serial_irq": ("MAP_VERSION", -0x69c, "serial_init_and_ipx_shutdown"),
     "_lot7p_dos_segment": ("MAP_VERSION", -0x66c, "restore_serial_vectors"),
     "_lot7p_dos_offset": ("MAP_VERSION", -0x6a4, "restore_serial_vectors"),
@@ -2355,17 +2364,29 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
+ENGINE_EXITS = {"load_palette": 0xb3dc, "remap_palette": -0x10dc0,
+                "init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
                 "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6, "initialize_art": 0x9d1d}
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "FILE_LENGTH": ("OPEN_FILE", 0x53f), "SET_SHADE_TABLE": ("SET_SHADE_TABLE", 0),
+    "SET_TRANSLUCENCY_TABLE": ("SET_SHADE_TABLE", 0x54d),
     "OPEN_FILE": ("OPEN_FILE", 0), "CLOSE_FILE": ("OPEN_FILE", 0x339),
     "SEEK_FILE": ("OPEN_FILE", 0x5b3), "READ_FILE": ("OPEN_FILE", 0x269),
     "NORMALIZE_PATH": ("NORMALIZE_PATH", 0), "ALLOCATE_BYTES": ("ALLOCATE_BYTES", 0),
     "DPMI_REGISTERS": ("DPMI_REGISTERS", 0), "SIMULATE_INTERRUPT": ("DPMI_REGISTERS", 30),
 }
 ENGINE_ARGUMENTS = {
+    "load_palette": {"OPEN_FILE", "FILE_LENGTH", "ALLOCATE_MEMORY", "SET_TRANSLUCENCY_TABLE",
+                     "RESET_TILE_CACHE", "READ_FILE", "SET_SHADE_TABLE", "CLOSE_HANDLE",
+                     "RESTORE_REGISTERS", "CODE_BASE", "PALETTE_LOADED", "PALETTE_FILENAME",
+                     "SHADE_COUNT", "TRANSLUCENCY_ENABLED", "TRANSLUCENCY_TABLE", "CACHE_AVAILABLE",
+                     "CACHE_MEMORY", "RGB_PALETTE", "SHADE_TABLES", "CURRENT_PALETTE"},
+    "remap_palette": {"ALLOCATE_MEMORY", "RESET_TILE_CACHE", "RETURN_FIVE_REGISTERS", "CODE_BASE",
+                      "PALETTE_LOADED", "SHADE_TABLES", "SHADE_COUNT", "CACHE_AVAILABLE", "CACHE_MEMORY"},
+    "setup_effect_palette": {"REMAP_PALETTE", "CODE_BASE", "EFFECT_REMAP", "BASE_PALETTE",
+                             "BASE_PALETTE_GREEN", "BASE_PALETTE_BLUE", "RED_SHADE_TABLE", "BLUE_SHADE_TABLE"},
     "load_tile": {"MAP_VERSION", "OPEN_FILE"},
     "initialize_art": {"MAP_VERSION", "CACHE_BASE", "OPEN_FILE", "NORMALIZE_PATH", "ALLOCATE_BYTES"},
     "install_serial_vectors": {"MAP_VERSION", "DPMI_REGISTERS", "SERIAL_HANDLER"},
@@ -2374,6 +2395,9 @@ ENGINE_ARGUMENTS = {
 SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
                                 "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "load_palette": {"RESET_TILE_CACHE": 0x12fa},
+    "remap_palette": {"RESET_TILE_CACHE": -0xb78e},
+    "setup_effect_palette": {"REMAP_PALETTE": -0x410},
     "initialize_art": {"RESET_TILE_CACHE": -0x3c5},
     "install_serial_vectors": {"PREPARE_SERIAL_BUFFERS": 0x179},
     "restore_serial_vectors": {},
@@ -2431,6 +2455,62 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "load_palette": (
+        bytes.fromhex("5351525657803d00000000000f8500000000680001000068020200006800000000e80000000083c40c89"
+                      "c783f8ff0f8493010000e8000000002d00030000c1f80766a30000000030e424016685c00f8e71000000"
+                      "0fbf05000000002dff000000d1f866a300000000803d0000000000755bb800000100e80000000089c2a3"
+                      "0000000085c0740ee800000000c6050000000001eb38813d00000000000004007c2ce8000000008b1d00"
+                      "00000081eb00000100891d00000000a10000000001d8a300000000ebc166d13d0000000089f8ba000000"
+                      "00bb00030000e8000000000fbf0500000000c1e008e800000000a30000000085c07529e8000000000fbf"
+                      "0500000000c1e0088b350000000029c6893500000000a10000000001f0a30000000031c0a300000000a1"
+                      "00000000e8000000000fbf1d00000000c1e308a1000000008b14850000000089f8e800000000803d0000"
+                      "000001756b31c9bbff00000029cb89c8c1e00801c88b15000000004001c289f8e8000000008d4101eb1b"
+                      "89cac1e20801c28b1d0000000089c6c1e60801ce8a141a88141e403d000100007cde4181f9ff0000007c"
+                      "b231c989c8c1e00801c88b1500000000880c024181f9000100007ce789f8e800000000c6050000000001"
+                      "e900000000"),
+        engine_calls(
+            {"palette_loaded": (7, 457), "palette_filename": (29,),
+             "shade_count": (67, 87, 100, 200, 224, 253, 306),
+             "translucency_enabled": (106, 141, 334), "translucency": (126, 191, 359, 387, 432),
+             "cache_size": (150, 167, 179, 262, 270), "cache_base": (184, 275),
+             "rgb_palette": (207,), "shade_tables": (237, 282, 294, 321), "current_palette": (289, 314)},
+            ("return_five", "RETURN_NOT_EQUAL", "install_serial_vectors", (14,)),
+            ("open_handle", "OPEN_FILE", "runtime_entry", (34,)),
+            ("handle_length", "FILE_LENGTH", "handle_length", (53,)),
+            ("allocate_memory", "ALLOCATE_BYTES", "allocate_memory", (119, 232)),
+            ("set_translucency_table", "SET_TRANSLUCENCY_TABLE", "renderer_columns", (135,)),
+            ("reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", (161, 246)),
+            ("read_handle", "READ_FILE", "read_handle", (217, 328, 369)),
+            ("set_shade_table", "SET_SHADE_TABLE", "renderer_patch_setup", (299,)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (451,)),
+            ("return_five", "RETURN_SAVED", "install_serial_vectors", (463,)),
+            witnesses={"cache_size": "initialize_art", "cache_base": "initialize_art"})),
+    "remap_palette": (
+        bytes.fromhex("535156575589c789d5803d00000000000f840000000089fac1e20283ba000000000075430fbf05000000"
+                      "00c1e008e80000000089820000000085c0752ae8000000000fbf0500000000c1e0088b0d0000000029c1"
+                      "890d00000000a10000000001c889820000000031f68d042e8a0025ff0000000305000000008b14bd0000"
+                      "000001f231dbeb108a08880a050001000081c200010000430fbf0d0000000039cb7ce54681fe00010000"
+                      "7cbfe900000000"),
+        engine_calls(
+            {"palette_loaded": (11,), "shade_tables": (29, 53, 99, 117, 124),
+             "shade_count": (39, 69, 153), "cache_size": (78, 86), "cache_base": (91,)},
+            ("return_palette", "RETURN_EQUAL", "wall_visibility", (18,)),
+            ("allocate_memory", "ALLOCATE_BYTES", "allocate_memory", (47,)),
+            ("reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", (62,)),
+            ("return_palette", "RETURN_SAVED", "wall_visibility", (171,)))),
+    "setup_effect_palette": (
+        bytes.fromhex("53515256bac803000031c0ee31f6bac903000089f0eebac903000031c0eebac903000031c0ee4683fe40"
+                      "7ce231f6bac903000031c0eebac903000031c0eebac903000089f0ee4683fe407ce2b80e000000ba0000"
+                      "0000e800000000b80f000000ba00000000e80000000031f689f289f0c1e00229f031f28a900100000031"
+                      "db8a980000000001da31c98a880200000001d1d1f98b153800000001f231c0bb1f00000029c30fafd9c1"
+                      "fb0583fb3f7e05bb3f000000881a81c2000100004083f8207cdb4681fe000100007ca131f689f289f0c1"
+                      "e00229f031db8a980100000031f28a900000000001da31c98a880200000001d1d1f98b153c00000001f2"
+                      "31c0bb1f00000029c30fafd9c1fb0583fb3f7e05bb3f00000080c340881a81c2000100004083f8207cd8"
+                      "4681fe000100007c9e5e5a595bc3"),
+        engine_calls(
+            {"effect_remap": (82, 97), "rgb_palette": (121, 129, 139, 218, 226, 236),
+             "shade_tables": (149, 246)},
+            ("remap_palette", "REMAP_PALETTE", "remap_palette", (87, 102)))),
     "initialize_art": (
         bytes.fromhex("53515256575583ec0489c231db0fbfc331c9890c8500000000436681fb00107cece800000000b8000000"
                       "00e80000000031db0fbfd331c966890c550000000066890c550000000031f689349500000000436681fb"
@@ -2726,6 +2806,38 @@ def bound_array_target(binding, code, defines):
     return target
 
 
+def palette_anchors(stem, fields):
+    """Validate the individual NASM palette addresses before reducing them to OMF bases."""
+    if not 0 < fields["CODE_BASE"] < 1 << 32:
+        raise ValueError("Invalid palette code offset")
+    if stem == "setup_effect_palette":
+        rgb = fields["BASE_PALETTE"]
+        version = rgb + 0xd4624
+        expected = {"BASE_PALETTE_GREEN": rgb + 1, "BASE_PALETTE_BLUE": rgb + 2,
+                    "RED_SHADE_TABLE": rgb + 768 + 14 * 4, "BLUE_SHADE_TABLE": rgb + 768 + 15 * 4,
+                    "EFFECT_REMAP": version - 0x6eedc, "REMAP_PALETTE": ENGINE_CALLS[stem]["REMAP_PALETTE"]}
+        bases = {"MAP_VERSION": version}
+    else:
+        version = fields["PALETTE_LOADED"] - 0x110c
+        cache = fields["CACHE_MEMORY"]
+        bases = {"MAP_VERSION": version, "CACHE_BASE": cache, "ALLOCATE_BYTES": fields["ALLOCATE_MEMORY"]}
+        expected = {"SHADE_COUNT": version + 0x10f0, "SHADE_TABLES": version - 0xd4324,
+                    "CACHE_AVAILABLE": cache + 4, "RESET_TILE_CACHE": ENGINE_CALLS[stem]["RESET_TILE_CACHE"]}
+        if stem == "load_palette":
+            base = fields["OPEN_FILE"]
+            shader = fields["SET_SHADE_TABLE"]
+            bases.update(OPEN_FILE=base, SET_SHADE_TABLE=shader, PALETTE_FILENAME=fields["PALETTE_FILENAME"])
+            expected.update(FILE_LENGTH=base + 0x53f, READ_FILE=base + 0x269, CLOSE_HANDLE=base + 0x339,
+                            SET_TRANSLUCENCY_TABLE=shader + 0x54d, TRANSLUCENCY_TABLE=cache + 0x17,
+                            TRANSLUCENCY_ENABLED=cache + 0x1b, RGB_PALETTE=version - 0xd4624,
+                            CURRENT_PALETTE=version - 0x538, RESTORE_REGISTERS=ENGINE_EXITS[stem])
+        else:
+            expected["RETURN_FIVE_REGISTERS"] = ENGINE_EXITS[stem]
+    if any(fields[key] != value for key, value in expected.items()):
+        raise ValueError("Inconsistent palette data, shared exit or call target")
+    return bases
+
+
 def engine_anchors(stem, defines):
     """Some NASM units name individual fields. Recover and cross-check the array bases."""
     if isinstance(defines, dict) or (stem not in ENGINE_ARGUMENTS and
@@ -2740,6 +2852,8 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem in ("load_palette", "remap_palette", "setup_effect_palette"):
+            return palette_anchors(stem, values)
         if stem == "restore_serial_vectors":
             registers = values.pop("INTERRUPT_REGISTERS")
             if values.pop("SIMULATE_INTERRUPT") != registers + 30:
@@ -2774,6 +2888,8 @@ def engine_anchors(stem, defines):
 
 
 def engine_opcode(binding):
+    if binding.define == "RETURN_NOT_EQUAL":
+        return b"\x0f\x85"
     if binding.define == "RETURN_EQUAL":
         return b"\x0f\x84"
     if binding.define == "RETURN_NONPOSITIVE":
@@ -2802,7 +2918,7 @@ def bind_engine(fragment, defines):
                 raise ValueError("Expected a direct call or shared exit jump")
             if binding.define == "LOCAL_PUBLIC":
                 target = ENGINE_EXPORTS[stem][binding.symbol]
-            elif binding.define in ("RETURN_SAVED", "RETURN_GREATER", "RETURN_EQUAL",
+            elif binding.define in ("RETURN_SAVED", "RETURN_GREATER", "RETURN_EQUAL", "RETURN_NOT_EQUAL",
                                       "RETURN_NONPOSITIVE", "RETURN_NONNEGATIVE"):
                 target = ENGINE_EXITS[stem]
             elif binding.define in ENGINE_RUNTIME_CALLS:
@@ -2843,6 +2959,8 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "load_palette": ("tileart.h", "artio.h", "palettes.h"), "remap_palette": ("tileart.h", "palettes.h"),
+    "setup_effect_palette": ("palettes.h",),
     "initialize_art": ("tileart.h", "artio.h"), "load_tile": ("tileart.h", "artio.h"),
     "install_serial_vectors": ("vectors.h", "dosregs.h"), "restore_serial_vectors": ("vectors.h", "dosregs.h"),
     "tile_cache": ("tileart.h",),
@@ -2852,7 +2970,8 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
+ENGINE_RECORD_CUTS = {"load_palette": (130, 303), "setup_effect_palette": (173,),
+                      "point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
                       "sprite_lists": (174, 347, 519, 694, 871, 1044), "sprite_movement": (173, 346),
                       "drag_point": (173,), "tile_copy": (173,), "sector_and_input": (174, 350),
                       "load_tile": (174,), "tile_cache": (174, 346, 519),

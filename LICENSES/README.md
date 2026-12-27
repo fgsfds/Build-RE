@@ -144,6 +144,13 @@ with Lot7P's per-archive ranges and tile lengths. The frame release in
 It accounts for four inline bytes before the external jump. The serial
 installer uses another two bytes for its code segment selector.
 
+The untinted column loop in `src/c/remap_palette.c` adapts Ken Silverman's
+[makepalookup](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/makepalookup.c).
+[Fate's palette loader](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/load_palette.c)
+helped identify the table and renderer calls in `src/c/load_palette.c`.
+Lot7P infers the shade count from the file length, can reserve memory
+from the tile cache and mirrors a packed triangle of color pairs.
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

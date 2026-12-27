@@ -26,7 +26,8 @@ class EngineModules(unittest.TestCase):
                 mixed = stem in qc.ENGINE_RETURNS or stem in qc.ENGINE_TRANSFERS
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
-                inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2}.get(stem, 0)
+                inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2,
+                          "setup_effect_palette": 7}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
                 for index, (tag, data) in enumerate(shape):
@@ -162,6 +163,66 @@ class EngineModules(unittest.TestCase):
                         fragment.bind(definitions + definitions)
                     with self.assertRaises(ValueError):
                         fragment.bind(dict.fromkeys(anchors, -1))
+
+    def test_palette_members_and_shared_exits(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for stem, bad_names in (
+                ("load_palette", ("TRANSLUCENCY_TABLE", "READ_FILE", "FILE_LENGTH",
+                                  "SET_TRANSLUCENCY_TABLE", "RESTORE_REGISTERS")),
+                ("remap_palette", ("RETURN_FIVE_REGISTERS", "RESET_TILE_CACHE", "CACHE_AVAILABLE")),
+                ("setup_effect_palette", ("BASE_PALETTE_BLUE", "BASE_PALETTE_GREEN",
+                                          "RED_SHADE_TABLE", "BLUE_SHADE_TABLE", "REMAP_PALETTE"))):
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            for assembly in manifest["assemblies"]:
+                if assembly["source"] != f"src/game/{stem}.asm":
+                    continue
+                definitions = assembly["defines"]
+                for name in bad_names:
+                    with self.subTest(stem=stem, field=name), self.assertRaises(ValueError):
+                        fragment.bind([f"-D{name}=0" if d.startswith(f"-D{name}=") else d for d in definitions])
+            if stem != "setup_effect_palette":
+                jumps = [(b.offset, omf.engine_opcode(b)) for b in fragment.bindings
+                         if b.define.startswith("RETURN_")]
+                self.assertEqual(jumps, [(14, b"\x0f\x85"), (463, b"\xe9")] if stem == "load_palette"
+                                 else [(18, b"\x0f\x84"), (171, b"\xe9")])
+        for name in ("translucency", "translucency_enabled", "palette_filename"):
+            self.assertEqual(qc.ENGINE_STATE[name][3], 2)
+
+    def test_palette_port_instructions_stay_assembly(self):
+        stem = "setup_effect_palette"
+        entry = build_c.engine_entry(stem)
+        code = omf.ENGINE_MODULES[stem][0]
+        writes = [11, 21, 29, 37, 53, 61, 69]
+        self.assertEqual(entry["inline_ranges"], [[site, 1] for site in writes])
+        self.assertEqual([i for i, octet in enumerate(code) if octet == 0xee], writes)
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        with self.assertRaises(ValueError):
+            build_c.validate_inline_assembly(entry, source.replace(b"out dx, al", b"out dx, ax"))
+
+    def test_palette_renderer_code_targets_and_record_widths(self):
+        starts = {"renderer_patch_setup": 0, "renderer_span_3bbfa": 309,
+                  "renderer_span_3bd6c": 679, "renderer_columns": 1507}
+
+        def position(name, size):
+            return starts[name]
+
+        blob = bytearray(1800)
+        records = []
+        for start, targets in ((238, (409, 449, 482, 545, 576, 610, 638, 888, 928, 961, 1012, 1043, 1077, 1102)),
+                               (1595, (1638,))):
+            for target in targets:
+                blob[start:start+5] = b"\xa3" + target.to_bytes(4, "little")
+                records.append((start + 1, 1, target, 4))
+                start += 5
+            blob[start] = 0xc3
+        qc.palette_patch_targets(blob, [records], 0, position)
+        for bad in (records[1:], records + records[:1], [(239, 1, 409, 2)] + records[1:]):
+            with self.assertRaises(ValueError):
+                qc.palette_patch_targets(blob, [bad], 0, position)
+        blob[1596] ^= 1
+        with self.assertRaises(ValueError):
+            qc.palette_patch_targets(blob, [records], 0, position)
 
     def test_art_and_vector_assembly_boundaries(self):
         for stem, site, expected, instruction in (

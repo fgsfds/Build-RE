@@ -287,6 +287,13 @@ individual FIXUPPs before accepting a probe. The initialized cache base
 and size use two-byte LE targets in the games. The fresh WLINK trial
 resolves its own zero-initialized state and record widths independently.
 
+For palettes, check the 12-byte filename in `shared_data.asm` and the
+packed table pointer at cache base +23 in `engine_data.asm`. The shade
+setter patches 14 renderer operands. The translucency setter patches one.
+All 15 are CODE targets. The remapper exits through `wall_visibility` and
+restores EBP in place of EDX. The loader uses the serial installer's exit.
+Count all seven VGA DAC writes in `setup_effect_palette.c` as assembly.
+
 ## Commands
 
 Complete assembly verification and source-only build:

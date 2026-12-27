@@ -7049,6 +7049,27 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "load_palette": (-0x5783, 467, (
+        (7, "palette_loaded", 0), (29, "palette_filename", 0), (67, "shade_count", 0),
+        (87, "shade_count", 0), (100, "shade_count", 0), (106, "translucency_enabled", 0),
+        (126, "translucency", 0), (141, "translucency_enabled", 0), (150, "cache_size", 0),
+        (167, "cache_size", 0), (179, "cache_size", 0), (184, "cache_base", 0),
+        (191, "translucency", 0), (200, "shade_count", 0), (207, "rgb_palette", 0),
+        (224, "shade_count", 0), (237, "shade_tables", 0), (253, "shade_count", 0),
+        (262, "cache_size", 0), (270, "cache_size", 0), (275, "cache_base", 0),
+        (282, "shade_tables", 0), (289, "current_palette", 0), (294, "shade_tables", 0),
+        (306, "shade_count", 0), (314, "current_palette", 0), (321, "shade_tables", 0),
+        (334, "translucency_enabled", 0), (359, "translucency", 0), (387, "translucency", 0),
+        (432, "translucency", 0), (457, "palette_loaded", 0))),
+    "remap_palette": (0x7305, 175, (
+        (11, "palette_loaded", 0), (29, "shade_tables", 0), (39, "shade_count", 0),
+        (53, "shade_tables", 0), (69, "shade_count", 0), (78, "cache_size", 0),
+        (86, "cache_size", 0), (91, "cache_base", 0), (99, "shade_tables", 0),
+        (117, "shade_tables", 0), (124, "shade_tables", 0), (153, "shade_count", 0))),
+    "setup_effect_palette": (0x7715, 308, (
+        (82, "effect_remap", 0), (97, "effect_remap", 0), (121, "rgb_palette", 1),
+        (129, "rgb_palette", 0), (139, "rgb_palette", 2), (149, "shade_tables", 56),
+        (218, "rgb_palette", 1), (226, "rgb_palette", 0), (236, "rgb_palette", 2), (246, "shade_tables", 60))),
     "install_serial_vectors": (0x5b60, 255, (
         (15, "serial_irq", 0), (62, "dos_segment", 0), (71, "dos_offset", 0), (83, "serial_irq", 0),
         (113, "dpmi_segment", 0), (125, "dpmi_offset", 0), (143, "serial_irq", 0), (203, "serial_irq", 0))),
@@ -7122,6 +7143,15 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "palette_filename": ("PALETTE_FILENAME", 0, 12, 2, "shared_data", 4008, 21, b"palette.dat\0"),
+    "palette_loaded": ("MAP_VERSION", 0x110c, 1, 4, "engine_display_init", 1386, 153, b"\x88\x15"),
+    "shade_count": ("MAP_VERSION", 0x10f0, 2, 4, "draw_wall_columns", 2801, 2557, b"\x0f\xbf\x15"),
+    "shade_tables": ("MAP_VERSION", -0xd4324, 16 * 4, 4, "draw_wall_columns", 2801, 2580, b"\x8b\x14\x95"),
+    "rgb_palette": ("MAP_VERSION", -0xd4624, 768, 4, "setup_display", 676, 188, b"\x8a\x83"),
+    "effect_remap": ("MAP_VERSION", -0x6eedc, 256, 4, "draw_rooms", 939, 730, b"\x80\xbb"),
+    "current_palette": ("MAP_VERSION", -0x538, 4, 4, "draw_rooms", 939, 336, b"\xc7\x05"),
+    "translucency": ("CACHE_BASE", 0x17, 4, 2, "engine_shutdown", 253, 217, b"\x8b\x1d"),
+    "translucency_enabled": ("CACHE_BASE", 0x1b, 1, 2, "draw_translucent_column", 550, 451, b"\x80\x3d"),
     "serial_irq": ("MAP_VERSION", -0x69c, 4, 4, "serial_init_and_ipx_shutdown", 579, 39, b"\xa3"),
     "dos_segment": ("MAP_VERSION", -0x66c, 4, 4, "restore_serial_vectors", 122, 33, b"\x66\xa1"),
     "dos_offset": ("MAP_VERSION", -0x6a4, 4, 4, "restore_serial_vectors", 122, 23, b"\xa1"),
@@ -7182,6 +7212,8 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "cache_base": ("initialize_art", 743, 586, b"\xa3"),
+    "cache_size": ("initialize_art", 743, 571, b"\xa3"),
     "dos_segment": ("install_serial_vectors", 255, 62, b"\xa3"),
     "dos_offset": ("install_serial_vectors", 255, 71, b"\xa3"),
     "dpmi_segment": ("install_serial_vectors", 255, 113, b"\xa3"),
@@ -7290,6 +7322,29 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "load_palette": (
+        (14, b"\x0f\x85", "return_five", "RETURN_NOT_EQUAL", "install_serial_vectors", 255, 249),
+        (34, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (53, b"\xe8", "handle_length", "FILE_LENGTH", "handle_length", 61, 0),
+        (119, b"\xe8", "allocate_memory", "ALLOCATE_BYTES", "allocate_memory", 107, 0),
+        (135, b"\xe8", "set_translucency_table", "SET_TRANSLUCENCY_TABLE", "renderer_columns", 1260, 88),
+        (161, b"\xe8", "reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", 685, 0),
+        (217, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (232, b"\xe8", "allocate_memory", "ALLOCATE_BYTES", "allocate_memory", 107, 0),
+        (246, b"\xe8", "reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", 685, 0),
+        (299, b"\xe8", "set_shade_table", "SET_SHADE_TABLE", "renderer_patch_setup", 309, 238),
+        (328, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (369, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (451, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (463, b"\xe9", "return_five", "RETURN_SAVED", "install_serial_vectors", 255, 249)),
+    "remap_palette": (
+        (18, b"\x0f\x84", "return_palette", "RETURN_EQUAL", "wall_visibility", 1481, 1131),
+        (47, b"\xe8", "allocate_memory", "ALLOCATE_BYTES", "allocate_memory", 107, 0),
+        (62, b"\xe8", "reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", 685, 0),
+        (171, b"\xe9", "return_palette", "RETURN_SAVED", "wall_visibility", 1481, 1131)),
+    "setup_effect_palette": (
+        (87, b"\xe8", "remap_palette", "REMAP_PALETTE", "remap_palette", 175, 0),
+        (102, b"\xe8", "remap_palette", "REMAP_PALETTE", "remap_palette", 175, 0)),
     "install_serial_vectors": (
         (50, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
         (101, b"\xe8", "dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", 30, 0),
@@ -7355,6 +7410,23 @@ def shared_engine_exit(blob, pages, data_at, position, restore_ebp):
     return six
 
 
+def palette_patch_targets(blob, pages, data_at, position):
+    # Both callees still execute in the original renderer. Each takes
+    # EAX and writes it to one or more relocated instruction operands.
+    a = position("renderer_span_3bbfa", 349)
+    b = position("renderer_span_3bd6c", 503)
+    columns = position("renderer_columns", 1260)
+    shades = [a + i for i in (100, 140, 173, 236, 267, 301, 329)]
+    shades.extend(b + i for i in (209, 249, 282, 333, 364, 398, 423))
+    for start, targets in ((position("renderer_patch_setup", 309) + 238, shades),
+                           (columns + 88, [columns + 131])):
+        stores = b"".join(b"\xa3" + dest.to_bytes(4, "little") for dest in targets) + b"\xc3"
+        if blob[data_at+start:data_at+start+len(stores)] != stores:
+            raise ValueError("Unexpected renderer palette patch targets")
+        fixups = {1 + 5 * i: (1, target, 4) for i, target in enumerate(targets)}
+        require_canonical_page_fixups(pages, start, len(stores), fixups)
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem == "drag_point":
@@ -7365,6 +7437,19 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
         if blob[data_at+tail:data_at+tail+7] != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected previous-wall return sequence")
         require_no_intersecting_fixups(pages, tail, 7)
+    elif stem == "load_palette":
+        direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 1060, b"\xe8", start)
+        shared_engine_exit(blob, pages, data_at, position, False)
+        palette_patch_targets(blob, pages, data_at, position)
+    elif stem == "remap_palette":
+        for site in (86, 101):
+            direct_transfer(blob, pages, data_at, position("setup_effect_palette", 308) + site, b"\xe8", start)
+        tail = position("wall_visibility", 1481) + 1131
+        if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5e595bc3"):
+            raise ValueError("Unexpected palette remap return sequence")
+        require_no_intersecting_fixups(pages, tail, 6)
+    elif stem == "setup_effect_palette":
+        direct_transfer(blob, pages, data_at, position("setup_display", 676) + 166, b"\xe8", start)
     elif stem == "install_serial_vectors":
         direct_transfer(blob, pages, data_at, position("serial_init_and_ipx_shutdown", 579) + 43, b"\xe8", start)
         if shared_engine_exit(blob, pages, data_at, position, False) != start + 249:
@@ -7480,8 +7565,18 @@ def engine_layout(key, stem):
     mapping = MAP_LOAD_LAYOUT[key]
     anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
-    if stem in ("tile_cache", "initialize_art"):
+    if stem in ("tile_cache", "initialize_art", "load_palette", "remap_palette"):
         anchors["CACHE_BASE"] = ENGINE_DATA_LAYOUT[key][0] + 0xc8
+    if stem in ("load_palette", "remap_palette"):
+        delta = ENGINE_SPANS[stem][0]
+        anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key][1] + ENGINE_SPANS["initialize_art"][0] - delta
+        if stem == "load_palette":
+            anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - delta
+            # shared_data precedes the math constants and the renderer
+            # patch code follows the first binary64 helper by 0x7d8.
+            math_code, constants = MATH_ANCHORS[key][:2]
+            anchors["PALETTE_FILENAME"] = constants - 4008 + 21
+            anchors["SET_SHADE_TABLE"] = math_code + 0x7d8 - (mapping[0] + mapping[3] + delta)
     if stem == "load_tile":
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key]
     if stem == "initialize_art":
@@ -7547,6 +7642,12 @@ def qualify_engine(reference, assembly, fragment):
                     or blob[location:location+12] != bytes(12)):
                 raise ValueError("Invalid initial cache state")
             require_no_intersecting_fixups(pages, data + cache, 12)
+            if stem == "load_palette":
+                # Packed dword at +23, followed by the one-byte enable flag.
+                pointer = location + 23
+                if cache + 28 > stored or blob[pointer:pointer+5] != bytes(5):
+                    raise ValueError("Invalid initial translucency table")
+                require_no_intersecting_fixups(pages, data + cache + 23, 5)
         relative = engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment)
         fixups, absolute = {}, []
         arrays = [b for b in fragment.bindings if getattr(b, "kind", "abs32") == "abs32"]
@@ -7580,14 +7681,22 @@ def qualify_engine(reference, assembly, fragment):
             if relative:
                 expected = Mixed32Binding("abs32", **vars(expected))
             base = anchors[anchor] + rel
-            if (binding != expected
-                    or (base < stored and anchor != "CACHE_BASE") or base + length > layout.data_size
-                    or base % min(length & -length, 4) or not 0 <= addend < length
+            alignment = 1 if variable in ("palette_filename", "translucency") else min(length & -length, 4)
+            if (binding != expected or base + length > layout.data_size
+                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME"))
+                    or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
                 raise ValueError("Invalid engine array or disallowed LE width")
             witness = complete_placement(image, manifest, source, owner_size) - data_at
-            data_reference(blob, pages, data_at, witness + other, opcode, base, width)
+            if variable == "palette_filename":
+                text = witness + other
+                if (text != layout.code_pages * 4096 + base or base + length > stored
+                        or blob[data_at+text:data_at+text+length] != opcode):
+                    raise ValueError("Invalid palette filename")
+                require_no_intersecting_fixups(pages, text, length)
+            else:
+                data_reference(blob, pages, data_at, witness + other, opcode, base, width)
             fixups[site] = (2, base + addend, width)
             absolute.append(dict(offset=site, symbol=binding.symbol, target_source=source, target_object=2,
                                  target_offset=base + addend, symbol_addend=addend, record_width=width))
