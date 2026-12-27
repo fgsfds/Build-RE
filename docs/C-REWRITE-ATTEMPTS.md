@@ -98,6 +98,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 
 ## Game, configuration and sound
 
+- **Gravis patch loading**. The [three surrounding procedures](../src/audio/gf1patch.c)
+  match Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`. The closest
+  `gf1_load_patch` probe matches the instruction sequence and 1,172-byte
+  length. Twenty frame displacements differ. The waveform pointer belongs
+  at `[ebp-0x3c]`, the DRAM address at `[ebp-0x10]` and the layer end
+  pointer at `[ebp-0x34]`. The probe rotates the three slots. Preserve
+  the two-byte loop comparison and the packed 47-byte layer and 96-byte
+  sample headers when checking allocation. The loader and its 23 fixups
+  stay in the original member until the entire object matches.
+
 - **Gravis note-on**. Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`
   reproduces the other 28 [GF1NOTE procedures](../src/audio/gf1note.c).
   The best full unit has the correct length and instruction sequence

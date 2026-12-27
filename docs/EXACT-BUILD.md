@@ -241,6 +241,15 @@ data. Only verified compiler bytes contribute to the C lower bound. The
 complement is a conservative upper bound on assembly. The registered-only
 percentage uses a smaller denominator and excludes the remaining objects.
 
+Five Creative switch tables in `midieng.c`, `nrpn.c` and `sbkload.c` account
+for 134 four-byte offsets and eight alignment bytes inside CODE. The
+[audio verifier](../tools/audio_layout.py) checks each unsigned range test,
+indexed jump, alignment gap and segment-relative operand. The
+[library verifier](../tools/link_libraries.py) checks the pinned members
+and compares the relocated bytes and LE fixups with the accepted image.
+All profiles exclude these 544 bytes from code. The surrounding procedures
+still count as precompiled.
+
 A guard can overlap an earlier replacement or a verified inline helper.
 For the affected Deer routines, the [verifier](../tools/verify_control.py)
 tracks written bytes as the code changes length. It checks repeated writes

@@ -38,6 +38,33 @@ def members(archive):
         cursor = (cursor + page - 1) // page * page
 
 
+def awe_data_bytes(image, rows):
+    """Tie the Creative switch tables to the exact members and their LE fields."""
+    archive = ROOT / "tools/inputs/rides-again/AUDIO_WF.LIB"
+    objects = {name: blob for name, blob in members(archive.read_bytes())
+               if name in audio_layout.AWE_SWITCHES}
+    counts = {}
+    for row in rows:
+        name = row["member"]
+        if name not in audio_layout.AWE_SWITCHES:
+            continue
+        blob = objects.get(name)
+        if (not blob or name in counts or hashlib.sha256(blob).hexdigest() != row["sha256"]
+                or row["section"] != 1 or row.get("object", 1) != 1):
+            raise ValueError(f"Unexpected AWE member {name}")
+        code, fields, publics, _ = read_section(blob, 1)
+        if len(code) != row["size"]:
+            raise ValueError(f"Unexpected AWE size in {name}")
+        counts[name] = audio_layout.awe_switch_data(name, code, fields, publics)
+        base = int(row["address"], 16)
+        symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
+        fixes = apply_fixups(code, fields, publics, 1, base, symbols)
+        verify_span(image, name, base, code, fixes)
+    if counts.keys() != audio_layout.AWE_SWITCHES.keys():
+        raise ValueError("Missing AWE switch member")
+    return sum(counts.values())
+
+
 def verify(image, libraries, manifest, output, generated_fixups=None, *, collect=None,
            audio_objects=None, runtime_objects=None, mact_objects=None):
     mact = {} if mact_objects is None else dict(mact_objects)
@@ -105,7 +132,7 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
             name, blob = blobs[row["sha256"]]
             if name != row["member"]:
                 raise ValueError(f"Unexpected member name: {name}")
-            source = note = None
+            source = partial = None
             if runtime_objects is not None and (
                     (library == "watcom" and name in runtime_layout.CLIB_MEMBERS)
                     or (library == "math" and name in runtime_layout.MATH_MEMBERS and name in runtime_objects)
@@ -122,16 +149,16 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                 if stem in audio_layout.AUDIO:
                     source = stem
                     blob = audio_layout.qualify(stem, blob, pending.pop(stem))
-                elif stem == "GF1NOTE":
+                elif stem in audio_layout.PARTIAL_C:
                     if row["section"] != 1:
-                        raise ValueError("Unexpected GF1NOTE section")
+                        raise ValueError(f"Unexpected {stem} section")
                     source, original = stem, blob
                     blob = pending.pop(stem)
-                    note = audio_layout.note_section(original, blob)
-            if note is None:
+                    partial = audio_layout.partial_section(stem, original, blob)
+            if partial is None:
                 payload, fixes, publics, _ = read_section(blob, row["section"])
             else:
-                payload, fixes, publics = note
+                payload, fixes, publics = partial
             if len(payload) != row["size"]:
                 raise ValueError(f"Unexpected CODE size: {name}")
             base = int(row["address"], 16)

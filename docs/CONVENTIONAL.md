@@ -9,10 +9,11 @@ WLINK places all these objects in an isolated DOS/4G executable. The full Deer b
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
 
-WMAKE also builds the 28 recovered [GF1NOTE procedures](../src/audio/gf1note.c).
-The exact link uses them on either side of the original note-on procedure.
-The WLINK trial still resolves GF1NOTE from the library. This partial object
-receives no credit in either historical build percentage.
+WMAKE also builds 28 procedures from [GF1NOTE](../src/audio/gf1note.c)
+and three from [GF1PATCH](../src/audio/gf1patch.c). The exact link places
+them around the original note-on and patch loading procedures. WLINK
+resolves both complete members from the library. Neither partial object
+contributes to the historical build percentages.
 
 ## Local inputs
 
@@ -442,6 +443,9 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    restores the original coordinates for references, symbols and inline sites.
    The full member must match all 522 fixups after placement. The four
    vibrato table entries are checked as data inside CODE.
+   For GF1PATCH the loader at [0xe8, 0x57c) stays in the archive.
+   The three compiled procedures contribute 383 bytes and 18 fixups.
+   The complete member must reproduce all 1,555 bytes and 41 fixups.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

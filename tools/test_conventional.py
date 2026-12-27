@@ -263,12 +263,13 @@ class AudioTrialTests(TestCase):
         with self.assertRaisesRegex(ValueError, "vibrato dispatch"):
             audio_layout.code_data("GF1NOTE", code, [f for f in fields if f[0] != 0x854], labels)
         with self.assertRaisesRegex(ValueError, "sections differ"):
-            audio_layout.note_section(original, original)
+            audio_layout.partial_section("GF1NOTE", original, original)
 
+        gap = audio_layout.RETAINED["GF1NOTE"]
         first, last = 0x10c4, 0x174c
-        self.assertEqual(audio_layout.note_offset(first - 1), first - 1)
-        self.assertEqual(audio_layout.note_offset(first), last)
-        expected = audio_layout.note_expected(original)
+        self.assertEqual(gap.original_offset(first - 1), first - 1)
+        self.assertEqual(gap.original_offset(first), last)
+        expected = audio_layout.partial_expected("GF1NOTE", original)
         parts, names, publics, _, refs = expected
         self.assertEqual(parts[0]["data"], code[:first] + code[last:])
         self.assertEqual([len(parts[0]["data"]), len(refs)], [7596, 429])
@@ -277,17 +278,17 @@ class AudioTrialTests(TestCase):
         self.assertNotIn((1, first, "gf1_midi_note_on_"), publics)
         self.assertEqual(refs[-1].offset, fields[-1][0] - 1672)
         changed = (*expected[:-1], [*refs[:-1], replace(refs[-1], frame=(1, 1))])
-        with patch.object(audio_layout, "note_expected", return_value=expected):
+        with patch.object(audio_layout, "partial_expected", return_value=expected):
             with patch.object(omf_contributions, "contributions",
                               return_value=changed):
                 with self.assertRaisesRegex(ValueError, "fixups differ"):
-                    audio_layout.note_section(original, original)
+                    audio_layout.partial_section("GF1NOTE", original, original)
         changed = omf_contributions.contributions("GF1NOTE", original,
-                                                   empty_suffix=audio_layout.NOTE_SUFFIX)
+                                                   empty_suffix=audio_layout.far_suffix("GF1NOTE"))
         raw = (*changed[:-1], [replace(changed[-1][0], offset=first - 1)])
         with patch.object(omf_contributions, "contributions", return_value=raw):
             with self.assertRaisesRegex(ValueError, "split operand"):
-                audio_layout.note_expected(original)
+                audio_layout.partial_expected("GF1NOTE", original)
 
     def test_note_inline_excludes_the_retained_procedure(self):
         src = conventional.sources()
@@ -302,25 +303,75 @@ class AudioTrialTests(TestCase):
         self.assertTrue(any(at >= 0x174c for at, _ in sites))
         # This is a real PUSHF/CLI in the original. The source does not own it.
         ledger["modules"]["GF1NOTE"] = sorted(sites + [[0x111b, "save_flags"]])
-        with self.assertRaisesRegex(ValueError, "retained GF1 note-on"):
+        with self.assertRaisesRegex(ValueError, "retained gf1_midi_note_on_"):
             conventional.read_measurements(ledger, src)
+
+    def test_patch_retains_only_the_loader(self):
+        name = "GF1PATCH"
+        self.assertNotIn(name, conventional.audio_layout_rows())
+        self.assertNotIn(name, conventional.TRIAL_MODULES)
+        self.assertIn(name, conventional.TRIAL_INPUTS)
+        row = conventional.audio_layout_rows(partial=True)[name]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        blob = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        code, fields, labels, _ = audio_layout.link.read_section(blob, 1)
+        parts, names, publics, externals, refs = audio_layout.partial_expected(name, blob)
+        self.assertEqual(parts[0]["data"], code[:0xe8] + code[0x57c:])
+        self.assertEqual([len(parts[0]["data"]), len(fields), len(refs)], [383, 41, 18])
+        self.assertNotIn("gf1_malloc_", externals)
+        self.assertIn("gf1_free_", externals)
+        self.assertEqual(publics, [(1, 0, "gf1_get_patch_info_"), (1, 232, "gf1_unload_patch_"),
+                                   (1, 372, "gf1_detune_patch_")])
+        self.assertEqual(names, publics)
+        with self.assertRaisesRegex(ValueError, "sections differ"):
+            audio_layout.partial_section(name, blob, blob)
+        ledger = json.loads(conventional.LEDGER.read_bytes())
+        self.assertEqual(ledger["modules"][name], [[0x58a, "save_flags"], [0x5fa, "restore_flags"]])
+        self.assertEqual(conventional.read_measurements(ledger)[name]["compiler"], 378)
+
+    def test_creative_switch_tables_are_data(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        members = dict(link_libraries.members(archive.read_bytes()))
+        for name, size in (("midieng.c", 186), ("nrpn.c", 221), ("sbkload.c", 137)):
+            code, fields, labels, _ = audio_layout.link.read_section(members[name], 1)
+            self.assertEqual(audio_layout.awe_switch_data(name, code, fields, labels), size)
+            for operand, compare, _ in audio_layout.AWE_SWITCHES[name]:
+                start = operand + 4
+                table = (start + 3) & ~3
+                for pos in (compare + 3, compare + 4, operand - 1, operand, start, table):
+                    changed = bytearray(code)
+                    changed[pos] ^= 1
+                    with self.subTest(name=name, pos=pos), self.assertRaises(ValueError):
+                        audio_layout.awe_switch_data(name, changed, fields, labels)
+                for bad in ([r for r in fields if r[0] != table],
+                            [*fields, (table - 1, False, "@segment:_TEXT", 0)]):
+                    with self.assertRaisesRegex(ValueError, "switch fixups"):
+                        audio_layout.awe_switch_data(name, code, bad, labels)
+                with self.assertRaisesRegex(ValueError, "dispatch"):
+                    audio_layout.awe_switch_data(name, code, fields, [*labels, (table, "entry")])
+                changed = bytearray(code)
+                struct.pack_into("<I", changed, table, table)
+                refs = [(i, rel, sym, table if i == table else value)
+                        for i, rel, sym, value in fields]
+                with self.assertRaisesRegex(ValueError, "target in data"):
+                    audio_layout.awe_switch_data(name, changed, refs, labels)
 
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 283)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 285)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=94450, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=94450, runtime_sections={},
+        old.update(whole_code_bearing_bytes=94833, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=94833, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (89486, 0, 953, 2336, 0, 1675))
+        self.assertEqual(restoration_coverage.counts(new), (89864, 0, 958, 2336, 0, 1675))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 94450)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 94833)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):

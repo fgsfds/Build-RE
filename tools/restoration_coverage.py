@@ -151,6 +151,7 @@ def measurement_details(data, rows, trial):
     audio = data["audio_modules"]
     sources = sum(row["bytes"] for row in audio.values())
     remaining["audio"] -= sources + sum(row["data_bytes"] for row in audio.values())
+    remaining["audio"] -= data["awe_table_bytes_excluded"]
     runtime = data["runtime_sections"].values()
     runtime_bytes = sum(row["bytes"] for row in runtime)
     runtime_members = len({row["member"] for row in runtime})

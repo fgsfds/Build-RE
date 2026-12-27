@@ -2,9 +2,9 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The exact build also uses nineteen complete Gravis modules and 28 of the
-29 procedures in GF1NOTE. The remaining Gravis and Creative code comes from
-the library. This directory contains no sound banks or game assets.
+The exact build also uses nineteen complete Gravis modules, 28 of the
+29 procedures in GF1NOTE and three of the four in GF1PATCH. The remaining
+Gravis and Creative code comes from the library. This directory contains no sound banks or game assets.
 
 ## Sources and notices
 
@@ -47,6 +47,11 @@ pairs in eight bytes. The voice allocator uses a 32-bit mask and 32
 twelve-byte records. It consults the active voice count on each iteration.
 The far sample and pointer types in [gf1drv.h](gf1drv.h) reproduce both
 the SDK segment declaration and the alignment of the voice records.
+
+[GF1PATCH](gf1patch.c) checks the 129-byte file header and reads the
+63-byte instrument description. Unloading silences active notes before
+freeing waveforms. The exact link preserves the original loading routine
+and its 23 fixups. Only the reader, unload and detune routines come from C.
 
 The patch loader advances by 73 bytes per waveform. The packed record in
 [gf1abi.h](gf1abi.h) keeps that stride and the two fractional loop offsets

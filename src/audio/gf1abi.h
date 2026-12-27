@@ -44,10 +44,14 @@ typedef char wave_record_size[sizeof(struct wave_struct) == 73 ? 1 : -1];
 
 struct patchinfo {
     struct {
-        unsigned char prefix[85];
+        char id[12];
+        unsigned char prefix[73];
         unsigned short wave_forms;
+        unsigned char reserved[42];
     } header;
-    unsigned char remaining[105];
+    struct {
+        unsigned char prefix[22], layers, reserved[40];
+    } instrument;
 };
 #pragma pack()
 

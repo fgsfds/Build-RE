@@ -1,5 +1,5 @@
 """Qualify AUDIO_WF members independently of debug and source locations."""
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import link_enginera as link
 import omf_contributions
@@ -16,12 +16,33 @@ AUDIO = AUDIO_C + AUDIO_ASM
 
 # The exact build can use complete procedures from an otherwise pinned member.
 # WLINK must keep resolving the whole member until all its publics are present.
-PARTIAL_C = ("GF1NOTE",)
+@dataclass(frozen=True)
+class RetainedProcedure:
+    start: int
+    end: int
+    size: int
+    symbol: str
+    following: str
+
+    @property
+    def length(self):
+        return self.end - self.start
+
+    def original_offset(self, offset):
+        return offset if offset < self.start else offset + self.length
+
+
+RETAINED = {
+    "GF1NOTE": RetainedProcedure(0x10c4, 0x174c, 9268, "gf1_midi_note_on_", "gf1_midi_note_off_"),
+    "GF1PATCH": RetainedProcedure(0xe8, 0x57c, 1555, "gf1_load_patch_", "gf1_unload_patch_"),
+}
+PARTIAL_C = tuple(RETAINED)
 SOURCE_MODULES = AUDIO + PARTIAL_C
-NOTE_ON = 0x10C4
-NOTE_OFF = 0x174C
-NOTE_RETAINED = NOTE_OFF - NOTE_ON
-NOTE_SUFFIX = (6, (("gf1note11_DATA", "FAR_DATA", 0x61),))
+
+
+def far_suffix(name):
+    return 6, ((name.lower() + "11_DATA", "FAR_DATA", 0x61),)
+
 
 # The error switch has one entry per result from -1 to 17. GF1INIT2
 # reserves five zero bytes before gf1_delay_. Both remain part of the link.
@@ -56,6 +77,64 @@ FIELDS = {
     "IRQ": ("_rmregs", 52, "_IRQ_Callback", "092f"),
     "OS": ("_dma_page", 16, "_os_irq_table", "6566"),
 }
+
+
+# Operand offset, unsigned range check and number of cases in each High C
+# switch. The jump is CS:[EAX*4 + table]. Its operand is a CODE relocation.
+AWE_SWITCHES = {
+    "midieng.c": ((0x1725, 0x1718, 12), (0x176d, 0x1760, 33)),
+    "nrpn.c": ((0x1f7, 0x62, 34), (0x460, 0x44f, 21)),
+    "sbkload.c": ((0x327, 0x1ae, 34),),
+}
+
+
+def awe_switch_data(name, code, fields, publics):
+    """Prove each dispatch, alignment gap and array of relocated case addresses."""
+    ranges = []
+    targets = []
+    for operand, compare, count in AWE_SWITCHES[name]:
+        jump = operand - 7
+        start = operand + 4
+        table = (start + 3) & ~3
+        end = table + 4 * count
+        if (code[compare:compare + 4] != bytes((0x66, 0x83, 0xf8, count - 1))
+                or code[jump:operand] != bytes.fromhex("0f b7 c0 2e ff 24 85")
+                or code[start:table] != b"\x90" * (table - start)
+                or table >= end or end > len(code)
+                or any(start <= at < end for at, _ in publics)
+                or any(stop > start for _, stop in ranges)):
+            raise ValueError(f"Unexpected AWE dispatch in {name}")
+        # Two jump tables are reached via a forward JBE. The other three
+        # follow a short or near JA to the default handler.
+        branch = compare + 4
+        if branch + 2 == jump:
+            op, after = b"\x77", branch + 2
+        elif branch + 6 == jump:
+            op, after = b"\x0f\x87", branch + 6
+        else:
+            op, after = b"\x0f\x86", branch + 6
+        dest = after + int.from_bytes(code[branch + len(op):after], "little", signed=True)
+        valid = dest == jump if op == b"\x0f\x86" else 0 <= dest < compare
+        if not valid or code[branch:branch + len(op)] != op:
+            raise ValueError(f"Unexpected AWE switch bound in {name}")
+
+        # read_section has already rejected non-dword OMF operands. Require
+        # the exact fields in order, including the table base in the jump.
+        refs = [r for r in fields if r[0] < end and r[0] + 4 > jump]
+        expected = [(operand, False, "@segment:_TEXT", table)]
+        for at in range(table, end, 4):
+            target = int.from_bytes(code[at:at + 4], "little")
+            if target % 4 or target >= len(code):
+                raise ValueError(f"Unexpected AWE case target in {name}")
+            targets.append(target)
+            expected.append((at, False, "@segment:_TEXT", target))
+        if (refs != expected or int.from_bytes(code[operand:start], "little") != table
+                or any(at < after and at + 4 > compare for at, *_ in fields)):
+            raise ValueError(f"Unexpected AWE switch fixups in {name}")
+        ranges.append((start, end))
+    if any(left <= target < right for left, right in ranges for target in targets):
+        raise ValueError(f"AWE switch target in data in {name}")
+    return sum(end - start for start, end in ranges)
 
 
 def alignment(name, segment, payload, labels):
@@ -133,46 +212,42 @@ def qualify(name, original, candidate):
                 "GF1DRAM", "GF1MEM", "OS", "GF1DMA", "GF1INIT", "DIGITAL", "GF1ISR"):
         # Require the SDK segment, even though it contains no data. The
         # preceding _BSS, including alignment and voice state, matches in full.
-        suffix = (6, ((name.lower() + "11_DATA", "FAR_DATA", 0x61),))
+        suffix = far_suffix(name)
     return omf_contributions.qualify(name, original, candidate, data_section=data_section,
                                      empty_suffix=suffix)
 
 
-def note_offset(offset):
-    """Map a position in the reduced object back into GF1NOTE."""
-    return offset if offset < NOTE_ON else offset + NOTE_RETAINED
-
-
-def note_expected(original):
+def partial_expected(name, original):
     """Derive the OMF layout with precisely one procedure omitted."""
-    before = omf_contributions.contributions("GF1NOTE", original, empty_suffix=NOTE_SUFFIX)
+    gap = RETAINED[name]
+    before = omf_contributions.contributions(name, original, empty_suffix=far_suffix(name))
     parts, labels, publics, externals, fields = before
-    if (len(parts[0]["data"]) != 9268
-            or (1, NOTE_ON, "gf1_midi_note_on_") not in publics
-            or (1, NOTE_OFF, "gf1_midi_note_off_") not in publics
-            or [name for seg, pos, name in labels if seg == 1 and NOTE_ON <= pos < NOTE_OFF]
-               != ["gf1_midi_note_on_"]):
-        raise ValueError("Unexpected GF1NOTE procedure boundaries")
+    if (len(parts[0]["data"]) != gap.size
+            or (1, gap.start, gap.symbol) not in publics
+            or (1, gap.end, gap.following) not in publics
+            or [symbol for seg, pos, symbol in labels if seg == 1 and gap.start <= pos < gap.end]
+               != [gap.symbol]):
+        raise ValueError(f"Unexpected {name} procedure boundaries")
 
     def omitted(pos):
-        return NOTE_ON <= pos < NOTE_OFF
+        return gap.start <= pos < gap.end
 
     def compact(pos):
-        return pos if pos < NOTE_ON else pos - NOTE_RETAINED
+        return pos if pos < gap.start else pos - gap.length
 
     def names(rows):
         return [(seg, compact(pos) if seg == 1 else pos, name)
                 for seg, pos, name in rows if seg != 1 or not omitted(pos)]
 
-    # This member's segment-relative operands name its vibrato table and
-    # handlers, all before the gap. All calls are symbolic external references.
+    # Segment-relative operands point to the earlier vibrato table or
+    # constant strings. Procedure calls use symbolic references.
     data = parts[0]["data"]
-    parts[0]["data"] = data[:NOTE_ON] + data[NOTE_OFF:]
+    parts[0]["data"] = data[:gap.start] + data[gap.end:]
     visible = []
     for fix in fields:
         if (fix.segment != 1 or fix.width != 4 or not 0 <= fix.offset <= len(data) - 4
-                or any(fix.offset < at < fix.offset + 4 for at in (NOTE_ON, NOTE_OFF))):
-            raise ValueError("Invalid GF1NOTE field or split operand")
+                or any(fix.offset < at < fix.offset + 4 for at in (gap.start, gap.end))):
+            raise ValueError(f"Invalid {name} field or split operand")
         if not omitted(fix.offset):
             visible.append(replace(fix, offset=compact(fix.offset)))
 
@@ -185,27 +260,28 @@ def note_expected(original):
     return parts, names(labels), names(publics), externals, visible
 
 
-def note_section(original, candidate):
+def partial_section(name, original, candidate):
     """Qualify and place the two compiled ranges around the retained procedure."""
-    expected = note_expected(original)
-    after = omf_contributions.contributions("GF1NOTE", candidate, empty_suffix=NOTE_SUFFIX)
+    gap = RETAINED[name]
+    expected = partial_expected(name, original)
+    after = omf_contributions.contributions(name, candidate, empty_suffix=far_suffix(name))
     for what, a, b in zip(("sections", "labels", "publics", "externals", "fixups"),
                           expected, after, strict=True):
         if a != b:
-            raise ValueError(f"GF1NOTE {what} differ")
+            raise ValueError(f"{name} {what} differ")
 
     old, original_refs, original_labels, _ = link.read_section(original, 1)
     new, refs, labels, _ = link.read_section(candidate, 1)
-    code_data("GF1NOTE", old, original_refs, original_labels)
-    code = new[:NOTE_ON] + old[NOTE_ON:NOTE_OFF] + new[NOTE_ON:]
+    code_data(name, old, original_refs, original_labels)
+    code = new[:gap.start] + old[gap.start:gap.end] + new[gap.start:]
 
     def restore(rows, saved):
-        return ([row for row in rows if row[0] < NOTE_ON]
-                + [row for row in saved if NOTE_ON <= row[0] < NOTE_OFF]
-                + [(note_offset(pos), *rest) for pos, *rest in rows if pos >= NOTE_ON])
+        return ([row for row in rows if row[0] < gap.start]
+                + [row for row in saved if gap.start <= row[0] < gap.end]
+                + [(gap.original_offset(pos), *rest) for pos, *rest in rows if pos >= gap.start])
 
     placed = restore(refs, original_refs)
     publics = restore(labels, original_labels)
     if code != old or placed != original_refs or publics != original_labels:
-        raise ValueError("GF1NOTE placement differs")
+        raise ValueError(f"{name} placement differs")
     return code, placed, publics

@@ -235,8 +235,9 @@ def measure(work, dosbox, src, normal):
     for name in AUDIO_C + PARTIAL_C:
         a, b = [(work / d / (name + ".OBJ")).read_bytes() for d in ("AUDITA", "AUDITB")]
         sites = engine110.measure(normal[name], a, b, widths)
-        if name == "GF1NOTE":
-            sites = [(audio_layout.note_offset(at), helper) for at, helper in sites]
+        if name in PARTIAL_C:
+            gap = audio_layout.RETAINED[name]
+            sites = [(gap.original_offset(at), helper) for at, helper in sites]
         modules[name] = [[at, helper] for at, helper in sites]
     return {"sources_sha256": audio_source_id(src), "kit_sha256": AUDIO_SHA,
             "patterns": {key: value.hex() for key, value in patterns.items()}, "modules": modules}
@@ -509,9 +510,9 @@ def original_modules(objects):
         blob = members[row["member"]]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected audio member: {name}")
-        if name == "GF1NOTE":
+        if name in PARTIAL_C:
             # Prove the partial object separately. WLINK still uses the library.
-            audio_layout.note_section(blob, objects[name])
+            audio_layout.partial_section(name, blob, objects[name])
             continue
         audio_layout.qualify(name, blob, objects[name])
         symbols = {s: [num, int(off, 16)] for s, (num, off) in row["bindings"].items()}
@@ -731,11 +732,11 @@ def read_measurements(measurements=None, src=None):
         if any(at < end and at + len(patterns[helper]) > start for at, helper in sites):
             raise ValueError(f"Audio helper overlaps data in {name}")
         size = len(code) - data
-        if name == "GF1NOTE":
-            if any(at < audio_layout.NOTE_OFF and at + len(patterns[helper]) > audio_layout.NOTE_ON
-                   for at, helper in sites):
-                raise ValueError("Audio helper overlaps retained GF1 note-on")
-            size -= audio_layout.NOTE_RETAINED
+        if name in PARTIAL_C:
+            gap = audio_layout.RETAINED[name]
+            if any(at < gap.end and at + len(patterns[helper]) > gap.start for at, helper in sites):
+                raise ValueError(f"Audio helper overlaps retained {gap.symbol}")
+            size -= gap.length
         assembly = size if name in AUDIO_ASM else 0
         totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,
                         "assembly": assembly, "inline": inline, "expansions": len(sites)}

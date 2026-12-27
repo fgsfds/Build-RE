@@ -7,6 +7,7 @@ import re
 
 import audio_layout
 import emu387
+import link_libraries
 import memcheck_layout
 import runtime_layout
 import standalone_alignment
@@ -1363,6 +1364,9 @@ def report(executable):
                     for section in library["sections"])
     # These embedded data remain in the bundled archive as well. Keep
     # one code denominator across the pinned and source-built profiles.
+    awe_data = link_libraries.awe_data_bytes(image, manifest["audio"]["sections"])
+    external -= awe_data
+    data += awe_data
     for name, size in audio_layout.CODE_DATA.items():
         external -= size
         if name in audio_layout.AUDIO_C + audio_layout.PARTIAL_C:
@@ -1391,6 +1395,7 @@ def report(executable):
         "scope": "Registered code-bearing spans, excluding declared alignment and data",
         "declared_asm_data_bytes_excluded": asm_data,
         "declared_c_data_bytes_excluded": data,
+        "awe_table_bytes_excluded": awe_data,
         "standalone_code_bearing_bytes": standalone,
         "assembly_source_bytes_upper_bound": assembly,
         "module_assembly_bytes_upper_bound": module_assembly,
