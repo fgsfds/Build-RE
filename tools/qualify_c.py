@@ -6,6 +6,7 @@ This is an analysis command. The source-only production build does not import it
 import argparse
 import hashlib
 import json
+import struct
 from functools import lru_cache
 from pathlib import Path
 
@@ -7416,6 +7417,33 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "can_see": (0x640, 380, (
+        (32, "sector_queue", 0), (42, "sector_queue", 2), (77, "sector_queue", 0), (92, "sectors", 0),
+        (99, "sectors", 2), (127, "walls", 0), (137, "walls", 4), (144, "walls", 8), (153, "walls", 0),
+        (159, "walls", 4), (229, "walls", 20), (262, "sectors", 8), (270, "sectors", 20), (283, "sectors", 8),
+        (291, "sectors", 20), (310, "sector_queue", 0), (334, "sector_queue", 0))),
+    "draw_number": (-0x2fab, 471, ()),
+    "screen_capture": (-0x3a7c, 1265, (
+        (23, "video_offset", 0), (31, "mode_height", 0), (236, "capture_name", 0), (247, "capture_number", 0),
+        (306, "capture_number", 0), (334, "mode_height", 0), (346, "pcx_header", 8), (354, "pcx_header", 9),
+        (360, "pcx_header", 10), (369, "pcx_header", 11), (377, "pcx_header", 12), (382, "pcx_header", 13),
+        (388, "pcx_header", 14), (395, "pcx_header", 15), (401, "pcx_header", 66), (406, "pcx_header", 67),
+        (414, "pcx_header", 8), (423, "pcx_header", 9), (428, "mode_height", 0), (435, "pcx_header", 10),
+        (440, "mode_height", 0), (454, "pcx_header", 11), (462, "pcx_header", 12), (468, "pcx_header", 13),
+        (473, "mode_height", 0), (478, "pcx_header", 14), (483, "mode_height", 0), (496, "pcx_header", 15),
+        (502, "pcx_header", 66), (508, "pcx_header", 67), (515, "pcx_header", 0), (531, "mode_height", 0),
+        (545, "setup", 0), (554, "video_page", 0), (571, "linear_framebuffer", 0), (648, "mode_height", 0),
+        (667, "setup", 0), (751, "mode_height", 0), (763, "setup", 0), (844, "mode_height", 0),
+        (859, "setup", 0), (928, "effect_remap", 0), (944, "effect_remap", 0), (974, "capture_number", 0),
+        (991, "effect_remap", 0), (1011, "effect_remap", 0), (1035, "effect_remap", 0),
+        (1052, "effect_remap", 0), (1071, "mode_height", 0), (1102, "effect_remap", 0),
+        (1118, "effect_remap", 0), (1161, "planar_palette", 0), (1174, "effect_remap", 0),
+        (1190, "effect_remap", 0), (1227, "effect_remap", 0))),
+    "draw_atlas_text": (-0x320d, 610, (
+        (15, "tile_cache", 0), (33, "tile_cache", 0), (51, "setup", 0), (79, "setup", 0),
+        (158, "linear_framebuffer", 0), (174, "setup", 0), (200, "setup", 0), (233, "setup", 0),
+        (322, "setup", 0), (435, "setup", 0), (510, "setup", 0), (518, "video_page", 0), (527, "video_page", 0),
+        (539, "setup", 0), (558, "video_page", 0), (573, "setup", 0), (592, "video_page", 0))),
     "communications_interrupts": (0x4ee7, 604, (
         (16, "last_receive", 0), (22, "tick", 0), (29, "receive_header", 0), (57, "receive_length", 0),
         (63, "receive_length", 0), (69, "receive_tail", 0), (83, "receive_buffer", 0),
@@ -7677,8 +7705,26 @@ ENGINE_PROFILE_LABELS = b"".join(name.ljust(19, b" ") + b"\0" for name in (
     b"Game code", b"Room calculations", b"Sorting", b"Hline calculations", b"Vline calculations",
     b"Hline drawing", b"Vline drawing", b"Mask calc/draw", b"Screen copying", b"Disk access"))
 
-# Anchor, displacement, byte length, LE target width, independent instruction.
+# Stored PCX defaults from engine_data. The VGA low-intensity brown
+# uses half green. The upper eight colors add one intensity step.
+PCX_HEADER = (struct.pack("<4B2H4H", 10, 5, 1, 8, 0, 0, 319, 199, 320, 200)
+              + bytes(shade * 8 for shade in range(16) for _ in range(3))
+              + struct.pack("<HH", 0x100, 320) + bytes(60))
+PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
+                       21 * (color >> 3) + (42 if color & bit else 0)
+                       for color in range(16) for bit in (4, 2, 1))
+
+# Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "sector_queue": ("SECTOR_QUEUE", 0, 1024, 4, "hit_scan", 1632, 87, b"\x66\x89\x0d"),
+    "video_offset": ("MAP_VERSION", -0x5a0, 4, 4, "present_frame", 682, 667, b"\xa3"),
+    "video_page": ("MAP_VERSION", -0x57c, 4, 4, "draw_wall_columns", 2801, 1337, b"\x8b\x15"),
+    "linear_framebuffer": ("MAP_VERSION", -0x5a8, 4, 4, "draw_wall_columns", 2801, 1386, b"\x03\x05"),
+    "mode_height": ("MODE_HEIGHT", 0, 4, 2, "engine_data", 976, 219, b"\x00\x00\x00\x00"),
+    "capture_number": ("MAP_VERSION", 0x10c8, 2, 4, "engine_display_init", 1386, 1034, b"\x66\x89\x3d"),
+    "capture_name": ("CAPTURE_NAME", 0, 13, 2, "shared_data", 4008, 157, b"capturxx.pcx\0"),
+    "pcx_header": ("MODE_HEIGHT", 0x9, 128, 2, "engine_data", 976, 228, PCX_HEADER),
+    "planar_palette": ("MODE_HEIGHT", 0x89, 48, 2, "engine_data", 976, 356, PLANAR_PALETTE),
     "receive_length": ("MAP_VERSION", -0x658, 4, 4, "engine_display_init", 1386, 1001, b"\xa3"),
     "uart_reason": ("MAP_VERSION", -0x664, 4, 4, "communications_interrupts", 604, 256, b"\xa3"),
     "receive_copy_index": ("MAP_VERSION", -0x6c0, 4, 4, "communications_interrupts", 604, 133, b"\x89\x15"),
@@ -7989,6 +8035,30 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "can_see": (
+        (213, b"\xe8", "intersect_segments", "INTERSECT_SEGMENTS", "intersect_segments", 563, 0),
+        (376, b"\xe9", "return_visibility", "RETURN_SAVED", "tile_copy", 318, 312)),
+    "draw_number": (
+        (459, b"\xe8", "draw_atlas_text", "DRAW_ATLAS_TEXT", "draw_atlas_text", 610, 0),
+        (467, b"\xe9", "return_text", "RETURN_SAVED", "timing_and_box_test", 365, 359)),
+    "screen_capture": (
+        (220, b"\xe9", "return_pixel", "RETURN_SAVED", "install_serial_vectors", 255, 249),
+        (311, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (525, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (734, b"\xe8", "read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", 1265, 0),
+        (802, b"\xe8", "read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", 1265, 0),
+        (951, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (962, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (1018, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (1059, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (1125, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (1197, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (1234, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (1249, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (1261, b"\xe9", "return_capture", "CAPTURE_RETURN", "initialize_art", 743, 737)),
+    "draw_atlas_text": (
+        (23, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
+        (606, b"\xe9", "return_text", "RETURN_SAVED", "timing_and_box_test", 365, 359)),
     "communications_interrupts": (
         (11, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 721, 608),
         (221, b"\xe9", "interrupt_return", "RETURN_SAVED", "communications_interrupts", 604, 596),
@@ -8413,10 +8483,81 @@ def map_edges(blob, pages, data_at, position, key, stem, start):
     require_no_intersecting_fixups(pages, tail, 6)
 
 
+# The prologues retain the sector walk but contain no direct calls to it.
+VISIBILITY_CALLERS = dict(zip(DOS_ORDER, (
+    (53068, (12397, 20146, 20645, 26820)), None,
+    (52849, (12263, 19969, 20468, 26593)), None,
+), strict=True))
+
+
+def visibility_edges(blob, pages, data_at, position, key, start):
+    if (position("divide_error", 69) + 69 != start or position("hit_scan", 1632) != start + 380):
+        raise ValueError("Incorrect visibility boundaries")
+    if VISIBILITY_CALLERS[key]:
+        size, sites = VISIBILITY_CALLERS[key]
+        owner = position("campaign_game_logic", size)
+        for site in sites:
+            direct_transfer(blob, pages, data_at, owner + site, b"\xe8", start)
+    tail = position("tile_copy", 318) + 312
+    if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5ec21000"):
+        raise ValueError("Wrong visibility register and argument cleanup")
+    require_no_intersecting_fixups(pages, tail, 6)
+
+
+# Only the prologues draw status messages directly. The number
+# formatter, retained in all four engines, has no surviving caller.
+ATLAS_CALLERS = dict(zip(DOS_ORDER, (
+    None, (2439, (2340, 2367, 2430)), None, (2262, (2163, 2190, 2253)),
+), strict=True))
+
+
+def atlas_edges(blob, pages, data_at, position, key, stem, start):
+    atlas = position("draw_atlas_text", 610)
+    number = position("draw_number", 471)
+    if (start != (number if stem == "draw_number" else atlas)
+            or position("tile_copy", 318) + 318 != atlas or atlas + 610 != number
+            or number + 471 != position("draw_masked_pass", 847)):
+        raise ValueError("Unexpected text routine boundaries")
+    direct_transfer(blob, pages, data_at, number + 458, b"\xe8", atlas)
+    if ATLAS_CALLERS[key]:
+        length, sites = ATLAS_CALLERS[key]
+        caller = position("early_video_interface", length)
+        for site in sites:
+            direct_transfer(blob, pages, data_at, caller + site, b"\xe8", atlas)
+    tail = position("timing_and_box_test", 365) + 359
+    if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5ec20400"):
+        raise ValueError("Incorrect text argument cleanup")
+    require_no_intersecting_fixups(pages, tail, 6)
+
+
+def capture_edges(blob, pages, data_at, position, key, start):
+    if (position("timing_and_box_test", 365) + 365 != start
+            or position("point_in_sector", 224) != start + 1265):
+        raise ValueError("Unexpected capture boundaries")
+    if key == ("retail-1.00", "LTART000.DAT"):
+        # prologue_intro is assembled in two adjacent pieces.
+        intro = position("prologue_input", 1159) + 1159
+        if position("timer", 626) != intro + 1683 + 97:
+            raise ValueError("Wrong retail prologue intro span")
+        for site in (114, 1291):
+            direct_transfer(blob, pages, data_at, intro + site, b"\xe8", start + 224)
+    # The pixel reader jumps to the five-register exit. The writer
+    # reaches it through the additional EBP restore in initialize_art.
+    shared_engine_exit(blob, pages, data_at, position, True)
+    data_reference(blob, pages, data_at, position("present_frame", 682) + 26,
+                   b"\xa1", ENGINE_DATA_LAYOUT[key][0] + 219, 2)
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem in ("draw_number", "draw_atlas_text"):
+        atlas_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "screen_capture":
+        capture_edges(blob, pages, data_at, position, key, start)
+    elif stem == "can_see":
+        visibility_edges(blob, pages, data_at, position, key, start)
     elif stem == "report_profile":
         # No surviving call. Both exits go back to the preceding ART loader.
         if (shared_engine_exit(blob, pages, data_at, position, True) != start - 6
@@ -8585,6 +8726,10 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
+    if stem == "screen_capture":
+        anchors.update(MODE_HEIGHT=ENGINE_DATA_LAYOUT[key][0] + 219, CAPTURE_NAME=IPX_INIT_LAYOUT[key][0] - 0x4c)
+    if stem == "can_see":
+        anchors["SECTOR_QUEUE"] = mapping[6] - 0xd4d4c
     if stem == "report_profile":
         anchors.update(ENGINE_LABELS=ENGINE_DATA_LAYOUT[key][0], ROW_FORMAT=IPX_INIT_LAYOUT[key][0] - 0x96,
                        PRINT_FORMATTED=ART_RUNTIME_OFFSETS[key][1] + 0x366 - 0x2e7)
@@ -8600,7 +8745,7 @@ def engine_layout(key, stem):
         resources = dict(zip(RESOURCE_SYMBOLS, MAIN_RESOURCES[key], strict=True))
         anchors.update(SEEK_STREAM=mapping[1], RESET_SPRITES=mapping[3],
                        MAP_FILE=resources["VOICE_HANDLE"] - 4, MAP_OFFSETS=resources["MAP_OFFSETS"])
-    if stem in ("load_map_file", "save_map_file"):
+    if stem in ("load_map_file", "save_map_file", "screen_capture"):
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - ENGINE_SPANS[stem][0]
     if stem == "setup_copy_display":
         anchors["VIDEO_MODE_ERROR"] = MATH_ANCHORS[key][1] - 4008 + 311
@@ -8672,7 +8817,7 @@ def network_handler_target(blob, pages, data_at, manifest, image, stem, start, b
 def check_engine_text(blob, pages, data_at, text, data, base, stored, length, expected):
     if (text != data + base or base + length > stored
             or blob[data_at+text:data_at+text+length] != expected):
-        raise ValueError("Invalid engine string data")
+        raise ValueError("Invalid stored engine data")
     require_no_intersecting_fixups(pages, text, length)
 
 
@@ -8776,7 +8921,8 @@ def qualify_engine(reference, assembly, fragment):
             if (binding != expected or base + length > layout.data_size
                     or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE",
                                                           "VIDEO_MODE_ERROR", "ALLOCATION_ERROR", "SERIAL_TEMPLATE",
-                                                          "ALLOC_FAILURE", "ROW_FORMAT", "ENGINE_LABELS"))
+                                                          "ALLOC_FAILURE", "ROW_FORMAT", "ENGINE_LABELS",
+                                                          "CAPTURE_NAME", "MODE_HEIGHT"))
                     or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
@@ -8790,7 +8936,7 @@ def qualify_engine(reference, assembly, fragment):
                         or hashlib.sha256(block).hexdigest() != SERIAL_TEMPLATE_SHA256):
                     raise ValueError("Wrong serial interrupt image")
                 require_no_intersecting_fixups(pages, text, length)
-            elif owner == "shared_data" or variable == "profile_labels":
+            elif owner in ("shared_data", "engine_data"):
                 check_engine_text(blob, pages, data_at, witness + other, layout.code_pages * 4096,
                                   base, stored, length, opcode)
             elif variable == "node_names":
@@ -8918,7 +9064,6 @@ def math_strings(blob, pages, data_at, data, table, first, strings):
 
 
 def math_data_targets(blob, pages, data_at, layout, image, manifest, key, members):
-    import struct
     _, constants, names, stderr = MATH_ANCHORS[key]
     data = layout.code_pages * 4096
     at = data_at + data

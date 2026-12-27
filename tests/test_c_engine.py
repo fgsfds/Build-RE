@@ -32,7 +32,8 @@ class EngineModules(unittest.TestCase):
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
                           "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
-                          "communications_interrupts": 6,
+                          "communications_interrupts": 6, "can_see": 3, "draw_number": 3,
+                          "screen_capture": 18, "draw_atlas_text": 25,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -51,6 +52,88 @@ class EngineModules(unittest.TestCase):
                         build_c.extract_compiled(raw, wrong)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+
+    def test_atlas_and_capture_inline_ranges(self):
+        for stem, expected in (
+                ("can_see", ["83c428"]),
+                ("draw_number", ["83c410"]),
+                ("draw_atlas_text", ["8d0480"] * 2 + ["ee"] * 5 + ["66ef", "8807", "8807"]
+                 + ["ee"] * 5 + ["83c428"]),
+                ("screen_capture", ["ee"] * 5 + ["ec"] + ["ee"] * 5 + ["ec", "ee", "ee", "ec", "83c420"])):
+            entry = build_c.engine_entry(stem)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            code, _ = omf.ENGINE_MODULES[stem]
+            self.assertEqual([code[o:o+n].hex() for o, n in entry["inline_ranges"]], expected)
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(b"add esp", b"sub esp"))
+        for variable, size in (("mode_height", 4), ("capture_name", 13), ("pcx_header", 128), ("planar_palette", 48)):
+            body = qc.ENGINE_STATE[variable][-1]
+            qc.check_engine_text(body, [[]], 0, 0, 0, 0, size, size, body)
+            with self.assertRaises(ValueError):
+                qc.check_engine_text(body[:-1] + bytes([body[-1] ^ 1]), [[]], 0, 0, 0, 0, size, size, body)
+
+    def test_atlas_inputs_and_cleanup(self):
+        for stem, args in (
+                ("draw_number", dict(DRAW_ATLAS_TEXT=-0x262, RESTORE_REGISTERS=-0xad7)),
+                ("draw_atlas_text", dict(LOAD_TILE=-0xfcf, RESTORE_REGISTERS=-0x875, TILE_CACHE_OFFSETS=517620,
+                                         DRAW_MODE=968030, FRAMEBUFFER=962344, DISPLAY_BANK=962388))):
+            for name in args:
+                bad = [f"-D{k}={v + (k == name)}" for k, v in args.items()]
+                with self.assertRaises(ValueError):
+                    omf.engine_anchors(stem, bad)
+        data = bytearray(4096)
+        pos = {"tile_copy": 0, "draw_atlas_text": 318, "draw_number": 928,
+               "draw_masked_pass": 1399, "timing_and_box_test": 2300}
+        data[1386:1391] = b"\xe8" + (318-1391).to_bytes(4, "little", signed=True)
+        data[2659:2665] = bytes.fromhex("5d5f5ec20400")
+        args = ([[]], 0, lambda name, size: pos[name], qc.DOS_ORDER[0], "draw_number", 928)
+        qc.atlas_edges(data, *args)
+        for site in (1386, 1387, 2663):
+            bad = data.copy()
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                qc.atlas_edges(bad, *args)
+
+    def test_capture_intro_and_planar_exit_chain(self):
+        key = ("retail-1.00", "LTART000.DAT")
+        pos = {"prologue_input": 0, "timer": 2939, "timing_and_box_test": 3600, "point_in_sector": 5230,
+               "install_serial_vectors": 6000, "initialize_art": 6350, "present_frame": 7100}
+        start = 3965
+        data = bytearray(8192)
+        height = qc.ENGINE_DATA_LAYOUT[key][0] + 219
+        data[7125:7130] = b"\xa1" + height.to_bytes(4, "little")
+        data[6249:6255] = bytes.fromhex("5f5e5a595bc3")
+        data[7087:7093] = b"\x5d\xe9" + (6249 - 7093).to_bytes(4, "little", signed=True)
+        for site in (1273, 2450):
+            data[site:site+5] = b"\xe8" + (start + 224 - site - 5).to_bytes(4, "little")
+        pages = [[], [(7126 - 4096, 2, height, 2)]]
+        args = (0, lambda name, size: pos[name], key, start)
+        qc.capture_edges(data, pages, *args)
+        for site in (1274, 2451, 6254, 7087, 7089, 7126):
+            bad = data.copy()
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                qc.capture_edges(bad, pages, *args)
+        with self.assertRaises(ValueError):
+            qc.capture_edges(data, [[], [(7126 - 4096, 2, height, 4)]], *args)
+
+    def test_visibility_requires_each_campaign_call_and_ret_16(self):
+        key = qc.DOS_ORDER[0]
+        start = 53600
+        pos = {"campaign_game_logic": 0, "divide_error": start - 69, "hit_scan": start + 380, "tile_copy": 56000}
+        data = bytearray(57000)
+        data[56312:56318] = bytes.fromhex("5d5f5ec21000")
+        sites = (12397, 20146, 20645, 26820)
+        for site in sites:
+            data[site:site+5] = b"\xe8" + (start-site-5).to_bytes(4, "little")
+        args = ([[] for _ in range(14)], 0, lambda name, size: pos[name], key, start)
+        qc.visibility_edges(data, *args)
+        for offset in (*sites, 56316):
+            bad = data.copy()
+            bad[offset] ^= 1
+            with self.assertRaises(ValueError):
+                qc.visibility_edges(bad, *args)
 
     def test_sector_rotation_and_hardware_instruction_boundaries(self):
         entry = build_c.engine_entry("sector_and_input")
@@ -164,11 +247,16 @@ class EngineModules(unittest.TestCase):
                         self.assertEqual(int.from_bytes(fragment.data[off:off+4], "little"), field)
                         self.assertEqual(int.from_bytes(bound[off:off+4], "little"), anchors[anchor] + bias + field)
                     with self.assertRaises(ValueError):
-                        fragment.bind({})
-                    with self.assertRaises(ValueError):
                         fragment.bind(definitions + definitions)
-                    with self.assertRaises(ValueError):
-                        fragment.bind(dict.fromkeys(anchors, -1))
+                    if stem == "draw_number":
+                        # Both displacements are fixed. No DATA address is needed.
+                        self.assertEqual(fragment.bind({}), bound)
+                        self.assertEqual(sites, ())
+                    else:
+                        with self.assertRaises(ValueError):
+                            fragment.bind({})
+                        with self.assertRaises(ValueError):
+                            fragment.bind(dict.fromkeys(anchors, -1))
 
     def test_palette_members_and_shared_exits(self):
         manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())

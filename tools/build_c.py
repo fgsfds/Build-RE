@@ -144,6 +144,18 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "draw_number":
+        entry["inline_ranges"] = [[463, 3]]
+    if stem == "screen_capture":
+        entry["inline_ranges"] = [
+            [72, 1], [80, 1], [116, 1], [153, 1], [191, 1], [634, 1], [642, 1], [684, 1],
+            [695, 1], [780, 1], [791, 1], [895, 1], [906, 1], [1088, 1], [1096, 1], [1257, 3]]
+    if stem == "draw_atlas_text":
+        entry["inline_ranges"] = [
+            [93, 3], [149, 3], [197, 1], [217, 1], [230, 1], [250, 1], [260, 1], [351, 2],
+            [375, 2], [413, 2], [536, 1], [556, 1], [570, 1], [590, 1], [601, 1], [602, 3]]
+    if stem == "can_see":
+        entry["inline_ranges"] = [[372, 3]]
     if stem == "communications_interrupts":
         entry["inline_ranges"] = [[site, 1] for site in (251, 340, 373, 436, 473, 595)]
     if stem == "ipx_init":
@@ -4918,6 +4930,10 @@ REPLACEMENTS = {
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
     "src/game/communications_interrupts.asm": engine_entry("communications_interrupts"),
+    "src/game/draw_number.asm": engine_entry("draw_number"),
+    "src/game/screen_capture.asm": engine_entry("screen_capture"),
+    "src/game/draw_atlas_text.asm": engine_entry("draw_atlas_text"),
+    "src/game/can_see.asm": engine_entry("can_see"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
     "src/game/serial_shutdown.asm": engine_entry("serial_shutdown"),
@@ -5186,6 +5202,28 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
     '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("draw_number")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_text = "add esp,16" modify exact []',
+])
+_form = engine_entry("screen_capture")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux vga_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    '#pragma aux release_capture = "add esp,32" parm [eax] value [eax] modify exact []',
+])
+_form = engine_entry("draw_atlas_text")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux vga_out_word = "out dx,ax" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux release_atlas = "add esp,40" modify exact []',
+    '#pragma aux write_pixel = "mov [edi],al" parm [edi] [eax] modify exact []',
+    '#pragma aux mul5 = "lea eax,[eax+eax*4]" parm [eax] value [eax] modify exact [eax]',
+])
+_form = engine_entry("can_see")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_visibility = "add esp,40" parm [eax] value [eax] modify exact []',
+])
 _form = engine_entry("ipx_init")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux multiplex = "int 2fh" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
@@ -5326,6 +5364,7 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/can_see.c": "#pragma aux lot7p_return_visibility aborts parm [eax] modify exact [eax]",
         "src/c/ipx_nodes.c": "#pragma aux lot7p_return_node aborts parm [eax] modify exact []",
         "src/c/prepare_serial_buffers.c": "#pragma aux lot7p_return_serial aborts parm [ecx] modify exact []",
         "src/c/load_map_file.c": "#pragma aux lot7p_return_map aborts parm [eax] modify exact []",
@@ -5334,7 +5373,9 @@ def validate_inline_assembly(entry,source,headers=()):
         "src/c/set_vesa_mode.c": "#pragma aux lot7p_return_vesa aborts parm [eax] modify exact []",
         "src/c/setup_copy_display.c": "#pragma aux lot7p_report_mode_error aborts parm caller [] modify exact []",
     }
-    exits = {"src/c/communications_interrupts.c": "lot7p_interrupt_return",
+    exits = {"src/c/draw_atlas_text.c": "lot7p_return_text",
+             "src/c/draw_number.c": "lot7p_return_text",
+             "src/c/communications_interrupts.c": "lot7p_interrupt_return",
              "src/c/report_profile.c": "lot7p_return_six",
              "src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",
@@ -5350,6 +5391,10 @@ def validate_inline_assembly(entry,source,headers=()):
             raise ValueError('Macro-expanded assembly pragmas require qualification')
         if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
         if entry["source"] in exits and line == f"#pragma aux {exits[entry['source']]} aborts modify exact []":
+            continue
+        if entry["source"] == "src/c/screen_capture.c" and line in (
+                "#pragma aux lot7p_return_pixel aborts parm [eax] modify exact []",
+                "#pragma aux lot7p_return_capture aborts parm [eax] modify exact []"):
             continue
         if line == tail_calls.get(entry["source"]):
             continue

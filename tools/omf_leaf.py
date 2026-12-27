@@ -2737,6 +2737,15 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_sector_queue": ("SECTOR_QUEUE", 0, "hit_scan"),
+    "_lot7p_video_offset": ("MAP_VERSION", -0x5a0, "present_frame"),
+    "_lot7p_video_page": ("MAP_VERSION", -0x57c, "draw_wall_columns"),
+    "_lot7p_linear_framebuffer": ("MAP_VERSION", -0x5a8, "draw_wall_columns"),
+    "_lot7p_mode_height": ("MODE_HEIGHT", 0, "engine_data"),
+    "_lot7p_capture_number": ("MAP_VERSION", 0x10c8, "engine_display_init"),
+    "_lot7p_capture_name": ("CAPTURE_NAME", 0, "shared_data"),
+    "_lot7p_pcx_header": ("MODE_HEIGHT", 0x9, "engine_data"),
+    "_lot7p_planar_palette": ("MODE_HEIGHT", 0x89, "engine_data"),
     "_lot7p_receive_length": ("MAP_VERSION", -0x658, "engine_display_init"),
     "_lot7p_uart_reason": ("MAP_VERSION", -0x664, "communications_interrupts"),
     "_lot7p_receive_copy_index": ("MAP_VERSION", -0x6c0, "communications_interrupts"),
@@ -2904,7 +2913,8 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"communications_interrupts": 596, "report_profile": -6,
+ENGINE_EXITS = {"can_see": -0x3853, "draw_atlas_text": -0x875, "draw_number": -0xad7,
+                "screen_capture": 0x96d5, "communications_interrupts": 596, "report_profile": -6,
                 "ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
                 "load_map_file": -2875, "save_map_file": -3303,
                 "set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
@@ -2934,6 +2944,11 @@ ENGINE_RUNTIME_CALLS = {
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "draw_atlas_text": {"LOAD_TILE", "RESTORE_REGISTERS", "TILE_CACHE_OFFSETS", "DRAW_MODE",
+                        "FRAMEBUFFER", "DISPLAY_BANK"},
+    "draw_number": {"DRAW_ATLAS_TEXT", "RESTORE_REGISTERS"},
+    "screen_capture": {"MAP_VERSION", "MODE_HEIGHT", "OPEN_FILE", "CAPTURE_NAME"},
+    "can_see": {"SECTORS", "SECTOR_QUEUE"},
     "communications_interrupts": {"MAP_VERSION", "RESTORE_DS", "READ_PORT"},
     "report_profile": {"MAP_VERSION", "ENGINE_LABELS", "PRINT_FORMATTED", "ROW_FORMAT"},
     "ipx_init": {"MAP_VERSION", "ALLOC_FAILURE", "PRINT_ERROR", "GET_INTERRUPT_VECTOR",
@@ -2986,6 +3001,10 @@ SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_H
 IPX_HANDLER = Mixed32Binding("abs32", 432, "lot7p_ipx_receive_interrupt_", "TIMER_HANDLER",
                              "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "draw_atlas_text": {"LOAD_TILE": -0xfcf},
+    "draw_number": {"DRAW_ATLAS_TEXT": -0x262},
+    "screen_capture": {"CAPTURE_RETURN": -0x367},
+    "can_see": {"INTERSECT_SEGMENTS": 0xddb},
     "ipx_init": {"INITIALIZE_NETWORK_STATE": 0x1802, "ALLOCATE_DOS_MEMORY": 0xf3f,
                  "INITIALIZE_NODE": 0xc6c, "CALL_REAL_MODE_INTERRUPT": 0xf7f},
     "serial_shutdown": {"RESTORE_SERIAL_STATE": 0x117d},
@@ -3063,6 +3082,104 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "can_see": (
+        bytes.fromhex("56575583ec245089d5895c24143b442438750a3b6c243c0f845201000066890d000000008b44244466a3"
+                      "0200000031d289542418bf020000008b5c24186639df0f8e290100000fbfc3668b044500000000894424"
+                      "2098c1e005668b9000000000668b800200000001d0488944241c89542424e9e00000000fbff0c1e6058b"
+                      "8600000000894424108b9e040000000fbf8608000000c1e0058b90000000008b88040000006a008d4424"
+                      "08508d442410508d442418505152538b4c242c518b442460508b542460528b44242889ea8b5c243c8b4c"
+                      "2460e80000000083f8010f8571000000668bb6140000000fbfde83fbff750731c0e97c0000000fbf5424"
+                      "20c1e2058b4424043b82080000007ee53b82140000007ddd89dac1e2053b82080000007ed03b82140000"
+                      "007dc831db31d2eb0e0fbfc2663b3445000000007417426639fa7ced6685db750c0fbfc7668934450000"
+                      "000047ff4424248b442424663b44241c0f8e11ffffffff442418e9cafeffffb80100000083c428e90000"
+                      "0000"),
+        engine_calls({
+            "sector_queue": (32, 42, 77, 310, 334), "walls": (127, 137, 144, 153, 159, 229),
+            "sectors": (92, 99, 262, 270, 283, 291)},
+            ("intersect_segments", "INTERSECT_SEGMENTS", "intersect_segments", (213,)),
+            ("return_visibility", "RETURN_SAVED", "tile_copy", (376,)))),
+    "draw_number": (
+        bytes.fromhex("56575583ec1089c789d5894c240c85db7506c6042430eb0e7d08c604242df7dbeb04c604242bb900ca9a"
+                      "3b89d889dac1fa1ff7f989c2b90a000000c1fa1ff7f988d025ff00000083c03088442401b900e1f50589"
+                      "d889dac1fa1ff7f989c2b90a000000c1fa1ff7f931c088d083c03088442402b98096980089d889dac1fa"
+                      "1ff7f989c2b90a000000c1fa1ff7f931c088d083c03088442403b940420f0089d889dac1fa1ff7f989c2"
+                      "b90a000000c1fa1ff7f988d025ff00000083c03088442404b9a086010089d889dac1fa1ff7f989c2b90a"
+                      "000000c1fa1ff7f931c088d083c03088442405b91027000089d889dac1fa1ff7f989c2b90a000000c1fa"
+                      "1ff7f931c088d083c03088442406b9e803000089d889dac1fa1ff7f989c2b90a000000c1fa1ff7f931c0"
+                      "88d083c03088442407b96400000089d889dac1fa1ff7f989c2b90a000000c1fa1ff7f931c088d083c030"
+                      "8844240889d889dac1fa1ff7f989c2c1fa1ff7f931c088d083c0308844240989d889dac1fa1ff7f931c0"
+                      "88d083c0308844240a30db885c240bba010000000fbfda803c1c30750342ebf489d6eb120fbfde0fbfc2"
+                      "89d929c18a1c1c885c0c01466683fe0c7ce831c08a442420500fbf4c241089f889ea8d5c2404e8000000"
+                      "0083c410e900000000"),
+        engine_calls({},
+            ("draw_atlas_text", "DRAW_ATLAS_TEXT", "draw_atlas_text", (459,)),
+            ("return_text", "RETURN_SAVED", "timing_and_box_test", (467,)))),
+    "screen_capture": (
+        bytes.fromhex("535152565789c389c183e10780f107be01000000d3e6a10000000001d8813d00000000e0010000751081"
+                      "fb004803007c0881eb00480300eb0289c3c1fb03bace030000b804000000eebacf03000031c0ee8dbb00"
+                      "000a0031c08a0721f085c00f9fc089c181e1ff000000bacf030000b801000000ee8dbb00000a0031c08a"
+                      "0721f085c00f9fc025ff00000001c001c1bacf030000b802000000ee8dbb00000a0031c08a0721f085c0"
+                      "0f9fc025ff000000c1e00201c1bacf030000b803000000ee8dbb00000a0031c08a0721f085c00f9fc025"
+                      "ff000000c1e00301c8e90000000053515256575583ec2089e7be00000000a5a5a5a40fbf1d00000000b9"
+                      "0a00000089d889dac1fa1ff7f983c0308844240689d889dac1fa1ff7f983c23088542407688000000068"
+                      "610200008d4424085066ff0500000000e80000000083c40c89c783f8ff750789c2e97f020000813d0000"
+                      "0000c80000007544c605080000003fb001a209000000c6050a000000c730d288150b000000b64088350c"
+                      "000000a20d000000c6050e000000c888150f000000883542000000a243000000eb64c605080000007fb2"
+                      "02881509000000a000000000fec8a20a000000a10000000048c1f80825ff000000a20b000000b6808835"
+                      "0c00000088150d000000a000000000a20e000000a100000000c1f80825ff000000a20f00000088354200"
+                      "000088154300000089f8ba00000000bb80000000e8000000008b1d0000000081fbc80000007532803d00"
+                      "0000000075118b2d00000000c1e50e81c500000a00eb068b2d00000000c744241c00fa0000c744241040"
+                      "010000eb1689d8c1e00201d8c1e0078944241cc74424108002000031f631c93b4c241c0f8d94010000ba"
+                      "61000000ec0c03ba61000000ee8d5901813d00000000c800000075498d450189442418803d0000000000"
+                      "752cbace030000b804000000ee89c883e003bacf030000ee31c08a45008944241489d9f6c30375208b6c"
+                      "2418eb1a31c08a45008944241489d9ebed89c8e8000000008944241489d9bb01000000813d00000000c8"
+                      "0000007526803d00000000007516bace030000b804000000ee89c883e003bacf030000ee31c08a4500eb"
+                      "0789c8e8000000003b442414754e3b4c241c7d4883fb3f7d4389c889cac1fa1ff77c241085d27434438d"
+                      "4101813d00000000c800000075208d5501803d0000000000750a89c1a803759a89d5eb9689c189d531c0"
+                      "8a02ebb089c1eba7ba61000000ec25fc000000ba61000000ee83fb017f0a817c2414c00000007c3f88d8"
+                      "0cc08886000000004681fe00010000752c89f8ba0000000089f3e80000000039f07d1889f8e800000000"
+                      "baffffffff66ff0d00000000e91001000031f68a4424148886000000004681fe000100000f857bfeffff"
+                      "89f8ba0000000089f3e80000000039f07cbd31f6e962feffffc686000000000c4681fe00010000751489"
+                      "f8ba0000000089f3e80000000039f07c9431f6813d00000000c80000007545bac703000031c0ee31c9ba"
+                      "c9030000ecc0e0028886000000004681fe00010000751889f8ba0000000089f3e80000000039f00f8c4e"
+                      "ffffff31f64181f9000300007cc7eb4631c9eb0583f9307d0b8a8100000000c0e002eb0230c088860000"
+                      "00004681fe00010000751889f8ba0000000089f3e80000000039f00f8c06ffffff31f64181f900030000"
+                      "7cbe85f67e1689f8ba0000000089f3e80000000039f00f8ce1feffff89f8e80000000031d289d083c420"
+                      "e900000000"),
+        engine_calls({
+            "video_offset": (23,), "mode_height": (31, 334, 428, 440, 473, 483, 531, 648, 751, 844, 1071),
+            "capture_name": (236,), "capture_number": (247, 306, 974),
+            "pcx_header": (346, 354, 360, 369, 377, 382, 388, 395, 401, 406, 414, 423, 435, 454, 462, 468, 478, 496, 502, 508, 515),
+            "setup": (545, 667, 763, 859), "video_page": (554,), "linear_framebuffer": (571,),
+            "effect_remap": (928, 944, 991, 1011, 1035, 1052, 1102, 1118, 1174, 1190, 1227),
+            "planar_palette": (1161,)},
+            ("return_pixel", "RETURN_SAVED", "install_serial_vectors", (220,)),
+            ("open_handle", "OPEN_FILE", "runtime_entry", (311,)),
+            ("write_handle", "WRITE_FILE", "write_handle", (525, 951, 1018, 1059, 1125, 1197, 1234)),
+            ("read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", (734, 802)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (962, 1249)),
+            ("return_capture", "CAPTURE_RETURN", "initialize_art", (1261,)))),
+    "draw_atlas_text": (
+        bytes.fromhex("56575583ec1c5052530fbfc1833c8500000000ff7505e8000000000fbfc18b04850000000089442414c7"
+                      "44240c04000000803d00000000017508c744240c0100000031f689742410e9a1010000803d0000000000"
+                      "75388b442404c1e0048d04808b5c2408c1fb0201d88b6c2410c1e50e0500000a0001c58a442408240388"
+                      "442424c744241850000000e9770000008b442404c1e0068d0480034424088b2d0000000001c5c7442418"
+                      "40010000803d000000000275118b442410c1e00403442410bacd030000ee803d00000000037518bace03"
+                      "0000b809000000ee8b442410c1e004bacf030000ee803d00000000047515bad4030000b835000000eeba"
+                      "d50300008b442410ee31c9894c24200fbf4424200304248a1084d20f84cd00000088d025ff00000089c3"
+                      "83e30fc1e309035c2414c1f804c1e00301c331f68974241c89ee803d000000000075188a4c242480e103"
+                      "b800010000d3e083c002bac403000066ef807c2438ff752231d28a033cff740925ff00000089f788070f"
+                      "bf44241801c643426683fa087ce2eb2431d28a033cff75048a44243889f725ff00000088070fbf442418"
+                      "01c643426683fa087cde8d4501803d0000000000750f8a542424fec288542424f6c203750289c583c338"
+                      "8b7c241c47897c241c6683ff080f8c5dffffffff442420e921ffffffff4424108b4424103b44240c0f8c"
+                      "51feffff803d00000000027514a100000000c1e004030500000000bacd030000ee803d00000000037519"
+                      "bace030000b809000000eea100000000c1e004bacf030000ee803d00000000047516bad4030000b83500"
+                      "0000eea100000000bad5030000ee83c428e900000000"),
+        engine_calls({
+            "tile_cache": (15, 33), "setup": (51, 79, 174, 200, 233, 322, 435, 510, 539, 573),
+            "linear_framebuffer": (158,), "video_page": (518, 527, 558, 592)},
+            ("load_tile", "LOAD_TILE", "load_tile", (23,)),
+            ("return_text", "RETURN_SAVED", "timing_and_box_test", (606,)))),
     "communications_interrupts": (
         bytes.fromhex("601e060fa00fa889e5fce800000000a1000000008b15000000008910a10000000031d28a50020fbfd2c1"
                       "e2088a400330e49801c283ea1e8915000000008a1d000000008b15000000000fbf1281e2ff0f0000a100"
@@ -3811,6 +3928,7 @@ ENGINE_MODULES = {
         engine_operands((44, "packet_checksum_table"))),
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["screen_capture"] = {"lot7p_read_planar_pixel_": 0, "lot7p_save_pcx_": 224}
 ENGINE_EXPORTS["communications_interrupts"] = {"lot7p_ipx_receive_interrupt_": 0, "lot7p_serial_handler_": 225}
 ENGINE_EXPORTS["ipx_init"] = {"lot7p_initialize_ipx_": 0}
 ENGINE_EXPORTS["serial_shutdown"] = {"lot7p_shutdown_serial_": 0}
@@ -4002,6 +4120,17 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem in ("draw_atlas_text", "draw_number"):
+            expected = dict(ENGINE_CALLS[stem], RESTORE_REGISTERS=ENGINE_EXITS[stem])
+            anchors = {}
+            if stem == "draw_atlas_text":
+                version = values["TILE_CACHE_OFFSETS"] + 0x6cedc
+                expected.update(TILE_CACHE_OFFSETS=version - 0x6cedc, FRAMEBUFFER=version - 0x5a8,
+                                DISPLAY_BANK=version - 0x57c, DRAW_MODE=version + 0x108e)
+                anchors["MAP_VERSION"] = version
+            if values != expected:
+                raise ValueError("Inconsistent atlas state, callee or text exit")
+            return anchors
         if stem in ("load_map_file", "save_map_file", "load_map"):
             return map_anchors(stem, values)
         if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
@@ -4060,7 +4189,7 @@ def engine_opcode(binding):
         return b"\x0f\x8d"
     if binding.define == "RETURN_GREATER":
         return b"\x0f\x8f"
-    if binding.define == "RETURN_SAVED":
+    if binding.define in ("RETURN_SAVED", "CAPTURE_RETURN"):
         return b"\xe9"
     return b"\xe8"
 
@@ -4121,6 +4250,9 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "draw_atlas_text": ("tileart.h", "engtabs.h"),
+    "screen_capture": ("artio.h", "engtabs.h"),
+    "can_see": ("maptypes.h",),
     "communications_interrupts": ("serial.h", "ipxbuf.h"),
     "ipx_init": ("serial.h", "ipxbuf.h", "netnodes.h"),
     "serial_shutdown": ("serial.h",),
@@ -4149,7 +4281,9 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"communications_interrupts": (172, 346, 523), "report_profile": (173, 349),
+ENGINE_RECORD_CUTS = {"can_see": (174, 347), "draw_number": (173, 347),
+                      "draw_atlas_text": (172, 346, 522), "screen_capture": (176, 351, 524, 696, 868, 1040, 1212),
+                      "communications_interrupts": (172, 346, 523), "report_profile": (173, 349),
                       "ipx_init": (107, 281, 453, 626, 798), "serial_shutdown": (173,),
                       "ipx_and_serial_send": (175, 347, 521, 693), "send_game_packet": (173, 347),
                       "prepare_serial_buffers": (84,), "dos_memory_and_interrupt": (172,),

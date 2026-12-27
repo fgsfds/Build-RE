@@ -140,6 +140,16 @@ uses the later two-argument ABI. Lot7P takes one signed tile index and uses
 its own state declarations. The [Build source license](../BUILDLIC.TXT)
 accompanies the code.
 
+The visibility walk in `src/c/can_see.c` seeds both sectors and tests
+both vertical openings. Compare [Fate's later cansee](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/cansee.c).
+The PCX writer in `src/c/screen_capture.c` uses Lot7P's four-plane reader,
+256-byte output buffer and filename counter. References include
+[Fate's PCX writer](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/screencapture.c)
+and [Deer's Build engine](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/src/build/engine.c).
+`src/c/draw_number.c` and `src/c/draw_atlas_text.c` follow Lot7P's own
+tile format. The latter uses the `drawpixel` and `mul5` helpers from
+[Build PRAGMAS.H](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/src/build/pragmas.h).
+
 The adjacent-sector query in `src/c/neighbor_height.c` follows Lot7P's
 own signed index loop, 32-byte records and register convention. For
 comparison, the later Build implementations in

@@ -344,6 +344,14 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+The atlas and number routines share a RET 4 in `timing_and_box_test`.
+Visibility shares a RET 16 in `tile_copy`. Check both immediates. The PCX
+writer at +224 calls its module's pixel reader twice and uses the effect
+remap table as a 256-byte buffer. Check both internal relocations, the
+retail prologue's two calls to +224, the initial header and 16-color palette.
+Count `mul5`, pixel stores, port I/O and explicit stack releases as inline
+assembly. The ordinary volatile VGA loads are compiler output.
+
 A `do` loop for the sprite list heads avoids the 9.5b `__STOSB` helper.
 The nine routines share one object. Check all eight internal calls and
 both public records. The first record precedes the final CODE block.
