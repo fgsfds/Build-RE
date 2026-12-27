@@ -21,7 +21,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
                       GF1_XFER_SETUP, GF1_XFER_START, GF1_XFER_NEXT, GF1_IRQ, GF1_MEMORY,
                       GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
-                      SPACEWARE_UNITS, PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
+                      MOUSE_UNITS, SPACEWARE_UNITS, PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, declared_external_operands, rel32_bindings,
@@ -56,6 +56,7 @@ RUNTIME_TOOL_HASHES = {
 
 LEGACY_PROFILES = {
     "watcom-9.5b-unoptimized": ("-4r", "-mf", "-od"),
+    "watcom-9.5b-unoptimized-nocheck": ("-4r", "-mf", "-s", "-od"),
     "watcom-9.5b-default": ("-4r", "-mf", "-s"),
     "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
@@ -84,6 +85,10 @@ def flat_entry(stem, unit, profile):
     if unit.headers:
         entry["headers"] = [f"src/c/{header}" for header in unit.headers]
     return entry
+
+
+def mouse_entry(stem):
+    return flat_entry(stem, MOUSE_UNITS[stem], "watcom-9.5b-unoptimized-nocheck")
 
 
 def spaceware_entry(stem):
@@ -4991,6 +4996,18 @@ REPLACEMENTS = {
     "src/game/initialize_spaceware.asm": spaceware_entry("initialize_spaceware"),
     "src/game/driver_function_20.asm": spaceware_entry("driver_function_20"),
     "src/game/driver_function_1f.asm": spaceware_entry("driver_function_1f"),
+    "src/game/initialize_mouse_extension.asm": mouse_entry("initialize_mouse_extension"),
+    "src/game/shutdown_mouse_extension.asm": mouse_entry("shutdown_mouse_extension"),
+    "src/game/get_mouse_extension_byte.asm": mouse_entry("get_mouse_extension_byte"),
+    "src/game/query_mouse_extension.asm": mouse_entry("query_mouse_extension"),
+    "src/game/mouse_callback_entry.asm": mouse_entry("mouse_callback_entry"),
+    "src/game/set_mouse_callback.asm": mouse_entry("set_mouse_callback"),
+    "src/game/read_mouse_packet.asm": mouse_entry("read_mouse_packet"),
+    "src/game/set_mouse_extension_fields.asm": mouse_entry("set_mouse_extension_fields"),
+    "src/game/mouse_extension_function_c2.asm": mouse_entry("mouse_extension_function_c2"),
+    "src/game/simulate_mouse_interrupt.asm": mouse_entry("simulate_mouse_interrupt"),
+    "src/game/free_mouse_packet.asm": mouse_entry("free_mouse_packet"),
+    "src/game/allocate_mouse_packet.asm": mouse_entry("allocate_mouse_packet"),
     "src/game/prologue_spawn.asm": prologue_entry("prologue_spawn"),
     "src/game/prologue_input.asm": prologue_entry("prologue_input"),
     "src/game/prologue_sequence.asm": prologue_entry("prologue_sequence"),

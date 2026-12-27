@@ -8999,8 +8999,8 @@ NETWORK_HANDLERS = {
 
 
 def check_handler_address(blob, pages, data_at, operand, opcode, target):
-    if blob[data_at+operand-1:data_at+operand+4] != opcode + target.to_bytes(4, "little"):
-        raise ValueError("Invalid communications handler address")
+    if blob[data_at+operand-len(opcode):data_at+operand+4] != opcode + target.to_bytes(4, "little"):
+        raise ValueError("Invalid code reference")
     require_canonical_page_fixups(pages, operand, 4, {0: (1, target, 4)})
 
 
@@ -9698,25 +9698,145 @@ def spaceware_layout(blob, pages, data_at, layout, key, pos):
     for name, site, op in (("initialize_spaceware", 79, "a3"), ("call_real_mode_driver", 116, "a0"),
                            ("query_driver_fields", 92, "a0")):
         data_reference(blob, pages, data_at, entries[name] + site, bytes.fromhex(op), vector, 2)
-    targets = {"DRIVER_BUFFER_SEGMENT": (segment, 4), "DRIVER_INTERRUPT": (vector, 2)}
+    targets = {"DRIVER_BUFFER_SEGMENT": (2, segment, 4), "DRIVER_INTERRUPT": (2, vector, 2)}
     messages = pos("shared_data", 4008)
     for name, (offset, text) in SPACEWARE_MESSAGES.items():
         target = messages + offset - data
         check_engine_text(blob, pages, data_at, messages + offset, data, target, stored, len(text), text)
-        targets[name] = target, 2
+        targets[name] = 2, target, 2
+    return entries, targets
+
+
+MOUSE_SHUTDOWN_CALLS = dict(zip(DOS_ORDER, (
+    ("early_interface_controls", 5163, 716), ("prologue_interface_controls", 4335, 350),
+    ("early_interface_controls", 5283, 557), ("prologue_interface_controls", 4406, 421),
+)))
+MOUSE_CAMPAIGN_CALLS = {
+    "retail-1.00": (53068, 5061, 44670, 11330, 25935),
+    "patched-1994-11-04": (52849, 4981, 44428, 11196, 25715),
+}
+# Independently placed in each game's BSS, relative to its map state.
+MOUSE_SLOTS = {
+    "MOUSE_CALLBACK": 0x1180, "SEGMENT_REGISTERS": 0x1184,
+    "INTERRUPT_EAX": 0x1190, "INTERRUPT_EBX": 0x1194, "INTERRUPT_ECX": 0x1198,
+    "INTERRUPT_EDX": 0x119c, "INTERRUPT_EDI": 0x11a4, "INTERRUPT_CARRY": 0x11a8,
+    "MOUSE_READY": 0x11ac, "MOUSE_PACKET_OFFSET": 0x11b0, "MOUSE_PACKET_SELECTOR": 0x11b4,
+    "MOUSE_REAL_MODE_REGISTERS": 0x11b6, "MOUSE_REAL_MODE_EBX": 0x11c6,
+    "MOUSE_REAL_MODE_EDX": 0x11ca, "MOUSE_REAL_MODE_ECX": 0x11ce, "MOUSE_REAL_MODE_EAX": 0x11d2,
+    "MOUSE_REAL_MODE_DS": 0x11d8, "MOUSE_SELECTOR_WINDOW": 0x11e6,
+    "MOUSE_ALLOCATION_SELECTOR": 0x11e8, "MOUSE_ALLOCATION_SEGMENT": 0x11ea,
+}
+
+
+def mouse_callers(blob, pages, data_at, key, pos, entries):
+    owner, size, site = MOUSE_SHUTDOWN_CALLS[key]
+    direct_transfer(blob, pages, data_at, pos(owner, size) + site, b"\xe8", entries["shutdown_mouse_extension"])
+    if key[1] == "LAART000.DAT":
+        length, first, second, low, high = MOUSE_CAMPAIGN_CALLS[key[0]]
+        campaign = pos("campaign_game_logic", length)
+        for call in (first, second):
+            direct_transfer(blob, pages, data_at, campaign + call, b"\xe8", entries["shutdown_mouse_extension"])
+        # The only two callers pass (500,10,10) and (2000,20,30).
+        # In particular the 5330h shifts are by 10 and 14.
+        for call, arguments in ((low, "b8f4010000ba0a00000089d3"), (high, "b8d0070000ba14000000bb1e000000")):
+            args = bytes.fromhex(arguments)
+            site = campaign + call
+            if blob[data_at+site-len(args):data_at+site] != args:
+                raise ValueError("Unexpected mouse extension arguments")
+            require_no_intersecting_fixups(pages, site - len(args), len(args))
+            direct_transfer(blob, pages, data_at, site, b"\xe8", entries["set_mouse_extension_fields"])
+
+
+def mouse_layout(blob, pages, data_at, layout, key, pos):
+    from omf_leaf import MOUSE_UNITS
+
+    mapping = MAP_LOAD_LAYOUT[key]
+    base = mapping[0] + mapping[3] + 0x84a0
+    entries = {}
+    cursor = base
+    for name, unit in MOUSE_UNITS.items():
+        entries[name] = pos(name, unit.size)
+        if entries[name] != cursor:
+            raise ValueError("Unexpected mouse entry")
+        cursor += unit.size
+    if (pos("driver_function_1f", 43) + 43 != base or pos("allocate_pointer", 37) != cursor
+            or cursor != base + 1540 or cursor > layout.code_size):
+        raise ValueError("Unexpected mouse module extent")
+    for name, size in (("runtime_entry", 721), ("get_interrupt_vector", 55), ("dos_interrupt", 30),
+                       ("dos_interrupt_segments", 29), ("fill_bytes", 30), ("save_segment_registers", 40)):
+        entries[name] = pos(name, size)
+    mouse_callers(blob, pages, data_at, key, pos, entries)
+    # Retained library functions with no surviving direct calls. Check
+    # their frames against the preceding returns and their own data users.
+    for name, frame in (("initialize_mouse_extension", "53515256575589e581ec14000000"),
+                        ("get_mouse_extension_byte", "53515256575589e581ec04000000"),
+                        ("read_mouse_packet", "535156575589e581ec08000000"),
+                        ("mouse_extension_function_c2", "53515256575589e581ec04000000")):
+        at = data_at + entries[name]
+        if not blob.startswith(b"\xc3" + bytes.fromhex(frame), at - 1):
+            raise ValueError("Invalid mouse library entry")
+
+    # The protected-mode ES:EDX trampoline is a relocated code address,
+    # unlike the near callback pointer stored in BSS. __GETDS loads a
+    # word through a second code relocation in the runtime entry.
+    handler, runtime = entries["mouse_callback_entry"], entries["runtime_entry"]
+    check_handler_address(blob, pages, data_at, entries["set_mouse_callback"] + 25, b"\xc7\x45\xf0", handler)
+    check_handler_address(blob, pages, data_at, runtime + 611, b"\x2e\x8e\x1d", runtime + 116)
+    direct_transfer(blob, pages, data_at, handler + 1, b"\xe8", runtime + 608)
+    if (blob[data_at+handler] != 0x1e or blob[data_at+handler+116:data_at+handler+118] != b"\x1f\xcb"
+            or blob[data_at+runtime+615] != 0xc3):
+        raise ValueError("Invalid far mouse handler or DS restore")
+
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    data = layout.code_pages * 4096
+    state = mapping[6]
+    if not stored <= state + 0x1180 < state + 0x11ec <= layout.data_size:
+        raise ValueError("Invalid mouse BSS")
+    targets = {name: (2, state + offset, 4) for name, offset in MOUSE_SLOTS.items()}
+    extension = ENGINE_DATA_LAYOUT[key][0] + 952
+    check_engine_text(blob, pages, data_at, pos("engine_data", 976) + 952, data, extension, stored, 4, bytes(4))
+    targets["MOUSE_EXTENSION_BYTE"] = 2, extension, 2
+    targets["MOUSE_CALLBACK_ENTRY"] = 1, handler, 4
+    for name, site, opcode, field in (
+            ("set_mouse_callback", 33, "a3", "MOUSE_CALLBACK"),
+            ("mouse_callback_entry", 33, "833d", "MOUSE_CALLBACK"),
+            ("mouse_callback_entry", 108, "ff15", "MOUSE_CALLBACK"),
+            ("initialize_mouse_extension", 139, "bb", "MOUSE_ALLOCATION_SELECTOR"),
+            ("initialize_mouse_extension", 144, "ba", "MOUSE_ALLOCATION_SEGMENT"),
+            ("initialize_mouse_extension", 296, "a1", "MOUSE_SELECTOR_WINDOW"),
+            ("shutdown_mouse_extension", 52, "a1", "MOUSE_SELECTOR_WINDOW"),
+            ("query_mouse_extension", 49, "66a1", "MOUSE_ALLOCATION_SEGMENT"),
+            ("query_mouse_extension", 55, "66a3", "MOUSE_REAL_MODE_DS"),
+            ("read_mouse_packet", 81, "8b35", "MOUSE_PACKET_OFFSET"),
+            ("initialize_mouse_extension", 253, "a3", "MOUSE_EXTENSION_BYTE"),
+            ("get_mouse_extension_byte", 15, "a1", "MOUSE_EXTENSION_BYTE"),
+            ("mouse_extension_function_c2", 33, "c705", "MOUSE_REAL_MODE_EAX")):
+        _, target, width = targets[field]
+        data_reference(blob, pages, data_at, entries[name] + site, bytes.fromhex(opcode), target, width)
     return entries, targets
 
 
 def qualify_spaceware(reference, fragments):
     from build_c import spaceware_entry
-    from omf_leaf import SPACEWARE_UNITS, SpaceWareFragment
+    from omf_leaf import SpaceWareFragment
 
+    return qualify_controller(reference, fragments, SpaceWareFragment, spaceware_entry, spaceware_layout)
+
+
+def qualify_mouse(reference, fragments):
+    from build_c import mouse_entry
+    from omf_leaf import MouseFragment
+
+    return qualify_controller(reference, fragments, MouseFragment, mouse_entry, mouse_layout)
+
+
+def qualify_controller(reference, fragments, fragment_type, build_entry, module_layout):
     for path, fragment in fragments.items():
         stem = Path(path).stem
-        if (stem not in SPACEWARE_UNITS or path != f"src/game/{stem}.asm"
-                or type(fragment) is not SpaceWareFragment or fragment.stem != stem
-                or fragment.bindings != SPACEWARE_UNITS[stem].bindings or REPLACEMENTS[path] != spaceware_entry(stem)):
-            raise ValueError("Expected complete SpaceWare units")
+        if (stem not in fragment_type.units or path != f"src/game/{stem}.asm"
+                or type(fragment) is not fragment_type or fragment.stem != stem
+                or fragment.bindings != fragment_type.units[stem].bindings or REPLACEMENTS[path] != build_entry(stem)):
+            raise ValueError("Expected complete controller units")
     rows = []
     for key in DOS_ORDER:
         version, name = key
@@ -9727,7 +9847,7 @@ def qualify_spaceware(reference, fragments):
         def pos(owner, length):
             return complete_placement(image, manifest, f"src/game/{owner}.asm", length) - data_at
 
-        entries, targets = spaceware_layout(blob, pages, data_at, layout, key, pos)
+        entries, targets = module_layout(blob, pages, data_at, layout, key, pos)
         for path, fragment in fragments.items():
             start, size = entries[fragment.stem], len(fragment)
             defines = {"CODE_BASE": start}
@@ -9735,21 +9855,23 @@ def qualify_spaceware(reference, fragments):
             for f in fragment.bindings:
                 site = f.offset
                 if f.kind == "rel32":
-                    target = entries[Path(f.target_source).stem]
+                    offset = 608 if f.symbol == "__GETDS" else 0
+                    target = entries[Path(f.target_source).stem] + offset
                     direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", target)
                     defines[f.define] = target - start
                     relative.append(dict(offset=site, symbol=f.symbol, target_source=f.target_source,
-                                         code_offset=target, target_source_offset=0))
+                                         code_offset=target, target_source_offset=offset))
                 else:
-                    target, width = targets[f.define]
+                    obj, target, width = targets[f.define]
                     defines[f.define] = target
                     absolute.append(dict(offset=site, symbol=f.symbol, target_source=f.target_source,
-                                         target_object=2, target_offset=target, symbol_addend=0, record_width=width))
-                    fixups[site] = 2, target, width
+                                         target_object=obj, target_offset=target, symbol_addend=f.symbol_addend,
+                                         record_width=width))
+                    fixups[site] = obj, target, width
             code = fragment.bind(defines)
             at = data_at + start
             if code != blob[at:at+size]:
-                raise ValueError("Bound SpaceWare instructions differ")
+                raise ValueError("Bound controller instructions differ")
             compare_fixups(pages, start, size, fixups, fragment.stem)
             physical = require_canonical_page_fixups(pages, start, size, fixups)
             rows.append(dict(source=path, version=version, program=name, code_offset=start, file_offset=at,
@@ -10040,12 +10162,15 @@ def qualify_prologue(reference, assembly, fragment):
 
 
 def qualify(reference, replacements):
-    from omf_leaf import PROLOGUE_UNITS, SPACEWARE_UNITS
+    from omf_leaf import MOUSE_UNITS, PROLOGUE_UNITS, SPACEWARE_UNITS
 
     drivers = {k: v for k, v in replacements.items() if Path(k).stem in SPACEWARE_UNITS}
+    mouse = {k: v for k, v in replacements.items() if Path(k).stem in MOUSE_UNITS}
     results = qualify_spaceware(reference, drivers) if drivers else []
+    if mouse:
+        results.extend(qualify_mouse(reference, mouse))
     for assembly, fragment in replacements.items():
-        if assembly in drivers:
+        if assembly in drivers or assembly in mouse:
             continue
         if Path(assembly).stem in PROLOGUE_UNITS:
             results.extend(qualify_prologue(reference, assembly, fragment))

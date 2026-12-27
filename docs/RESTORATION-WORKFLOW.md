@@ -366,6 +366,16 @@ low-byte readers against the initialized value 0x7fff. Watcom's
 handwritten instructions. Check the full public and body for both
 packet directions and both status calls, which share operand layouts.
 
+The adjacent twelve mouse routines use `watcom-9.5b-unoptimized-nocheck`.
+Check the far interrupt entry against the relocated address installed
+by `set_mouse_callback`, the `__GETDS` call and the final RETF. The
+protected-mode register set, real-mode DPMI image and conventional packet
+are separate. The assembly name `MOUSE_REAL_MODE_DS` points to ES at
++34. The allocation words follow the image at +50 and +52. Check both
+overlapping dword reads and the shift arguments at the two campaign
+calls. The query and packet copies read through DS and write to a far
+destination. No runtime object or inline instruction supplies these copies.
+
 For the LTART prologue, start with `watcom-9.5b-386-default`. The player
 tick saves both views before it runs player updates. Cross-check its stores
 with the interpolation loads in `prologue_view.c`. Check the second tick

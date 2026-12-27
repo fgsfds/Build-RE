@@ -2673,7 +2673,7 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS:
+    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS | MOUSE_OPERANDS:
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
     for stem in ENGINE_MIXED:
@@ -4916,39 +4916,184 @@ SPACEWARE_PUBLICS = {u.publics[0][0]: stem for stem, u in SPACEWARE_UNITS.items(
 SPACEWARE_OPERANDS = {u.bindings for u in SPACEWARE_UNITS.values()}
 
 
-def check_spaceware_code(unit, code):
-    if (len(code) != unit.size or sha256(code).hexdigest() != unit.digest
-            or code[0] != 0x68 or code[-1] != 0xc3):
-        raise ValueError("Unexpected SpaceWare instructions")
-    for f in unit.bindings:
-        if code[f.offset:f.offset+4] != bytes(4) or (f.kind == "rel32" and code[f.offset-1] != 0xe8):
-            raise ValueError("Unexpected SpaceWare operand")
+# The mouse driver uses one DPMI image followed immediately by the
+# allocation words, plus separate protected-mode registers. NASM names
+# the dword ending with the selector and the far packet halves separately.
+MOUSE_MEMBERS = {
+    "MOUSE_REAL_MODE_REGISTERS": 0, "MOUSE_REAL_MODE_EAX": 28, "MOUSE_REAL_MODE_EBX": 16,
+    "MOUSE_REAL_MODE_ECX": 24, "MOUSE_REAL_MODE_EDX": 20, "MOUSE_REAL_MODE_DS": 34,  # ES
+    "MOUSE_SELECTOR_WINDOW": 48, "MOUSE_ALLOCATION_SELECTOR": 50, "MOUSE_ALLOCATION_SEGMENT": 52,
+}
+MOUSE_REGISTERS = {
+    "INTERRUPT_EAX": 0, "INTERRUPT_EBX": 4, "INTERRUPT_ECX": 8,
+    "INTERRUPT_EDX": 12, "INTERRUPT_EDI": 20, "INTERRUPT_CARRY": 24,
+}
+MOUSE_DATA = {
+    **{k: ("mouse_scratch", "initialize_mouse_extension", n) for k, n in MOUSE_MEMBERS.items()},
+    **{k: ("mouse_interrupt", "simulate_mouse_interrupt", n) for k, n in MOUSE_REGISTERS.items()},
+    "MOUSE_CALLBACK": ("mouse_callback", "set_mouse_callback", 0),
+    "SEGMENT_REGISTERS": ("mouse_segments", "simulate_mouse_interrupt", 0),
+    "MOUSE_READY": ("mouse_ready", "initialize_mouse_extension", 0),
+    "MOUSE_PACKET_OFFSET": ("mouse_packet", "initialize_mouse_extension", 0),
+    "MOUSE_PACKET_SELECTOR": ("mouse_packet", "initialize_mouse_extension", 4),
+    "MOUSE_EXTENSION_BYTE": ("mouse_extension_byte", "engine_data", 0),
+}
+MOUSE_CALLS = {"INT386": "dos_interrupt", "INT386X": "dos_interrupt_segments",
+               "READ_SEGMENT_REGISTERS": "save_segment_registers"}
+
+
+def mouse_fields(*operands):
+    fields = []
+    for name, *sites in operands:
+        addend = 0
+        if name in MOUSE_DATA:
+            field, owner, addend = MOUSE_DATA[name]
+            symbol, kind = "_lot7p_" + field, "abs32"
+        elif name == "LOAD_DATA_SELECTOR":
+            symbol, owner, kind = "__GETDS", "runtime_entry", "rel32"
+        else:
+            owner = MOUSE_CALLS.get(name, name.lower())
+            kind = "abs32" if name == "MOUSE_CALLBACK_ENTRY" else "rel32"
+            symbol = "lot7p_" + owner + "_"
+        for site in sites:
+            fields.append(Mixed32Binding(kind, site, symbol, name, f"src/game/{owner}.asm", addend))
+    return tuple(sorted(fields, key=lambda f: f.offset))
+
+
+MOUSE_UNITS = {
+    "initialize_mouse_extension": FlatUnit(
+        347, "2d0f0bebee393961773aa33f221994ca022ed31faf0f68ce1b8a92212bccf00b",
+        (('lot7p_initialize_mouse_extension_', 0),), ("mouse.h", "dosregs.h"), (169, 341),
+        mouse_fields(
+            ("MOUSE_READY", 23, 259, 269, 328), ("MOUSE_EXTENSION_BYTE", 44, 253),
+            ("GET_INTERRUPT_VECTOR", 58), ("INTERRUPT_EAX", 89, 98, 103, 119), ("INT386", 113),
+            ("MOUSE_ALLOCATION_SELECTOR", 139), ("MOUSE_ALLOCATION_SEGMENT", 144),
+            ("ALLOCATE_MOUSE_PACKET", 154), ("MOUSE_PACKET_SELECTOR", 165, 187, 288, 311),
+            ("MOUSE_PACKET_OFFSET", 171, 177, 278, 319), ("QUERY_MOUSE_EXTENSION", 220),
+            ("MOUSE_SELECTOR_WINDOW", 296), ("FREE_MOUSE_PACKET", 304))),
+    "shutdown_mouse_extension": FlatUnit(
+        100, "5c04aeb48013324e97cebc159ed943d9bf6fd5e7e714fe6c6d6048ff50b76a3c",
+        (('lot7p_shutdown_mouse_extension_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_READY", 16, 85), ("SET_MOUSE_CALLBACK", 28), ("MOUSE_PACKET_OFFSET", 34, 75),
+            ("MOUSE_PACKET_SELECTOR", 44, 67), ("MOUSE_SELECTOR_WINDOW", 52), ("FREE_MOUSE_PACKET", 60))),
+    "get_mouse_extension_byte": FlatUnit(
+        34, "441a13fe63bf774d59fefba61bd1aecb58e7a328afe62bf281825cfa71778473",
+        (('lot7p_get_mouse_extension_byte_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_EXTENSION_BYTE", 15))),
+    "query_mouse_extension": FlatUnit(
+        136, "5a9c237150b7629c5b192f7d666a3d0fc3d33517b64d7994acb6203ce952c495",
+        (('lot7p_query_mouse_extension_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_REAL_MODE_REGISTERS", 28, 70), ("FILL_BYTES", 33), ("MOUSE_REAL_MODE_EAX", 39, 96),
+            ("MOUSE_ALLOCATION_SEGMENT", 49), ("MOUSE_REAL_MODE_DS", 55), ("MOUSE_REAL_MODE_EDX", 61),
+            ("SIMULATE_MOUSE_INTERRUPT", 75), ("MOUSE_PACKET_OFFSET", 81))),
+    "mouse_callback_entry": FlatUnit(
+        118, "78d60a71accfbbb48dd41a72932fa18860dc40c0a55af95334eadf6154752166",
+        (('lot7p_mouse_callback_entry_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("LOAD_DATA_SELECTOR", 2), ("MOUSE_CALLBACK", 33, 108))),
+    "set_mouse_callback": FlatUnit(
+        123, "0a8102aa5529fbf64e5d3fbb652cdc59ffbf7366b7aa87a824c081a80ee03e50",
+        (('lot7p_set_mouse_callback_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_CALLBACK_ENTRY", 25), ("MOUSE_CALLBACK", 33), ("SEGMENT_REGISTERS", 38, 86, 91),
+            ("READ_SEGMENT_REGISTERS", 43), ("INTERRUPT_EAX", 49, 96, 101), ("INTERRUPT_ECX", 61),
+            ("INTERRUPT_EDX", 69), ("INT386X", 111))),
+    "read_mouse_packet": FlatUnit(
+        103, "e9f6af43b3284cb9c56285cebdcf8042acb37f8e41594fe3a5514a78a153a469",
+        (('lot7p_read_mouse_packet_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_REAL_MODE_REGISTERS", 28, 70), ("FILL_BYTES", 33), ("MOUSE_REAL_MODE_EAX", 39),
+            ("MOUSE_ALLOCATION_SEGMENT", 49), ("MOUSE_REAL_MODE_DS", 55), ("MOUSE_REAL_MODE_EDX", 61),
+            ("SIMULATE_MOUSE_INTERRUPT", 75), ("MOUSE_PACKET_OFFSET", 81))),
+    "set_mouse_extension_fields": FlatUnit(
+        132, "6a56508e828c88f6e47d7fc205a44c65244f68f98dfe589981f1349c06ee374f",
+        (('lot7p_set_mouse_extension_fields_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_REAL_MODE_REGISTERS", 29, 116), ("FILL_BYTES", 34), ("MOUSE_REAL_MODE_EAX", 40),
+            ("MOUSE_REAL_MODE_EBX", 90), ("MOUSE_REAL_MODE_ECX", 111), ("SIMULATE_MOUSE_INTERRUPT", 121))),
+    "mouse_extension_function_c2": FlatUnit(
+        71, "7d9494ba7c035446de0f9596394fe3e89cc7fd4d9d94d69207ba42c940bf3929",
+        (('lot7p_mouse_extension_function_c2_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("MOUSE_REAL_MODE_REGISTERS", 22, 42), ("FILL_BYTES", 27), ("MOUSE_REAL_MODE_EAX", 33, 52),
+            ("SIMULATE_MOUSE_INTERRUPT", 47))),
+    "simulate_mouse_interrupt": FlatUnit(
+        122, "69b398034b485b79610b30a3efe93277a8cfc1f797499e3d31fb9a5fc6d3a7a6",
+        (('lot7p_simulate_mouse_interrupt_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("SEGMENT_REGISTERS", 25, 84, 89), ("FILL_BYTES", 30), ("INTERRUPT_EAX", 36, 94, 99),
+            ("INTERRUPT_EBX", 46), ("INTERRUPT_ECX", 56), ("INTERRUPT_EDI", 68), ("INT386X", 109))),
+    "free_mouse_packet": FlatUnit(
+        65, "9fb53e74d5696a7e610aed423409e11fc28f650674922eef1ccff82313272802",
+        (('lot7p_free_mouse_packet_', 0),), ("mouse.h", "dosregs.h"), (),
+        mouse_fields(
+            ("INTERRUPT_EAX", 19, 37, 42), ("INTERRUPT_EDX", 32), ("INT386", 52))),
+    "allocate_mouse_packet": FlatUnit(
+        189, "53a7cbb0772389ee96776a3614685b42b1252895c46ab1c277de1155785fa2b5",
+        (('lot7p_allocate_mouse_packet_', 0),), ("mouse.h", "dosregs.h"), (173,),
+        mouse_fields(
+            ("SEGMENT_REGISTERS", 63), ("READ_SEGMENT_REGISTERS", 68), ("INTERRUPT_EAX", 74, 91, 96, 122),
+            ("INTERRUPT_EBX", 86), ("INT386", 106), ("INTERRUPT_CARRY", 112), ("INTERRUPT_EDX", 135))),
+}
+MOUSE_PUBLICS = {u.publics[0][0]: stem for stem, u in MOUSE_UNITS.items()}
+MOUSE_OPERANDS = {u.bindings for u in MOUSE_UNITS.values()}
 
 
 @dataclass(frozen=True)
-class SpaceWareFragment(Mixed32Fragment):
-    # The two packet copies have identical bindings, as do the two
-    # status calls. Use the full public identity to select the template.
+class ControllerFragment(Mixed32Fragment):
+    # Some routines have identical operand lists. Select by public too.
     stem: str
 
-    def bind(self, defines):
-        unit = SPACEWARE_UNITS.get(self.stem)
+    def check_code(self):
+        unit = self.units.get(self.stem)
         if not unit or self.bindings != unit.bindings:
-            raise ValueError("Not a complete SpaceWare unit")
-        check_spaceware_code(unit, self.data)
+            raise ValueError("Not a complete controller unit")
+        code = self.data
+        ret = 0xcb if self.stem == "mouse_callback_entry" else 0xc3
+        if (len(code) != unit.size or sha256(code).hexdigest() != unit.digest or code[-1] != ret
+                or (self.bindings[0].symbol == "__CHK" and code[0] != 0x68)):
+            raise ValueError("Unexpected controller instructions")
+        for f in self.bindings:
+            if (code[f.offset:f.offset+4] != f.symbol_addend.to_bytes(4, "little")
+                    or (f.kind == "rel32" and code[f.offset-1] != 0xe8)):
+                raise ValueError("Unexpected controller operand")
+
+    def bind(self, defines):
+        self.check_code()
         values = flat_defines(defines, {"CODE_BASE", *(f.define for f in self.bindings)})
-        if not 0 <= values["CODE_BASE"] <= (1 << 32) - unit.size:
-            raise ValueError("Invalid SpaceWare code base")
+        if not 0 <= values["CODE_BASE"] <= (1 << 32) - len(self):
+            raise ValueError("Invalid controller code base")
+        bases = {}
+        for f in self.bindings:
+            if f.kind == "abs32":
+                base = values[f.define] - f.symbol_addend
+                if base < 0 or bases.setdefault(f.symbol, base) != base:
+                    raise ValueError("Inconsistent controller field addresses")
         return super().bind(values)
 
+    @classmethod
+    def extract(cls, blob, symbol, bindings):
+        stem = cls.publics.get(symbol)
+        if not stem or bindings != cls.units[stem].bindings:
+            raise ValueError("Wrong controller public or bindings")
+        fragment = cls(extract_flat_code(blob, cls.units[stem]), bindings, stem)
+        fragment.check_code()
+        return fragment
 
-def extract_spaceware(blob, symbol, bindings):
-    stem = SPACEWARE_PUBLICS.get(symbol)
-    if not stem or bindings != SPACEWARE_UNITS[stem].bindings:
-        raise ValueError("Wrong SpaceWare public or bindings")
-    code = extract_flat_code(blob, SPACEWARE_UNITS[stem])
-    check_spaceware_code(SPACEWARE_UNITS[stem], code)
-    return SpaceWareFragment(code, bindings, stem)
+
+class SpaceWareFragment(ControllerFragment):
+    units, publics = SPACEWARE_UNITS, SPACEWARE_PUBLICS
+
+
+class MouseFragment(ControllerFragment):
+    units, publics = MOUSE_UNITS, MOUSE_PUBLICS
+
+
+extract_spaceware = SpaceWareFragment.extract
+extract_mouse = MouseFragment.extract
 
 
 def check_prologue_code(unit, code):
@@ -7058,6 +7203,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in MOUSE_PUBLICS or bindings in MOUSE_OPERANDS:
+        return extract_mouse(blob, symbol, bindings)
     if symbol in SPACEWARE_PUBLICS or bindings in SPACEWARE_OPERANDS:
         return extract_spaceware(blob, symbol, bindings)
     if symbol in PROLOGUE_PUBLICS or bindings in PROLOGUE_OPERANDS:
