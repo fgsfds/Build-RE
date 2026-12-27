@@ -146,6 +146,9 @@ Use `verify_initializers` when the object supplies every initialized
 contribution and all BSS is external. This check rejects BSS definitions.
 Both checks verify each scalar and pointer field separately, including
 both LE records when a pointer crosses a page.
+Check initialized function pointers only against complete code modules.
+Require the named public or private entry, its owner and scope, a zero
+addend and the corresponding typed field, even if two entries alias.
 Use `verify_const2` for a single private fixed-width table. It requires
 an entire pointer-free OMF contribution, its unique field digest in the
 owning module, and separate evidence for any trailing alignment. Check

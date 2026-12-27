@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 74,334 | 357,999 | 14,550 |
-| Exhumed EU retail | 451,137 | 80,301 | 356,286 | 14,550 |
-| September 24 modified | 441,724 | 71,782 | 355,392 | 14,550 |
-| **Total** | **1,339,744** | **226,417** | **1,069,677** | **43,650** |
+| PowerSlave US retail | 446,883 | 75,013 | 357,320 | 14,550 |
+| Exhumed EU retail | 451,137 | 81,000 | 355,587 | 14,550 |
+| September 24 modified | 441,724 | 72,461 | 354,713 | 14,550 |
+| **Total** | **1,339,744** | **228,474** | **1,067,620** | **43,650** |
 
-**83.100% remains in assembly** including inline code. Each release includes
+**82.946% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 105 units. Forty-four
+The [C verifier](../tools/c_restoration.py) checks 109 units. Forty-eight
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,9 +64,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 75,243 | 445,051 | 74,334 |
-| Exhumed EU retail | 81,210 | 449,309 | 80,301 |
-| September 24 modified | 72,691 | 439,915 | 71,782 |
+| PowerSlave US retail | 75,922 | 445,051 | 75,013 |
+| Exhumed EU retail | 81,909 | 449,309 | 81,000 |
+| September 24 modified | 73,370 | 439,915 | 72,461 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -90,7 +90,7 @@ and driver strings previously masked by 323 manual offset entries.
 The [storage check](../tools/c_storage.py) also covers the complete
 initialized and zero-filled contributions of `random`, `trigdat`, `save`,
 `aistuff`, `anims`, `items`, `rgb`, `switch`, `rand`, `strerror`,
-`gmtime`, `localtim` and `timeutil` in each release.
+`gmtime`, `localtim`, `timeutil` and `exit` in each release.
 It compares every public data offset and checks initializers against the source catalog.
 The [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
@@ -193,6 +193,29 @@ passes the flags to a five-argument open helper. PowerSlave parses the
 mode inside the four-argument helper. Exhumed also closes temporary
 files in the standard slots on shutdown. The counts exclude the linker
 padding after the close module in each release.
+
+### Runtime initialization and exit
+
+The [startup code](../src/c/initargv.c) combines [Deer-RE's runtime](https://github.com/fgsfds/Deer-RE/tree/e6ace45a595e4212fcb65061ca8557833d06dceb/src/runtime)
+with the register constraints in [Fate-RE's argument initializer](https://github.com/fgsfds/Fate-RE/blob/1253732fa8fba609f376518e8ff558fc137a8306/src/runtime/initialize_arguments.c).
+The parser first counts arguments, then edits a copy of the command line
+and stores the pointers immediately after it. Exhumed promotes the
+characters before comparing them. PowerSlave compares bytes directly.
+
+| Complete module | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| [Arguments and token parsing](../src/c/initargv.c) | 422 | 436 |
+| [Standard stream initialization](../src/c/initfile.c) | 120 | 119 |
+| [Environment lookup](../src/c/getenv.c) | 90 | 97 |
+| [Exit hooks](../src/c/exit.c) | 47 | 47 |
+| **Instruction bytes** | **679** | **699** |
+| Verified code relocation records | 26 | 26 |
+
+The argument module ends one byte before the next aligned contribution.
+The two empty exit hooks share a return instruction. The [storage check](../tools/c_storage.py)
+distinguishes them by OMF scope, owner and symbolic destination. It checks all
+three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
+the LE records and the complete field digest.
 
 ## Build geometry
 

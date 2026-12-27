@@ -2090,6 +2090,46 @@
         "powerslave-1996-09-24-modified": "allocfp.s"
       },
       "per_release": true
+    },
+    {
+      "name": "initargv",
+      "source": "initargv.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "initargv.s",
+        "exhumed-eu-retail": "initargv_eu.s",
+        "powerslave-1996-09-24-modified": "initargv.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "initfile",
+      "source": "initfile.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "initfile.s",
+        "exhumed-eu-retail": "initfile_eu.s",
+        "powerslave-1996-09-24-modified": "initfile_early.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "getenv",
+      "source": "getenv.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "getenv.s",
+        "exhumed-eu-retail": "getenv_eu.s",
+        "powerslave-1996-09-24-modified": "getenv.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "exit",
+      "source": "exit.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "exit.s",
+      "verify_storage": true
     }
   ]
 }

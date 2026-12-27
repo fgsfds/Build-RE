@@ -1,6 +1,6 @@
 """Typed initial values for selected 32-bit Watcom DOS runtime fields."""
 from dataclasses import dataclass
-from struct import pack
+from struct import calcsize, pack
 from hashlib import sha256
 
 from pointer_bank_data import RELEASES,require
@@ -98,6 +98,20 @@ PACK_FORMAT = {
 }
 
 
+def callback_sites(group):
+    """Derive symbol names and offsets from the same declarations as the bytes."""
+    require(type(group) is int and 0 <= group < len(GROUPS), "Unknown library field selector")
+    sites = {}
+    offset = 0
+    for field in GROUPS[group].fields:
+        if field.type == "code_ptr32":
+            require(isinstance(field.value, str), "Expected a callback symbol")
+            sites[offset] = field.value
+        count = len(field.value) if isinstance(field.value, tuple) else 1
+        offset += count * calcsize(PACK_FORMAT[field.type])
+    return sites
+
+
 def initial_bytes(group, bindings):
     """Pack a declaration group with its release-specific callback addresses."""
     data = bytearray()
@@ -124,18 +138,18 @@ class LibraryFields:
 
     @property
     def relocations(self):
-        if self.selector != 7:
-            return []
-        names = ('_null_exit_rtn_','__null_int23_exit_','_null_exit_rtn_')
-        return [[site,7,16,1,self.targets[name],(self.origin+site)//4096]
-                for site,name in zip((0,4,8),names)]
+        return [[site, 7, 16, 1, self.targets[name], (self.origin + site) // 4096]
+                for site, name in callback_sites(self.selector).items()]
 
 
 def library_groups(release):
-    require(release in RELEASES,'Unknown library field release')
-    callbacks = dict(_null_exit_rtn_=EXIT_TARGETS[release],__null_int23_exit_=EXIT_TARGETS[release])
-    result = tuple(LibraryFields(origin,i,initial_bytes(i,callbacks),callbacks if i == 7 else {})
-                   for i,origin in enumerate(ORIGINS[release]))
+    require(release in RELEASES, 'Unknown library field release')
+    result = []
+    for i, origin in enumerate(ORIGINS[release]):
+        # The empty public and private exit hooks share one instruction.
+        callbacks = {name: EXIT_TARGETS[release] for name in callback_sites(i).values()}
+        result.append(LibraryFields(origin, i, initial_bytes(i, callbacks), callbacks))
+    result = tuple(result)
     require([len(g.body) for g in result] == [8,8,4,8,12,4,4,12,20] and
             sha256(b''.join(g.body for g in result)).hexdigest() == BYTE_PINS[release] and
             sha256(pack('<9I',*(g.origin for g in result))).hexdigest() == ORIGIN_PINS[release],

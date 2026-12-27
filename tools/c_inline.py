@@ -30,11 +30,11 @@ def expanded_source(path, parents=()):
     return LOCAL.sub(lambda m: expanded_source(path.with_name(m[1]), parents + (path,)), text)
 
 
-# The runtime also uses Watcom register contracts without an instruction
+# Watcom register contracts and non-returning declarations have no instruction
 # payload. Recognize just the complete, single-line forms in those modules.
 # Any other aux directive still needs a measured object.
 REGISTER_ONLY = re.compile(
-    r"^[ \t]*#pragma aux \w+ (?:"
+    r"^[ \t]*#pragma aux \w+ (?:aborts|"
     r"= \"\" parm nomemory \[(e?[abcd]x|[abcd][lh]|esi|edi)\] value \[\1\] modify exact (?:nomemory )?\[\]"
     r"|parm \[eax\] \[edx\] \[ebx\] value \[dx eax\] modify exact \[eax edx ebx ecx\]"
     r");[ \t]*$", re.M,

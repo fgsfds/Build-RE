@@ -26,7 +26,7 @@ from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import module_at, resolve_literal
-from c_storage import verify_storage, verify_table
+from c_storage import callback_targets, verify_storage, verify_table
 import hmi_debug
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
@@ -362,9 +362,16 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
     code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
     pubs += local_publics
     tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
+    indices = set()
+    externals = read_externals(blob, local_indices=indices)
     if unit.get("verify_storage") or unit.get("verify_initializers"):
+        fixups = read_fixups(blob)
+        callbacks = None
+        if resolve_functions_for_release(unit, release) is None:
+            callbacks = callback_targets(debug, tables["offset"], len(secs[code_idx]["data"]),
+                                         code_idx, pubs, local_publics, externals, indices, fixups)
         tables["verified_const"] = verify_storage(
-            debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob),
+            debug, release_spans, tables["offset"], secs, pubs, fixups, callbacks=callbacks,
             records=storage_records(release, target_info.get("loader")),
             initialized_only=not unit.get("verify_storage"),
         )
@@ -381,8 +388,6 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
             release, debug, tables["offset"], tables["expected_size"],
             blob, secs, code_idx, local_publics,
         )
-    indices = set()
-    externals = read_externals(blob, local_indices=indices)
     tables["externals"] = externals
     tables["locals"] = {}
     if indices or local_publics:

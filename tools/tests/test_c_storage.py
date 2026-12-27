@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from c_storage import verify_storage, verify_table
+from c_storage import callback_targets, check_initializers, verify_storage, verify_table
 from omf_fixups import Fixup
 
 
@@ -96,6 +96,53 @@ class StorageTests(unittest.TestCase):
         self.spans["other_object_stored_sizes"]["3"] -= 1
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_callbacks_require_the_original_omf_and_debug_scope(self):
+        local = (1, 0, "local_")
+        public = (1, 0, "public_")
+        names = [None, "local_", "public_"]
+        self.debug.globals.extend([(0, 1, 5, 5, b"local_"), (0, 1, 5, 4, b"public_")])
+        fixups = [Fixup(2, off, 4, 9, False, (5, None), (2, idx), 0)
+                  for off, idx in [(0, 1), (4, 2)]]
+
+        def resolve(definitions=(local, public), indices=frozenset({1}), symbols=names):
+            return callback_targets(self.debug, 0, 1, 1, definitions, [local], symbols, indices, fixups)
+
+        self.assertEqual(resolve(), {1: ("local_", 0), 2: ("public_", 0)})
+        for changes in (dict(indices=set()), dict(indices={1, 2}), dict(symbols=names[:2]),
+                        dict(definitions=[public]), dict(definitions=[local, public, local]),
+                        dict(definitions=[local, (1, 1, "public_")])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                resolve(**changes)
+        self.debug.globals[-1] = (0, 1, 6, 4, b"public_")
+        with self.assertRaises(ValueError):
+            resolve()
+
+    def test_callback_initializer_distinguishes_aliases_with_the_same_address(self):
+        target = 0x12345
+        records = [[off, 7, 16, 1, target, 0] for off in (0, 4, 8)]
+        fixups = [Fixup(2, off, 4, 9, False, (5, None), (2, idx), 0)
+                  for off, idx in [(0, 1), (4, 2), (8, 1)]]
+        callbacks = {1: ("_null_exit_rtn_", target), 2: ("__null_int23_exit_", target)}
+        field = dict(self.field, size=12, relocations=records,
+                     bindings=dict(WATCOM_LIBRARY_FIELD_GROUP=7, _null_exit_rtn_=target,
+                                   __null_int23_exit_=target),
+                     sha256=sha256(pack("<I", target) * 3).hexdigest())
+
+        def check(pointers=fixups, entries=callbacks, data=bytes(12), loader=records):
+            check_initializers({"extra_object_sources": [field]}, 100, data, pointers, {},
+                               lambda base, size: loader, entries)
+
+        check()
+        for changes in (dict(entries={}), dict(entries={1: callbacks[2], 2: callbacks[1]}),
+                        dict(pointers=[replace(fixups[0], target=(2, 2)), *fixups[1:]]),
+                        dict(pointers=[replace(fixups[0], displacement=1), *fixups[1:]]),
+                        dict(data=b"\1" + bytes(11)), dict(loader=records[:2])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)
+        field["bindings"]["WATCOM_LIBRARY_FIELD_GROUP"] = 1
+        with self.assertRaises(ValueError):
+            check()
 
     def test_initializer_pointer_needs_the_matching_const_addend_and_loader(self):
         self.debug.segments[1] = (100, 3, None, [(4, 5), (8, 5)])

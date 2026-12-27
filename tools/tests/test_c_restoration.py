@@ -326,6 +326,13 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertTrue(c_inline.has_inline_asm(change))
 
+    def test_nonreturning_declaration_has_no_inline_instructions(self):
+        self.assertFalse(c_inline.has_inline_asm("#pragma aux __exit aborts;"))
+        for directive in ('= "int 21h" aborts;', '= 0xcc aborts;', 'aborts = "nop";',
+                          'aborts;\n#pragma aux other = 0x90;', 'aborts; _asm nop'):
+            with self.subTest(directive=directive):
+                self.assertTrue(c_inline.has_inline_asm("#pragma aux __exit " + directive))
+
     def test_inline_audit_includes_local_headers(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "module.c"

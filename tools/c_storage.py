@@ -5,6 +5,7 @@ from struct import pack, unpack_from
 
 from c_literals import module_at
 from watcom_demand import address_ranges
+from watcom_library_data import callback_sites
 
 
 def data_fields(spans):
@@ -19,7 +20,33 @@ def data_fields(spans):
                    size=size, sha256=digest, relocations=[])
 
 
-def check_initializers(spans, base, data, fixups, constants, records):
+def callback_targets(debug, base, size, code, publics, private, externals, local_indices, fixups):
+    """Resolve same-object function pointers by OMF scope and original entry."""
+    wanted = {f.target[1] for f in fixups if f.segment != code and f.target[0] == 2}
+    if not wanted:
+        return {}
+    owner = module_at(debug, 1, base, 1)
+    targets = {}
+    for index in wanted:
+        if not 0 < index < len(externals):
+            raise ValueError("Missing callback external")
+        name = externals[index]
+        local = index in local_indices
+        sites = [off for idx, off, label in publics if idx == code and label == name]
+        if len(sites) != 1 or not 0 <= sites[0] < size:
+            raise ValueError("Expected a unique callback in this CODE contribution")
+        off = sites[0]
+        if ((code, off, name) in private) != local:
+            raise ValueError("Wrong OMF callback scope")
+        key = owner, 1, 5 if local else 4, name.encode("ascii")
+        entries = [addr for addr, obj, mod, kind, label in debug.globals if (mod, obj, kind, label) == key]
+        if entries != [base + off]:
+            raise ValueError("Wrong callback entry or owner")
+        targets[index] = name, base + off
+    return targets
+
+
+def check_initializers(spans, base, data, fixups, constants, records, callbacks=None):
     """Require contiguous pinned fields, checking pointers relative to each field."""
     limit = base + len(data)
     fields = (row for row in data_fields(spans)
@@ -42,7 +69,7 @@ def check_initializers(spans, base, data, fixups, constants, records):
         if local or row["relocations"]:
             if records is None or not local or not row["relocations"]:
                 raise ValueError("Initializer needs matching OMF and LE relocations")
-            check_pointer_field(row, body, local, constants)
+            check_pointer_field(row, body, local, constants, callbacks)
         elif sha256(body).hexdigest() != row["sha256"]:
             raise ValueError(f"Initializer mismatch in {row['source']} at {begin:#x}")
         cursor = end
@@ -103,8 +130,8 @@ def verify_table(debug, spans, code_start, sections, fixups, records):
     return {index: base}
 
 
-def check_pointer_field(field, data, fixups, constants):
-    """Check a whole initializer with pointers into its own verified CONST."""
+def check_pointer_field(field, data, fixups, constants, callbacks=None):
+    """Check pointers to verified constants or exact same-module code entries."""
     # A page crossing has two records for the same four-byte operand.
     expected = {off: (kind, flags, obj, target)
                 for off, kind, flags, obj, target, page in field["relocations"]}
@@ -114,14 +141,27 @@ def check_pointer_field(field, data, fixups, constants):
         method, index = fixup.target
         off = fixup.offset
         if (fixup.relative or (fixup.location, fixup.width) != (9, 4)
-                or method != 0 or index not in constants or not pos <= off <= len(data) - 4):
-            raise ValueError("Invalid CONST pointer fixup")
-        start, block = constants[index]
+                or not pos <= off <= len(data) - 4):
+            raise ValueError("Invalid initializer pointer fixup")
         addend = unpack_from("<i", data, off)[0] + fixup.displacement
-        if not 0 <= addend < len(block):
-            raise ValueError("Pointer outside CONST")
-        address = start + addend
-        if expected.pop(off, None) != (7, 16 if address > 0xffff else 0, 3, address):
+        if method == 0 and index in constants:
+            start, block = constants[index]
+            if not 0 <= addend < len(block):
+                raise ValueError("Pointer outside CONST")
+            obj, address = 3, start + addend
+        elif method == 2 and callbacks and index in callbacks:
+            # Two aliases can share a RET. The typed field identifies which
+            # one the compiler must name, even when both addresses match.
+            name, address = callbacks[index]
+            bindings = field.get("bindings", {})
+            group = bindings.get("WATCOM_LIBRARY_FIELD_GROUP")
+            if (addend or fixup.displacement or callback_sites(group).get(off) != name
+                    or bindings.get(name) != address):
+                raise ValueError("Wrong callback initializer")
+            obj = 1
+        else:
+            raise ValueError("Unsupported initializer pointer target")
+        if expected.pop(off, None) != (7, 16 if address > 0xffff else 0, obj, address):
             raise ValueError("Incorrect initializer pointer")
         digest.update(data[pos:off])
         digest.update(pack("<I", address))
@@ -132,7 +172,7 @@ def check_pointer_field(field, data, fixups, constants):
 
 
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
-                   records=None, initialized_only=False):
+                   records=None, initialized_only=False, callbacks=None):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
     stored = spans["other_object_stored_sizes"]["3"]
@@ -178,7 +218,7 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         else:
             if section["cls"] != "DATA" or base + size > stored:
                 raise ValueError("Expected initialized data")
-            check_initializers(spans, base, data, pointers.get(index, ()), constants, records)
+            check_initializers(spans, base, data, pointers.get(index, ()), constants, records, callbacks)
         for seg, off, name in publics:
             if seg == index:
                 if not 0 <= off < len(data):
