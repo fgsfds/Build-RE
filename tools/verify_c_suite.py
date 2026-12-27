@@ -377,25 +377,28 @@ TEXT_OUTPUT = (
     'OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_',
 )
 OBJECT_NAMES.update(dict.fromkeys(TEXT_OUTPUT, 'outtext'))
+TEXT_MODES = (
+    '_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_',
+    'Load_VGA_', 'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_',
+)
+OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
 GRAPHICS_FILL_PATTERN = ('get_fill_pattern_', 'set_fill_pattern_')
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_FILL_PATTERN, 'gfxfill'))
 OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
 VIDEO_MODES = (
     'set_video_mode_', 'resolve_video_mode_', 'detect_color_adapter_', 'probe_crtc_cursor_register_',
-    'configure_vga_text_font_',
-    'set_video_mode_and_text_rows_', 'set_cga_graphics_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
+    'set_cga_graphics_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
     'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
 OBJECT_NAMES['copy_world_bounds_'] = 'wrldbn'
 STANDARD_TEXT_ROWS = (
-    'set_standard_text_rows_', 'configure_ega_text_font_', 'set_text_rows_', 'initialize_text_pages_',
+    'initialize_text_pages_',
     'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
     'apply_graphics_mode_state_', 'set_and_query_bios_mode_', 'detect_display_adapters_',
     'detect_legacy_display_adapters_', 'program_hercules_graphics_', 'clear_text_region_',
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
-OBJECT_NAMES['configure_other_text_font_bios_setup_'] = 'stdrows'
 OBJECT_NAMES['move_text_rows_far_copy_'] = 'rtfmemcp'
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
 OBJECT_NAMES['unmap_coordinate_pair_'] = 'coordun'
@@ -3975,9 +3978,10 @@ GROUPS = {
     'outtext': (686, TEXT_OUTPUT),
     'gfxfill': (158, GRAPHICS_FILL_PATTERN),
     'gfxconf': (34, ('get_video_configuration_',)),
-    'vidmode': (2274, VIDEO_MODES),
+    'vidmode': (2135, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
-    'stdrows': (2773, STANDARD_TEXT_ROWS),
+    'stdrows': (2230, STANDARD_TEXT_ROWS),
+    'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'palrepl': (608, PALETTE_REPLACEMENT),
     'erraddr': (12, ('get_errno_address_', 'get_dos_error_address_')),
@@ -4223,7 +4227,7 @@ def verify_compiler_groups(exe, directory, names=None):
                 raise ValueError('Presentation group must stay contiguous')
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in HMI_GROUPS or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -5074,19 +5078,13 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['heapall'] = tuple(
 ) + (('estimate_heap_scan_', 427), ('select_free_list_cursor_', 443), ('scan_free_list_cursor_', 453), ('merge_next_free_block_', 476), ('inspect_released_block_', 507), ('scan_physical_free_blocks_', 532), ('find_free_insert_position_', 556),)
 
 
-OBJECT_NAMES.update(dict.fromkeys(('text_row_default_guard_', 'text_row_monitor_default_', 'text_row_unsupported_', 'graphics_rows_unsupported_', 'graphics_rows_bios_reset_', 'graphics_rows_ega_setup_', 'graphics_rows_font_apply_', 'graphics_rows_mode_guard_', 'graphics_rows_saved_registers_'), 'stdrows'))
-OBJECT_NAMES.update(dict.fromkeys(('graphics_rows_14_scanline_font_', 'graphics_rows_16_scanline_font_'), 'stdrows'))
-OBJECT_NAMES.update(dict.fromkeys(('text_rows_default_50_', 'text_rows_vga_font_service_', 'text_rows_return_and_compare_', 'text_rows_other_font_service_'), 'stdrows'))
-OBJECT_NAMES.update(dict.fromkeys(('text_rows_saved_registers_', 'text_rows_early_return_', 'text_rows_vga_28_check_', 'text_rows_50_check_', 'text_rows_final_return_', 'graphics_rows_font_register_'), 'stdrows'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
-    ('set_standard_text_rows_', 0), ('configure_ega_text_font_', 91),
-    ('set_text_rows_', 240), ('initialize_text_pages_', 470),
-    ('read_graphics_mode_state_', 585), ('initialize_graphics_once_', 881),
-    ('set_bios_cursor_visible_', 1018), ('hide_graphics_cursor_', 1055),
-    ('apply_graphics_mode_state_', 1160), ('set_and_query_bios_mode_', 1273),
-    ('detect_display_adapters_', 1392), ('detect_legacy_display_adapters_', 1603),
-    ('program_hercules_graphics_', 1833), ('clear_text_region_', 2003),
-    ('select_text_row_font_', 2182), ('select_graphics_text_rows_', 2516), ('validate_graphics_text_mode_', 2743),
+    ('initialize_text_pages_', 0), ('read_graphics_mode_state_', 115),
+    ('initialize_graphics_once_', 411), ('set_bios_cursor_visible_', 548),
+    ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
+    ('set_and_query_bios_mode_', 803), ('detect_display_adapters_', 922),
+    ('detect_legacy_display_adapters_', 1133), ('program_hercules_graphics_', 1363),
+    ('clear_text_region_', 1533), ('set_banked_graphics_mode_', 1736),
 )
 
 from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
@@ -5098,15 +5096,10 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
 for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
     OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
 
-OBJECT_NAMES.update(dict.fromkeys(('other_font_bios_services_', 'other_font_cursor_port_'), 'stdrows'))
-GROUPS['stdrows'] = (3007, GROUPS['stdrows'][1])
-COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] += (('configure_other_text_font_', 2773),)
 
 OBJECT_NAMES.update(dict.fromkeys(('banked_mode_table_', 'banked_mode_probe_',
     'banked_mode_probe_test_', 'banked_mode_translate_', 'banked_mode_extended_',
     'banked_mode_dispatch_setup_', 'banked_mode_dispatch_'), 'stdrows'))
-GROUPS['stdrows'] = (3525, GROUPS['stdrows'][1])
-COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] += (('set_banked_graphics_mode_', 3031),)
 GROUPS['txtrows'] = (227, ('move_text_bios_access_', 'move_text_copy_guard_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtrows'][1], 'txtrows'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['txtrows'] = (('move_text_rows_', 0),)
@@ -5162,8 +5155,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['vberet'] = (('set_vbe_mode_retry_', 0),)
 GROUPS['vberet'] = (83, GROUPS['vberet'][1] + ('graphics_legacy_bios_setup_',))
 OBJECT_NAMES['graphics_legacy_bios_setup_'] = 'vberet'
 
-GROUPS['stdrows'] = (3525, GROUPS['stdrows'][1] + ('other_font_entry_frame_',))
-OBJECT_NAMES['other_font_entry_frame_'] = 'stdrows'
 
 GROUPS['modechk'] = (50, (
     *(f'mode_check_span_{i}_' for i in range(6)),
@@ -5207,8 +5198,6 @@ GROUPS['blitwrap'] = (38, ('blit_two_bit_', 'blit_two_bit_with_action_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['blitwrap'][1], 'blitwrap'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['blitwrap'] = (('blit_two_bit_', 0), ('blit_two_bit_with_action_', 14))
 
-GROUPS['stdrows'] = (GROUPS['stdrows'][0], GROUPS['stdrows'][1] + ('other_font_video_segment_',))
-OBJECT_NAMES['other_font_video_segment_'] = 'stdrows'
 
 GROUPS['bitand'] = (18, ('and_byte_run_loop_c_0', 'and_byte_run_loop_c_1'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['bitand'][1], 'bitand'))
@@ -5278,10 +5267,7 @@ OBJECT_NAMES['stack_overflow_report_'] = 'ovrflow'
 COMPILER_GROUP_PUBLIC_LAYOUTS['ovrflow'] = (('report_stack_overflow_', 0),)
 
 
-OBJECT_NAMES.update({
-    'line_kernel_finish_': 'gfxlpre', 'text_rows_error_return_': 'stdrows',
-    'text_rows_monitor_check_': 'stdrows',
-})
+OBJECT_NAMES['line_kernel_finish_'] = 'gfxlpre'
 
 
 # The narrowing helper contributes independently verified native instructions.

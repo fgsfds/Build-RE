@@ -135,8 +135,8 @@ def public_sites(ranges, size):
 
 
 def check_standalone_inline(transfer, rows):
-    """Only previously standalone bytes may become new inline instructions."""
-    total = gain = removed = 0
+    """Track every change, including the two slices of the original MCGA loop."""
+    total = gain = removed = restored = 0
     for row in rows:
         size = row['bytes']
         standalone = public_sites(row.get('previous_standalone_ranges', ()), size)
@@ -144,13 +144,21 @@ def check_standalone_inline(transfer, rows):
         after = public_sites(row['inline_offsets'], size)
         moved = public_sites(row.get('standalone_to_inline_ranges', ()), size)
         recovered = public_sites(row.get('transferred_ranges', ()), size)
+        original = set()
+        if 'compiler_to_original_inline_ranges' in row:
+            from graph_text_modes import original_font_sites
+            original = original_font_sites(transfer, row, after)
+            if restored or original & (standalone | before):
+                raise ValueError('Original font sites counted more than once')
+            restored = len(original)
         if (standalone & before or not moved <= standalone or not recovered <= before
-                or after != (before - recovered) | moved or len(after) != row['inline_bytes']):
+                or after != (before - recovered) | moved | original or len(after) != row['inline_bytes']):
             raise ValueError('Changed standalone and inline byte ownership')
         total += len(standalone)
         removed += len(recovered)
-        gain += len(standalone - moved) + len(recovered)
+        gain += len(standalone - moved) + len(recovered) - len(original)
     if (total != transfer['previous_standalone_bytes'] or gain != transfer['net_compiler_bytes']
+            or restored != transfer.get('compiler_to_original_inline_bytes', 0)
             or transfer.get('previous_inline_transferred', 0) != removed):
         raise ValueError('Incorrect standalone transfer totals')
 
@@ -258,13 +266,34 @@ def revised_inputs(source, transfer, revision):
                 source_headers={k: updated[k] for k in inputs if k != source})
 
 
+def retained_source_pin(prior, update):
+    """Verify retained public ranges after moving a subset to a complete module."""
+    previous = prior['source_sha256']
+    if update is None:
+        return previous
+    names = update.get('retained', [])
+    if (not names or len(names) != len(set(names)) or previous != update.get('before_source_sha256')
+            or not update.get('source_sha256') or previous == update['source_sha256']
+            or not update.get('object') or update['object'] != prior.get('object')):
+        raise ValueError('Invalid retained source revision')
+    for kind in ('ordinary', 'marker'):
+        result = update[kind]
+        if (not result.get('baseline_sha256') or not result.get('object_sha256')
+                or result.get('prior_object_sha256') != prior[kind + '_object_sha256']
+                or not result.get('content_sha256')
+                or result['content_sha256'] != result.get('baseline_content_sha256')
+                or result.get('code_bytes', 0) < len(names) or result.get('fixups', 0) <= 0):
+            raise ValueError('Retained public content or fixups changed')
+    return update['source_sha256']
+
+
 def read_attribution_audit():
     audit = json.loads((ROOT / 'tools/data/watcom-attribution-audit.json').read_text(encoding='utf-8'))
     inventory = json.loads((ROOT / 'tools/data/matching-routines.json').read_bytes())
     spans = {(row['symbol'], int(row['raw_offset'], 16), row['bytes'])
              for row in inventory['spans']}
     replacements = []
-    previous, owners, consolidated = {}, {}, {}
+    previous, owners, consolidated, retained = {}, {}, {}, {}
     for entry in audit.get('standalone_transfers', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
@@ -279,6 +308,10 @@ def read_attribution_audit():
                 or any(not text_sha_matches((ROOT / path).read_bytes(), pin)
                        for path, pin in transfer.get('source_headers', {}).items())):
             raise ValueError('Invalid standalone transfer evidence')
+        for source, revision in transfer.get('retained_sources', {}).items():
+            if source in retained:
+                raise ValueError('Ambiguous retained source revision')
+            retained[source] = revision
         replacements.append((entry['source'], transfer))
         rows = transfer.get('transfers', [transfer])
         if not rows:
@@ -342,7 +375,8 @@ def read_attribution_audit():
             check_retired_transfer(source, transfer, owners)
     if consolidated.keys() - source_heads.keys():
         raise ValueError('Missing history for consolidated C public')
-    for source, digest in source_heads.items():
+    for source in source_heads:
+        digest = retained_source_pin(source_transfers[source][-1], retained.pop(source, None))
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
         elif not text_sha_matches((ROOT / source).read_bytes(), digest):
@@ -435,6 +469,8 @@ def read_attribution_audit():
         transfer = json.loads(evidence)
         previous = json.loads((ROOT / 'tools/data/watcom-text-start-transfer.json').read_bytes())
         shared = transfer['shared_mode_map']
+        mode_pin = retained_source_pin(dict(shared, object='vidmode.obj'),
+                                       retained.pop('src/runtime/set_video_mode.c', None))
         start, end = transfer['transferred']
         expected = []
         for lo, hi in previous['inline_offsets']:
@@ -452,9 +488,11 @@ def read_attribution_audit():
                 or transfer['inline_offsets'] != expected
                 or transfer['before_source_sha256'] != previous['source_sha256']
                 or shared['before_source_sha256'] != transfer['source_sha256']
-                or not text_sha_matches((ROOT / 'src/runtime/set_video_mode.c').read_bytes(), shared['source_sha256'])
+                or not text_sha_matches((ROOT / 'src/runtime/set_video_mode.c').read_bytes(), mode_pin)
                 or not text_sha_matches((ROOT / 'src/runtime/gfxmode.h').read_bytes(), shared['header_sha256'])):
             raise ValueError('Invalid text shift transfer evidence')
+    if retained:
+        raise ValueError('Missing history for retained sources')
     if 'render_native_evidence_sha256' in audit:
         evidence = (ROOT / 'tools/data/render-native-attribution.json').read_bytes()
         if not text_sha_matches(evidence, audit['render_native_evidence_sha256']):

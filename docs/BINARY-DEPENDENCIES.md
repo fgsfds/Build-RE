@@ -1070,13 +1070,15 @@ candidate. Review the generated ownership ranges before updating the inventory.
 ## Optional historical graphics and math libraries
 
 The pinned Watcom 10.0a `GRAPH.LIB` and `MATH387R.LIB` provide another
-1,557 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
+1,251 and 593 assembly-owned CODE bytes respectively. Existing C and DATA
 owners remain in place. These bytes receive zero reconstructed C credit.
 The [complete adapter detector](RECONSTRUCTION.md#super-vga-detection)
 replaces the last 562 assembly bytes of the 920-byte `svgainfor` member
 in both source profiles. The [text window](RECONSTRUCTION.md#text-window-output)
 also replaces all 131 remaining standalone bytes in the 686-byte `outtextr`
-member. Neither module needs an archive provider in either profile.
+member. The [text row routines](RECONSTRUCTION.md#text-modes-and-bios-fonts)
+now cover all 1,383 bytes of `setrowsr`, removing its 306-byte selection
+from the 10.0a comparison. All three members build from source in both profiles.
 
 In the earlier optional CRT and vendor experiment, 15,347 bytes had
 historical library owners, including the then-default graphics and emulator

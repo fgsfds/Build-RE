@@ -112,10 +112,8 @@ def instructions(row, markers):
             'read_mono_pixel_load_': ((0, 3),),
             'read_two_bit_pixel_load_': ((0, 3),),
             'graphics_legacy_bios_setup_': ((6, 12),),
-            'other_font_entry_frame_': (),
             'graphics_vbe_status_setup_': ((4, 10),),
             'graphics_legacy_mode_compare_': (),
-            'other_font_video_segment_': (),
             'graphics_move_load_0_': (),
             'graphics_move_load_1_': (),
             'graphics_move_load_2_': (),
@@ -163,7 +161,6 @@ def instructions(row, markers):
             'scroll_height_size_': ((14, 17),),
             'scroll_width_size_': ((14, 17),),
             'scroll_scale_count_': (),
-            'configure_other_text_font_bios_setup_': ((13, 19), (30, 40), (46, 52)),
             'sbrk_dpmi_allocation_slice_': ((6, 13),),
             'allocate_video_dos_copy_far_call_': (),
             'input_selection_forward_upper_clamp_': (),
@@ -201,35 +198,11 @@ def instructions(row, markers):
             'scroll_graphics_count_test_': (),
               'text_glyph_saved_registers_': (),
               'extended_mode_saved_registers_': (),
-              'text_row_native_965bb_': (),
-              'text_row_native_965c0_': (),
-              'text_row_native_965c7_': (),
-              'text_row_native_965cc_': (),
-              'text_row_native_965d1_': (),
-              'text_row_native_965de_': (),
-              'text_row_native_96601_': (),
-              'text_row_native_96606_': (),
-              'text_row_native_9661f_': (),
-              'text_row_native_96636_': (),
-              'text_row_native_9663b_': (),
-              'text_row_native_96649_': (),
-              'text_row_native_9664e_': (),
-              'text_row_native_966a9_': (),
-              'text_row_native_966ae_': (),
-              'text_row_native_966ea_': (),
-              'text_row_native_965a0_': (),
-              'text_row_native_965a8_': (),
-              'text_row_native_96626_': (),
-              'text_row_native_9667f_': (),
-              'text_row_native_9668a_': (),
-              'text_row_native_96692_': (),
-              'other_font_cursor_mask_': (),
               'line_byte_load_a_': (),
               'line_byte_load_b_': (),
               'line_byte_load_c_': (),
               'line_byte_load_d_': (),
               'clip_second_outcode_load_': (),
-              'text_adapter_compare_': (),
               'line_signed_argument_load_': (),
               'glyph_height_comparison_': (),
               'glyph_position_load_': (),
@@ -648,7 +621,8 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     helper_data = helpers.LEDGER.read_bytes()
     helper_ledger = json.loads(helper_data)
     sites = helpers.ranges(image, evidence, helper_ledger)
-    final = list(helpers.partition(split_regions(rows, claims), sites))
+    from graph_text_modes import tag_helpers
+    final = list(helpers.partition(tag_helpers(split_regions(rows, claims), image), sites))
     helpers.overlay_evidence(final, image, helper_ledger)
     helpers.motion_evidence(final, image, helper_ledger)
     helpers.game_evidence(final, image, helper_ledger)

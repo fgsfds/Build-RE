@@ -20,6 +20,9 @@ class ObjectMatching(unittest.TestCase):
         from match_objects import read_code_object
         body, code = self.fixture()
         for module, name in ((b'outtextr', b'OutputString_'),
+                             (b'setrowsr', b'TextModeRows_'), (b'setrowsr', b'GrModeRows_'),
+                             (b'setrowsr', b'Load_25_'), (b'setrowsr', b'Load_VGA_'),
+                             (b'setrowsr', b'Load_EGA_'), (b'setrowsr', b'Load_MCGA_'),
                              (b'fprtf', b'file_putc_'), (b'noefgfmt', b'_no_support_loaded_'),
                              (b'initargv', b'_SplitParms_'), (b'chk8087', b'__save_8087_'),
                              (b'chk8087', b'__rest_8087_'), (b'grownear', b'__unlink_'),

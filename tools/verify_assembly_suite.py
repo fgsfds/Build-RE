@@ -559,13 +559,6 @@ ROUTINES = [
       66: 0x96cf7, 83: 0x96c78, 94: 0x309200, 112: 0x96c71, 140: 0x3091fe, 147: 0x309202, 166: 0x97ec4,
       191: 0x98b5c, 253: 0x96c71, 263: 0x309204, 324: 0x309212, 336: 0x309204, 344: 0x96c71, 395: 0x3091ec,
       451: 0x3091ec, 512: 0x3091ec, 526: 0x96c71, 536: 0x309204}),
-    ('configure_text_rows_in_text_mode', 'runtime/graphics_text_rows.asm', 'graphics_text_rows.bin', 0x70f1d, 324,
-     {12: 0x30920c, 53: 0x30920e, 89: 0x30920c, 203: 0x96c66, 215: 0x30920e, 315: 0x96c66}),
-    ('configure_text_rows_in_graphics_mode', 'runtime/graphics_text_rows.asm', 'graphics_text_rows.bin', 0x71061, 238,
-     {10: 0x30920a, 87: 0x96c66, 147: 0x96c66, 191: 0x30920c, 226: 0x96c76}),
-    ('configure_other_text_font_prefix', 'runtime/graphics_text_rows.asm', 'graphics_text_rows.bin', 0x712b3, 9, {}),
-    ('configure_other_text_font_suffix', 'runtime/graphics_text_rows.asm', 'graphics_text_rows.bin', 0x712f0, 151,
-     {98: 0x96d01, 104: 0x96cf7, 136: 0x96c76}),
     ('double_to_float', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73cca, 76, {}),
     ('float_subtract', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d16, 10, {}),
     ('float_add', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d20, 173, {}),
@@ -830,10 +823,6 @@ GROUP_SLICES = {
     'move_text_rows_prefix': (305, 531),
     'move_text_rows_suffix': (515, 531),
     'draw_text_character': (0, 593),
-    'configure_text_rows_in_text_mode': (230, 1383),
-    'configure_text_rows_in_graphics_mode': (554, 1383),
-    'configure_other_text_font_prefix': (1148, 1383),
-    'configure_other_text_font_suffix': (1209, 1383),
     'banked_layout_table': (0, 521),
     'set_banked_graphics_mode': (24, 521),
     'extended_mode_table': (0, 962),
@@ -1182,10 +1171,6 @@ DATA_POINTER_SITES = {
     'move_text_rows_suffix': (),
     'draw_text_character': (15, 25, 33, 40, 47, 54, 60, 66, 83, 94, 112, 140, 147, 166,
                             191, 253, 263, 324, 336, 344, 395, 451, 512, 526, 536),
-    'configure_text_rows_in_text_mode': (12, 53, 89, 203, 215, 315),
-    'configure_text_rows_in_graphics_mode': (10, 87, 147, 191, 226),
-    'configure_other_text_font_prefix': (),
-    'configure_other_text_font_suffix': (98, 104, 136),
     'set_banked_graphics_mode': (47, 85, 90, 104, 136, 143, 178, 187, 204, 211, 246, 255, 272, 279, 314, 323, 340, 347, 377, 384, 414, 421, 456, 465, 474, 488),
     'set_extended_graphics_mode': (210, 229, 329, 341, 817, 826),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
@@ -1754,26 +1739,6 @@ _split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
 _split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), (0x6a, 0x71), (0x71, 0x78), (0x85, 0x9d), (0x9d, 0xa7), (0xa7, 0xbe), (0xbe, 0xdd), (0xdd, 0xee), (0xee, 0x106)), 'update')
 _split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
 
-_split_assembly_c_slices('configure_text_rows_in_text_mode', ((2, 8), (0x32, 0x4e), (0x138, 0x144)), 'text_rows', {53: 0x30920e, 315: 0x96c66})
-
-_split_assembly_c_slices('configure_text_rows_in_graphics_mode', ((5, 18), (0x90, 0x99), (0x9b, 0xc4), (0xc8, 0xcf), (0xd5, 0xee)), 'graphics_rows', {0xa: 0x30920a, 0x93: 0x96c66, 0xbf: 0x30920c, 0xe2: 0x96c76})
-_split_assembly_c_slices('configure_text_rows_in_graphics_mode_graphics_rows_retained_0',
-    ((0, 5),), 'saved_registers')
-_split_assembly_c_slices('configure_text_rows_in_graphics_mode_graphics_rows_retained_1',
-    ((0x2f, 0x34), (0x70, 0x75)), 'font_selector')
-_split_assembly_c_slices('configure_text_rows_in_text_mode_text_rows_retained_1',
-    ((0x23, 0x28),), 'default_rows')
-_split_assembly_c_slices('configure_text_rows_in_text_mode_text_rows_retained_2',
-    ((0x4b, 0x50), (0xa6, 0xad), (0xaf, 0xb4)), 'font_services')
-_split_assembly_c_slices('configure_text_rows_in_text_mode_text_rows_retained_0',
-    ((0, 2),), 'saved_registers')
-_split_assembly_c_slices('configure_text_rows_in_text_mode_text_rows_retained_2_font_services_retained_0',
-    ((5, 8), (0x45, 0x49)), 'font_checks')
-_split_assembly_c_slices('configure_text_rows_in_text_mode_text_rows_retained_2_font_services_retained_suffix',
-    ((0xf, 0x13), (0x27, 0x2a)), 'font_checks')
-_split_assembly_c_slices('configure_text_rows_in_graphics_mode_graphics_rows_retained_4',
-    ((2, 4),), 'font_register')
-
 _split_assembly_c_slices('draw_text_character', ((0x16, 0x3a),), 'text_buffer',
                           {0x19: 0x30920a, 0x21: 0x96d05, 0x28: 0x96cf9,
                            0x2f: 0x96d09, 0x36: 0x96cfb})
@@ -1825,10 +1790,6 @@ _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap
 
 _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_suffix',
     ((0, 0x1d), (0x21, 0x2f)), 'glyph_position')
-
-# The legacy font C draft supplies the BIOS calls and cursor port setup.
-_split_assembly_c_slices('configure_other_text_font_suffix',
-    ((0x23, 0x4b), (0x4e, 0x58)), 'font_services')
 
 # Transfer the exact banked mode setup and publication instructions.
 _split_assembly_c_slices('set_banked_graphics_mode',
@@ -1946,11 +1907,6 @@ _legacy_setup_row = next(row for row in ROUTINES
 _split_assembly_c_slices(_legacy_setup_row[0],
     ((0x70867 - _legacy_setup_row[3], 0x70873 - _legacy_setup_row[3]),), 'legacy_bios_setup')
 
-# Reuse the text-font register frame.
-_row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_text_rows.asm'
-            and row[3] <= 0x712b3 and 0x712bb <= row[3] + row[4])
-_split_assembly_c_slices(_row[0], ((0x712b3 - _row[3], 0x712bb - _row[3]),), 'other_font_frame')
-
 for _lo, _hi, _label in ((0x70827, 0x70835, 'vbe_status'),
                          (0x70886, 0x7088e, 'legacy_compare')):
     _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_extended_mode.asm'
@@ -1982,7 +1938,6 @@ for _source, _lo in (
     _split_assembly_c_slices(_row[0], ((_lo - _row[3], _lo + 6 - _row[3]),), 'controller_port')
 
 for _source, _lo, _hi, _label in (
-    ('runtime/graphics_text_rows.asm', 0x712f1, 0x712f8, 'font_segment'),
 ):
     _row = next(row for row in ROUTINES if row[1] == _source
                 and row[3] <= _lo and _hi <= row[3] + row[4])
@@ -2030,8 +1985,6 @@ _split_assembly_c_slices('report_stack_overflow', ((0, 15),), 'overflow_report',
 
 for _start, _end, _source in (
     (0x71daf, 0x71dc4, 'runtime/graphics_draw_line.asm'),
-    (0x70fe5, 0x70ff1, 'runtime/graphics_text_rows.asm'),
-    (0x70ff1, 0x70fff, 'runtime/graphics_text_rows.asm'),
 ):
     _row = next(row for row in ROUTINES if row[1] == _source
                 and row[3] <= _start and _end <= row[3] + row[4])

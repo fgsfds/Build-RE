@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,037 instruction bytes (90.690% of CODE).
+- **Restored C** accounts for 376,341 instruction bytes (90.764% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,835 routines
-  and tables totaling 395,921 bytes (95.49% of CODE).
-  These mixed C/inline-assembly objects include 14,553 inline bytes
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,780 routines
+  and tables totaling 396,227 bytes (95.56% of CODE).
+  These mixed C/inline-assembly objects include 14,555 inline bytes
   and 5,331 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 18,718 bytes (4.514% of CODE)
+  The default build uses 18,412 bytes (4.440% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -153,6 +153,43 @@ adjusted branches. The [fixture](../tools/check_play_sound.py) checks all
 57 loader targets, the stack and data effects of 60 cases, the archive guard
 and deliberate changes to the object. It models file and sound driver calls.
 The complete executable still uses the exact build described above.
+
+## Text modes and BIOS fonts
+
+[graphics_text_modes.c](../src/runtime/graphics_text_modes.c) rebuilds
+Watcom GRAPH.LIB member 104 (`setrowsr`) as one module. Its two exports,
+six private functions, 1,383 unbound CODE bytes, 11 relative transfers
+and 39 DATA fixups match the 10.0a DOS library with WCC386 10.5 and
+`/oars`. The compiler generates 1,215 bytes including five video mode
+masks and both `outpw` intrinsics. The BIOS returns the current mode
+in AL and the column count in AH. Clearing bit 7 before discarding AH
+reproduces the original instruction order.
+
+The [ownership record](../tools/data/watcom-graphics-text-modes-transfer.json)
+accounts for 313 bytes moved into C and nine bytes moved back to original
+inline assembly, a net gain of 304 compiler bytes. The two old C fragments
+at file offsets `0x968f1` and `0x96903` supplied seven bytes of segment
+setup and a two-byte increment inside the same font initialization loop.
+The loop writes 4,096 words to the MCGA character generator. It now stays
+together as 24 inline bytes. The 24 BIOS calls account for another 144
+inline bytes.
+
+For independent corroboration, remove comments from the 32-bit
+[InitGener definition](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/setrows.c#L128-L141)
+and read its hex literals in order. Their digest matches the historical
+member, the new object and the executable at `0x968f0`. The later
+[VideoInt declaration](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/h/gbios.h#L71-L91)
+also confirms the BP save, interrupt and restore. The
+[helper check](../tools/graph_text_modes.py) requires a marked inline
+interval in the matching library member and verifies its bytes.
+
+The ordinary and marked objects preserve all 23 other functions and
+282 fixups from `stdrows` and `vidmode`. This comparison expresses
+external operands by name, recognizes the renamed `_settextrows_`
+call and measures the seven banked switch offsets relative to the table.
+The [segmented test](../tools/check_other_font.py) compares 53 cases at
+both placements, including the mode change wrapper, invalid requests,
+EGA row correction, MCGA font memory, ports and the window reset.
 
 ## Text window output
 

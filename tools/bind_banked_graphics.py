@@ -7,8 +7,8 @@ from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, parsed_leaf_object
 
 BASE = 0x70b06
 PUBLIC = 'set_banked_graphics_mode_'
-RAW_SHA256 = 'ee7b0b50a119918193e49cfebb57890b76d2310ed86a51aab4190c3b6d2ce5f8'
-FIXUP_SHA256 = 'ded4bd9c0e2c6f444e8110991690feb794e0aebe07ed7f5f76946ca586636986'
+RAW_SHA256 = 'ea7637643c553c84f01fcfdd9f5a33d1b32d90867dc4ec42c406915068285d17'
+FIXUP_SHA256 = '667d0fb86c1406b2d97700951f01ff793b8be0e2b565901e6dae82c090bf81e6'
 DATA = dict(DATA_OFFSETS, _vendor_mode_numbers=0x16f48,
             _bank_selector_table=0x171c8, _current_graphics_bank=0x289249)
 CALLS = dict(FUNCTION_ADDRESSES, set_extended_graphics_mode_=0x70774)
@@ -28,7 +28,7 @@ PRIVATE_CASE_OFFSETS = (0x7f, 0xc3, 0x107, 0x14b, 0x170, 0x195)
 def bind_context(blob):
     segments, publics, names, flats, fixups = parsed_leaf_object(bytes(blob))
     matches = [off for seg, off, name in publics if seg == 1 and name == PUBLIC]
-    if matches != [3031] or len(segments[1]['data']) != 3525:
+    if matches != [1736] or len(segments[1]['data']) != 2230:
         raise ValueError('Banked graphics compiler layout differs')
     start = matches[0] - 24
     code = bytearray(segments[1]['data'][start:])
@@ -100,8 +100,8 @@ def verified_context_tables(blob, routine_rows, table_rows):
         if LEAF_CODE_SLICES[name] != (PUBLIC, start - 24, end - 24, len(code) - 24):
             raise ValueError('Banked graphics slice excludes the table incorrectly')
         check(row, start, end, address)
-    # bind_context pins the table directly before the public at offset 3031.
-    return ((1, 3031 - 24, 24),)
+    # bind_context pins the table directly before the public at offset 1736.
+    return ((1, 1736 - 24, 24),)
 
 
 def bind_section(blob, symbol, address=None, code_bindings=None):

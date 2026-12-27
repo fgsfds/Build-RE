@@ -15,8 +15,8 @@ extern short initialize_graphics_device(short mode);
 #pragma aux initialize_graphics_device modify exact [eax];
 extern void shutdown_graphics_device(void);
 #pragma aux shutdown_graphics_device modify exact [eax];
-extern void set_text_rows(short rows);
-#pragma aux set_text_rows modify exact [eax];
+extern short _settextrows(short rows);
+#pragma aux _settextrows modify exact [eax];
 extern void reset_video_state(void);
 #pragma aux reset_video_state modify exact [eax];
 
@@ -57,7 +57,7 @@ short set_video_mode(short request)
     graphics_active = bitmap_bits_per_pixel != 0;
     cursor_visible = cursor_enabled = !graphics_active;
     if (request_in_si(request) == -1)
-        set_text_rows(initial_text_rows);
+        _settextrows(initial_text_rows);
     reset_video_state();
     return text_rows;
 }
@@ -167,41 +167,6 @@ short probe_crtc_cursor_register(short port)
     updated = inp(data_port);
     outp(data_port, (unsigned char)old_value);
     return updated == 0x5a;
-}
-
-extern short text_font_bios(int service, int address, int screen, int control);
-#pragma aux text_font_bios = "push bp" "int 10h" "pop bp" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
-extern void restore_font_video_mode(short service, int address, int screen, int control);
-#pragma aux restore_font_video_mode = "push bp" "int 10h" "pop bp" parm [ax] [edx] [ecx] [ebx] modify exact [eax ebx ecx edx];
-/* The BIOS mode number is in the low seven bits of AL. */
-extern short query_font_video_mode(int service, int address, int screen, int control);
-#pragma aux query_font_video_mode = "push bp" "int 10h" "pop bp" "and al,7fh" "xor ah,ah" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
-
-void configure_vga_text_font(int font_mode, int font_selector, int cursor_shape)
-{
-    short mode;
-    text_font_bios(font_mode, 0, 0, 0x30);
-    mode = query_font_video_mode(0xf00, 0, 0, 0);
-    restore_font_video_mode(mode, 0, 0, 0);
-    text_font_bios(0x500, 0, 0, 0);
-    text_font_bios(font_selector, 0, 0, 0);
-    text_font_bios(0x100, 0, cursor_shape, 0);
-    cursor_visible = 1;
-}
-
-extern short set_mode_for_text_rows(short mode);
-#pragma aux set_mode_for_text_rows "set_video_mode_" modify exact [eax];
-/* Use the return instruction shared with the font setup routines. */
-extern short return_after_font_setup(void);
-#pragma aux return_after_font_setup aborts modify exact [eax];
-extern short apply_requested_text_rows(short rows);
-#pragma aux apply_requested_text_rows "set_text_rows_" aborts modify exact [eax];
-
-short set_video_mode_and_text_rows(short mode, short rows)
-{
-    if (!set_mode_for_text_rows(mode))
-        return return_after_font_setup();
-    return apply_requested_text_rows(rows);
 }
 
 /* Set the graphics mode arguments in the original Watcom register order. */

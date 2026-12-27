@@ -1157,7 +1157,6 @@ LEAVES.update({
     'set_fill_pattern_': (0x96fcb, 116),
     'get_video_configuration_': (0x951d8, 34),
     'set_video_mode_': (0x9428a, 234),
-    'set_video_mode_and_text_rows_': (0x96987, 23),
     'set_cga_graphics_mode_': (0x95664, 124),
     'set_vga_graphics_mode_': (0x95bf7, 171),
     'address_vga_byte_pixel_': (0x95d08, 60),
@@ -1185,19 +1184,22 @@ LEAVES.update({
     'program_hercules_graphics_': (0x957e9, 170),
     'detect_mono_adapter_': (0x96b57, 129),
     'probe_crtc_cursor_register_': (0x96bed, 63),
-    'configure_vga_text_font_': (0x967aa, 116),
-    'set_standard_text_rows_': (0x9674f, 91),
-    'set_text_rows_': (0x96437, 230),
+    '_settextrows_': (0x96437, 230),
+    'TextModeRows_': (0x9651d, 324),
+    'GrModeRows_': (0x96661, 238),
+    'Load_25_': (0x9674f, 91),
+    'Load_VGA_': (0x967aa, 116),
+    'Load_EGA_': (0x9681e, 149),
+    'Load_MCGA_': (0x968b3, 212),
+    '_setvideomoderows_': (0x96987, 23),
     'initialize_text_pages_': (0x951fa, 115),
     'read_graphics_mode_state_': (0x9526d, 296),
     'initialize_graphics_once_': (0x95395, 137),
     'set_bios_cursor_visible_': (0x95526, 37),
     'hide_graphics_cursor_': (0x954bd, 105),
     'apply_graphics_mode_state_': (0x9541e, 113),
-    'configure_ega_text_font_': (0x9681e, 149),
     # Reuse the exact BIOS setup sequence emitted inside the adjacent EGA
     # font routine. The target's other-font path has the same three calls.
-    'configure_other_text_font_bios_setup_': (0x968bc, 52),
     # The row mover uses the same compiler-emitted far-copy kernel.
     'move_text_rows_far_copy_': (0x94f80, 25),
     # Reuse the DPMI allocation core inside the C heap allocator.
@@ -2345,7 +2347,6 @@ FUNCTION_ADDRESSES.update({
     'set_text_position_': 0x6ebf2,
     'get_text_position_': 0x6ebc0,
     'set_video_mode_': 0x6ec8a,
-    'return_after_font_setup_': 0x712b2,  # configure_ega_text_font's shared ret
     'resolve_video_mode_': 0x6ed74,
     'detect_display_adapters_': 0x7139e,
     'detect_legacy_display_adapters_': 0x71471,
@@ -2355,9 +2356,6 @@ FUNCTION_ADDRESSES.update({
     'probe_crtc_cursor_register_': 0x715ed,
     'initialize_graphics_device_': 0x7003d,
     'shutdown_graphics_device_': 0x70049,
-    'set_text_rows_': 0x70e37,
-    'configure_text_rows_in_graphics_mode_': 0x71061,
-    'configure_text_rows_in_text_mode_': 0x70f1d,
     'initialize_text_pages_': 0x6fbfa,
     'reset_video_state_': 0x6ef09,
     'finish_text_display_reset_': 0x6ed6e,  # shared register restore in set_video_mode
@@ -2949,26 +2947,6 @@ SMALL_MODEL_DATA_REFERENCES = {
         95: ('_cursor_visible', b'\x66\xc7\x05'),
     },
     'set_bios_cursor_visible_': {6: ('_cursor_shape', b'\x66\x8b\x0d')},
-    'set_text_rows_': {
-        9: ('_graphics_error', b'\x66\xc7\x05'),
-        22: ('_graphics_active', b'\x80\x3d'),
-        50: ('_graphics_error', b'\x66\x83\x3d'),
-        65: ('_bios_data_offset', b'\xa1'),
-        71: ('_bios_data_selector', b'\x8e\x05'),
-        99: ('_text_rows', b'\x66\xa3'),
-        105: ('_graphics_active', b'\x80\x3d'),
-        125: ('_text_window_top', b'\x66\xc7\x05'),
-        134: ('_text_window_left', b'\x66\xc7\x05'),
-        143: ('_text_cursor_row', b'\x66\xc7\x05'),
-        152: ('_text_cursor_column', b'\x66\xc7\x05'),
-        160: ('_text_rows', b'\x66\xa1'),
-        167: ('_text_page_offset', b'\x66\xc7\x05'),
-        178: ('_text_window_bottom', b'\x66\xa3'),
-        184: ('_text_columns', b'\x66\xa1'),
-        195: ('_text_window_right', b'\x66\xa3'),
-        207: ('_active_text_page', b'\x66\xc7\x05'),
-        221: ('_text_rows', b'\x66\xa1'),
-    },
     'initialize_graphics_once_': {
         5: ('_graphics_init_pending', b'\x80\x3d'),
         14: ('_graphics_init_pending', b'\xc6\x05'),
@@ -3020,16 +2998,6 @@ SMALL_MODEL_DATA_REFERENCES = {
         43: ('_bios_data_selector', b'\x8e\x05'),
         59: ('_video_memory_kib', b'\x66\x83\x3d'),
         106: ('_text_page_count', b'\x66\x89\x15'),
-    },
-    'configure_ega_text_font_': {
-        84: ('_bios_data_offset', b'\xa1'),
-        90: ('_bios_data_selector', b'\x8e\x05'),
-        137: ('_cursor_visible', b'\x66\xc7\x05'),
-    },
-    'set_standard_text_rows_': {
-        43: ('_bios_data_offset', b'\xa1'),
-        49: ('_bios_data_selector', b'\x8e\x05'),
-        80: ('_cursor_visible', b'\x66\xc7\x05'),
     },
     'unmap_coordinate_pair_': {
         31: ('_viewport_origin_x', b'\x0f\xbf\x05'),
@@ -3147,7 +3115,6 @@ LEAF_CONTEXT_SUFFIXES['round_single_store'] = b'\xC3'
 LEAF_CONTEXT_SUFFIXES['round_double_overflow_mask'] = b'\xC3'
 
 LEAF_CODE_SLICES = {
-    'configure_other_text_font_bios_setup_': ('configure_ega_text_font_', 10, 62, 149),
     'move_text_rows_far_copy_': ('_fmemcpy_', 10, 35, 40),
     'sbrk_dpmi_allocation_slice_': ('allocate_dpmi_heap_', 20, 49, 49),
     # Only compare the setup of the independent typed route control.
@@ -3343,6 +3310,9 @@ HOOK_CALLBACKS = ('__hook387', '__unhook387')
 import heap_growth_unit as _grow
 
 RUNTIME_MEMBERS = (
+    (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
+      'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
+     'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
     (('OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_'),
      '474b72edcdb0f55af682f68b6a19e108a95d62a9f550747773db94242ef31d6d'),
     (('_SuperVGAType_',),
@@ -3447,7 +3417,7 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
     start = private_code_start(public_name, seg, start, publics)
     # Watcom places the next function's switch table before its public.
     # The banked graphics binder verifies this separate 24-byte prefix.
-    if (public_name == 'configure_other_text_font_'
+    if (public_name == 'clear_text_region_'
             and (seg, end, 'set_banked_graphics_mode_') in publics):
         end -= 24
     # The grouped menu renderer follows show_intro with two alignment
@@ -21327,78 +21297,27 @@ LEAVES['find_free_insert_position_'] = (0x8a688, 38)
 LEAF_CODE_SLICES['find_free_insert_position_'] = ('find_free_insert_position_', 0, 38, 38)
 FUNCTION_ADDRESSES['__MemAllocator'] = 0x64f9e
 DATA_OFFSETS['_file_creation_mask'] = 0x16ab0
-# The text row selector is bound as a complete compiler context. Each small
-# model DATA operand is pinned to its instruction prefix and target.
-FUNCTION_ADDRESSES.update({'configure_other_text_font_': 0x712b3,
-    'set_standard_text_rows_': 0x7114f, 'configure_vga_text_font_': 0x711aa,
-    'configure_ega_text_font_': 0x7121e})
-SMALL_MODEL_DATA_REFERENCES['select_text_row_font_'] = {
-    **{n: ('_adapter_class', bytes.fromhex('66833d')) for n in (15, 25, 35, 52, 102, 112, 204, 277)},
-    **{n: ('_monitor_class', bytes.fromhex('66833d')) for n in (66, 214, 249)},
-    **{n: ('_graphics_error', bytes.fromhex('66c705')) for n in (192, 325)},
-}
-LEAF_CONTEXT_SHA256['select_text_row_font_'] = '942930e724286ae8b5e884c986f292aca55162ecefac9ef997a25e145c61c1ca'
-for _name, _raw, _start, _end in (
-    ('text_row_default_guard_', 0x9651f, 4, 10),
-    ('text_row_monitor_default_', 0x9654f, 0x3f, 0x5b),
-    ('text_row_unsupported_', 0x96655, 0x142, 0x14e),
-):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('select_text_row_font_', _start, _end, 334)
-
-SMALL_MODEL_DATA_REFERENCES['select_graphics_text_rows_'] = {
-    12: ('_video_mode', bytes.fromhex('66833d')),
-    22: ('_video_mode', bytes.fromhex('66833d')),
-    32: ('_graphics_error', bytes.fromhex('66c705')),
-    46: ('_video_mode', bytes.fromhex('66833d')),
-    88: ('_graphics_error', bytes.fromhex('66c705')),
-    178: ('_adapter_class', bytes.fromhex('66833d')),
-    215: ('_cursor_visible', bytes.fromhex('66c705')),
-}
-LEAF_CONTEXT_SHA256['select_graphics_text_rows_'] = '5714f4fc55696d4ac0d20a6ee08671988c0f287412e2c266b378e55afb916398'
-for _name, _raw, _start, _end in (
-    ('graphics_rows_unsupported_', 0x966f1, 0x1d, 0x26),
-    ('graphics_rows_bios_reset_', 0x966fc, 0x8e, 0xb7),
-    ('graphics_rows_ega_setup_', 0x96729, 0xbc, 0xc3),
-    ('graphics_rows_font_apply_', 0x96736, 0xca, 0xe3),
-):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('select_graphics_text_rows_', _start, _end, 227)
-
-LEAVES['graphics_rows_saved_registers_'] = (0x96661, 5)
-LEAF_CODE_SLICES['graphics_rows_saved_registers_'] = ('select_graphics_text_rows_', 0, 5, 227)
-for _name, _raw, _start in (
-        ('graphics_rows_14_scanline_font_', 0x966a2, 0x48),
-        ('graphics_rows_16_scanline_font_', 0x966e3, 0x76)):
-    LEAVES[_name] = (_raw, 5)
-    LEAF_CODE_SLICES[_name] = ('select_graphics_text_rows_', _start, _start + 5, 227)
-
-for _name, _raw, _start, _length in (
-        ('text_rows_default_50_', 0x96548, 0x2a, 5),
-        ('text_rows_vga_font_service_', 0x965b6, 0x87, 5),
-        ('text_rows_return_and_compare_', 0x96611, 0x91, 7),
-        ('text_rows_other_font_service_', 0x9661a, 0x9f, 5)):
-    LEAVES[_name] = (_raw, _length)
-    LEAF_CODE_SLICES[_name] = ('select_text_row_font_', _start, _start + _length, 334)
-
-for _name, _raw, _start, _length in (
-        ('text_rows_saved_registers_', 0x9651d, 0, 2),
-        ('text_rows_early_return_', 0x96570, 0x60, 3),
-        ('text_rows_vga_28_check_', 0x965b0, 0x77, 4),
-        ('text_rows_50_check_', 0x9662e, 0xab, 4),
-        ('text_rows_final_return_', 0x96646, 0xc6, 3)):
-    LEAVES[_name] = (_raw, _length)
-    LEAF_CODE_SLICES[_name] = ('select_text_row_font_', _start, _start + _length, 334)
-LEAVES['graphics_rows_font_register_'] = (0x96732, 2)
-LEAF_CODE_SLICES['graphics_rows_font_register_'] = ('select_graphics_text_rows_', 0xc8, 0xca, 227)
-
-SMALL_MODEL_DATA_REFERENCES['validate_graphics_text_mode_'] = {
-    5: ('_video_mode', bytes.fromhex('668b3d')),
-    24: ('_graphics_error', bytes.fromhex('66c705')),
-}
-LEAF_CONTEXT_SHA256['validate_graphics_text_mode_'] = 'bec44d663b5ff37b720a19d41635da62c27bc2c5a0e78355f5db3f20b2005713'
-LEAVES['graphics_rows_mode_guard_'] = (0x96666, 13)
-LEAF_CODE_SLICES['graphics_rows_mode_guard_'] = ('validate_graphics_text_mode_', 0, 13, 30)
+# The two public entry points and six private helpers form one GRAPH member.
+DATA_OFFSETS.update({
+    '__ConfigBuffer': DATA_OFFSETS['_screen_width'],
+    '__BiosSeg': DATA_OFFSETS['_bios_data_selector'],
+    '__BiosOff': DATA_OFFSETS['_bios_data_offset'],
+    '__CurrVisualPage': DATA_OFFSETS['_text_page_offset'],
+    '__GrCursor': DATA_OFFSETS['_cursor_visible'],
+})
+FUNCTION_ADDRESSES.update({
+    '_CalcNumPages_': FUNCTION_ADDRESSES['initialize_text_pages_'],
+    '_PaletteInit_': FUNCTION_ADDRESSES['reset_text_display_'],
+    '_setvideomode_': FUNCTION_ADDRESSES['set_video_mode_'],
+    '_settextrows_': 0x70e37,
+    'TextModeRows_': 0x70f1d,
+    'GrModeRows_': 0x71061,
+    'Load_25_': 0x7114f,
+    'Load_VGA_': 0x711aa,
+    'Load_EGA_': 0x7121e,
+    'Load_MCGA_': 0x712b3,
+    '_setvideomoderows_': 0x71387,
+})
 
 # Text-mode character output selects the BIOS text buffer and selector together.
 LEAVES['select_text_cell_buffer_'] = (0x94fbf, 36)
@@ -21587,20 +21506,6 @@ FUNCTION_ADDRESSES.update({
     '_CursorOff_': FUNCTION_ADDRESSES['hide_graphics_cursor_'],
     '_GrEpilog_': FUNCTION_ADDRESSES['restore_cursor_if_enabled_'],
 })
-
-# The legacy font draft matches the BIOS sequence and cursor port setup.
-LEAF_CONTEXT_SHA256['configure_other_text_font_'] = '1a97d78d54534bbeb985df0a2fb72ddb44e6989d8796d6e9d6767a4aeaaa0380'
-for _name, _raw, _start, _end in (
-        ('other_font_bios_services_', 0x96913, 0x79, 0xa1),
-        ('other_font_cursor_port_', 0x9693e, 0xa3, 0xad)):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('configure_other_text_font_', _start, _end, 234)
-
-SMALL_MODEL_DATA_REFERENCES['configure_other_text_font_'] = {
-    0xbb: ('_bios_data_offset', b'\xa1'),
-    0xc1: ('_bios_data_selector', b'\x8e\x05'),
-    0xdb: ('_cursor_visible', b'\x66\xc7\x05'),
-}
 
 # The compiler emits the banked graphics jump table before the public.
 DATA_OFFSETS.update({'_vendor_mode_numbers': 0x16f48, '_bank_selector_table': 0x171c8,
@@ -21979,11 +21884,6 @@ FUNCTION_ADDRESSES.update({
 LEAVES['graphics_legacy_bios_setup_'] = (0x95e67, 12)
 LEAF_CODE_SLICES['graphics_legacy_bios_setup_'] = ('set_vbe_mode_retry_', 5, 17, 83)
 
-# Share the text-font entry frame.
-LEAF_CONTEXT_SHA256['configure_ega_text_font_'] = '1f5153d97957db23290dae96926cbf956c308f3df82c0d1e4794d85089a13dd5'
-LEAVES['other_font_entry_frame_'] = (0x968b3, 8)
-LEAF_CODE_SLICES['other_font_entry_frame_'] = ('configure_ega_text_font_', 0, 8, 149)
-
 # Reuse the VBE status check and the mode comparison in legacy paths.
 LEAVES['graphics_vbe_status_setup_'] = (0x95e27, 14)
 LEAF_CODE_SLICES['graphics_vbe_status_setup_'] = ('set_vbe_mode_retry_', 7, 21, 83)
@@ -22027,8 +21927,6 @@ LEAF_CONTEXT_SHA256.update({
     'close_descriptor_': 'b20c59184cbb80416164b953ad2e5757c275e96329759beae79f84a79441c826',
     'free_space_at_break_': '6ce2d8ec63cd61a61adb23cd24f64c348559bb691ca3e7b09865013ce153045d',
 })
-LEAVES['other_font_video_segment_'] = (0x968f1, 7)
-LEAF_CODE_SLICES['other_font_video_segment_'] = ('configure_other_text_font_', 67, 74, 234)
 
 LEAF_CONTEXT_SHA256['and_byte_run_'] = '74bac665df9fcfef34ed610d168ae9a28c45745db4607094d4c6ea52920e092c'
 LEAVES['and_byte_run_loop_c_0'] = (0x99195, 13)
@@ -22250,8 +22148,6 @@ LEAF_CONTEXT_FIXUPS['report_stack_overflow_'] = {
 # Additional exact spans found in the existing graphics and text compiler contexts.
 for _symbol, _raw, _public, _lo, _hi, _size in (
     ('line_kernel_finish_', 0x973af, 'dispatch_device_line_prefix_', 0xa3, 0xb8, 184),
-    ('text_rows_error_return_', 0x965e5, 'select_text_row_font_', 0xbd, 0xc9, 334),
-    ('text_rows_monitor_check_', 0x965f1, 'select_text_row_font_', 0xd3, 0xe1, 334),
 ):
     LEAVES[_symbol] = (_raw, _hi - _lo)
     LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, _size)
@@ -22571,7 +22467,7 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('graphics_constant_95d95_', 0x95d95, 'configure_other_text_font_', 0x90, 0x95, 234, 'stdrows'),
+    ('graphics_constant_95d95_', 0x95d95, 'Load_MCGA_', 0x77, 0x7c, 212, 'setrows'),
     ('graphics_local_load_95144_', 0x95144, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('graphics_local_load_95186_', 0x95186, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('scroll_frame_setup_', 0x94bd3, 'dispatch_device_line_prefix_', 0x2, 0x8, 184, 'gfxlpre'),
@@ -22591,37 +22487,13 @@ RENDER_NATIVE_SLICES = (
     ('line_step_up_97364_', 0x97364, 'dispatch_device_line_prefix_', 0x57, 0x5a, 184, 'gfxlpre'),
     ('line_step_down_97369_', 0x97369, 'dispatch_device_line_prefix_', 0x5c, 0x5f, 184, 'gfxlpre'),
     ('line_signed_argument_load_973ab_', 0x973ab, 'dispatch_device_line_prefix_', 0x88, 0x8c, 184, 'gfxlpre'),
-    ('text_glyph_saved_registers_', 0x94fa9, 'configure_ega_text_font_', 0, 4, 149, 'stdrows'),
-    ('extended_mode_saved_registers_', 0x95d75, 'configure_ega_text_font_', 0, 4, 149, 'stdrows'),
-    ('text_row_native_965bb_', 615867, 'select_text_row_font_', 130, 135, 334, 'stdrows'),
-    ('text_row_native_965c0_', 615872, 'select_text_row_font_', 125, 130, 334, 'stdrows'),
-    ('text_row_native_965c7_', 615879, 'select_text_row_font_', 164, 169, 334, 'stdrows'),
-    ('text_row_native_965cc_', 615884, 'select_text_row_font_', 159, 164, 334, 'stdrows'),
-    ('text_row_native_965d1_', 615889, 'select_text_row_font_', 154, 159, 334, 'stdrows'),
-    ('text_row_native_965de_', 615902, 'select_text_row_font_', 135, 140, 334, 'stdrows'),
-    ('text_row_native_96601_', 615937, 'select_text_row_font_', 130, 135, 334, 'stdrows'),
-    ('text_row_native_96606_', 615942, 'select_text_row_font_', 125, 130, 334, 'stdrows'),
-    ('text_row_native_9661f_', 615967, 'select_text_row_font_', 262, 267, 334, 'stdrows'),
-    ('text_row_native_96636_', 615990, 'select_text_row_font_', 159, 164, 334, 'stdrows'),
-    ('text_row_native_9663b_', 615995, 'select_text_row_font_', 290, 295, 334, 'stdrows'),
-    ('text_row_native_96649_', 616009, 'select_text_row_font_', 159, 164, 334, 'stdrows'),
-    ('text_row_native_9664e_', 616014, 'select_text_row_font_', 315, 320, 334, 'stdrows'),
-    ('text_row_native_966a9_', 616105, 'select_graphics_text_rows_', 61, 66, 227, 'stdrows'),
-    ('text_row_native_966ae_', 616110, 'select_graphics_text_rows_', 137, 142, 227, 'stdrows'),
-    ('text_row_native_966ea_', 616170, 'select_graphics_text_rows_', 107, 112, 227, 'stdrows'),
-    ('text_row_native_965a0_', 615840, 'select_text_row_font_', 148, 152, 334, 'stdrows'),
-    ('text_row_native_965a8_', 615848, 'select_text_row_font_', 171, 175, 334, 'stdrows'),
-    ('text_row_native_96626_', 615974, 'select_text_row_font_', 284, 288, 334, 'stdrows'),
-    ('text_row_native_9667f_', 616063, 'validate_graphics_text_mode_', 15, 19, 30, 'stdrows'),
-    ('text_row_native_9668a_', 616074, 'select_text_row_font_', 85, 89, 334, 'stdrows'),
-    ('text_row_native_96692_', 616082, 'select_text_row_font_', 148, 152, 334, 'stdrows'),
-    ('other_font_cursor_mask_', 0x96964, 'configure_other_text_font_', 175, 181, 234, 'stdrows'),
+    ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
+    ('extended_mode_saved_registers_', 0x95d75, 'Load_EGA_', 0, 4, 149, 'setrows'),
     ('line_byte_load_a_', 626619, 'reconstruct_graphics_line_clip_', 322, 327, 333, 'gfxclip'),
     ('line_byte_load_b_', 626626, 'clip_axis_aligned_line_', 115, 120, 130, 'gfxclip'),
     ('line_byte_load_c_', 626729, 'reconstruct_graphics_line_clip_', 50, 54, 333, 'gfxclip'),
     ('line_byte_load_d_', 626802, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
     ('clip_second_outcode_load_', 626075, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
-    ('text_adapter_compare_', 615825, 'set_drawing_action_', 22, 26, 81, 'gfxclip'),
     ('line_signed_argument_load_', 626970, 'dispatch_device_line_prefix_', 136, 140, 184, 'gfxlpre'),
     ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
     ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),
@@ -22673,7 +22545,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_95da2_', 0x95da2, 'draw_clipped_patterned_line_', 39, 42, 176, 'gclipwr'),
     ('native_register_95dcb_', 0x95dcb, 'set_vbe_mode_retry_', 17, 21, 83, 'vberet'),
     ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
-    ('native_register_9693b_', 0x9693b, 'move_graphics_rows_', 45, 48, 303, 'growmov'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_register_9734d_', 0x9734d, 'negate_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_97362_', 0x97362, 'negate_register_ebx_', 0, 2, 3, "gfxregs"),
@@ -22699,8 +22570,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_register_95128_', 0x95128, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_95160_', 0x95160, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_9519c_', 0x9519c, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_96640_', 0x96640, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_9660b_', 0x9660b, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_byte_op_98099_', 0x98099, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980b2_', 0x980b2, 'inc_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980ca_', 0x980ca, 'dec_al_', 0, 2, 3, "gfxbytes"),
@@ -22745,8 +22614,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_byte_op_97d56_', 0x97d56, 'invert_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_979d0_', 0x979d0, 'invert_ch_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_98c47_', 0x98c47, 'clear_ah_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_96903_', 0x96903, 'inc_al_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_96911_', 0x96911, 'mask_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_offset_99250_', 0x99250, 'rewind_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_99255_', 0x99255, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_9771e_', 0x9771e, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
@@ -22825,7 +22692,6 @@ RENDER_NATIVE_SLICES = (
     ('controller_bank_compare_', 0x97f13, 'select_crtc_bank_', 2, 8, 58, 'crtcsel'),
     ('controller_bank_store_', 0x97f1c, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
     ('graphics_registers_98ff8_', 0x98ff8, 'move_graphics_rows_', 27, 32, 303, 'growmov'),
-    ('graphics_registers_9690b_', 0x9690b, 'check_extended_mode_', 2, 8, 50, 'modechk'),
     ('graphics_immediate_95dbe_', 0x95dbe, 'set_vbe_mode_retry_', 60, 65, 83, 'vberet'),
     ('graphics_immediate_95e20_', 0x95e20, 'set_vbe_mode_retry_', 0, 5, 83, 'vberet'),
     ('graphics_immediate_960fa_', 0x960fa, 'draw_clipped_patterned_line_', 167, 172, 176, 'gclipwr'),

@@ -78,6 +78,8 @@ def read_code_object(blob):
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
         b'outtextr': ('OutputString_',),
+        b'setrowsr': ('TextModeRows_', 'GrModeRows_', 'Load_25_',
+                      'Load_VGA_', 'Load_EGA_', 'Load_MCGA_'),
         b'fprtf': ('file_putc_',),
         b'noefgfmt': ('_no_support_loaded_',),
         b'initargv': ('_SplitParms_',),

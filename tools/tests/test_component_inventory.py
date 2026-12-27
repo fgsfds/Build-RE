@@ -5,6 +5,28 @@ import component_inventory as audit
 
 
 class ComponentTests(unittest.TestCase):
+    def test_text_mode_helpers_must_match_their_member_and_exact_bytes(self):
+        from graph_text_modes import FONT, VIDEO_INT, tag_helpers
+        # Include the contiguous interrupt and loop reported as one marker interval.
+        data = bytes.fromhex('06 b800a00000 8ec0 33c0 8bf8 b900100000 66ab fec0 e2fa 07')
+        image = bytes(FONT - 6) + VIDEO_INT + data
+        row = dict(region='CODE', implementation='inline assembly', alternatives=['graphics/104'],
+                   object='setrows.obj', raw_offset=hex(FONT - 6), bytes=30)
+        parts = list(tag_helpers([row], image))
+        self.assertEqual([(part['historical_helper'], part['bytes']) for part in parts],
+                         [('VideoInt', 6), ('InitGener', 24)])
+        for change in (dict(object='other.obj'), dict(alternatives=['graphics/105']),
+                       dict(implementation='compiler instructions')):
+            altered = dict(row, **change)
+            self.assertEqual(list(tag_helpers([altered], image)), [altered])
+        for offset in (FONT - 6, FONT + 1, FONT + 19):
+            wrong = bytearray(image)
+            wrong[offset] ^= 1
+            with self.assertRaises(ValueError):
+                list(tag_helpers([row], wrong))
+        with self.assertRaises(ValueError):
+            list(tag_helpers([dict(row, bytes=29)], image))
+
     def test_optional_libraries_preserve_source_ownership(self):
         start = audit.CODE
         image = bytes(start) + b'abcdef'

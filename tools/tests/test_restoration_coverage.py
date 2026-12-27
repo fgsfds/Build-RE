@@ -16,6 +16,49 @@ from restoration_coverage import (START, END, ATTR_START, ATTR_END, attribution_
 
 
 class CoverageRendering(unittest.TestCase):
+    def test_original_font_loop_is_not_a_general_inline_allowance(self):
+        from graph_text_modes import FONT, HELPERS
+        check = restoration_coverage.check_standalone_inline
+        totals = dict(previous_standalone_bytes=15, compiler_to_original_inline_bytes=9,
+                      net_compiler_bytes=-9, original_helpers=HELPERS)
+        old = [[61, 62], [69, 80], [82, 85]]
+        row = dict(symbol='Load_MCGA_', object='setrows.obj', bytes=212, raw_offset=FONT - 61,
+                   compiler_slice=[0, 212], previous_standalone_ranges=old,
+                   standalone_to_inline_ranges=old, inline_bytes=24, inline_offsets=[[61, 85]],
+                   prior_slices=['other_font_video_segment_', 'graphics_byte_op_96903_'],
+                   compiler_to_original_inline_ranges=[[62, 69], [80, 82]])
+        check(totals, [row])
+        for change in (dict(raw_offset=FONT - 60), dict(prior_slices=[]), dict(object='other.obj'),
+                       dict(symbol='Load_VGA_'), dict(compiler_slice=[0, 211]),
+                       dict(compiler_to_original_inline_ranges=[[61, 68], [80, 82]]),
+                       dict(inline_bytes=25, inline_offsets=[[60, 85]]),
+                       dict(previous_inline_ranges=[[62, 69]])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(totals, [dict(row, **change)])
+        for change in (dict(original_helpers={}), dict(compiler_to_original_inline_bytes=8),
+                       dict(net_compiler_bytes=0)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(dict(totals, **change), [row])
+        with self.assertRaises(ValueError):
+            check(totals, [row, row])
+
+    def test_retained_publics_require_both_measurements(self):
+        check = restoration_coverage.retained_source_pin
+        prior = dict(source_sha256='old', object='a.obj', ordinary_object_sha256='a', marker_object_sha256='b')
+        part = dict(baseline_sha256='p', object_sha256='q', code_bytes=70, fixups=2,
+                    baseline_content_sha256='same', content_sha256='same')
+        update = dict(object='a.obj', before_source_sha256='old', source_sha256='trimmed',
+                      retained=['unrelated_'], ordinary=dict(part, prior_object_sha256='a'),
+                      marker=dict(part, prior_object_sha256='b'))
+        self.assertEqual(check(prior, None), 'old')
+        self.assertEqual(check(prior, update), 'trimmed')
+        for change in (dict(retained=[]), dict(retained=['f_', 'f_']), dict(object='different.obj'),
+                       dict(before_source_sha256='bad'), dict(marker=update['ordinary']),
+                       dict(ordinary=dict(update['ordinary'], content_sha256='changed')),
+                       dict(marker=dict(update['marker'], fixups=0))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(prior, dict(update, **change))
+
     def test_new_inline_sites_only_replace_standalone_code(self):
         check = restoration_coverage.check_standalone_inline
         transfer = dict(previous_standalone_bytes=6, net_compiler_bytes=4)

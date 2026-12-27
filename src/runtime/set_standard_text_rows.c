@@ -1,8 +1,6 @@
 extern short cursor_visible;
 extern short text_rows_bios(int service, int address, int screen, int control);
 #pragma aux text_rows_bios = "push bp" "int 10h" "pop bp" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
-extern void restore_text_rows_mode(short service, int address, int screen, int control);
-#pragma aux restore_text_rows_mode = "push bp" "int 10h" "pop bp" parm [ax] [edx] [ecx] [ebx] modify exact [eax ebx ecx edx];
 /* The BIOS mode number is in the low seven bits of AL. */
 extern short query_text_rows_mode(int service, int address, int screen, int control);
 #pragma aux query_text_rows_mode = "push bp" "int 10h" "pop bp" "and al,7fh" "xor ah,ah" parm [eax] [edx] [ecx] [ebx] value [ax] modify exact [eax ebx ecx edx];
@@ -10,91 +8,10 @@ extern short query_text_rows_mode(int service, int address, int screen, int cont
 extern unsigned short bios_data_selector;
 extern unsigned long bios_data_offset;
 
-void set_standard_text_rows(void)
-{
-    short mode;
-    unsigned char __far *flags;
-    mode = query_text_rows_mode(0xf00, 0, 0, 0);
-    restore_text_rows_mode(mode, 0, 0, 0);
-    flags = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x87));
-    *flags &= 0xfe;
-    text_rows_bios(0x100, 0, 0x607, 0);
-    cursor_visible = 1;
-}
-
-/* Hold the cursor shape in ESI across the BIOS calls. */
-extern int cursor_in_esi(int cursor);
-#pragma aux cursor_in_esi = "" parm [esi] value [esi] modify exact [];
-extern void set_crtc_underline(unsigned value, unsigned port);
-#pragma aux set_crtc_underline = "out dx,ax" parm [eax] [edx] modify exact [];
-
-void configure_ega_text_font(short rows, int font_selector, int cursor_shape)
-{
-    short mode;
-    unsigned char __far *flags;
-    cursor_shape = cursor_in_esi(cursor_shape);
-    text_rows_bios(0x500, 0, 0, 0);
-    mode = query_text_rows_mode(0xf00, 0, 0, 0);
-    restore_text_rows_mode(mode, 0, 0, 0);
-    text_rows_bios(font_selector, 0, 0, 0);
-    if (rows == 43) {
-        flags = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x87));
-        *flags |= 1;
-    } else {
-        set_crtc_underline(0x1414, 0x3d4);
-    }
-    text_rows_bios(0x100, 0, cursor_shape, 0);
-    cursor_visible = 1;
-}
-
 extern short graphics_error, text_rows, text_columns;
 extern short text_window_top, text_window_bottom, text_window_left, text_window_right;
 extern short text_cursor_row, text_cursor_column, text_page_offset, active_text_page;
 extern unsigned char graphics_active;
-extern void ensure_graphics_initialized(void);
-#pragma aux ensure_graphics_initialized "initialize_graphics_once_" modify exact [eax];
-extern void configure_text_rows_in_graphics_mode(short rows);
-#pragma aux configure_text_rows_in_graphics_mode modify exact [eax];
-extern void configure_text_rows_in_text_mode(short rows);
-#pragma aux configure_text_rows_in_text_mode modify exact [eax];
-extern void reset_text_pages(void);
-#pragma aux reset_text_pages "initialize_text_pages_" modify exact [eax];
-extern void reset_text_display(void);
-#pragma aux reset_text_display modify exact [eax];
-
-short set_text_rows(short requested)
-{
-    short rows;
-    unsigned char __far *bios_row_count;
-    graphics_error = 0;
-    ensure_graphics_initialized();
-    if (graphics_active)
-        configure_text_rows_in_graphics_mode(requested);
-    else
-        configure_text_rows_in_text_mode(requested);
-    if (graphics_error)
-        return 0;
-
-    bios_row_count = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x84));
-    rows = *bios_row_count + 1;
-    if (rows == 1)
-        rows = 25;
-    text_rows = rows;
-    if (!graphics_active)
-        reset_text_pages();
-    reset_text_display();
-    text_window_top = 0;
-    text_window_left = 0;
-    text_cursor_row = 0;
-    text_cursor_column = 0;
-    text_page_offset = 0;
-    text_window_bottom = text_rows - 1;
-    text_window_right = text_columns - 1;
-    active_text_page = 0;
-    text_rows_bios(0x500, 0, 0, 0);
-    return text_rows;
-}
-
 extern short rounded_in_dx(short count);
 #pragma aux rounded_in_dx = "" parm [dx] value [dx] modify exact [];
 extern short block_count_in_cx(short count);
@@ -133,6 +50,9 @@ extern short detect_display_adapters(void);
 #pragma aux detect_display_adapters modify exact [eax];
 extern short query_ega_memory(int address, int screen, int control, int service);
 #pragma aux query_ega_memory = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
+
+extern void reset_text_pages(void);
+#pragma aux reset_text_pages "initialize_text_pages_" modify exact [eax];
 
 void read_graphics_mode_state(void)
 {
@@ -584,147 +504,6 @@ void clear_text_region(int top, int left, int bottom, int right)
     check_row:
         ;
     } while (row <= (short)region.last_row);
-}
-
-/* Select the font and cursor shape for a requested number of text rows. */
-extern void select_standard_rows(void);
-#pragma aux select_standard_rows "set_standard_text_rows_" modify exact [eax];
-extern void select_vga_rows(int, int, int);
-#pragma aux select_vga_rows "configure_vga_text_font_" parm [eax] [edx] [ebx] modify exact [eax];
-extern void select_ega_rows(int, int, int);
-#pragma aux select_ega_rows "configure_ega_text_font_" parm [eax] [edx] [ebx] modify exact [eax];
-extern void select_other_rows(int, int, int);
-#pragma aux select_other_rows "configure_other_text_font_" parm [eax] [edx] [ebx] modify exact [eax];
-void select_text_row_font(int requested);
-#pragma aux select_text_row_font parm [eax] modify exact [eax];
-void select_text_row_font(short requested)
-{
-    short rows = requested;
-    if (rows == -1) {
-        if (adapter_class == 4 || (adapter_class > 5 && adapter_class <= 7))
-            rows = 50;
-        else if (adapter_class == 5)
-            rows = monitor_class == 2 ? 25 : 43;
-        else
-            return;
-    }
-    if (rows == 25) {
-        select_standard_rows();
-    } else if (adapter_class >= 6 && adapter_class <= 7) {
-        if (rows == 28)
-            select_vga_rows(0x1202, 0x1111, 0xb0c);
-        else if (rows == 43)
-            select_vga_rows(0x1201, 0x1112, 0x607);
-        else if (rows == 50)
-            select_vga_rows(0x1202, 0x1112, 0x607);
-        else
-            graphics_error = -4;
-    } else if (adapter_class == 5) {
-        if (monitor_class == 2 && rows == 14)
-            select_ega_rows(rows, 0x1111, 0xb0c);
-        else if (monitor_class != 2 && rows == 43)
-            select_ega_rows(rows, 0x1112, 0x600);
-        else
-            graphics_error = -4;
-    } else if (adapter_class == 4) {
-        if (rows == 40)
-            select_other_rows(rows, 0x1112, 0x404);
-        else if (rows == 50)
-            select_other_rows(rows, 0x1112, 0x303);
-        else
-            graphics_error = -4;
-    } else {
-        graphics_error = -1;
-    }
-}
-
-/* Select and load the font used for text rows in a graphics video mode. */
-void select_graphics_text_rows(int requested);
-#pragma aux select_graphics_text_rows parm [eax] modify exact [eax];
-void select_graphics_text_rows(int requested)
-{
-    short rows = (short)requested;
-    int font;
-    short mode;
-
-    if (video_mode < 15 || video_mode > 18) {
-        graphics_error = -1;
-        return;
-    }
-    if (video_mode <= 16) {
-        if (rows == -1)
-            rows = 43;
-        if (rows == 25)
-            font = 0x1122;
-        else if (rows == 43)
-            font = 0x1123;
-        else {
-            graphics_error = -4;
-            return;
-        }
-    } else {
-        if (rows == -1)
-            rows = 60;
-        if (rows == 30)
-            font = 0x1124;
-        else if (rows == 34)
-            font = 0x1122;
-        else if (rows == 60)
-            font = 0x1123;
-        else {
-            graphics_error = -4;
-            return;
-        }
-    }
-    mode = query_text_rows_mode(0xf00, 0, 0, 0);
-    restore_text_rows_mode(mode, 0, 0, 0);
-    if (adapter_class == 5)
-        text_rows_bios(font, rows - 1, 0, 0);
-    else
-        text_rows_bios(font, rows, 0, 0);
-    cursor_visible = 0;
-}
-
-extern void rows_to_si(unsigned long);
-#pragma aux rows_to_si = "" parm [esi] modify exact [];
-extern void rows_to_di_word(short);
-#pragma aux rows_to_di_word = "" parm [di] modify exact [];
-extern unsigned short rows_in_di(void);
-#pragma aux rows_in_di = "" value [di] modify exact [];
-/* Save the requested row count while checking the graphics video mode. */
-void validate_graphics_text_mode(unsigned requested);
-#pragma aux validate_graphics_text_mode parm [eax] modify exact [eax esi edi] aborts;
-void validate_graphics_text_mode(unsigned requested)
-{
-    rows_to_si(requested);
-    rows_to_di_word(video_mode);
-    if (rows_in_di() < 15 || rows_in_di() > 18)
-        graphics_error = -1;
-}
-
-/* Configure the legacy text adapter's font and cursor. */
-void configure_other_text_font(short rows, int font_selector, int cursor_shape);
-#pragma aux configure_other_text_font parm [eax] [edx] [ebx] modify exact [eax];
-void configure_other_text_font(short rows, int font_selector, int cursor_shape)
-{
-    unsigned short __far *characters;
-    unsigned char __far *bios;
-    unsigned i;
-    short mode;
-    text_rows_bios(0x500, 0, 0, 0);
-    mode = query_text_rows_mode(0xf00, 0, 0, 0);
-    restore_text_rows_mode(mode, 0, 0, 0);
-    characters = (unsigned short __far *)((__segment)0xa000 :> (unsigned short *)0);
-    for (i = 0; i < 0x1000; ++i)
-        characters[i] = (unsigned char)i;
-    text_rows_bios(font_selector & 0xff0f, 0, 0, 0);
-    text_rows_bios(0x1103, 0, 0, 0);
-    text_rows_bios(0x100, 0, cursor_shape, 0);
-    set_crtc_underline((cursor_shape & 0xff00) | 9, 0x3d4);
-    bios = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)bios_data_offset);
-    bios[0x84] = (unsigned char)(rows - 1);
-    *(unsigned short __far *)(bios + 0x85) = (cursor_shape & 0x100) * 2;
-    cursor_visible = 1;
 }
 
 /* Configure a banked graphics mode after probing the adapter. */

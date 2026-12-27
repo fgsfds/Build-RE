@@ -255,7 +255,7 @@ class UnlinkedTableContext(unittest.TestCase):
         rows.append(dict(symbol='unrelated_alias_', object='stdrows.obj'))
         inventory = dict(spans=rows, non_routine_code_spans=[table])
         with patch.object(banked, 'bind_context', return_value=(code, {}, pointers, {})):
-            self.assertEqual(verified_switch_tables(inventory, 'stdrows.obj', b''), ((1, 3007, 24),))
+            self.assertEqual(verified_switch_tables(inventory, 'stdrows.obj', b''), ((1, 1712, 24),))
             for row, key, bad in ((table, 'le_pointers', 5), (rows[0], 'raw_offset', '0x1'),
                                   (rows[-2], 'sha256', '0' * 64)):
                 with patch.dict(row, {key: bad}), self.assertRaisesRegex(ValueError, 'inventory'):
