@@ -11,6 +11,14 @@ translation unit before giving these three functions credit.
 
 ## Network and display code
 
+- September's `SyncUp` matches all 241 bytes with an unprototyped
+  `MonoOut`. The calls pass the diagnostic in EAX and the optional
+  number in EDX, but the formatter reads stack arguments. Establish a
+  compatible interface before registering this code. The synchronization
+  packet also uses one byte of a local receive buffer before any write.
+  `UpdateInputs` branches back to the return in `SyncUp`. Check both
+  functions together, including the four diagnostic strings in the
+  [September catalog](../tools/september_net_diagnostics.py).
 - [NetBIOS](../src/c/netbios.c) `hmiNETBIOSSendData` matches the
   384-byte extent. Four bytes differ where the 78-byte element index
   and the array address occupy opposite registers. The routine and all

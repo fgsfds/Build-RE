@@ -1,10 +1,8 @@
-#include "player.h"
+#include "input.h"
+#include "net.h"
+#include "status.h"
 
 extern void *memset(void *dst, int c, unsigned int n);
-extern void SendToNode(int node, int cmd, void *data, int len);
-extern void UpdateInputs(void);
-extern void LogoffPlayer(int nPlayer);
-extern void StatusMessage(int time, const char *fmt, ...);
 extern void HangUp(void);
 
 extern int __cdecl hmiNETNOWGetHeader(void *hdr, unsigned short len, void *node);
@@ -20,7 +18,7 @@ extern short bSerialPlay;
 extern short bModemPlay;
 extern short bFirstNetMove;
 extern short levelnew;
-extern long totalclock;
+extern volatile long totalclock;
 extern long lCommStartTime;
 extern short nPacketProbs;
 extern short bNetInitted;
@@ -58,10 +56,10 @@ void AbortNetworkPlay(void) {
     }
 }
 
-void ClearPlayerInput(unsigned char *inp) {
-    memset(inp, 0, 0x20);
-    inp[0xf] = 0xff;
-    *(short *)(inp + 0xc) = -1;
+void ClearPlayerInput(PlayerInput *input) {
+    memset(input, 0, sizeof(*input));
+    input->nItem = -1;
+    input->nTarget = -1;
 }
 
 void ResetCommTimeout(void) {

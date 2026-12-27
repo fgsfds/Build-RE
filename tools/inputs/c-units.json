@@ -160,34 +160,24 @@
         "powerslave-1996-09-24-modified": "input_early.asm"
       },
       "functions": {
-        "powerslave-us-retail": [
-          "PushInput_",
-          "PopInput_",
-          "InitInput_",
-          "ClearSpaceBar_",
-          "GetModemInput_",
-          "BackupInput_",
-          "UpdateInputs_",
-          "faketimerhandler_",
-          "ClearAllKeys_"
-        ],
-        "exhumed-eu-retail": [
-          "PushInput_",
-          "PopInput_",
-          "InitInput_",
-          "ClearSpaceBar_",
-          "GetModemInput_",
-          "BackupInput_",
-          "UpdateInputs_",
-          "faketimerhandler_",
-          "ClearAllKeys_"
-        ],
         "powerslave-1996-09-24-modified": [
+          "PushInput_",
+          "PopInput_",
+          "InitInput_",
+          "ClearSpaceBar_",
+          "GetLocalInput_",
           "GetModemInput_",
+          "BackupInput_",
+          "SendInput_",
+          "SendToUnAckd_",
+          "LogoffPlayer_",
           "faketimerhandler_",
-          "ClearAllKeys_"
+          "ClearAllKeys_",
+          "WaitNoKey_",
+          "WaitAnyKey_"
         ]
-      }
+      },
+      "per_release": true
     },
     {
       "name": "lighting",

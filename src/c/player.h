@@ -38,9 +38,12 @@ extern void SetPlayerMummified(short nPlayer, short bMummified);
 typedef struct {
     unsigned char pad0[10];
     unsigned char buttons;
-    unsigned char pad1[4];
+    unsigned char pad0b;
+    short nTarget;
+    unsigned char horizon;
     signed char nItem;
-    unsigned char pad2[16];
+    unsigned int moveNumber;
+    unsigned char pad14[12];
 } PlayerInput;
 
 typedef char PlayerInputSize[sizeof(PlayerInput) == 32 ? 1 : -1];

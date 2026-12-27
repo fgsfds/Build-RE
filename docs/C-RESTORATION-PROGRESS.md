@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 68,063 | 364,270 | 14,550 |
-| Exhumed EU retail | 451,137 | 67,847 | 368,740 | 14,550 |
-| September 24 modified | 441,724 | 65,280 | 361,894 | 14,550 |
-| **Total** | **1,339,744** | **201,190** | **1,094,904** | **43,650** |
+| PowerSlave US retail | 446,883 | 68,791 | 363,542 | 14,550 |
+| Exhumed EU retail | 451,137 | 68,575 | 368,012 | 14,550 |
+| September 24 modified | 441,724 | 66,290 | 360,884 | 14,550 |
+| **Total** | **1,339,744** | **203,656** | **1,092,438** | **43,650** |
 
-**84.983% remains in assembly** including inline code. Each release includes
+**84.799% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -55,14 +55,14 @@ builds still use the assembly versions.
 ### Comparing the C verifier
 
 The [C verifier](../tools/c_restoration.py) checks 88 units. Thirty-four
-match as whole modules in every release. The rest use selected public
-functions, which can vary by release.
+match as whole modules in every release. The retail input modules also match in full.
+Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 68,972 | 445,051 | 68,063 |
-| Exhumed EU retail | 68,756 | 449,309 | 67,847 |
-| September 24 modified | 66,189 | 439,915 | 65,280 |
+| PowerSlave US retail | 69,700 | 445,051 | 68,791 |
+| Exhumed EU retail | 69,484 | 449,309 | 68,575 |
+| September 24 modified | 67,199 | 439,915 | 66,290 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -217,6 +217,25 @@ The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
 draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Input and packet handling
+
+Both retail releases match all 15 functions in [input.c](../src/c/input.c)
+as one 1,175-byte module with 77 LE records. September matches 14 functions,
+1,022 bytes and 67 records. Its separate synchronization and update loops
+remain in [assembly](../src/input_early.asm).
+
+Retail stores a 21-byte payload at a 32-byte stride, starting 11 bytes
+before the stack symbol. September uses 32-byte copies, a separate packet
+type argument and 16 slots instead of eight. The space-bar routine clears
+the button in retail and toggles it in September. The two versions also
+differ in how they clear a departing player's input.
+
+[Input](../src/c/input.h) and [network](../src/c/net.h) code agree on the
+packet address in EBX and length in ECX. The 32-byte player input has a
+target at offset 12, a horizon byte at 14 and an item byte at 15. September
+also accesses the move number at 16. [PCExhumed input.h](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/input.h)
+helps identify the fields. The offsets come from the DOS accesses.
 
 ## Weapons
 
