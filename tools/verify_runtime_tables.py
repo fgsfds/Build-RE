@@ -59,8 +59,17 @@ def sections(name, blob, *, layout=None):
         }
     if name == 'gfxmode':
         # Each mode selects one complete row of 20 pointers in an adapter table.
-        bases = {symbol: ds for _, ds, _, symbol in TABLES.values()}
-        devices = {base + n for _, base, size, _ in TABLES.values() for n in range(0, size, 80)}
+        bases, devices = {}, set()
+        for _, base, size, symbols in TABLES.values():
+            if isinstance(symbols, str):
+                bases[symbols] = base
+                devices.update(range(base, base + size, 80))
+            else:
+                # Super VGA exports each device separately after the mode
+                # numbers and page selectors in the same DATA segment.
+                for symbol, offset in symbols.items():
+                    bases[symbol] = base + offset
+                    devices.add(base + offset)
         payload, targets = bind_initialized_data(blob, '_video_device_table', 140, bases)
         if (set(targets) != set(range(2, 134, 6)) or not set(targets.values()) <= devices
                 or payload[-8:] != b'\xff\xff' + bytes(6)):

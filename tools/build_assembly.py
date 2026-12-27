@@ -70,7 +70,6 @@ def build(nasm, destination, incremental=False):
     units['spawn_defaults.bin'] = 'runtime/spawn_defaults.asm'
     units['exit_hooks.bin'] = 'runtime/exit_hooks.asm'
     units['graphics_bitmap_defaults.bin'] = 'runtime/graphics_bitmap_defaults.asm'
-    units['graphics_bank_selectors.bin'] = 'runtime/graphics_bank_selectors.asm'
     version = subprocess.run([str(nasm), '-v'], check=True, capture_output=True,
                              text=True).stdout.strip()
     rows, reused = [], 0

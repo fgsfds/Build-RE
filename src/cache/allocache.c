@@ -2,15 +2,11 @@
 // Ken Silverman's official web site: "http://www.advsys.net/ken"
 // See the included license file "../engine/BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
+#include "cache.h"
 /* Pre-March cache algorithm; external bindings are isolated-link inputs. */
 #define CAC_HAND(i) handptr[i]
 #define CAC_LENG(i) cacleng[i]
 #define CAC_LOCK(i) lockptr[i]
-extern long cachestart, cachesize, cacnum, cachecount;
-extern char zerochar;
-extern long cacleng[];
-extern char *lockptr[];
-extern long *handptr[];
 extern char cache_size_format[], cache_request_format[];
 extern char cache_too_big[], cache_zero_lock[], cache_all_locked[];
 int printf(const char *format, ...);

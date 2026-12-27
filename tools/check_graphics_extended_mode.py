@@ -7,7 +7,7 @@ import struct
 from unicorn import UC_HOOK_CODE, UC_HOOK_INSN, UC_HOOK_INTR, UC_HOOK_MEM_READ
 from unicorn import x86_const as r
 
-from bind_extended_mode import BASE, CALLS, DATA, PREFIX, SIZE, bind
+from bind_extended_mode import BASE, DATA, PREFIX, SERVICES, SIZE, bind
 from check_bios_display import COLOR_BASE, REGS, STACK, STOP, display_machine, run_display
 from compare_exe import TARGET_SHA256
 
@@ -26,8 +26,9 @@ def machine(image, blob, state):
     raw = BASE + 0x25600
     original = image[raw:raw + SIZE]
     code, data, table, calls = bind(blob)
-    if (code != original or len(data) != 6 or len(table) != 13 or len(calls) != 3
-            or set(calls.values()) != set(CALLS.values())):
+    if (code != original or (len(data), len(table), len(calls)) != (53, 20, 12)
+            or [sum(site < 962 for site in refs) for refs in (data, table, calls)] != [6, 13, 3]
+            or {entry for site, entry in calls.items() if site < 962} != set(SERVICES.values())):
         raise ValueError('Unexpected extended mode layout or bindings')
     relocated, *_ = bind(blob, loaded=True, base=COPY)
     cpu = display_machine({'original': (ORIGINAL, original), 'copy': (COPY, relocated)})
@@ -77,7 +78,7 @@ def machine(image, blob, state):
     cpu.hook_add(UC_HOOK_INSN, port_out, None, 1, 0, r.UC_X86_INS_OUT)
     start = COLOR_BASE + BUFFER
     cpu.hook_add(UC_HOOK_MEM_READ, read_window, begin=start, end=start + 255)
-    for name, address in CALLS.items():
+    for name, address in SERVICES.items():
         for entry in (address - 0x10000, address):
             cpu.mem_write(entry, b'\xc2\x0c\x00' if name == '_RMInterrupt_' else b'\xc3')
             cpu.hook_add(UC_HOOK_CODE, real_mode, name, begin=entry, end=entry)

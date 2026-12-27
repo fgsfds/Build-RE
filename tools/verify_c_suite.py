@@ -735,10 +735,8 @@ PLANAR_DRAWING = (
 )
 OBJECT_NAMES.update(dict.fromkeys(PLANAR_DRAWING, 'plndraw'))
 VGA_PIXEL_ADDRESS = (
-    'address_vga_byte_pixel_', 'finish_banked_planar_drawing_', 'select_graphics_bank_', 'address_banked_byte_pixel_640_',
-    'address_banked_byte_pixel_800_', 'address_banked_byte_pixel_1024_', 'address_planar_pixel_800_',
-    'address_banked_planar_pixel_1024_', 'address_vga_mono_pixel_', 'address_cga_mono_pixel_',
-    'address_hercules_pixel_',
+    'address_vga_byte_pixel_', 'address_vga_mono_pixel_',
+    'address_cga_mono_pixel_', 'address_hercules_pixel_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VGA_PIXEL_ADDRESS, 'vgapix'))
 OBJECT_NAMES['address_cga_two_bit_prefix_'] = 'vgapix'
@@ -3841,7 +3839,7 @@ GROUPS = {
     'txtvmode': (30, ('set_text_video_mode_',)),
     'monodet': (129, ('detect_mono_adapter_',)),
     'plndraw': (99, PLANAR_DRAWING),
-    'vgapix': (712, VGA_PIXEL_ADDRESS),
+    'vgapix': (416, VGA_PIXEL_ADDRESS),
     'plan320': (190, PLANAR_PIXEL_ADDRESSES),
     'gfxdos': (340, GRAPHICS_DOS_BUFFER),
     'upal': (344, BIOS_PALETTE_UPLOAD),
@@ -3980,7 +3978,7 @@ GROUPS = {
     'gfxconf': (34, ('get_video_configuration_',)),
     'vidmode': (2135, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
-    'stdrows': (2230, STANDARD_TEXT_ROWS),
+    'stdrows': (1712, STANDARD_TEXT_ROWS),
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'palrepl': (608, PALETTE_REPLACEMENT),
@@ -5084,7 +5082,7 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
     ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
     ('set_and_query_bios_mode_', 803), ('detect_display_adapters_', 922),
     ('detect_legacy_display_adapters_', 1133), ('program_hercules_graphics_', 1363),
-    ('clear_text_region_', 1533), ('set_banked_graphics_mode_', 1736),
+    ('clear_text_region_', 1533),
 )
 
 from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
@@ -5097,9 +5095,6 @@ for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
     OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
 
 
-OBJECT_NAMES.update(dict.fromkeys(('banked_mode_table_', 'banked_mode_probe_',
-    'banked_mode_probe_test_', 'banked_mode_translate_', 'banked_mode_extended_',
-    'banked_mode_dispatch_setup_', 'banked_mode_dispatch_'), 'stdrows'))
 GROUPS['txtrows'] = (227, ('move_text_bios_access_', 'move_text_copy_guard_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtrows'][1], 'txtrows'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['txtrows'] = (('move_text_rows_', 0),)
@@ -5579,22 +5574,6 @@ if __name__ == '__main__':
                          bytes=size, le_pointers=len(bindings)))
     # Generated CODE tables precede these functions but are not extra routines.
     non_routine = []
-    # The banked mode switch table precedes its compiler public.
-    from bind_banked_graphics import BASE as banked_base, bind_context as bind_banked_context
-    banked_blob = read_blob('stdrows.obj')
-    banked_code, _, banked_pointers, _ = bind_banked_context(banked_blob)
-    banked_table = banked_code[:24]
-    banked_refs = {site: value for site, value in banked_pointers.items() if site < 24}
-    banked_raw = banked_base + 0x25600
-    if (banked_table != exe[banked_raw:banked_raw+24] or len(banked_refs) != 6
-            or covered.intersection(range(banked_raw, banked_raw+24))):
-        raise ValueError('Banked graphics generated table differs or overlaps')
-    verify_leaf_relocations(banked_table, banked_refs, pointers, banked_base, code_bindings=banked_refs)
-    covered.update(range(banked_raw, banked_raw+24))
-    non_routine.append(dict(kind='compiler-generated jump table', object='stdrows.obj',
-                            object_sha256=hashlib.sha256(banked_blob).hexdigest(),
-                            raw_offset=hex(banked_raw), loaded_address=hex(banked_base), bytes=24,
-                            sha256=hashlib.sha256(banked_table).hexdigest(), le_pointers=6))
     for filename, (binder, base, size, parts, counts) in switch_groups().items():
         blob = (args.directory/filename).read_bytes()
         code, data_bindings, code_bindings, calls = binder(blob)

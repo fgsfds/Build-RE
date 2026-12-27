@@ -450,6 +450,20 @@ def targeted(args, names):
                 assert_fresh(args.build, {name})
                 table = check(exe, (args.build / (name + '.obj')).read_bytes())
                 data[name] = dict(bytes=table['bytes'], spans=[table])
+        from graphics_device_data import TABLES
+        from verify_initialized_suite import verify_graphics_table
+        for name in sorted(set(names).intersection(Path(obj).stem for obj in TABLES)):
+            assert_fresh(args.build, {name})
+            filename = name + '.obj'
+            part = verify_graphics_table(filename, exe, (args.build / filename).read_bytes())
+            data[name] = dict(bytes=part['bytes'], spans=[part])
+        if 'cachelay' in names:
+            # This compilation checks the ABI of the cache aggregate. Its CODE
+            # aliases cacheunt and its BSS reserves space without stored bytes.
+            from verify_cache_layout import verify as verify_cache_layout
+            assert_fresh(args.build, {'cachelay'})
+            layout = verify_cache_layout(exe, (args.build / 'cachelay.obj').read_bytes())
+            data['cachelay'] = dict(bytes=layout['matching_initialized_data_bytes'], layout=layout)
         code = focused_code(names, data)
         rows = verify_objects(args.reference, args.build, code) if code else []
         if 'keyunit' in code:

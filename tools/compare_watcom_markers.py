@@ -552,8 +552,28 @@ def intrinsic_memchr_entry(span, test, branch):
     return False
 
 
+def private_tail_call(insn, refs, ordinary, marked, owner, probe):
+    """Require one target-framed E8 to the same private CODE entry in both objects."""
+    from match_objects import read_object as definitions
+    if (insn.bytes != b'\xe8' + bytes(4) or len(refs) != 1
+            or refs[0][:5] != (1, 4, 9, True, (5, None)) or refs[0][6]):
+        return False
+    name = refs[0][5]
+    for blob, span in ((ordinary, owner), (marked, probe)):
+        indices, private = set(), []
+        names = read_externals(blob, local_indices=indices)
+        if names.count(name) != 1 or names.index(name) not in indices:
+            return False
+        _, exports = definitions(blob, local_symbols=private)
+        offsets = [off for off, symbol in span.publics if symbol == name]
+        if (len(offsets) != 1 or any(symbol == name for _, _, symbol in exports)
+                or [(seg, off) for seg, off, symbol in private if symbol == name] != [(1, offsets[0])]):
+            return False
+    return True
+
+
 def branch_target_pair(ordinary, marked, symbol, base, probe, before, after,
-                       ordinary_tables, marked_tables, branch=None):
+                       ordinary_tables, marked_tables, branch=None, target_frame=False):
     if (base.positions.get(before, len(base.instructions)) < len(base.instructions)
             and probe.positions.get(after, len(probe.instructions)) < len(probe.instructions)):
         return base.positions[before] == probe.positions[after]
@@ -629,7 +649,10 @@ def branch_target_pair(ordinary, marked, symbol, base, probe, before, after,
                                           ordinary_tables, marked_tables)
             if a.group(CS_GRP_JUMP) and not ordinary_tables and not marked_tables:
                 return identical_jump_group(ordinary, marked)
-            if not flat_external_call(a, refs, ordinary, marked):
+            if target_frame:
+                if not private_tail_call(a, refs, ordinary, marked, owner_a, owner_b):
+                    return False
+            elif not flat_external_call(a, refs, ordinary, marked):
                 return False
             external_call = True
     # A newly accepted call must return through the verified suffix rather
@@ -693,7 +716,7 @@ def compare(ordinary, marked, symbol, verified_tables=(), *, invocation_ranges=N
                 unchanged = (direct_branch(counting) and
                              branch_target_pair(ordinary, marked, symbol, base, probe,
                                                 before, counting.operands[0].imm,
-                                                ordinary_tables, marked_tables, index))
+                                                ordinary_tables, marked_tables, index, target_frame))
         elif any(isinstance(ref[5], tuple) for ref in base.references.get(index, ())):
             if len(base.references[index]) != 1:
                 raise ValueError('Ambiguous switch dispatch instruction')

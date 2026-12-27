@@ -1,3 +1,4 @@
+cache/cache.h
 engine/bgeom.h
 engine/bmouse.h
 engine/bsprite.h

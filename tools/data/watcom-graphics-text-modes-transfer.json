@@ -23,7 +23,7 @@
     "src/runtime/set_standard_text_rows.c": {
       "object": "stdrows.obj",
       "before_source_sha256": "6d5ed28fb7d2107fababcef5c84a7690d3fcb4499d7e129f79c04fa6dc40a31d",
-      "source_sha256": "f4dcbd9507bef8e1a7a1502d943075fbbd75ef6727c31c32c25352ad960bc07d",
+      "source_sha256": "df3e8945fa565443635e42ae00499af45c7aed3488f92d830a41f37b4e537423",
       "retained": [
         "initialize_text_pages_",
         "read_graphics_mode_state_",
@@ -35,25 +35,24 @@
         "detect_display_adapters_",
         "detect_legacy_display_adapters_",
         "program_hercules_graphics_",
-        "clear_text_region_",
-        "set_banked_graphics_mode_"
+        "clear_text_region_"
       ],
       "ordinary": {
         "baseline_sha256": "a769b4da026c0df5effcdba12795495a8ec5a5ef86473d25e77e6916524785b0",
-        "object_sha256": "723f6544eef632efae27b6e318b67961ec175a542ccdd995e46af28de39225f1",
-        "baseline_content_sha256": "919da213a04a805d9eae7b7e2c8f5f2510177ca6904c41161b16f04c2ab7f0bb",
-        "content_sha256": "919da213a04a805d9eae7b7e2c8f5f2510177ca6904c41161b16f04c2ab7f0bb",
-        "code_bytes": 2230,
-        "fixups": 148,
+        "object_sha256": "565d5858d91e2da52c3454cd7b11abf59073f69d73280304a6d56d60c86c8aa2",
+        "baseline_content_sha256": "8bd846f5372661c6df230a1b9403f407223f5e8193b050763cc6bb7926bf3c9a",
+        "content_sha256": "8bd846f5372661c6df230a1b9403f407223f5e8193b050763cc6bb7926bf3c9a",
+        "code_bytes": 1712,
+        "fixups": 109,
         "prior_object_sha256": "2e3663f37935c3ec0e6e2ff51aa5d29da57cad640b423d05a794c250f0e64335"
       },
       "marker": {
         "baseline_sha256": "d63540bbba4b011a72a1b87ee1c13e5c8c5c4b8f8ff2e8b4728afa0ca534bd90",
-        "object_sha256": "04e435225846c9ce7e626c92f5f25ddece7a9dd185f9a515148cd9063c6c65d6",
-        "baseline_content_sha256": "6ca5accb8b93ee62ed0a9164b77545f937fecd277479ad3bf15073d4c5948352",
-        "content_sha256": "6ca5accb8b93ee62ed0a9164b77545f937fecd277479ad3bf15073d4c5948352",
-        "code_bytes": 2274,
-        "fixups": 148,
+        "object_sha256": "dc5ec80e4dc85e54c5f231048938c6ebf961f6e7bb491cf9403e9f8bc3c962c9",
+        "baseline_content_sha256": "9625539dd3ebb0543bc311dd9816d1e93220151c0ef12544d94d06bda9819afa",
+        "content_sha256": "9625539dd3ebb0543bc311dd9816d1e93220151c0ef12544d94d06bda9819afa",
+        "code_bytes": 1756,
+        "fixups": 109,
         "prior_object_sha256": "6e1c76f60aa7a7df999807b211a92e3eb9457afdf0841a4fd88f61efb495ed7e"
       }
     },

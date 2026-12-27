@@ -2,8 +2,7 @@
 // Ken Silverman's official web site: "http://www.advsys.net/ken"
 // See the included license file "../engine/BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
-extern long agecount, cacnum;
-extern char *lockptr[];
+#include "cache.h"
 
 agecache()
 {

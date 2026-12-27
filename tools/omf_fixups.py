@@ -128,7 +128,7 @@ def read_fixups(blob, *, allow_unfixed_lidata=False, metaware=False):
     return result
 
 
-def read_externals(blob):
+def read_externals(blob, *, local_indices=None):
     """Read shared EXTDEF/LEXTDEF index space for a single ordinary object."""
     offset, names = 0, [None]
     while offset < len(blob):
@@ -142,6 +142,8 @@ def read_externals(blob):
         if kind in (0x8c, 0xb4, 0xb5):
             reader = Reader(blob[offset+3:end-1])
             while reader.pos < len(reader.data):
+                if local_indices is not None and kind != 0x8c:
+                    local_indices.add(len(names))
                 names.append(reader.name())
                 reader.index()  # type index
         elif kind in (0x8e, 0xb0, 0xb8, 0xbc):

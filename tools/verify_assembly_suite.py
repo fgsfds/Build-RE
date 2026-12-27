@@ -533,11 +533,6 @@ ROUTINES = [
      {38: 0x309249, 46: 0x3091e8}),
     ('address_cga_two_bit_pixel', 'runtime/graphics_cga_pixels.asm', 'graphics_cga_pixels.bin', 0x7015e, 109,
      {44: 0x309226, 56: 0x3091f6, 63: 0x3091f0, 69: 0x3091f6, 75: 0x309228, 82: 0x3091ec}),
-    ('set_banked_graphics_mode', 'runtime/graphics_banked_mode.asm', 'graphics_banked_mode.bin', 0x70b1e, 497,
-     {47: 0x96f48, 85: 0x971c8, 90: 0x3091e8, 104: 0x309249, 126: 0x70b06, 136: 0x96d0d, 143: 0x96cfd,
-      178: 0x309200, 187: 0x309202, 204: 0x96d0d, 211: 0x96cfd, 246: 0x309200, 255: 0x309202, 272: 0x96d0d,
-      279: 0x96cfd, 314: 0x309200, 323: 0x309202, 340: 0x96d0d, 347: 0x96cfd, 377: 0x96d0d, 384: 0x96cfd,
-      414: 0x96d0d, 421: 0x96cfd, 456: 0x309200, 465: 0x309202, 474: 0x30920c, 488: 0x30920a}),
     ('scroll_text_window', 'runtime/graphics_text_scroll.asm', 'graphics_text_scroll.bin', 0x6f5cf, 455,
      {14: 0x96c65, 28: 0x309240, 35: 0x309244, 54: 0x30923e, 64: 0x309240, 72: 0x309242, 98: 0x30923e,
       111: 0x309242, 125: 0x309244, 146: 0x309244, 155: 0x30923e, 163: 0x309242, 173: 0x309244, 190: 0x30923e,
@@ -674,8 +669,6 @@ NON_ROUTINE_UNITS = [
     ('raster_alignment_752a4', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x752a4, 12, {}),
     ('raster_alignment_75307', 'engine/sprite_raster_alignment.asm', 'sprite_raster_alignment.bin', 0x75307, 9, {}),
     ('retrace_alignment', 'fate/wait_vertical_retrace.asm', 'wait_vertical_retrace.bin', 0x40b81, 1, {}),
-    ('banked_layout_table', 'runtime/graphics_banked_mode.asm', 'graphics_banked_mode.bin', 0x70b06, 24,
-     {0: 0x70ba0, 4: 0x70be4, 8: 0x70c28, 12: 0x70c6c, 16: 0x70c91, 20: 0x70cb6}),
     ('byte_pixel_action_table', 'runtime/graphics_byte_device.asm', 'graphics_byte_device.bin', 0x7278a, 16,
      {0: 0x7276a, 4: 0x71dc5, 8: 0x72765, 12: 0x71ddf}),
     ('bitmap_action_table', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71e8b, 16,
@@ -817,8 +810,6 @@ GROUP_SLICES = {
     'move_text_rows_prefix': (305, 531),
     'move_text_rows_suffix': (515, 531),
     'draw_text_character': (0, 593),
-    'banked_layout_table': (0, 521),
-    'set_banked_graphics_mode': (24, 521),
     'draw_banked_span': (0, 315),
     'draw_patterned_banked_span': (49, 315),
     'blit_banked_pixels': (105, 315),
@@ -1162,7 +1153,6 @@ DATA_POINTER_SITES = {
     'move_text_rows_suffix': (),
     'draw_text_character': (15, 25, 33, 40, 47, 54, 60, 66, 83, 94, 112, 140, 147, 166,
                             191, 253, 263, 324, 336, 344, 395, 451, 512, 526, 536),
-    'set_banked_graphics_mode': (47, 85, 90, 104, 136, 143, 178, 187, 204, 211, 246, 255, 272, 279, 314, 323, 340, 347, 377, 384, 414, 421, 456, 465, 474, 488),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
@@ -1781,17 +1771,6 @@ _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap
     ((0, 0x1d), (0x21, 0x2f)), 'glyph_position')
 
 # Transfer the exact banked mode setup and publication instructions.
-_split_assembly_c_slices('set_banked_graphics_mode',
-    ((0, 11), (0xd, 0x12), (0x18, 0x36), (0x3c, 0x49),
-     (0x49, 0x82), (0x82, 0x1f1)), 'mode_dispatch',
-    {0x2f: 0x96f48, 0x55: 0x971c8, 0x5a: 0x3091e8, 0x68: 0x309249, 0x7e: 0x70b06,
-     0x88: 0x96d0d, 0x8f: 0x96cfd, 0xb2: 0x309200, 0xbb: 0x309202,
-     0xcc: 0x96d0d, 0xd3: 0x96cfd, 0xf6: 0x309200, 0xff: 0x309202,
-     0x110: 0x96d0d, 0x117: 0x96cfd, 0x13a: 0x309200, 0x143: 0x309202,
-     0x154: 0x96d0d, 0x15b: 0x96cfd, 0x179: 0x96d0d, 0x180: 0x96cfd,
-     0x19e: 0x96d0d, 0x1a5: 0x96cfd, 0x1c8: 0x309200, 0x1d1: 0x309202,
-     0x1da: 0x30920c, 0x1e8: 0x30920a})
-
 _split_assembly_c_slices('move_text_rows_prefix_text_buffer_retained_0',
                          ((0, 18),), 'entry_frame')
 _split_assembly_c_slices('address_cga_two_bit_pixel_cga_retained_suffix',

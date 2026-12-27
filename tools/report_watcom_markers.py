@@ -39,9 +39,6 @@ def verified_switch_tables(inventory, filename, obj):
         if filename in {name + '.obj' for name in layout.PUBLICS}:
             from switch_context import check_tables
             return check_tables(obj, layout, filename, routine_rows, table_rows)
-    if filename == 'stdrows.obj':
-        from bind_banked_graphics import verified_context_tables
-        return verified_context_tables(obj, routine_rows, table_rows)
     if any(leaf_public_name(row['symbol']) == 'setgamemode_dispatch_context_' for row in routine_rows):
         from bind_setgamemode_dispatch import verified_context_tables
         return verified_context_tables(obj, routine_rows, table_rows)
@@ -543,7 +540,7 @@ def report(build, marker_dir, retry_dir=None, *, incremental=False):
             handoff = {}
             # GRAPH's small-model switch objects use the relocation target
             # as the frame for every local table slot and dispatch.
-            if filename in ('stdrows.obj', 'grsvga.obj'):
+            if filename == 'grsvga.obj':
                 handoff['target_frame'] = True
             if public == symbol and offset + length in assembly_entries:
                 handoff['linked_end'] = length

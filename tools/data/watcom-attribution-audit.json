@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "41f457b8f695ef79b747fc56db6946a255a88c3815445defba86080b0bad4155",
-  "report_sha256": "ff04fbc97f327473555cae98837207985e51269c154a3880ce5b7302c39a2a2b",
+  "build_inventory_sha256": "b822ca5d5632e3415fce1f563406968aa8f2789fb6fd1fe10874aa0fae8593d8",
+  "report_sha256": "b8e7e8f19fbcaab1c239670a96c3cab52fb37bffb2d6f265a452df26167c87ca",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 376808,
+  "compiler_instructions": 376834,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 14558,
-  "standalone_assembly": 17894,
+  "inline_assembly": 14546,
+  "standalone_assembly": 17880,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 29716,
   "unattributed": 0,
-  "measured_routines": 7694,
+  "measured_routines": 7691,
   "unresolved_routines": 0,
   "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
   "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
@@ -1478,17 +1478,17 @@
     {
       "source": "src/runtime/graphics_text_modes.c",
       "evidence": "tools/data/watcom-graphics-text-modes-transfer.json",
-      "sha256": "d441ac8d8e0e6ec2c61d39d0f424899d02657a2228ffb9da7fc2469b7c010dfc"
+      "sha256": "bc8383ab9dfdc1e5c6bf01565de9017e137f815beac0e2ccd031ab6056225c2a"
     },
     {
       "source": "src/runtime/graphics_lines.c",
       "evidence": "tools/data/watcom-graphics-lines-transfer.json",
-      "sha256": "e989d6aade24566837b5cb0befe2b5364ac69ecd5951d6b75dfb0c6d5a40a995"
+      "sha256": "1ec45a3170c595de69568f2ec21859dd995670e3d5aa5ab83115b44413478e13"
     },
     {
       "source": "src/runtime/graphics_extended_mode.c",
       "evidence": "tools/data/watcom-graphics-extended-mode-transfer.json",
-      "sha256": "c201b5404fc8d294d707c58ba7dd1115fe479279437120b60291e793663694ad"
+      "sha256": "334281665ee2f7d5bafaaecae285e1798d1ce94d29d93af356189a91ded567d2"
     }
   ],
   "text_start_transfer_sha256": "3dc510d969ab9b6e9e4303a270862301002fa7dd39d5b6267b7cce1f2876978f",

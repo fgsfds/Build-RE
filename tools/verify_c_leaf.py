@@ -1160,16 +1160,9 @@ LEAVES.update({
     'set_cga_graphics_mode_': (0x95664, 124),
     'set_vga_graphics_mode_': (0x95bf7, 171),
     'address_vga_byte_pixel_': (0x95d08, 60),
-    'finish_banked_planar_drawing_': (0x9630f, 7),
-    'select_graphics_bank_': (0x96316, 21),
-    'address_banked_byte_pixel_640_': (0x963dd, 70),
-    'address_banked_byte_pixel_800_': (0x96423, 11),
-    'address_banked_byte_pixel_1024_': (0x9642e, 9),
-    'address_banked_planar_pixel_1024_': (0x9637d, 96),
     'address_vga_mono_pixel_': (0x95ca2, 102),
     'address_cga_mono_pixel_': (0x956e0, 126),
     'address_hercules_pixel_': (0x958fc, 128),
-    'address_planar_pixel_800_': (0x9632b, 82),
     'address_planar_pixel_320_': (0x95b39, 85),
     'address_planar_pixel_640_': (0x95b8e, 12),
     'address_two_plane_pixel_': (0x95b9a, 93),
@@ -3419,11 +3412,6 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
     end = min([a for s, a, _ in publics if s == seg and a > start]
               or [len(segments[seg]['data'])])
     start = private_code_start(public_name, seg, start, publics)
-    # Watcom places the next function's switch table before its public.
-    # The banked graphics binder verifies this separate 24-byte prefix.
-    if (public_name == 'clear_text_region_'
-            and (seg, end, 'set_banked_graphics_mode_') in publics):
-        end -= 24
     # The grouped menu renderer follows show_intro with two alignment
     # bytes and a seven-entry switch, both checked in bind_menus.
     if public_name == 'show_intro_' and (seg, end, 'menu_shared_return_') in publics:
@@ -21511,21 +21499,7 @@ FUNCTION_ADDRESSES.update({
     '_GrEpilog_': FUNCTION_ADDRESSES['restore_cursor_if_enabled_'],
 })
 
-# The compiler emits the banked graphics jump table before the public.
-DATA_OFFSETS.update({'_vendor_mode_numbers': 0x16f48, '_bank_selector_table': 0x171c8,
-                     '_current_graphics_bank': 0x289249})
-FUNCTION_ADDRESSES.update({'set_extended_graphics_mode_': 0x70774,
-                           'set_banked_graphics_mode_': 0x70b1e})
-for _name, _raw, _start, _end in (
-        ('banked_mode_probe_', 0x9611e, 24, 35),
-        ('banked_mode_probe_test_', 0x9612b, 24 + 0xb, 24 + 0x10),
-        ('banked_mode_translate_', 0x96136, 24 + 0x18, 24 + 0x36),
-        ('banked_mode_extended_', 0x9615a, 24 + 0x38, 24 + 0x45),
-        ('banked_mode_dispatch_setup_', 0x96167, 24 + 0x46, 24 + 0x7f),
-        ('banked_mode_dispatch_', 0x961a0, 24 + 0x7f, 518)):
-    LEAVES[_name] = (_raw, _end - _start)
-    # Section offsets include the 24-byte switch table, public slices do not.
-    LEAF_CODE_SLICES[_name] = ('set_banked_graphics_mode_', _start - 24, _end - 24, 494)
+DATA_OFFSETS['_current_graphics_bank'] = 0x289249
 
 # Text-row mover draft, with separately verified BIOS access and loop guard.
 LEAF_CONTEXT_SHA256['move_text_rows_'] = '3d134f0f9a259f612288dc9aaf4abd36efce8bc796b88d7f4d4be7e64525a08a'

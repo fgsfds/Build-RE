@@ -20,6 +20,12 @@ class ObjectMatching(unittest.TestCase):
         from match_objects import read_code_object
         body, code = self.fixture()
         for module, name in ((b'outtextr', b'OutputString_'),
+                             (b'grsvgar', b'SuperVGASetMode_'), (b'grsvgar', b'_SuperVGAInit_'),
+                             (b'grsvgar', b'_NoOp_'), (b'grsvgar', b'_SetPage_'),
+                             (b'grsvgar', b'_SVGAReset_'), (b'grsvgar', b'_SVGAReset16_'),
+                             (b'grsvgar', b'_Setup100_'), (b'grsvgar', b'_Setup128_'),
+                             (b'grsvgar', b'_Setup640_'), (b'grsvgar', b'_Setup800_'),
+                             (b'grsvgar', b'_Setup1024_'),
                              (b'setrowsr', b'TextModeRows_'), (b'setrowsr', b'GrModeRows_'),
                              (b'setrowsr', b'Load_25_'), (b'setrowsr', b'Load_VGA_'),
                              (b'setrowsr', b'Load_EGA_'), (b'setrowsr', b'Load_MCGA_'),

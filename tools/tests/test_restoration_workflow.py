@@ -60,6 +60,8 @@ class Registrations(unittest.TestCase):
         data = names - {'ini387'}
         self.assertEqual(focused_code(names, data), names - {'rtdefs', 'x87state'})
         self.assertEqual(focused_code({'rtdefs'}, {'rtdefs'}), set())
+        self.assertEqual(focused_code({'cachelay', 'cacheunt', 'grsvga', 'gfxherc'},
+                                      {'cachelay', 'grsvga', 'gfxherc'}), {'cacheunt', 'grsvga'})
         self.assertEqual(focused_code({'unregistered'}, data), {'unregistered'})
 
     def test_special_flags_and_generated_board_variants(self):

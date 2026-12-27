@@ -2,10 +2,7 @@
 // Ken Silverman's official web site: "http://www.advsys.net/ken"
 // See the included license file "../engine/BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
-extern long cachestart, cachesize, cacnum;
-extern long cacleng[];
-extern char *lockptr[];
-extern char zerochar;
+#include "cache.h"
 
 initcache(long dacachestart, long dacachesize)
 {

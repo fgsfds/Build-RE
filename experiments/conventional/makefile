@@ -626,7 +626,7 @@ exitreg.obj : exitreg.c
 
 cacheunt.obj : cacheunt.c cacheprf.c initcach.c allocach.c agecache.c report.c &
                initgr.c uninitgr.c kopen4.c kread.c klseek.c kfilelen.c kclose.c &
-               msgconst.c cachemsg.c cacheglo.c
+               msgconst.c cachemsg.c cacheglo.c cache.h
     $(CC) cacheunt.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
 
 initnet.obj : initnet.c netstop.c ipxctx.c serialin.c

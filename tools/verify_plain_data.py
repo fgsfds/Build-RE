@@ -22,8 +22,6 @@ UNITS = {
           ('_screen_allocation_message_1', 493), ('_screen_allocation_message_2', 534),
           ('_screen_allocation_message_6', 575), ('_screen_allocation_message_7', 616),
           ('_tile_load_message', 657), ('_frame_rate_format', 667))),
-        ('graphics vendor mode numbers', 'gfxvmod', 0xb2748, 0x17148, 132,
-         (('_graphics_vendor_modes', 0),)),
         ('planar graphics operation and color maps', 'gfxmaps', 0xb24c0, 0x16ec0, 8,
          (('_graphics_planar_maps', 0),)),
         ('Hercules CRT timing registers', 'gfxcrt', 0xb2464, 0x16e64, 12,

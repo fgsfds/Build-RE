@@ -93,6 +93,26 @@ def verify_descriptors(exe, descriptor_object, loaded=None, pointers=None):
                 raw_offset=hex(raw), ds_offset=hex(ds), le_targets=len(targets))
 
 
+def verify_graphics_table(name, exe, blob, loaded=None, pointers=None):
+    """Verify the initialized segment and every callback's loaded CODE target."""
+    from graphics_device_data import TABLES, bind_table
+    loaded, pointers = verification_views(exe, loaded, pointers)
+    kind, ds, size, _ = TABLES[name]
+    payload, targets = bind_table(name, blob)
+    address, raw = 0x80000 + ds, 0x9b600 + ds
+    actual = {site: target for site, target in pointers.items() if address <= site < address+size}
+    expected = {address+offset: target for offset, target in targets.items()}
+    relocated = bytearray(payload)
+    for offset, target in targets.items():
+        struct.pack_into('<I', relocated, offset, target)
+    if (actual != expected or payload != exe[raw:raw+size]
+            or relocated != loaded[address:address+size]):
+        raise ValueError(f'{kind} callback DATA differs')
+    return dict(kind=kind, object=name, object_sha256=hashlib.sha256(blob).hexdigest(),
+                bytes=size, payload_sha256=hashlib.sha256(payload).hexdigest(),
+                raw_offset=hex(raw), ds_offset=hex(ds), le_targets=len(targets))
+
+
 def verify(exe, directory, binaries):
     from verify_cache_unit import verify as cache_verify
     from verify_network_defaults import verify as defaults_verify
@@ -184,28 +204,12 @@ def verify(exe, directory, binaries):
         rows.append(dict(kind=kind, binary=binary, bytes=size,
                          payload_sha256=hashlib.sha256(payload).hexdigest(),
                          raw_offset=hex(raw), ds_offset=hex(ds)))
-    from graphics_device_data import TABLES, bind_table
-    for name, (kind, ds, size, _) in TABLES.items():
-        blob = (directory/name).read_bytes()
-        payload, targets = bind_table(name, blob)
-        address, raw = 0x80000 + ds, 0x9b600 + ds
-        actual = {site: target for site, target in pointers.items() if address <= site < address+size}
-        expected = {address+offset: target for offset, target in targets.items()}
-        relocated = bytearray(payload)
-        for offset, target in targets.items():
-            struct.pack_into('<I', relocated, offset, target)
-        if (actual != expected or payload != exe[raw:raw+size]
-                or relocated != loaded[address:address+size]):
-            raise ValueError(f'{kind} callback DATA differs')
-        rows.append(dict(kind=kind, object=name, object_sha256=hashlib.sha256(blob).hexdigest(),
-                         bytes=size, payload_sha256=hashlib.sha256(payload).hexdigest(),
-                         raw_offset=hex(raw), ds_offset=hex(ds), le_targets=len(targets)))
+    from graphics_device_data import TABLES
+    for name in TABLES:
+        rows.append(verify_graphics_table(name, exe, (directory/name).read_bytes(), loaded, pointers))
     for kind, binary, raw, ds, target_base, targets in (
         ('graphics bitmap dispatch defaults', 'graphics_bitmap_defaults.bin', 0xb4fac, 0x199ac,
          0x10000, (0x73b60, 0x73b6f)),
-        ('graphics bank selectors', 'graphics_bank_selectors.bin', 0xb27cc, 0x171cc,
-         0x10000, (0x7286a, 0x72897, 0x72912, 0x72936, 0x72963, 0x72986, 0x729a9, 0x729cc,
-          0x729f2, 0x72a20, 0x72a4d, 0x72912)),
     ):
         payload = (binaries/binary).read_bytes()
         size = 4 * len(targets)

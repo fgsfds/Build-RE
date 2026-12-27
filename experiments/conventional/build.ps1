@@ -145,6 +145,7 @@ $sources = @{
 }
 if ($Target -in 'netlink', 'syncplay', 'render') {
     $cacheSources = @{
+        'src/cache/cache.h' = 'cache.h'
         'src/cache/cacheunit.c' = 'cacheunt.c'
         'src/cache/cacheprefix.c' = 'cacheprf.c'
         'src/cache/initcache.c' = 'initcach.c'

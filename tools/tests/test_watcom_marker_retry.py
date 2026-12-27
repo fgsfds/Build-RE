@@ -267,6 +267,28 @@ class MarkerRetryTests(unittest.TestCase):
         self.assertEqual(compare(ordinary, ordinary, 'wrapper'), (2, 0, [], [], 0))
         self.assertEqual(compare(ordinary, shared_call_object(True), 'wrapper'), (2, 0, [], [], 0))
 
+    def test_target_frame_tail_requires_an_unambiguous_private_call(self):
+        def fixture(marked=False, *, local=True, entry=True, addend=0):
+            head = record(0x80, b'\x07grsvgar')
+            prefix = b'\xf1\x90\xf4' if marked else b'\x90'
+            owner = prefix + b'\xe8' + addend.to_bytes(4, 'little') + b'\xc3'
+            code = owner + b'\xeb\xf8\xc3'
+            name = b'\x09_SetPage_'
+            wrapper = b'\x07wrapper' + len(owner).to_bytes(4, 'little') + b'\0'
+            obj = head + object_with_code(code, wrapper)
+            obj += record(0xb4 if local else 0x8c, name + b'\0')
+            if entry:
+                obj += record(0xb7, b'\0\1' + name + (len(code)-1).to_bytes(4, 'little') + b'\0')
+            return obj + record(0x9d, bytes((0xa4, len(prefix)+1, 0x56, 1)))
+
+        self.assertEqual(compare(fixture(), fixture(True), 'wrapper', target_frame=True),
+                         (2, 0, [], [], 0))
+        with self.assertRaises(ValueError):
+            compare(fixture(), fixture(True), 'wrapper')
+        for change in (dict(local=False), dict(entry=False), dict(addend=1)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                compare(fixture(**change), fixture(True, **change), 'wrapper', target_frame=True)
+
     def test_shared_tail_accepts_exact_stack_cleanup(self):
         pop_args = bytes.fromhex('c2 08 00')
         ordinary = shared_call_object(ret=pop_args)

@@ -75,8 +75,10 @@ def read_code_object(blob):
     # Keep module-local code boundaries private. Ordinary public scans
     # must continue to exclude LPUBDEF, including address-taken callbacks.
     from heap_growth_unit import LOCALS as grownear_locals
+    from graphics_svga import CODE_LOCALS as svga_locals
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
+        b'grsvgar': svga_locals,
         b'outtextr': ('OutputString_',),
         b'setrowsr': ('TextModeRows_', 'GrModeRows_', 'Load_25_',
                       'Load_VGA_', 'Load_EGA_', 'Load_MCGA_'),
@@ -87,8 +89,10 @@ def read_code_object(blob):
     })
 
 
-def read_object(blob, *, scalar_size=None, code_locals=None):
-    """Optionally require one complete initialized DATA segment.
+def read_object(blob, *, scalar_size=None, code_locals=None, local_symbols=None):
+    """Optionally collect LPUBDEF separately from exported names.
+
+    scalar_size requires one complete initialized DATA segment.
 
     Only this mode accepts iterated fills. Reject external symbols,
     FIXUPP records and any gap or overlap, including implicit BSS zeros.
@@ -162,7 +166,7 @@ def read_object(blob, *, scalar_size=None, code_locals=None):
             if start+len(payload) > len(segments[seg]['data']):
                 raise ValueError('LEDATA exceeds segment')
             segments[seg]['data'][start:start+len(payload)] = payload
-        elif kind in (0x90, 0x91) or (private_names and kind in (0xb6, 0xb7)):
+        elif kind in (0x90, 0x91) or ((private_names or local_symbols is not None) and kind in (0xb6, 0xb7)):
             group, cursor = index(data, 0)
             seg, cursor = index(data, cursor)
             if seg == 0:
@@ -176,6 +180,8 @@ def read_object(blob, *, scalar_size=None, code_locals=None):
                 cursor += width
                 type_index, cursor = index(data, cursor)
                 if kind in (0xb6, 0xb7):
+                    if local_symbols is not None:
+                        local_symbols.append((seg, address, name))
                     if name not in private_names:
                         continue
                     if (not 0 < seg < len(segments) or segments[seg]['cls'] != 'CODE'

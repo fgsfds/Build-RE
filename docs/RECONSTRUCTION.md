@@ -40,20 +40,20 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,808 instruction bytes (90.876% of CODE).
+- **Restored C** accounts for 376,834 instruction bytes (90.882% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,694 routines
-  and tables totaling 396,745 bytes (95.68% of CODE).
-  These mixed C/inline-assembly objects include 14,558 inline bytes
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,691 routines
+  and tables totaling 396,759 bytes (95.69% of CODE).
+  These mixed C/inline-assembly objects include 14,546 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 17,894 bytes (4.316% of CODE)
+  The default build uses 17,880 bytes (4.312% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
 - [Source DATA inventory](../tools/data/matching-initialized.json) covers
-  95,525 stored bytes. C objects supply 91,445 bytes
-  and assembled blocks supply 4,080 bytes.
+  95,525 stored bytes. C objects supply 91,493 bytes
+  and assembled blocks supply 4,032 bytes.
 - [Watcom font dependency](../tools/data/matching-graphics-font-dependency.json) supplies
   9,406 stored bytes from the pinned `GRAPH.LIB`.
 <!-- restoration-coverage:end -->
@@ -267,19 +267,27 @@ BIOS responses, writable or fixed VGA registers and transfer buffers.
 
 ### Extended graphics modes
 
-The [mode selector](../src/runtime/graphics_extended_mode.c) matches the first
-962 CODE bytes of Watcom 10.0a GRAPH.LIB member 54, `grsvgar`, before linking.
-WCC386 10.5 generates a 48-byte table followed by the 914-byte function
+The [Super VGA module](../src/runtime/graphics_extended_mode.c) matches both
+initialized segments of Watcom 10.0a GRAPH.LIB member 54, `grsvgar`, before
+linking. WCC386 10.5 emits 1,779 CODE bytes and 580 DATA bytes
 with `/3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grsvgar`.
 The 10.0a compiler emitted wider comparisons in the tested variants.
 The library identifies the matching object without proving which compiler
 built it.
 
-All 22 OMF fixups agree in location, target, frame, width, addend and
-relative addressing. The table has 12 entries and one dispatch reference.
-The six bank-byte references and three real-mode service calls stay symbolic.
-The small-model binder checks target frames throughout this object.
-The default switch binder still requires empty FLAT frames.
+All 85 CODE fixups and 112 DATA fixups agree in location, target, frame,
+width, addend and relative addressing. The first switch selects among
+12 adapters. The second has six modes. The [binder](../tools/bind_extended_mode.py)
+uses the two native tables at offsets 0 and 962. The initializer starts at
+986. There is no prefix correction in the text-row object or image builder.
+
+The [device records](../tools/graphics_svga.py) export five descriptors.
+The mode numbers, page selectors and all 11 code entries stay private to
+the translation unit. The 640 and 800 pixel paths share a tail with the
+1,024 pixel routine. Its relocated call must name the same private page
+setter in both the ordinary and marked object. The call uses a target frame,
+a zero addend and a near return. Other switch groups retain their FLAT
+frame requirements.
 
 Compare the adapter cases and the VideoInt helper in the pinned Open Watcom
 [mode routines](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/grsvga.c)
@@ -287,7 +295,8 @@ and [BIOS header](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb443895
 Each original BIOS call saves BP across INT 10h. The marker report identifies
 all 102 inline bytes and the [fixture](../tools/check_graphics_extended_mode.py)
 uses a non-flat mode-info buffer to check the three word reads and cleanup.
-The following banked-mode routine remains separate.
+The [banked mode](../tools/check_banked_mode.py) and [pixel](../tools/check_svga_pixels.py)
+checks run the original image and the relocated module at distinct bases.
 
 ## Near-heap growth
 
@@ -405,10 +414,9 @@ remain unattributed in the raw report. The published totals separate verified
 compiler tables from unresolved instruction bytes. The production link uses
 the original objects.
 
-For small-model graphics, verify the packed table and its six CODE targets
-against the banked graphics binder before attributing the surrounding
-publics. The table lies outside the public and its 24 bytes must be excluded
-from slice offsets. A standalone CS or DS override can prefix a diagnostic
+For small-model graphics, verify both packed tables and their dispatch
+targets against the enclosing CODE segment. Keep table bytes outside
+the routine totals. A standalone CS or DS override can prefix a diagnostic
 end marker. Count only the prefix byte when the full memory instruction,
 remaining instructions and all OMF fields match. A control transfer or
 another marker in this case leaves the measurement unresolved.

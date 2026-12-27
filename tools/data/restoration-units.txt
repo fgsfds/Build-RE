@@ -974,7 +974,6 @@ runtime/graphics_fill_defaults gfxflt
 runtime/graphics_coordinate_defaults gfxcoord
 runtime/graphics_cga_device_tables gfxcgat
 runtime/graphics_planar_device_tables gfxplnr
-runtime/graphics_banked_device_tables gfxbank
 runtime/graphics_io_ports gfxports
 runtime/graphics_hercules_device_table gfxherc
 runtime/graphics_mode_device_map gfxmode
@@ -1096,7 +1095,6 @@ fate/keyboard_ascii_tables keyascii /4r /s /or /os /bt=dos
 fate/main_menu_records capmain
 fate/configuration_menu_records cfgmenu /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 fate/control_menu_records dlgstate
-runtime/graphics_vendor_modes gfxvmod /4r /s /or /os /bt=dos
 runtime/graphics_planar_maps gfxmaps /4r /s /or /os /bt=dos
 runtime/graphics_crt_timing gfxcrt /4r /s /or /os /bt=dos
 runtime/dos_register_save regsav

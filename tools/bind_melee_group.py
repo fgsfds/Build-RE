@@ -51,9 +51,15 @@ def bind_menu_dispatch(blob, base, parts, data_targets, call_targets):
 
 
 def bind_switch_groups(blob, *, base, loaded, tables, data_targets, call_targets, word_keys=None,
-                       dense_counts=None, external_code=None, target_frame=False):
+                       dense_counts=None, external_code=None, target_frame=False, code_view=None):
     """Bind adjacent publics. Optional key or dense table counts use the prefix start."""
-    segments, publics = read_object(blob)
+    if code_view is None:
+        segments, publics = read_object(blob)
+        fixups = read_fixups(blob)
+    else:
+        # Mixed modules validate the DATA and private definitions before
+        # separating the CODE segment and its complete FIXUPP stream.
+        segments, publics, fixups = code_view(blob)
     if publics != [(1, start + size, symbol) for start, size, _, symbol in tables]:
         raise ValueError('Unexpected switch-group public layout')
     if len(segments) < 2 or not segments[1] or segments[1]['cls'] != 'CODE' or any(len(s['data']) for s in segments[2:]):
@@ -66,7 +72,7 @@ def bind_switch_groups(blob, *, base, loaded, tables, data_targets, call_targets
         raise ValueError('Ambiguous external CODE literal')
     literal_refs = {}
     public_entries = {name: entry for _, entry, name in publics}
-    for fix in read_fixups(blob):
+    for fix in fixups:
         valid_frame = (fix.frame == (5, None) if target_frame
                        else fix.frame[0] == 1 and fix.frame[1] in flats)
         if fix.segment != 1 or fix.location != 9 or fix.width != 4 or not valid_frame:

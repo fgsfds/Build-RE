@@ -239,30 +239,22 @@ class WholeEditorAttribution(unittest.TestCase):
 
 
 class UnlinkedTableContext(unittest.TestCase):
-    def test_banked_graphics_checks_all_placements_without_requiring_alias_publics(self):
-        from hashlib import sha256
-        import bind_banked_graphics as banked
+    def test_super_vga_tables_use_one_placement_for_all_private_entries(self):
+        import graphics_svga as svga
         from report_watcom_markers import verified_switch_tables
 
-        code = bytes(518)
-        pointers = dict.fromkeys(range(0, 24, 4), 0)
-        table = dict(object='stdrows.obj', kind='compiler-generated jump table',
-                     raw_offset=hex(banked.BASE + 0x25600), bytes=24, le_pointers=6,
-                     sha256=sha256(code[:24]).hexdigest())
-        rows = [dict(symbol=name, object='stdrows.obj', raw_offset=hex(address + 0x25600),
-                     bytes=stop - start, le_pointers=0, sha256=sha256(code[start:stop]).hexdigest())
-                for name, (start, stop, address) in banked.SECTIONS.items()]
-        rows.append(dict(symbol='unrelated_alias_', object='stdrows.obj'))
-        inventory = dict(spans=rows, non_routine_code_spans=[table])
-        with patch.object(banked, 'bind_context', return_value=(code, {}, pointers, {})):
-            self.assertEqual(verified_switch_tables(inventory, 'stdrows.obj', b''), ((1, 1712, 24),))
-            for row, key, bad in ((table, 'le_pointers', 5), (rows[0], 'raw_offset', '0x1'),
-                                  (rows[-2], 'sha256', '0' * 64)):
-                with patch.dict(row, {key: bad}), self.assertRaisesRegex(ValueError, 'inventory'):
-                    verified_switch_tables(inventory, 'stdrows.obj', b'')
-            rows.pop(0)
-            with self.assertRaisesRegex(ValueError, 'Incomplete'):
-                verified_switch_tables(inventory, 'stdrows.obj', b'')
+        base = svga.BASE + 0x25600
+        name = 'grsvga.obj'
+        symbols = [(1, start, symbol) for start, _, symbol, _, _ in svga.PARTS if symbol]
+        rows = [dict(symbol=symbol, object=name, raw_offset=hex(base + start))
+                for _, start, symbol in symbols]
+        tables = [dict(object=name, kind=kind, raw_offset=hex(base + start), bytes=end - start)
+                  for start, end, _, kind, _ in svga.PARTS if kind]
+        inventory = dict(spans=rows, non_routine_code_spans=tables)
+        with patch('report_watcom_markers.read_object', return_value=([None, {'cls': 'CODE'}], symbols)):
+            self.assertEqual(verified_switch_tables(inventory, name, b''), ((1, 0, 48), (1, 962, 24)))
+            with patch.dict(rows[1], raw_offset=hex(base + 985)), self.assertRaisesRegex(ValueError, 'placement'):
+                verified_switch_tables(inventory, name, b'')
 
     def test_main_menu_table_and_whole_function_have_one_placement(self):
         from test_main_menu_sections import object_fixture

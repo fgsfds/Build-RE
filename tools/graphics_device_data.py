@@ -2,6 +2,7 @@
 import re
 import struct
 
+from graphics_svga import DATA_BASE, DATA_SIZE, DEVICES, bind_devices
 from match_objects import read_object
 from omf_fixups import read_externals, read_fixups
 
@@ -10,13 +11,15 @@ from omf_fixups import read_externals, read_fixups
 TABLES = {
     'gfxcgat.obj': ('graphics cga device tables', 0x16d74, 240, '_graphics_cga_devices'),
     'gfxplnr.obj': ('graphics planar device tables', 0x16ec8, 640, '_graphics_planar_devices'),
-    'gfxbank.obj': ('graphics banked device tables', 0x171fc, 400, '_graphics_banked_devices'),
+    'grsvga.obj': ('graphics Super VGA modes, pages and devices', DATA_BASE, DATA_SIZE, DEVICES),
     'gfxherc.obj': ('graphics hercules device table', 0x16e70, 80, '_graphics_hercules_device'),
 }
 
 
 def bind_table(name, blob):
     """Return file-form DATA and offset-to-loaded-address relocations."""
+    if name == 'grsvga.obj':
+        return bind_devices(blob)
     _, _, size, public = TABLES[name]
     segments, publics = read_object(blob)
     nonempty = [(i, s) for i, s in enumerate(segments) if s and s['data']]
