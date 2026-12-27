@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds eight DOS/4G targets.
+The [makefile](makefile) builds nine DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -17,8 +17,9 @@ the default for all three releases.
 | [Build routines](engine.lnk), excluding cache | 5,069 | 182 |
 | Shared subtotal | 26,318 | 877 |
 | [Retail events](events.lnk) | 4,586 | 283 |
+| [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
-| **Each retail release** | **30,904** | **1,160** |
+| **Each retail release** | **32,456** | **1,255** |
 | **September release** | **30,758** | **1,152** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
@@ -38,12 +39,13 @@ files listed in [tools.json](tools.json) by basename, except for
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
 | `engine.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h` | [engine.lnk](engine.lnk), [btest.c](btest.c), `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
+| `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the seven runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the eight runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -57,6 +59,7 @@ wmake -h cache.exe
 wmake -h engine.exe
 wmake -h events.exe
 wmake -h evsept.exe
+wmake -h packets.exe
 wmake -h replay.exe
 wmake -h color.exe
 wmake -h hmi.exe
@@ -80,6 +83,7 @@ python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom
 python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --build "work/events-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_events_link.py --target evsept --build "work/evsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_packets_link.py --build "work/packets-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_hmi_link.py --build "work/hmi-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
@@ -149,6 +153,19 @@ the September pause behavior, radial damage and list cleanup. Only the
 driver supplies the sample world, sound and status callbacks and dispatch
 table. The two counters and both switch pools come from [switch.c](../../src/c/switch.c).
 
+The [packet checker](../../tools/check_packets_link.py) verifies the retail
+input module, nine network functions and the complete recording module.
+It checks 2,189 bytes, 137 native records, 34 calls and three tail jumps.
+Every tail jump must reach its declared public entry exactly. The 637
+recording bytes and 42 records already appear in the replay target.
+
+The [driver](pkttest.c) exercises button selection, waits, duplicate packet
+suppression, in-memory recording and playback, synchronization packets,
+acknowledgements, move counter wraparound and disconnects. It captures
+the transport calls locally. Its stack test starts with one entry already
+present because the retail slot at index zero starts 11 bytes before the
+public symbol. Both retail functions are compared in full.
+
 The [recording checker](../../tools/check_replay_link.py) covers all five
 recording and three save functions, 67 calls and 101 data references.
 It checks the ten initialized bytes and 16,394 bytes of recording storage.
@@ -183,7 +200,7 @@ reads synthetic network and audio settings, checks flags, numbers and
 device fields, and writes an INI section. It checks the entire 492-byte
 file. It calls no network or audio drivers.
 
-The seven standalone tests link Watcom's `clib3r.lib` conventionally.
+The eight standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -194,6 +211,7 @@ consume no precompiled code.
 | `engine.exe` | 19,587 | 7,020 | 2,464 | 10,103 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
+| `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
 | `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
@@ -203,7 +221,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All eight targets use two LE objects.
+original field widths and addresses. All nine targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -216,6 +234,7 @@ timestamps and record checksums can vary.
 | `engine.exe` | 37,550 | `424c42a3416b8f70fb78b3950dbba0a7fbdb260623c64346f8a5a718017f230a` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
+| `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
 | `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |

@@ -28,7 +28,8 @@ def selected_sites(entries, size, functions, ranges, sites):
     return result
 
 
-def verify_module(image, symbols, blob, parts, unit, release, info, spans, debug, *, partial=False):
+def verify_module(image, symbols, blob, parts, unit, release, info, spans, debug, *,
+                  partial=False, tail_targets=()):
     """Check the complete native object. Credit only original verified instruction ranges."""
     ranges = []
     linked, matched = link_code_section(blob, unit, release, info, spans, debug, matched_ranges=ranges)
@@ -48,7 +49,7 @@ def verify_module(image, symbols, blob, parts, unit, release, info, spans, debug
         # The C verifier returns selected functions in manifest order. Check
         # WLINK against the entire WCC object, including uncredited functions.
         linked, = [s["data"] for s in sections if s and s["cls"] == "CODE"]
-    calls, count = compare_object(image, symbols, parts, linked, blob)
+    calls, count = compare_object(image, symbols, parts, linked, blob, tail_targets=tail_targets)
     records = native_records(image, base, size)
     credited = sum(all(pos in offsets for pos in range(at - base, at - base + 4)) for at, *_ in records)
     return len(offsets), credited, calls, count

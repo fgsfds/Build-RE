@@ -18,6 +18,39 @@ from wlink_verification import compare_operands, contributions, verify_layout
 
 
 class SubsystemTests(unittest.TestCase):
+    def test_tail_jump_requires_the_exact_declared_public(self):
+        raw = b"\xe9" + bytes(4)
+        fix = Fixup(1, 1, 4, 9, True, (5, 0), (2, 1), 0)
+        target = "UpdateInputs_"
+
+        def check(tails, *, opcode=b"\xe9", dest=41, section=1, addend=0, local=False):
+            image = SimpleNamespace(payload=opcode + pack("<i", dest - 5), fixup_pages=[[]])
+            symbols = {target: (section, 41)}
+            data = opcode + pack("<i", addend)
+            return compare_operands(image, symbols, {"_TEXT": (1, 0, len(raw))}, data, data,
+                                    [fix], [None, target], {1: "_TEXT"}, tail_targets=tails,
+                                    local_indices={1} if local else set(), private=symbols)
+
+        self.assertEqual(check((target,)), (0, 0))
+        self.assertEqual(check((), opcode=b"\xe8"), (1, 0))
+        for tails in ((), (target, target), ("Other_",)):
+            with self.subTest(tails=tails), self.assertRaisesRegex(ValueError, "tail"):
+                check(tails)
+        for kwargs in (dict(dest=42), dict(section=2), dict(dest=42, addend=1),
+                       dict(local=True), dict(opcode=b"\xe8"), dict(opcode=b"\xeb")):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                check((target,), **kwargs)
+
+    def test_relative_opcode_cannot_be_part_of_a_fixup(self):
+        # A second adjacent displacement has no opcode of its own.
+        raw = b"\xe8" + bytes(8)
+        linked = b"\xe8" + pack("<ii", -5, -9)
+        image = SimpleNamespace(payload=linked, fixup_pages=[[]])
+        fixups = [Fixup(1, off, 4, 9, True, (5, 0), (2, 1), 0) for off in (1, 5)]
+        with self.assertRaisesRegex(ValueError, "relative target"):
+            compare_operands(image, {"back_": (1, 0)}, {"_TEXT": (1, 0, len(raw))},
+                             raw, raw, fixups, [None, "back_"], {1: "_TEXT"})
+
     def test_rgb_offsets_are_not_truncated_to_16_bits(self):
         text = "C:\\rgb.c RGB_STORAGE BSS 0002:000006a4 ! 00040c10\n"
         storage = contributions(text, "rgb.c", required={"RGB_STORAGE"})["RGB_STORAGE"]

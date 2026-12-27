@@ -132,3 +132,17 @@ evtest_s.obj: evtest.c $(testhdr) makefile
 
 evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
     wlink @evsept.lnk
+
+packethdr = build95.h input.h net.h player.h record.h status.h string.h
+
+input.obj: input.c $(packethdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+net.obj: net.c input.h net.h player.h status.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+pkttest.obj: pkttest.c $(packethdr) save.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+packets.exe: input.obj net.obj record.obj pkttest.obj packets.lnk clib3r.lib
+    wlink @packets.lnk

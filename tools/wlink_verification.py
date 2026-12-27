@@ -142,14 +142,15 @@ def local_symbols(symbols, parts, names, local_publics):
 
 
 def compare_operands(image, symbols, parts, reference, raw, fixups, externals, names, *,
-                     local_indices=frozenset(), private=None):
-    """Check relative calls and absolute LE references without changing either image."""
+                     local_indices=frozenset(), private=None, tail_targets=()):
+    """Check relative calls, declared tail jumps and absolute LE references."""
     _, placed, size = parts["_TEXT"]
     require(len(raw) == len(reference) == size, "Code extent differs")
     native = image.payload[placed:placed + size]
     require(len(native) == size, "Truncated linked code")
     expected = []
     calls = pos = 0
+    tails = []
     for fixup in sorted(fixups, key=lambda item: item.offset):
         off = fixup.offset
         require(names[fixup.segment] == "_TEXT" and (fixup.location, fixup.width) == (9, 4)
@@ -171,20 +172,29 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
             require(base <= target < base + length, "Local target outside contribution")
         site = placed + off
         if fixup.relative:
-            require(obj == 1 and off and native[off - 1] == 0xe8
-                    and site + 4 + unpack_from("<i", native, off)[0] == target, "Wrong relative call")
-            calls += 1
+            require(obj == 1 and off > pos and raw[off - 1] == native[off - 1]
+                    and site + 4 + unpack_from("<i", native, off)[0] == target, "Wrong relative target")
+            if native[off - 1] == 0xe9:
+                # A terminal jump transfers control to the exact public entry.
+                # Never accept an interior label or count a jump as a call.
+                require(method == 2 and idx not in local_indices and target == base,
+                        "Wrong tail jump target")
+                tails.append(externals[idx])
+            else:
+                require(native[off - 1] == 0xe8, "Wrong relative call opcode")
+                calls += 1
         else:
             require(obj in (1, 2) and target_operand(native, off) == target, "Wrong absolute target")
             expected.extend(absolute_records(site, obj, target))
         pos = off + 4
+    require(sorted(tails) == sorted(tail_targets), "Unexpected tail jumps")
     require(reference[pos:] == native[pos:], "Linked instruction tail differs")
     actual = native_records(image, placed, size)
     require(actual == expected, "Native relocation sites, classes or widths differ")
     return calls, len(expected)
 
 
-def compare_object(image, symbols, parts, reference, blob):
+def compare_object(image, symbols, parts, reference, blob, *, tail_targets=()):
     private = []
     sections, _ = read_object(blob, local_publics=private)
     names = object_parts(sections)
@@ -194,4 +204,4 @@ def compare_object(image, symbols, parts, reference, blob):
     raw, = (s["data"] for s in sections if s and s["name"] == "_TEXT")
     fixups = [f for f in read_fixups(blob) if names.get(f.segment) == "_TEXT"]
     return compare_operands(image, symbols, parts, reference, raw, fixups, externals, names,
-                            local_indices=indices, private=local)
+                            local_indices=indices, private=local, tail_targets=tail_targets)

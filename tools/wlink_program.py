@@ -24,6 +24,8 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "packets": ("pkttest", "Input, packets and recording passed",
+                "fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce"),
     "events": ("evtest", "Switches and run lists passed",
                "3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e"),
     "evsept": ("evtest", "Switches and run lists passed",

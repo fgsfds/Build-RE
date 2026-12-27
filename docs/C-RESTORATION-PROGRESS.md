@@ -18,14 +18,14 @@ its own bytes, including shared code. The percentages use the totals below.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [eight
-targets](../experiments/conventional/README.md) link 30,904 verified
-instruction bytes and 1,160 native relocation records in each retail
+WMAKE / WLINK covers a separate, overlapping share. The [nine
+targets](../experiments/conventional/README.md) link 32,456 verified
+instruction bytes and 1,255 native relocation records in each retail
 release. September has 30,758 bytes and 1,152 records. The two event
-programs cover different releases. The cache appears in two targets and
-counts once. Of the 92,566 bytes across the releases, 91,309 also count
-toward C. The remaining 1,257 bytes
-comprise 639 bytes of HMI interrupt helpers and 618 inline Build bytes.
+programs cover different releases. The retail packet target shares its recording
+module with the replay test. The cache also appears in two targets.
+Each module counts once per release. Of the 95,670 bytes across the
+releases, 94,413 also count toward C. The remaining 1,257 bytes comprise 639 bytes of HMI interrupt helpers and 618 inline Build bytes.
 The test drivers and historical runtime receive no credit. The complete
 builds still use the assembly versions.
 
