@@ -2,7 +2,7 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-Sixteen Gravis modules also build from source. The other Gravis and Creative
+Seventeen Gravis modules also build from source. The other Gravis and Creative
 modules still come from the library. This directory contains no sound banks
 or game assets.
 
@@ -72,7 +72,15 @@ GF1DMA advances the physical address and source pointer together. It
 writes a partial first block through the DRAM port to reach the next
 32-byte boundary. The interrupt handler uses a packed 19-byte record
 to split the remaining DMA transfer at each 64 KiB page boundary.
-The wait loop handles pending interrupts and starts with a timeout counter of 120,000.
+The wait loop handles pending interrupts and starts with a timeout
+counter of 120,000.
+
+GF1INIT configures shared or separate interrupt and DMA lines. It
+resets all 32 voices before enabling the requested count, clamped to
+14 through 32. Repeated loads increment the driver reference count.
+The final unload ramps down the voices and releases the IRQs. The two
+six-byte saved vectors have their own public symbols. The OS module
+keeps its sixteen-vector table separately.
 
 The error switch has a 76-byte dispatch table and the delay module starts
 with five zero bytes. Both regions participate in the binary checks and
@@ -86,4 +94,4 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 40 modules and the provider for its other linked members.
+reference for all 41 modules and the provider for its other linked members.

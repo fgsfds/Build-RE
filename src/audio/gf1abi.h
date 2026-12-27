@@ -54,7 +54,7 @@ typedef int (*gf1_callback)(int, int, unsigned char **, unsigned long *);
 char *gf1_error_str(int);
 int GetUltraCfg(struct load_os *);
 int gf1_load_os(struct load_os *);
-void gf1_unload_os(void);
+int gf1_unload_os(void);
 unsigned long gf1_mem_avail(void);
 unsigned long gf1_malloc(unsigned long);
 void gf1_free(unsigned long);

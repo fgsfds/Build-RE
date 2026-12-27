@@ -1,14 +1,13 @@
 /* Recovered from the Gravis OS member of Deer 1.06 AUDIO_WF.LIB. */
 #include "gf1drv.h"
 
-typedef void (__interrupt __far *isr)(void);
 extern short gf1_status;
 unsigned _dos_open(const char *, unsigned, int *);
 unsigned _dos_read(int, void __far *, unsigned, unsigned *);
 unsigned _dos_close(int);
 long lseek(int, long, int);
-void _dos_setvect(unsigned, isr);
-isr _dos_getvect(unsigned);
+void _dos_setvect(unsigned, gf1_isr);
+gf1_isr _dos_getvect(unsigned);
 
 #pragma pack(1)
 struct dma_channel {
@@ -18,7 +17,7 @@ struct dma_channel {
 };
 struct irq_vector {
     unsigned short vector;
-    isr previous;
+    gf1_isr previous;
 };
 #pragma pack()
 static unsigned short dma_page[] = { 0x87, 0x83, 0x81, 0x82, 0x8f, 0x8b, 0x89, 0x8a };
@@ -157,17 +156,17 @@ int os_file_open(const char *path)
     return -gf1_status;
 }
 
-void os_setvect(unsigned vector, isr handler)
+void os_setvect(unsigned vector, gf1_isr handler)
 {
     _dos_setvect(vector, handler);
 }
 
-isr os_getvect(unsigned vector)
+gf1_isr os_getvect(unsigned vector)
 {
     return _dos_getvect(vector);
 }
 
-void os_set_irq(int irq, isr handler)
+void os_set_irq(int irq, gf1_isr handler)
 {
     int vector;
     unsigned char mask;

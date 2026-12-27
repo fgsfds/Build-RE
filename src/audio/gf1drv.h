@@ -14,6 +14,13 @@ extern unsigned char gf1_adlib_control;
 extern volatile unsigned char gf1_irq, midi_irq;
 extern volatile unsigned short gf1_semaphore, gf1_flags;
 extern unsigned short gf1_status_register;
+extern unsigned char gf1_dma_latch[], gf1_channel_out, gf1_channel_in;
+
+typedef void (__interrupt __far *gf1_isr)(void);
+void __interrupt gf1_irq_service(void);
+void __interrupt midi_irq_service(void);
+void os_set_irq(int irq, gf1_isr handler);
+void os_unset_irq(int irq);
 
 typedef int (*gf1_handler)(int);
 extern int gf1_add_dma_handler(gf1_handler fn);
@@ -48,6 +55,11 @@ void os_pgm_dma(int which, unsigned long length, unsigned short mode,
                 unsigned short page, unsigned short offset);
 void os_stop_dma(int which);
 
+int gf1_detect_card(unsigned short base);
+int gf1_init_ports(int base);
+void gf1_init_semaphores(void);
+void gf1_isr_init(void);
+int gf1_asm_init(void);
 void gf1_delay(void);
 void process_interrupt(void);
 void process_midi_interrupt(void);

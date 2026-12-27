@@ -2,7 +2,6 @@
 #include "gf1drv.h"
 #include "gf1abi.h"
 
-extern unsigned char gf1_dma_latch[], gf1_channel_out, gf1_channel_in;
 extern unsigned char gf1_dma_init_data;
 
 static volatile int gf1_dma_active = 1;

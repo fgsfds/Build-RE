@@ -940,6 +940,12 @@
       "sites": 19,
       "wmake": true
     },
+    "GF1INIT": {
+      "start": "0x7d850",
+      "bytes": 2450,
+      "sites": 137,
+      "wmake": true
+    },
     "GF1MIDI": {
       "start": "0x80c50",
       "bytes": 877,
@@ -2004,6 +2010,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "be5646e78bae49164d6c2bd95ee13e28dd497eac0556d5a571608081abbe9da7",
-  "trial_sha256": "e408bd5f7de9709f10e78430af3bbc1bd069d2490e69bf8f48090dd124e7f438"
+  "sources_sha256": "ca845230d0f626dfa2286cbba76a1db6dd9254a33ee2c07862818516ad3e26bf",
+  "trial_sha256": "b8069fd6179d4289d956bb9f86ac17039154c61782a2e8230cf29a008d37fe52"
 }
