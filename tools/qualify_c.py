@@ -7477,6 +7477,33 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "draw_rooms": (-0xa387, 939, (
+        (8, "diagnostic_stage", 0), (17, "view_x", 0), (23, "view_y", 0), (29, "view_z", 0),
+        (35, "view_center_y", 0), (45, "view_angle", 0), (54, "view_sector", 0), (59, "tick", 0),
+        (64, "animation_tick", 0), (85, "sine", 0), (90, "view_cos", 0), (104, "sine", 0), (109, "view_sin", 0),
+        (115, "unscaled_horizon", 0), (121, "view_width", 0), (133, "width_ratio", 0),
+        (154, "view_center_y", 0), (160, "mode_change", 0), (175, "input_state", 42), (182, "input_state", 54),
+        (194, "input_state", 26), (203, "pan_step", 0), (209, "input_state", 27), (218, "pan_step", 0),
+        (226, "input_state", 26), (235, "pan_distance", 0), (245, "input_state", 27), (254, "pan_distance", 0),
+        (264, "copy_page", 0), (273, "pan_distance", 0), (278, "view_sin", 0), (294, "view_x", 0),
+        (300, "pan_distance", 0), (305, "view_cos", 0), (321, "view_y", 0), (327, "requested_mode", 0),
+        (336, "current_palette", 0), (345, "shade_tables", 56), (353, "pan_distance", 0), (358, "view_sin", 0),
+        (374, "view_x", 0), (380, "pan_distance", 0), (385, "view_cos", 0), (401, "view_y", 0),
+        (407, "requested_mode", 0), (416, "current_palette", 0), (425, "shade_tables", 60),
+        (437, "sector_count", 0), (448, "visited_sectors", 0), (458, "view_width", 0),
+        (463, "initial_upper", 0), (468, "clip_upper", 0), (476, "view_width", 0), (481, "initial_lower", 0),
+        (486, "clip_lower", 0), (494, "view_width", 0), (499, "column_depth", 0), (512, "view_sector", 0),
+        (518, "view_y", 0), (523, "view_x", 0), (534, "view_width", 0), (540, "open_columns", 0),
+        (549, "scan_count", 0), (556, "wall_group_count", 0), (563, "masked_scan_count", 0),
+        (570, "occlusion_count", 0), (577, "saved_clip_count", 0), (585, "visible_sprite_count", 0),
+        (590, "view_sector", 0), (604, "wall_group_count", 0), (620, "open_columns", 0),
+        (633, "diagnostic_stage", 0), (651, "effect_remap", 0), (661, "effect_remap", 0),
+        (696, "effect_remap", 0), (706, "effect_remap", 0), (716, "wall_group_count", 0),
+        (730, "effect_remap", 0), (754, "effect_remap", 0), (765, "effect_remap", 0),
+        (778, "wall_group_count", 0), (788, "diagnostic_stage", 0), (815, "record_walls", 0),
+        (826, "group_first", 0), (834, "scan_wall", 0), (854, "wall_visibility", 0), (862, "next_scan", 0),
+        (874, "wall_group_count", 0), (882, "wall_group_count", 0), (893, "group_first", 0),
+        (901, "group_first", 0), (909, "group_last", 0), (917, "group_last", 0), (930, "diagnostic_stage", 0))),
     "setup_display": (-0x55b0, 676, (
         (7, "mode_height", 0), (30, "requested_mode", 0), (92, "mode_change", 0), (108, "mode_change", 0),
         (124, "mode_change", 0), (141, "copy_flags", 0), (147, "copy_phase", 0), (153, "copy_page", 0),
@@ -7828,6 +7855,29 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "view_x": ("MAP_VERSION", -0x52c, 4, 4, "draw_flat_planes", 2148, 357, b"\x2b\x05"),
+    "view_y": ("MAP_VERSION", -0x55c, 4, 4, "draw_flat_planes", 2148, 373, b"\x2b\x05"),
+    "view_angle": ("MAP_VERSION", 0x10da, 2, 4, "draw_wall_group", 3664, 2118, b"\x0f\xbf\x15"),
+    "view_sector": ("MAP_VERSION", -0x534, 4, 4, "draw_rooms", 939, 54, b"\xa3"),
+    "view_cos": ("MAP_VERSION", -0x560, 4, 4, "draw_height_column", 2024, 366, b"\x8b\x15"),
+    "view_sin": ("MAP_VERSION", -0x564, 4, 4, "draw_height_column", 2024, 379, b"\x8b\x15"),
+    "unscaled_horizon": ("MAP_VERSION", -0x544, 4, 4, "project_wall_rows", 1890, 21, b"\x8b\x15"),
+    "pan_step": ("MAP_VERSION", -0x59c, 4, 4, "timer", 626, 112, b"\x8b\x1d"),
+    "pan_distance": ("MAP_VERSION", -0x598, 4, 4, "engine_display_init", 1386, 1363, b"\xc7\x05"),
+    "visited_sectors": ("MAP_VERSION", -0xc3cdc, 1024, 4, "draw_portal_walls", 3258, 3146, b"\x80\xb8"),
+    "column_depth": ("MAP_VERSION", -0xb9adc, 1280, 4, "draw_masked_wall", 1708, 809, b"\x05"),
+    "open_columns": ("MAP_VERSION", 0x10c2, 2, 4, "draw_portal_walls", 3258, 507, b"\x66\xff\x0d"),
+    "scan_count": ("MAP_VERSION", 0x10b6, 2, 4, "project_wall_span", 1028, 527, b"\x0f\xbf\x05"),
+    "wall_group_count": ("MAP_VERSION", 0x10c4, 2, 4, "wall_visibility", 1481, 178, b"\x66\x8b\x0d"),
+    "masked_scan_count": ("MAP_VERSION", 0x10e0, 2, 4, "draw_masked_pass", 847, 281, b"\x66\x8b\x15"),
+    "occlusion_count": ("MAP_VERSION", 0x10e2, 2, 4, "draw_masked_wall", 1708, 1503, b"\x0f\xbf\x05"),
+    "saved_clip_count": ("MAP_VERSION", 0x10e4, 2, 4, "draw_portal_walls", 3258, 744, b"\x0f\xbf\x05"),
+    "visible_sprite_count": ("MAP_VERSION", 0x24, 4, 4, "draw_masked_pass", 847, 11, b"\x8b\x3d"),
+    "record_walls": ("MAP_VERSION", 0x1113, 1, 4, "engine_display_init", 1386, 282, b"\x88\x35"),
+    "group_first": ("MAP_VERSION", -0x9f3dc, 8192, 4, "draw_portal_walls", 3258, 16, b"\x66\x8b\x34\x75"),
+    "scan_wall": ("MAP_VERSION", -0x853dc, 8192, 4, "draw_masked_pass", 847, 309, b"\x0f\xbf\x14\x6d"),
+    "next_scan": ("MAP_VERSION", -0x9d3dc, 8192, 4, "draw_portal_walls", 3258, 3234, b"\x66\x8b\x34\x75"),
+    "group_last": ("MAP_VERSION", -0xa9bdc, 8192, 4, "draw_wall_group", 3664, 1558, b"\x0f\xbf\x14\x45"),
     "requested_mode": ("MAP_VERSION", -0x594, 4, 4, "engine_display_init", 1386, 1340, b"\xa3"),
     "copy_flags": ("MAP_VERSION", -0x580, 4, 4, "timer", 626, 103, b"\xa1"),
     "copy_phase": ("MAP_VERSION", -0x584, 4, 4, "present_frame", 682, 141, b"\xa1"),
@@ -7955,7 +8005,7 @@ ENGINE_STATE = {
     "shade_count": ("MAP_VERSION", 0x10f0, 2, 4, "draw_wall_columns", 2801, 2557, b"\x0f\xbf\x15"),
     "shade_tables": ("MAP_VERSION", -0xd4324, 16 * 4, 4, "draw_wall_columns", 2801, 2580, b"\x8b\x14\x95"),
     "rgb_palette": ("MAP_VERSION", -0xd4624, 768, 4, "setup_display", 676, 188, b"\x8a\x83"),
-    "effect_remap": ("MAP_VERSION", -0x6eedc, 256, 4, "draw_rooms", 939, 730, b"\x80\xbb"),
+    "effect_remap": ("MAP_VERSION", -0x6eedc, 4096, 4, "draw_rooms", 939, 730, b"\x80\xbb"),
     "current_palette": ("MAP_VERSION", -0x538, 4, 4, "draw_rooms", 939, 336, b"\xc7\x05"),
     "translucency": ("CACHE_BASE", 0x17, 4, 2, "engine_shutdown", 253, 217, b"\x8b\x1d"),
     "translucency_enabled": ("CACHE_BASE", 0x1b, 1, 2, "draw_translucent_column", 550, 451, b"\x80\x3d"),
@@ -8013,6 +8063,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "view_sector": (512, b"\x8b\x1d"),
     "turn_axis": (88, b"\x8b\x0d"), "strafe_axis": (182, b"\x8b\x35"), "forward_axis": (274, b"\x8b\x1d"),
     "engine_seed": (529, b"\xa3"),
     "uart_reason": (577, b"\xf6\x05"), "receive_copy_index": (179, b"\xff\x05"),
@@ -8027,6 +8078,17 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "view_z": ("draw_flat_planes", 2148, 31, b"\x8b\x1d"),
+    "view_center_y": ("draw_height_column", 2024, 1281, b"\x8b\x35"),
+    "animation_tick": ("timing_and_box_test", 365, 32, b"\x89\x1d"),
+    "sine": ("draw_automap", 3112, 2751, b"\x66\x8b\x04\x45"),
+    "copy_page": ("present_frame", 682, 81, b"\xa1"),
+    "current_palette": ("draw_clipped_tile", 1209, 71, b"\xa1"),
+    "initial_lower": ("draw_masked_wall", 1708, 1170, b"\x8b\x14\xb5"),
+    "initial_upper": ("draw_masked_wall", 1708, 1156, b"\x8b\x14\xb5"),
+    "clip_lower": ("draw_flat_planes", 2148, 790, b"\x8b\x98"),
+    "clip_upper": ("draw_flat_planes", 2148, 750, b"\x8b\x34\xad"),
+    "effect_remap": ("screen_capture", 1265, 944, b"\xba"),
     "rgb_palette": ("load_palette", 467, 207, b"\xba"),
     "vesa_bank_shift": ("set_vesa_mode", 272, 225, b"\x88\x35"),
     "setup_extra": ("initialize_engine_tables", 254, 212, b"\xba"),
@@ -8182,6 +8244,14 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "draw_rooms": (
+        (430, b"\xe8", "set_shade_table", "SET_SHADE_TABLE", "renderer_patch_setup", 309, 238),
+        (528, b"\xe8", "update_sector", "UPDATE_SECTOR", "sector_and_input", 423, 0),
+        (598, b"\xe8", "scan_visible_sectors", "SCAN_VISIBLE_SECTORS", "wall_visibility", 1481, 0),
+        (686, b"\xe8", "compare_wall_groups", "COMPARE_WALL_GROUPS", "wall_visibility", 1481, 1236),
+        (744, b"\xe8", "compare_wall_groups", "COMPARE_WALL_GROUPS", "wall_visibility", 1481, 1236),
+        (802, b"\xe8", "draw_wall_group", "DRAW_WALL_GROUP", "draw_wall_group", 3664, 0),
+        (809, b"\xe8", "draw_portal_walls", "DRAW_PORTAL_WALLS", "draw_portal_walls", 3258, 0)),
     "setup_display": (
         (49, b"\xe8", "setup_copy_display", "FUNCTION_21AAF", "setup_copy_display", 300, 0),
         (87, b"\xe8", "measure_retrace", "FUNCTION_21C7C", "measure_retrace", 132, 0),
@@ -8845,6 +8915,22 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "draw_rooms":
+        if key[1] == "LAART000.DAT":
+            owner, length = SHUTDOWN_CALLERS[key][2:4]
+            site = 35640 if key[0] == "retail-1.00" else 35387
+        else:
+            owner, length, site = "prologue_view", 789, 327
+        direct_transfer(blob, pages, data_at, position(owner, length) + site, b"\xe8", start)
+        palette_patch_targets(blob, pages, data_at, position)
+        # The first 256 bytes hold a temporary palette during setup. The
+        # scratch area is also used for PCX rows and one byte per group.
+        mv = MAP_LOAD_LAYOUT[key][6]
+        scratch = mv + ENGINE_STATE["effect_remap"][1]
+        if scratch + ENGINE_STATE["effect_remap"][2] != mv + ENGINE_STATE["tile_archive"][1]:
+            raise ValueError("Unexpected temporary buffer extent")
+        data_reference(blob, pages, data_at, position("setup_effect_palette", 308) + 82, b"\xba", scratch, 4)
+        data_reference(blob, pages, data_at, position("initialize_art", 743) + 469, b"\x88\x82", scratch + 4096, 4)
     elif stem == "keyboard_axes":
         keyboard_edges(blob, pages, data_at, position, key, start)
     elif stem == "view_window":
@@ -9031,6 +9117,10 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
+    if stem == "draw_rooms":
+        start = mapping[0] + mapping[3] + ENGINE_SPANS[stem][0]
+        anchors.update(MODE_HEIGHT=ENGINE_DATA_LAYOUT[key][0] + 219,
+                       SET_SHADE_TABLE=MATH_ANCHORS[key][0] + 0x7d8 - start)
     if stem in ("vga_modes", "setup_display", "copy_display_buffer"):
         anchors["MODE_HEIGHT"] = ENGINE_DATA_LAYOUT[key][0] + 219
     if stem == "copy_display_buffer":

@@ -27,7 +27,7 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 STATE = {
     "_lot7p_packet_checksum_table": 256 * 4,
     "_lot7p_projected_tile": 4096 * 2,
-    "_lot7p_effect_remap": 256,
+    "_lot7p_effect_remap": 4096,
     "_lot7p_projected_depth": 4096 * 4,
     "_lot7p_sine": 2048 * 2,
     "_lot7p_input_state": 256,

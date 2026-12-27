@@ -3076,6 +3076,29 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_view_x": ("MAP_VERSION", -0x52c, "draw_flat_planes"),
+    "_lot7p_view_y": ("MAP_VERSION", -0x55c, "draw_flat_planes"),
+    "_lot7p_view_angle": ("MAP_VERSION", 0x10da, "draw_wall_group"),
+    "_lot7p_view_sector": ("MAP_VERSION", -0x534, "draw_rooms"),
+    "_lot7p_view_cos": ("MAP_VERSION", -0x560, "draw_height_column"),
+    "_lot7p_view_sin": ("MAP_VERSION", -0x564, "draw_height_column"),
+    "_lot7p_unscaled_horizon": ("MAP_VERSION", -0x544, "project_wall_rows"),
+    "_lot7p_pan_step": ("MAP_VERSION", -0x59c, "timer"),
+    "_lot7p_pan_distance": ("MAP_VERSION", -0x598, "engine_display_init"),
+    "_lot7p_visited_sectors": ("MAP_VERSION", -0xc3cdc, "draw_portal_walls"),
+    "_lot7p_column_depth": ("MAP_VERSION", -0xb9adc, "draw_masked_wall"),
+    "_lot7p_open_columns": ("MAP_VERSION", 0x10c2, "draw_portal_walls"),
+    "_lot7p_scan_count": ("MAP_VERSION", 0x10b6, "project_wall_span"),
+    "_lot7p_wall_group_count": ("MAP_VERSION", 0x10c4, "wall_visibility"),
+    "_lot7p_masked_scan_count": ("MAP_VERSION", 0x10e0, "draw_masked_pass"),
+    "_lot7p_occlusion_count": ("MAP_VERSION", 0x10e2, "draw_masked_wall"),
+    "_lot7p_saved_clip_count": ("MAP_VERSION", 0x10e4, "draw_portal_walls"),
+    "_lot7p_visible_sprite_count": ("MAP_VERSION", 0x24, "draw_masked_pass"),
+    "_lot7p_record_walls": ("MAP_VERSION", 0x1113, "engine_display_init"),
+    "_lot7p_group_first": ("MAP_VERSION", -0x9f3dc, "draw_portal_walls"),
+    "_lot7p_scan_wall": ("MAP_VERSION", -0x853dc, "draw_masked_pass"),
+    "_lot7p_next_scan": ("MAP_VERSION", -0x9d3dc, "draw_portal_walls"),
+    "_lot7p_group_last": ("MAP_VERSION", -0xa9bdc, "draw_wall_group"),
     "_lot7p_requested_mode": ("MAP_VERSION", -0x594, "engine_display_init"),
     "_lot7p_copy_flags": ("MAP_VERSION", -0x580, "timer"),
     "_lot7p_copy_phase": ("MAP_VERSION", -0x584, "present_frame"),
@@ -3316,7 +3339,35 @@ ENGINE_RUNTIME_CALLS = {
 }
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
+# The assembly names six individual members in the keyboard and shade tables.
+ROOM_FIELDS = {
+    "PROFILE_INDEX": ("diagnostic_stage", 0), "VIEW_X": ("view_x", 0), "VIEW_Y": ("view_y", 0),
+    "VIEW_Z": ("view_z", 0), "VIEW_HORIZON": ("view_center_y", 0), "VIEW_ANGLE": ("view_angle", 0),
+    "VIEW_SECTOR_PTR": ("view_sector", 0), "TICK_COUNT": ("tick", 0), "ANIMATION_TICK": ("animation_tick", 0),
+    "SINE_TABLE": ("sine", 0), "VIEW_COS": ("view_cos", 0), "VIEW_SIN": ("view_sin", 0),
+    "UNSCALED_HORIZON": ("unscaled_horizon", 0), "VIEW_WIDTH": ("view_width", 0),
+    "HORIZON_SCALE": ("width_ratio", 0), "VIDEO_GATE": ("mode_change", 0),
+    "LEFT_SHIFT_KEY": ("input_state", 42), "RIGHT_SHIFT_KEY": ("input_state", 54),
+    "LEFT_BRACKET_KEY": ("input_state", 26), "PAN_STEP": ("pan_step", 0),
+    "RIGHT_BRACKET_KEY": ("input_state", 27), "PAN_DISTANCE": ("pan_distance", 0),
+    "PAN_REVERSED": ("copy_page", 0), "VIDEO_MODE": ("requested_mode", 0), "BASE_SHADE": ("current_palette", 0),
+    "FORWARD_DRAW_TABLE": ("shade_tables", 56), "BACKWARD_DRAW_TABLE": ("shade_tables", 60),
+    "SECTOR_COUNT": ("sector_count", 0), "VISITED_SECTORS": ("visited_sectors", 0),
+    "INITIAL_UPPER_Y": ("initial_upper", 0), "CLIP_UPPER_Y": ("clip_upper", 0),
+    "INITIAL_LOWER_Y": ("initial_lower", 0), "CLIP_LOWER_Y": ("clip_lower", 0),
+    "COLUMN_DEPTH": ("column_depth", 0), "OPEN_COLUMNS": ("open_columns", 0), "SCAN_COUNT": ("scan_count", 0),
+    "WALL_GROUP_COUNT": ("wall_group_count", 0), "MASKED_SCAN_COUNT": ("masked_scan_count", 0),
+    "OCCLUSION_COUNT": ("occlusion_count", 0), "SAVED_CLIP_COUNT": ("saved_clip_count", 0),
+    "VISIBLE_SPRITE_COUNT": ("visible_sprite_count", 0), "GROUP_COMPARED": ("effect_remap", 0),
+    "RECORD_VISIBLE_WALLS": ("record_walls", 0), "GROUP_FIRST_SCAN": ("group_first", 0),
+    "SCAN_WALL": ("scan_wall", 0), "VISIBLE_WALLS": ("wall_visibility", 0), "NEXT_SCAN": ("next_scan", 0),
+    "GROUP_LAST_SCAN": ("group_last", 0),
+}
+
+
 ENGINE_ARGUMENTS = {
+    "draw_rooms": set(ROOM_FIELDS) | {"PATCH_DRAW_TABLE", "UPDATE_SECTOR", "SCAN_VISIBLE_SECTORS",
+                                      "COMPARE_WALL_GROUPS", "DRAW_WALL_GROUP", "DRAW_PORTAL_WALLS"},
     "setup_display": {"FUNCTION_21AAF", "FUNCTION_21C7C", "FUNCTION_21D00", "RESTORE_REGISTERS",
                       "CODE_BASE", "DISPLAY_HEIGHT", "REQUESTED_DISPLAY_MODE", "DISPLAY_COPY_MODE",
                       "COPY_FLAGS", "COPY_PHASE", "COPY_PAGE", "RGB_PALETTE", "DRAW_MODE"},
@@ -3387,6 +3438,8 @@ SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_H
 IPX_HANDLER = Mixed32Binding("abs32", 432, "lot7p_ipx_receive_interrupt_", "TIMER_HANDLER",
                              "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "draw_rooms": {"UPDATE_SECTOR": 0xca94, "SCAN_VISIBLE_SECTORS": 0x461, "COMPARE_WALL_GROUPS": 0x935,
+                   "DRAW_WALL_GROUP": 0xa2a, "DRAW_PORTAL_WALLS": 0x187a},
     "setup_display": {"FUNCTION_21AAF": 51828, "FUNCTION_21C7C": 52289, "FUNCTION_21D00": 52421},
     "view_window": {"LOAD_TILE": -0xa5a4},
     "draw_map_grid": {"DRAW_VGA_LINE": -0x7ef},
@@ -3471,6 +3524,58 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "draw_rooms": (
+        bytes.fromhex("56578b74240cc7050000000001000000a300000000891500000000891d0000000089350000000080e507"
+                      "66890d000000008b442410a300000000a100000000a3000000000fbfc1050002000025ff0700000fbf04"
+                      "4500000000a30000000089c880e407980fbf044500000000a300000000893500000000813d0000000040"
+                      "010000741b8b1d000000008d469cb910000000f7eb0fadd083c064a300000000833d00000000000f8407"
+                      "01000031d28a152a00000031c0a03600000009d085c07e20803d1a000000007606ff0d00000000803d1b"
+                      "00000000762eff0500000000eb26803d1a00000000760a812d0000000000020000803d1b00000000760a"
+                      "81050000000000020000833d000000000075508b1d00000000a100000000b918000000f7eb0fadd00105"
+                      "000000008b1d00000000a100000000b918000000f7eb0fadd0290500000000833d00000000067564c705"
+                      "000000000e000000a138000000eb4e8b1d00000000a100000000b918000000f7eb0fadd0290500000000"
+                      "8b1d00000000a100000000b918000000f7eb0fadd0010500000000833d00000000067514c70500000000"
+                      "0f000000a13c000000e8000000000fbf0d0000000083c103c1f902bf0000000031c0f3ab8b0d00000000"
+                      "be00000000bf00000000f3a58b0d00000000be00000000bf00000000f3a58b0d00000000bf00000000b8"
+                      "ffffff7ff3ab8b1d000000008b1500000000a100000000e80000000066a10000000066a30000000031d2"
+                      "668915000000006689150000000066891500000000668915000000006689150000000031d28915000000"
+                      "00a1000000000fbf00e80000000066a1000000006685c00f8e3501000066833d00000000000f8e270100"
+                      "00c70500000000020000000fbfc883c103c1f902bf0000000031c0f3abc605000000000131f6bb010000"
+                      "00b501b101eb220fbfd60fbfc3e80000000085c07c06888b0000000039d8750888ae0000000089de430f"
+                      "bf050000000039c37cd331dbeb2f80bb000000000075250fbfd60fbfc3e80000000085c07c07c6830000"
+                      "00000139d8750bc686000000000189de31db430fbf050000000039c37cc6c70500000000010000000fbf"
+                      "d689d0e80000000089d0e800000000803d000000000175310fbf0475000000000fbf1c450000000089da"
+                      "c1fa0388d980e107b301d2e3089a000000000fbf04450000000083f8ff75d7668b1d000000004b66891d"
+                      "000000000fbfc3668b1445000000006689147500000000668b0445000000006689047500000000e9bcfe"
+                      "ffff31f68935000000005f5ec20800"),
+        engine_calls({
+            "diagnostic_stage": (8, 633, 788, 930), "view_x": (17, 294, 374, 523),
+            "view_y": (23, 321, 401, 518), "view_z": (29,), "view_center_y": (35, 154), "view_angle": (45,),
+            "view_sector": (54, 512, 590), "tick": (59,), "animation_tick": (64,), "sine": (85, 104),
+            "view_cos": (90, 305, 385), "view_sin": (109, 278, 358), "unscaled_horizon": (115,),
+            "view_width": (121, 458, 476, 494, 534), "width_ratio": (133,), "mode_change": (160,),
+            "input_state": (175, 182, 194, 209, 226, 245), "pan_step": (203, 218),
+            "pan_distance": (235, 254, 273, 300, 353, 380), "copy_page": (264,), "requested_mode": (327, 407),
+            "current_palette": (336, 416), "shade_tables": (345, 425), "sector_count": (437,),
+            "visited_sectors": (448,), "initial_upper": (463,), "clip_upper": (468,), "initial_lower": (481,),
+            "clip_lower": (486,), "column_depth": (499,), "open_columns": (540, 620), "scan_count": (549,),
+            "wall_group_count": (556, 604, 716, 778, 874, 882), "masked_scan_count": (563,),
+            "occlusion_count": (570,), "saved_clip_count": (577,), "visible_sprite_count": (585,),
+            "effect_remap": (651, 661, 696, 706, 730, 754, 765), "record_walls": (815,),
+            "group_first": (826, 893, 901), "scan_wall": (834,), "wall_visibility": (854,), "next_scan": (862,),
+            "group_last": (909, 917)},
+            ("set_shade_table", "SET_SHADE_TABLE", "renderer_patch_setup", (430,)),
+            ("update_sector", "UPDATE_SECTOR", "sector_and_input", (528,)),
+            ("scan_visible_sectors", "SCAN_VISIBLE_SECTORS", "wall_visibility", (598,)),
+            ("compare_wall_groups", "COMPARE_WALL_GROUPS", "wall_visibility", (686, 744)),
+            ("draw_wall_group", "DRAW_WALL_GROUP", "draw_wall_group", (802,)),
+            ("draw_portal_walls", "DRAW_PORTAL_WALLS", "draw_portal_walls", (809,)),
+            witnesses={
+                "view_z": "draw_flat_planes", "view_center_y": "draw_height_column",
+                "animation_tick": "timing_and_box_test", "sine": "draw_automap", "copy_page": "present_frame",
+                "current_palette": "draw_clipped_tile", "initial_lower": "draw_masked_wall",
+                "initial_upper": "draw_masked_wall", "clip_lower": "draw_flat_planes",
+                "clip_upper": "draw_flat_planes", "effect_remap": "screen_capture"})),
     "setup_display": (
         bytes.fromhex("5351525657813d00000000c80000000f8480020000b813000000cd108b1d0000000083fb05740983fb06"
                       "0f85a9000000e800000000ba43000000b834000000eeba40000000b8ff000000eeba40000000b8ff0000"
@@ -4754,6 +4859,17 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem == "draw_rooms":
+            mv = values["TICK_COUNT"] - 0x44
+            bases = {"MAP_VERSION": mv, "SPRITES": mv - 0x506d4, "SECTOR_COUNT": mv + 0x10f6,
+                     "MODE_HEIGHT": values["VIDEO_GATE"] + 5, "SET_SHADE_TABLE": values["PATCH_DRAW_TABLE"]}
+            for field, (name, addend) in ROOM_FIELDS.items():
+                anchor, offset, _ = ENGINE_ARRAYS["_lot7p_" + name]
+                if values[field] != bases[anchor] + offset + addend:
+                    raise ValueError("Incorrect room renderer state member")
+            if any(values[name] != value for name, value in ENGINE_CALLS[stem].items()):
+                raise ValueError("Incorrect room renderer call")
+            return bases
         if stem == "keyboard_axes":
             mv = values["TURN_AXIS"] - 0x34
             keys = mv + 0x10f8
@@ -4950,6 +5066,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+                      "draw_rooms": (94, 269, 441, 560, 735, 913),
                       "setup_display": (171, 343, 515),
     "keyboard_axes": (178, 354),
     "draw_vga_line": (175, 349, 527, 700, 873, 1047, 1219, 1406),

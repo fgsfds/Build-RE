@@ -51,7 +51,7 @@ long lot7p_read_planar_pixel(long p)
 struct capture_name { char text[13]; };
 extern const struct capture_name lot7p_capture_name;
 extern short lot7p_capture_number;
-extern unsigned char lot7p_pcx_header[128], lot7p_effect_remap[256], lot7p_planar_palette[48];
+extern unsigned char lot7p_pcx_header[128], lot7p_effect_remap[4096], lot7p_planar_palette[48];
 extern long lot7p_video_page;
 extern unsigned char *lot7p_linear_framebuffer;
 extern int lot7p_write_handle(int, const void *, unsigned);

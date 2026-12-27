@@ -195,6 +195,9 @@ def engine_entry(stem):
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     if bindings:
         entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "draw_rooms":
+        entry["inline_ranges"] = [[145, 5], [287, 5], [314, 5], [367, 5], [394, 5],
+                                  [454, 2], [472, 2], [490, 2], [508, 2], [657, 2]]
     if stem == "angle_and_sqrt":
         # Build absolute value (three expansions) and the complete BSR lookup.
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
@@ -5086,6 +5089,7 @@ REPLACEMENTS = {
     "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/draw_rooms.asm": engine_entry("draw_rooms"),
     "src/game/setup_display.asm": engine_entry("setup_display"),
     "src/game/copy_display_buffer.asm": engine_entry("copy_display_buffer"),
     "src/game/measure_retrace.asm": engine_entry("measure_retrace"),
@@ -5489,6 +5493,13 @@ _form = engine_entry("set_vesa_mode")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux data_selector = 0x8c 0xda value [edx] modify exact [edx]',
     '#pragma aux set_mode = "mov ax,4f02h" "int 10h" parm [ebx] value [eax] modify exact [eax ebx ecx edx]',
+])
+_form = engine_entry("draw_rooms")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] '
+    'value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux clearbuf = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx eax]',
+    '#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [esi edi ecx]',
 ])
 _form = engine_entry("setup_display")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

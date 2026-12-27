@@ -1,6 +1,6 @@
 #include "palettes.h"
 
-extern unsigned char lot7p_effect_remap[256];
+extern unsigned char lot7p_effect_remap[4096];
 
 /* Keep the RGB offset, blue value and shade column in their
    original registers. Only the DAC write emits inline code. */

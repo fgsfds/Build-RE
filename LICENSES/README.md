@@ -264,6 +264,12 @@ before setting the mode. The VGA timings in `src/c/setup_copy_display.c`
 and the vector, network and cache cleanup in `src/c/engine_shutdown.c`
 follow Lot7P's Build routines.
 
+[Fate's drawrooms](https://github.com/fgsfds/Fate-RE/blob/cc758f5dfcd467992a98b9f2b06b27e9822d451e/src/engine/drawrooms.c)
+helped identify Ken Silverman's two-pass wall ordering and automap
+updates in `src/c/draw_rooms.c`. Lot7P compares the returned group
+number, calls separate surface and portal renderers and uses the
+bracket keys to adjust the stereo view.
+
 [Fate's frame presenter](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/src/engine/nextpage.c)
 and [Deer's Build pragmas](https://github.com/fgsfds/Deer-RE/blob/a16987e91f897fe9a07352d69e21fcd31fed91a3/src/build/pragmas.h)
 helped identify the copy path and register conventions. Lot7P supplies

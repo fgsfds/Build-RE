@@ -30,6 +30,7 @@ class EngineModules(unittest.TestCase):
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "setup_display": 48, "copy_display_buffer": 59, "measure_retrace": 94,
+                          "draw_rooms": 35,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
                           "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
@@ -63,6 +64,34 @@ class EngineModules(unittest.TestCase):
                     wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
+
+    def test_room_scratch_tables_and_draw_calls(self):
+        stem = "draw_rooms"
+        entry = build_c.engine_entry(stem)
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        self.assertEqual([fragment.data[i:i+n].hex() for i, n in entry["inline_ranges"]],
+                         ["f7eb0fadd0"] * 5 + ["f3ab", "f3a5", "f3a5", "f3ab", "f3ab"])
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        for op in (b"rep stosd", b"rep movsd", b"imul ebx"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(op, b"nop"))
+        fields = qc.ENGINE_SPANS[stem][2]
+        self.assertEqual([a for _, name, a in fields if name == "input_state"], [42, 54, 26, 27, 26, 27])
+        self.assertEqual([a for _, name, a in fields if name == "shade_tables"], [56, 60])
+        self.assertEqual([i for i, name, _ in fields if name == "effect_remap"], [651, 661, 696, 706, 730, 754, 765])
+        scratch = qc.ENGINE_STATE["effect_remap"]
+        self.assertEqual(scratch[2], 4096)
+        self.assertEqual(scratch[1] + scratch[2], qc.ENGINE_STATE["tile_archive"][1])
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for unit in manifest["assemblies"]:
+            if unit["source"] != "src/game/draw_rooms.asm":
+                continue
+            args = unit["defines"]
+            for name in ("FORWARD_DRAW_TABLE", "VIEW_ANGLE", "INITIAL_UPPER_Y", "SECTOR_COUNT", "SCAN_WALL",
+                         "RIGHT_SHIFT_KEY", "GROUP_COMPARED", "COMPARE_WALL_GROUPS", "PATCH_DRAW_TABLE"):
+                with self.assertRaises(ValueError, msg=name):
+                    fragment.bind([f"-D{name}=0" if arg.startswith(f"-D{name}=") else arg for arg in args])
 
     def test_planar_vga_and_viewport_inline_ranges(self):
         scale = "f7eb0fadd0"

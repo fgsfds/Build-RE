@@ -483,6 +483,14 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+For `draw_rooms`, follow the call from campaign game logic or the
+prologue view. Check both wall comparisons against the same entry
+and follow the shade-table setter into the patched renderer operands.
+Keep the scan-chain index separate from the wall number. The scratch
+buffer before the tile archive spans 4 KiB. Palette setup uses its
+first 256 bytes, screen capture uses it for rows and room drawing
+clears whole dwords for the group flags.
+
 Check the 200-line switch from the campaign controls and the prologue
 sequence. The copy modes program PIT channel zero, wait for one retrace
 and measure four intervals. Keep both 16-bit samples unsigned before the

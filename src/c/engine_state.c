@@ -45,7 +45,7 @@ long lot7p_projected_depth[MAX_SPRITES], lot7p_projected_x[MAX_SPRITES];
 short lot7p_projected_sprite[MAX_SPRITES], lot7p_projected_tile[MAX_SPRITES];
 long lot7p_view_z, lot7p_view_center_y;
 unsigned long lot7p_engine_seed;
-unsigned char lot7p_palette_loaded, lot7p_rgb_palette[768], lot7p_effect_remap[256];
+unsigned char lot7p_palette_loaded, lot7p_rgb_palette[768], lot7p_effect_remap[4096];
 short lot7p_shade_count;
 unsigned long lot7p_shade_tables[16];
 
