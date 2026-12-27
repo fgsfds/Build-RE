@@ -80,7 +80,11 @@ before the paragraph-aligned stack.
 
 The [floating-point output wrapper](../src/runtime/efgfmt.c) uses
 `/fpc /ol /zl` to pass the packed double on to `_FtoS` without
-pulling in another x87 support symbol. The input path runs through
+pulling in another x87 support symbol. The [input scanner](../src/runtime/scnf.c)
+uses the same flags. Check the 13 private routines, 18 absolute
+references and the separate eight-byte scanset mask. The string reader
+calls `__scnf_`, which dispatches floating conversions through
+`__EFG_scanf` to [cnvs2d](../src/runtime/cnvs2d.c),
 [strtod](../src/runtime/strtod.c) and its
 [software conversion helper](../src/runtime/amodf386.asm).
 
@@ -195,7 +199,10 @@ and constant returns each keep their public name and compiler-generated
 body. For example, the four CD audio entries at `0x2fdd0` through
 `0x2fde8` are separate from the drive detection code. The real-mode
 dispatcher calls MemCheck's `mc_fill_` at `0x61915`, which in turn calls
-`memset_` at `0x73370`.
+`memset_` at `0x73370`. The scanner and other clients of `memset_`
+bind to the MemCheck wrapper in the exact image. The conventional
+trial currently links those calls directly to `SET386.OBJ`. The
+verifier resolves each call independently at the two layouts.
 
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
 `SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ` and `PKTDEF.OBJ`.

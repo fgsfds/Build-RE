@@ -18,7 +18,7 @@ _clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty c
 efgfmt enterdb exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
-nmalloc nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read rewind sbrk386 segread
+nmalloc nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read rewind sbrk386 scnf segread
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strcpy strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper tzset unlnk vprintf vsprintf write xmsg
 """.split())
@@ -81,6 +81,7 @@ HEADERS = {
     "rtregion.h": SOURCE / "rtregion.h",
     "rtargs.h": SOURCE / "rtargs.h",
     "rtput.h": SOURCE / "rtput.h",
+    "rtscan.h": SOURCE / "rtscan.h",
     "rtmode.h": SOURCE / "rtmode.h",
     "rtwrite.h": SOURCE / "rtwrite.h",
     "dpmireg.h": SOURCE.parent / "dpmireg.h",
@@ -124,7 +125,8 @@ def compile_sources(compiler, runner, dosbox, nasm):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
-    flags["efgfmt"] += ("/fpc", "/ol", "/zl")
+    for name in ("efgfmt", "scnf"):
+        flags[name] += ("/fpc", "/ol", "/zl")
     for name in (*MATH_C, *MATH_DATA, "chipbug"):
         if name in WATCOM_100B:
             continue

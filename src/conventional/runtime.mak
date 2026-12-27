@@ -22,7 +22,7 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
       gtche.obj initfile.obj inp.obj inpw.obj int386.obj intx386.obj &
       ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
-      enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj &
+      enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj scnf.obj &
       nexpand.obj nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       open.obj outp.obj outpw.obj printf.obj prtf.obj puts.obj &
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
@@ -53,6 +53,12 @@ vsprintf.obj : vsprintf.c rtput.h
 
 efgfmt.obj : efgfmt.c rtcvt.h rtput.h
     wcc386 efgfmt.c $(CFLAGS) /fpc /ol /zl /fo=$@
+
+scnf.obj : scnf.c rtscan.h
+    wcc386 scnf.c $(CFLAGS) /fpc /ol /zl /fo=$@
+
+sscanf.obj : sscanf.c rtargs.h rtscan.h
+    wcc386 sscanf.c $(CFLAGS) /fo=$@
 
 strtod.obj : strtod.c rtcvt.h
     wcc386 strtod.c $(MATHFLAGS) /of /ol /fo=$@

@@ -573,6 +573,42 @@ class RuntimeTests(unittest.TestCase):
             calls = link_libraries.read_section(self.objects[name], 1)[1]
             self.assertIn((offset, True, "__prtf_", 0), calls)
 
+    def test_scanf_dispatch_and_scanset(self):
+        obj = self.objects["scnf"]
+        code, fields, labels, sections = link_libraries.read_section(obj, 1)
+        self.assertIn("scnf", runtime.CLIB_C)
+        self.assertEqual(labels, [(15, "__scnf_")])
+        self.assertEqual((len(code), len(fields)), (3121, 62))
+        # The two reader shims precede the public dispatcher. All calls to
+        # the private conversion routines resolve in this same member.
+        _, symbols = omf_contributions.read_object(obj, include_static=True)
+        private = [(off, name) for seg, off, name in symbols if seg == 1 and off != 15]
+        self.assertEqual(private, [
+            (0, "cget_"), (7, "uncget_"), (598, "get_opt_"), (843, "scan_white_"),
+            (906, "scan_char_"), (1055, "scan_string_"), (1346, "report_scan_"),
+            (1440, "makelist_"), (1507, "scan_arb_"), (1757, "scan_float_"),
+            (2548, "scan_int_"), (3044, "radix_value_"), (3083, "cgetw_"),
+        ])
+        unresolved = {name for _, name in private} - {f[2] for f in fields if f[1]}
+        self.assertEqual(unresolved, {"radix_value_"})
+        # Watcom resolved these two calls directly in the code section.
+        for offset in (0xb21, 0xb53):
+            self.assertEqual(code[offset], 0xe8)
+            displacement, = struct.unpack_from("<i", code, offset + 1)
+            self.assertEqual(offset + 5 + displacement, 3044)
+        self.assertEqual(Counter(f[2] for f in fields if not f[1]),
+                         {"__IsTable": 15, "_lst_mask": 2, "___EFG_scanf": 1})
+        self.assertIn((3, 0, "_lst_mask"), symbols)
+        self.assertEqual(sections[3]["data"], bytes(1 << bit for bit in range(8)))
+        self.assertIn((2409, False, "___EFG_scanf", 0), fields)
+        self.assertIn((2530, True, "__FDFS", 0), fields)
+        self.assertIn((1457, True, "memset_", 0), fields)
+        row, = (r for r in self.rows if r["member"] == "scnf")
+        self.assertEqual(row["bindings"]["memset_"], [1, "0x51915"])
+        self.assertEqual(row["data"], [{"section": 3, "offset": "0x925c", "size": 8}])
+        calls = link_libraries.read_section(self.objects["sscanf"], 1)[1]
+        self.assertIn((74, True, "__scnf_", 0), calls)
+
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
         self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
@@ -768,7 +804,7 @@ class RuntimeTests(unittest.TestCase):
                 runtime.qualify("iob", original, change_record(original, kind, mutate))
 
     def test_local_helpers_remain_private_and_at_their_original_offsets(self):
-        for name in ("prtf", "fprtf", "sprintf", "vsprintf", "sscanf", "fseek",
+        for name in ("prtf", "fprtf", "sprintf", "vsprintf", "scnf", "sscanf", "fseek",
                      "fopen", "fclose", "ioexit", "iob"):
             original = self.objects[name]
             moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))

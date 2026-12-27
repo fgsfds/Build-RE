@@ -281,6 +281,21 @@ reserves 32 pointers and the count in BSS. The dispatcher sets the count
 to 32 before invoking handlers in reverse order. This prevents a callback
 from registering another handler while the list is unwinding.
 
+[The scanner](scnf.c) restores all 3,121 bytes at `0x74d92`. Its two
+input shims precede the sole public entry `__scnf_` by 15 bytes.
+[The string reader](sscanf.c) shares the [20-byte input state](rtscan.h).
+The field width lives at offset 12 and the flags at 16. At end of input,
+a trailing `%n` can still report the count. The scanset reader uses the
+eight bytes of `_lst_mask` in `CONST2` to address a 256-bit set.
+
+Compare [Open Watcom's scanner](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/clib/streamio/c/scnf.c)
+for the related conversion loops and the `%hf` fixed-point format.
+Deer's scanner keeps a separate 80-byte token buffer. The 16.16
+conversion folds fractional digits from right to left. Other floating
+conversions call `__EFG_scanf` and use `__FDFS` for single precision.
+The width constraint keeps the decimal accumulator in EDX without
+emitting any instructions.
+
 [The printf engine](prtf.c) restores the 2,841-byte CLIB3R member at
 `0x73eeb`. [Fate-RE's engine](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/format_engine.c)
 provided the state layout, conversion paths and floating-point callback

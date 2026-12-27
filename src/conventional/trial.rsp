@@ -173,6 +173,7 @@ file crt\rand.obj
 file crt\read.obj
 file crt\rewind.obj
 file crt\sbrk386.obj
+file crt\scnf.obj
 file crt\segread.obj
 file crt\set386.obj
 file crt\setefg.obj

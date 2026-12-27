@@ -1718,6 +1718,12 @@
       "sites": 3,
       "wmake": true
     },
+    "SCNF": {
+      "start": "0x74d92",
+      "bytes": 3121,
+      "sites": 18,
+      "wmake": true
+    },
     "SETEFG": {
       "start": "0x759c3",
       "bytes": 27,
@@ -2216,6 +2222,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "e46d4839b1e243c60661328d7b01297b9c316348e4cfe76ffacf5e11d85f46ea",
-  "trial_sha256": "5f46d94545d8914ee2fb4f73f24e2d26f2b9c6a4facf95788c30679be8b8c0fe"
+  "sources_sha256": "8d1d3fe879f02246da880112ca8018460a316242292e20146f056481a8447b70",
+  "trial_sha256": "e8ca75f5f3b13d23afcb897d4f5d935ab714725f26bece94182e0475fee10215"
 }
