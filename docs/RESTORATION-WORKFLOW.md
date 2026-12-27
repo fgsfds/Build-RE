@@ -346,6 +346,15 @@ LE targets for the adjacent name, local address and network address tables.
 Control replies contain one byte per peer. Preserve both broadcast helpers
 and the leave helper's short jump into the join path.
 
+Check both object-1 interrupt pointers into `communications_interrupts`.
+IPX installs the entry at +0, which jumps to the shared interrupt return
+at +596. The UART enters at +225. The IPX initializer also writes a
+17-byte service routine into DOS memory at runtime. Only the compiler's
+stores exist in the file. Count the four direct interrupt instructions
+and all UART port instructions as assembly. Check the four serial queue
+calls and the separate IPX call against the two exports in
+`ipx_and_serial_send`.
+
 The map archive uses 34 offsets. Check its stream and index against
 `main_resources` and retain the two-byte LE targets. The archive calls the
 byte-count entry of `fill_pattern` with 128 despite the `CLEAR_DWORDS` name.

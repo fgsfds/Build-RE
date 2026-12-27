@@ -144,6 +144,12 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "ipx_init":
+        entry["inline_ranges"] = [[site, 2] for site in (15, 457, 481, 497)]
+    if stem == "serial_shutdown":
+        entry["inline_ranges"] = [[site, 1] for site in (93, 126, 175, 222, 230, 242, 256)]
+    if stem == "send_game_packet":
+        entry["inline_ranges"] = [[272, 1]]
     if stem == "dos_memory_and_interrupt":
         entry["inline_ranges"] = [[211, 2], [249, 5]]
     if stem == "serial_init_and_ipx_shutdown":
@@ -4909,6 +4915,10 @@ REPLACEMENTS = {
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
+    "src/game/ipx_init.asm": engine_entry("ipx_init"),
+    "src/game/serial_shutdown.asm": engine_entry("serial_shutdown"),
+    "src/game/ipx_and_serial_send.asm": engine_entry("ipx_and_serial_send"),
+    "src/game/send_game_packet.asm": engine_entry("send_game_packet"),
     "src/game/prepare_serial_buffers.asm": engine_entry("prepare_serial_buffers"),
     "src/game/dos_memory_and_interrupt.asm": engine_entry("dos_memory_and_interrupt"),
     "src/game/control_packets.asm": engine_entry("control_packets"),
@@ -5171,6 +5181,21 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '    "rescale: sub cl, 9" "and cl, 0feh" "shr eax, cl" '
     '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
     '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
+])
+_form = engine_entry("ipx_init")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux multiplex = "int 2fh" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux dos_call = "int 21h" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux ipx_socket = "int 7ah" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
+])
+_form = engine_entry("serial_shutdown")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux serial_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+])
+_form = engine_entry("send_game_packet")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
 ])
 _form = engine_entry("dos_memory_and_interrupt")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

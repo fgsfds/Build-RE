@@ -11,8 +11,8 @@ bits 32
 %define AUX_HEADER (MAP_VERSION - 0x6b0)
 %define DOS_SEGMENT (MAP_VERSION - 0x6ac)
 %define DOS_BUFFER (MAP_VERSION - 0x6a8)
-%define SEND_QUEUE_INDEX (MAP_VERSION - 0x67c)
-%define RECEIVE_QUEUE_INDEX (MAP_VERSION - 0x65c)
+%define RECEIVE_HEAD_PTR (MAP_VERSION - 0x67c)
+%define RECEIVE_TAIL_PTR (MAP_VERSION - 0x65c)
 %define OLD_TIMER_OFFSET (MAP_VERSION + 0x60)
 %define OLD_TIMER_SELECTOR (MAP_VERSION + 0x64)
 %define LOCAL_NODE (MAP_VERSION + 0x10ec)
@@ -169,9 +169,9 @@ initialize_ipx:
     mov byte [eax + 0x8], 0x1
     mov eax, [SEND_DESCRIPTOR]
     mov byte [eax + 0x8], 0x0
-    mov eax, [SEND_QUEUE_INDEX]
+    mov eax, [RECEIVE_HEAD_PTR]
     mov word [eax], 0x0
-    mov eax, [RECEIVE_QUEUE_INDEX]
+    mov eax, [RECEIVE_TAIL_PTR]
     mov word [eax], 0x0
     movsx eax, word [LOCAL_NODE]
     call INITIALIZE_NODE

@@ -213,6 +213,17 @@ and a node-to-slot table. `src/c/prepare_serial_buffers.c` and
 `src/c/serial_init_and_ipx_shutdown.c` restore the DOS buffer offsets,
 UART setup and IPX timer handling from Lot7P.
 
+For `src/c/ipx_init.c`, `src/c/serial_shutdown.c`,
+`src/c/ipx_and_serial_send.c` and `src/c/send_game_packet.c`, references
+include Fate's Build-derived [IPX context](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/network/ipxctx.c),
+[IPX sender](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/network/netsend.c),
+[UART shutdown](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/fate/serial_shutdown.c),
+[serial escaping](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/network/comsend.c)
+and [packet sender](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/network/sendpacket.c).
+Lot7P uses a 4 KiB transmit ring, escape bytes 81h and 7Eh, a 64-entry
+history and fixed IPX socket 4949h. Its address tables, receive callback
+and real-mode service routine follow the Lot7P executables.
+
 The bank calculation in `src/c/set_vesa_mode.c` was checked against
 [Fate's VBE mode selector](https://github.com/fgsfds/Fate-RE/blob/06b24f05cb0b7defd6be09833893031b1ee6765a/src/runtime/graphics_extended_mode.c).
 Lot7P queries the BIOS through its own DPMI block and computes the shift

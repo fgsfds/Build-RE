@@ -31,6 +31,7 @@ class EngineModules(unittest.TestCase):
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
+                          "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -331,6 +332,10 @@ class EngineModules(unittest.TestCase):
 
     def test_queue_and_slot_bindings_keep_their_direction(self):
         for stem, pairs in (
+                ("ipx_init", (("receive_header", "send_header"), ("receive_payload", "send_payload"),
+                              ("receive_descriptor", "send_descriptor"))),
+                ("send_game_packet", (("send_head", "send_tail"), ("send_payload", "send_buffer"))),
+                ("ipx_and_serial_send", (("node_addresses", "network_addresses"),)),
                 ("prepare_serial_buffers", (("receive_head", "send_tail"), ("last_receive", "serial_tick"))),
                 ("ipx_nodes", (("node_to_slot", "slot_to_node"), ("node_request", "node_reply")))):
             entry = build_c.engine_entry(stem)
@@ -513,6 +518,58 @@ class EngineModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_c.validate_inline_assembly(entry, source.replace(instruction, b"nop"))
 
+    def test_ipx_timer_entry_and_shared_interrupt_return(self):
+        owner = 32
+        start = owner + 604
+        source = "src/game/communications_interrupts.asm"
+        manifest = {"assemblies": [{"size": 604, "source": source}]}
+        image = {"pieces": [{"assembly": 0, "start": 0, "size": 604, "offset": owner}]}
+        handler = bytearray(604)
+        handler[:10] = bytes.fromhex("601e060fa00fa889e5fc")
+        handler[220:225] = bytes.fromhex("e973010000")
+        handler[225:235] = handler[:10]
+        handler[596:] = bytes.fromhex("0fa90fa1071f61cf")
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["ipx_init"])
+        anchors = qc.engine_layout(qc.DOS_ORDER[0], "ipx_init")
+        code = fragment.bind(dict(anchors, TIMER_HANDLER=owner))
+        blob = bytes(owner) + handler + code
+        site = start + 432
+        record = (site, 1, owner, 4)
+
+        def check(records, raw=blob, field=omf.IPX_HANDLER, target=owner):
+            return qc.network_handler_target(raw, [records], 0, manifest, image,
+                                             "ipx_init", start, field, target)
+
+        self.assertEqual(check([record])["target_offset"], owner)
+        for bad in ([], [(site, 2, owner, 4)], [(site, 1, owner, 2)], [(site, 1, owner + 225, 4)]):
+            with self.assertRaises(ValueError):
+                check(bad)
+        for offset in (owner, owner + 220, owner + 221, start - 1, site - 1, site):
+            with self.assertRaises(ValueError, msg=offset):
+                check([record], blob[:offset] + b"\x90" + blob[offset+1:])
+        with self.assertRaises(ValueError):
+            check([record], field=omf.SERIAL_HANDLER)
+        alternate = bytes(owner) + handler + fragment.bind(dict(anchors, TIMER_HANDLER=owner + 225))
+        with self.assertRaises(ValueError):
+            check([(site, 1, owner + 225, 4)], alternate, target=owner + 225)
+        for invalid in (None, True, 0, -1, 1 << 32):
+            with self.assertRaises(ValueError):
+                fragment.bind(dict(anchors, TIMER_HANDLER=invalid))
+
+    def test_ipx_and_serial_hardware_ranges(self):
+        for stem, expected in (
+                ("ipx_init", ["cd2f", "cd21", "cd7a", "cd7a"]),
+                ("serial_shutdown", ["ee"] * 3 + ["ec"] + ["ee"] * 3),
+                ("send_game_packet", ["ee"])):
+            entry = build_c.engine_entry(stem)
+            code = omf.ENGINE_MODULES[stem][0]
+            self.assertEqual([code[o:o+n].hex() for o, n in entry["inline_ranges"]], expected)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            instruction = b"int 7ah" if stem == "ipx_init" else b"out dx,al"
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(instruction, b"nop"))
+
     def test_serial_handler_is_a_code_pointer_inside_the_vector_setup(self):
         start = 604
         source = "src/game/communications_interrupts.asm"
@@ -527,7 +584,8 @@ class EngineModules(unittest.TestCase):
         record = (site, 1, 225, 4)
 
         def check(records, raw=blob, addr=225):
-            return qc.serial_handler_target(raw, [records], 0, manifest, image, start, omf.SERIAL_HANDLER, addr)
+            return qc.network_handler_target(raw, [records], 0, manifest, image,
+                                             "install_serial_vectors", start, omf.SERIAL_HANDLER, addr)
 
         self.assertEqual(check([record])["target_object"], 1)
         for bad in ([], [(site, 2, 225, 4)], [(site, 1, 225, 2)], [(site, 1, 226, 4)]):
