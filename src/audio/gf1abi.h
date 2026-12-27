@@ -1,6 +1,6 @@
 /* Gravis GF1 interface used by the Apogee drivers in Deer 1.06.
- * Only fields accessed here are named. Objects managed by the vendor
- * library stay opaque. The patch structures belong to the packed GUS
+ * Only fields accessed here are named. Fields outside the recovered
+ * interface stay opaque. The patch structures belong to the packed GUS
  * modules. This interface is independent of the vendor SDK header.
  */
 #ifndef DEER_GF1_ABI_H
@@ -19,8 +19,20 @@ struct load_os {
 };
 
 struct patch { unsigned short nlayers; unsigned char state[26]; };
-struct wave_struct { unsigned char state[73]; };
+
 #pragma pack(1)
+struct wave_struct {
+    unsigned long loop_start, loop_end;
+    unsigned char reserved_08[12];
+    unsigned long address;
+    unsigned short reserved_18, sample_rate, reserved_1c;
+    unsigned short start_low, start_high, loop_start_low, loop_start_high;
+    unsigned short loop_end_low, loop_end_high, end_low, end_high, rate;
+    unsigned long size;
+    unsigned char fractions, reserved_35[19], modes;
+};
+typedef char wave_record_size[sizeof(struct wave_struct) == 73 ? 1 : -1];
+
 struct patchinfo {
     struct {
         unsigned char prefix[85];

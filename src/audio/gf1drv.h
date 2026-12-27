@@ -9,6 +9,12 @@ typedef unsigned char __far *gf1_sample_ptr;
 
 extern unsigned short gf1_page_register, gf1_register_select, gf1_data_low;
 extern unsigned short gf1_data_high, gf1_mix_control;
+extern volatile unsigned short gf1_voices;
+extern unsigned char gf1_adlib_control;
+
+typedef int (*gf1_timer_handler)(void);
+extern int gf1_add_timer_handler(int timer, gf1_timer_handler handler);
+
 extern int inp(unsigned);
 extern int outp(unsigned, int);
 extern unsigned outpw(unsigned, unsigned);

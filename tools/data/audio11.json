@@ -1,5 +1,5 @@
 {
-  "sources_sha256": "f82d2b546fdba415082e29b6f9fe2219fe37313f2f78aab89442b798dc20b584",
+  "sources_sha256": "4d01d4ea8b539c9f8ea8df022b470ca198f30d05e193b9fbe2994361cddf6ac2",
   "kit_sha256": "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d",
   "patterns": {
     "SetES": "31c0668cc0668cdb8ec3",
@@ -587,6 +587,58 @@
         "restore_flags"
       ]
     ],
-    "GF1UTILS": []
+    "GF1UTILS": [],
+    "GF1WAVE": [
+      [
+        8,
+        "save_flags"
+      ],
+      [
+        321,
+        "restore_flags"
+      ]
+    ],
+    "TIMER": [
+      [
+        45,
+        "save_flags"
+      ],
+      [
+        76,
+        "restore_flags"
+      ],
+      [
+        219,
+        "restore_flags"
+      ],
+      [
+        241,
+        "save_flags"
+      ],
+      [
+        272,
+        "restore_flags"
+      ],
+      [
+        415,
+        "restore_flags"
+      ],
+      [
+        432,
+        "save_flags"
+      ],
+      [
+        526,
+        "restore_flags"
+      ],
+      [
+        540,
+        "save_flags"
+      ],
+      [
+        634,
+        "restore_flags"
+      ]
+    ]
   }
 }

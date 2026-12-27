@@ -50,6 +50,8 @@ file audio\gf1error.obj
 file audio\gf1wisr.obj
 file audio\gf1voice.obj
 file audio\gf1utils.obj
+file audio\gf1wave.obj
+file audio\timer.obj
 file audio\gf1init2.obj
 file audio\gf1sem.obj
 file audio\gf1ainit.obj

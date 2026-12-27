@@ -2,7 +2,6 @@
 #include "gf1drv.h"
 
 extern unsigned char gf1_voice_init_data;
-extern volatile unsigned short gf1_voices;
 
 typedef void (*voice_callback)(int);
 

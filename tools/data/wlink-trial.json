@@ -977,6 +977,18 @@
       "sites": 2,
       "wmake": true
     },
+    "GF1WAVE": {
+      "start": "0x88480",
+      "bytes": 333,
+      "sites": 2,
+      "wmake": true
+    },
+    "TIMER": {
+      "start": "0x885d0",
+      "bytes": 642,
+      "sites": 39,
+      "wmake": true
+    },
     "PRINTF": {
       "start": "0x5ac04",
       "bytes": 34,
@@ -1950,6 +1962,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "5fd28e5d987600c5b8d26630610a572c3ca9051aa20f5af5688d8dadfbb8c0ae",
-  "trial_sha256": "74be32425e972415ca8e136cc29e7bec8db2bdcf722fac839221bb6759960f55"
+  "sources_sha256": "79f278d4b09005c2b20e2bb5c658078acfe018a225bd53ccc2c6d6b4a13b2dc8",
+  "trial_sha256": "1e8b2835e9e306d3855f5732b317f28959b601078cb2ca0fa7126d498078d15d"
 }

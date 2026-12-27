@@ -125,19 +125,19 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 132)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 144)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 81)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=70257, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=70257, runtime_sections={},
+        old.update(whole_code_bearing_bytes=71232, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=71232, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (67320, 0, 598, 2336, 0, 3))
+        self.assertEqual(restoration_coverage.counts(new), (68266, 0, 627, 2336, 0, 3))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 70257)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 71232)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
