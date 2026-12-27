@@ -2690,6 +2690,16 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_real_mode_registers": ("MAP_VERSION", 0x1148, "set_vesa_mode"),
+    "_lot7p_vesa_bank_shift": ("MAP_VERSION", 0x110d, "copy_display_buffer"),
+    "_lot7p_video_mode_error": ("VIDEO_MODE_ERROR", 0, "shared_data"),
+    "_lot7p_network_ready": ("MAP_VERSION", 0x10e8, "engine_display_init"),
+    "_lot7p_network_mode": ("MAP_VERSION", 0x1092, "engine_display_init"),
+    "_lot7p_input_device": ("MAP_VERSION", 0x1091, "engine_display_init"),
+    "_lot7p_input_ready": ("MAP_VERSION", 0x10f2, "engine_display_init"),
+    "_lot7p_saved_divide": ("MAP_VERSION", 0x4e, "engine_display_init"),
+    "_lot7p_saved_keyboard": ("MAP_VERSION", 0x54, "engine_display_init"),
+    "_lot7p_saved_timer": ("MAP_VERSION", 0x5a, "engine_display_init"),
     "_lot7p_radar_angle": ("MAP_VERSION", -0x833dc, "initialize_engine_tables"),
     "_lot7p_sqrt_table": ("MAP_VERSION", -0x8315c, "project_wall_span"),
     "_lot7p_tables_ready": ("CACHE_BASE", 18, "initialize_engine_tables"),
@@ -2787,12 +2797,16 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"load_palette": 0xb3dc, "remap_palette": -0x10dc0,
+ENGINE_EXITS = {"set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
+                "load_palette": 0xb3dc, "remap_palette": -0x10dc0,
                 "init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
                 "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6, "initialize_art": 0x9d1d}
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "FILL_BYTES": ("ALLOCATE_BYTES", 0x6b), "FREE_MEMORY": ("ALLOCATE_BYTES", 0x3b0),
+    "DISABLE_INTERRUPTS": ("INTERRUPT_GUARD", 0), "SET_INTERRUPT_VECTOR": ("INTERRUPT_GUARD", 2),
+    "ENABLE_INTERRUPTS": ("INTERRUPT_GUARD", 47),
     "FILE_LENGTH": ("OPEN_FILE", 0x53f), "SET_SHADE_TABLE": ("SET_SHADE_TABLE", 0),
     "SET_TRANSLUCENCY_TABLE": ("SET_SHADE_TABLE", 0x54d),
     "OPEN_FILE": ("OPEN_FILE", 0), "CLOSE_FILE": ("OPEN_FILE", 0x339),
@@ -2801,6 +2815,15 @@ ENGINE_RUNTIME_CALLS = {
     "DPMI_REGISTERS": ("DPMI_REGISTERS", 0), "SIMULATE_INTERRUPT": ("DPMI_REGISTERS", 30),
 }
 ENGINE_ARGUMENTS = {
+    "set_vesa_mode": {"FILL_BYTES", "INT386X", "RETURN_FIVE_REGISTERS_WITH_LOCALS", "CODE_BASE",
+                      "REAL_MODE_REGISTERS", "REAL_MODE_EAX", "REAL_MODE_ECX", "REAL_MODE_ES", "VESA_BANK_SHIFT"},
+    "setup_copy_display": {"SET_VESA_MODE", "REPORT_MODE_ERROR", "CODE_BASE", "VIDEO_MODE_ERROR"},
+    "engine_shutdown": {"FUNCTION_1F0CD", "FUNCTION_1F095", "FUNCTION_22A60", "SET_INTERRUPT_VECTOR",
+                        "DISABLE_INTERRUPTS", "ENABLE_INTERRUPTS", "CLOSE_HANDLE", "FREE_MEMORY", "CODE_BASE",
+                        "VIDEO_READY", "VIDEO_DRIVER", "INPUT_DEVICE", "INPUT_DEVICE_READY", "SAVED_TIMER_SELECTOR",
+                        "SAVED_TIMER_OFFSET", "SAVED_KEYBOARD_SELECTOR", "SAVED_KEYBOARD_OFFSET",
+                        "SAVED_DIVIDE_SELECTOR", "SAVED_DIVIDE_OFFSET", "RESOURCE_HANDLE", "PALETTE_ALLOCATION",
+                        "FRAMEBUFFER_ALLOCATION"},
     "draw_translucent_pass": {"DRAW_TRANSLUCENT_COLUMN", "CLIP_LOWER_Y", "CLIP_UPPER_Y", "TILE_WIDTHS",
                               "TILE_HEIGHTS", "VIEW_LEFT", "DRAW_MODE", "TEXTURE_TILE"},
     "initialize_engine_tables": {"INTEGER_SQUARE_ROOT", "OPEN_HANDLE", "READ_HANDLE", "CLOSE_HANDLE",
@@ -2825,6 +2848,8 @@ ENGINE_ARGUMENTS = {
 SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
                                 "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "setup_copy_display": {"SET_VESA_MODE": -272},
+    "engine_shutdown": {"FUNCTION_1F0CD": 37650, "FUNCTION_1F095": 37594, "FUNCTION_22A60": 52389},
     "draw_translucent_pass": {"DRAW_TRANSLUCENT_COLUMN": 0xd03},
     "initialize_engine_tables": {"INTEGER_SQUARE_ROOT": 0x24f8, "INITIALIZE_VIEW_TABLE": 0xbc49},
     "load_palette": {"RESET_TILE_CACHE": 0x12fa},
@@ -2887,6 +2912,53 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "set_vesa_mode": (
+        bytes.fromhex("535152565783ec2889c68d44241c31d2bb0c000000e80000000066c70424000166c74424041000b83100"
+                      "000089e289e38d4c241ce8000000008b3c24b80000000031d2bb32000000e800000000c7051c00000001"
+                      "4f00000fbfc6a31800000066893d2200000031db891d0000000066c704240003c64424041030d2885424"
+                      "0531c066894424088cdab800000000668954241cc744241400000000b83100000089e289e38d4c241ce8"
+                      "00000000a11c00000025ffff000083f84f740ab8ffffffffe9000000000fbfc7c1e00483c0040fbf18b8"
+                      "4000000089c2c1fa1ff7fb30f6883500000000663d01007e0b66d1f8fe0500000000ebef0fbfde66b802"
+                      "4fcd1025ffff000083f84f75b231c0e900000000"),
+        engine_calls(
+            {"real_mode_registers": (61, 79, 91, 98, 106, 137, 150, 173), "vesa_bank_shift": (225, 240)},
+            ("fill_bytes", "FILL_BYTES", "fill_bytes", (22, 73)),
+            ("dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", (53, 168)),
+            ("return_vesa", "RETURN_SAVED", "install_serial_vectors", (193, 268)))),
+    "setup_copy_display": (
+        bytes.fromhex("52b813000000cd10b801010000e80000000083f8ff750a6800000000e900000000bad4030000b8110000"
+                      "00eebad5030000ec83e07fbad5030000eebad4030000b806000000eebad5030000b8bf000000eebad403"
+                      "0000b807000000eebad5030000b81f000000eebad4030000b810000000eebad5030000b89c000000eeba"
+                      "d4030000b811000000eebad5030000b80e000000eebad4030000b812000000eebad5030000b88f000000"
+                      "eebad4030000b815000000eebad5030000b896000000eebad4030000b816000000eebad5030000b8b900"
+                      "0000eebad4030000b809000000eebad5030000b841000000eebac4030000b804000000eebac5030000b8"
+                      "06000000eebad4030000b814000000eebad503000031c0eebad4030000b817000000eebad5030000b8e3"
+                      "000000ee5ac3"),
+        engine_calls(
+            {"video_mode_error": (24,)},
+            ("set_vesa_mode", "SET_VESA_MODE", "set_vesa_mode", (14,)),
+            ("report_mode_error", "RETURN_SAVED", "engine_display_init", (29,)))),
+    "engine_shutdown": (
+        bytes.fromhex("53515266833d00000000007e238a250000000080fc01720a80fc047705e800000000803d000000000572"
+                      "05e800000000803d0000000002750f66833d00000000027505e800000000668b0d040000008b1d000000"
+                      "00b808000000e800000000668b0d040000008b1d00000000b809000000e800000000b8170400008020f0"
+                      "b8180400008020fce800000000668b0d040000008b1d0000000031c0e800000000e800000000ba430000"
+                      "00b836000000eeba40000000b8ff000000eeba40000000b8ff000000ee8b150000000083faff740789d0"
+                      "e8000000008b1d0000000085db740789d8e8000000008b0d0000000085c9740789c8e8000000005a595b"
+                      "c3"),
+        engine_calls(
+            {"network_ready": (6,), "network_mode": (15, 36), "input_device": (50,), "input_ready": (60,),
+             "saved_timer": (75, 81), "saved_keyboard": (98, 104), "saved_divide": (142, 148),
+             "archive_handle": (199,), "translucency": (217,), "cache_base": (234,)},
+            ("shutdown_serial", "FUNCTION_1F0CD", "serial_shutdown", (30,)),
+            ("shutdown_ipx", "FUNCTION_1F095", "serial_init_and_ipx_shutdown", (44,)),
+            ("shutdown_input", "FUNCTION_22A60", "driver_function_1f", (68,)),
+            ("runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", (91, 114, 155)),
+            ("disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", (135,)),
+            ("enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", (160,)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (211,)),
+            ("release_memory", "FREE_MEMORY", "release_memory", (228, 245)),
+            witnesses={"translucency": "load_palette"})),
     "angle_and_sqrt": (
         bytes.fromhex("535189c389d109d00f84d500000085db751585d20f9cc025ff000000c1e00a0500020000595bc385d275"
                       "1085db0f9cc025ff000000c1e00a595bc339d3751585d20f9cc025ff000000c1e00a0500010000595bc3"
@@ -3313,6 +3385,39 @@ def palette_anchors(stem, fields):
     return bases
 
 
+def display_anchors(stem, fields):
+    """Cross-check the original field names against the packed DPMI, vector and cache layouts."""
+    if not 0 < fields["CODE_BASE"] < 1 << 32:
+        raise ValueError("Invalid display code offset")
+    if stem == "setup_copy_display":
+        bases = {"VIDEO_MODE_ERROR": fields["VIDEO_MODE_ERROR"]}
+        expected = {**ENGINE_CALLS[stem], "REPORT_MODE_ERROR": ENGINE_EXITS[stem]}
+    elif stem == "set_vesa_mode":
+        regs = fields["REAL_MODE_REGISTERS"]
+        mv = regs - 0x1148
+        bases = {"MAP_VERSION": mv, "ALLOCATE_BYTES": fields["FILL_BYTES"] - 0x6b,
+                 "DPMI_REGISTERS": fields["INT386X"] - 30}
+        expected = {"REAL_MODE_EAX": regs + 28, "REAL_MODE_ECX": regs + 24, "REAL_MODE_ES": regs + 34,
+                    "VESA_BANK_SHIFT": mv + 0x110d, "RETURN_FIVE_REGISTERS_WITH_LOCALS": ENGINE_EXITS[stem]}
+    else:
+        # The old VIDEO labels select the serial and IPX backends.
+        mv = fields["RESOURCE_HANDLE"] + 0x614
+        cache = fields["FRAMEBUFFER_ALLOCATION"]
+        guard = fields["DISABLE_INTERRUPTS"]
+        bases = {"MAP_VERSION": mv, "CACHE_BASE": cache, "INTERRUPT_GUARD": guard,
+                 "OPEN_FILE": fields["CLOSE_HANDLE"] - 0x339, "ALLOCATE_BYTES": fields["FREE_MEMORY"] - 0x3b0}
+        expected = {**ENGINE_CALLS[stem], "VIDEO_READY": mv + 0x10e8, "VIDEO_DRIVER": mv + 0x1092,
+                    "INPUT_DEVICE": mv + 0x1091, "INPUT_DEVICE_READY": mv + 0x10f2,
+                    "PALETTE_ALLOCATION": cache + 23, "SET_INTERRUPT_VECTOR": guard + 2,
+                    "ENABLE_INTERRUPTS": guard + 47, "CLOSE_HANDLE": guard + 874}
+        for vector, offset in (("DIVIDE", 0x4e), ("KEYBOARD", 0x54), ("TIMER", 0x5a)):
+            expected[f"SAVED_{vector}_OFFSET"] = mv + offset
+            expected[f"SAVED_{vector}_SELECTOR"] = mv + offset + 4
+    if any(fields[k] != v for k, v in expected.items()):
+        raise ValueError("Inconsistent display state or control transfer")
+    return bases
+
+
 def table_anchors(stem, fields):
     """Check the renderer's NASM field names against the shared C arrays."""
     if stem == "draw_translucent_pass":
@@ -3355,6 +3460,8 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
+            return display_anchors(stem, values)
         if stem in ("initialize_engine_tables", "draw_translucent_pass"):
             return table_anchors(stem, values)
         if stem in ("load_palette", "remap_palette", "setup_effect_palette"):
@@ -3464,6 +3571,8 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "set_vesa_mode": ("vectors.h", "dosregs.h"),
+    "engine_shutdown": ("tileart.h", "artio.h", "palettes.h"),
     "angle_and_sqrt": ("engtabs.h",),
     "draw_translucent_pass": ("tileart.h", "engtabs.h"),
     "initialize_engine_tables": ("artio.h", "engtabs.h"),
@@ -3478,7 +3587,8 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"angle_and_sqrt": (174, 347), "initialize_engine_tables": (130,),
+ENGINE_RECORD_CUTS = {"set_vesa_mode": (172,), "engine_shutdown": (95, 238), "setup_copy_display": (174,),
+                      "angle_and_sqrt": (174, 347), "initialize_engine_tables": (130,),
                       "draw_translucent_pass": (172,), "load_palette": (130, 303), "setup_effect_palette": (173,),
                       "point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
                       "sprite_lists": (174, 347, 519, 694, 871, 1044), "sprite_movement": (173, 346),
@@ -3500,7 +3610,8 @@ def engine_record_shape(symbol):
     # Default 486 scheduling emits byte-aligned CODE.
     exports = tuple(ENGINE_EXPORTS[stem].items())
     records = framed_external_records(symbol, code, bindings, None, engine_sources(stem),
-                                      ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29, exports=exports[1:])
+                                      ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29, exports=exports[1:],
+                                      bss_size=None if stem == "setup_copy_display" else 0)
     if stem == "sprite_lists":
         # 9.5b emits its first eight PUBDEFs before the last LEDATA / FIXUPP.
         pos = next(i for i, (tag, _) in enumerate(records) if tag == 0x91)

@@ -9,11 +9,6 @@
 
 extern const char lot7p_palette_filename[];
 extern int lot7p_current_palette;
-#pragma pack(1)
-extern struct {
-    unsigned char *table;
-} lot7p_translucency;
-#pragma pack()
 extern unsigned char lot7p_translucency_enabled;
 
 extern long lot7p_handle_length(int);

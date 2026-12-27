@@ -27,7 +27,8 @@ class EngineModules(unittest.TestCase):
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
                 inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2,
-                          "setup_effect_palette": 7, "angle_and_sqrt": 71,
+                          "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
+                          "setup_copy_display": 27, "set_vesa_mode": 8,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -268,6 +269,68 @@ class EngineModules(unittest.TestCase):
                 else:
                     expected = b"\x66\xef" if size == 2 else bytes.fromhex("09c07902f7d8")
                     self.assertEqual(omf.ENGINE_MODULES[stem][0][pos:pos+size], expected)
+
+    def test_display_interrupts_and_ports_stay_assembly(self):
+        for stem, expected in (
+                ("engine_shutdown", [b"\xee"] * 3),
+                ("set_vesa_mode", [b"\x8c\xda", b"\x66\xb8\x02\x4f\xcd\x10"]),
+                ("setup_copy_display", [b"\xcd\x10", b"\xee", b"\xec"] + [b"\xee"] * 23)):
+            entry = build_c.engine_entry(stem)
+            code, _ = omf.ENGINE_MODULES[stem]
+            self.assertEqual([code[o:o+n] for o, n in entry["inline_ranges"]], expected)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            for op in (b"int 10h", b"out dx", b"in al", b"0x8c", b"aborts"):
+                if op in source:
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(op, b"nop"))
+
+    def test_display_layout_rejects_wrong_dos_and_vector_members(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for stem, names in (
+                ("set_vesa_mode", ("REAL_MODE_EAX", "REAL_MODE_ECX", "REAL_MODE_ES", "VESA_BANK_SHIFT",
+                                   "RETURN_FIVE_REGISTERS_WITH_LOCALS")),
+                ("setup_copy_display", ("SET_VESA_MODE", "REPORT_MODE_ERROR")),
+                ("engine_shutdown", ("FUNCTION_1F095", "VIDEO_DRIVER", "INPUT_DEVICE_READY", "SAVED_TIMER_OFFSET",
+                                     "SAVED_KEYBOARD_SELECTOR", "SAVED_DIVIDE_OFFSET", "SET_INTERRUPT_VECTOR",
+                                     "ENABLE_INTERRUPTS", "CLOSE_HANDLE", "PALETTE_ALLOCATION"))):
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            for a in manifest["assemblies"]:
+                if a["source"] != f"src/game/{stem}.asm":
+                    continue
+                args = a["defines"]
+                fragment.bind(args)
+                for name in names:
+                    changed = [f"-D{name}=0" if arg.startswith(f"-D{name}=") else arg for arg in args]
+                    with self.assertRaises(ValueError, msg=name):
+                        fragment.bind(changed)
+
+    def test_vesa_shared_frame_and_error_stack(self):
+        # Both VESA exits must unwind 40 bytes. The error message remains
+        # on the stack until the display initializer's printf returns.
+        data = bytearray(2600)
+        owners = {"setup_copy_display": 0, "install_serial_vectors": 300, "setup_display": 600,
+                  "engine_display_init": 1000, "print_formatted": 2400, "terminate_process_chain": 2500}
+
+        def put(site, instruction, target):
+            data[site:site+5] = instruction + (target-site-5).to_bytes(4, "little", signed=True)
+
+        def check(stem):
+            qc.display_edges(data, [[]], 0, lambda name, size: owners[name], qc.DOS_ORDER[0], stem, 0)
+
+        put(13, b"\xe8", 0)
+        data[546:555] = bytes.fromhex("83c4285f5e5a595bc3")
+        put(648, b"\xe8", 0)
+        put(2142, b"\xe8", 2400)
+        data[2147:2152] = bytes.fromhex("83c40431c0")
+        put(2152, b"\xe9", 2500)
+        for stem, sites in (("set_vesa_mode", (14, 548, 550)), ("setup_copy_display", (649, 2143, 2149, 2153))):
+            check(stem)
+            for site in sites:
+                data[site] ^= 1
+                with self.assertRaises(ValueError):
+                    check(stem)
+                data[site] ^= 1
 
     def test_palette_port_instructions_stay_assembly(self):
         stem = "setup_effect_palette"

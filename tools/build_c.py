@@ -144,6 +144,13 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "engine_shutdown":
+        entry["inline_ranges"] = [[site, 1] for site in (174, 185, 196)]
+    if stem == "set_vesa_mode":
+        entry["inline_ranges"] = [[134, 2], [249, 6]]
+    if stem == "setup_copy_display":
+        ports = (43, 49, *range(58, 268, 11), 275, 286, 297)
+        entry["inline_ranges"] = [[6, 2]] + [[site, 1] for site in ports]
     if stem == "setup_effect_palette":
         entry["inline_ranges"] = [[site, 1] for site in (11, 21, 29, 37, 53, 61, 69)]
     if stem == "initialize_art":
@@ -4890,6 +4897,9 @@ REPLACEMENTS = {
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
+    "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
+    "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/setup_copy_display.asm": engine_entry("setup_copy_display"),
     "src/game/initialize_art.asm": engine_entry("initialize_art"),
     "src/game/install_serial_vectors.asm": engine_entry("install_serial_vectors"),
     "src/game/restore_serial_vectors.asm": engine_entry("restore_serial_vectors"),
@@ -5142,6 +5152,21 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
     '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("engine_shutdown")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux pit_out = "out dx, al" parm [edx] [eax] modify exact [eax edx]',
+])
+_form = engine_entry("set_vesa_mode")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux data_selector = 0x8c 0xda value [edx] modify exact [edx]',
+    '#pragma aux set_mode = "mov ax,4f02h" "int 10h" parm [ebx] value [eax] modify exact [eax ebx ecx edx]',
+])
+_form = engine_entry("setup_copy_display")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux video_mode = "int 10h" parm [eax] modify exact [eax]',
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux vga_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+])
 _form = engine_entry("setup_effect_palette")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux palette_out = "out dx, al" parm [edx] [eax] modify exact [eax edx]',
@@ -5230,6 +5255,11 @@ def validate_inline_assembly(entry,source,headers=()):
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
+    tail_calls = {
+        "src/c/drag_point.c": "#pragma aux lot7p_return_wall aborts parm [ebx] modify exact []",
+        "src/c/set_vesa_mode.c": "#pragma aux lot7p_return_vesa aborts parm [eax] modify exact []",
+        "src/c/setup_copy_display.c": "#pragma aux lot7p_report_mode_error aborts parm caller [] modify exact []",
+    }
     exits = {"src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",
              "src/c/remap_palette.c": "lot7p_return_palette",
@@ -5245,8 +5275,7 @@ def validate_inline_assembly(entry,source,headers=()):
         if re.match(directive+r'pragma'+space+r'+aux\b',line) is None:continue
         if entry["source"] in exits and line == f"#pragma aux {exits[entry['source']]} aborts modify exact []":
             continue
-        if (entry["source"] == "src/c/drag_point.c"
-                and line == "#pragma aux lot7p_return_wall aborts parm [ebx] modify exact []"):
+        if line == tail_calls.get(entry["source"]):
             continue
         if line in allowed:
             handwritten.append(line)

@@ -7384,6 +7384,17 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "engine_shutdown": (-0x4830, 253, (
+        (6, "network_ready", 0), (15, "network_mode", 0), (36, "network_mode", 0),
+        (50, "input_device", 0), (60, "input_ready", 0), (75, "saved_timer", 4), (81, "saved_timer", 0),
+        (98, "saved_keyboard", 4), (104, "saved_keyboard", 0), (142, "saved_divide", 4),
+        (148, "saved_divide", 0), (199, "archive_handle", 0), (217, "translucency", 0), (234, "cache_base", 0))),
+    "set_vesa_mode": (0x73b4, 272, (
+        (61, "real_mode_registers", 0), (79, "real_mode_registers", 28), (91, "real_mode_registers", 24),
+        (98, "real_mode_registers", 34), (106, "real_mode_registers", 0), (137, "real_mode_registers", 0),
+        (150, "real_mode_registers", 0), (173, "real_mode_registers", 28),
+        (225, "vesa_bank_shift", 0), (240, "vesa_bank_shift", 0))),
+    "setup_copy_display": (0x74c4, 300, ((24, "video_mode_error", 0),)),
     "angle_and_sqrt": (-0x34ab, 352, (
         (156, "radar_angle", 320), (192, "radar_angle", 0), (252, "sqrt_table", 0), (275, "sqrt_table", 0))),
     "initialize_engine_tables": (-0x5881, 254, (
@@ -7489,6 +7500,16 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "network_ready": ("MAP_VERSION", 0x10e8, 2, 4, "engine_display_init", 1386, 1013, b"\x66\x89\x35"),
+    "network_mode": ("MAP_VERSION", 0x1092, 1, 4, "engine_display_init", 1386, 833, b"\xa0"),
+    "input_device": ("MAP_VERSION", 0x1091, 1, 4, "engine_display_init", 1386, 361, b"\xa0"),
+    "input_ready": ("MAP_VERSION", 0x10f2, 2, 4, "engine_display_init", 1386, 424, b"\x66\xc7\x05"),
+    "saved_timer": ("MAP_VERSION", 0x5a, 6, 4, "engine_display_init", 1386, 603, b"\xa3"),
+    "saved_keyboard": ("MAP_VERSION", 0x54, 6, 4, "engine_display_init", 1386, 546, b"\xa3"),
+    "saved_divide": ("MAP_VERSION", 0x4e, 6, 4, "engine_display_init", 1386, 500, b"\xa3"),
+    "real_mode_registers": ("MAP_VERSION", 0x1148, 50, 4, "set_vesa_mode", 272, 61, b"\xb8"),
+    "vesa_bank_shift": ("MAP_VERSION", 0x110d, 1, 4, "copy_display_buffer", 161, 21, b"\x8a\x0d"),
+    "video_mode_error": ("VIDEO_MODE_ERROR", 0, 16, 2, "shared_data", 4008, 311, b"Vesa not found\n\0"),
     "radar_angle": ("MAP_VERSION", -0x833dc, 320 * 2, 4, "initialize_engine_tables", 254, 109, b"\xba"),
     "sqrt_table": ("MAP_VERSION", -0x8315c, 2048 * 4, 4, "project_wall_span", 1028, 193, b"\x8b\x04\x85"),
     "tables_ready": ("CACHE_BASE", 18, 1, 2, "initialize_engine_tables", 254, 5, b"\x80\x3d"),
@@ -7567,6 +7588,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "real_mode_registers": (106, b"\x89\x1d"),
     "tables_ready": (245, b"\xc6\x05"),
     "total_tile_bytes": (514, b"\x01\x2d"), "archive_number": (102, b"\x66\xa1"),
     "art_version": (236, b"\xba"), "first_tile": (335, b"\x8b\x96"), "last_tile": (329, b"\x8b\x9e"),
@@ -7574,6 +7596,7 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "translucency": ("load_palette", 467, 126, b"\xa3"),
     "radar_angle": ("angle_and_sqrt", 352, 192, b"\x0f\xbf\x04\x55"),
     "cache_base": ("initialize_art", 743, 586, b"\xa3"),
     "cache_size": ("initialize_art", 743, 571, b"\xa3"),
@@ -7692,6 +7715,28 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "engine_shutdown": (
+        (30, b"\xe8", "shutdown_serial", "FUNCTION_1F0CD", "serial_shutdown", 271, 0),
+        (44, b"\xe8", "shutdown_ipx", "FUNCTION_1F095", "serial_init_and_ipx_shutdown", 579, 523),
+        (68, b"\xe8", "shutdown_input", "FUNCTION_22A60", "driver_function_1f", 43, 0),
+        (91, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
+        (114, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
+        (135, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
+        (155, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
+        (160, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (211, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (228, b"\xe8", "release_memory", "FREE_MEMORY", "release_memory", 36, 0),
+        (245, b"\xe8", "release_memory", "FREE_MEMORY", "release_memory", 36, 0)),
+    "set_vesa_mode": (
+        (22, b"\xe8", "fill_bytes", "FILL_BYTES", "fill_bytes", 30, 0),
+        (53, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
+        (73, b"\xe8", "fill_bytes", "FILL_BYTES", "fill_bytes", 30, 0),
+        (168, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0),
+        (193, b"\xe9", "return_vesa", "RETURN_SAVED", "install_serial_vectors", 255, 246),
+        (268, b"\xe9", "return_vesa", "RETURN_SAVED", "install_serial_vectors", 255, 246)),
+    "setup_copy_display": (
+        (14, b"\xe8", "set_vesa_mode", "SET_VESA_MODE", "set_vesa_mode", 272, 0),
+        (29, b"\xe9", "report_mode_error", "RETURN_SAVED", "engine_display_init", 1386, 1142)),
     "initialize_engine_tables": (
         (24, b"\xe8", "iterative_sqrt", "INTEGER_SQUARE_ROOT", "angle_and_sqrt", 352, 290),
         (60, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
@@ -7811,9 +7856,52 @@ def palette_patch_targets(blob, pages, data_at, position):
         require_canonical_page_fixups(pages, start, len(stores), fixups)
 
 
+# Calls from the common controls, then the campaign or prologue body.
+SHUTDOWN_CALLERS = dict(zip(DOS_ORDER, (
+    (5163, 702, "campaign_game_logic", 53068, (5047, 44651)),
+    (3795, 799, "prologue_interface_controls", 4335, (336,)),
+    (5283, 543, "campaign_game_logic", 52849, (4967, 44409)),
+    (3902, 669, "prologue_interface_controls", 4406, (407,)),
+), strict=True))
+
+
+def display_edges(blob, pages, data_at, position, key, stem, start):
+    def fixed(site, expected):
+        if blob[data_at+site:data_at+site+len(expected)] != expected:
+            raise ValueError("Unexpected display exit or interrupt instruction")
+        require_no_intersecting_fixups(pages, site, len(expected))
+
+    if stem == "set_vesa_mode":
+        direct_transfer(blob, pages, data_at, position("setup_copy_display", 300) + 13, b"\xe8", start)
+        tail = shared_engine_exit(blob, pages, data_at, position, False) - 3
+        fixed(tail, b"\x83\xc4\x28")
+    elif stem == "setup_copy_display":
+        direct_transfer(blob, pages, data_at, position("setup_display", 676) + 48, b"\xe8", start)
+        # The stack argument is consumed by a shared print-and-exit path.
+        error = position("engine_display_init", 1386) + 1142
+        direct_transfer(blob, pages, data_at, error, b"\xe8", position("print_formatted", 36))
+        fixed(error + 5, b"\x83\xc4\x04\x31\xc0")
+        direct_transfer(blob, pages, data_at, error + 10, b"\xe9", position("terminate_process_chain", 37))
+    else:
+        size, control, caller, length, sites = SHUTDOWN_CALLERS[key]
+        direct_transfer(blob, pages, data_at, position("early_interface_controls", size) + control, b"\xe8", start)
+        for site in sites:
+            direct_transfer(blob, pages, data_at, position(caller, length) + site, b"\xe8", start)
+        init = position("engine_display_init", 1386)
+        version = MAP_LOAD_LAYOUT[key][6]
+        for site, selector in ((495, 0x52), (541, 0x58), (598, 0x5e)):
+            data_reference(blob, pages, data_at, init + site, b"\x66\x89\x15", version + selector, 4)
+        runtime = position("runtime_entry", 721)
+        fixed(runtime + 641, b"\xfa\xc3")
+        fixed(runtime + 688, b"\xfb\xc3")
+        fixed(position("serial_init_and_ipx_shutdown", 579) + 523, b"\x53\x51\x52\x31\xc0")
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
-    if stem == "initialize_engine_tables":
+    if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
+        display_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "initialize_engine_tables":
         direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 213, b"\xe8", start)
     elif stem == "draw_translucent_pass":
         direct_transfer(blob, pages, data_at, position("draw_masked_wall", 1708) + 1695, b"\xe8", start)
@@ -7961,10 +8049,18 @@ def engine_layout(key, stem):
     mapping = MAP_LOAD_LAYOUT[key]
     anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+    if stem == "setup_copy_display":
+        anchors["VIDEO_MODE_ERROR"] = MATH_ANCHORS[key][1] - 4008 + 311
+    if stem in ("engine_shutdown", "set_vesa_mode"):
+        delta = ENGINE_SPANS[stem][0]
+        anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key][1] + ENGINE_SPANS["initialize_art"][0] - delta
+        if stem == "engine_shutdown":
+            anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - delta
+            anchors["INTERRUPT_GUARD"] = anchors["OPEN_FILE"] - 49
     if stem == "initialize_engine_tables":
         anchors["TABLES_FILE"] = MATH_ANCHORS[key][1] - 4008
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - ENGINE_SPANS[stem][0]
-    if stem in ("tile_cache", "initialize_art", "load_palette", "remap_palette", "initialize_engine_tables"):
+    if stem in ("tile_cache", "initialize_art", "load_palette", "remap_palette", "initialize_engine_tables", "engine_shutdown"):
         anchors["CACHE_BASE"] = ENGINE_DATA_LAYOUT[key][0] + 0xc8
     if stem in ("load_palette", "remap_palette"):
         delta = ENGINE_SPANS[stem][0]
@@ -7981,7 +8077,7 @@ def engine_layout(key, stem):
     if stem == "initialize_art":
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] - 280
         anchors["NORMALIZE_PATH"], anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key]
-    if stem in ("install_serial_vectors", "restore_serial_vectors"):
+    if stem in ("install_serial_vectors", "restore_serial_vectors", "set_vesa_mode"):
         # The DOS wrapper follows get_vector by 0x12d. Both interrupt
         # wrappers have moved together in the two executable revisions.
         anchors["DPMI_REGISTERS"] = IPX_INIT_LAYOUT[key][2] + 0x12d + 0x44d7 - ENGINE_SPANS[stem][0]
@@ -8045,7 +8141,7 @@ def qualify_engine(reference, assembly, fragment):
                 if cache + 19 > stored or blob[location+18:location+19] != b"\0":
                     raise ValueError("Invalid initial table flag")
                 require_no_intersecting_fixups(pages, data + cache + 18, 1)
-            if stem == "load_palette":
+            if stem in ("load_palette", "engine_shutdown"):
                 # Packed dword at +23, followed by the one-byte enable flag.
                 pointer = location + 23
                 if cache + 28 > stored or blob[pointer:pointer+5] != bytes(5):
@@ -8092,7 +8188,7 @@ def qualify_engine(reference, assembly, fragment):
             base = anchors[anchor] + rel
             alignment = 1 if owner == "shared_data" or variable == "translucency" else min(length & -length, 4)
             if (binding != expected or base + length > layout.data_size
-                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE"))
+                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE", "VIDEO_MODE_ERROR"))
                     or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):

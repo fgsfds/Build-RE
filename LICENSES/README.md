@@ -189,6 +189,13 @@ with Lot7P's per-archive ranges and tile lengths. The frame release in
 It accounts for four inline bytes before the external jump. The serial
 installer uses another two bytes for its code segment selector.
 
+The bank calculation in `src/c/set_vesa_mode.c` was checked against
+[Fate's VBE mode selector](https://github.com/fgsfds/Fate-RE/blob/06b24f05cb0b7defd6be09833893031b1ee6765a/src/runtime/graphics_extended_mode.c).
+Lot7P queries the BIOS through its own DPMI block and computes the shift
+before setting the mode. The VGA timings in `src/c/setup_copy_display.c`
+and the vector, network and cache cleanup in `src/c/engine_shutdown.c`
+follow Lot7P's Build routines.
+
 The untinted column loop in `src/c/remap_palette.c` adapts Ken Silverman's
 [makepalookup](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/makepalookup.c).
 [Fate's palette loader](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/load_palette.c)

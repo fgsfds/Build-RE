@@ -342,6 +342,15 @@ All 15 are CODE targets. The remapper exits through `wall_visibility` and
 restores EBP in place of EDX. The loader uses the serial installer's exit.
 Count all seven VGA DAC writes in `setup_effect_palette.c` as assembly.
 
+For the copy display, check both VESA exits at the serial installer's
+40-byte stack cleanup. The VGA setup error path jumps into display
+initialization with its message on the stack. Check the print call, stack
+cleanup and transfer to process termination. Count the selector read, BIOS
+mode instructions, VGA ports and three PIT outputs as assembly. Shutdown
+uses the saved 6-byte vectors from display initialization. Its `VIDEO_DRIVER`
+field names the serial or IPX backend, and its final allocations are the
+translucency pointer and tile cache.
+
 ## Commands
 
 Complete assembly verification and source-only build:
