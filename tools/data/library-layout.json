@@ -36,6 +36,32 @@
         "bindings": {}
       },
       {
+        "member": "clockxib",
+        "sha256": "3d469faaec115e4d94fe9b9a5199bb7d9404be380585c60e0d37c069f1200228",
+        "section": 1,
+        "address": "0x5aed8",
+        "size": 5,
+        "bindings": {
+          "__clock_": [
+            1,
+            "0x52b85"
+          ]
+        },
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14e62",
+            "size": 6,
+            "bindings": {
+              "__clock_init_": [
+                1,
+                "0x52b7a"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "member": "fopen",
         "sha256": "d27500867631556799038fb46cf2e99e61eec593045ad1f881795d2aa24c1ea6",
         "section": 1,
@@ -598,6 +624,19 @@
         }
       },
       {
+        "member": "close",
+        "sha256": "b785d6bac0ef967ae880007b6049346af9ffd6aba874ce966ef1d9441ae59bea",
+        "section": 1,
+        "address": "0x616ad",
+        "size": 5,
+        "bindings": {
+          "__close_": [
+            1,
+            "0x5406b"
+          ]
+        }
+      },
+      {
         "member": "lseek",
         "sha256": "b09334a6f8531dffc9ce78025fbda1c1c164bc522a9b332408a5d5ab388fdf93",
         "section": 1,
@@ -1142,6 +1181,19 @@
         }
       },
       {
+        "member": "gtpid",
+        "sha256": "a69c338bca252afde8ebaa68174747a7ea4993720157e555503a49e3665ba599",
+        "section": 1,
+        "address": "0x64035",
+        "size": 6,
+        "bindings": {
+          "__psp": [
+            3,
+            "0xc8cc"
+          ]
+        }
+      },
+      {
         "member": "ftell",
         "sha256": "68bf4d1ad34bb5a7fed12baeb548cc43b5fbbde2fc63468c16971b1ebbf5a229",
         "section": 1,
@@ -1168,6 +1220,36 @@
           "__set_errno_": [
             1,
             "0x53d9a"
+          ]
+        }
+      },
+      {
+        "member": "remove",
+        "sha256": "9eb4ebf4b06804627603f2a5036cc762137a5ef1bab0594dac74a414672e8e34",
+        "section": 1,
+        "address": "0x640a0",
+        "size": 5,
+        "bindings": {
+          "unlink_": [
+            1,
+            "0x4e95b"
+          ]
+        }
+      },
+      {
+        "member": "errno",
+        "sha256": "8de50221585acf20a0d37cfeb83c09d83332558c31dd85ca025f9caa09e6deb1",
+        "section": 1,
+        "address": "0x640a5",
+        "size": 12,
+        "bindings": {
+          "_errno": [
+            3,
+            "0x22efc0"
+          ],
+          "__doserrno": [
+            3,
+            "0x22efc4"
           ]
         }
       },
@@ -1401,6 +1483,27 @@
             "0x14eaa"
           ]
         }
+      },
+      {
+        "member": "crwd386",
+        "sha256": "1383f0ab7f88081b15b08076359ece2f5851eda5afd7d767a5c679b54dbbb828",
+        "section": 1,
+        "address": "0x6da72",
+        "size": 1,
+        "bindings": {},
+        "data": [
+          {
+            "section": 2,
+            "offset": "0xc8bc",
+            "size": 65,
+            "bindings": {
+              "@segment:_TEXT": [
+                1,
+                "0x5da72"
+              ]
+            }
+          }
+        ]
       },
       {
         "member": "ioalloc",
@@ -2236,6 +2339,19 @@
         ]
       },
       {
+        "member": "cinit",
+        "sha256": "138ba2ce5d28a19dab0789527cd9f8a308e970c493d1724a67f8df6ffcf604ae",
+        "section": 1,
+        "address": "0x79133",
+        "size": 11,
+        "bindings": {
+          "__amblksiz": [
+            3,
+            "0x149b8"
+          ]
+        }
+      },
+      {
         "member": "gtche",
         "sha256": "71de5e7211893038b987a9dc05cfe90cfbd178104ad292a563427391d9654dea",
         "section": 1,
@@ -2336,6 +2452,14 @@
             "0x727e1"
           ]
         }
+      },
+      {
+        "member": "nmemneed",
+        "sha256": "8eff06e5a998000a139ba6b7083c19a89f8c649a1c65675264ffe339b2bad3d1",
+        "section": 1,
+        "address": "0x81735",
+        "size": 3,
+        "bindings": {}
       },
       {
         "member": "xmsg",
@@ -2481,6 +2605,27 @@
         ]
       },
       {
+        "member": "save8087",
+        "sha256": "3c2fc4539c6392263287c42146beb1860c8a77a853c097da2a3199b4104a8869",
+        "section": 1,
+        "address": "0x86117",
+        "size": 1,
+        "bindings": {},
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14904",
+            "size": 8,
+            "bindings": {
+              "_do_nothing_": [
+                1,
+                "0x76117"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "member": "ini87386",
         "sha256": "ce3b9730a8586230ba08cbf1cb4a99f867de1addf5f616b4537ed8b4bd6d77d2",
         "section": 1,
@@ -2569,6 +2714,26 @@
         "address": "0x873e0",
         "size": 11,
         "bindings": {}
+      },
+      {
+        "member": "heapen",
+        "sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a",
+        "section": 1,
+        "address": "0x88860",
+        "size": 16,
+        "bindings": {
+          "___heap_enabled": [
+            3,
+            "0x14cdc"
+          ]
+        },
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14cdc",
+            "size": 4
+          }
+        ]
       },
       {
         "member": "sbrk386",
@@ -2924,6 +3089,27 @@
         ]
       },
       {
+        "member": "ljmphdl",
+        "sha256": "f98e6acfb5d9d442dd8f2e355c90b4dfd49f9896f459cd351d9146038f987dd3",
+        "section": 1,
+        "address": "0x8b335",
+        "size": 1,
+        "bindings": {},
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14d54",
+            "size": 4,
+            "bindings": {
+              "default_handler_": [
+                1,
+                "0x7b335"
+              ]
+            }
+          }
+        ]
+      },
+      {
         "member": "error386",
         "sha256": "1b0a62378544d707082b5045fe872b1d7cbbaab096127350680024d71847fbe6",
         "section": 1,
@@ -3142,14 +3328,40 @@
         "sha256": "aa84f8f025094a8f7d1ef83297d3a3bbdae42c32b586638ba12a37c1209298aa",
         "section": 2,
         "offset": "0xabc4",
-        "size": 8
+        "size": 8,
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14e5c",
+            "size": 6,
+            "bindings": {
+              "__Init_Argv_": [
+                1,
+                "0x52801"
+              ]
+            }
+          }
+        ]
       },
       {
         "member": "_8087386",
         "sha256": "455bd54dd10b5a28ad7a049783be0f00d7ea1972b48cdc04dceacbd6d4ca649f",
         "section": 2,
         "offset": "0xbe50",
-        "size": 2
+        "size": 2,
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14e7a",
+            "size": 6,
+            "bindings": {
+              "__chk8087_": [
+                1,
+                "0x65c7d"
+              ]
+            }
+          }
+        ]
       },
       {
         "member": "umaskval",
@@ -3163,7 +3375,20 @@
         "sha256": "ea2cee5bead44b02d6997bef3eff0d3c5417109f066622af1fd68feb79b77503",
         "section": 2,
         "offset": "0xd438",
-        "size": 8
+        "size": 8,
+        "data": [
+          {
+            "section": 4,
+            "offset": "0x14e86",
+            "size": 6,
+            "bindings": {
+              "__setenvp_": [
+                1,
+                "0x76bb5"
+              ]
+            }
+          }
+        ]
       },
       {
         "member": "8087cw",
@@ -3177,13 +3402,6 @@
         "sha256": "c71752e179126454a937e57158ecf49af2429d22c5109ada4c4a43ae300d9bbd",
         "section": 4,
         "offset": "0x149b8",
-        "size": 4
-      },
-      {
-        "member": "heapen",
-        "sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a",
-        "section": 4,
-        "offset": "0x14cdc",
         "size": 4
       },
       {
@@ -3203,6 +3421,45 @@
           "___OpenStreams": [
             3,
             "0x22ee9c"
+          ]
+        }
+      },
+      {
+        "member": "stinit",
+        "sha256": "2def35b8598deac8b5c8649c3d555aeaf267814066afe312fde72038290bf0f2",
+        "section": 5,
+        "offset": "0x14e68",
+        "size": 6,
+        "bindings": {
+          "__InitFiles_": [
+            1,
+            "0x64a52"
+          ]
+        },
+        "data": [
+          {
+            "section": 8,
+            "offset": "0x14e98",
+            "size": 6,
+            "bindings": {
+              "__full_io_exit_": [
+                1,
+                "0x64ac9"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "member": "fltused",
+        "sha256": "7c2738c961a36471f34705fdd3f66b9e8261e37de82e5566bd749aadc7f8435b",
+        "section": 4,
+        "offset": "0x14e6e",
+        "size": 6,
+        "bindings": {
+          "__setEFGfmt_": [
+            1,
+            "0x659c3"
           ]
         }
       }

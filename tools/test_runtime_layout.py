@@ -115,7 +115,7 @@ class RuntimeTests(unittest.TestCase):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
         self.assertEqual(sources, set(runtime.C_SOURCES))
         assembly = {p.stem for p in runtime.SOURCE.glob("*.asm")}
-        self.assertEqual(assembly, set(runtime.ASSEMBLY_MEMBERS))
+        self.assertEqual(assembly, set(runtime.ASSEMBLY_SOURCES))
         self.assertFalse(sources & assembly)
         self.assertEqual(sources | assembly, set(runtime.SOURCES))
         for name, addresses in (("fmemcpy", ["0x61987", "0x62a66"]),
@@ -752,6 +752,115 @@ class RuntimeTests(unittest.TestCase):
         code, fields, labels, _ = link_libraries.read_section(self.objects["memalloc"], 1)
         self.assertEqual((len(code), fields, labels), (435, [], [(0, "__MemAllocator"), (168, "__MemFree")]))
 
+    def test_complete_clib_inventory_rejects_archive_fallback(self):
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
+        self.assertEqual(set(runtime.CLIB_MEMBERS), {r["member"] for r in layout["sections"]})
+        self.assertEqual(set(runtime.CLIB_DATA), {r["member"] for r in layout["data"]})
+        for section, check in (("sections", runtime.placements), ("data", runtime.data_placements)):
+            rows = layout[section]
+            with self.subTest(section=section), self.assertRaisesRegex(ValueError, "placements"):
+                check(rows + [dict(rows[0], member="unknown")])
+
+    def test_clib_data_and_initializers(self):
+        owners = {
+            "argcv386": (32, "__Init_Argv_", [(0, "__argc"), (4, "__argv")]),
+            "environ": (32, "__setenvp_", [(0, "_environ"), (4, "___env_mask")]),
+            "_8087386": (2, "__chk8087_", [(0, "__8087"), (1, "__real87")]),
+        }
+        for name, (priority, target, labels) in owners.items():
+            obj = self.objects[name]
+            with self.subTest(member=name):
+                data, fields, publics, sections = link_libraries.read_section(obj, 2)
+                self.assertEqual((data, fields, publics), (bytes(2 * labels[1][0]), [], labels))
+                self.assertEqual(sections[4]["name"], "XI")
+                init, calls, _, _ = link_libraries.read_section(obj, 4)
+                self.assertEqual(init, struct.pack("<BBI", 0, priority, 0))
+                self.assertEqual(calls, [(2, False, target, 0)])
+                changed = change_record(obj, 0xa0, lambda d: d[:4] + bytes([priority + 1]) + d[5:],
+                                        segment=4)
+                with self.assertRaisesRegex(ValueError, "sections"):
+                    runtime.qualify(name, obj, changed)
+        chip = self.objects["chipvar"]
+        self.assertEqual(link_libraries.read_section(chip, 2)[:3],
+                         (bytes(4), [], [(0, "___chipbug"), (0, "__chipbug")]))
+        self.assertIn("verify_pentium_fdiv_bug_", omf_contributions.read_externals(chip))
+        self.assertIn("__no87", omf_contributions.read_externals(self.objects["_8087386"]))
+
+    def test_startup_state_and_default_hooks(self):
+        state = self.objects["crwd386"]
+        sections, symbols, _, fields = runtime.startup_state(state, archive=True)
+        self.assertEqual([len(s["data"]) for s in sections], [1, 65])
+        self.assertEqual([s for i, off, s in symbols if i == 2 and off == 61],
+                         ["__FPE_handler", "___FPE_handler"])
+        self.assertEqual((fields[0].offset, fields[0].target), (61, (0, 1)))
+        changed = change_record(state, 0xa0, lambda d: d[:-1] + b"\x90", segment=1)
+        with self.assertRaisesRegex(ValueError, "FPE handler"):
+            runtime.startup_state(changed, archive=True)
+        for name, target, slots in (("save8087", "_do_nothing_", 2),
+                                    ("ljmphdl", "default_handler_", 1)):
+            data, fields, _, _ = link_libraries.read_section(self.objects[name], 4)
+            self.assertEqual(data, bytes(4 * slots))
+            self.assertEqual(fields, [(4 * i, False, target, 0) for i in range(slots)])
+
+    def test_runtime_support_reserves_storage_without_code(self):
+        for member, size in (("___argc", 8), ("heapmod", 2), ("minreal", 4)):
+            sections, names = omf_contributions.read_object(self.objects[member], track_data=True)
+            self.assertEqual([(s["name"], len(s["data"])) for s in sections[1:] if s["data"]],
+                             [("_BSS", size)])
+            self.assertFalse(any(sections[5]["initialized"]))
+            self.assertTrue(names and all(i == 5 for i, _, _ in names))
+        for member, symbol, value in (("seg386", "__DOSseg__", 0x1234), ("fltused", "_fltused_", 0)):
+            self.assertEqual(omf_contributions.read_object(self.objects[member])[1],
+                             [(0, value, symbol)])
+
+    def test_stream_clock_and_format_registration(self):
+        expected = (("clockxib", 4, "XI", "__clock_init_", 1),
+                    ("stinit", 5, "XI", "__InitFiles_", 2),
+                    ("fltused", 4, "XI", "__setEFGfmt_", 3),
+                    ("stinit", 8, "YI", "__full_io_exit_", 10))
+        layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
+        rows = {row["member"]: row for row in self.rows + layout["data"]}
+        for member, index, segment, target, ordinal in expected:
+            row = rows[member]
+            entry, = (s for s in [row] + row.get("data", []) if s["section"] == index)
+            self.assertEqual(int(entry["offset"], 16), 0x14e5c + 6 * ordinal)
+            data, fields, _, sections = link_libraries.read_section(self.objects[member], index)
+            self.assertEqual(sections[index]["name"], segment)
+            self.assertEqual(data, struct.pack("<BBI", 0, 32, 0))
+            self.assertEqual(fields, [(2, False, target, 0)])
+        code, fields, names, _ = link_libraries.read_section(self.objects["clockxib"], 1)
+        self.assertEqual((len(code), names, fields), (5, [(0, "clock_")], [(1, True, "__clock_", 0)]))
+
+    def test_heap_switch_and_flag_share_one_member(self):
+        row, = (r for r in self.rows if r["member"] == "heapen")
+        self.assertEqual((row["address"], row["size"]), ("0x88860", 16))
+        self.assertEqual(row["bindings"], {"___heap_enabled": [3, "0x14cdc"]})
+        self.assertEqual(row["data"], [{"section": 4, "offset": "0x14cdc", "size": 4}])
+        obj = self.objects["heapen"]
+        code, refs, labels, _ = link_libraries.read_section(obj, 1)
+        self.assertEqual((len(code), labels), (16, [(0, "_heapenable_")]))
+        self.assertEqual(refs, [(off, False, "___heap_enabled", 0) for off in (4, 10)])
+        self.assertEqual(link_libraries.read_section(obj, 4)[:3],
+                         (struct.pack("<I", 1), [], [(0, "___heap_enabled")]))
+
+    def test_time_rules_and_month_boundaries(self):
+        obj = self.objects["timeutil"]
+        code, refs, labels, _ = link_libraries.read_section(obj, 1)
+        self.assertEqual((len(code), len(refs)), (1095, 27))
+        self.assertEqual(labels, [(0, "__leapyear_"), (340, "__isindst_")])
+        self.assertEqual([s for s in omf_contributions.read_object(obj, include_static=True)[1]
+                          if s[0] == 1 and s[1:] not in labels],
+                         [(1, 59, "calc_yday_"), (1, 288, "check_order_"), (1, 1047, "time_less_")])
+        table, fields, names, _ = link_libraries.read_section(obj, 3)
+        self.assertEqual(names, [(0, "___diyr"), (26, "___dilyr")])
+        self.assertEqual(fields, [])
+        regular = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365)
+        leap = tuple(day + (day >= 59) for day in regular)
+        self.assertEqual(struct.unpack("<26h", table), regular + leap)
+        for member, at in (("localtim", 38), ("mktime", 230)):
+            self.assertIn((at, True, "__isindst_", 0),
+                          link_libraries.read_section(self.objects[member], 1)[1])
+
     def test_runtime_character_table_and_data_sections(self):
         layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
         rows = runtime.data_placements(layout["watcom"]["data"])
@@ -804,8 +913,8 @@ class RuntimeTests(unittest.TestCase):
                 runtime.qualify("iob", original, change_record(original, kind, mutate))
 
     def test_local_helpers_remain_private_and_at_their_original_offsets(self):
-        for name in ("prtf", "fprtf", "sprintf", "vsprintf", "scnf", "sscanf", "fseek",
-                     "fopen", "fclose", "ioexit", "iob"):
+        for name in ("prtf", "fprtf", "sprintf", "vsprintf", "scnf", "sscanf", "timeutil",
+                     "fseek", "fopen", "fclose", "ioexit", "iob"):
             original = self.objects[name]
             moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "local labels"):

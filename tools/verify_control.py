@@ -8403,7 +8403,7 @@ CODE_LAYOUT = (
         0x5a720: (7, 0, 3, 46875),
     }),
     link_align("mc_checked_strcpy_layout", 0x5a763, 16),
-    ("audio_init_flags", 0x79133, 13, {0x79135: (7, 16, 3, 0x149B8)}),
+    link_align("cinit_alignment", 0x7913e, 16),
     ("select_random", 0x50FE0, 72, {
         0x50FE6: (7, 0, 3, 0xA258), 0x50FF0: (7, 16, 3, 0xCF65C),
         0x51008: (7, 0, 3, 0xA258), 0x5100F: (7, 16, 3, 0xCF65C),
@@ -8589,8 +8589,6 @@ CODE_LAYOUT = (
         0x8abd3: (7, 16, 3, 85316),
     }),
     link_align("allocate_handle_node_block_layout", 0x8ac1b, 4),
-    ('mc_log_noop', 0x81735, 3, {
-    }),
     ('mc_log_indent', 0x81738, 32, {
         0x81741: (7, 0, 3, 34152),
     }),
@@ -9703,7 +9701,6 @@ CODE_LAYOUT = (
     ("code_5abe9", 0x5ABE9, 6, {0x5ABEA: (7, 0, 3, 0xB883)}),
     ("code_5abef", 0x5ABEF, 6, {0x5ABF0: (7, 0, 3, 0xB88C)}),
     ("mc_rocket_mode", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
-    ("config_clock", 0x5AED8, 5, {}),
     ("code_5aedd", 0x5AEDD, 16, {}),
     link_align("code_5aeed_layout", 0x5aeed, 16),
     ("mc_checked_fill", 0x5BF59, 55, {}),
@@ -9726,7 +9723,6 @@ CODE_LAYOUT = (
     ("mc_checked_copy", 0x5E9AB, 46, {}),
     ("code_61223", 0x61223, 28, {}),
     ("code_6123f", 0x6123F, 28, {}),
-    ("code_616ad", 0x616AD, 5, {}),
     ("mc_fill", 0x61915, 74, {}),
     ("code_61a22", 0x61A22, 75, {}),
     ("mc_copy", 0x61E3B, 81, {}),
@@ -9754,23 +9750,12 @@ CODE_LAYOUT = (
         (0x62A46, 3, 0xD35F),
     )}),
     ("mc_default_final_callback", 0x62A8E, 1, {}),
-    ("code_64035", 0x64035, 6,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x64036, 3, 0xC8CC),
-    )}),
-    ("code_640a0", 0x640A0, 17,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x640A6, 3, 0x22EFC0), (0x640AC, 3, 0x22EFC4),
-    )}),
     ("mc_append_text", 0x64185, 122,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x641A3, 3, 0xB71F), (0x641B5, 3, 0xB71B),
     )}),
     ("code_64231", 0x64231, 17, {}),
-    ("code_6da72", 0x6DA72, 1, {}),
     ("code_73490", 0x73490, 14,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -9797,12 +9782,7 @@ CODE_LAYOUT = (
     ("mc_report_formatted", 0x76020, 91, {
         0x76033: (7, 0, 3, 0xB890), 0x7603C: (7, 0, 3, 0xB887),
     }),
-    ("code_86117", 0x86117, 1, {}),
-    ("code_88852", 0x88852, 30,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x88864, 3, 0x14CDC), (0x8886A, 3, 0x14CDC),
-    )}),
+    link_align("heapen_alignment", 0x88852, 16),
     ("mc_error_callback", 0x88A03, 16, {}),
     ("mc_log_stack_base", 0x88D83, 35, {
         0x88D85: (7, 16, 3, 0x23F1E8), 0x88D8B: (7, 16, 3, 0x23F1E8),
@@ -9829,7 +9809,7 @@ CODE_LAYOUT = (
     )}),
     ("code_8b2ec", 0x8B2EC, 23, {}),
     ("code_8b303", 0x8B303, 16, {}),
-    ("code_8b313", 0x8B313, 35, {}),
+    ("code_8b313", 0x8B313, 34, {}),
     ("mc_print_line", 0x8B349, 21,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -11009,8 +10989,6 @@ C_SYMBOL_BINDINGS = {
         'mc_raw_realloc_': (1, 409165),
     },
 
-    'mc_log_noop': {
-    },
     'mc_log_indent': {
         '_mc_s_8568': (3, 34152),
         'mc_put_string_': (1, 344766),
@@ -16704,7 +16682,6 @@ C_SYMBOL_BINDINGS = {
         "_mc_report": (1, 0x634D7),
         "mc_leave_": (1, 0x521C6),
     },
-    "config_clock": {"__clock_": (1, 0x52B85)},
     "select_random": {
         "_random_initialized": (3, 0xA258),
         "_numplayers": (3, 0xCF65C),
@@ -16745,9 +16722,6 @@ C_SYMBOL_BINDINGS = {
         "_cfg_looking": (3, 0x418),
     },
     "action_name": {"_action_names": (3, 0x93D0)},
-    "code_64035": {"___psp": (3, 0xC8CC)},
-    "code_616ad": {"code_6406b_": (1, 0x5406B)},
-    "audio_init_flags": {"_sound_driver_flags": (3, 0x149B8)},
     "code_64231": {"call_76112_": (1, 0x66112), "call_73680_": (1, 0x63680)},
     "mc_error_callback": {
         "_mc_trace_error": (1, 0x7AC7C),
@@ -16756,12 +16730,6 @@ C_SYMBOL_BINDINGS = {
         "_mc_line_format": (3, 0x900C),
         "_printf": (1, 0x4AC04),
     },
-    "code_640a0": {
-        "call_5e95b_": (1, 0x4E95B),
-        "_data_22efc0": (3, 0x22EFC0),
-        "_data_22efc4": (3, 0x22EFC4),
-    },
-    "code_88852": {"_game_state_14cdc": (3, 0x14CDC)},
     "code_8b303": {"call_8bd8c_": (1, 0x7BD8C)},
     "code_61223": {
         "CALL_5D849": (1, 0x4D849),
@@ -16834,11 +16802,9 @@ C_PADDING_SYMBOLS = {
     "analog_lookup": {"_analog_lookup_padding": 2},
     "action_name": {"_action_name_tail": 3},
     "stack386_padding": {"_stack386_padding": 1},
-    "code_8b313": {"_code_8b313_tail": 1},
     "mc_checked_append": {"_mc_checked_append_padding": 8},
     "mc_checked_fill": {"_mc_checked_fill_padding": 9},
     "code_88e92": {"_code_88e92_tail": 1},
-    "audio_init_flags": {"_audio_init_flags_tail": 2},
 }
 # Size-optimized library units that preserve the original instruction order.
 # Keep /or for the game, Build and runtime unless a complete unit proves otherwise.
@@ -16991,7 +16957,6 @@ C_COMPILE_OPTIONS = {
     "mc_dispatch_stack_failure": ("/os", "/zp1", "/zgp"),
     "mc_append_text": ("/of+", "/os", "/zgp", "/zp1"),
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
-    "config_clock": ("/5r", "/otexan", "/zp1"),
     "game_configuration_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -17296,7 +17261,6 @@ C_COMPILE_OPTIONS = {
     'mc_checked_size': ('/of+', '/os', '/zp1'),
     "mc_checked_realloc": ("/of", "/os", "/zp1", "/zgp"),
 
-    'mc_log_noop': ('/os', '/zp1'),
     'mc_log_indent': ('/of+', '/os', '/zp1'),
     'mc_log_detail': ('/of+', '/os', '/zp1'),
     "mc_log_open": ("/of+", "/os", "/zp1"),
@@ -21018,11 +20982,11 @@ def remaining_data():
         (0xA7FEE, 2), (0xA80D3, 1), (0xA80D9, 3), (0xA80E5, 3),
         (0xA854A, 2), (0xA8555, 3), (0xA914E, 2), (0xA9251, 3),
         (0xA92C5, 3), (0xAA06D, 3), (0xAB095, 7), (0xAB0E0, 80),
-        (0xAB15C, 32), (0xAB184, 12), (0xABE63, 9), (0xAD239, 3),
+        (0xAB15C, 32), (0xAB184, 12), (0xABE63, 9), (0xAC8FD, 3), (0xAD239, 3),
         (0xAD2A4, 4), (0xAD444, 12), (0xB4685, 3), (0xB48FA, 6),
-        (0xB490D, 3), (0xB4936, 2), (0xB4968, 4), (0xB4982, 2),
+        (0xB4902, 2), (0xB490D, 3), (0xB4936, 2), (0xB4968, 4), (0xB4982, 2),
         (0xB49B5, 3), (0xB49BC, 4), (0xB4A52, 6), (0xB4A59, 3),
-        (0xB4D49, 1), (0xB4D4B, 1), (0xB4FEC, 20),
+        (0xB4D49, 1), (0xB4D4B, 1), (0xB4D4D, 7), (0xB4FEC, 20),
     )
     for address, size in zero_ranges:
         yield f"data_padding_{address:x}", address, bytes(size), {}
@@ -21031,15 +20995,12 @@ def remaining_data():
     fields = (
         (0xA900C, 4, ((0x0, b'%s\n'),), ()),
         (0xA9DD8, 92, ((0x2, b'\x01\x01\x01 \x10\x18\x0c\x0c\x0c\x18\x18\x18    '),), ()),
-        (0xAC8BC, 68, (), ((0x3D, 1, 0x5DA72),)),
         (0xAD2BC, 228, ((0x5F, b'\x06'), (0x66, b'\x08'), (0x6D, b'\t'), (0x74, b'\n'), (0x7B, b'\r'), (0x82, b'\x0e'), (0x89, b'\xff'), (0xB0, b'x\xba\x01'), (0xB4, b'\xe8\x03\x10'), (0xB8, b'\x10'), (0xBA, b'\x04\x04'), (0xE1, b'\x02\n'),), ((0x0, 1, 0x72236), (0x90, 1, 0x72347), (0xAC, 1, 0x7266D),)),
         (0xAD51C, 4, ((0x1, b'\x0f'),), ()),
         (0xB4848, 56, ((0xC, b'\x1a'), (0x10, b'\x1a'), (0x14, b'\x1a'), (0x1C, b'\x1a'), (0x20, b'\x1a\xff'), (0x24, b'\x1a'), (0x28, b'\x1b'),), ((0x0, 1, 0x78A03), (0x4, 1, 0x78E27), (0x8, 3, 0x8C94), (0x2C, 1, 0x78EBE), (0x30, 1, 0x72965), (0x34, 1, 0x72965),)),
-        (0xB4902, 10, (), ((0x2, 1, 0x76117), (0x6, 1, 0x76117),)),
         (0xB49AA, 10, ((0x2, b'\x01'), (0x6, b'\x01'),), ()),
         (0xB4D35, 7, ((0x3, b'\x19'),), ()),
         (0xB4D44, 4, (), ()),  # FtoS owns the preceding MaxPrec word.
-        (0xB4D4D, 11, (), ((0x7, 1, 0x7B335),)),
     )
     for address, size, values, pointers in fields:
         payload = bytearray(size)
@@ -21074,35 +21035,22 @@ def remaining_data():
     yield "math_error_alignment", 0xA9368, bytes(8), {}
 
     # Watcom startup/exit records consist of two control bytes and a code pointer.
-    # 386inite supplies XI and YI priority one. stk386 and chipbug emit their own XI records.
-    callbacks = (
-        (0, 32, 0x52801),
-        (0, 32, 0x52B7A),
-        (0, 32, 0x64A52),
-        (0, 32, 0x659C3),
-        None,
-        (0, 2, 0x65C7D),
-        None,
-        (0, 32, 0x76BB5),
-        (1, 37, 0x52144),
-        None,
-        (0, 32, 0x64AC9),
-        None,
-        (1, 37, 0x78E92),
-        (0, 1, 0x67060),
-        (0, 0, 0x6857C),
-        (0, 2, 0x6E810),
-        (0, 0, 0x7743C),
-        (0, 0, 0x778C0),
-        (0, 0, 0x785D0),
-    )
-    for index, entry in enumerate(callbacks):
-        if entry is None:
-            continue
+    # The other entries in the 19-record table belong to library members.
+    callbacks = {
+        8: (1, 37, 0x52144),
+        12: (1, 37, 0x78E92),
+        13: (0, 1, 0x67060),
+        14: (0, 0, 0x6857C),
+        15: (0, 2, 0x6E810),
+        16: (0, 0, 0x7743C),
+        17: (0, 0, 0x778C0),
+        18: (0, 0, 0x785D0),
+    }
+    for index, entry in callbacks.items():
         address = 0xB4E5C + 6 * index
         yield (f"watcom_callback_{index}", address, struct.pack("<BBI", *entry),
                {address + 2: (7, 16, 1, entry[2])})
-    yield "watcom_callback_alignment", 0xB4E5C + 6 * len(callbacks), bytes(2), {}
+    yield "watcom_callback_alignment", 0xB4E5C + 6 * 19, bytes(2), {}
 
 
 def config_text_span(compiled):

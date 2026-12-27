@@ -300,7 +300,11 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
             self.assertTrue(native[name]["wmake"])
         self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.BASE_INPUTS))
         self.assertTrue(set(conventional.RUNTIME_DATA) <= set(conventional.TRIAL_INPUTS))
-        for name in (*rows, *conventional.RUNTIME_DATA):
+        self.assertFalse(set(conventional.RUNTIME_SUPPORT) & set(native))
+        self.assertEqual(set(conventional.RUNTIME_INPUTS), {n.upper() for n in runtime_layout.SOURCES})
+        self.assertTrue(set(conventional.RUNTIME_INPUTS) <= set(conventional.BASE_INPUTS))
+        self.assertTrue(set(conventional.RUNTIME_INPUTS) <= set(conventional.TRIAL_INPUTS))
+        for name in (*rows, *conventional.RUNTIME_DATA, *conventional.RUNTIME_SUPPORT):
             option = "file " + str(PureWindowsPath(conventional.object_path(name))).lower()
             self.assertEqual(recipe.count(option), 1)
         aliases = {"alias " + alias + "=" + canonical
@@ -342,8 +346,16 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         self.assertEqual(native["386INITE"], {"start": "0x635c0", "wmake": False,
                                              "bytes": 10, "sites": 0})
         self.assertIn("option nodefaultlibs", sources["TRIAL.RSP"])
-        self.assertNotIn("emu387.lib", sources["TRIAL.RSP"].lower())
-        self.assertNotIn("math387r.lib", sources["TRIAL.RSP"].lower())
+        for library in ("clib3r.lib", "emu387.lib", "math387r.lib"):
+            self.assertNotIn(library, sources["TRIAL.RSP"].lower())
+        for member in runtime_layout.DATA_ASSEMBLY:
+            self.assertIn(member, conventional.host_assembly(True))
+            self.assertIn(member.upper(), conventional.RUNTIME_DATA)
+            self.assertNotIn(member.upper(), native)
+        self.assertEqual(native["HEAPEN"], {"start": "0x88860", "wmake": True,
+                                            "bytes": 16, "sites": 2})
+        self.assertEqual(native["TIMEUTIL"], {"start": "0x8b35e", "wmake": True,
+                                              "bytes": 1095, "sites": 17})
         self.assertIn(r"C:\AUDIO\WCC386.EXE scale.c", sources["CRT/MAKEFILE"])
         self.assertEqual(native["SCALE"], {"start": "0x82aa4", "wmake": True,
                                            "bytes": 350, "sites": 13})

@@ -20,7 +20,6 @@ extern void hold_old_break(unsigned);
 #pragma aux hold_old_break = parm nomemory [ebx] modify exact nomemory [];
 
 extern unsigned char _X32VM;
-extern unsigned __minreal, _amblksiz;
 extern int __heap_enabled;
 extern void _nfree(void *);
 

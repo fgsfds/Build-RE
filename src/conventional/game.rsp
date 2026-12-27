@@ -1,3 +1,4 @@
+alias config_clock_=clock_
 alias get_angle_=getangle_
 alias _character_class=__IsTable
 alias compare_text_=strcmp_
@@ -131,7 +132,6 @@ file game\waterini.obj
 file game\killinfo.obj
 file game\huntmap.obj
 file game\overmap.obj
-file game\cfgclock.obj
 file game\random.obj
 file game\tgtspeed.obj
 file game\targinit.obj

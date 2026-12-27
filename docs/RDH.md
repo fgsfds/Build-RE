@@ -65,7 +65,7 @@ and its five relocations, plus 17 bytes of initialized data in object 3.
 
 | Input library | CODE sections | Code bytes | CODE fixups | Initialized data bytes | DATA fixups |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Watcom 10.5 DOS `CLIB3R.LIB` | 139 | 29,073 | 353 | 2,214 | 89 |
+| Watcom 10.5 DOS `CLIB3R.LIB` | 152 | 29,143 | 359 | 2,337 | 100 |
 | Rides Again `AUDIO_WF.LIB` | 49 | 113,385 | 5,054 | 40,115 | 2 |
 | Rides Again `MACT386.LIB` | 12 | 22,292 | 882 | 7,231 | 114 |
 | Watcom 10.5 `MATH387R.LIB` | 19 | 4,326 | 65 | 583 | 30 |

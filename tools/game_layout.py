@@ -100,7 +100,6 @@ UNITS = {
     "KILLINFO": "draw_kill_info",
     "HUNTMAP": "draw_hunt_map",
     "OVERMAP": "draw_overhead_map",
-    "CFGCLOCK": "config_clock",
     "RANDOM": "select_random",
     "TGTSPEED": "random_target_speed",
     "TARGINIT": "initialize_range_targets",
@@ -175,6 +174,7 @@ STATE_UNITS = {
 SOURCES = {**UNITS, **STATE_UNITS}
 
 ALIASES = {
+    "config_clock_": "clock_",
     "get_angle_": "getangle_",
     "_character_class": "__IsTable",
     "compare_text_": "strcmp_",
@@ -238,11 +238,10 @@ PROVIDERS = {
     r"mact\control.obj": ("CONTROL_DefineFlag_",),
     r"mact\keyboard.obj": ("_KB_LastScan", "_KB_KeyDown", "KB_Getch_", "KB_KeyWaiting_"),
     r"mact\mathutil.obj": ("FindDistance2D_", "FindDistance3D_"),
-    r"crt\clock.obj": ("__clock_",),
+    r"crt\clockxib.obj": ("clock_",),
     r"crt\rand.obj": ("rand_", "srand_"),
     r"crt\toupper.obj": ("toupper_",),
     r"game\cachespr.obj": ("cache_sprite_tiles_",),
-    r"game\cfgclock.obj": ("config_clock_",),
     r"game\random.obj": ("select_random_",),
     r"game\tgtspeed.obj": ("random_target_speed_",),
     r"game\huntdef.obj": (

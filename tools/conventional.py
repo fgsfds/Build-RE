@@ -41,10 +41,12 @@ AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
+RUNTIME_SUPPORT = tuple(n.upper() for n in runtime_layout.LINK_ONLY)
+RUNTIME_INPUTS = RUNTIME + RUNTIME_DATA + RUNTIME_SUPPORT
 BASE_MODULES = BUILD + AUDIO + RUNTIME
-BASE_INPUTS = BASE_MODULES + RUNTIME_DATA
+BASE_INPUTS = BASE_MODULES + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
-TRIAL_INPUTS = TRIAL_MODULES + RUNTIME_DATA + tuple(game_layout.STATE_UNITS)
+TRIAL_INPUTS = TRIAL_MODULES + RUNTIME_DATA + RUNTIME_SUPPORT + tuple(game_layout.STATE_UNITS)
 LEDGER = ROOT / "tools/data/audio11.json"
 TRIAL = ROOT / "tools/data/wlink-trial.json"
 MAKEFILES = {"MAKEFILE": "makefile", "HOST.C": "host.c", "TRIAL.RSP": "trial.rsp",
@@ -61,7 +63,8 @@ def sources(*, mact=True):
         if mact and name == runtime_layout.STARTUP:
             path = RECIPES / path.name
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
-    src["CRT/CRTENTRY.INC"] = (runtime_layout.SOURCE / "crtentry.inc").read_text(encoding="ascii")
+    for include in ("crtentry.inc", "rtinit.inc"):
+        src["CRT/" + include.upper()] = (runtime_layout.SOURCE / include).read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
@@ -93,7 +96,7 @@ def kit_files(watcom, audio, mact=None):
 
 def host_assembly(mact):
     """Only the MACT kit includes the DOS assembler for startup."""
-    return tuple(name for name in runtime_layout.ASSEMBLY_MEMBERS
+    return tuple(name for name in runtime_layout.ASSEMBLY_SOURCES
                  if not mact or name != runtime_layout.STARTUP)
 
 
@@ -108,10 +111,7 @@ def prepare(work, src, kit):
     if "GAME/MAKEFILE" in src:
         (work / "GAME").mkdir()
     engine110.write_inputs(work, src)
-    # The full link provides every used math and emulator member from source.
-    clib = Path("LIB386/DOS/CLIB3R.LIB")
-    (work / clib).parent.mkdir(parents=True, exist_ok=True)
-    (work / clib).write_bytes((INPUTS / "watcom" / clib).read_bytes())
+    # The three Watcom archives are verification inputs only.
     libraries = ["AUDIO_WF.LIB"]
     if "MACT/MAKEFILE" not in src:
         libraries.append("mact/MACT386.LIB")
@@ -132,7 +132,7 @@ def audio_jobs(directory="AUDIO"):
 
 def object_path(name):
     folder = ""
-    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME + RUNTIME_DATA), ("MACT", mact_layout.MODULES),
+    for group, names in (("AUDIO", AUDIO), ("CRT", RUNTIME_INPUTS), ("MACT", mact_layout.MODULES),
                          ("GAME", game_layout.SOURCES)):
         if name in names:
             folder = group
@@ -308,6 +308,11 @@ def native_module(image, name, blob, tables, *, section=1):
             raise ValueError(f"Invalid WLINK extent for {name} {key}")
         names["@segment:" + key] = [number, offset]
     for index, at, label in labels:
+        if index == 0:
+            if (name not in ("FLTUSED", "SEG386") or symbols[module].get(label) != [0, at]
+                    or exports.get(label) != [0, at]):
+                raise ValueError(f"Wrong absolute WLINK provider for {module} {label}")
+            continue
         kind, number, offset, size = spans[segments[index]["name"]]
         if symbols[module].get(label) != [number, offset + at]:
             raise ValueError(f"Wrong WLINK provider for {module} {label}")
@@ -349,6 +354,8 @@ def native_module(image, name, blob, tables, *, section=1):
             link.verify_span(image, module + " " + desc["name"], base, data, refs)
         if idx == section or desc["name"] == section:
             scope = (base, size, len(refs))
+    if name == "SEG386" and section is None and all(not row[3] for row in spans.values()):
+        return None
     if scope is None:
         raise ValueError(f"Missing WLINK section {section} in {name}")
     return scope
@@ -494,6 +501,8 @@ def original_modules(objects):
     rows = runtime_layout.data_placements(layout["watcom"]["data"])
     rows += runtime_layout.data_placements(layout["math"]["data"], runtime_layout.MATH_DATA)
     data = {r["member"].upper(): r for r in rows}
+    for key in runtime_layout.LINK_ONLY:
+        runtime_layout.qualify(key, members[key], objects[key.upper()])
     for name, row in (runtime_rows() | data).items():
         key = row["member"]
         blob = members[key]
@@ -569,6 +578,12 @@ def verify(work, original, objects, rekit=None):
                 if (size, count) != (expected_size, expected_count):
                     raise ValueError(f"Unexpected WLINK data extent for {unit} {section}")
                 native.append((start, size))
+    # These runtime providers have no stored counterpart in the retail LE.
+    for name in RUNTIME_SUPPORT:
+        selection = None if name == "SEG386" else "_BSS"
+        extent = native_module(image, name, objects[name], tables, section=selection)
+        if selection:
+            native.append(extent[:2])
     for name, number, addr, symbols in original_modules(objects):
         blob = objects[name]
         section = 3 if name == "JOYSTICK" else 1
@@ -777,7 +792,7 @@ def build(watcom, audio, original, dosbox, rekit, *, mact=None, audit=False, wri
                 raise ValueError(f"Inline audit differs from {path.name}")
     return NativeBuild({m.name: objects[m.name] for m in engine110.MODULES},
                        {k: objects[k] for k in AUDIO},
-                       {k.lower(): objects[k] for k in RUNTIME + RUNTIME_DATA},
+                       {k.lower(): objects[k] for k in RUNTIME_INPUTS},
                        {k: objects[k] for k in mact_layout.MODULES} if expanded else None,
                        {stem: objects[tag] for tag, stem in game_layout.SOURCES.items()}
                        if expanded else None, totals, counts, result)

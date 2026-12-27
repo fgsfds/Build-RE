@@ -9,6 +9,8 @@ STARTUP =
 !endif
 
 all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
+      ___argc.obj cinit.obj close.obj errno.obj gtpid.obj heapmod.obj &
+      ljmphdl.obj minreal.obj nmemneed.obj remove.obj save8087.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
       chipbug.obj chk8087.obj efgfmt.obj initargv.obj setenvp.obj &
       _matherr.obj cnvs2d.obj cvt.obj floor.obj fpow10.obj frexp.obj ftos.obj &
@@ -22,19 +24,22 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
       fstrcpy.obj fstrlen.obj ftell.obj fwrite.obj getch.obj getenv.obj &
       gtche.obj initfile.obj inp.obj inpw.obj int386.obj intx386.obj &
       ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
-      enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj scnf.obj &
+      enterdb.obj grownear.obj heapen.obj kbhit.obj memcpy.obj min.obj sbrk386.obj scnf.obj &
       nexpand.obj nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       open.obj outp.obj outpw.obj printf.obj prtf.obj puts.obj &
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
       sscanf.obj stack386.obj strcat.obj strchr.obj strcpy.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
-      time.obj tolower.obj toupper.obj tzset.obj unlnk.obj vprintf.obj &
+      time.obj timeutil.obj tolower.obj toupper.obj tzset.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
 
 !ifdef WASM
 cstrt386.obj : cstrt386.asm crtentry.inc
     $(WASM) -zq -3r -fo=$@ cstrt386.asm
 !endif
+
+cinit.obj : cinit.c rtregion.h
+    wcc386 cinit.c $(CFLAGS) /fo=$@
 
 chipbug.obj : chipbug.c
     wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@
@@ -128,6 +133,9 @@ atoi.obj : atoi.c rtparse.h
 
 atol.obj : atol.c rtparse.h
     wcc386 atol.c $(CFLAGS) /ol /fo=$@
+
+timeutil.obj : timeutil.c rttime.h
+    wcc386 timeutil.c $(CFLAGS) /fo=$@
 
 tzset.obj : tzset.c rttime.h
     wcc386 tzset.c $(CFLAGS) /ol /fo=$@

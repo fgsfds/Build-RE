@@ -23,6 +23,7 @@ typedef char heap_region_size_check[sizeof(HeapRegion) == 44 ? 1 : -1];
 extern HeapRegion *__nheapbeg, *__MiniHeapRover;
 extern unsigned __LargestSizeB4MiniHeapRover;
 extern unsigned char __nheap_clean;
+extern unsigned __minreal, _amblksiz;
 
 /* Keep the head address in EAX across the selector read. No instructions. */
 extern void hold_heap_head(HeapRegion **);

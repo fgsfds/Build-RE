@@ -95,6 +95,10 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
         if hashlib.sha256(archive).hexdigest() != entry["sha256"]:
             raise ValueError(f"Unexpected library: {path}")
         blobs = {hashlib.sha256(blob).hexdigest(): (name, blob) for name, blob in members(archive)}
+        if library == "watcom" and runtime_objects is not None:
+            originals = dict(blobs.values())
+            for name in runtime_layout.LINK_ONLY:
+                runtime_layout.qualify(name, originals[name], runtime_objects[name])
         counts = Counter(sections=0, code_bytes=0, le_fixups=0, data_sections=0,
                          data_bytes=0, data_fixups=0)
         for row in entry["sections"]:
@@ -141,6 +145,8 @@ def verify(image, libraries, manifest, output, generated_fixups=None, *, collect
                     or (library == "math" and name in runtime_layout.MATH_DATA)):
                 blob = runtime_layout.qualify(name, blob, runtime_objects[name])
             link_data(row, blob)
+            for data_row in row.get("data", []):
+                link_data(dict(data_row, member=name), blob)
         report[library] = dict(counts)
     if mact:
         raise ValueError(f"Unused MACT objects: {sorted(mact)}")

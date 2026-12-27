@@ -28,10 +28,13 @@ def object_spans(manifest):
         for _, offset, size in module.data_sections:
             yield 3, OBJECTS[2].base + offset, size
     for library in manifest.values():
-        for data in library.get("data", []):
+        initialized = library.get("data", [])
+        for data in initialized:
             yield 3, OBJECTS[2].base + int(data["offset"], 16), data["size"]
         for row in library["sections"]:
             yield row.get("object", 1), int(row["address"], 16), row["size"]
+        # Both CODE and data-only members may also own XI or YI records.
+        for row in library["sections"] + initialized:
             for data in row.get("data", []):
                 yield 3, OBJECTS[2].base + int(data["offset"], 16), data["size"]
 

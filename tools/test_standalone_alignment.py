@@ -57,6 +57,8 @@ class AlignmentTests(unittest.TestCase):
         image = SimpleNamespace(fixups={}, file_offset=lambda a: a - 0x10000)
         for name, kind, boundary in (("actor_interpolation", "Watcom NOP", 4),
                                     ("code_5ab31", "zero", 2),
+                                    ("heapen_alignment", "zero", 16),
+                                    ("cinit_alignment", "zero", 16),
                                     ("cdrom_stub_2fde8_padding", "zero", 4)):
             info = restore.context(name, image)
             self.assertEqual((info["alignment"], info["fill"]), (boundary, kind))

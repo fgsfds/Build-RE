@@ -21,8 +21,6 @@ class GameLinkTests(TestCase):
         self.assertNotIn("file game\\", base["TRIAL.RSP"])
         recipe = src["GAME/MAKEFILE"].replace("&\n", " ")
         flags = recipe.split("CFLAGS = ", 1)[1].splitlines()[0].split()
-        wrapper_flags = recipe.split("CLOCKFLAGS = ", 1)[1].splitlines()[0].split()
-        self.assertIn("cfgclock.obj : cfgclock.c\n    wcc386 cfgclock.c $(CLOCKFLAGS) /fo=$@", recipe)
         interpolation_flags = recipe.split("INTERFLAGS = ", 1)[1].splitlines()[0].split()
         self.assertIn("dointer.obj : dointer.c\n    wcc386 dointer.c $(INTERFLAGS) /fo=$@", recipe)
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
@@ -32,7 +30,7 @@ class GameLinkTests(TestCase):
         for tag, stem in game.SOURCES.items():
             path = "GAME/" + tag + ".C"
             self.assertEqual(src[path], (control.ROOT / "src" / (stem + ".c")).read_text())
-            expected = {"CFGCLOCK": wrapper_flags, "DOINTER": interpolation_flags}.get(tag, flags)
+            expected = {"DOINTER": interpolation_flags}.get(tag, flags)
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias], (control.ROOT / "src" / name).read_text())
@@ -365,7 +363,8 @@ class GameLinkTests(TestCase):
         for name in ("game_random_", "hunt_random_"):
             self.assertEqual(game.ALIASES[name], "select_random_")
         self.assertEqual(game.PROVIDERS[r"crt\rand.obj"], ("rand_", "srand_"))
-        self.assertEqual(game.PROVIDERS[r"crt\clock.obj"], ("__clock_",))
+        self.assertEqual(game.PROVIDERS[r"crt\clockxib.obj"], ("clock_",))
+        self.assertEqual(game.ALIASES["config_clock_"], "clock_")
         for name, offset in (("config_clock_", 0x4AED8), ("srand_", 0x51213),
                              ("krand_", 0x36FA0), ("rand_", 0x511EF)):
             self.assertEqual(control.C_SYMBOL_BINDINGS["select_random"][name], (1, offset))

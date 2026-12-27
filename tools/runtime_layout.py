@@ -14,16 +14,16 @@ import verify_control as control
 
 SOURCE = ROOT / "src/runtime"
 CLIB_C = tuple("""
-_clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
-efgfmt enterdb exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
-fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm hook387 initargv initfile inp inpw int386 intd386
-intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
-nmalloc nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read rewind sbrk386 scnf segread
+_clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty cinit clock close cmain386 d_getvec d_setvec div dosret
+efgfmt enterdb errno exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
+fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm gtpid heapen hook387 initargv initfile inp inpw int386 intd386
+intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit ljmphdl localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
+nmalloc nmemneed nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read remove rewind save8087 sbrk386 scnf segread
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strcpy strerror stricmp strlen strncmp strncpy
-strnicmp strstr strtok strtol tell time tolower toupper tzset unlnk vprintf vsprintf write xmsg
+strnicmp strstr strtok strtol tell time timeutil tolower toupper tzset unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "cmp386", "cstrt386",
-                 "disable", "drive386",
+CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "clockxib", "cmp386",
+                 "crwd386", "cstrt386", "disable", "drive386",
                  "enable", "error386", "fdfs386", "file386", "ini87386", "inirt386",
                  "intxa386", "io386", "memalloc", "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
@@ -39,12 +39,20 @@ ASSEMBLY_MEMBERS = CLIB_ASSEMBLY + MATH_ASSEMBLY + emu387.MEMBERS
 MEMBERS = CLIB_MEMBERS + MATH_MEMBERS + emu387.MEMBERS
 # Only live initialized data contributes from these objects. Keep the correct
 # OMF section for each member even though all end up in LE object three.
-CLIB_DATA = {"istable": 3, "hugeval": 3, "iob": 4, "umaskval": 4, "8087cw": 4, "amblksiz": 4}
+CLIB_DATA = {"istable": 3, "hugeval": 3, "iob": 4, "umaskval": 4, "8087cw": 4, "amblksiz": 4,
+             "argcv386": 2, "_8087386": 2, "environ": 2, "chipvar": 2,
+             "stinit": 5, "fltused": 4}
 MATH_DATA = {"fpow10": 3}
 DATA_SECTIONS = CLIB_DATA | MATH_DATA
 DATA_MEMBERS = tuple(DATA_SECTIONS)
-C_SOURCES = C_MEMBERS + DATA_MEMBERS
-SOURCES = MEMBERS + DATA_MEMBERS
+DATA_ASSEMBLY = ("argcv386", "_8087386", "environ", "chipvar", "stinit", "fltused")
+# These providers reserve BSS or publish an absolute symbol. They have no
+# stored bytes to place in the retail image.
+BSS_MEMBERS = ("___argc", "heapmod", "minreal")
+LINK_ONLY = BSS_MEMBERS + ("seg386",)
+ASSEMBLY_SOURCES = ASSEMBLY_MEMBERS + DATA_ASSEMBLY + ("seg386",)
+C_SOURCES = C_MEMBERS + tuple(n for n in DATA_MEMBERS if n not in DATA_ASSEMBLY) + BSS_MEMBERS
+SOURCES = MEMBERS + DATA_MEMBERS + LINK_ONLY
 BUNDLED_SOURCES = tuple(n for n in SOURCES if n not in WATCOM_100B)
 RADIX_DIGITS = b"0123456789abcdefghijklmnopqrstuvwxyz\0"
 PREFIX_DATA = {"ITOA": len(RADIX_DIGITS), "LTOA": len(RADIX_DIGITS)}
@@ -107,7 +115,7 @@ ALIASES = {
 
 
 def source_path(name):
-    suffix = ".asm" if name in ASSEMBLY_MEMBERS else ".c"
+    suffix = ".asm" if name in ASSEMBLY_SOURCES else ".c"
     return SOURCE / (name + suffix)
 
 
@@ -140,7 +148,7 @@ def compile_sources(compiler, runner, dosbox, nasm):
                                     for n in names)
     objects = control.compile_c_objects(sources, compiler, runner, dosbox, flags=flags, includes=includes)
     with tempfile.TemporaryDirectory(prefix="deer-runtime-") as tmp:
-        for name in ASSEMBLY_MEMBERS:
+        for name in ASSEMBLY_SOURCES:
             output = Path(tmp) / (name + ".obj")
             assemble(nasm, source_path(name), output)
             objects[name] = output.read_bytes()
@@ -217,6 +225,22 @@ def startup_contribution(blob):
             omf_contributions.read_externals(blob), omf_contributions.read_fixups(blob))
 
 
+def startup_state(blob, *, archive=False):
+    """NASM keeps the default FPE handler private. Check its only pointer."""
+    sections, labels, publics, externals, fields = omf_contributions.contributions("crwd386", blob)
+    private = [(1, 0, "__null_FPE_rtn")]
+    if labels != publics + private and (archive or labels != publics):
+        raise ValueError("Unexpected CRWD386 private entries")
+    if (len(sections) != 2 or sections[0]["data"] != b"\xc3"
+            or sections[1]["data"][61:] != bytes(4) or len(fields) != 1):
+        raise ValueError("Unexpected CRWD386 default FPE handler")
+    ref = fields[0]
+    if (ref.segment, ref.offset, ref.width, ref.location, ref.relative,
+            ref.target, ref.displacement) != (2, 61, 4, 9, False, (0, 1), 0):
+        raise ValueError("Unexpected CRWD386 FPE pointer")
+    return sections, publics, externals, fields
+
+
 def qualify(name, original, candidate):
     if name not in SOURCES:
         raise ValueError(f"Unexpected Watcom runtime member {name}")
@@ -230,11 +254,21 @@ def qualify(name, original, candidate):
         return candidate
     if name in emu387.MEMBERS:
         return emu387.qualify(name, original, candidate)
-    # The stack checker emits its XI initializer before _TEXT in the
-    # archive. NASM writes _TEXT first and keeps the order within each.
+    if name in DATA_ASSEMBLY or name in ("clockxib", "crwd386", "seg386"):
+        before, after = [], []
+        omf_contributions.read_object(original, groups=before)
+        omf_contributions.read_object(candidate, groups=after)
+        if before != after:
+            raise ValueError(f"Runtime groups differ for {name}")
+    if name == "crwd386":
+        if startup_state(original, archive=True) != startup_state(candidate):
+            raise ValueError("CRWD386 sections, symbols or fixups differ")
+        return candidate
+    # The stack checker and clock entry emit XI before _TEXT in the archive.
+    # NASM writes _TEXT first and keeps the order within each.
     return omf_contributions.qualify(name, original, candidate,
                                      aliases=ALIASES.get(name, ()),
-                                     group_by_segment=name == "stk386")
+                                     group_by_segment=name in ("stk386", "clockxib"))
 
 
 def break_sites(limit, dos, dpmi):
@@ -381,7 +415,7 @@ def inline_bytes(name, source, code):
 def placements(rows):
     """Keep both copies of each repeated routine and both startup CODE segments."""
     repeated = ("fmemcpy", "strcpy", STARTUP)
-    selected = [row for row in rows if row["member"] in CLIB_MEMBERS]
+    selected = list(rows)
     startup = [r for r in selected if r["member"] == STARTUP]
     if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, *repeated))
             or any(row["section"] != 1 for row in selected if row["member"] != STARTUP)
@@ -404,7 +438,7 @@ def math_placements(rows):
 
 def data_placements(rows, sections=CLIB_DATA):
     """These members contribute initialized data and no executable bytes."""
-    selected = [row for row in rows if row["member"] in sections]
+    selected = list(rows)
     if (Counter(row["member"] for row in selected) != Counter(sections.keys())
             or any(row["section"] != sections[row["member"]] for row in selected)):
         raise ValueError("Unexpected Watcom data placements")

@@ -16,5 +16,3 @@ int32 code_8b313(const uint32 *left, const uint32 *right)
         result = 0;
     return result;
 }
-
-const unsigned char code_8b313_tail = 0xc3;

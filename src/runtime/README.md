@@ -11,8 +11,12 @@ one-byte structure packing matter here. The command line after the common
 The C starting point was the matching reconstruction in
 [Fate-RE at 969ecd65](https://github.com/fgsfds/Fate-RE/tree/969ecd653a9a24c445f7f29fddac38516a4bc82f/src/runtime)
 by the same project owner. The files here were adapted for Deer's actual
-members, symbols and register conventions. The runtime archive supplies
-comparison objects and the members still awaiting source recovery.
+members, symbols and register conventions. Deer rebuilds every CLIB3R member
+it uses. The 149 members with code span 152 placements because two
+routines occur twice and the startup trap has its own code segment.
+Twelve more supply initialized data or callbacks. Three reserve BSS
+and one publishes the absolute DOS selector marker. The archive remains
+the comparison input.
 
 | Fate source | Deer members or declarations |
 | --- | --- |
@@ -281,6 +285,16 @@ reserves 32 pointers and the count in BSS. The dispatcher sets the count
 to 32 before invoking handlers in reverse order. This prevents a callback
 from registering another handler while the list is unwinding.
 
+[The calendar helpers](timeutil.c) use month boundaries counted from
+January 1. The two 13-entry arrays include the end of the year. A rule
+may specify a weekday in a given month, a Julian day or a day of year.
+Week five means the last matching weekday. For a season spanning New
+Year the code exchanges the two transitions and inverts the result.
+Compare the [Open Watcom time calculations](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/clib/time/c/timeutil.c).
+Deer tests the daylight name and loads the calendar boundaries as signed
+shorts. The original entry order keeps `__isindst_` 340 bytes after
+`__leapyear_`. [mktime](mktime.c) and [localtime](localtim.c) share it.
+
 [The scanner](scnf.c) restores all 3,121 bytes at `0x74d92`. Its two
 input shims precede the sole public entry `__scnf_` by 15 bytes.
 [The string reader](sscanf.c) shares the [20-byte input state](rtscan.h).
@@ -407,7 +421,11 @@ The [clock reader](clock.c) uses the same 28-byte register union as
 int386. DOS service 2Ch returns hours and minutes in CH and CL and
 seconds and hundredths in DH and DL. The elapsed time includes one
 midnight rollover when the current count is below the saved start.
-The five-byte [game wrapper](../config_clock.c) jumps to this member.
+The five-byte [public entry](clockxib.asm) jumps to this member.
+Its XI record calls the start-time initializer at priority 32.
+[Standard I/O](stinit.asm) contributes both an XI initializer and a YI
+shutdown record. [Floating-point formatting](fltused.asm) publishes an
+absolute symbol and registers the format handlers.
 
 The stream routines preserve the original buffer flags. In particular,
 `fputs` restores unbuffered mode even on a failed write. `fgets` reads
@@ -511,6 +529,32 @@ The DPMI query puts the vendor string in ESI and the function in EAX.
 The vector service receives the far handler in CX and EBX. The Windows
 services, selector read, vendor query, control register operations and
 DOS notifications account for 60 inline bytes across both entries.
+
+[Fate's runtime](https://github.com/fgsfds/Fate-RE/tree/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime)
+provided comparisons for [heap initialization](cinit.c) (`common_init.c`),
+[the process identifier](gtpid.c) (`get_psp_selector.c`), [the close
+wrapper](close.c) (`close_handle.c`) and the [x87 hooks](save8087.c)
+(`spawn_defaults.c`). Deer's common initializer sets the allocation
+increment to 32 KiB. Both x87 hooks share one empty function. The empty
+[longjmp handler](ljmphdl.c) has a separate pointer.
+
+[Extender state](crwd386.asm) defines the DOS startup variables and
+the default floating-point exception handler. NASM keeps its one-byte
+handler private. The verifier checks the archive's local name, the
+return instruction and the pointer at offset 61 in the 65-byte data
+section. Both public handler names refer to that pointer.
+
+[The heap switch](heapen.c) exchanges `__heap_enabled` and returns
+its previous value. Both machine references point to the initialized
+word at object 3 offset `0x14cdc`. This member accounts for both the
+flag used by [heap growth](grownear.c) and the 16-byte routine.
+
+The [argument vector](argcv386.asm) and [environment](environ.asm)
+register their initializers at priority 32. [Coprocessor detection](_8087386.asm)
+runs at priority 2. The [division flag](chipvar.asm) publishes two names
+at the same address and retains the external reference to the hardware
+check. These four objects define data and startup records. Their code
+sections are empty.
 
 The [control word](8087cw.c), [positive infinity](hugeval.c),
 [heap growth step](amblksiz.c), [creation mask](umaskval.c) and

@@ -100,9 +100,22 @@ two division checks. The 10.5 compiler saves and restores flags around
 each one. Full profiles count the 350 bytes as C. Bundled builds keep the
 archive member and count it as precompiled code.
 
-The producer stages neither `MATH387R.LIB` nor `EMU387.LIB`. The response
-file disables implicit library searches. The remaining DOS runtime
-dependencies come from `CLIB3R.LIB`. The heap and break members
+WLINK now uses the source-built objects for all three Watcom libraries.
+The response file disables implicit library searches. The verifier alone
+opens `CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB`. NASM assembles the
+startup records in the [runtime directory](../src/runtime/README.md).
+The verifier checks BSS reservations and absolute symbols alongside the
+initialized bytes. None of these data contributions earn code credit.
+
+The [calendar helpers](../src/runtime/timeutil.c) carry two 26-byte
+month tables in `CONST2`. The [heap switch](../src/runtime/heapen.c)
+owns its four-byte flag and contributes 16 bytes of code. The preceding
+14 bytes of linker alignment are outside that member.
+[Remove](../src/runtime/remove.c) jumps to the [DOS unlink routine](../src/runtime/unlnk.c)
+at `0x5e95b` in the retail layout. WLINK resolves the same `unlink_`
+symbol through the source-built object.
+
+The heap and break members
 compile with `/ol`. The [debugger entry](../src/runtime/enterdb.c)
 contributes 32 instruction bytes. The six bytes skipped after INT 3
 are checked in the linked image and excluded from both progress bars.
@@ -280,9 +293,8 @@ of each exported symbol and the actual operands, following
 The [range setup](../src/initialize_range_targets.c) resets the shared hit
 counter, changes sprite status via Build's `changespritestat_` and takes a
 short speed from [the range helper](../src/random_target_speed.c).
-The [clock wrapper](../src/config_clock.c) needs a separate recipe without
-`/of+` to retain its five-byte tail jump. Verify the local start time and
-the clock reader within [the clock object](../src/runtime/clock.c).
+The game alias `config_clock_` resolves to [Watcom's clock entry](../src/runtime/clockxib.asm).
+Its five-byte jump and XI startup record both target [the clock object](../src/runtime/clock.c).
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases
 for the names found in each subsystem. For example, `_sprites` resolves

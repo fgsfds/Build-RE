@@ -196,6 +196,8 @@ for the next DWORD, or zero fill up to the specified linker boundary.
 The [coverage check](../tools/standalone_alignment.py) requires a preceding
 return or unconditional jump, the exact bytes, and no LE site or target in
 the gap. These are layout bytes and contribute to neither C nor assembly.
+The 14 zero bytes at `0x88852` align the [heap switch](../src/runtime/heapen.c)
+after the GF1 timer returns. Only the following 16 bytes count as C.
 The four-byte delimiter string at `0x2fdf0` follows one byte of alignment.
 The initialization of multiplayer arguments reads it at `0x2fe05`.
 
@@ -288,9 +290,11 @@ after the [debugger trap](../src/runtime/enterdb.c) from all code counts.
 NASM also builds the [software x87 emulator](../src/runtime/README.md#software-x87-emulator)
 and its startup callbacks. Verify each member against the pinned archive
 before linking the new CODE and DATA. Both EMU387 members are comparison
-inputs. The full build uses all 19 math code members from source. CLIB3R
-supplies the Watcom members outside the
-[source inventory](../tools/runtime_layout.py). The source assembly figure
+inputs. The full build uses all 19 math code members from source.
+Both builds regenerate every registered CLIB3R member. Compare their
+sections, labels, external symbols and relocations against the archive.
+The [source inventory](../tools/runtime_layout.py) rejects unregistered
+CLIB3R code and data placements. The source assembly figure
 combines standalone assembly and checked inline instructions. The broader
 upper bound also includes guarded replacements and unclassified libraries.
 
