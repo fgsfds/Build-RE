@@ -906,6 +906,13 @@ checks, the game loop and actor dispatch. The dispatcher now resolves to
 the real actor routine. All consumers use the same actor tile rows, health
 array at byte 9,018, inventory icons and held sprite state.
 
+The dispatcher calls the [shared actor update](../../src/fate/actor_common.c)
+at 11 sites. The two objects are contiguous in both the trial and the
+demo. The 697-byte update shares the actor table and reads the first
+tile at offset zero and health at offset 9,018. WLINK also resolves the
+sector floor and sprite clip distance. The object contributes 41
+absolute references and ten calls.
+
 Seven [patrols](../../src/fate/actor_patrol.c) follow in demo order.
 WMAKE compiles the shared source once per profile and mode. The
 dispatcher calls each entry once. All seven and the board 5 script
@@ -923,9 +930,9 @@ the data nor the repeated functions add to CODE coverage.
 
 The source-built [abs](../../src/runtime/integer_abs.c) and CLIB3R
 `labs` have identical seven-byte bodies. The checker distinguishes them
-by their map entries and all nine and 36 calls respectively, then checks
+by their map entries and all ten and 36 calls respectively, then checks
 the same targets in the demo. Only the seven bytes from `abs` contribute
-to the trial total of 19,048 distinct bytes.
+to the trial total of 19,745 distinct bytes.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target scripts
@@ -935,15 +942,15 @@ python experiments/conventional/check_scripts.py $a $rekit --repeat $b --referen
 
 To check the historical link, add `-Watcom100a $kit` to both commands.
 Both paths use WCC386 10.5. The [projectile comparison](../../docs/HISTORICAL-LINKING.md#projectile-compiler-control)
-explains why. Each pair of fresh stages reproduced all 31 objects and
-the linked image. The 20 game objects contribute 19,041 bytes, 1,251
-absolute references and 327 relative calls. WLINK selects the same 58
+explains why. Each pair of fresh stages reproduced all 32 objects and
+the linked image. The 21 game objects contribute 19,738 bytes, 1,292
+absolute references and 337 relative calls. WLINK selects the same 58
 CLIB3R members by name and order in both trials.
 
 | Linker and runtime | LE records | Unique sites | Cross-page sites |
 | --- | ---: | ---: | ---: |
-| WLINK 10.0 and CLIB3R 10.0a | 1,483 | 1,482 | 1 |
-| WLINK 10.5 and CLIB3R 10.5 | 1,484 | 1,483 | 1 |
+| WLINK 10.0 and CLIB3R 10.0a | 1,522 | 1,522 | 0 |
+| WLINK 10.5 and CLIB3R 10.5 | 1,523 | 1,523 | 0 |
 
 The [runtime comparison](../../docs/HISTORICAL-LINKING.md#runtime-members-in-the-board-link)
 traces the difference in site counts to two library members.

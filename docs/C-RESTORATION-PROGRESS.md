@@ -2223,6 +2223,22 @@ fixed-point math (90), two absolute values (12) and a stack release
 before the shared return (six). Eight of those 12 absolute-value bytes
 were tests and negations in the earlier C implementation.
 
+### Shared actor update
+
+The 697-byte [common update](../src/fate/actor_common.c) now uses the
+shared Build layouts, sprite indices and actor records. Health follows
+the 501 tile rows. The death path doubles the clip distance at sprite
+offset 18, leaving both repeat fields intact. The update calls the
+source-built absolute value and random functions in the
+[WLINK trial](../experiments/conventional/README.md#linked-level-scripts).
+These bytes already counted as compiler instructions.
+
+The [fixture](../tools/check_actor_common.py) checks the names and addends
+of all 41 symbolic data fields and ten calls before binding. It compares
+276 cases against the original, including actor 500, sprite 257, sector
+258, a negative floor height and clip distance overflow. The second
+high-index case takes damage and enters the death path on the next call.
+
 ### Patrols for both actor profiles
 
 Seven complete [patrol objects](../src/fate/actor_patrol.c) now cover the

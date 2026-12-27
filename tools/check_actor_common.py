@@ -1,5 +1,6 @@
 """Verify the exact actor-common leaf and its bounded behavior cases."""
 import argparse
+from collections import Counter
 from math import isqrt
 from pathlib import Path
 from struct import pack, unpack
@@ -10,11 +11,11 @@ import sys
 from check_start_hook import DS, image
 from compare_exe import TARGET_SHA256
 from le_fixups import pointer_range, read_le_fixups
-from verify_c_leaf import (DATA_OFFSETS, FUNCTION_ADDRESSES, bind_leaf_details,
+from verify_c_leaf import (DATA_OFFSETS, FUNCTION_ADDRESSES, bind_leaf_details, parsed_leaf_object,
                            verify_leaf_relocations)
 ENTRY, RAW, SIZE = 0x14897, 0x39e97, 697
 EXPECTED_LE_SITES = 41
-STACK, STOP, ACTOR, SLOT, SECTOR = 0x3ff000, 0x3fff00, 3, 7, 2
+STACK, STOP = 0x3ff000, 0x3fff00
 DATA = DATA_OFFSETS
 FUNCS = FUNCTION_ADDRESSES
 SAVED = (UC_X86_REG_EBX,UC_X86_REG_ECX,UC_X86_REG_EDX,UC_X86_REG_ESI,
@@ -41,7 +42,7 @@ def oracle(c):
             if state['counter']>6: state['counter']=0;state['kind']=0
         if state['health']<=0:
             state.update(z=c['floor'],cstat=0,repeat=(state['repeat']*2)&255,kind=3)
-            calls.append(('sequence',SLOT))
+            calls.append(('sequence',c['slot']))
             continue
         if c['alternate']:
             dx=s32(c['x']-c['px']);dy=s32(c['y']-c['py'])
@@ -68,22 +69,28 @@ def oracle(c):
 def exercise(memory,body,c):
     cpu=Uc(UC_ARCH_X86,UC_MODE_32);cpu.mem_map(0,len(memory));cpu.mem_write(0,memory)
     cpu.mem_write(ENTRY,body)
+    actor,slot,sector=c['actor'],c['slot'],c['sector']
     arrays={}
     for name,length in [('actor_kind',501),('actor_recovery_counter',501),('actor_health',1002),
                         ('actor_sprite',1002),('saved_actor_mode',501),('restored_actor_tiles',9018)]:
         arrays[name]=bytearray(b'\xa5'*length)
-    arrays['actor_kind'][ACTOR]=c['kind'];arrays['actor_recovery_counter'][ACTOR]=c['counter']
-    arrays['actor_health'][ACTOR*2:ACTOR*2+2]=pack('<h',c['health'])
-    arrays['actor_sprite'][ACTOR*2:ACTOR*2+2]=pack('<h',SLOT)
-    arrays['saved_actor_mode'][ACTOR]=c['mode']
-    arrays['restored_actor_tiles'][ACTOR*18:ACTOR*18+2]=pack('<H',c['tile'])
+    arrays['actor_kind'][actor]=c['kind'];arrays['actor_recovery_counter'][actor]=c['counter']
+    arrays['actor_health'][actor*2:actor*2+2]=pack('<h',c['health'])
+    arrays['actor_sprite'][actor*2:actor*2+2]=pack('<h',slot)
+    arrays['saved_actor_mode'][actor]=c['mode']
+    arrays['restored_actor_tiles'][actor*18:actor*18+2]=pack('<H',c['tile'])
     for name,data in arrays.items():cpu.mem_write(addr(name),bytes(data))
-    sprites=bytearray(b'\xc9'*(16*44))
-    row=memoryview(sprites)[SLOT*44:(SLOT+1)*44]
+    # Some actor arrays are adjacent. Save the bytes after each array once all are seeded.
+    guards={addr(name)+len(data):cpu.mem_read(addr(name)+len(data),2)
+            for name,data in arrays.items()}
+    sprites=bytearray(b'\xc9'*(max(16,slot+2)*44))
+    row=memoryview(sprites)[slot*44:(slot+1)*44]
     row[:12]=pack('<iii',c['x'],c['y'],-9988);row[12:14]=pack('<H',0x4321)
-    row[18]=c['repeat'];row[24:26]=pack('<h',SECTOR)
+    row[18]=c['repeat'];row[24:26]=pack('<h',sector)
     cpu.mem_write(addr('sprite'),bytes(sprites))
-    cpu.mem_write(addr('sector_floor_z')+SECTOR*40,pack('<i',c['floor']))
+    sectors=bytearray(b'\xd7'*((sector+2)*40))
+    sectors[sector*40+8:sector*40+12]=pack('<i',c['floor'])
+    cpu.mem_write(addr('sector'),bytes(sectors))
     for name,value,fmt in [('advance_clock',c['clock'],'h'),
         ('alternate_fire_requested',c['alternate'],'h'),('player_x',c['px'],'i'),
         ('player_y',c['py'],'i'),('player_angle',c['player_angle'],'h'),
@@ -126,7 +133,7 @@ def exercise(memory,body,c):
         cpu.mem_write(STACK,pack('<I',STOP)+b'\x83'*32)
         saved={register:0x16340000+register for register in SAVED}
         for register,value in saved.items():cpu.reg_write(register,value)
-        cpu.reg_write(UC_X86_REG_EAX,0xafe50000|ACTOR)
+        cpu.reg_write(UC_X86_REG_EAX,0xafe50000|actor)
         cpu.reg_write(UC_X86_REG_ESP,STACK)
         cpu.emu_start(ENTRY,STOP,count=4000)
         assert cpu.reg_read(UC_X86_REG_EIP)==STOP
@@ -136,15 +143,17 @@ def exercise(memory,body,c):
         assert cpu.mem_read(STACK-128,32)==b'\x17'*32,'frame guard'
     state,expected=oracle(c)
     assert calls==expected,(calls,expected)
-    arrays['actor_kind'][ACTOR]=state['kind']
-    arrays['actor_recovery_counter'][ACTOR]=state['counter']
-    arrays['actor_health'][ACTOR*2:ACTOR*2+2]=pack('<h',state['health'])
+    arrays['actor_kind'][actor]=state['kind']
+    arrays['actor_recovery_counter'][actor]=state['counter']
+    arrays['actor_health'][actor*2:actor*2+2]=pack('<h',state['health'])
     for name,data in arrays.items():assert cpu.mem_read(addr(name),len(data))==data, name
+    for address,data in guards.items():assert cpu.mem_read(address,2)==data,'actor array boundary'
+    assert cpu.mem_read(addr('sector'),len(sectors))==sectors,'sector fields and neighbors'
     row[8:12]=pack('<i',state['z']);row[12:14]=pack('<H',state['cstat']);row[18]=state['repeat']
     assert cpu.mem_read(addr('sprite'),len(sprites))==sprites,'sprite fields and neighbors'
 
 def cases():
-    base=dict(kind=0,counter=0,health=500,repeat=64,clock=0,alternate=0,x=100,y=-200,
+    base=dict(actor=3,slot=7,sector=2,kind=0,counter=0,health=500,repeat=64,clock=0,alternate=0,x=100,y=-200,
               px=100,py=-200,angle=0,player_angle=0,input=0,mode=0,tile=0x966,
               random=[3,5],floor=123456789,steps=1)
     out=[]
@@ -167,13 +176,47 @@ def cases():
             add(alternate=1,angle=angle,player_angle=player_angle,input=0x2000,random=[-1])
     for input_word in (0x1fff,0x2000,0x4000,0x8000,0xffff):
         for random in (0,2,3,-1):
-            for mode in (0,2):add(alternate=1,input=input_word,random=[random,-3],mode=mode)
+            for mode in (0,2):
+                add(alternate=1,input=input_word,random=[random,-3],mode=mode)
+    add(actor=500,slot=257,sector=258,health=0,repeat=129,floor=-123456789)
+    add(actor=500,slot=257,sector=258,alternate=1,mode=2,random=[0,5],health=200,steps=2)
     for kind in (4,5):
         for tile in (0,0x965,0x966,0x967,0x9b7,0x9b8,0x9b9,0xa01,0xa02,0xa03,0xa70,0xa71,0xffff):
             for random in (-0x80000000,-3,0,3,0x7fffffff):add(kind=kind,tile=tile,random=[random])
     add(alternate=1,input=0x2000,health=1,clock=1,steps=3)
     add(alternate=1,input=0,health=1,random=[3,-1],clock=1,steps=3)
     return out
+
+def check_actor_symbols(blob):
+    """Check shared symbol names before the exact binder resolves any aliases."""
+    segments, _, names, _, fields = parsed_leaf_object(blob)
+    calls, data = Counter(), Counter()
+    for field in fields:
+        if field.segment != 1 or field.width != 4 or field.target[0] != 2:
+            raise ValueError('Expected a 32-bit external reference in actor CODE')
+        name = names[field.target[1]]
+        value, = unpack('<i', segments[1]['data'][field.offset:field.offset + 4])
+        addend = value + field.displacement
+        if field.relative:
+            if addend:
+                raise ValueError(f'Call into the middle of {name}')
+            calls[name] += 1
+        else:
+            data[name, addend] += 1
+    if calls != Counter(start_sequence_=1, ksqrt_=1, getangle_=1, abs_=1, rand_=5, play_sound_=1):
+        raise ValueError(f'Unexpected actor calls {calls}')
+    expected = {
+        ('_actor_tiles', 0): 1, ('_actor_tiles', 501 * 18): 4,
+        ('_actor_kind', 0): 6, ('_actor_recovery_counter', 0): 6,
+        ('_actor_sprite_index', 0): 1, ('_actor_mode', 0): 1, ('_sector', 8): 1,
+        ('_sprite', 0): 5, ('_sprite', 4): 5, ('_sprite', 8): 1, ('_sprite', 12): 1,
+        ('_sprite', 18): 2, ('_sprite', 24): 1, ('_alternate_fire_requested', 0): 1,
+        ('_advance_clock', 0): 1, ('_player_x', 0): 1, ('_player_y', 0): 1,
+        ('_player_angle', 0): 1, ('_rotate_player_input_word', 0): 1,
+    }
+    if data != expected:
+        raise ValueError(f'Unexpected actor fields {data}')
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -194,23 +237,25 @@ def main():
     original_fixups = pointer_range(pointers, ENTRY, SIZE)
     if len(original_fixups) != EXPECTED_LE_SITES:
         raise ValueError(f'Expected {EXPECTED_LE_SITES} original LE sites, got {len(original_fixups)}')
+    blob = a.object.read_bytes()
+    check_actor_symbols(blob)
     code_bindings = {}
     raw_body, bindings = bind_leaf_details(
-        a.object.read_bytes(), 'update_actor_common_', DATA, address=ENTRY,
+        blob, 'update_actor_common_', DATA, address=ENTRY,
         functions=FUNCS, code_bindings=code_bindings)
     if len(raw_body) != SIZE or raw_body != raw_reference:
         raise ValueError('Candidate actor-common raw bytes differ from the pinned 697-byte reference')
     verify_leaf_relocations(raw_body, bindings, pointers, ENTRY,
                             code_bindings=code_bindings)
     body, _ = bind_leaf_details(
-        a.object.read_bytes(), 'update_actor_common_',
+        blob, 'update_actor_common_',
         {key: DS + offset for key, offset in DATA.items()}, address=ENTRY,
         functions=FUNCS)
     if body != reference:
         raise ValueError('Relocated actor-common bytes differ from the loaded reference')
     group = cases()
-    if len(group) != 274:
-        raise ValueError(f'Behavior fixture case count changed: expected 274, got {len(group)}')
+    if len(group) != 276:
+        raise ValueError(f'Behavior fixture case count changed: expected 276, got {len(group)}')
     for label, code in [('original', reference), ('restored', body)]:
         for n, case in enumerate(group):
             try:

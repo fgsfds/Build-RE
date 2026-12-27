@@ -3,27 +3,14 @@
  * instructions are compiler-generated. Long/int are 32-bit, short is 16-bit.
  * Unsigned-to-signed casts use Watcom's bit-preserving conversion contract.
  */
-#pragma pack(push, 1)
-typedef struct CommonActorSprite {
-    long x, y, z;
-    short cstat;
-    unsigned char bytes14_17[4];
-    unsigned char death_repeat; /* exact offset 18 (0x12), not offset 20 */
-    unsigned char bytes19_23[5];
-    short sector;
-    unsigned char bytes26_43[18];
-} CommonActorSprite;
-#pragma pack(pop)
+#include "boardids.h"
+#include "bsprite.h"
+#include "bgeom.h"
 
-extern CommonActorSprite sprite[];
-extern unsigned char actor_kind[], actor_recovery_counter[];
-extern short actor_sprite[], actor_health[], advance_clock;
-extern short alternate_fire_requested;
-extern long sector_floor_z[]; /* field at sector base+8, record stride 40 */
+extern unsigned char actor_recovery_counter[];
+extern short advance_clock, alternate_fire_requested;
 extern long player_x, player_y;
 extern short player_angle, rotate_player_input_word;
-extern unsigned char saved_actor_mode[];
-extern unsigned short restored_actor_tiles[]; /* first word of 18-byte rows */
 
 extern void start_sequence(int slot);
 #pragma aux start_sequence parm [eax] modify exact [eax];
@@ -31,10 +18,10 @@ extern long ksqrt(long squared);
 #pragma aux ksqrt parm [eax] modify exact [eax];
 extern int getangle(long x, long y);
 #pragma aux getangle parm [eax] [edx] modify exact [eax edx];
-extern int absolute_int(int value);
-#pragma aux absolute_int parm [eax] modify exact [eax];
-extern int random_value(void);
-#pragma aux random_value modify exact [eax];
+extern int abs(int value);
+#pragma aux abs parm [eax] modify exact [eax];
+extern int rand(void);
+#pragma aux rand modify exact [eax];
 extern void play_sound(int sound, long x, long y, int repeat);
 #pragma aux play_sound parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx];
 
@@ -75,8 +62,6 @@ extern unsigned char common_zero_in_cl(unsigned char value);
  * ESI's incoming actor value is dead on this returning branch. */
 extern int common_death_slot_in_ecx(int value);
 #pragma aux common_death_slot_in_ecx = "" parm [ecx] value [ecx] modify exact [];
-extern unsigned long common_death_offset_in_eax(unsigned long value);
-#pragma aux common_death_offset_in_eax = "" parm [eax] value [eax] modify exact [];
 extern int common_death_sector_in_ebx(int value);
 #pragma aux common_death_sector_in_ebx = "" parm [ebx] value [ebx] modify exact [];
 extern long common_death_value_in_edx(long value);
@@ -162,7 +147,7 @@ void update_actor_common(int actor)
     if (kind == 3UL)
         return;
     recovery = common_recovery_in_dl(actor_recovery_counter[index]);
-    slot = common_sprite_in_bx(actor_sprite[index]);
+    slot = common_sprite_in_bx(actor_sprite_index[index]);
     if (recovery != 0 && advance_clock != 0) {
         ++actor_recovery_counter[index];
         if ((long)common_kind_in_edx((unsigned long)actor_recovery_counter[index]) > 6L) {
@@ -173,28 +158,23 @@ void update_actor_common(int actor)
     }
 
     health_index = common_actor_in_edi((short)original);
-    if (*(volatile short *)&actor_health[health_index] <= 0) {
-        int death_slot, sector, zero;
-        unsigned long byte_offset;
-        long sector_stride, floor;
-        unsigned char repeat, dead_kind;
+    if (actor_tiles.fields.health[health_index] <= 0) {
+        int death_slot, sector_id, zero;
+        long sector_units, floor;
+        unsigned char radius, dead_kind;
 
         death_slot = common_death_slot_in_ecx(slot);
-        byte_offset = common_death_offset_in_eax((unsigned long)death_slot * 44UL);
-        sector = common_death_sector_in_ebx(
-            ((CommonActorSprite *)((unsigned char *)sprite + byte_offset))->sector);
-        sector_stride = common_death_value_in_edx(sector);
-        sector_stride = common_death_value_in_edx((long)((unsigned long)sector_stride << 2));
-        sector_stride = common_death_value_in_edx(
-            (long)((unsigned long)sector_stride + (unsigned long)sector));
-        floor = common_death_value_in_edx(sector_floor_z[sector_stride * 2]);
-        ((CommonActorSprite *)((unsigned char *)sprite + byte_offset))->z = floor;
+        sector_id = common_death_sector_in_ebx(sprite[death_slot].sectnum);
+        /* Watcom indexes the 40-byte sectors in units of eight bytes. */
+        sector_units = common_death_value_in_edx(sector_id * (long)(sizeof(sectortype) / 8));
+        floor = common_death_value_in_edx(
+            ((sectortype *)((unsigned char *)sector + sector_units * 8))->floorz);
+        sprite[death_slot].z = floor;
         zero = common_death_zero_in_esi(0);
-        repeat = common_death_byte_in_dl(
-            ((CommonActorSprite *)((unsigned char *)sprite + byte_offset))->death_repeat);
-        ((CommonActorSprite *)((unsigned char *)sprite + byte_offset))->cstat = (short)zero;
-        repeat = common_death_byte_in_dl((unsigned char)(repeat + repeat));
-        ((CommonActorSprite *)((unsigned char *)sprite + byte_offset))->death_repeat = repeat;
+        radius = common_death_byte_in_dl((unsigned char)sprite[death_slot].clipdist);
+        sprite[death_slot].cstat = (short)zero;
+        radius = common_death_byte_in_dl((unsigned char)(radius + radius));
+        sprite[death_slot].clipdist = (char)radius;
         dead_kind = common_death_byte_in_dl(3);
         common_sequence_argument(death_slot);
         actor_kind[common_actor_in_edi(health_index)] = dead_kind;
@@ -206,19 +186,18 @@ void update_actor_common(int actor)
         goto check_hit_reaction;
     {
         long player_x_edx, player_y_edi, angle_ecx, player_angle_eax;
-        long sprite_slot_eax, sprite_offset_eax, input_eax;
+        long sprite_offset_eax, input_eax;
         short player_angle_dx;
 
-        sprite_slot_eax = common_vector_long_in_eax((int)slot);
         sprite_offset_eax = common_vector_long_in_eax(
-            (long)((unsigned long)sprite_slot_eax * 44UL));
+            (long)((unsigned long)slot * sizeof(spritetype)));
         player_x_edx = common_vector_long_in_edx(player_x);
         dx = common_delta_in_ecx(
-            ((CommonActorSprite *)((unsigned char *)sprite + sprite_offset_eax))->x);
+            ((spritetype *)((unsigned char *)sprite + sprite_offset_eax))->x);
         player_y_edi = common_vector_long_in_edi(player_y);
         dx = common_delta_in_ecx(COMMON_DELTA(dx, player_x_edx));
         dy = common_delta_in_edx(
-            ((CommonActorSprite *)((unsigned char *)sprite + sprite_offset_eax))->y);
+            ((spritetype *)((unsigned char *)sprite + sprite_offset_eax))->y);
         dy = common_delta_in_edx(COMMON_DELTA(dy, player_y_edi));
         squared = common_square_in_edi((unsigned long)dx * (unsigned long)dx);
         squared = (unsigned long)dy * (unsigned long)dy + squared;
@@ -230,7 +209,7 @@ void update_actor_common(int actor)
         angle_ecx = common_vector_long_in_ecx((int)COMMON_WORD(angle));
         player_angle_eax = common_vector_long_in_eax((int)player_angle_dx);
         angle_ecx = common_vector_long_in_ecx(angle_ecx - player_angle_eax);
-        delta = absolute_int((int)angle_ecx);
+        delta = abs((int)angle_ecx);
         common_vector_stage_ecx((int)COMMON_WORD(delta));
         common_vector_stage_edx(delta);
         if (common_vector_raw_ecx() > 1024L) {
@@ -248,28 +227,28 @@ void update_actor_common(int actor)
         if ((unsigned char)input_eax & 7U)
             goto apply_heavy_hit;
     }
-    random = random_value();
+    random = rand();
     if ((random & 3) == 3)
         goto apply_light_hit;
     index = common_actor_index_in_eax((short)original);
-    common_attack_hold_al(saved_actor_mode[index]);
+    common_attack_hold_al(actor_mode[index]);
     common_attack_hold_eax(common_attack_raw_eax() & 255UL);
     if (common_attack_raw_eax() != 2UL)
         goto check_hit_reaction;
 
 apply_light_hit:
     index = common_actor_index_in_eax((short)original);
-    common_attack_hold_cx((unsigned short)actor_health[index]);
+    common_attack_hold_cx((unsigned short)actor_tiles.fields.health[index]);
     common_attack_hold_dh(5);
     common_attack_hold_ecx(common_attack_raw_ecx() - 200UL);
     actor_kind[index] = common_attack_raw_dh();
-    actor_health[index] = COMMON_WORD(common_attack_raw_cx());
+    actor_tiles.fields.health[index] = COMMON_WORD(common_attack_raw_cx());
     goto check_hit_reaction;
 apply_heavy_hit:
     index = common_actor_index_in_eax((short)original);
     actor_kind[index] = 4;
     /* Promotion to int makes the subtraction safe for every signed short. */
-    actor_health[index] -= 300;
+    actor_tiles.fields.health[index] -= 300;
 
 check_hit_reaction:
     index = common_actor_index_in_eax((short)original);
@@ -280,7 +259,7 @@ check_hit_reaction:
     index = common_actor_index_in_eax((short)original);
     if (actor_recovery_counter[index] != 0)
         return;
-    tile = restored_actor_tiles[index * 9];
+    tile = (unsigned short)actor_tiles.fields.rows[index][0];
     if (tile < 0x9b8)
         goto check_first_sound;
     if (tile <= 0x9b8)
@@ -298,28 +277,28 @@ check_first_sound:
         goto start_recovery;
     sound_y = common_sound_y_in_ebx(sprite[slot].y);
     sound_x = common_sound_x_in_edi(sprite[slot].x);
-    random = random_value();
+    random = rand();
     divisor = common_divisor_in_ecx(4);
     sound = random % divisor + 0x24;
     goto play_reaction;
 second_sound:
     sound_y = common_sound_y_in_ebx(sprite[slot].y);
     sound_x = common_sound_x_in_edi(sprite[slot].x);
-    random = random_value();
+    random = rand();
     divisor = common_divisor_in_ecx(2);
     sound = random % divisor + 0x3a;
     goto play_reaction;
 third_sound:
     sound_y = common_sound_y_in_ebx(sprite[slot].y);
     sound_x = common_sound_x_in_edi(sprite[slot].x);
-    random = random_value();
+    random = rand();
     divisor = common_divisor_in_ecx(2);
     sound = random % divisor + 0x57;
     goto play_reaction;
 fourth_sound:
     sound_y = common_sound_y_in_ebx(sprite[slot].y);
     sound_x = common_sound_x_in_edi(sprite[slot].x);
-    random = random_value();
+    random = rand();
     divisor = common_divisor_in_ecx(2);
     sound = random % divisor + 0x49;
 play_reaction:

@@ -24,8 +24,8 @@ CRT = tuple('''
     remove minreal heapen sbrk386 __stos tell unlnk
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 1484, 'cf32b9fe36ed4f44e16e33d6f6cf31ef629c0022f83f6293169c799d5d54ee35'),
-    LEGACY: (10832, 1483, 'dcc6e9c1e8c2e7c4d7589456e26cf14e5ec2705a4f6db0a1cd792748efeff165'),
+    CLIB105: (11392, 1523, 'a8d3674b05970c0eac2d7be5fedef69eac144409d51c0ffdd2405d025484c452'),
+    LEGACY: (10832, 1522, '6a1e2d1f293c7d0bab71c45fc21017b709b3fe99a8068d2f968f4022b6c96155'),
 }
 OBJECTS = ('lvlstub', 'boards', 'brdsp')
 # Demo position, segment length, absolute fields, calls and public offsets.
@@ -49,6 +49,7 @@ GAME = {
                                        'discard_level_and_load_board_': 349}),
     'gamup': (0x14133, 1245, 113, 20, {'update_gameplay_': 0}),
     'actdisp': (0x14610, 647, 31, 22, {'dispatch_actor_update_': 0}),
+    'actcomm': (0x14897, 697, 41, 10, {'update_actor_common_': 0}),
     **PATROLS,
     'actmove': (0x196b2, 326, 12, 6, {'move_actor_': 0}),
 }
@@ -134,7 +135,7 @@ def check_loading(stage, rekit, path, args, demo, start):
                    *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code', '--min-literal-bytes', '7',
                    *(arg for unit in STORAGE for arg in ('--with-data', '2', stage / (unit + '.obj'))))
     if not demo:
-        check_map(proof, (28, 95, 217))
+        check_map(proof, (29, 95, 219))
     objects = proof['inputs'][:-len(STORAGE)]
     entries = {}
     for obj, (unit, (size, count, trial, original)) in zip(
@@ -179,7 +180,7 @@ def check_loading(stage, rekit, path, args, demo, start):
     if not demo:
         host, = harness['placements']
         require(host['wlink']['supported'] and host['address'] == cursor and
-                harness['segment']['size'] == 505, 'Unexpected script harness')
+                harness['segment']['size'] == 494, 'Unexpected script harness')
         for public in harness['publics']:
             entries[public['name']] = cursor + public['offset']
     uses = Counter()
@@ -193,6 +194,10 @@ def check_loading(stage, rekit, path, args, demo, start):
         return Counter(b['target']['external'] for b in by_unit[unit]['bindings'] if b['relative'])
 
     dispatch_calls = calls_from('actdisp')
+    require(dispatch_calls['update_actor_common_'] == 11 and
+            calls_from('actcomm') == Counter(start_sequence_=1, ksqrt_=1, getangle_=1,
+                                             abs_=1, rand_=5, play_sound_=1),
+            'Changed actor recovery, attack or death calls')
     for unit, (_, _, _, _, symbols) in PATROLS.items():
         public, = symbols
         calls = calls_from(unit)
@@ -208,7 +213,7 @@ def check_loading(stage, rekit, path, args, demo, start):
         return sorted(b['addend'] for pos in positions for b in pos['bindings']
                       if b['target'].get('external') == symbol)
 
-    require(Counter(offsets('_actor_tiles')) == {0: 2, 2: 3, 4: 6, 6: 2, 8: 2, 10: 25, 12: 1, 9018: 2},
+    require(Counter(offsets('_actor_tiles')) == {0: 3, 2: 3, 4: 6, 6: 2, 8: 2, 10: 25, 12: 1, 9018: 6},
             'Unexpected tile row or actor health field')
     require(offsets('_actor_destinations') == sorted([0, 4, 8, 12] * 4) and
             offsets('_startup_actor_waypoints') == [0] * 3 + [2] * 9 and
@@ -257,10 +262,10 @@ def check_image(stage, rekit, path, *, demo=False):
         'restore_board_actor_sprites_': 1, 'check_teleport_terminals_': 1,
         'update_float_sprites_': 1, 'update_projectiles_': 1, 'apply_projectile_hit_': 1,
         'dispatch_actor_update_': 1, 'save_level_and_load_board_': 1,
-        'adjust_status_value_': 2, 'rand_': 86, 'initrandnext_': 2, 'labs_': 36,
+        'adjust_status_value_': 2, 'rand_': 91, 'initrandnext_': 2, 'labs_': 36,
         # Board five moves an actor, and boards five and seven play sounds.
-        'abs_': 9, 'getangle_': 8, 'move_actor_': 7 + 1, 'cansee_': 14, 'play_sound_': 21 + 2,
-        '_animatecnt': 1, '_advance_clock': 11, '_actor_templates': 16,
+        'abs_': 10, 'getangle_': 9, 'move_actor_': 7 + 1, 'cansee_': 14, 'play_sound_': 21 + 2 + 1,
+        '_animatecnt': 1, '_advance_clock': 12, '_actor_templates': 16,
         '_board_script_sprites': 2, '_right_icon': 7,
     }
     require(all(uses[key] == value for key, value in expected.items()), 'Changed board bindings')
@@ -319,7 +324,7 @@ def verify(stage, rekit, reference=None, controls=None):
     info = report(rekit, 'le-summary', path)
     require(info['sha256'] == digest and not info['issues'] and
             (info['header_offset'], info['objects'], info['pages'], info['records'],
-             info['unique_sites'], info['cross_page_sites']) == (header, 2, 10, records, records - 1, 1),
+             info['unique_sites'], info['cross_page_sites']) == (header, 2, 10, records, records, 0),
             'Unexpected script executable or LE layout')
     result = dict(sha256=digest, records=info['records'], trial=check_image(stage, rekit, path),
                   runtime=check_crt(stage, rekit, runtime, path))

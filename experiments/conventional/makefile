@@ -275,8 +275,13 @@ telterm.obj : telterm.c terminal.h
 savboard.obj : savboard.c disboard.c bsprite.h boardids.h boardini.h
     $(CC) savboard.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
 gamup.obj : gamup.c bsprite.h bgeom.h boardids.h boardini.h
+# These two adjacent functions use the Watcom 486 register convention
+# without /or. Both access the same actor, tile and sprite records.
+ACTORFLAGS = /4r /s /bt=dos
 actdisp.obj : actdisp.c bsprite.h boardids.h boardini.h
-    $(CC) actdisp.c /4r /s /bt=dos /fo=$@
+    $(CC) actdisp.c $(ACTORFLAGS) /fo=$@
+actcomm.obj : actcomm.c bsprite.h bgeom.h boardids.h boardini.h
+    $(CC) actcomm.c $(ACTORFLAGS) /fo=$@
 # Both profiles use the same source. Keep the seven patrols and movement
 # in demo order, with the destination modes between the waypoint modes.
 PATROL = $(CC) patrol.c $(CFLAGS) /dPATROL_105
@@ -301,7 +306,7 @@ scrhost.obj : scrhost.c boardids.h boardini.h bgeom.h bsprite.h
     $(CC) scrhost.c $(HOSTFLAGS) /fo=$@
 
 scripts.exe : lvlstub.obj boards.obj brdsp.obj boardact.obj numboard.obj adjpstat.obj &
-              prjhit.obj floupd.obj telterm.obj savboard.obj gamup.obj actdisp.obj &
+              prjhit.obj floupd.obj telterm.obj savboard.obj gamup.obj actdisp.obj actcomm.obj &
               ptrl23.obj ptrl24.obj ptrl25.obj ptrl15.obj ptrl14.obj ptrl13.obj ptrl16.obj actmove.obj &
               inside.obj updsect.obj krand.obj ksqrt.obj getangle.obj statadj.obj randcrt.obj intabs.obj &
               actstate.obj termdata.obj scrhost.obj scripts.rsp

@@ -70,7 +70,7 @@ unsigned char actor_sequence_initial[ACTOR_SLOTS], actor_visibility_timer[ACTOR_
 ActorDestination actor_destinations[ACTOR_SLOTS];
 ActorWaypoints startup_actor_waypoints[ACTOR_SLOTS];
 short radarang[1280];
-short defer_mode_change;
+short defer_mode_change, alternate_fire_requested, rotate_player_input_word;
 long actor_x[ACTOR_SLOTS], actor_y[ACTOR_SLOTS];
 
 unsigned short sqrtable[4096];
@@ -141,7 +141,6 @@ void update_level_effects(int level) { last_call = 34; }
 void initialize_destination(int level, long x, long y, int entry, unsigned flags) { last_call = 35; }
 void update_actor_states(void) { last_call = 36; }
 void schedule_crush_view_kick(short amount) { last_call = 37; }
-void update_actor_common(int actor) { last_call = 38; }
 void profile_one_mode_one(short actor, short flags) { last_call = 39; }
 void profile_one_mode_two(short actor, short flags, long x, long y, long z, short sect, short tile)
 {

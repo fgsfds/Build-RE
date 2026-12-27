@@ -432,7 +432,7 @@ two DATA-only objects, before the scripts trial added patrols and movement.
 ### Runtime members in the board link
 
 The [scripts trial](../experiments/conventional/README.md#linked-level-scripts)
-holds the 19,041 game bytes and their symbolic references constant across
+holds the 19,738 game bytes and their symbolic references constant across
 kits. The two WLINK maps select the same 58 runtime member names in the
 same order. The [post-link check](../experiments/conventional/check_scripts.py)
 compares three complete CLIB3R text segments in each image with the demo.
@@ -446,7 +446,7 @@ compares three complete CLIB3R text segments in each image with the demo.
 The shorter `seterrno` ends before an indirect call and return present in
 both the demo and 10.0a. Those seven bytes account for one absolute field.
 The 10.5 `nfree` adds two fields. Together they explain the increase from
-1,482 to 1,483 unique LE sites. The examples overlap the startup comparison
+1,522 to 1,523 unique LE sites. The examples overlap the startup comparison
 above and provide no additional source credit. They distinguish the runtime
 libraries even where both compilers produce identical game code.
 
@@ -542,7 +542,10 @@ the patrol code. Four additional behavior objects still differ.
 The [scripts trial](../experiments/conventional/README.md#linked-level-scripts)
 now links the seven patrols with the bundled compiler as well. Both kits
 produce identical symbolic objects for this group. The dispatcher reaches
-each patrol once. All seven use the same movement and angle functions.
+each patrol once. Its 11 common-update calls now resolve to the next
+object, starting at demo address `0x14897`. The dispatcher and update
+share the same tile and health array. Both compile with `/4r /s /bt=dos`.
+The seven patrols use the same movement and angle functions.
 WLINK places 11,600 consecutive bytes with 719 LE sites for patrols and
 movement. The source-built `abs` adds seven distinct bytes. The matching
 `labs` body comes from the runtime in this trial and receives no credit.

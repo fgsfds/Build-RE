@@ -632,7 +632,7 @@ if ($Target -in 'strings', 'streams') {
 }
 if ($Target -eq 'scripts') {
     $orderedUnits = 'lvlstub', 'boards', 'brdsp', 'boardact', 'numboard', 'adjpstat',
-                   'prjhit', 'floupd', 'telterm', 'savboard', 'gamup', 'actdisp',
+                   'prjhit', 'floupd', 'telterm', 'savboard', 'gamup', 'actdisp', 'actcomm',
                    'ptrl23', 'ptrl24', 'ptrl25', 'ptrl15', 'ptrl14', 'ptrl13', 'ptrl16', 'actmove',
                    'inside', 'updsect', 'krand', 'ksqrt', 'getangle', 'statadj', 'randcrt', 'intabs',
                    'actstate', 'termdata', 'scrhost'
@@ -665,6 +665,7 @@ if ($Target -eq 'scripts') {
         'src/fate/discard_board_sprites.c' = 'disboard.c'
         'src/fate/gameplay_update.c' = 'gamup.c'
         'src/fate/actor_dispatch.c' = 'actdisp.c'
+        'src/fate/actor_common.c' = 'actcomm.c'
         'src/fate/actor_patrol.c' = 'patrol.c'
         'src/fate/actor_movement.c' = 'actmove.c'
         'src/engine/getangle.c' = 'getangle.c'
