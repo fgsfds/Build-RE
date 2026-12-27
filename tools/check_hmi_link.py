@@ -2,15 +2,11 @@
 import json
 from pathlib import PureWindowsPath
 
-from c_restoration import (
-    INPUTS, TARGETS, code_entries, code_span, digest, instruction_sites, link_code_section,
-    load_manifest, loader_records, read_object, restored_debug,
-)
+from c_restoration import INPUTS, TARGETS, digest, load_manifest, loader_records, restored_debug
 from watcom_demand import address_ranges
+from wlink_coverage import verify_module
 from wlink_program import STDIO, check_program, read_test_image
-from wlink_verification import (
-    compare_object, contributions, native_records, require, verify_layout, verify_object,
-)
+from wlink_verification import contributions, require, verify_layout, verify_object
 
 
 PINS = {
@@ -34,27 +30,6 @@ def verify_voice(debug, symbols, part):
     ends = [address for address, _ in publics[1:]] + [origin + size]
     fields = [(name, end - address) for (address, name), end in zip(publics, ends)]
     verify_layout(debug, symbols, "vdata.c", part, fields)
-
-
-def verify_module(image, symbols, blob, parts, unit, release, info, spans, debug):
-    """Check the complete native object. Credit only original verified instruction ranges."""
-    ranges = []
-    linked, matched = link_code_section(blob, unit, release, info, spans, debug, matched_ranges=ranges)
-    span = code_span(unit, release, spans)
-    _, base, size = parts["_TEXT"]
-    sections, publics = read_object(blob)
-    entries = sorted((off, name) for idx, off, name in publics if sections[idx]["cls"] == "CODE")
-    require(size == span["size"] and entries == code_entries(debug, span["offset"], size),
-            f"Moved HMI entries in {unit['name']}")
-    if matched != size:
-        # A partial match returns concatenated slices. Use the complete input
-        # object to prove WLINK preserved even the uncredited function.
-        linked, = [s["data"] for s in sections if s and s["cls"] == "CODE"]
-    calls, count = compare_object(image, symbols, parts, linked, blob)
-    sites = {a - span["offset"] + base for a in instruction_sites(ranges, spans)}
-    records = native_records(image, base, size)
-    credited = sum(all(pos in sites for pos in range(at, at + 4)) for at, *_ in records)
-    return len(sites), credited, calls, count
 
 
 def check(stage):

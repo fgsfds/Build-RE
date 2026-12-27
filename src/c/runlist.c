@@ -24,49 +24,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * and keep 16-bit links. See licenses/GPL-2.0.txt. */
 #include "build95.h"
 #include "player.h"
-#include "channel.h"
+#include "runlist.h"
 
 #ifdef RELEASE_SEPT
 #define RUN_LINE(early, retail) (early)
 #else
 #define RUN_LINE(early, retail) (retail)
 #endif
-
-typedef struct {
-    short depth, signaling;
-} RunStack;
-
-extern short RunCount;
-extern short nRadialSpr;
-/* The private recursion flag directly follows the move stack count. */
-extern RunStack nStackCount;
-extern short ChannelList;
-extern short ChannelLast;
-extern short RunChain;
-extern int sRunStack[200];
-extern short RunFree[25600];
-extern int totalmoves;
-
-#ifdef RELEASE_SEPT
-#define RUN_HANDLERS 38
-#else
-#define RUN_HANDLERS 39
-#endif
-
-/* The last retail handler is FuncSpark. The 16-bit nesting count
- * immediately follows the last pointer in both releases. */
-#pragma pack(1)
-typedef struct {
-    void (*handlers[RUN_HANDLERS])(int, int, int);
-    short radialDepth;
-} RunDispatch;
-#pragma pack()
-typedef char DispatchSize[sizeof(RunDispatch) == 4 * RUN_HANDLERS + 2 ? 1 : -1];
-
-extern RunDispatch funclist;
-extern int nRadialDamage;
-extern int nDamageRadius;
-extern int nRadialOwner;
 
 short GrabRun(void) {
     if (RunCount <= 0 || (int)RunCount > 25600) {

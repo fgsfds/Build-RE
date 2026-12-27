@@ -1,0 +1,6 @@
+system dos4g
+name events.exe
+option map=events.map,verbose
+option nodefaultlibs
+file runlist.obj,switch.obj,evtest.obj
+library clib3r.lib

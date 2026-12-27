@@ -102,3 +102,33 @@ btest.obj: btest.c build95.h cache1d.h makefile
 
 engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk clib3r.lib
     wlink @engine.lnk
+
+eventhdr = build95.h player.h channel.h
+switchhdr = $(eventhdr) status.h switch.h stdarg.h
+testhdr = $(eventhdr) status.h switch.h runlist.h
+
+runlist.obj: runlist.c runlist.h $(eventhdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+switch.obj: switch.c $(switchhdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+evtest.obj: evtest.c $(testhdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+events.exe: runlist.obj switch.obj evtest.obj events.lnk clib3r.lib
+    wlink @events.lnk
+
+septflags = $(gameflags) /dRELEASE_SEPT
+
+runlis_s.obj: runlist.c runlist.h $(eventhdr) makefile
+    $(cc) runlist.c $(septflags) /fo=$@
+
+switch_s.obj: switch.c $(switchhdr) makefile
+    $(cc) switch.c $(septflags) /fo=$@
+
+evtest_s.obj: evtest.c $(testhdr) makefile
+    $(cc) evtest.c $(septflags) /fo=$@
+
+evsept.exe: runlis_s.obj switch_s.obj evtest_s.obj evsept.lnk clib3r.lib
+    wlink @evsept.lnk

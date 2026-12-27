@@ -24,6 +24,10 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "events": ("evtest", "Switches and run lists passed",
+               "3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e"),
+    "evsept": ("evtest", "Switches and run lists passed",
+               "b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0"),
     "engine": ("btest", "Build geometry, tiles and display passed",
                "424c42a3416b8f70fb78b3950dbba0a7fbdb260623c64346f8a5a718017f230a"),
     "hmi": ("hmitest", "HMI configuration passed",
@@ -74,16 +78,22 @@ def run_test(stage, dosbox, name):
     return run
 
 
-def check_program(name, description, sources, check, *, extra_files=(), pins=None, outputs=None, tasm=False):
-    log_name, _, image_pin = TESTS[name]
+def check_program(name, description, sources, check, *, extra_files=(), pins=None,
+                  outputs=None, tasm=False, variants=None):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--watcom", type=Path, default=DEFAULT_WATCOM)
     parser.add_argument("--dosbox", type=Path, default=DEFAULT_DOSBOX)
-    parser.add_argument("--run-test", action="store_true", help=f"Run the isolated {name} test")
+    parser.add_argument("--run-test", action="store_true", help="Run the isolated test after verification")
     if tasm:
         parser.add_argument("--tasm", type=Path, help="Path to Turbo Assembler 3.1 TASM.EXE")
+    if variants:
+        parser.add_argument("--target", choices=(name, *variants), default=name)
     args = parser.parse_args()
+    if variants and args.target != name:
+        name = args.target
+        check = variants[name]
+    log_name, _, image_pin = TESTS[name]
     stage = args.build.resolve()
     plan = (f"{log_name}.c", f"{name}.lnk", *extra_files)
     inputs = {**CRT, **(pins or {})}

@@ -26,23 +26,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "player.h"
 #include "channel.h"
 #include "status.h"
-
-typedef struct {
-    short ticks;
-    short nPause;
-    short nChannel;
-    short nLink;
-    short timerRun;
-    short nSector;
-    short sectorRun;
-    short nWall;
-    short wallRun;
-    unsigned short keyMask;
-    short field_14;
-    char reserved[10];
-} Switch;
-
-typedef char SwitchSize[sizeof(Switch) == 32 ? 1 : -1];
+#include "switch.h"
 
 /* Both pools allocate backwards. Each link maps eight channel states. */
 short LinkCount = -1;
