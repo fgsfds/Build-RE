@@ -14,6 +14,33 @@ import restore
 
 
 class ProgressTests(unittest.TestCase):
+    def test_wall_return_is_part_of_the_compiled_square_root(self):
+        from omf_leaf import ENGINE_MODULES, EngineFragment
+
+        source = "src/game/angle_and_sqrt.asm"
+        compiled = {source: EngineFragment(*ENGINE_MODULES["angle_and_sqrt"])}
+        manifest = {"assemblies": [{"source": source}, {"source": "src/game/wall_vertex_return.asm"}]}
+        root = dict(assembly=0, start=0, offset=64, size=352)
+        alias = dict(assembly=1, start=0, offset=409, size=7)
+        blob = bytes(64) + compiled[source].data
+        asm = bytes([coverage.ASM]) * 7
+
+        def check(pieces, data=blob, kinds=asm):
+            return coverage.wall_return_kinds(manifest, {"pieces": pieces}, alias, data, compiled, kinds)
+
+        for pieces in ([root, alias], [alias, root]):
+            self.assertEqual(check(pieces), bytes([coverage.C]) * 7)
+        for pieces in ([alias], [root, alias, alias], [root, alias, root],
+                       [dict(root, offset=63), alias], [dict(root, size=351), alias]):
+            with self.assertRaises(ValueError):
+                check(pieces)
+        with self.assertRaises(ValueError):
+            check([root, alias], blob[:-1])
+        with self.assertRaises(ValueError):
+            check([root, alias], kinds=asm[:-1] + bytes([coverage.OTHER]))
+        compiled.clear()
+        self.assertEqual(check([alias]), asm)
+
     def test_emitted_instructions_split_fields_and_constants(self):
         listing = """\
   1 00000000 8BC0                    start: mov eax, eax

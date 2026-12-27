@@ -7098,6 +7098,17 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "angle_and_sqrt": (-0x34ab, 352, (
+        (156, "radar_angle", 320), (192, "radar_angle", 0), (252, "sqrt_table", 0), (275, "sqrt_table", 0))),
+    "initialize_engine_tables": (-0x5881, 254, (
+        (5, "tables_ready", 0), (31, "sqrt_table", 0), (55, "tables_filename", 0), (75, "sine", 0),
+        (92, "table_block", 0), (109, "radar_angle", 0), (126, "font", 0), (143, "small_font", 0),
+        (175, "setup_filename", 0), (195, "setup", 0), (212, "setup_extra", 0), (234, "view_width", 0),
+        (245, "tables_ready", 0))),
+    "draw_translucent_pass": (-0x5cc3, 254, (
+        (11, "texture_tile", 0), (20, "tile_widths", 0), (34, "tile_heights", 0), (47, "setup", 0),
+        (60, "view_frame_offset", 0), (91, "view_frame_offset", 0), (152, "clip_upper", 0),
+        (159, "clip_lower", 0), (220, "clip_upper", 0), (227, "clip_lower", 0))),
     "load_palette": (-0x5783, 467, (
         (7, "palette_loaded", 0), (29, "palette_filename", 0), (67, "shade_count", 0),
         (87, "shade_count", 0), (100, "shade_count", 0), (106, "translucency_enabled", 0),
@@ -7192,6 +7203,21 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "radar_angle": ("MAP_VERSION", -0x833dc, 320 * 2, 4, "initialize_engine_tables", 254, 109, b"\xba"),
+    "sqrt_table": ("MAP_VERSION", -0x8315c, 2048 * 4, 4, "project_wall_span", 1028, 193, b"\x8b\x04\x85"),
+    "tables_ready": ("CACHE_BASE", 18, 1, 2, "initialize_engine_tables", 254, 5, b"\x80\x3d"),
+    "tables_filename": ("TABLES_FILE", 0, 11, 2, "shared_data", 4008, 0, b"tables.dat\0"),
+    "setup_filename": ("TABLES_FILE", 11, 10, 2, "shared_data", 4008, 11, b"setup.dat\0"),
+    "table_block": ("MAP_VERSION", -0x8115c, 4096, 4, "initialize_engine_tables", 254, 92, b"\xba"),
+    "font": ("MAP_VERSION", -0x9f7dc, 1024, 4, "draw_planar_text", 807, 84, b"\xc7\x44\x24\x1c"),
+    "small_font": ("MAP_VERSION", -0x9fbdc, 1024, 4, "draw_planar_text", 807, 66, b"\xc7\x44\x24\x1c"),
+    "setup": ("MAP_VERSION", 0x108e, 6, 4, "draw_flat_planes", 2148, 654, b"\x80\x3d"),
+    "setup_extra": ("MAP_VERSION", 0x10f8, 17, 4, "keyboard_axes", 507, 213, b"\xa0"),
+    "view_width": ("MAP_VERSION", -0x528, 4, 4, "draw_wall_group", 3664, 582, b"\xa1"),
+    "texture_tile": ("MAP_VERSION", 0x10de, 2, 4, "draw_portal_walls", 3258, 1094, b"\x0f\xbf\x05"),
+    "view_frame_offset": ("MAP_VERSION", -0x518, 4, 4, "draw_wall_columns", 2801, 2310, b"\x8b\x1d"),
+    "clip_upper": ("MAP_VERSION", -0xc33dc, 320 * 4, 4, "draw_rooms", 939, 468, b"\xbf"),
+    "clip_lower": ("MAP_VERSION", -0xc38dc, 320 * 4, 4, "draw_rooms", 939, 486, b"\xbf"),
     "palette_filename": ("PALETTE_FILENAME", 0, 12, 2, "shared_data", 4008, 21, b"palette.dat\0"),
     "palette_loaded": ("MAP_VERSION", 0x110c, 1, 4, "engine_display_init", 1386, 153, b"\x88\x15"),
     "shade_count": ("MAP_VERSION", 0x10f0, 2, 4, "draw_wall_columns", 2801, 2557, b"\x0f\xbf\x15"),
@@ -7255,12 +7281,14 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "tables_ready": (245, b"\xc6\x05"),
     "total_tile_bytes": (514, b"\x01\x2d"), "archive_number": (102, b"\x66\xa1"),
     "art_version": (236, b"\xba"), "first_tile": (335, b"\x8b\x96"), "last_tile": (329, b"\x8b\x9e"),
     "cache_cursor": (92, b"\xa1"), "fifo_head": (133, b"\xa1"), "fifo_tail": (122, b"\x8b\x35"),
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "radar_angle": ("angle_and_sqrt", 352, 192, b"\x0f\xbf\x04\x55"),
     "cache_base": ("initialize_art", 743, 586, b"\xa3"),
     "cache_size": ("initialize_art", 743, 571, b"\xa3"),
     "dos_segment": ("install_serial_vectors", 255, 62, b"\xa3"),
@@ -7362,6 +7390,13 @@ def sprite_edges(blob, pages, data_at, position, key, start, operands):
 
 # Source, size, position setter, mover and wall drag. The prologue does
 # not call the mover. Its predecessor lookup lives in the interface code.
+ANGLE_CALLERS = {
+    ("retail-1.00", "LAART000.DAT"): ("campaign_game_logic", 53068, 9770, 18522),
+    ("retail-1.00", "LTART000.DAT"): ("prologue_sector_tags", 5240, 1256, 4046),
+    ("patched-1994-11-04", "LAART000.DAT"): ("campaign_game_logic", 52849, 9636, 18373),
+    ("patched-1994-11-04", "LTART000.DAT"): ("prologue_sector_tags", 5242, 1256, 4046),
+}
+
 MOVEMENT_CALLERS = {
     ("retail-1.00", "LAART000.DAT"): ("campaign_game_logic", 53068, 14210, 7399, 14730, 2639),
     ("patched-1994-11-04", "LAART000.DAT"): ("campaign_game_logic", 52849, 14076, 7265, 14596, 2632),
@@ -7371,6 +7406,20 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "initialize_engine_tables": (
+        (24, b"\xe8", "iterative_sqrt", "INTEGER_SQUARE_ROOT", "angle_and_sqrt", 352, 290),
+        (60, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        *((site, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0)
+          for site in (85, 102, 119, 136, 153)),
+        (160, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (180, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (205, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (222, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (229, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (239, b"\xe8", "build_view_angles", "INITIALIZE_VIEW_TABLE", "view_window", 608, 0)),
+    "draw_translucent_pass": (
+        (181, b"\xe8", "draw_translucent_column", "DRAW_TRANSLUCENT_COLUMN", "draw_translucent_column", 550, 0),
+        (247, b"\xe8", "draw_translucent_column", "DRAW_TRANSLUCENT_COLUMN", "draw_translucent_column", 550, 0)),
     "load_palette": (
         (14, b"\x0f\x85", "return_five", "RETURN_NOT_EQUAL", "install_serial_vectors", 255, 249),
         (34, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
@@ -7478,7 +7527,11 @@ def palette_patch_targets(blob, pages, data_at, position):
 
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
-    if stem == "drag_point":
+    if stem == "initialize_engine_tables":
+        direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 213, b"\xe8", start)
+    elif stem == "draw_translucent_pass":
+        direct_transfer(blob, pages, data_at, position("draw_masked_wall", 1708) + 1695, b"\xe8", start)
+    elif stem == "drag_point":
         direct_transfer(blob, pages, data_at, position(caller, length) + drag, b"\xe8", start)
         owner, size = SPRITE_CALLS[key][:2]
         direct_transfer(blob, pages, data_at, position(owner, size) + previous, b"\xe8", start + 177)
@@ -7576,7 +7629,15 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
 
     if stem in ENGINE_TRANSFERS:
         return movement_edges(blob, pages, data_at, position, key, stem, start, fragment)
-    if stem in ("animation_register", "animation_advance"):
+    if stem == "angle_and_sqrt":
+        if position("wall_vertex_return", 7) != start + 345:
+            raise ValueError("Wrong shared wall and square-root return")
+        caller, length, angle, table = ANGLE_CALLERS[key]
+        origin = position(caller, length)
+        direct_transfer(blob, pages, data_at, origin + angle, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, origin + table, b"\xe8", start + 230)
+        direct_transfer(blob, pages, data_at, position("initialize_engine_tables", 254) + 23, b"\xe8", start + 290)
+    elif stem in ("animation_register", "animation_advance"):
         size, find, register, caller, length, tick = ANIMATION_CALLS[key]
         if stem == "animation_register":
             controls = position("early_interface_controls", size)
@@ -7614,7 +7675,10 @@ def engine_layout(key, stem):
     mapping = MAP_LOAD_LAYOUT[key]
     anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
-    if stem in ("tile_cache", "initialize_art", "load_palette", "remap_palette"):
+    if stem == "initialize_engine_tables":
+        anchors["TABLES_FILE"] = MATH_ANCHORS[key][1] - 4008
+        anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - ENGINE_SPANS[stem][0]
+    if stem in ("tile_cache", "initialize_art", "load_palette", "remap_palette", "initialize_engine_tables"):
         anchors["CACHE_BASE"] = ENGINE_DATA_LAYOUT[key][0] + 0xc8
     if stem in ("load_palette", "remap_palette"):
         delta = ENGINE_SPANS[stem][0]
@@ -7691,6 +7755,10 @@ def qualify_engine(reference, assembly, fragment):
                     or blob[location:location+12] != bytes(12)):
                 raise ValueError("Invalid initial cache state")
             require_no_intersecting_fixups(pages, data + cache, 12)
+            if stem == "initialize_engine_tables":
+                if cache + 19 > stored or blob[location+18:location+19] != b"\0":
+                    raise ValueError("Invalid initial table flag")
+                require_no_intersecting_fixups(pages, data + cache + 18, 1)
             if stem == "load_palette":
                 # Packed dword at +23, followed by the one-byte enable flag.
                 pointer = location + 23
@@ -7713,6 +7781,12 @@ def qualify_engine(reference, assembly, fragment):
             if owner == stem and variable in ENGINE_PRIVATE_SITES:
                 if site == other:
                     other, opcode = ENGINE_PRIVATE_SITES[variable]
+            elif owner == stem and variable == "table_block":
+                # Only the second read refers to this block. It follows the
+                # entire root table with no gap in all four editions.
+                data_reference(blob, pages, data_at, start + 31, b"\x89\x04\x95", anchors[anchor] + rel - 8192, 4)
+                if site != 92 or blob[at+96:at+102] != b"\xbb\x00\x10\x00\x00\xe8":
+                    raise ValueError("Wrong second table read")
             elif owner == stem and variable == "tile_count":
                 # This destination is only passed to read_handle once.
                 if site != 272 or anchors[anchor] + rel != mapping[6] + 28:
@@ -7730,19 +7804,19 @@ def qualify_engine(reference, assembly, fragment):
             if relative:
                 expected = Mixed32Binding("abs32", **vars(expected))
             base = anchors[anchor] + rel
-            alignment = 1 if variable in ("palette_filename", "translucency") else min(length & -length, 4)
+            alignment = 1 if owner == "shared_data" or variable == "translucency" else min(length & -length, 4)
             if (binding != expected or base + length > layout.data_size
-                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME"))
+                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE"))
                     or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
                 raise ValueError("Invalid engine array or disallowed LE width")
             witness = complete_placement(image, manifest, source, owner_size) - data_at
-            if variable == "palette_filename":
+            if owner == "shared_data":
                 text = witness + other
                 if (text != layout.code_pages * 4096 + base or base + length > stored
                         or blob[data_at+text:data_at+text+length] != opcode):
-                    raise ValueError("Invalid palette filename")
+                    raise ValueError("Invalid engine resource filename")
                 require_no_intersecting_fixups(pages, text, length)
             else:
                 data_reference(blob, pages, data_at, witness + other, opcode, base, width)

@@ -166,6 +166,17 @@ helped identify the table and renderer calls in `src/c/load_palette.c`.
 Lot7P infers the shade count from the file length, can reserve memory
 from the tile cache and mirrors a packed triangle of color pairs.
 
+`src/c/angle_and_sqrt.c` adapts Ken Silverman's
+[getangle](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/getangle.c)
+and compares the [ksqrt lookup](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/ksqrt.c)
+with Lot7P's [renderer macro](../src/game/table_sqrt.inc). Lot7P reads
+unscaled angles and uses 32-bit table entries with ten fractional bits.
+The Newton iteration builds that table in `src/c/initialize_engine_tables.c`.
+[Fate's loadtables](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/loadtables.c)
+helped identify the table and font reads. The planar and linear column
+loops in `src/c/draw_translucent_pass.c` follow Lot7P's own dispatch
+order. Compare [Fate's transmaskwallscan](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/transmaskwallscan.c).
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

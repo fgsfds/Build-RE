@@ -27,7 +27,8 @@ class EngineModules(unittest.TestCase):
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
                 inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2,
-                          "setup_effect_palette": 7}.get(stem, 0)
+                          "setup_effect_palette": 7, "angle_and_sqrt": 71,
+                          "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
                 for index, (tag, data) in enumerate(shape):
@@ -187,6 +188,86 @@ class EngineModules(unittest.TestCase):
                                  else [(18, b"\x0f\x84"), (171, b"\xe9")])
         for name in ("translucency", "translucency_enabled", "palette_filename"):
             self.assertEqual(qc.ENGINE_STATE[name][3], 2)
+
+    def test_angle_and_root_entries_have_distinct_callers(self):
+        stem = "angle_and_sqrt"
+        fragment = omf.EngineFragment(*omf.ENGINE_MODULES[stem])
+        self.assertEqual(list(omf.ENGINE_EXPORTS[stem].values()), [0, 230, 290])
+        for key, (caller, size, angle, table) in qc.ANGLE_CALLERS.items():
+            origin, loader = size + 254, size
+            blob = bytearray(origin + 352)
+
+            manifest = {"assemblies": [dict(source=f"src/game/{caller}.asm", size=size),
+                                        dict(source="src/game/initialize_engine_tables.asm", size=254),
+                                        dict(source="src/game/wall_vertex_return.asm", size=7)]}
+            image = {"pieces": [dict(assembly=0, offset=0, start=0, size=size),
+                                dict(assembly=1, offset=loader, start=0, size=254),
+                                dict(assembly=2, offset=origin+345, start=0, size=7)]}
+
+            def call(site, entry):
+                delta = origin + entry - site - 5
+                blob[site:site+5] = b"\xe8" + delta.to_bytes(4, "little", signed=True)
+
+            def check():
+                return qc.engine_edges(blob, [], 0, manifest, image, key, stem, origin, fragment)
+
+            callers = ((angle, 0), (table, 230), (loader + 23, 290))
+            for site, entry in callers:
+                call(site, entry)
+            self.assertEqual(check(), [])
+            for site, entry in callers:
+                call(site, 230 if entry != 230 else 290)
+                with self.assertRaises(ValueError):
+                    check()
+                call(site, entry)
+
+    def test_table_loader_and_translucent_pass_reject_inconsistent_definitions(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for stem, names in (
+                ("initialize_engine_tables", ("INTEGER_SQUARE_ROOT", "READ_HANDLE", "CLOSE_HANDLE",
+                                              "TABLE_BLOCK_1", "TABLE_BLOCK_2", "SINE_TABLE", "SETUP_FILE",
+                                              "SETUP_BYTES", "SETUP_EXTRA_BYTES", "SETUP_PARAMETER")),
+                ("draw_translucent_pass", ("CLIP_LOWER_Y", "CLIP_UPPER_Y", "VIEW_LEFT", "DRAW_MODE",
+                                           "TEXTURE_TILE", "TILE_HEIGHTS", "DRAW_TRANSLUCENT_COLUMN"))):
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            for assembly in manifest["assemblies"]:
+                if assembly["source"] != f"src/game/{stem}.asm":
+                    continue
+                args = assembly["defines"]
+                fragment.bind(args)
+                for name in names:
+                    with self.assertRaises(ValueError):
+                        fragment.bind([f"-D{name}=0" if arg.startswith(f"-D{name}=") else arg for arg in args])
+                if stem == "draw_translucent_pass":
+                    upper, = [a for a in args if a.startswith("-DCLIP_UPPER_Y=")]
+                    lower, = [a for a in args if a.startswith("-DCLIP_LOWER_Y=")]
+                    with self.assertRaises(ValueError):
+                        fragment.bind([a.replace("UPPER", "LOWER") if a == upper else
+                                       a.replace("LOWER", "UPPER") if a == lower else a for a in args])
+        for name in ("tables_filename", "setup_filename", "tables_ready"):
+            self.assertEqual(qc.ENGINE_STATE[name][3], 2)
+
+    def test_root_lookup_and_vga_instructions_stay_assembly(self):
+        for stem, ranges, instructions in (
+                ("angle_and_sqrt", [[115, 6], [125, 6], [233, 53], [334, 6]], (b"bsr ecx, eax", b"neg eax")),
+                ("draw_translucent_pass", [[125, 2], [145, 2]], (b"out dx, ax",))):
+            entry = build_c.engine_entry(stem)
+            self.assertEqual(entry["inline_ranges"], ranges)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            headers = [h for _, _, h in build_c.header_inputs(entry)]
+            build_c.validate_inline_assembly(entry, source, headers)
+            for op in instructions:
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source.replace(op, b"nop"), headers)
+            for pos, size in ranges:
+                if size == 53:
+                    # Both relocated table addresses remain part of the inline lookup.
+                    kinds = build_c.c_byte_kinds(entry)
+                    for site in (252, 275):
+                        self.assertEqual(list(kinds[site:site+4]), [3] * 4)
+                else:
+                    expected = b"\x66\xef" if size == 2 else bytes.fromhex("09c07902f7d8")
+                    self.assertEqual(omf.ENGINE_MODULES[stem][0][pos:pos+size], expected)
 
     def test_palette_port_instructions_stay_assembly(self):
         stem = "setup_effect_palette"

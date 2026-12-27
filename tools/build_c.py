@@ -134,6 +134,11 @@ def engine_entry(stem):
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "angle_and_sqrt":
+        # Build absolute value (three expansions) and the complete BSR lookup.
+        entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
+    if stem == "draw_translucent_pass":
+        entry["inline_ranges"] = [[125, 2], [145, 2]]
     if stem == "setup_effect_palette":
         entry["inline_ranges"] = [[site, 1] for site in (11, 21, 29, 37, 53, 61, 69)]
     if stem == "initialize_art":
@@ -4841,6 +4846,9 @@ REPLACEMENTS = {
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
     "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
     "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
+    "src/game/angle_and_sqrt.asm": engine_entry("angle_and_sqrt"),
+    "src/game/initialize_engine_tables.asm": engine_entry("initialize_engine_tables"),
+    "src/game/draw_translucent_pass.asm": engine_entry("draw_translucent_pass"),
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
@@ -5072,6 +5080,22 @@ _form = support_entry("heap_retry_allocation")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
     'modify exact [eax ebx]',
+])
+_form = engine_entry("draw_translucent_pass")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux vga_out = "out dx, ax" parm [edx] [eax] modify exact [edx eax]',
+])
+_form = engine_entry("angle_and_sqrt")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux magnitude = "or eax, eax" "jns short nonneg" "neg eax" "nonneg:" '
+    'parm [eax] value [eax] modify exact [eax]',
+    '#pragma aux table_root = '
+    '    "or eax, eax" "jz short done" "jns short lookup" "neg eax" '
+    '    "lookup: bsr ecx, eax" "cmp ecx, 11" "jge short rescale" '
+    '    "mov eax, lot7p_sqrt_table[eax*4]" "shr eax, 10" "jmp done" '
+    '    "rescale: sub cl, 9" "and cl, 0feh" "shr eax, cl" '
+    '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
+    '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
 ])
 _form = engine_entry("setup_effect_palette")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

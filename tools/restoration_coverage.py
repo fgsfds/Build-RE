@@ -110,6 +110,26 @@ def instruction_map(listing, size):
     return labels
 
 
+def wall_return_kinds(manifest, image, piece, blob, compiled, kinds):
+    """The wall routine jumps into the last seven bytes of the Newton iteration."""
+    owner = "src/game/angle_and_sqrt.asm"
+    if owner not in compiled:
+        return kinds
+    alias = "src/game/wall_vertex_return.asm"
+    pieces = {name: [p for p in image["pieces"] if manifest["assemblies"][p["assembly"]]["source"] == name]
+              for name in (owner, alias)}
+    if len(pieces[owner]) != 1 or pieces[alias] != [piece]:
+        raise ValueError("Missing or duplicate shared wall return")
+    root = pieces[owner][0]
+    start = root["offset"] + 345
+    tail = bytes.fromhex("89d85e5a595bc3")
+    if (root["start"] or root["size"] != 352 or piece["start"] or piece["size"] != len(tail)
+            or piece["offset"] != start or kinds != bytes([ASM]) * len(tail)
+            or compiled[owner].data[345:] != tail or blob[start:start+len(tail)] != tail):
+        raise ValueError("Invalid shared wall return")
+    return c_byte_kinds(REPLACEMENTS[owner])[345:]
+
+
 def measure(manifest, compiled, audit, images, native=None):
     """Only count actual placements in pinned files. The shared launcher occurs once."""
     cache, rows, used = {}, [], set()
@@ -142,6 +162,8 @@ def measure(manifest, compiled, audit, images, native=None):
             kinds = cache[index][start:start + count]
             if len(kinds) != count or offset < 0 or offset + count > len(labels):
                 raise ValueError(f"Invalid coverage slice for {source}")
+            if source == "src/game/wall_vertex_return.asm":
+                kinds = wall_return_kinds(manifest, image, piece, blob, compiled, kinds)
             if source in native:
                 if start or not native[source].covers(compiled.get(source), entry["defines"],
                                                       blob[offset:offset+count]):

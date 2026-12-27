@@ -458,4 +458,11 @@ source build uses none. WMAKE / WLINK measures the overlapping share built
 through the [independent linker](#historical-linking).
 Report standalone plus inline assembly as the remaining percentage.
 
+The seven bytes in `wall_vertex_return` are also the final instructions of
+`angle_and_sqrt` at offset 345. Both sources and both wall branches must
+agree on this address and sequence. Count the return once under its
+compiler owner. The independent WASM copy still proves the linked target
+for `drag_point`. The absolute-value operations and the table lookup
+inside `angle_and_sqrt` remain inline assembly.
+
 Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.

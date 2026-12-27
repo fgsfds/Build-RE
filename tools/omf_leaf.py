@@ -2347,6 +2347,21 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_radar_angle": ("MAP_VERSION", -0x833dc, "initialize_engine_tables"),
+    "_lot7p_sqrt_table": ("MAP_VERSION", -0x8315c, "project_wall_span"),
+    "_lot7p_tables_ready": ("CACHE_BASE", 18, "initialize_engine_tables"),
+    "_lot7p_tables_filename": ("TABLES_FILE", 0, "shared_data"),
+    "_lot7p_setup_filename": ("TABLES_FILE", 11, "shared_data"),
+    "_lot7p_table_block": ("MAP_VERSION", -0x8115c, "initialize_engine_tables"),
+    "_lot7p_font": ("MAP_VERSION", -0x9f7dc, "draw_planar_text"),
+    "_lot7p_small_font": ("MAP_VERSION", -0x9fbdc, "draw_planar_text"),
+    "_lot7p_setup": ("MAP_VERSION", 0x108e, "draw_flat_planes"),
+    "_lot7p_setup_extra": ("MAP_VERSION", 0x10f8, "keyboard_axes"),
+    "_lot7p_view_width": ("MAP_VERSION", -0x528, "draw_wall_group"),
+    "_lot7p_texture_tile": ("MAP_VERSION", 0x10de, "draw_portal_walls"),
+    "_lot7p_view_frame_offset": ("MAP_VERSION", -0x518, "draw_wall_columns"),
+    "_lot7p_clip_upper": ("MAP_VERSION", -0xc33dc, "draw_rooms"),
+    "_lot7p_clip_lower": ("MAP_VERSION", -0xc38dc, "draw_rooms"),
     "_lot7p_palette_filename": ("PALETTE_FILENAME", 0, "shared_data"),
     "_lot7p_palette_loaded": ("MAP_VERSION", 0x110c, "engine_display_init"),
     "_lot7p_shade_count": ("MAP_VERSION", 0x10f0, "draw_wall_columns"),
@@ -2443,6 +2458,13 @@ ENGINE_RUNTIME_CALLS = {
     "DPMI_REGISTERS": ("DPMI_REGISTERS", 0), "SIMULATE_INTERRUPT": ("DPMI_REGISTERS", 30),
 }
 ENGINE_ARGUMENTS = {
+    "draw_translucent_pass": {"DRAW_TRANSLUCENT_COLUMN", "CLIP_LOWER_Y", "CLIP_UPPER_Y", "TILE_WIDTHS",
+                              "TILE_HEIGHTS", "VIEW_LEFT", "DRAW_MODE", "TEXTURE_TILE"},
+    "initialize_engine_tables": {"INTEGER_SQUARE_ROOT", "OPEN_HANDLE", "READ_HANDLE", "CLOSE_HANDLE",
+                                 "INITIALIZE_VIEW_TABLE", "CODE_BASE", "TABLES_READY", "SQUARE_ROOT_TABLE",
+                                 "TABLES_FILE", "SINE_TABLE", "TABLE_BLOCK_1", "TABLE_BLOCK_2", "TABLE_BLOCK_3",
+                                 "TABLE_BLOCK_4", "SETUP_FILE", "SETUP_BYTES", "SETUP_EXTRA_BYTES",
+                                 "SETUP_PARAMETER"},
     "load_palette": {"OPEN_FILE", "FILE_LENGTH", "ALLOCATE_MEMORY", "SET_TRANSLUCENCY_TABLE",
                      "RESET_TILE_CACHE", "READ_FILE", "SET_SHADE_TABLE", "CLOSE_HANDLE",
                      "RESTORE_REGISTERS", "CODE_BASE", "PALETTE_LOADED", "PALETTE_FILENAME",
@@ -2460,6 +2482,8 @@ ENGINE_ARGUMENTS = {
 SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
                                 "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "draw_translucent_pass": {"DRAW_TRANSLUCENT_COLUMN": 0xd03},
+    "initialize_engine_tables": {"INTEGER_SQUARE_ROOT": 0x24f8, "INITIALIZE_VIEW_TABLE": 0xbc49},
     "load_palette": {"RESET_TILE_CACHE": 0x12fa},
     "remap_palette": {"RESET_TILE_CACHE": -0xb78e},
     "setup_effect_palette": {"REMAP_PALETTE": -0x410},
@@ -2520,6 +2544,47 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "angle_and_sqrt": (
+        bytes.fromhex("535189c389d109d00f84d500000085db751585d20f9cc025ff000000c1e00a0500020000595bc385d275"
+                      "1085db0f9cc025ff000000c1e00a595bc339d3751585d20f9cc025ff000000c1e00a0500010000595bc3"
+                      "89d0f7d839c3751585c00f9fc025ff000000c1e00a0500030000595bc389d809c07902f7d889c289c809"
+                      "c07902f7d839c27e1d89cac1e20201cac1e20589d0c1fa1ff7fb0fbf14454001000085dbeb2889dac1e2"
+                      "0201dac1e20589d0c1fa1ff7f9baa000000029c20fbf0455000000008d900002000085c90f9cc025ff00"
+                      "0000c1e00a01d0050008000025ff070000595bc353515209c074317902f7d80fbdc883f90b7d0f8b0485"
+                      "00000000c1e80ae91600000080e90980e1fed3e88b048500000000d0e9d3e0c1e80a5a595bc353515256"
+                      "89c185c07d0ab8ffffffff5e5a595bc3bb8000000089de89c889cac1fa1ff7fb01c3d1fb89f029d809c0"
+                      "7902f7d883f8017fe289d85e5a595bc3"),
+        engine_operands((156, "radar_angle"), (192, "radar_angle"), (252, "sqrt_table"), (275, "sqrt_table"))),
+    "initialize_engine_tables": (
+        bytes.fromhex("535152803d00000000000f85ea00000031d289d0c1e014e800000000890495000000004281fa00080000"
+                      "7ce6680001000068020200006800000000e80000000089c183c40c83f8ff745aba00000000bb00100000"
+                      "e80000000089c8ba00000000bb00100000e80000000089c8ba00000000bb80020000e80000000089c8ba"
+                      "00000000bb00040000e80000000089c8ba00000000bb00040000e80000000089c8e80000000068000100"
+                      "0068020200006800000000e80000000089c183c40c83f8ff7427ba00000000bb06000000e80000000089"
+                      "c8ba00000000bb11000000e80000000089c8e800000000a100000000e800000000c60500000000015a59"
+                      "5bc3"),
+        engine_calls(
+            {"tables_ready": (5, 245), "sqrt_table": (31,), "tables_filename": (55,), "sine": (75,),
+             "table_block": (92,), "radar_angle": (109,), "font": (126,), "small_font": (143,),
+             "setup_filename": (175,), "setup": (195,), "setup_extra": (212,), "view_width": (234,)},
+            ("iterative_sqrt", "INTEGER_SQUARE_ROOT", "angle_and_sqrt", (24,)),
+            ("open_handle", "OPEN_FILE", "runtime_entry", (60, 180)),
+            ("read_handle", "READ_FILE", "read_handle", (85, 102, 119, 136, 153, 205, 222)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (160, 229)),
+            ("build_view_angles", "INITIALIZE_VIEW_TABLE", "view_window", (239,)),
+            witnesses={"radar_angle": "angle_and_sqrt"})),
+    "draw_translucent_pass": (
+        bytes.fromhex("53515683ec0889d30fbf150000000001d26683ba00000000000f8eb10000006683ba00000000000f8ea3"
+                      "000000803d00000000000f859d0000008a150000000000c280e2038854240488142489da29c283fa047d"
+                      "1088dafec202150000000080e20388142489c68a4c2404b801000000d3e0c1e00883c002bac403000066"
+                      "ef88c830e4240398c1e00883c004bace03000066ef89f28b0c95000000003b0c95000000007e0939da7f"
+                      "0583c204ebe739da7f0c89d0e80000000083c204ebf08a442404fec0240388442404463a0424759783c4"
+                      "085e595bc389c28b0c95000000003b0c95000000007e0739da7f0342ebe939da7fdc89d0e80000000042"
+                      "ebf2"),
+        engine_calls(
+            {"texture_tile": (11,), "tile_widths": (20,), "tile_heights": (34,), "setup": (47,),
+             "view_frame_offset": (60, 91), "clip_upper": (152, 220), "clip_lower": (159, 227)},
+            ("draw_translucent_column", "DRAW_TRANSLUCENT_COLUMN", "draw_translucent_column", (181, 247)))),
     "load_palette": (
         bytes.fromhex("5351525657803d00000000000f8500000000680001000068020200006800000000e80000000083c40c89"
                       "c783f8ff0f8493010000e8000000002d00030000c1f80766a30000000030e424016685c00f8e71000000"
@@ -2831,6 +2896,8 @@ ENGINE_MODULES = {
         engine_operands((44, "packet_checksum_table"))),
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["angle_and_sqrt"] = {"lot7p_vector_angle_": 0, "lot7p_table_sqrt_": 230,
+                                    "lot7p_iterative_sqrt_": 290}
 ENGINE_EXPORTS["animation_register"] = {"lot7p_find_animation_": 0, "lot7p_set_animation_": 44}
 ENGINE_EXPORTS["sprite_lists"] = {
     "lot7p_reset_sprites_": 0, "lot7p_link_sprite_": 0xd8, "lot7p_insert_sector_": 0xed,
@@ -2903,6 +2970,34 @@ def palette_anchors(stem, fields):
     return bases
 
 
+def table_anchors(stem, fields):
+    """Check the renderer's NASM field names against the shared C arrays."""
+    if stem == "draw_translucent_pass":
+        mv = fields["TILE_WIDTHS"] + 0x609d4
+        anchors = {"MAP_VERSION": mv}
+        expected = {"TILE_WIDTHS": mv - 0x609d4, "TILE_HEIGHTS": mv - 0x5e9d4,
+                    "CLIP_UPPER_Y": mv - 0xc33dc, "CLIP_LOWER_Y": mv - 0xc38dc,
+                    "VIEW_LEFT": mv - 0x518, "DRAW_MODE": mv + 0x108e, "TEXTURE_TILE": mv + 0x10de}
+    else:
+        mv = fields["SQUARE_ROOT_TABLE"] + 0x8315c
+        files, handle = fields["TABLES_FILE"], fields["OPEN_HANDLE"]
+        cache = fields["TABLES_READY"] - 18
+        if not 0 < fields["CODE_BASE"] < 1 << 32:
+            raise ValueError("Invalid table loader code base")
+        anchors = {"MAP_VERSION": mv, "SPRITES": mv - 0x506d4, "CACHE_BASE": cache,
+                   "OPEN_FILE": handle, "TABLES_FILE": files}
+        expected = {"CODE_BASE": fields["CODE_BASE"], "TABLES_READY": cache + 18,
+                    "SQUARE_ROOT_TABLE": mv - 0x8315c, "SINE_TABLE": mv - 0x517d4,
+                    "TABLE_BLOCK_1": mv - 0x8115c, "TABLE_BLOCK_2": mv - 0x833dc,
+                    "TABLE_BLOCK_3": mv - 0x9f7dc, "TABLE_BLOCK_4": mv - 0x9fbdc,
+                    "SETUP_BYTES": mv + 0x108e, "SETUP_EXTRA_BYTES": mv + 0x10f8, "SETUP_PARAMETER": mv - 0x528,
+                    "TABLES_FILE": files, "SETUP_FILE": files + 11, "OPEN_HANDLE": handle,
+                    "READ_HANDLE": handle + 0x269, "CLOSE_HANDLE": handle + 0x339}
+    if fields != {**expected, **ENGINE_CALLS[stem]}:
+        raise ValueError("Wrong table, screen or file entry address")
+    return anchors
+
+
 def engine_anchors(stem, defines):
     """Some NASM units name individual fields. Recover and cross-check the array bases."""
     if isinstance(defines, dict) or (stem not in ENGINE_ARGUMENTS and
@@ -2917,6 +3012,8 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem in ("initialize_engine_tables", "draw_translucent_pass"):
+            return table_anchors(stem, values)
         if stem in ("load_palette", "remap_palette", "setup_effect_palette"):
             return palette_anchors(stem, values)
         if stem == "restore_serial_vectors":
@@ -3024,6 +3121,9 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "angle_and_sqrt": ("engtabs.h",),
+    "draw_translucent_pass": ("tileart.h", "engtabs.h"),
+    "initialize_engine_tables": ("artio.h", "engtabs.h"),
     "load_palette": ("tileart.h", "artio.h", "palettes.h"), "remap_palette": ("tileart.h", "palettes.h"),
     "setup_effect_palette": ("palettes.h",),
     "initialize_art": ("tileart.h", "artio.h"), "load_tile": ("tileart.h", "artio.h"),
@@ -3035,7 +3135,8 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"load_palette": (130, 303), "setup_effect_palette": (173,),
+ENGINE_RECORD_CUTS = {"angle_and_sqrt": (174, 347), "initialize_engine_tables": (130,),
+                      "draw_translucent_pass": (172,), "load_palette": (130, 303), "setup_effect_palette": (173,),
                       "point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
                       "sprite_lists": (174, 347, 519, 694, 871, 1044), "sprite_movement": (173, 346),
                       "drag_point": (173,), "tile_copy": (173,), "sector_and_input": (174, 350),
