@@ -855,6 +855,13 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "music_operation_316d0": (3296, 216, ()),
+    "music_operation_31c60": (4720, 212, ("music_operation_33a80", 12432, 232, 219)),
+    "music_operation_32344": (6484, 64, ("music_operation_327a8", 7608, 1576, 597)),
+    "music_operation_32384": (6548, 120, ("music_operation_327a8", 7608, 1576, 161)),
+    "music_operation_323fc": (6668, 324, ("music_operation_3272c", 7484, 124, 41)),
+    "music_operation_32540": (6992, 160, ("music_operation_325e0", 7152, 80, 41)),
+    "music_operation_325e0": (7152, 80, ()),
     "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
     "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
     "voice_support_357a4": (19892, 60, ("voice_support_357e0", 19952, 661, 28, 626)),
@@ -1412,9 +1419,67 @@ def gf1_irq_fields(blob, pages, layout, data_at, key, placed, public, state):
         state(name, table + member, 2)
 
 
+def gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state):
+    """Locate GF1NOTE independently of the assembly's per-edition definitions."""
+    voice, _ = voice_critical_context(blob, manifest, *key)
+    depth = voice["VOICE_CRITICAL_DEPTH"]
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    # 32 packed voices, four layer indices per voice, four-byte note
+    # records, 32 channels, two synthesizer levels and a timer count.
+    voices = depth - 2056
+    layers = voices + 32 * 33
+    notes = layers + 32 * 4 * 2
+    channels = notes + 32 * 4
+    levels = channels + 32 * 18
+    if not stored <= voices < levels + 6 <= depth <= layout.data_size:
+        raise ValueError("Invalid GF1 note storage")
+    adjust = placed("music_operation_317a8", 3512, 1080)
+    play = placed("music_operation_327a8", 7608, 1576)
+    data_reference(blob, pages, data_at, adjust + 30, b"\xbb", voices, 4)
+    data_reference(blob, pages, data_at, adjust + 50, b"\xbe", channels, 4)
+    data_reference(blob, pages, data_at, play + 1543, b"\x66\x89\xb4\xc2", layers, 4)
+    set_volume = placed("music_operation_31d34", 4932, 168)
+    data_reference(blob, pages, data_at, set_volume + 65, b"\x66\x89\x14\x45", levels, 4)
+    vibrato = placed("music_operation_31ddc", 5100, 352)
+    data_reference(blob, pages, data_at, vibrato + 226, b"\x66\x8b\x15", levels + 4, 4)
+    init = placed("initialize_voice_runtime", -4976, 216)
+    data_reference(blob, pages, data_at, init + 157, b"\x66\x3b\x0d", depth - 4, 4)
+
+    # The prologue stores twelve fewer bytes before the note tables.
+    data, extent, digest = VOICE_INIT_DATA_ANCHORS[key]
+    parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", extent)
+    page = layout.code_pages * 4096
+    if (parent != data_at + page + data or data + extent > min(stored, layout.data_size)
+            or hashlib.sha256(blob[parent:parent+extent]).hexdigest() != digest):
+        raise ValueError("Wrong GF1 note table storage")
+    active = data + extent - 888
+    scale = active + 4 + 128
+    flag = data - 452
+    defaults = complete_placement(image, manifest, "src/game/music_defaults.asm", 500)
+    if (defaults + 48 != data_at + page + flag or blob[defaults+48] != 1
+            or blob[data_at+page+active] != 0):
+        raise ValueError("Wrong GF1 note defaults")
+    require_no_intersecting_fixups(pages, page + flag, 1)
+    require_no_intersecting_fixups(pages, page + active, 4 + 128 + 129 * 4)
+    data_reference(blob, pages, data_at, adjust + 67, b"\x80\x3d", flag, 2)
+    data_reference(blob, pages, data_at, play + 176, b"\x8b\x1c\x9d", scale, 2)
+    for define, target in (("MUSIC_RUNTIME_ACTIVE", active), ("MUSIC_RUNTIME_FLAG", flag),
+                           ("STATE_34E8", scale), ("STATE_34EC", scale + 4),
+                           ("STATE_36E4", scale + 127 * 4)):
+        if define in used:
+            state(define, target, 2)
+    for define, target in (("MUSIC_CHANNELS", voices), ("STATE_F59BA", layers - 2),
+                           ("STATE_F5B3C", channels), ("STATE_F5B3E", channels + 2),
+                           ("STATE_F5B47", channels + 11), ("STATE_F5D7C", levels),
+                           ("STATE_F5D80", levels + 4), ("STATE_F5DA0", depth - 4)):
+        if define in used:
+            state(define, target, 4)
+
+
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
+    from omf_leaf import (GF1_NOTES, GF1_NOTE_INIT, GF1_NOTE_STATUS, GF1_BEND, GF1_STOP_NOTE_VOICE,
+                          GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
@@ -1441,7 +1506,13 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     if (start != placed(stem, delta, size) or REPLACEMENTS[f"src/game/{stem}.asm"] != gf1_entry(public)
             or fragment != (cls(template, bindings) if bindings else template)):
         raise ValueError("Incorrect GF1 code or relocation declaration")
-    if public in GF1_MEMORY:
+    if public == GF1_NOTE_INIT:
+        startup_callback(blob, pages, layout, data_at, image, manifest, 12, 2, start)
+    elif public == GF1_NOTE_STATUS:
+        # No surviving caller. Bound this entry by the two voice procedures.
+        placed("music_operation_32540", delta - 160, 160)
+        placed("music_operation_32630", delta + size, 252)
+    elif public in GF1_MEMORY:
         gf1_memory_entries(blob, pages, layout, data_at, image, manifest, placed)
     elif public in GF1_TIMERS:
         gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed)
@@ -1466,6 +1537,13 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_BEND:
+        direct_transfer(blob, pages, data_at, placed("music_operation_33b68", 12664, 682) + 621, b"\xe8", start)
+    if public == GF1_STOP_NOTE_VOICE:
+        for owner, offset, extent, site in (("music_operation_3338c", 10652, 152, 121),
+                                            ("music_operation_33810", 11808, 248, 103),
+                                            ("music_operation_33a00", 12304, 117, 38)):
+            direct_transfer(blob, pages, data_at, placed(owner, offset, extent) + site, b"\xe8", start)
     if public == GF1_DISPATCH:
         direct_transfer(blob, pages, data_at, placed("runtime_platform_37580", 27536, 124) + 84, b"\xe8", start)
         direct_transfer(blob, pages, data_at, placed("voice_support_36010", 22048, 124) + 56, b"\xe8", start)
@@ -1488,7 +1566,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                 direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
 
     out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
-    helpers = {**VOICE_HELPERS, "write_port_byte": (out8 - base, 14),
+    helpers = {**VOICE_HELPERS, "voice_support_35614": (19492, 56), "voice_support_3564c": (19548, 56),
+               "music_operation_320b4": (5828, 360), "fill_pattern": (out8 + 1006 - base, 140),
+               "write_port_byte": (out8 - base, 14),
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
                "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
                "voice_support_35a80": (20624, 28), "music_operation_34000": (13840, 32),
@@ -1528,6 +1608,14 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             expected[site] = (2, target, width)
 
     used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
+    if stem in GF1_NOTES:
+        gf1_note_fields(blob, pages, layout, data_at, key, manifest, image, placed, used, state)
+        if public == GF1_NOTE_INIT:
+            for symbol, site, target in (("CODE_33424", 173, placed("music_operation_33424", 10804, 1004)),
+                                         ("CODE_3338C", 187, placed("music_operation_3338c", 10652, 152))):
+                defines[symbol] = target
+                expected[site] = (1, target, 4)
+                fields.append(dict(symbol=symbol, target=1, width=4, delta=target-start, sites=[site]))
     if public in GF1_MEMORY:
         gf1_memory_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public in GF1_IRQ:
@@ -1620,7 +1708,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             data_reference(blob, pages, data_at, setup + 278, b"\x66\x8b\x04\x45", rate, 2)
         state("STATE_3328", rate, 2)
 
-    if used & {"VOICE_SELECT_PORT", "VOICE_REGISTER_PORT"}:
+    if used & {"VOICE_SELECT_PORT", "VOICE_REGISTER_PORT", "STATE_32E4"}:
         data, extent, digest = VOICE_INIT_DATA_ANCHORS[key]
         parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", extent)
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
@@ -1640,7 +1728,11 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         data_reference(blob, pages, data_at, reader + 24, b"\x66\xa1", data + 66, 2)
         if "VOICE_SELECT_PORT" in used:
             state("VOICE_SELECT_PORT", data + 64, 2)
-        state("VOICE_REGISTER_PORT", data + 66, 2)
+        if "STATE_32E4" in used:
+            state("STATE_32E4", data + 64, 2)
+            state("STATE_32E6", data + 66, 2)
+        else:
+            state("VOICE_REGISTER_PORT", data + 66, 2)
         if "VOICE_DATA_PORT" in used:
             data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
             state("VOICE_DATA_PORT", data + 70, 2)
@@ -1653,7 +1745,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
-    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
+    if stem in GF1_NOTES or public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
         # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
     if row["fields"] != fields or edition["values"] != values:
@@ -1662,7 +1754,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     for b in bindings:
         if b.offset in expected:
             obj, target, width = expected[b.offset]
-            if fragment.data[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little"):
+            if fragment.data[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little", signed=True):
                 raise ValueError("Wrong GF1 record member")
             result = dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
                           target_object=obj, target_offset=target, record_width=width)

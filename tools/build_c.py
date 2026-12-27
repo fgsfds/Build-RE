@@ -9,7 +9,10 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
+from omf_leaf import (GF1_NOTE_INIT, GF1_SCALE_NOTE, GF1_NOTE_LOOPS, GF1_MODULES, GF1_HEADERS,
+                      GF1_BEND, GF1_CALC_FC, GF1_STOP_NOTE_VOICE,
+                      GF1_VOICE_STATUS, GF1_NOTE_STATUS,
+                      GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
@@ -337,6 +340,11 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_BEND: (15, 198),
+    GF1_CALC_FC: (9, 52),
+    GF1_STOP_NOTE_VOICE: (8, 314),
+    GF1_VOICE_STATUS: (19, 86, 135, 149),
+    GF1_NOTE_STATUS: (7, 62),
     GF1_MIDI: (6, 114), GF1_DISPATCH: (8, 649),
     GF1_INIT: (16, 32, 65, 99, 162),
     GF1_DOWN: (5, 402),
@@ -365,7 +373,7 @@ def gf1_entry(public):
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if public in (*GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
+    if public in (*GF1_NOTE_LOOPS, *GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
                   GF1_DOWN, GF1_RESET, GF1_DISPATCH):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
@@ -390,6 +398,13 @@ def gf1_entry(public):
 
 
 REPLACEMENTS = {
+    "src/game/music_operation_316d0.asm": gf1_entry(GF1_NOTE_INIT),
+    "src/game/music_operation_31c60.asm": gf1_entry(GF1_BEND),
+    "src/game/music_operation_32344.asm": gf1_entry(GF1_CALC_FC),
+    "src/game/music_operation_32384.asm": gf1_entry(GF1_SCALE_NOTE),
+    "src/game/music_operation_323fc.asm": gf1_entry(GF1_STOP_NOTE_VOICE),
+    "src/game/music_operation_32540.asm": gf1_entry(GF1_VOICE_STATUS),
+    "src/game/music_operation_325e0.asm": gf1_entry(GF1_NOTE_STATUS),
     "src/game/voice_operation_2fc24.asm": gf1_entry(GF1_VOICE_PAN),
     "src/game/voice_operation_2fd44.asm": gf1_entry(GF1_VOICE_RATE),
     "src/game/voice_operation_2fbc4.asm": gf1_entry(GF1_VOICE_VOLUME),

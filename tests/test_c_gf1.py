@@ -30,6 +30,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
+                                   omf.GF1_NOTE_INIT, omf.GF1_BEND, omf.GF1_SCALE_NOTE,
+                                   omf.GF1_VOICE_STATUS, omf.GF1_NOTE_STATUS,
                                    omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
@@ -74,7 +76,7 @@ class GravisModules(unittest.TestCase):
                         build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
             if public == omf.GF1_INIT:
                 instructions.extend([b"\x66\x9d"] * 3)
-            if public in (omf.GF1_MEM_ALLOC, omf.GF1_LOAD):
+            if public in (omf.GF1_MEM_ALLOC, omf.GF1_LOAD, omf.GF1_VOICE_STATUS):
                 instructions.extend([b"\x66\x9d", b"\x66\x9d"])
             if public == omf.GF1_DISPATCH:
                 instructions.insert(1, b"\xfa")
@@ -149,7 +151,20 @@ class GravisModules(unittest.TestCase):
             depth = next(e["values"]["VOICE_CRITICAL_DEPTH"] for e in row["editions"]
                          if (e["version"], e["name"]) == key)
             end = data + qc.VOICE_INIT_DATA_ANCHORS[key][1]
-            for stem, sites in (("voice_operation_30a64", {13: data + 208, 25: depth - 2072, 67: depth - 2072,
+            for stem, sites in (("music_operation_316d0", {12: end - 888, 18: data - 452,
+                                                           23: depth - 2056, 69: depth - 616,
+                                                           151: depth - 40, 158: depth - 36,
+                                                           173: base + 10804, 187: base + 10652}),
+                                ("music_operation_31c60", {24: depth - 2056, 75: depth - 605,
+                                                           103: data + 64, 121: data + 66, 140: data + 68,
+                                                           160: depth - 4, 189: depth - 614}),
+                                ("music_operation_32384", {53: end - 248, 62: end - 756, 69: end - 752}),
+                                ("music_operation_323fc", {27: depth - 2056, 60: data + 64,
+                                                           81: data + 66, 99: data + 70, 153: data + 68}),
+                                ("music_operation_32540", {11: depth - 2056, 37: data + 64,
+                                                           55: data + 66, 68: data + 70}),
+                                ("music_operation_325e0", {27: depth - 1002}),
+                                ("voice_operation_30a64", {13: data + 208, 25: depth - 2072, 67: depth - 2072,
                                                             82: depth - 2072, 121: depth - 2072}),
                                 ("voice_operation_30b10", {51: depth - 2072}),
                                 ("voice_operation_30d28", {34: depth - 2072}),
@@ -316,7 +331,10 @@ class GravisModules(unittest.TestCase):
                 pages[0].pop()
 
     def test_gf1_member_addends_must_match_the_compiled_object(self):
-        for public, offset, member in ((omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4),
+        for public, offset, member in ((omf.GF1_BEND, 75, 11), (omf.GF1_BEND, 189, 2),
+                                       (omf.GF1_SCALE_NOTE, 69, 4), (omf.GF1_SCALE_NOTE, 53, 508),
+                                       (omf.GF1_NOTE_STATUS, 27, -2),
+                                       (omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4),
                                        (omf.GF1_IRQ_SET, 41, 6), (omf.GF1_IRQ_SET, 48, 2),
                                        (omf.GF1_IRQ_REMOVE, 97, 6), (omf.GF1_IRQ_REMOVE, 112, 2),
                                        (omf.GF1_XFER_SETUP, 27, 4), (omf.GF1_XFER_SETUP, 50, 12),
@@ -329,6 +347,22 @@ class GravisModules(unittest.TestCase):
                 binding["symbol_addend"] = wrong
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(fragment, entry)
+
+    def test_note_voice_status_releases_all_three_interrupt_exits(self):
+        entry = build_c.gf1_entry(omf.GF1_VOICE_STATUS)
+        self.assertEqual(entry["inline_ranges"], [[19, 3], [86, 2], [135, 2], [149, 2]])
+        for index in range(1, 4):
+            bad = deepcopy(entry)
+            del bad["inline_ranges"][index]
+            with self.assertRaises(ValueError):
+                build_c.c_byte_kinds(bad)
+
+    def test_note_layer_read_uses_the_high_word_of_the_previous_dword(self):
+        code, bindings, _ = omf.GF1_MODULES[omf.GF1_NOTE_STATUS]
+        layer, = [b for b in bindings if b.kind == "abs32"]
+        self.assertEqual((layer.symbol, layer.offset, layer.symbol_addend),
+                         ("_lot7p_layer_voices", 27, -2))
+        self.assertEqual(code[27:34], b"\xfe\xff\xff\xff\xc1\xfb\x10")
 
     def test_shared_object_requires_all_publics_and_every_code_record(self):
         for group, starts, chunks, size, inline in (

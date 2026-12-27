@@ -54,6 +54,13 @@ relocations, padding and unplaced companion are qualified separately.
 
 ## Gravis UltraSound
 
+The note driver routines and `src/c/gf1note.h` adapt the packed voice,
+layer and channel types and control flow in Deer's
+[GF1NOTE](https://github.com/fgsfds/Deer-RE/blob/200c3d4fbae04ed40184060c10b39ac1529376f7/src/audio/gf1note.c)
+and [GF1ABI](https://github.com/fgsfds/Deer-RE/blob/200c3d4fbae04ed40184060c10b39ac1529376f7/src/audio/gf1abi.h).
+Lot7P uses its own startup and callback records, separate Watcom
+optimization settings, and its own pitch interpolation and port bindings.
+
 The card detector in `src/c/gf1_detect_card.c` adapts
 [Deer’s GF1DETCT reconstruction](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1detct.c).
 `src/c/make_physical_address.c` and `src/c/gf1_set_address.c` adapt
