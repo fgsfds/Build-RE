@@ -2,7 +2,8 @@
 
 Research only: this does not register C coverage or replace production sections.
 Obtain enginerr files from NBlood/Redneck-Rampage-RE at REVISION without
-newline conversion. Supply an original Watcom 10.5 H directory separately.
+newline conversion, or use --build-revisions with gamesrc-ver-recreation/build.
+Supply an original Watcom 10.5 H directory separately.
 """
 import argparse
 from datetime import datetime, timezone
@@ -28,12 +29,30 @@ SOURCE_BLOBS = {
 }
 ORIGINAL = '2d2fe08148359770d6f839cfd7919dacfdc83957c5947efb26eca2110b9afee4'
 FLAGS = '/4r /s /or /bt=dos /i=.'
+BUILD_REVISION = '88ffca1bdb8d93c731f6d02e62ae5119393bc73b'
+BUILD_BLOBS = {
+    'engine.c': 'eb0e59aa59ebe5f022289af9e45c88ebac9a1241',
+    'mmulti.c': 'fbc72ada1c268420bdf0f9c119286a8757dfc647',
+    'cache1d.c': 'd5aa046e264a5e418f00400db113f13b31b795e2',
+    'build.h': 'eb10b068c2a88e0b0b13febbcbf2ed26bcc38ff6',
+    'pragmas.h': '51efaf3bfc0dc3cbe454d7a732aa0f90adc25236',
+    'ves2.h': '144e4363708188ca18ecd062ed5f01c71ed58fa9',
+    'makefile': '79cab317408f89ea64cb7f95d70316e38a7e36d0',
+    'dobuild.bat': '4828be41a45e333f6b4210df6865aa9a1b56627c',
+}
+# Each module has its own source selector, EPB object and loaded sections.
+# The other MMULTI.OBJ contributes only initialized data.
+BUILD_MODULES = {
+    'engine': (19961112, ORIGINAL, (1, 2, 4)),
+    'cache1d': (19961207, 'd82e5014c229b8ef312b11db535724f16a02e50c0c2a08af3addd4253683cfdb', (1, 2, 4)),
+    'mmulti': (19960904, '35ad545dcfd32815923a312fd8e5fd0e2a4dc69ab964dfc7acb7c68eeb0ba693', (1,)),
+}
 
 
-def source_inputs(root):
+def source_inputs(root, blobs=SOURCE_BLOBS):
     paths = {p.name.lower(): p for p in root.iterdir() if p.is_file()}
     selected = {}
-    for name, expected in SOURCE_BLOBS.items():
+    for name, expected in blobs.items():
         path = paths[name]
         data = path.read_bytes()
         blob = sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
@@ -94,7 +113,7 @@ def ownership(row, original, compiled, objects):
                           bytes=len(native['data']), object=base[0], object_offset=base[1],
                           definitions=len(definitions),
                           bound_native_definitions=sum(name in row['bindings'] for _, name in definitions)))
-    placement = dict(omf={'sha256': ORIGINAL, 'section': 1}, section=1, bindings=bindings,
+    placement = dict(omf={'sha256': row['sha256'], 'section': 1}, section=1, bindings=bindings,
                      data_sections=[dict(section=2, omf_section=2), dict(section=4, omf_section=4)],
                      bss_sections=[dict(section=5, omf_section=5)])
     validate_data_sections(placement, row, compiled, original, objects)
@@ -105,24 +124,26 @@ def ownership(row, original, compiled, objects):
     return owned
 
 
-def compare(obj):
+def compare(obj, original_sha=ORIGINAL, expected_sections=(1, 2, 4)):
     manifest = json.loads((INPUTS / 'omf/layout.json').read_text())
     versions = json.loads((INPUTS / 'versions.json').read_text())
-    original_path = INPUTS / 'omf' / manifest['inputs'][ORIGINAL]['file']
-    original = load_module(original_path, ORIGINAL)
-    original_full = load_module(original_path, ORIGINAL, include_locals=True)
+    original_path = INPUTS / 'omf' / manifest['inputs'][original_sha]['file']
+    original = load_module(original_path, original_sha)
+    original_full = load_module(original_path, original_sha, include_locals=True)
     data = obj.read_bytes()
     sections, publics = read_object(data)
     compiled = sections, publics, read_externals(data), read_fixups(data)
     compiled_full = sections, read_object(data, include_locals=True)[1], compiled[2], compiled[3]
     for label, old, new in zip(('sections', 'publics', 'externals', 'fixups'), original, compiled):
         if old != new:
-            raise ValueError('Fresh engine differs in ' + label)
+            raise ValueError(f'{obj.name} differs in {label}')
+    if original_full[1] != compiled_full[1]:
+        raise ValueError(f'{obj.name} differs in private definitions')
     targets, owned_storage = {}, {}
     for target, version in versions.items():
-        rows = [r for r in manifest['targets'][target] if r['sha256'] == ORIGINAL]
-        if len(rows) != 3 or sum(r['section'] == 1 for r in rows) != 1:
-            raise ValueError('Unexpected engine placements: ' + target)
+        rows = [r for r in manifest['targets'][target] if r['sha256'] == original_sha]
+        if tuple(sorted(r['section'] for r in rows)) != expected_sections:
+            raise ValueError(f'Unexpected {obj.name} placements: {target}')
         code_row = next(row for row in rows if row['section'] == 1)
         owned_storage[target] = ownership(code_row, original_full, compiled_full, version['objects'])
         targets[target] = []
@@ -134,7 +155,7 @@ def compare(obj):
             targets[target].append(dict(section=row['section'], address=row['address'],
                                         bytes=len(new[0]), le_sites=len(new[1]),
                                         payload_sha256=sha256(new[0]).hexdigest()))
-    return dict(original_sha256=ORIGINAL, compiled_sha256=rb.digest(obj),
+    return dict(original_sha256=original_sha, compiled_sha256=rb.digest(obj),
                 publics=len(publics), externals=len(compiled[2]),
                 omf_fixups=len(compiled[3]), targets=targets, owned_storage=owned_storage,
                 ownership_verifier_sha256={name: rb.digest(rb.TOOLS / name) for name in
@@ -170,19 +191,34 @@ def verify_pointer_model(build):
                 ('addrmod', 'epb_address_model_', 'Flat32 pointer to unsigned32 address is bit identity for the pinned compiler. No memory dereference or object enlargement.'))}
 
 
+def compare_revisions(build):
+    reports = {}
+    for name, (revision, sha, sections) in BUILD_MODULES.items():
+        report = compare(build / (name + '.obj'), sha, sections)
+        report.update(buildrev=revision, compiler_log_sha256=rb.digest(build / (name + '.log')))
+        reports[name] = report
+    return dict(modules=reports)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', type=Path, required=True)
     parser.add_argument('--headers', type=Path, required=True)
     parser.add_argument('--build', type=Path)
+    parser.add_argument('--build-revisions', action='store_true',
+                        help='Check the three unmodified Build modules against both releases')
     parser.add_argument('--word-output-intrinsic', action='store_true', help='Route all 15 word-output calls through the pinned compiler intrinsic')
     parser.add_argument('--preprocess', action='store_true', help='Retain native preprocessor text for this exact staged profile')
     parser.add_argument('--line-info', action='store_true', help='Emit runtime-matched native d1 line records for manual research')
     parser.add_argument('--defined-arithmetic', action='store_true',
                         help='Apply reviewed research rewrites before full object comparison')
     args = parser.parse_args()
+    if args.build_revisions and (args.defined_arithmetic or args.word_output_intrinsic
+                                 or args.preprocess or args.line_info):
+        parser.error('--build-revisions takes unmodified sources without engine-specific options')
     flags = FLAGS + (' /d1' if args.line_info else '')
-    source = source_inputs(args.sources.resolve())
+    revision, blobs = (BUILD_REVISION, BUILD_BLOBS) if args.build_revisions else (REVISION, SOURCE_BLOBS)
+    source = source_inputs(args.sources.resolve(), blobs)
     headers = args.headers.resolve()
     if not (headers / 'STDIO.H').is_file():
         raise ValueError('Expected the original Watcom H directory')
@@ -219,7 +255,7 @@ def main():
         shutil.copy2(compiler / name, build / name)
     files = {p.relative_to(build).as_posix(): rb.digest(p)
              for p in build.rglob('*') if p.is_file()}
-    provenance = dict(revision=REVISION, source_blobs=SOURCE_BLOBS, tools=identity,
+    provenance = dict(revision=revision, source_blobs=blobs, tools=identity,
                       flags=flags, files=files, driver_sha256=rb.digest(__file__),
                       semantic_changes=changes, intrinsic_changes=intrinsic_changes, source_seed='seed')
     if changes:
@@ -228,8 +264,14 @@ def main():
         provenance['intrinsics_adapter_sha256'] = rb.digest(rb.TOOLS / 'shared_engine_intrinsics.py')
     if args.preprocess:
         provenance['preprocess_flags'] = flags + ' /pl /zq'
+    if args.build_revisions:
+        units = [rb.Unit(n, n, f'{flags} /dLIBVER_BUILDREV={rev}')
+                 for n, (rev, _, _) in BUILD_MODULES.items()]
+        provenance['module_flags'] = {u.name: u.flags for u in units}
+    else:
+        units = [rb.Unit(n, n, flags) for n in ('wordmod', 'ptrmod', 'addrmod') if changes]
+        units.append(rb.Unit('engine', 'engine', flags))
     rb.write_json(build / 'inputs.json', provenance)
-    units = ([rb.Unit(n, n, flags) for n in ('wordmod', 'ptrmod', 'addrmod')] if changes else []) + [rb.Unit('engine', 'engine', flags)]
     if args.preprocess:
         units.append(rb.Unit('engine', 'engpp', provenance['preprocess_flags'], staged='engine'))
     rb.run_compiler_batch(build, units, dosbox)
@@ -239,8 +281,14 @@ def main():
             raise ValueError('Compiler diagnostics failed: ' + str(build / (unit.name + '.log')))
     if any(rb.digest(build / name) != digest for name, digest in files.items()):
         raise ValueError('Compiler inputs changed during qualification')
-    staged_source_inputs(build, provenance)
-    report = compare(build / 'engine.obj')
+    if args.build_revisions:
+        source_inputs(build, blobs)
+        source_inputs(build / 'seed', blobs)
+        report = compare_revisions(build)
+    else:
+        staged_source_inputs(build, provenance)
+        report = compare(build / 'engine.obj')
+        report['compiler_log_sha256'] = rb.digest(build / 'engine.log')
     if args.preprocess:
         report['preprocessing'] = dict(file='engpp.obj', kind='native_preprocessor_text_not_OMF',
                                        sha256=rb.digest(build / 'engpp.obj'), flags=provenance['preprocess_flags'])
@@ -256,7 +304,6 @@ def main():
         report['word_model'] = verify_word_model(build)
         report['pointer_model'] = verify_pointer_model(build)
     report.update(observed_utc=datetime.now(timezone.utc).isoformat(),
-                  compiler_log_sha256=rb.digest(build / 'engine.log'),
                   inputs_sha256=rb.digest(build / 'inputs.json'),
                   production_replacement=False, c_coverage_credit=0,
                   semantic_changes=changes, intrinsic_changes=intrinsic_changes, semantic_review_complete=False)

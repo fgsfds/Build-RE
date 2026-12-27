@@ -17,6 +17,40 @@ PARSER = importlib.util.find_spec('pycparser') is not None
 
 
 class SharedEngineAuditTests(unittest.TestCase):
+    def test_build_module_placements_are_revision_specific(self):
+        # Exercise the comparison against real OMF fixtures without a compiler.
+        root = qualification.INPUTS / 'omf'
+        manifest = json.loads((root / 'layout.json').read_bytes())
+        for name, (_, sha, sections) in qualification.BUILD_MODULES.items():
+            with self.subTest(module=name):
+                fixture = root / manifest['inputs'][sha]['file']
+                report = qualification.compare(fixture, sha, sections)
+                self.assertEqual(set(report['targets']), {'retail-1.0', 'update'})
+                for rows in report['targets'].values():
+                    self.assertEqual(sorted(r['section'] for r in rows), list(sections))
+                    self.assertGreater(next(r['le_sites'] for r in rows if r['section'] == 1), 0)
+        _, sha, _ = qualification.BUILD_MODULES['mmulti']
+        with self.assertRaisesRegex(ValueError, 'placements'):
+            qualification.compare(root / manifest['inputs'][sha]['file'], sha, (1, 2, 4))
+
+    def test_build_module_rejects_changed_private_offsets(self):
+        root = qualification.INPUTS / 'omf'
+        manifest = json.loads((root / 'layout.json').read_bytes())
+        _, sha, sections = qualification.BUILD_MODULES['mmulti']
+        fixture = root / manifest['inputs'][sha]['file']
+        read = qualification.read_object
+
+        def shifted(blob, *, include_locals=False):
+            segments, symbols = read(blob, include_locals=include_locals)
+            if include_locals:
+                symbols = [(s, off + 1 if name == '_incnt' else off, name)
+                           for s, off, name in symbols]
+            return segments, symbols
+
+        with patch.object(qualification, 'read_object', shifted):
+            with self.assertRaisesRegex(ValueError, 'private definitions'):
+                qualification.compare(fixture, sha, sections)
+
     def test_line_marker_inside_pragma_preserves_next_source_location(self):
         raw = (b'#line 12 "pragmas.h"\n#pragma aux f = "cli" \\\n'
                b'parm [eax\\\n#line 22 "engine.c"\n]\nint run(void) { return 1; }\n')

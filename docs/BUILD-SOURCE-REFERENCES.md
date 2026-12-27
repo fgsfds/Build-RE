@@ -24,6 +24,16 @@ Both releases take CODE from `mmulti.c-35ad545dcfd3.obj`. The similarly named
 The four leading bytes in network CODE are a delimiter initializer.
 Keep the engine and cache matches as research until the C and inline audits pass.
 
+To recheck all three, place the pinned upstream files under
+`work/build-source` with their original bytes. The script checks the Git
+blob IDs, runs one hidden compiler batch, then compares each module with
+its own EPB object. It writes `inputs.json` and `comparison.json` in a fresh
+`work/shared-engine` subdirectory. The report itself earns no C credit.
+
+```text
+python tools/qualify_shared_engine.py --build-revisions --sources work/build-source --headers <Watcom-10.5-H-directory>
+```
+
 ### Independent engine reconstruction
 
 [Redneck-Rampage-RE](https://github.com/NBlood/Redneck-Rampage-RE/tree/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginerr), revision `4109fb04260eaaddf9ccfcd5ef42bcd355b5f353`, is the main lead. Its published ENGINE.OBJ and EPB's `engine.c-2d2fe0814835.obj` share the complete 119,771-byte CODE, SHA-256 `ee5a1046f35c42d7982a2662f8f0d37de043960005ede39acf9280495acc638b`; whole objects differ. The donor makefile specifies `/4r /s /or`.
