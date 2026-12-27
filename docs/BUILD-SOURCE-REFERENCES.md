@@ -4,6 +4,28 @@ Use historical source for algorithms/types/compiler idioms, then verify EPB's co
 
 ## Build engine
 
+[gamesrc-ver-recreation/build](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b)
+reproduces three EPB modules from different revisions. Use the per-module
+`LIBVER_BUILDREV` below with Watcom 10.5, `/4r /s /or /bt=dos` and the original
+headers. These are matching source profiles, not proven dates of EPB's build.
+
+| Source | Revision | CODE bytes | OMF fixups | LE sites per release |
+| --- | --- | ---: | ---: | ---: |
+| `MMULTI.C` | `19960904` | 2,320 | 172 | 155 |
+| `CACHE1D.C` | `19961207` | 5,518 | 367 | 292 |
+| `ENGINE.C` | `19961112` | 119,771 | 6,367 | 5,788 |
+
+All three match the complete loaded sections, public and local definitions,
+externals, typed fixups and both releases' linked bytes and ordered LE records.
+The [network module](../src/build/mmulti.c) uses that revision and the original
+`PRAGMAS.H` copy primitive under the [Build license](../BUILDLIC.TXT).
+Both releases take CODE from `mmulti.c-35ad545dcfd3.obj`. The similarly named
+`MMULTI.OBJ-de0761db5789.obj` supplies only 17 bytes of initialized data.
+The four leading bytes in network CODE are a delimiter initializer.
+Keep the engine and cache matches as research until the C and inline audits pass.
+
+### Independent engine reconstruction
+
 [Redneck-Rampage-RE](https://github.com/NBlood/Redneck-Rampage-RE/tree/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginerr), revision `4109fb04260eaaddf9ccfcd5ef42bcd355b5f353`, is the main lead. Its published ENGINE.OBJ and EPB's `engine.c-2d2fe0814835.obj` share the complete 119,771-byte CODE, SHA-256 `ee5a1046f35c42d7982a2662f8f0d37de043960005ede39acf9280495acc638b`; whole objects differ. The donor makefile specifies `/4r /s /or`.
 
 The accompanying source reproduces all five sections, 473 global/private definitions, 480 externals, 6,367 fixups, owned storage and both linked placements (5,788 LE sites each). The latest research profile has **148 scoped rewrites in 22 functions**, plus 15 compiler word-output sites. It remains **unregistered, with zero production C credit**. Arithmetic, memory, callers/initialization, public returns and complete emitted-assembly inventory are still integration gates.

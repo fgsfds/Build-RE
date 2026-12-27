@@ -15781,5 +15781,530 @@
         }
       }
     }
+  },
+  {
+    "source": "build/mmulti",
+    "name": "mmulti",
+    "flags": "/4r /s /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "35ad545dcfd32815923a312fd8e5fd0e2a4dc69ab964dfc7acb7c68eeb0ba693",
+          "section": 1
+        },
+        "address": 505207,
+        "section": 1,
+        "bindings": {
+          "_gcom": [
+            3,
+            2494980
+          ],
+          "_regs": [
+            3,
+            2494952
+          ],
+          "int386_": [
+            1,
+            601670
+          ],
+          "@segment:_TEXT": [
+            1,
+            439671
+          ],
+          "initcrc_": [
+            1,
+            440023
+          ],
+          "_incnt": [
+            3,
+            2494760
+          ],
+          "_outcntplc": [
+            3,
+            2494824
+          ],
+          "_outcntend": [
+            3,
+            2494888
+          ],
+          "_bakpacketlen": [
+            3,
+            2460248
+          ],
+          "__argc": [
+            3,
+            82012
+          ],
+          "__argv": [
+            3,
+            82016
+          ],
+          "strtok_": [
+            1,
+            606602
+          ],
+          "@segment:CONST": [
+            3,
+            16420
+          ],
+          "stricmp_": [
+            1,
+            604952
+          ],
+          "_numplayers": [
+            3,
+            2494996
+          ],
+          "_myconnectindex": [
+            3,
+            2494998
+          ],
+          "_connecthead": [
+            3,
+            2494992
+          ],
+          "_connectpoint2": [
+            3,
+            2494728
+          ],
+          "atol_": [
+            1,
+            600708
+          ],
+          "_totalclock": [
+            3,
+            2380972
+          ],
+          "_lastsendtime": [
+            3,
+            2494664
+          ],
+          "_crctable": [
+            3,
+            2493032
+          ],
+          "_timeoutcount": [
+            3,
+            42509
+          ],
+          "_resendagaincount": [
+            3,
+            42513
+          ],
+          "sendpacket_": [
+            1,
+            440302
+          ],
+          "_bakpacketptr": [
+            3,
+            2468440
+          ],
+          "_bakpacketbuf": [
+            3,
+            2476632
+          ],
+          "_bakpacketplc": [
+            3,
+            42517
+          ],
+          "dosendpackets_": [
+            1,
+            440558
+          ],
+          "_errorresendnum": [
+            3,
+            2493016
+          ],
+          "_errorgotnum": [
+            3,
+            2494632
+          ],
+          "getcrc_": [
+            1,
+            440155
+          ],
+          "callcommit_": [
+            1,
+            439675
+          ],
+          "_errorfixnum": [
+            3,
+            2494648
+          ],
+          "_inlastpacket": [
+            3,
+            42508
+          ],
+          "_lastpacketfrom": [
+            3,
+            2495000
+          ],
+          "_lastpacket": [
+            3,
+            2494056
+          ],
+          "_lastpacketleng": [
+            3,
+            2494994
+          ],
+          "memcpy_": [
+            1,
+            600592
+          ],
+          "initmultiplayers_": [
+            1,
+            439721
+          ],
+          "setpackettimeout_": [
+            1,
+            440112
+          ],
+          "sendlogon_": [
+            1,
+            440226
+          ],
+          "uninitmultiplayers_": [
+            1,
+            440226
+          ],
+          "sendlogoff_": [
+            1,
+            440227
+          ],
+          "getoutputcirclesize_": [
+            1,
+            440299
+          ],
+          "setsocket_": [
+            1,
+            440301
+          ],
+          "getpacket_": [
+            1,
+            441146
+          ],
+          "flushpackets_": [
+            1,
+            441900
+          ],
+          "genericmultifunction_": [
+            1,
+            441901
+          ],
+          "@segment:_DATA": [
+            3,
+            42508
+          ],
+          "@segment:_BSS": [
+            3,
+            2460248
+          ]
+        },
+        "instruction_ranges": [
+          [
+            4,
+            2316
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/build/mmulti.c": "407fc0cee35f480fff3f5de24a36bb263378ddf5e3a085ea3e82ed10e8d10526",
+            "src/build/mmulti.h": "74359135a33ff68d6d5e8ec63f035493103046d46bca91290f3381e4599ec0b6"
+          },
+          "declarations": {
+            "src/build/mmulti.c:copybuf": "8cc0aadfb6e553f0b317ddec6bf0b435b0069a28c6a506c57ef93f38d8da1dda",
+            "src/build/mmulti.c:longcall": "70586efea9801d6164637d9dc81a3bb9bde6f4c60d04ad4926b3bc76260f1dc9"
+          },
+          "code_sha256": "3f3fcbbcb645a07ec1cb7abb68c1fdad3582dd8f0a1d2ace5bcafe8f423e5113",
+          "ranges": [
+            {
+              "offset": 26,
+              "bytes": "ffd0",
+              "declaration": "src/build/mmulti.c:longcall"
+            },
+            {
+              "offset": 2297,
+              "bytes": "f3a5",
+              "declaration": "src/build/mmulti.c:copybuf"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "35ad545dcfd32815923a312fd8e5fd0e2a4dc69ab964dfc7acb7c68eeb0ba693",
+          "section": 1
+        },
+        "address": 494135,
+        "section": 1,
+        "bindings": {
+          "_gcom": [
+            3,
+            3090708
+          ],
+          "_regs": [
+            3,
+            3090680
+          ],
+          "int386_": [
+            1,
+            590584
+          ],
+          "@segment:_TEXT": [
+            1,
+            428599
+          ],
+          "initcrc_": [
+            1,
+            428951
+          ],
+          "_incnt": [
+            3,
+            3090488
+          ],
+          "_outcntplc": [
+            3,
+            3090552
+          ],
+          "_outcntend": [
+            3,
+            3090616
+          ],
+          "_bakpacketlen": [
+            3,
+            3055976
+          ],
+          "__argc": [
+            3,
+            82172
+          ],
+          "__argv": [
+            3,
+            82176
+          ],
+          "strtok_": [
+            1,
+            595530
+          ],
+          "@segment:CONST": [
+            3,
+            16456
+          ],
+          "stricmp_": [
+            1,
+            593880
+          ],
+          "_numplayers": [
+            3,
+            3090724
+          ],
+          "_myconnectindex": [
+            3,
+            3090726
+          ],
+          "_connecthead": [
+            3,
+            3090720
+          ],
+          "_connectpoint2": [
+            3,
+            3090456
+          ],
+          "atol_": [
+            1,
+            589800
+          ],
+          "_totalclock": [
+            3,
+            2976700
+          ],
+          "_lastsendtime": [
+            3,
+            3090392
+          ],
+          "_crctable": [
+            3,
+            3088760
+          ],
+          "_timeoutcount": [
+            3,
+            42661
+          ],
+          "_resendagaincount": [
+            3,
+            42665
+          ],
+          "sendpacket_": [
+            1,
+            429230
+          ],
+          "_bakpacketptr": [
+            3,
+            3064168
+          ],
+          "_bakpacketbuf": [
+            3,
+            3072360
+          ],
+          "_bakpacketplc": [
+            3,
+            42669
+          ],
+          "dosendpackets_": [
+            1,
+            429486
+          ],
+          "_errorresendnum": [
+            3,
+            3088744
+          ],
+          "_errorgotnum": [
+            3,
+            3090360
+          ],
+          "getcrc_": [
+            1,
+            429083
+          ],
+          "callcommit_": [
+            1,
+            428603
+          ],
+          "_errorfixnum": [
+            3,
+            3090376
+          ],
+          "_inlastpacket": [
+            3,
+            42660
+          ],
+          "_lastpacketfrom": [
+            3,
+            3090728
+          ],
+          "_lastpacket": [
+            3,
+            3089784
+          ],
+          "_lastpacketleng": [
+            3,
+            3090722
+          ],
+          "memcpy_": [
+            1,
+            589684
+          ],
+          "initmultiplayers_": [
+            1,
+            428649
+          ],
+          "setpackettimeout_": [
+            1,
+            429040
+          ],
+          "sendlogon_": [
+            1,
+            429154
+          ],
+          "uninitmultiplayers_": [
+            1,
+            429154
+          ],
+          "sendlogoff_": [
+            1,
+            429155
+          ],
+          "getoutputcirclesize_": [
+            1,
+            429227
+          ],
+          "setsocket_": [
+            1,
+            429229
+          ],
+          "getpacket_": [
+            1,
+            430074
+          ],
+          "flushpackets_": [
+            1,
+            430828
+          ],
+          "genericmultifunction_": [
+            1,
+            430829
+          ],
+          "@segment:_DATA": [
+            3,
+            42660
+          ],
+          "@segment:_BSS": [
+            3,
+            3055976
+          ]
+        },
+        "instruction_ranges": [
+          [
+            4,
+            2316
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/build/mmulti.c": "407fc0cee35f480fff3f5de24a36bb263378ddf5e3a085ea3e82ed10e8d10526",
+            "src/build/mmulti.h": "74359135a33ff68d6d5e8ec63f035493103046d46bca91290f3381e4599ec0b6"
+          },
+          "declarations": {
+            "src/build/mmulti.c:copybuf": "8cc0aadfb6e553f0b317ddec6bf0b435b0069a28c6a506c57ef93f38d8da1dda",
+            "src/build/mmulti.c:longcall": "70586efea9801d6164637d9dc81a3bb9bde6f4c60d04ad4926b3bc76260f1dc9"
+          },
+          "code_sha256": "3f3fcbbcb645a07ec1cb7abb68c1fdad3582dd8f0a1d2ace5bcafe8f423e5113",
+          "ranges": [
+            {
+              "offset": 26,
+              "bytes": "ffd0",
+              "declaration": "src/build/mmulti.c:longcall"
+            },
+            {
+              "offset": 2297,
+              "bytes": "f3a5",
+              "declaration": "src/build/mmulti.c:copybuf"
+            }
+          ]
+        }
+      }
+    }
   }
 ]
