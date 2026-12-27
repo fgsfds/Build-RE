@@ -46,11 +46,18 @@ class VoicePairObjectTests(unittest.TestCase):
 
     def test_canonical_platform_symbol_source_and_target(self):
         bindings=mixed32_bindings(BINDING);row=dict(source='music_operation_34000',fields=[])
-        target=dict(source='runtime_platform_36ea4',offset=256,size=124,fields=[],editions=[dict(version='unit',name='voice.exe')])
+        target=dict(source='runtime_platform_36ea4',offset=256,size=132,fields=[],editions=[dict(version='unit',name='voice.exe')])
         mapping=(0,0,0,0x40c4,0,0,0)
         with patch('qualify_c.ENGINE_HELPER_LAYOUTS',[target]):
             out=mixed_leaf_targets(Mixed32Fragment(VOICE_PAIR_TEMPLATE,bindings),row,{},mapping,64,'unit','voice.exe',{'FUNCTION_36EA4':192})
             self.assertEqual([x['code_offset'] for x in out[2]],[256,256])
+            # A mismatch against the compiled target must still fail even
+            # when both callers and the target address agree.
+            for size in (124, 128, 136):
+                with patch('qualify_c.ENGINE_HELPER_LAYOUTS', [dict(target, size=size)]):
+                    with self.assertRaises(ValueError):
+                        mixed_leaf_targets(Mixed32Fragment(VOICE_PAIR_TEMPLATE,bindings), row, {}, mapping,
+                                           64, 'unit', 'voice.exe', {'FUNCTION_36EA4':192})
             for index,key,value in ((0,'symbol','other'),(1,'target_source','src/game/other.asm'),(1,'define','OTHER')):
                 b=list(bindings);d=vars(b[index]).copy();d[key]=value;b[index]=Mixed32Binding(**d)
                 with self.assertRaises(ValueError):mixed_leaf_targets(Mixed32Fragment(VOICE_PAIR_TEMPLATE,tuple(b)),row,{},mapping,64,'unit','voice.exe',{'FUNCTION_36EA4':192})

@@ -1,5 +1,13 @@
+/* The count reader follows the Gravis OS routines in Deer-RE.
+   See LICENSES/README.md. */
 #include "voiceio.h"
-#include "voiceirq.h"
+
+/* Keep both port reads inside the interrupt guard. With the default
+   Watcom call effects POPF precedes the conversion to bytes. */
+void lot7p_irq_off(void);
+#pragma aux lot7p_irq_off = "pushf" "cli" modify []
+void lot7p_irq_restore(void);
+#pragma aux lot7p_irq_restore = "popf" modify []
 
 #pragma pack(1)
 struct voice_dma_channel {
@@ -108,3 +116,41 @@ void lot7p_mask_voice_dma(unsigned index)
     volatile struct voice_dma_channel *p = lot7p_voice_dma + index;
     lot7p_write_port_byte(p->mask_port, p->mask);
 }
+
+/* Keep the channel index in EBX and the two port values in CL and EDX.
+   These register constraints emit no instructions. */
+extern unsigned char byte_low(unsigned char);
+#pragma aux byte_low = parm [cl] value [cl] modify exact []
+extern unsigned count_high(unsigned);
+#pragma aux count_high = parm [edx] value [edx] modify exact []
+extern unsigned channel_index(unsigned);
+#pragma aux channel_index = parm [ebx] value [ebx] modify exact []
+
+unsigned lot7p_voice_dma_remaining(unsigned index)
+{
+    volatile struct voice_dma_channel *p = &lot7p_voice_dma[channel_index(index)];
+    unsigned char low;
+    unsigned high;
+    unsigned count;
+
+    lot7p_irq_off();
+    lot7p_write_port_byte(p->clear_port, 0);
+    low = lot7p_read_port_byte(p->count_port);
+    high = count_high(lot7p_read_port_byte(p->count_port));
+    lot7p_irq_restore();
+    high &= 0xff;
+
+    count = 0;
+    high <<= 8;
+    *(unsigned char *)&count = byte_low(low);
+    count += high;
+    /* The hardware count is one less than the transfer length. Wrap
+       at 16 bits before doubling the count on the word controller. */
+    count = (count + 1) & 0xffff;
+    if (p->channel >= 4)
+        count += count;
+    return count;
+}
+
+/* Request alignment of the last entry. Exclude this companion from coverage. */
+void lot7p_voice_dma_remaining_end(void) {}

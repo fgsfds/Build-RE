@@ -80,6 +80,15 @@ and [configuration record](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e
 Lot7P's voice initializer and priority adjustment share the 12-byte slot
 declaration in `src/c/gfslots.h`.
 
+The transfer count in `src/c/gf1_dma.c`, patch reader in
+`src/c/patch_file_read.c` and vector handlers in `src/c/gf1_irq.c` adapt
+[Deer's Gravis OS routines](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/audio/os.c).
+`src/c/upload_voice_data.c` adapts the sample transfer loop from
+[Deer's GF1DRAM](https://github.com/fgsfds/Deer-RE/blob/4342727af8999085d08d9c581131383410490bab/src/audio/gf1dram.c).
+Lot7P uses its own far vector wrappers, port interfaces and register
+constraints. The count reader wraps to 16 bits before doubling the
+word count.
+
 `src/c/gf1_memory.c` adapts the allocator and bank queries from
 [Deer's GF1MEM](https://github.com/fgsfds/Deer-RE/blob/4342727af8999085d08d9c581131383410490bab/src/audio/gf1mem.c).
 The interrupt declarations in `src/c/gf1irq.h` follow its

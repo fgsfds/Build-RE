@@ -165,9 +165,10 @@ DATA and project loader writes relative to the start of each object.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
-Check the three DMA publics, both port entries and the interrupt guard
+Check the four DMA entries, both port entries and the interrupt guard
 against the new link map. The GF1 semaphore increment follows one alignment
-byte. Exclude that byte and the voice initializer's trailing empty function.
+byte. Exclude that byte and the two empty functions following the DMA
+reader and voice initializer.
 The original interrupt release stays in assembly. Its call to the shared
 interrupt service routine remains outside the current link. Only linked
 instruction spans count toward WMAKE / WLINK coverage.
@@ -257,13 +258,23 @@ at +1 are OMF addends. LE already names each field's final address.
 The `ULTRASND` parser calls the signed public at +10 in `integer_wrappers.c`
 five times. Verify both the pointer to the environment name and its text.
 
-The first three DMA functions share `gf1_dma.c`. Check the complete
-472-byte object when requesting `runtime_platform_36b20`, `runtime_platform_36bac`
-or `runtime_platform_36cd0`. The channel records have a 17-byte stride.
+All four DMA functions share `gf1_dma.c`. Check all 583 bytes of CODE,
+including the seven-byte companion after `runtime_platform_36cf8`.
+The count reader starts at +472 and ends at the patch reader. The
+channel records have a 17-byte stride.
 The two configuration callers zero-extend a byte before the page lookup.
 Keep the whole 512-byte window within the initialized data. The DMA wait
 loop (`voice_support_36010`) uses `watcom-10.5-gf1-loop`. Count the two
 standalone CLI instructions as well as the save, disable and restore.
+
+Check `patch_file_read` against both calls in `validate_patch_file` and
+all three in `load_patch_file`. Require the 3Fh service and the four-byte
+loader record for the shared error word. Check `runtime_platform_36e0c`
+and `runtime_platform_36ea4` together. Each IRQ table record holds a
+two-byte vector followed by a four-byte offset and a two-byte selector.
+Check the initial vectors and both directions of each far pointer transfer.
+For the `voice_support_3646c` upload loop, verify the additional byte port
+against the independent DRAM reader.
 
 The five timer entries share `gf1_timers.c`. Request their assembly stems
 `runtime_platform_37160`, `runtime_platform_37184`, `runtime_platform_37248`,

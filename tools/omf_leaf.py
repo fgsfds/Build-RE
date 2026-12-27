@@ -1784,7 +1784,13 @@ GF1_DMA_CONFIG = "lot7p_configure_voice_channel_"
 GF1_DMA_PROGRAM = "lot7p_program_voice_dma_"
 GF1_DMA_MASK = "lot7p_mask_voice_dma_"
 GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
-GF1_DMA = {GF1_DMA_CONFIG: 0, GF1_DMA_PROGRAM: 140, GF1_DMA_MASK: 432}
+GF1_DMA_COUNT = "lot7p_voice_dma_remaining_"
+GF1_PATCH_READ = "lot7p_patch_file_read_"
+GF1_IRQ_SET = "lot7p_install_voice_irq_"
+GF1_IRQ_REMOVE = "lot7p_remove_voice_irq_"
+GF1_IRQ = {GF1_IRQ_SET: 0, GF1_IRQ_REMOVE: 152}
+GF1_UPLOAD = "lot7p_upload_voice_data_"
+GF1_DMA = {GF1_DMA_CONFIG: 0, GF1_DMA_PROGRAM: 140, GF1_DMA_MASK: 432, GF1_DMA_COUNT: 472}
 GF1_MEM_INIT = "lot7p_initialize_voice_memory_"
 GF1_MEM_ALLOC = "lot7p_allocate_voice_memory_"
 GF1_MEM_FREE = "lot7p_free_voice_memory_"
@@ -1795,10 +1801,19 @@ GF1_MEMORY = {GF1_MEM_INIT: 0, GF1_MEM_ALLOC: 172, GF1_MEM_FREE: 480,
 GF1_SHARED = {
     "gf1_memory": (GF1_MEMORY, (172, 345, 517, 690, 862)),
     "gf1_timers": (GF1_TIMERS, (101, 274, 447, 624)),
-    "gf1_dma": (GF1_DMA, (172, 345)),
+    "gf1_dma": (GF1_DMA, (172, 345, 519)),
+    "gf1_irq": (GF1_IRQ, (172,)),
 }
+# Companion functions induce the original alignment at the end of each
+# member. They must be present in the object but have no game placement.
+GF1_SHARED_TAIL = {"gf1_dma": "lot7p_voice_dma_remaining_end_", "gf1_irq": "lot7p_voice_irq_end_"}
 GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "runtime_platform_36cf8": GF1_DMA_COUNT,
+    "patch_file_read": GF1_PATCH_READ,
+    "runtime_platform_36e0c": GF1_IRQ_SET,
+    "runtime_platform_36ea4": GF1_IRQ_REMOVE,
+    "voice_support_3646c": GF1_UPLOAD,
     "voice_operation_30a64": GF1_MEM_INIT,
     "voice_operation_30b10": GF1_MEM_ALLOC,
     "voice_operation_30c44": GF1_MEM_FREE,
@@ -1837,7 +1852,9 @@ GF1_HEADERS = {
     GF1_PIC: ("voiceio.h",),
     GF1_VOICE_INIT: ("gfslots.h",),
     GF1_DMA_STOP: ("voiceio.h", "voiceirq.h"),
-    **dict.fromkeys((*GF1_TIMERS, *GF1_DMA), ("voiceio.h", "voiceirq.h")),
+    **dict.fromkeys(GF1_TIMERS, ("voiceio.h", "voiceirq.h")),
+    **dict.fromkeys(GF1_DMA, ("voiceio.h",)),
+    **dict.fromkeys((*GF1_IRQ, GF1_UPLOAD), ("voiceio.h", "gf1irq.h")),
     **dict.fromkeys(GF1_MEMORY, ("gf1irq.h",)),
     GF1_DMA_WAIT: ("voiceio.h", "voiceirq.h"),
     GF1_WAVE: ("voiceirq.h",),
@@ -1880,8 +1897,19 @@ def gf1_voice_operands(*groups):
     return tuple(sorted(bindings, key=lambda b: b.offset))
 
 
-GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1}
+GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2}
 GF1_OPERANDS = {
+    "FUNCTION_3AE04": ("rel32", "dos_read", "dos_buffer_read_write"),
+    "PATCH_FILE_ERROR": ("abs32", "patch_file_error", "validate_patch_file"),
+    "STATE_33E2": ("abs32", "irqs", "runtime_voice_music_fpu_data"),
+    "STATE_33E8": ("abs32", "irqs", "runtime_voice_music_fpu_data"),
+    "STATE_33E4": ("abs32", "irqs", "runtime_voice_music_fpu_data"),
+    "FUNCTION_36E00": ("rel32", "runtime_vector_get", "runtime_vector_get"),
+    "FUNCTION_36DF4": ("rel32", "runtime_vector_set", "runtime_vector_set"),
+    "READ_PORT_BYTE": ("rel32", "read_port_byte", "read_port_byte"),
+    "FUNCTION_35BFB": ("rel32", "increment_voice_critical_depth", "voice_support_35bfb"),
+    "FUNCTION_35C22": ("rel32", "leave_voice_critical", "voice_support_35c22"),
+    "STATE_32EC": ("abs32", "voice_value_port", "runtime_voice_music_fpu_data"),
     "STATE_3374": ("abs32", "voice_memory_initialized", "runtime_voice_music_fpu_data"),
     "STATE_F558C": ("abs32", "voice_banks", "voice_operation_30a64"),
     "VOICE_HELPER_36544": ("rel32", "test_voice_memory", "voice_support_36544"),
@@ -1955,6 +1983,45 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_DMA_COUNT: (
+        bytes.fromhex("5589e553515289c3c1e00401d8bb0000000001c3669cfa31c0668b430d31d2e80000000031c0668b4307"
+                      "e80000000089c131c0668b4307e80000000089c2669d81e2ff00000031c0c1e20888c801d04025ffff00"
+                      "0066837b0f04720201c08d65f45a595b5dc38bc0"),
+        gf1_voice_operands(
+            ("STATE_F5F7C", (14,)), ("WRITE_PORT_BYTE", (32,)), ("READ_PORT_BYTE", (43, 56))), None),
+    GF1_PATCH_READ: (
+        bytes.fromhex("5589e5515683ec0489c689d08d55f45231d28cd96689da89c389f0e80000000066a3000000008b45f48d"
+                      "65f85e595dc3"),
+        gf1_voice_operands(
+            ("FUNCTION_3AE04", (28,)), ("PATCH_FILE_ERROR", (34,))), None),
+    GF1_IRQ_SET: (
+        bytes.fromhex("5589e552565783ec048945f089df8b5df031f6669cfa668b34dd0000000089f0e800000000668914dd06"
+                      "0000008904dd0200000089fb89f0e8000000008a4df0b30180e107d2e38b55f0f6d383fa077f1cb82100"
+                      "0000e80000000031d225ff00000088da21c2b821000000eb1ab8a1000000e80000000031d225ff000000"
+                      "88da21c2b8a1000000e800000000669d8d65f45f5e5a5dc38bc0"),
+        gf1_voice_operands(
+            ("STATE_33E2", (26,)), ("FUNCTION_36E00", (33,)), ("STATE_33E8", (41,)),
+            ("STATE_33E4", (48,)), ("FUNCTION_36DF4", (57,)), ("READ_PORT_BYTE", (87, 115)),
+            ("WRITE_PORT_BYTE", (136,))), None),
+    GF1_IRQ_REMOVE: (
+        bytes.fromhex("5589e553515289c3669cfa83fb02744b88d9b00180e107d2e088c183fb077f1cb821000000e800000000"
+                      "31d225ff00000088ca09c2b821000000eb1ab8a1000000e80000000031d225ff00000088ca09c2b8a100"
+                      "0000e80000000031c0668b0cdd06000000668b04dd000000008b1cdd02000000e800000000669d8d65f4"
+                      "5a595b5dc390"),
+        gf1_voice_operands(
+            ("READ_PORT_BYTE", (38, 66)), ("WRITE_PORT_BYTE", (87,)), ("STATE_33E8", (97,)),
+            ("STATE_33E2", (105,)), ("STATE_33E4", (112,)), ("FUNCTION_36DF4", (117,))), None),
+    GF1_UPLOAD: (
+        bytes.fromhex("5589e55683ec1089c688c888cc80e44089d18865f8c1ea1030e48855ec8865f0a8807404b080eb0230c0"
+                      "8845f4669cfae80000000085db0f848e00000031c0ba4400000066a100000000e80000000031d231c08a"
+                      "55ec66a100000000e800000000fe45ec31c0ba4300000066a100000000e80000000031c031d266a10000"
+                      "00006689ca46e8000000008a46ff8a55f88a65f44130c484d2740e807df000740288e08075f001eb0288"
+                      "e031d288c231c066a100000000e8000000004b0f8474ffffff6685c9759ee96affffffe800000000669d"
+                      "8d65fc5e5dc3"),
+        gf1_voice_operands(
+            ("FUNCTION_35BFB", (49,)), ("VOICE_REGISTER_PORT", (70, 109)),
+            ("WRITE_PORT_BYTE", (75, 93, 114, 182)), ("VOICE_DATA_PORT", (88,)), ("STATE_32E8", (124,)),
+            ("FUNCTION_25F7E", (133,)), ("STATE_32EC", (177,)), ("FUNCTION_35C22", (204,))), None),
     GF1_MEM_INIT: (
         bytes.fromhex("5589e5535152565783ec10c605000000000131d231db6689150000000089dec1e61289f0e80000000084"
                       "c07443b801000000ba0000040088d98955dcd3e030d2668b0d000000008855ea09c18d55dc66890d0000"
@@ -2246,16 +2313,19 @@ def gf1_sources(symbol):
 def gf1_record_shape(symbol):
     cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
-            GF1_CONFIG: (172,)}
+            GF1_CONFIG: (172,), GF1_UPLOAD: (173,)}
     if symbol in GF1_SHARED_SOURCE:
         # Require all publics and external ordinals, including those in
         # the other functions when qualifying just one placement.
-        group, boundaries = GF1_SHARED[GF1_SHARED_SOURCE[symbol]]
+        source = GF1_SHARED_SOURCE[symbol]
+        group, boundaries = GF1_SHARED[source]
         code = b"".join(GF1_MODULES[name][0] for name in group)
         bindings = tuple(replace(b, offset=b.offset + start)
                          for name, start in group.items() for b in GF1_MODULES[name][1])
-        records = framed_external_records(next(iter(group)), code, bindings, None, gf1_sources(symbol),
-                                          boundaries, exports=tuple(group.items())[1:])
+        # Watcom emits paragraph alignment for the external IRQ table.
+        records = framed_external_records(next(iter(group)), code, bindings, GF1_SHARED_TAIL.get(source),
+                                          gf1_sources(symbol), boundaries, exports=tuple(group.items())[1:],
+                                          bss_attributes=0x69 if symbol in GF1_IRQ else 0xa9)
     else:
         code, bindings, tail = GF1_MODULES[symbol]
         # PIC acknowledgement only calls outp. Watcom omits _BSS altogether.
@@ -2310,7 +2380,8 @@ def voice_sources(symbol):
     return b"C:\\voiceirq.h", b"C:\\LEAF.C"
 
 
-def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69, exports=(), bss_size=0):
+def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69,
+                            exports=(), bss_size=0, bss_attributes=0xa9):
     """Watcom flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
     publics = b"\2\1" + named_record(symbol) + bytes(5)
@@ -2341,7 +2412,8 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
         if fixups:
             body.append((0x9d, bytes(fixups)))
         begin = end
-    return flat_records(len(module), attributes, sources, [*body, (0x91, publics)], bss_size=bss_size)
+    return flat_records(len(module), attributes, sources, [*body, (0x91, publics)],
+                        bss_size=bss_size, bss_attributes=bss_attributes)
 
 
 # The engine's NASM units use layout anchors shared by multiple arrays.
@@ -3641,11 +3713,11 @@ def named_record(value):
     return bytes([len(raw)]) + raw
 
 
-def flat_records(code_size, attributes, sources, body, *, bss_size=0):
+def flat_records(code_size, attributes, sources, body, *, bss_size=0, bss_attributes=0xa9):
     """A BSS size of None omits the segment. Zero keeps the empty segment."""
     bss = [] if bss_size is None else [
         (0x96, bytes.fromhex("045f425353")),
-        (0x99, b"\xa9" + bss_size.to_bytes(4, "little") + b"\x0b\4\1"),
+        (0x99, bytes([bss_attributes]) + bss_size.to_bytes(4, "little") + b"\x0b\4\1"),
     ]
     return [(0x80, bytes.fromhex("09433a5c4c4541462e43")),
             (0x88, bytes.fromhex("80aa4f53323230")),
@@ -3826,8 +3898,12 @@ def voice_frame_call_record_shape(symbol, external):
     shape[8]=(0x99,bytes.fromhex('690c000000070201'))
     shape[21]=(0xa1,b'\1'+bytes(4)+VOICE_FRAME_CALL_TEMPLATE)
     shape[22]=(0x9d,bytes.fromhex('a404160201'))
-    shape[18]=(0x9a,bytes.fromhex('06ff02ff03ff04'))
-    del shape[16:18]  # This module emits no _BSS name or segment.
+    if symbol == "lot7p_runtime_vector_set_":
+        # As in the IRQ callers, the far pointer brings in a paragraph-aligned empty _BSS.
+        shape[17] = (0x99, bytes.fromhex("69000000000b0401"))
+    else:
+        shape[18]=(0x9a,bytes.fromhex('06ff02ff03ff04'))
+        del shape[16:18]
     return shape
 
 

@@ -17,6 +17,7 @@ from test_c_note_field import module
 
 def gf_map():
     exports = {**gf1.C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
+               "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
                "gfenter": native.ASSEMBLY_SPANS["gfenter"][2]}
     return {owner: {name: 0x400 * n + offset for name, offset in members.items()}
@@ -52,11 +53,12 @@ class NativeGF1(unittest.TestCase):
                     gf1.code_symbols(other)
         filler = targets["lot7p_reset_voice_critical_state_"] + 19
         tail = targets["lot7p_gf1_voice_init_end_"]
+        dma = targets["lot7p_voice_dma_remaining_end_"]
         code = bytearray(max(targets.values()) + 8)
         code[filler] = 0x90
-        code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
+        code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
         gf1.check_companions(code, targets)
-        for site in (filler, tail, tail + 6):
+        for site in (filler, tail, tail + 6, dma, dma + 6):
             code[site] ^= 1
             with self.assertRaises(ValueError):
                 gf1.check_companions(code, targets)

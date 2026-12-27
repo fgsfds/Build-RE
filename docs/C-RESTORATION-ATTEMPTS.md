@@ -241,17 +241,6 @@ indirect-call/register lifetime evidence. A future C engine also needs a full
 Evidence: `work/format-engine-research/{EVIDENCE,MIXED-EVIDENCE}.JSON`,
 `work/format-callback-abi-research/EVIDENCE.md`.
 
-## Gravis DMA remaining count — 104 bytes (`runtime_platform_36cf8`)
-
-The preceding three functions match as one object. The count reader
-starts at +472 with no surviving direct caller. Watcom 10.5 with
-`-5r -mf -s -of+ -ot` keeps the two port reads and POPF in order. After
-zeroing EAX it copies CL into AL before shifting EDX. The original shifts
-EDX first at +72. Scheduling with `-or` also moves an XOR before PUSHF.
-Preserve the 16-bit increment wrap before doubling word-channel counts.
-Check scheduling in the complete DMA member. Evidence in
-`work/move26/probe229/c001` and `work/move26/probe230/c039`.
-
 ## Music channel stop — 152 bytes (`music_operation_3338c`)
 
 The IRQ callback supplies indices 0–31 into 32 packed 33-byte records.

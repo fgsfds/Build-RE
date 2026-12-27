@@ -29,7 +29,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(omf.template_bytes(fragment), code)
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
-                loop = public in omf.GF1_MEMORY or public in (omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT)
+                loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
+                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -60,7 +61,7 @@ class GravisModules(unittest.TestCase):
             build_c.validate_inline_assembly(entry, source, headers)
             shared_only = (omf.GF1_TIMER_INIT, omf.GF1_DMA_CONFIG, omf.GF1_DMA_MASK, omf.GF1_MEM_INIT)
             irq = {"voiceirq.h", "gf1irq.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
-            inline = irq and public not in shared_only
+            inline = (irq or public in omf.GF1_DMA) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2):
                 instructions.append(b"\x66\x9d")
@@ -81,7 +82,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], instructions)
                 for inst in (b"pushf", b"cli", b"popf"):
                     with self.assertRaises(ValueError):
-                        build_c.validate_inline_assembly(entry, source, [h.replace(inst, b"nop") for h in headers])
+                        build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"),
+                                                         [h.replace(inst, b"nop") for h in headers])
                 bad = deepcopy(entry)
                 bad["inline_ranges"][1][0] -= 1
                 with self.assertRaises(ValueError):
@@ -105,6 +107,12 @@ class GravisModules(unittest.TestCase):
                                 ("runtime_platform_36b20", {14: depth + 472, 122: end - 1036}),
                                 ("runtime_platform_36bac", {22: depth + 472}),
                                 ("runtime_platform_36cd0", {12: depth + 472}),
+                                ("runtime_platform_36cf8", {14: depth + 472}),
+                                ("patch_file_read", {34: depth + 2}),
+                                ("runtime_platform_36e0c", {26: end - 1018, 41: end - 1012, 48: end - 1016}),
+                                ("runtime_platform_36ea4", {97: end - 1012, 105: end - 1018, 112: end - 1016}),
+                                ("voice_support_3646c", {70: data + 66, 88: data + 70, 109: data + 66,
+                                                         124: data + 68, 177: data + 72}),
                                 ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
                                                          65: depth - 2, 77: depth - 2, 95: data + 200}),
                                 ("music_operation_33e20", {9: data, 19: depth - 32, 194: depth - 32}),
@@ -232,7 +240,9 @@ class GravisModules(unittest.TestCase):
                 pages[0].pop()
 
     def test_gf1_member_addends_must_match_the_compiled_object(self):
-        for public, offset, member in ((omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4)):
+        for public, offset, member in ((omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4),
+                                       (omf.GF1_IRQ_SET, 41, 6), (omf.GF1_IRQ_SET, 48, 2),
+                                       (omf.GF1_IRQ_REMOVE, 97, 6), (omf.GF1_IRQ_REMOVE, 112, 2)):
             entry = build_c.gf1_entry(public)
             fragment = module(omf.gf1_record_shape(public))
             binding, = [b for b in entry["mixed32"] if b["offset"] == offset]
@@ -246,7 +256,8 @@ class GravisModules(unittest.TestCase):
         for group, starts, chunks, size, inline in (
                 (omf.GF1_MEMORY, [0, 172, 480, 708, 808], [0, 172, 345, 517, 690, 862], 924, [0, 9, 5, 5, 5]),
                 (omf.GF1_TIMERS, [0, 36, 232, 428, 536], [0, 101, 274, 447, 624], 642, [0, 7, 7, 5, 5]),
-                (omf.GF1_DMA, [0, 140, 432], [0, 172, 345], 472, [0, 5, 0])):
+                (omf.GF1_IRQ, [0, 152], [0, 172], 291, [5, 5]),
+                (omf.GF1_DMA, [0, 140, 432, 472], [0, 172, 345, 519], 583, [0, 5, 0, 5])):
             first = next(iter(group))
             shape = omf.gf1_record_shape(first)
             obj = module(shape)
@@ -264,12 +275,85 @@ class GravisModules(unittest.TestCase):
                     changed["symbol"] = wrong
                     with self.assertRaises(ValueError):
                         build_c.c_byte_kinds(changed)
-            # A change at the last public must invalidate the first.
+            if group in (omf.GF1_IRQ, omf.GF1_DMA):
+                self.assertEqual(code[-7:], bytes.fromhex("5589e589ec5dc3"))
+                self.assertEqual(sum(len(omf.GF1_MODULES[p][0]) for p in group), size - 7)
+            # A change at the last public or its companion must invalidate the first.
             i = max(i for i, (t, _) in enumerate(shape) if t == 0xa1)
             body = shape[i][1]
             shape[i] = 0xa1, body[:-1] + bytes([body[-1] ^ 1])
             with self.assertRaises(ValueError):
                 build_c.extract_compiled(module(shape), build_c.gf1_entry(first))
+
+    def test_irq_table_requires_both_halves_of_the_far_address_in_both_directions(self):
+        key = qc.DOS_ORDER[0]
+        base, extent, _ = qc.VOICE_INIT_DATA_ANCHORS[key]
+        table = base + extent - 1018
+        layout = SimpleNamespace(code_pages=7, data_pages=4, final_page_size=4096, data_size=16384)
+        start = 7*4096 + table
+        pages = [[] for _ in range(11)]
+        blob = bytearray(11*4096)
+        blob[start-18:start] = bytes.fromhex("87008300810082008f008b0089008a004e49")
+        blob[start:start+128:8] = bytes(range(8, 16)) + bytes(range(112, 120))
+        for stem in ("runtime_platform_36e0c", "runtime_platform_36ea4"):
+            pos = qc.GF1_LAYOUT[stem][0]
+            data, fields, _ = omf.GF1_MODULES[omf.GF1_PUBLICS[stem]]
+            blob[pos:pos+len(data)] = data
+            for b in fields:
+                if b.kind == "abs32":
+                    site = pos + b.offset
+                    value = table + b.symbol_addend
+                    pages[site//4096].append((site%4096, 2, value, 2))
+                    blob[site:site+4] = value.to_bytes(4, "little")
+
+        def check(public):
+            fields = []
+            qc.gf1_irq_fields(blob, pages, layout, 0, key, lambda name, delta, size: delta,
+                              public, lambda *args: fields.append(args))
+            self.assertCountEqual(fields, [("STATE_33E2", table, 2), ("STATE_33E4", table+2, 2),
+                                           ("STATE_33E8", table+6, 2)])
+
+        for public in omf.GF1_IRQ:
+            check(public)
+            for at in (start, start + 64, start + 127, 25628 + 41, 25780 + 112):
+                blob[at] ^= 1
+                with self.assertRaises(ValueError):
+                    check(public)
+                blob[at] ^= 1
+            for i, original in enumerate(pages[6]):
+                pages[6][i] = original[:3] + (4,)
+                with self.assertRaises(ValueError):
+                    check(public)
+                pages[6][i] = original
+            pages[start//4096].append((start%4096+2, 1, 32, 2))
+            with self.assertRaises(ValueError):
+                check(public)
+            pages[start//4096].pop()
+
+    def test_patch_read_requires_all_three_loader_calls_and_the_dos_service(self):
+        blob = bytearray(26000)
+        for site in (228, 372, 760):
+            at = 2040 + site
+            blob[at:at+5] = b"\xe8" + (25456-at-5).to_bytes(4, "little")
+
+        def check(shift=""):
+            result = []
+            qc.gf1_patch_read_fields(blob, [], 0, qc.DOS_ORDER[0],
+                                     lambda name, delta, size: delta + 4 * (name == shift),
+                                     lambda *args: result.append(args))
+            self.assertEqual(result, [("PATCH_FILE_ERROR", 70000, 4)])
+
+        anchors = dict(dos_close_open_helpers=42056, validate_patch_file=1808, error=70000)
+        with patch.object(qc, "patch_io_targets", return_value=anchors):
+            check()
+            for name in ("dos_buffer_read_write", "patch_file_read", "validate_patch_file", "load_patch_file"):
+                with self.assertRaises(ValueError):
+                    check(name)
+            for site in (228, 372, 760):
+                blob[2040 + site] = 0xe9
+                with self.assertRaises(ValueError):
+                    check()
+                blob[2040 + site] = 0xe8
 
     def test_memory_callers_and_end_bound_both_queries(self):
         blob = bytearray(31000)

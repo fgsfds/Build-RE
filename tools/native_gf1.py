@@ -96,7 +96,7 @@ def assembly_records(module):
 
 
 C_MODULES = {
-    "gfdma": GF1_SHARED["gf1_dma"][0],
+    "gfdma": {**GF1_SHARED["gf1_dma"][0], "lot7p_voice_dma_remaining_end_": 576},
     "gfstop": {"lot7p_stop_voice_dma_": 0},
     "gfpic": {"lot7p_acknowledge_pic_": 0},
     "gfslots": {"lot7p_gf1_voice_init_": 0, "lot7p_gf1_voice_init_end_": 76},
@@ -105,8 +105,9 @@ C_MODULES = {
 
 
 def code_symbols(symbols):
-    # The byte output routine is shared with the existing GF1 detector.
-    expected = {**C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0}}
+    # The DMA transfer and count reader use both ports of the GF1 detector.
+    expected = {**C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
+                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8}}
     expected.update({m: {s: v for s, (_, v) in entries.items()} for m, entries in ASM_MODULES.items()})
     targets = {}
     for module, exports in expected.items():
@@ -119,12 +120,11 @@ def code_symbols(symbols):
 
 
 def check_companions(code, targets):
-    # Neither the alignment byte nor the trailing empty function is placed
-    # in a game. Verify the boundaries before excluding them from coverage.
+    # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
-    tail = targets["lot7p_gf1_voice_init_end_"]
-    if code[filler:filler+1] != b"\x90" or code[tail:tail+7] != bytes.fromhex("5589e589ec5dc3"):
-        raise ValueError("Incorrect GF1 alignment or initializer companion")
+    tails = (targets["lot7p_gf1_voice_init_end_"], targets["lot7p_voice_dma_remaining_end_"])
+    if code[filler:filler+1] != b"\x90" or any(code[p:p+7] != bytes.fromhex("5589e589ec5dc3") for p in tails):
+        raise ValueError("Incorrect GF1 alignment or companion")
 
 
 def operands(fragment, start, state, targets):

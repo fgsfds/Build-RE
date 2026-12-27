@@ -14,8 +14,9 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
-                      GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT,
-                      GF1_MEMORY, GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
+                      GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT, GF1_DMA_COUNT,
+                      GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
+                      GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -197,6 +198,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_DMA_COUNT: (20, 62), GF1_IRQ_SET: (19, 140), GF1_IRQ_REMOVE: (8, 121), GF1_UPLOAD: (45, 208),
     GF1_MEM_INIT: (), GF1_MEM_ALLOC: (16, 145, 247, 291), GF1_MEM_FREE: (18, 215),
     GF1_MEM_AVAIL: (10, 87), GF1_MEM_LARGEST: (10, 93),
     GF1_DMA_CONFIG: (), GF1_DMA_PROGRAM: (127, 279), GF1_DMA_MASK: (), GF1_DMA_WAIT: (6, 91),
@@ -216,7 +218,8 @@ def gf1_entry(public):
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if public in GF1_MEMORY or public in (GF1_VOICE_INIT, GF1_DMA_WAIT):
+    if ("gf1irq.h" in GF1_HEADERS.get(public, ()) or
+            public in (GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ)):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -1657,14 +1660,14 @@ REPLACEMENTS = {
             {
                 "kind": "rel32",
                 "offset": 13,
-                "symbol": "lot7p_runtime_platform_36ea4_",
+                "symbol": "lot7p_remove_voice_irq_",
                 "define": "FUNCTION_36EA4",
                 "target_source": "src/game/runtime_platform_36ea4.asm"
             },
             {
                 "kind": "rel32",
                 "offset": 20,
-                "symbol": "lot7p_runtime_platform_36ea4_",
+                "symbol": "lot7p_remove_voice_irq_",
                 "define": "FUNCTION_36EA4",
                 "target_source": "src/game/runtime_platform_36ea4.asm"
             }
@@ -4834,6 +4837,11 @@ REPLACEMENTS = {
     "src/game/runtime_platform_36b20.asm": gf1_entry(GF1_DMA_CONFIG),
     "src/game/runtime_platform_36bac.asm": gf1_entry(GF1_DMA_PROGRAM),
     "src/game/runtime_platform_36cd0.asm": gf1_entry(GF1_DMA_MASK),
+    "src/game/runtime_platform_36cf8.asm": gf1_entry(GF1_DMA_COUNT),
+    "src/game/patch_file_read.asm": gf1_entry(GF1_PATCH_READ),
+    "src/game/runtime_platform_36e0c.asm": gf1_entry(GF1_IRQ_SET),
+    "src/game/runtime_platform_36ea4.asm": gf1_entry(GF1_IRQ_REMOVE),
+    "src/game/voice_support_3646c.asm": gf1_entry(GF1_UPLOAD),
     "src/game/voice_support_36010.asm": gf1_entry(GF1_DMA_WAIT),
     "src/game/format_floating_argument.asm": math_entry("format_floating_argument"),
     "src/game/format_float_decimal.asm": math_entry("format_float_decimal"),
@@ -4970,7 +4978,9 @@ def voice_inline_forms():
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
         ]
-        if public in GF1_MEMORY:
+        if public in GF1_DMA:
+            form["directives"] = [s.replace("modify exact", "modify") for s in form["directives"]]
+        if "gf1irq.h" in GF1_HEADERS.get(public, ()):
             form["directives"][0] = '#pragma aux lot7p_irq_off = "pushf" "cli" modify []'
         if public == GF1_DMA_WAIT:
             form["directives"].insert(0, '#pragma aux disable_voice_irq = "cli" modify exact []')

@@ -791,6 +791,11 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "runtime_platform_36cf8": (25352, 104, ()),
+    "patch_file_read": (25456, 48, ("validate_patch_file", 1808, 232, 60, 182)),
+    "runtime_platform_36e0c": (25628, 152, ("music_operation_34020", 13872, 48, 15, 33)),
+    "runtime_platform_36ea4": (25780, 132, ("music_operation_34000", 13840, 32, 12, 19)),
+    "voice_support_3646c": (23164, 216, ("voice_support_35dcc", 21468, 280, 126, 202)),
     "voice_operation_30a64": (116, 172, ()),
     "voice_operation_30b10": (288, 308, ("load_patch_file", 2040, 1132, 660)),
     "voice_operation_30c44": (596, 228, ("music_operation_31654", 3172, 112, 46)),
@@ -1048,6 +1053,9 @@ def gf1_dma_entries(blob, pages, data_at, placed):
 
     base = placed("runtime_platform_36b20", 24880, 140)
     gf1_group_entries(blob, pages, data_at, placed, GF1_DMA, base, "DMA")
+    # The count reader has no surviving direct caller.
+    if placed("patch_file_read", 25456, 48) != base + 576:
+        raise ValueError("Wrong GF1 DMA end boundary")
     direct_transfer(blob, pages, data_at, placed("voice_support_35c94", 21156, 40) + 24, b"\xe8", base)
 
 
@@ -1086,12 +1094,49 @@ def gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state):
     state("VOICE_PENDING_FLAGS", pending, 4)
 
 
+def gf1_patch_read_fields(blob, pages, data_at, key, placed, state):
+    """Tie the DOS 3Fh entry to the adjacent close service and the patch validator."""
+    anchors = patch_io_targets(blob, *key)
+    service = placed("dos_buffer_read_write", 42004, 49)
+    reader = placed("patch_file_read", 25456, 48)
+    if (anchors["dos_close_open_helpers"] != service + 52 or
+            anchors["validate_patch_file"] != placed("validate_patch_file", 1808, 232)):
+        raise ValueError("Wrong patch reader services or consumer")
+    load = placed("load_patch_file", 2040, 1132)
+    for site in (228, 372, 760):
+        direct_transfer(blob, pages, data_at, load + site, b"\xe8", reader)
+    state("PATCH_FILE_ERROR", anchors["error"], 4)
+
+
+def gf1_irq_fields(blob, pages, layout, data_at, key, placed, public, state):
+    """Check both directions of each packed selector, offset and vector number."""
+    from omf_leaf import GF1_IRQ_SET
+
+    # The eight DMA page words and a two-byte tag precede the IRQ table.
+    table = gf1_dma_page_bytes(blob, pages, layout, data_at, key) + 18
+    start = layout.code_pages * 4096 + table
+    records = b"".join(bytes([v]) + bytes(7) for v in (*range(8, 16), *range(0x70, 0x78)))
+    if blob[data_at+start:data_at+start+128] != records:
+        raise ValueError("Wrong GF1 vector numbers or initial far addresses")
+    require_no_intersecting_fixups(pages, start, len(records))
+    install = placed("runtime_platform_36e0c", 25628, 152)
+    remove = placed("runtime_platform_36ea4", 25780, 132)
+    fields = (("STATE_33E2", 0, 26, b"\x66\x8b\x34\xdd", 105, b"\x66\x8b\x04\xdd"),
+              ("STATE_33E8", 6, 41, b"\x66\x89\x14\xdd", 97, b"\x66\x8b\x0c\xdd"),
+              ("STATE_33E4", 2, 48, b"\x89\x04\xdd", 112, b"\x8b\x1c\xdd"))
+    for i in ((0, 1, 2) if public == GF1_IRQ_SET else (1, 0, 2)):
+        name, member, a, op_a, b, op_b = fields[i]
+        data_reference(blob, pages, data_at, install + a, op_a, table + member, 2)
+        data_reference(blob, pages, data_at, remove + b, op_b, table + member, 2)
+        state(name, table + member, 2)
+
+
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
     from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
-                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY)
+                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1119,6 +1164,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed)
     elif public in GF1_DMA:
         gf1_dma_entries(blob, pages, data_at, placed)
+    elif public in GF1_IRQ:
+        first = placed("runtime_platform_36e0c", 25628, 152)
+        gf1_group_entries(blob, pages, data_at, placed, GF1_IRQ, first, "IRQ")
     elif public == GF1_VOICE_INIT:
         startup_callback(blob, pages, layout, data_at, image, manifest, 14, 0, start)
     elif caller:
@@ -1151,6 +1199,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_operation_2ff04": (-2796, 308), "voice_support_357e0": (19952, 661),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
     helpers["voice_support_36544"] = (23380, 426)
+    helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
+                    "dos_buffer_read_write": (42004, 49)})
     helpers.update({key: value[:2] for key, value in VOICE_MEMORY.items()})
     helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
@@ -1178,6 +1228,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
     if public in GF1_MEMORY:
         gf1_memory_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
+    if public in GF1_IRQ:
+        gf1_irq_fields(blob, pages, layout, data_at, key, placed, public, state)
+    if public == GF1_PATCH_READ:
+        gf1_patch_read_fields(blob, pages, data_at, key, placed, state)
     if public == GF1_CONFIG:
         gf1_config_fields(blob, pages, layout, data_at, key, manifest, image, state)
     if public == GF1_VOICE_INIT:
@@ -1274,6 +1328,12 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         if "STATE_32E8" in used:
             data_reference(blob, pages, data_at, reader + 39, b"\x66\xa1", data + 68, 2)
             state("STATE_32E8", data + 68, 2)
+        if "STATE_32EC" in used:
+            if blob[parent+72:parent+74] != b"\x27\x03":
+                raise ValueError("Wrong GF1 sample data port")
+            require_no_intersecting_fixups(pages, page + data + 72, 2)
+            data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
+            state("STATE_32EC", data + 72, 2)
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")
     defines.update(values)
@@ -1603,7 +1663,6 @@ def fade_task_target(blob, version, name):
 
 
 MIXED_ASSEMBLY_TARGETS = {
-    "src/game/runtime_platform_36ea4.asm": "lot7p_runtime_platform_36ea4_",
     "src/game/create_task.asm": "lot7p_create_task_",
     "src/game/activate_tasks.asm": "lot7p_activate_tasks_",
     "src/game/remove_task.asm": "lot7p_remove_task_",

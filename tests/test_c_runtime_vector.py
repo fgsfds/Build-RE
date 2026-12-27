@@ -25,9 +25,14 @@ class RuntimeVectorTests(unittest.TestCase):
         with patch('qualify_c.TARGETS',{key:hashlib.sha256(blob).hexdigest()}),patch('qualify_c.RUNTIME_GLOBALS',{key:(stack_base,0,0,0)}),patch('qualify_c.parse',return_value=(layout,pages,0)):
             return runtime_vector_service_target(blob,*key)
 
-    def test_new_public_uses_complete_observed_four_segment_object(self):
+    def test_vector_pointer_requires_an_empty_paragraph_aligned_bss(self):
         shape=voice_frame_call_record_shape(ENTRY['symbol'],BINDING[0]['symbol']);blob=b''.join(record(t,d) for t,d in shape)
-        self.assertEqual(len(shape),25);self.assertEqual(sum(t==0x99 for t,d in shape),4)
+        self.assertEqual(len(shape), 27)
+        self.assertEqual(shape[17], (0x99, bytes.fromhex("69000000000b0401")))
+        misaligned = shape.copy()
+        misaligned[17] = (0x99, bytes.fromhex("a9000000000b0401"))
+        with self.assertRaises(ValueError):
+            extract_mixed_leaf(b''.join(record(t,d) for t,d in misaligned), ENTRY['symbol'], BINDING)
         f=extract_mixed_leaf(blob,ENTRY['symbol'],BINDING)
         self.assertEqual(f.data,VOICE_FRAME_CALL_TEMPLATE);self.assertEqual(len(f),12)
         with self.assertRaises(ValueError):extract_leaf(blob,ENTRY['symbol'])
