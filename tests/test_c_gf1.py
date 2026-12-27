@@ -63,7 +63,7 @@ class GravisModules(unittest.TestCase):
             irq = {"voiceirq.h", "gf1irq.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
             inline = (irq or public in omf.GF1_DMA) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
-            if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2):
+            if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START):
                 instructions.append(b"\x66\x9d")
             if public == omf.GF1_MEM_ALLOC:
                 instructions.extend([b"\x66\x9d", b"\x66\x9d"])
@@ -111,6 +111,15 @@ class GravisModules(unittest.TestCase):
                                 ("patch_file_read", {34: depth + 2}),
                                 ("runtime_platform_36e0c", {26: end - 1018, 41: end - 1012, 48: end - 1016}),
                                 ("runtime_platform_36ea4", {97: end - 1012, 105: end - 1018, 112: end - 1016}),
+                                ("voice_support_35d18", {15: depth + 42, 21: depth + 40, 27: depth + 44,
+                                                         36: depth + 57, 44: depth + 48, 50: depth + 52,
+                                                         74: depth + 5, 101: data + 66, 119: data + 68,
+                                                         135: depth + 6, 156: depth + 56}),
+                                ("voice_support_35dcc", {29: data + 200, 55: data + 200, 91: depth + 5,
+                                                         134: depth - 2, 144: depth - 2}),
+                                ("voice_support_35ee4", {26: depth + 48, 32: depth + 52, 38: depth + 44,
+                                                         68: depth + 40, 129: depth + 56, 223: data + 66,
+                                                         244: data + 70, 282: depth + 42}),
                                 ("voice_support_3646c", {70: data + 66, 88: data + 70, 109: data + 66,
                                                          124: data + 68, 177: data + 72}),
                                 ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
@@ -242,7 +251,9 @@ class GravisModules(unittest.TestCase):
     def test_gf1_member_addends_must_match_the_compiled_object(self):
         for public, offset, member in ((omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4),
                                        (omf.GF1_IRQ_SET, 41, 6), (omf.GF1_IRQ_SET, 48, 2),
-                                       (omf.GF1_IRQ_REMOVE, 97, 6), (omf.GF1_IRQ_REMOVE, 112, 2)):
+                                       (omf.GF1_IRQ_REMOVE, 97, 6), (omf.GF1_IRQ_REMOVE, 112, 2),
+                                       (omf.GF1_XFER_SETUP, 27, 4), (omf.GF1_XFER_SETUP, 50, 12),
+                                       (omf.GF1_XFER_NEXT, 97, 8), (omf.GF1_XFER_NEXT, 282, 2)):
             entry = build_c.gf1_entry(public)
             fragment = module(omf.gf1_record_shape(public))
             binding, = [b for b in entry["mixed32"] if b["offset"] == offset]
@@ -329,6 +340,56 @@ class GravisModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(public)
             pages[start//4096].pop()
+
+    def test_dma_cursor_requires_the_primary_and_continuation_increment(self):
+        key = qc.DOS_ORDER[0]
+        # The campaign's final page increment straddles the page boundary.
+        base = qc.VOICE_BASE[key]
+        setup, callback, init = base + 21288, base + 21748, base + 21196
+        self.assertEqual((callback + 282) % 4096, 4094)
+        blob = bytearray(56*4096)
+        layout = SimpleNamespace(code_pages=55, data_pages=1, final_page_size=2048, data_size=0x20000)
+        pages = [[] for _ in range(56)]
+        transfer = 0x12000
+        depth = transfer - 40
+        values = {"STATE_F5DCC": transfer, "STATE_F5DCE": transfer+2, "STATE_F5DD0": transfer+4,
+                  "STATE_F5DD4": transfer+8, "STATE_F5DD8": transfer+12, "STATE_F5DDC": transfer+16}
+        startup = {"CODE_35EE4": callback, "STATE_336C": qc.VOICE_INIT_DATA_ANCHORS[key][0]+200}
+        for public, start in ((omf.GF1_XFER_SETUP, setup), (omf.GF1_XFER_NEXT, callback)):
+            code, bindings, _ = omf.GF1_MODULES[public]
+            blob[start:start+len(code)] = code
+            for b in bindings:
+                if b.define not in values:
+                    continue
+                at = start + b.offset
+                value = values[b.define]
+                blob[at:at+4] = value.to_bytes(4, "little")
+                for page in range(at//4096, (at+3)//4096+1):
+                    pages[page].append((at-page*4096, 2, value, 4))
+        blob[init+60:init+65] = b"\xb8" + callback.to_bytes(4, "little")
+        pages[init//4096].append((init%4096 + 61, 1, callback, 4))
+
+        def check():
+            result = []
+            qc.gf1_transfer_fields(blob, pages, layout, 0, key, {}, lambda stem, delta, size: base + delta,
+                                   set(values), lambda *args: result.append(args))
+            self.assertCountEqual(result, [(name, pos, 4) for name, pos in values.items()])
+
+        with patch.object(qc, "voice_critical_context", return_value=({"VOICE_CRITICAL_DEPTH": depth}, {})), \
+                patch.object(qc, "voice_startup_targets", return_value=startup):
+            check()
+            for page, site in ((53, 4094), (54, -2), (init//4096, init%4096 + 61)):
+                record, = [r for r in pages[page] if r[0] == site]
+                pages[page].remove(record)
+                with self.assertRaises(ValueError):
+                    check()
+                pages[page].extend([record, record])
+                with self.assertRaises(ValueError):
+                    check()
+                pages[page].pop()
+            blob[callback+282] ^= 2
+            with self.assertRaises(ValueError):
+                check()
 
     def test_patch_read_requires_all_three_loader_calls_and_the_dos_service(self):
         blob = bytearray(26000)

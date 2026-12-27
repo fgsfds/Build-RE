@@ -159,16 +159,16 @@ also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
 40-byte record. WLINK places 68 bytes of heap DATA before the 824 bytes
 from [gfstate.asm](../src/conventional/gfstate.asm). The last five bytes
-are zero-filled. The two BSS segments occupy 8 and 432 bytes. Engine
-arrays follow at offset 1332. Verify CODE padding separately from stored
+are zero-filled. The two BSS segments occupy 8 and 448 bytes. Engine
+arrays follow at offset 1348. Verify CODE padding separately from stored
 DATA and project loader writes relative to the start of each object.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
-Check the four DMA entries, both port entries and the interrupt guard
-against the new link map. The GF1 semaphore increment follows one alignment
-byte. Exclude that byte and the two empty functions following the DMA
-reader and voice initializer.
+Check all four controller entries, the DRAM setup and page callback,
+the port routines and the interrupt guard against the new link map. The GF1 semaphore increment follows one alignment
+byte. Exclude it along with the empty functions after the DMA reader,
+DRAM setup and voice initializer.
 The original interrupt release stays in assembly. Its call to the shared
 interrupt service routine remains outside the current link. Only linked
 instruction spans count toward WMAKE / WLINK coverage.
@@ -266,6 +266,15 @@ The two configuration callers zero-extend a byte before the page lookup.
 Keep the whole 512-byte window within the initialized data. The DMA wait
 loop (`voice_support_36010`) uses `watcom-10.5-gf1-loop`. Count the two
 standalone CLI instructions as well as the save, disable and restore.
+
+The transfer record in `gf1xfer.h` has a 16-byte cursor followed by
+three control bytes. Check the stores in `voice_support_35d18` against
+the advancing callback in `voice_support_35ee4`. Its address occurs as
+a CODE relocation at +61 in `voice_support_35cbc`. In the retail campaign
+the callback's page increment has a DATA relocation at +282, projected at
++4094 and −2 on successive pages. The other editions have one projection.
+Check both exits of `voice_support_35dcc` and its two calls to the port
+upload loop.
 
 Check `patch_file_read` against both calls in `validate_patch_file` and
 all three in `load_patch_file`. Require the 3Fh service and the four-byte

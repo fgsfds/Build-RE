@@ -18,6 +18,8 @@ from test_c_note_field import module
 def gf_map():
     exports = {**gf1.C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
+               "outword": {"lot7p_write_port_word_": 0},
+               "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28},
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
                "gfenter": native.ASSEMBLY_SPANS["gfenter"][2]}
     return {owner: {name: 0x400 * n + offset for name, offset in members.items()}
@@ -35,8 +37,10 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 896)
         self.assertEqual(state["_lot7p_voice_count"], 900)
         self.assertEqual(state["_lot7p_active_voices"], state["_lot7p_voice_slots"] + 32 * 12)
-        self.assertEqual(native.ENGINE_BASE, state["_lot7p_voice_dma"] + 34 + 2)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(824), 432)
+        self.assertEqual(state["_lot7p_voice_dma_state"], state["_lot7p_voice_transfer"] + 16)
+        self.assertEqual(state["_lot7p_voice_selector_first"], state["_lot7p_voice_dma"] + 34)
+        self.assertEqual(native.ENGINE_BASE, state["_lot7p_voice_selector_second"] + 1)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(824), 448)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
 
@@ -54,11 +58,12 @@ class NativeGF1(unittest.TestCase):
         filler = targets["lot7p_reset_voice_critical_state_"] + 19
         tail = targets["lot7p_gf1_voice_init_end_"]
         dma = targets["lot7p_voice_dma_remaining_end_"]
+        setup = targets["lot7p_start_dram_transfer_end_"]
         code = bytearray(max(targets.values()) + 8)
         code[filler] = 0x90
-        code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
+        code[setup:setup+7] = code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
         gf1.check_companions(code, targets)
-        for site in (filler, tail, tail + 6, dma, dma + 6):
+        for site in (filler, tail, tail + 6, dma, dma + 6, setup, setup + 6):
             code[site] ^= 1
             with self.assertRaises(ValueError):
                 gf1.check_companions(code, targets)
@@ -100,7 +105,9 @@ class NativeGF1(unittest.TestCase):
     def test_member_offsets_applied_once(self):
         targets = gf1.code_symbols(gf_map())
         for sym, site, name, field in ((omf.GF1_DMA_STOP, 32, "_lot7p_voice_dma_state", 1),
-                                       (omf.GF1_VOICE_INIT, 52, "_lot7p_voice_slots", 4)):
+                                       (omf.GF1_VOICE_INIT, 52, "_lot7p_voice_slots", 4),
+                                       (omf.GF1_XFER_SETUP, 15, "_lot7p_voice_transfer", 2),
+                                       (omf.GF1_XFER_NEXT, 32, "_lot7p_voice_transfer", 12)):
             code, bindings, _ = omf.GF1_MODULES[sym]
             fragment = omf.Mixed32Fragment(code, bindings)
             operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)

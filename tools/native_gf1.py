@@ -10,15 +10,17 @@ from omf_leaf import (GF1_SHARED, Mixed32Binding, Mixed32Fragment,
 # Initialized state is emitted before either module's BSS. The DMA table
 # shares its parent with the saved vectors and MIDI tables in both builds.
 GF_DATA = {
-    "_lot7p_voice_ports": 0, "_lot7p_voice_select_port": 18, "_lot7p_voice_data_port": 22,
+    "_lot7p_voice_ports": 0, "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20,
+    "_lot7p_voice_data_port": 22,
     "_lot7p_voice_state": 26, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
     "_lot7p_voice_init_data": 820,
 }
 GF_BSS = {
-    "_lot7p_voice_count": 0, "_lot7p_voice_critical_depth": 2, "_lot7p_voice_dma_state": 4,
-    "_lot7p_voice_slots": 8, "_lot7p_active_voices": 392, "_lot7p_voice_dma": 396,
+    "_lot7p_voice_count": 0, "_lot7p_voice_critical_depth": 2, "_lot7p_voice_transfer": 4,
+    "_lot7p_voice_dma_state": 20, "_lot7p_voice_slots": 24, "_lot7p_active_voices": 408,
+    "_lot7p_voice_dma": 412, "_lot7p_voice_selector_first": 446, "_lot7p_voice_selector_second": 447,
 }
-GF_STORED, GF_ZERO = 824, 432
+GF_STORED, GF_ZERO = 824, 448
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
 
@@ -98,6 +100,8 @@ def assembly_records(module):
 C_MODULES = {
     "gfdma": {**GF1_SHARED["gf1_dma"][0], "lot7p_voice_dma_remaining_end_": 576},
     "gfstop": {"lot7p_stop_voice_dma_": 0},
+    "gfxsetup": {"lot7p_start_dram_transfer_": 0, "lot7p_start_dram_transfer_end_": 180},
+    "gfxnext": {"lot7p_voice_startup_callback_": 0},
     "gfpic": {"lot7p_acknowledge_pic_": 0},
     "gfslots": {"lot7p_gf1_voice_init_": 0, "lot7p_gf1_voice_init_end_": 76},
     "gfdepth": {"lot7p_reset_voice_critical_state_": 0, "lot7p_increment_voice_critical_depth_": 20},
@@ -107,7 +111,9 @@ C_MODULES = {
 def code_symbols(symbols):
     # The DMA transfer and count reader use both ports of the GF1 detector.
     expected = {**C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
-                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8}}
+                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
+                "outword": {"lot7p_write_port_word_": 0},
+                "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28}}
     expected.update({m: {s: v for s, (_, v) in entries.items()} for m, entries in ASM_MODULES.items()})
     targets = {}
     for module, exports in expected.items():
@@ -122,7 +128,8 @@ def code_symbols(symbols):
 def check_companions(code, targets):
     # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
-    tails = (targets["lot7p_gf1_voice_init_end_"], targets["lot7p_voice_dma_remaining_end_"])
+    tails = (targets["lot7p_gf1_voice_init_end_"], targets["lot7p_voice_dma_remaining_end_"],
+             targets["lot7p_start_dram_transfer_end_"])
     if code[filler:filler+1] != b"\x90" or any(code[p:p+7] != bytes.fromhex("5589e589ec5dc3") for p in tails):
         raise ValueError("Incorrect GF1 alignment or companion")
 
@@ -137,7 +144,8 @@ def operands(fragment, start, state, targets):
                 raise ValueError("Invalid GF1 call target")
             value = targets[name] - (start + site + 4)
         else:
-            members = {"_lot7p_voice_slots": (0, 4), "_lot7p_voice_dma_state": (0, 1)}
+            members = {"_lot7p_voice_slots": (0, 4), "_lot7p_voice_dma_state": (0, 1),
+                       "_lot7p_voice_transfer": (0, 2, 4, 8, 12)}
             if (name not in state or addend not in members.get(name, (0,))
                     or addend != getattr(binding, "symbol_addend", 0)):
                 raise ValueError("Invalid GF1 data operand")

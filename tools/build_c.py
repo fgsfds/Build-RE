@@ -16,6 +16,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
                       GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT, GF1_DMA_COUNT,
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
+                      GF1_XFER_SETUP, GF1_XFER_START, GF1_XFER_NEXT, GF1_IRQ, GF1_MEMORY,
                       GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
@@ -198,6 +199,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_XFER_START: (19, 41, 265), GF1_XFER_NEXT: (101, 258),
     GF1_DMA_COUNT: (20, 62), GF1_IRQ_SET: (19, 140), GF1_IRQ_REMOVE: (8, 121), GF1_UPLOAD: (45, 208),
     GF1_MEM_INIT: (), GF1_MEM_ALLOC: (16, 145, 247, 291), GF1_MEM_FREE: (18, 215),
     GF1_MEM_AVAIL: (10, 87), GF1_MEM_LARGEST: (10, 93),
@@ -218,8 +220,7 @@ def gf1_entry(public):
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if ("gf1irq.h" in GF1_HEADERS.get(public, ()) or
-            public in (GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ)):
+    if public in (*GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -255,6 +256,9 @@ REPLACEMENTS = {
     "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
     "src/game/acknowledge_pic.asm": gf1_entry(GF1_PIC),
     "src/game/voice_support_36140.asm": gf1_entry(GF1_VOICE_INIT),
+    "src/game/voice_support_35d18.asm": gf1_entry(GF1_XFER_SETUP),
+    "src/game/voice_support_35dcc.asm": gf1_entry(GF1_XFER_START),
+    "src/game/voice_support_35ee4.asm": gf1_entry(GF1_XFER_NEXT),
     "src/game/voice_support_360a4.asm": gf1_entry(GF1_DMA_STOP),
     "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
     "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),

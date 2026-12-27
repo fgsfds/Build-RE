@@ -61,6 +61,7 @@ UNITS = {
     "w105-gf1": ("-5r -mf -s -of+ -otexan", {
         "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
         "gfdma": "gf1_dma", "gfstop": "stop_voice_dma", "gfpic": "acknowledge_pic",
+        "gfxsetup": "start_dram_transfer", "gfxnext": "voice_startup_callback",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
         "gfslots": "gf1_voice_init",
@@ -68,7 +69,7 @@ UNITS = {
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
 HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h")
+           "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),

@@ -1,16 +1,6 @@
 #include "voiceio.h"
 #include "voiceirq.h"
-
-extern volatile unsigned long lot7p_voice_busy;
-
-#pragma pack(1)
-struct voice_dma_state {
-    unsigned char control;
-    unsigned short flags;
-};
-#pragma pack()
-typedef char dma_layout[sizeof(struct voice_dma_state) == 3 ? 1 : -1];
-extern volatile struct voice_dma_state lot7p_voice_dma_state;
+#include "gf1xfer.h"
 
 void lot7p_mask_voice_dma(unsigned);
 #pragma aux lot7p_mask_voice_dma parm [eax] modify exact [eax]

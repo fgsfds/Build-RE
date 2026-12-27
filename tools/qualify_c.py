@@ -791,6 +791,9 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_support_35d18": (21288, 180, ("voice_support_35dcc", 21468, 280, 255)),
+    "voice_support_35dcc": (21468, 280, ("voice_operation_30150", -2208, 760, 324, 474)),
+    "voice_support_35ee4": (21748, 300, ("voice_support_35d18", 21288, 180, 166)),
     "runtime_platform_36cf8": (25352, 104, ()),
     "patch_file_read": (25456, 48, ("validate_patch_file", 1808, 232, 60, 182)),
     "runtime_platform_36e0c": (25628, 152, ("music_operation_34020", 13872, 48, 15, 33)),
@@ -1094,6 +1097,54 @@ def gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state):
     state("VOICE_PENDING_FLAGS", pending, 4)
 
 
+def gf1_transfer_fields(blob, pages, layout, data_at, key, manifest, placed, used, state):
+    """Check the DMA page cursor against the transfer writer and completion callback."""
+    context, _ = voice_critical_context(blob, manifest, *key)
+    startup = voice_startup_targets(blob, manifest, *key)
+    setup = placed("voice_support_35d18", 21288, 180)
+    callback = placed("voice_support_35ee4", 21748, 300)
+    init = placed("voice_support_35cbc", 21196, 92)
+    reference = data_at + init + 60
+    if (startup["CODE_35EE4"] != callback or
+            blob[reference:reference+5] != b"\xb8" + callback.to_bytes(4, "little")):
+        raise ValueError("Incorrect GF1 DMA callback registration")
+    require_canonical_page_fixups(pages, init + 60, 5, {1: (1, callback, 4)})
+    busy = startup["STATE_336C"]
+    control = context["VOICE_CRITICAL_DEPTH"] + 56
+    transfer = control - 16
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    if (not stored <= transfer <= layout.data_size - 19 or transfer % 4 or
+            busy != VOICE_INIT_DATA_ANCHORS[key][0] + 200):
+        raise ValueError("Incorrect GF1 transfer or busy state")
+    require_no_intersecting_fixups(pages, layout.code_pages * 4096 + transfer, 19)
+    fields = (("STATE_F5DCC", 0, 21, b"\x66\xa3", 68, b"\x66\x8b\x35"),
+              ("STATE_F5DCE", 2, 15, b"\x66\x89\x35", 282, b"\x66\xff\x05"),
+              ("STATE_F5DD0", 4, 27, b"\x89\x15", 262, b"\x29\x35"),
+              ("STATE_F5DD4", 8, 44, b"\x89\x15", 97, b"\x89\x35"),
+              ("STATE_F5DD8", 12, 50, b"\x89\x15", 32, b"\x01\x05"),
+              ("STATE_F5DDC", 16, 156, b"\x88\x0d", 236, b"\x8a\x15"))
+    for name, member, a, op_a, b, op_b in fields:
+        data_reference(blob, pages, data_at, setup + a, op_a, transfer + member, 4)
+        data_reference(blob, pages, data_at, callback + b, op_b, transfer + member, 4)
+        if name in used:
+            state(name, transfer + member, 4)
+    if "STATE_F5DDD" in used:
+        stop = placed("voice_support_360a4", 22196, 149)
+        data_reference(blob, pages, data_at, stop + 32, b"\x66\x8b\x15", control + 1, 4)
+        state("STATE_F5DDD", control + 1, 4)
+    if "STATE_336C" in used:
+        data_reference(blob, pages, data_at, init + 84, b"\xa3", busy, 2)
+        state("STATE_336C", busy, 2)
+    for name, site in (("STATE_F5DA9", 13), ("STATE_F5DAA", 38)):
+        if name in used:
+            data_reference(blob, pages, data_at, init + site, b"\xa0", startup[name], 4)
+            state(name, startup[name], 4)
+    if "VOICE_PENDING_FLAGS" in used:
+        flags = context["VOICE_PENDING_FLAGS"]
+        data_reference(blob, pages, data_at, placed("voice_support_35c22", 21042, 54) + 26, b"\xf6\x05", flags, 4)
+        state("VOICE_PENDING_FLAGS", flags, 4)
+
+
 def gf1_patch_read_fields(blob, pages, data_at, key, placed, state):
     """Tie the DOS 3Fh entry to the adjacent close service and the patch validator."""
     anchors = patch_io_targets(blob, *key)
@@ -1136,7 +1187,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
-                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ)
+                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
+                          GF1_TRANSFERS, GF1_XFER_START)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1178,6 +1230,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_XFER_START:
+        direct_transfer(blob, pages, data_at, placed("load_patch_file", 2040, 1132) + 933, b"\xe8", start)
     if public == GF1_PIC:
         direct_transfer(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126) + 27, b"\xe8", start)
     if public == GF1_STOP:
@@ -1247,6 +1301,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             state("STATE_33D0", gf1_dma_page_bytes(blob, pages, layout, data_at, key), 2)
     if public == GF1_DMA_WAIT:
         gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state)
+    if public in GF1_TRANSFERS:
+        gf1_transfer_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public == GF1_DMA_STOP:
         gf1_dma_fields(blob, pages, layout, data_at, key, manifest, placed, state)
     if public in GF1_TIMERS:
@@ -1334,6 +1390,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
+    if public in GF1_TRANSFERS:
+        # The packed record fields and port accesses are interleaved.
+        fields.sort(key=lambda f: f["sites"][0])
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")
     defines.update(values)

@@ -80,6 +80,13 @@ and [configuration record](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e
 Lot7P's voice initializer and priority adjustment share the 12-byte slot
 declaration in `src/c/gfslots.h`.
 
+`src/c/start_dram_transfer.c`, `src/c/transfer_voice_data.c` and
+`src/c/voice_startup_callback.c` adapt
+[Deer's Gravis DMA transfer routines](https://github.com/fgsfds/Deer-RE/blob/c6c71caae35abe4f4d5abe242a615ca82553366b/src/audio/gf1dma.c).
+`src/c/gf1xfer.h` shares the packed record with the stop routine.
+Lot7P retains its own call order, typed port wrappers and compiler
+constraints for page counts and unaligned transfers.
+
 The transfer count in `src/c/gf1_dma.c`, patch reader in
 `src/c/patch_file_read.c` and vector handlers in `src/c/gf1_irq.c` adapt
 [Deer's Gravis OS routines](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/audio/os.c).
