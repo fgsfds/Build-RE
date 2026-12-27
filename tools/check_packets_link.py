@@ -4,8 +4,8 @@ import json
 from c_restoration import INPUTS, RELEASE_DEFINES, load_manifest, loader_records, read_object, restored_debug
 from check_replay_link import verify_state
 from wlink_coverage import verify_module
-from wlink_program import STDIO, check_program, read_test_image
-from wlink_verification import contributions, require, verify_object
+from wlink_program import STDIO, check_program, ordered_modules, read_test_image
+from wlink_verification import require
 
 
 SOURCES = ("input.c", "net.c", "record.c", "input.h", "net.h", "player.h",
@@ -19,16 +19,7 @@ def check(stage):
     image, text, symbols = read_test_image(stage, "packets")
     units = {u["name"]: u for u in load_manifest()["units"]}
     spans = json.loads((INPUTS / "source-spans.json").read_bytes())
-    modules = {}
-    end = None
-    for name in (*EXPECTED, "pkttest"):
-        blob = (stage / f"{name}.obj").read_bytes()
-        parts = contributions(text, name + ".c")
-        verify_object(image, symbols, parts, blob)
-        obj, start, size = parts["_TEXT"]
-        require(obj == 1 and (end is None or start == end), f"Wrong CODE order at {name}")
-        end = start + size
-        modules[name] = blob, parts
+    modules = ordered_modules(stage, image, text, symbols, (*EXPECTED, "pkttest"))
 
     sections, _ = read_object(modules["record"][0])
     state, = (s["data"] for s in sections if s and s["name"] == "_DATA")

@@ -12,7 +12,7 @@ from c_restoration import (
 )
 from check_conventional import PLAN, stage_build
 from le import read_image
-from wlink_verification import map_publics, require
+from wlink_verification import contributions, map_publics, require, verify_object
 
 
 CRT = {
@@ -24,6 +24,8 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "frames": ("sqtest", "Sequence loading, drawing and sound passed",
+               "fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3"),
     "packets": ("pkttest", "Input, packets and recording passed",
                 "fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce"),
     "events": ("evtest", "Switches and run lists passed",
@@ -57,6 +59,21 @@ def read_test_image(stage, name):
     require(len(stacks) == 1 and int(stacks[0][1], 16) == 4096
             and int(stacks[0][0], 16) + 4096 == sp, "Wrong stack allocation")
     return image, text, symbols
+
+
+def ordered_modules(stage, image, text, symbols, names):
+    """Verify each C contribution and require consecutive CODE in link order."""
+    modules = {}
+    end = None
+    for name in names:
+        blob = (stage / f"{name}.obj").read_bytes()
+        parts = contributions(text, name + ".c")
+        verify_object(image, symbols, parts, blob)
+        obj, start, size = parts["_TEXT"]
+        require(obj == 1 and (end is None or start == end), f"Wrong CODE order at {name}")
+        end = start + size
+        modules[name] = blob, parts
+    return modules
 
 
 def run_test(stage, dosbox, name):

@@ -146,3 +146,14 @@ pkttest.obj: pkttest.c $(packethdr) save.h makefile
 
 packets.exe: input.obj net.obj record.obj pkttest.obj packets.lnk clib3r.lib
     wlink @packets.lnk
+
+seqhdr = build95.h sequence.h sound.h trigdat.h
+
+sequence.obj: sequence.c $(seqhdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+sqtest.obj: sqtest.c $(seqhdr) makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+frames.exe: sequence.obj trigdat.obj sqtest.obj frames.lnk clib3r.lib
+    wlink @frames.lnk
