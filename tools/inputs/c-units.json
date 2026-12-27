@@ -877,52 +877,14 @@
     {
       "name": "cdaudio",
       "source": "cdaudio.c",
-      "flags": "/5r /s /ox /bt=dos",
+      "flags": "/4r /s /ox /bt=dos",
       "span": {
         "powerslave-us-retail": "cdaudio.legacy.asm",
         "exhumed-eu-retail": "cdaudio_eu.legacy.asm",
         "powerslave-1996-09-24-modified": "cdaudio_early.legacy.asm"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "StartfadeCDaudio_",
-          "fadecdaudio_",
-          "ResumeAudio_",
-          "StopAudio_",
-          "Red2Sierra_",
-          "PlayAudio_",
-          "GetCDDeviceStatus_",
-          "SetVolume_",
-          "GetVolSize_",
-          "GetTrackInfo_",
-          "initcdaudio_"
-        ],
-        "exhumed-eu-retail": [
-          "StartfadeCDaudio_",
-          "fadecdaudio_",
-          "ResumeAudio_",
-          "StopAudio_",
-          "Red2Sierra_",
-          "PlayAudio_",
-          "GetCDDeviceStatus_",
-          "SetVolume_",
-          "GetVolSize_",
-          "GetTrackInfo_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "StartfadeCDaudio_",
-          "fadecdaudio_",
-          "ResumeAudio_",
-          "StopAudio_",
-          "Red2Sierra_",
-          "PlayAudio_",
-          "GetCDDeviceStatus_",
-          "SetVolume_",
-          "GetVolSize_",
-          "GetTrackInfo_",
-          "initcdaudio_"
-        ]
-      }
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "engine",

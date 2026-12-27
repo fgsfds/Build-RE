@@ -755,10 +755,10 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     mixed = {}
     for unit in units:
         source = c_inline.expanded_source(C_SRC / unit["source"], watcom=watcom_dir)
-        if has_inline_asm(source):
-            mixed[unit["name"]] = source
-    stems = {path.stem for (name, _), path in obj_map.items() if name in mixed}
-    if stems != proofs.keys():
+        for release, stem, define in compile_targets_for_unit(unit):
+            if has_inline_asm(source, define):
+                mixed[stem] = source
+    if mixed.keys() != proofs.keys():
         raise ValueError("Inline measurements do not cover the compiled units. Run tools/c_inline.py")
     summary = {}
     nasm = select_nasm()
@@ -780,9 +780,9 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
                     blob, unit, release, target_info, spans[release], debug,
                     scratch=scratch, nasm=nasm, matched_ranges=ranges,
                 )
-                if unit["name"] in mixed:
+                if obj_path.stem in mixed:
                     inline.update(c_inline.measured_sites(
-                        mixed[unit["name"]], blob, proofs[obj_path.stem],
+                        mixed[obj_path.stem], blob, proofs[obj_path.stem],
                         resolve_functions_for_release(unit, release), ranges,
                     ))
                 matched_ranges.extend(ranges)

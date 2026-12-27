@@ -9,15 +9,15 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 89,453 | 95,440 | 87,392 |
-| ASM to reconstruct | 342,438 | 340,705 | 339,340 |
-| ASM to keep | 14,992 | 14,992 | 14,992 |
+| Restored C | 91,892 | 98,112 | 89,834 |
+| ASM to reconstruct | 339,999 | 338,031 | 336,898 |
+| ASM to keep | 14,992 | 14,994 | 14,992 |
 | WMAKE / WLINK | 56,533 | 56,623 | 54,730 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **79.676% remains in assembly**
-including inline code. The retained assembly total includes 696 bytes of
-inline instructions per release.
+Across all 1,339,744 instruction bytes, **79.113% remains in assembly**
+including inline code. The retained assembly total includes 696 inline bytes in
+each PowerSlave release and 698 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -50,7 +50,7 @@ builds still use the assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured inline helpers](#inline-assembly) (696). Treat the remaining
+  [measured inline helpers](#inline-assembly). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -58,7 +58,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-seven
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-eight
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -66,14 +66,14 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 90,949 | 445,051 | 89,453 |
-| Exhumed EU retail | 96,936 | 449,309 | 95,440 |
-| September 24 modified | 88,888 | 439,915 | 87,392 |
+| PowerSlave US retail | 93,388 | 445,051 | 91,892 |
+| Exhumed EU retail | 99,610 | 449,309 | 98,112 |
+| September 24 modified | 91,330 | 439,915 | 89,834 |
 
 The verifier counts the union of the matched spans. In each release
-800 bytes are tables or alignment and 696 are inline assembly. The README
-excludes both from C credit and includes instructions outside the primary
-CODE object in its denominator. Recompute
+800 bytes are tables or alignment. The [inline counts](#inline-assembly)
+vary by release. The README excludes both from C credit and includes
+instructions outside the primary CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
 flags in the [manifest](../tools/inputs/c-units.json).
 
@@ -561,6 +561,43 @@ updates use the original clock, sine table and random-size helper. The
 behavior draws on [PCExhumed sound.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/sound.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
+### CD audio
+
+The [MSCDEX module](../src/c/cdaudio.c) matches as a complete object with
+Watcom 10.0 GA `/4r /s /ox /bt=dos`. All 28 functions, the calls between
+them and the shared returns match. The former `/5r` build reproduced
+only selected routines. These flags describe this module alone.
+
+| Release | CODE | C instructions | Absolute OMF sites | String bytes |
+| --- | ---: | ---: | ---: | ---: |
+| PowerSlave US | 3,881 | 3,881 | 185 | 176 |
+| Exhumed EU | 3,906 | 3,904 | 186 | 205 |
+| PowerSlave Sep 24 | 3,884 | 3,884 | 185 | 176 |
+
+The EU missing-driver path restores video mode 3 before printing the
+error and exiting. Its two BIOS instruction bytes stay in assembly.
+September spells the playback and stop symbols differently and reports
+an active player when CD status differs from four.
+
+The [storage verifier](../tools/c_storage.py) checks 30 initialized bytes
+and 496 BSS bytes per release, including the private volume state and
+the position string buffer. The original linker contributes two zero
+bytes after the initialized values and three after the EU strings.
+The 26-byte IOCTL request stores a real-mode transfer address. The
+protected-mode code uses a separate selector to access that buffer.
+
+The [cinema caller](../src/c/paul.c) passes 9 in EAX and 1 in EDX.
+The playback routine saves EDX and reads only the track number. The
+volume callback passes one argument. A Watcom name alias preserves both
+call sequences at the same external symbol. Declaring two parameters
+on the playback definition removes a saved register and changes the
+volume callback.
+
+`GetVolSize` builds a local request while `CallDevice` submits the shared
+packet. Its two local result reads have no prior write. No direct call
+or jump to this routine was found in the three CODE images. Treat its
+match as static evidence only.
+
 ## Input and packet handling
 
 Both retail releases match all 15 functions in [input.c](../src/c/input.c)
@@ -734,6 +771,7 @@ range into the verified function. It counts shared instructions once.
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
 | [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode and plane selection, pixel access, fills, scaling, stereo copies, fixed-point division and square root | 501 |
+| [cdaudio.c](../src/c/cdaudio.c) | Video mode reset on a missing MSCDEX driver | 2 EU only |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |

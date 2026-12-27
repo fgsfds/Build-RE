@@ -41,11 +41,12 @@ def expanded_source(path, parents=(), *, watcom=None):
     return text
 
 
-# Watcom register contracts and non-returning declarations have no instruction
-# payload. Recognize just the complete, single-line forms in those modules.
+# Watcom register contracts, external name aliases and non-returning
+# declarations have no instructions. Recognize only the full forms in use.
 # Any other aux directive still needs a measured object.
 REGISTER_ONLY = re.compile(
     r"^[ \t]*#pragma aux \w+ (?:aborts|"
+    r'"[a-zA-Z_]\w*"|'
     r"= \"\" parm nomemory \[(e?[abcd]x|[abcd][lh]|esi|edi)\] value \[\1\] modify exact (?:nomemory )?\[\]"
     r"|parm \[eax\] \[edx\] \[ebx\] value \[dx eax\] modify exact \[eax edx ebx ecx\]"
     r"|modify exact \[eax ebx ecx edx esi edi\]"
@@ -53,8 +54,20 @@ REGISTER_ONLY = re.compile(
 )
 
 
-def has_inline_asm(source):
+# Only elide an entire single-line aux definition with a simple, inactive
+# release guard. Unknown flags, continuations and compound guards still
+# require evidence. The certificate always covers the full source.
+RELEASE_AUX = re.compile(
+    r"^#ifdef (RELEASE_(?:US|EU|SEPT))\n#pragma aux [^\\\n]+\n#endif[ \t]*$", re.M,
+)
+REDEFINED_RELEASE = re.compile(r"^[ \t]*#\s*(?:define|undef)\s+RELEASE_(?:US|EU|SEPT)\b", re.M)
+
+
+def has_inline_asm(source, define=""):
     clean = COMMENTS.sub("", source)
+    if (define in ("/dRELEASE_US", "/dRELEASE_EU", "/dRELEASE_SEPT")
+            and not REDEFINED_RELEASE.search(clean)):
+        clean = RELEASE_AUX.sub(lambda m: m[0] if define[2:] == m[1] else "", clean)
     return bool(RAW.search(clean) or AUX.search(REGISTER_ONLY.sub("", clean)))
 
 
@@ -208,8 +221,16 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
         objects = cr.compile_units(units, build_dir, watcom, dosbox, manifest, source_dir=scratch)
     result = {}
     for unit, shadows, source in pairs:
-        for release, stem, _ in cr.compile_targets_for_unit(unit):
+        for release, stem, define in cr.compile_targets_for_unit(unit):
             ordinary = objects[unit["name"], release].read_bytes()
+            if not has_inline_asm(source, define):
+                for name, _ in shadows:
+                    marked = objects[name, release].read_bytes()
+                    if (code_layout(ordinary) != code_layout(marked)
+                            or cr.read_fixups(ordinary) != cr.read_fixups(marked)
+                            or cr.read_externals(ordinary) != cr.read_externals(marked)):
+                        raise ValueError(f"{stem}: unexpected active inline helper")
+                continue
             ranges = []
             checks = set()
             for name, word_probe in shadows:

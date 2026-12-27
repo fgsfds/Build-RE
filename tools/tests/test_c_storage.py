@@ -432,6 +432,21 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
 
+    def test_pointer_free_data_requires_a_pinned_contribution_gap(self):
+        del self.spans["angle_table.asm"]
+        self.sections[2]["data"] = b"te"
+        pad = dict(self.field, offset=102, source="module_contribution_alignment.s",
+                   sha256=sha256(bytes(2)).hexdigest(),
+                   data_ranges=[dict(kind="zero_alignment", offset=0, size=2, boundary=4)])
+        self.spans["extra_object_sources"] = [self.field, pad]
+        self.check()
+        for change in (dict(source="padding.s"), dict(offset=103), dict(relocations=[1]),
+                       dict(sha256=sha256(b"t!").hexdigest()), dict(data_ranges=[]),
+                       dict(data_ranges=[dict(pad["data_ranges"][0], boundary=8)])):
+            self.spans["extra_object_sources"][1] = pad | change
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.check()
+
     def test_reject_ambiguous_incomplete_or_relocated_data(self):
         for change in (dict(offset=99), dict(size=3), dict(relocations=[1])):
             self.spans["extra_object_sources"][0] = self.field | change

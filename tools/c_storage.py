@@ -164,10 +164,10 @@ def separate_random_tail(spans, base, size, section, release):
 
 
 def verified_alignment(spans, base, size, section, has_pointers):
-    """CONST and pointer tables can end before a pinned linker alignment field."""
+    """Accept only a complete, separately pinned linker alignment field."""
     end = base + len(section["data"])
     gap = base + size - end
-    names = ("_DATA",) if has_pointers else ("CONST", "CONST2")
+    names = ("_DATA",) if has_pointers else ("CONST", "CONST2", "_DATA")
     if (section["name"] not in names or section["cls"] != "DATA"
             or not 0 < gap < 4 or (end + gap) % 4):
         return False
@@ -176,6 +176,9 @@ def verified_alignment(spans, base, size, section, has_pointers):
     if len(rows) != 1:
         return False
     field = rows[0]
+    if (section["name"] == "_DATA" and not has_pointers
+            and field.get("source") != "module_contribution_alignment.s"):
+        return False
     ranges = field.get("data_ranges", [])
     return (field["offset"] == end and field["size"] == gap and not field["relocations"]
             and field["sha256"] == sha256(bytes(gap)).hexdigest()

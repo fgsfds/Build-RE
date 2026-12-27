@@ -16,8 +16,11 @@ extern int FindGString(const char *str);
 extern void ComputeCinemaText(short nLine);
 extern void setview(int x1, int y1, int x2, int y2);
 extern int CDplaying(void);
-extern void fadecdaudio(void);
-extern void playCDtrack(int track, int loop);
+extern int fadecdaudio(void);
+/* This cinema call also sets EDX. The playback entry accepts the
+ * track in AX and saves EDX without reading the extra argument. */
+extern int playCinemaTrack(short track, int loop);
+#pragma aux playCinemaTrack "playCDtrack_";
 extern void FadeToWhite(void);
 extern void GoToTheCinema(int nScene);
 extern int strcmp(const char *s1, const char *s2);
@@ -159,7 +162,7 @@ void DoFailedFinalScene(void) {
     if (CDplaying()) {
         fadecdaudio();
     }
-    playCDtrack(9, 1);
+    playCinemaTrack(9, 1);
     FadeToWhite();
     GoToTheCinema(nAfterScene[20]);
 }

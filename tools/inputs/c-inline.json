@@ -24,6 +24,15 @@
     ],
     "sha256": "5ac7f20e4a73598029f76df1d1153fc3535d1fd39bf41cf3cb436e956ad7a73c"
   },
+  "cdaudi_e": {
+    "ranges": [
+      [
+        2589,
+        2591
+      ]
+    ],
+    "sha256": "646dd74b62838d769d56b981402389131d9af435792d8c2d535817ce7f64c763"
+  },
   "engine": {
     "ranges": [
       [

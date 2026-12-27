@@ -111,6 +111,10 @@ OMF fixups. The [inline audit](../tools/c_inline.py) recognizes
 register contracts for an empty identity using the same argument and result
 register without clobbers, the floating formatter's segmented return and
 the six registers changed by the [joystick reader](../src/joystick.s).
+A bare external name alias has no instruction bytes. For a release-specific
+helper, place its single-line pragma alone under `#ifdef RELEASE_EU`,
+`RELEASE_US` or `RELEASE_SEPT`. The audit compares the inactive marked and
+ordinary objects and requires measurements for active helpers.
 Any instruction body still requires measurement. The engine uses three
 complete diagnostic copies. The first two mark disjoint sets of helpers
 to preserve a short branch in `qsetmode640350`. Markers around word port
@@ -151,7 +155,10 @@ recover it from the source catalogs and check its owner. Keep manual address
 maps out of the manifest. Use `verify_storage` for complete pointer-free data
 and supported tables of pointers into the same module's CONST. The
 [storage check](../tools/c_storage.py) verifies initialized fields, BSS
-extents, names and offsets in every release. Pointer fields require the
+extents, names and offsets in every release. A pointer-free `_DATA`
+contribution can end before its recorded extent only for a complete,
+separately verified DWORD gap from `module_contribution_alignment.s`.
+Pointer fields require the
 original LE records as well as the OMF targets and complete field digest.
 Use `verify_initializers` when the object supplies every initialized
 contribution and all BSS is external. This check rejects BSS definitions.

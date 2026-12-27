@@ -401,6 +401,29 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertTrue(c_inline.has_inline_asm(change))
 
+    def test_external_name_only_is_not_an_inline_body(self):
+        alias = '#pragma aux cinema "track_";'
+        self.assertFalse(c_inline.has_inline_asm(alias))
+        for change in ('#pragma aux cinema = "nop";', '#pragma aux cinema "track_" = 0x90;',
+                       alias + '\n#pragma aux extra = "ret";', alias + '\n_asm nop'):
+            with self.subTest(change=change):
+                self.assertTrue(c_inline.has_inline_asm(change))
+
+    def test_only_simple_inactive_release_helpers_are_omitted(self):
+        helper = '#pragma aux video = "int 10h" parm [eax]'
+        source = '#ifdef RELEASE_EU\n' + helper + '\n#endif\n'
+        for define in ("", "/dRELEASE_EU", "/dUNKNOWN"):
+            self.assertTrue(c_inline.has_inline_asm(source, define))
+        for define in ("/dRELEASE_US", "/dRELEASE_SEPT"):
+            self.assertFalse(c_inline.has_inline_asm(source, define))
+            for changed in (source + helper, source + '__asm nop',
+                            '#define RELEASE_EU 1\n' + source,
+                            source.replace("#ifdef RELEASE_EU", "#if defined(RELEASE_EU)"),
+                            source.replace("#endif", "#else\n" + helper + "\n#endif"),
+                            source.replace(" parm", " \\\n parm")):
+                with self.subTest(define=define, changed=changed):
+                    self.assertTrue(c_inline.has_inline_asm(changed, define))
+
     def test_joystick_contract_has_no_inline_instructions(self):
         decl = "#pragma aux JoyStick_Vals modify exact [eax ebx ecx edx esi edi];"
         self.assertFalse(c_inline.has_inline_asm(decl))
