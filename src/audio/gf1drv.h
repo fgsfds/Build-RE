@@ -10,7 +10,11 @@ typedef unsigned char __far *gf1_sample_ptr;
 extern unsigned short gf1_page_register, gf1_register_select, gf1_data_low;
 extern unsigned short gf1_data_high, gf1_mix_control, gf1_dram_io;
 extern volatile unsigned short gf1_voices;
-extern unsigned char gf1_adlib_control;
+/* TIMER updates the low byte. GF1ISR owns the full register shadow. */
+extern int gf1_adlib_control;
+extern unsigned char gf1_adlib_control_byte;
+#pragma aux gf1_adlib_control_byte "_gf1_adlib_control";
+extern unsigned short gf1_midi_control, gf1_midi_data;
 extern volatile unsigned char gf1_irq, midi_irq;
 extern volatile unsigned short gf1_semaphore, gf1_flags;
 extern unsigned short gf1_status_register;

@@ -192,6 +192,47 @@ class AudioTrialTests(TestCase):
             with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
                 conventional.helpers(src | {"AUDIO/DIGITAL.C": changed})
 
+    def test_gf1_irq_storage_debug_and_markers(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        row = conventional.audio_layout_rows()["GF1ISR"]
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        sections, names = omf_contributions.read_object(original, include_static=True)
+        self.assertEqual([len(s["data"]) for s in sections[1:]], [1349, 0, 0, 48, 4, 0])
+        self.assertIn((5, 0, "_gf1_adlib_control"), names)
+        self.assertIn((1, 0x2b0, "process_interrupt_"), names)
+        self.assertEqual(len([s for s, _, _ in names if s == 1]), 13)
+
+        # Debug records may refer to loaded symbols, never the reverse.
+        debug = [{"name": "$$SYMBOLS", "cls": "DEBSYM", "attributes": 0x20, "data": b"x"},
+                 {"name": "$$TYPES", "cls": "DEBTYP", "attributes": 0x20, "data": b"y"}]
+        tail = [*debug, debug[1]]
+        suffix = (("gf1isr11_DATA", "FAR_DATA", 0x61),)
+        field = omf_contributions.read_fixups(original)[0]
+
+        def check(extra, ref):
+            return omf_contributions.check_empty_suffix("GF1ISR", sections + extra,
+                                                        names, [ref], 6, suffix)
+
+        self.assertEqual(check(tail, replace(field, segment=7, target=(0, 1))), range(6, 7))
+        with self.assertRaisesRegex(ValueError, "empty segment"):
+            check(tail[:-1], field)
+        with self.assertRaisesRegex(ValueError, "empty segment"):
+            check([tail[0] | {"cls": "DATA"}, *tail[1:]], field)
+        for ref in (replace(field, target=(0, 7)), replace(field, frame=(0, 9)),
+                    replace(field, segment=7, target=(0, 6))):
+            with self.assertRaisesRegex(ValueError, "empty segment"):
+                check(tail, ref)
+
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["GF1ISR"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags", "restore_flags"] * 4 + ["disable_interrupts"] * 2)
+        src = conventional.sources(mact=False)
+        code = src["AUDIO/GF1ISR.C"]
+        for bad in ('"nop" parm nomemory [al]', "parm nomemory [ah]"):
+            changed = code.replace("parm nomemory [al]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/GF1ISR.C": changed})
+
     def test_gf1_data_in_code(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         objects = dict(link_libraries.members(archive.read_bytes()))
@@ -267,19 +308,19 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 273)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 283)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 97)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=93101, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=93101, runtime_sections={},
+        old.update(whole_code_bearing_bytes=94450, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=94450, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (88159, 0, 931, 2336, 0, 1675))
+        self.assertEqual(restoration_coverage.counts(new), (89486, 0, 953, 2336, 0, 1675))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 93101)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 94450)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):

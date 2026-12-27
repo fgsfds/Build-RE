@@ -12,7 +12,7 @@ int gf1_timer_init(void)
 {
     gf1_timer_init_data = 1;
     adlib_timer_mask = 0;
-    gf1_adlib_control = 0;
+    gf1_adlib_control_byte = 0;
     return 0;
 }
 
@@ -30,9 +30,9 @@ int gf1_enable_timer2(gf1_timer_handler handler, int ticks)
     }
     outp(gf1_register_select, 0x47);
     outp(gf1_data_high, ticks);
-    gf1_adlib_control |= 8;
+    gf1_adlib_control_byte |= 8;
     outp(gf1_register_select, 0x45);
-    outp(gf1_data_high, gf1_adlib_control);
+    outp(gf1_data_high, gf1_adlib_control_byte);
     adlib_timer_mask |= 2;
     outp(gf1_timer_control, 4);
     outp(gf1_timer_data, adlib_timer_mask);
@@ -55,9 +55,9 @@ int gf1_enable_timer1(gf1_timer_handler handler, int ticks)
     }
     outp(gf1_register_select, 0x46);
     outp(gf1_data_high, ticks);
-    gf1_adlib_control |= 4;
+    gf1_adlib_control_byte |= 4;
     outp(gf1_register_select, 0x45);
-    outp(gf1_data_high, gf1_adlib_control);
+    outp(gf1_data_high, gf1_adlib_control_byte);
     adlib_timer_mask |= 1;
     outp(gf1_timer_control, 4);
     outp(gf1_timer_data, adlib_timer_mask);
@@ -71,10 +71,10 @@ void gf1_disable_timer1(void)
     save_flags();
     gf1_enter1();
     gf1_add_timer_handler(1, 0);
-    gf1_adlib_control &= ~4;
+    gf1_adlib_control_byte &= ~4;
     adlib_timer_mask &= ~1;
     outp(gf1_register_select, 0x45);
-    outp(gf1_data_high, gf1_adlib_control);
+    outp(gf1_data_high, gf1_adlib_control_byte);
     gf1_leave();
     restore_flags();
 }
@@ -84,10 +84,10 @@ void gf1_disable_timer2(void)
     save_flags();
     gf1_enter1();
     gf1_add_timer_handler(2, 0);
-    gf1_adlib_control &= ~8;
+    gf1_adlib_control_byte &= ~8;
     adlib_timer_mask &= ~2;
     outp(gf1_register_select, 0x45);
-    outp(gf1_data_high, gf1_adlib_control);
+    outp(gf1_data_high, gf1_adlib_control_byte);
     gf1_leave();
     restore_flags();
 }

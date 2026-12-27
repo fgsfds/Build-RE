@@ -7,7 +7,7 @@ import omf_contributions
 
 GF1_C = ("GF1ADDR", "GF1DETCT", "GF1ERROR", "GF1WISR", "GF1VOICE", "GF1UTILS",
          "GF1WAVE", "TIMER", "GF1DRAM", "GF1MEM", "GF1MIDI", "OS", "GF1DMA",
-         "GF1INIT", "DIGITAL")
+         "GF1INIT", "DIGITAL", "GF1ISR")
 GF1_ASM = ("GF1INIT2", "GF1SEM", "GF1AINIT")
 AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC USER LL_MAN "
                  "AWE32 GUS MIDI AL_MIDI MPU401 GUSMIDI DMA DPMI IRQ DEBUGIO PITCH").split()) + GF1_C
@@ -130,7 +130,7 @@ def qualify(name, original, candidate):
         raise ValueError(f"Unexpected Apogee module {name}")
     suffix = None
     if name in ("GF1ADDR", "GF1DETCT", "GF1WISR", "GF1VOICE", "GF1WAVE", "TIMER",
-                "GF1DRAM", "GF1MEM", "OS", "GF1DMA", "GF1INIT", "DIGITAL"):
+                "GF1DRAM", "GF1MEM", "OS", "GF1DMA", "GF1INIT", "DIGITAL", "GF1ISR"):
         # Require the SDK segment, even though it contains no data. The
         # preceding _BSS, including alignment and voice state, matches in full.
         suffix = (6, ((name.lower() + "11_DATA", "FAR_DATA", 0x61),))

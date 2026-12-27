@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, eighteen [Gravis modules](../src/audio/README.md#gravis-ultrasound),
+Build C modules, 24 Apogee modules, nineteen [Gravis modules](../src/audio/README.md#gravis-ultrasound),
 all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
 NASM assembles the Build rasterizer, the x87 emulator and the remaining host runtime modules.

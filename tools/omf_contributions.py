@@ -15,14 +15,23 @@ def symbolic(fields, externals):
 
 def check_empty_suffix(name, sections, labels, fields, first, expected):
     """Require an exact declaration with no storage, symbols or references."""
-    ids = range(first, len(sections))
+    end = first + len(expected)
+    ids = range(first, end)
     suffix = tuple((s["name"], s["cls"], s["attributes"]) for s in sections[first:])
-    if (first > len(sections) or suffix != expected
+    # Watcom 10.5 /d1+ appends these non-loadable records after GF1ISR's
+    # empty FAR_DATA segment. No loaded field may point into the suffix.
+    debug = (("$$SYMBOLS", "DEBSYM", 0x20), ("$$TYPES", "DEBTYP", 0x20),
+             ("$$TYPES", "DEBTYP", 0x20))
+    valid = (expected, expected + debug) if name == "GF1ISR" else (expected,)
+
+    def refers_to_suffix(f):
+        return any(method == 0 and (index in ids or (f.segment < first and index >= end))
+                   for method, index in (f.frame, f.target))
+
+    if (first > len(sections) or suffix not in valid
             or any(sections[i]["data"] for i in ids)
-            or any(i in ids for i, _, _ in labels)
-            or any(f.segment in ids or any(method == 0 and index in ids
-                                           for method, index in (f.frame, f.target))
-                   for f in fields)):
+            or any(i >= first for i, _, _ in labels)
+            or any(f.segment in ids or refers_to_suffix(f) for f in fields)):
         raise ValueError(f"Unexpected or referenced empty segment in {name}")
     return ids
 

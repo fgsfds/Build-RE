@@ -2,7 +2,7 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The exact build also uses eighteen complete Gravis modules and 28 of the
+The exact build also uses nineteen complete Gravis modules and 28 of the
 29 procedures in GF1NOTE. The remaining Gravis and Creative code comes from
 the library. This directory contains no sound banks or game assets.
 
@@ -52,6 +52,14 @@ The patch loader advances by 73 bytes per waveform. The packed record in
 [gf1abi.h](gf1abi.h) keeps that stride and the two fractional loop offsets
 share a byte. The timer routines save and restore flags on both success
 and registration failure. Each emitted copy counts as inline assembly.
+
+[GF1ISR](gf1isr.c) dispatches MIDI, DMA, timer, voice and volume interrupts.
+The IRQ source register uses the low five bits for the voice number and
+active-low bits 7 and 6 for voice and volume requests. The two masks track
+which voices each handler chain has acknowledged. TIMER writes the low
+byte of the four-byte control shadow that GF1ISR reads. Compile GF1ISR
+with Watcom 10.5 and `/d1+` to keep the status byte in CH across callbacks.
+The marker builds measure every flag save, restore and interrupt disable.
 
 The DRAM routines split each card address into a page and a 16-bit offset.
 A transfer advances the page on offset wrap and preserves the high-byte

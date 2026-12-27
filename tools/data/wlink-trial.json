@@ -1174,6 +1174,12 @@
       "sites": 23,
       "wmake": true
     },
+    "GF1ISR": {
+      "start": "0x86c90",
+      "bytes": 1349,
+      "sites": 83,
+      "wmake": true
+    },
     "GF1ADDR": {
       "start": "0x871e0",
       "bytes": 257,
@@ -2348,6 +2354,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "9b2a70d65669d7188b72744f1832f774afdd7566e9523c0d6728a2a822e3c3e8",
-  "trial_sha256": "9d20c5a27425c22408efb0dff19207c95ff3676c5ac36bb4bfcf9f150b8ca2b4"
+  "sources_sha256": "26cc6df3edff728e11e7e2f28ca3d691143a63a3fe20de16c095a9a5a7f48ead",
+  "trial_sha256": "fc367e6e242adf6ffe457274c92bdf78b4b130a671e3288de10446d5f9ca6ccd"
 }
