@@ -207,6 +207,15 @@ the order within each segment.
 WCC386 emits both the eight-byte tolerance and the six-byte XI record.
 The original name of the private initializer stays local.
 
+[CHIPD32](chipd32.asm) implements the checked register and memory forms
+of x87 division. It tests the extended divisor and, for affected
+significands, scales both operands before dividing. The 64 dispatch
+pointers follow the mask table and three single-precision constants in
+`DATA32`. All 1,820 code bytes are retained assembly. The 284 data bytes
+receive no code credit. NASM keeps the three internal procedures private.
+The verifier follows the near calls from the public entries and checks
+their targets against the archive's local labels.
+
 [Nonlocal jumps](stjmp386.asm) save the return address and the caller's
 post-return stack pointer separately. The handler sees the target stack
 before the switch. On return the helper checks the saved ES, FS and GS

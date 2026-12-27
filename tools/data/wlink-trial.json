@@ -1785,6 +1785,12 @@
       "wmake": false,
       "data_bytes": 176
     },
+    "CHIPD32": {
+      "start": "0x892b8",
+      "bytes": 1820,
+      "sites": 7,
+      "wmake": false
+    },
     "LEADZERO": {
       "start": "0x899d4",
       "bytes": 57,
@@ -2016,6 +2022,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "b7670c712f8bb980dc56a383f05be37756f32decb05c187028490b3fc61e23aa",
-  "trial_sha256": "bc326dfe9272413acdae3f2fc76ec38d5704aabd7d4138a620da1fbc1e4ed9b5"
+  "sources_sha256": "4d9e9a5b278d855b49e03e89878495c9f6414ef8292ea9bf7f654f39b593b003",
+  "trial_sha256": "975162b54911e582fbf8c0028b8639c05e729889dcfd639a6211cd0f840db7e4"
 }

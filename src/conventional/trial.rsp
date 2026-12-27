@@ -76,6 +76,7 @@ file crt\atol.obj
 file crt\bits.obj
 file crt\chdir.obj
 file crt\chipbug.obj
+file crt\chipd32.obj
 file crt\chk8087.obj
 file crt\chktty.obj
 file crt\clock.obj

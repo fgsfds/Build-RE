@@ -59,7 +59,9 @@ checker](../src/runtime/stk386.asm) contributes a priority-32 initializer
 to XI and the selector and error message to `_DATA`. WLINK resolves the
 [dispatcher](../src/runtime/inirt386.asm) against the XI and YI boundaries
 for this link. The [division check](../src/runtime/chipbug.c) supplies
-the priority-3 XI record. Only the code ranges count toward the progress bars.
+the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32.asm)
+use seven references to `DATA32`. WLINK resolves all 64 pointers back
+into `_TEXT`. Only the code ranges count toward the progress bars.
 
 The [floating-point output wrapper](../src/runtime/efgfmt.c) uses
 `/fpc /ol /zl` to pass the packed double on to `_FtoS` without

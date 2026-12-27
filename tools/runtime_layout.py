@@ -22,7 +22,7 @@ nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand re
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "cmp386", "disable", "drive386",
+CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "cmp386", "disable", "drive386",
                  "enable", "error386", "fdfs386", "file386", "ini87386", "inirt386",
                  "intxa386", "io386", "memalloc", "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
@@ -130,9 +130,53 @@ def compile_sources(compiler, runner, dosbox, nasm):
     return objects
 
 
+def division_contribution(blob, *, archive=False):
+    """Check CHIPD32's private procedures through their near calls.
+
+    The archive has three LPUBDEFs. NASM keeps these labels internal. Both
+    objects must reach the same entries and publish only the six ABI names.
+    """
+    groups = []
+    sections, labels = omf_contributions.read_object(
+        blob, include_static=True, track_data=True, groups=groups)
+    publics = omf_contributions.read_object(blob)[1]
+    if (groups != [("DGROUP", (3, 5, 4, 2))] or len(sections) != 6
+            or not all(all(s["initialized"]) for s in sections[1:])
+            or omf_contributions.read_externals(blob) != [None]):
+        raise ValueError("Unexpected CHIPD32 segments or dependencies")
+    code = sections[1]["data"]
+    entries = {name: off for seg, off, name in publics if seg == 1}
+    if len(publics) != 6 or len(entries) != 6:
+        raise ValueError("Unexpected CHIPD32 public entries")
+
+    def target(caller, offset):
+        pos = entries.get(caller, len(code)) + offset
+        if pos + 5 > len(code) or code[pos] != 0xe8:
+            raise ValueError(f"Missing CHIPD32 call in {caller}")
+        return pos + 5 + struct.unpack_from("<i", code, pos + 1)[0]
+
+    private = [(1, target("__fdiv_chk", 10), "fdiv_main_routine")]
+    for suffix, helper in (("", "__fdivp_sti_st"), ("r", "__fdivrp_sti_st")):
+        # Both paths (with and without a spill) for each memory width.
+        calls = {target("__fdiv_m" + size + suffix, off)
+                 for size in ("32", "64") for off in (30, 51)}
+        if len(calls) != 1:
+            raise ValueError("Inconsistent CHIPD32 memory helpers")
+        private.append((1, calls.pop(), helper))
+    if labels != publics + private and (archive or labels != publics):
+        raise ValueError("Unexpected CHIPD32 private entries")
+    # The archive emits DATA32 before _TEXT. Preserve field order in each.
+    fields = sorted(omf_contributions.read_fixups(blob), key=lambda f: f.segment)
+    return sections, publics, private, fields
+
+
 def qualify(name, original, candidate):
     if name not in SOURCES:
         raise ValueError(f"Unexpected Watcom runtime member {name}")
+    if name == "chipd32":
+        if division_contribution(original, archive=True) != division_contribution(candidate):
+            raise ValueError("CHIPD32 sections, symbols or fixups differ")
+        return candidate
     if name in emu387.MEMBERS:
         return emu387.qualify(name, original, candidate)
     # The stack checker emits its XI initializer before _TEXT in the

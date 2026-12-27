@@ -55,6 +55,36 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(link_libraries.read_section(self.objects[name], row["section"])[:3],
                              (body, [], [(0, symbol)]))
 
+    def test_checked_division_dispatch_and_private_call_targets(self):
+        blob = self.objects["chipd32"]
+        self.assertIs(runtime.qualify("chipd32", blob, blob), blob)
+        sections, publics, private, fields = runtime.division_contribution(blob, archive=True)
+        self.assertEqual([(s["name"], len(s["data"])) for s in sections[1:]],
+                         [("_TEXT", 1820), ("_DATA", 0), ("DATA32", 284),
+                          ("CONST32", 0), ("BSS32", 0)])
+        self.assertEqual([o for _, o, _ in publics], [279, 1497, 1516, 1592, 1668, 1744])
+        self.assertEqual([o for _, o, _ in private], [0, 1459, 1478])
+        self.assertEqual([f.offset for f in fields if f.segment == 1],
+                         [40, 110, 118, 133, 141, 248, 285])
+        self.assertEqual([(f.offset, f.target) for f in fields if f.segment == 3],
+                         [(i, (0, 1)) for i in range(28, 284, 4)])
+
+        def flip(data):
+            data = bytearray(data)
+            data[index] ^= 1
+            return bytes(data)
+
+        for record, segment, occurrence, index in (
+                (0x9a, None, 1, 2),                 # DGROUP order
+                (0xb6, None, 1, 3),                 # private name
+                (0xa0, 3, 1, 3 + 28),              # first dispatch entry
+                (0xa0, 1, 2, 3 + 0x60b - 0x3f4),  # CALL displacement
+                (0x9d, None, 1, 1)):                # first dispatch fixup
+            with self.subTest(record=record, index=index):
+                changed = change_record(blob, record, flip, segment=segment, occurrence=occurrence)
+                with self.assertRaises(ValueError):
+                    runtime.qualify("chipd32", blob, changed)
+
     def test_complete_inventory_and_repeated_placement(self):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
         self.assertEqual(sources, set(runtime.C_SOURCES))
