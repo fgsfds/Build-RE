@@ -1,5 +1,6 @@
 #include "build95.h"
 #include "player.h"
+#include "status.h"
 
 typedef struct {
     int x;
@@ -16,24 +17,24 @@ extern short nCounterBullet;
 extern short nPistolClip[];
 extern unsigned short StaticSound[];
 
-extern void SetCounter(short nVal);
-extern int StatusMessage(int duration, const char *fmt, ...);
 extern void PlayLocalSound(int nSound, int b);
 
 void RestoreSavePoint(short nPlayer, int *x, int *y, int *z, short *nSector, short *nAngle) {
-    *x = sPlayerSave[nPlayer].x;
-    *y = sPlayerSave[nPlayer].y;
-    *z = sPlayerSave[nPlayer].z;
-    *nSector = sPlayerSave[nPlayer].nSector;
-    *nAngle = sPlayerSave[nPlayer].nAngle;
+    PlayerSave *p = &sPlayerSave[nPlayer];
+    *x = p->x;
+    *y = p->y;
+    *z = p->z;
+    *nSector = p->nSector;
+    *nAngle = p->nAngle;
 }
 
 void SetSavePoint(short nPlayer, int x, int y, int z, short nSector, short nAngle) {
-    sPlayerSave[nPlayer].x = x;
-    sPlayerSave[nPlayer].y = y;
-    sPlayerSave[nPlayer].z = z;
-    sPlayerSave[nPlayer].nSector = nSector;
-    sPlayerSave[nPlayer].nAngle = nAngle;
+    PlayerSave *p = &sPlayerSave[nPlayer];
+    p->x = x;
+    p->y = y;
+    p->z = z;
+    p->nSector = nSector;
+    p->nAngle = nAngle;
 }
 
 void InitPlayerKeys(short nPlayer) {
@@ -59,12 +60,12 @@ int AddAmmo(short nPlayer, short nWeapon, short nAmmo) {
     }
 
     cur = PlayerList[nPlayer].nAmmo[nWeapon];
-    if (cur >= 300 && nAmmo > 0) {
+    if ((int)cur >= 300 && nAmmo > 0) {
         return 0;
     }
 
     cur += nAmmo;
-    if (cur > 300) {
+    if ((int)cur > 300) {
         cur = 300;
     }
 
@@ -73,7 +74,7 @@ int AddAmmo(short nPlayer, short nWeapon, short nAmmo) {
         SetCounter(cur);
     }
 
-    if (nWeapon == 1 && nPistolClip[nPlayer] == 0) {
+    if ((int)nWeapon == 1 && nPistolClip[nPlayer] == 0) {
         nPistolClip[nPlayer] = 6;
     }
 
@@ -82,9 +83,8 @@ int AddAmmo(short nPlayer, short nWeapon, short nAmmo) {
 
 void SetPlayerMummified(short nPlayer, short bMummified) {
     short nSprite = PlayerList[nPlayer].nSprite;
-    sprite[nSprite].yvel = 0;
     PlayerList[nPlayer].bMummified = bMummified;
-    sprite[nSprite].xvel = 0;
+    sprite[nSprite].xvel = sprite[nSprite].yvel = 0;
 
     if (bMummified) {
         PlayerList[nPlayer].nAction = 13;

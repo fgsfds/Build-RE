@@ -1,5 +1,6 @@
 #include <string.h>
 #include "build95.h"
+#include "sequence.h"
 
 extern int _toupper(int c);
 
@@ -52,7 +53,6 @@ extern void changespritesect(short spr, short sect);
 extern void clearview(int color);
 extern void nextpage(void);
 extern void PlayerInterruptKeys(void);
-extern short GetSeqPicnum(int nSeq, int nFrame, int nDir);
 extern void setview(long x1, long y1, long x2, long y2);
 extern void BlackOut(void);
 extern void overwritesprite(long x, long y, short tilenum, signed char shade, unsigned char stat, unsigned char dapalnum);

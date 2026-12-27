@@ -1,6 +1,5 @@
 #include "build95.h"
-
-extern short GetSeqPicnum(short nSeq, short nFrame, short nType);
+#include "sequence.h"
 
 extern short nRatCount;
 extern short nMinChunk;

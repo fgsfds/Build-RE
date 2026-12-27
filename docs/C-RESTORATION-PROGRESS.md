@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 58,655 | 373,824 | 14,404 |
-| Exhumed EU retail | 451,137 | 58,445 | 378,288 | 14,404 |
-| September 24 modified | 441,724 | 55,760 | 371,560 | 14,404 |
-| **Total** | **1,339,744** | **172,860** | **1,123,672** | **43,212** |
+| PowerSlave US retail | 446,883 | 61,538 | 370,941 | 14,404 |
+| Exhumed EU retail | 451,137 | 61,328 | 375,405 | 14,404 |
+| September 24 modified | 441,724 | 58,902 | 368,418 | 14,404 |
+| **Total** | **1,339,744** | **181,768** | **1,114,764** | **43,212** |
 
-**87.098% remains in assembly** including inline code. Each release includes
+**86.433% remains in assembly** including inline code. Each release includes
 108 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -51,18 +51,18 @@ assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Eighteen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Nineteen
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 59,393 | 445,051 | 58,655 |
-| Exhumed EU retail | 59,183 | 449,309 | 58,445 |
-| September 24 modified | 56,498 | 439,915 | 55,760 |
+| PowerSlave US retail | 62,301 | 445,051 | 61,538 |
+| Exhumed EU retail | 62,091 | 449,309 | 61,328 |
+| September 24 modified | 59,665 | 439,915 | 58,902 |
 
 The verifier counts the union of the matched spans. In each release
-630 bytes are tables or alignment and 108 are inline assembly. The README
+655 bytes are tables or alignment and 108 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -82,7 +82,7 @@ The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
 The [storage check](../tools/c_storage.py) also covers the complete
 initialized and zero-filled contributions of `random`, `trigdat`, `save`,
-`aistuff`, `anims` and `rgb` in each release. It compares every public
+`aistuff`, `anims`, `items` and `rgb` in each release. It compares every public
 data offset and checks initializers against the source catalog. The
 [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
@@ -181,6 +181,25 @@ in September and eight in retail. The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
 draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Inventory and status
+
+All 17 [item routines](../src/c/items.c) match as a single object.
+The retail span contains 1,911 bytes and 109 LE records. September omits
+the finale check in `DropMagic`, giving 1,898 bytes and 108 records.
+Each span includes a six-entry jump table and one byte of alignment.
+The animation and magic tables occupy another 256 bytes, followed in
+the module's zero-filled storage by four short counters and list links.
+The item logic and tables draw on [PCExhumed items.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/items.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+The [status display](../src/c/status.c) matches 17 of 23 entries and
+1,632 bytes in each release. Watcom places `SetCounterImmediate` and
+`SetItemSeq` directly before the helpers they call. The block before
+`SetItemSeq` also contains part of `SetItemSeq2`. Verify these functions
+together. The [shared sequence interface](../src/c/sequence.h) returns
+tile numbers, flags and sound IDs in AX. [MoveSequence](../src/c/sequence.c)
+tests the signed sentinel before passing the unsigned sound ID to playback.
 
 ## HMI network drivers
 

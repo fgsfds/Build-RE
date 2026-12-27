@@ -135,40 +135,8 @@
         "exhumed-eu-retail": "items.s",
         "powerslave-1996-09-24-modified": "items_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "DestroyItemAnim_",
-          "ItemFlash_",
-          "FillItems_",
-          "UseMask_",
-          "UseTorch_",
-          "UseHeart_",
-          "UseScarab_",
-          "DropMagic_",
-          "InitItems_"
-        ],
-        "exhumed-eu-retail": [
-          "DestroyItemAnim_",
-          "ItemFlash_",
-          "FillItems_",
-          "UseMask_",
-          "UseTorch_",
-          "UseHeart_",
-          "UseScarab_",
-          "DropMagic_",
-          "InitItems_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "DestroyItemAnim_",
-          "ItemFlash_",
-          "FillItems_",
-          "UseMask_",
-          "UseTorch_",
-          "UseHeart_",
-          "UseScarab_",
-          "InitItems_"
-        ]
-      }
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "anims",
@@ -323,7 +291,11 @@
         "powerslave-1996-09-24-modified": "sequence_early.s"
       },
       "functions": [
-        "precacheanims_"
+        "precacheanims_",
+        "GetFirstSeqPicnum_",
+        "GetFrameFlag_",
+        "GetFrameSound_",
+        "MoveSequence_"
       ]
     },
     {
@@ -406,34 +378,64 @@
       },
       "functions": {
         "powerslave-us-retail": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
           "SetHealthFrame_",
           "SetAirFrame_",
           "SetCounter_",
           "SetCounterImmediate_",
-          "StatusMessage_",
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
           "UnMaskStatus_",
           "MaskStatus_",
-          "SetMagicFrame_"
+          "StatusMessage_"
         ],
         "exhumed-eu-retail": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
           "SetHealthFrame_",
           "SetAirFrame_",
           "SetCounter_",
           "SetCounterImmediate_",
-          "StatusMessage_",
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
           "UnMaskStatus_",
           "MaskStatus_",
-          "SetMagicFrame_"
+          "StatusMessage_"
         ],
         "powerslave-1996-09-24-modified": [
+          "BuildStatusAnim_",
+          "InitStatus_",
+          "DestroyStatusAnim_",
+          "SetMagicFrame_",
           "SetHealthFrame_",
           "SetAirFrame_",
           "SetCounter_",
           "SetCounterImmediate_",
-          "StatusMessage_",
-          "SetMagicFrame_"
+          "SetCounterDigits_",
+          "SetItemSeq_",
+          "SetItemSeq2_",
+          "SetPlayerItem_",
+          "SetNextItem_",
+          "SetPrevItem_",
+          "UnmaskStatus_",
+          "MaskStatus_",
+          "StatusMessage_"
         ]
-      }
+      },
+      "per_release": true
     },
     {
       "name": "switch",
@@ -567,27 +569,39 @@
       },
       "functions": {
         "powerslave-us-retail": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
-          "ShootStaff_",
-          "PlayAlert_",
           "GrabPlayer_",
-          "InitPlayer_"
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_",
+          "PlayAlert_"
         ],
         "exhumed-eu-retail": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
-          "ShootStaff_",
-          "PlayAlert_",
           "GrabPlayer_",
-          "InitPlayer_"
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_",
+          "PlayAlert_"
         ],
         "powerslave-1996-09-24-modified": [
+          "RestoreSavePoint_",
+          "SetSavePoint_",
+          "InitPlayer_",
           "InitPlayerKeys_",
           "GetPlayerFromSprite_",
-          "ShootStaff_",
           "GrabPlayer_",
-          "InitPlayer_"
+          "AddAmmo_",
+          "SetPlayerMummified_",
+          "ShootStaff_"
         ]
       }
     },

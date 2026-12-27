@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "sequence.h"
 
 extern short chunks;
 extern short ChunkPict[];
@@ -35,12 +36,9 @@ void precacheanims(void) {
     }
 }
 
-int GetFirstSeqPicnum(short nSeq) {
-    int i = SeqOffsets[nSeq];
-    i = SeqBase[i];
-    i = FrameBase[i];
-    i = ChunkPict[i];
-    return i;
+short GetFirstSeqPicnum(short nSeq) {
+    short chunk = FrameBase[SeqBase[SeqOffsets[nSeq]]];
+    return ChunkPict[chunk];
 }
 
 void DrawStatusSequence(short nSequence, short edx, short ebx) {
@@ -81,8 +79,8 @@ void DrawStatusSequence(short nSequence, short edx, short ebx) {
     }
 }
 
-int GetFrameFlag(short val, short nFrame) {
-    return FrameFlag[SeqBase[val] + nFrame];
+short GetFrameFlag(short nSeq, short nFrame) {
+    return FrameFlag[nFrame + SeqBase[nSeq]];
 }
 
 void DrawPilotLightSeq(int xOffset, int yOffset) {
@@ -113,29 +111,31 @@ void DrawPilotLightSeq(int xOffset, int yOffset) {
     }
 }
 
-int GetFrameSound(short val, short edx) {
-    return FrameSound[SeqBase[val] + edx];
+short GetFrameSound(short nSeq, short nFrame) {
+    return FrameSound[nFrame + SeqBase[nSeq]];
 }
 
-void MoveSequence(short nSprite, short nSeq, short bx) {
-    int nSound = FrameSound[SeqBase[nSeq] + bx];
-    if (nSound == -1) {
+void MoveSequence(short nSprite, short nSeq, short nFrame) {
+    short nSound = FrameSound[nFrame + SeqBase[nSeq]];
+    if ((int)nSound == -1) {
         return;
     }
-    if (nSprite > -1) {
-        D3PlayFX(nSound, nSprite);
+    if ((int)nSprite > -1) {
+        D3PlayFX((unsigned short)nSound, nSprite);
     } else {
-        PlayLocalSound(nSound, 0);
+        PlayLocalSound((unsigned short)nSound, 0);
     }
 }
 
-int GetSeqPicnum2(short nSeq, short nFrame) {
-    int nBase = FrameBase[SeqBase[nSeq] + nFrame];
+short GetSeqPicnum2(short nSeq, short nFrame) {
+    short nBase;
+    nFrame += SeqBase[nSeq];
+    nBase = FrameBase[nFrame];
     return ChunkPict[nBase];
 }
 
-int GetSeqPicnum(short nSeq, short edx, short ebx) {
-    edx += SeqOffsets[nSeq];
-    ebx += SeqBase[edx];
-    return ChunkPict[FrameBase[ebx]];
+short GetSeqPicnum(short nSeq, short nOffset, short nFrame) {
+    nOffset += SeqOffsets[nSeq];
+    nFrame += SeqBase[nOffset];
+    return ChunkPict[FrameBase[nFrame]];
 }
