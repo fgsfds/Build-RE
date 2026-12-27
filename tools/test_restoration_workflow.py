@@ -140,6 +140,34 @@ class RestorationTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         control.apply_c_frame_slots(name, before, ())
 
+    def test_steering_shares_the_actor_records_without_corrections(self):
+        name = "alter_angle"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.MOTION_HEADERS)
+        for symbol in ("_g_sp", "_g_i", "_hittype", "_players"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name][symbol],
+                             control.C_SYMBOL_BINDINGS["move_actor"][symbol])
+
+    def test_spawn_and_movement_share_the_game_records(self):
+        self.assertNotIn("spawn", control.C_CODE_PATCHES)
+        self.assertNotIn("spawn", control.C_FRAME_SLOT_PATCHES)
+        self.assertIn(("spawn.h", "SPAWN.H"), control.C_COMPILE_INCLUDE_FILES["spawn"])
+        self.assertEqual(control.C_SYMBOL_BINDINGS["spawn"]["_hittype"],
+                         control.C_SYMBOL_BINDINGS["move_actor"]["_hittype"])
+        for unit in ("spawn", "predict_movement"):
+            headers = control.C_COMPILE_INCLUDE_FILES[unit]
+            for header in control.WEAPON_HEADERS + control.USER_HEADER:
+                self.assertIn(header, headers)
+            symbols = control.C_SYMBOL_BINDINGS[unit]
+            self.assertEqual(symbols["_ud"], (3, control.GAME_BSS["_ud"][0]))
+        for symbol in ("_players", "_sprites", "_sectors", "_myconnectindex"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS["predict_movement"][symbol],
+                             control.C_SYMBOL_BINDINGS["spawn"][symbol])
+        remaining = control.C_CODE_PATCHES["predict_movement"]
+        self.assertEqual((len(remaining), sum(len(p[1]) for p in remaining)), (10, 45))
+        self.assertEqual(control.GAME_GUARD_OVERLAPS["predict_movement"], (2, 0))
+
     def test_actor_collision_paths_retain_each_compiled_operand(self):
         name = "move_actor"
         self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)

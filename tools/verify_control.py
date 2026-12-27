@@ -14392,7 +14392,7 @@ C_SYMBOL_BINDINGS = {
         '_players': (3, 572944),
         '_sprites': (3, 1643368),
         '_g_i': (3, 799604),
-        '_hit_states': (3, 132152),
+        '_hittype': (3, 132152),
         'get_angle_': (1, 177404),
         'get_inc_angle_': (1, 40944),
         'krand_': (1, 225184),
@@ -14652,7 +14652,7 @@ C_SYMBOL_BINDINGS = {
         '_sprites': (3, 1643368),
         '_mycursectnum': (3, 783694),
         '_sectors': (3, 2138216),
-        '_clipping': (3, 783735),
+        '_ud': (3, 0xbf570),
         '_omyx': (3, 773460),
         '_myx': (3, 773456),
         '_omyy': (3, 773464),
@@ -15092,17 +15092,14 @@ C_SYMBOL_BINDINGS = {
     "spawn": {
         "_sprites": (3, 0x191368),
         "egs_": (1, 0x5c74),
-        "_hit_states": (3, 0x20438),
+        "_hittype": (3, 0x20438),
         "_sectors": (3, 0x20a068),
         "wall_switch_check_": (1, 0x5ecc),
-        "_multimode": (3, 0xbffe3),
-        "_coop": (3, 0xbfb4b),
+        "_ud": (3, 0xbf570),
         "change_sprite_stat_": (1, 0x41390),
         "_impact_damage": (3, 0xbf37c),
         "_actor_scripts": (3, 0x82280),
-        "_player_skill": (3, 0xbffe7),
         "_actor_type": (3, 0x68fd0),
-        "_monsters_off": (3, 0xbffaf),
         "make_it_fall_": (1, 0xa340),
         "actor_fella_": (1, 0x47e0),
         "_myconnectindex": (3, 0xcf65e),
@@ -18164,7 +18161,9 @@ C_COMPILE_INCLUDE_FILES = {
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS + LEXER_HEADER,
-    **{name: PACKET_HEADER for name in ("do_move_things", "predict_movement", "playback")},
+    **{name: PACKET_HEADER for name in ("do_move_things", "playback")},
+    "predict_movement": WEAPON_HEADERS + PACKET_HEADER + USER_HEADER,
+    "spawn": MOTION_HEADERS + SPAWN_HEADER + USER_HEADER,
     "get_animation_goal": ANIMATION_HEADERS,
     "set_animation": ANIMATION_HEADERS + INTERPOL_HEADERS,
     "sound_callback": SOUND_HEADER + MOTION_HEADERS,
@@ -18192,7 +18191,7 @@ C_COMPILE_INCLUDE_FILES = {
     "cache_sprite_tiles": WEAPON_HEADERS,
     "cache_level_tiles": WEAPON_HEADERS + WALL_HEADERS,
     **{name: MOTION_HEADERS for name in (
-        "move_actor", "move_sprite_engine", "move_sprite_velocity",
+        "alter_angle", "move_actor", "move_sprite_engine", "move_sprite_velocity",
         "find_other_player_distance", "check_player_sector",
         "get_global_z", "make_it_fall", "move_dummy_players",
     )},
@@ -20273,16 +20272,7 @@ C_CODE_PATCHES = {
         (bytes.fromhex("c1fe108b7de0"), bytes.fromhex("8b7de0c1fe10")),
     ),
 
-    # Steering: wind registers and coordinate evaluation order.
-    "alter_angle": (
-        (bytes.fromhex("8b150000000066a1000000006689421c"),
-         bytes.fromhex("a100000000668b15000000006689501c"), {2: 1, 8: 8}),
-        (bytes.fromhex("8d3cdd0000000001dfc1e70329df8b871b0000008b1a29d889c38b871f0000008b7a0489c289d829fa"),
-         bytes.fromhex("8d04dd0000000001d8c1e00329d88b7a0489c38b801f00000029f889c78b831b0000008b1a89fa29d8"), {28: 21, 16: 31}),
-    ),
-
-    # Equivalent final address: retain the original ECX accumulator.
-    # Six entry register choices and eleven original EBP displacements.
+    # Six EBX operands at entry and four slope temporaries.
     "predict_movement": (
         (bytes.fromhex("d08b15feffffff"), bytes.fromhex("d08b1dfeffffff"), {3: 3}),
         (bytes.fromhex("05c1fa10"), bytes.fromhex("05c1fb10")),
@@ -20290,22 +20280,11 @@ C_CODE_PATCHES = {
         (bytes.fromhex("01d069"), bytes.fromhex("01d869")),
         (bytes.fromhex("69d223060000"), bytes.fromhex("69db23060000")),
         (bytes.fromhex("01d6"), bytes.fromhex("01de")),
-        (bytes.fromhex("8955e0"), bytes.fromhex("8955dc")),
         (bytes.fromhex("8945c4"), bytes.fromhex("8945c8")),
-        (bytes.fromhex("8d5ddc"), bytes.fromhex("8d5de0")),
-        (bytes.fromhex("668945dc"), bytes.fromhex("668945e0")),
-        (bytes.fromhex("66837ddc00"), bytes.fromhex("66837de000")),
         (bytes.fromhex("8b45c4"), bytes.fromhex("8b45c8")),
-        (bytes.fromhex("8b55dc"), bytes.fromhex("8b55e0")),
         (bytes.fromhex("e08945c8"), bytes.fromhex("e08945c4")),
-        (bytes.fromhex("8b45da"), bytes.fromhex("8b45de")),
         (bytes.fromhex("008b45c8"), bytes.fromhex("008b45c4")),
-        (bytes.fromhex("d08b55e0"), bytes.fromhex("d08b55dc")),
     ),
-
-    # Keep the original source-index copy before the independent tile spill.
-    "spawn": ((bytes.fromhex("668955ec89c6"),
-               bytes.fromhex("89c6668955ec")),),
 
     # Retain the original chase-camera stack-slot permutation.
     "view": (
@@ -21993,7 +21972,7 @@ C_CODE_PATCH_ASSEMBLY_BYTES = {
 # the two counts on the compiled object before crediting any additional C.
 # The first column is overwritten coverage, the second is covered inline.
 GAME_GUARD_OVERLAPS = {
-    "predict_movement": (3, 0),
+    "predict_movement": (2, 0),
     "render_hunt_mirrors": (3, 0),
     "draw_overhead_map": (0, 107),
 }

@@ -12,81 +12,96 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/gamedef2.c
  */
-struct sprite {
-    int x,y,z;short cstat,picnum;signed char shade;unsigned char pal,clipdist,filler;
-    unsigned char xrepeat,yrepeat;signed char xoffset,yoffset;
-    short sectnum,statnum,ang,owner,xvel,yvel,zvel,lotag,hitag,extra;
-};
-struct hit_state {
-    char cgg;short picnum,ang,extra,owner,movflag,tempang,actorstayput,dispicnum,timetosleep;
-    int floorz,ceilingz,lastvx,lastvy,bposx,bposy,bposz,temp_data[6];
-};
-struct player {char prefix[0x2f8];short i;char tail[0x329];};
-extern struct sprite sprites[4096],*g_sp;
-extern struct player players[16];
-extern struct hit_state hit_states[4096];
+#include "MOTION.H"
+
+extern struct sprite_record *g_sp;
 extern long *g_t;
-extern short g_i,g_p;
+extern short g_i, g_p;
 extern long wind_direction;
+
 int krand(void);
 #pragma aux krand modify exact [eax]
-short get_angle(int,int);
+short get_angle(int, int);
 #pragma aux get_angle modify exact [eax edx]
-short get_inc_angle(short,short);
+short get_inc_angle(short, short);
 #pragma aux get_inc_angle modify exact [eax edx]
 int hits(short);
 #pragma aux hits modify exact [eax]
-short furthest_angle(short,short);
+short furthest_angle(short, short);
 #pragma aux furthest_angle modify exact [eax edx]
-/* Upstream PRAGMAS.H absolute value kernel; counted as inline assembly. */
+
+/* Upstream PRAGMAS.H absolute value kernel, counted as inline assembly. */
 int actor_abs(int);
 #pragma aux actor_abs = "test eax,eax" "jns abs_done" "neg eax" "abs_done:" parm nomemory [eax] value [eax] modify exact [eax];
-/* The verifier retains wind assignment registers and the original coordinate
- * evaluation order in two guarded regions (57 bytes). */
-void alter_angle(short a) {
-    short aang,angdif,goalang,j;
-    long ticselapsed,*moveptr;
-    moveptr=(long *)g_t[1];
-    ticselapsed=g_t[0]&31;
-    aang=g_sp->ang;
-    g_sp->xvel+=(*moveptr-g_sp->xvel)/5;
-    if(g_sp->zvel<648) g_sp->zvel+=((moveptr[1]<<4)-g_sp->zvel)/5;
-    if(a&0x4000) g_sp->ang=wind_direction;
-    else if(a&512) {
-        g_sp->owner=players[g_p].i;
-        if(sprites[g_sp->owner].picnum==3845) {
-            long goalx,goaly;
-            goalx=hit_states[g_i].lastvx-g_sp->x;
-            goaly=hit_states[g_i].lastvy-g_sp->y;
-            goalang=get_angle(goalx,goaly);
+
+/* Keep the actor and both X coordinates in the original registers.
+ * These bindings emit no instructions. */
+struct sprite_record *wind_actor(struct sprite_record *);
+#pragma aux wind_actor = parm [eax] value [eax] modify exact nomemory [];
+long origin_x(long);
+#pragma aux origin_x = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+long last_x(long);
+#pragma aux last_x = parm nomemory [eax] value [eax] modify exact nomemory [];
+
+/* The owner update copies EAX to EDX after furthest_angle. Only the
+ * low word is stored in the sprite, so the upper bits are immaterial. */
+int angle_value(short);
+#pragma aux angle_value = parm nomemory [ax] value [eax] modify exact [];
+int face_angle(int);
+#pragma aux face_angle = parm nomemory [edx] value [edx] modify exact nomemory [];
+
+void alter_angle(short a)
+{
+    short aang, angdif, goalang, j;
+    long ticselapsed, *moveptr;
+
+    moveptr = (long *)g_t[1];
+    ticselapsed = g_t[0] & 31;
+    aang = g_sp->ang;
+    g_sp->xvel += (*moveptr - g_sp->xvel) / 5;
+    if (g_sp->zvel < 648)
+        g_sp->zvel += ((moveptr[1] << 4) - g_sp->zvel) / 5;
+
+    if (a & 0x4000)
+        wind_actor(g_sp)->ang = wind_direction;
+    else if (a & 512) {
+        g_sp->owner = players[g_p].i;
+        if (sprites[g_sp->owner].picnum == 3845) {
+            long goaly = hittype[g_i].lastvy - g_sp->y;
+            long goalx = last_x(hittype[g_i].lastvx) - origin_x(g_sp->x);
+            goalang = get_angle(goalx, goaly);
+        } else {
+            goalang = get_angle(sprites[g_sp->owner].x - g_sp->x,
+                                sprites[g_sp->owner].y - g_sp->y);
         }
-        else goalang=get_angle(sprites[g_sp->owner].x-g_sp->x,sprites[g_sp->owner].y-g_sp->y);
-        if(g_sp->xvel && g_sp->picnum!=4916) {
-            angdif=get_inc_angle(aang,goalang);
-            if(ticselapsed<2) {
-                if(actor_abs(angdif)<256) {
-                    j=128-(krand()&256);
-                    g_sp->ang+=j;
-                    if(hits(g_i)<844) g_sp->ang-=j;
+        if (g_sp->xvel && g_sp->picnum != 4916) {
+            angdif = get_inc_angle(aang, goalang);
+            if (ticselapsed < 2) {
+                if (actor_abs(angdif) < 256) {
+                    j = 128 - (krand() & 256);
+                    g_sp->ang += j;
+                    if (hits(g_i) < 844)
+                        g_sp->ang -= j;
                 }
+            } else if (ticselapsed > 18 && ticselapsed < 26) {
+                if (actor_abs(angdif >> 2) < 128)
+                    g_sp->ang = goalang;
+                else
+                    g_sp->ang += angdif >> 2;
             }
-            else if(ticselapsed>18 && ticselapsed<26) {
-                if(actor_abs(angdif>>2)<128) g_sp->ang=goalang;
-                else g_sp->ang+=angdif>>2;
-            }
-        }
-        else g_sp->ang=goalang;
+        } else
+            g_sp->ang = goalang;
     }
-    if(ticselapsed<1) {
-        j=2;
-        if(a&1024) {
-            goalang=furthest_angle(g_i,j);
-            g_sp->ang=goalang;
-            g_sp->owner=players[g_p].i;
+    if (ticselapsed < 1) {
+        j = 2;
+        if (a & 1024) {
+            goalang = face_angle(angle_value(furthest_angle(g_i, j)));
+            g_sp->ang = goalang;
+            g_sp->owner = players[g_p].i;
         }
-        if(a&128) {
-            goalang=furthest_angle(g_i,j);
-            g_sp->ang=goalang;
+        if (a & 128) {
+            goalang = furthest_angle(g_i, j);
+            g_sp->ang = goalang;
         }
     }
 }

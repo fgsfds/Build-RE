@@ -175,7 +175,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `work/startup-probe/`, `work/main-probe/`, `work/playback-probe/`.
 - **Prediction/tick**: short get_angle result plus empty AX-to-EAX identity
   retains angle 0..2047; int/unsigned/cast alternatives differ. Keep short
-  locals first; all 24 permutations failed to remove residual frame guards.
+  locals first. Scope the look-ahead coordinates and sector to the slope
+  test, then keep its floor height local to the valid sector. This restores
+  the sector and collision flags' stack positions. Six EBX operands and
+  four slope displacements remain. Constraining the incoming player number
+  also changes vertical movement and friction.
   do_move_things is now Deer-adapted (old upstream-transplant rejection is
   superseded): preserve toggle byte, hunting callbacks and process_input at
   `0x2a0f0`; copy helper's EAX preservation matters. `work/predict-probe/`,
@@ -283,6 +287,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   three-slot cycles. Test stack lifetimes before changing instruction
   selection. The verifier counts all 22 affected instructions.
   `work/dec25/gtest683/v0.c`.
+- **Spawning**. Keep the low word of the incoming actor in ESI before
+  saving the tile. Declare the ejected shell angle before its player index
+  and reuse the integer scratch local for the palette index and random bit.
+  This lets Watcom emit all 2,132 bytes, including the two incoming moves.
+- **Actor steering**. Use the shared hit and sprite records. Calculate Y
+  before X for the player's last visible position. As in
+  [Fate's actor update](https://github.com/fgsfds/Fate-RE/blob/44ba3023061464d2ef8d377a65731e6a9ed88320/src/fate/actor_common.c),
+  constrain the live coordinate values individually. Keep the word returned
+  by the angle search in AX for the full register copy to EDX. Only DX is
+  stored. Both six-byte absolute-value operations remain inline assembly.
 - **Actor helpers/map**. The rotation helper receives EAX/EDX/EBX/ECX
   and a promoted stack angle. Read X from `0xbac90` and Y from `0xb8c90`
   for the original independent loads. On the overhead map, use the camera
