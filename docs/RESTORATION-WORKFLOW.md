@@ -45,12 +45,12 @@ matching `H` headers. The optional 10.0a library in the
 [reference comparison](EXACT-BUILD.md#build-and-compare-the-full-executables)
 is a separate input.
 
-The current [C verifier](../tools/c_restoration.py) pins DOSBox 0.74-3.
-A DOSBox Staging executable fails that hash check. Before the first Staging
-compile, qualify a separate pinned runner profile with the same toolchain,
-headless settings, completion checks and exact results for all three releases.
-Preserve the existing provenance. Never bypass a hash check or silently launch
-the classic runner in a Staging-only session.
+The [C verifier](../tools/c_restoration.py) runs DOSBox Staging 0.83.1.
+Supply the Windows Staging binary matching `dosbox_staging_sha256`. The
+separate `dosbox_sha256` entry preserves classic 0.74-3 provenance. Staging
+reproduced all 73 units from the previous profile with Watcom 10.0 GA
+(45,623 / 45,413 / 41,995 matched span bytes in US / EU / September order).
+The compiler check rejects any other runner, even on cache hits.
 
 Run one windowless compiler batch at a time per checkout. Mount only its
 scratch directory. Check logs, completion marker, fresh object output and
@@ -76,7 +76,7 @@ changing. See [compiler research](../.agents/skills/powerslave-compiler-research
 
 For a focused check use the verifier's `link_code_section` with the affected
 OMF object, span and debug symbols for each release. Register accepted C in
-`src/c/` and the manifest. After runner qualification, set
+`src/c/` and the manifest. Set
 `$watcom` and `$dosbox` to the absolute Watcom root and runner paths in PowerShell.
 
 ```powershell
@@ -84,8 +84,9 @@ python -B tools/c_restoration.py --build work/c-build --watcom $watcom --dosbox 
 ```
 
 The verifier reuses cached objects keyed by source, project headers, unit
-settings, release define and compiler pins. It checks every registration.
-Start a new cache after changing external headers or tools. Use a new named
+settings, release define, compiler and runner pins and the staged Watcom
+headers. Each cached object must also match its recorded digest. It checks
+every registration. Use a new named
 directory directly under `work/` for acceptance. The `--clean` flag deletes
 the specified build directory.
 
@@ -105,9 +106,9 @@ Freeze source, tools and manifests at the [checkpoint](../AGENTS.md).
 For a C batch run the verifier once from a fresh directory with the qualified
 runner. Inspect whole units, selected entries, aliases, shared tails and
 tables in all three releases. Verify full bytes and symbolic fixups including
-LE sites, classes, widths, targets and split records. Where the verifier checks
-only a site set, check the remaining descriptor fields against the source and
-LE catalogs separately. Reject fabricated clobbers, undefined C, patched
+LE sites, classes, widths, targets and split records. The verifier compares
+the source descriptors with the ordered, fingerprinted LE loader and checks
+each selected absolute OMF target. Reject fabricated clobbers, undefined C, patched
 instructions, unverified prefixes and behavior-only matches.
 
 ```powershell

@@ -141,7 +141,7 @@ void ExplodeScreen(short nSprite) {
     for (i = 0; i < 30; i++) {
         BuildSpark(nSprite, 0);
     }
-    sprite[nSprite].cstat = 0x8000;
+    sprite[nSprite].cstat = (short)0x8000;
     PlayFX2(StaticSound[78], nSprite);
 }
 

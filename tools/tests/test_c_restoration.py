@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 from struct import pack
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
 if str(TOOLS) not in sys.path:
@@ -243,6 +245,113 @@ class CRestorationTests(unittest.TestCase):
         finally:
             c_restoration.assemble = orig_assemble
             c_restoration.select_nasm = orig_nasm
+
+    def test_absolute_target_and_both_pages_of_a_split_record(self):
+        raw = b"\xb8\x00\x00\x00\x00\xc3"
+        code = b"\xb8\x78\x56\x34\x12\xc3"
+        obj = build_synthetic_obj(raw, externals=("_address",), fixups=((1, 1, False),))
+        unit = {"name": "split", "span": "split.s"}
+        records = [(4094, 7, 16, 3, 0x12345678, page) for page in (0, 1)]
+        rows = c_restoration.module_records(records, 4093, 6)
+        self.assertEqual(rows, [[1, 7, 16, 3, 0x12345678, page] for page in (0, 1)])
+        span = dict(source="split.s", offset=4093, size=6, sha256=sha256(code).hexdigest(),
+                    bindings={"_address": 0x12345678}, relocations=rows)
+
+        def link(loader):
+            return c_restoration.link_code_section(
+                obj, unit, "demo", {"loader": loader}, {"extra_sources": [span]}, FakeDebug()
+            )
+
+        self.assertEqual(link(records), (code, 6))
+        with self.assertRaisesRegex(ValueError, "descriptors"):
+            link(records[:1])
+        for index, value in ((1, 2), (2, 0), (3, 1), (4, 0x12345670)):
+            changed = [list(rec) for rec in records]
+            for rec in changed:
+                rec[index] = value
+            with self.subTest(index=index):
+                with self.assertRaisesRegex(ValueError, "descriptors"):
+                    link(changed)
+                # A matching pair of wrong catalogs must still disagree with OMF.
+                span["relocations"] = c_restoration.module_records(changed, 4093, 6)
+                with self.assertRaisesRegex(ValueError, "LE target"):
+                    link(changed)
+                span["relocations"] = rows
+
+    def test_duplicate_and_narrow_fixups_fail(self):
+        raw = b"\xb8\x00\x00\x00\x00\xc3"
+        fixup = (1, 1, False)
+        unit = {"name": "test", "span": "test.s"}
+        span = dict(source="test.s", offset=7, size=6, sha256=sha256(raw).hexdigest(),
+                    bindings={"_address": 0}, relocations=[[1, 3, 0]])
+        obj = build_synthetic_obj(raw, externals=("_address",), fixups=(fixup, fixup))
+
+        def link():
+            c_restoration.link_code_section(obj, unit, "demo", {}, {"extra_sources": [span]}, FakeDebug())
+
+        with self.assertRaisesRegex(ValueError, "repeated absolute"):
+            link()
+        from dataclasses import replace
+        narrow = replace(c_restoration.read_fixups(obj)[0], width=2, location=1)
+        with patch.object(c_restoration, "read_fixups", return_value=[narrow]):
+            with self.assertRaisesRegex(ValueError, "32-bit"):
+                link()
+
+    def test_instruction_sites_exclude_data_and_union_aliases(self):
+        span = {"offset": 100, "size": 10}
+        with patch.object(c_restoration, "module_data_ranges", return_value=[{"offset": 3, "size": 2}]):
+            self.assertEqual(c_restoration.instruction_sites(
+                [(101, 5), (102, 5), (101, 5)], {"extra_sources": [span]}), {101, 102, 105, 106})
+
+    def test_only_staging_can_compile(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "BINB").mkdir()
+            (root / "BIN").mkdir()
+            (root / "BINB/wcc386.exe").write_bytes(b"cc")
+            (root / "BIN/w32run.exe").write_bytes(b"run")
+            runner = root / "dosbox.exe"
+            pin = {key + "_sha256": sha256(value).hexdigest() for key, value in
+                   (("wcc386", b"cc"), ("w32run", b"run"), ("dosbox", b"classic"),
+                    ("dosbox_staging", b"staging"))}
+            runner.write_bytes(b"classic")
+            with self.assertRaisesRegex(ValueError, "DOSBox Staging"):
+                c_restoration.verify_toolchain(root, runner, {"compiler": pin})
+            runner.write_bytes(b"staging")
+            self.assertEqual(c_restoration.verify_toolchain(root, runner, {"compiler": pin})[2],
+                             runner.resolve())
+
+    def test_staging_requires_new_pass_and_exit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp)
+            marker = work / "done.txt"
+            for status, rc in ((None, 0), ("FAIL", 0), ("PASS", 1), ("PASS", 0)):
+                marker.write_text("PASS")
+
+                def run(cmd, **kwargs):
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(kwargs["env"]["SDL_VIDEODRIVER"], "dummy")
+                    self.assertEqual(kwargs["env"]["SDL_AUDIODRIVER"], "dummy")
+                    self.assertEqual(kwargs["cwd"], work)
+                    if status:
+                        marker.write_text(status)
+                    return c_restoration.subprocess.CompletedProcess(cmd, rc, b"", b"")
+
+                with self.subTest(status=status, rc=rc), patch.object(c_restoration.subprocess, "run", run):
+                    if status == "PASS" and rc == 0:
+                        c_restoration.run_dosbox_batch("runner", work)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "Staging failed"):
+                            c_restoration.run_dosbox_batch("runner", work)
+
+    def test_staging_reserves_one_slot_per_checkout(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(c_restoration, "ROOT", Path(temp)):
+            with c_restoration.compiler_slot():
+                with self.assertRaisesRegex(RuntimeError, "active"):
+                    with c_restoration.compiler_slot():
+                        self.fail("concurrent compiler")
+            with c_restoration.compiler_slot():
+                pass
 
     def test_watcom_multi_nop_align_pad_trimming(self):
         self.assertEqual(

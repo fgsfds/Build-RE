@@ -1,3 +1,13 @@
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
+/*
+ * Clipping, crossings, bunch order and sprite positioning adapted from
+ * Fate-RE (57e5fffa), src/engine. Neighbor searches and wall ownership
+ * also use Deer-RE (7258d93), src/build/engine.c. This earlier map format
+ * stores the adjacent sector before the opposite wall.
+ */
 #include "build95.h"
 
 extern int insertspritesect(int sectnum);
@@ -171,4 +181,215 @@ long animateoffs(short tilenum, short fakevar) {
         }
     }
     return offs;
+}
+
+extern short numsectors, numwalls;
+extern short bunchfirst[], bunchlast[], p2[];
+extern long xb1[], xb2[];
+extern long wallfront(long first, long second);
+
+/* Keep the low 32 bits of each product for the signed comparisons. */
+#define PRODUCT32(a, b) ((long)((unsigned long)(a) * (unsigned long)(b)))
+
+int clipinsidebox(long x, long y, short wallnum, long walldist) {
+    walltype *wal;
+    long x1, y1, x2, y2, r;
+
+    r = (unsigned long)walldist << 1;
+    wal = &wall[wallnum];
+    x1 = wal->x + (unsigned long)walldist - x;
+    y1 = wal->y + (unsigned long)walldist - y;
+    wal = &wall[wal->point2];
+    x2 = wal->x + (unsigned long)walldist - x;
+    y2 = wal->y + (unsigned long)walldist - y;
+
+    if (x1 < 0 && x2 < 0) return 0;
+    if (y1 < 0 && y2 < 0) return 0;
+    if (x1 >= r && x2 >= r) return 0;
+    if (y1 >= r && y2 >= r) return 0;
+
+    x2 -= (unsigned long)x1;
+    y2 -= (unsigned long)y1;
+    if (PRODUCT32(x2, (unsigned long)walldist - y1) >=
+        PRODUCT32(y2, (unsigned long)walldist - x1)) {
+        if (x2 > 0) x2 *= 0UL - y1; else x2 *= (unsigned long)r - y1;
+        if (y2 > 0) y2 *= (unsigned long)r - x1; else y2 *= 0UL - x1;
+        return x2 < y2;
+    }
+    if (x2 > 0) x2 *= (unsigned long)r - y1; else x2 *= 0UL - y1;
+    if (y2 > 0) y2 *= 0UL - x1; else y2 *= (unsigned long)r - x1;
+    return (x2 >= y2) << 1;
+}
+
+int clipinsideboxline(long x, long y, long x1, long y1,
+                      long x2, long y2, long walldist) {
+    long r;
+
+    r = (unsigned long)walldist << 1;
+    x1 += (unsigned long)walldist - x;
+    x2 += (unsigned long)walldist - x;
+    if (x1 < 0 && x2 < 0) return 0;
+    if (x1 >= r && x2 >= r) return 0;
+
+    y1 += (unsigned long)walldist - y;
+    y2 += (unsigned long)walldist - y;
+    if (y1 < 0 && y2 < 0) return 0;
+    if (y1 >= r && y2 >= r) return 0;
+
+    x2 -= (unsigned long)x1;
+    y2 -= (unsigned long)y1;
+    if (PRODUCT32(x2, (unsigned long)walldist - y1) >=
+        PRODUCT32(y2, (unsigned long)walldist - x1)) {
+        if (x2 > 0) x2 *= 0UL - y1; else x2 *= (unsigned long)r - y1;
+        if (y2 > 0) y2 *= (unsigned long)r - x1; else y2 *= 0UL - x1;
+        return x2 < y2;
+    }
+    if (x2 > 0) x2 *= (unsigned long)r - y1; else x2 *= 0UL - y1;
+    if (y2 > 0) y2 *= 0UL - x1; else y2 *= (unsigned long)r - x1;
+    return (x2 >= y2) << 1;
+}
+
+int inside(long x, long y, short sectnum) {
+    walltype *wal;
+    long i, x1, y1, x2, y2;
+    unsigned char parity;
+
+    if (sectnum < 0 || sectnum >= numsectors) return -1;
+    parity = 0;
+    wal = &wall[sector[sectnum].wallptr];
+    for (i = sector[sectnum].wallnum; i > 0; i--, wal++) {
+        y1 = wal->y - (unsigned long)y;
+        y2 = wall[wal->point2].y - (unsigned long)y;
+        if ((y1 ^ y2) < 0) {
+            x1 = wal->x - (unsigned long)x;
+            x2 = wall[wal->point2].x - (unsigned long)x;
+            if ((x1 ^ x2) < 0)
+                parity ^= (PRODUCT32(x1, y2) < PRODUCT32(x2, y1)) ^ (y1 < y2);
+            else if (x1 >= 0)
+                parity ^= 1;
+        }
+    }
+    return parity;
+}
+
+#undef PRODUCT32
+
+long bunchfront(long b1, long b2) {
+    long x1b1, x2b1, x1b2, x2b2, b1f, b2f, i;
+
+    b1f = bunchfirst[b1];
+    x1b1 = xb1[b1f];
+    x2b2 = xb2[bunchlast[b2]] + 1;
+    if (x1b1 >= x2b2) return -1;
+
+    b2f = bunchfirst[b2];
+    x1b2 = xb1[b2f];
+    x2b1 = xb2[bunchlast[b1]] + 1;
+    if (x1b2 >= x2b1) return -1;
+
+    /* Walk the earlier bunch to the first overlapping screen column. */
+    if (x1b1 >= x1b2) {
+        for (i = b2f; xb2[i] < x1b1; i = p2[i])
+            ;
+        return wallfront(b1f, i);
+    }
+    for (i = b1f; xb2[i] < x1b2; i = p2[i])
+        ;
+    return wallfront(i, b2f);
+}
+
+void updatesector(long x, long y, short *sectnum) {
+    walltype *wal;
+    long i, j;
+
+    if (inside(x, y, *sectnum) == 1) return;
+
+    if (*sectnum >= 0 && *sectnum < numsectors) {
+        wal = &wall[sector[*sectnum].wallptr];
+        for (j = sector[*sectnum].wallnum; j > 0; j--, wal++) {
+            i = wal->nextsector;
+            if (i >= 0 && inside(x, y, (short)i) == 1) {
+                *sectnum = i;
+                return;
+            }
+        }
+    }
+
+    for (i = numsectors - 1; i >= 0; i--) {
+        if (inside(x, y, (short)i) == 1) {
+            *sectnum = i;
+            return;
+        }
+    }
+    *sectnum = -1;
+}
+
+int setsprite(short slot, long x, long y, long z) {
+    short dest;
+
+    sprite[slot].y = y;
+    sprite[slot].z = z;
+    dest = sprite[slot].sectnum;
+    sprite[slot].x = x;
+    updatesector(x, y, &dest);
+    if (dest < 0) return -1;
+    if (dest != sprite[slot].sectnum) changespritesect(slot, dest);
+    return 0;
+}
+
+int nextsectorneighborz(short sectnum, long thez, short topbottom, short direction) {
+    walltype *wal;
+    long i, testz, nextz;
+    short best;
+
+    if ((int)direction == 1) nextz = 0x7fffffffL;
+    else nextz = (-0x7fffffffL - 1);
+    best = -1;
+    wal = &wall[sector[sectnum].wallptr];
+    for (i = sector[sectnum].wallnum; i > 0; wal++, i--) {
+        if (wal->nextsector < 0) continue;
+        if ((int)topbottom == 1) {
+            testz = sector[wal->nextsector].floorz;
+            if ((int)direction == 1) {
+                if (testz > thez && testz < nextz) {
+                    nextz = testz;
+                    best = wal->nextsector;
+                }
+            } else if (testz < thez && testz > nextz) {
+                nextz = testz;
+                best = wal->nextsector;
+            }
+        } else {
+            testz = sector[wal->nextsector].ceilingz;
+            if ((int)direction == 1) {
+                if (testz > thez && testz < nextz) {
+                    nextz = testz;
+                    best = wal->nextsector;
+                }
+            } else if (testz < thez && testz > nextz) {
+                nextz = testz;
+                best = wal->nextsector;
+            }
+        }
+    }
+    return best;
+}
+
+int sectorofwall(short theline) {
+    long i, gap;
+
+    if (theline < 0 || theline >= numwalls) return -1;
+    i = wall[theline].nextwall;
+    if (i >= 0) return wall[i].nextsector;
+
+    gap = numsectors >> 1;
+    i = gap;
+    while (gap > 1) {
+        gap >>= 1;
+        if (sector[i].wallptr < theline) i += gap;
+        else i -= gap;
+    }
+    while (sector[i].wallptr > theline) i--;
+    while (sector[i].wallptr + sector[i].wallnum <= theline) i++;
+    return i;
 }

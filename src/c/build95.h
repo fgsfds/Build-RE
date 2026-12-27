@@ -1,10 +1,14 @@
+// "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+// Ken Silverman's official web site: "http://www.advsys.net/ken"
+// See the included license file "BUILDLIC.TXT" for license info.
+// This file has been modified from Ken Silverman's original release
 #ifndef BUILD95_H
 #define BUILD95_H
 
 #pragma pack(1)
 
 typedef struct {
-    short wallptr, wallnum;
+    unsigned short wallptr, wallnum;
     short ceilingpicnum, floorpicnum;
     short ceilingheinum, floorheinum;
     long ceilingz, floorz;
@@ -19,7 +23,7 @@ typedef struct {
 
 typedef struct {
     long x, y;
-    short point2, nextwall, nextsector, cstat;
+    short point2, nextsector, nextwall, cstat;
     short picnum, overpicnum;
     signed char shade;
     unsigned char pal, xrepeat, yrepeat, xpanning, ypanning;

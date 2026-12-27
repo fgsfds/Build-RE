@@ -278,7 +278,7 @@ void BuildNear(int x, int y, int walldist, short nSector) {
         nWall = sector[NearSector[i]].wallptr;
         nCount = sector[NearSector[i]].wallnum;
         while (--nCount >= 0) {
-            nNextSect = wall[nWall].nextwall;
+            nNextSect = wall[nWall].nextsector;
             if (nNextSect >= 0) {
                 for (j = 0; j < NearCount; j++) {
                     if (NearSector[j] == nNextSect) {
@@ -287,7 +287,7 @@ void BuildNear(int x, int y, int walldist, short nSector) {
                 }
                 if (j >= NearCount) {
                     if (clipinsidebox(x, y, nWall, walldist)) {
-                        NearSector[NearCount++] = wall[nWall].nextwall;
+                        NearSector[NearCount++] = wall[nWall].nextsector;
                     }
                 }
             }

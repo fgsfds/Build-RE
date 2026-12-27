@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 44,995 | 387,592 | 14,296 |
-| Exhumed EU retail | 451,137 | 44,785 | 392,056 | 14,296 |
-| September 24 modified | 441,724 | 41,367 | 386,061 | 14,296 |
-| **Total** | **1,339,744** | **131,147** | **1,165,709** | **42,888** |
+| PowerSlave US retail | 446,883 | 46,700 | 385,887 | 14,296 |
+| Exhumed EU retail | 451,137 | 46,490 | 390,351 | 14,296 |
+| September 24 modified | 441,724 | 43,072 | 384,356 | 14,296 |
+| **Total** | **1,339,744** | **136,262** | **1,160,594** | **42,888** |
 
-**90.211% remains in assembly** including inline code. The current C units
+**89.829% remains in assembly** including inline code. The current C units
 contain zero inline instructions. The [independent build](INDEPENDENT-BUILD.md)
 uses assembly throughout and consumes no precompiled game code. WMAKE / WLINK
 measures a separate, overlapping share. No independent Watcom link has yet
@@ -49,12 +49,28 @@ releases. The other selections depend on the release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 45,623 | 445,051 | 44,995 |
-| Exhumed EU retail | 45,413 | 449,309 | 44,785 |
-| September 24 modified | 41,995 | 439,915 | 41,367 |
+| PowerSlave US retail | 47,328 | 445,051 | 46,700 |
+| Exhumed EU retail | 47,118 | 449,309 | 46,490 |
+| September 24 modified | 43,700 | 439,915 | 43,072 |
 
-The verifier reports matched bytes over the primary CODE object. The current
+The verifier reports the union of C instruction sites and the matched
+span bytes over the primary CODE object. The current
 matches include 628 bytes of tables and alignment per release. The README
 excludes these bytes and includes instructions outside that object. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
 flags in the [manifest](../tools/inputs/c-units.json).
+
+## Build geometry
+
+The engine profile `/4r /s /or /bt=dos` preserves the ten previously
+matched entries. It also reproduces the clipping, ordering, sector search
+and sprite positioning routines in [engine.c](../src/c/engine.c).
+The [1995 structures](../src/c/build95.h) have unsigned sector wall ranges.
+A wall has the adjacent sector at +10 and the opposite wall at +12.
+`BuildNear` follows the sector, while `dragpoint` follows the opposite wall.
+
+The adaptations use [Fate's engine](https://github.com/fgsfds/Fate-RE/tree/57e5fffad69795465934406c68d52e551720e010/src/engine)
+and [Deer's engine](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/build/engine.c)
+under [BUILDLIC.TXT](../BUILDLIC.TXT). Lot7P uses a different ray crossing
+test. [PowerSlaveEX](https://github.com/svkaiser/PowerslaveEX) implements
+the console game with its own collision system.

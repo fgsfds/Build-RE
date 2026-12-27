@@ -1,5 +1,7 @@
 """Compile and verify byte-identical C restorations against all three releases."""
 import argparse
+from bisect import bisect_left
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -21,12 +23,16 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 from build_powerslave import TARGETS, assemble, select_nasm
+from le import PAGE
+from le_metadata import STUB_SIZE, restored_layout
 from omf_fixups import read_externals, read_fixups
 from omf_sections import read_object
+from source_modules import module_data_ranges
 from watcom_metadata import restored_debug
 
 DEFAULT_WATCOM = Path(r"E:\MyGames\RE\.build-scratch\duke-re-check\tool100")
-DEFAULT_DOSBOX = Path(r"E:\MyGames\RE\Fate-RE\tools\inputs\dosbox\DOSBox.exe")
+DEFAULT_DOSBOX = ROOT / "work" / "dosbox-staging" / "dosbox.exe"
+SYSTEM_HEADERS = ("i86.h", "dos.h", "conio.h", "stdarg.h", "stdlib.h", "stddef.h", "string.h")
 RELEASE_DEFINES = {
     "powerslave-us-retail": ("us", "RELEASE_US"),
     "exhumed-eu-retail": ("eu", "RELEASE_EU"),
@@ -46,11 +52,11 @@ def verify_toolchain(watcom_dir, dosbox_path, manifest):
     pin = manifest["compiler"]
     wcc = Path(watcom_dir) / "BINB" / "wcc386.exe"
     w32 = Path(watcom_dir) / "BIN" / "w32run.exe"
-    dosbox = Path(dosbox_path)
+    dosbox = Path(dosbox_path).resolve()
     checks = (
         (wcc, pin["wcc386_sha256"], "wcc386.exe"),
         (w32, pin["w32run_sha256"], "w32run.exe"),
-        (dosbox, pin["dosbox_sha256"], "DOSBox.exe"),
+        (dosbox, pin["dosbox_staging_sha256"], "DOSBox Staging"),
     )
     for file_path, expected, label in checks:
         if not file_path.is_file():
@@ -104,89 +110,117 @@ def unit_cache_key(unit, compiler_pin, extra_define=""):
     return sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+@contextmanager
+def compiler_slot():
+    """Serialize staging, running and reading output within this checkout."""
+    lock = ROOT / "work" / "c-compiler.lock"
+    lock.parent.mkdir(exist_ok=True)
+    with lock.open("a+b") as handle:
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise RuntimeError("Another PowerSlave compiler batch is active") from error
+        yield
+
+
 def run_dosbox_batch(dosbox, build_dir):
-    """Run windowless DOSBox and guarantee process termination before returning."""
-    done_file = build_dir / "done.txt"
-    if done_file.exists():
-        done_file.unlink()
+    """Run inside compiler_slot. subprocess.run kills and reaps its child on timeout."""
+    done = build_dir / "done.txt"
+    done.unlink(missing_ok=True)
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-    proc = subprocess.Popen(
+    result = subprocess.run(
         [str(dosbox), "-conf", str(build_dir / "dosbox.conf"), "-noconsole"],
-        cwd=build_dir,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+        cwd=build_dir, env=env, capture_output=True, timeout=240,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
-    try:
-        _, _ = proc.communicate(timeout=120)
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait()
-    if proc.returncode != 0 or not done_file.is_file():
-        raise RuntimeError(f"DOSBox compilation failed (rc={proc.returncode})")
+    if result.returncode or not done.is_file() or done.read_text().strip() != "PASS":
+        active = build_dir / "active.txt"
+        stem = active.read_text().strip() if active.is_file() else ""
+        detail = (result.stdout + result.stderr).decode(errors="replace")
+        if re.fullmatch(r"[\w-]{1,8}", stem) and (build_dir / f"{stem}.log").is_file():
+            detail = (build_dir / f"{stem}.log").read_text(errors="replace")
+        raise RuntimeError(f"Staging failed (rc={result.returncode}) in {stem}: {detail[-900:]}")
 
 
 def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=False):
     build_dir = Path(build_dir).resolve()
     if build_dir.parent != (ROOT / "work").resolve() or not re.fullmatch(r"[\w-]+", build_dir.name):
         raise ValueError("C build directory must be a named directory directly under work/")
+    with compiler_slot():
+        return _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean)
+
+
+def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean):
+    wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
+    headers = Path(watcom_dir) / "H"
+    pin = dict(manifest["compiler"], headers={h: digest(headers / h) for h in SYSTEM_HEADERS})
     if clean and build_dir.exists():
         shutil.rmtree(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
 
     prov_path = build_dir / "c-provenance.json"
     prov = json.loads(prov_path.read_text(encoding="utf-8")) if prov_path.is_file() else {}
-    pin = manifest["compiler"]
     dirty = []
+    stems = set()
     obj_map = {}
     for unit in units:
         for release, obj_stem, extra_define in compile_targets_for_unit(unit):
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,8}", obj_stem) or obj_stem.lower() in stems:
+                raise ValueError(f"Invalid or duplicate DOS object name {obj_stem!r}")
+            stems.add(obj_stem.lower())
             key = unit_cache_key(unit, pin, extra_define)
             obj = build_dir / f"{obj_stem}.obj"
             obj_map[(unit["name"], release)] = obj
-            if prov.get(obj_stem) != key or not obj.is_file():
+            if not obj.is_file() or prov.get(obj_stem) != [key, digest(obj)]:
                 dirty.append((unit, obj_stem, extra_define, key))
 
     if dirty:
-        wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
         shutil.copy2(wcc, build_dir / "wcc386.exe")
         shutil.copy2(w32, build_dir / "w32run.exe")
-        h_src = Path(watcom_dir) / "H"
         h_dst = build_dir / "H"
         h_dst.mkdir(exist_ok=True)
-        for header in ("i86.h", "dos.h", "conio.h", "stdarg.h", "stdlib.h", "stddef.h", "string.h"):
-            if (h_src / header).is_file():
-                shutil.copy2(h_src / header, h_dst / header)
+        for header in SYSTEM_HEADERS:
+            shutil.copy2(headers / header, h_dst / header)
 
-        cmds = ["SET INCLUDE=C:\\H"]
+        cmds = ["@echo off", "SET INCLUDE=C:\\H"]
         for header in sorted(C_SRC.glob("*.h")):
             shutil.copy2(header, build_dir / header.name)
         for unit, obj_stem, extra_define, _ in dirty:
             src_file = C_SRC / unit["source"]
             shutil.copy2(src_file, build_dir / unit["source"])
             flags = f"{unit['flags']} {extra_define}".strip()
-            cmds.append(f"wcc386 {unit['source']} {flags} /fo={obj_stem}.obj > {obj_stem}.log")
-        cmds.append("ECHO PASS>done.txt")
+            for ext in ("obj", "log", "err"):
+                (build_dir / f"{obj_stem}.{ext}").unlink(missing_ok=True)
+            cmds.extend([
+                f"echo {obj_stem}>active.txt",
+                f"wcc386 {unit['source']} {flags} /fo={obj_stem}.obj > {obj_stem}.log",
+                "if errorlevel 1 goto failed",
+                f"if not exist {obj_stem}.obj goto failed",
+            ])
+        cmds.extend(["echo PASS>done.txt", "goto done", ":failed", "echo FAIL>done.txt", ":done"])
         (build_dir / "compile.bat").write_text("\r\n".join(cmds) + "\r\n", encoding="ascii", newline="")
         conf = (
             "[sdl]\nfullscreen=false\noutput=surface\n"
             "[dosbox]\nmemsize=31\n"
             "[cpu]\ncore=dynamic\ncycles=max\n"
             "[mixer]\nnosound=true\n"
-            "[midi]\nmpu401=none\n"
+            "[midi]\nmididevice=none\n"
             f"[autoexec]\nmount c \"{build_dir}\"\nc:\ncall compile.bat\nexit\n"
         )
         (build_dir / "dosbox.conf").write_text(conf, encoding="ascii")
         run_dosbox_batch(dosbox, build_dir)
         for unit, obj_stem, _, key in dirty:
             obj = build_dir / f"{obj_stem}.obj"
-            if not obj.is_file():
-                log = (build_dir / f"{obj_stem}.log").read_text(errors="replace")
+            log = (build_dir / f"{obj_stem}.log").read_text(errors="replace")
+            if not obj.stat().st_size or not re.search(r"\b0 errors\b", log):
                 raise RuntimeError(f"wcc386 failed for {unit['source']} ({obj_stem}):\n{log}")
-            prov[obj_stem] = key
+            prov[obj_stem] = [key, digest(obj)]
         prov_path.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
 
     return obj_map
@@ -202,6 +236,24 @@ def resolve_functions_for_release(unit, release):
     return fns
 
 
+def loader_records(release):
+    """Read both copies of crossing fixups from independently pinned LE metadata."""
+    layout = restored_layout(release)
+    layout.loader(bytes(STUB_SIZE))  # Checks the ordered loader fingerprint.
+    records = []
+    for page, rows in enumerate(layout.image.fixup_pages):
+        for kind, flags, displacement, obj in rows:
+            site = page * PAGE + displacement
+            records.append((site, kind, flags, obj, layout.operands[site][1], page))
+    return sorted(records)
+
+
+def module_records(records, offset, size):
+    first = bisect_left(records, offset, key=lambda row: row[0])
+    end = bisect_left(records, offset + size, key=lambda row: row[0])
+    return [[site - offset, *fields] for site, *fields in records[first:end]]
+
+
 def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs):
     span_name = resolve_span_name(unit, release)
     if span_name in release_spans and isinstance(release_spans[span_name], list):
@@ -215,6 +267,15 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
         expected_sha = span_row["sha256"]
         bindings = span_row.get("bindings", {})
         expected_relocs = span_row.get("relocations")
+
+    loader = target_info.get("loader")
+    descriptors = None
+    if loader is not None:
+        rows = module_records(loader, offset, expected_size)
+        if expected_relocs is not None and rows != expected_relocs:
+            raise ValueError(f"{span_name}: LE relocation descriptors differ")
+        expected_relocs = rows
+        descriptors = {site: (kind, flags, obj, target) for site, kind, flags, obj, target, _ in rows}
 
     bss_offsets = {}
     if "bss_order" in unit:
@@ -238,6 +299,7 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
         "expected_sha": expected_sha,
         "bindings": bindings,
         "expected_relocs": expected_relocs,
+        "descriptors": descriptors,
         "bss_offsets": bss_offsets,
         "symbol_map": symbol_map,
         "const_offsets": const_offsets,
@@ -249,46 +311,62 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
 def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_name, release,
                       reloc_sites, *, slice_shift=0, reloc_offset=None, got_pub_to_ref=None):
     """Apply a single OMF CODE fixup; slice_shift maps .obj offset -> reference offset."""
+    if fixup.location != 9 or fixup.width != 4:
+        raise ValueError(f"{unit_name}: expected a 32-bit OMF offset at {fixup.offset:#x}")
     method, idx = fixup.target
     addend = unpack_from("<i", code, fixup.offset)[0] + fixup.displacement
     site = fixup.offset if reloc_offset is None else reloc_offset
     pc = offset + site + 4
+
+    def absolute(value, obj):
+        if fixup.relative or site in reloc_sites:
+            raise ValueError(f"{unit_name}: invalid or repeated absolute fixup at {site:#x}")
+        value &= 0xFFFFFFFF
+        descriptors = tables["descriptors"]
+        if descriptors is not None:
+            expected = (7, 16 if value > 0xFFFF else 0, obj, value)
+            if descriptors.get(site) != expected:
+                raise ValueError(f"{unit_name} ({release}): LE target mismatch at {site:#x}, "
+                                 f"OMF {expected} vs LE {descriptors.get(site)}")
+        pack_into("<I", code, fixup.offset, value)
+        reloc_sites.add(site)
+
     if method == 0 and idx == code_idx:
         if fixup.relative:
             target_off = got_pub_to_ref[addend] if got_pub_to_ref and addend in got_pub_to_ref else (addend + slice_shift)
             pack_into("<i", code, fixup.offset, (offset + target_off) - pc)
         else:
-            pack_into("<I", code, fixup.offset, (offset + addend + slice_shift) & 0xFFFFFFFF)
-            reloc_sites.add(site)
+            absolute(offset + addend + slice_shift, 1)
         return
     if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
         if str(addend) not in tables["const_offsets"]:
             raise ValueError(f"{unit_name} ({release}): unmapped CONST/DATA offset {addend}")
         base = tables["bindings"]["__nullarea"]
-        pack_into("<I", code, fixup.offset, (base + tables["const_offsets"][str(addend)]) & 0xFFFFFFFF)
-        reloc_sites.add(site)
+        absolute(base + tables["const_offsets"][str(addend)], 3)
         return
     if method != 2:
         raise ValueError(f"{unit_name}: unsupported OMF target method {method} at {fixup.offset:#x}")
     raw_sym = exts[idx]
     sym = tables["symbol_map"].get(raw_sym, raw_sym)
     if sym in tables["bss_offsets"]:
-        pack_into("<I", code, fixup.offset, (tables["bss_offsets"][sym] + addend) & 0xFFFFFFFF)
-        reloc_sites.add(site)
+        absolute(tables["bss_offsets"][sym] + addend, 3)
     elif sym in tables["pub_map"]:
         target = offset + tables["pub_map"][sym] + addend
         if fixup.relative:
             pack_into("<i", code, fixup.offset, target - pc)
         else:
-            pack_into("<I", code, fixup.offset, target & 0xFFFFFFFF)
-            reloc_sites.add(site)
+            absolute(target, 1)
     elif sym in tables["bindings"]:
         val = tables["bindings"][sym]
         if fixup.relative:
             pack_into("<i", code, fixup.offset, val + addend - pc)
         else:
-            pack_into("<I", code, fixup.offset, (val + addend) & 0xFFFFFFFF)
-            reloc_sites.add(site)
+            # Unnamed module storage is in DGROUP. Named globals can also
+            # denote CODE, so retain the selector where debug records supply it.
+            selectors = {sel for sel, addr in tables["debug_globals"].get(sym, ()) if addr == val}
+            if len(selectors) > 1:
+                raise ValueError(f"{unit_name}: ambiguous object for {sym}")
+            absolute(val + addend, next(iter(selectors), 3))
     elif sym in tables["debug_globals"] and len(tables["debug_globals"][sym]) == 1:
         sel, addr = next(iter(tables["debug_globals"][sym]))
         if fixup.relative:
@@ -296,8 +374,7 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
                 raise ValueError(f"{unit_name}: relative fixup crosses object for {sym}")
             pack_into("<i", code, fixup.offset, addr + addend - pc)
         else:
-            pack_into("<I", code, fixup.offset, (addr + addend) & 0xFFFFFFFF)
-            reloc_sites.add(site)
+            absolute(addr + addend, sel)
     else:
         raise ValueError(f"{unit_name} ({release}): unresolved external symbol {raw_sym!r}")
 
@@ -344,7 +421,7 @@ def _strip_watcom_align_pad(data, *, allow_zero_tail=False):
 
 
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,
-                        selected_fns, *, scratch=None, nasm=None):
+                        selected_fns, *, scratch=None, nasm=None, matched_ranges=None):
     """Link and verify a subset of functions in a unit against the assembled reference."""
     secs, pubs = read_object(obj_bytes)
     code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
@@ -386,7 +463,9 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
 
         reloc_sites = set()
         for fixup in fixups:
-            if got_start <= fixup.offset < got_end:
+            if fixup.offset < got_end and fixup.offset + fixup.width > got_start:
+                if not (got_start <= fixup.offset and fixup.offset + fixup.width <= got_end):
+                    raise ValueError(f"{unit['name']}: OMF fixup crosses {fn} boundary")
                 _apply_code_fixup(
                     code, fixup, code_idx, secs, offset, tables, exts, unit["name"], release,
                     reloc_sites, slice_shift=slice_shift, reloc_offset=fixup.offset - got_start + ref_start,
@@ -422,16 +501,19 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
                 raise ValueError(
                     f"{unit['name']} ({release}) {fn}: relocation sites {sorted(reloc_sites)} != {sorted(exp_sites)}"
                 )
+        if matched_ranges is not None:
+            matched_ranges.append((offset + ref_start, len(got_slice)))
         matched.extend(got_slice)
     return bytes(matched), len(matched)
 
 
-def link_code_section(obj_bytes, unit, release, target_info, release_spans, debug, *, scratch=None, nasm=None):
+def link_code_section(obj_bytes, unit, release, target_info, release_spans, debug, *,
+                      scratch=None, nasm=None, matched_ranges=None):
     selected_fns = resolve_functions_for_release(unit, release)
     if selected_fns is not None:
         return link_code_functions(
             obj_bytes, unit, release, target_info, release_spans, debug,
-            selected_fns, scratch=scratch, nasm=nasm,
+            selected_fns, scratch=scratch, nasm=nasm, matched_ranges=matched_ranges,
         )
 
     secs, pubs = read_object(obj_bytes)
@@ -462,7 +544,23 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
         exp_sites = {r[0] for r in expected_relocs}
         if reloc_sites != exp_sites:
             raise ValueError(f"{unit['name']} ({release}): relocation sites {sorted(reloc_sites)} != {sorted(exp_sites)}")
+    if matched_ranges is not None:
+        matched_ranges.append((offset, expected_size))
     return bytes(code), expected_size
+
+
+def instruction_sites(ranges, spans):
+    """Count overlapping entries once and exclude embedded tables and alignment."""
+    sites = set()
+    for offset, length in ranges:
+        sites.update(range(offset, offset + length))
+    for span in spans["extra_sources"]:
+        if not any(span["offset"] <= start < span["offset"] + span["size"] for start, _ in ranges):
+            continue
+        for data in module_data_ranges(span):
+            start = span["offset"] + data["offset"]
+            sites.difference_update(range(start, start + data["size"]))
+    return sites
 
 
 def release_coverage_row(unit_sizes, total_code_bytes):
@@ -495,17 +593,22 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     with tempfile.TemporaryDirectory() as tmp_dir:
         scratch = Path(tmp_dir)
         for release, _, _, _, _, seed, shared_return in TARGETS:
-            target_info = {"seed": seed, "shared_return": shared_return}
+            target_info = {"seed": seed, "shared_return": shared_return, "loader": loader_records(release)}
             debug = restored_debug(release)
             unit_sizes = []
+            matched_ranges = []
             for unit in units:
                 obj_path = obj_map.get((unit["name"], release)) or obj_map[(unit["name"], None)]
                 _, sz = link_code_section(
                     obj_path.read_bytes(), unit, release, target_info, spans[release], debug,
                     scratch=scratch, nasm=nasm,
+                    matched_ranges=None if inline_flags[unit["name"]] else matched_ranges,
                 )
                 unit_sizes.append((sz, inline_flags[unit["name"]]))
-            summary[release] = release_coverage_row(unit_sizes, spans[release]["code_object_size"])
+            row = release_coverage_row(unit_sizes, spans[release]["code_object_size"])
+            sites = instruction_sites(matched_ranges, spans[release])
+            row["instruction_bytes"] = len(sites)
+            summary[release] = row
     return summary
 
 
@@ -520,9 +623,9 @@ def main(argv=None):
     for release, row in summary.items():
         print(
             f"{release}: {row['units']} C units, "
-            f"native C {row['c_bytes']}/{row['code_object_bytes']} ({row['c_percent']:.3f}%), "
-            f"remaining assembly (incl. inline) {row['remaining_asm_bytes']}/{row['code_object_bytes']} "
-            f"({row['remaining_asm_percent']:.3f}%) MATCH"
+            f"{row['instruction_bytes']} C instruction bytes, "
+            f"matched spans {row['c_bytes']}/{row['code_object_bytes']} ({row['c_percent']:.3f}%), "
+            f"{row['inline_asm_bytes']} bytes in units with inline assembly MATCH"
         )
     return 0
 

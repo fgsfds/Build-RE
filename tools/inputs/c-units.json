@@ -4,6 +4,7 @@
     "flags": "/5r /s /ox /bt=dos",
     "wcc386_sha256": "a4f4da1b8b2cd4e38b2b041975fc6b1d131255ae5eb575828b02f927fbf9bf65",
     "w32run_sha256": "d9028582ce7d2d7b0990d677e1947c10e0b0deaefb32d78319fbd2cea603cfcf",
+    "dosbox_staging_sha256": "c519d2bea066a11fae2c3c5baab4ec7c08db5b92200aa7dd7bc348682262e59e",
     "dosbox_sha256": "dcfd46fa521f5ce89dce3bf026056f3a1d15533f80321ee887403e30d7949f5e"
   },
   "units": [
@@ -1079,7 +1080,7 @@
     {
       "name": "engine",
       "source": "engine.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/4r /s /or /bt=dos",
       "span": {
         "powerslave-us-retail": "engine.s",
         "exhumed-eu-retail": "engine_eu.s",
@@ -1095,7 +1096,16 @@
         "stereoinit_",
         "changespritesect_",
         "changespritestat_",
-        "animateoffs_"
+        "animateoffs_",
+        "bunchfront_",
+        "clipinsidebox_",
+        "clipinsideboxline_",
+        "inside_",
+        "setsprite_",
+        "nextsectorneighborz_",
+        "dragpoint_",
+        "updatesector_",
+        "sectorofwall_"
       ]
     },
     {
