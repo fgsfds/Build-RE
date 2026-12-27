@@ -1,3 +1,27 @@
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+
+/* Adapted MoveThings, Gravity and UpdateEnemy from PCExhumed move.cpp
+ * (NBlood 6f382f3) for the DOS sprite layout, ABI and September release.
+ * See licenses/GPL-2.0.txt. */
 #include "build95.h"
 
 extern short nFreeze;
@@ -116,13 +140,11 @@ int MoveThings(void) {
     UndoFlashes();
     DoLights();
 
-    if (nFreeze) {
-        if (nFreeze == 1 || nFreeze == 2) {
-            DoSpiritHead();
-        }
-    } else {
+    if (!nFreeze) {
         ExecObjects();
         CleanRunRecs();
+    } else if ((int)nFreeze == 1 || (int)nFreeze == 2) {
+        DoSpiritHead();
     }
 
     MoveStatus();
@@ -131,13 +153,16 @@ int MoveThings(void) {
     DoMovingSects();
     DoRegenerates();
 
-    if (levelnum == 20) {
+    /* The September version ends the tick before the finale logic. */
+#ifndef RELEASE_SEPT
+    if ((int)levelnum == 20) {
         DoFinale();
-        if (lCountDown < 1800 && nDronePitch < 2400 && !lFinaleStart) {
+        if (lCountDown < 1800 && (int)nDronePitch < 2400 && !lFinaleStart) {
             nDronePitch += 64;
             BendAmbientSound();
         }
     }
+#endif
     return 0;
 }
 
@@ -174,37 +199,30 @@ int GetSpriteHeight(int nSprite) {
     return tilesizy[pSprite->picnum] * pSprite->yrepeat * 4;
 }
 
-void Gravity(short nSprite) {
-    short nSector = sprite[nSprite].sectnum;
+int Gravity(short nSprite) {
+    spritetype *spr = &sprite[nSprite];
+    unsigned short underwater = SectFlag[spr->sectnum] & 0x2000;
 
-    if (SectFlag[nSector] & 0x2000) {
-        if (sprite[nSprite].statnum != 100) {
-            if (sprite[nSprite].zvel <= 1024) {
-                if (sprite[nSprite].zvel < 2048) {
-                    sprite[nSprite].zvel += 512;
-                }
-            } else {
-                sprite[nSprite].zvel -= 64;
+    if ((int)underwater) {
+        /* A submerged player slows to rest. Other sprites still sink. */
+        if ((int)spr->statnum == 100) {
+            if (spr->zvel > 0) {
+                spr->zvel -= 64;
+                if (spr->zvel < 0) spr->zvel = 0;
+            } else if (spr->zvel < 0) {
+                spr->zvel += 64;
+                if (spr->zvel > 0) spr->zvel = 0;
             }
-        } else {
-            if (sprite[nSprite].zvel > 0) {
-                sprite[nSprite].zvel -= 64;
-                if (sprite[nSprite].zvel < 0) {
-                    sprite[nSprite].zvel = 0;
-                }
-            } else if (sprite[nSprite].zvel < 0) {
-                sprite[nSprite].zvel += 64;
-                if (sprite[nSprite].zvel > 0) {
-                    sprite[nSprite].zvel = 0;
-                }
-            }
+        } else if ((int)spr->zvel > 1024) {
+            spr->zvel -= 64;
+        } else if ((int)spr->zvel < 2048) {
+            spr->zvel += 512;
         }
     } else {
-        sprite[nSprite].zvel += 512;
-        if (sprite[nSprite].zvel > 16384) {
-            sprite[nSprite].zvel = 16384;
-        }
+        spr->zvel += 512;
+        if ((int)spr->zvel > 16384) spr->zvel = 16384;
     }
+    return 0;
 }
 
 int MoveCreature(short nSprite) {
@@ -295,4 +313,12 @@ void BuildNear(int x, int y, int walldist, short nSector) {
         }
         i++;
     }
+}
+
+short UpdateEnemy(short *enemy) {
+    short cstat;
+    if (*enemy < 0) return *enemy;
+    cstat = sprite[*enemy].cstat & 0x101;
+    if ((int)cstat == 0) *enemy = -1;
+    return *enemy;
 }

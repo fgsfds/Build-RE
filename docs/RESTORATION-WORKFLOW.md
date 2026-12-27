@@ -110,7 +110,8 @@ tables in all three releases. Verify full bytes and symbolic fixups including
 LE sites, classes, widths, targets and split records. The verifier compares
 the source descriptors with the ordered, fingerprinted LE loader and checks
 each selected absolute OMF target. For strings, require a unique
-[content and module match](../tools/c_literals.py). If a field is missing,
+[content and module match](../tools/c_literals.py). If a module repeats a
+string, verify the full text block and each OMF reference. If a field is missing,
 recover it from the source catalogs and check its owner. Keep manual address
 maps out of the manifest. Reject fabricated clobbers, undefined C, patched
 instructions, unverified prefixes and behavior-only matches.
@@ -124,9 +125,10 @@ python -B -m unittest discover -s tools/tests
 python -B tools/restoration_coverage.py
 ```
 
-The two host assembly commands use up to eight workers with independent
-scratch directories. Results pass through the original checks in source
-order. Use `--jobs 1` for serial diagnosis. DOSBox remains serialized.
+The two host assembly commands and the largest data tests use up to eight
+workers with independent scratch directories. The checks run in source
+order. Use `--jobs 1` on the two commands for serial diagnosis. DOSBox
+remains serialized.
 Run the [native build check](../experiments/conventional/README.md#check-from-the-host)
 when changing its inputs. Use separate fresh directories to test reproducibility.
 

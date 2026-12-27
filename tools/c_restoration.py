@@ -257,6 +257,7 @@ def module_records(records, offset, size):
 
 def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs):
     span_name = resolve_span_name(unit, release)
+    span_row = None
     if span_name in release_spans and isinstance(release_spans[span_name], list):
         offset, expected_size, expected_sha = release_spans[span_name]
         bindings = {}
@@ -285,6 +286,7 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
 
     return {
         "span_name": span_name,
+        "span_row": span_row,
         "offset": offset,
         "expected_size": expected_size,
         "expected_sha": expected_sha,
@@ -406,6 +408,15 @@ def _strip_watcom_align_pad(data, *, allow_zero_tail=False):
     return data
 
 
+def code_entries(debug, offset, size):
+    """Preserve all public names, including aliases at the same entry point."""
+    return sorted(
+        (addr - offset, name.decode("ascii"))
+        for addr, selector, _, _, name in debug.globals
+        if selector == 1 and offset <= addr < offset + size
+    )
+
+
 def link_code_functions(obj_bytes, unit, release, target_info, release_spans, debug,
                         selected_fns, *, scratch=None, nasm=None, matched_ranges=None):
     """Link and verify a subset of functions in a unit against the assembled reference."""
@@ -417,11 +428,7 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
 
     offset = tables["offset"]
     expected_size = tables["expected_size"]
-    ref_pubs = sorted(
-        (addr - offset, name.decode("ascii"))
-        for addr, sel, _, _, name in debug.globals
-        if sel == 1 and offset <= addr < offset + expected_size
-    )
+    ref_pubs = code_entries(debug, offset, expected_size)
     ref_pub_map = {name: off for off, name in ref_pubs}
     tables["pub_map"] = ref_pub_map
     got_pubs = sorted((off, name) for sec, off, name in pubs if sec == code_idx)
@@ -521,9 +528,24 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
             code, fixup, code_idx, secs, offset, tables, exts, unit["name"], release, reloc_sites
         )
 
-    if len(code) != expected_size:
-        raise ValueError(f"{unit['name']} ({release}): size {len(code)} != expected {expected_size}")
-    actual_sha = sha256(code).hexdigest()
+    entries = sorted((off, name) for sec, off, name in pubs if sec == code_idx)
+    if entries != code_entries(debug, offset, expected_size):
+        raise ValueError(f"{unit['name']} ({release}): public CODE entries differ")
+
+    # A complete compiler contribution may precede WLINK alignment. Check
+    # the full span digest, but never append padding to the returned CODE
+    # or award it credit. Only accept a declared, minimal zero-fill tail.
+    digest = sha256(code)
+    missing = expected_size - len(code)
+    if missing:
+        span = tables["span_row"]
+        if not (span and 0 < missing < 16 and any(
+            item["kind"] == "zero_alignment" and item["offset"] == len(code)
+            and item["size"] == missing for item in module_data_ranges(span)
+        )):
+            raise ValueError(f"{unit['name']} ({release}): size {len(code)} != expected {expected_size}")
+        digest.update(bytes(missing))
+    actual_sha = digest.hexdigest()
     if actual_sha != expected_sha:
         raise ValueError(f"{unit['name']} ({release}): SHA-256 {actual_sha} != expected {expected_sha}")
     if expected_relocs is not None:
@@ -531,8 +553,8 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
         if reloc_sites != exp_sites:
             raise ValueError(f"{unit['name']} ({release}): relocation sites {sorted(reloc_sites)} != {sorted(exp_sites)}")
     if matched_ranges is not None:
-        matched_ranges.append((offset, expected_size))
-    return bytes(code), expected_size
+        matched_ranges.append((offset, len(code)))
+    return bytes(code), len(code)
 
 
 def instruction_sites(ranges, spans):

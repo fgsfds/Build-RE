@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
 import retained_typed_data as data
@@ -28,8 +28,9 @@ class RetainedTypedData(unittest.TestCase):
 
     def test_all_114_fields_assemble_to_original_hashes_without_fixups(self):
         with TemporaryDirectory() as directory:
-            for release,span,model in self.spans():
-                body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
+            cases = list(self.spans())
+            results = assemble_spans(select_nasm(), Path(directory), (span for _, span, _ in cases))
+            for (release, span, model), (_, body) in zip(cases, results, strict=True):
                 self.assertEqual(body,model.body)
                 self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                 self.assertEqual(module_data_ranges(span,body),span['data_ranges'])

@@ -91,6 +91,34 @@ class CRestorationTests(unittest.TestCase):
         self.assertEqual(linked, expected)
         self.assertEqual(size, 6)
 
+    def test_whole_module_excludes_only_declared_terminal_alignment(self):
+        code = b"\x31\xc0\xc3"
+        obj = build_synthetic_obj(code, publics=(("start_", 0),))
+        unit = dict(name="test", span="test.s")
+        tail = dict(kind="zero_alignment", offset=3, size=1, boundary=4)
+        span = dict(source="test.s", offset=16, size=4, sha256=sha256(code + b"\0").hexdigest(),
+                    data_ranges=[tail], relocations=[])
+        ranges = []
+
+        def link(entry=16, **changes):
+            debug = FakeDebug([(entry, 1, 0, 0, b"start_")])
+            return c_restoration.link_code_section(
+                obj, unit, "test", {}, {"extra_sources": [dict(span, **changes)]}, debug,
+                matched_ranges=ranges,
+            )
+
+        self.assertEqual(link(), (code, len(code)))
+        self.assertEqual(ranges, [(16, 3)])
+        with self.assertRaisesRegex(ValueError, "public CODE entries"):
+            link(entry=17)
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            link(sha256=sha256(code + b"\x90").hexdigest())
+        for rows in ([], [dict(tail, kind="alignment")], [dict(tail, boundary=16)],
+                     [dict(tail, offset=2, size=2)]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                link(data_ranges=rows)
+        self.assertEqual(ranges, [(16, 3)])
+
     def test_link_code_section_rejects_sha_mismatch(self):
         raw_code = b"\xb8\x00\x00\x00\x00\xc3"
         obj = build_synthetic_obj(raw_code, externals=("_sym",), fixups=((1, 1, False),))

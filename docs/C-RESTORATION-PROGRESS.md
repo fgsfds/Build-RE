@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 46,846 | 385,741 | 14,296 |
-| Exhumed EU retail | 451,137 | 46,636 | 390,205 | 14,296 |
-| September 24 modified | 441,724 | 43,218 | 384,210 | 14,296 |
-| **Total** | **1,339,744** | **136,700** | **1,160,156** | **42,888** |
+| PowerSlave US retail | 446,883 | 48,836 | 383,751 | 14,296 |
+| Exhumed EU retail | 451,137 | 48,626 | 388,215 | 14,296 |
+| September 24 modified | 441,724 | 45,143 | 382,285 | 14,296 |
+| **Total** | **1,339,744** | **142,605** | **1,154,251** | **42,888** |
 
-**89.797% remains in assembly** including inline code. The current C units
+**89.356% remains in assembly** including inline code. The current C units
 contain zero inline instructions. The [independent build](INDEPENDENT-BUILD.md)
 uses assembly throughout and consumes no precompiled game code. WMAKE / WLINK
 measures a separate, overlapping share. The [numeric subsystem](../experiments/conventional/README.md)
@@ -45,15 +45,15 @@ assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 73 units. Eight use whole
+The [C verifier](../tools/c_restoration.py) checks 73 units. Nine use whole
 modules in every release. `aistuff` also uses a whole module in both retail
 releases. The other selections depend on the release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 47,474 | 445,051 | 46,846 |
-| Exhumed EU retail | 47,264 | 449,309 | 46,636 |
-| September 24 modified | 43,846 | 439,915 | 43,218 |
+| PowerSlave US retail | 49,464 | 445,051 | 48,836 |
+| Exhumed EU retail | 49,254 | 449,309 | 48,626 |
+| September 24 modified | 45,771 | 439,915 | 45,143 |
 
 The verifier reports the union of C instruction sites and the matched
 span bytes over the primary CODE object. The current
@@ -65,9 +65,10 @@ flags in the [manifest](../tools/inputs/c-units.json).
 ## C data references
 
 The [literal resolver](../tools/c_literals.py) uses the actual OMF
-`CONST` bytes including each terminating NUL. It requires one identical
-string in the calling module's DGROUP contributions. This distinguishes
-identical messages in different drivers. It also preserves the September
+`CONST` bytes including each terminating NUL. It resolves strings within the
+calling module's DGROUP contributions. For repeated diagnostics within
+one module, the complete ordered text block must match before the OMF
+addend can distinguish the two copies. It also preserves the September
 disc filename and the single-byte DOS indentation character. Alignment
 residue after strings is outside this measure.
 
@@ -91,3 +92,24 @@ and [Deer's engine](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d36
 under [BUILDLIC.TXT](../BUILDLIC.TXT). Lot7P uses a different ray crossing
 test. [PowerSlaveEX](https://github.com/svkaiser/PowerslaveEX) implements
 the console game with its own collision system.
+
+## Cache and group files
+
+[cache1d.c](../src/c/cache1d.c) matches as a complete Watcom object with
+`/4r /s /or /bt=dos`. All ten public entries, 1,951 CODE bytes and 134 LE
+relocation records match each release. The span digest also checks the
+13 US or 15 EU and September alignment bytes. These belong to the linker.
+
+The file API uses [Ken Silverman's CACHE1D.C](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/CACHE1D.C)
+and Deer's [name lookup](https://github.com/fgsfds/Deer-RE/blob/dd0a759bbf55f10387c251dd3bb27446bc0100a8/src/kopen4load.c)
+and [grouped reads](https://github.com/fgsfds/Deer-RE/blob/dd0a759bbf55f10387c251dd3bb27446bc0100a8/src/kread.c)
+under [BUILDLIC.TXT](../BUILDLIC.TXT). This version supports a single
+group file, folds names through `{` and manages locked cache entries
+in a ring. The [palette loader](../src/c/light.c) shares its declarations.
+
+## Movement
+
+[move.c](../src/c/move.c) adapts the game tick, underwater gravity
+and target validation from [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/move.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
+the level 20 finale check. The September tick returns after regeneration.

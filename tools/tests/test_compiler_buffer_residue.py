@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import compiler_buffer_residue as data
-from build_powerslave import INPUTS, assemble, select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges, verify_module_relocations
 
@@ -28,8 +28,7 @@ class CompilerBufferResidue(unittest.TestCase):
         with TemporaryDirectory() as directory:
             for release, spans in self.registrations():
                 models = {m.selector: m for m in data.residue_fields(release)}
-                for span in spans:
-                    body = assemble(select_nasm(), Path(directory), span['source'], **span['bindings'])
+                for span, body in assemble_spans(select_nasm(), Path(directory), spans):
                     self.assertEqual(body, models[span['bindings']['COMPILER_RESIDUE_FIELD']].body)
                     self.assertEqual((len(body), sha256(body).hexdigest()), (span['size'], span['sha256']))
                     verify_module_relocations(body, span)

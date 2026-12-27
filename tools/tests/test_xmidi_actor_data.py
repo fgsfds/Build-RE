@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import xmidi_actor_data as data
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
 
@@ -34,8 +34,7 @@ class XmidiActorData(unittest.TestCase):
     def test_all_39_original_spans_assemble_without_stored_fixups(self):
         with TemporaryDirectory() as directory:
             for release,spans in self.registrations():
-                for span in spans:
-                    body = assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
+                for span, body in assemble_spans(select_nasm(), Path(directory), spans):
                     self.assertEqual(body,self.body(release,span))
                     self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                     verify_module_relocations(body,span)

@@ -67,6 +67,15 @@ def resolve_literal(release, debug, code_site, segment, addend):
     owner = module_at(debug, 1, code_site, 1)
     choices = [offset for offset in literal_index(release).get(value, ())
                if module_at(debug, 3, offset, len(value)) == owner]
+    if len(choices) > 1:
+        # An early Build module emits the same diagnostic twice. Require
+        # its complete ordered string block before using the OMF position.
+        choices = [
+            block.offset + addend
+            for block in plain_text_data.restored_blocks(release)
+            if block.body == data and block.offset + addend in choices
+            and module_at(debug, 3, block.offset, len(data)) == owner
+        ]
     if len(choices) != 1:
         raise ValueError(f"{release}: {len(choices)} matches for CONST+{addend:#x} in module {owner}")
     return choices[0]

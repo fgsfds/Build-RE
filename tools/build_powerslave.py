@@ -63,7 +63,7 @@ def select_nasm(override=None):
     return str(INPUTS / "nasm" / "nasm.exe")
 
 
-def assemble_spans(nasm, scratch, spans, jobs):
+def assemble_spans(nasm, scratch, spans, jobs=min(8, os.cpu_count() or 1)):
     """Assemble every span in private worker scratch and consume it in input order."""
     if jobs < 1:
         raise ValueError("Expected at least one assembler worker")
@@ -87,7 +87,7 @@ def assemble_spans(nasm, scratch, spans, jobs):
         return assemble(nasm, local.directory, name, **span["bindings"])
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        yield from zip(spans, pool.map(assemble_one, spans))
+        yield from zip(spans, pool.map(assemble_one, spans), strict=True)
     if tools is not None and select_tools() != tools:
         raise ValueError("GNU tool selection changed during assembly")
 

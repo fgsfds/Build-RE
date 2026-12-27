@@ -38,6 +38,28 @@ class LiteralTests(unittest.TestCase):
             with self.subTest(settings=settings), self.assertRaises(ValueError):
                 self.resolve(b"YES\0", **settings)
 
+    def test_repeated_string_requires_the_complete_ordered_block(self):
+        data = b"YES\0YES\0"
+        block = SimpleNamespace(offset=8, body=data)
+        with patch.object(literals.plain_text_data, "restored_blocks", return_value=(block,)):
+            for pos in (0, 4):
+                self.assertEqual(self.resolve(data, pos, offsets=(8, 12)), 8 + pos)
+            for incomplete in (b"YES\0", b"YES\0NO!\0", data + b"\0"):
+                with self.assertRaises(ValueError):
+                    self.resolve(incomplete, offsets=(8, 12))
+
+    def test_cache_diagnostics_keep_distinct_targets(self):
+        message = b"Not enough memory for file grouping system\n\0"
+        for release in RELEASE_DEFINES:
+            debug = restored_debug(release)
+            origin = debug.symbol("cache1d.c", "initgroupfile_", 1)
+            block, = [b for b in literals.plain_text_data.restored_blocks(release)
+                      if b.body.count(message) == 2]
+            segment = dict(name="CONST", data=block.body)
+            for pos in (block.body.index(message), block.body.rindex(message)):
+                target = literals.resolve_literal(release, debug, origin, segment, pos)
+                self.assertEqual(target, block.offset + pos)
+
     def test_catalog_and_debug_agree_for_each_release(self):
         for release in RELEASE_DEFINES:
             debug = restored_debug(release)

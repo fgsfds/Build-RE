@@ -521,8 +521,12 @@
         "PlotCourseToSprite_",
         "GetWallNormal_",
         "lsqrt_",
-        "BuildNear_"
-      ]
+        "BuildNear_",
+        "MoveThings_",
+        "Gravity_",
+        "UpdateEnemy_"
+      ],
+      "per_release": true
     },
     {
       "name": "gun",
@@ -1255,19 +1259,12 @@
     {
       "name": "cache1d",
       "source": "cache1d.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/4r /s /or /bt=dos",
       "span": {
         "powerslave-us-retail": "cache1d.s",
         "exhumed-eu-retail": "cache1d_eu.s",
         "powerslave-1996-09-24-modified": "cache1d_early.s"
-      },
-      "functions": [
-        "initcache_",
-        "uninitgroupfile_",
-        "kfilelength_",
-        "kclose_",
-        "klseek_"
-      ]
+      }
     },
     {
       "name": "file_lib",

@@ -1,13 +1,10 @@
-
+#include "cache1d.h"
 #include <i86.h>
 #include <dos.h>
 
 extern void *memcpy(void *dst, const void *src, unsigned int n);
 extern void *memset(void *dst, int c, unsigned int n);
 extern int printf(const char *fmt, ...);
-extern int kopen4load(const char *name, int a);
-extern int kread(int h, void *buf, int len);
-extern void kclose(int h);
 extern void _nfree(void *p);
 extern void makepalookup(int a, int b, int c, int d, int e, int f);
 extern int inp(unsigned port);
@@ -35,7 +32,7 @@ extern unsigned char *fadecurpal;
 void SetOverscan(unsigned char *pal);
 
 void MyLoadPalette(void) {
-    int h = kopen4load("PALETTE.DAT", 1);
+    long h = kopen4load("PALETTE.DAT", 1);
     if (!h) {
         printf("Error reading palette 'PALETTE.DAT'\n");
         return;
@@ -51,7 +48,7 @@ int LoadPaletteLookups(void) {
     palookup[0] = 0;
     numpalookups = 64;
     for (i = 0; (unsigned int)i < 12; i++) {
-        int h = kopen4load(GradList[i], 1);
+        long h = kopen4load(GradList[i], 1);
         if (!h) {
             printf("Error reading palette lookup '%s'\n", GradList[i]);
             return 0;
