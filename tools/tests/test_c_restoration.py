@@ -370,6 +370,26 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(directive=directive):
                 self.assertTrue(c_inline.has_inline_asm("#pragma aux __exit " + directive))
 
+    def test_dos_stack_header_is_required_and_part_of_the_inline_proof(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            src = root / "module.c"
+            src.write_text('#include <malloc.h>\n')
+            with self.assertRaisesRegex(ValueError, "requires Watcom"):
+                c_inline.expanded_source(src)
+            (root / "H").mkdir()
+            header = root / "H" / "malloc.h"
+            header.write_bytes(b'#pragma aux helper = "nop";\r\n')
+            with self.assertRaisesRegex(ValueError, "Unexpected Watcom"):
+                c_inline.expanded_source(src, watcom=root)
+            with patch.object(c_inline, "MALLOC_HEADER_SHA256", c_restoration.digest(header)):
+                source = c_inline.expanded_source(src, watcom=root)
+                self.assertIn('helper = "nop"', source)
+                self.assertTrue(c_inline.has_inline_asm(source))
+                header.write_bytes(header.read_bytes() + b" ")
+                with self.assertRaisesRegex(ValueError, "Unexpected Watcom"):
+                    c_inline.expanded_source(src, watcom=root)
+
     def test_inline_audit_includes_local_headers(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "module.c"

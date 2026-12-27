@@ -8,26 +8,26 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 80,631 | 351,557 | 14,695 |
-| Exhumed EU retail | 451,137 | 86,618 | 349,824 | 14,695 |
-| September 24 modified | 441,724 | 78,079 | 348,950 | 14,695 |
-| **Total** | **1,339,744** | **245,328** | **1,050,331** | **44,085** |
+| PowerSlave US retail | 446,883 | 81,758 | 350,428 | 14,697 |
+| Exhumed EU retail | 451,137 | 87,745 | 348,695 | 14,697 |
+| September 24 modified | 441,724 | 79,206 | 347,821 | 14,697 |
+| **Total** | **1,339,744** | **248,709** | **1,046,944** | **44,091** |
 
-**81.688% remains in assembly** including inline code. Each release includes
-399 bytes of original inline instructions in the retained assembly total.
+**81.436% remains in assembly** including inline code. Each release includes
+401 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK covers a separate, overlapping share. The [thirteen
-targets](../experiments/conventional/README.md) link 44,881 verified
-instruction bytes in US retail, 44,971 in Exhumed and 43,183 in September.
-Both retail releases have 1,652 native relocation records each. September
-has 1,549. The event and stream programs each cover two release profiles.
-The cache, recording and angle modules count once per release even when
+targets](../experiments/conventional/README.md) link 46,742 verified
+instruction bytes in US retail, 46,832 in Exhumed and 45,044 in September.
+Both retail releases have 1,720 native relocation records each. September
+has 1,617. The event and stream programs each cover two release profiles.
+The cache, recording, CRC and angle modules count once per release even when
 linked into multiple programs.
-Of the 133,035 bytes across the releases, 131,778 also count toward C.
-The remaining 1,257 bytes comprise 639 bytes of HMI interrupt helpers
-and 618 inline Build bytes.
+Of the 138,618 bytes across the releases, 137,355 also count toward C.
+The 1,263 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+618 inline Build bytes and six bytes from Watcom stack allocations.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
 
@@ -48,7 +48,7 @@ builds still use the assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured Build and MACT helpers](#inline-assembly) (399). Treat the remaining
+  [measured inline helpers](#inline-assembly) (401). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-four
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-five
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 81,767 | 445,051 | 80,631 |
-| Exhumed EU retail | 87,754 | 449,309 | 86,618 |
-| September 24 modified | 79,215 | 439,915 | 78,079 |
+| PowerSlave US retail | 82,907 | 445,051 | 81,758 |
+| Exhumed EU retail | 88,894 | 449,309 | 87,745 |
+| September 24 modified | 80,355 | 439,915 | 79,206 |
 
 The verifier counts the union of the matched spans. In each release
-737 bytes are tables or alignment and 399 are inline assembly. The README
+748 bytes are tables or alignment and 401 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -217,6 +217,29 @@ distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
 
+## MACT WAD archive reader
+
+All 17 [archive functions](../src/c/wad.c) match in one 1,883-byte
+object per release. The 1,861 instruction bytes include two inline
+bytes from Watcom's `alloca`. All 68 LE sites match. WLINK supplies
+the five following zeros. The object has 20 aligned strings, including
+a [four-byte signature and its terminator](../tools/wad_record_retention.py),
+and four BSS globals. Defining the numbered cache routine before the
+name wrapper lets Watcom share its cache-hit path and fall through
+from the name lookup into the numbered entry.
+
+The directory reader adapts [Apogee's released W_WAD.C](https://github.com/dos-games/vanilla-rott/blob/9906a9da85a19ec1486fce72fe1a6bc9483b4804/rott/w_wad.c).
+The forward name lookup also follows [the Duke 3D 1.3D MACT reconstruction](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/mact/wad/WAD.C).
+See the [GPL terms](../licenses/GPL-2.0.txt). PowerSlave uses 16-byte
+directory records and 20-byte in-memory entries. It uppercases a bounded
+eight-character key and returns the first matching entry.
+
+This is historical DOS behavior for trusted inputs. The cache saves
+a two-byte checksum immediately past the requested data and rechecks it
+every twenty hits. That write can overlap the next block header. The
+isolated test uses an otherwise empty zone and leaves a free block after
+the lump. It also tests the single-file path without a game archive.
+
 ## MACT zone allocator
 
 All 21 [zone routines](../src/c/zone.c) match as one object in every release.
@@ -330,8 +353,9 @@ Path routines and handle tracking adapt [Deer-RE's MACT implementation](https://
 The source retains the Apogee notice and [GPL terms](../GPL-2.0.TXT).
 
 The [standalone script test](../experiments/conventional/README.md#mact-scripts-and-files)
-links all five complete MACT modules in their relative release order.
-WLINK supplies the paragraph alignment and all 263 native relocation records.
+links seven complete objects in relative release order and uses WLIB
+for the CRC table. WLINK supplies the paragraph alignment and all 333
+native code relocation records. Two are already counted in the numeric target.
 The test uses the restored allocation and error services from the utilities.
 
 ## Build geometry
@@ -623,6 +647,7 @@ range into the verified function. It counts shared instructions once.
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
+| [wad.c](../src/c/wad.c) | Watcom 10.0 `malloc.h` stack adjustment in `WAD_AddFile` | 2 |
 
 [Build's PRAGMAS.H](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/PRAGMAS.H)
 supplies the Build instructions, including the shared [klabs](../src/c/buildaux.h).

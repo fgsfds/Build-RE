@@ -97,7 +97,7 @@ the specified build directory.
 
 After changing a unit with Watcom inline helpers or its local headers,
 regenerate the [inline measurements](C-RESTORATION-PROGRESS.md#inline-assembly).
-Use matching-decomp's scripts and a Python environment with Capstone 5.
+Use matching-decomp 2.5.245 or later and a Python environment with Capstone 5.
 Resolve `$scripts` as in [batch planning](#plan-a-batch).
 
 ```powershell
@@ -113,6 +113,9 @@ same input and output register without clobbers. The other declares
 the floating formatter's segmented return. Any instruction body still
 requires measurement. The engine uses two complete diagnostic copies. Marking
 all VGA helpers together changes a short branch in `qsetmode640350`.
+The WAD audit expands the pinned DOS `malloc.h` and uses four-byte
+marker pairs to preserve the next function's alignment. The three-byte
+markers changed the padding after `WAD_AddFile`. Never run marked objects.
 Each copy must match the same unmodified object. Their inline ranges
 must be disjoint. Never link or run a marked object. The normal C verifier
 checks the saved evidence without requiring Capstone or plugin imports.

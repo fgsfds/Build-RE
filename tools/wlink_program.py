@@ -24,8 +24,10 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
-    "scripts": ("sctest", "MACT zone, random, script and file checks passed",
-                "2ab1911954adfaf939c03e0b8c1f12480d475f24cb6d459f79b5c762b2442106"),
+    "scripts": ("sctest", "Adding TEST.WAD.\n    Adding single file SINGLE.DAT.\n"
+                "Wad: Wad Manager Started NUMLUMPS=2\n"
+                "MACT zone, random, archive, script and file checks passed",
+                "4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4"),
     "streams": ("iotest", "Stream opening, closing and slot reuse passed",
                 "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",

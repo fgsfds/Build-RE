@@ -3,6 +3,7 @@
 #include "scriplib.h"
 #include "file_lib.h"
 #include "zone.h"
+#include "wad.h"
 #include "mactrand.h"
 
 extern void Error(const char *fmt, ...);
@@ -63,6 +64,45 @@ static void test_random(void) {
         Random() != 65 || GameRandom() != 65 || GetRandomNumberIndex() != 1 ||
         Random() != 179 || GetRandomNumberIndex() != 1)
         Error("MACT stream separation or wrap failed");
+}
+
+/* Both inputs are synthetic. Leave a free block after the cached lump
+ * for the DOS reader's trailing checksum word. */
+static void test_archives(void) {
+    static unsigned char archive[] = {
+        'I', 'W', 'A', 'D', 1, 0, 0, 0, 16, 0, 0, 0,
+        'D', 'A', 'T', 'A',
+        12, 0, 0, 0, 4, 0, 0, 0, 'M', 'A', 'P', '8', 0, 0, 0, 0
+    };
+    static char single[] = "external";
+    static const char *files[] = {"TEST.WAD", "SINGLE.DAT", 0};
+    char text[sizeof(single)];
+    void *p;
+    int i;
+    int zone = Z_Init(1024);
+
+    SaveFile(files[0], archive, sizeof(archive));
+    SaveFile(files[1], single, sizeof(single));
+    WAD_InitMultipleFiles(files);
+    if (WAD_NumLumps() != 2 || WAD_CheckNumForName("nothing") != -1 ||
+        WAD_GetNumForName("map8") != 0 || WAD_GetNumForName("Single") != 1 ||
+        WAD_LumpLength(0) != 4 || WAD_LumpLength(1) != sizeof(single) ||
+        strcmp(WAD_GetNameForNum(0), "MAP8"))
+        Error("Archive directory failed");
+    WAD_ReadLump(1, text);
+    if (strcmp(text, single))
+        Error("Single file read failed");
+
+    p = WAD_CacheLumpDec("MAP", 8, zone, 1);
+    if (!p || memcmp(p, "DATA", 4) || Z_ZoneUsed(zone) != 28)
+        Error("Archive cache fill failed");
+    for (i = 0; i < 20; ++i)
+        if (WAD_CacheLumpName("map8", zone, 2) != p)
+            Error("Archive cache hit failed");
+    Z_FreeTags(zone, 2, 2);
+    if (Z_ZoneUsed(zone))
+        Error("Archive tag update failed");
+    Z_ShutDownZone(zone);
 }
 
 static void test_settings(void) {
@@ -165,9 +205,10 @@ static void test_files(void) {
 int main(void) {
     test_zones();
     test_random();
+    test_archives();
     test_settings();
     test_tokens();
     test_files();
-    puts("MACT zone, random, script and file checks passed");
+    puts("MACT zone, random, archive, script and file checks passed");
     return 0;
 }

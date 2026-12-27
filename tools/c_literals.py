@@ -12,6 +12,7 @@ import remaining_literal_data
 import session_text_data
 import slot_control_data
 import variant_state_data
+from wad_record_retention import semantic_fields as wad_fields
 
 
 @lru_cache(maxsize=3)
@@ -24,6 +25,12 @@ def literal_index(release):
             value = text.encode("ascii") + b"\0"
             addresses[value].append(offset)
             offset += len(value)
+    # The four-byte IWAD comparison and its separately verified terminator
+    # are one C literal. Do not treat other fixed-width fields as strings.
+    base, fields, terminator = wad_fields(release)
+    for offset, body in fields:
+        if base + offset + len(body) - 1 == terminator and body == b"IWAD\0":
+            addresses[body].append(base + offset)
     for field in keyboard_names.restored_names(release).fields:
         addresses[field.body].append(field.offset)
     for item in (

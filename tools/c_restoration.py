@@ -38,7 +38,8 @@ from watcom_metadata import restored_debug
 
 DEFAULT_WATCOM = Path(r"E:\MyGames\RE\.build-scratch\duke-re-check\tool100")
 DEFAULT_DOSBOX = ROOT / "work" / "dosbox-staging" / "dosbox.exe"
-SYSTEM_HEADERS = ("i86.h", "dos.h", "conio.h", "stdarg.h", "stdlib.h", "stddef.h", "string.h", "stdio.h")
+SYSTEM_HEADERS = ("i86.h", "dos.h", "conio.h", "stdarg.h", "stdlib.h", "stddef.h",
+                  "string.h", "stdio.h", "malloc.h")
 RELEASE_DEFINES = {
     "powerslave-us-retail": ("us", "RELEASE_US"),
     "exhumed-eu-retail": ("eu", "RELEASE_EU"),
@@ -184,6 +185,8 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
     wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
     headers = Path(watcom_dir) / "H"
     pin = dict(manifest["compiler"], headers={h: digest(headers / h) for h in SYSTEM_HEADERS})
+    if pin["headers"]["malloc.h"] != c_inline.MALLOC_HEADER_SHA256:
+        raise ValueError("Unexpected Watcom malloc.h")
     units = list(units)
     project = header_digests(source_dir)
     published = published_headers(units)
@@ -751,7 +754,7 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     proofs = json.loads(c_inline.CATALOG.read_text(encoding="ascii"))
     mixed = {}
     for unit in units:
-        source = c_inline.expanded_source(C_SRC / unit["source"])
+        source = c_inline.expanded_source(C_SRC / unit["source"], watcom=watcom_dir)
         if has_inline_asm(source):
             mixed[unit["name"]] = source
     stems = {path.stem for (name, _), path in obj_map.items() if name in mixed}

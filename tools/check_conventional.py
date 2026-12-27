@@ -55,7 +55,7 @@ def stage_build(stage, watcom, dosbox, name, sources, plan_files, libraries=None
 
 def build(stage, watcom, dosbox):
     log = stage_build(stage, watcom, dosbox, "numerics",
-                      ("random.c", "trigdat.c", "trigdat.h", "ctstate.c", "crc.c", "abs.c", "crc16.c"),
+                      ("random.c", "trigdat.c", "trigdat.h", "ctstate.c", "crc.c", "crc.h", "abs.c", "crc16.c"),
                       ("numbers.lnk",))
     require(log.count("0 warnings, 0 errors") == 6 and "WATCOM Linker Version 10.0" in log,
             "Expected six clean compiles and Watcom WLINK 10.0")

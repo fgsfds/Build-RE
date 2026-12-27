@@ -22,10 +22,10 @@ the default for all three releases.
 | [September events](evsept.lnk) | 4,440 | 275 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
 | [Exhumed streams](streame.lnk) | 1,375 | 22 |
-| [MACT services](scripts.lnk) | 9,370 | 263 |
-| **US retail** | **44,881** | **1,652** |
-| **Exhumed retail** | **44,971** | **1,652** |
-| **September release** | **43,183** | **1,549** |
+| [MACT services](scripts.lnk), excluding shared CRC | 11,231 | 331 |
+| **US retail** | **46,742** | **1,720** |
+| **Exhumed retail** | **46,832** | **1,720** |
+| **September release** | **45,044** | **1,617** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -40,13 +40,13 @@ files listed in [tools.json](tools.json) by basename, except for
 
 | Target | C sources and headers | Local inputs |
 | --- | --- | --- |
-| `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `crc.c`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
+| `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `crc.c`, `crc.h`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
 | `engine.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h` | [engine.lnk](engine.lnk), [btest.c](btest.c), `clib3r.lib` |
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
-| `scripts.exe` | `zone.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c` and matching headers except for `util_lib` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
+| `scripts.exe` | `zone.c`, `wad.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c`, `crc.c`, `crc16.c` and matching headers except for `util_lib` and `crc16` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\malloc.h`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
@@ -239,27 +239,36 @@ file. It calls no network or audio drivers.
 
 ### MACT scripts and files
 
-The [script checker](../../tools/check_scripts_link.py) verifies 103 functions
-across five complete MACT modules. The response file keeps their original
+The [script checker](../../tools/check_scripts_link.py) verifies 122 functions
+across seven complete modules. The response file keeps their original
 relative order. The release layouts include other modules between some of
 these objects. In the test image WLINK inserts the minimum paragraph fill
-after each one and generates all 263 native LE records. The checker
-verifies the padding, 222 calls, the tail jump to `filelength` and the
+after each one and generates all 333 native LE records. The checker
+verifies the padding, 285 calls, the tail jump to `filelength` and the
 initialized bytes. Private DATA and BSS references must stay in their
 own contributions.
 
 | Module | Instruction bytes | Native records | Calls | Following zero bytes |
 | --- | ---: | ---: | ---: | ---: |
 | `zone` | 1,966 | 34 | 64 | 10 |
+| `wad` | 1,861 | 68 | 63 | 5 |
 | `util_lib` | 1,064 | 39 | 19 | 7 |
 | `scriplib` | 4,584 | 153 | 92 | 0 |
 | `mactrand` | 220 | 10 | 3 | 13 |
 | `file_lib` | 1,536 | 27 | 44 | 10 |
+| `crc` | 80 | 2 | 0 | 0 |
+
+WLIB builds `tables.lib` from `crc16.c`. The checker verifies extraction
+and all 512 data bytes. The numeric target already counts the 80 CRC
+instruction bytes and two relocations. The WAD count includes the
+two-byte inline stack allocation from the verified DOS `malloc.h`.
 
 The driver checks zone splitting, owner invalidation, coalescing, purging,
-slot reuse and independent random streams across a table wrap. It also
+slot reuse and independent random streams across a table wrap. It reads
+a synthetic IWAD and a separate file, looks up names, exercises twenty
+cache hits and frees the retagged lump by its new tag. It also
 writes a configuration file, reads typed values, parses a separate token
-stream and appends to an error log. The checker compares all three files
+stream and appends to an error log. The checker compares all five files
 byte for byte, including CR/LF. Only the game shutdown hook needs a stub.
 
 Use the [checkout's LF endings](../../.gitattributes) for these MACT
@@ -286,7 +295,7 @@ consume no precompiled code.
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
-| `scripts.exe` | 45,410 | 9,512 | 1,966 | 33,932 |
+| `scripts.exe` | 48,686 | 11,475 | 2,379 | 34,832 |
 | `streams.exe` | 8,559 | 1,285 | 564 | 6,710 |
 | `streame.exe` | 8,687 | 1,375 | 594 | 6,718 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
@@ -313,7 +322,7 @@ timestamps and record checksums can vary.
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
-| `scripts.exe` | 75,748 | `2ab1911954adfaf939c03e0b8c1f12480d475f24cb6d459f79b5c762b2442106` |
+| `scripts.exe` | 77,748 | `4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4` |
 | `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
 | `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |

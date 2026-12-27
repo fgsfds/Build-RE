@@ -13,7 +13,7 @@ random.obj: random.c makefile
 trigdat.obj: trigdat.c trigdat.h makefile
 abs.obj: abs.c makefile
 
-crc.obj: crc.c makefile
+crc.obj: crc.c crc.h makefile
     $(cc) $*.c $(crcflags) /fo=$@
 
 ctstate.obj: ctstate.c makefile
@@ -199,19 +199,20 @@ streame.exe: iotest_e.obj rtio_e.lib streame.lnk clib3r.lib
     wlink @streame.lnk
 
 mactflags = $(cflags) /5r /otexan /i=.
-scriptobjs = util_lib.obj scriplib.obj mactrand.obj file_lib.obj sctest.obj
+scriptobjs = wad.obj util_lib.obj scriplib.obj mactrand.obj file_lib.obj sctest.obj
 
 zone.obj: zone.c zone.h file_lib.h dos.h i86.h string.h makefile
     $(cc) $*.c $(mactflags) /oe=25 /fo=$@
 
+wad.obj: wad.c wad.h file_lib.h zone.h crc.h string.h malloc.h makefile
 util_lib.obj: util_lib.c dos.h i86.h conio.h stdarg.h makefile
 mactrand.obj: mactrand.c mactrand.h _rt_rand.h dos.h i86.h makefile
 
 scriplib.obj: scriplib.c scriplib.h file_lib.h stdarg.h string.h makefile
 file_lib.obj: file_lib.c file_lib.h stdarg.h string.h makefile
-sctest.obj: sctest.c scriplib.h file_lib.h zone.h mactrand.h string.h makefile
+sctest.obj: sctest.c wad.h scriplib.h file_lib.h zone.h mactrand.h string.h makefile
 $(scriptobjs):
     $(cc) $*.c $(mactflags) /fo=$@
 
-scripts.exe: zone.obj $(scriptobjs) scripts.lnk clib3r.lib math387r.lib emu387.lib
+scripts.exe: zone.obj $(scriptobjs) crc.obj tables.lib scripts.lnk clib3r.lib math387r.lib emu387.lib
     wlink @scripts.lnk

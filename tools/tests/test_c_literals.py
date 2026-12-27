@@ -126,6 +126,18 @@ class LiteralTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     literals.resolve_literal(release, debug, origin, dict(name="CONST", data=wrong), 0)
 
+    def test_iwad_prefix_and_terminator_form_one_owned_literal(self):
+        for release in RELEASE_DEFINES:
+            debug = restored_debug(release)
+            origin = debug.symbol("wad.c", "WAD_AddFile_", 1)
+            prefix = b"IWAD\0"
+            base, fields, terminator = literals.wad_fields(release)
+            self.assertIn((terminator - 4 - base, prefix), fields)
+            address = literals.resolve_literal(release, debug, origin, dict(name="CONST", data=prefix), 0)
+            self.assertEqual(address, terminator - 4)
+            with self.assertRaises(ValueError):
+                literals.resolve_literal(release, debug, origin, dict(name="CONST", data=b"IWAD"), 0)
+
     def test_manifest_has_no_manual_string_or_seed_placements(self):
         for unit in load_manifest()["units"]:
             self.assertFalse({"const_offsets", "bss_base", "bss_order"} & unit.keys())

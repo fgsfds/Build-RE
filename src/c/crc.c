@@ -1,3 +1,5 @@
+#include "crc.h"
+
 extern unsigned short crc16tab[];
 
 int UpdateCRC(int crc, int val) {

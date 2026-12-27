@@ -15,6 +15,8 @@ from tempfile import TemporaryDirectory
 from omf_sections import read_object
 
 
+MALLOC_HEADER_SHA256 = "d269c7807424c126231a7e2196058fd067148c4505fc29b91c0308830a941a30"
+MALLOC_INCLUDE = re.compile(r'^[ \t]*#\s*include\s*<malloc\.h>[ \t]*$', re.M)
 CATALOG = Path(__file__).resolve().parent / "inputs" / "c-inline.json"
 LOCAL = re.compile(r'^[ \t]*#\s*include\s*"([\w.-]+)"[ \t]*$', re.M)
 COMMENTS = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
@@ -22,12 +24,21 @@ RAW = re.compile(r"\b(?:__asm|_asm|asm)\b", re.I)
 AUX = re.compile(r"#\s*pragma\s+aux\b", re.I)
 
 
-def expanded_source(path, parents=()):
-    """Include local headers in both the audit and its source fingerprint."""
+def expanded_source(path, parents=(), *, watcom=None):
+    """Include local headers and the pinned DOS stack helper in inline proofs."""
     if path in parents:
         raise ValueError(f"Recursive inline audit include in {path.name}")
     text = path.read_text(encoding="utf-8")
-    return LOCAL.sub(lambda m: expanded_source(path.with_name(m[1]), parents + (path,)), text)
+    text = LOCAL.sub(lambda m: expanded_source(path.with_name(m[1]), parents + (path,),
+                                               watcom=watcom), text)
+    if MALLOC_INCLUDE.search(text):
+        if watcom is None:
+            raise ValueError("Inline audit requires Watcom malloc.h")
+        header = (Path(watcom) / "H" / "malloc.h").read_bytes()
+        if sha256(header).hexdigest() != MALLOC_HEADER_SHA256:
+            raise ValueError("Unexpected Watcom malloc.h")
+        text = MALLOC_INCLUDE.sub(lambda m: header.decode("ascii").replace("\r\n", "\n"), text)
+    return text
 
 
 # Watcom register contracts and non-returning declarations have no instruction
@@ -87,9 +98,17 @@ def measured_sites(source, blob, proof, selection, matched):
     return sites
 
 
+def marker_options(name):
+    if name == "wad.c":
+        return {"dword_markers": True}
+    return {"unique_ends": True}
+
+
 def diagnostic_sources(name, source, instrument):
     """Mark each helper once, keeping every copy a complete translation unit."""
-    marked, count = instrument(source, unique_ends=True)
+    # Three marker bytes change the padding after WAD_AddFile. Use a
+    # four-byte pair to preserve the next public and all branch widths.
+    marked, count = instrument(source, **marker_options(name))
     if not count:
         raise ValueError(f"No measurable inline helpers in {name}")
     if name != "engine.c":
@@ -120,7 +139,7 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
             shutil.copyfile(header, scratch / header.name)
         for unit in manifest["units"]:
             path = cr.C_SRC / unit["source"]
-            source = expanded_source(path)
+            source = expanded_source(path, watcom=watcom)
             if not has_inline_asm(source):
                 continue
             if RAW.search(COMMENTS.sub("", source)):
@@ -144,7 +163,8 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
             checks = set()
             for name in shadows:
                 marked = objects[name, release].read_bytes()
-                review = review_branches(ordinary, marked, unique_ends=True, show_inline=True)
+                review = review_branches(ordinary, marked, show_inline=True,
+                                         **marker_options(unit["source"]))
                 if review["mismatches"] or review["inline"]["split_prefixes"]:
                     raise ValueError(f"{stem}: incomplete inline proof")
                 ranges.extend(review["inline"]["ranges"])

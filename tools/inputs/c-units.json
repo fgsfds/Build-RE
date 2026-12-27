@@ -1282,18 +1282,8 @@
         "exhumed-eu-retail": "wad_eu.s",
         "powerslave-1996-09-24-modified": "wad_early.s"
       },
-      "functions": [
-        "WAD_InitFile_",
-        "WAD_NumLumps_",
-        "WAD_GetWADCRC_",
-        "WAD_GetNumForName_",
-        "WAD_LumpLength_",
-        "WAD_GetNameForNum_",
-        "WAD_ReadLump_",
-        "WAD_WriteLump_",
-        "WAD_CacheLumpDec_",
-        "WAD_CacheLumpHex_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "control",
