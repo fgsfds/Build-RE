@@ -5,6 +5,50 @@ import component_inventory as audit
 
 
 class ComponentTests(unittest.TestCase):
+    def test_reproduced_members_require_current_source_inputs(self):
+        from unittest.mock import patch
+        from watcom_assembly import reproduced_members
+        members = list(reproduced_members())
+        self.assertTrue(members)
+        _, proof = members[0]
+        with patch.dict(proof['inputs'], {proof['source']: 'wrong'}):
+            with self.assertRaisesRegex(ValueError, 'Changed WASM evidence input'):
+                list(reproduced_members())
+
+    def test_reproduced_member_tags_only_surviving_assembly(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        from watcom_assembly import verify_reproduced_image
+        raw, address = audit.CODE, 0x10000
+        code = b'\x20\0\0\0abcd'
+        image = bytes(raw) + code
+        pointers = {address: 0x10020}
+        member = dict(member='sample', ordinal=7, address=hex(address), size=len(code), references=1)
+        proof = dict(source='sample.asm', linked_sha256=sha256(code).hexdigest(), le_sites=1,
+                     sites_sha256=sha256(b'[[0,65568]]').hexdigest())
+        self.assertEqual(verify_reproduced_image(member, proof, image, pointers), (raw, raw + len(code)))
+        first = dict(raw_offset=hex(raw), region='CODE', alternatives=['crt/7'], bytes=4,
+                     implementation='compiler instructions', source='sample.c')
+        rows = [first, dict(first, raw_offset=hex(raw+4), bytes=1, implementation='inline assembly'),
+                dict(first, raw_offset=hex(raw+5), bytes=1, implementation='standalone assembly'),
+                dict(first, raw_offset=hex(raw+6), bytes=1, implementation='assembly table or alignment'),
+                dict(first, raw_offset=hex(raw+7), bytes=1, implementation='standalone assembly',
+                     library_role='default', library_provider='crt', library_member='sample')]
+        before = [row.copy() for row in rows]
+        with patch('watcom_assembly.reproduced_members', return_value=[(member, proof)]):
+            totals = audit.tag_reproduced_members(rows, image, pointers)['sample']
+            self.assertEqual((totals['code_bytes'], totals['fields'], totals['le_sites']), (8, 1, 1))
+            self.assertEqual(rows[0], before[0])
+            self.assertEqual(rows[-1], before[-1])
+            self.assertEqual(rows[1:-1], [dict(row, historical_assembly=True, watcom_assembly_source='sample.asm')
+                                          for row in before[1:-1]])
+            with self.assertRaisesRegex(ValueError, 'Wrong assembly member owner'):
+                audit.tag_reproduced_members([dict(first, alternatives=['crt/8']), *before[1:]], image, pointers)
+        for blob, sites in ((image[:-1] + b'!', pointers), (image, {}), (image, {address: 0x10021}),
+                            (image, {address+1: 0x10020}), (image, {**pointers, address-1: 0x10020})):
+            with self.subTest(sites=sites), self.assertRaises(ValueError):
+                verify_reproduced_image(member, proof, blob, sites)
+
     def test_process_inline_evidence_requires_member_location_and_instructions(self):
         cases = [('spve', 224, 0x8961b, '_DOS_Switch_Char', '52b437b000cd2188d0b4005a'),
                  ('spve', 224, 0x89714, '__doalloca', '29c4'),

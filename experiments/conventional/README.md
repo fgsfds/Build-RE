@@ -7,7 +7,7 @@ links seven consecutive functions from one archive member. The
 archive members with either of two runtimes. The [slope trial](#linked-slope-renderer)
 links the entire sloped-plane renderer with three source-built peers. The
 [startup target](#startup-and-gameplay-archive) links twelve consecutive
-game objects in demo order and twelve source-built runtime members. The
+game objects in demo order and fifteen source-built runtime members. The
 [front-end target](#linked-presentation-sound-and-settings) links the
 continuous block from interpolation through video settings. The
 [PCM target](#linked-pcm-mixer) links two complete mixer modules. The
@@ -518,7 +518,7 @@ counted effect, melee, blast, events, record lookups and template creation.
 It ends before the mouse-held sprite update, which still uses several
 compiler contexts. The result is an independently buildable WLIB archive.
 The `startup` target links that archive with Build's `ksqrt`, the initialized
-sprite templates, a link-only host, `rtproc.lib` and Watcom startup.
+sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib` and Watcom startup.
 A second link in `control/` uses the toolchain libraries directly.
 
 ```powershell
@@ -580,7 +580,8 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 Use matching-decomp 2.5.242 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles compile the process library with 10.5. The staging script sets
+profiles use WCC386 10.5 for the process library and WASM 10.5 for the three
+runtime assembly members. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
 `wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
 Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib` to the
@@ -617,6 +618,16 @@ return. `--companions --private-callbacks --min-literal-bytes 1` requires
 both public pointer slots and every inbound DATA reference to that entry.
 The verifier checks the two published addresses in the startup map and
 the private target independently in the demo.
+
+The [base library check](check_runtime_base.py) compares `inirt386.obj`,
+`find386.obj` and `memalloc.obj` with the SHA-256 hashes of the complete
+10.0a members. With `--compare-crt` it also finds each whole object
+exactly once inside the pinned library. The [WLIB list](rtbase.lst)
+produces these three members in physical order. WLINK selects them in the
+same order in both maps. Their 719 CODE bytes add six LE sites and two
+relative calls. The four boundary pointers agree with the two registration
+tables in each map. The first table has five six-byte initializers and
+the second has one finalizer. The demo has six and two, respectively.
 
 The [CRT text check](check_runtime_text.py) uses the unchanged
 `control/startup.exe` and its map. It runs `omf-candidates --members` on
@@ -666,9 +677,9 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 75 + 12 | 42,042 | 525 | `c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e` |
+| 10.5 / 10.5 | 72 + 15 | 42,042 | 525 | `c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 75 + 12 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 72 + 15 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
@@ -680,7 +691,7 @@ disappear and 301 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from MATH387R and 74 members from
+Both restored maps select `fchop` from MATH387R and 71 members from
 CLIB3R, including `cstrt386`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional

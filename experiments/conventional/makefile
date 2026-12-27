@@ -114,9 +114,21 @@ rtproc.lib : cenvarg.obj spl.obj splp.obj spve.obj spvp.obj spvpe.obj &
              system.obj makepath.obj split2.obj enterdb.obj save8087.obj getenv.obj rtproc.lst
     $(AR) $@ /n /b @rtproc.lst
 
-startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib startup.rsp
+inirt386.obj : inirt386.asm
+    $(AS) -3r -fo=$@ inirt386.asm
+
+find386.obj : find386.asm
+    $(AS) -3r -fo=$@ find386.asm
+
+memalloc.obj : memalloc.asm memalloc.inc
+    $(AS) -3r -fo=$@ memalloc.asm
+
+rtbase.lib : inirt386.obj find386.obj memalloc.obj rtbase.lst
+    $(AR) $@ /n /b @rtbase.lst
+
+startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib startup.rsp
     $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
-    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib
+    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib
 
 !else
 startup.exe : .SYMBOLIC

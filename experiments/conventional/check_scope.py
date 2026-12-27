@@ -9,6 +9,7 @@ from check_collide import COLLIDE
 import check_defaults
 import check_emulator
 import check_runtime_assembly
+import check_runtime_base
 import check_runtime_entry
 import check_runtime_io
 import check_runtime_format
@@ -103,6 +104,7 @@ def trials():
     yield check_runtime_heap.RANGES
     yield check_runtime_format.RANGES
     yield check_runtime_process.RANGES
+    yield check_runtime_base.RANGES
     yield check_runtime_graphics.RANGES
 
 

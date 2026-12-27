@@ -427,10 +427,11 @@ inline assembly, including their tables and alignment, into two groups.
 
 - **ASM to keep** has positive historical evidence. Examples include
   Build's rasterizer object, matching inline helpers from `PRAGMAS.H`
-  and HMI assembler modules. Eighteen [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
-  have corroborating source declarations and complete binary matches.
-  Preserve their instructions, ABI and
-  patchable operands in symbolic source.
+  and HMI assembler modules. Nineteen [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
+  have corroborating source declarations. For three members, WASM
+  reproduces the entire OMF object, including the DOS search member
+  already covered by declarations. Preserve the verified instructions,
+  ABI and patchable operands in symbolic source.
 - **ASM to reconstruct** is the open balance. Check runtime and SDK
   providers first. Prefer rebuilding verified source for matching libraries.
   Revisit C-origin functions in complete translation units. Leave

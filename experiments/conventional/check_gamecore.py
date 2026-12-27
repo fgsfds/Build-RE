@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
+import check_runtime_base
 import check_runtime_process
 from check_runtime_text import check_runtime_text
 from check_storage import check_data, data_scopes
@@ -21,8 +22,8 @@ DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db8
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
 # Pinned CLIB3R -> linked image, native LE records and selected runtime members.
 IMAGES = {
-    CLIB105: ('c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e', 525, 75, 0xb0),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 75, 0xb0),
+    CLIB105: ('c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e', 525, 72, 0xb0),
+    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 72, 0xb0),
 }
 
 
@@ -110,7 +111,8 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == digest and not le['issues'] and
             le['records'] == le['unique_sites'] == records, 'Changed DOS/4G executable or LE records')
-    runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map) if lib != 'rtproc']
+    runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map)
+               if lib not in ('rtproc', 'rtbase')]
     require(len(runtime) == count and ('clib3r', 'cstrt386') in runtime and
             [(lib, member) for lib, member in runtime if lib != 'clib3r'] == [('math387r', 'fchop')],
             'Unexpected CRT or math providers')
@@ -145,6 +147,7 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
                 'Unexpected Build or link-only support placement')
     return dict(sha256=digest, records=records, runtime_members=count, aliases=len(aliases),
                 vendor_prefix=check_trap(rekit, clib, image, demo, link_map),
+                base=check_runtime_base.verify(stage, rekit, demo, digest, crt),
                 process=check_runtime_process.verify(stage, rekit, demo, controls, library, digest, crt),
                 vendor_control_text=check_runtime_text(rekit, clib, library, stage / 'control/startup.exe',
                                                        demo, stage / 'control/startup.map'),
@@ -205,6 +208,8 @@ if __name__ == '__main__':
         units = UNITS
         if args.startup:
             units += ('ksqrt', 'sprdefs', 'gchost') + tuple(x[0] for x in check_runtime_process.MEMBERS)
+            units += check_runtime_base.NAMES
+            summary['base_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbase.lib')
             summary['process_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtproc.lib')
         for unit in units:
             name = unit + '.obj'

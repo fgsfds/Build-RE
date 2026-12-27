@@ -96,7 +96,7 @@ def placements(stage, rekit, file, digest, *, demo):
 
 
 def providers(link_map):
-    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc)\.lib\(([^)]+)\)',
+    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc|rtbase)\.lib\(([^)]+)\)',
                       link_map.read_text('ascii'), re.I | re.M)
 
 
@@ -108,9 +108,10 @@ def check_control(stage, rekit, runtime, digest):
     omitted = [] if legacy else EXTRA105
     require([m for lib, m in restored if lib == 'rtproc'] == ORDER
             and [m for lib, m in vendor if lib == 'clib3r' and m in omitted] == omitted
-            and all(lib != 'rtproc' for lib, _ in vendor)
+            and [m for lib, m in restored if lib == 'rtbase'] == ['inirt386', 'find386', 'memalloc']
+            and all(lib not in ('rtproc', 'rtbase') for lib, _ in vendor)
             and [(lib, m) for lib, m in vendor if not (lib == 'clib3r' and m in omitted)] ==
-            [('clib3r' if lib == 'rtproc' else lib, m) for lib, m in restored],
+            [('clib3r' if lib in ('rtproc', 'rtbase') else lib, m) for lib, m in restored],
             'Changed runtime member selection or order')
     diff = report(rekit, 'le-summary', stage / 'startup.exe', '--compare', control / 'startup.exe')['comparison']
     require(not diff['control_issues'] and diff['control_sha256'] == (digest if legacy else CONTROL105),

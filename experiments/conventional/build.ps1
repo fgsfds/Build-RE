@@ -58,7 +58,7 @@ foreach ($path in $external.Keys) {
     if ($Target -eq 'menus' -and $path -eq 'lib386/math387r.lib') { continue }
     if ($Target -eq 'strings' -and $path -like '*.lib') { continue }
     if (($archiveOnly -or $legacyLink) -and $path -notin 'binw/wmake.exe', 'binw/wlib.exe' -and
-        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'menus' -and $path -eq 'binw/wasm.exe')) { continue }
+        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'menus', 'startup' -and $path -eq 'binw/wasm.exe')) { continue }
     Copy-PinnedInput (Join-Path $Watcom $path) $path $external[$path]
 }
 
@@ -849,6 +849,11 @@ if ($Target -in 'gamecore', 'startup') {
         New-Item -ItemType Directory -Path (Join-Path $stage 'control') | Out-Null
         $sources['experiments/conventional/startup.rsp'] = 'startup.rsp'
         $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
+        $sources['experiments/conventional/rtbase.lst'] = 'rtbase.lst'
+        $sources['experiments/conventional/inirt386.asm'] = 'inirt386.asm'
+        $sources['experiments/conventional/find386.asm'] = 'find386.asm'
+        $sources['experiments/conventional/memalloc.asm'] = 'memalloc.asm'
+        $sources['src/runtime/memalloc.inc'] = 'memalloc.inc'
         $sources['src/runtime/spawn_environment.c'] = 'cenvarg.c'
         $sources['src/runtime/spawnl.c'] = 'spl.c'
         $sources['src/runtime/spawnlp.c'] = 'splp.c'
@@ -1050,7 +1055,7 @@ if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'g
     }
 }
 $includes = @{}
-if ($Target -in 'hmi', 'streams', 'strings', 'menus') {
+if ($Target -in 'hmi', 'streams', 'strings', 'menus', 'startup') {
     $assemblyFiles = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -in '.asm', '.inc' }
     foreach ($file in $assemblyFiles) {
         $file.LastWriteTime = $sourceTime
@@ -1188,20 +1193,22 @@ if ($isolated) {
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'startup') {
-            $process = @(Get-Content -LiteralPath (Join-Path $stage 'rtproc.lst') | ForEach-Object {
-                if ($_ -notmatch '^\-\+([a-z0-9_]{1,8})\.obj$') { throw "Invalid rtproc input $_" }
-                $Matches[1]
-            })
-            [array]::Reverse($process)
-            $processObjects = @($process | ForEach-Object { "$_.obj" })
-            if ($rules -notmatch '(?mi)^rtproc\.lib\s*:\s*([^\r\n]+)' -or
-                ($process | Sort-Object -Unique).Count -ne $process.Count -or
-                ($processObjects + 'rtproc.lst') -join ' ' -ne (($Matches[1].Trim() -split '\s+') -join ' ')) {
-                throw 'WLIB order differs from the rtproc.lib prerequisites'
-            }
             $members += 'ksqrt', 'sprdefs', 'gchost'
-            $members += $process
-            $objects += $processObjects
+            foreach ($archive in 'rtproc', 'rtbase') {
+                $order = @(Get-Content -LiteralPath (Join-Path $stage "$archive.lst") | ForEach-Object {
+                    if ($_ -notmatch '^\-\+([a-z0-9_]{1,8})\.obj$') { throw "Invalid $archive input $_" }
+                    $Matches[1]
+                })
+                [array]::Reverse($order)
+                $inputsInOrder = @($order | ForEach-Object { "$_.obj" })
+                if ($rules -notmatch "(?mi)^$archive\.lib\s*:\s*([^\r\n]+)" -or
+                    ($order | Sort-Object -Unique).Count -ne $order.Count -or
+                    ($inputsInOrder + "$archive.lst") -join ' ' -ne (($Matches[1].Trim() -split '\s+') -join ' ')) {
+                    throw "WLIB order differs from the $archive.lib prerequisites"
+                }
+                $members += $order
+                $objects += $inputsInOrder
+            }
         }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
@@ -1223,6 +1230,9 @@ if ($isolated) {
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
+                'inirt386' { 'inirt386.asm' }
+                'find386'  { 'find386.asm' }
+                'memalloc' { 'memalloc.asm' }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1377,7 +1387,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

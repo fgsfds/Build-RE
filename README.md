@@ -16,9 +16,9 @@ The source figures use the **Default (10.5)** build.
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
 | Restored C | **91.012%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.518%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **7.173%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **85.309%** | `████████████████████▌░░░` |
+| ASM to reconstruct | **0.455%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **7.236%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **85.482%** | `████████████████████▌░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -30,9 +30,9 @@ Of 414,639 CODE bytes, 17,738 standalone assembly bytes
 (3.413%) make up the remaining assembly.
 Together they account for **7.691%** (31,890 bytes).
 
-**ASM to keep** covers 29,741 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
+**ASM to keep** covers 30,003 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 2,149 bytes,
+**ASM to reconstruct** covers the remaining 1,887 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 353,724 distinct CODE bytes (85.309%).
-WLINK placed 353,724 of those bytes (85.309% of demo CODE)
+WMAKE built 354,443 distinct CODE bytes (85.482%).
+WLINK placed 354,443 of those bytes (85.482% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,427 of 22,549 unique LE relocation
-sites in demo CODE (86.155%)**. This measures the
+The linked ranges contain **19,433 of 22,549 unique LE relocation
+sites in demo CODE (86.181%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -111,6 +111,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Near-heap growth and program break | WLINK | 1,824 | 45 |
 | String writers and printf engine | WLINK | 2,661 | 3 |
 | Process, environment and DOS paths | WLINK | 2,329 | 25 |
+| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH lines, clipping, spans, text output, rows and Super VGA | WLINK | 6,149 | 206 |
 
 Each demo byte counts once. The three interpolation link orders use the same

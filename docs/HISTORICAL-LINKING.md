@@ -130,13 +130,18 @@ still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
 WLINK also selects twelve restored process and path members from
-`rtproc.lib` before searching CLIB3R. A companion link omits that library.
+`rtproc.lib` and three WASM modules from `rtbase.lib` before searching
+CLIB3R. A companion link omits both source libraries.
 Under 10.0a the two outputs are identical, including all 524 LE records.
 With 10.5, selecting the restored members removes eleven additional
 runtime dependencies and reduces the record count from 596 to 525. The
 [process check](../experiments/conventional/check_runtime_process.py)
 verifies both maps and every initialized section of the source archive.
-The restored library uses WCC386 10.5 in both profiles.
+The restored libraries use WCC386 and WASM 10.5 in both profiles.
+The [assembly check](../experiments/conventional/check_runtime_base.py)
+verifies seven public names, four XI/YI bounds, two extender references
+and two DOS status calls. Both links retain the hashes measured before
+moving the last three vendor members to source.
 
 ### Wall counter binding
 

@@ -164,7 +164,7 @@ Matching CODE alone cannot identify the historical compiler release.
 ### Watcom assembly evidence
 
 The [evidence list](../tools/data/watcom-assembly-evidence.json) pairs
-18 exact member hashes with 130 public names across two Open Watcom revisions.
+19 exact member hashes with 133 public names across two Open Watcom revisions.
 The names identify assembly implementations of the DOS I/O, interrupt
 and floating-point helpers, seven graphics modules and the x87 emulator.
 The [graphics build rules](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/graphlib/fix/master.mif#L82-L98)
@@ -174,7 +174,7 @@ includes the assembly file declaring all three interrupt entries.
 The inventory counts assembly in these matches toward **ASM to keep**
 only after checking each complete member, fixups and LE targets. This
 covers 10,658 standalone bytes including 79 bytes of tables and alignment,
-plus 1,259 inline assembly bytes. The two
+plus 1,313 inline assembly bytes including the 54 in the DOS file searches. The two
 MATH387R members contribute 593 of the standalone bytes. The audit
 checks hashes of their complete bound CODE and all 36 absolute LE sites
 separately from the bundled archives. Their [startup](../src/runtime/fpu_startup.asm)
@@ -183,8 +183,8 @@ initialized sections and all 40 OMF fields in the menu trial. Existing C and
 tables keep their owners. The later sources corroborate implementation
 language without establishing a specific original release. The
 [allocator](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/clib/heap/c/mem.c)
-has a later C implementation. Its 51 standalone and 90 inline bytes stay
-under review.
+has a later C implementation. The complete assembler object comparison
+below provides separate evidence for the earlier DOS runtime.
 
 The [first Open Watcom check-in](https://github.com/open-watcom/open-watcom-v2/tree/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib)
 retains the original public spellings for [x87 setup](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/fpu/a/ini87386.asm#L38)
@@ -211,9 +211,36 @@ match CLIB3R members 20 and 179 before WLIB adds a timestamp. WLINK
 selects `rtentry.lib` ahead of CLIB3R. The historical members supply
 comparison evidence only for this part of the menu link.
 
-To repeat all checks offline, use Open Watcom v2 revisions
+The [startup library](../experiments/conventional/README.md#native-startup-link)
+adds three complete WASM object matches. For each one, even the OMF
+module name, segment definitions, public records, data blocks, fixups and
+checksums agree with the entire 10.0a archive member before WLIB inserts
+its timestamp. The register-based 386 modules have the record layout of
+the CRT assembler objects, including the pass separator and 16-bit
+PUBDEF and LEDATA records for 32-bit segments. The neighboring WCC386
+objects carry compiler and model comments and use different records.
+This supports retaining the assembly without establishing the original
+assembler release or the precise historical source text.
+
+| Member | Complete OBJ | CODE | Existing C | Inline ASM | Standalone ASM | LE sites |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [inirt386](../experiments/conventional/inirt386.asm) | 415 | 154 | 87 | 67 | 0 | 4 |
+| [find386](../experiments/conventional/find386.asm) | 339 | 130 | 76 | 54 | 0 | 2 |
+| [memalloc](../src/runtime/memalloc.inc) | 569 | 435 | 294 | 90 | 51 | 0 |
+| Total | 1,323 | 719 | 457 | 211 | 51 | 6 |
+
+The [early DOS search source](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/_dos/a/find386.asm)
+also corroborates all three search entries and the 43-byte DTA copies.
+Those 54 inline bytes appear in both evidence sets and count once.
+The exact profiles keep all 457 C bytes. Only the remaining 262
+receive a preservation tag. The [component check](../tools/component_inventory.py)
+requires the source hashes, the original member identity, the complete
+linked CODE digest, the site and target digest, and uninterrupted
+ownership by the corresponding historical member.
+
+To repeat the declaration checks offline, use Open Watcom v2 revisions
 `9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8` for the first 13 members
-and `6b9cb4438959d845a2b4dd4bf19f7908ecd608e9` for these five.
+and `6b9cb4438959d845a2b4dd4bf19f7908ecd608e9` for these five and the DOS search module.
 The checker normalizes line endings and trailing whitespace before
 hashing the sources.
 

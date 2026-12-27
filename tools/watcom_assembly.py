@@ -94,6 +94,43 @@ def crt_evidence(image=None, archive=None):
 
 
 
+def reproduced_members():
+    """WASM 10.5 reproduced the complete historical OMF records for these members."""
+    from historical_crt import LIB_SHA256
+    root = Path(__file__).resolve().parents[1]
+    history = json.loads((root / 'tools/data/historical-members.json').read_bytes())
+    if history['packages']['crt']['sha256'] != LIB_SHA256:
+        raise ValueError('Unexpected process runtime library')
+    for name, proof in EVIDENCE['reproduced'].items():
+        member, = (row for row in history['members']
+                   if row['package'] == 'crt' and row['member'] == name)
+        if ((member['ordinal'], member['member_sha256']) != (proof['ordinal'], proof['member_sha256'])
+                or proof['source'] not in proof['inputs']):
+            raise ValueError('Stale WASM member identity for ' + name)
+        for path, expected in proof['inputs'].items():
+            data = (root / path).read_bytes().replace(b'\r\n', b'\n').rstrip()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError('Changed WASM evidence input ' + path)
+        if set(proof['publics']) != declarations((root / proof['source']).read_text('ascii')):
+            raise ValueError('Changed WASM exports for ' + name)
+        yield member, proof
+
+
+def verify_reproduced_image(member, proof, image, pointers):
+    """Check the complete demo range and the independent LE records without rebinding it."""
+    from historical_crt import RAW_BIAS
+    from le_fixups import pointer_range
+    address, size = int(member['address'], 16), member['size']
+    start = address + RAW_BIAS
+    sites = pointer_range(pointers, address, size)
+    encoded = json.dumps(sorted(sites.items()), separators=(',', ':')).encode()
+    if (hashlib.sha256(image[start:start + size]).hexdigest() != proof['linked_sha256']
+            or len(sites) != proof['le_sites'] or hashlib.sha256(encoded).hexdigest() != proof['sites_sha256']
+            or any(address - n in pointers for n in (1, 2, 3))):
+        raise ValueError('Changed linked WASM range or LE fields for ' + member['member'])
+    return start, start + size
+
+
 def verify_sources(root, math=None, *, early_clib=None, crt=None):
     """Optional offline source cross-check. No external tree is needed for the build."""
     from historical_vendor import bundled_members
@@ -136,6 +173,15 @@ def verify_sources(root, math=None, *, early_clib=None, crt=None):
             raise ValueError(f'{key} missing assembly declarations: {sorted(expected - names)}')
         verified[key] = verified.get(key, 0) + len(expected)
     required = {k for k in EVIDENCE['members'] if early_clib or not k.startswith('crt/')}
+    if early_clib:
+        for member, proof in reproduced_members():
+            if 'declarations' in proof:
+                path = proof['declarations']
+                if not set(proof['publics']) <= declarations(sources[path]):
+                    raise ValueError('Missing earlier public declarations for ' + member['member'])
+                key = 'crt/' + member['member']
+                verified[key] = len(proof['publics'])
+                required.add(key)
     if set(verified) != required:
         raise ValueError('Watcom assembly evidence missing from the verified archives')
     return verified

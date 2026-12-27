@@ -530,6 +530,27 @@ def match_library_members(rows, image, pointers, members):
     return totals
 
 
+def tag_reproduced_members(rows, image, pointers):
+    """Only surviving assembly in the exact build gets a preservation tag."""
+    from watcom_assembly import reproduced_members, verify_reproduced_image
+
+    starts = [number(row['raw_offset']) for row in rows]
+    totals = {}
+    for member, proof in reproduced_members():
+        name, owner = member['member'], 'crt/' + str(member['ordinal'])
+        start, end = verify_reproduced_image(member, proof, image, pointers)
+        counts = Counter()
+        for row in library_owners(rows, starts, start, end, name):
+            require(row.get('alternatives') == [owner], 'Wrong assembly member owner for ' + name)
+            counts[row['implementation']] += row['bytes']
+            if (row.get('library_role') != 'default' and row['implementation'] in
+                    ('standalone assembly', 'inline assembly', 'assembly table or alignment')):
+                row.update(historical_assembly=True, watcom_assembly_source=proof['source'])
+        totals[name] = dict(code_bytes=member['size'], fields=member['references'],
+                            le_sites=proof['le_sites'], implementations=counts)
+    return totals
+
+
 def next_step(row):
     """Prioritize original format evidence independently of current source ownership."""
     component, kind = row['component'], row['implementation']
@@ -674,6 +695,7 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     matches = match_library_members(final, image, pointers, members)
     math = match_library_members(final, image, pointers, math_evidence(image))
     crt = match_library_members(final, image, pointers, crt_evidence(image))
+    reproduced = tag_reproduced_members(final, image, pointers)
     totals = defaultdict(Counter)
     roles = defaultdict(Counter)
     methods = defaultdict(Counter)
@@ -695,6 +717,7 @@ def inventory(build, marker_path=None, *, watcom100a=False):
                 default_library_code=candidates if DEFAULT_PRECOMPILED_CODE else {},
                 selected_library_code=selected_libraries(final), library_matches=matches,
                 original_assembly_evidence=hand, math_assembly_evidence=math, crt_assembly_evidence=crt,
+                reproduced_assembly_evidence=reproduced,
                 historical_helper_assembly=original_helpers, helper_ledger_sha256=digest(helper_data),
                 marker_report_sha256=digest(marker_path.read_bytes()) if marker_path else None,
                 historical_ledger_sha256=digest(HISTORY.read_bytes()), assembly_work=work,

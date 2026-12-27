@@ -123,7 +123,58 @@
       "bld/clib/startup/a/cstrt386.asm": "5a55fb2e417538c4cf44fe93890043cab524c71dec491eec06759de23cb02677",
       "bld/clib/fpu/a/ini87386.asm": "aa57bea360c8537685c07b7cd67c1def4517641f2a1db939288a7acae48f9e8f",
       "bld/clib/process/a/spawn386.asm": "eb1c5d5b0b47c0bef7275a616141d3fbd9fcf8082ad74b9a7d4ec3fe3840d61a",
-      "bld/clib/startup/a/stk386.asm": "14b68750ee16ace9998a7c5f9d5022da05f57ebdaaf634b73f8e3567b6a43b5a"
+      "bld/clib/startup/a/stk386.asm": "14b68750ee16ace9998a7c5f9d5022da05f57ebdaaf634b73f8e3567b6a43b5a",
+      "bld/clib/_dos/a/find386.asm": "d4b639fb6df63ab5023b7809469fec80a4f1f608334ec68443295b9f1fbb3e85"
+    }
+  },
+  "reproduced": {
+    "inirt386": {
+      "ordinal": 17,
+      "member_sha256": "ac82650713566b038c682a21a707932207acbd5e1e3186fbb402ffaf1cdd2a5a",
+      "source": "experiments/conventional/inirt386.asm",
+      "inputs": {
+        "experiments/conventional/inirt386.asm": "549d1f3bd833fa01c3307c959f265182ce0540c08928d64ca246d5bb7888dbf4"
+      },
+      "publics": [
+        "__InitRtns",
+        "__FiniRtns"
+      ],
+      "linked_sha256": "f5cb2a5e3070414ed2a7baad1dc4b1e3c58a07012b394c6ae3e26854b31b6697",
+      "le_sites": 4,
+      "sites_sha256": "5dc7118575c282057e46f8eb196ad46f08a69fa4bac3777732b5631a49efe086"
+    },
+    "find386": {
+      "ordinal": 33,
+      "member_sha256": "8bc19732a96e6299d15b4814ba887c48c54810b0e522e172dac0cb3bb2ab48f5",
+      "source": "experiments/conventional/find386.asm",
+      "inputs": {
+        "experiments/conventional/find386.asm": "00d566071582a24e25b5ea52c094b107d689d9ccab790f198be43e28d3cf3850"
+      },
+      "publics": [
+        "_dos_findfirst_",
+        "_dos_findnext_",
+        "_dos_findclose_"
+      ],
+      "linked_sha256": "d7e9acd84fcedb41ba4683c66452ecfd65e705d60953cb8cae88921ebc478a41",
+      "le_sites": 2,
+      "sites_sha256": "c9b2b622ff50565ac09c45e36df8d673ff781e32d3a8f1a3f3dcecb7eb68affd",
+      "declarations": "bld/clib/_dos/a/find386.asm"
+    },
+    "memalloc": {
+      "ordinal": 293,
+      "member_sha256": "302835931d5ae55137f42c159c72976467d72b3e451dcb2dda65f9b8c2fd461d",
+      "source": "experiments/conventional/memalloc.asm",
+      "inputs": {
+        "experiments/conventional/memalloc.asm": "d81087b5cc475552b381959b7e3a1a78fb2b9de1b18057d2d0df8f703863a244",
+        "src/runtime/memalloc.inc": "743df4edb0383ec42703a2a240e08f486048415513a21675062fd7b716c54bc2"
+      },
+      "publics": [
+        "__MemAllocator",
+        "__MemFree"
+      ],
+      "linked_sha256": "af44c2f021730ea802669e1ae4f044935164994bf9801cf4f0d88f304ca148af",
+      "le_sites": 0,
+      "sites_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     }
   }
 }

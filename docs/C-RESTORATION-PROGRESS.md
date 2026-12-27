@@ -57,6 +57,14 @@ through the linked executable. See the [WLINK controls](HISTORICAL-LINKING.md#so
 
 ### Watcom assembly retained in source
 
+The [startup library](../experiments/conventional/check_runtime_base.py)
+reproduces the three complete DOS objects for startup callbacks, file
+searches and heap blocks. The exact build keeps its 457 compiler bytes
+in these ranges. The remaining 211 inline and 51 standalone bytes now
+have [object-level assembly evidence](BINARY-DEPENDENCIES.md#watcom-assembly-evidence).
+The two assemblers share the [heap body](../src/runtime/memalloc.inc).
+NASM uses the existing retained ranges. WASM emits the whole member.
+
 [The x87 helper](../src/runtime/ini87386.asm) replaces 39 inline bytes
 in a C wrapper that emitted no compiler instructions. Both builds use
 the same NASM body. The [fixture](../tools/check_configure_fpu.py)
