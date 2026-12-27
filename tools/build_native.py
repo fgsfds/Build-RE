@@ -42,7 +42,7 @@ UNITS = {
         "scanhex": "scan_decode_hex_digit", "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
     "w95": ("-3r -mf -s -ot -or", {
-        "heapinit": "initialize_heap_growth",
+        "heapinit": "initialize_heap_growth", "gfdepth": "voice_critical_state",
         "listadd": "list_insert", "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
@@ -60,11 +60,15 @@ UNITS = {
     }),
     "w105-gf1": ("-5r -mf -s -of+ -otexan", {
         "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
+        "gfdma": "gf1_dma", "gfstop": "stop_voice_dma", "gfpic": "acknowledge_pic",
+    }),
+    "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
+        "gfslots": "gf1_voice_init",
     }),
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
 HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "sprlist.h", "tileart.h", "voiceio.h")
+           "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
@@ -75,9 +79,12 @@ ASSEMBLY = {
     "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_"),
     "wallret": ("lot7p_return_wall_",),
+    "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
+    "gfenter": ("lot7p_try_enter_voice_",),
 }
 MODULE_INCLUDES = {
     "memalloc": ("alloc386", "free386"),
+    "gfports": ("gfdelay", "gfports"),
     "amodf": ("modf386", "zbuf386"), "intdec": ("i64ts386", "powers"),
 }
 VECTOR_MACRO = """vector_four macro v
@@ -118,9 +125,12 @@ def stage(directory, config):
     stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
     for header in HEADERS:
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
-    (directory / "hpstate.asm").write_bytes((ROOT / "src/conventional/hpstate.asm").read_bytes())
-    objects = ["hpstate.obj"]
-    rules = ["hpstate.obj : hpstate.asm", "    wasm -q hpstate.asm"]
+    for name in ("hpstate.asm", "gfstate.asm"):
+        (directory / name).write_bytes((ROOT / "src/conventional" / name).read_bytes())
+    (directory / "gfdmatab.inc").write_bytes((ROOT / "src/game/gfdmatab.inc").read_bytes())
+    objects = ["hpstate.obj", "gfstate.obj"]
+    rules = ["hpstate.obj : hpstate.asm", "    wasm -q hpstate.asm",
+             "gfstate.obj : gfstate.asm gfdmatab.inc", "    wasm -q gfstate.asm"]
     for module, publics in ASSEMBLY.items():
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:
@@ -130,9 +140,12 @@ def stage(directory, config):
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"intslot": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         floating = ".387\n" if module in ("chp", "ini87386") else ""
+        declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",
+                        "gfenter": "extrn _lot7p_voice_critical_depth:word\n"
+                                   "extrn lot7p_increment_voice_critical_depth_:near\n"}.get(module, "")
         text(directory / f"{module}.asm", f""".386
 {floating}.model flat
-_TEXT segment para public use32 'CODE'
+{declarations}_TEXT segment para public use32 'CODE'
 public {", ".join(publics)}
 {prefix}{includes}
 _TEXT ends

@@ -5,9 +5,12 @@ from pathlib import Path
 import re
 from struct import pack, unpack_from
 
+import native_gf1 as gf1
+
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
+from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS,
+                      check_decimal_returns, check_heap_module, check_x87_member,
                       FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
@@ -80,8 +83,11 @@ HEAP_DATA = {
 HEAP_BSS = {"_lot7p_heap_clean": 0, "_lot7p_errno_value": 4}
 HEAP_INITIAL = pack("<17I", 256, 0, 0, 0, 0, 40, 0, 0xffffffff, 0, 0, 0, 40, 40, 0, 0, 0, 16)
 HEAP_LINKS = ((20, 40), (44, 40), (48, 40))
-HEAP_STATE = {**HEAP_DATA, **{k: len(HEAP_INITIAL) + v for k, v in HEAP_BSS.items()}}
-HEAP_SIZE = len(HEAP_INITIAL) + 8
+# WLINK groups the two initialized segments before either module's BSS.
+BSS_START = len(HEAP_INITIAL) + gf1.GF_STORED
+HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
+GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
+ENGINE_BASE = BSS_START + 8 + gf1.GF_ZERO
 HEAP_UNITS = {
     "erraddr": "errno_address", "heapinit": "initialize_heap_growth", "heaptail": "heap_tail_size",
     "dpmialoc": "allocate_dpmi_region", "rtbrk": "runtime_break", "growheap": "heap_retry_allocation",
@@ -89,25 +95,30 @@ HEAP_UNITS = {
 }
 
 
-def heap_state_records():
+def data_state_records(module, data, bss, initial, zero_size, links=()):
     def publics(symbols):
         return b"".join(named_record(k) + pack("<HB", v, 0) for k, v in symbols.items())
 
-    # Segment 2 is initialized DATA, segment 3 is the eight-byte BSS.
-    return [
-        (0x80, named_record("hpstate.asm")),
+    # WASM uses segment 2 for initialized DATA and segment 3 for BSS.
+    records = [
+        (0x80, named_record(module + ".asm")),
         (0x96, b"\0\4FLAT\4CODE\5_TEXT\4DATA\5_DATA\3BSS\4_BSS"),
         (0x99, b"\xa9" + bytes(4) + b"\4\3\1"),
-        (0x99, b"\xa9" + pack("<I", len(HEAP_INITIAL)) + b"\6\5\1"),
-        (0x99, b"\xa9" + pack("<I", 8) + b"\x08\7\1"),
+        (0x99, b"\xa9" + pack("<I", len(initial)) + b"\6\5\1"),
+        (0x99, b"\xa9" + pack("<I", zero_size) + b"\x08\7\1"),
         (0x9a, b"\2"),
-        (0x90, b"\0\2" + publics(HEAP_DATA)),
-        (0x90, b"\0\3" + publics(HEAP_BSS)),
+        (0x90, b"\0\2" + publics(data)),
+        (0x90, b"\0\3" + publics(bss)),
         (0x88, b"\0\xa2\1"),
-        (0xa0, b"\2\0\0" + HEAP_INITIAL),
-        (0x9d, b"".join(bytes((0xe4, site, 0x54, 2)) for site, _ in HEAP_LINKS)),
-        (0x8a, b"\0"),
+        (0xa0, b"\2\0\0" + initial),
     ]
+    if links:
+        records.append((0x9d, b"".join(bytes((0xe4, site, 0x54, 2)) for site, _ in links)))
+    return records + [(0x8a, b"\0")]
+
+
+def heap_state_records():
+    return data_state_records("hpstate", HEAP_DATA, HEAP_BSS, HEAP_INITIAL, 8, HEAP_LINKS)
 
 
 def heap_symbols(symbols):
@@ -255,7 +266,7 @@ def linked_symbols(text):
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate") else "0001"):
+            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate") else "0001"):
                 raise ValueError("Unowned, misplaced or duplicate WLINK public")
             result[name][public[3]] = int(public[2], 16)
             names.add(public[3])
@@ -277,6 +288,8 @@ ASSEMBLY_SPANS = {
     # No additional credit for the native exit paths shared by two engine units.
     "restregs": (None, 7, {"lot7p_return_six_": 0, "lot7p_return_five_": 1}),
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
+    "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
+    "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
 }
 
 
@@ -396,7 +409,8 @@ def gf1_port_transfers(fragment, start, symbols):
     return tuple(result)
 
 
-RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment)
+RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment,
+               VoiceResetFragment, VoiceIncrementFragment)
 
 
 @dataclass(frozen=True)
@@ -428,6 +442,17 @@ class LinkedSpan:
         return self.code[previous:] == fragment.data[previous:]
 
 
+@dataclass(frozen=True)
+class AssembledSpan(LinkedSpan):
+    source: str = ""
+
+    def covers(self, fragment, defines, original):
+        if fragment is not None or self.source not in gf1.ASSEMBLED:
+            return False
+        module = gf1.ASSEMBLED[self.source]
+        return self.agrees(module) and original == module.bind(defines)
+
+
 def engine_targets(fragment, start, state, exits, local=None):
     resolved, fixups = [], []
     for binding in fragment.bindings:
@@ -453,13 +478,20 @@ def engine_targets(fragment, start, state, exits, local=None):
 def verify(directory, compiled):
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
-    if (list(symbols) != ["start", "hpstate", *ASSEMBLY_SPANS, *modules]
-            or symbols["start"] != {"trial_start": 0} or symbols["engstate"] != state_symbols(HEAP_SIZE)):
+    if (list(symbols) != ["start", "hpstate", "gfstate", *ASSEMBLY_SPANS, *modules]
+            or symbols["start"] != {"trial_start": 0} or symbols["engstate"] != state_symbols(ENGINE_BASE)):
         raise ValueError("Unexpected WLINK module order, start or data ownership")
     check_legacy_flat_records((directory / "ENGSTATE.OBJ").read_bytes(), state_records(), STATE_HEADERS)
     check_legacy_flat_records((directory / "HPSTATE.OBJ").read_bytes(), heap_state_records(), ())
+    gf_object = (directory / "GFSTATE.OBJ").read_bytes()
+    gf_initial = gf1.initial_state(gf_object)
+    gf_records = data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, gf_initial, gf1.GF_ZERO)
+    check_legacy_flat_records(gf_object, gf_records, ())
+    if symbols["gfstate"] != GF_STATE:
+        raise ValueError("Incorrect GF1 data ownership or offset")
+    gf_targets = gf1.code_symbols(symbols)
     heap_targets = heap_symbols(symbols)
-    state_size = (HEAP_SIZE + sum(STATE.values()) + 3) & ~3
+    state_size = (ENGINE_BASE + sum(STATE.values()) + 3) & ~3
     code = (directory / "TRIAL.EXE").read_bytes()
     # Only inspect instructions after the LE bounds, permissions and fixups pass.
     claims, fixups, occupied = {}, [], set()
@@ -476,7 +508,18 @@ def verify(directory, compiled):
         begin = symbols[module].get(next(iter(exports)))
         if begin is None or symbols[module] != {k: begin+v for k, v in exports.items()}:
             raise ValueError("Displaced WASM public")
-        fresh = wasm_code((directory / (module.upper() + ".OBJ")).read_bytes(), module)
+        obj = (directory / (module.upper() + ".OBJ")).read_bytes()
+        if module in gf1.ASM_MODULES:
+            check_legacy_flat_records(obj, gf1.assembly_records(module), ())
+            for public, (owner, _) in gf1.ASM_MODULES[module].items():
+                path = f"src/game/{owner}.asm"
+                piece = gf1.ASSEMBLED[path]
+                start = symbols[module][public]
+                operands, writes = gf1.operands(piece, start, GF_STATE, gf_targets)
+                claim(path, start, piece.data, operands)
+                fixups.extend(writes)
+            continue
+        fresh = wasm_code(obj, module)
         if module in ("chp", "ini87386"):
             check_x87_member(module, fresh)
         if module == "intslot":
@@ -529,6 +572,11 @@ def verify(directory, compiled):
                                                   symbols["restregs"] | symbols["wallret"] | symbols["inside"],
                                                   symbols[name])
                 fixups.extend(writes)
+            elif name in gf1.C_MODULES:
+                if entry["symbol"] not in gf1.C_MODULES[name]:
+                    raise ValueError("Unexpected GF1 compiler public")
+                operands, writes = gf1.operands(fresh, start, GF_STATE, gf_targets)
+                fixups.extend(writes)
             elif stem == "gf1_detect_card":
                 if symbols[name] != {GF1_DETECT: start}:
                     raise ValueError("Unexpected GF1 detector public")
@@ -544,21 +592,26 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    text = trial_code(code, fixups, state_size, HEAP_INITIAL, HEAP_LINKS)
+    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial, HEAP_LINKS)
     if len(text) != max(occupied) + 1:
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):
         raise ValueError("Changed native entry")
     fields = symbols["fmtexp"]["lot7p_format_exponent_"]
     check_decimal_returns(text[fields:fields+265])
+    gf1.check_companions(text, gf_targets)
     spans = {}
     for source, (start, template, operands) in claims.items():
         actual = text[start:start+len(template)]
-        span = LinkedSpan(start, actual, operands)
+        if source in gf1.ASSEMBLED:
+            span = AssembledSpan(start, actual, operands, source)
+        else:
+            span = LinkedSpan(start, actual, operands)
         if operands:
             # WLINK chooses its own data and exit addresses. Check each
             # operand and every intervening instruction byte against its OMF.
-            if not span.agrees(compiled[source]):
+            fragment = gf1.ASSEMBLED[source] if source in gf1.ASSEMBLED else compiled[source]
+            if not span.agrees(fragment):
                 raise ValueError(f"Changed WLINK instructions or operands for {source}")
         elif actual != template:
             raise ValueError(f"WLINK changed {source}")

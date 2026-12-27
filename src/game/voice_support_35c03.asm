@@ -1,16 +1,8 @@
 bits 32
 
-; Enter the voice critical section only when its nesting depth is zero.
-voice_support_35c03:
-    pushfw
-    cli
-    cmp word [VOICE_CRITICAL_DEPTH], 0
-    jne short .branch_19
-    call FUNCTION_35BFB
-    mov eax, 1
-    jmp short .branch_1b
-.branch_19:
-    db 0x33, 0xc0 ; xor eax, eax (original register encoding)
-.branch_1b:
-    popfw
-    ret
+%define ptr
+%define pushf pushfw
+%define popf popfw
+%define _lot7p_voice_critical_depth VOICE_CRITICAL_DEPTH
+%define lot7p_increment_voice_critical_depth_ FUNCTION_35BFB
+%include "gfenter.inc"

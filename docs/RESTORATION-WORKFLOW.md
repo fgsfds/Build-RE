@@ -157,10 +157,19 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK stores 65 of the 68 initialized bytes. The loader
-supplies the last three zeros, followed by eight bytes of heap BSS and
-the engine arrays. Verify CODE padding separately from stored DATA and
-project loader writes relative to the start of each object. Only the linked
+40-byte record. WLINK places 68 bytes of heap DATA before the 824 bytes
+from [gfstate.asm](../src/conventional/gfstate.asm). The last five bytes
+are zero-filled. The two BSS segments occupy 8 and 432 bytes. Engine
+arrays follow at offset 1332. Verify CODE padding separately from stored
+DATA and project loader writes relative to the start of each object.
+
+The GF1 DMA page ports and adjacent lookup tables share
+[gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
+Check the three DMA publics, both port entries and the interrupt guard
+against the new link map. The GF1 semaphore increment follows one alignment
+byte. Exclude that byte and the voice initializer's trailing empty function.
+The original interrupt release stays in assembly. Its call to the shared
+interrupt service routine remains outside the current link. Only linked
 instruction spans count toward WMAKE / WLINK coverage.
 
 For `check_8087`, verify the priority-2 detection entry, both initial no-op

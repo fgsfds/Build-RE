@@ -12,6 +12,10 @@ START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 KEEP = {
     "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
     "src/game/interrupt_stubs.asm",
+    # Gravis GF1INIT2 and GF1SEM. Preserve the incoming flags for LOOPNE
+    # and the interrupt state across nested entries and pending callbacks.
+    "src/game/voice_support_35b89.asm", "src/game/voice_support_35b9d.asm",
+    "src/game/voice_support_35c03.asm", "src/game/voice_support_35c22.asm",
     "src/game/heap_allocate.asm", "src/game/heap_release.asm",
     "src/game/truncate_floating_integer.asm", "src/game/probe_fpu_generation.asm",
     # Watcom AMODF386 and I64TS386. The CS-relative power table is data.

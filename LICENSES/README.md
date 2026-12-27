@@ -80,6 +80,13 @@ and [configuration record](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e
 Lot7P's voice initializer and priority adjustment share the 12-byte slot
 declaration in `src/c/gfslots.h`.
 
+[Deer's GF1INIT2](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1init2.asm)
+and [GF1SEM](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1sem.asm)
+identify the original assembly port delay, 13-word relocation loop and
+interrupt guards. Lot7P retains its short branches, padding, 16-bit flags
+and register encodings. The port routines and conditional entry share
+their existing Lot7P instructions between NASM and WASM.
+
 ## Build engine
 
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from

@@ -3522,7 +3522,7 @@ def extract_fade_predicate(blob, symbol, bindings):
     return Abs32Fragment(FADE_PREDICATE_TEMPLATE, bindings)
 
 
-def check_legacy_flat_records(blob, expected, timestamp_sources=(b'C:\\LEAF.C',)):
+def read_legacy_flat_records(blob, timestamp_sources):
     actual, cursor = [], 0
     while cursor < len(blob):
         if cursor+3 > len(blob):
@@ -3539,7 +3539,11 @@ def check_legacy_flat_records(blob, expected, timestamp_sources=(b'C:\\LEAF.C',)
             data = data[:2]+bytes(4)+data[6:]
         actual.append((tag, data))
         cursor = end
-    if actual != expected:
+    return actual
+
+
+def check_legacy_flat_records(blob, expected, timestamp_sources=(b'C:\\LEAF.C',)):
+    if read_legacy_flat_records(blob, timestamp_sources) != expected:
         raise ValueError("Unexpected flat OMF module shape")
 
 
