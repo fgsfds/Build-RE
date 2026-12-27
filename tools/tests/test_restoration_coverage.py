@@ -137,6 +137,22 @@ class CoverageRendering(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(public, rows, [('new.c', owner)], {('new', 32, 16)})
 
+    def test_shared_graphics_slices_require_the_named_compiler_owner(self):
+        check = restoration_coverage.check_retired_render_source
+        evidence = dict(source='old.c', source_sha256='abc')
+        rows = [dict(symbol='piece', raw_offset='0x12', bytes=3)]
+        retired = dict(symbol='last', raw_offset=64, bytes=10, retired_sources={'old.c': 'abc'},
+                       prior_render_owners={'piece': 'first'})
+        first = dict(symbol='first', raw_offset=16, bytes=12, inline_offsets=[[5, 8]])
+        spans = {('first', 16, 12), ('last', 64, 10)}
+        check(evidence, rows, [('a', first), ('b', retired)], spans)
+        for update in (dict(symbol='different'), dict(bytes=3), dict(inline_offsets=[[4, 5]])):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                check(evidence, rows, [('a', dict(first, **update)), ('b', retired)], spans)
+        for owners in ({'wrong': 'first'}, {'piece': 'missing'}, {}):
+            with self.subTest(owners=owners), self.assertRaises(ValueError):
+                check(evidence, rows, [('a', first), ('b', dict(retired, prior_render_owners=owners))], spans)
+
     def test_consolidation_preserves_one_whole_compiler_public(self):
         public = dict(symbol='a_', raw_offset=10, offset=0, bytes=18)
         prior = dict(target_sha256=TARGET_SHA256, object='old.obj', source_sha256='abc',

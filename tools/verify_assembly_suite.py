@@ -412,8 +412,6 @@ ROUTINES = [
      {3: 0x999ac, 7: 0x73bbb, 14: 0x999b0, 18: 0x73bc1}),
     ('blit_bitmap_bits', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73c2d, 157,
      {7: 0x73b48, 61: 0x73b4f, 68: 0x999ac, 89: 0x999ac, 111: 0x999b0, 125: 0x73b4f, 140: 0x999ac}),
-    ('draw_clipped_patterned_line', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin', 0x71c64, 171,
-     {30: 0x96c9b, 138: 0x96c80}),
     ('dispatch_device_line_tail', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin', 0x71d4d, 5, {}),
     ('dispatch_device_line_tail_after_c_branch', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin',
      0x71d57, 69, {64: 0x3091f2}),
@@ -916,10 +914,9 @@ GROUP_SLICES = {
     'bitmap_action_table': (199, 247),
     'select_bitmap_action': (215, 247),
     'pixel_action_table': (231, 247),
-    'draw_clipped_patterned_line': (65, 417),
-    'dispatch_device_line_tail': (298, 417),
-    'dispatch_device_line_tail_after_c_branch': (308, 417),
-    'dispatch_device_line_tail_after_pixel_shift': (384, 417),
+    'dispatch_device_line_tail': (62, 181),
+    'dispatch_device_line_tail_after_c_branch': (72, 181),
+    'dispatch_device_line_tail_after_pixel_shift': (148, 181),
     'replace_masked_byte': (24, 386),
     'replace_byte_run': (39, 386),
     'and_masked_byte': (65, 386),
@@ -1210,7 +1207,6 @@ DATA_POINTER_SITES = {
     'draw_patterned_mono_span': (6, 29, 93),
     'draw_patterned_two_bit_span': (47, 76, 143),
     'select_bitmap_action': (4,),
-    'draw_clipped_patterned_line': (30, 138),
     'dispatch_device_line_tail': (),
     'dispatch_device_line_tail_after_c_branch': (64,),
     'dispatch_device_line_tail_after_pixel_shift': (3, 13),
@@ -1814,11 +1810,6 @@ _split_assembly_c_slices('draw_graphics_span',
      (0x4d, 0x56), (0x56, 0x5f), (0x61, 0x68), (0x75, 0x7a), (0x8b, 0x92), (0xa0, 0xa7), (0xa7, 0xad), (0xad, 0xb6)),
     'span', {20: 0x309212, 27: 0x96c80, 46: 0x96c94, 56: 0x3091f6,
              80: 0x96c97, 100: 0x96c99, 142: 0x3091f6, 163: 0x96c80, 169: 0x3091ec})
-
-_split_assembly_c_slices('draw_clipped_patterned_line',
-    ((0, 10), (0x10, 0x15), (0x1b, 0x2a), (0x36, 0x43), (0x45, 0x58),
-     (0x5a, 0x61), (0x63, 0x6b), (0x7b, 0x97), (0x9c, 0xa5), (0xa5, 0xab)),
-    'clip', {30: 0x96c9b, 138: 0x96c80})
 
 from verify_c_leaf import GRAPHICS_MOVE_ROWS_SPANS
 _split_assembly_c_slices('move_graphics_rows',

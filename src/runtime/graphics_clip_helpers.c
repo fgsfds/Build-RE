@@ -81,18 +81,6 @@ void fill_graphics_rectangle(short x1, short y1, short x2, short y2)
 }
 
 extern short drawing_color;
-/* Arrange the endpoint pointers in the original instruction order. */
-#pragma aux clip_line_last_y_first "clip_graphics_line_" parm [ecx] [ebx] [edx] [eax] modify exact [eax edx ebx ecx];
-extern short clip_line_last_y_first(short *y2, short *x2, short *y1, short *x1);
-extern void dispatch_device_line(short, short, short, short, short, unsigned short);
-#pragma aux dispatch_device_line modify exact [eax edx ebx ecx];
-
-void draw_clipped_solid_line(short x1, short y1, short x2, short y2)
-{
-    if (!clip_line_last_y_first(&y2, &x2, &y1, &x1))
-        dispatch_device_line(x1, y1, x2, y2, drawing_color, 0xffff);
-}
-
 extern short cursor_visible;
 extern unsigned char graphics_active;
 extern void set_bios_cursor_visible(short visible);
@@ -209,7 +197,7 @@ extern int cursor_right_edge(void);
 extern int cursor_height_in_ecx(int height);
 #pragma aux cursor_height_in_ecx = "" parm [ecx] value [ecx] modify exact [];
 extern void draw_cursor_scanline(int y2, int x2, int x1, int y1);
-#pragma aux draw_cursor_scanline "draw_clipped_solid_line_" parm [ecx] [ebx] [eax] [edx] modify exact [eax edx ebx ecx];
+#pragma aux draw_cursor_scanline "_L1SLine_" parm [ecx] [ebx] [eax] [edx] modify exact [eax edx ebx ecx];
 extern short drawing_color, palette_size;
 extern short pixel_width, pixel_height, text_columns, text_rows;
 extern short text_cursor_column, text_cursor_row;

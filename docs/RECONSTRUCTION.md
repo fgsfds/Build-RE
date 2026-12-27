@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,341 instruction bytes (90.764% of CODE).
+- **Restored C** accounts for 376,373 instruction bytes (90.771% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,780 routines
-  and tables totaling 396,227 bytes (95.56% of CODE).
-  These mixed C/inline-assembly objects include 14,555 inline bytes
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,766 routines
+  and tables totaling 396,262 bytes (95.57% of CODE).
+  These mixed C/inline-assembly objects include 14,558 inline bytes
   and 5,331 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 18,412 bytes (4.440% of CODE)
+  The default build uses 18,377 bytes (4.432% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -153,6 +153,33 @@ adjusted branches. The [fixture](../tools/check_play_sound.py) checks all
 57 loader targets, the stack and data effects of 60 cases, the archive guard
 and deliberate changes to the object. It models file and sound driver calls.
 The complete executable still uses the exact build described above.
+
+## Line clipping and dash phase
+
+[graphics_lines.c](../src/runtime/graphics_lines.c) builds the two public
+functions of Watcom 10.0a DOS GRAPH.LIB member 124 (`l1liner`). Both
+entry points, all 236 unlinked bytes, four calls and three DATA fixups
+match the start of that member. The patterned entry saves the style before
+clipping, then rotates it by the maximum displacement of the first endpoint.
+The distance comparison uses signed 16-bit values, including wraparound.
+
+The [transfer record](../tools/data/watcom-graphics-lines-transfer.json)
+tracks the 35 recovered assembly bytes and the other 13 functions that
+remain in `gfxclip.obj`. Their 1,348 bytes and 88 OMF fixups agree in
+ordinary and marker builds after accounting for the solid entry's symbol
+name. The three-byte `rol ax,cl` at file offset `0x972da` matches the
+library, the compiler's inline markers and the 386 version of
+[`_wrol` in rotate.h](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/h/rotate.h).
+It counts as original inline assembly. The later
+[line implementation](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/l1line.c)
+corroborates the call sequence. Neither external file is a build input.
+
+The private 181-byte dispatcher still uses a mixture of C and assembly.
+The closest whole-object trial reversed the final two loads at member
+offset `0x188`. The [fixture](../tools/check_graphics_clip_wrapper.py)
+runs each pair of callers against the same dispatcher and independently
+checks the dash phase, selected plot and step functions, signed deltas,
+register preservation and stack cleanup. It stops at the line kernel.
 
 ## Text modes and BIOS fonts
 

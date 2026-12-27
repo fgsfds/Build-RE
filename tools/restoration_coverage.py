@@ -192,16 +192,24 @@ def check_consolidated_fragments(prior, owner):
 def check_retired_render_source(public, rows, replacements, spans):
     """Trace every use of a retired renderer helper to an existing or larger C owner."""
     source = public['source']
-    owners = [row for _, transfer in replacements for row in transfer.get('transfers', [transfer])
-              if row.get('retired_sources', {}).get(source) == public['source_sha256']]
+    measured = [row for _, transfer in replacements for row in transfer.get('transfers', [transfer])]
+    owners = [row for row in measured if row.get('retired_sources', {}).get(source) == public['source_sha256']]
     if not owners or not rows:
         raise ValueError('Missing retired rendering evidence')
+    # A shared fragment may have joined another complete routine before the
+    # last use of its source was retired. Require a named, measured owner.
+    earlier = {}
+    for owner in owners:
+        for symbol, target in owner.get('prior_render_owners', {}).items():
+            if symbol in earlier or not any(item['symbol'] == symbol for item in rows):
+                raise ValueError('Invalid prior rendering slice')
+            earlier[symbol] = [row for row in measured if row['symbol'] == target]
     for item in rows:
         start = int(item['raw_offset'], 16)
         name, size = item['symbol'], item['bytes']
-        if (name, start, size) in spans:
+        if name not in earlier and (name, start, size) in spans:
             continue
-        matches = [row for row in owners if row['raw_offset'] <= start
+        matches = [row for row in earlier.get(name, owners) if row['raw_offset'] <= start
                    and start + size <= row['raw_offset'] + row['bytes']
                    and (row['symbol'], row['raw_offset'], row['bytes']) in spans]
         if len(matches) != 1:
@@ -375,8 +383,21 @@ def read_attribution_audit():
             check_retired_transfer(source, transfer, owners)
     if consolidated.keys() - source_heads.keys():
         raise ValueError('Missing history for consolidated C public')
+    retained_publics = {}
     for source in source_heads:
-        digest = retained_source_pin(source_transfers[source][-1], retained.pop(source, None))
+        prior = source_transfers[source][-1]
+        update = retained.pop(source, None)
+        if update:
+            # Older transfer records identify an entry by symbol only.
+            # Bind it to its unique current object before accepting the revision.
+            if 'object' not in prior:
+                matches = {row['object'] for row in inventory['spans']
+                           if row['symbol'] == prior['symbol']}
+                if matches != {update['object']}:
+                    raise ValueError('Retained public object differs')
+                prior = dict(prior, object=update['object'])
+            retained_publics[source] = update
+        digest = retained_source_pin(prior, update)
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
         elif not text_sha_matches((ROOT / source).read_bytes(), digest):
@@ -507,6 +528,12 @@ def read_attribution_audit():
                 continue
             # Source files are stored with LF endings in Git.
             source = (ROOT / public['source']).read_bytes().replace(b'\r\n', b'\n')
+            update = retained_publics.get(public['source'])
+            if update and public['source_sha256'] == update['before_source_sha256']:
+                if (symbol not in update['retained']
+                        or not text_sha_matches(source, update['source_sha256'])):
+                    raise ValueError('Retained rendering public differs')
+                continue
             if sha256(source).hexdigest() != public['source_sha256']:
                 changes = source_transfers.get(public['source'], [])
                 if not changes or changes[0]['before_source_sha256'] != public['source_sha256']:

@@ -1452,7 +1452,8 @@ LEAVES.update({
     'clear_graphics_region_': (0x94aac, 94),
     'clear_text_region_': (0x94b0a, 179),
     'clear_graphics_display_': (0x94963, 201),
-    'draw_clipped_solid_line_': (0x97223, 65),
+    '_L1SLine_': (0x97223, 65),
+    '_L1Line_': (0x97264, 171),
     'toggle_graphics_cursor_line_': (0x9554b, 155),
     'draw_clipped_graphics_span_': (0x98c7a, 69),
     'graphics_point_outcode_': (0x98cbf, 68),
@@ -2484,7 +2485,8 @@ FUNCTION_ADDRESSES.update({
     'hide_graphics_cursor_': 0x6febd,
     'set_bios_cursor_visible_': 0x6ff26,
     'toggle_graphics_cursor_line_': 0x6ff4b,
-    'draw_clipped_solid_line_': 0x71c23,
+    '_L1SLine_': 0x71c23,
+    '_L1Line_': 0x71c64,
     'graphics_point_outcode_': 0x736bf,
     'clamp_point_edge_': 0x738c8,
     'return_axis_clip_result_': 0x738c2,  # shared outcode intersection and register restore
@@ -3313,6 +3315,8 @@ RUNTIME_MEMBERS = (
     (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
       'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
+    (('_L1SLine_', '_L1Line_'),
+     '7fe8f58a2cdfe914a420c596805f4b0a797870dc44e66aea63f4b479d88652f4'),
     (('OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_'),
      '474b72edcdb0f55af682f68b6a19e108a95d62a9f550747773db94242ef31d6d'),
     (('_SuperVGAType_',),
@@ -21664,25 +21668,15 @@ for _name, _target, _start, _size in (
     LEAVES[_name] = (0x98bc4 + _target, _size)
     LEAF_CODE_SLICES[_name] = ('draw_graphics_span_', _start, _start + _size, 171)
 
-# Clipping and phase adjustment for patterned graphics lines.
-LEAF_CONTEXT_SHA256['draw_clipped_patterned_line_'] = '17cd4cfb13c3f5c285d13c9ffaba06ed65762cd847307ba9d7bb11b80da875b0'
-SMALL_MODEL_DATA_REFERENCES['draw_clipped_patterned_line_'] = {
-    0x1e: ('_line_pattern', bytes.fromhex('668b35')),
-    0x95: ('_drawing_color', bytes.fromhex('0fbf05')),
-}
-for _name, _target, _start, _size in (
-        ('clip_line_entry_', 0, 0, 10),
-        ('clip_line_local_', 0x10, 0x10, 5),
-        ('clip_line_call_', 0x1b, 0x1b, 15),
-        ('clip_line_pattern_guard_', 0x36, 0x38, 13),
-        ('clip_line_delta_x_', 0x45, 0x47, 19),
-        ('clip_line_delta_y_', 0x5a, 0x5a, 7),
-        ('clip_line_delta_abs_', 0x63, 0x65, 8),
-        ('clip_line_draw_args_', 0x7b, 0x86, 28),
-        ('clip_line_success_', 0x9c, 0xa7, 9),
-        ('clip_line_reject_', 0xa5, 0x2c, 6)):
-    LEAVES[_name] = (0x97264 + _target, _size)
-    LEAF_CODE_SLICES[_name] = ('draw_clipped_patterned_line_', _start, _start + _size, 176)
+# GRAPH line wrappers call the same clipper and device dispatcher.
+DATA_OFFSETS.update({
+    '__CurrColor': DATA_OFFSETS['_drawing_color'],
+    '__LineStyle': DATA_OFFSETS['_line_pattern'],
+})
+FUNCTION_ADDRESSES.update({
+    '_L0LineClip_': FUNCTION_ADDRESSES['clip_graphics_line_'],
+    '_L0Line_': FUNCTION_ADDRESSES['dispatch_device_line_'],
+})
 
 
 # Graphics row mover, with the device callbacks cached in the original frame.
@@ -22478,10 +22472,6 @@ RENDER_NATIVE_SLICES = (
     ('row_device_load_94e36_', 0x94e36, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
     ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
     ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
-    ('clip_second_x_address_', 0x9726e, 'draw_clipped_patterned_line_', 0xd, 0x10, 176, 'gclipwr'),
-    ('clip_second_y_address_', 0x97271, 'draw_clipped_patterned_line_', 0xa, 0xd, 176, 'gclipwr'),
-    ('clip_first_x_address_', 0x97279, 'draw_clipped_patterned_line_', 0x18, 0x1b, 176, 'gclipwr'),
-    ('clip_first_y_address_', 0x9727c, 'draw_clipped_patterned_line_', 0x15, 0x18, 176, 'gclipwr'),
     ('solid_span_width_98c05_', 0x98c05, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('line_step_left_9734f_', 0x9734f, 'dispatch_device_line_prefix_', 0x3e, 0x41, 184, 'gfxlpre'),
     ('line_step_up_97364_', 0x97364, 'dispatch_device_line_prefix_', 0x57, 0x5a, 184, 'gfxlpre'),
@@ -22498,14 +22488,14 @@ RENDER_NATIVE_SLICES = (
     ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
     ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),
     ('scroll_text_direction_', 0x94c59, 'scroll_clear_bounds_', 0, 4, 51, 'txtscrl'),
-    ('graphics_reuse_94e81_', 0x94e81, 'draw_clipped_patterned_line_', 141, 145, 176, 'gclipwr'),
-    ('graphics_reuse_950cd_', 0x950cd, 'draw_clipped_patterned_line_', 153, 157, 176, 'gclipwr'),
-    ('graphics_reuse_95119_', 0x95119, 'draw_clipped_patterned_line_', 153, 157, 176, 'gclipwr'),
+    ('graphics_reuse_94e81_', 0x94e81, '_L1Line_', 130, 134, 171, 'gclipwr'),
+    ('graphics_reuse_950cd_', 0x950cd, '_L1Line_', 142, 146, 171, 'gclipwr'),
+    ('graphics_reuse_95119_', 0x95119, '_L1Line_', 142, 146, 171, 'gclipwr'),
     ('graphics_reuse_95dad_', 0x95dad, 'clear_graphics_region_', 57, 61, 94, 'gfxclip'),
     ('graphics_reuse_960ff_', 0x960ff, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
     ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
-    ('line_argument_97382_', 0x97382, 'draw_clipped_patterned_line_', 157, 162, 176, 'gclipwr'),
-    ('line_argument_9738b_', 0x9738b, 'draw_clipped_patterned_line_', 157, 162, 176, 'gclipwr'),
+    ('line_argument_97382_', 0x97382, '_L1Line_', 146, 151, 171, 'gclipwr'),
+    ('line_argument_9738b_', 0x9738b, '_L1Line_', 146, 151, 171, 'gclipwr'),
     ('native_graphics_frame_98f8b_', 0x98f8b, 'move_graphics_rows_', 3, 7, 303, 'growmov'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
@@ -22539,10 +22529,9 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd3a_', 0x8dd3a, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8dd0f_', 0x8dd0f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
-    ('native_register_97294_', 0x97294, 'draw_clipped_patterned_line_', 50, 54, 176, 'gclipwr'),
     ('native_register_9737f_', 0x9737f, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
     ('native_register_97391_', 0x97391, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
-    ('native_register_95da2_', 0x95da2, 'draw_clipped_patterned_line_', 39, 42, 176, 'gclipwr'),
+    ('native_register_95da2_', 0x95da2, '_L1SLine_', 24, 27, 65, 'gclipwr'),
     ('native_register_95dcb_', 0x95dcb, 'set_vbe_mode_retry_', 17, 21, 83, 'vberet'),
     ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
@@ -22694,7 +22683,7 @@ RENDER_NATIVE_SLICES = (
     ('graphics_registers_98ff8_', 0x98ff8, 'move_graphics_rows_', 27, 32, 303, 'growmov'),
     ('graphics_immediate_95dbe_', 0x95dbe, 'set_vbe_mode_retry_', 60, 65, 83, 'vberet'),
     ('graphics_immediate_95e20_', 0x95e20, 'set_vbe_mode_retry_', 0, 5, 83, 'vberet'),
-    ('graphics_immediate_960fa_', 0x960fa, 'draw_clipped_patterned_line_', 167, 172, 176, 'gclipwr'),
+    ('graphics_immediate_960fa_', 0x960fa, '_L1Line_', 156, 161, 171, 'gclipwr'),
     ('mono_pattern_count_', 0x97547, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_pattern_count_', 0x97584, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_scan_count_', 0x9763f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),

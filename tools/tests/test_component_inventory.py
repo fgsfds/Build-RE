@@ -5,6 +5,23 @@ import component_inventory as audit
 
 
 class ComponentTests(unittest.TestCase):
+    def test_line_rotation_requires_exact_owner_offset_and_opcode(self):
+        row = dict(region='CODE', object='gclipwr.obj', implementation='inline assembly',
+                   alternatives=['graphics/124'], raw_offset='0x972da', bytes=3)
+        opcode = bytes.fromhex('66 d3 c0')
+        image = bytes(0x972da) + opcode * 2
+        self.assertEqual(list(audit.tag_line_rotation([row.copy()], image)),
+                         [dict(row, historical_assembly=True, historical_helper='_wrol')])
+        for change in (dict(alternatives=['graphics/125']), dict(object='other.obj'),
+                       dict(region='DATA'), dict(implementation='compiler instructions')):
+            altered = dict(row, **change)
+            self.assertEqual(list(audit.tag_line_rotation([altered.copy()], image)), [altered])
+        for entry, data in ((dict(row, bytes=2), image),
+                            (dict(row, raw_offset='0x972dd'), image),
+                            (row, bytes(0x972da) + bytes.fromhex('66 d3 c8') + opcode)):
+            with self.assertRaises(ValueError):
+                list(audit.tag_line_rotation([entry], data))
+
     def test_text_mode_helpers_must_match_their_member_and_exact_bytes(self):
         from graph_text_modes import FONT, VIDEO_INT, tag_helpers
         # Include the contiguous interrupt and loop reported as one marker interval.

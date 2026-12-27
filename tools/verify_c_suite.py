@@ -506,7 +506,7 @@ OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
 GRAPHICS_CLIP_HELPERS = (
     'set_cursor_enabled_', 'draw_clipped_graphics_span_', 'graphics_point_outcode_', 'clamp_point_edge_',
-    'fill_graphics_rectangle_', 'draw_clipped_solid_line_', 'show_graphics_cursor_', 'clear_graphics_region_',
+    'fill_graphics_rectangle_', 'show_graphics_cursor_', 'clear_graphics_region_',
     'set_drawing_action_', 'set_graphics_clipping_', 'toggle_graphics_cursor_line_',
     'clip_axis_aligned_line_', 'intersect_clip_edge_',
 )
@@ -3935,7 +3935,7 @@ GROUPS = {
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
-    'gfxclip': (1080, GRAPHICS_CLIP_HELPERS),
+    'gfxclip': (1015, GRAPHICS_CLIP_HELPERS),
     'gfxlpre': (184, ('dispatch_device_line_prefix_',)),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
@@ -5088,11 +5088,11 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
 )
 
 from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
-GROUPS['gfxclip'] = (1413, GRAPHICS_CLIP_HELPERS)
+GROUPS['gfxclip'] = (1348, GRAPHICS_CLIP_HELPERS)
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
     (symbol, sum(LEAVES[s][1] for s in GRAPHICS_CLIP_HELPERS[:i]))
     for i, symbol in enumerate(GRAPHICS_CLIP_HELPERS)
-) + (('reconstruct_graphics_line_clip_', 1080),)
+) + (('reconstruct_graphics_line_clip_', 1015),)
 for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
     OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
 
@@ -5123,12 +5123,9 @@ GROUPS['gspan'] = (171, ('graphics_span_entry_', 'graphics_span_device_', 'graph
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gspan'][1], 'gspan'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('draw_graphics_span_', 0),)
 
-GROUPS['gclipwr'] = (176, ('clip_line_entry_', 'clip_line_local_', 'clip_line_call_',
-                            'clip_line_pattern_guard_', 'clip_line_delta_x_', 'clip_line_delta_y_',
-                            'clip_line_delta_abs_', 'clip_line_draw_args_', 'clip_line_success_',
-                            'clip_line_reject_'))
+GROUPS['gclipwr'] = (236, ('_L1SLine_', '_L1Line_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('draw_clipped_patterned_line_', 0),)
+COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65))
 
 GROUPS['growmov'] = (303, ('graphics_move_rows_span_0_', 'graphics_move_rows_span_16_', 'graphics_move_rows_span_20_', 'graphics_move_rows_span_4a_', 'graphics_move_rows_span_54_', 'graphics_move_rows_span_5e_', 'graphics_move_rows_span_6e_', 'graphics_move_rows_span_98_', 'graphics_move_rows_span_ab_', 'graphics_move_rows_span_b2_', 'graphics_move_rows_span_d3_', 'graphics_move_rows_span_ef_', 'graphics_move_rows_span_108_', 'graphics_move_rows_span_121_'))
 GROUPS['growmov'] = (303, GROUPS['growmov'][1] + tuple(f'graphics_move_load_{i}_' for i in range(4)))

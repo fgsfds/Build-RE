@@ -388,6 +388,20 @@ def split_regions(parts, claims):
             index += 1
 
 
+def tag_line_rotation(rows, image):
+    """Match the word rotation from GRAPH's rotate.h and l1liner member."""
+    for row in rows:
+        if (row.get('object') == 'gclipwr.obj' and row['region'] == 'CODE'
+                and row.get('alternatives') == ['graphics/124']
+                and row['implementation'] == 'inline assembly'):
+            start = int(row['raw_offset'], 16)
+            if (start != 0x972da or row['bytes'] != 3
+                    or image[start:start + 3] != bytes.fromhex('66 d3 c0')):
+                raise ValueError('Unexpected inline operation in l1liner')
+            row = dict(row, historical_assembly=True, historical_helper='_wrol')
+        yield row
+
+
 def source_inputs(build):
     """Reject unregistered object or binary substitutions instead of assuming origin by suffix."""
     assert_fresh(build)
@@ -622,7 +636,8 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     helper_ledger = json.loads(helper_data)
     sites = helpers.ranges(image, evidence, helper_ledger)
     from graph_text_modes import tag_helpers
-    final = list(helpers.partition(tag_helpers(split_regions(rows, claims), image), sites))
+    graphics = tag_line_rotation(tag_helpers(split_regions(rows, claims), image), image)
+    final = list(helpers.partition(graphics, sites))
     helpers.overlay_evidence(final, image, helper_ledger)
     helpers.motion_evidence(final, image, helper_ledger)
     helpers.game_evidence(final, image, helper_ledger)

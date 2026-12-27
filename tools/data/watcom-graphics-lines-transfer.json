@@ -1,0 +1,143 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "327da9a5fae0d26eb6bb56c948d0dcfe51133d193903e096d82cfc120834d8bf",
+  "objects": {
+    "gclipwr.obj": {
+      "object_sha256": "7fe8f58a2cdfe914a420c596805f4b0a797870dc44e66aea63f4b479d88652f4",
+      "marker_object_sha256": "608ff85dc317a8524c2fdb1289f7a5343a0c0377f51393633d2af0b60eb041bf"
+    }
+  },
+  "baseline_inventory_sha256": "ed814b93c16b1fe13991714df992b36c8a0f3ae32d39c2dffc162ba4210a5658",
+  "inventory_sha256": "62f82708ff13c9a3d028de577b66e3f16ec77b0860966d0997112fac24001eef",
+  "previous_standalone_bytes": 35,
+  "previous_inline_transferred": 0,
+  "net_compiler_bytes": 32,
+  "member_sha256": "0de00cad7521003d4a86a99ce7d418dfa125a03ddd609ddb9ad19110578ccc54",
+  "rotate_header_sha256": "80b0a1939d10b40ca446430fc6851f568632051af601c75b7fed1f87c37b35d1",
+  "retained_sources": {
+    "src/runtime/graphics_clip_helpers.c": {
+      "object": "gfxclip.obj",
+      "before_source_sha256": "7c5a670d580f9508c4f787e0105cef638c74ff3e4ca0c63b4434151c5b38b1ea",
+      "source_sha256": "65b040ff06fd3f9080fde61c976cc1b0d1390e0d039f31ec5afb8f43983d579d",
+      "retained": [
+        "set_cursor_enabled_",
+        "draw_clipped_graphics_span_",
+        "graphics_point_outcode_",
+        "clamp_point_edge_",
+        "fill_graphics_rectangle_",
+        "show_graphics_cursor_",
+        "clear_graphics_region_",
+        "set_drawing_action_",
+        "set_graphics_clipping_",
+        "toggle_graphics_cursor_line_",
+        "clip_axis_aligned_line_",
+        "intersect_clip_edge_",
+        "reconstruct_graphics_line_clip_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "023aaa7926f230a644a66d909c32b485d0e3ad6fb29e88bf5fc8988b0e659133",
+        "object_sha256": "30af658882d6b19d15ae063586caddba1444ca69896c5bc720fc056738b8bb81",
+        "baseline_content_sha256": "775cdbbeb1679ff668f056448dd141371045383a05520c625c204b96eb527014",
+        "content_sha256": "775cdbbeb1679ff668f056448dd141371045383a05520c625c204b96eb527014",
+        "code_bytes": 1348,
+        "fixups": 88,
+        "prior_object_sha256": "cef009fbc89bad36938c39ae7792761b504d7b741ecad0e8341e16d60cd23067"
+      },
+      "marker": {
+        "baseline_sha256": "eeef616dd582db6ffcae8b4f64894d57520e858e78cf1897350ccb91b97daea4",
+        "object_sha256": "8d4741b7e6fa0c87ca9c4b3cec77f0fa9086255fdecbd539db30db876ec66498",
+        "baseline_content_sha256": "c1a1d65364c73d48b073d5e407a9d34c3abda1bebc921e6a51dfcadd115b619f",
+        "content_sha256": "c1a1d65364c73d48b073d5e407a9d34c3abda1bebc921e6a51dfcadd115b619f",
+        "code_bytes": 1354,
+        "fixups": 88,
+        "prior_object_sha256": "6d0ebba9b3c9c4109dcbc2eb05996e271f1adf89cbc22afc8bb23bd9c6c1b749"
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "_L1SLine_",
+      "object": "gclipwr.obj",
+      "raw_offset": 619043,
+      "bytes": 65,
+      "compiler_bytes": 65,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_L1SLine_",
+      "compiler_public_bytes": 65,
+      "compiler_slice": [
+        0,
+        65
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_L1Line_",
+      "object": "gclipwr.obj",
+      "raw_offset": 619108,
+      "bytes": 171,
+      "compiler_bytes": 168,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          118,
+          121
+        ]
+      ],
+      "compiler_public": "_L1Line_",
+      "compiler_public_bytes": 171,
+      "compiler_slice": [
+        0,
+        171
+      ],
+      "previous_standalone_ranges": [
+        [
+          42,
+          48
+        ],
+        [
+          52,
+          54
+        ],
+        [
+          67,
+          69
+        ],
+        [
+          88,
+          90
+        ],
+        [
+          97,
+          99
+        ],
+        [
+          107,
+          123
+        ],
+        [
+          151,
+          156
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [
+        [
+          118,
+          121
+        ]
+      ],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/graphics_clip_wrapper.c": "16ab388dd704557ed229f28d13e62fcacff70793e2bb5f5dc28e30914816214b"
+      },
+      "prior_render_owners": {
+        "graphics_immediate_98859_": "_SuperVGAType_",
+        "native_register_987ff_": "_SuperVGAType_"
+      }
+    }
+  ]
+}
