@@ -1451,10 +1451,11 @@ LEAVES.update({
     'toggle_graphics_cursor_line_': (0x9554b, 155),
     '_L1Fill_': (0x98bc4, 182),
     '_L1ClipFill_': (0x98c7a, 69),
-    'graphics_point_outcode_': (0x98cbf, 68),
-    'clamp_point_edge_': (0x98ec8, 62),
-    'clip_axis_aligned_line_': (0x98f06, 130),
-    'intersect_clip_edge_': (0x98d03, 104),
+    '_L1OutCode_': (0x98cbf, 68),
+    'line_inter_': (0x98d03, 104),
+    '_L0LineClip_': (0x98d6b, 349),
+    'block_inter_': (0x98ec8, 62),
+    '_L0BlockClip_': (0x98f06, 130),
     'extend_single_store_': (0x8f3d7, 9),
     'partial_remainder_extended_store_': (0x8f85d, 9),
     'trig_reduce_extended_store_': (0x8fd0e, 9),
@@ -2483,9 +2484,10 @@ FUNCTION_ADDRESSES.update({
     'toggle_graphics_cursor_line_': 0x6ff4b,
     '_L1SLine_': 0x71c23,
     '_L1Line_': 0x71c64,
-    'graphics_point_outcode_': 0x736bf,
-    'clamp_point_edge_': 0x738c8,
-    'return_axis_clip_result_': 0x738c2,  # shared outcode intersection and register restore
+    '_L1OutCode_': 0x736bf,
+    'line_inter_': 0x73703,
+    'block_inter_': 0x738c8,
+    '_L0BlockClip_': 0x73906,
     'restore_cursor_if_enabled_': 0x7002e,
     'show_graphics_cursor_': 0x6fe8f,
     'set_drawing_action_': 0x71950,
@@ -3311,6 +3313,8 @@ RUNTIME_MEMBERS = (
     (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
       'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
+    (('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_'),
+     '34b51b8a2939216f6c4d6a69a312ffc78355092abe821180aea12c84fcd29d44'),
     (('_L1Fill_', '_L1ClipFill_'),
      'd64230eaa197a2a582f6476724a96bda6a4a4ecbff0e23054c45eeecdc892823'),
     (('_L1SLine_', '_L1Line_', '_L0Line_'),
@@ -20442,17 +20446,6 @@ for _public, _object, _lo, _hi, _extent, _hash, _sites in EXTENDED_STORES:
         LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, _extent)
         EXTENDED_STORE_SITES.append((_raw, _hi - _lo))
 
-COORDINATE_READS = (
-    (0x98d89, 'read_clip_coordinate_edx_', 'ba7c13c8ccedc86755bf9867a198536e56a222d8145dddf5adf19dcdb8f828d8'),
-    (0x98d8c, 'read_clip_coordinate_eax_', 'd1a5e43064c458868b3406ea33c384a861a72e48d5ba14c5fb29eb04fe4e1da3'),
-)
-for _raw, _public, _hash in COORDINATE_READS:
-    _symbol = f'clip_coordinate_read_{_raw:x}_'
-    LEAVES[_symbol] = (_raw, 3)
-    LEAF_CODE_SLICES[_symbol] = (_public, 0, 3, 4)
-    LEAF_CONTEXT_SHA256[_public] = _hash
-    LEAF_CONTEXT_FIXUPS[_public] = {}
-
 LEAVES['allocate_dos_buffer_'] = (0x8bb4a, 54)
 LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'] = {}
 
@@ -21304,35 +21297,6 @@ SMALL_MODEL_DATA_REFERENCES['select_text_cell_buffer_'] = {
 }
 LEAF_CONTEXT_SHA256['select_text_cell_buffer_'] = '21c4884cc8ac2fa43f4bc4c7f4ee2361081e40b8366fa4ad110ffb121cfd2ae5'
 
-# General graphics clipping uses one compiler context for disjoint straight-line
-# spans. Branches and unmatched frame code remain in the original assembly.
-GRAPHICS_CLIP_LINE_SPANS = (
-    (0x0, 0x0, 30), (0x24, 0x2a, 8), (0x3c, 0x42, 6), (0x48, 0x4e, 2),
-    (0x50, 0x52, 6), (0x56, 0x58, 20), (0x6c, 0x6e, 6),
-    (0x72, 0x74, 10), (0x7c, 0x7e, 6), (0x84, 0x86, 20),
-    (0x9a, 0xa4, 4), (0xa0, 0xae, 10), (0xaa, 0x90, 15), (0xb9, 0x1e, 12),
-    (0xca, 0xba, 4), (0xce, 0xbe, 24), (0xe6, 0xd6, 6), (0xec, 0xdc, 13),
-    (0xf9, 0xe9, 6), (0xff, 0xef, 24), (0x117, 0x107, 6),
-    (0x11d, 0x10d, 43), (0x14d, 0x142, 5), (0x152, 0x13d, 5), (0x157, 0x147, 5),
-)
-FUNCTION_ADDRESSES['intersect_clip_edge_'] = 0x73703
-SMALL_MODEL_DATA_REFERENCES['reconstruct_graphics_line_clip_'] = {
-    94: ('_clip_top', bytes.fromhex('0fbf05')),
-    122: ('_clip_bottom', bytes.fromhex('0fbf05')),
-    140: ('_clip_right', bytes.fromhex('0fbf05')),
-    180: ('_clip_left', bytes.fromhex('0fbf05')),
-    199: ('_clip_top', bytes.fromhex('0fbf05')),
-    229: ('_clip_bottom', bytes.fromhex('0fbf05')),
-    248: ('_clip_right', bytes.fromhex('0fbf05')),
-    278: ('_clip_left', bytes.fromhex('0fbf05')),
-}
-LEAF_CONTEXT_SHA256['reconstruct_graphics_line_clip_'] = 'aa3a73218d33bbbb08c745cdb25453882476704eb02ed9eb1e716242e6058340'
-for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
-    _symbol = f'clip_line_span_{_target:x}_'
-    LEAVES[_symbol] = (0x98d6b + _target, _length)
-    LEAF_CODE_SLICES[_symbol] = ('reconstruct_graphics_line_clip_', _compiler,
-                                 _compiler + _length, 333)
-
 LEAVES['select_text_row_buffer_'] = (0x94ed9, 36)
 LEAF_CODE_SLICES['select_text_row_buffer_'] = ('select_text_row_buffer_', 0, 36, 36)
 SMALL_MODEL_DATA_REFERENCES['select_text_row_buffer_'] = {
@@ -21632,6 +21596,16 @@ def _bind_graphics_member(blob, address, layout):
 
 def bind_graphics_lines(blob, address):
     return _bind_graphics_member(blob, address, (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
+
+
+GRAPHICS_CLIPPING_LAYOUT = (
+    ('_L1OutCode_', 0), ('line_inter_', 68), ('_L0LineClip_', 172),
+    ('block_inter_', 521), ('_L0BlockClip_', 583),
+)
+
+
+def bind_graphics_clipping(blob, address):
+    return _bind_graphics_member(blob, address, GRAPHICS_CLIPPING_LAYOUT)
 
 
 def bind_graphics_span(blob, address):
@@ -22356,7 +22330,6 @@ LEAF_CONTEXT_FIXUPS['presentation_extent_ebx_'] = {}
 LEAF_CONTEXT_SHA256['presentation_extent_ebx_'] = '0bd13a6cbca03e4c41a425c195d4057559287cb8a98601e60a2576574b7798ae'
 
 # Reuse signed comparison results and pixel-to-byte shifts from verified C.
-LEAF_CONTEXT_SHA256['clip_axis_aligned_line_'] = '6f292820eeb1f4db4d55286d37b1f39a31e1f6d8e230017531ec7218faf92f86'
 LEAF_CONTEXT_SHA256['set_drawing_action_'] = 'ae18bf4ac47ff5d387d0b2108363740382db72073eca5c4084276ee0e7587df9'
 LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca070a064ab4659f5554a34985a0f248c4d273'
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
@@ -22373,11 +22346,10 @@ RENDER_NATIVE_SLICES = (
     ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
     ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
     ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
-    ('line_byte_load_a_', 626619, 'reconstruct_graphics_line_clip_', 322, 327, 333, 'gfxclip'),
-    ('line_byte_load_b_', 626626, 'clip_axis_aligned_line_', 115, 120, 130, 'gfxclip'),
-    ('line_byte_load_c_', 626729, 'reconstruct_graphics_line_clip_', 50, 54, 333, 'gfxclip'),
-    ('line_byte_load_d_', 626802, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
-    ('clip_second_outcode_load_', 626075, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
+    ('line_byte_load_a_', 626619, '_L0LineClip_', 333, 338, 349, 'gclrect'),
+    ('line_byte_load_b_', 626626, '_L0BlockClip_', 115, 120, 130, 'gclrect'),
+    ('line_byte_load_c_', 626729, '_L0LineClip_', 334, 338, 349, 'gclrect'),
+    ('line_byte_load_d_', 626802, '_L0BlockClip_', 39, 43, 130, 'gclrect'),
     ('line_signed_argument_load_', 0x9911a, '_L0Line_', 156, 160, 181, 'gclipwr'),
     ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
     ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),

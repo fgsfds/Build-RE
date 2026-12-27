@@ -444,8 +444,11 @@ gclipwr.obj : gclipwr.c
 gspan.obj : gspan.c
     $(CC105) gspan.c $(GRAPHFLAGS) /orls /nm=l1fillr /fo=$@
 
-rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj
-    $(AR) $@ /n /b -+gspan.obj -+gclipwr.obj -+outtext.obj -+setrows.obj -+grsvga.obj -+svgainfo.obj
+gclrect.obj : gclrect.c
+    $(CC105) gclrect.c $(GRAPHFLAGS) /ors /nm=l1clipr /fo=$@
+
+rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj
+    $(AR) $@ /n /b -+gclrect.obj -+gspan.obj -+gclipwr.obj -+outtext.obj -+setrows.obj -+grsvga.obj -+svgainfo.obj
 
 grownear.obj : grownear.c rtbreak.h
     $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@

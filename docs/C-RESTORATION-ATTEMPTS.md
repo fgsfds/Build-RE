@@ -552,6 +552,10 @@ before repeating a matrix.
   349-byte span; the size guard stopped before byte/fixup comparison. No exact
   subset is established. Revisit with explicit C slices and the eight typed LE
   pointer sites. work/clip-graphics-line-c-probe/gfxclip.obj.
+  The [complete module](RECONSTRUCTION.md#line-and-block-clipping)
+  later matched. A narrowed return operand in the block clipper lets
+  WCC386 share the end of the line clipper. Keeping the signed endpoint
+  in AX and its extended value in EAX recovers the sign extension in C.
 - **`dispatch_device_line`:** the 182-byte draft first differs at +0x35; its first 52 bytes match. A `register int dx` retry still loads `[ebp-4]` into EAX instead of EDX. Keep the 129-byte tail in ASM; next test an addressable `dx` lifetime with the original 44-byte frame. `work/device-line-c-research/register-x-delta/comparison.json`.
 
 - The [masked sprite sort](../src/engine/drawmasks_projection.c) matches

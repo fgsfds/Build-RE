@@ -93,6 +93,19 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))
         self.assertEqual(LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'], {})
 
+    def test_clipping_includes_both_intersections_and_the_shared_return(self):
+        layout = (('_L1OutCode_', 68), ('line_inter_', 104), ('_L0LineClip_', 349),
+                  ('block_inter_', 62), ('_L0BlockClip_', 130))
+        address = 0x736bf
+        for name, size in layout:
+            self.assertEqual(FUNCTION_ADDRESSES[name], address)
+            self.assertEqual(LEAVES[name], (address + 0x25600, size))
+            self.assertNotIn(name, LEAF_CODE_SLICES)
+            address += size
+        self.assertEqual(address, 0x73988)
+        self.assertEqual(LEAF_CODE_SLICES['line_byte_load_a_'], ('_L0LineClip_', 333, 338, 349))
+        self.assertEqual(LEAF_CODE_SLICES['line_byte_load_d_'], ('_L0BlockClip_', 39, 43, 130))
+
     def test_span_entry_and_clipper_are_complete_functions(self):
         for symbol, address, size in (('_L1Fill_', 0x735c4, 182), ('_L1ClipFill_', 0x7367a, 69)):
             self.assertEqual(FUNCTION_ADDRESSES[symbol], address)

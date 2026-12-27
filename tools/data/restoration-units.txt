@@ -216,6 +216,7 @@ runtime/get_text_window gettxtw /4r /s /or /os /bt=dos
 runtime/graphics_text_modes setrows /3r /s /oars /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setrowsr
 runtime/graphics_text_output outtext /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=outtextr
 runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos
+runtime/graphics_clipping gclrect /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1clipr
 runtime/graphics_clip_helpers gfxclip /4r /s /or /os /bt=dos
 runtime/get_drawing_action drawact /4r /s /or /os /bt=dos
 runtime/graphics_fill_pattern gfxfill /4r /s /or /os /ms /bt=dos
@@ -1045,7 +1046,6 @@ runtime/extended_bit_ops extbits /4r /s /or /bt=dos
 runtime/fp_immediate_ops immops /4r /s /or /bt=dos
 runtime/extended_more_fields morefld /4r /s /or /bt=dos
 runtime/extended_field_stores fldstore /4r /s /or /bt=dos
-runtime/graphics_coordinate_reads coordrd /4r /s /or /bt=dos
 runtime/compare_extended_model cmpext /4r /s /os /bt=dos
 runtime/extended_compare_fields cmpfld /4r /s /or /bt=dos
 runtime/extend_double_model extdbl

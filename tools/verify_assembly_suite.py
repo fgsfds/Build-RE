@@ -390,8 +390,6 @@ ROUTINES = [
     ('check_stack_space', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x6702b, 30,
      {0xa: 0x9447c, 0x17: 0x96c50}),
     ('report_stack_overflow', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67049, 15, {1: 0x96c52}),
-    ('clip_graphics_line', 'runtime/graphics_line_clip.asm', 'graphics_line_clip.bin', 0x7376b, 349,
-     {92: 0x30921a, 120: 0x30921c, 138: 0x309218, 166: 0x309216, 215: 0x30921a, 245: 0x30921c, 264: 0x309218, 294: 0x309216}),
     ('execute_graphics_line_kernel', 'runtime/graphics_line_kernel.asm', 'graphics_line_kernel.bin', 0x73988, 448,
      {101: 0x96c66}),
     ('replace_masked_byte', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73b60, 15, {}),
@@ -903,7 +901,6 @@ GROUP_SLICES = {
     'select_bitmap_or': (183, 386),
     'select_bitmap_xor': (206, 386),
     'blit_bitmap_bits': (229, 386),
-    'clip_graphics_line': (104, 645),
     'double_to_float': (0, 506),
     'float_subtract': (76, 506),
     'float_add': (86, 506),
@@ -1185,7 +1182,6 @@ DATA_POINTER_SITES = {
     'select_bitmap_or': (3, 14),
     'select_bitmap_xor': (3, 14),
     'blit_bitmap_bits': (68, 89, 111, 140),
-    'clip_graphics_line': (92, 120, 138, 166, 215, 245, 264, 294),
     'service_audio_driver': tuple(site for site, target in AUDIO_SERVICE_POINTERS.items() if target >= 0x80000),
     'start_real_mode_audio_service': (13, 58, 67),
     'stop_real_mode_audio_service': (13, 58),
@@ -1707,14 +1703,6 @@ _split_assembly_c_slices('draw_text_character', ((0x16, 0x3a),), 'text_buffer',
                           {0x19: 0x30920a, 0x21: 0x96d05, 0x28: 0x96cf9,
                            0x2f: 0x96d09, 0x36: 0x96cfb})
 
-from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
-_clip_targets = {0x5c: 0x30921a, 0x78: 0x30921c, 0x8a: 0x309218,
-                 0xa6: 0x309216, 0xd7: 0x30921a, 0xf5: 0x30921c,
-                 0x108: 0x309218, 0x126: 0x309216}
-_split_assembly_c_slices('clip_graphics_line',
-    tuple((target, target + length) for target, _, length in GRAPHICS_CLIP_LINE_SPANS),
-    'reconstructed', _clip_targets)
-
 _split_assembly_c_slices('move_text_rows_prefix', ((0x12, 0x36),), 'text_buffer',
     {0x15: 0x30920a, 0x1d: 0x96d05, 0x24: 0x96cf9,
      0x2b: 0x96d09, 0x32: 0x96cfb})
@@ -2069,20 +2057,6 @@ for _name, _cuts in _extended_store_cuts.items():
     _split_assembly_c_slices(_name, sorted(_cuts), 'extended_store')
     if min(start for start, _ in _cuts) > 0:
         _retained = f'{_name}_extended_store_retained_0'
-        _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
-        ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
-        GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)
-        DATA_POINTER_SITES[_name] = DATA_POINTER_SITES.pop(_retained)
-
-from verify_c_leaf import COORDINATE_READS
-for _raw, _, _ in COORDINATE_READS:
-    _start = _raw - 0x25600
-    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_line_clip.asm'
-                and row[3] <= _start and _start + 3 <= row[3] + row[4])
-    _name = _row[0]
-    _split_assembly_c_slices(_name, ((_start - _row[3], _start + 3 - _row[3]),), 'coordinate_read')
-    if _start > _row[3]:
-        _retained = f'{_name}_coordinate_read_retained_0'
         _index = next(i for i, row in enumerate(ROUTINES) if row[0] == _retained)
         ROUTINES[_index] = (_name, *ROUTINES[_index][1:])
         GROUP_SLICES[_name] = GROUP_SLICES.pop(_retained)

@@ -16,7 +16,7 @@ from verify_c_leaf import (
     verify_leaf_relocations,
 )
 
-SYMBOL = 'intersect_clip_edge_'
+SYMBOL = 'line_inter_'
 RAW, SIZE = LEAVES[SYMBOL]
 ENTRY = RAW - 0x25600
 STACK, STOP = 0x3ff000, 0x3fff00

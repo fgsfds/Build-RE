@@ -1,4 +1,4 @@
-"""Compare graphics clipping against the original with real clipping helpers."""
+"""Exercise line and block clipping with each module's own private helpers."""
 import argparse
 import hashlib
 import random
@@ -11,52 +11,76 @@ from unicorn import x86_const as r
 from compare_exe import TARGET_SHA256
 import verify_c_leaf as v
 
-CODE = 0x100000
-CONTEXT = 'aa3a73218d33bbbb08c745cdb25453882476704eb02ed9eb1e716242e6058340'
+ORIGINAL, CODE, SIZE = 0x736bf, 0x100000, 713
+LINE, BLOCK = 0xac, 0x247
+STACK, STOP, POINTS = 0x500800, 0x3ff000, 0x500100
+ARGS = (r.UC_X86_REG_EAX, r.UC_X86_REG_EDX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX)
+SAVED = (r.UC_X86_REG_ESI, r.UC_X86_REG_EDI, r.UC_X86_REG_EBP)
+VALUES = (0x12345678, 0x87654321, 0x11223344)
+LIMITS = ('_clip_left', '_clip_right', '_clip_top', '_clip_bottom')
+ERROR = v.DATA_OFFSETS['_graphics_error']
+BOUNDS = (-30, 100, -20, 80)
 
 
 def bind_object(blob):
-    segments, publics, names, _, fixes = v.parsed_leaf_object(blob)
-    start = next(o for _, o, name in publics if name == 'reconstruct_graphics_line_clip_')
-    code = bytearray(segments[1]['data'][start:])
-    if len(code) != 333 or hashlib.sha256(code).hexdigest() != CONTEXT:
-        raise ValueError('Graphics clipping context differs')
-    for fix in fixes:
-        if not start <= fix.offset < start + len(code):
-            continue
-        if fix.segment != 1 or fix.width != 4 or fix.target[0] != 2 or fix.displacement:
-            raise ValueError('Unexpected graphics clipping relocation')
-        name = names[fix.target[1]]
-        target = (v.FUNCTION_ADDRESSES if fix.relative else v.DATA_OFFSETS)[name]
-        value = (target - (CODE + fix.offset - start + 4)) & 0xffffffff if fix.relative else target
-        code[fix.offset-start:fix.offset-start+4] = struct.pack('<I', value)
-    return bytes(code)
+    code, bindings = v.bind_graphics_clipping(blob, CODE)
+    if len(bindings) != 17:
+        raise ValueError('Unexpected clipping data references')
+    return code
 
 
-STACK,STOP,POINTS=0x500800,0x3ff000,0x500100
-ARGS=(r.UC_X86_REG_EAX,r.UC_X86_REG_EDX,r.UC_X86_REG_EBX,r.UC_X86_REG_ECX)
-SAVED=(r.UC_X86_REG_ESI,r.UC_X86_REG_EDI,r.UC_X86_REG_EBP)
-def run(image,code,entry,points,bounds):
- u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0,0x600000)
- u.mem_write(0,image[0x25600:0x25600+0x80000]); u.mem_write(CODE,bytes(code))
- def put(a,fmt,*x): u.mem_write(a,struct.pack(fmt,*x))
- put(STACK,'<I',STOP)
- for i,(name,val) in enumerate(zip(('_clip_left','_clip_right','_clip_top','_clip_bottom'),bounds)):
-  put(v.DATA_OFFSETS[name],'<h',val)
- put(v.DATA_OFFSETS['_graphics_error'],'<H',0)
- for i,val in enumerate(points):
-  put(POINTS+4*i,'<h',val); u.reg_write(ARGS[i],POINTS+4*i)
- for reg,val in zip(SAVED,(0x12345678,0x87654321,0x11223344)): u.reg_write(reg,val)
- u.reg_write(r.UC_X86_REG_ESP,STACK)
- def write(_cpu,_access,a,size,_value,_user):
-  err=v.DATA_OFFSETS['_graphics_error']
-  if not (STACK-0x200<=a and a+size<=STACK+4 or POINTS<=a and a+size<=POINTS+16 or err<=a and a+size<=err+2):
-   raise ValueError(f'unexpected write {a:x} {size}')
- u.hook_add(UC_HOOK_MEM_WRITE,write); u.emu_start(entry,STOP,count=3000)
- assert u.reg_read(r.UC_X86_REG_EIP)==STOP and u.reg_read(r.UC_X86_REG_ESP)==STACK+4
- assert tuple(u.reg_read(reg) for reg in SAVED)==(0x12345678,0x87654321,0x11223344)
- return (u.reg_read(r.UC_X86_REG_EAX)&65535,tuple(struct.unpack('<h',u.mem_read(POINTS+4*i,2))[0] for i in range(4)),
-         bytes(u.mem_read(v.DATA_OFFSETS['_graphics_error'],2)))
+def runner(base, code):
+    if len(code) != SIZE:
+        raise ValueError('Expected the complete clipping module')
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    cpu.mem_map(0, 0x600000)
+    cpu.mem_write(base, bytes(code))
+    if base == CODE:
+        cpu.mem_write(ORIGINAL, b'\xcc' * SIZE)
+    saved = cpu.context_save()
+
+    def write(_cpu, _access, address, size, _value, _user):
+        if STACK - 0x200 <= address < address + size <= STACK + 4:
+            return
+        if size == 2 and address in (POINTS, POINTS + 4, POINTS + 8, POINTS + 12, ERROR):
+            return
+        raise ValueError(f'Unexpected clipping write at {address:#x}, size {size}')
+
+    cpu.hook_add(UC_HOOK_MEM_WRITE, write)
+
+    def run(entry, points, bounds):
+        cpu.context_restore(saved)
+        cpu.mem_write(STACK - 0x200, bytes(0x200))
+        cpu.mem_write(STACK, struct.pack('<II', STOP, 0xfeedabcd))
+        cpu.mem_write(ERROR, bytes(2))
+        for name, value in zip(LIMITS, bounds):
+            cpu.mem_write(v.DATA_OFFSETS[name], struct.pack('<h', value))
+        for i, (reg, value) in enumerate(zip(ARGS, points)):
+            cpu.mem_write(POINTS + 4 * i, struct.pack('<h', value))
+            cpu.reg_write(reg, POINTS + 4 * i)
+        for reg, value in zip(SAVED, VALUES):
+            cpu.reg_write(reg, value)
+        cpu.reg_write(r.UC_X86_REG_ESP, STACK)
+        cpu.emu_start(base + entry, STOP, count=3000)
+        assert cpu.reg_read(r.UC_X86_REG_EIP) == STOP
+        assert cpu.reg_read(r.UC_X86_REG_ESP) == STACK + 4
+        assert cpu.mem_read(STACK + 4, 4) == struct.pack('<I', 0xfeedabcd)
+        assert tuple(cpu.reg_read(reg) for reg in SAVED) == VALUES
+        coords = struct.unpack('<h2xh2xh2xh2x', cpu.mem_read(POINTS, 16))
+        return cpu.reg_read(r.UC_X86_REG_AX), coords, int.from_bytes(cpu.mem_read(ERROR, 2), 'little')
+
+    return run
+
+
+def line_cases():
+    for points in ((0, 0, 10, 10), (-100, 0, 200, 0), (0, -100, 0, 200),
+                   (-100, -100, -50, -50), (100, 80, 100, 80), (-30, -20, 100, 80)):
+        yield points, BOUNDS
+    rng = random.Random(119)
+    for _ in range(1200):
+        left, top = rng.randrange(-100, 1), rng.randrange(-100, 1)
+        bounds = (left, left + rng.randrange(1, 201), top, top + rng.randrange(1, 201))
+        yield tuple(rng.randrange(-300, 301) for _ in range(4)), bounds
 
 
 def main():
@@ -67,18 +91,32 @@ def main():
     image = args.reference.read_bytes()
     if hashlib.sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Unknown reference executable')
-    code = bind_object(args.object.read_bytes())
-    rng=random.Random(119)
-    cases=[(p,(-30,100,-20,80)) for p in ((0,0,10,10),(-100,0,200,0),(0,-100,0,200),
-     (-100,-100,-50,-50),(100,80,100,80),(-30,-20,100,80))]
-    for _ in range(1200):
-     l,t=rng.randrange(-100,1),rng.randrange(-100,1)
-     bounds=(l,l+rng.randrange(1,201),t,t+rng.randrange(1,201))
-     cases.append((tuple(rng.randrange(-300,301) for _ in range(4)),bounds))
-    for points,bounds in cases:
-     a,b=run(image,code,0x7376b,points,bounds),run(image,code,CODE,points,bounds)
-     assert a==b,(points,bounds,a,b)
-    print('PASS:',len(cases),'actual graphics clipping comparisons')
+    raw = ORIGINAL + 0x25600
+    original = runner(ORIGINAL, image[raw:raw + SIZE])
+    compiled = runner(CODE, bind_object(args.object.read_bytes()))
+    for count, (points, bounds) in enumerate(line_cases(), 1):
+        expected = original(LINE, points, bounds)
+        actual = compiled(LINE, points, bounds)
+        assert actual == expected, (points, bounds, actual, expected)
+
+    # Inclusive edges, opposite corners, one clipped endpoint and shared outside bits.
+    blocks = (
+        ((-30, -20, 100, 80), 0, (-30, -20, 100, 80), 0),
+        ((100, 80, 100, 80), 0, (100, 80, 100, 80), 0),
+        ((-32768, -32768, 32767, 32767), 0, (-30, -20, 100, 80), 2),
+        ((120, -25, -35, 90), 0, (100, -20, -30, 80), 2),
+        ((2, 3, 110, 14), 0, (2, 3, 100, 14), 2),
+        ((-31, 5, 10, 8), 0, (-30, 5, 10, 8), 2),
+        ((-50, -40, -31, -21), 9, (-50, -40, -31, -21), 2),
+        ((101, 1, 150, 95), 4, (101, 1, 150, 95), 2),
+        ((0, 81, 1, 81), 2, (0, 81, 1, 81), 2),
+        ((-30, -22, 100, -21), 1, (-30, -22, 100, -21), 2),
+    )
+    for points, result, clipped, error in blocks:
+        expected = original(BLOCK, points, BOUNDS)
+        actual = compiled(BLOCK, points, BOUNDS)
+        assert actual == expected == (result, clipped, error), (points, actual, expected)
+    print(f'PASS: {count} line and {len(blocks)} block clipping comparisons')
 
 
 if __name__ == '__main__':

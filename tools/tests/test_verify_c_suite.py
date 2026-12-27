@@ -164,7 +164,13 @@ class CompilerGroups(unittest.TestCase):
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'],
                          (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
         self.assertNotIn('draw_clipped_graphics_span_', GROUPS['gfxclip'][1])
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('reconstruct_graphics_line_clip_', 946))
+
+    def test_line_and_block_clipping_are_one_member_with_two_private_helpers(self):
+        names = ('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_')
+        self.assertEqual(GROUPS['gclrect'], (713, names))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'], tuple(zip(names, (0, 68, 172, 521, 583))))
+        self.assertEqual(GROUPS['gfxclip'][0], 582)
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 427))
 
     def test_line_member_includes_both_wrappers_and_private_dispatcher(self):
         self.assertEqual(GROUPS['gclipwr'], (417, ('_L1SLine_', '_L1Line_', '_L0Line_')))

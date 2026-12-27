@@ -201,7 +201,6 @@ def instructions(row, markers):
               'line_byte_load_b_': (),
               'line_byte_load_c_': (),
               'line_byte_load_d_': (),
-              'clip_second_outcode_load_': (),
               'line_signed_argument_load_': (),
               'glyph_height_comparison_': (),
               'glyph_position_load_': (),

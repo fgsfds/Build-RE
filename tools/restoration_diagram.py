@@ -43,7 +43,7 @@ LINKED = (
     ('Stack checks and x87 setup', 72 + 39, 4),
     ('DOS extender entry, trap and selector', 727 + 16, 31),
     ('Near-heap growth and program break', 1439 + 385, 33 + 12),
-    ('GRAPH lines, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251, 17 + 73 + 39 + 35 + 9 + 16),
+    ('GRAPH lines, clipping, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251 + 713, 17 + 73 + 39 + 35 + 9 + 16 + 17),
 )
 ARCHIVED = ()
 
@@ -155,8 +155,8 @@ def trial_details(total):
         'The front end links both near-heap members from a source-built archive.',
         'Both calls to the break handler resolve to the same entry. WLINK',
         'emits all 45 heap sites without using the exact builder.',
-        'The 10.0a front end also links six source-built GRAPH members with',
-        '189 CODE sites. Their 112 device callbacks reside in DATA and are',
+        'The 10.0a front end also links seven source-built GRAPH members with',
+        '206 CODE sites. Their 112 device callbacks reside in DATA and are',
         'excluded from the CODE totals.',
         'The network trial includes',
         'the two engine heap wrappers and all 15 packet exits. The multiplayer',

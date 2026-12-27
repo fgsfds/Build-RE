@@ -505,10 +505,9 @@ OBJECT_NAMES['round_single_store_'] = 'rndsst'
 OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
 GRAPHICS_CLIP_HELPERS = (
-    'set_cursor_enabled_', 'graphics_point_outcode_', 'clamp_point_edge_',
-    'fill_graphics_rectangle_', 'show_graphics_cursor_', 'clear_graphics_region_',
-    'set_drawing_action_', 'set_graphics_clipping_', 'toggle_graphics_cursor_line_',
-    'clip_axis_aligned_line_', 'intersect_clip_edge_',
+    'set_cursor_enabled_', 'fill_graphics_rectangle_', 'show_graphics_cursor_',
+    'clear_graphics_region_', 'set_drawing_action_', 'set_graphics_clipping_',
+    'toggle_graphics_cursor_line_',
 )
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_CLIP_HELPERS, 'gfxclip'))
 OBJECT_NAMES['setupslopevlin_'] = 'slpcfg'
@@ -3929,7 +3928,7 @@ GROUPS = {
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
-    'gfxclip': (1015, GRAPHICS_CLIP_HELPERS),
+    'gfxclip': (582, GRAPHICS_CLIP_HELPERS),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'coordpr': (126, COORDINATE_PAIRS),
@@ -5080,14 +5079,10 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
     ('clear_text_region_', 1533),
 )
 
-from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
-GROUPS['gfxclip'] = (1279, GRAPHICS_CLIP_HELPERS)
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
     (symbol, sum(LEAVES[s][1] for s in GRAPHICS_CLIP_HELPERS[:i]))
     for i, symbol in enumerate(GRAPHICS_CLIP_HELPERS)
-) + (('reconstruct_graphics_line_clip_', 946),)
-for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
-    OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
+)
 
 
 GROUPS['txtrows'] = (227, ('move_text_bios_access_', 'move_text_copy_guard_'))
@@ -5106,6 +5101,11 @@ GROUPS['cgatwo'] = (132, ('cga_two_bit_row_shift_', 'cga_two_bit_selector_',
                         'cga_two_bit_mask_rotate_', 'cga_two_bit_mask_pack_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['cgatwo'][1], 'cgatwo'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['cgatwo'] = (('address_cga_two_bit_pixel_', 0),)
+from verify_c_leaf import GRAPHICS_CLIPPING_LAYOUT
+GROUPS['gclrect'] = (713, tuple(name for name, _ in GRAPHICS_CLIPPING_LAYOUT))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclrect'][1], 'gclrect'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'] = GRAPHICS_CLIPPING_LAYOUT
+
 GROUPS['gspan'] = (251, ('_L1Fill_', '_L1ClipFill_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gspan'][1], 'gspan'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('_L1Fill_', 0), ('_L1ClipFill_', 182))
@@ -5307,10 +5307,6 @@ from extended_store_placements import STORES as EXTENDED_STORES
 for _public, _object, _lo, _hi, _extent, _hash, _sites in EXTENDED_STORES:
     for _raw in _sites:
         OBJECT_NAMES[f'extended_store_{_raw:x}_'] = _object
-
-from verify_c_leaf import COORDINATE_READS
-for _raw, _, _ in COORDINATE_READS:
-    OBJECT_NAMES[f'clip_coordinate_read_{_raw:x}_'] = 'coordrd'
 
 from verify_c_leaf import _X87_EXTRA_ADDRESSES
 for _raw, _ in _X87_EXTRA_ADDRESSES:
