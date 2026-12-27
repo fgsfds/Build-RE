@@ -34,6 +34,7 @@ class EngineModules(unittest.TestCase):
                           "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
                           "communications_interrupts": 6, "can_see": 3, "draw_number": 3,
                           "screen_capture": 18, "draw_atlas_text": 25,
+                          "draw_planar_text": 71, "screen_text_and_projection": 24,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -52,6 +53,41 @@ class EngineModules(unittest.TestCase):
                         build_c.extract_compiled(raw, wrong)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+
+    def test_font_inline_instructions_and_entries(self):
+        latch = ["31c08a07", "8807"]
+        expected = (["ee", "ec", "ee", "ee", "8d0480"] + (["ee", "ee"] + latch) * 2
+                    + (["ee"] + latch) * 6 + ["ee", "ec", "ee", "83c430"])
+        for stem, exports, instructions in (
+                ("draw_planar_text", [0, 722], expected),
+                ("screen_text_and_projection", [0, 169, 503],
+                 ["89c2c1fa1f0fa5c2d3e0f7fb", "f7eb0fadd0", "ee", "ee", "8807", "83c424"])):
+            entry = build_c.engine_entry(stem)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            self.assertEqual(list(omf.ENGINE_EXPORTS[stem].values()), exports)
+            code, _ = omf.ENGINE_MODULES[stem]
+            self.assertEqual([code[o:o+n].hex() for o, n in entry["inline_ranges"]], instructions)
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(b"mov [edi],al", b"mov [edi],ah"))
+
+    def test_status_entry_font_return_and_random_seed(self):
+        key = qc.DOS_ORDER[0]
+        data = bytearray(8300)
+        pos = {"draw_automap": 0, "draw_planar_text": 3112, "screen_text_and_projection": 3919,
+               "ipx_init": 4454, "draw_wall_columns": 5400, "campaign_game_logic": 0}
+        data[3907:3912] = b"\xe8" + (-800).to_bytes(4, "little", signed=True)
+        data[8195:8201] = bytes.fromhex("5d5f5ec20800")
+        seed = qc.MAP_LOAD_LAYOUT[key][6] + 0x30
+        data[215:225] = b"\xc7\x05" + seed.to_bytes(4, "little") + (17).to_bytes(4, "little")
+        args = ([[(217, 2, seed, 4)], [], []], 0, lambda name, size: pos[name], key)
+        qc.font_edges(data, *args, "draw_planar_text", 3112)
+        qc.font_edges(data, *args, "screen_text_and_projection", 3919)
+        for byte in (217, 221, 3908, 8199):
+            changed = data.copy()
+            changed[byte] ^= 1
+            with self.assertRaises(ValueError):
+                qc.font_edges(changed, *args, "screen_text_and_projection", 3919)
 
     def test_atlas_and_capture_inline_ranges(self):
         for stem, expected in (

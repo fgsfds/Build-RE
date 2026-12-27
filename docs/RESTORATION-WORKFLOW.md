@@ -344,6 +344,13 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+Each font renderer checks the other's 1,024-byte font references.
+The planar entry reads the VGA latches before eight separate store sites.
+Keep the default promotions on `koutp` and `drawpixel`. Both renderers
+share the RET 8 in `draw_wall_columns`. The projection module's last
+public advances the Build random seed. Check the write of 17 from the
+campaign or prologue independently of the runtime library generator.
+
 The atlas and number routines share a RET 4 in `timing_and_box_test`.
 Visibility shares a RET 16 in `tile_copy`. Check both immediates. The PCX
 writer at +224 calls its module's pixel reader twice and uses the effect

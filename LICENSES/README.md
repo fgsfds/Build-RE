@@ -140,6 +140,12 @@ uses the later two-argument ABI. Lot7P takes one signed tile index and uses
 its own state declarations. The [Build source license](../BUILDLIC.TXT)
 accompanies the code.
 
+`src/c/draw_planar_text.c` adapts [Fate's printext16](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/print_text_16.c)
+to the early shift-based mask, VGA aperture and message wrapper. Compare
+[its screen text](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/draw_screen_text.c)
+with `src/c/screen_text_and_projection.c`. Lot7P draws each row from
+left to right and selects the write plane for each visible pixel.
+
 The visibility walk in `src/c/can_see.c` seeds both sectors and tests
 both vertical openings. Compare [Fate's later cansee](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/cansee.c).
 The PCX writer in `src/c/screen_capture.c` uses Lot7P's four-plane reader,

@@ -154,6 +154,14 @@ def engine_entry(stem):
         entry["inline_ranges"] = [
             [93, 3], [149, 3], [197, 1], [217, 1], [230, 1], [250, 1], [260, 1], [351, 2],
             [375, 2], [413, 2], [536, 1], [556, 1], [570, 1], [590, 1], [601, 1], [602, 3]]
+    if stem == "draw_planar_text":
+        entry["inline_ranges"] = [
+            [23, 1], [29, 1], [43, 1], [54, 1], [170, 3], [219, 1], [237, 1], [240, 4], [250, 2],
+            [281, 1], [303, 1], [306, 4], [317, 2], [366, 1], [369, 4], [379, 2], [424, 1], [427, 4],
+            [437, 2], [460, 1], [463, 4], [473, 2], [550, 1], [553, 4], [564, 2], [613, 1], [616, 4],
+            [627, 2], [644, 1], [647, 4], [658, 2], [696, 1], [702, 1], [713, 1], [714, 3]]
+    if stem == "screen_text_and_projection":
+        entry["inline_ranges"] = [[28, 12], [148, 5], [361, 1], [379, 1], [441, 2], [495, 3]]
     if stem == "can_see":
         entry["inline_ranges"] = [[372, 3]]
     if stem == "communications_interrupts":
@@ -4933,6 +4941,8 @@ REPLACEMENTS = {
     "src/game/draw_number.asm": engine_entry("draw_number"),
     "src/game/screen_capture.asm": engine_entry("screen_capture"),
     "src/game/draw_atlas_text.asm": engine_entry("draw_atlas_text"),
+    "src/game/draw_planar_text.asm": engine_entry("draw_planar_text"),
+    "src/game/screen_text_and_projection.asm": engine_entry("screen_text_and_projection"),
     "src/game/can_see.asm": engine_entry("can_see"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
@@ -5220,6 +5230,23 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux write_pixel = "mov [edi],al" parm [edi] [eax] modify exact []',
     '#pragma aux mul5 = "lea eax,[eax+eax*4]" parm [eax] value [eax] modify exact [eax]',
 ])
+_form = engine_entry("draw_planar_text")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux mul5 = "lea eax,[eax+eax*4]" parm [eax] value [eax] modify exact [eax]',
+    '#pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux kinp = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    '#pragma aux read_ega_latch = "xor eax,eax" "mov al,[edi]" parm [edi] modify exact [eax edi]',
+    '#pragma aux drawpixel = "mov [edi],al" parm [edi] [eax] modify exact []',
+    '#pragma aux release_planar = "add esp,48" modify exact []',
+])
+_form = engine_entry("screen_text_and_projection")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux divscale = "mov edx,eax" "sar edx,31" "shld edx,eax,cl" "shl eax,cl" "idiv ebx" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux write_pixel = "mov [edi],al" parm [edi] [eax] modify exact []',
+    '#pragma aux release_text = "add esp,36" modify exact []',
+])
 _form = engine_entry("can_see")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux release_visibility = "add esp,40" parm [eax] value [eax] modify exact []',
@@ -5373,7 +5400,9 @@ def validate_inline_assembly(entry,source,headers=()):
         "src/c/set_vesa_mode.c": "#pragma aux lot7p_return_vesa aborts parm [eax] modify exact []",
         "src/c/setup_copy_display.c": "#pragma aux lot7p_report_mode_error aborts parm caller [] modify exact []",
     }
-    exits = {"src/c/draw_atlas_text.c": "lot7p_return_text",
+    exits = {"src/c/draw_planar_text.c": "lot7p_return_screen_text",
+             "src/c/screen_text_and_projection.c": "lot7p_return_screen_text",
+             "src/c/draw_atlas_text.c": "lot7p_return_text",
              "src/c/draw_number.c": "lot7p_return_text",
              "src/c/communications_interrupts.c": "lot7p_interrupt_return",
              "src/c/report_profile.c": "lot7p_return_six",

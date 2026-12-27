@@ -7417,6 +7417,14 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "draw_planar_text": (0x3f99, 807, (
+        (66, "small_font", 0), (84, "font", 0))),
+    "screen_text_and_projection": (0x42c0, 535, (
+        (14, "projected_depth", 0), (45, "projected_x", 0), (61, "projected_sprite", 0), (75, "sprites", 8),
+        (81, "view_z", 0), (93, "projected_sprite", 0), (108, "sprites", 15), (116, "projected_tile", 0),
+        (124, "tile_heights", 0), (156, "view_center_y", 0), (193, "small_font", 0), (211, "font", 0),
+        (344, "setup", 0), (401, "video_page", 0), (435, "linear_framebuffer", 0), (506, "engine_seed", 0),
+        (529, "engine_seed", 0))),
     "can_see": (0x640, 380, (
         (32, "sector_queue", 0), (42, "sector_queue", 2), (77, "sector_queue", 0), (92, "sectors", 0),
         (99, "sectors", 2), (127, "walls", 0), (137, "walls", 4), (144, "walls", 8), (153, "walls", 0),
@@ -7716,6 +7724,13 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "projected_depth": ("MAP_VERSION", -0xbeedc, 16384, 4, "wall_visibility", 1481, 558, b"\x89\x2c\x85"),
+    "projected_x": ("MAP_VERSION", -0xc2edc, 16384, 4, "wall_visibility", 1481, 551, b"\x89\x14\x85"),
+    "projected_sprite": ("MAP_VERSION", -0x571d4, 8192, 4, "wall_visibility", 1481, 593, b"\x66\x89\x34\x45"),
+    "projected_tile": ("MAP_VERSION", -0x541d4, 8192, 4, "wall_visibility", 1481, 573, b"\x66\x89\x14\x45"),
+    "view_z": ("MAP_VERSION", -0x558, 4, 4, "draw_rooms", 939, 29, b"\x89\x1d"),
+    "view_center_y": ("MAP_VERSION", -0x530, 4, 4, "draw_rooms", 939, 154, b"\xa3"),
+    "engine_seed": ("MAP_VERSION", 0x30, 4, 4, "screen_text_and_projection", 535, 506, b"\x8b\x15"),
     "sector_queue": ("SECTOR_QUEUE", 0, 1024, 4, "hit_scan", 1632, 87, b"\x66\x89\x0d"),
     "video_offset": ("MAP_VERSION", -0x5a0, 4, 4, "present_frame", 682, 667, b"\xa3"),
     "video_page": ("MAP_VERSION", -0x57c, 4, 4, "draw_wall_columns", 2801, 1337, b"\x8b\x15"),
@@ -7873,6 +7888,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "engine_seed": (529, b"\xa3"),
     "uart_reason": (577, b"\xf6\x05"), "receive_copy_index": (179, b"\xff\x05"),
     "transmit_budget": (288, b"\x8b\x0d"),
     "receive_descriptor": (514, b"\xa1"), "timer_stub": (214, b"\xa1"),
@@ -7885,6 +7901,8 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "font": ("screen_text_and_projection", 535, 211, b"\xc7\x44\x24\x10"),
+    "small_font": ("screen_text_and_projection", 535, 193, b"\xc7\x44\x24\x10"),
     "tick": ("timing_and_box_test", 365, 26, b"\x89\x1d"),
     "last_receive": ("prepare_serial_buffers", 177, 120, b"\xa3"),
     "serial_tick": ("prepare_serial_buffers", 177, 128, b"\xa3"),
@@ -8035,6 +8053,12 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "draw_planar_text": (
+        (718, b"\xe9", "return_screen_text", "RETURN_SAVED", "draw_wall_columns", 2801, 2795),
+        (796, b"\xe8", "draw_planar_text", "LOCAL_PUBLIC", "draw_planar_text", 807, 0)),
+    "screen_text_and_projection": (
+        (479, b"\xe8", "strlen", "STRING_LENGTH", "string_tail", 103, 23),
+        (499, b"\xe9", "return_screen_text", "RETURN_SAVED", "draw_wall_columns", 2801, 2795)),
     "can_see": (
         (213, b"\xe8", "intersect_segments", "INTERSECT_SEGMENTS", "intersect_segments", 563, 0),
         (376, b"\xe9", "return_visibility", "RETURN_SAVED", "tile_copy", 318, 312)),
@@ -8548,10 +8572,43 @@ def capture_edges(blob, pages, data_at, position, key, start):
                    b"\xa1", ENGINE_DATA_LAYOUT[key][0] + 219, 2)
 
 
+# The four builds initialize the same engine seed from different callers.
+ENGINE_SEED_WRITES = dict(zip(DOS_ORDER, (
+    ("campaign_game_logic", 53068, 217), ("prologue_interface_controls", 4335, 438),
+    ("campaign_game_logic", 52849, 219), ("prologue_interface_controls", 4406, 509),
+), strict=True))
+SCREEN_STRLEN = dict(zip(DOS_ORDER, (0x6989, 0x69c8, 0x6976, 0x69b2), strict=True))
+
+
+def font_edges(blob, pages, data_at, position, key, stem, start):
+    planar = position("draw_planar_text", 807)
+    screen = position("screen_text_and_projection", 535)
+    # Only the padded status message calls the planar entry. No other
+    # direct calls survive, so require the surrounding modules as well.
+    if (start != (planar if stem == "draw_planar_text" else screen)
+            or position("draw_automap", 3112) + 3112 != planar or planar + 807 != screen
+            or screen + 535 != position("ipx_init", 968)):
+        raise ValueError("Wrong planar and screen text boundaries")
+    direct_transfer(blob, pages, data_at, planar + 795, b"\xe8", planar)
+    tail = position("draw_wall_columns", 2801) + 2795
+    if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5ec20800"):
+        raise ValueError("Unexpected font argument cleanup")
+    require_no_intersecting_fixups(pages, tail, 6)
+    if stem == "screen_text_and_projection":
+        owner, size, site = ENGINE_SEED_WRITES[key]
+        field = position(owner, size) + site
+        data_reference(blob, pages, data_at, field, b"\xc7\x05", MAP_LOAD_LAYOUT[key][6] + 0x30, 4)
+        if blob[data_at+field+4:data_at+field+8] != (17).to_bytes(4, "little"):
+            raise ValueError("Unexpected Build random seed")
+        require_no_intersecting_fixups(pages, field+4, 4)
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem in ("draw_planar_text", "screen_text_and_projection"):
+        font_edges(blob, pages, data_at, position, key, stem, start)
     elif stem in ("draw_number", "draw_atlas_text"):
         atlas_edges(blob, pages, data_at, position, key, stem, start)
     elif stem == "screen_capture":
@@ -8726,6 +8783,8 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
+    if stem == "screen_text_and_projection":
+        anchors["STRING_LENGTH"] = SCREEN_STRLEN[key]
     if stem == "screen_capture":
         anchors.update(MODE_HEIGHT=ENGINE_DATA_LAYOUT[key][0] + 219, CAPTURE_NAME=IPX_INIT_LAYOUT[key][0] - 0x4c)
     if stem == "can_see":
