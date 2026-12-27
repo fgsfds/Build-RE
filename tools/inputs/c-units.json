@@ -1244,6 +1244,12 @@
       }
     },
     {
+      "name": "mathutil",
+      "source": "mathutil.c",
+      "flags": "/5r /s /otexan /bt=dos",
+      "span": "mathutil.s"
+    },
+    {
       "name": "file_lib",
       "source": "file_lib.c",
       "flags": "/5r /s /otexan /bt=dos",
@@ -1645,17 +1651,8 @@
         "exhumed-eu-retail": "util_lib_eu.s",
         "powerslave-1996-09-24-modified": "util_lib_early.s"
       },
-      "functions": [
-        "GraphicsMode_",
-        "MotoShort_",
-        "IntelShort_",
-        "MotoLong_",
-        "IntelLong_",
-        "TextMode_",
-        "SafeMalloc_",
-        "SafeFree_",
-        "Error_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "mact_random",

@@ -377,16 +377,17 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
         if resolve_functions_for_release(unit, release) is None:
             callbacks = callback_targets(debug, tables["offset"], len(secs[code_idx]["data"]),
                                          code_idx, pubs, local_publics, externals, indices, fixups)
-        tables["verified_const"] = verify_storage(
+        tables["verified_bases"] = verify_storage(
             debug, release_spans, tables["offset"], secs, pubs, fixups, callbacks=callbacks,
             records=storage_records(release, target_info.get("loader"), target_info.get("data_start")),
             initialized_only=not unit.get("verify_storage"),
             string_release=release if unit.get("verify_aligned_strings") else None,
+            include_private=True,
         )
     if unit.get("verify_const2"):
-        if "verified_const" in tables:
+        if "verified_bases" in tables:
             raise ValueError("Use one storage verification mode")
-        tables["verified_const"] = verify_table(
+        tables["verified_bases"] = verify_table(
             debug, release_spans, tables["offset"], secs, read_fixups(blob),
             storage_records(release, target_info.get("loader"), target_info.get("data_start")),
         )
@@ -436,9 +437,15 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
         else:
             absolute(offset + addend + slice_shift, 1)
         return
+    if method == 0 and secs[idx] and secs[idx]["name"] in ("_DATA", "_BSS"):
+        base = tables.get("verified_bases", {}).get(idx)
+        if base is None or tables["descriptors"] is None or not 0 <= addend < len(secs[idx]["data"]):
+            raise ValueError(f"{unit_name}: unverified or out-of-range private storage")
+        absolute(base + addend, 3)
+        return
     if method == 0 and secs[idx] and secs[idx]["cls"] == "DATA":
         target = resolve_literal(release, tables["debug"], offset + site, secs[idx], addend,
-                                 verified_base=tables.get("verified_const", {}).get(idx))
+                                 verified_base=tables.get("verified_bases", {}).get(idx))
         absolute(target, 3)
         return
     if method != 2:

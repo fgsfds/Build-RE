@@ -67,4 +67,3 @@ Check the shared returns from `InitSoundInfo` and `LoadSong` into
 - [Bubbles](../src/c/bubbles.c) needs the sector-above load in AX before
   the signed sprite tag in EDX at offset 0x100 in the 415-byte handler.
   Both assertion strings resolve. All three constructors match.
-- `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.

@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 78,201 | 354,132 | 14,550 |
-| Exhumed EU retail | 451,137 | 84,188 | 352,399 | 14,550 |
-| September 24 modified | 441,724 | 75,649 | 351,525 | 14,550 |
-| **Total** | **1,339,744** | **238,038** | **1,058,056** | **43,650** |
+| PowerSlave US retail | 446,883 | 79,299 | 352,889 | 14,695 |
+| Exhumed EU retail | 451,137 | 85,286 | 351,156 | 14,695 |
+| September 24 modified | 441,724 | 76,747 | 350,282 | 14,695 |
+| **Total** | **1,339,744** | **241,332** | **1,054,327** | **44,085** |
 
-**82.233% remains in assembly** including inline code. Each release includes
+**81.987% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -48,7 +48,7 @@ builds still use the assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured Build helpers](#inline-assembly) (254). Treat the remaining
+  [measured Build and MACT helpers](#inline-assembly) (399). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 109 units. Fifty
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-two
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 79,153 | 445,051 | 78,201 |
-| Exhumed EU retail | 85,140 | 449,309 | 84,188 |
-| September 24 modified | 76,601 | 439,915 | 75,649 |
+| PowerSlave US retail | 80,421 | 445,051 | 79,299 |
+| Exhumed EU retail | 86,408 | 449,309 | 85,286 |
+| September 24 modified | 77,869 | 439,915 | 76,747 |
 
 The verifier counts the union of the matched spans. In each release
-698 bytes are tables or alignment and 254 are inline assembly. The README
+723 bytes are tables or alignment and 399 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -216,6 +216,33 @@ The two empty exit hooks share a return instruction. The [storage check](../tool
 distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
+
+## MACT utilities and arithmetic
+
+All 17 [utility functions](../src/c/util_lib.c) match in each release,
+including the palette operations, command-line parser, numeric conversions
+and heap sort. Each object contributes 1,064 instruction bytes and 39
+relocations. The error handler's recursion flag is a private initialized
+32-bit integer. The sort's three counters live in BSS after four private globals.
+The verifier checks their module, section, extent and LE destinations.
+The [SEGDEF byte](UTILITY-SEGMENT-METADATA.md) after the first string stays
+pinned separately from the adjacent compiler residue.
+
+The original `CheckParm` passes a three-byte prefix array to `strtok`
+without writing a trailing NUL. It also changes the argument in place.
+The source preserves this DOS-specific limitation. Avoid using this routine
+as a general command-line parser.
+
+All four [distance and angle routines](../src/c/mathutil.c) match.
+The angle routine scales by 255 per octant. Each release has 378 C
+instruction bytes, 145 measured inline bytes and four bytes of internal
+alignment. WLINK coverage excludes these routines until independently linked.
+
+These files adapt Deer-RE's [utility](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/util_lib.c)
+and [math](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/mathutil.c)
+implementations. The fixed-point helpers come from [watcom.h](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/watcom.h)
+and [rt_sqrt.h](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/rt_sqrt.h).
+Both C files retain the Apogee notice and [GPL terms](../GPL-2.0.TXT).
 
 ## MACT script library
 
@@ -549,9 +576,10 @@ range into the verified function. It counts shared instructions once.
 | [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA mode and plane selection, pixel access, fills and fixed-point division | 206 |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
+| [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |
 
 [Build's PRAGMAS.H](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/PRAGMAS.H)
-supplies the inline instructions, including the shared [klabs](../src/c/buildaux.h).
+supplies the Build instructions, including the shared [klabs](../src/c/buildaux.h).
 The angle routine adapts [Lot7P's octant calculation](https://github.com/fgsfds/Lot7P-RE/blob/d1cb55e699ab49e1e7e268739df0d8ced987b065/src/c/angle_and_sqrt.c)
 to the fractional `radarang` table. The mouse interface follows
 [Deer's engine](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/build/engine.c).

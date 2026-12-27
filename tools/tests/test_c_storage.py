@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from c_restoration import _apply_code_fixup
 from c_storage import aligned_strings, callback_targets, check_initializers, verify_storage, verify_table
 from compiler_buffer_residue import residue_fields
 from omf_fixups import Fixup
@@ -36,6 +37,29 @@ class StorageTests(unittest.TestCase):
 
     def check(self, fixups=()):
         verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups)
+
+    def test_segment_relative_statics_require_verified_storage_and_a_real_le_site(self):
+        bases = verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, [],
+                               include_private=True)
+        self.assertEqual(bases, {2: 100, 4: 700})
+        self.assertEqual(verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, []), {})
+
+        def resolve(index, addend, target, verified=bases, relative=False):
+            descriptors = None if target is None else {0: (7, 0, 3, target)}
+            tables = {"descriptors": descriptors, "verified_bases": verified}
+            fixup = Fixup(1, 0, 4, 9, relative, (1, 2), (0, index), 0)
+            data = bytearray(pack("<i", addend))
+            sites = set()
+            _apply_code_fixup(data, fixup, 1, self.sections, 0, tables, [], "unit", "sample", sites)
+            self.assertEqual(sites, {0})
+            return bytes(data)
+
+        self.assertEqual(resolve(2, 0, 100), pack("<I", 100))
+        self.assertEqual(resolve(4, 4, 704), pack("<I", 704))
+        for args in ((2, 0, None), (2, 0, 100, {}), (4, 4, 704, {2: 100}), (2, 4, 104),
+                     (4, -1, 699), (4, 8, 708), (4, 0, 704), (4, 4, 704, bases, True)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                resolve(*args)
 
     def test_private_table_requires_complete_unique_module_field(self):
         table = dict(name="CONST2", cls="DATA", data=b"ABC")
@@ -134,6 +158,19 @@ class StorageTests(unittest.TestCase):
                                [], {}, lambda base, length: list(loader), release=release, gaps=gaps)
 
         check()
+        # The first utility gap has one SEGDEF byte followed by compiler residue.
+        prefix = dict(source="utility_segment_metadata.asm", object=3, offset=model.origin - 1,
+                      size=1, sha256=sha256(b"\x01").hexdigest(), relocations=[])
+        fields = {"extra_object_sources": [prefix, row]}
+
+        def split_field(marker):
+            check_initializers(fields, model.origin - 1, bytes([marker]) + bytes(size),
+                               [], {}, None, release=release, gaps=[(model.origin - 1, size + 1)])
+
+        split_field(1)
+        with self.assertRaisesRegex(ValueError, "Initializer mismatch"):
+            split_field(2)
+
         for changes in (dict(gaps=()), dict(gaps=[(model.origin, size - 1)]),
                         dict(field=dict(row, data_ranges=[])), dict(field=dict(row, bindings={})),
                         dict(field=dict(row, sha256="0" * 64)), dict(loader=[[0, 7, 0, 3, 0, 4]])):

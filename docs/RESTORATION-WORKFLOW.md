@@ -153,6 +153,10 @@ Use `verify_aligned_strings` with `verify_storage` for a complete DWORD-aligned
 set of ASCIIZ strings. Check every string start, the full ordered set of
 literals and all other initialized fields. Permit differences only in
 independently pinned compiler residue between the strings.
+For segment-relative references to unnamed statics in `_DATA` or `_BSS`,
+require full storage verification, an in-range OMF addend and the exact
+LE destination. In a split string gap only an independently pinned
+residue field may vary. Verify any adjacent metadata byte separately.
 Use `verify_const2` for a single private fixed-width table. It requires
 an entire pointer-free OMF contribution, its unique field digest in the
 owning module, and separate evidence for any trailing alignment. Check

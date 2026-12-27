@@ -104,8 +104,10 @@ def check_initializers(spans, base, data, fixups, constants, records, callbacks=
             if records is None or not local or not row["relocations"]:
                 raise ValueError("Initializer needs matching OMF and LE relocations")
             check_pointer_field(row, body, local, constants, callbacks)
-        elif (begin, len(body)) in gaps and row["source"] == "compiler_buffer_residue.s":
-            # This non-string gap can vary with Watcom's compiler buffer.
+        elif row["source"] == "compiler_buffer_residue.s" and any(
+                at <= begin and end <= at + size for at, size in gaps):
+            # One gap can contain both a pinned metadata byte and residue.
+            # Only a complete residue field inside the gap can vary.
             # Its exact historical contents remain part of the assembly build.
             ranges = row.get("data_ranges", [])
             if len(ranges) != 1 or ranges[0].get("release") != release:
@@ -216,7 +218,8 @@ def check_pointer_field(field, data, fixups, constants, callbacks=None):
 
 
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
-                   records=None, initialized_only=False, callbacks=None, string_release=None):
+                   records=None, initialized_only=False, callbacks=None, string_release=None,
+                   include_private=False):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
     stored = spans["other_object_stored_sizes"]["3"]
@@ -278,4 +281,11 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
                 if module == owner and obj == 3 and (not initialized_only or address < stored)]
     if sorted(locations) != sorted(expected):
         raise ValueError("Public data names or offsets differ")
-    return {index: base for index, (base, _) in constants.items()}
+    verified = {index: base for index, (base, _) in constants.items()}
+    if include_private and not initialized_only:
+        # A function-local static may have a segment fixup and no PUBDEF.
+        # Use only the module's completely verified data and BSS contributions.
+        for (base, _), (index, section) in zip(groups, actual, strict=True):
+            if (section["name"], section["cls"]) in (("_DATA", "DATA"), ("_BSS", "BSS")):
+                verified[index] = base
+    return verified
