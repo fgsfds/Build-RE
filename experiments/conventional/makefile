@@ -459,6 +459,19 @@ sbrk386.obj : sbrk386.c rtbreak.h
 rtheap.lib : grownear.obj sbrk386.obj
     $(AR) $@ /n /b -+sbrk386.obj -+grownear.obj
 
+# All three string formatting members use the same 386 register ABI.
+PRINTFLAGS = /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1
+
+fmtsp.obj : fmtsp.c rtput.h
+    $(CC105) fmtsp.c $(PRINTFLAGS) /nm=sprintf /fo=$@
+printfmt.obj : printfmt.c rtput.h
+    $(CC105) printfmt.c $(PRINTFLAGS) /nm=vsprintf /fo=$@
+prtf.obj : prtf.c
+    $(CC105) prtf.c $(PRINTFLAGS) /nm=prtf /fo=$@
+
+rtprint.lib : fmtsp.obj printfmt.obj prtf.obj
+    $(AR) $@ /n /b -+prtf.obj -+printfmt.obj -+fmtsp.obj
+
 interp.obj : interp.c
 intdraw.obj : intdraw.c
 sttext.obj : sttext.c
@@ -498,7 +511,7 @@ front.lib : interp.obj intdraw.obj sttext.obj viewbdf.obj presgrp.obj &
     $(AR) front.lib /n /b @front.lst
 
 front.exe : setupdat.obj front.lib animdefs.obj ksqrt.obj getangle.obj mouse.obj &
-           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib $(GRAPHDEP) front.rsp
+           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib rtprint.lib $(GRAPHDEP) front.rsp
     $(LD) $(GRAPHLIB) @front.rsp
 
 # Preserve the cross-function epilogues and switch table alignment.

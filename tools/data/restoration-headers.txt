@@ -62,6 +62,7 @@ runtime/hmidrv.h
 runtime/hmisamp.h
 runtime/hmitimer.h
 runtime/mixstate.h
+runtime/rtput.h
 runtime/rtstream.h
 runtime/dosmode.h
 runtime/heapreg.h

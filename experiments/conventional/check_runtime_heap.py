@@ -31,8 +31,8 @@ def verify(stage, rekit, reference, controls, runtime, digest, *, crt=None, cont
     if control:
         diff = report(rekit, 'le-summary', image, '--compare', control)['comparison']
         if runtime == CLIB105:
-            require(diff['control_sha256'] == 'd58c40ba34ea3135f0c1b8bf36f22ed6530f585ade8e8e087a23019e3c7e1995'
-                    and diff['changed_record_pages'] == [9, 10, 11, 12, 13, 14, 16]
+            require(diff['control_sha256'] == '4ed77b990b90e93fe2a04d0560b41c1ccff7a02ef92681a37e9bc29fe332256c'
+                    and diff['changed_record_pages'] == [8, 9, 10, 11, 12, 13, 14, 16]
                     and diff['binding_changes'] == dict(added=355, removed=355, changed=275),
                     'Changed heap layout relative to bundled CLIB3R')
         else:

@@ -933,7 +933,7 @@ reference executable or post-link changes during construction.
 | Front-end kit | Vendor sizes for grownear and sbrk386 | Effect of linking the source archive |
 | --- | ---: | --- |
 | Watcom 10.0a and WLINK 10.0 | 1,439 and 385 | Identical executable and all 2,189 records |
-| Watcom 10.5 | 1,448 and 403 | 355 sites removed, 355 added and 275 targets changed on pages 9–14 and 16 |
+| Watcom 10.5 | 1,448 and 403 | 355 sites removed, 355 added and 275 targets changed on pages 8–14 and 16 |
 
 The heap control keeps the same source-built argument parser. A second
 control keeps the source-built heap and removes only the startup archive.
@@ -941,6 +941,28 @@ The parser comparison above still holds. Two clean stages per kit produced
 equal objects and executables. Only the WLIB member times and checksums
 changed in the heap archives. These results identify the matching heap
 members without establishing the compiler used for the game.
+
+## Source-built string formatting
+
+WMAKE builds [three complete formatting objects](../experiments/conventional/README.md#source-built-string-formatting)
+with WCC386 10.5 and the small-model register ABI. Their combined CODE
+is 2,661 bytes. The ten routines in `prtf` share a translation unit.
+Both calling members define their own private `mem_putc_`. WLINK resolves
+21 relative calls, two writer addresses and the floating-point callback slot.
+
+The 10.0a CLIB3R members match the segment definitions, public and local
+symbols, externals, bytes and fixups. Each new OMF object is four bytes
+shorter because the compiler combines two adjacent LNAMES records. Comparing
+record payloads after joining just those name lists leaves no difference.
+This establishes the member layout without identifying the original compiler.
+
+Both front-end builds repeated byte for byte. Removing only the
+`rtprint.lib` search leaves WLINK 10.0's image and all 2,189 records
+unchanged with the 10.0a library. The 10.5 library contains a 2,841-byte
+`prtf` and a different instruction order in `sprintf`. Its control has
+2,212 records in both builds, with 795 sites removed, 795 added and
+375 targets changed on pages 5–14 and 16. The startup and heap controls
+keep the source-built formatter in both kits.
 
 ## Source-built graphics
 

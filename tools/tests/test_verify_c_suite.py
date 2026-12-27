@@ -172,6 +172,15 @@ class CompilerGroups(unittest.TestCase):
         self.assertEqual(GROUPS['gfxclip'][0], 582)
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 427))
 
+    def test_printf_is_one_unit_with_nine_local_entries(self):
+        names = ('__prtf_', 'getprintspecs_', 'evalflags_', 'far_strlen_', 'far_other_strlen_',
+                 'fmt4hex_', 'FixedPoint_Format_', 'float_format_', 'formstring_', 'zupstr_')
+        self.assertEqual(GROUPS['prtf'], (2554, names))
+        self.assertEqual({OBJECT_NAMES[name] for name in names}, {'prtf'})
+        offsets = (0, 641, 948, 1039, 1075, 1110, 1207, 1426, 1433, 2530)
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['prtf'], tuple(zip(names, offsets)))
+        self.assertFalse({'fmtspc', 'fmtflags', 'farstrln', 'numfmt', 'rtfmtfp', 'fmtconv', 'rtstr'} & GROUPS.keys())
+
     def test_line_member_includes_both_wrappers_and_private_dispatcher(self):
         self.assertEqual(GROUPS['gclipwr'], (417, ('_L1SLine_', '_L1Line_', '_L0Line_')))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'],

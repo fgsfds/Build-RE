@@ -1,25 +1,9 @@
-typedef struct {
-    char *next;
-    char fields[12];
-    unsigned count;
-} FormatSink;
-typedef void (*PutCharacter)(FormatSink *, unsigned char);
+/* Adapted from Deer-RE 0b7e2a3. */
+#include "rtput.h"
 
-/* Emit the callback address as an external CODE relocation. */
-extern void format_sink_writer(FormatSink *, unsigned char);
-#pragma aux format_sink_writer "vsprintf_putc_";
-extern int format_engine(char *destination, const char *format, void *args, PutCharacter);
-#pragma aux format_engine modify exact [eax edx ebx ecx];
-
-int vsprintf(char *destination, const char *format, void *args)
+int vsprintf(char *buffer, const char *format, void *args)
 {
-    int count = format_engine(destination, format, args, format_sink_writer);
-    destination[count] = '\0';
+    int count = __prtf(buffer, format, args, mem_putc);
+    buffer[count] = '\0';
     return count;
-}
-
-void vsprintf_putc(FormatSink *sink, unsigned char ch)
-{
-    *sink->next++ = ch;
-    ++sink->count;
 }

@@ -97,6 +97,39 @@ class CoverageRendering(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(dict(transfer, net_compiler_bytes=6), [row])
 
+    def test_merged_units_keep_prior_pins_and_inline_sites(self):
+        first = dict(previous_symbol='a_', symbol='local_', raw_offset=10, bytes=4,
+                     previous_inline_offsets=[[1, 3]], inline_offsets=[[2, 3]], recovered_bytes=1)
+        second = dict(previous_symbol='b_', symbol='b_', raw_offset=14, bytes=5,
+                      previous_inline_offsets=[], inline_offsets=[], recovered_bytes=0)
+        source = b'new source\n'
+        pin = dict(source_sha256='a', ordinary_content_sha256='b', marker_content_sha256='c')
+        history = {'a.c': [dict(symbol='a_', inline_offsets=[[1, 3]]),
+                           dict(pin, unit='a.obj', measured_publics=1, measured_bytes=4)]}
+        transfer = dict(target_sha256=TARGET_SHA256, source='b.c', source_sha256=sha256(source).hexdigest(),
+                        unit='b.obj', bytes=9, previous_inline=2, inline_bytes=1, recovered_bytes=1,
+                        inputs={'a.obj': dict(pin, source='a.c', publics=[first]),
+                                'b.obj': dict(source='b.c', publics=[second])})
+        spans = [dict(symbol=r['symbol'], raw_offset=hex(r['raw_offset']), bytes=r['bytes'], object='b.obj')
+                 for r in (first, second)]
+
+        def verify():
+            return restoration_coverage.check_merged_unit(transfer, history, {'spans': spans})
+
+        with TemporaryDirectory() as directory, patch.object(restoration_coverage, 'ROOT', Path(directory)):
+            root = Path(directory)
+            (root / 'b.c').write_bytes(source)
+            self.assertEqual(verify(), {'a.c', 'b.c'})
+            for row, changes in ((first, dict(inline_offsets=[[0, 1]])), (second, dict(raw_offset=15)),
+                                 (first, dict(previous_symbol='c_')), (first, dict(recovered_bytes=2)),
+                                 (history['a.c'][-1], dict(marker_content_sha256='wrong')),
+                                 (spans[1], dict(object='other.obj')), (transfer, dict(previous_inline=3))):
+                with patch.dict(row, changes), self.assertRaises(ValueError):
+                    verify()
+            (root / 'a.c').write_bytes(b'not retired')
+            with self.assertRaises(ValueError):
+                verify()
+
     def test_consolidation_tracks_recovered_inline_bytes_independently(self):
         check = restoration_coverage.check_standalone_inline
         totals = dict(previous_standalone_bytes=2, previous_inline_transferred=3, net_compiler_bytes=4)
@@ -486,6 +519,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x67058 - 0x67010) + (0x6adb5 - 0x6ad8e)
         runtime += (0x10010 - 0x10000) + (0x601df - 0x5ff08)
         runtime += (0x656f0 - 0x65151) + (0x6b0ea - 0x6af69)
+        runtime += (0x60223 - 0x601e0) + (0x62edf - 0x62eb7) + (0x63fb5 - 0x635bb)
         runtime += (0x7326a - 0x72ed2) + (0x70e37 - 0x70744)
         runtime += (0x7139e - 0x70e37) + (0x6ebc0 - 0x6e912) + (0x71dc4 - 0x71c23) + (0x73988 - 0x735c4)
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
@@ -496,8 +530,8 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('84.105%).\nWLINK placed', details)
-        self.assertIn('84.105% of demo CODE', details)
+        self.assertIn('84.747%).\nWLINK placed', details)
+        self.assertIn('84.747% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH lines, clipping, spans, text output, rows and Super VGA | WLINK | 6,149 | 206 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
@@ -517,10 +551,11 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Arguments, environment and x87 detection | WLINK | 766 | 32 |', details)
         self.assertIn('| DOS extender entry, trap and selector | WLINK | 743 | 31 |', details)
         self.assertIn('| Stack checks and x87 setup | WLINK | 111 | 4 |', details)
+        self.assertIn('| String writers and printf engine | WLINK | 2,661 | 3 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,399 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (86.030%)', details)
+        self.assertIn('19,402 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (86.044%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

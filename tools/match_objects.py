@@ -84,6 +84,11 @@ def read_code_object(blob):
         b'l1clipr': ('line_inter_', 'block_inter_'),
         b'setrowsr': ('TextModeRows_', 'GrModeRows_', 'Load_25_',
                       'Load_VGA_', 'Load_EGA_', 'Load_MCGA_'),
+        b'prtf': ('getprintspecs_', 'evalflags_', 'far_strlen_', 'far_other_strlen_',
+                  'fmt4hex_', 'FixedPoint_Format_', 'float_format_', 'formstring_', 'zupstr_'),
+        # Keep both private mem_putc names distinct in the flat inventory.
+        b'sprintf': {'mem_putc_': 'sprintf_putc_'},
+        b'vsprintf': {'mem_putc_': 'vsprintf_putc_'},
         b'fprtf': ('file_putc_',),
         b'noefgfmt': ('_no_support_loaded_',),
         b'initargv': ('_SplitParms_',),
@@ -189,6 +194,8 @@ def read_object(blob, *, scalar_size=None, code_locals=None, local_symbols=None)
                     if (not 0 < seg < len(segments) or segments[seg]['cls'] != 'CODE'
                             or address >= len(segments[seg]['data'])):
                         raise ValueError('Local code entry outside CODE')
+                    if isinstance(private_names, dict):
+                        name = private_names[name]
                 publics.append((seg, address, name))
         offset = end
     if scalar_size is not None and written != scalar_size:

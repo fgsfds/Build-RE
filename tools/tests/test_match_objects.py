@@ -16,6 +16,15 @@ class ObjectMatching(unittest.TestCase):
         blob += record(0x91, b'\x00\x01\x04test\x00\x00\x00\x00\x00')
         return blob, code
 
+    def test_local_memory_writers_are_scoped_to_their_modules(self):
+        from match_objects import read_code_object
+        body, _ = self.fixture()
+        local = record(0xb7, b'\0\1\x09mem_putc_' + bytes(5))
+        for module in (b'sprintf', b'vsprintf'):
+            blob = record(0x80, bytes([len(module)]) + module) + body + local
+            self.assertEqual(read_object(blob)[1], [(1, 0, 'test')])
+            self.assertEqual(read_code_object(blob)[1][-1], (1, 0, module.decode() + '_putc_'))
+
     def test_module_private_entries_do_not_become_exports(self):
         from match_objects import read_code_object
         body, code = self.fixture()
@@ -29,6 +38,7 @@ class ObjectMatching(unittest.TestCase):
                              (b'setrowsr', b'TextModeRows_'), (b'setrowsr', b'GrModeRows_'),
                              (b'setrowsr', b'Load_25_'), (b'setrowsr', b'Load_VGA_'),
                              (b'setrowsr', b'Load_EGA_'), (b'setrowsr', b'Load_MCGA_'),
+                             (b'prtf', b'formstring_'), (b'prtf', b'getprintspecs_'),
                              (b'fprtf', b'file_putc_'), (b'noefgfmt', b'_no_support_loaded_'),
                              (b'initargv', b'_SplitParms_'), (b'chk8087', b'__save_8087_'),
                              (b'chk8087', b'__rest_8087_'), (b'grownear', b'__unlink_'),

@@ -93,6 +93,22 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))
         self.assertEqual(LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'], {})
 
+    def test_printf_member_has_complete_consecutive_code_and_a_single_callback(self):
+        from verify_c_leaf import DATA_OFFSETS, PRTF_LAYOUT, RUNTIME_OBJECTS, check_runtime_member
+        address = 0x635bb
+        digest = RUNTIME_OBJECTS['__prtf_']
+        for name, offset in PRTF_LAYOUT:
+            self.assertEqual(address, 0x635bb + offset)
+            self.assertEqual(FUNCTION_ADDRESSES[name], address)
+            self.assertEqual(LEAVES[name][0], address + 0x25600)
+            self.assertNotIn(name, LEAF_CODE_SLICES)
+            self.assertEqual(RUNTIME_OBJECTS[name], digest)
+            address += LEAVES[name][1]
+        self.assertEqual(address, 0x635bb + 2554)
+        self.assertEqual(DATA_OFFSETS['___EFG_printf'], DATA_OFFSETS['_float_formatter'])
+        with self.assertRaises(ValueError):
+            check_runtime_member(fixture(bytes.fromhex('e4 00 16 01 01')), 'formstring_')
+
     def test_clipping_includes_both_intersections_and_the_shared_return(self):
         layout = (('_L1OutCode_', 68), ('line_inter_', 104), ('_L0LineClip_', 349),
                   ('block_inter_', 62), ('_L0BlockClip_', 130))

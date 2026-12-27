@@ -445,16 +445,11 @@ OBJECT_NAMES.update(dict.fromkeys(CLOSE_STREAMS, 'rtclidx'))
 OBJECT_NAMES['fseek_'] = 'rtfseek'
 OBJECT_NAMES['__doopen_'] = 'rtdoopen'
 OBJECT_NAMES['copy_path_part_'] = 'pathpart'
-OBJECT_NAMES['bounded_far_strlen_'] = 'farstrln'
-OBJECT_NAMES['format_padded_hex_'] = 'numfmt'
-OBJECT_NAMES['format_fixed_point_'] = 'numfmt'
-OBJECT_NAMES['bounded_far_wcslen_'] = 'farstrln'
 OBJECT_NAMES['div_'] = 'rtdiv'
 OBJECT_NAMES['getenv_'] = 'rtgetenv'
 OBJECT_NAMES['system_'] = 'rtsystem'
 OBJECT_NAMES['spawnlp_'] = 'rtspawnl'
 OBJECT_NAMES['lseek_'] = 'rtlseek'
-OBJECT_NAMES['call_float_formatter_'] = 'rtfmtfp'
 OBJECT_NAMES['probe_executable_'] = 'rtexepr'
 OBJECT_NAMES['prepare_spawn_'] = 'rtprep'
 OBJECT_NAMES['build_command_tail_'] = 'rtdostl'
@@ -529,7 +524,6 @@ OBJECT_NAMES.update({'abs_': 'intabs',
                      '__null_int23_exit_': 'rtirq', '_disable_': 'rtirq', '_enable_': 'rtirq'})
 OBJECT_NAMES['fpu_address_absolute_context_'] = 'absaddr'
 
-OBJECT_NAMES['uppercase_output_'] = 'rtstr'
 OBJECT_NAMES['strupr_'] = 'rtstrupr'
 
 
@@ -546,14 +540,10 @@ STRCAT_INTRINSIC = ('strcat_prologue_', 'strcat_segment_enter_', 'strcat_scan_co
                     'strcat_epilogue_')
 OBJECT_NAMES.update(dict.fromkeys(STRCAT_INTRINSIC, 'catseg'))
 
-FORMATTED_OUTPUT = ('vsprintf_', 'vsprintf_putc_')
+FORMATTED_OUTPUT = ('vsprintf_putc_', 'vsprintf_')
 OBJECT_NAMES.update(dict.fromkeys(FORMATTED_OUTPUT, 'printfmt'))
-OBJECT_NAMES['sprintf_putc_'] = 'printput'
+OBJECT_NAMES['sprintf_putc_'] = 'fmtsp'
 OBJECT_NAMES['sprintf_'] = 'fmtsp'
-OBJECT_NAMES['parse_format_flags_'] = 'fmtflags'
-OBJECT_NAMES['parse_format_specifier_'] = 'fmtspc'
-OBJECT_NAMES['format_engine_'] = 'prtf'
-OBJECT_NAMES['convert_format_value_'] = 'fmtconv'
 OBJECT_NAMES['search_and_spawn_'] = 'spsearch'
 OBJECT_NAMES.update(dict.fromkeys(('file_putc_', '__fprtf_'), 'fprtf'))
 OBJECT_NAMES.update(dict.fromkeys(('split_path_', 'path_noop_', 'make_path_'), 'pathutil'))
@@ -3868,12 +3858,7 @@ GROUPS = {
     'printfmt': (40, FORMATTED_OUTPUT),
     'rtcommon': (11, ('__CommonInit_',)),
     'noefgfmt': (18, ('_no_support_loaded_',)),
-    'printput': (19, ('sprintf_putc_',)),
-    'fmtsp': (48, ('sprintf_',)),
-    'fmtflags': (91, ('parse_format_flags_',)),
-    'fmtspc': (307, ('parse_format_specifier_',)),
-    'prtf': (641, ('format_engine_',)),
-    'fmtconv': (1097, ('convert_format_value_',)),
+    'fmtsp': (67, ('sprintf_putc_', 'sprintf_')),
     'spsearch': (305, ('search_and_spawn_',)),
     'fprtf': (150, ('file_putc_', '__fprtf_')),
     'pathutil': (341, ('split_path_', 'path_noop_', 'make_path_')),
@@ -3913,7 +3898,6 @@ GROUPS = {
     'savboard': (582, ('save_level_and_load_board_', 'discard_level_and_load_board_')),
     'levrest': (220, ('restore_level_modifications_',)),
     'levsave': (206, ('save_level_modifications_',)),
-    'rtstr': (24, ('uppercase_output_',)),
     'rtstrupr': (31, ('strupr_',)),
     'intabs': (7, ('abs_',)),
     'absaddr': (6, ('fpu_address_absolute_context_',)),
@@ -3947,14 +3931,11 @@ GROUPS = {
     'rtfseek': (318, ('seek_within_buffer_', 'fseek_')),
     'rtdoopen': (237, ('__doopen_', '_fsopen_', 'fopen_')),
     'pathpart': (68, ('copy_path_part_',)),
-    'farstrln': (71, ('bounded_far_strlen_', 'bounded_far_wcslen_')),
-    'numfmt': (316, ('format_padded_hex_', 'format_fixed_point_')),
     'rtdiv': (56, ('div_',)),
     'rtgetenv': (90, ('getenv_',)),
     'rtsystem': (105, ('system_',)),
     'rtspawnl': (22, ('spawnlp_',)),
     'rtlseek': (65, ('lseek_',)),
-    'rtfmtfp': (7, ('call_float_formatter_',)),
     'rtexepr': (31, ('probe_executable_',)),
     'rtprep': (51, ('prepare_spawn_',)),
     'rtdostl': (85, ('build_command_tail_',)),
@@ -5101,6 +5082,14 @@ GROUPS['cgatwo'] = (132, ('cga_two_bit_row_shift_', 'cga_two_bit_selector_',
                         'cga_two_bit_mask_rotate_', 'cga_two_bit_mask_pack_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['cgatwo'][1], 'cgatwo'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['cgatwo'] = (('address_cga_two_bit_pixel_', 0),)
+COMPILER_GROUP_PUBLIC_LAYOUTS['fmtsp'] = (('sprintf_putc_', 0), ('sprintf_', 19))
+COMPILER_GROUP_PUBLIC_LAYOUTS['printfmt'] = (('vsprintf_putc_', 0), ('vsprintf_', 19))
+
+from verify_c_leaf import PRTF_LAYOUT
+GROUPS['prtf'] = (2554, tuple(name for name, _ in PRTF_LAYOUT))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['prtf'][1], 'prtf'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['prtf'] = PRTF_LAYOUT
+
 from verify_c_leaf import GRAPHICS_CLIPPING_LAYOUT
 GROUPS['gclrect'] = (713, tuple(name for name, _ in GRAPHICS_CLIPPING_LAYOUT))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclrect'][1], 'gclrect'))

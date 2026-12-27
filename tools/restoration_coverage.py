@@ -314,6 +314,57 @@ def retained_source_chain(prior, revisions):
     return digest
 
 
+def check_merged_unit(transfer, history, inventory):
+    """Join measured C units by executable position, even if private names changed."""
+    unit = transfer['unit']
+    output = transfer['source']
+    if (transfer.get('target_sha256') != TARGET_SHA256 or len(transfer['inputs']) < 2
+            or not text_sha_matches((ROOT / output).read_bytes(), transfer['source_sha256'])):
+        raise ValueError('Invalid merged C source')
+
+    spans = [(row['symbol'], int(row['raw_offset'], 16), row['bytes'])
+             for row in inventory['spans'] if row['object'] == unit]
+    measured = []
+    sources = set()
+    total = before = after = 0
+    for obj, item in transfer['inputs'].items():
+        source = item['source']
+        rows = item['publics']
+        if not rows or source in sources or (source != output and (ROOT / source).exists()):
+            raise ValueError('Ambiguous merged C input')
+        sources.add(source)
+        changes = history.get(source, ())
+        if changes:
+            # Source-only revisions keep all measurements from the prior records.
+            last = changes[-1]
+            if (last.get('unit') != obj or last['source_sha256'] != item['source_sha256']
+                    or last.get('measured_publics') != len(rows)
+                    or last.get('measured_bytes') != sum(row['bytes'] for row in rows)
+                    or any(item[key] != last[key] for key in ('ordinary_content_sha256', 'marker_content_sha256'))):
+                raise ValueError('Merged object differs from its revision')
+            recorded = {change['symbol']: change['inline_offsets'] for change in changes if 'symbol' in change}
+            if any(not any(row['previous_symbol'] == name and row['previous_inline_offsets'] == ranges
+                           for row in rows) for name, ranges in recorded.items()):
+                raise ValueError('Merged public differs from previous inline measurement')
+        for row in rows:
+            start, size = row['raw_offset'], row['bytes']
+            if size <= 0 or (measured and start != measured[-1][1] + measured[-1][2]):
+                raise ValueError('Merged CODE is not contiguous')
+            old = public_sites(row['previous_inline_offsets'], size)
+            new = public_sites(row['inline_offsets'], size)
+            if not new <= old or len(old - new) != row['recovered_bytes']:
+                raise ValueError('Changed merged inline ranges')
+            before += len(old)
+            after += len(new)
+            total += size
+            measured.append((row['symbol'], start, size))
+    if (sorted(spans) != sorted(measured) or total != transfer['bytes']
+            or before != transfer['previous_inline'] or after != transfer['inline_bytes']
+            or before - after != transfer['recovered_bytes']):
+        raise ValueError('Merged C measurement differs from inventory or totals')
+    return sources
+
+
 def read_attribution_audit():
     audit = json.loads((ROOT / 'tools/data/watcom-attribution-audit.json').read_text(encoding='utf-8'))
     inventory = json.loads((ROOT / 'tools/data/matching-routines.json').read_bytes())
@@ -391,6 +442,15 @@ def read_attribution_audit():
         source_transfers.setdefault(entry['source'], []).append(transfer)
         source_heads[entry['source']] = transfer['source_sha256']
         header_heads[entry['source']] = transfer.get('source_headers', {})
+    merged = set()
+    for entry in audit.get('merged_units', []):
+        evidence = (ROOT / entry['evidence']).read_bytes()
+        if not text_sha_matches(evidence, entry['sha256']):
+            raise ValueError('Merged unit evidence digest differs')
+        inputs = check_merged_unit(json.loads(evidence), source_transfers, inventory)
+        if inputs & (merged | consolidated.keys() | retained.keys()):
+            raise ValueError('Conflicting merged source history')
+        merged.update(inputs)
     for source, transfer in replacements:
         if (ROOT / source).is_file():
             check_standalone_revision(transfer, (ROOT / source).read_bytes(), source_transfers.get(source))
@@ -418,7 +478,7 @@ def read_attribution_audit():
         digest = retained_source_chain(prior, revisions)
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
-        elif not text_sha_matches((ROOT / source).read_bytes(), digest):
+        elif source not in merged and not text_sha_matches((ROOT / source).read_bytes(), digest):
             raise ValueError('Additional transfer source digest differs')
         for header, pin in header_heads[source].items():
             if not text_sha_matches((ROOT / header).read_bytes(), pin):

@@ -444,6 +444,10 @@ if ($Target -eq 'frontend') {
         'src/fate/write_configuration_value.c' = 'cfgvalue.c'
         'src/runtime/far_move.c' = 'rtfmove.c'
         'experiments/conventional/fronthst.c' = 'fronthst.c'
+        'src/runtime/rtput.h' = 'rtput.h'
+        'src/runtime/format_sprintf.c' = 'fmtsp.c'
+        'src/runtime/formatted_output.c' = 'printfmt.c'
+        'src/runtime/format_engine.c' = 'prtf.c'
         'src/runtime/near_heap_growth.c' = 'grownear.c'
         'src/runtime/adjust_break.c' = 'sbrk386.c'
         'src/runtime/rtbreak.h' = 'rtbreak.h'
@@ -1172,6 +1176,7 @@ if ($isolated) {
         if ($Target -eq 'startup') { $members += 'ksqrt', 'sprdefs', 'gchost' }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
+            $members += 'fmtsp', 'printfmt', 'prtf'
             if ($legacyLink) { $members += 'svgainfo', 'grsvga', 'setrows', 'outtext', 'gclipwr', 'gspan', 'gclrect' }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
@@ -1340,7 +1345,7 @@ $required = switch ($Target) {
     'syncplay' { 'syncplay.exe', 'syncplay.map', 'netlink.lib'; $objects }
     'hmi' { 'hmi.exe', 'hmi.map', 'hmi.lib', 'pcm.lib', 'rtstart.lib'; $objects }
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
-    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
+    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
     'startup' { 'startup.exe', 'startup.map', 'gamecore.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }

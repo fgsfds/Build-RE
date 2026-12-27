@@ -79,16 +79,14 @@ runtime/cosine_extended cosine /4r /s /or /os /bt=dos
 runtime/tangent_extended tanext /4r /s /or /os /bt=dos
 runtime/extend_single_store expstr /4r /s /or /os /bt=dos
 runtime/fpu_round_single_store rndsst /4r /s /or /os /bt=dos
-runtime/uppercase_strings rtstr
 runtime/strupr rtstrupr /4r /ms /r /s /or /fpc /zl /zld /nm=strupr /bt=dos
 runtime/strcpy rtstrcpy /4r /ms /r /s /or /fpc /zl /zld /nm=strcpy /bt=dos
 runtime/strncpy rtncpy /4r /ms /r /s /or /fpc /zl /zld /nm=strncpy /bt=dos
 runtime/strncmp rtncmp /4r /ms /r /s /or /fpc /zl /zld /nm=strncmp /bt=dos
 runtime/strcat_segmented catseg /4r /s /or /ot /ms /r /bt=dos
-runtime/formatted_output printfmt
+runtime/formatted_output printfmt /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=vsprintf
 runtime/common_init rtcommon
 runtime/float_fallback noefgfmt /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=noefgfmt
-runtime/sprintf_putc printput
 runtime/dos_interrupt_helpers rtirq
 runtime/dos_exit exitwrap
 runtime/dos_descriptor_mode iomode
@@ -140,28 +138,22 @@ runtime/close_streams_from_index rtclidx /4r /s /bt=dos
 runtime/seek_stream rtfseek /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 runtime/open_stdio_stream rtdoopen
 runtime/copy_path_part pathpart /4r /s /or /ms /r /bt=dos
-runtime/bounded_far_strlen farstrln /4r /s /or /ms /r /bt=dos
-runtime/format_numeric numfmt /3r /s /bt=dos
 runtime/signed_division rtdiv /4r /s /or /ms /r /bt=dos
 runtime/spawn_wrappers rtspawn
 runtime/environment_lookup rtgetenv /4r /s /or /ms /r /bt=dos
 runtime/run_dos_system rtsystem /4r /s /bt=dos
 runtime/spawnlp rtspawnl
 runtime/seek_dos_descriptor rtlseek /4r /s /bt=dos
-runtime/call_float_formatter rtfmtfp
 runtime/probe_executable rtexepr /4r /s /or /os /bt=dos
 runtime/prepare_spawn rtprep /4r /s /or /os /bt=dos
 runtime/build_command_tail rtdostl /4r /s /or /os /bt=dos
 runtime/stack_available rtstack /4r /s /bt=dos
 runtime/c_runtime_main rtcmain
-runtime/format_sprintf fmtsp
-runtime/parse_format_flags fmtflags /4r /s /or /os /bt=dos
-runtime/parse_format_specifier fmtspc /3r /s /bt=dos
+runtime/format_sprintf fmtsp /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=sprintf
 runtime/itoa rtitoa /4r /ms /r /s /or /fpc /zl /zld /nm=itoa /bt=dos
 runtime/ltoa rtltoa /4r /ms /r /s /or /fpc /zl /zld /nm=ltoa /bt=dos
 runtime/format_stream fprtf /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=fprtf
-runtime/format_engine prtf /3r /s /bt=dos
-runtime/format_value fmtconv /3r /s /bt=dos
+runtime/format_engine prtf /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=prtf
 runtime/spawn_path pathutil /3r /s /bt=dos
 runtime/spawn_search spsearch /3r /s /bt=dos
 runtime/spawn_environment spenv /3r /s /bt=dos

@@ -5,6 +5,7 @@ import json
 from pathlib import Path, PureWindowsPath
 import re
 
+import check_runtime_format
 import check_runtime_graphics
 import check_runtime_heap
 import check_runtime_startup
@@ -38,9 +39,9 @@ DIRECT = {
     'vgapal': (50, 2, 0, 0, 0x40b82),
     'rtfmove': (98, 1, 0, 0, 0x630ce),
 }
-CRT = tuple("""vsprintf argcv386 outp nmalloc set386 open lseek read nfree close sprintf labs strcpy
+CRT = tuple("""argcv386 outp nmalloc set386 open lseek read nfree close labs strcpy
 write atoi itoa strlen memmove stricmp toupper __stos flushall getch exit strupr strstr strtok
-segread intx386 int386 cstrt386 prtf memalloc nmemneed heapmod isatt seterrno
+segread intx386 int386 cstrt386 memalloc nmemneed heapmod isatt seterrno
 dosret umaskval iomode iob _clse stack386 stk386 istable stinit flush crwd386 bits intxa386
 cmain386 inirt386 seg386 noefgfmt ltoa ___argc minreal heapen amblksiz errno xmsg
 initfile ioexit qwrit cinit enterdb allocfp fclose gtpid ftell remove tell unlnk""".split())
@@ -53,7 +54,7 @@ fdfs386 grmath fsi386 ifs386 fsfd386 dummyr""".split())
 IMAGES = {
     LEGACY: (10832, 2189, '6aa8eb0386f0e422847f5be7cb36fdc1636d5da8c8fa194fa8a33a298361aa83',
              '93701eb6ae0d6bed268dc2b3217b5fe0b1da6ce43a9bea4b94c223b7ec4cc85e', 0x720),
-    CLIB105: (11392, 2212, '12d0c06606cbfc18d2909899122ba57e637f4071078a3cd24ed46ea2dd4cec46',
+    CLIB105: (11392, 2212, 'e0b963b00c8280a607b9263fa7a24077e004b97afd9ea4e8d8c84277696a7a4b',
               '95a4c2dd3b078e65f3793e0451b654abadf63ce0d73a5a5c53b9a9f78f087c04', 0x730),
 }
 SIGNATURE = '88ccf806718d3a60622258b6c5cd4a8a6c5a630e280e025ae95131619d773b40'
@@ -135,7 +136,7 @@ def internal_fields(info, demo, data_base):
 
 
 def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None, heap_control=None,
-           graph_control=None):
+           graph_control=None, format_control=None):
     require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown demo')
     image = stage / 'front.exe'
     key = sha256((stage / 'lib386/dos/clib3r.lib').read_bytes()).hexdigest()
@@ -188,13 +189,15 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
                                            crt=crt, control=startup_control)
     heap = check_runtime_heap.verify(stage, rekit, reference, controls, key, digest,
                                      crt=crt, control=heap_control)
+    formatting = check_runtime_format.verify(stage, rekit, reference, controls, key, digest,
+                                             crt=crt, control=format_control)
     graphics = None
     if key == LEGACY:
         graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest, control=graph_control)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
-                runtime_members=len(CRT), startup=startup, heap=heap,
+                runtime_members=len(CRT), startup=startup, heap=heap, formatting=formatting,
                 graphics_members=len(GRAPH), graphics=graphics, internal=len(fields),
                 linked=linked, demo=original)
 
@@ -206,17 +209,18 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path, required=True)
     parser.add_argument('--controls', type=Path, help='Exact build directory with the game and runtime objects')
     parser.add_argument('--repeat', type=Path, help='A second clean stage made with the same compiler')
-    parser.add_argument('--compare-crt', type=Path, help='Historical 10.0a CLIB3R control for rtstart.lib and rtheap.lib')
+    parser.add_argument('--compare-crt', type=Path, help='Historical 10.0a CLIB3R control for rtstart.lib, rtheap.lib and rtprint.lib')
     parser.add_argument('--compare-startup', type=Path, help='Control EXE linked without rtstart.lib')
+    parser.add_argument('--compare-format', type=Path, help='Control EXE linked without rtprint.lib')
     parser.add_argument('--compare-heap', type=Path, help='Control EXE linked without rtheap.lib')
     parser.add_argument('--compare-graph', type=Path, help='10.0a front-end EXE linked without rtgraph.lib')
     args = parser.parse_args()
     results = verify(args.stage, args.rekit, args.reference, args.controls,
                      crt=args.compare_crt, startup_control=args.compare_startup, heap_control=args.compare_heap,
-                     graph_control=args.compare_graph)
+                     graph_control=args.compare_graph, format_control=args.compare_format)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
-        runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS
+        runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS + check_runtime_format.MEMBERS
         if results['graphics']:
             runtime += check_runtime_graphics.MEMBERS
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *(name for name, _ in runtime)):
@@ -225,6 +229,7 @@ if __name__ == '__main__':
         require(results == verify(args.repeat, args.rekit, args.reference), 'Changed front-end build')
         results['repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'front.lib')
         results['startup_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstart.lib')
+        results['format_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtprint.lib')
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
         if results['graphics']:
             results['graphics_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtgraph.lib')

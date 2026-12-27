@@ -1333,6 +1333,29 @@ in a separate stage and keep the source-built startup library.
 The [link comparison](../../docs/HISTORICAL-LINKING.md#source-built-heap)
 records the results for each kit.
 
+## Source-built string formatting
+
+The [front-end trial](#linked-presentation-sound-and-settings) adds
+[rtprint.lib](makefile) before CLIB3R. WCC386 10.5 uses
+`/3r /ms /r /s /fpc /zl /zld /bt=dos /zp1` and the original module names
+in both kits. WLIB prepends members, so the makefile lists them in reverse.
+WLINK pulls `vsprintf`, `sprintf` and `prtf` in the same order as the
+vendor control.
+
+| WLIB order | 10.0a CLIB3R member | Demo CODE address | Bytes | LE sites | Relative calls |
+| --- | ---: | --- | ---: | ---: | ---: |
+| [sprintf](../../src/runtime/format_sprintf.c) | 106 | `0x601e0` | 67 | 1 | 1 |
+| [vsprintf](../../src/runtime/formatted_output.c) | 132 | `0x62eb7` | 40 | 1 | 1 |
+| [prtf](../../src/runtime/format_engine.c) | 173 | `0x635bb` | 2,554 | 1 | 19 |
+| **Total** | | | **2,661** | **3** | **21** |
+
+[The checker](check_runtime_format.py) verifies each local writer against its
+own object, the nine engine helpers and all six external providers. Add
+`--compare-crt PATH/CLIB3R.LIB` for the historical member comparison.
+For `--compare-format PATH/front.exe`, omit only `library rtprint.lib` in
+a separate stage. Keep the output basename because WLINK stores it in the LE
+resident name table. See the [control results](../../docs/HISTORICAL-LINKING.md#source-built-string-formatting).
+
 ## Linked presentation, sound and settings
 
 The `frontend` target builds 15 complete CODE objects for [front.lib](front.lst).
@@ -1350,7 +1373,8 @@ compiler, linker and CRT with `-Watcom100a work/historical-kit`. Include
 the kit's `LIB386/DOS/GRAPH.LIB` alongside `CLIB3R.LIB`. The
 [staging script](build.ps1) checks the graphics library hash for each kit.
 Only the verifier reads the demo and the exact build's 22 front-end,
-three [startup](#source-built-dos-startup) and two [heap](#source-built-heap) objects.
+three [startup](#source-built-dos-startup), two [heap](#source-built-heap)
+and three [formatting](#source-built-string-formatting) objects.
 With the older kit, the verifier also compares seven [graphics](#source-built-graphics)
 objects against the exact build.
 
@@ -1368,8 +1392,9 @@ images. These comprise 116 calls, 44 CODE pointers, 120 table references
 and 80 string references. The timer, audio and game error names resolve to
 one function. Four animation names share storage with their respective
 providers. The 315 external names have 309 distinct providers in both
-layouts. Each map selects 73 CLIB3R members, 59 graphics modules,
-`initargv` from the startup archive and both heap members.
+layouts. Each map selects 70 CLIB3R members, 59 graphics modules,
+`initargv` from the startup archive, both heap members and the three
+source-built formatting members.
 
 WLINK places the 1,440 bytes of setup and CD strings together at DATA
 offset 4 (demo `0x61c`). The 148 bytes of video defaults and tables precede
@@ -1379,7 +1404,7 @@ between those two ranges. WLINK generates all 13 table pointers.
 
 | Compiler and linker | LE records | Unique sites | Repeat executable SHA-256 |
 | --- | ---: | ---: | --- |
-| 10.5 | 2,212 | 2,210 | `12d0c06606cbfc18d2909899122ba57e637f4071078a3cd24ed46ea2dd4cec46` |
+| 10.5 | 2,212 | 2,210 | `e0b963b00c8280a607b9263fa7a24077e004b97afd9ea4e8d8c84277696a7a4b` |
 | 10.0a and 10.0 | 2,189 | 2,187 | `6aa8eb0386f0e422847f5be7cb36fdc1636d5da8c8fa194fa8a33a298361aa83` |
 
 Two fields cross page boundaries in each 17-page image. Each pair of

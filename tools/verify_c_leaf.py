@@ -1309,13 +1309,13 @@ LEAVES.update({
     'seek_within_buffer_': (0x89dc3, 66),
     'fseek_': (0x89e05, 252),
     'copy_path_part_': (0x8ce5e, 68),
-    'bounded_far_strlen_': (0x88fca, 36),
-    'format_padded_hex_': (0x89011, 97),
-    'format_fixed_point_': (0x89072, 219),
-    'bounded_far_wcslen_': (0x88fee, 35),
+    'far_strlen_': (0x88fca, 36),
+    'fmt4hex_': (0x89011, 97),
+    'FixedPoint_Format_': (0x89072, 219),
+    'far_other_strlen_': (0x88fee, 35),
     'div_': (0x888e8, 56),
     'getenv_': (0x895b5, 90),
-    'call_float_formatter_': (0x8914d, 7),
+    'float_format_': (0x8914d, 7),
     'probe_executable_': (0x89635, 31),
     'prepare_spawn_': (0x89654, 51),
     'build_command_tail_': (0x8cd3b, 85),
@@ -1334,7 +1334,7 @@ LEAVES.update({
     'recycle_stream_': (0x89d6c, 57),
     'call_stream_hook_': (0x89cbd, 7),
     'find_configuration_section_': (0x5ae82, 133),
-    'uppercase_output_': (0x8959d, 24),
+    'zupstr_': (0x8959d, 24),
     'strupr_': (0x884fc, 31),
     'strncpy_': (0x8889a, 37),
     'strncmp_': (0x888bf, 41),
@@ -1347,10 +1347,10 @@ LEAVES.update({
     'vsprintf_putc_': (0x884b7, 19),
     'sprintf_putc_': (0x857e0, 19),
     'sprintf_': (0x857f3, 48),
-    'parse_format_flags_': (0x88f6f, 91),
-    'parse_format_specifier_': (0x88e3c, 307),
-    'format_engine_': (0x88bbb, 641),
-    'convert_format_value_': (0x89154, 1097),
+    'evalflags_': (0x88f6f, 91),
+    'getprintspecs_': (0x88e3c, 307),
+    '__prtf_': (0x88bbb, 641),
+    'formstring_': (0x89154, 1097),
     'ultoa_': (0x8cab6, 73),
     'utoa_': (0x882e4, 74),
     'stricmp_': (0x88395, 57),
@@ -2603,20 +2603,20 @@ FUNCTION_ADDRESSES.update({
     'read_configuration_integer_': 0x35d9c,
     'report_audio_config_error_': 0x26a03,
     'toupper_': 0x62dce,
-    'parse_format_flags_': 0x6396f,
+    'evalflags_': 0x6396f,
     'ultoa_': 0x674b6,
     'utoa_': 0x62ce4,
     'itoa_': 0x62d2e,
-    'format_engine_': 0x635bb,
-    'parse_format_specifier_': 0x6383c,
-    'convert_format_value_': 0x63b54,
-    'call_float_formatter_': 0x63b4d,
-    'uppercase_output_': 0x63f9d,
+    '__prtf_': 0x635bb,
+    'getprintspecs_': 0x6383c,
+    'formstring_': 0x63b54,
+    'float_format_': 0x63b4d,
+    'zupstr_': 0x63f9d,
     'ltoa_': 0x674ff,
-    'format_padded_hex_': 0x63a11,
-    'format_fixed_point_': 0x63a72,
-    'bounded_far_strlen_': 0x639ca,
-    'bounded_far_wcslen_': 0x639ee,
+    'fmt4hex_': 0x63a11,
+    'FixedPoint_Format_': 0x63a72,
+    'far_strlen_': 0x639ca,
+    'far_other_strlen_': 0x639ee,
     'fatal_runtime_error_': 0x6e69c,
     'unlink_near_heap_': 0x65151,
     'heap_release_restore_': 0x65480,
@@ -3309,7 +3309,20 @@ HOOK_CALLBACKS = ('__hook387', '__unhook387')
 # verified against the 10.0a OMF records. Include static code and DATA.
 import heap_growth_unit as _grow
 
+PRTF_LAYOUT = (
+    ('__prtf_', 0), ('getprintspecs_', 641), ('evalflags_', 948),
+    ('far_strlen_', 1039), ('far_other_strlen_', 1075), ('fmt4hex_', 1110),
+    ('FixedPoint_Format_', 1207), ('float_format_', 1426),
+    ('formstring_', 1433), ('zupstr_', 2530),
+)
+
 RUNTIME_MEMBERS = (
+    (('sprintf_putc_', 'sprintf_'),
+     'abe5f7d8f563b54346425cee1ecdca27d6180c5cbfbb89360e7ee510a3c75e3b'),
+    (('vsprintf_putc_', 'vsprintf_'),
+     'ab691b49b85d893b5e9a2ed3b37c8c9276af070a07f00c1fc302dcd518ad2611'),
+    (tuple(name for name, _ in PRTF_LAYOUT),
+     'de0ed3d6b0d00da41fb940af2eaedde1c56be1d323e31ac5056b07c0964cc364'),
     (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
       'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
@@ -3585,6 +3598,9 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
             raise ValueError('External index outside table')
         else:
             name = externals[fix.target[1]]
+        if runtime_member and public_name in ('sprintf_', 'vsprintf_') and name == 'mem_putc_':
+            # Each digest-checked member owns its own local writer.
+            name = public_name + 'putc_'
         is_code_pointer = not fix.relative and name in (absolute_code or {})
         data_name, opcode = SMALL_MODEL_DATA_REFERENCES.get(public_name, {}).get(offset, (None, b''))
         # Complete small-model objects can pin the original unbound CODE
@@ -21505,10 +21521,11 @@ LEAF_CONTEXT_RECORD_SHA256['memset_'] = 'f0bf9e732b20a2b12986366e72131cfc30333c9
 DATA_OFFSETS.update({'_dpmi_vendor': 0x1eb0, '_hooked': 0x1748c,
                      '_has_wgod_emu': 0x1748d, '_FPArea': 0x28925c})
 CODE_OFFSETS['__int7'] = 0x57e2c
+DATA_OFFSETS['___EFG_printf'] = DATA_OFFSETS['_float_formatter']
 DATA_OFFSETS['__Extender'] = DATA_OFFSETS['_dos_extender_type']
 FUNCTION_ADDRESSES.update({
+    'vsprintf_': FUNCTION_ADDRESSES['video_vformat_'],
     '__fprtf_': FUNCTION_ADDRESSES['write_stream_format_'],
-    '__prtf_': FUNCTION_ADDRESSES['format_engine_'],
     '__ioalloc_': FUNCTION_ADDRESSES['allocate_stream_buffer_'],
     '__flush_': FUNCTION_ADDRESSES['flush_stream_'],
     '__EnterWVIDEO_': FUNCTION_ADDRESSES['notify_debugger_'],
@@ -21579,23 +21596,31 @@ FUNCTION_ADDRESSES.update({
 })
 
 
-def _bind_graphics_member(blob, address, layout):
+def _bind_runtime_member(blob, address, layout, data=DATA_OFFSETS):
     # The fixture relocates the whole member. Internal calls must stay inside it.
     result = bytearray()
     bindings = {}
     functions = dict(FUNCTION_ADDRESSES)
     functions.update((name, address + offset) for name, offset in layout)
     for name, offset in layout:
-        code, sites = bind_leaf_details(blob, name, DATA_OFFSETS, address=address + offset, functions=functions)
+        code, sites = bind_leaf_details(blob, name, data, address=address + offset, functions=functions)
         if len(result) != offset or len(code) != LEAVES[name][1]:
-            raise ValueError(f'Unexpected graphics member layout for {name}')
+            raise ValueError(f'Unexpected runtime member layout for {name}')
         result.extend(code)
         bindings.update((offset + pos, target) for pos, target in sites.items())
     return bytes(result), bindings
 
 
+def bind_printf_member(blob, address, float_slot):
+    data = dict(DATA_OFFSETS, ___EFG_printf=float_slot)
+    code, sites = _bind_runtime_member(blob, address, PRTF_LAYOUT, data)
+    if sites != {1428: float_slot}:
+        raise ValueError('Unexpected printf callback pointer')
+    return code
+
+
 def bind_graphics_lines(blob, address):
-    return _bind_graphics_member(blob, address, (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
+    return _bind_runtime_member(blob, address, (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
 
 
 GRAPHICS_CLIPPING_LAYOUT = (
@@ -21605,11 +21630,11 @@ GRAPHICS_CLIPPING_LAYOUT = (
 
 
 def bind_graphics_clipping(blob, address):
-    return _bind_graphics_member(blob, address, GRAPHICS_CLIPPING_LAYOUT)
+    return _bind_runtime_member(blob, address, GRAPHICS_CLIPPING_LAYOUT)
 
 
 def bind_graphics_span(blob, address):
-    return _bind_graphics_member(blob, address, (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
+    return _bind_runtime_member(blob, address, (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
 
 
 # Graphics row mover, with the device callbacks cached in the original frame.
@@ -22333,7 +22358,7 @@ LEAF_CONTEXT_SHA256['presentation_extent_ebx_'] = '0bd13a6cbca03e4c41a425c195d40
 LEAF_CONTEXT_SHA256['set_drawing_action_'] = 'ae18bf4ac47ff5d387d0b2108363740382db72073eca5c4084276ee0e7587df9'
 LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca070a064ab4659f5554a34985a0f248c4d273'
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
-LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
+LEAF_CONTEXT_SHA256['formstring_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
     ('graphics_local_load_95144_', 0x95144, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
     ('graphics_local_load_95186_', 0x95186, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
