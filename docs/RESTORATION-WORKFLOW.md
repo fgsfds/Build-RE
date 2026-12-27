@@ -117,7 +117,10 @@ against every affected original. Reuse is limited to matching inputs during
 iteration. Acceptance recompiles every translation unit. Within a fresh build,
 publics with the same source path, source bytes, headers and profile share one
 compiler invocation. Each still gets its own extraction and evidence. Identical
-LE images share an immutable decoded page table. Every placement gets its own
+LE images share an immutable decoded page table. Each qualification reads
+the manifest and each requested reference image once. These inputs expire
+when the call finishes or fails. Page scans include both sides of a crossing
+dword. Out-of-page records force a full scan. Every placement gets its own
 operand, byte and relocation checks.
 
 ## Historical linking
@@ -571,6 +574,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386-native-math` | `-3r -ms -fpi -s -or -ol -om` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
 | `watcom-9.5b-unoptimized` | `-4r -mf -od` |
+| `watcom-9.5b-unoptimized-nocheck` | `-4r -mf -s -od` |
 | `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b-386-default` | `-3r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |

@@ -32,6 +32,50 @@ class DosServiceTests(unittest.TestCase):
             finally:
                 qc._decoded_image.cache_clear()
 
+    def test_qualification_inputs_expire_on_success_and_failure(self):
+        def inspect(reference, attempt):
+            first = qc.game_manifest()
+            self.assertIs(first, qc.game_manifest())
+            image = qc.reference_bytes(reference, "edition", "game")
+            self.assertIs(image, qc.reference_bytes(reference, "edition", "game"))
+            self.assertEqual((first["pass"], image), (attempt, bytes([attempt])))
+            if attempt == 2:
+                raise ValueError("fail this run")
+            return image
+
+        with patch.object(Path, "read_text", side_effect=['{"pass":1}', '{"pass":2}', '{"pass":3}']) as text, \
+                patch.object(Path, "read_bytes", side_effect=[bytes([i]) for i in (1, 2, 3)]) as data, \
+                patch.object(qc, "_qualify", side_effect=inspect):
+            self.assertEqual(qc.qualify("ref", 1), bytes([1]))
+            with self.assertRaisesRegex(ValueError, "fail this run"):
+                qc.qualify("ref", 2)
+            self.assertEqual(qc.qualify("ref", 3), bytes([3]))
+            self.assertEqual((text.call_count, data.call_count), (3, 3))
+            self.assertIsNone(qc._inputs.get())
+
+    def test_page_filter_preserves_both_projections_and_malformed_writes(self):
+        field = (2, 80, 2)
+        primary, continuation = (4095, *field), (-1, *field)
+
+        def decode(pages):
+            with patch.object(qc, "parse_le", return_value=("layout", pages, 0)):
+                qc._decoded_image.cache_clear()
+                return qc.parse(b"crossing")[1]
+
+        self.addCleanup(qc._decoded_image.cache_clear)
+        both = decode([[primary], [continuation], [], []])
+        self.assertEqual(qc.require_canonical_page_fixups(both, 4095, 4, {0: field}), 2)
+        self.assertEqual([i for i, _ in qc.intersecting_pages(both, 4095, 4)], [0, 1])
+        for records in ([[primary], []], [[], [continuation]], [[], [], [(-4097, *field)]],
+                        [[primary], [continuation, continuation]]):
+            pages = decode(records)
+            for site in (4095, 4098):
+                with self.assertRaises(ValueError):
+                    qc.require_no_intersecting_fixups(pages, site, 1)
+            with self.assertRaises(ValueError):
+                qc.require_canonical_page_fixups(pages, 4095, 4, {0: field})
+            qc.require_no_intersecting_fixups(pages, 4099, 1)
+
     def test_compact_object_and_instruction_identity(self):
         for public, stem in omf.DOS_PUBLICS.items():
             with self.subTest(stem=stem):

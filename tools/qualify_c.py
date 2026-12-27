@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import struct
+from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
@@ -19,11 +20,54 @@ from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DAT
                     TILE_OPEN_OFFSETS, compare_fixups)
 
 
+# One snapshot per qualification. Helpers called on their own still read
+# fresh inputs. Never retain the manifest across builds or failed runs.
+_inputs = ContextVar("qualification_inputs", default=None)
+
+
+def game_manifest():
+    inputs = _inputs.get()
+    if inputs is not None and "manifest" in inputs:
+        return inputs["manifest"]
+    result = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text(encoding="utf-8"))
+    if inputs is not None:
+        inputs["manifest"] = result
+    return result
+
+
+def reference_bytes(reference, version, name):
+    inputs = _inputs.get()
+    path = Path(reference) / version / name
+    if inputs is None:
+        return path.read_bytes()
+    if path not in inputs:
+        inputs[path] = path.read_bytes()
+    return inputs[path]
+
+
+class _LocalPages(tuple):
+    """Frozen pages whose dword writes all touch the page that names them."""
+    __slots__ = ()
+
+
+def intersecting_pages(pages, start, size):
+    if not isinstance(pages, _LocalPages):
+        # Preserve full scans for fixtures and out-of-page records.
+        return enumerate(pages)
+    # Include both projections of a write straddling either boundary.
+    first = max(0, (start - 3) // 4096)
+    stop = max(first, (start + size + 2) // 4096 + 1)
+    return enumerate(pages[first:stop], first)
+
+
 @lru_cache(maxsize=4)
 def _decoded_image(blob):
     """One immutable relocation table per complete LE input in this process."""
     layout, pages, data_at = parse_le(blob)
-    return layout, tuple(tuple(page) for page in pages), data_at
+    frozen = tuple(tuple(page) for page in pages)
+    if all(-3 <= record[0] < 4096 for page in frozen for record in page):
+        frozen = _LocalPages(frozen)
+    return layout, frozen, data_at
 
 
 def parse(blob):
@@ -33,7 +77,7 @@ def parse(blob):
 def require_no_intersecting_fixups(pages, start, size):
     # le.parse accepts only source kind 7: each relocation writes a dword.
     # Target-record width (2/4) does not change that source operand width.
-    for page_index, page in enumerate(pages):
+    for page_index, page in intersecting_pages(pages, start, size):
         for source, _, _, _ in page:
             address = page_index * 4096 + source
             if address < start+size and address+4 > start:
@@ -56,7 +100,7 @@ def qualify_data_object(reference, assembly, fragment, manifest):
             continue
         version, name = image["version"], image["program"]
         expected = TARGETS[version, name]
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         if (hashlib.sha256(blob).hexdigest() != expected or
                 image["sha256"] != expected or image["size"] != len(blob)):
             raise ValueError(f"Unpinned reference or manifest: {version}/{name}")
@@ -338,7 +382,7 @@ def heap_growth_targets(fragment,row,edition,start,version,name,defines,blob):
             row['source']!='initialize_heap_growth' or row['size']!=11 or edition.get('size',11)!=11 or
             edition.get('fields',row['fields'])!=fields or defines.get('CODE_BASE')!=start):
         raise ValueError('Wrong complete heap-growth initializer')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     if manifest.get('format')!=1:raise ValueError('Wrong heap-growth manifest format')
     state=dma_validator_targets(blob,manifest,version,name)
     layout,pages,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
@@ -407,7 +451,7 @@ def string_block(blob, manifest, image, layout, pages, data_at):
 
 
 def pinned_image(blob, key):
-    manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_bytes())
+    manifest = game_manifest()
     images = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
     identity = TARGETS[key]
     if (manifest.get("format") != 1 or len(images) != 1 or images[0]["size"] != len(blob)
@@ -1687,7 +1731,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
         from omf_leaf import EXIT_DISPATCH_BINDINGS,EXIT_DISPATCH_C_TEMPLATE
         if fragment.bindings!=EXIT_DISPATCH_BINDINGS or fragment.data!=EXIT_DISPATCH_C_TEMPLATE:
             raise ValueError('Wrong complete exit-dispatch fragment')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         targets=exit_callback_targets(blob,manifest,version,name)
         fields=[dict(symbol='STATE_F349C',target=2,width=4,delta=None,sites=[4,12]),dict(symbol='STATE_F34A0',target=2,width=4,delta=None,sites=[32])]
         if edition.get('fields',row['fields'])!=fields:raise ValueError('Exit dispatch LE roles differ')
@@ -1703,7 +1747,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
         from omf_leaf import EXIT_REGISTER_BINDINGS,EXIT_REGISTER_TEMPLATE
         if fragment.bindings!=EXIT_REGISTER_BINDINGS or fragment.data!=EXIT_REGISTER_TEMPLATE:
             raise ValueError('Wrong complete exit-registration fragment')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         targets=exit_callback_targets(blob,manifest,version,name)
         expected={};absolute=[];fields={}
         for binding in fragment.bindings:
@@ -1721,7 +1765,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
         from omf_leaf import RUNTIME_CALLBACK_INIT_BINDINGS,RUNTIME_CALLBACK_INIT_TEMPLATE
         if fragment.bindings!=RUNTIME_CALLBACK_INIT_BINDINGS or fragment.data!=RUNTIME_CALLBACK_INIT_TEMPLATE:
             raise ValueError('Wrong complete runtime callback initializer')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         targets=runtime_callback_init_targets(blob,manifest,version,name)
         expected={};absolute=[];fields=[]
         for binding in fragment.bindings:
@@ -1738,7 +1782,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
         from omf_leaf import HEAP_TAIL_BINDINGS,HEAP_TAIL_TEMPLATE
         if fragment.bindings!=HEAP_TAIL_BINDINGS or fragment.data!=HEAP_TAIL_TEMPLATE:
             raise ValueError('Wrong complete heap-tail fragment')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         targets=heap_tail_targets(blob,manifest,version,name)
         fields=[dict(symbol=b.define,target=2,width=2,delta=None,sites=[b.offset]) for b in fragment.bindings]
         if edition.get('fields',row['fields'])!=fields:
@@ -1759,7 +1803,7 @@ def absolute_leaf_targets(fragment, row, edition, mapping, start, version, name,
         from omf_leaf import ERRNO_ADDRESS_BINDING
         if fragment.bindings!=(ERRNO_ADDRESS_BINDING,) or row.get('source')!='errno_address':
             raise ValueError('Wrong errno getter role')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         slot=runtime_errno_target(blob,manifest,version,name)
         if (edition.get('fields',row['fields'])!=[dict(symbol='ERRNO_VALUE',target=2,width=4,delta=None,sites=[1])]
                 or edition.get('values',{}).get('ERRNO_VALUE')!=slot
@@ -2616,7 +2660,7 @@ def patch_io_targets(blob,version,name):
 
 def patch_validator_targets(blob,version,name):
     out=patch_io_targets(blob,version,name)
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     layout,pages,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
     texts=runtime_error_text_targets(blob,manifest,version,name)
     out['PATCH_FILE_ERROR']=out['error']
@@ -2780,7 +2824,7 @@ def qualify_port_reader(fragment,row,edition,start,version,name,blob):
     if (type(fragment) is not bytes or fragment!=PORT_READER_TEMPLATES[entry['symbol']] or len(fragment)!=size or
             inline_assembly_ranges(entry)!=[[3,size-5]] or kinds.count(1)!=5 or kinds.count(3)!=size-5):
         raise ValueError('Wrong complete port reader or inline attribution')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     starts=port_reader_context(blob,manifest,version,name)
     if start!=starts['src/game/'+row['source']+'.asm']:raise ValueError('Displaced port reader public')
 
@@ -2948,7 +2992,7 @@ def qualify_callback_setter(fragment,row,edition,start,version,name,blob):
     kinds=c_byte_kinds(entry)
     if type(fragment) is not bytes or fragment!=CALLBACK_STORE_TEMPLATE or inline_assembly_ranges(entry)!=[[15,7]] or kinds.count(1)!=33 or kinds.count(3)!=7:
         raise ValueError('Wrong complete callback setter or inline attribution')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     starts=callback_setter_context(blob,manifest,version,name)
     if start!=starts['src/game/'+row['source']+'.asm']:raise ValueError('Displaced callback setter public')
 
@@ -3559,7 +3603,7 @@ def fx11_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX11 fragment or attribution')
     if row['source']!='fx_operation_11' or row['size']!=208 or edition.get('size',208)!=208 or edition.get('fields',row['fields'])!=FX11_CONTEXT_FIELDS['src/game/fx_operation_11.asm']:
         raise ValueError('Wrong complete FX11 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx11_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -3745,7 +3789,7 @@ def fx05_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX05 fragment or attribution')
     if row['source']!='fx_operation_05' or row['size']!=140 or edition.get('size',140)!=140 or edition.get('fields',row['fields'])!=FX05_CONTEXT_FIELDS['src/game/fx_operation_05.asm']:
         raise ValueError('Wrong complete FX05 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx05_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -4021,7 +4065,7 @@ def fx04_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX04 fragment or attribution')
     if row['source']!='fx_operation_04' or row['size']!=80 or edition.get('size',80)!=80 or edition.get('fields',row['fields'])!=FX04_CONTEXT_FIELDS['src/game/fx_operation_04.asm']:
         raise ValueError('Wrong complete FX04 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx04_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -4194,7 +4238,7 @@ def voice_config_targets(fragment,row,edition,start,version,name,defines,blob):
     if (type(fragment) is not cls or fragment.data!=data or fragment.bindings!=bindings or entry.get('symbol')!=symbol or entry.get('size')!=size or
             entry.get('kind','code')!='code' or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):raise ValueError('Wrong complete voice configuration fragment or attribution')
     if row['size']!=size or edition.get('size',size)!=size or edition.get('fields',row['fields'])!=VOICE_CONFIG_FIELDS[source]:raise ValueError('Wrong voice configuration relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text());targets,starts=voice_config_context(blob,manifest,version,name)
+    manifest=game_manifest();targets,starts=voice_config_context(blob,manifest,version,name)
     if starts[source]!=start:raise ValueError('Displaced voice configuration public')
     b,call=bindings;target=targets[b.define];helper=targets[call.define]
     if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong voice index DATA target')
@@ -4378,7 +4422,7 @@ def runtime_small_targets(fragment,row,edition,start,version,name,defines,blob):
     if (type(fragment) is not cls or fragment.data!=data or fragment.bindings!=bindings or entry.get('symbol')!=symbol or entry.get('size')!=size or
             entry.get('kind','code')!='code' or entry.get('entry_offset',0)!=0 or entry.get('data_ranges',[])!=[] or defines.get('CODE_BASE')!=start):raise ValueError('Wrong runtime small fragment or attribution')
     if row['size']!=size or edition.get('size',size)!=size or edition.get('fields',row['fields'])!=RUNTIME_SMALL_FIELDS[source]:raise ValueError('Wrong runtime small relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text());targets,starts=runtime_small_context(blob,manifest,version,name)
+    manifest=game_manifest();targets,starts=runtime_small_context(blob,manifest,version,name)
     if starts[source]!=start:raise ValueError('Displaced runtime small public')
     b=bindings[0];target=targets[b.define];width=2 if stack else 4
     if edition.get('values',{}).get(b.define)!=target or (b.define in defines and defines[b.define]!=target):raise ValueError('Wrong runtime small DATA binding')
@@ -4492,7 +4536,7 @@ def voice_critical_targets(fragment,row,edition,start,version,name,defines,blob)
         raise ValueError('Wrong complete voice critical fragment or attribution')
     fields=[dict(symbol=d,target=2,width=width,delta=None,sites=[o]) for o,d,width in VOICE_CRITICAL_FIELDS[source]]
     if row.get('size')!=size or edition.get('size',size)!=size or edition.get('fields',row['fields'])!=fields:raise ValueError('Wrong voice critical relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text());targets,starts=voice_critical_context(blob,manifest,version,name)
+    manifest=game_manifest();targets,starts=voice_critical_context(blob,manifest,version,name)
     if starts[source]!=start:raise ValueError('Displaced voice critical public')
     expected={};absolute=[]
     for b in bindings:
@@ -4745,7 +4789,7 @@ def fx09_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX09 fragment or attribution')
     if row['source']!='fx_operation_09' or row['size']!=156 or edition.get('size',156)!=156 or edition.get('fields',row['fields'])!=FX09_CONTEXT_FIELDS['src/game/fx_operation_09.asm']:
         raise ValueError('Wrong complete FX09 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx09_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -5070,7 +5114,7 @@ def fx01_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX01 fragment or attribution')
     if row['source']!='fx_operation_01' or row['size']!=136 or edition.get('size',136)!=136 or edition.get('fields',row['fields'])!=FX01_CONTEXT_FIELDS['src/game/fx_operation_01.asm']:
         raise ValueError('Wrong complete FX01 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx01_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -5295,7 +5339,7 @@ def fx12_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX12 fragment or attribution')
     if row['source']!='fx_operation_12' or row['size']!=123 or edition.get('size',123)!=123 or edition.get('fields',row['fields'])!=FX12_CONTEXT_FIELDS['src/game/fx_operation_12.asm']:
         raise ValueError('Wrong complete FX12 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx12_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -5595,7 +5639,7 @@ def fx10_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX10 fragment or attribution')
     if row['source']!='fx_operation_10' or row['size']!=84 or edition.get('size',84)!=84 or edition.get('fields',row['fields'])!=FX10_CONTEXT_FIELDS['src/game/fx_operation_10.asm']:
         raise ValueError('Wrong complete FX10 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx10_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -5860,7 +5904,7 @@ def fx03_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete FX03 fragment or attribution')
     if row['source']!='fx_operation_03' or row['size']!=100 or edition.get('size',100)!=100 or edition.get('fields',row['fields'])!=FX03_CONTEXT_FIELDS['src/game/fx_operation_03.asm']:
         raise ValueError('Wrong complete FX03 relocation layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=fx03_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -5984,7 +6028,7 @@ def music_register_targets(fragment,row,edition,start,version,name,defines,blob)
         raise ValueError('Wrong complete music callback installer fragment')
     if row['source']!='music_operation_3208c' or row['size']!=28 or edition.get('size',28)!=28 or edition.get('fields',row['fields'])!=MUSIC_REGISTER_CONTEXT_FIELDS['src/game/music_operation_3208c.asm']:
         raise ValueError('Wrong music callback installer layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=music_register_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -6176,7 +6220,7 @@ def music_config1_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete music callback installer fragment')
     if row['source']!='configure_music_callbacks_1' or row['size']!=160 or edition.get('size',160)!=160 or edition.get('fields',row['fields'])!=MUSIC_CONFIG1_CONTEXT_FIELDS['src/game/configure_music_callbacks_1.asm']:
         raise ValueError('Wrong music callback installer layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=music_config1_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -6369,7 +6413,7 @@ def music_config2_targets(fragment,row,edition,start,version,name,defines,blob):
         raise ValueError('Wrong complete music callback installer fragment')
     if row['source']!='configure_music_callbacks_2' or row['size']!=128 or edition.get('size',128)!=128 or edition.get('fields',row['fields'])!=MUSIC_CONFIG2_CONTEXT_FIELDS['src/game/configure_music_callbacks_2.asm']:
         raise ValueError('Wrong music callback installer layout')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=music_config2_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -6394,7 +6438,7 @@ def dispatch_error_targets(fragment,row,edition,start,version,name,defines,blob)
     if (row['source']!='music_error_message' or row['size']!=112 or edition.get('size',112)!=112 or
             edition.get('fields',row['fields'])!=DISPATCH_ERROR_FIELDS):
         raise ValueError('Wrong complete dispatch-error layout or relocation roles')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     runtime_error_text_targets(blob,manifest,version,name)
     layout,pages,data_at=parse(blob)
     image=next(im for im in manifest['images'] if (im['version'],im['program'])==(version,name))
@@ -6480,7 +6524,7 @@ def select_music_targets(fragment,row,edition,start,version,name,defines,blob):
     if (row['source']!='select_music_device' or row['size']!=108 or edition.get('size',108)!=108 or
             edition.get('fields',row['fields'])!=SELECT_MUSIC_FIELDS or entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]]):
         raise ValueError('Music selector layout, roles or attribution differ')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=select_music_context(blob,manifest,version,name,start);expected={};absolute=[];relative=[]
     for b in fragment.bindings:
         target=targets[b.define]
@@ -6563,7 +6607,7 @@ def music_operation04_targets(fragment,row,edition,start,version,name,defines,bl
     entry=REPLACEMENTS['src/game/music_operation_04.asm']
     if entry.get('entry_offset')!=32 or entry.get('data_ranges')!=[[0,32]]:
         raise ValueError('Music-operation04 entry or constant attribution differs')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     targets=music_operation04_context(blob,manifest,version,name,start)
     expected={};absolute=[];relative=[]
     for b in fragment.bindings:
@@ -6594,7 +6638,7 @@ def dma_error_message_targets(fragment,row,edition,start,version,name,defines,bl
     if (not isinstance(fragment,DmaErrorFragment) or fragment.internal_targets!=DmaErrorFragment.internal_targets or fragment.bindings!=DMA_ERROR_BINDINGS
             or fragment.data!=DMA_ERROR_TEMPLATE or defines.get('CODE_BASE')!=start):
         raise ValueError('Wrong complete DMA error-message fragment')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     state=dma_validator_targets(blob,manifest,version,name)
     runtime_error_text_targets(blob,manifest,version,name)
     layout,_,data_at=parse(blob)
@@ -6652,7 +6696,7 @@ def music_error_message_targets(fragment,row,edition,start,version,name,defines,
     if (not isinstance(fragment,MusicErrorFragment) or fragment.internal_targets!=MusicErrorFragment.internal_targets
             or fragment.bindings!=MUSIC_ERROR_BINDINGS or fragment.data!=MUSIC_ERROR_TEMPLATE
             or defines.get('CODE_BASE')!=start):raise ValueError('Wrong complete music error-message fragment')
-    manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+    manifest=game_manifest()
     anchor=runtime_error_text_targets(blob,manifest,version,name)
     shared=anchor['UNKNOWN_MUSIC_DEVICE_NAME']-3383
     layout,_,data_at=parse(blob);data_start=data_at+layout.code_pages*4096
@@ -6731,7 +6775,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
         from omf_leaf import ENVIRONMENT_BINDINGS,ENVIRONMENT_TEMPLATE
         if fragment.bindings!=ENVIRONMENT_BINDINGS or fragment.data!=ENVIRONMENT_TEMPLATE:
             raise ValueError('Wrong complete environment fragment')
-        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+        manifest=game_manifest()
         targets=environment_lookup_targets(blob,manifest,version,name)
         if edition.get('fields',row['fields'])!=[dict(symbol='ENVIRONMENT_VECTOR',target=2,width=2,delta=None,sites=[11])]:
             raise ValueError('Environment pointer LE role differs')
@@ -6798,7 +6842,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             from omf_leaf import DMA_VALIDATE_BINDINGS
             if fragment.bindings!=DMA_VALIDATE_BINDINGS:raise ValueError('Wrong DMA validation roles')
             if dma_state is None:
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 dma_state=dma_validator_targets(blob,manifest,version,name)
             target=dma_state[binding.define];table=binding.define=='DMA_CHANNELS';obj=1 if table else 2;width=4 if table else 2
             if table:
@@ -6813,7 +6857,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             from omf_leaf import VOICE_STARTUP_BINDINGS
             if fragment.bindings!=VOICE_STARTUP_BINDINGS:raise ValueError('Wrong voice startup roles')
             if voice_startup_state is None:
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 voice_startup_state=voice_startup_targets(blob,manifest,version,name)
             target=voice_startup_state[binding.define]
             if binding.kind=='abs32':
@@ -6834,7 +6878,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             from omf_leaf import VOICE_INSTALLER_BINDINGS
             role=row['source'].removeprefix('voice_support_')
             if fragment.bindings!=VOICE_INSTALLER_BINDINGS[role]:raise ValueError('Wrong voice installer roles')
-            manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+            manifest=game_manifest()
             if binding.kind=='abs32':
                 if voice_init_state is None:voice_init_state=voice_initializer_targets(blob,manifest,version,name)
                 base=voice_init_state['STATE_32FC'];target=base+binding.symbol_addend
@@ -6852,7 +6896,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             from omf_leaf import VOICE_CALLBACK_WRAPPER_BINDINGS
             role=row['source'].removeprefix('voice_support_')
             if fragment.bindings!=VOICE_CALLBACK_WRAPPER_BINDINGS[role]:raise ValueError('Wrong callback wrapper roles')
-            manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+            manifest=game_manifest()
             if binding.kind=='abs32':
                 if voice_init_state is None:voice_init_state=voice_initializer_targets(blob,manifest,version,name)
                 target=voice_init_state[binding.define];base=voice_init_state['STATE_32FC']
@@ -6870,7 +6914,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             from omf_leaf import VOICE_INIT_BINDINGS
             if fragment.bindings!=VOICE_INIT_BINDINGS:raise ValueError('Wrong voice initializer binding roles')
             if voice_init_state is None:
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 voice_init_state=voice_initializer_targets(blob,manifest,version,name)
             target=voice_init_state[binding.define];width=4 if binding.define=='STATE_F5DBC' else 2
             if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
@@ -6932,7 +6976,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             if canonical is None or (binding.symbol,binding.target_source,binding.offset)!=canonical or binding.kind!='abs32':
                 raise ValueError('Runtime error lookup requires its canonical data symbols and sites')
             if runtime_error_text is None:
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 runtime_error_text=runtime_error_text_targets(blob,manifest,version,name)
             target=runtime_error_text[binding.define]
             if edition.get('values',{}).get(binding.define)!=target or (binding.define in defines and defines[binding.define]!=target):
@@ -7059,7 +7103,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                     "abs32", "_lot7p_character_class", "src/game/shared_data.asm") for item in group):
                 raise ValueError("Character table requires its canonical symbol and source")
             if character_class_target is None:
-                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                manifest = game_manifest()
                 character_class_target = runtime_character_class_target(blob, manifest, version, name)
             target = character_class_target
             if (edition.get("values", {}).get(binding.define) != target or
@@ -7079,7 +7123,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             if (binding.kind, binding.symbol, binding.target_source) != ("abs32", symbol, source):
                 raise ValueError("DOS-error global must use its canonical anchor and symbol")
             if dos_error_globals is None:
-                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                manifest = game_manifest()
                 dos_error_globals = runtime_dos_error_targets(blob, manifest, version, name)
             target, width = dos_error_globals[binding.define]
             if (edition.get("values", {}).get(binding.define) != target or
@@ -7101,7 +7145,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                     ("abs32", symbol, "src/game/runtime_file_and_opl_data.asm") for item in group):
                 raise ValueError("Handle operands must use their canonical DATA symbol")
             if handle_globals is None:
-                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                manifest = game_manifest()
                 handle_globals = runtime_handle_targets(blob, manifest, version, name)
             target, width = handle_globals[binding.define]
             if (edition.get("values", {}).get(binding.define) != target or
@@ -7131,7 +7175,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
                    "src/game/runtime_initialized_state.asm") for item in group):
                 raise ValueError("Stream-global operands must use their canonical data symbol")
             if stream_globals is None:
-                manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+                manifest = game_manifest()
                 stream_globals = runtime_stream_global_targets(blob, manifest, version, name)
             target_name = {"STATE_F3520":"STREAM_LIST", "STATE_1C84":"STANDARD_STREAMS",
                            "STATE_1E8C":"STANDARD_STREAMS_END"}.get(binding.define, binding.define)
@@ -7157,7 +7201,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
             if (binding.kind, binding.offset, binding.symbol, binding.define) != (
                     "abs32", 12, "_lot7p_printf_stream", "PRINTF_STREAM"):
                 raise ValueError("Unsupported stdout binding")
-            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text())
+            manifest = game_manifest()
             target = printf_stream_target(blob, manifest, version, name)
             fields.append(dict(symbol=binding.define, target=2, width=2, delta=None, sites=[12]))
             if (edition.get("values", {}).get(binding.define) != target or
@@ -7226,7 +7270,7 @@ def mixed_leaf_targets(fragment, row, edition, mapping, start, version, name, de
 def require_expected_intersecting_fixups(pages, start, size, expected, *, unique=False):
     """Every write touching the span must match a declared dword relocation."""
     seen = set()
-    for page_index, page in enumerate(pages):
+    for page_index, page in intersecting_pages(pages, start, size):
         for source, target, operand, width in page:
             address = page_index*4096 + source
             if address < start+size and address+4 > start:
@@ -7247,7 +7291,7 @@ def require_canonical_page_fixups(pages,start,size,expected):
         for page in range(address//4096,(address+3)//4096+1):
             projections[page,address-page*4096]=target
     seen=set()
-    for page_index,page in enumerate(pages):
+    for page_index, page in intersecting_pages(pages, start, size):
         for source,target,operand,width in page:
             address=page_index*4096+source
             if address<start+size and address+4>start:
@@ -9045,7 +9089,7 @@ def qualify_engine(reference, assembly, fragment):
     results = []
     for key in DOS_ORDER:
         version, name = key
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
         mapping = MAP_LOAD_LAYOUT[key]
@@ -9331,7 +9375,7 @@ def qualify_math(reference, assembly, fragment):
     results = []
     for key, (base, _, _, _) in MATH_ANCHORS.items():
         version, name = key
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
         err = (-0x14e95, -0x14e9d, -0x14ea1, -0x14e99)[DOS_ORDER.index(key)]
@@ -9536,7 +9580,7 @@ def qualify_support(reference, assembly, fragment):
         raise ValueError("Unexpected runtime support object")
     rows = []
     for index, (version, name) in enumerate(DOS_ORDER):
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         manifest, image = pinned_image(blob, (version, name))
         layout, pages, data_at = parse(blob)
 
@@ -9840,7 +9884,7 @@ def qualify_controller(reference, fragments, fragment_type, build_entry, module_
     rows = []
     for key in DOS_ORDER:
         version, name = key
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
 
@@ -10109,7 +10153,7 @@ def qualify_prologue(reference, assembly, fragment):
     results = []
     for edition, key in enumerate(k for k in DOS_ORDER if k[1] == "LTART000.DAT"):
         version, name = key
-        blob = (Path(reference) / version / name).read_bytes()
+        blob = reference_bytes(reference, version, name)
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
         sizes = prologue_sizes(edition)
@@ -10162,6 +10206,14 @@ def qualify_prologue(reference, assembly, fragment):
 
 
 def qualify(reference, replacements):
+    token = _inputs.set({})
+    try:
+        return _qualify(reference, replacements)
+    finally:
+        _inputs.reset(token)
+
+
+def _qualify(reference, replacements):
     from omf_leaf import MOUSE_UNITS, PROLOGUE_UNITS, SPACEWARE_UNITS
 
     drivers = {k: v for k, v in replacements.items() if Path(k).stem in SPACEWARE_UNITS}
@@ -10185,7 +10237,7 @@ def qualify(reference, replacements):
             results.extend(qualify_engine(reference, assembly, fragment))
             continue
         if REPLACEMENTS[assembly].get("le_object", 1) == 2:
-            manifest = json.loads(Path(__file__).with_name("game_build_manifest.json").read_text(encoding="utf-8"))
+            manifest = game_manifest()
             results.extend(qualify_data_object(reference, assembly, fragment, manifest))
             continue
         if REPLACEMENTS[assembly].get("le_object", 1) != 1:
@@ -10229,7 +10281,7 @@ def qualify(reference, replacements):
                     raise ValueError("Absent C leaf variant cannot declare relocation fields")
                 continue
             version, name = edition["version"], edition["name"]
-            blob = (Path(reference) / version / name).read_bytes()
+            blob = reference_bytes(reference, version, name)
             if hashlib.sha256(blob).hexdigest() != TARGETS[version, name]:
                 raise ValueError(f"Unpinned reference: {version}/{name}")
             _, pages, data_at = parse(blob)
@@ -10272,7 +10324,7 @@ def qualify(reference, replacements):
                     if isinstance(fragment, Mixed32Fragment) and binding.kind != "rel32":
                         continue
                     if row['source']=='scan_floating_argument':
-                        manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                        manifest=game_manifest()
                         relative_targets.append(scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name))
                         continue
                     if row["source"] == "runtime_platform_375fc" and binding.symbol == "__GETDS":
@@ -10329,10 +10381,10 @@ def qualify(reference, replacements):
                 results[-1]['inline_assembly_instruction_bytes']=len(code)-5
                 results[-1]['c_instruction_bytes']=5
             if assembly in FORMAT_PARSER_SOURCES:
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 results[-1]['full_module_context']=format_parser_module_context(blob,manifest,version,name)
             if row['source']=='close_runtime_streams_body':
-                manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
+                manifest=game_manifest()
                 results[-1]['full_entry_context']=close_streams_entry_context(blob,manifest,version,name,mapping,start)
     return results
 
