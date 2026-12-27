@@ -1,7 +1,7 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds four independent DOS/4G subsystems.
-WCC386 and WASM produce relocatable OMF objects. WLINK uses ordered
+The [makefile](makefile) builds five independent DOS/4G subsystems.
+WCC386, WASM and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
 isolated tests. The [complete executable build](../../docs/INDEPENDENT-BUILD.md) remains
@@ -13,7 +13,8 @@ the default for all three releases.
 | [Cache and group files](cache.lnk) | 1,951 | 134 |
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
-| Total | 5,463 | 281 |
+| [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
+| Total | 21,249 | 695 |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -32,9 +33,10 @@ files listed in [tools.json](tools.json) by basename, except for
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), [rgbstore.asm](rgbstore.asm), `BINB\wasm.exe`, `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
+| `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), [vdata.asm](vdata.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the three runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the four runnable targets. Copy their Watcom 10.0 GA
 headers and assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -47,9 +49,15 @@ wmake -h numerics.exe
 wmake -h cache.exe
 wmake -h replay.exe
 wmake -h color.exe
+wmake -h hmi.exe
 ```
 
 ## Check from the host
+
+Set `$tasm` to the full path to Turbo Assembler 3.1, SHA-256
+`80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea`.
+This is the [Deer-RE assembler](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/docs/CONVENTIONAL.md).
+Only HMI needs it.
 
 Use the [qualified compiler and runner paths](../../docs/RESTORATION-WORKFLOW.md#match-and-iterate).
 These optional checks stage each target in a fresh directory, run the same
@@ -61,6 +69,7 @@ python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_hmi_link.py --build "work/hmi-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
 ```
 
 Omit `--run-test` for build and comparison only. With it, the
@@ -104,23 +113,40 @@ all five public labels. The checker compares their relative locations with
 the debug records and tests signed color differences. The assembler supplies
 no executable code.
 
-The three standalone tests link Watcom's `clib3r.lib` conventionally.
+The [HMI checker](../../tools/check_hmi_link.py) verifies the order of
+the six C modules and the five interrupt routines in [netasm.asm](netasm.asm).
+Turbo Assembler 3.1 matches all 213 original helper bytes. WASM 10.0 adds
+three operand-size prefixes and reverses five XOR encodings. [vdata.asm](vdata.asm)
+reserves 500 uninitialized bytes and exports 27 names. Watcom 10.0 reordered
+those public variables when compiled as separate C definitions.
+
+The checker follows 308 relative calls and all 429 native relocation records
+in the HMI code sections, including four jump table entries. It also verifies
+the initialized hexadecimal digit pointer. The instruction totals exclude
+19 bytes of dispatch data and alignment, plus the 384-byte NetBIOS send
+routine and its 11 relocation records. The [isolated test](hmitest.c)
+reads synthetic network and audio settings, checks flags, numbers and
+device fields, and writes an INI section. It checks the entire 492-byte
+file. It calls no network or audio drivers.
+
+The four standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
 
-| Image | CODE bytes | Restored object bytes | Test driver | Runtime and layout |
+| Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
+| `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
 
 The [shared verifier](../../tools/wlink_verification.py) compares OMF
 contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All four targets use two LE objects.
+original field widths and addresses. All five targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -132,3 +158,4 @@ timestamps and record checksums can vary.
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
+| `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |

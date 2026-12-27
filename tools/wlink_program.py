@@ -21,8 +21,11 @@ CRT = {
 STDIO = {
     "H/stdio.h": "de275400f58feb96f19a1cd313f6906d7a3c849b9c2cfcba0fd7d619c341d6d1",
 }
+TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "hmi": ("hmitest", "HMI configuration passed",
+            "f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b"),
     "cache": ("ctest", "Cache wrap and locks passed",
               "b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed"),
     "replay": ("rtest", "Recording and save round trip passed",
@@ -69,17 +72,29 @@ def run_test(stage, dosbox, name):
     return run
 
 
-def check_program(name, description, sources, check, *, extra_files=(), pins=None, outputs=None):
+def check_program(name, description, sources, check, *, extra_files=(), pins=None, outputs=None, tasm=False):
     log_name, _, image_pin = TESTS[name]
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--watcom", type=Path, default=DEFAULT_WATCOM)
     parser.add_argument("--dosbox", type=Path, default=DEFAULT_DOSBOX)
     parser.add_argument("--run-test", action="store_true", help=f"Run the isolated {name} test")
+    if tasm:
+        parser.add_argument("--tasm", type=Path, help="Path to Turbo Assembler 3.1 TASM.EXE")
     args = parser.parse_args()
     stage = args.build.resolve()
     plan = (f"{log_name}.c", f"{name}.lnk", *extra_files)
-    log = stage_build(stage, args.watcom, args.dosbox, name, sources, plan, {**CRT, **(pins or {})})
+    inputs = {**CRT, **(pins or {})}
+    if tasm:
+        assembler = (args.tasm or args.watcom / "BINB" / "tasm.exe").resolve()
+        require(assembler.name.lower() == "tasm.exe", "Expected TASM.EXE")
+        inputs[assembler] = TASM_PIN
+    log = stage_build(stage, args.watcom, args.dosbox, name, sources, plan, inputs)
+    if tasm:
+        expected = sum(file.endswith(".asm") for file in extra_files)
+        require(log.count("Turbo Assembler  Version 3.1") == expected
+                and log.count("Warning messages:  None") == expected
+                and log.count("Error messages:    None") == expected, "Unclean TASM build")
     count = 1 + sum(file.endswith(".c") for file in sources)
     require(log.count("0 warnings, 0 errors") == count and "WATCOM Linker Version 10.0" in log
             and "Warning(" not in log, f"Expected {count} clean compiles and a clean Watcom 10.0 link")

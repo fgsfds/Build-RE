@@ -56,24 +56,74 @@ def verify_layout(debug, symbols, source, part, fields):
         offset += width
 
 
+def debug_only(section):
+    return (section["name"], section.get("cls")) in {("$$SYMBOLS", "DEBSYM"), ("$$TYPES", "DEBTYP")}
+
+
+def native_records(image, start, size):
+    return sorted((page * PAGE + disp, kind, flags, obj, page)
+                  for page, records in enumerate(image.fixup_pages)
+                  for kind, flags, disp, obj in records
+                  if start <= page * PAGE + disp < start + size)
+
+
+def absolute_records(site, obj, target):
+    return [(site, 7, 16 if target > 0xffff else 0, obj, page)
+            for page in range(site // PAGE, (site + 3) // PAGE + 1)]
+
+
+def initialized_data(image, parts, start, raw, fixups, names):
+    """Check initialized bytes including native pointers into a module's own CONST."""
+    native = image.payload[start:start + len(raw)]
+    pos = 0
+    expected = []
+    for fixup in sorted(fixups, key=lambda f: f.offset):
+        off = fixup.offset
+        method, idx = fixup.target
+        require(not fixup.relative and (fixup.location, fixup.width) == (9, 4)
+                and method == 0 and names.get(idx) == "CONST"
+                and pos <= off <= len(raw) - 4, "Unexpected data fixup")
+        obj, base, size = parts["CONST"]
+        addend = unpack_from("<i", raw, off)[0] + fixup.displacement
+        require(native[pos:off] == raw[pos:off] and 0 <= addend < size
+                and target_operand(native, off) == base + addend, "Wrong initialized pointer")
+        expected.extend(absolute_records(start + off, obj, base + addend))
+        pos = off + 4
+    require(native[pos:] == raw[pos:], "Wrong initialized contents")
+    require(native_records(image, start, len(raw)) == expected, "Wrong initialized data relocations")
+
+
 def verify_object(image, symbols, parts, blob):
     """Check public entries and every initialized data byte against actual placements."""
     sections, pubs = read_object(blob)
-    require({s["name"] for s in sections if s} == parts.keys(), "Map and OMF sections differ")
-    for section in filter(None, sections):
-        name = section["name"]
+    names = {i: s["name"] for i, s in enumerate(sections) if s and not debug_only(s)}
+    require(set(names.values()) == parts.keys() and len(names) == len(parts), "Map and OMF sections differ")
+    fixups = read_fixups(blob)
+    for idx, name in names.items():
+        section = sections[idx]
         obj, at, size = parts[name]
         require(obj == (1 if name == "_TEXT" else 2), f"Wrong object for {name}")
         require(size == len(section["data"]) and at + size <= image.objects[obj - 1][0],
                 f"Wrong extent of {name}")
         start = image.object_offset(obj) + at
+        local = [f for f in fixups if f.segment == idx]
         if name == "_BSS" or section.get("cls") == "BSS":
-            require(start >= len(image.payload), "BSS overlaps initialized data")
+            require(start >= len(image.payload) and not local, "BSS overlaps initialized data or has fixups")
         elif name != "_TEXT":
-            require(image.payload[start:start + size] == section["data"], f"Wrong {name} contents")
+            initialized_data(image, parts, start, section["data"], local, names)
     for idx, offset, name in pubs:
         obj, start, size = parts[sections[idx]["name"]]
         require(offset < size and symbols.get(name) == (obj, start + offset), f"Wrong placement of {name}")
+
+
+def local_symbols(symbols, parts, names, local_publics):
+    """Resolve each LPUBDEF against its own contribution. Do not export it to other objects."""
+    result = symbols.copy()
+    for idx, offset, name in local_publics:
+        obj, start, size = parts[names[idx]]
+        require(name not in result and offset < size, f"Unexpected local symbol {name}")
+        result[name] = obj, start + offset
+    return result
 
 
 def compare_operands(image, symbols, parts, reference, raw, fixups, externals, names):
@@ -93,31 +143,31 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
         if method == 2:
             obj, base = symbols[externals[idx]]
         else:
-            require(method == 0 and names[idx] == "CONST", "Unexpected local data reference")
-            obj, base, _ = parts["CONST"]
+            require(method == 0 and names.get(idx) in ("CONST", "_TEXT"), "Unexpected local reference")
+            obj, base, length = parts[names[idx]]
         target = base + unpack_from("<i", raw, off)[0] + fixup.displacement
+        if method == 0:
+            require(base <= target < base + length, "Local target outside contribution")
         site = placed + off
         if fixup.relative:
             require(obj == 1 and off and native[off - 1] == 0xe8
                     and site + 4 + unpack_from("<i", native, off)[0] == target, "Wrong relative call")
             calls += 1
         else:
-            require(obj == 2 and target_operand(native, off) == target, "Wrong data target")
-            for page in range(site // PAGE, (site + 3) // PAGE + 1):
-                expected.append((site, 7, 16 if target > 0xffff else 0, obj, page))
+            require(obj in (1, 2) and target_operand(native, off) == target, "Wrong absolute target")
+            expected.extend(absolute_records(site, obj, target))
         pos = off + 4
     require(reference[pos:] == native[pos:], "Linked instruction tail differs")
-    actual = sorted((page * PAGE + disp, kind, flags, obj, page)
-                    for page, records in enumerate(image.fixup_pages)
-                    for kind, flags, disp, obj in records
-                    if placed <= page * PAGE + disp < placed + size)
+    actual = native_records(image, placed, size)
     require(actual == expected, "Native relocation sites, classes or widths differ")
     return calls, len(expected)
 
 
 def compare_object(image, symbols, parts, reference, blob):
-    sections, _ = read_object(blob)
-    names = {idx: s["name"] for idx, s in enumerate(sections) if s}
+    private = []
+    sections, _ = read_object(blob, local_publics=private)
+    names = {idx: s["name"] for idx, s in enumerate(sections) if s and not debug_only(s)}
+    symbols = local_symbols(symbols, parts, names, private)
     raw, = (s["data"] for s in sections if s and s["name"] == "_TEXT")
-    return compare_operands(image, symbols, parts, reference, raw,
-                            read_fixups(blob), read_externals(blob), names)
+    fixups = [f for f in read_fixups(blob) if names.get(f.segment) == "_TEXT"]
+    return compare_operands(image, symbols, parts, reference, raw, fixups, read_externals(blob), names)

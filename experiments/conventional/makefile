@@ -63,3 +63,37 @@ coltest.obj: coltest.c rgb.h stdio.h makefile
 
 color.exe: rgb.obj rgbstore.obj coltest.obj color.lnk clib3r.lib
     wlink @color.lnk
+
+hmiflags = $(cflags) /4r /od /d2 /i=.
+
+netasm.obj: netasm.asm makefile
+    tasm /m2 /ml $*.asm,$@
+
+ipx.obj: ipx.c hminet.h hmiregs.h dos.h i86.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+ipx_mono.obj: ipx_mono.c makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+vdata.obj: vdata.asm makefile
+    tasm /m2 /ml $*.asm,$@
+
+vinit.obj: vinit.c hmiini.h hmisos.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+profile.obj: profile.c hmiini.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+netbios.obj: netbios.c hminet.h hmiregs.h dos.h i86.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+netnow.obj: netnow.c hminet.h dos.h i86.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
+
+hmitest.obj: hmitest.c hmisos.h hmiini.h stdio.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+hmiobjects = netasm.obj ipx.obj ipx_mono.obj vdata.obj vinit.obj profile.obj netbios.obj netnow.obj
+
+hmi.exe: $(hmiobjects) hmitest.obj hmi.lnk clib3r.lib
+    wlink @hmi.lnk

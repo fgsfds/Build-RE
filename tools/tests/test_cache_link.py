@@ -30,7 +30,7 @@ class CacheLinkTests(unittest.TestCase):
         parts = {"_DATA": (2, 0, 4), "_BSS": (2, 4, 4)}
         sections = [None, dict(name="_DATA", data=b"test"), dict(name="_BSS", data=bytes(4))]
         pubs = [(1, 0, "_init"), (2, 0, "_ptr")]
-        image = SimpleNamespace(payload=b"codetest", object_offset=lambda n: 4,
+        image = SimpleNamespace(payload=b"codetest", object_offset=lambda n: 4, fixup_pages=[[]],
                                 objects=((4,), (8,)))
         symbols = {"_init": (2, 0), "_ptr": (2, 4)}
         with patch("wlink_verification.read_object", return_value=(sections, pubs)):
