@@ -483,6 +483,13 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+For `project_wall_span`, check the sector stack before the clipping
+tests. A close portal can enqueue a sector even when its wall is
+rejected. Keep the projected column depths separate from the original
+view coordinates. Both exits jump to the wall comparison routine's
+36-byte stack cleanup. Count the table square root, absolute value,
+four rotations and four projection divides as inline assembly.
+
 For `draw_rooms`, follow the call from campaign game logic or the
 prologue view. Check both wall comparisons against the same entry
 and follow the shade-table setter into the patched renderer operands.

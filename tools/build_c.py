@@ -195,6 +195,9 @@ def engine_entry(stem):
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     if bindings:
         entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "project_wall_span":
+        entry["inline_ranges"] = [[151, 53], [230, 6], [294, 14], [339, 14], [382, 14],
+                                  [429, 14], [518, 4], [663, 4], [732, 4], [879, 4]]
     if stem == "draw_rooms":
         entry["inline_ranges"] = [[145, 5], [287, 5], [314, 5], [367, 5], [394, 5],
                                   [454, 2], [472, 2], [490, 2], [508, 2], [657, 2]]
@@ -5089,6 +5092,7 @@ REPLACEMENTS = {
     "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/project_wall_span.asm": engine_entry("project_wall_span"),
     "src/game/draw_rooms.asm": engine_entry("draw_rooms"),
     "src/game/setup_display.asm": engine_entry("setup_display"),
     "src/game/copy_display_buffer.asm": engine_entry("copy_display_buffer"),
@@ -5494,6 +5498,15 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux data_selector = 0x8c 0xda value [edx] modify exact [edx]',
     '#pragma aux set_mode = "mov ax,4f02h" "int 10h" parm [ebx] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("project_wall_span")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux dmulscale = "imul ebx" "xchg eax,esi" "mov ebx,edx" "imul edi" '
+    '    "add eax,esi" "adc edx,ebx" "shrd eax,edx,cl" '
+    '    parm [eax] [ebx] [esi] [edi] [ecx] value [eax] modify exact [eax ebx ecx edx esi edi]',
+    '#pragma aux scale = "imul ebx" "idiv ecx" parm [eax] [ebx] [ecx] '
+    'value [eax] modify exact [eax ebx ecx edx]',
+    *INLINE_ASSEMBLY_FORMS["src/c/angle_and_sqrt.c"]["directives"],
+])
 _form = engine_entry("draw_rooms")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] '
@@ -5632,6 +5645,7 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/project_wall_span.c": "#pragma aux lot7p_return_span aborts parm [eax] modify exact []",
         "src/c/main_wrapper.c": "#pragma aux lot7p_exit aborts parm [eax] modify exact [eax edx]",
         "src/c/terminate_process_chain.c": "#pragma aux lot7p_exit_after_hooks aborts modify exact [eax edx]",
         "src/c/no_floating_point.c": "#pragma aux lot7p_runtime_fatal aborts parm [eax] [edx] modify exact [eax edx]",

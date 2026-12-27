@@ -30,6 +30,7 @@ class EngineModules(unittest.TestCase):
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "setup_display": 48, "copy_display_buffer": 59, "measure_retrace": 94,
+                          "project_wall_span": 131,
                           "draw_rooms": 35,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
@@ -64,6 +65,33 @@ class EngineModules(unittest.TestCase):
                     wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
+
+    def test_wall_projection_state_and_shared_return(self):
+        stem = "project_wall_span"
+        entry = build_c.engine_entry(stem)
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        root = omf.ENGINE_MODULES["angle_and_sqrt"][0][233:286]
+        self.assertEqual([fragment.data[i:i+n].hex() for i, n in entry["inline_ranges"]],
+                         [root.hex(), "09c07902f7d8"] + ["f7eb9689d3f7ef01f011da0fadd0"] * 4 +
+                         ["f7ebf7f9"] * 4)
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        headers = [(build_c.ROOT / h).read_bytes() for h in entry["headers"]]
+        build_c.validate_inline_assembly(entry, source, headers)
+        for op in (b"idiv ecx", b"adc edx,ebx", b"bsr ecx, eax", b"jns short nonneg"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(op, b"nop"), headers)
+        fields = qc.ENGINE_SPANS[stem][2]
+        self.assertEqual([a for _, name, a in fields if name == "walls"], [0, 4, 8, 0, 4, 20, 10])
+        self.assertEqual([(e[0], e[-1]) for e in qc.ENGINE_TRANSFERS[stem]], [(468, 1128), (1024, 1128)])
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for unit in manifest["assemblies"]:
+            if unit["source"] != "src/game/project_wall_span.asm":
+                continue
+            args = unit["defines"]
+            for name in ("WALL_POINT2", "WALL_FLAGS", "WALL_NEXT_SECTOR", "VIEW_X", "SECTOR_STACK",
+                         "SCAN_LEFT_DEPTH", "SCAN_RIGHT_VIEW_DEPTH", "SQRT_TABLE", "PROJECT_WALL_RETURN"):
+                with self.assertRaises(ValueError, msg=name):
+                    fragment.bind([f"-D{name}=0" if arg.startswith(f"-D{name}=") else arg for arg in args])
 
     def test_room_scratch_tables_and_draw_calls(self):
         stem = "draw_rooms"

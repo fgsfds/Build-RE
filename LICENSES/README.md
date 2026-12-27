@@ -264,6 +264,12 @@ before setting the mode. The VGA timings in `src/c/setup_copy_display.c`
 and the vector, network and cache cleanup in `src/c/engine_shutdown.c`
 follow Lot7P's Build routines.
 
+[Fate's sector clipping](https://github.com/fgsfds/Fate-RE/blob/cc758f5dfcd467992a98b9f2b06b27e9822d451e/src/engine/scansector_clipping.c)
+helped identify the projection and rounding in `src/c/project_wall_span.c`.
+Lot7P uses its own portal admission test and the table lookup from
+`src/c/angle_and_sqrt.c`. It stores the original view coordinates
+alongside the clipped depths.
+
 [Fate's drawrooms](https://github.com/fgsfds/Fate-RE/blob/cc758f5dfcd467992a98b9f2b06b27e9822d451e/src/engine/drawrooms.c)
 helped identify Ken Silverman's two-pass wall ordering and automap
 updates in `src/c/draw_rooms.c`. Lot7P compares the returned group

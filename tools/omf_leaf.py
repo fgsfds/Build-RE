@@ -3076,6 +3076,17 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_scan_left": ("MAP_VERSION", -0xb3bdc, "draw_masked_pass"),
+    "_lot7p_scan_right": ("MAP_VERSION", -0xafbdc, "draw_masked_pass"),
+    "_lot7p_scan_left_x": ("MAP_VERSION", -0x9b3dc, "draw_masked_wall"),
+    "_lot7p_scan_right_x": ("MAP_VERSION", -0x973dc, "draw_masked_wall"),
+    "_lot7p_scan_left_z": ("MAP_VERSION", -0x913dc, "draw_masked_wall"),
+    "_lot7p_scan_right_z": ("MAP_VERSION", -0x8d3dc, "draw_masked_wall"),
+    "_lot7p_scan_left_depth": ("MAP_VERSION", -0xa7bdc, "draw_masked_wall"),
+    "_lot7p_scan_right_depth": ("MAP_VERSION", -0xa3bdc, "draw_masked_wall"),
+    "_lot7p_scan_sector": ("MAP_VERSION", -0x933dc, "draw_masked_wall"),
+    "_lot7p_sector_stack": ("MAP_VERSION", -0xd3edc, "wall_visibility"),
+    "_lot7p_sector_stack_count": ("MAP_VERSION", 0x10d8, "wall_visibility"),
     "_lot7p_view_x": ("MAP_VERSION", -0x52c, "draw_flat_planes"),
     "_lot7p_view_y": ("MAP_VERSION", -0x55c, "draw_flat_planes"),
     "_lot7p_view_angle": ("MAP_VERSION", 0x10da, "draw_wall_group"),
@@ -3303,7 +3314,8 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"keyboard_axes": 0x7176,
+ENGINE_EXITS = {"project_wall_span": -0x1c6b,
+                "keyboard_axes": 0x7176,
                 "draw_vga_line": -0x6336, "draw_map_grid": -0x6b25, "view_window": -0xa1ab,
                 "draw_planar_text": -0xa699, "screen_text_and_projection": -0xa9c0,
                 "can_see": -0x3853, "draw_atlas_text": -0x875, "draw_number": -0xad7,
@@ -3365,7 +3377,22 @@ ROOM_FIELDS = {
 }
 
 
+PROJECT_FIELDS = {
+    "WALL_X": ("walls", 0), "VIEW_X": ("view_x", 0), "WALL_Y": ("walls", 4), "VIEW_Y": ("view_y", 0),
+    "WALL_POINT2": ("walls", 8), "WALL_NEXT_SECTOR": ("walls", 20), "WALL_FLAGS": ("walls", 10),
+    "VISITED_SECTORS": ("visited_sectors", 0), "SQRT_TABLE": ("sqrt_table", 0),
+    "SECTOR_STACK_COUNT": ("sector_stack_count", 0), "SECTOR_STACK": ("sector_stack", 0),
+    "VIEW_SIN": ("view_sin", 0), "VIEW_COS": ("view_cos", 0), "VIEW_WIDTH": ("view_width", 0),
+    "SCAN_COUNT": ("scan_count", 0), "SCAN_LEFT": ("scan_left", 0), "SCAN_LEFT_DEPTH": ("scan_left_depth", 0),
+    "SCAN_RIGHT": ("scan_right", 0), "SCAN_RIGHT_DEPTH": ("scan_right_depth", 0),
+    "SCAN_SECTOR": ("scan_sector", 0), "SCAN_WALL": ("scan_wall", 0), "SCAN_LEFT_VIEW_X": ("scan_left_x", 0),
+    "SCAN_LEFT_VIEW_DEPTH": ("scan_left_z", 0), "SCAN_RIGHT_VIEW_X": ("scan_right_x", 0),
+    "SCAN_RIGHT_VIEW_DEPTH": ("scan_right_z", 0),
+}
+
+
 ENGINE_ARGUMENTS = {
+    "project_wall_span": set(PROJECT_FIELDS) | {"PROJECT_WALL_RETURN"},
     "draw_rooms": set(ROOM_FIELDS) | {"PATCH_DRAW_TABLE", "UPDATE_SECTOR", "SCAN_VISIBLE_SECTORS",
                                       "COMPARE_WALL_GROUPS", "DRAW_WALL_GROUP", "DRAW_PORTAL_WALLS"},
     "setup_display": {"FUNCTION_21AAF", "FUNCTION_21C7C", "FUNCTION_21D00", "RESTORE_REGISTERS",
@@ -3524,6 +3551,44 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "project_wall_span": (
+        bytes.fromhex("535156575583ec1c50520fbfc2c1e0058b88000000008b150000000029d1894c24108ba8040000008b1d"
+                      "0000000029dd0fbf8808000000c1e1058bb10000000029d6897424148b890400000029d9894c2418668b"
+                      "b0140000006685f60f8cab000000f6800a000000200f859e0000000fbfc680b800000000000f858e0000"
+                      "008b4424148b5c241029d889c30fafd889c829e80fafc001d809c074317902f7d80fbdc883f90b7d0f8b"
+                      "048500000000c1e80ae91600000080e90980e1fed3e88b048500000000d0e9d3e0c1e80a89c185c07e3b"
+                      "8b5c24100faf5c24188b4424140fafc529c389d809c07902f7d8c1e10539c87f1a668b1d000000000fbf"
+                      "c366893445000000004366891d000000008b3d000000008b742410f7de8b1d0000000089e8b90e000000"
+                      "f7eb9689d3f7ef01f011da0fadd089442408894424208b3d000000008b1d000000008b44241089eeb90e"
+                      "000000f7eb9689d3f7ef01f011da0fadd089c58b3d000000008b742414f7de8b1d000000008b442418b9"
+                      "0e000000f7eb9689d3f7ef01f011da0fadd08944240c8944241c8b3d000000008b1d000000008b442414"
+                      "8b742418b90e000000f7eb9689d3f7ef01f011da0fadd089c189c68b5c24080fafd88b44240c0fafc539"
+                      "c37e0731c0e90000000085ed7f0485c97ef189e8f7d88b4c242039c80f8f6f00000039cd7cdd85ed74d9"
+                      "8b3d00000000d1ff89c889fb89e9f7ebf7f901c70fbf0500000000c1e00289b800000000837c2420007c"
+                      "098d5f018998000000000fbf0500000000c1e0028b98000000008b0d0000000039cb7c098d59ff899800"
+                      "0000000fbf0500000000892c8500000000eb4d89f0f7d88b7c241c39f80f8f62ffffff0fbf0500000000"
+                      "31d28914850000000089e929f18b5c242001d929f90f8440ffffff01eb89f029e8f7ebf7f98d1c280fbf"
+                      "0500000000891c85000000008b7c241c39fe0f8c7e00000089f0f7d839f80f8f0dffffff85f60f8405ff"
+                      "ffff8b3d00000000d1ff8b44241c89fb89f1f7ebf7f901c70fbf0500000000c1e0024f89b80000000083"
+                      "7c241c007c098d4f018988000000000fbf0500000000c1e0028b98000000008b3d0000000039fb7c098d"
+                      "5fff8998000000000fbf050000000089348500000000eb4e3b6c24200f8c91feffff8b1d000000004b0f"
+                      "bf0500000000891c850000000089f98b54242029d101e929f10f846afeffff89eb29d389f029e8f7ebf7"
+                      "f98d1c280fbf0500000000891c85000000000fbf0d0000000089c8c1e00283b800000000000f8e34feff"
+                      "ff83b800000000000f8e27feffff8b98000000003b98000000000f8f15feffff8b5c240466891c4d0000"
+                      "00008b1c2466891c4d000000008b5c242089980000000089a8000000008b5c241c89980000000089b000"
+                      "000000b80100000066ff0500000000e900000000"),
+        engine_calls({
+            "walls": (18, 36, 51, 60, 72, 85, 100), "view_x": (24,), "view_y": (42,), "visited_sectors": (116,),
+            "sqrt_table": (170, 193), "sector_stack_count": (246, 265), "sector_stack": (257,),
+            "view_sin": (271, 318, 357, 406), "view_cos": (283, 324, 369, 412),
+            "view_width": (506, 574, 718, 789, 834),
+            "scan_count": (527, 559, 594, 626, 673, 741, 774, 809, 842, 889, 903, 1019),
+            "scan_left": (536, 552, 568, 587, 635, 940), "scan_left_depth": (601, 680, 914),
+            "scan_right": (751, 767, 783, 802, 849, 946), "scan_right_depth": (816, 896, 927),
+            "scan_sector": (964,), "scan_wall": (975,), "scan_left_x": (985,), "scan_left_z": (991,),
+            "scan_right_x": (1001,), "scan_right_z": (1007,)},
+            ("return_span", "RETURN_SAVED", "wall_visibility", (468, 1024)),
+            witnesses={"scan_count": "draw_rooms", "sqrt_table": "angle_and_sqrt"})),
     "draw_rooms": (
         bytes.fromhex("56578b74240cc7050000000001000000a300000000891500000000891d0000000089350000000080e507"
                       "66890d000000008b442410a300000000a100000000a3000000000fbfc1050002000025ff0700000fbf04"
@@ -4859,16 +4924,24 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
-        if stem == "draw_rooms":
-            mv = values["TICK_COUNT"] - 0x44
-            bases = {"MAP_VERSION": mv, "SPRITES": mv - 0x506d4, "SECTOR_COUNT": mv + 0x10f6,
-                     "MODE_HEIGHT": values["VIDEO_GATE"] + 5, "SET_SHADE_TABLE": values["PATCH_DRAW_TABLE"]}
-            for field, (name, addend) in ROOM_FIELDS.items():
+        if stem in ("draw_rooms", "project_wall_span"):
+            if stem == "draw_rooms":
+                fields = ROOM_FIELDS
+                mv = values["TICK_COUNT"] - 0x44
+                bases = {"MAP_VERSION": mv, "SPRITES": mv - 0x506d4, "SECTOR_COUNT": mv + 0x10f6,
+                         "MODE_HEIGHT": values["VIDEO_GATE"] + 5, "SET_SHADE_TABLE": values["PATCH_DRAW_TABLE"]}
+                if any(values[name] != value for name, value in ENGINE_CALLS[stem].items()):
+                    raise ValueError("Incorrect room renderer call")
+            else:
+                fields = PROJECT_FIELDS
+                mv = values["VIEW_X"] + 0x52c
+                bases = {"MAP_VERSION": mv, "SECTORS": mv - 0x286d4}
+                if values["PROJECT_WALL_RETURN"] != ENGINE_EXITS[stem]:
+                    raise ValueError("Incorrect wall projection exit")
+            for field, (name, addend) in fields.items():
                 anchor, offset, _ = ENGINE_ARRAYS["_lot7p_" + name]
                 if values[field] != bases[anchor] + offset + addend:
                     raise ValueError("Incorrect room renderer state member")
-            if any(values[name] != value for name, value in ENGINE_CALLS[stem].items()):
-                raise ValueError("Incorrect room renderer call")
             return bases
         if stem == "keyboard_axes":
             mv = values["TURN_AXIS"] - 0x34
@@ -5032,6 +5105,7 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "project_wall_span": ("maptypes.h", "engtabs.h"),
     "view_window": ("maptypes.h", "sprlist.h", "tileart.h"),
     "screen_text_and_projection": ("sprlist.h", "tileart.h", "engtabs.h"),
     "draw_atlas_text": ("tileart.h", "engtabs.h"),
@@ -5066,6 +5140,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+                      "project_wall_span": (174, 353, 531, 708, 883),
                       "draw_rooms": (94, 269, 441, 560, 735, 913),
                       "setup_display": (171, 343, 515),
     "keyboard_axes": (178, 354),

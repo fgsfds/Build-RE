@@ -7477,6 +7477,23 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "project_wall_span": (-0x7e53, 1028, (
+        (18, "walls", 0), (24, "view_x", 0), (36, "walls", 4), (42, "view_y", 0), (51, "walls", 8),
+        (60, "walls", 0), (72, "walls", 4), (85, "walls", 20), (100, "walls", 10), (116, "visited_sectors", 0),
+        (170, "sqrt_table", 0), (193, "sqrt_table", 0), (246, "sector_stack_count", 0),
+        (257, "sector_stack", 0), (265, "sector_stack_count", 0), (271, "view_sin", 0), (283, "view_cos", 0),
+        (318, "view_sin", 0), (324, "view_cos", 0), (357, "view_sin", 0), (369, "view_cos", 0),
+        (406, "view_sin", 0), (412, "view_cos", 0), (506, "view_width", 0), (527, "scan_count", 0),
+        (536, "scan_left", 0), (552, "scan_left", 0), (559, "scan_count", 0), (568, "scan_left", 0),
+        (574, "view_width", 0), (587, "scan_left", 0), (594, "scan_count", 0), (601, "scan_left_depth", 0),
+        (626, "scan_count", 0), (635, "scan_left", 0), (673, "scan_count", 0), (680, "scan_left_depth", 0),
+        (718, "view_width", 0), (741, "scan_count", 0), (751, "scan_right", 0), (767, "scan_right", 0),
+        (774, "scan_count", 0), (783, "scan_right", 0), (789, "view_width", 0), (802, "scan_right", 0),
+        (809, "scan_count", 0), (816, "scan_right_depth", 0), (834, "view_width", 0), (842, "scan_count", 0),
+        (849, "scan_right", 0), (889, "scan_count", 0), (896, "scan_right_depth", 0), (903, "scan_count", 0),
+        (914, "scan_left_depth", 0), (927, "scan_right_depth", 0), (940, "scan_left", 0),
+        (946, "scan_right", 0), (964, "scan_sector", 0), (975, "scan_wall", 0), (985, "scan_left_x", 0),
+        (991, "scan_left_z", 0), (1001, "scan_right_x", 0), (1007, "scan_right_z", 0), (1019, "scan_count", 0))),
     "draw_rooms": (-0xa387, 939, (
         (8, "diagnostic_stage", 0), (17, "view_x", 0), (23, "view_y", 0), (29, "view_z", 0),
         (35, "view_center_y", 0), (45, "view_angle", 0), (54, "view_sector", 0), (59, "tick", 0),
@@ -7855,6 +7872,17 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "scan_left": ("MAP_VERSION", -0xb3bdc, 16384, 4, "draw_masked_pass", 847, 444, b"\x3b\x90"),
+    "scan_right": ("MAP_VERSION", -0xafbdc, 16384, 4, "draw_masked_pass", 847, 452, b"\x3b\x90"),
+    "scan_left_x": ("MAP_VERSION", -0x9b3dc, 16384, 4, "draw_masked_wall", 1708, 185, b"\x8b\x04\xbd"),
+    "scan_right_x": ("MAP_VERSION", -0x973dc, 16384, 4, "draw_masked_wall", 1708, 287, b"\x2b\x04\xbd"),
+    "scan_left_z": ("MAP_VERSION", -0x913dc, 16384, 4, "draw_masked_wall", 1708, 163, b"\x8b\x04\xbd"),
+    "scan_right_z": ("MAP_VERSION", -0x8d3dc, 16384, 4, "draw_masked_wall", 1708, 254, b"\x8b\x04\xbd"),
+    "scan_left_depth": ("MAP_VERSION", -0xa7bdc, 16384, 4, "draw_masked_wall", 1708, 632, b"\x8b\x0c\xbd"),
+    "scan_right_depth": ("MAP_VERSION", -0xa3bdc, 16384, 4, "draw_masked_wall", 1708, 653, b"\x8b\x34\xbd"),
+    "scan_sector": ("MAP_VERSION", -0x933dc, 8192, 4, "draw_masked_wall", 1708, 36, b"\x0f\xbf\x04\x7d"),
+    "sector_stack": ("MAP_VERSION", -0xd3edc, 512, 4, "wall_visibility", 1481, 25, b"\x66\xa3"),
+    "sector_stack_count": ("MAP_VERSION", 0x10d8, 2, 4, "wall_visibility", 1481, 32, b"\x66\xc7\x05"),
     "view_x": ("MAP_VERSION", -0x52c, 4, 4, "draw_flat_planes", 2148, 357, b"\x2b\x05"),
     "view_y": ("MAP_VERSION", -0x55c, 4, 4, "draw_flat_planes", 2148, 373, b"\x2b\x05"),
     "view_angle": ("MAP_VERSION", 0x10da, 2, 4, "draw_wall_group", 3664, 2118, b"\x0f\xbf\x15"),
@@ -8078,6 +8106,8 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "scan_count": ("draw_rooms", 939, 549, b"\x66\x89\x15"),
+    "sqrt_table": ("angle_and_sqrt", 352, 252, b"\x8b\x04\x85"),
     "view_z": ("draw_flat_planes", 2148, 31, b"\x8b\x1d"),
     "view_center_y": ("draw_height_column", 2024, 1281, b"\x8b\x35"),
     "animation_tick": ("timing_and_box_test", 365, 32, b"\x89\x1d"),
@@ -8244,6 +8274,9 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "project_wall_span": (
+        (468, b"\xe9", "return_span", "RETURN_SAVED", "wall_visibility", 1481, 1128),
+        (1024, b"\xe9", "return_span", "RETURN_SAVED", "wall_visibility", 1481, 1128)),
     "draw_rooms": (
         (430, b"\xe8", "set_shade_table", "SET_SHADE_TABLE", "renderer_patch_setup", 309, 238),
         (528, b"\xe8", "update_sector", "UPDATE_SECTOR", "sector_and_input", 423, 0),
@@ -8915,6 +8948,14 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "project_wall_span":
+        scanner = position("wall_visibility", 1481)
+        direct_transfer(blob, pages, data_at, scanner + 95, b"\xe8", start)
+        tail = scanner + 1128
+        cleanup = bytes.fromhex("83c4245d5f5e595bc3")
+        if blob[data_at+tail:data_at+tail+len(cleanup)] != cleanup:
+            raise ValueError("Unexpected wall projection cleanup")
+        require_no_intersecting_fixups(pages, tail, len(cleanup))
     elif stem == "draw_rooms":
         if key[1] == "LAART000.DAT":
             owner, length = SHUTDOWN_CALLERS[key][2:4]
