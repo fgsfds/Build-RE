@@ -55,9 +55,16 @@ class GravisModules(unittest.TestCase):
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
             inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ())
-            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - (5 if inline else 0))
+            instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
+            if public == omf.GF1_STOP:
+                instructions[1:1] = [b"\x1e", b"\x1f"]
+                self.assertEqual(code[144:150], b"\xff\x96\xd9\0\0\0")
+                for inst in (b"push ds", b"pop ds"):
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - sum(map(len, instructions)))
             if inline:
-                self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], [b"\x66\x9c\xfa", b"\x66\x9d"])
+                self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], instructions)
                 for inst in (b"pushf", b"cli", b"popf"):
                     with self.assertRaises(ValueError):
                         build_c.validate_inline_assembly(entry, source, [h.replace(inst, b"nop") for h in headers])
@@ -79,6 +86,10 @@ class GravisModules(unittest.TestCase):
                                 ("voice_support_35af8", {45: data + 64, 62: data + 66, 77: data + 68,
                                                         95: data + 66, 114: data + 68}),
                                 ("write_voice_addresses", {24: depth - 0x23c8}),
+                                ("voice_operation_2f900", {18: depth - 0x23c8}),
+                                ("voice_operation_2f9e8", {25: data + 64, 43: data + 66, 73: data + 70,
+                                                         131: data + 68, 411: data + 66, 449: data + 70}),
+                                ("voice_operation_2fd88", {18: depth - 0x23c8, 53: depth - 0x826, 64: depth - 0x826}),
                                 ("voice_operation_2fc24", {18: depth - 0x23c8}),
                                 ("voice_operation_2fd44", {18: depth - 0x23c8}),
                                 ("voice_operation_2fbc4", {21: depth - 0x23c8}),
@@ -105,8 +116,31 @@ class GravisModules(unittest.TestCase):
                         self.assertEqual(caller + site + 4 + delta, base + qc.GF1_LAYOUT["voice_support_35af8"][0])
                 qc.require_voice_editions(next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == stem))
 
-    def test_frequency_and_control_external_ordinals_cross_code_records(self):
+    def test_both_stop_callbacks_need_code_fixups_even_across_a_page(self):
+        allocator, stop = 4056, 0x2fd88
+        data_at = 16
+        image = bytearray(4400)
+        for site in (allocator + 38, allocator + 94):
+            image[data_at + site - 1:data_at + site + 4] = b"\xba" + stop.to_bytes(4, "little")
+        pages = [[(4094, 1, stop, 4)], [(-2, 1, stop, 4), (54, 1, stop, 4)]]
+        qc.gf1_stop_pointers(image, pages, data_at, allocator, stop)
+        for p, i in ((0, 0), (1, 0), (1, 1)):
+            off = pages[p][i][0]
+            for wrong in ((off, 2, stop, 4), (off, 1, stop, 2), (off, 1, stop + 1, 4), None):
+                bad = deepcopy(pages)
+                bad[p][i:i+1] = [wrong] if wrong else []
+                with self.assertRaises(ValueError):
+                    qc.gf1_stop_pointers(image, bad, data_at, allocator, stop)
+        for off in (37, 38, 93, 94):
+            bad = image.copy()
+            bad[data_at + allocator + off] ^= 1
+            with self.assertRaises(ValueError):
+                qc.gf1_stop_pointers(bad, pages, data_at, allocator, stop)
+
+    def test_external_ordinals_cross_code_records(self):
         for public, chunks, target, sites in (
+                (omf.GF1_APPLY_VOLUME, [0, 140, 314], "lot7p_voice_io_delay_", [83, 439]),
+                (omf.GF1_STOP, [0, 172], "lot7p_release_voice_", [159, 176]),
                 (omf.GF1_CONTROL, [0, 173, 345], "lot7p_voice_io_delay_", [84, 167, 252, 310]),
                 (omf.GF1_FREQUENCY, [0, 141], "lot7p_write_port_word_", [142, 200])):
             shape = omf.gf1_record_shape(public)
@@ -127,7 +161,8 @@ class GravisModules(unittest.TestCase):
     def test_control_and_rate_do_not_admit_redirected_voice_fields(self):
         for public, first, second in (
                 (omf.GF1_FREQUENCY, 58, 68), (omf.GF1_CONTROL, 203, 224),
-                (omf.GF1_RESUME, 17, 108)):
+                (omf.GF1_START, 71, 90), (omf.GF1_APPLY_VOLUME, 73, 131),
+                (omf.GF1_STOP, 18, 53), (omf.GF1_RESUME, 17, 108)):
             entry = build_c.gf1_entry(public)
             by_site = {b["offset"]: b for b in entry["mixed32"]}
             a, b = by_site[first], by_site[second]

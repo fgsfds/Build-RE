@@ -64,6 +64,9 @@ The voice settings, channel pairing, frequency calculation and repeated
 register writes follow Lot7P's instructions. The packed records in
 `src/c/gfvoice.h` preserve the 221-byte stride and the 15 buffer slots
 used by the driver. Each interrupt guard contributes five inline bytes.
+`src/c/stop_voice.c` also keeps the two instructions that save and
+restore DS around the user callback. The start and volume paths use
+register constraints that generate no additional instructions.
 
 ## Build engine
 

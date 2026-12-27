@@ -796,6 +796,9 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_operation_2f900": (-4336, 144, ("voice_operation_2ff04", -2796, 308, 283)),
+    "voice_operation_2f9e8": (-4104, 476, ("voice_operation_2fbc4", -3628, 96, 52, 73)),
+    "voice_operation_2fd88": (-3176, 200, ("audio_backend_dispatch_29ebd", -27443, 3683, 2838, 2882, 3538)),
     "voice_operation_2fc24": (-3532, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3296)),
     "voice_operation_2fd44": (-3244, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3156)),
     "voice_operation_2fbc4": (-3628, 96, ("audio_backend_dispatch_29ebd", -27443, 3683, 3323)),
@@ -810,9 +813,18 @@ GF1_LAYOUT = {
 }
 
 
+def gf1_stop_pointers(blob, pages, data_at, allocator, stop):
+    # The allocator passes the same callback in EDX for both channels.
+    for site in (allocator + 38, allocator + 94):
+        off = data_at + site - 1
+        if blob[off:off+5] != b"\xba" + stop.to_bytes(4, "little"):
+            raise ValueError("Incorrect GF1 stop callback")
+        require_canonical_page_fixups(pages, site - 1, 5, {1: (1, stop, 4)})
+
+
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL
+    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_APPLY_VOLUME
 
     key = version, name
     base = VOICE_BASE[key]
@@ -843,11 +855,22 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_STOP:
+        gf1_stop_pointers(blob, pages, data_at, placed("voice_operation_307fc", -500, 465), start)
+        direct_transfer(blob, pages, data_at, placed("voice_operation_30448", -1448, 236) + 159, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, placed("voice_interrupt_callback", -972, 360) + 340, b"\xe8", start)
+    if public == GF1_APPLY_VOLUME:
+        for other, sites in (("voice_operation_2fd88", (97, 121)), ("voice_operation_30038", (71, 96))):
+            incoming = placed(other, *GF1_LAYOUT[other][:2])
+            for site in sites:
+                direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
 
     out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
     helpers = {**VOICE_HELPERS, "write_port_byte": (out8 - base, 14),
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
-               "voice_support_35b89": (20889, 20), "voice_operation_2f9e8": (-4104, 476),
+               "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
+               "voice_support_35a80": (20624, 28), "voice_support_360a4": (22196, 149),
+               "voice_support_362fc": (22796, 56),
                "voice_operation_2ff04": (-2796, 308)}
     helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
@@ -930,12 +953,12 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             state("STATE_3328", rate, 2)
         state("VOICE_SELECT_PORT", data + 64, 2)
         state("VOICE_REGISTER_PORT", data + 66, 2)
+        if "VOICE_DATA_PORT" in used:
+            data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
+            state("VOICE_DATA_PORT", data + 70, 2)
         if "STATE_32E8" in used:
             data_reference(blob, pages, data_at, reader + 39, b"\x66\xa1", data + 68, 2)
             state("STATE_32E8", data + 68, 2)
-        else:
-            data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
-            state("VOICE_DATA_PORT", data + 70, 2)
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")
     defines.update(values)

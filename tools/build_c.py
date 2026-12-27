@@ -11,6 +11,7 @@ import subprocess
 
 from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
+                      GF1_START, GF1_APPLY_VOLUME, GF1_STOP,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -184,6 +185,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_START: (22, 132), GF1_APPLY_VOLUME: (7, 466), GF1_STOP: (22, 185),
     GF1_ADDRESS: (10, 128), GF1_PAN: (9, 76),
     GF1_VOICE_PAN: (22, 59), GF1_VOICE_RATE: (22, 57), GF1_VOICE_VOLUME: (25, 83),
     GF1_RESUME: (21, 127), GF1_FREQUENCY: (85, 209),
@@ -202,6 +204,8 @@ def gf1_entry(public):
     if public in GF1_GUARDS:
         enter, leave = GF1_GUARDS[public]
         entry["inline_ranges"] = [[enter, 3], [leave, 2]]
+        if public == GF1_STOP:
+            entry["inline_ranges"][1:1] = [[135, 1], [150, 1]]  # DS around the event callback
     return entry
 
 
@@ -212,6 +216,9 @@ REPLACEMENTS = {
     "src/game/voice_operation_30038.asm": gf1_entry(GF1_RESUME),
     "src/game/update_voice_control.asm": gf1_entry(GF1_CONTROL),
     "src/game/voice_operation_2fc68.asm": gf1_entry(GF1_FREQUENCY),
+    "src/game/voice_operation_2f900.asm": gf1_entry(GF1_START),
+    "src/game/voice_operation_2f9e8.asm": gf1_entry(GF1_APPLY_VOLUME),
+    "src/game/voice_operation_2fd88.asm": gf1_entry(GF1_STOP),
     "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
     "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),
     "src/game/voice_support_35a9c.asm": gf1_entry(GF1_PHYSICAL),
@@ -4903,6 +4910,11 @@ def voice_inline_forms():
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
         ]
+        if public == GF1_STOP:
+            form["directives"][:0] = [
+                '#pragma aux save_ds = "push ds" modify exact [edx]',
+                '#pragma aux restore_ds = "pop ds" modify exact []',
+            ]
         forms[form["source"]] = form
     return forms
 
