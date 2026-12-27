@@ -513,6 +513,9 @@ class RestorationTests(unittest.TestCase):
         data = self.example_profile()
         # Four native assembly bytes and 19 of the 31 inline bytes have evidence.
         self.assertEqual(coverage.assembly_plan(data), (77, 23))
+        self.assertEqual(coverage.assembly_plan(data | {"memcheck_assembly_bytes": 1}), (76, 24))
+        with self.assertRaisesRegex(ValueError, "measured providers"):
+            coverage.assembly_plan(data | {"memcheck_assembly_bytes": 2})
         trial = (200, 2, 250, 3, 10, 40)
         lines = coverage.progress_table(data, trial).splitlines()
         self.assertEqual(len(lines), 7)

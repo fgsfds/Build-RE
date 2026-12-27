@@ -176,6 +176,18 @@ to its original target when linked into Deer. Reject initializers,
 relocations, missing labels, gaps and overlaps. These reservations add no
 bytes to the file or to CODE coverage.
 
+## MemCheck exception and stack entries
+
+Watcom with `/of /os` compiles the nine entries in
+[`mc_exceptions.c`](../src/mc_exceptions.c) together, including the three
+error reporters with a shared exit. The [DPMI and stack handlers](../src/mc_handlers.asm)
+require explicit selector operations, register snapshots and return frames.
+NASM emits one OMF object for these routines. The [layout checks](../tools/memcheck_layout.py)
+require its 14 public entries, two local continuation addresses, 52 external
+data operands and ten calls to C. They also check the seven calls into the
+ModR/M classifier. Three alignment bytes and the separate 16-byte pattern
+used by the guard writer and checker are excluded from instruction counts.
+
 ## Assembly attribution
 
 After exact acceptance of current sources, run:
@@ -206,7 +218,8 @@ the WLINK result, including the rasterizer, DOS services and x87 emulator assemb
 The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
 
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
-  assembly, the x87 emulator and startup jumps, the Apogee mixer and reverb,
+  assembly, MemCheck DPMI and stack handlers, the x87 emulator and startup
+  jumps, the Apogee mixer and reverb,
   the original GF1 assembly modules, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, and runtime DOS, stack, port and

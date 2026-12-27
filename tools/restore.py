@@ -56,6 +56,8 @@ def inputs():
 
 
 def flags(name):
+    if name == "mc_handlers":
+        return list(control.memcheck_layout.ASM_FLAGS)
     return control.compiler_flags(name)
 
 
@@ -134,7 +136,8 @@ def context(selector, image):
             source = source.with_suffix(".asm")
         result = {"source": source.relative_to(ROOT).as_posix(),
                   "includes": control.C_COMPILE_INCLUDE_FILES.get(name, ()),
-                  "bindings": control.C_SYMBOL_BINDINGS.get(name, {}),
+                  "bindings": (control.memcheck_layout.ASM_IMPORTS if name == "mc_handlers"
+                               else control.C_SYMBOL_BINDINGS.get(name, {})),
                   "guards": len(control.C_CODE_PATCHES.get(name, ())),
                   "frame_slot_instructions": sum(
                       count for _, _, count in control.C_FRAME_SLOT_PATCHES.get(name, ()))}

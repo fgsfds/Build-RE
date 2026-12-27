@@ -7,6 +7,7 @@ import re
 
 import audio_layout
 import emu387
+import memcheck_layout
 import runtime_layout
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
@@ -618,6 +619,8 @@ def report(executable):
     image = Image(blob)
     verified_inline = 0
     assembly = 0
+    asm_data = 0
+    memcheck_assembly = 0
     compiler = 0
     patched = 0
     inline_uncertain = 0
@@ -626,7 +629,17 @@ def report(executable):
     for name, address, size, _ in CODE:
         source = ROOT / "src" / f"{name}.c"
         if not source.exists():
-            assembly += size
+            excluded = 0
+            if name in ("mc_handlers", "mc_guard_pattern"):
+                start = image.file_offset(address)
+                payload = blob[start:start + size]
+                if name == "mc_handlers":
+                    excluded = memcheck_layout.handler_padding(payload)
+                    memcheck_assembly = size - excluded
+                else:
+                    excluded = memcheck_layout.guard_data(payload, image)
+            assembly += size - excluded
+            asm_data += excluded
             continue
         text = attribution_source(name)
         padding = sum(C_PADDING_SYMBOLS.get(name, {}).values())
@@ -1356,7 +1369,6 @@ def report(executable):
     external = sum(module.size for module in MODULES) - restored_pinned
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
-    asm_data = 0
     # These embedded data remain in the bundled archive as well. Keep
     # one code denominator across the pinned and source-built profiles.
     for name, size in audio_layout.PREFIX_DATA.items():
@@ -1390,6 +1402,7 @@ def report(executable):
         "standalone_code_bearing_bytes": standalone,
         "assembly_source_bytes_upper_bound": assembly,
         "module_assembly_bytes_upper_bound": module_assembly,
+        "memcheck_assembly_bytes": memcheck_assembly,
         "compiler_bytes_lower_bound": compiler,
         "patch_bytes_upper_bound": patched,
         "inline_containing_bytes_unattributed": inline_uncertain,

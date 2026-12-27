@@ -12,6 +12,7 @@ import struct
 import subprocess
 import tempfile
 
+import memcheck_layout
 from link_enginera import verify_span
 from omf_fixups import read_externals, read_fixups
 from omf_sections import read_object
@@ -9864,7 +9865,7 @@ CODE = (
         0x8bf1e: (7, 0, 3, 47345),
         0x8bf2f: (7, 0, 3, 47392),
     }),
-    ("library_shutdown", 0x8C1B1, 1149,
+    ("mc_handlers", memcheck_layout.HANDLER_BASE, 1149,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
         (0x8C1FF, 3, 0xD2D0), (0x8C205, 3, 0xB234), (0x8C20A, 3, 0xD2CC),
@@ -9937,28 +9938,19 @@ CODE = (
     ("code_61a22", 0x61A22, 75, {}),
     ("code_61e37", 0x61E37, 4, {}),
     ("mc_copy", 0x61E3B, 81, {}),
-    ("code_61ee1", 0x61EE1, 0x52,
-        {site: (7, 16 if target > 0xFFFF else 0, obj, target)
-                            for site, obj, target in (
-        (0x61EE7, 3, 0xD2BC), (0x61EEF, 3, 0xD2BC), (0x61EF9, 3, 0xB808),
-        (0x61F02, 3, 0xB889), (0x61F0B, 3, 0xB889), (0x61F19, 3, 0xB889),
-        (0x61F27, 3, 0xB889),
-    )}),
-    ("code_61f33", 0x61F33, 6, {0x61F34: (7, 0, 3, 0xD2BC)}),
-    ("code_61f39", 0x61F39, 0x23, {
-        0x61F3B: (7, 0, 3, 0xB889), 0x61F49: (7, 0, 3, 0xB889),
-        0x61F50: (7, 16, 3, 0x22EE80), 0x61F57: (7, 0, 3, 0xB887),
-    }),
-    ("code_61f5c", 0x61F5C, 0x0E, {
-        0x61F5E: (7, 0, 3, 0xB889), 0x61F65: (7, 0, 3, 0xB887),
-    }),
-    ("code_61f6a", 0x61F6A, 6, {0x61F6B: (7, 0, 3, 0xD314)}),
-    ("code_61f70", 0x61F70, 0x0F, {0x61F72: (7, 0, 3, 0xB889)}),
-    ("code_61f7f", 0x61F7F, 14, {0x61F80: (7, 0, 3, 0x68C4)}),
-    ("code_61f8d", 0x61F8D, 7, {0x61F8E: (7, 0, 3, 0x68F3)}),
-    ("code_61f94", 0x61F94, 7, {0x61F95: (7, 0, 3, 0x6920)}),
+    ("mc_exceptions", memcheck_layout.EXCEPTION_BASE, 186,
+        {site: (7, 16 if target > 0xFFFF else 0, 3, target)
+         for site, target in (
+            (0x61EE7, 0xD2BC), (0x61EEF, 0xD2BC), (0x61EF9, 0xB808),
+            (0x61F02, 0xB889), (0x61F0B, 0xB889), (0x61F19, 0xB889),
+            (0x61F27, 0xB889), (0x61F34, 0xD2BC), (0x61F3B, 0xB889),
+            (0x61F49, 0xB889), (0x61F50, 0x22EE80), (0x61F57, 0xB887),
+            (0x61F5E, 0xB889), (0x61F65, 0xB887), (0x61F6B, 0xD314),
+            (0x61F72, 0xB889), (0x61F80, 0x68C4), (0x61F8E, 0x68F3),
+            (0x61F95, 0x6920),
+        )}),
     ("code_61f9b", 0x61F9B, 1, {}),
-    ("code_629b5", 0x629B5, 16, {}),
+    ("mc_guard_pattern", memcheck_layout.PATTERN_BASE, 16, {}),
     ("mc_bootstrap_reset", 0x629C5, 136,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                             for site, obj, target in (
@@ -16873,29 +16865,7 @@ C_SYMBOL_BINDINGS = {
         "_mc_stack_margin_format": (3, 0x8F88),
         "_mc_report": (1, 0x634D7),
     },
-    "code_61ee1": {
-        "_cached_value": (3, 0xD2BC),
-        "_initialization_flags": (3, 0xB808),
-        "_control_flags": (3, 0xB889),
-        "call_8c311_": (1, 0x7C311),
-        "call_8c1c6_": (1, 0x7C1C6),
-    },
-    "code_61f33": {"_cached_value": (3, 0xD2BC)},
-    "code_61f39": {
-        "_control_flags": (3, 0xB889),
-        "_display_flags": (3, 0x22EE80),
-        "_state_count": (3, 0xB887),
-    },
-    "code_61f5c": {
-        "_control_flags": (3, 0xB889),
-        "_state_count": (3, 0xB887),
-    },
-    "code_61f6a": {"_data_d314": (3, 0xD314)},
-    "code_61f70": {"_control_flags": (3, 0xB889)},
-    "code_61f7f": {
-        "_log_message_68c4": (3, 0x68C4),
-        "_code_734d7": (1, 0x634D7),
-    },
+    "mc_exceptions": memcheck_layout.C_IMPORTS,
     "action_lookup": {
         "_action_names": (3, 0x93D0),
         "call_name_compare_": (1, 0x4AC26),
@@ -18180,9 +18150,7 @@ C_COMPILE_OPTIONS = {
     "script_keywords": ("/of+", "/5r", "/otexan", "/zp1"),
     "get_inc_angle": ("/of+",),
     "code_75f93": ("/of+", "/os"),
-    "code_61ee1": ("/of+",),
-    "code_61f39": ("/os",),
-    "code_61f70": ("/os",),
+    "mc_exceptions": ("/of", "/os"),
     "action_lookup": ("/of+",),
     "code_734d7": ("/of+", "/os"),
     "code_7349e": ("/of+", "/os"),
@@ -23145,6 +23113,8 @@ def verify_hunt_switches(name, code, fixups, publics):
 def linked_c_payload(name, address, fixups, compiled):
     """Apply the same context, padding and binding checks in focused and full builds."""
     code, omf_fixups, externals, sections, publics = compiled
+    if name == "mc_exceptions":
+        memcheck_layout.check_object(name, compiled)
     if name in HUNT_SWITCHES:
         verify_hunt_switches(name, code, omf_fixups, publics)
     if name == "script_execute":
@@ -23213,6 +23183,17 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
                 if compiled != payload:
                     raise ValueError(f"Registered compiler output differs for {name}")
                 payload = compiled
+        elif name == "mc_handlers":
+            # Retain external calls, DPMI continuations and all 54 LE fields.
+            path = output / f"{name}.obj"
+            subprocess.run([str(nasm.resolve(strict=True)), *memcheck_layout.ASM_FLAGS,
+                            str(assembly.resolve(strict=True)), "-o", str(path)], check=True)
+            compiled = parse_c_object(name, path.read_bytes())
+            memcheck_layout.check_object(name, compiled)
+            code, fields, symbols, _, _ = compiled
+            payload = link_c_span(name, address, code, fields, symbols, fixups,
+                                  bindings=memcheck_layout.ASM_IMPORTS)
+            memcheck_layout.handler_padding(payload)
         else:
             path = output / f"{name}.bin"
             subprocess.run([str(nasm.resolve(strict=True)), "-f", "bin", "-I", str(ROOT / "src") + "/",

@@ -1,5 +1,13 @@
 """MemCheck runtime entries, shared exits and ES preservation."""
+from dataclasses import replace
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+from types import SimpleNamespace
 import unittest
+
+import memcheck_layout as mc
 
 import code_attribution as coverage
 from omf_fixups import Fixup
@@ -7,6 +15,58 @@ import verify_control as control
 
 
 class MemCheckRuntimeTests(unittest.TestCase):
+    def test_exception_and_stack_entry_bindings(self):
+        for base, entries in ((mc.EXCEPTION_BASE, mc.EXCEPTIONS),
+                              (mc.HANDLER_BASE, mc.HANDLERS)):
+            for name, entry in mc.exports(base, entries).items():
+                for owner, imports in control.C_SYMBOL_BINDINGS.items():
+                    if name in imports:
+                        with self.subTest(owner=owner, symbol=name):
+                            self.assertEqual(imports[name], entry)
+        self.assertEqual(control.C_SYMBOL_BINDINGS["mc_exceptions"], mc.C_IMPORTS)
+        self.assertNotIn("mc_exceptions", control.C_CODE_PATCHES)
+
+    @unittest.skipUnless(os.name == "nt", "requires the pinned Windows NASM")
+    def test_dpmi_fields_and_continuations(self):
+        source = control.ROOT / "src/mc_handlers.asm"
+        with tempfile.TemporaryDirectory() as temp:
+            obj = Path(temp) / "handlers.obj"
+            subprocess.run([control.INPUTS / "nasm/nasm.exe", *mc.ASM_FLAGS,
+                            source, "-o", obj], check=True)
+            compiled = control.parse_c_object("mc_handlers", obj.read_bytes())
+        mc.check_object("mc_handlers", compiled)
+        code, fields, names, sections, publics = compiled
+        for candidate in ((code, fields[:-1], names, sections, publics),
+                          (code, fields, names, sections, publics[1:]),
+                          (code, [replace(fields[0], frame=(1, 2)), *fields[1:]],
+                           names, sections, publics)):
+            with self.assertRaises(ValueError):
+                mc.check_object("mc_handlers", candidate)
+        for site in (340, 411):
+            altered = bytearray(code)
+            altered[site] ^= 1
+            with self.assertRaisesRegex(ValueError, "continuations"):
+                mc.check_object("mc_handlers", (altered, *compiled[1:]))
+        self.assertEqual(mc.handler_padding(code), 3)
+        for site in (0, 656, 657, 658, 659, 0x8c4b1 - mc.HANDLER_BASE):
+            altered = bytearray(code)
+            altered[site] ^= 1
+            with self.assertRaises(ValueError):
+                mc.handler_padding(altered)
+
+    def test_guard_pattern_and_consumers(self):
+        data = bytes.fromhex("eadfafae") * 4
+        image = SimpleNamespace(fixups={
+            site: SimpleNamespace(target_object=1, target_offset=0x529b5)
+            for site in (0x63acb, 0x63b0f, 0x63b2b)
+        })
+        self.assertEqual(mc.guard_data(data, image), 16)
+        with self.assertRaises(ValueError):
+            mc.guard_data(data[:-1] + b"\0", image)
+        image.fixups[0x63b2b].target_object = 3
+        with self.assertRaises(ValueError):
+            mc.guard_data(data, image)
+
     def test_source_tracking_and_checked_format(self):
         spans = {n: (a, size) for n, a, size, _ in control.CODE}
         for caller, public, name, entry in (

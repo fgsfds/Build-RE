@@ -84,7 +84,7 @@ def assembly_plan(data):
     audio = data["audio_modules"]
     mact = data["mact_modules"]
     # Only the part of A.ASM still selected after applying the C replacements.
-    native = data["module_assembly_bytes_upper_bound"]
+    native = data["module_assembly_bytes_upper_bound"] + data.get("memcheck_assembly_bytes", 0)
     native += sum(row["assembly"] for row in audio.values())
     native += mact["JOYSTICK"]["assembly"]
 

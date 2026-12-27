@@ -7,7 +7,7 @@ extern const char mc_map_command[], mc_map_required[];
 int __cdecl mc_log_printf(const char *, ...);
 void mc_log_stack_base(void);
 #pragma aux mc_log_stack_base modify exact [eax ecx edx]
-/* The stack walker in library_shutdown.asm returns the frame count in AX. */
+/* The stack walker in mc_handlers.asm returns the frame count in AX. */
 short mc_walk_frames(void);
 #pragma aux mc_walk_frames value [ax] modify exact [eax ebx]
 
