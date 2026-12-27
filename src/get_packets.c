@@ -278,7 +278,7 @@ void get_packets(void)
 
             case 16:
                 /* Reset every movement cursor before the sync counters. */
-                move_fifo_end[other] = fake_move_fifo_plc = move_fifo_send_plc = move_fifo_plc =
+                move_fifo_end[other] = move_fifo_plc = move_fifo_send_plc = fake_move_fifo_plc =
                     0;
                 sync_head[other] = sync_total_tail = 0L;
                 /* Fall through to decode the first input after reset. */

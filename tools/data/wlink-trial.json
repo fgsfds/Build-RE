@@ -747,6 +747,18 @@
       "sites": 23,
       "wmake": true
     },
+    "PREDICT": {
+      "start": "0x184a0",
+      "bytes": 4528,
+      "sites": 277,
+      "wmake": true
+    },
+    "CORRECT": {
+      "start": "0x182d8",
+      "bytes": 453,
+      "sites": 35,
+      "wmake": true
+    },
     "TIMEREST": {
       "start": "0x2e27c",
       "bytes": 62,
@@ -2288,6 +2300,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "1cd23b70e46e6f8a276e357fe0145614d7dd208eb2872015acab35ecfd593321",
-  "trial_sha256": "366026b0d93becd0d9f955f62d147051af5024d4a155be7c1816dfc8f7f86fd6"
+  "sources_sha256": "f5dde20d5c67543ad3fc89d193f1c72bb045f69903da29c4debddfe4c9b6cb8e",
+  "trial_sha256": "f621b94e379d53f9074e5c905677973fff54b1e5787e1cca625f1f186a71bf5a"
 }

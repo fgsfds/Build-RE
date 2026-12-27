@@ -4,6 +4,7 @@
 #include "ANIMATE.H"
 #include "SOUNDTBL.H"
 #include "LEXER.H"
+#include "PREDICT.H"
 
 struct player_record players[16];
 char actor_type[9216];
@@ -45,12 +46,22 @@ struct input loc, sync[16], input_fifo[256][16];
 long vel, svel, angvel, horiz;
 int avgfvel, avgsvel, avgavel, avghorz;
 unsigned avgbits;
-int movefifoplc, movefifosendplc, fakemovefifoplc, movefifoend[16];
+int move_fifo_plc, move_fifo_send_plc, fake_move_fifo_plc, move_fifo_end[16];
 int syncvaltail, syncvaltottail, syncvalhead[16];
-int myminlag[16], mymaxlag, otherminlag;
+int myminlag[16], mymaxlag, other_min_lag;
 int ototalclock, lockclock;
 char syncstat, ready2send;
 long lastsendtime[16];
+
+/* Local prediction and the last 256 moves. */
+int myx, omyx, myxvel, myy, omyy, myyvel, myz, omyz, myzvel;
+short myang, omyang, mycursectnum, myhoriz, omyhoriz, myhorizoff, omyhorizoff;
+short myjumpingcounter;
+char myjumpingtoggle, myonground, myhardlanding, myreturntocenter;
+
+/* Backups are indexed by the low eight bits of the prediction cursor. */
+int myxbak[256], myybak[256], myzbak[256], myhorizbak[256];
+short myangbak[256];
 
 /* The scanner copies the current word here. Label storage is allocated separately. */
 char *text_cursor, *labels, token_buffer[2048];

@@ -16,15 +16,9 @@
 #include "USERDEFS.H"
 #include "WEAPONS.H"
 #include "PACKET.H"
+#include "PREDICT.H"
 
 extern struct input input_fifo[256][16];
-extern int fake_move_fifo_plc;
-extern int myx, omyx, myxvel, myy, omyy, myyvel, myz, omyz, myzvel;
-extern short myang, omyang, mycursectnum, myhoriz, omyhoriz, myhorizoff, omyhorizoff,
-    myjumpingcounter;
-extern char myjumpingtoggle, myonground, myhardlanding, myreturntocenter;
-extern int myxbak[256], myybak[256], myzbak[256], myhorizbak[256];
-extern short myangbak[256];
 extern int gravity, rdnk_friction;
 
 void get_z_range(int, int, int, int, int *, int *, int *, int *, int, int);
@@ -69,9 +63,9 @@ int sign(int);
 int angle_value(short);
 #pragma aux angle_value = parm nomemory[ax] value[eax] modify exact[];
 
-/* Six entry register choices and four slope offsets still need corrections. */
 void predict_movement(void)
 {
+    int floor_delta, ahead;
     struct input *syn;
     struct player_record *p;
     short psect, psectlotag, backcstat;
@@ -113,12 +107,12 @@ void predict_movement(void)
         tempsect = psect;
         update_sector(x, y, &tempsect);
         if (tempsect >= 0) {
-            int ahead;
             ahead = get_floor_z(psect, x, y);
+            floor_delta = j - ahead;
             if (psect == tempsect)
-                myhorizoff += mulscale16(j - ahead, 160);
+                myhorizoff += mulscale16(floor_delta, 160);
             else if (prediction_abs(get_floor_z(tempsect, x, y) - ahead) <= 1024)
-                myhorizoff += mulscale16(j - ahead, 160);
+                myhorizoff += mulscale16(floor_delta, 160);
         }
     }
 
@@ -246,7 +240,8 @@ void predict_movement(void)
                 myhardlanding = myzvel >> 10;
             myonground = 1;
             if (i == 40) {
-                k = ((fz - (i << 8)) - myz) >> 1;
+                k = fz - (i << 8);
+                k = (k - myz) >> 1;
                 if (prediction_abs(k) < 256)
                     k = 0;
                 myz += k;

@@ -15,14 +15,13 @@
 #include "ANIMATE.H"
 #include "INTERPOL.H"
 #include "MOTION.H"
+#include "PREDICT.H"
 
 #define TICSPERFRAME 4
 #define MOVEFIFOSIZ 256
 #define min(a,b) ((a)<(b)?(a):(b))
 #define max(a,b) ((a)>(b)?(a):(b))
 
-extern long myz, myzvel, myzbak[MOVEFIFOSIZ];
-extern int fakemovefifoplc;
 extern short headspritesect[1025], nextspritesect[4096];
 short callsound(short,short);
 #pragma aux callsound modify exact [eax]
@@ -70,7 +69,7 @@ void do_animations(void)
                             if (p == myconnectindex) {
                                 myz += v;
                                 myzvel = 0;
-                                myzbak[((fakemovefifoplc - 1) & (MOVEFIFOSIZ - 1))] =
+                                myzbak[((move_fifo_plc - 1) & (MOVEFIFOSIZ - 1))] =
                                     players[p].posz;
                             }
                         }

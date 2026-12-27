@@ -175,17 +175,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   belongs inside RECHECK after pub/pus setup; outside it loop optimization
   deletes demo branches. A void copy interface changes allocation.
   `work/startup-probe/`, `work/main-probe/`, `work/playback-probe/`.
-- **Prediction/tick**: short get_angle result plus empty AX-to-EAX identity
-  retains angle 0..2047; int/unsigned/cast alternatives differ. Keep short
-  locals first. Scope the look-ahead coordinates and sector to the slope
-  test, then keep its floor height local to the valid sector. This restores
-  the sector and collision flags' stack positions. Six EBX operands and
-  four slope displacements remain. Constraining the incoming player number
-  also changes vertical movement and friction.
-  do_move_things is now Deer-adapted (old upstream-transplant rejection is
-  superseded): preserve toggle byte, hunting callbacks and process_input at
-  `0x2a0f0`; copy helper's EAX preservation matters. `work/predict-probe/`,
-  `work/tick-probe/`.
+- **Prediction and replay**. Keep the floor ahead and the floor difference
+  at function scope. Compute the difference before comparing sectors.
+  During landing, compute the target Z first and halve its difference
+  from the predicted Z in a second statement. Together these reproduce
+  the entry registers and slope temporaries across all 4,528 bytes.
+  Correction uses the same player record and prediction history.
+  `work/dec25/gtest857`. For `do_move_things` preserve the toggle byte,
+  hunting callbacks and `process_input` at `0x2a0f0`. The copy helper
+  preserves EAX. `work/tick-probe/`.
 - **Lexer/vertical movement**: P resolved old get_global_z draft failures;
   its two extra historical bytes were alignment. translate_number needs long
   i/l. In get_label, accumulate the final byte index before constraining the

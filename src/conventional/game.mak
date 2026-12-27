@@ -26,7 +26,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       movespr.obj movevel.obj globalz.obj fall.obj dummy.obj &
       soundcb.obj sndlock.obj findplyr.obj plyrdist.obj plyrsect.obj setinter.obj &
       delinter.obj updinter.obj dointer.obj rstinter.obj setsec.obj &
-      clrsec.obj wallmove.obj huntkeys.obj fiforst.obj timerest.obj nettime.obj &
+      clrsec.obj wallmove.obj huntkeys.obj fiforst.obj predict.obj correct.obj &
+      timerest.obj nettime.obj &
       special.obj alttoken.obj getlabel.obj keyword.obj conwords.obj &
       wallsw.obj unshkey.obj game7emp.obj startemp.obj startend.obj &
       cyclers.obj preweap.obj moveweap.obj playemp.obj bikein.obj &

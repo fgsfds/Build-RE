@@ -123,7 +123,20 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 448,204 bytes in 74 public variables.
+[game_bss.c](../src/game_bss.c) reserves 452,868 bytes in 100 public variables.
+The [prediction state](../src/predict.h) includes 256 backups of X, Y, Z,
+view angle and horizon. Each angle takes two bytes. The other four values
+take four bytes each. The five arrays occupy 4,608 bytes starting at
+object three offset `0x1c280`. Current and previous values, velocities,
+sector and jump state occupy another 56 bytes.
+
+[Reset](../src/clear_fifo.c) clears all three input cursors. Their later
+uses identify the store destinations. [Prediction](../src/predict_movement.c)
+advances `fake_move_fifo_plc` at `0xbcd40`. [Simulation](../src/do_move_things.c)
+advances `move_fifo_plc` at `0xbd70c`. The [input timer](../src/game_input_timer.c)
+advances `move_fifo_send_plc` at `0xbf390`. Its packet construction also
+distinguishes the five input accumulators from the two lag counters.
+
 The [scanner](../src/lexer.h) shares its source cursor, label storage pointer,
 label count, line counter and 2,048-byte token buffer with the command
 parser. Its two dispatch tables occupy 728 bytes of data. The

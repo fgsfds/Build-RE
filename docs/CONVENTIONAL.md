@@ -205,6 +205,15 @@ same sources directly. WMAKE stages the same registered DOS header
 names as the bundled compiler. Changing any of them invalidates the
 conventional trial.
 
+[Prediction](../src/predict_movement.c) and [correction](../src/correct_predicted_movement.c)
+build as `PREDICT.OBJ` and `CORRECT.OBJ`. Correction compares the last
+synchronized frame with the prediction history. On a mismatch it copies
+the authoritative player state and replays input up to the local queue
+end. The two units share [the player record](../src/player.h) and the
+[queue and backup declarations](../src/predict.h). WLINK resolves both
+slope queries, the sector update and the three collision queries to Build.
+The three alignment bytes before `PREDICT.OBJ` belong to the retail layout.
+
 The [chase camera](../src/view.c) calls the game's sector lookup in
 `SECTORZ.OBJ` and Build's `hitscan_` and `getangle_`. Its distance and
 clock are initialized in `CFGSTATE.OBJ`. The original empty game entries

@@ -17,6 +17,13 @@ alias get_key_=KB_Getch_
 alias key_waiting_=KB_KeyWaiting_
 alias define_control_flag_=CONTROL_DefineFlag_
 alias get_zs_of_slope_=getzsofslope_
+alias clip_move_=clipmove_
+alias get_z_range_=getzrange_
+alias push_move_=pushmove_
+alias update_sector_=updatesector_
+alias get_floor_z_=getflorzofslope_
+alias get_ceiling_z_=getceilzofslope_
+alias _rdnk_friction=_rdnkfriction
 alias can_see_=cansee_
 alias _sectors=_sector
 alias _walls=_wall
@@ -162,6 +169,8 @@ file game\clrsec.obj
 file game\wallmove.obj
 file game\huntkeys.obj
 file game\fiforst.obj
+file game\predict.obj
+file game\correct.obj
 file game\timerest.obj
 file game\nettime.obj
 file game\special.obj

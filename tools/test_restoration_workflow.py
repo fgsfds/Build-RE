@@ -172,9 +172,11 @@ class RestorationTests(unittest.TestCase):
         for symbol in ("_players", "_sprites", "_sectors", "_myconnectindex"):
             self.assertEqual(control.C_SYMBOL_BINDINGS["predict_movement"][symbol],
                              control.C_SYMBOL_BINDINGS["spawn"][symbol])
-        remaining = control.C_CODE_PATCHES["predict_movement"]
-        self.assertEqual((len(remaining), sum(len(p[1]) for p in remaining)), (10, 45))
-        self.assertEqual(control.GAME_GUARD_OVERLAPS["predict_movement"], (2, 0))
+        for unit in ("predict_movement", "correct_predicted_movement"):
+            self.assertNotIn(unit, control.C_CODE_PATCHES)
+            self.assertNotIn(unit, control.C_FRAME_SLOT_PATCHES)
+            self.assertNotIn(unit, control.GAME_GUARD_OVERLAPS)
+            self.assertIn(("player.h", "PLAYER.H"), control.C_COMPILE_INCLUDE_FILES[unit])
 
     def test_actor_collision_paths_retain_each_compiled_operand(self):
         name = "move_actor"
@@ -683,7 +685,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (294045, 349, 317808, 379, 13695, 24141))
+        self.assertEqual(coverage.conventional_counts(), (299026, 351, 322789, 381, 14007, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):
