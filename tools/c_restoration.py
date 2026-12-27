@@ -26,6 +26,7 @@ from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import resolve_literal
+from c_storage import verify_storage
 import hmi_debug
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
@@ -317,6 +318,8 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
     secs, pubs = read_object(blob, local_publics=local_publics)
     code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
     tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
+    if unit.get("verify_storage"):
+        verify_storage(debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob))
     if "/d2" in unit.get("flags", "").split():
         private = hmi_debug.verify_object(
             release, debug, tables["offset"], tables["expected_size"],

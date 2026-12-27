@@ -1,13 +1,17 @@
 typedef unsigned long uint32;
 
-uint32 randA;
-uint32 randB;
-uint32 randC;
+#define SEED_A 0UL
+#define SEED_B 0x11111111UL
+#define SEED_C 0x01010101UL
+
+uint32 randA = SEED_A;
+uint32 randB = SEED_B;
+uint32 randC = SEED_C;
 
 void InitRandom(void) {
-    randA = 0;
-    randB = 0x11111111UL;
-    randC = 0x01010101UL;
+    randA = SEED_A;
+    randB = SEED_B;
+    randC = SEED_C;
 }
 
 int RandomBit(void) {

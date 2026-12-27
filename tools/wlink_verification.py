@@ -22,8 +22,14 @@ def map_publics(text):
     return symbols
 
 
+def part_key(name, size):
+    # With an explicit BSS definition WCC may emit a second, empty _BSS.
+    # Keep its extent and location in the proof independently of the data.
+    return (name, 0) if name == "_BSS" and size == 0 else name
+
+
 def contributions(text, source, *, required=frozenset({"_TEXT", "CONST", "CONST2", "_DATA"})):
-    """Read the contiguous verbose map rows for a single WCC or WASM source."""
+    """Read the contiguous verbose map rows for one source module."""
     pattern = re.compile(r"^(\S*)\s+(\w+)\s+\w+\s+([0-9a-f]{4}):([0-9a-f]{8})\s+!\s+([0-9a-f]{8})\s*$", re.I)
     rows = {}
     active = False
@@ -34,12 +40,15 @@ def contributions(text, source, *, required=frozenset({"_TEXT", "CONST", "CONST2
             continue
         owner, section, obj, offset, size = match.groups()
         if owner:
-            # WCC records a full DOS path. WASM stores the input basename.
+            # WCC records a full DOS path. The assemblers store a basename.
             expected = source if source.endswith(".asm") else "c:\\" + source
             active = owner.lower() == expected.lower()
         if active:
-            require(section not in rows, f"Duplicate section {source} {section}")
-            rows[section] = int(obj, 16), int(offset, 16), int(size, 16)
+            key = part_key(section, int(size, 16))
+            require(key not in rows, f"Duplicate section {source} {section}")
+            rows[key] = int(obj, 16), int(offset, 16), int(size, 16)
+    if ("_BSS", 0) in rows and "_BSS" in rows:
+        require(rows["_BSS", 0][:2] == rows["_BSS"][:2], "Empty BSS and storage disagree")
     require(required <= rows.keys(), f"Missing {source} sections")
     return rows
 
@@ -58,6 +67,11 @@ def verify_layout(debug, symbols, source, part, fields):
 
 def debug_only(section):
     return (section["name"], section.get("cls")) in {("$$SYMBOLS", "DEBSYM"), ("$$TYPES", "DEBTYP")}
+
+
+def object_parts(sections):
+    return {i: part_key(s["name"], len(s["data"]))
+            for i, s in enumerate(sections) if s and not debug_only(s)}
 
 
 def native_records(image, start, size):
@@ -96,7 +110,7 @@ def initialized_data(image, parts, start, raw, fixups, names):
 def verify_object(image, symbols, parts, blob):
     """Check public entries and every initialized data byte against actual placements."""
     sections, pubs = read_object(blob)
-    names = {i: s["name"] for i, s in enumerate(sections) if s and not debug_only(s)}
+    names = object_parts(sections)
     require(set(names.values()) == parts.keys() and len(names) == len(parts), "Map and OMF sections differ")
     fixups = read_fixups(blob)
     for idx, name in names.items():
@@ -107,12 +121,13 @@ def verify_object(image, symbols, parts, blob):
                 f"Wrong extent of {name}")
         start = image.object_offset(obj) + at
         local = [f for f in fixups if f.segment == idx]
-        if name == "_BSS" or section.get("cls") == "BSS":
+        if section["name"] == "_BSS" or section.get("cls") == "BSS":
+            require(not any(section["data"]), "Nonzero BSS initializer")
             require(start >= len(image.payload) and not local, "BSS overlaps initialized data or has fixups")
         elif name != "_TEXT":
             initialized_data(image, parts, start, section["data"], local, names)
     for idx, offset, name in pubs:
-        obj, start, size = parts[sections[idx]["name"]]
+        obj, start, size = parts[names[idx]]
         require(offset < size and symbols.get(name) == (obj, start + offset), f"Wrong placement of {name}")
 
 
@@ -166,7 +181,7 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
 def compare_object(image, symbols, parts, reference, blob):
     private = []
     sections, _ = read_object(blob, local_publics=private)
-    names = {idx: s["name"] for idx, s in enumerate(sections) if s and not debug_only(s)}
+    names = object_parts(sections)
     symbols = local_symbols(symbols, parts, names, private)
     raw, = (s["data"] for s in sections if s and s["name"] == "_TEXT")
     fixups = [f for f in read_fixups(blob) if names.get(f.segment) == "_TEXT"]

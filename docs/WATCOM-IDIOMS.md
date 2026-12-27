@@ -29,3 +29,13 @@ establish a matching routine. Target-specific failed probes belong in
   LE virtual extent. Preserve signed raw OMF addends (e.g. `0xfffffffe` = `-2`).
 - Preserve volatile/interrupt read order and forward overlapping copies. Full
   `ECX` shifts with excessive counts are undefined C even when x86 bytes match.
+
+## Keeping public BSS variables in order
+
+WCC386 10.0 GA can reorder tentative definitions. In [vdata.c](../src/c/vdata.c)
+and [anims.c](../src/c/anims.c), explicit zero initializers inside
+`#pragma data_seg("_BSS", "BSS")` keep the declaration order. Restore the
+default with `#pragma data_seg()`. An empty default section can precede
+the real contribution in the map. Verify both extents, every public and
+the absence of stored bytes or fixups in the linked BSS. A separate named
+BSS works for the [large RGB tables](../src/c/rgb.c) as well.

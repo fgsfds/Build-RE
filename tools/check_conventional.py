@@ -10,11 +10,11 @@ from angle_table import angle_table
 from build_powerslave import TARGETS
 from c_restoration import (
     C_SRC, DEFAULT_DOSBOX, DEFAULT_WATCOM, INPUTS, ROOT, compiler_slot, digest,
-    link_code_section, load_manifest, loader_records, module_records,
+    link_code_section, load_manifest, loader_records,
     restored_debug, run_dosbox_batch, verify_toolchain,
 )
-from fixed_tables import packed_crc16
-from le import PAGE, read_image, target_operand
+from fixed_tables import packed_crc16, packed_fixed_sine
+from le import read_image
 from wlink_verification import compare_object, contributions, map_publics, require, verify_object
 
 PLAN = ROOT / "experiments" / "conventional"
@@ -63,15 +63,26 @@ def build(stage, watcom, dosbox):
             "Expected only missing stack and entry warnings for a non-runnable subsystem")
 
 
-def map_symbols(text):
-    symbols = map_publics(text)
-    bss = re.findall(r"^_BSS\s+BSS\s+DGROUP\s+0002:([0-9a-f]+)\s+([0-9a-f]+)\s*$",
-                     text, re.MULTILINE | re.IGNORECASE)
-    require(len(bss) == 1 and int(bss[0][1], 16) == 12, "Expected only three random seeds in BSS")
-    seeds = int(bss[0][0], 16)
-    for i, name in enumerate(SEEDS):
-        require(symbols[name] == (2, seeds + 4 * i), f"Wrong seed order at {name}")
-    return symbols, seeds
+def numeric_fields():
+    """All initialized fields in linker order, including those with zero defaults."""
+    yield from zip(SEEDS, (pack("<I", v) for v in (0, 0x11111111, 0x01010101)), strict=True)
+    yield "_MySinTable", packed_fixed_sine()
+    yield "_AngTable", pack("<2048h", *angle_table())
+    for name in OPTIONS:
+        yield name, bytes(4)
+    yield "_crc16tab", packed_crc16()
+
+
+def verify_data(image, symbols):
+    start = image.object_offset(2)
+    offset = 0
+    for name, value in numeric_fields():
+        require(symbols.get(name) == (2, offset), f"Wrong numeric layout at {name}")
+        pos = start + offset
+        require(image.payload[pos:pos + len(value)] == value, f"Initial value differs at {name}")
+        offset += len(value)
+    require(offset == image.objects[1][0] == len(image.payload) - start == 12828,
+            "Incorrect extent of numeric data")
 
 
 def read_native(stage):
@@ -80,47 +91,13 @@ def read_native(stage):
     image = read_image(data, data[:start], object_count=2)
     text = (stage / "numerics.map").read_text()
     require("Module: tables.lib(" in text, "Missing WLIB member")
-    symbols, seeds = map_symbols(text)
-    data_start = image.object_offset(2)
-    angles = pack("<2048h", *angle_table())
-    require(symbols["_AngTable"] == (2, 0), "Expected first-octant table at DGROUP start")
-    for i, name in enumerate(OPTIONS):
-        require(symbols[name] == (2, len(angles) + i * 4), f"Controller storage moved: {name}")
-    require(symbols["_crc16tab"] == (2, len(angles) + 16), "Expected CRC after the controller fields")
-    expected = angles + bytes(16) + packed_crc16()
-    require(image.payload[data_start:] == expected, "Angle, controller or CRC data differs")
-    require(seeds == len(expected) and image.objects[1][0] == seeds + 12, "Incorrect seed storage")
-    native = {}
-    for page, records in enumerate(image.fixup_pages):
-        for kind, flags, offset, obj in records:
-            site = PAGE * page + offset
-            require((kind, flags, obj) == (7, 0, 2), "Expected short-target offset32 references to DGROUP")
-            require(site not in native, "Unexpected duplicate native site")
-            native[site] = target_operand(image.payload, site)
-    return image, symbols, seeds, native, text
-
-
-def compare_code(native, reference, origin, placed, records, source_base, native_base):
-    """Compare immutable intervals between fixups and require each exact symbol addend."""
-    require(0 <= placed <= len(native) - len(reference), "Code exceeds the linked image")
-    pos = 0
-    expected = {}
-    for off, kind, flags, obj, target, page in records:
-        require((kind, flags, obj) == (7, 0, 3) and page == (origin + off) // PAGE,
-                "Unexpected release relocation class, width, object or page")
-        require(pos <= off <= len(reference) - 4, "Invalid release site")
-        require(native[placed + pos:placed + off] == reference[pos:off], "Instruction mismatch")
-        require(target_operand(reference, off) == target, "Release target mismatch")
-        address = native_base + (target - source_base)
-        require(target_operand(native, placed + off) == address, "Native target mismatch")
-        expected[placed + off] = address
-        pos = off + 4
-    require(native[placed + pos:placed + len(reference)] == reference[pos:], "Code tail mismatch")
-    return expected
+    symbols = map_publics(text)
+    verify_data(image, symbols)
+    return image, symbols, text
 
 
 def check(stage):
-    image, syms, seeds, native, text = read_native(stage)
+    image, syms, text = read_native(stage)
     modules = {}
     for name in ("random", "trigdat", "ctstate", "crc", "abs", "crc16"):
         obj = (stage / (name + ".obj")).read_bytes()
@@ -129,11 +106,12 @@ def check(stage):
         modules[name] = obj, parts
     units = {row["name"]: row for row in load_manifest()["units"]}
     spans = json.loads((INPUTS / "source-spans.json").read_bytes())
+    counts = {"random": (13, 19), "trigdat": (2, 8), "crc": (0, 2), "abs": (0, 0)}
+    total = sum(len(page) for page in image.fixup_pages)
     for release, *_ in TARGETS:
         debug = restored_debug(release)
-        loader = loader_records(release)
-        info = dict(loader=loader)
-        for group in (SEEDS, OPTIONS + ("_crc16tab",)):
+        info = dict(loader=loader_records(release))
+        for group in (SEEDS, ("_MySinTable", "_AngTable"), OPTIONS + ("_crc16tab",)):
             previous = None
             for symbol in group:
                 offsets = [a for a, sel, _, _, n in debug.globals
@@ -142,40 +120,22 @@ def check(stage):
                 delta = offsets[0] - syms[symbol][1]
                 require(previous in (None, delta), f"{release}: data order differs at {symbol}")
                 previous = delta
-        expected = {}
+        records = 0
         sites = set()
-        for name in ("random", "trigdat", "crc", "abs"):
-            unit = units[name]
+        for name, expected in counts.items():
             blob, parts = modules[name]
-            code, size = link_code_section(blob, unit, release, info, spans[release], debug)
+            code, size = link_code_section(blob, units[name], release, info, spans[release], debug)
             _, placed, extent = parts["_TEXT"]
             require(extent == size and not sites.intersection(range(placed, placed + size)),
                     "Overlapping or invalid placements")
             sites.update(range(placed, placed + size))
-            if name == "random":
-                origin = spans[release][unit["span"]][0]
-                old_base, new_base = debug.symbol("random.c", "_randA", 3), seeds
-            else:
-                span = next(s for s in spans[release]["extra_sources"] if s["source"] == unit["span"])
-                origin = span["offset"]
-            records = module_records(loader, origin, size)
-            if name in ("trigdat", "abs"):
-                # AngleDelta calls the separately placed abs object. Compare
-                # signed displacements against both maps, never zero them.
-                count = compare_object(image, syms, parts, code, blob)
-                require(count == ((2, 8) if name == "trigdat" else (0, 0)), "Unexpected angle references")
-                for off, _, _, _, target, _ in records:
-                    require(target == debug.symbol("trigdat.c", "_AngTable", 3), "Wrong angle lookup")
-                    expected[placed + off] = syms["_AngTable"][1]
-            else:
-                if name == "crc":
-                    old_base, new_base = span["bindings"]["_crc16tab"], syms["_crc16tab"][1]
-                expected.update(compare_code(image.payload, code, origin, placed, records, old_base, new_base))
-        require(len(sites) == 975 and len(expected) == 29, "Unexpected numeric coverage")
-        require(expected == native, f"{release}: missing, extra or mistargeted native relocation")
-        print(f"{release}: {len(sites)} bytes, {len(native)} WLINK LE relocations MATCH")
+            result = compare_object(image, syms, parts, code, blob)
+            require(result == expected, f"{release}: unexpected references in {name}")
+            records += result[1]
+        require(len(sites) == 975 and total == records == 29, "Unexpected numeric coverage")
+        print(f"{release}: {len(sites)} bytes, {total} WLINK LE relocations MATCH")
     actual = digest(stage / "numerics.exe")
-    require(actual == "ff3571be7edb8e4268e50cb7155982726e95ee866ff68370a8989a8d521d564f",
+    require(actual == "8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d",
             "Unexpected complete numerical subsystem image")
     return actual
 

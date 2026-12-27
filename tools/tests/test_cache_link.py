@@ -26,6 +26,30 @@ class CacheLinkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 contributions(bad, "cache1d.c")
 
+    def test_empty_default_bss_and_explicit_storage_are_both_checked(self):
+        header = "C:\\vdata.c _BSS BSS 0002:00000010 ! 00000000\n"
+        body = "           _BSS BSS 0002:00000010 ! 00000004\n"
+        parts = contributions(header + body, "vdata.c", required={"_BSS"})
+        self.assertEqual(parts, {("_BSS", 0): (2, 16, 0), "_BSS": (2, 16, 4)})
+        for bad in (header + header + body, header + body + body,
+                    header + body.replace("00000010", "00000014")):
+            with self.assertRaises(ValueError):
+                contributions(bad, "vdata.c", required={"_BSS"})
+        sections = [None, dict(name="_BSS", cls="BSS", data=b""),
+                    dict(name="_BSS", cls="BSS", data=bytes(4))]
+        image = SimpleNamespace(payload=bytes(16), object_offset=lambda n: 0, objects=((0,), (20,)))
+        publics = [(2, 0, "_state")]
+        with patch("wlink_verification.read_object", return_value=(sections, publics)), \
+                patch("wlink_verification.read_fixups", return_value=[]):
+            verify_object(image, {"_state": (2, 16)}, parts, b"")
+            publics[0] = (1, 0, "_state")
+            with self.assertRaisesRegex(ValueError, "placement"):
+                verify_object(image, {"_state": (2, 16)}, parts, b"")
+            publics[0] = (2, 0, "_state")
+            sections[2]["data"] = b"\0\0\0\1"
+            with self.assertRaisesRegex(ValueError, "Nonzero BSS"):
+                verify_object(image, {"_state": (2, 16)}, parts, b"")
+
     def test_public_data_and_bss_placement(self):
         parts = {"_DATA": (2, 0, 4), "_BSS": (2, 4, 4)}
         sections = [None, dict(name="_DATA", data=b"test"), dict(name="_BSS", data=bytes(4))]

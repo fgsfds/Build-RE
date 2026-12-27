@@ -1,7 +1,7 @@
 # Conventional Watcom build
 
 The [makefile](makefile) builds five independent DOS/4G subsystems.
-WCC386, WASM and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
+WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
 isolated tests. The [complete executable build](../../docs/INDEPENDENT-BUILD.md) remains
@@ -32,12 +32,12 @@ files listed in [tools.json](tools.json) by basename, except for
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `crc.c`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
-| `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), [rgbstore.asm](rgbstore.asm), `BINB\wasm.exe`, `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
-| `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), [vdata.asm](vdata.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
+| `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
+| `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
 as `clib3r.lib` for the four runnable targets. Copy their Watcom 10.0 GA
-headers and assembler by basename. Mount the isolated directory as drive
+headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
 
@@ -84,9 +84,11 @@ The [numeric checker](../../tools/check_conventional.py) verifies all 13
 entries across the random, angle, CRC and integer magnitude modules. WLIB
 builds `tables.lib` from [the CRC polynomial](../../src/c/crc16.c).
 The controller defaults still precede its table, preserving the negative
-two-byte addend. The [angle model](../../tools/angle_table.py) checks all
-2,048 entries independently. The three seed symbols preserve their debug
-order. The cross-module call from `AngleDelta` to `abs` resolves through WLINK.
+two-byte addend. WLINK places all 12,828 initialized bytes, starting with
+the three seeds and the two 2,048-entry tables. The [sine](../../tools/fixed_tables.py)
+and [angle](../../tools/angle_table.py) models check them independently.
+The checker follows all 15 relative calls, including the cross-module call
+from `AngleDelta` to `abs`.
 
 The [cache checker](../../tools/check_cache_link.py) verifies all ten
 entries, 30 relative calls, 134 data references, the 262-byte string block,
@@ -105,20 +107,20 @@ both 220,012-byte save slots, down to the last sprite's extra field.
 
 The [color checker](../../tools/check_color_link.py) verifies all six entries,
 four calls, 17 data references and [the RGBI palette](../../docs/EGA-PALETTE-DATA.md).
-It excludes six alignment bytes from the 827-byte object. With a single
-265,232-byte BSS section, WASM 10.0 emitted a 16-bit PUBDEF record and
-truncated the EGA table offset from 262,144 to zero. The storage declaration
-uses two adjacent uninitialized sections. WLINK places them and resolves
-all five public labels. The checker compares their relative locations with
-the debug records and tests signed color differences. The assembler supplies
-no executable code.
+It excludes six alignment bytes from the 827-byte object. [rgb.c](../../src/c/rgb.c)
+defines one 265,232-byte BSS section. Watcom C emits full-width public
+offsets for all five arrays. WASM 10.0 truncated the EGA table offset
+from 262,144 to zero in a single section. The checker verifies each
+location against the debug records and tests signed color differences
+that reach into neighboring tables.
 
 The [HMI checker](../../tools/check_hmi_link.py) verifies the order of
 the six C modules and the five interrupt routines in [netasm.asm](netasm.asm).
 Turbo Assembler 3.1 matches all 213 original helper bytes. WASM 10.0 adds
-three operand-size prefixes and reverses five XOR encodings. [vdata.asm](vdata.asm)
-reserves 500 uninitialized bytes and exports 27 names. Watcom 10.0 reordered
-those public variables when compiled as separate C definitions.
+three operand-size prefixes and reverses five XOR encodings.
+[vdata.c](../../src/c/vdata.c) defines the 27 voice variables in a single
+500-byte BSS contribution. Explicit zero initializers preserve the order
+of the public symbols without storing the zeros in the executable.
 
 The checker follows 308 relative calls and all 429 native relocation records
 in the HMI code sections, including four jump table entries. It also verifies
@@ -154,7 +156,7 @@ timestamps and record checksums can vary.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `numerics.exe` | 19,984 | `ff3571be7edb8e4268e50cb7155982726e95ee866ff68370a8989a8d521d564f` |
+| `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |

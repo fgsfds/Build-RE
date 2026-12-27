@@ -80,9 +80,14 @@ residue after strings is outside this measure.
 
 The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
-The numeric build also replaces the seed placement override with public
-symbols. These checks apply to the selected C code. Unregistered functions
-in the same files may still contain provisional data or code.
+The [storage check](../tools/c_storage.py) also covers the complete
+initialized and zero-filled contributions of `random`, `trigdat`, `save`,
+`aistuff`, `anims` and `rgb` in each release. It compares every public
+data offset and checks initializers against the source catalog. The
+[numeric link](../experiments/conventional/README.md#what-matches)
+now includes the initial random seeds and the full 8 KiB Q16 sine table.
+Data carries no instruction credit. Unregistered functions in other
+modules can still contain provisional code and data.
 
 ## Build geometry
 

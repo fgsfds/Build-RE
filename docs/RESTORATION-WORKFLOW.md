@@ -130,7 +130,10 @@ each selected absolute OMF target. For strings, require a unique
 [content and module match](../tools/c_literals.py). If a module repeats a
 string, verify the full text block and each OMF reference. If a field is missing,
 recover it from the source catalogs and check its owner. Keep manual address
-maps out of the manifest. Reject fabricated clobbers, undefined C, patched
+maps out of the manifest. Set `verify_storage` for units with complete
+pointer-free data. The [storage check](../tools/c_storage.py) uses the
+code owner to match initialized fields, BSS extents and public names
+and offsets in every release. Reject fabricated clobbers, undefined C, patched
 instructions, unverified prefixes and behavior-only matches.
 
 ```powershell

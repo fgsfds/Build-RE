@@ -2,5 +2,5 @@ system dos4g
 name color.exe
 option map=color.map,verbose
 option nodefaultlibs
-file rgb.obj,rgbstore.obj,coltest.obj
+file rgb.obj,coltest.obj
 library clib3r.lib

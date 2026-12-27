@@ -52,16 +52,13 @@ rtest.obj: rtest.c record.h save.h build95.h stdio.h makefile
 replay.exe: record.obj save.obj rtest.obj replay.lnk clib3r.lib
     wlink @replay.lnk
 
-rgb.obj: rgb.c rgb.h conio.h stddef.h makefile
+rgb.obj: rgb.c rgb.h conio.h makefile
     $(cc) $*.c $(crcflags) /i=. /fo=$@
-
-rgbstore.obj: rgbstore.asm makefile
-    wasm /zq /fo=$@ $*.asm
 
 coltest.obj: coltest.c rgb.h stdio.h makefile
     $(cc) $*.c $(gameflags) /fo=$@
 
-color.exe: rgb.obj rgbstore.obj coltest.obj color.lnk clib3r.lib
+color.exe: rgb.obj coltest.obj color.lnk clib3r.lib
     wlink @color.lnk
 
 hmiflags = $(cflags) /4r /od /d2 /i=.
@@ -75,8 +72,8 @@ ipx.obj: ipx.c hminet.h hmiregs.h dos.h i86.h makefile
 ipx_mono.obj: ipx_mono.c makefile
     $(cc) $*.c $(hmiflags) /fo=$@
 
-vdata.obj: vdata.asm makefile
-    tasm /m2 /ml $*.asm,$@
+vdata.obj: vdata.c hmisos.h makefile
+    $(cc) $*.c $(hmiflags) /fo=$@
 
 vinit.obj: vinit.c hmiini.h hmisos.h makefile
     $(cc) $*.c $(hmiflags) /fo=$@

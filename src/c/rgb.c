@@ -1,5 +1,4 @@
 #include <conio.h>
-#include <stddef.h>
 #pragma intrinsic(inp, outp)
 
 #include "rgb.h"
@@ -15,14 +14,26 @@ unsigned char egargb[16 * 3] = {
     255,  87,  87,  255,  87, 255,  255, 255,  87,  255, 255, 255,
 };
 
-#define ReadBlue (RGB_Lookup.words + offsetof(RGBTables, blue) / sizeof(int))
-#define ReadGreen (RGB_Lookup.words + offsetof(RGBTables, green) / sizeof(int))
-#define ReadRed (RGB_Lookup.words + offsetof(RGBTables, red) / sizeof(int))
+/* Explicit initializers preserve the five public offsets in the original
+ * 265,232-byte BSS contribution, including those above 64 KiB. */
+#pragma data_seg("RGB_STORAGE", "BSS")
+RGBColorCube RGB_Lookup = { 0 };
+RGBEGA RGB_EGATable = { 0 };
+int WeightBlue[256] = { 0 };
+int WeightGreen[256] = { 0 };
+int WeightRed[256] = { 0 };
+#pragma data_seg()
+
+/* A signed difference can select a word in the preceding table.
+ * In flat DOS memory, calculate its byte address with unsigned arithmetic
+ * before the word load. The native link checks the complete layout. */
+#define ReadWeight(table, delta) \
+    (*(const unsigned *)((unsigned long)(table) + (unsigned long)(delta) * sizeof(unsigned)))
 
 void RGB_FindEGAColors(void) {
     int i;
     for (i = 0; i < 16; i++) {
-        RGB_Lookup.tables.ega[i] = RGB_Lookup.tables.colors
+        RGB_EGATable.colors[i] = RGB_Lookup.colors
             [egargb[i * 3] >> 2][egargb[i * 3 + 1] >> 2][egargb[i * 3 + 2] >> 2];
     }
 }
@@ -48,14 +59,16 @@ unsigned char RGB_FindBestColor(short r, short g, short b, unsigned char *palett
         RGB_MakeWeightTable();
     }
 
-    bestdist = (int)(ReadRed[r] + ReadGreen[g] + ReadBlue[b]);
+    bestdist = (int)(ReadWeight(WeightRed, r) + ReadWeight(WeightGreen, g) +
+                     ReadWeight(WeightBlue, b));
     best = 0;
     p = palette;
     for (i = 0; i <= 255; i++, p += 3) {
         int dr = r - p[0];
         int dg = g - p[1];
         int db = b - p[2];
-        int dist = (int)(ReadRed[dr] + ReadGreen[dg] + ReadBlue[db]);
+        int dist = (int)(ReadWeight(WeightRed, dr) + ReadWeight(WeightGreen, dg) +
+                         ReadWeight(WeightBlue, db));
         if (dist < bestdist) {
             if (dist == 0) {
                 return (unsigned char)i;
@@ -88,7 +101,7 @@ void RGB_MakeColorTable(void) {
     for (r = 0; r < 64; r++) {
         for (g = 0; g < 64; g++) {
             for (b = 0; b < 64; b++) {
-                RGB_Lookup.tables.colors[r][g][b] = RGB_FindBestColor(
+                RGB_Lookup.colors[r][g][b] = RGB_FindBestColor(
                     (short)(r << 2), (short)(g << 2), (short)(b << 2), pal);
             }
         }

@@ -19,9 +19,8 @@ from wlink_verification import compare_operands, contributions, verify_layout
 
 class SubsystemTests(unittest.TestCase):
     def test_rgb_offsets_are_not_truncated_to_16_bits(self):
-        text = ("rgbstore.asm RGB_CUBE BSS 0002:000006a4 ! 00040000\n"
-                "             RGB_TABLES BSS 0002:000406a4 ! 00000c10\n")
-        storage = contributions(text, "rgbstore.asm", required={"RGB_CUBE", "RGB_TABLES"})
+        text = "C:\\rgb.c RGB_STORAGE BSS 0002:000006a4 ! 00040c10\n"
+        storage = contributions(text, "rgb.c", required={"RGB_STORAGE"})["RGB_STORAGE"]
         offsets = {"_RGB_Lookup": 0, "_RGB_EGATable": 262144, "_WeightBlue": 262160,
                    "_WeightGreen": 263184, "_WeightRed": 264208}
         debug = SimpleNamespace(symbol=lambda source, name, obj: 0x200000 + offsets[name])
@@ -32,8 +31,9 @@ class SubsystemTests(unittest.TestCase):
             bad[name] = (2, symbols[name][1] ^ 0x40000)
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "layout"):
                 verify_tables(debug, bad, storage)
-        with self.assertRaisesRegex(ValueError, "Noncontiguous"):
-            verify_tables(debug, symbols, dict(storage, RGB_TABLES=(2, 0x406a8, 3088)))
+        for part in ((1, 0x6a4, 265232), (2, 0x6a4, 3088), (2, 0x6a4, 265236)):
+            with self.assertRaisesRegex(ValueError, "extent"):
+                verify_tables(debug, symbols, part)
 
     def test_recording_state_must_match_release_and_linker(self):
         offsets = {"_mode": 0, "_limit": 2, "_index": 6}

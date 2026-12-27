@@ -28,12 +28,12 @@ int main(void) {
     palette[23] = 21;
     if (RGB_FindBestColor(12, 56, 20, palette) != 7) return 5;
     for (i = 0; i < 16; i++) {
-        RGB_Lookup.tables.colors[egargb[3 * i] >> 2]
+        RGB_Lookup.colors[egargb[3 * i] >> 2]
             [egargb[3 * i + 1] >> 2][egargb[3 * i + 2] >> 2] = (unsigned char)(32 + i);
     }
     RGB_FindEGAColors();
     for (i = 0; i < 16; i++) {
-        if (RGB_Lookup.tables.ega[i] != 32 + i) return 6;
+        if (RGB_EGATable.colors[i] != 32 + i) return 6;
     }
     if (RGB_FindBestColor(12, 56, 20, palette) != 8) return 7;
     puts("RGB lookup and weights passed");

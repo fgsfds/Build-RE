@@ -1,0 +1,72 @@
+"""Check whole-module initialized and zero-filled OMF contributions."""
+from hashlib import sha256
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from c_storage import verify_storage
+
+
+class StorageTests(unittest.TestCase):
+    def setUp(self):
+        self.debug = SimpleNamespace(
+            segments=[(0, 1, None, [(10, 5)]), (100, 3, None, [(4, 5)]), (700, 3, None, [(8, 5)])],
+            globals=[(100, 3, 5, 2, b"_d"), (700, 3, 5, 2, b"_a"), (704, 3, 5, 2, b"_b"),
+                     (732, 3, 6, 2, b"_b")],
+        )
+        self.field = dict(offset=100, object=3, size=2, relocations=[],
+                          sha256=sha256(b"te").hexdigest(), source="first.asm")
+        self.spans = {
+            "other_object_stored_sizes": {"3": 104}, "other_object_sizes": {"3": 708},
+            "extra_object_sources": [self.field, dict(self.field, object=2)],
+            "angle_table.asm": [999, 2, sha256(b"st").hexdigest()], "bindings": {"ANG_TABLE": 102},
+        }
+        self.sections = [None, dict(name="_TEXT", cls="CODE", data=b"x"),
+                         dict(name="_DATA", cls="DATA", data=b"test"),
+                         dict(name="_BSS", cls="BSS", data=b""),
+                         dict(name="_BSS", cls="BSS", data=bytes(8))]
+        self.pubs = [(1, 0, "call_"), (2, 0, "_d"), (4, 0, "_a"), (4, 4, "_b")]
+
+    def check(self, fixups=()):
+        verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups)
+
+    def test_fragmented_initializers_and_module_scoped_publics(self):
+        self.check([SimpleNamespace(segment=1)])
+        for public in ((4, 0, "_b"), (4, 4, "_a"), (4, 8, "_b"), (3, 0, "_b")):
+            self.pubs[-1] = public
+            with self.subTest(public=public), self.assertRaises(ValueError):
+                self.check()
+        self.pubs.pop()
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_reject_nonzero_or_misclassified_storage_and_truncation(self):
+        for idx, change in ((4, dict(data=b"x" + bytes(7))), (4, dict(cls="DATA")),
+                            (4, dict(data=bytes(7))), (2, dict(cls="BSS")),
+                            (2, dict(data=b"best")), (2, dict(data=b"tesT"))):
+            original = self.sections[idx]
+            self.sections[idx] = original | change
+            with self.subTest(idx=idx, change=change), self.assertRaises(ValueError):
+                self.check()
+            self.sections[idx] = original
+        for index in (2, 3, 4):
+            with self.assertRaises(ValueError):
+                self.check([SimpleNamespace(segment=index)])
+        self.spans["other_object_stored_sizes"]["3"] -= 1
+        with self.assertRaises(ValueError):
+            self.check()
+
+    def test_reject_ambiguous_incomplete_or_relocated_data(self):
+        for change in (dict(offset=99), dict(size=3), dict(relocations=[1])):
+            self.spans["extra_object_sources"][0] = self.field | change
+            with self.assertRaises(ValueError):
+                self.check()
+        self.spans["extra_object_sources"] = [self.field, self.field]
+        with self.assertRaises(ValueError):
+            self.check()
+        self.spans["extra_object_sources"] = [self.field]
+        del self.spans["angle_table.asm"]
+        with self.assertRaises(ValueError):
+            self.check()

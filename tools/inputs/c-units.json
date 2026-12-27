@@ -12,7 +12,8 @@
       "name": "random",
       "source": "random.c",
       "flags": "/5r /s /ox /bt=dos",
-      "span": "random.asm"
+      "span": "random.asm",
+      "verify_storage": true
     },
     {
       "name": "crc",
@@ -49,7 +50,8 @@
         "powerslave-us-retail": "save.s",
         "exhumed-eu-retail": "save_eu.s",
         "powerslave-1996-09-24-modified": "save_early.s"
-      }
+      },
+      "verify_storage": true
     },
     {
       "name": "light",
@@ -95,7 +97,8 @@
       "name": "trigdat",
       "source": "trigdat.c",
       "flags": "/4r /s /or /bt=dos",
-      "span": "trigdat.s"
+      "span": "trigdat.s",
+      "verify_storage": true
     },
     {
       "name": "mono",
@@ -120,7 +123,8 @@
         "exhumed-eu-retail": "aistuff.s",
         "powerslave-1996-09-24-modified": "aistuff_early.s"
       },
-      "per_release": true
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "items",
@@ -175,7 +179,8 @@
         "exhumed-eu-retail": "anims_eu.s",
         "powerslave-1996-09-24-modified": "anims_early.s"
       },
-      "per_release": true
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "input",
@@ -1644,7 +1649,8 @@
       "name": "rgb",
       "source": "rgb.c",
       "span": "rgb.s",
-      "flags": "/5r /s /otexan /bt=dos"
+      "flags": "/5r /s /otexan /bt=dos",
+      "verify_storage": true
     },
     {
       "name": "abs",

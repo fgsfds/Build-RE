@@ -19,7 +19,7 @@ PINS = {
     "H/i86.h": "14f0a3daed5226486cb9f35febd5823aee9bc5c6b53794afee8486400decb2bc",
 }
 SOURCES = ("ipx.c", "ipx_mono.c", "netbios.c", "netnow.c", "hmiregs.h",
-           "hminet.h", "hmiini.h", "hmisos.h", "profile.c", "vinit.c")
+           "hminet.h", "hmiini.h", "hmisos.h", "profile.c", "vdata.c", "vinit.c")
 ORDER = ("netasm", "ipx", "ipx_mono", "vinit", "profile", "netbios", "netnow")
 
 
@@ -67,8 +67,6 @@ def check(stage):
         blob = (stage / f"{name}.obj").read_bytes()
         if name == "netasm":
             parts = contributions(text, "netasm.asm", required={"_TEXT"})
-        elif name == "vdata":
-            parts = contributions(text, "vdata.asm", required={"_BSS"})
         else:
             parts = contributions(text, name + ".c")
         verify_object(image, symbols, parts, blob)
@@ -99,4 +97,4 @@ def verify_outputs(run):
 
 if __name__ == "__main__":
     check_program("hmi", __doc__, SOURCES, check, pins=PINS, tasm=True,
-                  extra_files=("netasm.asm", "vdata.asm"), outputs=verify_outputs)
+                  extra_files=("netasm.asm",), outputs=verify_outputs)
