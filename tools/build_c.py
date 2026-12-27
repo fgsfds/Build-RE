@@ -193,7 +193,8 @@ def engine_entry(stem):
     code, bindings = ENGINE_MODULES[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
-    entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if bindings:
+        entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
     if stem == "angle_and_sqrt":
         # Build absolute value (three expansions) and the complete BSR lookup.
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
@@ -255,6 +256,16 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[site, 1] for site in (174, 185, 196)]
     if stem == "set_vesa_mode":
         entry["inline_ranges"] = [[134, 2], [249, 6]]
+    if stem == "setup_display":
+        ports = (63, 74, 85, 106, 122, 136, 183, 202, 236, 247, 258, 266, 277, 288, 299, 310,
+                 343, 387, 398, 409, 420, 431, 442, 453, 461, 474, 485, 525, 536, 547, 558,
+                 569, 575, 583, 596, 604, 632, 651)
+        entry["inline_ranges"] = sorted([[26, 2]] + [[site, 1] for site in ports]
+                                        + [[site, 2] for site in (323, 356, 498, 617)])
+    if stem == "copy_display_buffer":
+        entry["inline_ranges"] = [[42, 9], [78, 25], [131, 25]]
+    if stem == "measure_retrace":
+        entry["inline_ranges"] = [[2, 14], [16, 12], [35, 14], [49, 14], [63, 14], [77, 14], [91, 12]]
     if stem == "setup_copy_display":
         ports = (43, 49, *range(58, 268, 11), 275, 286, 297)
         entry["inline_ranges"] = [[6, 2]] + [[site, 1] for site in ports]
@@ -5075,6 +5086,9 @@ REPLACEMENTS = {
     "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
+    "src/game/setup_display.asm": engine_entry("setup_display"),
+    "src/game/copy_display_buffer.asm": engine_entry("copy_display_buffer"),
+    "src/game/measure_retrace.asm": engine_entry("measure_retrace"),
     "src/game/setup_copy_display.asm": engine_entry("setup_copy_display"),
     "src/game/initialize_art.asm": engine_entry("initialize_art"),
     "src/game/install_serial_vectors.asm": engine_entry("install_serial_vectors"),
@@ -5476,6 +5490,27 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux data_selector = 0x8c 0xda value [edx] modify exact [edx]',
     '#pragma aux set_mode = "mov ax,4f02h" "int 10h" parm [ebx] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("setup_display")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux video_mode = "int 10h" parm [eax] modify exact [eax]',
+    '#pragma aux vga_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux clear_display = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx eax]',
+])
+_form = engine_entry("copy_display_buffer")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux select_bank = "mov ax,0x4f05" "xor bx,bx" "int 0x10" parm [dx] modify exact [eax ebx]',
+    '#pragma aux copy_planes = "more:" "mov al,[esi+4]" "mov ah,[esi+6]" "shl eax,16"     "mov al,[esi]" '
+    '"mov ah,[esi+2]" "add esi,8" "mov [edi],eax" "add edi,4" "dec ecx" "jnz more"     parm [edi] [esi] '
+    '[ecx] modify exact [eax ecx edi esi]',
+])
+_form = engine_entry("measure_retrace")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux wait_retrace = "mov dx,0x3da" "wait_out:" "in al,dx" "test al,8" "jnz wait_out"     '
+    '"wait_in:" "in al,dx" "test al,8" "jz wait_in" modify exact [eax edx]',
+    '#pragma aux read_pit = "mov al,0xd2" "out 0x43,al" "in al,0x40" "mov ah,al"     "in al,0x40" "xchg '
+    'al,ah" value [ax] modify exact [eax]',
+])
 _form = engine_entry("setup_copy_display")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux video_mode = "int 10h" parm [eax] modify exact [eax]',
@@ -5612,6 +5647,8 @@ def validate_inline_assembly(entry,source,headers=()):
              "src/c/report_profile.c": "lot7p_return_six",
              "src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",
+             "src/c/setup_display.c": "lot7p_return_five",
+             "src/c/copy_display_buffer.c": "lot7p_return_palette",
              "src/c/remap_palette.c": "lot7p_return_palette",
              "src/c/tile_cache.c": "lot7p_return_six",
              "src/c/load_tile.c": "lot7p_return_five",

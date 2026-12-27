@@ -483,6 +483,14 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+Check the 200-line switch from the campaign controls and the prologue
+sequence. The copy modes program PIT channel zero, wait for one retrace
+and measure four intervals. Keep both 16-bit samples unsigned before the
+wrapped subtraction. In the banked copy, check the VBE bank in DX and
+the cached byte in DL against their separate users. Each of the two
+plane masks selects a pass over 8,000 groups of eight pixels. Include
+the port I/O, clears, retrace waits and plane loops in inline coverage.
+
 Check the 350-line mode and the 336-row map area of the split 480-line
 display. The saved mode height and change flag have two-byte LE targets.
 The planar row count and display offset have four-byte targets. Follow

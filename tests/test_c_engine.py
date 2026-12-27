@@ -29,6 +29,7 @@ class EngineModules(unittest.TestCase):
                 inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2,
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
+                          "setup_display": 48, "copy_display_buffer": 59, "measure_retrace": 94,
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
                           "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
@@ -46,14 +47,22 @@ class EngineModules(unittest.TestCase):
                     changed[index] = (tag, data[:-1] + bytes([data[-1] ^ 1]))
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(module(changed), entry)
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+                if not fragment.bindings:
+                    self.assertEqual(stem, "measure_retrace")
+                    self.assertFalse({"abs32", "mixed32"}.intersection(entry))
+                    self.assertEqual(fragment.bind(["-DCODE_BASE=1"]), fragment.data)
+                    for args in ([], ["-DCODE_BASE=0"], ["-DCODE_BASE=1", "-DADDRESS=2"]):
+                        with self.assertRaises(ValueError):
+                            fragment.bind(args)
+                    continue
                 for field, value in (("target_source", "wrong.asm"), ("define", "OTHER"),
                                      ("symbol", "other"), ("offset", 0.25)):
                     wrong = deepcopy(entry)
                     wrong["mixed32" if mixed else "abs32"][0][field] = value
                     with self.assertRaises(ValueError):
                         build_c.extract_compiled(raw, wrong)
-                with self.assertRaises(ValueError):
-                    build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
 
     def test_planar_vga_and_viewport_inline_ranges(self):
         scale = "f7eb0fadd0"
@@ -407,8 +416,8 @@ class EngineModules(unittest.TestCase):
                         self.assertEqual(int.from_bytes(bound[off:off+4], "little"), anchors[anchor] + bias + field)
                     with self.assertRaises(ValueError):
                         fragment.bind(definitions + definitions)
-                    if stem == "draw_number":
-                        # Both displacements are fixed. No DATA address is needed.
+                    if stem in ("draw_number", "measure_retrace"):
+                        # Fixed branches or no relocations. No DATA address is needed.
                         self.assertEqual(fragment.bind({}), bound)
                         self.assertEqual(sites, ())
                     else:
@@ -656,7 +665,15 @@ class EngineModules(unittest.TestCase):
             offsets["initialize_engine_tables"] -= 1
 
     def test_display_interrupts_and_ports_stay_assembly(self):
+        retrace = bytes.fromhex("66bada03eca80875fbeca80874fb")
+        counter = bytes.fromhex("b0d2e643e44088c4e44086c4")
+        planes = bytes.fromhex("8a46048a6606c1e0108a068a660283c608890783c7044975e7")
+        out, clear = b"\xee", b"\xf3\xab"
         for stem, expected in (
+                ("measure_retrace", [retrace, counter] + [retrace] * 4 + [counter]),
+                ("copy_display_buffer", [bytes.fromhex("66b8054f6631dbcd10"), planes, planes]),
+                ("setup_display", [b"\xcd\x10"] + [out] * 16 + [clear, out, clear] + [out] * 10
+                 + [clear] + [out] * 5 + [b"\xec"] + [out] * 3 + [clear, out, out]),
                 ("engine_shutdown", [b"\xee"] * 3),
                 ("set_vesa_mode", [b"\x8c\xda", b"\x66\xb8\x02\x4f\xcd\x10"]),
                 ("setup_copy_display", [b"\xcd\x10", b"\xee", b"\xec"] + [b"\xee"] * 23)):
@@ -665,7 +682,8 @@ class EngineModules(unittest.TestCase):
             self.assertEqual([code[o:o+n] for o, n in entry["inline_ranges"]], expected)
             source = (build_c.ROOT / entry["source"]).read_bytes()
             build_c.validate_inline_assembly(entry, source)
-            for op in (b"int 10h", b"out dx", b"in al", b"0x8c", b"aborts"):
+            for op in (b"int 10h", b"out dx", b"in al", b"0x8c", b"aborts", b"rep stosd", b"jnz more",
+                       b"xchg al,ah", b"jnz wait_out"):
                 if op in source:
                     with self.assertRaises(ValueError):
                         build_c.validate_inline_assembly(entry, source.replace(op, b"nop"))
@@ -675,6 +693,10 @@ class EngineModules(unittest.TestCase):
         for stem, names in (
                 ("set_vesa_mode", ("REAL_MODE_EAX", "REAL_MODE_ECX", "REAL_MODE_ES", "VESA_BANK_SHIFT",
                                    "RETURN_FIVE_REGISTERS_WITH_LOCALS")),
+                ("setup_display", ("FUNCTION_21AAF", "FUNCTION_21C7C", "FUNCTION_21D00", "RESTORE_REGISTERS",
+                                   "DISPLAY_COPY_MODE", "REQUESTED_DISPLAY_MODE", "COPY_FLAGS", "COPY_PAGE",
+                                   "COPY_PHASE", "RGB_PALETTE", "DRAW_MODE")),
+                ("copy_display_buffer", ("WRITE_PORT_WORD", "RETURN_FIVE_REGISTERS", "VESA_BANK_SHIFT")),
                 ("setup_copy_display", ("SET_VESA_MODE", "REPORT_MODE_ERROR")),
                 ("engine_shutdown", ("FUNCTION_1F095", "VIDEO_DRIVER", "INPUT_DEVICE_READY", "SAVED_TIMER_OFFSET",
                                      "SAVED_KEYBOARD_SELECTOR", "SAVED_DIVIDE_OFFSET", "SET_INTERRUPT_VECTOR",

@@ -7477,6 +7477,14 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "setup_display": (-0x55b0, 676, (
+        (7, "mode_height", 0), (30, "requested_mode", 0), (92, "mode_change", 0), (108, "mode_change", 0),
+        (124, "mode_change", 0), (141, "copy_flags", 0), (147, "copy_phase", 0), (153, "copy_page", 0),
+        (159, "requested_mode", 0), (188, "rgb_palette", 0), (219, "setup", 0), (327, "setup", 0),
+        (366, "setup", 0), (508, "setup", 0), (637, "rgb_palette", 0), (663, "mode_height", 0))),
+    "copy_display_buffer": (0x75f0, 161, (
+        (9, "copy_phase", 0), (21, "vesa_bank_shift", 0), (30, "current_bank", 0), (38, "current_bank", 0))),
+    "measure_retrace": (0x7691, 132, ()),
     "keyboard_axes": (-0xaf59, 507, (
         (9, "setup_extra", 5), (15, "input_state", 0), (25, "setup_extra", 2), (31, "input_state", 0),
         (39, "turn_axis", 0), (47, "turn_axis", 0), (58, "turn_axis", 0), (69, "setup_extra", 3),
@@ -7820,6 +7828,11 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "requested_mode": ("MAP_VERSION", -0x594, 4, 4, "engine_display_init", 1386, 1340, b"\xa3"),
+    "copy_flags": ("MAP_VERSION", -0x580, 4, 4, "timer", 626, 103, b"\xa1"),
+    "copy_phase": ("MAP_VERSION", -0x584, 4, 4, "present_frame", 682, 141, b"\xa1"),
+    "copy_page": ("MAP_VERSION", -0x588, 4, 4, "draw_rooms", 939, 264, b"\x83\x3d"),
+    "current_bank": ("MODE_HEIGHT", -7, 1, 2, "engine_data", 976, 212, b"\0"),
     "input_state": ("MAP_VERSION", -0x507d4, 256, 4, "interrupts", 410, 393, b"\x88\x9c\x02"),
     "turn_axis": ("MAP_VERSION", 0x34, 4, 4, "keyboard_axes", 507, 39, b"\xa1"),
     "strafe_axis": ("MAP_VERSION", 0x38, 4, 4, "keyboard_axes", 507, 136, b"\x8b\x15"),
@@ -8014,6 +8027,8 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "rgb_palette": ("load_palette", 467, 207, b"\xba"),
+    "vesa_bank_shift": ("set_vesa_mode", 272, 225, b"\x88\x35"),
     "setup_extra": ("initialize_engine_tables", 254, 212, b"\xba"),
     "font": ("screen_text_and_projection", 535, 211, b"\xc7\x44\x24\x10"),
     "small_font": ("screen_text_and_projection", 535, 193, b"\xc7\x44\x24\x10"),
@@ -8167,6 +8182,15 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "setup_display": (
+        (49, b"\xe8", "setup_copy_display", "FUNCTION_21AAF", "setup_copy_display", 300, 0),
+        (87, b"\xe8", "measure_retrace", "FUNCTION_21C7C", "measure_retrace", 132, 0),
+        (167, b"\xe8", "setup_effect_palette", "FUNCTION_21D00", "setup_effect_palette", 308, 0),
+        (672, b"\xe9", "return_five", "RETURN_SAVED", "install_serial_vectors", 255, 249)),
+    "copy_display_buffer": (
+        (62, b"\xe8", "write_port_word", "WRITE_PORT_WORD", "write_port_word", 11, 0),
+        (114, b"\xe8", "write_port_word", "WRITE_PORT_WORD", "write_port_word", 11, 0),
+        (157, b"\xe9", "return_palette", "RETURN_SAVED", "wall_visibility", 1481, 1131)),
     "keyboard_axes": (
         (459, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
         (473, b"\x0f\x8e", "return_six", "RETURN_NONPOSITIVE", "initialize_art", 743, 737),
@@ -8505,6 +8529,19 @@ def display_edges(blob, pages, data_at, position, key, stem, start):
         direct_transfer(blob, pages, data_at, position("setup_copy_display", 300) + 13, b"\xe8", start)
         tail = shared_engine_exit(blob, pages, data_at, position, False) - 3
         fixed(tail, b"\x83\xc4\x28")
+    elif stem == "setup_display":
+        if key[1] == "LAART000.DAT":
+            size = SHUTDOWN_CALLERS[key][0]
+            site = position("early_interface_controls", size) + (1050 if key[0] == "retail-1.00" else 1170)
+        else:
+            site = position("prologue_sequence", 125) + 116
+        direct_transfer(blob, pages, data_at, site, b"\xe8", start)
+        shared_engine_exit(blob, pages, data_at, position, False)
+    elif stem == "copy_display_buffer":
+        direct_transfer(blob, pages, data_at, position("present_frame", 682) + 90, b"\xe8", start)
+        if position("write_port_word", 11) != position("runtime_entry", 721) + 2454:
+            raise ValueError("Unexpected VGA word output entry")
+        fixed(position("wall_visibility", 1481) + 1131, bytes.fromhex("5d5f5e595bc3"))
     elif stem == "setup_copy_display":
         direct_transfer(blob, pages, data_at, position("setup_display", 676) + 48, b"\xe8", start)
         # The stack argument is consumed by a shared print-and-exit path.
@@ -8829,7 +8866,7 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
             raise ValueError("Wrong profiling routine boundaries")
     elif stem in ("load_map", "load_map_file", "save_map_file"):
         map_edges(blob, pages, data_at, position, key, stem, start)
-    elif stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
+    elif stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown", "setup_display", "copy_display_buffer"):
         display_edges(blob, pages, data_at, position, key, stem, start)
     elif stem == "initialize_engine_tables":
         direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 213, b"\xe8", start)
@@ -8934,6 +8971,10 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
 
     if stem in ENGINE_TRANSFERS:
         return movement_edges(blob, pages, data_at, position, key, stem, start, fragment)
+    if stem == "measure_retrace":
+        direct_transfer(blob, pages, data_at, position("setup_display", 676) + 86, b"\xe8", start)
+        if position("copy_display_buffer", 161) + 161 != start or position("setup_effect_palette", 308) != start + 132:
+            raise ValueError("Wrong retrace measurement boundaries")
     if stem == "angle_and_sqrt":
         if position("wall_vertex_return", 7) != start + 345:
             raise ValueError("Wrong shared wall and square-root return")
@@ -8990,8 +9031,12 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
-    if stem == "vga_modes":
+    if stem in ("vga_modes", "setup_display", "copy_display_buffer"):
         anchors["MODE_HEIGHT"] = ENGINE_DATA_LAYOUT[key][0] + 219
+    if stem == "copy_display_buffer":
+        # __GETDS and the word output entry are runtime offsets 608 and 2454.
+        restore_ds = RESTORE_DS_OFFSETS[key] + 0x5fb
+        anchors["WRITE_PORT_WORD"] = restore_ds - 608 + 2454 - ENGINE_SPANS[stem][0]
     if stem == "screen_text_and_projection":
         anchors["STRING_LENGTH"] = SCREEN_STRLEN[key]
     if stem == "screen_capture":

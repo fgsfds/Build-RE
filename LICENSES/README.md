@@ -264,6 +264,12 @@ before setting the mode. The VGA timings in `src/c/setup_copy_display.c`
 and the vector, network and cache cleanup in `src/c/engine_shutdown.c`
 follow Lot7P's Build routines.
 
+[Fate's frame presenter](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/src/engine/nextpage.c)
+and [Deer's Build pragmas](https://github.com/fgsfds/Deer-RE/blob/a16987e91f897fe9a07352d69e21fcd31fed91a3/src/build/pragmas.h)
+helped identify the copy path and register conventions. Lot7P supplies
+the 200-line setup, retrace timing and two plane passes in
+`setup_display.c`, `measure_retrace.c` and `copy_display_buffer.c`.
+
 The untinted column loop in `src/c/remap_palette.c` adapts Ken Silverman's
 [makepalookup](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/makepalookup.c).
 [Fate's palette loader](https://github.com/fgsfds/Fate-RE/blob/57e5fffad69795465934406c68d52e551720e010/src/engine/load_palette.c)

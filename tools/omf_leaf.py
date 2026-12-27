@@ -1769,6 +1769,8 @@ def extract_support(blob, symbol, bindings):
 
 
 def extract_leaf(blob, symbol):
+    if symbol in ENGINE_PUBLICS and not ENGINE_MODULES[ENGINE_PUBLICS[symbol]][1]:
+        return extract_engine_module(blob, symbol, ())
     if symbol in LENGTH_PUBLICS:
         check_legacy_flat_records(blob, support_records("far_string_length"))
         return LENGTH_CODE[:34] if LENGTH_PUBLICS[symbol] == 0 else LENGTH_CODE[34:]
@@ -3074,6 +3076,11 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_requested_mode": ("MAP_VERSION", -0x594, "engine_display_init"),
+    "_lot7p_copy_flags": ("MAP_VERSION", -0x580, "timer"),
+    "_lot7p_copy_phase": ("MAP_VERSION", -0x584, "present_frame"),
+    "_lot7p_copy_page": ("MAP_VERSION", -0x588, "draw_rooms"),
+    "_lot7p_current_bank": ("MODE_HEIGHT", -7, "engine_data"),
     "_lot7p_input_state": ("MAP_VERSION", -0x507d4, "interrupts"),
     "_lot7p_turn_axis": ("MAP_VERSION", 0x34, "keyboard_axes"),
     "_lot7p_strafe_axis": ("MAP_VERSION", 0x38, "keyboard_axes"),
@@ -3281,12 +3288,14 @@ ENGINE_EXITS = {"keyboard_axes": 0x7176,
                 "ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
                 "load_map_file": -2875, "save_map_file": -3303,
                 "set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
+                "setup_display": 45577, "copy_display_buffer": -69803,
                 "load_palette": 0xb3dc, "remap_palette": -0x10dc0,
                 "init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
                 "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6, "initialize_art": 0x9d1d}
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "WRITE_PORT_WORD": ("WRITE_PORT_WORD", 0),
     "STRING_LENGTH": ("STRING_LENGTH", 0),
     "RESTORE_DS": ("RESTORE_DS", 0), "PRINT_FORMATTED": ("PRINT_FORMATTED", 0),
     "GET_INTERRUPT_VECTOR": ("GET_INTERRUPT_VECTOR", 0), "READ_PORT": ("READ_PORT", 0),
@@ -3308,6 +3317,12 @@ ENGINE_RUNTIME_CALLS = {
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "setup_display": {"FUNCTION_21AAF", "FUNCTION_21C7C", "FUNCTION_21D00", "RESTORE_REGISTERS",
+                      "CODE_BASE", "DISPLAY_HEIGHT", "REQUESTED_DISPLAY_MODE", "DISPLAY_COPY_MODE",
+                      "COPY_FLAGS", "COPY_PHASE", "COPY_PAGE", "RGB_PALETTE", "DRAW_MODE"},
+    "copy_display_buffer": {"WRITE_PORT_WORD", "RETURN_FIVE_REGISTERS", "CODE_BASE", "COPY_PHASE",
+                            "VESA_BANK_SHIFT", "CURRENT_VESA_BANK"},
+    "measure_retrace": {"CODE_BASE"},
     "keyboard_axes": {"INPUT_TICK_EPILOGUE", "STRAFE_MODIFIER_KEY", "KEY_STATE", "LEFT_KEY", "RIGHT_KEY",
                       "FORWARD_KEY", "BACKWARD_KEY", "TURN_AXIS", "STRAFE_AXIS", "FORWARD_AXIS"},
     "view_window": {"MAP_VERSION", "SECTORS", "SPRITES", "SECTOR_COUNT"},
@@ -3372,6 +3387,7 @@ SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_H
 IPX_HANDLER = Mixed32Binding("abs32", 432, "lot7p_ipx_receive_interrupt_", "TIMER_HANDLER",
                              "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "setup_display": {"FUNCTION_21AAF": 51828, "FUNCTION_21C7C": 52289, "FUNCTION_21D00": 52421},
     "view_window": {"LOAD_TILE": -0xa5a4},
     "draw_map_grid": {"DRAW_VGA_LINE": -0x7ef},
     "draw_atlas_text": {"LOAD_TILE": -0xfcf},
@@ -3455,6 +3471,48 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "setup_display": (
+        bytes.fromhex("5351525657813d00000000c80000000f8480020000b813000000cd108b1d0000000083fb05740983fb06"
+                      "0f85a9000000e800000000ba43000000b834000000eeba40000000b8ff000000eeba40000000b8ff0000"
+                      "00eee800000000a300000000ba43000000b834000000eea10000000025ff000000ba40000000eea10000"
+                      "0000c1f808ba40000000ee31f6893500000000893500000000893500000000833d0000000006750ae800"
+                      "000000e9e5010000bac803000031c0ee31db8a8300000000bac903000025ff000000ee4381fb00030000"
+                      "7ce6e9bc010000803d00000000007563bac4030000b804000000eebac5030000b806000000eebad40300"
+                      "00b814000000eebad503000031c0eebad4030000b817000000eebad5030000b8e3000000eebac4030000"
+                      "b802000000eebac5030000b80f000000eebf00000a00b90040000031c0f3ab803d0000000002751e31db"
+                      "bacd03000089d8eebf00000a00b9803e000031c0f3ab4383fb047ce4803d00000000030f8581000000ba"
+                      "ce030000b80f000000eebacf030000b805000000eebad4030000b829000000eebad5030000b885000000"
+                      "eebac4030000b806000000eebac5030000b848000000eebad4030000b82f000000eebad503000031c0ee"
+                      "31dbbace030000b809000000ee89d8c1e004bacf030000eebf00000a00b9803e000031c0f3ab4383fb04"
+                      "7cd6803d0000000004756ebad4030000b838000000eebad5030000b848000000eebad4030000b8390000"
+                      "00eebad5030000b8a5000000eebad4030000b831000000eebad5030000ec0c09bad5030000ee31dbbad4"
+                      "030000b835000000eebad503000089d8eebf00000a00b9803e000031c0f3ab4383fb047cd9bac8030000"
+                      "31c0ee31db8a8300000000bac903000025ff000000ee4381fb000300007ce6c70500000000c8000000e9"
+                      "00000000"),
+        engine_calls(
+            {"mode_height": (7, 663), "requested_mode": (30, 159), "mode_change": (92, 108, 124),
+             "copy_flags": (141,), "copy_phase": (147,), "copy_page": (153,), "rgb_palette": (188, 637),
+             "setup": (219, 327, 366, 508)},
+            ("setup_copy_display", "FUNCTION_21AAF", "setup_copy_display", (49,)),
+            ("measure_retrace", "FUNCTION_21C7C", "measure_retrace", (87,)),
+            ("setup_effect_palette", "FUNCTION_21D00", "setup_effect_palette", (167,)),
+            ("return_five", "RETURN_SAVED", "install_serial_vectors", (672,)),
+            witnesses={"rgb_palette": "load_palette"})),
+    "copy_display_buffer": (
+        bytes.fromhex("535156575589d58b150000000001d201c001c28a0d0000000066d3e23a1500000000740f881500000000"
+                      "66b8054f6631dbcd10b8c4030000ba02030000e800000000bf00000a0089eeb9401f00008a46048a6606"
+                      "c1e0108a068a660283c608890783c7044975e7b8c4030000ba020c0000e8000000008d7501bf00000a00"
+                      "b9401f00008a46048a6606c1e0108a068a660283c608890783c7044975e7e900000000"),
+        engine_calls(
+            {"copy_phase": (9,), "vesa_bank_shift": (21,), "current_bank": (30, 38)},
+            ("write_port_word", "WRITE_PORT_WORD", "write_port_word", (62, 114)),
+            ("return_palette", "RETURN_SAVED", "wall_visibility", (157,)),
+            witnesses={"vesa_bank_shift": "set_vesa_mode"})),
+    "measure_retrace": (
+        bytes.fromhex("535266bada03eca80875fbeca80874fbb0d2e643e44088c4e44086c425ffff000089c366bada03eca808"
+                      "75fbeca80874fb66bada03eca80875fbeca80874fb66bada03eca80875fbeca80874fb66bada03eca808"
+                      "75fbeca80874fbb0d2e643e44088c4e44086c425ffff000081c30000010029c389d825ffff000083c002"
+                      "c1f8025a5bc3"), ()),
     "keyboard_axes": (
         bytes.fromhex("53515256575531c0a00500000080b80000000000756031c0a00200000080b80000000000761ca1000000"
                       "0083e810a30000000083f8807d0ac7050000000080ffffff31c0a00300000080b800000000000f867c00"
@@ -4520,7 +4578,7 @@ ENGINE_EXPORTS["sector_and_input"] = {
 ENGINE_EXPORTS["drag_point"] = {"lot7p_drag_point_": 0, "lot7p_previous_wall_": 177}
 ENGINE_EXPORTS["sprite_movement"] = {"lot7p_set_sprite_": 0, "lot7p_move_sprite_": 103}
 ENGINE_PUBLICS = {next(iter(exports)): stem for stem, exports in ENGINE_EXPORTS.items()}
-ENGINE_OPERANDS = {bindings for _, bindings in ENGINE_MODULES.values()}
+ENGINE_OPERANDS = {bindings for _, bindings in ENGINE_MODULES.values() if bindings}
 
 
 def bound_array_target(binding, code, defines):
@@ -4611,7 +4669,21 @@ def display_anchors(stem, fields):
     """Cross-check the original field names against the packed DPMI, vector and cache layouts."""
     if not 0 < fields["CODE_BASE"] < 1 << 32:
         raise ValueError("Invalid display code offset")
-    if stem == "setup_copy_display":
+    if stem == "setup_display":
+        mv = fields["COPY_PHASE"] + 0x584
+        height = fields["DISPLAY_HEIGHT"]
+        bases = {"MAP_VERSION": mv, "MODE_HEIGHT": height}
+        expected = {**ENGINE_CALLS[stem], "RESTORE_REGISTERS": ENGINE_EXITS[stem],
+                    "DISPLAY_COPY_MODE": height - 5, "COPY_FLAGS": mv - 0x580, "COPY_PAGE": mv - 0x588,
+                    "REQUESTED_DISPLAY_MODE": mv - 0x594, "RGB_PALETTE": mv - 0xd4624, "DRAW_MODE": mv + 0x108e}
+    elif stem == "copy_display_buffer":
+        mv = fields["COPY_PHASE"] + 0x584
+        bases = {"MAP_VERSION": mv, "MODE_HEIGHT": fields["CURRENT_VESA_BANK"] + 7,
+                 "WRITE_PORT_WORD": fields["WRITE_PORT_WORD"]}
+        expected = {"RETURN_FIVE_REGISTERS": ENGINE_EXITS[stem], "VESA_BANK_SHIFT": mv + 0x110d}
+    elif stem == "measure_retrace":
+        return {}
+    elif stem == "setup_copy_display":
         bases = {"VIDEO_MODE_ERROR": fields["VIDEO_MODE_ERROR"]}
         expected = {**ENGINE_CALLS[stem], "REPORT_MODE_ERROR": ENGINE_EXITS[stem]}
     elif stem == "set_vesa_mode":
@@ -4726,7 +4798,8 @@ def engine_anchors(stem, defines):
             return anchors
         if stem in ("load_map_file", "save_map_file", "load_map"):
             return map_anchors(stem, values)
-        if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
+        if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown", "setup_display",
+                    "copy_display_buffer", "measure_retrace"):
             return display_anchors(stem, values)
         if stem in ("initialize_engine_tables", "draw_translucent_pass"):
             return table_anchors(stem, values)
@@ -4877,6 +4950,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+                      "setup_display": (171, 343, 515),
     "keyboard_axes": (178, 354),
     "draw_vga_line": (175, 349, 527, 700, 873, 1047, 1219, 1406),
     "view_window": (173, 310, 488), "draw_map_grid": (175, 362, 549), "vga_modes": (176, 348, 523),
