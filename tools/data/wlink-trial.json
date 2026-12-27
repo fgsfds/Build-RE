@@ -903,6 +903,12 @@
       "sites": 11,
       "wmake": true
     },
+    "GF1MEM": {
+      "start": "0x78510",
+      "bytes": 1078,
+      "sites": 8,
+      "wmake": true
+    },
     "MVREVERB": {
       "start": "0x78948",
       "bytes": 151,
@@ -957,6 +963,12 @@
       "start": "0x878c0",
       "bytes": 525,
       "sites": 31,
+      "wmake": true
+    },
+    "GF1DRAM": {
+      "start": "0x87ad0",
+      "bytes": 915,
+      "sites": 15,
       "wmake": true
     },
     "GF1WISR": {
@@ -1974,6 +1986,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "927b65e0697acd8be1119d3d07a45b7b1e2773c7c8c89592842e1a568aa04a4c",
-  "trial_sha256": "f9ac84367fa30b6db3ab5af1deb352c359856ce306269d71f6d82ab47bbeea71"
+  "sources_sha256": "e421978e1b88033b5c0cfebc4e352804c1eb810bddf03c5c0982b278cefeac79",
+  "trial_sha256": "2f79dab56c4bd9e81a6368eed3af07003881d39764d7d79d7b16248620141b9f"
 }

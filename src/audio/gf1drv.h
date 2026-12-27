@@ -8,7 +8,7 @@ typedef unsigned char __far gf1_sample;
 typedef unsigned char __far *gf1_sample_ptr;
 
 extern unsigned short gf1_page_register, gf1_register_select, gf1_data_low;
-extern unsigned short gf1_data_high, gf1_mix_control;
+extern unsigned short gf1_data_high, gf1_mix_control, gf1_dram_io;
 extern volatile unsigned short gf1_voices;
 extern unsigned char gf1_adlib_control;
 
@@ -21,17 +21,25 @@ extern unsigned outpw(unsigned, unsigned);
 extern void gf1_enter1(void);
 extern void gf1_leave(void);
 
-/* The semaphore protects deferred requests while IF is clear. */
+/* Keep the default Watcom register convention at interrupt exclusion.
+ * The semaphore protects deferred requests while IF is clear. */
 extern void save_flags(void);
 #pragma aux save_flags = \
     "pushf" \
     "cli" \
-    modify exact [];
+    modify [];
 extern void restore_flags(void);
 #pragma aux restore_flags = \
     "popf" \
     modify exact [];
 
 long convert_to_16bit(long addr);
+unsigned char gf1_peek(unsigned long address);
+void gf1_poke(unsigned long address, unsigned char value);
+void gf1_poke_block(unsigned char *source, unsigned long address, unsigned long length,
+                    unsigned char control);
+unsigned char gf1_good_dram(unsigned long address);
+int gf1_mem_init(void);
+unsigned long gf1_mem_largest_avail(void);
 
 #endif

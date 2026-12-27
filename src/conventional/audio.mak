@@ -5,14 +5,15 @@ COMMON = /zq /w4 /d1
 DEFAULT = $(COMMON) /omaxnet /zp4 /5r
 AUDIO = $(COMMON) /omaxne /zp4 /5r /zu
 GUS = /zq /w4 /d2
-GF1 = C:\CRT\WCC386.EXE /zq /5r /s /of+ /otexan /zl /bt=dos /d1
+GF1CC = C:\CRT\WCC386.EXE /zq /5r /s /of+ /zl /bt=dos /d1
+GF1 = $(GF1CC) /otexan
 
 all : fx_man.obj music.obj blaster.obj pas16.obj sndscape.obj guswave.obj &
       sndsrc.obj multivoc.obj user.obj ll_man.obj awe32.obj gus.obj &
       midi.obj al_midi.obj mpu401.obj gusmidi.obj dma.obj dpmi.obj &
       irq.obj debugio.obj pitch.obj mvreverb.obj mv_mix.obj mv_mix16.obj &
       gf1addr.obj gf1detct.obj gf1error.obj gf1wisr.obj &
-      gf1voice.obj gf1utils.obj gf1wave.obj timer.obj &
+      gf1voice.obj gf1utils.obj gf1wave.obj timer.obj gf1dram.obj gf1mem.obj &
       gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
 
 .c.obj:
@@ -62,6 +63,13 @@ gf1wave.obj : gf1wave.c gf1drv.h gf1abi.h
 
 timer.obj : timer.c gf1drv.h
     $(GF1) timer.c /fo=$@
+
+gf1dram.obj : gf1dram.c gf1drv.h
+    $(GF1) gf1dram.c /fo=$@
+
+# Keep the read and write loops as calls when traversing the block lists.
+gf1mem.obj : gf1mem.c gf1drv.h gf1abi.h
+    $(GF1CC) /otxan gf1mem.c /fo=$@
 
 gf1init2.obj : gf1init2.asm gfports.inc
     tasm /t /ml gf1init2.asm,$@

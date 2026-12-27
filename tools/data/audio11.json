@@ -1,5 +1,5 @@
 {
-  "sources_sha256": "4d01d4ea8b539c9f8ea8df022b470ca198f30d05e193b9fbe2994361cddf6ac2",
+  "sources_sha256": "da6aee5d968436a5080ac439a76702645db65617549680c9e984a3b92a43980d",
   "kit_sha256": "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d",
   "patterns": {
     "SetES": "31c0668cc0668cdb8ec3",
@@ -637,6 +637,90 @@
       ],
       [
         634,
+        "restore_flags"
+      ]
+    ],
+    "GF1DRAM": [
+      [
+        7,
+        "save_flags"
+      ],
+      [
+        113,
+        "restore_flags"
+      ],
+      [
+        133,
+        "save_flags"
+      ],
+      [
+        241,
+        "restore_flags"
+      ],
+      [
+        304,
+        "save_flags"
+      ],
+      [
+        476,
+        "restore_flags"
+      ]
+    ],
+    "GF1MEM": [
+      [
+        8,
+        "save_flags"
+      ],
+      [
+        45,
+        "restore_flags"
+      ],
+      [
+        63,
+        "save_flags"
+      ],
+      [
+        98,
+        "restore_flags"
+      ],
+      [
+        309,
+        "save_flags"
+      ],
+      [
+        432,
+        "restore_flags"
+      ],
+      [
+        536,
+        "restore_flags"
+      ],
+      [
+        583,
+        "restore_flags"
+      ],
+      [
+        618,
+        "save_flags"
+      ],
+      [
+        815,
+        "restore_flags"
+      ],
+      [
+        838,
+        "save_flags"
+      ],
+      [
+        930,
+        "restore_flags"
+      ],
+      [
+        955,
+        "save_flags"
+      ],
+      [
+        1054,
         "restore_flags"
       ]
     ]
