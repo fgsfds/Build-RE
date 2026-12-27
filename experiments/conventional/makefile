@@ -227,3 +227,26 @@ $(ctrlobjs):
 
 controls.exe: $(ctrlobjs) controls.lnk clib3r.lib
     wlink @controls.lnk
+
+# Keep both configuration profiles buildable in one directory.
+cfgmods = util_lib.obj scriplib.obj keyboard.obj file_lib.obj control.obj
+cfglibs = clib3r.lib math387r.lib emu387.lib
+cfghdrs = config.h scriplib.h keyboard.h control.h stdio.h string.h makefile
+
+config.obj: config.c $(cfghdrs) file_lib.h dos.h i86.h time.h
+    $(cc) config.c $(gameflags) /fo=$@
+
+cfgsep.obj: config.c $(cfghdrs) file_lib.h dos.h i86.h time.h
+    $(cc) config.c $(gameflags) /dRELEASE_SEPT /fo=$@
+
+cfgtest.obj: cfgtest.c $(cfghdrs)
+    $(cc) cfgtest.c $(mactflags) /fo=$@
+
+cfgtes_s.obj: cfgtest.c $(cfghdrs)
+    $(cc) cfgtest.c $(mactflags) /dRELEASE_SEPT /fo=$@
+
+settings.exe: config.obj $(cfgmods) cfgtest.obj settings.lnk $(cfglibs)
+    wlink @settings.lnk
+
+setsept.exe: cfgsep.obj $(cfgmods) cfgtes_s.obj setsept.lnk $(cfglibs)
+    wlink @setsept.lnk

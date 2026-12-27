@@ -12,7 +12,7 @@ the instruction bytes in that executable. The columns cover the US retail
 | Restored C | 87,131 | 93,118 | 85,070 |
 | ASM to reconstruct | 345,055 | 343,322 | 341,957 |
 | ASM to keep | 14,697 | 14,697 | 14,697 |
-| WMAKE / WLINK | 51,188 | 51,278 | 49,490 |
+| WMAKE / WLINK | 53,916 | 54,006 | 52,113 |
 | Precompiled code | 0 | 0 | 0 |
 
 Across all 1,339,744 instruction bytes, **80.196% remains in assembly**
@@ -21,13 +21,13 @@ inline instructions per release.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [fourteen
+WMAKE / WLINK measures the overlapping share verified by the [sixteen
 native targets](../experiments/conventional/README.md).
-Both retail releases have 1,930 native relocation records each. September
-has 1,827. The event and stream programs each cover two release profiles.
-The cache, recording, CRC and angle modules count once per release even when
-linked into multiple programs.
-Of the 151,956 bytes across the releases, 150,693 also count toward C.
+Each retail release has 2,066 native relocation records. September has
+1,956. The event and stream programs each cover two release profiles.
+Shared modules count once per release, including the five MACT modules in
+the [settings tests](../experiments/conventional/README.md#dos-settings).
+Of the 160,035 bytes across the releases, 158,772 also count toward C.
 The 1,263 remaining bytes comprise 639 bytes of HMI interrupt helpers,
 618 inline Build bytes and six bytes from Watcom stack allocations.
 The test drivers and precompiled runtime receive no credit. The complete

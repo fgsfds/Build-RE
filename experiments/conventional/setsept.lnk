@@ -1,0 +1,6 @@
+system dos4g
+name setsept.exe
+option map=setsept.map,verbose
+option nodefaultlibs
+file cfgsep.obj,util_lib.obj,scriplib.obj,keyboard.obj,file_lib.obj,control.obj,cfgtes_s.obj
+library clib3r.lib,math387r.lib,emu387.lib

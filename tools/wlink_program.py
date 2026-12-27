@@ -24,6 +24,10 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "settings": ("cfgtest", "DOS settings, key overrides and serial defaults passed",
+                 "2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9"),
+    "setsept": ("cfgtest", "DOS settings, key overrides and serial defaults passed",
+                "12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94"),
     "controls": ("ktest", "MACT keyboard, buttons, menu and sticks passed",
                  "94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37"),
     "scripts": ("sctest", "Adding TEST.WAD.\n    Adding single file SINGLE.DAT.\n"

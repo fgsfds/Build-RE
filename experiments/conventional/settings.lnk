@@ -1,0 +1,6 @@
+system dos4g
+name settings.exe
+option map=settings.map,verbose
+option nodefaultlibs
+file config.obj,util_lib.obj,scriplib.obj,keyboard.obj,file_lib.obj,control.obj,cfgtest.obj
+library clib3r.lib,math387r.lib,emu387.lib
