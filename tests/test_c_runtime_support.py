@@ -1,5 +1,6 @@
 """Check Watcom support objects, callback offsets and hardware instruction credit."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -39,6 +40,33 @@ class RuntimeSupport(unittest.TestCase):
                             bad[kind][i][field] = True if type(binding[field]) is int else "other_"
                             with self.assertRaises(ValueError):
                                 build_c.extract_compiled(obj, bad)
+
+    def test_scanner_input_callbacks_and_conversion_ordinals(self):
+        stem = "scan_formatted_input"
+        code, refs = omf.SUPPORT_UNITS[stem]
+        self.assertEqual(code[18:22], b"\x80\x66\x10\xfd")
+        self.assertEqual(build_c.support_entry(stem)["inline_ranges"], [[18, 4]])
+        for site in (83, 445):
+            self.assertEqual(code[site:site+2], b"\xff\x16")
+        self.assertEqual(code[101:104], b"\xff\x56\x04")
+        self.assertEqual([(b.offset, b.define) for b in refs], [
+            (54, "CHARACTER_CLASS_TABLE"), (64, "SCAN_SKIP"), (125, "SCAN_PARSE"),
+            (320, "SCAN_INTEGER"), (371, "SCAN_NUMBER"), (382, "SCAN_WORD"),
+            (396, "SCAN_SET"), (407, "SCAN_CHARACTERS"), (437, "SCAN_POSITION"),
+            (482, "SCAN_PARSE"), (502, "SCAN_POSITION")])
+        records = omf.support_records(stem)
+        self.assertEqual([d.hex() for t, d in records if t == 0x9d],
+                         ["e4365601a4405602a47d5603", "a4955604",
+                          "a41b5605a4265606a4345607a43f5608a45d5609a48a5603a49e5609"])
+        for row in json.loads((ROOT / "tools/game_build_manifest.json").read_text())["assemblies"]:
+            if row["source"] == f"src/game/{stem}.asm":
+                fragment = omf.Mixed32Fragment(code, refs)
+                bound = fragment.bind(row["defines"])
+                for b, target in zip(refs[1:], (740, 535, 2142, 1450, 898, 1256, 789, 1113, 535, 1113),
+                                     strict=True):
+                    self.assertEqual(bound[b.offset-1], 0xe8)
+                    distance = int.from_bytes(bound[b.offset:b.offset+4], "little", signed=True)
+                    self.assertEqual(b.offset + 4 + distance, target)
 
     def test_formatter_writer_calls_and_external_ordinals(self):
         stem = "shared_library_2ddae"

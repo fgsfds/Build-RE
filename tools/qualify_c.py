@@ -9470,6 +9470,7 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "scan_formatted_input": (0x34a7a, 0x2cd5a, 0x3494a, 0x2cd3a),
     "shared_library_2e250": (0x2e250, 0x26442, 0x2e121, 0x26422),
     "shared_library_2e249": (0x2e249, 0x2643b, 0x2e11a, 0x2641b),
     "fatal_memory_error": (0x3498e, 0x2cbce, 0x3485e, 0x2cbae),
@@ -9670,7 +9671,18 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem == "shared_library_2e250":
+        if stem == "scan_formatted_input":
+            caller = position("src/game/scan_string_variadic.asm", 35)
+            direct_transfer(blob, pages, data_at, caller + 26, b"\xe8", start)
+            callbacks = {9: (1, position("src/game/scan_string_read_byte.asm", 29), 4),
+                         22: (1, position("src/game/scan_string_unread_byte.asm", 4), 4)}
+            require_canonical_page_fixups(pages, caller, 35, callbacks)
+            for site, (_, target, _) in callbacks.items():
+                address = data_at + caller + site
+                if blob[address:address+4] != target.to_bytes(4, "little"):
+                    raise ValueError("Incorrect scanner callback address")
+            data = {"_lot7p_character_class": runtime_character_class_target(blob, manifest, version, name)}
+        elif stem == "shared_library_2e250":
             writer = position("src/game/shared_library_2ddae.asm", 485)
             direct_transfer(blob, pages, data_at, writer + 206, b"\xe8", start)
             check_format_lengths(blob, pages, image, manifest, data_at)
@@ -9750,7 +9762,15 @@ def qualify_support(reference, assembly, fragment):
                                      target_object=obj, target_offset=target,
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
-                length, entry = {"lot7p_format_parse_specifier_": (250, 0), "lot7p_format_value_": (998, 0),
+                length, entry = {"lot7p_scan_parse_specifier_": (205, 0),
+                                 "lot7p_scan_skip_whitespace_": (49, 0),
+                                 "lot7p_scan_characters_": (1820, 0),
+                                 "lot7p_scan_word_": (1820, 109),
+                                 "lot7p_scan_position_": (1820, 324),
+                                 "lot7p_scan_set_": (1820, 467),
+                                 "lot7p_scan_number_": (1820, 661),
+                                 "lot7p_scan_integer_": (1820, 1353),
+                                 "lot7p_format_parse_specifier_": (250, 0), "lot7p_format_value_": (998, 0),
                                  "lot7p_format_fixed_point_": (205, 0), "lot7p_dispatch_floating_output_": (7, 0),
                                  "lot7p_signed_long_to_string_": (27, 0), "lot7p_far_string_length_": (34, 0),
                                  "lot7p_signed_integer_to_string_": (27, 0), "lot7p_wide_string_length_": (33, 0),

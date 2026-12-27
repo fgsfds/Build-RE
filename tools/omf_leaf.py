@@ -1363,10 +1363,12 @@ def heap_operands(*groups):
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
-SUPPORT_CUTS = {"find_substring": (173,), "runtime_break": (171,), "heap_retry_allocation": (177, 351),
+SUPPORT_CUTS = {"scan_formatted_input": (171, 344, 516),
+                "find_substring": (173,), "runtime_break": (171,), "heap_retry_allocation": (177, 351),
                 "shared_library_2ddae": (172, 344),
                 "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "scan_formatted_input": {"lot7p_scan_formatted_input_": 0},
     "find_substring": {"lot7p_find_substring_": 0},
     "shared_library_2e250": {"lot7p_format_value_": 0},
     "shared_library_2e249": {"lot7p_dispatch_floating_output_": 0},
@@ -1388,6 +1390,42 @@ SUPPORT_EXPORTS = {
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
 SUPPORT_UNITS = {
+    "scan_formatted_input": (
+        bytes.fromhex("5156575589e583ec0c89c68955f489df31c0806610fd8945f88945fc8b5df4ff45f40fb61b85db0f84cd"
+                      "01000088d8fec00fb6c0f6800000000002740f89f0e8000000000145fce97b01000083fb25742489f0ff"
+                      "1639d87414f64610020f859701000089f2ff5604e98d010000ff45fce9520100008b45f489f231dbe800"
+                      "0000008945f48a1889c285db74068d50018955f483fb65725583fb670f86ce00000083fb70722d0f86bc"
+                      "00000083fb7572140f86a400000083fb780f84a8000000e90301000083fb730f84ac000000e9f5000000"
+                      "83fb6e720b0f86d0000000e97100000083fb69745fe9db00000083fb5872210f867000000083fb637208"
+                      "0f8690000000eb2d83fb5b0f8477000000e9b500000083fb45720c765583fb477450e9a400000083fb25"
+                      "0f848f000000e996000000bb0a000000b90100000089f089fae800000000eb55b90100000089f089fa31"
+                      "dbebecbb08000000ebdcbb0a00000089f089fa31c9ebd8bb10000000ebc889f089fae800000000eb2289"
+                      "f089fae800000000eb178d5df489f089fae800000000eb0989f089fae80000000085c07e5b0145fcf646"
+                      "1001741fff45f8eb1a8b5dfc89f089fae800000000eb0c89f0ff1639d80f8592fefffff64610020f844b"
+                      "feffff8b45f48038257521ff45f489f28b45f4e8000000008945f480386e750c8b5dfc89f089fae80000"
+                      "0000837df800750df64610027407b8ffffffffeb038b45f889ec5d5f5e59c3"),
+        (Mixed32Binding("abs32", 54, "_lot7p_character_class", "CHARACTER_CLASS_TABLE",
+                        "src/game/shared_data.asm"),
+         Mixed32Binding("rel32", 64, "lot7p_scan_skip_whitespace_", "SCAN_SKIP",
+                        "src/game/scan_skip_whitespace.asm"),
+         Mixed32Binding("rel32", 125, "lot7p_scan_parse_specifier_", "SCAN_PARSE",
+                        "src/game/scan_parse_specifier.asm"),
+         Mixed32Binding("rel32", 320, "lot7p_scan_integer_", "SCAN_INTEGER",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 371, "lot7p_scan_number_", "SCAN_NUMBER",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 382, "lot7p_scan_word_", "SCAN_WORD",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 396, "lot7p_scan_set_", "SCAN_SET",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 407, "lot7p_scan_characters_", "SCAN_CHARACTERS",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 437, "lot7p_scan_position_", "SCAN_POSITION",
+                        "src/game/scan_conversion_helpers.asm"),
+         Mixed32Binding("rel32", 482, "lot7p_scan_parse_specifier_", "SCAN_PARSE",
+                        "src/game/scan_parse_specifier.asm"),
+         Mixed32Binding("rel32", 502, "lot7p_scan_position_", "SCAN_POSITION",
+                        "src/game/scan_conversion_helpers.asm"))),
     "find_substring": (
         bytes.fromhex("535156575589e583ec0889c689d3803a000f84a5000000807a010075218a1266ad38d0741084c0740838"
                       "d4740984e475ee31f666a94e4e89f0e97e000000b9ffffffff89c730c006e30b8cda8ec2f2ae75034f66"

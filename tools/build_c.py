@@ -106,7 +106,10 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem == "shared_library_2e250":
+    if stem == "scan_formatted_input":
+        entry.update(profile="watcom-9.01", headers=["src/c/scanctx.h"],
+                     mixed32=declared_external_operands(bindings), inline_ranges=[[18, 4]])
+    elif stem == "shared_library_2e250":
         entry.update(source="src/c/format_value.c", profile="watcom-9.01",
                      headers=["src/c/fmtstate.h"], rel32=declared_external_operands(bindings))
     elif stem == "shared_library_2e249":
@@ -5093,6 +5096,7 @@ REPLACEMENTS = {
     "src/game/runtime_strings.asm": support_entry("runtime_strings"),
     "src/game/string_copy.asm": support_entry("string_copy"),
     "src/game/string_tail.asm": support_entry("string_tail"),
+    "src/game/scan_formatted_input.asm": support_entry("scan_formatted_input"),
     "src/game/find_substring.asm": support_entry("find_substring"),
     "src/game/copy_bytes.asm": support_entry("copy_bytes"),
     "src/game/dos_interrupt.asm": support_entry("dos_interrupt"),
@@ -5482,6 +5486,10 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mouse_motion = "mov ax,11" "int 33h" "mov [esi],cx" "mov [edi],dx" parm [esi] [edi] modify exact [eax ebx ecx edx]',
     '#pragma aux mouse_buttons = "mov ax,5" "int 33h" "mov [esi],ax" parm [esi] modify exact [eax ebx ecx edx]',
     '#pragma aux print_screen = "int 5" modify exact []',
+])
+_form = support_entry("scan_formatted_input")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux clear_scan_end = "and byte ptr [esi+10h],0fdh" parm [esi] value [esi] modify exact []',
 ])
 _form = support_entry("string_copy")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[

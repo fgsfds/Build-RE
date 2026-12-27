@@ -227,6 +227,12 @@ branch into the initializer. Check the control word and flags against the
 initialized DATA owners. Count both private callback returns as C.
 See [the runtime sources](../LICENSES/README.md#watcom-startup-interrupts-strings-and-heap).
 
+For formatted input, check the two relocated callbacks in the variadic
+caller and all ten direct calls in the scanner. The scanset, numeric,
+position and text destinations are separate entries. Verify the two
+parser calls and both `%n` paths, including the one after end of input.
+The variadic cursor is a pointer to the current argument slot.
+
 For formatted output, apply the Watcom register convention to the writer
 function type before compiling the indirect calls. Both callbacks preserve
 ECX. Check all nine CALL ECX sites and the two external calls. The second

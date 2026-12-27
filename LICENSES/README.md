@@ -350,6 +350,14 @@ Lot7P uses 16-bit DOS handles, checks attributes before truncation, retries
 creation on any failed open with CREATE and translates input in place.
 The inline DOS instructions follow Lot7P's own Watcom 9.01 library.
 
+## Formatted input
+
+The input loop adapts [Deer's scnf.c](https://github.com/fgsfds/Deer-RE/blob/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime/scnf.c)
+to the Lot7P 9.01 string callbacks and character table. Lot7P consumes a
+literal `%%` without incrementing the count used by `%n`. The first flag
+update is four inline bytes. It clears the end bit in the caller's
+uninitialized flag storage before either callback can read it.
+
 ## Watcom startup, interrupts, strings and heap
 
 The 8087 startup code and DOS interrupt wrappers adapt Deer's
