@@ -2538,6 +2538,16 @@
     "source": "scan_formatted_input",
     "offset": 124243,
     "size": 535,
+    "local_calls": {
+      "SCAN_SKIP": 740,
+      "SCAN_PARSE": 535,
+      "SCAN_INTEGER": 2142,
+      "SCAN_NUMBER": 1450,
+      "SCAN_WORD": 898,
+      "SCAN_SET": 1256,
+      "SCAN_CHARACTERS": 789,
+      "SCAN_POSITION": 1113
+    },
     "fields": [
       {
         "symbol": "CHARACTER_CLASS_TABLE",

@@ -25,6 +25,11 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # Watcom emits the engine globals in this BSS order. Sizes follow the C
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
+    "_lot7p_last_tile": 260 * 4,
+    "_lot7p_first_tile": 260 * 4,
+    "_lot7p_node_names": 16 * 50,
+    "_lot7p_node_addresses": 16 * 6,
+    "_lot7p_network_addresses": 16 * 12,
     "_lot7p_packet_checksum_table": 256 * 4,
     "_lot7p_projected_tile": 4096 * 2,
     "_lot7p_effect_remap": 4096,
@@ -35,6 +40,10 @@ STATE = {
     "_lot7p_small_font": 1024,
     "_lot7p_font": 1024,
     "_lot7p_projected_sprite": 4096 * 2,
+    "_lot7p_node_to_slot": 100 * 2,
+    "_lot7p_next_slot": 16 * 2,
+    "_lot7p_wall_visibility": 512,
+    "_lot7p_sprite_visibility": 512,
     "_lot7p_sqrt_table": 2048 * 4,
     "_lot7p_rgb_palette": 768,
     "_lot7p_radar_angle": 320 * 2,
@@ -54,14 +63,25 @@ STATE = {
     "_lot7p_tile_length": 4096 * 4,
     "_lot7p_prev_sector": 4096 * 2,
     "_lot7p_next_sector": 4096 * 2,
+    "_lot7p_tile_file_offset": 4096 * 4,
+    "_lot7p_tile_archive": 4096,
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_total_tile_bytes": 4,
     "_lot7p_forward_axis": 4,
-    "_lot7p_engine_seed": 4,
-    "_lot7p_view_center_y": 4,
     "_lot7p_strafe_axis": 4,
     "_lot7p_turn_axis": 4,
+    "_lot7p_node_request": 4,
+    "_lot7p_copy_phase": 4,
+    "_lot7p_art_version": 4,
+    "_lot7p_dos_buffer": 4,
+    "_lot7p_archive_number": 4,
+    "_lot7p_node_reply": 4,
+    "_lot7p_buffer_segment": 4,
+    "_lot7p_tile_count": 4,
+    "_lot7p_engine_seed": 4,
+    "_lot7p_view_center_y": 4,
     "_lot7p_view_z": 4,
     "_lot7p_linear_framebuffer": 4,
     "_lot7p_video_page": 4,
@@ -69,22 +89,42 @@ STATE = {
     "_lot7p_mode_change": 4,
     "_lot7p_planar_height": 4,
     "_lot7p_mode_height": 4,
+    "_lot7p_animation_tick": 4,
+    "_lot7p_serial_irq": 4,
+    "_lot7p_dpmi_offset": 4,
+    "_lot7p_dos_offset": 4,
+    "_lot7p_dpmi_segment": 4,
+    "_lot7p_dos_segment": 4,
     "_lot7p_cache_size": 4,
     "_lot7p_cache_base": 4,
+    "_lot7p_map_version": 4,
     "_lot7p_cache_cursor": 4,
     "_lot7p_fifo_tail": 4,
     "_lot7p_fifo_head": 4,
-    "_lot7p_animation_tick": 4,
+    "_lot7p_diagnostic_stage": 4,
+    "_lot7p_archive_handle": 4,
+    "_lot7p_open_archive": 4,
+    "_lot7p_archive_name": 20,
     "_lot7p_animation_count": 4,
+    "_lot7p_real_mode_registers": 50,
+    "_lot7p_network_regs": 50,
+    "_lot7p_slot_to_node": 17 * 2,
     "_lot7p_setup": 6,
     "_lot7p_status_heads": 1025 * 2,
     "_lot7p_sector_heads": 1025 * 2,
+    "_lot7p_network_ready": 2,
+    "_lot7p_first_node": 2,
+    "_lot7p_node_head": 2,
+    "_lot7p_wall_count": 2,
     "_lot7p_shade_count": 2,
     "_lot7p_sector_count": 2,
     "_lot7p_setup_extra": 17,
+    "_lot7p_current_bank": 1,
+    "_lot7p_vesa_bank_shift": 1,
     "_lot7p_palette_loaded": 1,
 }
-STATE_HEADERS = (b"C:\\palettes.h", b"C:\\engtabs.h", b"C:\\tileart.h", b"C:\\sprlist.h",
+STATE_HEADERS = (b"C:\\dosregs.h", b"C:\\vectors.h", b"C:\\netnodes.h", b"C:\\mapio.h",
+                 b"C:\\palettes.h", b"C:\\engtabs.h", b"C:\\tileart.h", b"C:\\sprlist.h",
                  b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
 
 
@@ -99,7 +139,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 24, 33, 41, 50, len(definitions))
+    cuts = (0, 8, 17, 25, 33, 41, 50, 58, 66, 74, 82, 91, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
@@ -385,9 +425,10 @@ ASSEMBLY_SPANS = {
         "interrupt_stubs": 216, "interrupt_breakpoint": 225,
     }),
     # Shared returns belong to the original callers' neighboring units.
-    "restregs": (None, 25, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
+    "restregs": (None, 35, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
                             "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13,
-                            "lot7p_return_grid_": 19}),
+                            "lot7p_return_grid_": 19, "lot7p_return_map_": 7, "lot7p_return_text_": 19,
+                            "lot7p_return_node_": 25, "lot7p_return_vesa_": 30}),
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
     "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
@@ -484,6 +525,7 @@ def check_interrupt_slots(code):
 # Complete direct calls or tail jumps to an already linked compiler module.
 # Bind by public and owner. The map address is independent of the original.
 RUNTIME_LINKS = {
+    "open_handle": ("sopen", "lot7p_open_shared_handle_", 22, 0xe8),
     "signed_integer_to_string": ("utoa", "lot7p_unsigned_integer_to_string_", 19, 0xe8),
     "signed_long_to_string": ("ultoa", "lot7p_unsigned_long_to_string_", 19, 0xe8),
     "format_hex_field": ("itoa", "lot7p_signed_integer_to_string_", 17, 0xe8),
@@ -687,6 +729,10 @@ class LinkedSpan:
     def covers(self, fragment, defines, original):
         """Relocated spans must agree with the same qualified object in both layouts."""
         if not self.operands:
+            # The retrace loop has an engine object contract but no fixups.
+            # Require the registered template and both builds to agree.
+            if type(fragment) is EngineFragment:
+                return not fragment.bindings and self.code == fragment.bind(defines) == original
             return type(fragment) not in RELOCATABLE and self.code == original
         return self.agrees(fragment) and original == fragment.bind(defines)
 
@@ -715,16 +761,27 @@ class AssembledSpan(LinkedSpan):
                 and original == self.assembly.bind(defines))
 
 
+ENGINE_CALLEES = {
+    "strtail": ("lot7p_strlen_",), "malloc": ("lot7p_allocate_memory_",),
+    "artcache": ("lot7p_reset_tile_cache_", "lot7p_allocate_tile_"),
+    "remap": ("lot7p_remap_palette_",), "vgaline": ("lot7p_draw_vga_line_",),
+    "outword": ("lot7p_write_port_word_",), "fillbyte": ("lot7p_fill_bytes_",),
+    "int386x": ("lot7p_dos_interrupt_segments_",), "int386": ("lot7p_dos_interrupt_",),
+    "dosmem": ("lot7p_call_real_mode_interrupt_",), "copybyte": ("lot7p_copy_bytes_",),
+    "closefd": ("lot7p_close_handle_",), "openfd": ("lot7p_open_handle_",),
+    "seekfd": ("lot7p_seek_handle_",), "readfd": ("lot7p_read_handle_",),
+    "strcpy": ("lot7p_string_copy_",), "loadtile": ("lot7p_load_tile_",),
+    "atlas": ("lot7p_draw_atlas_text_",), "sprites": ("lot7p_reset_sprites_", "lot7p_link_sprite_"),
+}
+
+
 def engine_callees(symbols):
-    # Verify each public through its owning WLINK module. In particular the
-    # tile reset also has a local call that must stay inside its own module.
     result = symbols["restregs"] | symbols["wallret"] | symbols["inside"]
-    for owner, name in (("strtail", "lot7p_strlen_"), ("malloc", "lot7p_allocate_memory_"),
-                        ("artcache", "lot7p_reset_tile_cache_"), ("remap", "lot7p_remap_palette_"),
-                        ("vgaline", "lot7p_draw_vga_line_")):
-        if name not in symbols[owner]:
-            raise ValueError(f"Missing WLINK public {name} in {owner}")
-        result[name] = symbols[owner][name]
+    for owner, names in ENGINE_CALLEES.items():
+        for name in names:
+            if name not in symbols.get(owner, {}):
+                raise ValueError(f"Missing WLINK public {name} in {owner}")
+            result[name] = symbols[owner][name]
     return result
 
 
@@ -833,7 +890,8 @@ def verify(directory, compiled):
                     code_fixups.append((begin + offset + site, target))
                 claim(path, begin+offset, piece, fields)
             continue
-        if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400"):
+        if module == "restregs" and fresh != bytes.fromhex(
+                "5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400 83c404ebe2 83c428ebde"):
             raise ValueError("Unexpected native register restores")
         if module == "wallret" and fresh != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected shared wall return")

@@ -7,6 +7,9 @@
 #include "tileart.h"
 #include "engtabs.h"
 #include "palettes.h"
+#include "mapio.h"
+#include "netnodes.h"
+#include "vectors.h"
 
 long lot7p_animation_tick;
 short lot7p_tile_widths[4096], lot7p_tile_heights[4096];
@@ -52,3 +55,28 @@ unsigned long lot7p_shade_tables[16];
 unsigned char lot7p_setup_extra[17];
 volatile unsigned char lot7p_input_state[256];
 long lot7p_turn_axis, lot7p_strafe_axis, lot7p_forward_axis;
+
+/* Archive index and the temporary visibility maps. */
+unsigned long lot7p_tile_file_offset[4096];
+unsigned char lot7p_tile_archive[4096];
+int lot7p_diagnostic_stage, lot7p_open_archive, lot7p_archive_handle;
+char lot7p_archive_name[20];
+long lot7p_archive_number, lot7p_art_version, lot7p_tile_count;
+long lot7p_first_tile[260], lot7p_last_tile[260];
+unsigned long lot7p_total_tile_bytes;
+long lot7p_map_version;
+short lot7p_wall_count;
+unsigned char lot7p_sprite_visibility[512], lot7p_wall_visibility[512];
+
+/* Video and communications use distinct DPMI register images. */
+long lot7p_copy_phase;
+unsigned char lot7p_vesa_bank_shift, lot7p_current_bank;
+struct real_regs lot7p_real_mode_registers, lot7p_network_regs;
+unsigned long lot7p_dos_buffer, lot7p_buffer_segment;
+int lot7p_serial_irq;
+unsigned lot7p_dos_segment, lot7p_dos_offset;
+unsigned lot7p_dpmi_segment, lot7p_dpmi_offset;
+short lot7p_network_ready, lot7p_node_head, lot7p_first_node;
+short lot7p_slot_to_node[17], lot7p_next_slot[16], lot7p_node_to_slot[100];
+unsigned char *lot7p_node_request, *lot7p_node_reply;
+unsigned char lot7p_node_names[16][50], lot7p_network_addresses[16][12], lot7p_node_addresses[16][6];

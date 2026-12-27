@@ -18,6 +18,25 @@ from verify import ENGINE_HELPER_LAYOUTS
 
 
 class DosServiceTests(unittest.TestCase):
+    def test_open_forwards_mode_to_adjacent_shared_entry(self):
+        source = "src/game/open_handle.asm"
+        entry = build_c.REPLACEMENTS[source]
+        self.assertEqual(entry["size"], 31)
+        code, operands = omf.SUPPORT_UNITS["open_handle"]
+        self.assertEqual(operands, (omf.Rel32Binding(22, "lot7p_open_shared_handle_", "OPEN_SHARED_HANDLE",
+                                                    "src/game/open_shared_handle.asm"),))
+        body = omf.Rel32Fragment(code, operands).bind({"OPEN_SHARED_HANDLE": 31})
+        self.assertEqual(body[9:15], bytes.fromhex("8b40fc 50 6a00"))
+        self.assertEqual(body[21:], bytes.fromhex("e805000000 83c410 5dc3"))
+        callers = [(name, pos, owner, length, offset) for name, edges in qc.ENGINE_TRANSFERS.items()
+                   for pos, _, sym, _, owner, length, offset in edges if sym == "open_handle"]
+        self.assertEqual(len(callers), 8)
+        for name, pos, owner, length, offset in callers:
+            self.assertEqual((owner, length, offset), ("open_handle", 31, 0))
+            fields = omf.ENGINE_MODULES[name][1]
+            match, = (f for f in fields if f.offset == pos)
+            self.assertEqual((match.target_source, match.symbol), (source, "lot7p_open_handle_"))
+
     def test_relocation_cache_keys_the_image_contents_and_freezes_records(self):
         mutable = bytearray(b"fixture-1")
         records = [[(1, 2, 40, 2)]]

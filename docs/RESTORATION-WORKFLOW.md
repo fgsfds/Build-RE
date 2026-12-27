@@ -199,6 +199,20 @@ streams occupy 26 bytes each. The second byte of the third flags word
 is the stderr public. The 15 unused records end just before the 0x61
 marker. The remove wrapper jumps directly to the DOS delete routine.
 
+The file-open wrapper follows the 690-byte startup module. Preserve
+the fingerprint across both pieces. The wrapper reads the creation
+mode at EBP+16, supplies zero sharing flags and calls the adjacent
+shared opener. The native build resolves the same call through
+`openfd` and `sopen`. Resolve map, tile and archive callers through
+`openfd` and keep the tile allocation entry distinct from cache reset.
+
+The WLINK register restores include two aliases. Map loading uses
+the eight-byte argument cleanup and atlas text uses the four-byte
+one. The IPX and VESA exits discard 4 and 40 bytes of locals before
+the six- and five-register restores. These shared link helpers earn
+no additional coverage. Verify the two separate 50-byte DPMI images
+and the extra node slot in the engine BSS.
+
 Heap, GF1, argument and file BSS occupy 8, 7,540, 12 and 4 bytes in that
 order. The framed vector wrapper contributes an empty paragraph-aligned
 BSS segment. WLINK starts BSS at 1,952 after four alignment bytes. Engine

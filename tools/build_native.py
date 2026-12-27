@@ -53,6 +53,7 @@ UNITS = {
     "w901-386": ("-3r -ms -fpc -s -or", {
         "getenv": "find_environment_value", "buildarg": "build_command_arguments",
         "stdfiles": "initialize_standard_streams", "sopen": "open_shared_handle",
+        "openfd": "open_handle",
         "setflags": "set_handle_flags", "rawmode": "set_handle_raw_mode", "doserr": "set_dos_error",
         "readfd": "read_handle", "rawread": "read_stream_handle", "rawwrite": "raw_write_handle",
         "seekfd": "seek_handle", "tellfd": "tell_handle", "closefd": "close_handle",
@@ -82,6 +83,10 @@ UNITS = {
         "angle": "angle_and_sqrt", "pltext": "draw_planar_text", "screen": "screen_text_and_projection",
         "vgaline": "draw_vga_line", "mapgrid": "draw_map_grid", "keys": "keyboard_axes",
         "vgamodes": "vga_modes", "remap": "remap_palette", "effect": "setup_effect_palette",
+        "retrace": "measure_retrace", "vidcopy": "copy_display_buffer", "vesa": "set_vesa_mode",
+        "dosmem": "dos_memory_and_interrupt", "ipxnodes": "ipx_nodes", "rstvec": "restore_serial_vectors",
+        "loadtile": "load_tile", "artinit": "initialize_art", "atlas": "draw_atlas_text",
+        "drawnum": "draw_number", "tilecopy": "tile_copy", "readmap": "load_map_file",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
@@ -119,6 +124,7 @@ UNITS = {
     }),
 }
 HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "doswrite.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
+           "artio.h", "mapio.h", "netnodes.h", "vectors.h",
            "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
 ASSEMBLY = {
     "dosgtime": ("get_dos_date", "get_dos_time"),
@@ -132,7 +138,8 @@ ASSEMBLY = {
     "int386xa": ("lot7p_execute_interrupt_", "lot7p_execute_extended_interrupt_",
                  "interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_",
-                 "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_"),
+                 "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_",
+                 "lot7p_return_map_", "lot7p_return_text_", "lot7p_return_node_", "lot7p_return_vesa_"),
     "wallret": ("lot7p_return_wall_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
@@ -198,7 +205,18 @@ def stage(directory, config):
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:
             (directory / include).write_bytes((ROOT / "src/game" / include).read_bytes())
-        includes = "\n".join("include " + part for part in parts)
+        aliases = {"textret.inc": "lot7p_return_map_:\n", "gridret.inc": "lot7p_return_text_:\n"}
+        includes = "\n".join(aliases.get(part, "") + "include " + part for part in parts)
+        if module == "restregs":
+            # These entry points discard locals before reaching the same
+            # pop sequences. This linker-only module earns no byte credit.
+            includes += """
+lot7p_return_node_:
+    add esp, 4
+    jmp short lot7p_return_six_
+lot7p_return_vesa_:
+    add esp, 28h
+    jmp short lot7p_return_five_"""
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
         prefix = {"idigits": "_lot7p_integer_digits:\n", "ldigits": "_lot7p_long_digits:\n",

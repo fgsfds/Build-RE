@@ -153,12 +153,13 @@ def runtime_errno_target(blob,manifest,version,name):
     images=[im for im in manifest['images'] if (im['version'],im['program'])==(version,name)]
     if manifest.get('format')!=1 or len(images)!=1 or images[0]['sha256']!=identity or images[0]['size']!=len(blob):
         raise ValueError('Errno startup manifest identity differs')
-    placements=[(p,manifest['assemblies'][p['assembly']]) for p in images[0]['pieces'] if manifest['assemblies'][p['assembly']]['source']=='src/game/runtime_entry.asm']
-    if len(placements)!=1:raise ValueError('Errno requires one complete startup placement')
-    piece,entry=placements[0];start=layout.entry
-    if (piece['start']!=0 or piece['size']!=721 or entry['size']!=721 or piece['offset']!=data_at+start
-            or not 0<=start<=min(layout.code_size,len(blob)-data_at)-721):
-        raise ValueError('Errno startup is sliced or outside CODE')
+    start = layout.entry
+    entry = complete_placement(images[0], manifest, "src/game/runtime_entry.asm", 690)
+    wrapper = complete_placement(images[0], manifest, "src/game/open_handle.asm", 31)
+    if (entry != data_at + start or wrapper != entry + 690
+            or not 0 <= start <= min(layout.code_size, len(blob) - data_at) - 721):
+        raise ValueError("Errno startup is sliced or outside CODE")
+    # Keep the original full startup and adjacent open wrapper fingerprint.
     raw=blob[data_at+start:data_at+start+721]
     if hashlib.sha256(raw).hexdigest()!=ERRNO_RUNTIME_ANCHORS.get((version,name)):
         raise ValueError('Complete errno startup anchor differs')
@@ -590,7 +591,7 @@ def argument_state_targets(image, manifest, layout, pages, data_at, blob):
 
     raw = pair("sound_driver_data", 2044, 1992)
     count = pair("runtime_initialized_state", 864, 88)
-    entry = position("runtime_entry", 721)
+    entry = position("runtime_entry", 690)
     reference(entry + 535, b"\xa3", raw, 2)
     reference(entry + 541, b"\x89\x35", raw + 4, 2)
     options = position("has_command_line_option", 92)
@@ -1244,7 +1245,7 @@ def gf1_getds(blob, pages, data_at, layout, image, manifest, binding):
     entry = layout.entry
     if (binding.offset != 11 or binding.symbol != "__GETDS" or binding.define != "FUNCTION_25848"
             or binding.target_source != "src/game/runtime_entry.asm"
-            or complete_placement(image, manifest, binding.target_source, 721) != data_at + entry):
+            or complete_placement(image, manifest, binding.target_source, 690) != data_at + entry):
         raise ValueError("Unexpected interrupt DS helper or owner")
     at = entry + 608
     if blob[data_at+at:data_at+at+8] != b"\x2e\x8e\x1d" + (entry+116).to_bytes(4, "little") + b"\xc3":
@@ -8325,7 +8326,7 @@ ENGINE_TRANSFERS = {
         (467, b"\xe9", "return_text", "RETURN_SAVED", "timing_and_box_test", 365, 359)),
     "screen_capture": (
         (220, b"\xe9", "return_pixel", "RETURN_SAVED", "install_serial_vectors", 255, 249),
-        (311, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (311, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (525, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
         (734, b"\xe8", "read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", 1265, 0),
         (802, b"\xe8", "read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", 1265, 0),
@@ -8342,9 +8343,9 @@ ENGINE_TRANSFERS = {
         (23, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
         (606, b"\xe9", "return_text", "RETURN_SAVED", "timing_and_box_test", 365, 359)),
     "communications_interrupts": (
-        (11, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 721, 608),
+        (11, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 690, 608),
         (221, b"\xe9", "interrupt_return", "RETURN_SAVED", "communications_interrupts", 604, 596),
-        (236, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 721, 608),
+        (236, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 690, 608),
         (564, b"\xe8", "read_port_byte", "READ_PORT", "read_port_byte", 8, 0)),
     "report_profile": (
         (166, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
@@ -8360,15 +8361,15 @@ ENGINE_TRANSFERS = {
         (50, b"\xe8", "allocate_dos_memory", "ALLOCATE_DOS_MEMORY", "dos_memory_and_interrupt", 267, 0),
         (69, b"\xe8", "print_formatted", "PRINT_ERROR", "print_formatted", 36, 0),
         (403, b"\xe8", "get_interrupt_vector", "GET_INTERRUPT_VECTOR", "get_interrupt_vector", 55, 0),
-        (420, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
-        (437, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
-        (442, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (420, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
+        (437, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 690, 643),
+        (442, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688),
         (559, b"\xe8", "register_node", "INITIALIZE_NODE", "ipx_nodes", 723, 0),
         (957, b"\xe8", "call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", 267, 64)),
     "serial_shutdown": (
         (51, b"\xe8", "read_port_byte", "READ_PORT", "read_port_byte", 8, 0),
-        (197, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
-        (258, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (197, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
+        (258, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688),
         (263, b"\xe8", "restore_serial_vectors", "RESTORE_SERIAL_STATE", "restore_serial_vectors", 122, 0)),
     "ipx_and_serial_send": (
         (116, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
@@ -8381,9 +8382,9 @@ ENGINE_TRANSFERS = {
         (138, b"\xe8", "packet_checksum", "PACKET_CHECKSUM", "packet_checksum", 68, 0),
         (149, b"\xe8", "queue_serial_byte", "QUEUE_SERIAL_BYTE", "ipx_and_serial_send", 758, 617),
         (161, b"\xe8", "queue_serial_byte", "QUEUE_SERIAL_BYTE", "ipx_and_serial_send", 758, 617),
-        (199, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
+        (199, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
         (215, b"\xe8", "read_port_byte", "READ_PORT", "read_port_byte", 8, 0),
-        (289, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (289, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688),
         (388, b"\xe8", "send_ipx", "SEND_IPX", "ipx_and_serial_send", 758, 0)),
     "prepare_serial_buffers": (
         (9, b"\xe8", "allocate_dos_memory", "ALLOCATE_DOS_MEMORY", "dos_memory_and_interrupt", 267, 0),
@@ -8405,11 +8406,11 @@ ENGINE_TRANSFERS = {
         (352, b"\xe8", "send_game_packet", "SEND_GAME_PACKET", "send_game_packet", 412, 0)),
     "serial_init_and_ipx_shutdown": (
         (44, b"\xe8", "install_serial_vectors", "INSTALL_SERIAL", "install_serial_vectors", 255, 0),
-        (138, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
-        (512, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
-        (543, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
-        (566, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
-        (571, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688)),
+        (138, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
+        (512, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688),
+        (543, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
+        (566, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 690, 643),
+        (571, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688)),
     "ipx_nodes": (
         (39, b"\xe9", "return_node", "RETURN_SAVED", "initialize_art", 743, 734),
         (314, b"\xe8", "call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", 267, 64),
@@ -8421,7 +8422,7 @@ ENGINE_TRANSFERS = {
         (563, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
         (573, b"\xe9", "return_node", "RETURN_SAVED", "initialize_art", 743, 734)),
     "load_map_file": (
-        (27, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (27, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (76, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
         (100, b"\xe8", "reset_sprites", "INITIALIZE_SPRITE_LISTS", "sprite_lists", 1183, 0),
         (142, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
@@ -8439,7 +8440,7 @@ ENGINE_TRANSFERS = {
         (414, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
         (424, b"\xe9", "return_map", "RETURN_SAVED", "draw_wall_columns", 2801, 2795)),
     "save_map_file": (
-        (25, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (25, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (62, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
         (76, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
         (90, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
@@ -8476,11 +8477,11 @@ ENGINE_TRANSFERS = {
         (30, b"\xe8", "shutdown_serial", "FUNCTION_1F0CD", "serial_shutdown", 271, 0),
         (44, b"\xe8", "shutdown_ipx", "FUNCTION_1F095", "serial_init_and_ipx_shutdown", 579, 523),
         (68, b"\xe8", "shutdown_input", "FUNCTION_22A60", "driver_function_1f", 43, 0),
-        (91, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
-        (114, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
-        (135, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
-        (155, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
-        (160, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (91, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 690, 643),
+        (114, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 690, 643),
+        (135, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 690, 641),
+        (155, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 690, 643),
+        (160, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 690, 688),
         (211, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
         (228, b"\xe8", "release_memory", "FREE_MEMORY", "release_memory", 36, 0),
         (245, b"\xe8", "release_memory", "FREE_MEMORY", "release_memory", 36, 0)),
@@ -8496,11 +8497,11 @@ ENGINE_TRANSFERS = {
         (29, b"\xe9", "report_mode_error", "RETURN_SAVED", "engine_display_init", 1386, 1142)),
     "initialize_engine_tables": (
         (24, b"\xe8", "iterative_sqrt", "INTEGER_SQUARE_ROOT", "angle_and_sqrt", 352, 290),
-        (60, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (60, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         *((site, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0)
           for site in (85, 102, 119, 136, 153)),
         (160, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
-        (180, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (180, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (205, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
         (222, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
         (229, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
@@ -8510,7 +8511,7 @@ ENGINE_TRANSFERS = {
         (247, b"\xe8", "draw_translucent_column", "DRAW_TRANSLUCENT_COLUMN", "draw_translucent_column", 550, 0)),
     "load_palette": (
         (14, b"\x0f\x85", "return_five", "RETURN_NOT_EQUAL", "install_serial_vectors", 255, 249),
-        (34, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (34, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (53, b"\xe8", "handle_length", "FILE_LENGTH", "handle_length", 61, 0),
         (119, b"\xe8", "allocate_memory", "ALLOCATE_BYTES", "allocate_memory", 107, 0),
         (135, b"\xe8", "set_translucency_table", "SET_TRANSLUCENCY_TABLE", "renderer_columns", 1260, 88),
@@ -8543,7 +8544,7 @@ ENGINE_TRANSFERS = {
     "initialize_art": (
         (34, b"\xe8", "reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", 685, 0),
         (44, b"\xe8", "string_copy", "NORMALIZE_PATH", "string_copy", 33, 0),
-        (212, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (212, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         *((site, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0)
           for site in (246, 282, 304, 323, 357, 395, 433)),
         (539, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
@@ -8557,7 +8558,7 @@ ENGINE_TRANSFERS = {
         (24, b"\x0f\x8e", "return_five", "RETURN_NONPOSITIVE", "install_serial_vectors", 255, 249),
         (37, b"\x0f\x8d", "return_five", "RETURN_NONNEGATIVE", "install_serial_vectors", 255, 249),
         (95, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
-        (204, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (204, b"\xe8", "open_handle", "OPEN_FILE", "open_handle", 31, 0),
         (222, b"\xe8", "allocate_tile", "ALLOCATE_TILE", "tile_cache", 685, 80),
         (241, b"\xe8", "seek_handle", "SEEK_FILE", "seek_handle", 50, 0),
         (265, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
@@ -8642,7 +8643,7 @@ def display_edges(blob, pages, data_at, position, key, stem, start):
         shared_engine_exit(blob, pages, data_at, position, False)
     elif stem == "copy_display_buffer":
         direct_transfer(blob, pages, data_at, position("present_frame", 682) + 90, b"\xe8", start)
-        if position("write_port_word", 11) != position("runtime_entry", 721) + 2454:
+        if position("write_port_word", 11) != position("runtime_entry", 690) + 2454:
             raise ValueError("Unexpected VGA word output entry")
         fixed(position("wall_visibility", 1481) + 1131, bytes.fromhex("5d5f5e595bc3"))
     elif stem == "setup_copy_display":
@@ -8661,7 +8662,7 @@ def display_edges(blob, pages, data_at, position, key, stem, start):
         version = MAP_LOAD_LAYOUT[key][6]
         for site, selector in ((495, 0x52), (541, 0x58), (598, 0x5e)):
             data_reference(blob, pages, data_at, init + site, b"\x66\x89\x15", version + selector, 4)
-        runtime = position("runtime_entry", 721)
+        runtime = position("runtime_entry", 690)
         fixed(runtime + 641, b"\xfa\xc3")
         fixed(runtime + 688, b"\xfb\xc3")
         fixed(position("serial_init_and_ipx_shutdown", 579) + 523, b"\x53\x51\x52\x31\xc0")
@@ -8731,7 +8732,7 @@ def network_edges(blob, pages, data_at, position, key, stem, start):
     elif stem == "serial_init_and_ipx_shutdown":
         data_reference(blob, pages, data_at, position("ipx_init", 968) + 410,
                        b"\x66\x89\x15", MAP_LOAD_LAYOUT[key][6] + 0x64, 4)
-        runtime = position("runtime_entry", 721)
+        runtime = position("runtime_entry", 690)
         fixed(runtime + 641, b"\xfa\xc3")
         fixed(runtime + 688, b"\xfb\xc3")
     elif stem == "ipx_nodes":
@@ -9646,6 +9647,7 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "open_handle": (0x2589a, 0x1db72, 0x25746, 0x1db3e),
     "runtime_platform_3774b": (0x3774b, 0x2fa2b, 0x3761b, 0x2fa0b),
     "main_wrapper": (0x2e6e7, 0x269c7, 0x2e5b8, 0x269a8),
     "terminate_process_chain": (0x239e3, 0x1bce3, 0x23873, 0x1bc93),
@@ -9736,7 +9738,7 @@ def growth_targets(blob, manifest, image, layout, pages, data_at, position):
             raise ValueError("Wrong initial near-heap state")
         require_no_intersecting_fixups(pages, data + field, len(expected))
 
-    startup = position("src/game/runtime_entry.asm", 721)
+    startup = position("src/game/runtime_entry.asm", 690)
     for offset, opcode, target in ((130, b"\x89\x1d", current+20), (136, b"\x89\x1d", current),
                                    (336, b"\xa2", current+46)):
         data_reference(blob, pages, data_at, startup + offset, opcode, target, 2)
@@ -9856,7 +9858,7 @@ def startup_support_targets(stem, blob, pages, layout, data_at, manifest, image,
     """Identify the loader's far environment, main arguments and both exit stages."""
     version, name = image["version"], image["program"]
     data_base = layout.code_pages * 4096
-    entry = position("src/game/runtime_entry.asm", 721)
+    entry = position("src/game/runtime_entry.asm", 690)
     if entry != layout.entry:
         raise ValueError("Displaced runtime entry")
 
@@ -9953,7 +9955,16 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem in ("runtime_platform_3774b", "main_wrapper", "terminate_process_chain"):
+        if stem == "open_handle":
+            entry = position("src/game/runtime_entry.asm", 690)
+            shared = position("src/game/open_shared_handle.asm", 484)
+            if entry != layout.entry or start != entry + 690 or shared != start + size:
+                raise ValueError("Unexpected DOS open wrapper placement")
+            # Use independent callers with both create and read-only modes.
+            for owner, length, call in (("save_map_file", 408, 24), ("load_tile", 280, 203)):
+                direct_transfer(blob, pages, data_at, position(f"src/game/{owner}.asm", length) + call,
+                                b"\xe8", start)
+        elif stem in ("runtime_platform_3774b", "main_wrapper", "terminate_process_chain"):
             data = startup_support_targets(stem, blob, pages, layout, data_at, manifest, image, position, start)
         elif stem == "scan_conversion_helpers":
             data = scan_conversion_targets(blob, pages, data_at, layout, manifest, image, version,
@@ -10050,10 +10061,11 @@ def qualify_support(reference, assembly, fragment):
                                      target_object=obj, target_offset=target,
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
-                length, entry = {"lot7p_allocate_memory_": (107, 0), "lot7p_available_stack_bytes_": (9, 0),
+                length, entry = {"lot7p_open_shared_handle_": (484, 0),
+                                 "lot7p_allocate_memory_": (107, 0), "lot7p_available_stack_bytes_": (9, 0),
                                  "lot7p_initialize_heap_growth_": (11, 0), "lot7p_exit_": (37, 0),
                                  "lot7p_game_main_": (251 if index == 2 else 238, 0),
-                                 "lot7p_terminate_process_": (721, 557),
+                                 "lot7p_terminate_process_": (690, 557),
                                  "lot7p_scan_make_set_": (1820, 386),
                                  "lot7p_scan_read_limited_": (30, 0), "lot7p_scan_decode_hex_digit_": (39, 0),
                                  "__FDFS": (88, 0),
@@ -10070,7 +10082,7 @@ def qualify_support(reference, assembly, fragment):
                                  "lot7p_signed_long_to_string_": (27, 0), "lot7p_far_string_length_": (34, 0),
                                  "lot7p_signed_integer_to_string_": (27, 0), "lot7p_wide_string_length_": (33, 0),
                                  "lot7p_unsigned_long_to_string_": (79, 0), "lot7p_format_uppercase_": (24, 0),
-                                 "lot7p_format_hex_field_": (102, 0), "lot7p_runtime_fatal_": (721, 559),
+                                 "lot7p_format_hex_field_": (102, 0), "lot7p_runtime_fatal_": (690, 559),
                                  "__MemAllocator": (171, 0), "__MemFree": (272, 5),
                                  "lot7p_heap_tail_size_": (38, 0), "lot7p_release_memory_": (36, 0),
                                  "lot7p_allocate_dpmi_region_": (160, 0), "lot7p_errno_address_": (6, 0),
@@ -10233,7 +10245,7 @@ def mouse_layout(blob, pages, data_at, layout, key, pos):
     if (pos("driver_function_1f", 43) + 43 != base or pos("allocate_pointer", 37) != cursor
             or cursor != base + 1540 or cursor > layout.code_size):
         raise ValueError("Unexpected mouse module extent")
-    for name, size in (("runtime_entry", 721), ("get_interrupt_vector", 55), ("dos_interrupt", 30),
+    for name, size in (("runtime_entry", 690), ("get_interrupt_vector", 55), ("dos_interrupt", 30),
                        ("dos_interrupt_segments", 29), ("fill_bytes", 30), ("save_segment_registers", 40)):
         entries[name] = pos(name, size)
     mouse_callers(blob, pages, data_at, key, pos, entries)

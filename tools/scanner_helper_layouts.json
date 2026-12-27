@@ -89,6 +89,11 @@
     "source": "scan_conversion_helpers",
     "offset": 125032,
     "size": 1820,
+    "local_calls": {
+      "SCAN_READ_LIMITED": 1859,
+      "SCAN_MAKE_SET": 386,
+      "SCAN_HEX": 1820
+    },
     "fields": [
       {
         "symbol": "CHARACTER_CLASS_TABLE",

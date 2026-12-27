@@ -111,6 +111,8 @@ def support_entry(stem):
                      mixed32=declared_external_operands(bindings))
     elif stem == "main_wrapper":
         entry.update(profile="watcom-9.01", mixed32=declared_external_operands(bindings), inline_ranges=[[27, 2]])
+    elif stem == "open_handle":
+        entry["rel32"] = declared_external_operands(bindings)
     elif stem == "terminate_process_chain":
         entry.update(profile="watcom-9.01", mixed32=declared_external_operands(bindings))
     elif stem == "scan_conversion_helpers":
@@ -5130,6 +5132,7 @@ REPLACEMENTS = {
     "src/game/string_tail.asm": support_entry("string_tail"),
     "src/game/runtime_platform_3774b.asm": support_entry("runtime_platform_3774b"),
     "src/game/main_wrapper.asm": support_entry("main_wrapper"),
+    "src/game/open_handle.asm": support_entry("open_handle"),
     "src/game/terminate_process_chain.asm": support_entry("terminate_process_chain"),
     "src/game/scan_conversion_helpers.asm": support_entry("scan_conversion_helpers"),
     "src/game/scan_formatted_input.asm": support_entry("scan_formatted_input"),

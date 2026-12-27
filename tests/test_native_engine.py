@@ -20,11 +20,16 @@ class NativeEngine(unittest.TestCase):
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
         self.assertEqual(set(expected), required)
-        self.assertEqual(expected["_lot7p_effect_remap"], 0x2400)
+        self.assertEqual(expected["_lot7p_effect_remap"], 0x3060)
         self.assertEqual(native.STATE["_lot7p_effect_remap"], 4096)
-        self.assertEqual(expected["_lot7p_sine"], 0x7400)
-        self.assertEqual(expected["_lot7p_sectors"], 0x7bac0)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x84b18)
+        self.assertEqual(expected["_lot7p_sine"], 0x8060)
+        self.assertEqual(expected["_lot7p_walls"], 0x61c08)
+        self.assertEqual(expected["_lot7p_sectors"], 0x81c08)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x8ad4a)
+        self.assertEqual(expected["_lot7p_tile_file_offset"], 0x5c408)
+        self.assertEqual(expected["_lot7p_real_mode_registers"], 0x89cb0)
+        self.assertEqual(expected["_lot7p_network_regs"], 0x89ce2)
+        self.assertEqual(native.STATE["_lot7p_slot_to_node"], 17 * 2)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -36,15 +41,25 @@ class NativeEngine(unittest.TestCase):
 
     def test_display_exits_and_palette_calls_keep_their_owners(self):
         returns = native.ASSEMBLY_SPANS["restregs"]
-        self.assertEqual(returns, (None, 25, {
+        self.assertEqual(returns, (None, 35, {
             "lot7p_return_six_": 0, "lot7p_return_five_": 1,
             "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13, "lot7p_return_grid_": 19,
+            "lot7p_return_map_": 7, "lot7p_return_text_": 19,
+            "lot7p_return_node_": 25, "lot7p_return_vesa_": 30,
         }))
         symbols = {"restregs": {k: 0x200 + v for k, v in returns[2].items()},
                    "wallret": {}, "inside": {}, "strtail": {"lot7p_strlen_": 0x310},
                    "malloc": {"lot7p_allocate_memory_": 0x500},
-                   "artcache": {"lot7p_reset_tile_cache_": 0x600},
+                   "artcache": {"lot7p_reset_tile_cache_": 0x600, "lot7p_allocate_tile_": 0x650},
                    "remap": {"lot7p_remap_palette_": 0x800},
+                   "fillbyte": {"lot7p_fill_bytes_": 0xa00}, "outword": {"lot7p_write_port_word_": 0xa20},
+                   "int386": {"lot7p_dos_interrupt_": 0xb00}, "int386x": {"lot7p_dos_interrupt_segments_": 0xb40},
+                   "dosmem": {"lot7p_call_real_mode_interrupt_": 0xc00}, "copybyte": {"lot7p_copy_bytes_": 0xc80},
+                   "openfd": {"lot7p_open_handle_": 0xd00}, "closefd": {"lot7p_close_handle_": 0xd20},
+                   "readfd": {"lot7p_read_handle_": 0xd40}, "seekfd": {"lot7p_seek_handle_": 0xd60},
+                   "strcpy": {"lot7p_string_copy_": 0xd80}, "loadtile": {"lot7p_load_tile_": 0xe00},
+                   "atlas": {"lot7p_draw_atlas_text_": 0xe40},
+                   "sprites": {"lot7p_reset_sprites_": 0xf00, "lot7p_link_sprite_": 0xf80},
                    "vgaline": {"lot7p_draw_vga_line_": 0x900}}
         targets = native.engine_callees(symbols)
         state = native.state_symbols()
@@ -55,6 +70,20 @@ class NativeEngine(unittest.TestCase):
                 ("setup_effect_palette", {87: 0x800, 102: 0x800}),
                 ("keyboard_axes", dict.fromkeys((459, 473, 490, 503), 0x200)),
                 ("draw_map_grid", {680: 0x900, 714: 0x213}), ("draw_vga_line", {1456: 0x213}),
+                ("copy_display_buffer", {62: 0xa20, 114: 0xa20, 157: 0x20d}),
+                ("set_vesa_mode", {22: 0xa00, 53: 0xb40, 73: 0xa00, 168: 0xb40, 193: 0x21e, 268: 0x21e}),
+                ("dos_memory_and_interrupt", {32: 0xb00, 90: 0xa00, 106: 0xa00, 245: 0xb40}),
+                ("restore_serial_vectors", {63: 0xb40, 111: 0xb00}),
+                ("ipx_nodes", {39: 0x219, 314: 0xc00, 341: 0xc80, 430: 0xc00, 468: 0xc80, 499: 0xc80,
+                               533: 0xc00, 563: 0xc80, 573: 0x219}),
+                ("load_tile", {24: 0x201, 37: 0x201, 95: 0xd20, 204: 0xd00, 222: 0x650, 241: 0xd60,
+                               265: 0xd40, 276: 0x201}),
+                ("initialize_art", {34: 0x600, 44: 0xd80, 212: 0xd00, 539: 0xd20, 581: 0x500, 739: 0x201,
+                                    **dict.fromkeys((246, 282, 304, 323, 357, 395, 433), 0xd40)}),
+                ("draw_atlas_text", {23: 0xe00, 606: 0x213}), ("draw_number", {459: 0xe40, 467: 0x213}),
+                ("tile_copy", {122: 0xe00, 146: 0xe00}),
+                ("load_map_file", {27: 0xd00, 100: 0xf00, 396: 0xf80, 414: 0xd20, 424: 0x207,
+                                   **dict.fromkeys((76, 142, 157, 173, 189, 205, 222, 239, 255, 287, 328, 377), 0xd40)}),
                 ("angle_and_sqrt", {}), ("vga_modes", {})):
             with self.subTest(stem=stem):
                 fragment = omf.engine_type(stem)(*omf.ENGINE_MODULES[stem])
@@ -66,7 +95,7 @@ class NativeEngine(unittest.TestCase):
                     self.assertIn((0x1000 + 156, state["_lot7p_radar_angle"] + 320), writes)
                 if stem == "screen_text_and_projection":
                     self.assertIn((0x1000 + 529, state["_lot7p_engine_seed"]), writes)
-        for owner in ("strtail", "malloc", "artcache", "remap", "vgaline"):
+        for owner in native.ENGINE_CALLEES:
             with self.assertRaises(ValueError):
                 native.engine_callees(symbols | {owner: {}})
 
@@ -109,6 +138,20 @@ class NativeEngine(unittest.TestCase):
             with self.assertRaises(ValueError):
                 native.linked_symbols(wrong)
 
+    def test_retrace_without_operands_still_requires_the_complete_engine_object(self):
+        fragment = omf.EngineFragment(*omf.ENGINE_MODULES["measure_retrace"])
+        self.assertFalse(fragment.bindings)
+        args = ["-DCODE_BASE=138364"]
+        span = native.LinkedSpan(0x1000, fragment.data)
+        self.assertTrue(span.covers(fragment, args, fragment.data))
+        corrupt = fragment.data[:-1] + bytes([fragment.data[-1] ^ 1])
+        self.assertFalse(span.covers(fragment, args, corrupt))
+        self.assertFalse(replace(span, code=corrupt).covers(fragment, args, corrupt))
+        with self.assertRaises(ValueError):
+            span.covers(replace(fragment, data=corrupt), args, fragment.data)
+        other = omf.EngineFragment(*omf.ENGINE_MODULES["point_in_sector"])
+        self.assertFalse(native.LinkedSpan(0x1000, other.data).covers(other, args, other.data))
+
     def test_link_references_both_field_addends_and_relative_exits(self):
         state = native.state_symbols()
         exits = {"lot7p_return_six_": 0x450, "lot7p_return_five_": 0x451}
@@ -117,7 +160,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x5bac8), writes)
+                self.assertIn((0x900 + 90, state["_lot7p_walls"] + 8), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)

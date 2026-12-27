@@ -358,7 +358,7 @@ The shared Lot7P sources preserve extra waits and the near conditional jump.
 
 ## Watcom file handles
 
-The descriptor functions in `open_shared_handle.c`, `set_handle_raw_mode.c`
+The descriptor functions in `open_handle.c`, `open_shared_handle.c`, `set_handle_raw_mode.c`
 and `read_handle.c` draw on Fate's
 [open_file.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/open_file.c)
 and [read_descriptor.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/read_descriptor.c),

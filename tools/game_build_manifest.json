@@ -293,7 +293,7 @@
         "-DMAIN_WRAPPER=37119",
         "-DFINI_OFFSET=37259"
       ],
-      "size": 721
+      "size": 690
     },
     {
       "source": "src/game/main_wrapper.asm",
@@ -10348,7 +10348,7 @@
         "-DMAIN_WRAPPER=37127",
         "-DFINI_OFFSET=37267"
       ],
-      "size": 721
+      "size": 690
     },
     {
       "source": "src/game/main_wrapper.asm",
@@ -20385,7 +20385,7 @@
         "-DMAIN_WRAPPER=37156",
         "-DFINI_OFFSET=37295"
       ],
-      "size": 721
+      "size": 690
     },
     {
       "source": "src/game/main_wrapper.asm",
@@ -30375,7 +30375,7 @@
         "-DMAIN_WRAPPER=37148",
         "-DFINI_OFFSET=37287"
       ],
-      "size": 721
+      "size": 690
     },
     {
       "source": "src/game/main_wrapper.asm",
@@ -40413,6 +40413,13 @@
         "-DSTREAM_LIST=1007068"
       ],
       "size": 61
+    },
+    {
+      "source": "src/game/open_handle.asm",
+      "defines": [
+        "-DOPEN_SHARED_HANDLE=31"
+      ],
+      "size": 31
     }
   ],
   "images": [
@@ -40426,8 +40433,14 @@
         {
           "assembly": 56,
           "start": 0,
-          "size": 721,
+          "size": 690,
           "offset": 262120
+        },
+        {
+          "assembly": 2694,
+          "start": 0,
+          "size": 31,
+          "offset": 262810
         },
         {
           "assembly": 57,
@@ -44407,8 +44420,14 @@
         {
           "assembly": 716,
           "start": 0,
-          "size": 721,
+          "size": 690,
           "offset": 214720
+        },
+        {
+          "assembly": 2694,
+          "start": 0,
+          "size": 31,
+          "offset": 215410
         },
         {
           "assembly": 717,
@@ -48448,8 +48467,14 @@
         {
           "assembly": 1380,
           "start": 0,
-          "size": 721,
+          "size": 690,
           "offset": 261268
+        },
+        {
+          "assembly": 2694,
+          "start": 0,
+          "size": 31,
+          "offset": 261958
         },
         {
           "assembly": 1381,
@@ -52447,8 +52472,14 @@
         {
           "assembly": 2030,
           "start": 0,
-          "size": 721,
+          "size": 690,
           "offset": 214156
+        },
+        {
+          "assembly": 2694,
+          "start": 0,
+          "size": 31,
+          "offset": 214846
         },
         {
           "assembly": 2031,

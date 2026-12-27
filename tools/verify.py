@@ -3475,6 +3475,9 @@ def verify_engine_helpers(blob, data_at, pages, nasm, work, version, name):
             symbols[symbol] = address
             target, width = edition["types"].get(symbol, (target, width))
             targets.update({offset: (target, address, width) for offset in field["sites"]})
+        # Local calls resolved by NASM labels still need named targets
+        # for separately compiled C modules in the recorded manifest.
+        symbols.update(block.get("local_calls", {}))
         code = assemble(nasm, work, "game/" + block["source"],
                         *(f"-D{symbol}={value}" for symbol, value in symbols.items()))
         label = f"{version}/{name} {block['source'].replace('_', ' ')}"
@@ -4331,6 +4334,10 @@ def verify(reference, nasm):
                                f"-DBSS_START={bss_start}", f"-DBSS_END={bss_end}",
                                f"-DINIT_OFFSET={init}", f"-DMAIN_WRAPPER={main_wrapper}",
                                f"-DFINI_OFFSET={init + 0x41}")
+            opener = assemble(nasm, work, "game/open_handle", "-DOPEN_SHARED_HANDLE=31")
+            if len(runtime) != 690 or len(opener) != 31:
+                raise ValueError(f"{label}: incorrect startup and open wrapper boundary")
+            runtime += opener
             compare(blob, data_at + layout.entry, runtime, f"{label} runtime entry")
             expected_fixups = {
                 0x82: stack_base + 8, 0x88: stack_base - 12, 0x92: stack_base,

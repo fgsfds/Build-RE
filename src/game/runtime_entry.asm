@@ -249,17 +249,3 @@ startup:
 
     sti
     ret
-
-    push ebp
-    mov ebp, esp
-    lea eax, [ebp + 0x10]
-    add eax, byte 4
-    mov eax, [eax - 4]
-    push eax
-    push byte 0
-    push dword [ebp + 0xc]
-    push dword [ebp + 8]
-    call 0x2d1
-    add esp, byte 16
-    pop ebp
-    ret

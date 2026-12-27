@@ -16,6 +16,20 @@ from test_c_note_field import module
 
 
 class RuntimeSupport(unittest.TestCase):
+    def test_scanner_local_calls_survive_manifest_recording(self):
+        from verify import ENGINE_HELPER_LAYOUTS
+
+        manifest = json.loads((ROOT / "tools/game_build_manifest.json").read_text())
+        for stem in ("scan_formatted_input", "scan_conversion_helpers"):
+            block, = (row for row in ENGINE_HELPER_LAYOUTS if row["source"] == stem)
+            names = {b.define for b in omf.SUPPORT_UNITS[stem][1] if b.define.startswith("SCAN_")}
+            self.assertEqual(set(block["local_calls"]), names)
+            flags = [f"-D{name}={value}" for name, value in block["local_calls"].items()]
+            units = [e for e in manifest["assemblies"] if e["source"] == f"src/game/{stem}.asm"]
+            self.assertEqual(len(units), 4)
+            for entry in units:
+                self.assertEqual(entry["defines"][-len(flags):], flags)
+
     def test_only_complete_objects_and_exact_references(self):
         self.assertEqual(set(qc.SUPPORT_STARTS), set(omf.SUPPORT_UNITS))
         self.assertEqual(set(qc.SUPPORT_STARTS), set(omf.SUPPORT_EXPORTS))

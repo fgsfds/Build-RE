@@ -1370,6 +1370,7 @@ SUPPORT_CUTS = {"runtime_platform_3774b": (172,),
                 "shared_library_2ddae": (172, 344),
                 "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "open_handle": {"lot7p_open_handle_": 0},
     "runtime_platform_3774b": {"lot7p_copy_environment_": 0},
     "main_wrapper": {"lot7p_main_wrapper_": 0},
     "terminate_process_chain": {"lot7p_exit_": 0, "lot7p_exit_after_hooks_": 16},
@@ -1418,6 +1419,9 @@ SCAN_CONVERSION_OPERANDS = tuple(sorted((
     Mixed32Binding("rel32", 1338, "__FDFS", "FUNCTION_3782C", "src/game/double_to_float_bits.asm"),
 ), key=lambda binding: binding.offset))
 SUPPORT_UNITS = {
+    "open_handle": (
+        bytes.fromhex("5589e58d451083c0048b40fc506a00ff750cff7508e80000000083c4105dc3"),
+        (Rel32Binding(22, "lot7p_open_shared_handle_", "OPEN_SHARED_HANDLE", "src/game/open_shared_handle.asm"),)),
     "runtime_platform_3774b": (
         bytes.fromhex("5351525657060fa0833d00000000000f85c20000008e250400000031db8ce08b3d000000008ec089f826"
                       "80380074128d500126803800740489d0ebf389d043ebe829f8e80000000089c189c285c00f8483000000"
@@ -3936,7 +3940,7 @@ ENGINE_MODULES = {
             "effect_remap": (928, 944, 991, 1011, 1035, 1052, 1102, 1118, 1174, 1190, 1227),
             "planar_palette": (1161,)},
             ("return_pixel", "RETURN_SAVED", "install_serial_vectors", (220,)),
-            ("open_handle", "OPEN_FILE", "runtime_entry", (311,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (311,)),
             ("write_handle", "WRITE_FILE", "write_handle", (525, 951, 1018, 1059, 1125, 1197, 1234)),
             ("read_planar_pixel", "LOCAL_PUBLIC", "screen_capture", (734, 802)),
             ("close_handle", "CLOSE_FILE", "close_handle", (962, 1249)),
@@ -4255,7 +4259,7 @@ ENGINE_MODULES = {
             "map_version": (48, 66, 82), "sprite_visibility": (105,), "wall_visibility": (119,),
             "sector_count": (212, 295), "wall_count": (229, 336), "sectors": (270,), "walls": (313,),
             "sprites": (360, 384, 391)},
-            ("open_handle", "OPEN_FILE", "runtime_entry", (27,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (27,)),
             ("read_handle", "READ_FILE", "read_handle", (76, 142, 157, 173, 189, 205, 222, 239, 255, 287, 328, 377)),
             ("reset_sprites", "INITIALIZE_SPRITE_LISTS", "sprite_lists", (100,)),
             ("link_sprite", "INSERT_SPRITE", "sprite_lists", (396,)),
@@ -4278,7 +4282,7 @@ ENGINE_MODULES = {
             "map_version": (52,), "sector_count": (144, 275), "wall_count": (161, 315),
             "status_heads": (190, 330), "next_status": (206, 376), "sectors": (252,), "walls": (292,),
             "sprites": (353,)},
-            ("open_handle", "OPEN_FILE", "runtime_entry", (25,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (25,)),
             ("write_handle", "WRITE_FILE", "write_handle", (62, 76, 90, 105, 121, 137, 154, 171, 237, 267, 307, 368)),
             ("close_handle", "CLOSE_FILE", "close_handle", (394,)),
             ("return_map", "RETURN_SAVED", "draw_wall_columns", (404,)),
@@ -4382,7 +4386,7 @@ ENGINE_MODULES = {
              "table_block": (92,), "radar_angle": (109,), "font": (126,), "small_font": (143,),
              "setup_filename": (175,), "setup": (195,), "setup_extra": (212,), "view_width": (234,)},
             ("iterative_sqrt", "INTEGER_SQUARE_ROOT", "angle_and_sqrt", (24,)),
-            ("open_handle", "OPEN_FILE", "runtime_entry", (60, 180)),
+            ("open_handle", "OPEN_FILE", "open_handle", (60, 180)),
             ("read_handle", "READ_FILE", "read_handle", (85, 102, 119, 136, 153, 205, 222)),
             ("close_handle", "CLOSE_FILE", "close_handle", (160, 229)),
             ("build_view_angles", "INITIALIZE_VIEW_TABLE", "view_window", (239,)),
@@ -4419,7 +4423,7 @@ ENGINE_MODULES = {
              "cache_size": (150, 167, 179, 262, 270), "cache_base": (184, 275),
              "rgb_palette": (207,), "shade_tables": (237, 282, 294, 321), "current_palette": (289, 314)},
             ("return_five", "RETURN_NOT_EQUAL", "install_serial_vectors", (14,)),
-            ("open_handle", "OPEN_FILE", "runtime_entry", (34,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (34,)),
             ("handle_length", "FILE_LENGTH", "handle_length", (53,)),
             ("allocate_memory", "ALLOCATE_BYTES", "allocate_memory", (119, 232)),
             ("set_translucency_table", "SET_TRANSLUCENCY_TABLE", "renderer_columns", (135,)),
@@ -4485,7 +4489,7 @@ ENGINE_MODULES = {
              "tile_log_size": (651, 701), "archive_handle": (720,), "open_archive": (726,)},
             ("reset_tile_cache", "RESET_TILE_CACHE", "tile_cache", (34,)),
             ("string_copy", "NORMALIZE_PATH", "string_copy", (44,)),
-            ("open_handle", "OPEN_FILE", "runtime_entry", (212,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (212,)),
             ("read_handle", "READ_FILE", "read_handle", (246, 282, 304, 323, 357, 395, 433)),
             ("close_handle", "CLOSE_FILE", "close_handle", (539,)),
             ("allocate_memory", "ALLOCATE_BYTES", "allocate_memory", (581,)),
@@ -4568,7 +4572,7 @@ ENGINE_MODULES = {
             ("return_five", "RETURN_NONPOSITIVE", "install_serial_vectors", (24,)),
             ("return_five", "RETURN_NONNEGATIVE", "install_serial_vectors", (37,)),
             ("close_handle", "CLOSE_FILE", "close_handle", (95,)),
-            ("open_handle", "OPEN_FILE", "runtime_entry", (204,)),
+            ("open_handle", "OPEN_FILE", "open_handle", (204,)),
             ("allocate_tile", "ALLOCATE_TILE", "tile_cache", (222,)),
             ("seek_handle", "SEEK_FILE", "seek_handle", (241,)),
             ("read_handle", "READ_FILE", "read_handle", (265,)),

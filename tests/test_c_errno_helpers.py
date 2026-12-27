@@ -57,7 +57,9 @@ def fixture():
     b=bytearray(8192);b[64:785]=raw
     l=SimpleNamespace(entry=64,code_size=4096,code_pages=1,data_pages=1,final_page_size=4096,data_size=135168)
     p=[[] for _ in range(35)];p[0]=[(559,2,131072,4),(564,2,4096,2)]
-    m=dict(format=1,assemblies=[dict(source='src/game/runtime_entry.asm',size=721)],images=[dict(version='unit',program='test',size=8192,sha256=hashlib.sha256(b).hexdigest(),pieces=[dict(assembly=0,start=0,size=721,offset=64)])])
+    m=dict(format=1,assemblies=[dict(source='src/game/runtime_entry.asm',size=690),
+                                dict(source='src/game/open_handle.asm',size=31)],images=[dict(version='unit',program='test',size=8192,sha256=hashlib.sha256(b).hexdigest(),pieces=[
+           dict(assembly=0,start=0,size=690,offset=64),dict(assembly=1,start=0,size=31,offset=754)])])
     return bytes(b),l,p,m,hashlib.sha256(raw).hexdigest()
 
 class ErrnoAnchorTests(unittest.TestCase):
@@ -70,7 +72,10 @@ class ErrnoAnchorTests(unittest.TestCase):
         for i in range(721):
             bad=bytearray(b);bad[64+i]^=1
             with self.subTest(byte=i),self.assertRaises(ValueError):self.call(bytes(bad),l,p,m,sha)
-        for key,value in [('start',1),('size',720),('offset',65)]:
+        for key,value in [('start',1),('size',30),('offset',755)]:
+            bad=copy.deepcopy(m);bad['images'][0]['pieces'][1][key]=value
+            with self.assertRaises(ValueError):self.call(b,l,p,bad,sha)
+        for key,value in [('start',1),('size',689),('offset',65)]:
             bad=copy.deepcopy(m);bad['images'][0]['pieces'][0][key]=value
             with self.assertRaises(ValueError):self.call(b,l,p,bad,sha)
         bad=copy.deepcopy(m);bad['images'][0]['pieces']*=2

@@ -70,10 +70,10 @@ def append_source_piece(pieces,part,offset):
 
 
 def order_split_helpers_last(manifest):
-    """Keep registration numbers stable when the shared close body is split out."""
+    """Append split helpers in extraction order to preserve existing registration numbers."""
     assemblies = manifest["assemblies"]
-    order = sorted(range(len(assemblies)), key=lambda i:
-                   assemblies[i]["source"] == "src/game/close_runtime_streams_body.asm")
+    rank = {"src/game/close_runtime_streams_body.asm": 1, "src/game/open_handle.asm": 2}
+    order = sorted(range(len(assemblies)), key=lambda i: rank.get(assemblies[i]["source"], 0))
     ids = {old: new for new, old in enumerate(order)}
     manifest["assemblies"] = [assemblies[i] for i in order]
     for image in manifest["images"]:
