@@ -8,6 +8,13 @@ frame, use the Watcom 386 allocation convention in `c_runtime_main.c`.
 The ESP clobber lets Watcom save and restore EBP and copy the new stack
 pointer. In `spawnve` the explicit frame already owns both allocations.
 Declaring an additional compiler-managed frame expands 766 bytes to 921.
+For the [dispatcher](RECONSTRUCTION.md#dos-process-dispatch), pass the
+environment and split-path outputs as stack parameters. A five-byte struct
+assignment produces the two string moves. The memcpy intrinsic emits a
+loop. A single variadic shell call with a conditional argument forces
+extra EBP copies throughout the function. Let Watcom push the fixed three
+arguments after the branch and retain the single seven-slot cleanup.
+
 For interrupt enable, both 10.5 and 10.0a add CLD to the intrinsic.
 Keep STI to preserve the direction flag.
 

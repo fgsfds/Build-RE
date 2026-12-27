@@ -7,10 +7,12 @@ extern char current_directory_prefix[];
 extern const char batch_extension[], com_extension[], exe_extension[];
 extern const char comspec_name[], spawn_cmd_name[], spawn_command_name[];
 
-/* The setup helpers push the remaining stack arguments before these register calls. */
+/* Local argument order lets Watcom stage the stack parameters while
+   filling the original registers. The aliases name the actual callees. */
 extern void check_stack(void);
-extern int build_child_environment(void *, void *, void *, void *);
-#pragma aux build_child_environment modify exact [eax];
+extern int child_environment(void **, const char *const *, const char *const *, void **,
+                             unsigned *, unsigned *, int);
+#pragma aux child_environment "build_child_environment_" parm [ebx] [edx] [eax] [ecx] modify exact [eax];
 extern unsigned executable_name_length(const char *);
 #pragma aux executable_name_length "strlen_" parm [eax] modify exact [eax];
 extern void *spawn_malloc(unsigned);
@@ -19,10 +21,11 @@ extern void spawn_free(void *);
 #pragma aux spawn_free "free_" parm [eax] modify exact [eax];
 extern unsigned stackavail(void);
 #pragma aux stackavail modify exact [eax];
-extern void split_path(const char *, char *, char **, char **);
-#pragma aux split_path modify exact [eax ebx ecx];
-extern void make_path(char *, const char *, const char *, const char *);
-#pragma aux make_path modify exact [eax ebx ecx edx];
+extern void split_path(const char *, char *, const char **, const char **,
+                       const char **, const char **);
+#pragma aux split_path parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx];
+extern void compose_path(const char *, const char *, const char *, char *, const char *);
+#pragma aux compose_path "make_path_" parm [ecx] [ebx] [edx] [eax] modify exact [eax ebx ecx edx];
 extern int stricmp(const char *, const char *);
 #pragma aux stricmp modify exact [eax];
 extern void set_errno(int);
@@ -31,8 +34,8 @@ extern void set_runtime_error(int);
 #pragma aux set_runtime_error modify exact [eax];
 extern int probe_executable(const char *);
 #pragma aux probe_executable modify exact [eax];
-extern int prepare_spawn(int, const char *, void *, void *);
-#pragma aux prepare_spawn modify exact [eax];
+extern int launch_file(void *, char *, const char *, int, const char *const *);
+#pragma aux launch_file "prepare_spawn_" parm [ecx] [ebx] [edx] [eax] modify exact [eax];
 extern int *get_errno_address(void);
 #pragma aux get_errno_address modify exact [eax];
 extern void build_command_tail(const char *, void *, void *, int);
@@ -41,8 +44,10 @@ extern const char *select_shell_switch(char *, unsigned);
 #pragma aux select_shell_switch modify exact [eax];
 extern const char *getenv(const char *);
 #pragma aux getenv modify exact [eax];
-extern int spawn_with_arguments(void);
-#pragma aux spawn_with_arguments modify exact [eax];
+/* Four trailing varargs must already be on the stack across the shell
+   selection branch. Defer cleanup of all seven slots to pop_shell_arguments. */
+extern int launch_shell(int, const char *, const char *);
+#pragma aux launch_shell "spawn_with_arguments_" parm [] modify exact [eax];
 
 /* Slot offsets are relative to the adjusted EBP from the original ENTER frame. */
 #pragma pack(1)
@@ -60,6 +65,11 @@ typedef struct {
     unsigned char shell_kind;
 } SpawnFrame;
 #pragma pack()
+
+/* The entry sequence saves EAX immediately below the 108-byte state
+   image, which straddles the adjusted frame pointer. */
+#define SAVED_MODE (*(int *)((char *)spawn_frame() - 0x32))
+#define SPAWN_STATE ((char *)spawn_frame() - 0x2e)
 
 extern SpawnFrame *spawn_frame(void);
 #pragma aux spawn_frame = value [ebp] modify exact [];
@@ -98,6 +108,8 @@ extern void *value_in_ebx(void);
 #pragma aux value_in_ebx = value [ebx] modify exact [];
 extern void *value_in_ecx(void);
 #pragma aux value_in_ecx = value [ecx] modify exact [];
+extern unsigned size_from_edx(void);
+#pragma aux size_from_edx = value [edx] modify exact [];
 extern void *value_in_edx(void);
 #pragma aux value_in_edx = value [edx] modify exact [];
 
@@ -110,30 +122,24 @@ extern int int_in_eax(void);
 extern const char *extension_in_eax(void);
 #pragma aux extension_in_eax = value [eax] modify exact [];
 
-extern const char *begin_extension_trials(void);
-#pragma aux begin_extension_trials = "mov eax,[ebp+7ah]" "mov edx,[ebp+7ah]" value [eax] modify exact [eax edx];
-
+/* Each suffix includes its terminator. The assignment copies all five
+   bytes to the current extension slot using ESI and ES:EDI. */
+typedef struct { char text[5]; } SpawnExtension;
+extern const SpawnExtension *extension_source(void);
+#pragma aux extension_source = value [esi] modify exact [];
+extern SpawnExtension *extension_destination(void);
+#pragma aux extension_destination = value [edi] modify exact [];
 extern void path_segment(void);
 #pragma aux path_segment = "push ds" "pop es" modify exact [];
-extern void copy_extension_bytes(void);
-#pragma aux copy_extension_bytes = "movsd" "movsb" modify exact [esi edi];
 
-extern void add_split_path_base(void);
-#pragma aux add_split_path_base = "add edx,[ebp+7ah]" modify exact [edx];
-extern void push_environment_kind(void);
-#pragma aux push_environment_kind = "push 0" modify exact [];
-extern void push_spawn_argv(void);
-#pragma aux push_spawn_argv = "push dword ptr [ebp+6eh]" modify exact [];
-extern void push_path_extension(void);
-#pragma aux push_path_extension = "push dword ptr [ebp+42h]" modify exact [];
-extern void push_shell_switch_argument(void);
-#pragma aux push_shell_switch_argument = "push dword ptr [ebp+72h]" modify exact [];
-extern void push_shell_path_argument(void);
-#pragma aux push_shell_path_argument = "push dword ptr [ebp+7ah]" modify exact [];
-extern void push_shell_argument(const void *);
-#pragma aux push_shell_argument = "push eax" parm [eax] modify exact [];
-extern void push_shell_mode(void);
-#pragma aux push_shell_mode = "push dword ptr [ebp-32h]" modify exact [];
+extern void push_shell_terminator(void);
+#pragma aux push_shell_terminator = "push 0" modify exact [];
+extern void push_shell_tail(void);
+#pragma aux push_shell_tail = "push dword ptr [ebp+72h]" modify exact [];
+extern void push_shell_path(void);
+#pragma aux push_shell_path = "push dword ptr [ebp+7ah]" modify exact [];
+extern void push_shell_switch(const char *);
+#pragma aux push_shell_switch = "push eax" parm [eax] modify exact [];
 extern void pop_shell_arguments(void);
 #pragma aux pop_shell_arguments = "add esp,1ch" modify exact [];
 extern int finish_spawn(int);
@@ -149,6 +155,8 @@ int spawnve(int mode, const char *path, const char *const *argv, const char *con
     void *block;
     const char *extension, *batch;
     const char *shell;
+    const char **base_slot, **suffix_slot;
+    unsigned *selector;
 
     reserve_spawn_frame();
     pointer_in_esi(value_in_edx());
@@ -162,14 +170,13 @@ return_failure:
         goto done;
     }
 
-    push_environment_kind();
-    push_shell_argument(pointer_in_eax(&spawn_frame()->tail_size));
-    block = pointer_in_eax(&spawn_frame()->environment_selector);
-    pointer_in_ecx(&spawn_frame()->environment_offset);
-    push_shell_argument(block);
-    pointer_in_eax(value_in_ebx());
-    pointer_in_ebx(&spawn_frame()->environment_heap);
-    result = build_child_environment(value_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
+    /* Watcom evaluates stacked arguments right to left. Stage the offset
+       output in ECX before pushing the selector and loading the heap slot. */
+    result = child_environment(&spawn_frame()->environment_heap, value_in_edx(),
+                               value_in_ebx(), value_in_ecx(),
+                               (selector = pointer_in_eax(&spawn_frame()->environment_selector),
+                                pointer_in_ecx(&spawn_frame()->environment_offset), selector),
+                               &spawn_frame()->tail_size, 0);
     spawn_frame()->result = result;
     if (result == -1)
         goto done;
@@ -180,7 +187,7 @@ return_failure:
     spawn_frame()->path_heap = block;
     if (block)
         goto use_path_heap;
-    bytes = size_in_ebx((size_in_ebx((unsigned)value_in_edx() + 3)) & ~3U);
+    bytes = size_in_ebx((size_in_ebx(size_from_edx() + 3)) & ~3U);
     capacity = stackavail();
     if (bytes >= capacity)
         goto fail_stack_path;
@@ -199,17 +206,17 @@ use_path_heap:
     spawn_frame()->path = pointer_in_eax(block);
 
 split_executable_path:
-    block = pointer_in_eax(&spawn_frame()->extension);
-    pointer_in_ebx(&spawn_frame()->drive);
-    pointer_in_ecx(&spawn_frame()->directory);
-    push_shell_argument(block);
-    block = pointer_in_eax(&spawn_frame()->base);
-    size_in_edx((unsigned)value_in_edx() - 147);
-    push_shell_argument(block);
-    add_split_path_base();
-    pointer_in_eax(original_path());
-    split_path(value_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
-    save_spawn_state(pointer_in_eax((char *)spawn_frame() - 0x2e));
+    /* The final 147 bytes of the allocation hold the split components.
+       EDX still carries the allocation size. Watcom stages the extension
+       and base output pointers from right to left. */
+    split_path(original_path(), (char *)(size_from_edx() + (unsigned)spawn_frame()->path),
+               value_in_ebx(), value_in_ecx(),
+               (base_slot = pointer_in_eax(&spawn_frame()->base),
+                size_in_edx(size_from_edx() - 147), base_slot),
+               (suffix_slot = pointer_in_eax(&spawn_frame()->extension),
+                pointer_in_ebx(&spawn_frame()->drive),
+                pointer_in_ecx(&spawn_frame()->directory), suffix_slot));
+    save_spawn_state(pointer_in_eax(SPAWN_STATE));
     block = spawn_malloc(spawn_frame()->tail_size);
     pointer_in_edx(block);
     spawn_frame()->tail_heap = block;
@@ -239,12 +246,9 @@ use_tail_heap:
 check_relative_path:
     if (dos_major_version >= 3 && !*spawn_frame()->drive && !*spawn_frame()->directory)
         spawn_frame()->directory = current_directory_prefix;
-    push_path_extension();
-    pointer_in_eax(spawn_frame()->path);
-    pointer_in_edx(spawn_frame()->drive);
-    pointer_in_ebx(spawn_frame()->directory);
-    pointer_in_ecx(spawn_frame()->base);
-    make_path(value_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
+    compose_path(spawn_frame()->base, pointer_in_ebx(spawn_frame()->directory),
+                 pointer_in_edx(spawn_frame()->drive), pointer_in_eax(spawn_frame()->path),
+                 spawn_frame()->extension);
     set_errno(1);
 
     extension = pointer_in_eax(spawn_frame()->extension);
@@ -264,14 +268,15 @@ explicit_executable:
     size_in_eax(int_in_eax() ^ int_in_eax());
     pointer_in_ebx(spawn_frame()->tail);
     set_errno(int_in_eax());
-    push_spawn_argv();
-    size_in_eax(*(unsigned *)((char *)spawn_frame() - 0x32));
-    pointer_in_ecx(spawn_frame()->environment_heap);
-    result = prepare_spawn(int_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
+    result = launch_file(spawn_frame()->environment_heap, value_in_ebx(), value_in_edx(),
+                         size_in_eax(SAVED_MODE), spawn_frame()->arguments);
     goto save_result;
 
 resolve_missing_extension:
-    spawn_frame()->extension_slot = pointer_in_edx((char *)value_in_edx() + executable_name_length(begin_extension_trials()));
+    pointer_in_eax(spawn_frame()->path);
+    pointer_in_edx(spawn_frame()->path);
+    spawn_frame()->extension_slot =
+        pointer_in_edx((char *)value_in_edx() + executable_name_length(extension_in_eax()));
     if (spawn_frame()->shell_kind) {
         set_errno(1);
         goto check_com_result;
@@ -283,12 +288,10 @@ resolve_missing_extension:
     pointer_in_esi(com_extension);
     size_in_eax(int_in_eax() ^ int_in_eax());
     pointer_in_edx(spawn_frame()->path);
-    copy_extension_bytes();
+    *extension_destination() = *extension_source();
     set_errno(int_in_eax());
-    push_spawn_argv();
-    size_in_eax(*(unsigned *)((char *)spawn_frame() - 0x32));
-    pointer_in_ecx(spawn_frame()->environment_heap);
-    result = prepare_spawn(int_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
+    result = launch_file(spawn_frame()->environment_heap, value_in_ebx(), value_in_edx(),
+                         size_in_eax(SAVED_MODE), spawn_frame()->arguments);
     spawn_frame()->result = result;
 
 check_com_result:
@@ -301,11 +304,9 @@ check_com_result:
     set_errno(int_in_eax());
     path_segment();
     pointer_in_esi(exe_extension);
-    push_spawn_argv();
-    copy_extension_bytes();
-    size_in_eax(*(unsigned *)((char *)spawn_frame() - 0x32));
-    pointer_in_ecx(spawn_frame()->environment_heap);
-    result = prepare_spawn(int_in_eax(), value_in_edx(), value_in_ebx(), value_in_ecx());
+    result = launch_file(spawn_frame()->environment_heap, value_in_ebx(), value_in_edx(),
+                         (*extension_destination() = *extension_source(), size_in_eax(SAVED_MODE)),
+                         spawn_frame()->arguments);
     spawn_frame()->result = result;
     if (*get_errno_address() != 1)
         goto release_allocations;
@@ -315,7 +316,7 @@ check_com_result:
     pointer_in_esi(batch_extension);
     set_errno(int_in_eax());
     extension = pointer_in_eax(spawn_frame()->path);
-    copy_extension_bytes();
+    *extension_destination() = *extension_source();
     if (!probe_executable(extension))
         goto release_allocations;
 
@@ -328,20 +329,17 @@ run_batch:
     pointer_in_eax(spawn_frame()->path);
     spawn_frame()->environment_heap = 0;
     build_command_tail(value_in_eax(), value_in_edx(), value_in_ebx(), (int)value_in_ecx());
-    push_environment_kind();
-    push_shell_switch_argument();
+    push_shell_terminator();
+    push_shell_tail();
     size_in_edx(spawn_frame()->shell_kind);
-    push_shell_path_argument();
+    push_shell_path();
     pointer_in_eax(spawn_frame()->shell_switch);
-    push_shell_argument(select_shell_switch(value_in_eax(), (unsigned)value_in_edx()));
+    push_shell_switch(select_shell_switch(value_in_eax(), size_from_edx()));
     if (spawn_frame()->shell_kind)
         shell = spawn_cmd_name;
     else
         shell = spawn_command_name;
-    push_shell_argument(shell);
-    push_shell_argument(getenv(comspec_name));
-    push_shell_mode();
-    result = spawn_with_arguments();
+    result = launch_shell(SAVED_MODE, getenv(comspec_name), shell);
     pop_shell_arguments();
 
 save_result:
@@ -351,7 +349,7 @@ release_allocations:
     spawn_free(spawn_frame()->tail_heap);
     spawn_free(spawn_frame()->path_heap);
     spawn_free(spawn_frame()->environment_heap);
-    restore_spawn_state(pointer_in_eax((char *)spawn_frame() - 0x2e));
+    restore_spawn_state(pointer_in_eax(SPAWN_STATE));
     result = spawn_frame()->result;
 
 done:

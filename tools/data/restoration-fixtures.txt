@@ -78,7 +78,7 @@ check_pushmove {exe} {build}/pushmove.obj --setup-object {build}/pusetup.obj --f
 check_spawn_search {exe} | spsearch
 check_spawn_environment {exe} | spenv
 check_environment_copy {exe} {build}/setenvp.obj | setenvp
-check_spawn_process {exe} | spawnve
+check_spawn_process {exe} | spawnve pathutil pathpart dospath rtprep rtdostl rtshell rtspawn rtstrlen rtstric
 check_sprite_sequence_state {exe} {build}/sprseq.obj | sprseq
 check_editor_video {exe} {build} | editor16 stereo
 check_clearallviews {exe} {build}/clrviews.obj {build}/pagefill.obj | clrviews pagefill

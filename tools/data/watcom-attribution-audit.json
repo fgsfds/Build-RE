@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "6f267733e083d9ec29da420a6e59463018e744013ad17ebbbca79a39324bb790",
-  "report_sha256": "710f337b1994acda7fe7c47c22ff2b3abdc4f8bc3ded1778af2d584ebe547e12",
+  "build_inventory_sha256": "5648e67856dbae6255487a77c095986faccf7cdc67d53206a8dea9ca85433b4d",
+  "report_sha256": "6e43dd3916201ed3d4737c2eb23f6b46d875dcffc2934e4c02d43d2f66be1b8a",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 376987,
+  "compiler_instructions": 377025,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 14535,
+  "inline_assembly": 14497,
   "standalone_assembly": 17738,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 29716,
@@ -815,6 +815,11 @@
       "source": "src/runtime/format_numeric.c",
       "evidence": "tools/data/watcom-numfmt-radix-revision.json",
       "sha256": "997d77139a02b5ed62895b11d2d24522d7cd86df6d0dc040509a5891872892e0"
+    },
+    {
+      "source": "src/runtime/spawn_process.c",
+      "evidence": "tools/data/watcom-spawn-launch-transfer.json",
+      "sha256": "e6474f7ad738742a7ba3359bc655f88be976ca3a050798f28098c6468e318993"
     }
   ],
   "standalone_transfers": [

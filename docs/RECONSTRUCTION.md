@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,987 instruction bytes (90.919% of CODE).
+- **Restored C** accounts for 377,025 instruction bytes (90.928% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,631 routines
   and tables totaling 396,901 bytes (95.72% of CODE).
-  These mixed C/inline-assembly objects include 14,535 inline bytes
+  These mixed C/inline-assembly objects include 14,497 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,738 bytes (4.278% of CODE)
@@ -350,6 +350,30 @@ all 102 inline bytes and the [fixture](../tools/check_graphics_extended_mode.py)
 uses a non-flat mode-info buffer to check the three word reads and cleanup.
 The [banked mode](../tools/check_banked_mode.py) and [pixel](../tools/check_svga_pixels.py)
 checks run the original image and the relocated module at distinct bases.
+
+## DOS process dispatch
+
+The 766 bytes of [spawnve](../src/runtime/spawn_process.c) at file offset
+0x89687 contain 47 OMF fixups, including 11 absolute LE pointers. Watcom
+10.5 stages the selector, base and extension outputs from right to left.
+The local call aliases preserve the target register order while Watcom
+pushes the remaining parameters. Assigning a five-byte suffix, including
+the terminator, emits the original MOVSD and MOVSB at all three sites.
+
+The [marker comparison](../tools/data/watcom-spawn-launch-transfer.json)
+moves 38 bytes from inline assembly to C. Of the 54 remaining inline bytes,
+34 enter and leave the adjusted frame, four reserve the optional stack
+buffers, four set ES from DS and 12 stage and release shell arguments.
+The first three shell arguments are compiler pushes. The four trailing
+arguments stay on the stack across shell selection. One ADD releases all
+seven after the call.
+
+The [dispatcher fixture](../tools/check_spawn_process.py) runs the path
+splitter, path composer, command-tail builder and launch wrappers. It
+checks the argument vector at the nested shell call and the length byte
+and carriage return at DOS exec. It also tests missing executables,
+relative paths, failed batch probes and cleanup of heap and stack paths.
+The fixture stops before running any child process.
 
 ## Near-heap growth
 
