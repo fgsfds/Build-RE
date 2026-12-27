@@ -1,8 +1,22 @@
 # Exact C restoration
 
-Restore on `c-restoration`. The existing production build must reproduce both pinned executables, including LE relocation sites, classes, targets and order. Watcom 10.5 is a research compiler; its startup provenance does not establish the compiler for every game object. See [reconstruction](reconstruction.md).
+Restore on `main`. Keep both pinned executables exact, including LE relocation sites, classes, targets and order. The Watcom 10.5 startup identifies one library member. Determine compiler and flags per module from [measured evidence](reconstruction.md#build-inputs).
 
 Follow the repository [documentation policy](../AGENTS.md#documentation-policy) for note scope, brevity and evidence placement.
+
+## Plan a batch
+
+Choose adjacent game, engine or runtime routines with shared callers, flags or storage.
+Try whole units first. Reuse measured compiler profiles and test another version
+only when a mismatch or independent evidence warrants it. Compare both releases.
+Group focused probes into one checkpoint of roughly 500–1,000 new compiler bytes,
+a coherent module, a linker milestone or 60–90 productive minutes. Stop earlier
+for risk, user direction or quota limits. Group reusable plugin fixes by checkpoint.
+
+Use `matching-decomp` on demand. Start with `match-binary` for matching,
+`compiler-forensics` for toolchain evidence, `decomp-recovery` for uncertain
+boundaries, `reconstruct-data` for storage or `verify-reconstruction` for
+attribution and independent checks. Follow the EPB commands below for acceptance.
 
 ## Choosing a matching C implementation
 
@@ -13,7 +27,7 @@ Historical source and the pinned binary are complementary evidence; existing ass
 Prefer [ghidra-bundle](https://github.com/felipe-dos-santos81/ghidra-bundle) when available, with its LE/LX loader, DosToolbox and GhidraMCP/ReVa integrations. Check the installed components rather than assuming a bundle version or loader is present.
 
 1. Hash the original `GAME.EXE` and select retail/update against [versions.json](../tools/inputs/versions.json). A reconstructed executable is suitable only after independent verification against that pin; keep the analysis reference separate from changing build output.
-2. Import the executable with `lx-loader`, not BinaryLoader. Verify x86 little-endian32, object bases, permissions, entry point and relocated operands against the selected version. Use DosToolbox for DOS stub/interrupt context; do not mistake the stub's16-bit view for the32-bit LE program.
+2. Import the executable with `lx-loader`. Verify 32-bit little-endian x86, object bases, permissions, entry point and relocated operands against the selected version. Use DosToolbox for the 16-bit DOS stub and interrupt context. Keep the 32-bit LE program separate.
 3. For a registered unit or runtime source, run `python tools/restore.py context <source-or-unit> --details`. For an unregistered historical object, consult [OMF layout](../tools/inputs/omf/layout.json) and its pinned module. Distinguish virtual addresses from object-relative bindings; compare loaded references with the original on-disk bytes and typed LE fixups.
 4. Start with a string, filename, dispatch slot or interrupt and follow cross-references through callers and consumers before naming code or fields. Derive widths, strides, bounds and units from accesses; trace script continuations and timer reset/state transitions. Match versions by normalized signatures only as a lead, then verify each image's hash and call paths.
 5. Use GhidraMCP/ReVa for bounded function, caller, reference and data queries. Keep endpoints on localhost: script tools execute inside Ghidra. Export only relevant pseudocode, bytes and evidence to ignored `work/`; label inferred names/types as hypotheses.
@@ -37,11 +51,13 @@ python tools/restore.py context <source-or-unit> --details
 python tools/restore.py compile --build work/<batch>
 python tools/restore.py probe <unit> --build work/<batch>
 python tools/restore.py validate --full --build work/restoration-build
-python tools/restore.py doctor --build work/restoration-build
-python tools/restoration_coverage.py --build work/restoration-build
+python tools/restoration_coverage.py --write
+python tools/restoration_coverage.py --check
 ```
 
-`validate` always rebuilds/checks both golden sizes and SHA-256 values from `tools/inputs/versions.json`, plus LE records. `--full` also runs tooling tests; use it for tooling changes and periodic regression gates. `doctor` checks a passing report against current inputs/outputs. None runs gameplay smoke. Serialize compiler sessions owned by this checkout; use the shared windowless DOSBox Staging runner and wait for its process to terminate before another launch. Leave isolated builds in other repos alone. Routine setup does not resume a paused goal.
+`validate` rebuilds both releases and checks the pinned sizes, SHA-256 values and LE records. Reserve `--full` for tooling changes and periodic regression gates. Serialize windowless DOSBox Staging sessions in this checkout. Confirm each process exits before the next launch. Skip gameplay smoke.
+
+Coverage runs `doctor` against the current inputs, compiled objects and both outputs. It defaults to `work/restoration-build`. Pass the same `--build` path to validation and coverage for an isolated checkpoint. Use `--write` after attribution changes to refresh the README, detailed counts and `current_targets` in the timing file. CI uses the read-only `--check`. Running with neither flag produces `work/code-inventory.json` without editing tracked files.
 
 ## Registration and storage
 
@@ -72,6 +88,14 @@ Manually map every authored declaration/site and distinguish compiler routing fr
 
 Coverage separates compiler C, standalone assembly, authored inline assembly, unaudited mixed risk, data/padding and opaque historical CODE. `c_from_omf` is already included in `c`. Neither original object provenance nor a partial research ledger grants C credit.
 
+Keep assembly when historical source or an instruction-level machine contract
+supports it. Difficult C matching alone is insufficient. The current keep set is
+the emitted instructions in [hardware.asm](../src/hardware.asm). Timer routines
+save EAX and EDX across RDTSC, x87 control words set precision, and the gameport loop
+depends on interrupt state and I/O timing. Exclude the two alignment gaps.
+Charge every other standalone and inline byte to reconstruction pending review.
+Precompiled CODE stays out of both assembly rows and C.
+
 ## Useful compiler rules
 
 - Qualify flags per module. `/5r /s /ot /or /bt=dos /mf /r` matches the game random utility; `/mf` also preserves its original OMF group frames where `/ms` only matched final bytes. `/ol` matters for MPU polling loops. `/of+` forces EBP; `/of` alone does not.
@@ -84,7 +108,7 @@ Coverage separates compiler C, standalone assembly, authored inline assembly, un
 
 ## Evidence and tools
 
-Coverage changes update the current snapshot, not a batch history. Timing estimates use recorded C totals and actual completion times, including zero-credit research, tests and CI overhead; subtract recorded pauses only. A docs-only update creates no restoration timing sample.
+Use [actual completion times](C-RESTORATION-HISTORY.json) and C gains across both releases for approximate remaining time. Include zero-credit research, tests and CI overhead, subtract recorded pauses and state uncertainty. A docs-only update creates no restoration timing sample.
 
 The build cache checks transitive sources/headers, flags, compiler/runner identities, commands, timezone, logs and object hashes; failed compiles cannot reuse an earlier success. Inputs must stay stable through acceptance. Headers are flattened by DOS basename; conflicts and unresolved/computed includes fail. Compare code/relocations rather than assuming whole OMF files are timestamp-stable.
 

@@ -34,8 +34,11 @@ def listing_counts(text, size):
         if not 0 <= address <= end <= size:
             raise ValueError('Nonmonotonic NASM listing')
         code, _, comment = source.partition(';')
-        code = re.sub(r'^times\s+\S+\s+', '', code.strip(), flags=re.I)
-        opcode = code.split()[0].lower() if code else ''
+        tokens = code.lower().split()
+        opcode = tokens[0] if tokens else ''
+        if opcode == 'times':
+            # The repeat count may be an expression such as 0x40 - ($ - $$).
+            opcode = next((word for word in tokens[2:] if word in DATA), opcode)
         # Existing db annotations explicitly identify instruction encodings.
         instruction_db = opcode == 'db' and re.match(
             r'^(?:mov|lea|cmp|test|add|sub|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
@@ -93,12 +96,13 @@ def audit(build=None):
     versions=json.loads((TOOLS/'inputs/versions.json').read_text())
     manifest=json.loads((TOOLS/'inputs/omf/layout.json').read_text())
     nasm=build_epb.bundled_nasm() if sys.platform=='win32' else 'nasm'
-    rows=registrations(); modules={}; results={}
+    rows=registrations(); modules={}; results={}; breakdown={}
     staged=staged_sources(load_units())
     with TemporaryDirectory(prefix='epb-attribution-') as directory:
         scratch=Path(directory)
         for target,version in versions.items():
             counts=Counter(); replacements={}; omf_replacements={}; omf_c_bytes=0
+            precompiled=Counter()
             for row in rows:
                 placement=row['targets'].get(target)
                 if placement:
@@ -122,8 +126,9 @@ def audit(build=None):
                     counts.update(runtime_c_counts(row,placement,parts,build,inline))
                 else:
                     counts.update(parts)
-            counts.update(assemble_audit(nasm,scratch,'hardware',
-                {'DATA_BASE':version['hardwareBase'],'FPU_OFFSET':version['fpuOffset']}))
+            hardware=assemble_audit(nasm,scratch,'hardware',
+                {'DATA_BASE':version['hardwareBase'],'FPU_OFFSET':version['fpuOffset']})
+            counts.update(hardware)
             for row in manifest['targets'][target]:
                 if row['object'] not in (1,2):
                     continue
@@ -147,11 +152,13 @@ def audit(build=None):
                         counts.update(attributed)
                         omf_c_bytes+=attributed['c']
                     else:
-                        counts['opaque_code']+=row['size']
+                        precompiled[entry['source']]+=row['size']
                 else:
                     counts['data_or_padding']+=row['size']
             # The startup is an opaque historical object, not restored source C.
-            counts['opaque_code']+=sum(len(s.payload) for s in build_epb.link_startup(version))
+            precompiled['watcom-startup.obj']=sum(len(s.payload) for s in build_epb.link_startup(version))
+            counts['opaque_code']=sum(precompiled.values())
+            breakdown[target] = {'hardware': dict(hardware), 'precompiled': dict(sorted(precompiled.items()))}
             assembly=counts['assembly']+counts['inline_or_mixed_upper_bound']+counts['authored_inline_assembly']
             source_code=assembly+counts['c']
             total=source_code+counts['opaque_code']
@@ -164,19 +171,33 @@ def audit(build=None):
             'table/padding excluded; authored inline spans counted from pinned manual audits; '
             'unaudited mixed inline C conservatively charged in full; '
             'unreplaced historical CODE/startup objects remain opaque; restored OMF CODE uses explicit audited instruction ranges',
-            'targets':results}
+            'targets':results, 'breakdown':breakdown}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output',type=Path,default=ROOT/'work/code-inventory.json')
+    parser.add_argument('--output',type=Path,help='inventory JSON (default: work/code-inventory.json unless checking)')
     parser.add_argument('--build',type=Path,default=ROOT/'work/restoration-build')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--write',action='store_true',help='refresh README and current coverage snapshots')
+    mode.add_argument('--check',action='store_true',help='fail on stale coverage snapshots without editing them')
     args=parser.parse_args()
     from restore import doctor
-    doctor(args.build.resolve())
-    result=audit(args.build.resolve()); args.output.parent.mkdir(parents=True,exist_ok=True)
-    args.output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
-    print(json.dumps(result,indent=2))
+    build=args.build.resolve()
+    try:
+        doctor(build)
+        result=audit(build)
+        if args.write or args.check:
+            from restoration_progress import sync_progress
+            sync_progress(ROOT, build, result, write=args.write)
+        if args.output or not args.check:
+            output=args.output or ROOT/'work/code-inventory.json'
+            output.parent.mkdir(parents=True,exist_ok=True)
+            output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+        if not (args.write or args.check):
+            print(json.dumps(result,indent=2))
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        parser.exit(1, f'{error}\n')
 
 
 if __name__=='__main__':

@@ -14,8 +14,10 @@ the executable shared by the 1.01, 1.1, and 1.91 releases.
 
 ## Build inputs
 
-The build uses NASM sources under [src/](../src) and the Python linker and
-manifests under [tools/](../tools).
+The production build combines NASM and Watcom C sources under [src/](../src)
+with historical objects. The Python linker and manifests live in [tools/](../tools).
+The [unit registry](../tools/data/restoration-units.json) selects complete C
+replacements independently for each release.
 
 - [versions.json](../tools/inputs/versions.json) pins executable hashes, object layouts,
   entry points, and startup bindings.
@@ -36,8 +38,8 @@ manifests under [tools/](../tools).
   gives zero-based page indices and source-order permutations.
 - [tools/inputs/nasm](../tools/inputs/nasm) contains the Windows NASM 3.02 binary
   and its [BSD 2-Clause license](../tools/inputs/nasm/LICENSE).
-- [tools/inputs.sha256](../tools/inputs.sha256) pins the vendored NASM files.
-  CI checks it from `tools/inputs`.
+- [tools/inputs.sha256](../tools/inputs.sha256) pins NASM, WCC386, W32RUN
+  and DOSBox Staging. The build checks these tools before use.
 
 ## LE layout
 
@@ -55,3 +57,43 @@ match when source-ordered records are packed into blocks of up to 512
 bytes and the blocks are written in reverse order. Four retail pages and
 five update pages use the explicit permutations in the relocation-order
 manifest.
+
+## Binary dependencies
+
+Aim for zero precompiled CODE. Build authorized library source with the
+measured compiler profile and WLIB when possible. Authentic vendor libraries
+may remain dependencies when source is unavailable. Record the release,
+archive, member, hash, license and selected sections. Verify complete bytes
+and fixups before linking. Keep [selected precompiled inputs](C-RESTORATION-PROGRESS.md)
+separate from restored C and assembly.
+
+Use extracted game objects only as temporary research aids or comparison
+inputs. Do not make them production dependencies. Keep the reference
+executable on the verification side of the build.
+
+## Conventional build migration
+
+Develop the conventional build alongside the exact build in isolated `work/`
+directories. Study the ordering and subsystem boundaries in Blood-RE and
+Redneck-Rampage-RE. Establish EPB's compiler and linker versions, optimization
+flags, object order, alignment, CRT startup and DOS/4G settings from measured
+trials in each release. Record only findings that change the next trial.
+
+1. Use WMAKE with shared WCC386 and NASM or historical assembler rules,
+   per-module flags, explicit object order and version-specific WLINK response
+   files. Build independent subsystems where practical. Use WLIB archives
+   where member selection preserves layout, otherwise link ordered objects.
+2. Consolidate compatible units while preserving ABI, symbol visibility, data
+   layout and code generation. Prefer whole relocatable OMF objects and
+   symbolic references. Avoid slicing, multipass merging, hardcoded addresses,
+   new manual relocation tables and post-link patches.
+3. Let WLINK resolve symbols, place segments and emit LE relocations. Replace
+   the placement, fixup, ordering and packing work in `build_epb.py` and its
+   helpers as each subsystem qualifies. Count unique measured CODE bytes in
+   the README's WMAKE / WLINK row only after a reproducible native link and
+   verified bytes and relocations. A matching DOS stub alone earns no credit.
+
+Promote the new build only when a clean checkout reproduces **both** pinned
+executables, LE record order and regression results without Python, reference
+images, manual placement inventories, custom packing or post-link changes
+during construction. Keep Python available for analysis and verification.

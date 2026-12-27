@@ -1,22 +1,74 @@
 # EPB-RE
 
-Byte-identical reconstruction of both DOS `GAME.EXE` builds of Extreme Paintbrawl.
+Reconstruction of both DOS `GAME.EXE` releases of **Extreme Paintbrawl**.
 
-| Version | CRC32 |
-| --- | --- |
-| Retail 1.0 | `D6CC00A8` |
-| 1.01 / 1.1 / 1.91 | `4228EC31` |
+AI performed the entire restoration. The original game, engine and libraries
+are the work of their credited authors.
+
+## Restoration
+
+**100% binary match for both releases.** The rebuilt executables match the
+originals byte for byte, including the order and contents of the LE relocation
+records. Source recovery continues on `main`. The
+[assembly branch](https://github.com/fgsfds/EPB-RE/tree/assembly) preserves
+the build before C restoration.
+
+| Release | File bytes | LE relocations | CRC32 |
+| --- | ---: | ---: | --- |
+| Retail 1.0 | 1,008,031 | 28,620 | `D6CC00A8` |
+| Update (1.01 / 1.1 / 1.91) | 993,855 | 28,383 | `4228EC31` |
+
+<!-- code-attribution:start -->
+
+| Measure | Retail 1.0 | Update |
+| --- | ---: | ---: |
+| Restored C | **2.518%** `▋░░░░░░░░░░░░░░░░░░░░░░░` | **2.560%** `▋░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **49.059%** `███████████▊░░░░░░░░░░░░` | **48.189%** `███████████▋░░░░░░░░░░░░` |
+| ASM to keep | **0.032%** `▏░░░░░░░░░░░░░░░░░░░░░░░` | **0.033%** `▏░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled libraries | **48.391%** `███████████▋░░░░░░░░░░░░` | **49.218%** `███████████▊░░░░░░░░░░░░` |
+
+<!-- code-attribution:end -->
+
+Each column uses that release's measured CODE bytes. **Restored C** counts
+compiler-generated instructions. Assembly includes standalone and inline
+instructions. **ASM to keep** covers the [hardware routines](src/hardware.asm)
+for timing, x87 precision and gameport polling. Unreplaced library and startup
+code counts only as **Precompiled libraries**.
+
+**WMAKE / WLINK** tracks independently built and linked code. It overlaps
+the source categories. The [current build](docs/reconstruction.md#build-inputs)
+still uses Python for layout and LE relocations.
+
+See [byte counts and library inputs](docs/C-RESTORATION-PROGRESS.md) and
+the [conventional build plan](docs/reconstruction.md#conventional-build-migration).
+
+## Build and verify
+
+On Windows with Python 3.12, run this from the repository root.
+
+```powershell
+python tools/build_epb.py
+```
+
+The build writes `out/retail-1.0/GAME.EXE` and `out/update/GAME.EXE` and
+checks both against the [pinned sizes and SHA-256 hashes](tools/inputs/versions.json).
+Building requires no original executable or game assets. Playing requires
+the original assets.
+
+## Project guides
 
 - [Version changelog](CHANGELOG.md)
 - [Exact build and verification](docs/EXACT-BUILD.md)
 - [Exact C restoration workflow](docs/RESTORATION-WORKFLOW.md)
-- [Current restoration state](docs/C-RESTORATION-PROGRESS.md)
+- [Shared source references](docs/BUILD-SOURCE-REFERENCES.md)
 - [Stopped probes and research leads](docs/C-RESTORATION-ATTEMPTS.md)
 - [Agent instructions](AGENTS.md)
 - [Executable layout and reconstruction](docs/reconstruction.md)
 - [Bundled tool checksums](tools/inputs.sha256)
 
-License references include [BUILDLIC.TXT](BUILDLIC.TXT), [GPL-2.0.TXT](GPL-2.0.TXT),
-and the bundled [NASM 3.02 license](tools/inputs/nasm/LICENSE).
+## Licenses
 
-Running the game requires the original game assets.
+See [BUILDLIC.TXT](BUILDLIC.TXT), [GPL-2.0.TXT](GPL-2.0.TXT),
+[NASM 3.02](tools/inputs/nasm/LICENSE) and
+[DOSBox Staging](tools/inputs/dosbox-staging/LICENSE.txt).

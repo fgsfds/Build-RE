@@ -4,30 +4,30 @@
   "sample_format": "C totals count both releases. Preserve zero-credit checkpoints; derive interval duration and gain from adjacent timestamps/totals. Detailed build evidence is in Git history, the registry and scratch reports.",
   "current_targets": {
     "retail-1.0": {
-      "assembly": 317069,
-      "data_or_padding": 5396,
+      "assembly": 317058,
+      "data_or_padding": 5407,
       "c": 16298,
       "authored_inline_assembly": 722,
       "opaque_code": 313241,
       "c_from_omf": 14042,
-      "source_owned_instruction_bytes": 334089,
-      "code_and_opaque_bytes": 647330,
-      "assembly_percent_of_source_owned": 95.121659,
-      "assembly_percent_of_code_and_opaque": 49.09258,
-      "opaque_percent": 48.389693
+      "source_owned_instruction_bytes": 334078,
+      "code_and_opaque_bytes": 647319,
+      "assembly_percent_of_source_owned": 95.121499,
+      "assembly_percent_of_code_and_opaque": 49.091715,
+      "opaque_percent": 48.390515
     },
     "update": {
-      "assembly": 306192,
-      "data_or_padding": 5231,
+      "assembly": 306181,
+      "data_or_padding": 5242,
       "c": 16295,
       "authored_inline_assembly": 724,
       "opaque_code": 313241,
       "c_from_omf": 14069,
-      "source_owned_instruction_bytes": 323211,
-      "code_and_opaque_bytes": 636452,
-      "assembly_percent_of_source_owned": 94.958402,
-      "assembly_percent_of_code_and_opaque": 48.222961,
-      "opaque_percent": 49.216752
+      "source_owned_instruction_bytes": 323200,
+      "code_and_opaque_bytes": 636441,
+      "assembly_percent_of_source_owned": 94.95823,
+      "assembly_percent_of_code_and_opaque": 48.222066,
+      "opaque_percent": 49.217602
     }
   },
   "last_estimate": {
