@@ -66,7 +66,10 @@ char mod_extension[8];
 
 unsigned char previous_mode[ACTOR_SLOTS], actor_engaged[ACTOR_SLOTS], actor_has_fired[ACTOR_SLOTS];
 unsigned char actor_recovery_counter[ACTOR_SLOTS], actor_profile[ACTOR_SLOTS];
-unsigned char actor_sequence_initial[ACTOR_SLOTS];
+unsigned char actor_sequence_initial[ACTOR_SLOTS], actor_visibility_timer[ACTOR_SLOTS];
+ActorDestination actor_destinations[ACTOR_SLOTS];
+ActorWaypoints startup_actor_waypoints[ACTOR_SLOTS];
+short radarang[1280];
 short defer_mode_change;
 long actor_x[ACTOR_SLOTS], actor_y[ACTOR_SLOTS];
 
@@ -82,7 +85,12 @@ void start_sequence(int slot) { last_call = 5; }
 void sequence_remove_sprite(int slot) { last_call = 6; }
 void play_sound(int sound, long x, long y, int repeat) { last_call = 7; }
 void activate_sector(int sector) { last_call = 9; }
-void move_actor(int actor, long y, long x, int sector, long turn_x, long turn_y) { last_call = 10; }
+void route_actor_toward_target(short actor, long x, long y, short sector) { last_call = 10; }
+short cansee(long x, long y, long z, short sector, long px, long py, long pz, short ps)
+{
+    last_call = 41;
+    return 0;
+}
 
 void main_run(void) { last_call = 12; }
 int insertsprite(int sector, int stat) { last_call = 13; return -1; }
@@ -139,17 +147,10 @@ void profile_one_mode_two(short actor, short flags, long x, long y, long z, shor
 {
     last_call = 40;
 }
-void profile_one_mode_three(int actor, int flags) { last_call = 41; }
-void profile_one_mode_four(int actor, int flags) { last_call = 42; }
-void profile_one_mode_five(int actor, int flags) { last_call = 43; }
-void profile_one_mode_six(int actor, int flags) { last_call = 44; }
 void profile_two_mode_one(short actor, short flags) { last_call = 45; }
 void profile_two_mode_two(short actor, short flags, long x, long y, long z, short sect, short tile)
 {
     last_call = 46;
 }
-void profile_two_mode_three(int actor, int flags) { last_call = 47; }
-void profile_two_mode_four(int actor, int flags) { last_call = 48; }
-void profile_two_mode_five(int actor, int flags) { last_call = 49; }
 
 int main(void) { return 0; }

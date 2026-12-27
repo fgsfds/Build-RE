@@ -26,7 +26,10 @@ ALTERNATE = (9, 0, 1, 0, 0, 0, 0, 0)
 CLOCKS = (15, 5, 28)
 TEMPLATE_FIELDS = (0, 6, 21, 2, 3, 4, 5, 6, 7, 8, 11, 13, 15, 17, 19, 25)
 CONSUMERS = {
-    'agoal0': [('_patrol_points', 0), ('_patrol_points', 4)],
+    **{unit: [('_advance_clock', 0), ('_patrol_points', 0), ('_patrol_points', 4),
+              ('_player_action', 0)] for unit in ('ptrl13', 'ptrl16', 'ptrl23')},
+    **{unit: [('_advance_clock', 0), ('_player_action', 0)]
+       for unit in ('ptrl14', 'ptrl15', 'ptrl24', 'ptrl25')},
     'boardact': [('_actor_templates', offset) for offset in TEMPLATE_FIELDS],
     'svread': [(name, 0) for name, _ in PUBLICS],
     'svwrite': [(name, 0) for name, _ in PUBLICS],

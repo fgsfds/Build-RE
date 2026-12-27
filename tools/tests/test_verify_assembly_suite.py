@@ -7,84 +7,34 @@ from verify_assembly_suite import require_disjoint, verify_pointer_operands, c_c
 
 
 class CoverageRanges(unittest.TestCase):
-    def test_actor_common_c_spans_are_removed_from_assembly_coverage(self):
-        from verify_c_leaf import ACTOR_COMMON_REUSED_SPANS
-        for symbol, address, size, _ in ACTOR_COMMON_REUSED_SPANS:
-            with self.subTest(symbol=symbol):
-                self.assertFalse(any(row[3] <= address < row[3] + row[4]
-                                     for row in suite.ROUTINES))
-                self.assertFalse(any(row[3] < address + size and address < row[3] + row[4]
-                                     for row in suite.ROUTINES))
-        from actor_patrol_layout import PATROLS
-        from verify_c_leaf import LEAVES
-        self.assertEqual(len(PATROLS), 7)
-        self.assertEqual(sum(c.LENGTH for c in PATROLS.values()), 11274)
-        self.assertEqual(sum(c.earlier[1] for c in PATROLS.values()), 9275)
-        for layout in PATROLS.values():
-            base = layout.ENTRY + 0x25600
-            self.assertFalse(any(row[3] < layout.ENTRY + layout.LENGTH and
-                                 layout.ENTRY < row[3] + row[4] for row in suite.ROUTINES))
-            cursor = base
-            for raw, size in sorted(v for v in LEAVES.values() if base <= v[0] < base + layout.LENGTH):
-                self.assertEqual(raw, cursor)
-                cursor += size
-            self.assertEqual(cursor, base + layout.LENGTH)
-
-    def test_actor_action_partitions(self):
-        from actor_profile_sounds import OWNERS, placements, extent
+    def test_patrols_have_no_remaining_assembly_or_fragment_owners(self):
+        from actor_patrol_layout import UNITS
         from verify_c_leaf import LEAVES, LEAF_CODE_SLICES
         from verify_c_suite import OBJECT_NAMES
 
-        self.assertEqual(len(OWNERS), 7)
-        self.assertEqual(len(list(placements())), 21)
-        for profile, mode, base, length in OWNERS:
-            with self.subTest(profile=profile, mode=mode):
-                ranges = []
-                for symbol, address, public, unit in placements():
-                    if base <= address < base + length:
-                        offset, size = LEAVES[symbol]
-                        self.assertEqual(offset, address + 0x25600)
-                        self.assertEqual(OBJECT_NAMES[symbol], unit)
-                        self.assertEqual(LEAF_CODE_SLICES[symbol], (public, 0, size, extent(public)))
-                        ranges.append((address, size))
-                self.assertEqual(len(ranges), 3)
-                self.assertEqual(sum(n for _, n in ranges), 664 if mode in ('three', 'six') else 649)
-                from actor_action_distances import placements as distances
-                checks = [(at, n) for _, at, n, _, _ in distances() if base <= at < base + length]
-                self.assertEqual(len(checks), 4)
-                self.assertEqual(sum(n for _, n in checks), 80 if mode in ('three', 'six') else 76)
-                ranges.extend(checks)
-                from actor_response import placements as responses
-                state = [(at, n) for _, at, n, _, _ in responses() if base <= at < base + length]
-                self.assertEqual(len(state), 3)
-                expected = {'three': 100, 'four': 101, 'five': 103, 'six': 101}
-                self.assertEqual(sum(n for _, n in state), expected[mode])
-                ranges.extend(state)
-                from actor_sound_state import placements as updates
-                post = [(at, n) for _, at, n, _ in updates() if base <= at < base + length]
-                self.assertEqual(len(post), 4 if mode == 'five' else 3)
-                expected = {'three': 109, 'four': 112, 'five': 68, 'six': 31}
-                self.assertEqual(sum(n for _, n in post), expected[mode])
-                ranges.extend(post)
-                rows = [r for r in suite.ROUTINES if base <= r[3] < base + length]
-                from actor_visibility import placements as visibility
-                sight = [(at, n) for _, at, n, _, _ in visibility() if base <= at < base + length]
-                self.assertEqual(sum(n for _, n in sight), 222 if mode == 'five' else 0)
-                ranges.extend(sight)
-                from actor_goal import placements as goals
-                movement = [(at, n) for _, at, n, _, _ in goals() if base <= at < base + length]
-                self.assertEqual(sum(n for _, n in movement), 173 if mode == 'five' else 0)
-                ranges.extend(movement)
-                self.assertFalse(rows)
-                current = [(raw - 0x25600, n) for key, (raw, n) in LEAVES.items()
-                           if key.startswith('patrol_run_') and base <= raw - 0x25600 < base + length]
-                self.assertEqual(len(current), 15 if mode == 'five' else 8)
-                ranges.extend(current)
-                cursor = base
-                for address, n in sorted(ranges):
-                    self.assertEqual(address, cursor)
-                    cursor += n
-                self.assertEqual(cursor, base + length)
+        self.assertEqual(len(UNITS), 7)
+        cursor = 0x16aa8
+        for p in UNITS:
+            with self.subTest(symbol=p.symbol):
+                self.assertEqual(cursor, p.ENTRY)
+                end = cursor + p.LENGTH
+                self.assertFalse(any(r[3] < end and r[3] + r[4] > cursor for r in suite.ROUTINES))
+                owners = {s: (raw - 0x25600, n) for s, (raw, n) in LEAVES.items()
+                          if raw - 0x25600 < end and raw - 0x25600 + n > cursor}
+                self.assertEqual(owners, {p.symbol: (cursor, p.LENGTH)})
+                self.assertNotIn(p.symbol, LEAF_CODE_SLICES)
+                self.assertEqual(OBJECT_NAMES[p.symbol], p.main)
+                cursor = end
+        self.assertEqual(cursor, 0x196b2)
+
+    def test_patrol_objects_cover_movement_sight_and_actions_together(self):
+        from actor_patrol_layout import UNITS
+        from verify_c_suite import GROUPS
+
+        self.assertEqual(sum(p.LENGTH for p in UNITS), 11274)
+        self.assertEqual(sum(p.data_sites for p in UNITS), 707)
+        for p in UNITS:
+            self.assertEqual(GROUPS[p.main], (p.LENGTH, (p.symbol,)))
 
     def constant_inventory(self, c_spans=()):
         payload = bytes.fromhex('01000200')
@@ -326,31 +276,19 @@ class ActorProfileMovement(unittest.TestCase):
                              for row in ROUTINES))
 
 
-class ActorAngleNormalizationSlices(unittest.TestCase):
-    def test_exact_c_spans_are_split_from_three_actor_profiles(self):
-        from actor_goal import placements as goals
-        from actor_visibility import placements as visibility
-        from verify_c_leaf import LEAVES, LEAF_CODE_SLICES
-        for role, base, start in (('two_three', 0x16aa8, 0x232), ('one_three', 0x18a37, 0x232),
-                                  ('one_six', 0x190aa, 0x214)):
-            with self.subTest(role=role):
-                angle = 'actor_angle_normalize_mode_' + role + '_'
-                self.assertEqual(LEAVES[angle], (base + 0x25600 + start, 38))
-                self.assertEqual(LEAF_CODE_SLICES[angle], ('update_actor_common_', 0x10a, 0x130, 697))
-                sight = [(at, n) for _, at, n, _, _ in visibility() if base <= at < base + start]
-                self.assertEqual(len(sight), 2)
-                self.assertEqual(sum(n for _, n in sight), 205)
-                movement = [(at, n) for _, at, n, _, _ in goals() if base <= at < base + start]
-                self.assertEqual(len(movement), 1)
-                self.assertEqual(movement[0][1], 170)
-                patrol = [(raw - 0x25600, n) for key, (raw, n) in LEAVES.items()
-                          if key.startswith('patrol_run_') and base <= raw - 0x25600 < base + start]
-                self.assertEqual(len(patrol), 2)
-                cursor = base
-                for address, count in sorted(sight + movement + patrol):
-                    self.assertEqual(address, cursor)
-                    cursor += count
-                self.assertEqual(cursor, base + start)
+class PatrolControls(unittest.TestCase):
+    def test_patrol_bundled_and_historical_publics_agree(self):
+        from actor_patrol_layout import PATROLS
+        from build_watcom100a import MODULES
+        from verify_c_leaf import FUNCTION_ADDRESSES
+        old = {m.symbol: m for m in MODULES if m.fixture == 'check_actor_patrol'}
+        self.assertEqual(set(old), set(PATROLS))
+        for symbol, p in PATROLS.items():
+            with self.subTest(symbol=symbol):
+                self.assertEqual(FUNCTION_ADDRESSES[symbol], p.ENTRY)
+                self.assertEqual(old[symbol].regions, ((0, p.LENGTH, symbol),))
+                self.assertEqual(old[symbol].prefix, 0)
+                self.assertFalse(old[symbol].inline_ranges)
 
 
 class Vlineasm4PatchSlices(unittest.TestCase):

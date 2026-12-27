@@ -84,8 +84,10 @@ def trials():
     # Keep the four previously checked helpers here to reject partial overlaps.
     yield units(check_updates.PLAYBACK) + units({name: check_updates.DIRECT[name]
                                                 for name in ('inpsnap', 'frmtime', 'inside', 'updsect', 'randcrt')})
-    # The script harness consumes real point, sector and RNG helpers already counted above.
-    yield check_scripts.RANGES + [row[:3] for row in check_scripts.ENGINE.values()]
+    # Count the source-built abs separately from the identical CLIB3R labs.
+    # The other helpers have already appeared in earlier trials.
+    yield check_scripts.RANGES + [row[:3] for row in check_scripts.ENGINE.values()] + [
+        check_scripts.SUPPORT[name][:3] for name in ('getangle', 'intabs')]
     yield [(start, size, None) for start, size, _ in map(check_streams.layout, check_streams.CODE)]
     yield [(start, size, None) for start, size, _ in map(check_strings.layout, check_strings.CODE)]
     yield check_emulator.RANGES

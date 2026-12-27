@@ -226,8 +226,9 @@ class Registrations(unittest.TestCase):
             self.assertEqual(reference_span(context, symbol), (0x183ce, 1641))
             self.assertEqual(context['enclosing_routine']['compiler_bytes'], 1641)
             self.assertFalse(context['assembly'])
-            self.assertEqual(len(context['units']) + context['omitted_units'], 13)
-            self.assertEqual(len(context['routines']) + context['omitted_routines'], 38)
+            self.assertEqual(len(context['units']) + context['omitted_units'], 1)
+            self.assertEqual(len(context['routines']) + context['omitted_routines'], 1)
+            self.assertEqual(context['routines'][0]['object'], 'ptrl14')
             self.assertEqual([m['object'] for m in context['optional_watcom100a']], ['patrol14.obj'])
             self.assertTrue(all(0x3d9ce <= row['raw_offset'] < 0x3e037 for row in context['routines']))
 

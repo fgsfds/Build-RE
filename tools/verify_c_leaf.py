@@ -462,7 +462,7 @@ FUNCTION_ADDRESSES.update({
 })
 LEAVES['game_loop_'] = (0x60a96, 371)
 DATA_OFFSETS.update({
-    '_loop_toggle_a': 0x2297,  # actor_sound_state reads the action word
+    '_loop_toggle_a': 0x2297,  # The patrols read the same action word.
     '_loop_updates': 0x7a994,  # float_sprite_update uses the per-step count
     '_loop_toggle_b': 0x2299,  # save records persist the action latch
     '_action_latch': 0x2299,
@@ -910,9 +910,6 @@ DATA_OFFSETS.update({'_radarang': 0x287e94, '_column_angles': 0x1dcde0,
 
 LEAVES['move_listed_sprite_'] = (0x38b1a, 405)
 LEAVES.update({
-    'actor_angle_normalize_mode_two_three_': (0x3c2da, 38),
-    'actor_angle_normalize_mode_one_three_': (0x3e269, 38),
-    'actor_angle_normalize_mode_one_six_': (0x3e8be, 38),
 })
 LEAVES['move_sprite_'] = (0x58fb9, 311)
 DATA_OFFSETS.update({'_move_ceiling_z': 0x770a4, '_move_ceiling_hit': 0x770a8,
@@ -19796,21 +19793,6 @@ CODE_OFFSETS.update({
     '_hmach1c': 0x64288, '_hmach1d': 0x642a4,
 })
 
-LEAF_CODE_SLICES.update({
-    'actor_angle_normalize_mode_two_three_': ('update_actor_common_', 0x10a, 0x130, 697),
-    'actor_angle_normalize_mode_one_three_': ('update_actor_common_', 0x10a, 0x130, 697),
-    'actor_angle_normalize_mode_one_six_': ('update_actor_common_', 0x10a, 0x130, 697),
-})
-
-ACTOR_COMMON_REUSED_SPANS = (
-    ('actor_common_mode_two_four_1735b_', 0x1735b, 28, 0x114),
-    ('actor_common_mode_one_four_1860e_', 0x1860e, 28, 0x114),
-)
-for _symbol, _address, _size, _c_start in ACTOR_COMMON_REUSED_SPANS:
-    LEAVES[_symbol] = (_address + 0x25600, _size)
-    LEAF_CODE_SLICES[_symbol] = ('update_actor_common_', _c_start,
-                                 _c_start + _size, 697)
-
 
 def _cli_main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -20869,68 +20851,10 @@ LEAVES['clippoly_successor_store_'] = (0x8124b, 7)
 LEAF_CODE_SLICES['clippoly_successor_store_'] = ('clippoly_successor_store_', 0, 7, 8)
 LEAF_CODE_SLICES['mspritevline_pixel_stride_'] = ('mspritevline_pixel_stride_', 0, 18, 19)
 
-# Only the private RET is omitted. All position loads and calls must bind
-# with the exact OMF field, target, displacement and address class.
-import actor_profile_sounds as _sounds
-for _symbol, _address, _public, _unit in _sounds.placements():
-    _length = _sounds.size(_public)
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    LEAF_CODE_SLICES[_symbol] = (_public, 0, _length, _sounds.extent(_public))
-    # Four coordinate pairs and random calls, shared playback and the
-    # private fallthrough store. Check the private context too.
-    _fields = {_length - 4: ('play_sound_', True), _length + 9: ('_actor_has_fired', False)}
-    for _at in _sounds.CONTEXTS[_public][2]:
-        _fields[_at + 2] = ('_sprite_y', False)
-        _fields[_at + 8] = ('_sprite_x', False)
-        _fields[_at + 13] = ('random_value_', True)
-    LEAF_CONTEXT_FIXUPS[_public] = _fields
-
-import actor_action_distances as _distances
-for _symbol, _address, _length, _public, _unit in _distances.placements():
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    LEAF_CODE_SLICES[_symbol] = (_public, 0, _length, _length + 1)
-    _prefix = _length - 16
-    _axis = 'y' if _public == 'action_distance_y_' else 'x'
-    LEAF_CONTEXT_FIXUPS[_public] = {
-        _prefix + 1: ('_player_' + _axis, False),
-        _prefix + 7: ('_sprite_' + _axis, False),
-        _prefix + 12: ('absolute_long_', True),
-    }
-
-import actor_response as _response
-DATA_OFFSETS.update(_response.DATA)
-for _symbol, _address, _length, _public, _unit in _response.placements():
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    LEAF_CODE_SLICES[_symbol] = (_public, 6, 6 + _length, _length + 10)
-for _public, _fields in zip(_response.PUBLICS, _response.FIELDS, strict=True):
-    LEAF_CONTEXT_FIXUPS[_public] = {
-        10 + site: (name, False) for site, name in zip(_fields, _response.DATA, strict=True)
-    }
-
-import actor_sound_state as _post
-DATA_OFFSETS['_lost_actor_kind'] = DATA_OFFSETS['_actor_kind']
-for _symbol, _address, _length, _public in _post.placements():
-    _, _skip, _, _fields = _post.CONTEXTS[_public]
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    _end = _skip + _length
-    LEAF_CODE_SLICES[_symbol] = (_public, _skip, _end, _end + (4 if _skip else 1))
-    LEAF_CONTEXT_FIXUPS[_public] = {site: ('_' + name, False) for site, name in _fields.items()}
-
-import actor_visibility as _visibility
-for _symbol, _address, _length, _path, _skip in _visibility.placements():
-    _public = _visibility.PUBLICS[_path]
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    LEAF_CODE_SLICES[_symbol] = (_public, _skip, _skip + _length, _visibility.EXTENTS[_path])
-    LEAF_CONTEXT_FIXUPS[_public] = _visibility.fixups(_path)
-
-DATA_OFFSETS['_patrol_points'] = 0x229d
-import actor_goal as _goal
-LEAF_CONTEXT_SHA256.update(_goal.CODE)
-LEAF_CONTEXT_RECORD_SHA256.update(_goal.RECORDS)
-for _symbol, _address, _length, _path, _skip in _goal.placements():
-    _public = _goal.PUBLICS[_path]
-    LEAVES[_symbol] = (_address + 0x25600, _length)
-    LEAF_CODE_SLICES[_symbol] = (_public, _skip, _skip + _length, _goal.EXTENTS[_path])
+DATA_OFFSETS.update({
+    '_actor_engaged': 0x7e0f8, '_actor_visibility_timer': 0x7f48a,
+    '_patrol_points': 0x229d,
+})
 
 import sector_activation as _activation
 import inventory_panel_epilogue as _inventory_epilogue
@@ -21147,7 +21071,10 @@ LEAF_CONTEXT_RECORD_SHA256.update(_path_target.RECORDS)
 LEAF_CONTEXT_RECORD_SHA256.update(_path_motion.RECORDS)
 LEAF_CONTEXT_RECORD_SHA256.update(_panel_runs.RECORDS)
 LEAF_CONTEXT_RECORD_SHA256.update(_input_runs.RECORDS)
-LEAF_CONTEXT_RECORD_SHA256.update(_patrols.RECORDS)
+for _patrol in _patrols.UNITS:
+    LEAVES[_patrol.symbol] = (_patrol.ENTRY + 0x25600, _patrol.LENGTH)
+    LEAF_CONTEXT_SHA256[_patrol.symbol] = _patrol.code
+    LEAF_CONTEXT_RECORD_SHA256[_patrol.symbol] = _patrol.records
 LEAF_CONTEXT_RECORD_SHA256.update(_slope_flow.RECORDS)
 DATA_OFFSETS.update({
     '_xdimenrecip': 0x286b04, '_globalx': 0x286a78, '_globaly': 0x286a7c,
@@ -21253,7 +21180,7 @@ for _symbol, _public, _start, _offset, _length in _move_prefix.RUNS:
     LEAF_CODE_SLICES[_symbol] = (_public, _offset, _offset + _length, _move_prefix.PUBLICS[_public][1])
 
 
-for _ranged in (_one_ranged, _two_ranged, _movement, _destination, _setup, _physics, _shot, _player_shot, _pages, _panning, _hitscan, _map_view, _overlay, _rotation, _worldsprite, _tagcode, _clip_poly, _path_target, _path_motion, _panel_runs, _input_runs, _slope_flow, _frame, _menu_rows, *_patrols.CONTEXTS):
+for _ranged in (_one_ranged, _two_ranged, _movement, _destination, _setup, _physics, _shot, _player_shot, _pages, _panning, _hitscan, _map_view, _overlay, _rotation, _worldsprite, _tagcode, _clip_poly, _path_target, _path_motion, _panel_runs, _input_runs, _slope_flow, _frame, _menu_rows):
     for _public, _size, _digest in _ranged.PUBLICS.values():
         LEAF_CONTEXT_SHA256[_public] = _digest
     for _symbol, _unit, _start, _offset, _length in _ranged.placements():

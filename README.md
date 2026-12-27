@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **90.690%** | `█████████████████████▊░░` |
 | ASM to reconstruct | **0.923%** | `▎░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.101%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **79.476%** | `███████████████████▏░░░░` |
+| WMAKE / WLINK | **82.275%** | `███████████████████▊░░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 329,538 distinct CODE bytes (79.476%).
-WLINK placed 329,538 of those bytes (79.476% of demo CODE)
+WMAKE built 341,145 distinct CODE bytes (82.275%).
+WLINK placed 341,145 of those bytes (82.275% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **18,402 of 22,549 unique LE relocation
-sites in demo CODE (81.609%)**. This measures the
+The linked ranges contain **19,121 of 22,549 unique LE relocation
+sites in demo CODE (84.798%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -100,7 +100,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | HMI drivers, timers and sampled audio | WLINK | 14,188 | 476 |
 | Multiplayer gameplay and input | WLINK | 14,211 | 836 |
 | Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |
-| Level scripts and gameplay | WLINK | 7,441 | 532 |
+| Level scripts, gameplay and patrols | WLINK | 19,048 | 1,251 |
 | Stream and DOS file services | WLINK | 7,331 | 54 |
 | String and memory functions | WLINK | 1,255 | 10 |
 | x87 emulator, startup and hooks | WLINK | 13,771 | 443 |
@@ -134,8 +134,10 @@ service and both PCM dispatch tables. It emits 30 DATA pointers for
 the timer stack, driver services and error messages.
 The script trial keeps 21 empty board hooks distinct. Gameplay dispatch,
 projectiles, floating sprites, teleporters, board save and restore, loading
-and status use shared game state. Temporary callbacks for boards 3 and 4
-are excluded.
+and status use shared game state. The actor dispatcher calls seven complete
+patrols. All seven call the same movement routine. The trial distinguishes
+the identical abs and labs bodies by their call targets. Temporary callbacks
+for boards 3 and 4 are excluded.
 The stream trial links 78 entries, the DOS error table, descriptor defaults
 and near-heap state. WLINK resolves allocation, release, the descriptor
 pointer and both references to the interrupt vector table. The total

@@ -89,11 +89,25 @@ extern void play_sound(int, long, long, int);
 #define CLOSE_TO_PLAYER(limit) (labs(DELTA(player_x, sprite[slot].x)) <= (limit) && \
                                 labs(DELTA(player_y, sprite[slot].y)) <= (limit))
 #define ALERT(base, count) play_sound((base) + rand() % (count), sprite[slot].x, sprite[slot].y, 4)
-#define ENGAGE() do { \
+/* Watcom 10.5 keeps the scaled slot in EDX on the last approach alert.
+ * Each field still has its own symbolic reference to the sprite array. */
+#if defined(PATROL_105) && MODE == 5
+#define SPRITE_AT(offset) ((const Sprite *)((const char *)sprite + (offset)))
+#define LAST_ALERT(base, count) do { \
+    long offset = in_edx(slot * (long)sizeof(Sprite)); \
+    play_sound((base) + rand() % (count), in_esi(SPRITE_AT(offset)->x), \
+               in_ebx(SPRITE_AT(offset)->y), 4); \
+} while (0)
+#else
+#define LAST_ALERT ALERT
+#endif
+
+#define ALERT_TILE actor_tiles[actor][5]
+#define ENGAGE(which, first_alert) do { \
     actor_engaged[actor] = 1; \
     actor_visibility_timer[actor] = 30; \
-    switch (actor_tiles[actor][5]) { \
-    case 2296: case 2406: ALERT(31, 5); break; \
+    switch (which) { \
+    case 2296: case 2406: first_alert(31, 5); break; \
     case 2488: ALERT(56, 2); break; \
     case 2562: ALERT(84, 3); break; \
     case 2672: ALERT(70, 3); break; \
@@ -101,49 +115,36 @@ extern void play_sound(int, long, long, int);
 } while (0)
 
 #if RANGED_RESPONSE
-#define REACT_TO_ACTION() do { actor_has_fired[actor] = 0; actor_kind[actor] = 2; } while (0)
+#define REACT_TO_ACTION(index) do { actor_has_fired[index] = 0; actor_kind[index] = 2; } while (0)
 #elif MODE == 5
-#define REACT_TO_ACTION() do { actor_sector[actor] = -1; actor_kind[actor] = 0; } while (0)
+#define REACT_TO_ACTION(index) do { actor_sector[index] = -1; actor_kind[index] = 0; } while (0)
 #else
-#define REACT_TO_ACTION() (actor_kind[actor] = 0)
+#define REACT_TO_ACTION(index) (actor_kind[index] = 0)
 #endif
 
 /* 10.0a compiles the complete routine directly. For 10.5 the empty
  * register identities constrain promotions and emit no instructions. */
-#if defined(PATROL_105) || defined(PATROL_TIMER)
-#define BUNDLED_PATROL
-#ifdef PATROL_TIMER
-#undef PATROL
-#if PROFILE == 1
-#define PATROL profile_one_timer
-#else
-#define PATROL profile_two_timer
-#endif
-#endif
+#ifdef PATROL_105
 extern unsigned char in_al(unsigned char);
 extern unsigned char in_bl(unsigned char);
-extern short in_cx(short);
+extern unsigned char in_bh(unsigned char);
+extern short in_ax(short);
 extern short in_dx(short);
 extern long in_eax(long);
 extern long in_ebx(long);
 extern long in_ecx(long);
 extern long in_edx(long);
-#ifdef PATROL_TIMER
-#pragma aux in_al = parm [al] value [al] modify exact [];
-#pragma aux in_bl = parm [bl] value [bl] modify exact [];
-#pragma aux in_eax = parm [eax] value [eax] modify exact [];
-#pragma aux in_ecx = parm [ecx] value [ecx] modify exact [];
-#pragma aux in_edx = parm [edx] value [edx] modify exact [];
-#else
+extern long in_esi(long);
+#pragma aux in_bh = parm nomemory [bh] value [bh] modify exact nomemory [];
+#pragma aux in_esi = parm nomemory [esi] value [esi] modify exact nomemory [];
 #pragma aux in_al = parm nomemory [al] value [al] modify exact nomemory [];
 #pragma aux in_bl = parm nomemory [bl] value [bl] modify exact nomemory [];
-#pragma aux in_cx = parm nomemory [cx] value [cx] modify exact nomemory [];
+#pragma aux in_ax = parm nomemory [ax] value [ax] modify exact nomemory [];
 #pragma aux in_dx = parm nomemory [dx] value [dx] modify exact nomemory [];
 #pragma aux in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
 #pragma aux in_ebx = parm nomemory [ebx] value [ebx] modify exact nomemory [];
 #pragma aux in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
 #pragma aux in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
-#endif
 #if FIXED_DESTINATION
 #define AI_STATE in_edx
 #else
@@ -159,41 +160,48 @@ extern long in_edx(long);
 #define ACTION player_action
 #endif
 
-#if defined(BUNDLED_PATROL) && MODE == 4
+#if defined(PATROL_105) && MODE == 4
 #define ENGAGED_FRAME in_al(ENGAGED_SEQUENCE)
 #define DISENGAGED in_bl(0)
+#define ACTION_TILE in_ax(ALERT_TILE)
 #else
 #define ENGAGED_FRAME ENGAGED_SEQUENCE
 #define DISENGAGED 0
+#define ACTION_TILE ALERT_TILE
 #endif
 
-#if defined(BUNDLED_PATROL) && MODE == 5
+#if defined(PATROL_105) && FIXED_DESTINATION
+#define FACING in_dx(sprite[slot].ang)
+#else
+#define FACING sprite[slot].ang
+#endif
+#if defined(PATROL_105) && MODE == 5
 #define USE_BASE_TILE (!(unsigned char)kind)
 #define WIDE_ANGLE in_ebx
-#define FACING in_dx(sprite[slot].ang)
+#elif defined(PATROL_105) && MODE == 4
+#define USE_BASE_TILE (!actor_kind[actor])
+#define WIDE_ANGLE(v) ((int)(v))
 #else
 #define USE_BASE_TILE (!actor_kind[actor])
 #define WIDE_ANGLE in_ecx
-#define FACING sprite[slot].ang
 #endif
 
 void PATROL(short actor, short tile)
 {
     short angle, visible, slot;
-#ifdef BUNDLED_PATROL
-#if MODE == 5
-    long sprite_y;
-#endif
-#if FIXED_DESTINATION && !defined(PATROL_TIMER)
+#ifdef PATROL_105
+#if FIXED_DESTINATION
     long sector;
 #endif
     long action, kind;
 #endif
-    /* The two fixed modes allocate these stack slots in opposite orders. */
-#if (MODE == 4 && !defined(PATROL_105)) || (MODE == 5 && defined(PATROL_105))
-    long arg1, arg2;
-#elif FIXED_DESTINATION
+#if FIXED_DESTINATION
+    /* Only the 10.0a approach routine spills the parameters in reverse. */
+#if MODE == 5 && !defined(PATROL_105)
     long arg2, arg1;
+#else
+    long arg1, arg2;
+#endif
 #else
     short waypoint;
 #endif
@@ -212,13 +220,21 @@ void PATROL(short actor, short tile)
             actor_visibility_timer[actor] = 30;
         else if (advance_clock)
             actor_visibility_timer[actor]--;
+#if defined(PATROL_105) && MODE == 5
+        {
+            int index = in_edx(actor);
+            if (actor_visibility_timer[index] <= 0)
+                actor_engaged[index] = in_bh(0);
+        }
+#else
         if (actor_visibility_timer[actor] <= 0)
             actor_engaged[actor] = DISENGAGED;
+#endif
         return;
     }
 
     actor_sequence_initial[actor] = PATROL_SEQUENCE;
-#ifdef BUNDLED_PATROL
+#ifdef PATROL_105
 #if MODE == 5
     kind = actor_kind[actor];
 #else
@@ -267,15 +283,9 @@ void PATROL(short actor, short tile)
                 startup_actor_waypoints[actor].next++;
         }
 #endif
-#if defined(BUNDLED_PATROL) && MODE == 5
-        visible = in_cx(PLAYER_VISIBLE());
-        sprite_y = sprite[slot].y;
-        angle = getangle(DELTA(player_x, sprite[slot].x), DELTA(player_y, sprite_y));
-#else
         visible = PLAYER_VISIBLE();
         angle = getangle(DELTA(player_x, sprite[slot].x),
                          DELTA(player_y, sprite[slot].y));
-#endif
         {
             short facing = FACING;
 #if MODE == 4
@@ -294,35 +304,49 @@ void PATROL(short actor, short tile)
 #else
         if (in_eax(angle) <= 682 && in_eax(visible) == 1) {
 #endif
-            ENGAGE();
+            ENGAGE(ALERT_TILE, ALERT);
 #if RANGED_RESPONSE
+            {
+#if MODE == 4 && defined(PATROL_105)
+                int index = in_edx(actor);
+#else
+                int index = actor;
+#endif
 #if MODE == 4
-            actor_has_fired[actor] = 0;
+                actor_has_fired[index] = 0;
 #endif
-            actor_x[actor] = sprite[slot].x;
-            actor_y[actor] = sprite[slot].y;
-            actor_sector[actor] = sprite[slot].sectnum;
+                actor_x[index] = sprite[slot].x;
+                actor_y[index] = sprite[slot].y;
+                actor_sector[index] = sprite[slot].sectnum;
 #if MODE == 3
-            actor_has_fired[actor] = 0;
+                actor_has_fired[index] = 0;
 #endif
-            actor_kind[actor] = 2;
+                actor_kind[index] = 2;
+            }
 #elif MODE == 5
             actor_kind[actor] = 0;
 #endif
         }
     }
-#ifdef BUNDLED_PATROL
+#ifdef PATROL_105
     action = in_eax(player_action);
 #endif
     if (ACTION == 1) {
         if (CLOSE_TO_PLAYER(3000)) {
-            ENGAGE();
-            REACT_TO_ACTION();
+            ENGAGE(ACTION_TILE, ALERT);
+#if defined(PATROL_105) && MODE == 4
+            {
+                int index = in_edx(actor);
+                REACT_TO_ACTION(index);
+            }
+#else
+            REACT_TO_ACTION(actor);
+#endif
         }
     } else if (ACTION == 2) {
         if (CLOSE_TO_PLAYER(4000)) {
-            ENGAGE();
-            REACT_TO_ACTION();
+            ENGAGE(ALERT_TILE, LAST_ALERT);
+            REACT_TO_ACTION(actor);
         }
     }
 }

@@ -633,7 +633,8 @@ if ($Target -in 'strings', 'streams') {
 if ($Target -eq 'scripts') {
     $orderedUnits = 'lvlstub', 'boards', 'brdsp', 'boardact', 'numboard', 'adjpstat',
                    'prjhit', 'floupd', 'telterm', 'savboard', 'gamup', 'actdisp',
-                   'inside', 'updsect', 'krand', 'ksqrt', 'statadj', 'randcrt',
+                   'ptrl23', 'ptrl24', 'ptrl25', 'ptrl15', 'ptrl14', 'ptrl13', 'ptrl16', 'actmove',
+                   'inside', 'updsect', 'krand', 'ksqrt', 'getangle', 'statadj', 'randcrt', 'intabs',
                    'actstate', 'termdata', 'scrhost'
     $sources = @{
         'src/fate/empty_game_hooks.c' = 'lvlstub.c'
@@ -664,6 +665,10 @@ if ($Target -eq 'scripts') {
         'src/fate/discard_board_sprites.c' = 'disboard.c'
         'src/fate/gameplay_update.c' = 'gamup.c'
         'src/fate/actor_dispatch.c' = 'actdisp.c'
+        'src/fate/actor_patrol.c' = 'patrol.c'
+        'src/fate/actor_movement.c' = 'actmove.c'
+        'src/engine/getangle.c' = 'getangle.c'
+        'src/runtime/integer_abs.c' = 'intabs.c'
         'src/fate/adjust_status_value.c' = 'statadj.c'
         'src/engine/ksqrt.c' = 'ksqrt.c'
         'src/runtime/random.c' = 'randcrt.c'
@@ -1066,7 +1071,9 @@ if ($isolated) {
         }
     } elseif ($Target -in 'scripts', 'streams', 'strings') {
         foreach ($object in $orderedUnits) {
-            $source = if ($includes.ContainsKey("$object.asm")) { "$object.asm" } else { "$object.c" }
+            $source = if ($object -match '^ptrl[12][3-6]$') { 'patrol.c' }
+                      elseif ($includes.ContainsKey("$object.asm")) { "$object.asm" }
+                      else { "$object.c" }
             Assert-UnitInputs $object (Get-UnitInputs $source)
         }
     } elseif ($Target -eq 'paths') {

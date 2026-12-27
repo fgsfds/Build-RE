@@ -18,7 +18,7 @@ SOUNDS = {2296: (31, 5), 2406: (31, 5), 2488: (56, 2), 2562: (84, 3), 2672: (70,
 TARGET = (1201, -601, 405, 3)
 DEST = (456, -500)
 PARAMS = (0xabcdef01, 0x12345678)
-ROLL = 17
+ROLLS = (0, 1, 2, 3, 4, 5, 0x7fff, -7)
 
 
 def cases():
@@ -41,6 +41,19 @@ def cases():
     for tile in (0, 2295, 2296, 2406, 2488, 2500, 2562, 2600, 2672, 2673):
         for action in (0, 1, 2, 3):
             yield dict(tile=tile, action=action, visible=1)
+    # Probe every sound selection on the sight path and each action path.
+    for tile in SOUNDS:
+        for action in (0, 1, 2):
+            for roll in ROLLS:
+                yield dict(tile=tile, visible=int(not action), action=action, roll=roll)
+    for tile in {-1} | {t + delta for t in SOUNDS for delta in (-1, 1)}:
+        for action in (0, 1, 2):
+            yield dict(tile=tile, action=action, visible=int(not action))
+    for action in (1, 2):
+        yield dict(kind=4, action=action, dx=-0x80000000)
+        yield dict(kind=5, action=action, dy=-0x80000000)
+    yield dict(kind=255, sector=-2, after=255)
+    yield dict(engaged=True, visible=0xffff, advance=-1, timer=30)
 
 
 def exercise(module, entry, body):
@@ -85,7 +98,7 @@ def exercise(module, entry, body):
             write(ax, min(value, (-value) & 0xffffffff))
         elif name == 'rand_':
             calls.append((name,))
-            write(ax, ROLL)
+            write(ax, u32(roll))
         else:
             assert name == 'play_sound_'
             calls.append((name, *args))
@@ -120,10 +133,11 @@ def exercise(module, entry, body):
         sector, reset = case.get('sector', 3), case.get('reset', False)
         visible, angle, facing = case.get('visible', 0), case.get('angle', 45), case.get('facing', 0)
         action, tile = case.get('action', 0), case.get('tile', 2296)
+        roll = case.get('roll', 17)
         delta_x, delta_y = case.get('dx', -44), case.get('dy', 34)
         position = (TARGET[0] - delta_x, TARGET[1] - delta_y, 550, 4)
         pos, player = tuple(map(u32, position)), tuple(map(u32, TARGET))
-        cpu.mem_write(sprite, pack('<3i', *position[:3]))
+        cpu.mem_write(sprite, pack('<3I', *pos[:3]))
         cpu.mem_write(sprite + 14, pack('<h', -5))
         cpu.mem_write(sprite + 24, pack('<hhh', position[3], 2, facing))
         cpu.mem_write(data('actor_sprite_index') + actor * 2, pack('<h', SLOT))
@@ -162,7 +176,9 @@ def exercise(module, entry, body):
         def alert():
             if tile in SOUNDS:
                 start, width = SOUNDS[tile]
-                expected.extend([('rand_',), ('play_sound_', start + ROLL % width, *pos[:2], 4)])
+                remainder = abs(roll) % width
+                sound = start + (-remainder if roll < 0 else remainder)
+                expected.extend([('rand_',), ('play_sound_', sound, *pos[:2], 4)])
 
         if engaged:
             if ranged:
@@ -170,7 +186,7 @@ def exercise(module, entry, body):
             else:
                 expected.append((delegate, actor, tile if mode == 5 else 734))
             expected.append(('cansee_', *pos, *player))
-            timer = 30 if visible == 1 else (timer - advance) & 255
+            timer = 30 if visible == 1 else (timer - bool(advance)) & 255
             engaged = timer != 0
         elif kind != 3:
             if kind in (4, 5):
@@ -183,7 +199,7 @@ def exercise(module, entry, body):
                 dest = (x, y, sector)
                 expected.append(('updatesector_', u32(x), u32(y), sector_ptr))
                 if sector != -1:
-                    expected.append(('move_actor_', actor, u32(x), u32(y), sector, *(PARAMS if fixed else (0, 0))))
+                    expected.append(('move_actor_', actor, u32(x), u32(y), u32(sector), *(PARAMS if fixed else (0, 0))))
                     result_kind = after
                     if not fixed and not after:
                         index += 1
@@ -201,9 +217,10 @@ def exercise(module, entry, body):
             if action in (1, 2):
                 limit = 3000 if action == 1 else 4000
                 expected.append(('labs_', u32(delta_x)))
-                if abs(delta_x) <= limit:
+                # Watcom labs(LONG_MIN) returns the unchanged negative value.
+                if delta_x == -0x80000000 or abs(delta_x) <= limit:
                     expected.append(('labs_', u32(delta_y)))
-                    if abs(delta_y) <= limit:
+                    if delta_y == -0x80000000 or abs(delta_y) <= limit:
                         engaged, timer = True, 30
                         alert()
                         result_kind = 2 if ranged else 0
@@ -225,40 +242,67 @@ def exercise(module, entry, body):
     return count, len(visited)
 
 
+def check_object(module, blob, executable=None, memory=None, pointers=None):
+    from actor_patrol_layout import PATROLS
+    from check_placed_code import flow
+    from verify_c_leaf import DATA_OFFSETS, bind_leaf_details, verify_leaf_relocations
+
+    layout = PATROLS[module.symbol]
+    entry, size = layout.ENTRY, layout.LENGTH
+    assert (entry, size) == (FUNCTION_ADDRESSES[module.symbol], module.instructions)
+    # Both compilers must satisfy the same unbound CODE and FIXUPP pins.
+    code, refs = bind_leaf_details(blob, module.symbol, DATA_OFFSETS, address=entry,
+                                   functions=FUNCTION_ADDRESSES)
+    raw, fields, tables, calls = module.bind(blob)
+    assert code == raw and refs == fields and len(refs) == layout.data_sites
+    assert not tables and len(calls) == 26
+    targets = {FUNCTION_ADDRESSES[name] for name in module.calls}
+    graph = flow(code, entry, targets)
+    assert (graph[2], len(graph[0])) == layout.shape
+    replay = 0x340000
+    bases = (replay,)
+    if executable is not None:
+        assert executable[module.raw:module.end] == code
+        verify_leaf_relocations(code, refs, pointers, entry)
+        bases = (entry, replay)
+    total = visited = 0
+    for base in bases:
+        body = module.bind(blob, base=base, loaded=True)[0]
+        if base == entry:
+            assert body == memory[entry:entry + size]
+        assert flow(body, base, targets) == graph
+        count, instructions = exercise(module, base, body)
+        assert count == 294
+        total += count
+        visited += instructions
+    return total, visited
+
+
 def check_generated(module, blob):
-    entry = 0x340000
-    body = module.bind(blob, base=entry, loaded=True)[0]
-    cases_run, visited = exercise(module, entry, body)
-    print(f'PASS: {module.symbol} relocated, {cases_run} scenarios, {visited} instructions')
+    scenarios, instructions = check_object(module, blob)
+    print(f'PASS: {module.symbol} relocated, {scenarios} scenarios, {instructions} instructions')
 
 
 def check(executable, build):
     from actor_patrol_layout import PATROLS
-    from check_placed_code import check_placements
+    from check_start_hook import image
+    from le_fixups import read_le_fixups
 
+    memory = image(executable)
+    pointers = read_le_fixups(executable)['pointers']
+    seen = set()
     total = instructions = 0
     for module in MODULES:
         if module.fixture != 'check_actor_patrol':
             continue
         layout = PATROLS[module.symbol]
-        assert (layout.ENTRY, layout.LENGTH) == (FUNCTION_ADDRESSES[module.symbol], module.instructions)
-        earlier = {Path(unit).stem for unit in module.replaces} - set(layout.PUBLICS)
-        calls = {FUNCTION_ADDRESSES[name] for name in module.calls}
-
-        def run(address, body):
-            nonlocal total, instructions
-            scenarios, visited = exercise(module, address, body)
-            assert scenarios == 135
-            total += scenarios
-            instructions += visited
-
-        check_placements(executable, build, layout, earlier=earlier, replay=0x340000,
-                         calls=calls, shape=layout.shape, frame=layout.frame,
-                         sites_expected=layout.earlier[0] + len(layout.placements()),
-                         data_sites=layout.COUNTS[layout.main][1], call_count=26,
-                         exercise=run, check_candidate=run)
-    assert len(PATROLS) == 7 and total == (9 + 2 * 7) * 135
-    print(f'PASS: whole and combined patrols, {total} scenarios, {instructions} instructions')
+        blob = (build / (layout.main + '.obj')).read_bytes()
+        count, visited = check_object(module, blob, executable, memory, pointers)
+        seen.add(module.symbol)
+        total += count
+        instructions += visited
+    assert seen == PATROLS.keys() and len(seen) == 7 and total == 14 * 294
+    print(f'PASS: complete patrols at both bases, {total} scenarios, {instructions} instructions')
 
 
 if __name__ == '__main__':

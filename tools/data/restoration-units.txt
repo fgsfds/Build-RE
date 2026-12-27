@@ -420,12 +420,10 @@ runtime/graphics_packed_colors packcols
 runtime/graphics_plane_pairs gfplanes
 fate/actor_patrol ptrl13 /4r /s /or /bt=dos /dPROFILE=1 /dMODE=3 /dPATROL_105
 fate/actor_patrol ptrl14 /4r /s /or /bt=dos /dPROFILE=1 /dMODE=4 /dPATROL_105
-fate/actor_patrol ptim14 /4r /s /or /bt=dos /dPROFILE=1 /dMODE=4 /dPATROL_TIMER
 fate/actor_patrol ptrl15 /4r /s /or /bt=dos /dPROFILE=1 /dMODE=5 /dPATROL_105
 fate/actor_patrol ptrl16 /4r /s /or /bt=dos /dPROFILE=1 /dMODE=6 /dPATROL_105
 fate/actor_patrol ptrl23 /4r /s /or /bt=dos /dPROFILE=2 /dMODE=3 /dPATROL_105
 fate/actor_patrol ptrl24 /4r /s /or /bt=dos /dPROFILE=2 /dMODE=4 /dPATROL_105
-fate/actor_patrol ptim24 /4r /s /or /bt=dos /dPROFILE=2 /dMODE=4 /dPATROL_TIMER
 fate/actor_patrol ptrl25 /4r /s /or /bt=dos /dPROFILE=2 /dMODE=5 /dPATROL_105
 fate/actor_common actcomm /4r /s /bt=dos
 fate/actor_dispatch actdisp /4r /s /bt=dos
@@ -944,34 +942,7 @@ fate/board_actor_indices aidx2 /3r /s /bt=dos /dDEST_OFFSET
 fate/board_actor_indices aidx3 /3r /s /bt=dos /dSAVED_OFFSET
 fate/board_actor_indices aidx4 /3r /s /bt=dos /dTILE_OFFSET
 fate/board_actor_direct actdir /3r /s /bt=dos
-fate/actor_profile_sounds m5sight /4r /s /or /bt=dos /dSIGHT_SOUND=1
-fate/actor_profile_sounds m5act /4r /s /or /bt=dos
-fate/actor_profile_sounds sndstk /4r /s /or /bt=dos /dSTACK_SOUND=1
-fate/actor_profile_sounds sndalt /4r /s /or /bt=dos /dALT_INDEX_SOUND=1
-fate/actor_action_distances actdist /4r /s /or /bt=dos
-fate/actor_action_distances actdsts /4r /s /or /bt=dos /dSTACK_INDEX=1
-fate/actor_response ar0 /3r /s /or /bt=dos
-fate/actor_response ar1 /3r /s /or /bt=dos /dTIMER_REGISTER=1
-fate/actor_response ar2 /3r /s /or /bt=dos /dBOTH_REGISTERS=1
-fate/actor_response ar3 /3r /s /or /bt=dos /dINDEX_ESI=1
-fate/actor_response ar4 /3r /s /or /bt=dos /dINDEX_ESI=1 /dTIMER_REGISTER=1
-fate/actor_response ar5 /3r /s /or /bt=dos /dINDEX_ESI=1 /dBOTH_REGISTERS=1
 fate/board_slot numslot /3r /s /or /bt=dos
-fate/actor_profile_sounds actstack /4r /s /or /bt=dos /dSTACK_ACTION=1
-fate/actor_profile_sounds actedx /4r /s /or /bt=dos /dOFFSET_EDX=1
-fate/actor_response ar6 /3r /s /or /bt=dos /dSAVE_EDX=1
-fate/actor_response ar7 /3r /s /or /bt=dos /dINDEX_EDX=1 /dTIMER_REGISTER=1
-fate/actor_sound_state sndstate /3r /s /or /bt=dos
-fate/actor_visibility avis0 /3r /s /or /bt=dos /dPATH=0
-fate/actor_visibility avis1 /3r /s /or /bt=dos /dPATH=1
-fate/actor_visibility avis2 /3r /s /or /bt=dos /dPATH=2
-fate/actor_visibility avis3 /3r /s /or /bt=dos /dPATH=3
-fate/actor_visibility avis4 /3r /s /or /bt=dos /dPATH=4
-fate/actor_visibility avis5 /3r /s /or /bt=dos /dPATH=5
-fate/actor_visibility avis6 /3r /s /or /bt=dos /dPATH=6
-fate/actor_goal agoal0 /3r /s /or /bt=dos /dPATH=0
-fate/actor_goal agoal1 /3r /s /or /bt=dos /dPATH=1
-fate/actor_goal agoal2 /3r /s /or /bt=dos /dPATH=2
 runtime/txtscrl txtscrl
 runtime/txtout txtout
 runtime/move_text_rows txtrows /4r /s /or /os /ms /r /bt=dos

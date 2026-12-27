@@ -24,11 +24,20 @@ CRT = tuple('''
     remove minreal heapen sbrk386 __stos tell unlnk
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 769, '3995e4cda4740ba78676fa4f384b983dc0833482439efc15175f04e987678238'),
-    LEGACY: (10832, 768, 'bb7f32a736cffa3ea81133ee8c6bf8070b48f78a8f3495b0bd225bb2c02d0fad'),
+    CLIB105: (11392, 1484, 'cf32b9fe36ed4f44e16e33d6f6cf31ef629c0022f83f6293169c799d5d54ee35'),
+    LEGACY: (10832, 1483, 'dcc6e9c1e8c2e7c4d7589456e26cf14e5ec2705a4f6db0a1cd792748efeff165'),
 }
 OBJECTS = ('lvlstub', 'boards', 'brdsp')
 # Demo position, segment length, absolute fields, calls and public offsets.
+PATROLS = {
+    'ptrl23': (0x16aa8, 1651, 106, 26, {'profile_two_mode_three_': 0}),
+    'ptrl24': (0x1711b, 1641, 106, 26, {'profile_two_mode_four_': 0}),
+    'ptrl25': (0x17784, 1573, 95, 26, {'profile_two_mode_five_': 0}),
+    'ptrl15': (0x17da9, 1573, 95, 26, {'profile_one_mode_five_': 0}),
+    'ptrl14': (0x183ce, 1641, 106, 26, {'profile_one_mode_four_': 0}),
+    'ptrl13': (0x18a37, 1651, 106, 26, {'profile_one_mode_three_': 0}),
+    'ptrl16': (0x190aa, 1544, 93, 26, {'profile_one_mode_six_': 0}),
+}
 GAME = {
     'boardact': (0x26749, 737, 46, 8, {'restore_board_actor_sprites_': 0, 'report_game_error_': 698}),
     'numboard': (0x276e5, 935, 81, 13, {'load_numbered_board_': 0}),
@@ -40,6 +49,8 @@ GAME = {
                                        'discard_level_and_load_board_': 349}),
     'gamup': (0x14133, 1245, 113, 20, {'update_gameplay_': 0}),
     'actdisp': (0x14610, 647, 31, 22, {'dispatch_actor_update_': 0}),
+    **PATROLS,
+    'actmove': (0x196b2, 326, 12, 6, {'move_actor_': 0}),
 }
 ENGINE = {
     'inside': (0x4c88f, 189, 6, 0, {'inside_': 0}),
@@ -48,8 +59,10 @@ ENGINE = {
 }
 SUPPORT = {
     'ksqrt': (0x4ca38, 54, 2, 0, {'ksqrt_': 0}),
+    'getangle': (0x4c94c, 236, 2, 0, {'getangle_': 0}),
     'statadj': (0x1092e, 203, 14, 2, {'adjust_status_value_': 0}),
     'randcrt': (0x602ca, 58, 1, 2, {'initrandnext_': 0, 'rand_': 6, 'srand_': 42}),
+    'intabs': (0x6032c, 7, 0, 0, {'abs_': 0}),
 }
 CODE = GAME | ENGINE | SUPPORT
 STATE = '604033e38a7250fd009122318cbbe454be09acffad7e1c5371f7c43b7a5064a9'
@@ -118,10 +131,10 @@ def check_map(proof, expected):
 def check_loading(stage, rekit, path, args, demo, start):
     # Search the complete image separately so the tiny script returns stay bounded.
     proof = report(rekit, 'omf-candidates', path, *(stage / (u + '.obj') for u in CODE),
-                   *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code',
+                   *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code', '--min-literal-bytes', '7',
                    *(arg for unit in STORAGE for arg in ('--with-data', '2', stage / (unit + '.obj'))))
     if not demo:
-        check_map(proof, (18, 91, 205))
+        check_map(proof, (28, 95, 217))
     objects = proof['inputs'][:-len(STORAGE)]
     entries = {}
     for obj, (unit, (size, count, trial, original)) in zip(
@@ -136,12 +149,21 @@ def check_loading(stage, rekit, path, args, demo, start):
             require(name not in entries, f'Duplicate initialized public {name}')
             entries[name] = data['offset'] + public['offset']
     cursor = start
+    absolute_entries = set()
     positions = []
     if not demo:
         harness, = objects.pop()['matches']
     for obj, (unit, (address, size, absolute, relative, names)) in zip(objects, CODE.items(), strict=True):
         match, = obj['matches']
-        pos, = match['placements']
+        if unit == 'intabs':
+            # abs and labs have identical bodies. Only one public owns the
+            # selected address. Verify the other against the actual calls.
+            candidates = match['placements']
+            absolute_entries = {candidate['address'] for candidate in candidates}
+            pos, = (candidate for candidate in candidates
+                    if (candidate['address'] == address if demo else candidate['wlink']['supported']))
+        else:
+            pos, = match['placements']
         require(pos['address'] == (address if demo else cursor) and
                 match['segment']['size'] == size and (demo or pos['wlink']['supported']),
                 f'Changed {unit} placement')
@@ -157,20 +179,40 @@ def check_loading(stage, rekit, path, args, demo, start):
     if not demo:
         host, = harness['placements']
         require(host['wlink']['supported'] and host['address'] == cursor and
-                harness['segment']['size'] == 569, 'Unexpected script harness')
+                harness['segment']['size'] == 505, 'Unexpected script harness')
         for public in harness['publics']:
             entries[public['name']] = cursor + public['offset']
     uses = Counter()
     for pos in positions:
         check_fields(pos, demo, entries, uses)
+    require(len(absolute_entries) == 2 and absolute_entries == {entries['abs_'], entries['labs_']},
+            'The short absolute-value helpers must bind to distinct entry points')
+    by_unit = dict(zip(CODE, positions, strict=True))
+
+    def calls_from(unit):
+        return Counter(b['target']['external'] for b in by_unit[unit]['bindings'] if b['relative'])
+
+    dispatch_calls = calls_from('actdisp')
+    for unit, (_, _, _, _, symbols) in PATROLS.items():
+        public, = symbols
+        calls = calls_from(unit)
+        require(dispatch_calls[public] == 1 and calls['move_actor_'] == calls['getangle_'] == 1 and
+                calls['updatesector_'] == calls['abs_'] == 1 and calls['cansee_'] == 2 and
+                calls['rand_'] == 12 and calls['play_sound_'] == 3 and calls['labs_'] == 4,
+                f'Unexpected patrol calls in {unit}')
+    require(calls_from('actmove') == Counter(labs_=2, abs_=2, getangle_=1, route_actor_toward_target_=1),
+            'Movement helper calls changed')
     # Every consumer uses the same base. Count member addends separately
     # to catch accesses that still fall inside the correct object.
     def offsets(symbol):
         return sorted(b['addend'] for pos in positions for b in pos['bindings']
                       if b['target'].get('external') == symbol)
 
-    require(offsets('_actor_tiles') == [0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 9018, 9018],
+    require(Counter(offsets('_actor_tiles')) == {0: 2, 2: 3, 4: 6, 6: 2, 8: 2, 10: 25, 12: 1, 9018: 2},
             'Unexpected tile row or actor health field')
+    require(offsets('_actor_destinations') == sorted([0, 4, 8, 12] * 4) and
+            offsets('_startup_actor_waypoints') == [0] * 3 + [2] * 9 and
+            offsets('_patrol_points') == [0] * 3 + [4] * 3, 'Unexpected patrol destination fields')
     require(offsets('_level_icons') == [0, 0, 2, 2, 4, 4], 'Unexpected inventory fields')
     require(offsets('_teleport_terminals') == list(range(0, 24, 4)), 'Unexpected terminal fields')
     return entries, uses
@@ -211,12 +253,14 @@ def check_image(stage, rekit, path, *, demo=False):
     check_switch(pos, entries, demo, uses)
     require(cursor + dispatch.SIZE == end, 'Unexpected script block end')
     expected = {
-        'updatesector_': 4, 'inside_': 3, 'krand_': 1, 'report_game_error_': 8,
+        'updatesector_': 11, 'inside_': 3, 'krand_': 1, 'report_game_error_': 8,
         'restore_board_actor_sprites_': 1, 'check_teleport_terminals_': 1,
         'update_float_sprites_': 1, 'update_projectiles_': 1, 'apply_projectile_hit_': 1,
         'dispatch_actor_update_': 1, 'save_level_and_load_board_': 1,
-        'adjust_status_value_': 2, 'rand_': 2, 'initrandnext_': 2, 'labs_': 6,
-        '_animatecnt': 1, '_advance_clock': 3, '_actor_templates': 16,
+        'adjust_status_value_': 2, 'rand_': 86, 'initrandnext_': 2, 'labs_': 36,
+        # Board five moves an actor, and boards five and seven play sounds.
+        'abs_': 9, 'getangle_': 8, 'move_actor_': 7 + 1, 'cansee_': 14, 'play_sound_': 21 + 2,
+        '_animatecnt': 1, '_advance_clock': 11, '_actor_templates': 16,
         '_board_script_sprites': 2, '_right_icon': 7,
     }
     require(all(uses[key] == value for key, value in expected.items()), 'Changed board bindings')
@@ -275,7 +319,7 @@ def verify(stage, rekit, reference=None, controls=None):
     info = report(rekit, 'le-summary', path)
     require(info['sha256'] == digest and not info['issues'] and
             (info['header_offset'], info['objects'], info['pages'], info['records'],
-             info['unique_sites'], info['cross_page_sites']) == (header, 2, 7, records, records - 1, 1),
+             info['unique_sites'], info['cross_page_sites']) == (header, 2, 10, records, records - 1, 1),
             'Unexpected script executable or LE layout')
     result = dict(sha256=digest, records=info['records'], trial=check_image(stage, rekit, path),
                   runtime=check_crt(stage, rekit, runtime, path))

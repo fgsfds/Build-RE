@@ -74,32 +74,20 @@ class CompiledLeaf(unittest.TestCase):
             self.assertNotIn(old, LEAF_CODE_SLICES)
             self.assertNotIn(old, OBJECT_NAMES)
 
-    def test_actor_angle_normalization_slices_are_registered_c(self):
-        from verify_c_suite import OBJECT_NAMES
-        expected = {
-            'actor_angle_normalize_mode_two_three_': (0x3c2da, 38),
-            'actor_angle_normalize_mode_one_three_': (0x3e269, 38),
-            'actor_angle_normalize_mode_one_six_': (0x3e8be, 38),
-        }
-        for symbol, span in expected.items():
-            self.assertEqual(LEAVES[symbol], span)
-            self.assertEqual(LEAF_CODE_SLICES[symbol],
-                             ('update_actor_common_', 0x10a, 0x130, 697))
-            self.assertEqual(leaf_public_name(symbol), 'update_actor_common_')
-            self.assertEqual(OBJECT_NAMES[symbol], 'actcomm')
+    def test_patrols_pin_the_complete_unbound_code_and_fixups(self):
+        from actor_patrol_layout import UNITS
+        from verify_c_leaf import LEAF_CONTEXT_SHA256, LEAF_CONTEXT_RECORD_SHA256
 
-    def test_actor_common_compiler_spans_are_registered_at_profile_placements(self):
+        for p in UNITS:
+            self.assertEqual(leaf_public_name(p.symbol), p.symbol)
+            self.assertEqual(LEAF_CONTEXT_SHA256[p.symbol], p.code)
+            self.assertEqual(LEAF_CONTEXT_RECORD_SHA256[p.symbol], p.records)
+
+    def test_actor_common_remains_independent_of_patrol_objects(self):
         from verify_c_suite import OBJECT_NAMES
-        expected = {
-            'actor_common_mode_two_four_1735b_': (0x1735b, 0x114),
-            'actor_common_mode_one_four_1860e_': (0x1860e, 0x114),
-        }
-        for symbol, (address, c_start) in expected.items():
-            self.assertEqual(LEAVES[symbol], (address + 0x25600, 28))
-            self.assertEqual(LEAF_CODE_SLICES[symbol],
-                             ('update_actor_common_', c_start, c_start + 28, 697))
-            self.assertEqual(leaf_public_name(symbol), 'update_actor_common_')
-            self.assertEqual(OBJECT_NAMES[symbol], 'actcomm')
+        self.assertEqual([key for key, unit in OBJECT_NAMES.items() if unit == 'actcomm'],
+                         ['update_actor_common_'])
+        self.assertEqual(LEAVES['update_actor_common_'][1], 697)
 
     def test_allocate_dos_buffer_exact_span_has_no_relocations(self):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))

@@ -32,8 +32,8 @@ LINKED = (
     ('HMI drivers, timers and sampled audio', 13020 + 1168, 433 + 43),
     ('Multiplayer gameplay and input', 493 + 3958 + 9760, 836),
     ('Playback, spawn, teleport, ripples and RNG', 2910 + 58, 136 + 1),
-    ('Level scripts and gameplay', 2 + 815 + 462 + 737 + 935 + 308 + 941 + 433 + 334 + 582 + 1245 + 647,
-     55 + 34 + 46 + 81 + 23 + 61 + 23 + 24 + 41 + 113 + 31),
+    ('Level scripts, gameplay and patrols', 2 + 815 + 462 + 737 + 935 + 308 + 941 + 433 + 334 + 582 + 1245 + 647 +
+     11274 + 326 + 7, 55 + 34 + 46 + 81 + 23 + 61 + 23 + 24 + 41 + 113 + 31 + 707 + 12),
     ('Stream and DOS file services', 7331, 54),
     # The stream trial already covers memset, toupper, both fill functions and _fmemmove.
     ('String and memory functions', 1554 - 24 - 14 - 163 - 98, 10),
@@ -132,8 +132,10 @@ def trial_details(total):
         'the timer stack, driver services and error messages.',
         'The script trial keeps 21 empty board hooks distinct. Gameplay dispatch,',
         'projectiles, floating sprites, teleporters, board save and restore, loading',
-        'and status use shared game state. Temporary callbacks for boards 3 and 4',
-        'are excluded.',
+        'and status use shared game state. The actor dispatcher calls seven complete',
+        'patrols. All seven call the same movement routine. The trial distinguishes',
+        'the identical abs and labs bodies by their call targets. Temporary callbacks',
+        'for boards 3 and 4 are excluded.',
         'The stream trial links 78 entries, the DOS error table, descriptor defaults',
         'and near-heap state. WLINK resolves allocation, release, the descriptor',
         'pointer and both references to the interrupt vector table. The total',

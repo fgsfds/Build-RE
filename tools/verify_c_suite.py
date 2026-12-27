@@ -23,7 +23,7 @@ from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFF
                            PRESENTATION_PREFIX, PRESENTATION_ARRAY_BYTES, verify_leaf_relocations)
 from leaf_batch import production_binder
 
-OBJECT_NAMES = {'__InitRtns': 'crtinit', '__FiniRtns': 'crtfinal', 'free_': 'dosfree', 'netsend_': 'netsend', 'update_gameplay_': 'gamup', 'draw_status_panel_': 'statpan', 'checksum_gameplay_state_': 'gamesum', 'process_gameplay_frame_': 'procfram', 'dispatch_actor_update_': 'actdisp', 'update_actor_common_': 'actcomm', 'loadtables_': 'loadtabl', 'animation_prestep_': 'prestep', 'move_listed_sprite_': 'movelist', 'actor_angle_normalize_mode_two_three_': 'actcomm', 'actor_angle_normalize_mode_one_three_': 'actcomm', 'actor_angle_normalize_mode_one_six_': 'actcomm', 'add_listed_sprite_': 'add', 'spawn_sprite_at_position_': 'sprmake', 'getpalookup_': 'pallook', 'lookup_type_index_': 'sprmake', 'transmaskvline_': 'transcol', 'lookup_record_value_': 'sprmake', 'stereoinit_': 'stereo', 'stereoblit_': 'stereo', 'remove_listed_sprite_': 'sprmake', 'clippoly4_': 'clippoly', 'clipinsideboxline_': 'clipline', 'clipinsidebox_': 'clbox',
+OBJECT_NAMES = {'__InitRtns': 'crtinit', '__FiniRtns': 'crtfinal', 'free_': 'dosfree', 'netsend_': 'netsend', 'update_gameplay_': 'gamup', 'draw_status_panel_': 'statpan', 'checksum_gameplay_state_': 'gamesum', 'process_gameplay_frame_': 'procfram', 'dispatch_actor_update_': 'actdisp', 'update_actor_common_': 'actcomm', 'loadtables_': 'loadtabl', 'animation_prestep_': 'prestep', 'move_listed_sprite_': 'movelist', 'add_listed_sprite_': 'add', 'spawn_sprite_at_position_': 'sprmake', 'getpalookup_': 'pallook', 'lookup_type_index_': 'sprmake', 'transmaskvline_': 'transcol', 'lookup_record_value_': 'sprmake', 'stereoinit_': 'stereo', 'stereoblit_': 'stereo', 'remove_listed_sprite_': 'sprmake', 'clippoly4_': 'clippoly', 'clipinsideboxline_': 'clipline', 'clipinsidebox_': 'clbox',
                 'animateoffs_': 'animate', 'getmousevalues_': 'mouse', 'initialize_mouse_': 'mouse',
                 'spritewallfront_': 'sprfront', 'updatesector_': 'updsect',
                 'alignceilslope_': 'slopes', 'alignflorslope_': 'slopes',
@@ -38,8 +38,6 @@ OBJECT_NAMES.update({
     'prepare_planar_write_': 'planwr',
     'write_plane_tail_mask_': 'planpt',
     'wait_vertical_retrace_': 'vgapal', 'write_vga_palette_': 'vgapal',
-    'actor_common_mode_two_four_1735b_': 'actcomm',
-    'actor_common_mode_one_four_1860e_': 'actcomm',
 })
 OBJECT_NAMES.update(dict.fromkeys((
     'audio_start_control_stores_',
@@ -4966,47 +4964,6 @@ OBJECT_NAMES['graphics_cursor_step_5_'] = 'gfxbyte'
 OBJECT_NAMES['clippoly_successor_load_'] = 'clpstfr'
 OBJECT_NAMES['clippoly_successor_store_'] = 'clpstfr'
 
-import actor_profile_sounds as _sounds
-for _symbol, _, _, _unit in _sounds.placements():
-    OBJECT_NAMES[_symbol] = _unit
-for _unit, (_size, _layout) in _sounds.LAYOUT.items():
-    GROUPS[_unit] = (_size, ())
-    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _layout
-
-import actor_action_distances as _distances
-for _symbol, _, _, _, _unit in _distances.placements():
-    OBJECT_NAMES[_symbol] = _unit
-for _unit, (_size, _layout) in _distances.LAYOUT.items():
-    GROUPS[_unit] = (_size, ())
-    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _layout
-
-import actor_response as _response
-for _symbol, _, _size, _public, _unit in _response.placements():
-    OBJECT_NAMES[_symbol] = _unit
-    GROUPS[_unit] = (_size + 10, ())
-    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = ((_public, 0),)
-
-import actor_sound_state as _post
-for _symbol, _, _, _ in _post.placements():
-    OBJECT_NAMES[_symbol] = 'sndstate'
-GROUPS['sndstate'] = (379, ())
-COMPILER_GROUP_PUBLIC_LAYOUTS['sndstate'] = tuple(
-    (public, context[0]) for public, context in _post.CONTEXTS.items())
-
-import actor_visibility as _visibility
-for _symbol, _, _, _path, _ in _visibility.placements():
-    OBJECT_NAMES[_symbol] = f'avis{_path}'
-for _path, _public in enumerate(_visibility.PUBLICS):
-    GROUPS[f'avis{_path}'] = (_visibility.EXTENTS[_path], ())
-    COMPILER_GROUP_PUBLIC_LAYOUTS[f'avis{_path}'] = ((_public, 0),)
-
-import actor_goal as _goal
-for _symbol, _, _, _path, _ in _goal.placements():
-    OBJECT_NAMES[_symbol] = f'agoal{_path}'
-for _path, _public in enumerate(_goal.PUBLICS):
-    GROUPS[f'agoal{_path}'] = (_goal.EXTENTS[_path], ())
-    COMPILER_GROUP_PUBLIC_LAYOUTS[f'agoal{_path}'] = ((_public, 0),)
-
 import actor_profile_one as _actor_one
 import actor_profile_one_sidestep as _actor_sidestep
 for _symbol, _, _, _public, _ in _actor_one.placements():
@@ -5037,11 +4994,15 @@ import sprite_motion_layout as _path_motion
 import inventory_panel_layout as _panel_runs
 import input_collection_layout as _input_runs
 import actor_patrol_layout as _patrols
+for _patrol in _patrols.UNITS:
+    OBJECT_NAMES[_patrol.symbol] = _patrol.main
+    GROUPS[_patrol.main] = (_patrol.LENGTH, (_patrol.symbol,))
+
 import slope_flow as _slope_flow
 import frame_layout as _frame
 import menu_renderer as _menu_rows
 import player_projectile as _player_shot
-for _ranged in (_one_ranged, _two_ranged, _movement, _destination, _setup, _physics, _shot, _player_shot, _pages, _panning, _hitscan, _map_view, _overlay, _rotation, _worldsprite, _tagcode, _clip_poly, _path_target, _path_motion, _panel_runs, _input_runs, _slope_flow, _frame, _menu_rows, *_patrols.CONTEXTS):
+for _ranged in (_one_ranged, _two_ranged, _movement, _destination, _setup, _physics, _shot, _player_shot, _pages, _panning, _hitscan, _map_view, _overlay, _rotation, _worldsprite, _tagcode, _clip_poly, _path_target, _path_motion, _panel_runs, _input_runs, _slope_flow, _frame, _menu_rows):
     _prefix = _ranged.SIZE if hasattr(_ranged, 'PREFIXES') else 0
     for _unit, (_public, _size, _) in _ranged.PUBLICS.items():
         _table = getattr(_ranged, 'TABLE_OFFSETS', {}).get(_unit, 0)

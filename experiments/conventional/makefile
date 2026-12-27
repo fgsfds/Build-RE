@@ -277,13 +277,33 @@ savboard.obj : savboard.c disboard.c bsprite.h boardids.h boardini.h
 gamup.obj : gamup.c bsprite.h bgeom.h boardids.h boardini.h
 actdisp.obj : actdisp.c bsprite.h boardids.h boardini.h
     $(CC) actdisp.c /4r /s /bt=dos /fo=$@
+# Both profiles use the same source. Keep the seven patrols and movement
+# in demo order, with the destination modes between the waypoint modes.
+PATROL = $(CC) patrol.c $(CFLAGS) /dPATROL_105
+ptrl23.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=3 /fo=$@
+ptrl24.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=4 /fo=$@
+ptrl25.obj : patrol.c
+    $(PATROL) /dPROFILE=2 /dMODE=5 /fo=$@
+ptrl15.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=5 /fo=$@
+ptrl14.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=4 /fo=$@
+ptrl13.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=3 /fo=$@
+ptrl16.obj : patrol.c
+    $(PATROL) /dPROFILE=1 /dMODE=6 /fo=$@
+actmove.obj : actmove.c
+intabs.obj : intabs.c
 termdata.obj : termdata.c terminal.h
 scrhost.obj : scrhost.c boardids.h boardini.h bgeom.h bsprite.h
     $(CC) scrhost.c $(HOSTFLAGS) /fo=$@
 
 scripts.exe : lvlstub.obj boards.obj brdsp.obj boardact.obj numboard.obj adjpstat.obj &
               prjhit.obj floupd.obj telterm.obj savboard.obj gamup.obj actdisp.obj &
-              inside.obj updsect.obj krand.obj ksqrt.obj statadj.obj randcrt.obj &
+              ptrl23.obj ptrl24.obj ptrl25.obj ptrl15.obj ptrl14.obj ptrl13.obj ptrl16.obj actmove.obj &
+              inside.obj updsect.obj krand.obj ksqrt.obj getangle.obj statadj.obj randcrt.obj intabs.obj &
               actstate.obj termdata.obj scrhost.obj scripts.rsp
     $(LD) @scripts.rsp
 

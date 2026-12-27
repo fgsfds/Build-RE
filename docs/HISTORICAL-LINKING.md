@@ -426,12 +426,13 @@ With matching-decomp 2.5.227 or newer run
 The two compiler controls agreed on 90 of 91 named CODE ranges. Only
 `update_projectiles_` moved while keeping its bytes and ordered fixups.
 The 100-byte switch table before the dispatcher remains covered by the
-whole-object comparison. The 21 inputs include two DATA-only objects.
+whole-object comparison. This earlier comparison used 21 inputs, including
+two DATA-only objects, before the scripts trial added patrols and movement.
 
 ### Runtime members in the board link
 
 The [scripts trial](../experiments/conventional/README.md#linked-level-scripts)
-holds the 7,441 game bytes and their symbolic references constant across
+holds the 19,041 game bytes and their symbolic references constant across
 kits. The two WLINK maps select the same 58 runtime member names in the
 same order. The [post-link check](../experiments/conventional/check_scripts.py)
 compares three complete CLIB3R text segments in each image with the demo.
@@ -445,7 +446,7 @@ compares three complete CLIB3R text segments in each image with the demo.
 The shorter `seterrno` ends before an indirect call and return present in
 both the demo and 10.0a. Those seven bytes account for one absolute field.
 The 10.5 `nfree` adds two fields. Together they explain the increase from
-767 to 768 unique LE sites. The examples overlap the startup comparison
+1,482 to 1,483 unique LE sites. The examples overlap the startup comparison
 above and provide no additional source credit. They distinguish the runtime
 libraries even where both compilers produce identical game code.
 
@@ -537,6 +538,14 @@ uses WLINK to resolve the dispatcher, all seven patrols and their common
 movement routine. Ten whole game objects match 13,594 CODE bytes. The
 linked actor state matches 2,431 DATA bytes and shares its fields with
 the patrol code. Four additional behavior objects still differ.
+
+The [scripts trial](../experiments/conventional/README.md#linked-level-scripts)
+now links the seven patrols with the bundled compiler as well. Both kits
+produce identical symbolic objects for this group. The dispatcher reaches
+each patrol once. All seven use the same movement and angle functions.
+WLINK places 11,600 consecutive bytes with 719 LE sites for patrols and
+movement. The source-built `abs` adds seven distinct bytes. The matching
+`labs` body comes from the runtime in this trial and receives no credit.
 
 The [pickup and archive control](BINARY-DEPENDENCIES.md#pickup-and-text-archive-control)
 now verifies 13 whole objects against both the linker's map and the pinned

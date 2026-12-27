@@ -906,11 +906,26 @@ checks, the game loop and actor dispatch. The dispatcher now resolves to
 the real actor routine. All consumers use the same actor tile rows, health
 array at byte 9,018, inventory icons and held sprite state.
 
-WLINK also resolves `inside`, `updatesector`, `krand`, `ksqrt`, status
-adjustment and the runtime random generator. Earlier trials cover those
-six functions. The checker verifies the 2,431-byte [actor state](../../src/fate/actor_initial_state.c)
-and 3,864 bytes of terminal data, including field offsets used by the
-code. Neither the data nor the repeated functions add to CODE coverage.
+Seven [patrols](../../src/fate/actor_patrol.c) follow in demo order.
+WMAKE compiles the shared source once per profile and mode. The
+dispatcher calls each entry once. All seven and the board 5 script
+call the same [movement routine](../../src/fate/actor_movement.c).
+Together the patrols and movement occupy 11,600 consecutive bytes
+with 719 absolute references and 188 calls. The harness still supplies
+line of sight, routing and the earlier profile modes.
+
+WLINK also resolves `inside`, `updatesector`, `krand`, `ksqrt`, `getangle`,
+status adjustment and the runtime random generator. Earlier trials
+cover those helpers. The checker verifies the 2,431-byte
+[actor state](../../src/fate/actor_initial_state.c) and 3,864 bytes of
+terminal data, including field offsets used by the code. Neither
+the data nor the repeated functions add to CODE coverage.
+
+The source-built [abs](../../src/runtime/integer_abs.c) and CLIB3R
+`labs` have identical seven-byte bodies. The checker distinguishes them
+by their map entries and all nine and 36 calls respectively, then checks
+the same targets in the demo. Only the seven bytes from `abs` contribute
+to the trial total of 19,048 distinct bytes.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target scripts
@@ -920,15 +935,15 @@ python experiments/conventional/check_scripts.py $a $rekit --repeat $b --referen
 
 To check the historical link, add `-Watcom100a $kit` to both commands.
 Both paths use WCC386 10.5. The [projectile comparison](../../docs/HISTORICAL-LINKING.md#projectile-compiler-control)
-explains why. Each pair of fresh stages reproduced all 21 objects and
-the linked image. The 12 game objects contribute 7,441 bytes, 532 absolute
-references and 139 relative calls. WLINK selects the same 58 CLIB3R
-members by name and order in both trials.
+explains why. Each pair of fresh stages reproduced all 31 objects and
+the linked image. The 20 game objects contribute 19,041 bytes, 1,251
+absolute references and 327 relative calls. WLINK selects the same 58
+CLIB3R members by name and order in both trials.
 
 | Linker and runtime | LE records | Unique sites | Cross-page sites |
 | --- | ---: | ---: | ---: |
-| WLINK 10.0 and CLIB3R 10.0a | 768 | 767 | 1 |
-| WLINK 10.5 and CLIB3R 10.5 | 769 | 768 | 1 |
+| WLINK 10.0 and CLIB3R 10.0a | 1,483 | 1,482 | 1 |
+| WLINK 10.5 and CLIB3R 10.5 | 1,484 | 1,483 | 1 |
 
 The [runtime comparison](../../docs/HISTORICAL-LINKING.md#runtime-members-in-the-board-link)
 traces the difference in site counts to two library members.

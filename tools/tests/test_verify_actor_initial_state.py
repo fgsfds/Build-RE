@@ -19,7 +19,8 @@ class ActorRecords(TestCase):
     def test_old_field_alias_does_not_count_as_record_base(self):
         with patch.dict(state.DATA_OFFSETS, {'_old_y': state.DS + 68}):
             with self.assertRaisesRegex(ValueError, 'alias'):
-                state.check_consumer('agoal0', consumer([('_patrol_points', 0), ('_old_y', 0)]))
+                state.check_consumer('ptrl13', consumer([('_advance_clock', 0), ('_patrol_points', 0),
+                                                         ('_old_y', 0), ('_player_action', 0)]))
 
     @patch('verify_actor_initial_state.verify_scalars')
     @patch('verify_actor_initial_state.read_le_fixups')

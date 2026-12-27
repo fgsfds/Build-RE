@@ -392,6 +392,7 @@ class CoverageRendering(unittest.TestCase):
         playback = (0x2eeae - 0x2e350) + (0x60304 - 0x602ca)
         scripts = (0x1e91a - 0x1e41d) + 2 + (0x26a2a - 0x26749) + (0x27a8c - 0x276e5) + 308
         scripts += (0x134c2 - 0x13115) + (0x13860 - 0x136af) + (0x14897 - 0x13d9f)
+        scripts += (0x197f8 - 0x16aa8) + (0x60333 - 0x6032c)
         streams = (0x60b2b - 0x6040b) + (0x61768 - 0x6126d) + 5 + 465 + 14 + 52 + 29 + 61
         streams += (0x64cfb - 0x6467b) + (0x657ed - 0x656f3) + 9 + 12 + 17 + 29 + 124 + 31
         streams += (0x6316b - 0x63072) + 990 + 49 + 19 + (0x62e83 - 0x62de0)
@@ -412,8 +413,8 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('79.476%).\nWLINK placed', details)
-        self.assertIn('79.476% of demo CODE', details)
+        self.assertIn('82.275%).\nWLINK placed', details)
+        self.assertIn('82.275% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
@@ -424,7 +425,7 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Slot transfers and board entry | WLINK | 11,382 | 538 |', details)
         self.assertIn('| HMI drivers, timers and sampled audio | WLINK | 14,188 | 476 |', details)
         self.assertIn('| Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |', details)
-        self.assertIn('| Level scripts and gameplay | WLINK | 7,441 | 532 |', details)
+        self.assertIn('| Level scripts, gameplay and patrols | WLINK | 19,048 | 1,251 |', details)
         self.assertIn('| Stream and DOS file services | WLINK | 7,331 | 54 |', details)
         self.assertIn('| String and memory functions | WLINK | 1,255 | 10 |', details)
         self.assertIn('| x87 emulator, startup and hooks | WLINK | 13,771 | 443 |', details)
@@ -433,8 +434,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Stack checks and x87 setup | WLINK | 111 | 4 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('18,402 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (81.609%)', details)
+        self.assertIn('19,121 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (84.798%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)
