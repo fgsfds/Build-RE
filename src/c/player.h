@@ -18,8 +18,10 @@ typedef struct {
     short nMagic;
     signed char items[6];
     short pad1e;
-    short nAmmo[7];
-    short field_2e[2];
+    /* Only slots 0..6 hold ammunition. FillWeapons indexes the HUD
+     * by the current weapon, which can also be 7 while mummified. */
+    short nAmmo[8];
+    short field_30;
     short nCurrentWeapon;
     short nWeaponFrame;
     short bIsFiring;
@@ -31,6 +33,7 @@ typedef struct {
 
 typedef char PlayerSize[sizeof(Player) == 64 ? 1 : -1];
 extern Player PlayerList[];
+extern void SetPlayerMummified(short nPlayer, short bMummified);
 
 typedef struct {
     unsigned char pad0[10];

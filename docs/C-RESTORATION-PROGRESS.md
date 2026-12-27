@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 67,306 | 365,027 | 14,550 |
-| Exhumed EU retail | 451,137 | 67,090 | 369,497 | 14,550 |
-| September 24 modified | 441,724 | 64,523 | 362,651 | 14,550 |
-| **Total** | **1,339,744** | **198,919** | **1,097,175** | **43,650** |
+| PowerSlave US retail | 446,883 | 68,063 | 364,270 | 14,550 |
+| Exhumed EU retail | 451,137 | 67,847 | 368,740 | 14,550 |
+| September 24 modified | 441,724 | 65,280 | 361,894 | 14,550 |
+| **Total** | **1,339,744** | **201,190** | **1,094,904** | **43,650** |
 
-**85.152% remains in assembly** including inline code. Each release includes
+**84.983% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -60,9 +60,9 @@ functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 68,215 | 445,051 | 67,306 |
-| Exhumed EU retail | 67,999 | 449,309 | 67,090 |
-| September 24 modified | 65,432 | 439,915 | 64,523 |
+| PowerSlave US retail | 68,972 | 445,051 | 68,063 |
+| Exhumed EU retail | 68,756 | 449,309 | 67,847 |
+| September 24 modified | 66,189 | 439,915 | 65,280 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -213,10 +213,25 @@ request and weapon state occupy offsets 56 and 58, respectively.
 help identify these fields. The DOS build excludes the port's extra
 camera and interpolation state.
 
-The [weapon initializer](../src/c/gun.c) clears 16 short grenade slots
-in September and eight in retail. The [bubble constructor](../src/c/bubbles.c)
+The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
 draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Weapons
+
+Twelve functions in [gun.c](../src/c/gun.c) match 1,016 instruction bytes
+in each retail release and 1,015 in September. Each has 54 LE records.
+The initializer clears 16 short grenade slots in September and eight in
+retail. Weapon selection saves the previous weapon before mummification
+and updates the local ammunition display. Only seven slots receive ammo.
+The current weapon can also be 7, so the player record includes the
+following short in the range the display can read.
+
+The close-range hit test keeps the low 32 bits of the squared distance
+and returns a tagged sprite or wall index. The DOS register calls and
+object layouts were checked against all three releases. The behavior
+draws on [PCExhumed gun.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/gun.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Switches

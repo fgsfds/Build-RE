@@ -494,13 +494,18 @@
         "powerslave-1996-09-24-modified": "gun_early.s"
       },
       "functions": [
+        "FillWeapons_",
         "InitWeapons_",
+        "SetNewWeapon_",
         "SetNewWeaponImmediate_",
         "SetNewWeaponIfBetter_",
         "StopFiringWeapon_",
         "FireWeapon_",
+        "SetWeaponStatus_",
         "ResetSwordSeqs_",
-        "FreeRa_"
+        "CheckCloseRange_",
+        "FreeRa_",
+        "HideRa_"
       ],
       "per_release": true
     },
