@@ -31,9 +31,11 @@ def run(work, dosbox, jobs):
                                "[autoexec]", f'mount c "{work}"', "c:", "call compile.bat",
                                "exit", "")), encoding="ascii")
     environment = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+    # Slow hosts can require more time for a complete WMAKE and WLINK stage.
+    timeout = max(240, int(environment.get("DEER_STAGE_TIMEOUT", "240")))
     with compiler_slot():
         result = subprocess.run([str(dosbox.resolve(strict=True)), "-conf", str(conf), "-noconsole"],
-                                cwd=work, env=environment, capture_output=True, timeout=240,
+                                cwd=work, env=environment, capture_output=True, timeout=timeout,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     if result.returncode or not marker.is_file() or marker.read_text().strip() != "PASS":
         active = work / "ACTIVE.TXT"

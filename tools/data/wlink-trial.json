@@ -897,6 +897,12 @@
       "sites": 3,
       "wmake": true
     },
+    "DIGITAL": {
+      "start": "0x77060",
+      "bytes": 4997,
+      "sites": 95,
+      "wmake": true
+    },
     "PITCH": {
       "start": "0x783f0",
       "bytes": 288,
@@ -2010,6 +2016,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0b01f2626a2fd8b50657b70379dacc7c09713504a26bf7b580d07b7188055efd",
-  "trial_sha256": "53713d83e875d43a31b6578504e7aad6e56175b814bcd77b2ee256e537dfdb36"
+  "sources_sha256": "b7670c712f8bb980dc56a383f05be37756f32decb05c187028490b3fc61e23aa",
+  "trial_sha256": "bc326dfe9272413acdae3f2fc76ec38d5704aabd7d4138a620da1fbc1e4ed9b5"
 }

@@ -2,7 +2,7 @@
 
 The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-Seventeen Gravis modules also build from source. The other Gravis and Creative
+Eighteen Gravis modules also build from source. The other Gravis and Creative
 modules still come from the library. This directory contains no sound banks
 or game assets.
 
@@ -36,10 +36,11 @@ The GF1 sources were reconstructed from the Gravis members of the pinned
 `AUDIO_WF.LIB`. Watcom 10.5 builds banked sample addressing, card detection,
 error messages, IRQ handlers, voice allocation, the ULTRASND parser,
 waveform register values, both timers, DRAM transfers, sample allocation,
-MIDI controllers and DOS services. TASM 3.1 with `/ml` assembles
-the port relocation, semaphore and startup routines. The initialization
-list has six-byte records between `Gf1InitStart` and `Gf1InitEnd`. Its boundary
-segments must survive even though they contain no storage.
+digital playback, MIDI controllers and DOS services. TASM 3.1 with
+`/ml` assembles the port relocation, semaphore and startup routines. The
+initialization list has six-byte records between `Gf1InitStart` and
+`Gf1InitEnd`. Its boundary segments must survive even though they
+contain no storage.
 
 The configuration record maps the base port and the two IRQ and DMA
 pairs in eight bytes. The voice allocator uses a 32-bit mask and 32
@@ -82,10 +83,18 @@ The final unload ramps down the voices and releases the IRQs. The two
 six-byte saved vectors have their own public symbols. The OS module
 keeps its sixteen-vector table separately.
 
+DIGITAL reads the same 15-byte card header as GF1MEM. Each of its
+32 voice records contains a ring of fifteen 10-byte buffers. Stereo
+playback splits the source into two DMA transfers and advances the
+ring after the second channel. The DMA callback polls voices in
+round-robin order. The voice callback retires played buffers and
+requests more data. The application callbacks run with DS saved.
+
 The error switch has a 76-byte dispatch table and the delay module starts
 with five zero bytes. Both regions participate in the binary checks and
-are excluded from instruction counts. Saving flags, disabling interrupts
-and setting ES in the C sources count as inline assembly.
+are excluded from instruction counts. Saving flags, disabling interrupts,
+setting ES and saving and restoring DS count as inline assembly.
+Register constraints with empty bodies contribute no instructions.
 
 ## Verification
 
@@ -94,4 +103,4 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 41 modules and the provider for its other linked members.
+reference for all 42 modules and the provider for its other linked members.

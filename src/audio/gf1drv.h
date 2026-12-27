@@ -69,7 +69,21 @@ void gf1_poke(unsigned long address, unsigned char value);
 void gf1_poke_block(unsigned char *source, unsigned long address, unsigned long length,
                     unsigned char control);
 unsigned char gf1_good_dram(unsigned long address);
+
+#pragma pack(1)
+/* Each 256 KiB bank keeps its own list. The 15-byte header is on the
+ * card and the rest of the first 32 bytes aligns the sample data. */
+struct block {
+    unsigned long size;
+    unsigned long next, prev;
+    unsigned short reserved;
+    unsigned char flags;
+};
+#pragma pack()
+typedef char gf1_block_size[sizeof(struct block) == 15 ? 1 : -1];
+
 int gf1_mem_init(void);
+void gf1_read_block(unsigned long, struct block *);
 unsigned long gf1_mem_largest_avail(void);
 
 #endif

@@ -16,6 +16,11 @@ For local compiler runs install the full DOSBox Staging distribution under
 compiler launch may own this checkout at a time. Wait for process exit and a
 fresh PASS marker. Leave other projects alone. Skip game smoke.
 
+If an active WMAKE stage times out on a slow host, set
+`$env:DEER_STAGE_TIMEOUT = "900"` for the retry. This raises the
+per-stage limit in seconds from 240. It leaves process locking, exit
+status and fresh PASS checks in place.
+
 ```powershell
 $plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
 $kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1

@@ -170,6 +170,28 @@ class AudioTrialTests(TestCase):
         self.assertCountEqual([helper for _, helper in sites],
                               ["save_flags"] * 6 + ["restore_flags"] * 11)
 
+    def test_gf1_digital_voice_ring_and_callbacks(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        digital = objects[conventional.audio_layout_rows()["DIGITAL"]["member"]]
+        storage, labels = omf_contributions.read_object(digital, include_static=True)
+        end = 32 * 221
+        self.assertEqual(len(storage[5]["data"]), end + 4)
+        self.assertEqual([row for row in labels if row[0] == 5],
+                         [(5, 0, "_dig_voice_status"), (5, end, "_last_dma_voice"),
+                          (5, end + 2, "_stereo_dma"), (5, end + 3, "_dma_rate")])
+        sites = json.loads(conventional.LEDGER.read_bytes())["modules"]["DIGITAL"]
+        self.assertCountEqual([helper for _, helper in sites],
+                              ["save_flags"] * 14 + ["restore_flags"] * 17
+                              + ["save_ds", "restore_ds"] * 3)
+
+        src = conventional.sources(mact=False)
+        self.assertNotIn("in_ax", conventional.helpers(src))
+        for bad in ('"nop" parm nomemory [ax]', "parm nomemory [dx]"):
+            changed = src["AUDIO/DIGITAL.C"].replace("parm nomemory [ax]", bad)
+            with self.assertRaisesRegex(ValueError, "Unmeasured inline assembly"):
+                conventional.helpers(src | {"AUDIO/DIGITAL.C": changed})
+
     def test_gf1_data_in_code(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
         objects = dict(link_libraries.members(archive.read_bytes()))
@@ -186,19 +208,19 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 200)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 237)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 81)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=78852, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=78852, runtime_sections={},
+        old.update(whole_code_bearing_bytes=83849, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=83849, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (75753, 0, 760, 2336, 0, 3))
+        self.assertEqual(restoration_coverage.counts(new), (80668, 0, 842, 2336, 0, 3))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 78852)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 83849)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
@@ -323,7 +345,10 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
             runner.touch()
             for status in (0, 1):
                 (path / "RESULT.TXT").write_text("PASS")
+                environment = {"DEER_STAGE_TIMEOUT": "900"} if status else {}
+
                 def invoke(command, **kwargs):
+                    self.assertEqual(kwargs["timeout"], 900 if status else 240)
                     self.assertIn("-noconsole", command)
                     self.assertTrue(Path(command[2]).is_absolute())
                     self.assertEqual(kwargs["env"]["SDL_VIDEODRIVER"], "dummy")
@@ -331,7 +356,8 @@ Y.C         _TEXT CODE 0001:00000012  ! 00000001
                     if status:
                         (path / "RESULT.TXT").write_text("PASS")
                     return staging.subprocess.CompletedProcess(command, status)
-                with patch.object(staging, "compiler_slot", TemporaryDirectory), \
+                with patch.dict(staging.os.environ, environment, clear=True), \
+                        patch.object(staging, "compiler_slot", TemporaryDirectory), \
                         patch.object(staging.subprocess, "run", invoke), \
                         self.assertRaisesRegex(ValueError, "Compiler job failed"):
                     staging.run(path, runner, [("TEST", "wmake -h")])

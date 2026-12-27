@@ -164,7 +164,7 @@ INLINE = re.compile(r'(#pragma\s+aux\s+(\w+)\s*=[ \t]*\\\n)((?:[ \t]*"[^"\n]*",?
 # A register identity has no instruction body. Only accept the complete
 # declaration, with the same register for argument and result.
 REGISTER_IDENTITY = re.compile(
-    r"^#pragma aux \w+ = parm nomemory \[([abcd][lh]|e[abcd]x|e[sd]i)\] "
+    r"^#pragma aux \w+ = parm nomemory \[([abcd][lhx]|e[abcd]x|e[sd]i)\] "
     r"value \[\1\] modify exact \[\];$", re.M)
 
 
