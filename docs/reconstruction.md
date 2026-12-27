@@ -97,3 +97,24 @@ Promote the new build only when a clean checkout reproduces **both** pinned
 executables, LE record order and regression results without Python, reference
 images, manual placement inventories, custom packing or post-link changes
 during construction. Keep Python available for analysis and verification.
+
+### DOS subsystem build
+
+The [experimental makefile](../experiments/conventional/makefile) builds
+`mmulti.obj` and a Gravis `gf1.lib` from source. In a fresh directory under
+`work/`, stage the makefile, [gf1.lst](../experiments/conventional/gf1.lst)
+and the C files and headers from `src/audio` and `src/build` together.
+Use DOS Watcom 10.5 WMAKE and WLIB with the same WCC386 and W32RUN as the
+exact build. Put the tools on the DOS path and run `wmake all` there.
+The response order is reversed because this librarian prepends members.
+
+After validating the exact build, compare the loose objects and archive from
+the repository root with the matching-decomp plugin installed.
+
+```text
+python experiments/conventional/verify.py work/<stage> --rekit <plugin>/scripts/rekit.py
+```
+
+The check covers sections, public and private symbols, fixups and physical
+member order in both releases. The archive still needs driver globals, assembly
+entry points and CRT imports before a native link can establish LE placement.
