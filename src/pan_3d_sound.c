@@ -14,9 +14,10 @@
  */
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
+#include "USERDEFS.H"
 
 extern int environmental_sounds;
-extern short camera_sprite, screen_peek;
+extern short view_player;
 int get_angle(int, int);
 #pragma aux get_angle parm [eax] [edx] modify exact [eax edx]
 int distance_3d(int, int, int);
@@ -38,18 +39,18 @@ void pan_3d_sound(void)
     int distance, sx, sy, sz, cx, cy, cz;
     short angle, camera_angle, j, k, i, cs;
     environmental_sounds = 0;
-    if (camera_sprite == -1) {
-        cx = players[screen_peek].oposx;
-        cy = players[screen_peek].oposy;
-        cz = players[screen_peek].oposz;
-        cs = players[screen_peek].cursectnum;
-        camera_angle = players[screen_peek].ang + players[screen_peek].look_ang;
+    if (ud.camerasprite == -1) {
+        cx = players[view_player].oposx;
+        cy = players[view_player].oposy;
+        cz = players[view_player].oposz;
+        cs = players[view_player].cursectnum;
+        camera_angle = players[view_player].ang + players[view_player].look_ang;
     } else {
-        cx = sprites[camera_sprite].x;
-        cy = sprites[camera_sprite].y;
-        cz = sprites[camera_sprite].z;
-        cs = sprites[camera_sprite].sectnum;
-        camera_angle = sprites[camera_sprite].ang;
+        cx = sprites[ud.camerasprite].x;
+        cy = sprites[ud.camerasprite].y;
+        cz = sprites[ud.camerasprite].z;
+        cs = sprites[ud.camerasprite].sectnum;
+        camera_angle = sprites[ud.camerasprite].ang;
     }
     for (j = 0; j < SOUND_COUNT; j++)
         for (k = 0; k < sounds[j].count; k++) {
@@ -57,7 +58,7 @@ void pan_3d_sound(void)
             sx = sprites[i].x;
             sy = sprites[i].y;
             sz = sprites[i].z;
-            if (sprites[i].picnum == 3845 && sprites[i].yvel == screen_peek) {
+            if (sprites[i].picnum == 3845 && sprites[i].yvel == view_player) {
                 angle = 0;
                 distance = 0;
             } else {

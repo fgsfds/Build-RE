@@ -14,10 +14,11 @@
  */
 #include "SOUNDTBL.H"
 #include "WEAPONS.H"
+#include "USERDEFS.H"
 
-extern int fx_device,sound_enabled,voice_enabled,lockout,multiplayer_mode,cooperative;
+extern int fx_device, sound_enabled, voice_enabled;
 extern char invalid_sprite_message[];
-extern short screen_peek;
+extern short view_player;
 int get_angle(int, int);
 #pragma aux get_angle parm [eax] [edx] modify exact [eax edx]
 int distance_3d(int, int, int);
@@ -60,7 +61,7 @@ int xyz_sound(short number, short index, int x, int y, int z)
         print_notice(invalid_sprite_message);
         return -1;
     }
-    if (number >= SOUND_COUNT || fx_device == 13 || ((sound_flags[number] & 8) && lockout) ||
+    if (number >= SOUND_COUNT || fx_device == 13 || ((sound_flags[number] & 8) && ud.lockout) ||
         sound_enabled == 0 || sounds[number].count > SOUND_VOICES - 1 ||
         voice_available(sound_priority[number]) == 0 ||
         (players[myconnectindex].timebeforeexit > 0 &&
@@ -68,19 +69,19 @@ int xyz_sound(short number, short index, int x, int y, int z)
         (players[myconnectindex].game_mode & 1))
         return -1;
     if (sound_flags[number] & 4) {
-        if (voice_enabled == 0 || (multiplayer_mode > 1 && sprites[index].picnum == 3845 &&
-                                   sprites[index].yvel != screen_peek && cooperative != 1))
+        if (voice_enabled == 0 || (ud.multimode > 1 && sprites[index].picnum == 3845 &&
+                               sprites[index].yvel != view_player && ud.coop != 1))
             return -1;
         for (j = 0; j < SOUND_COUNT; j++)
             for (k = 0; k < sounds[j].count; k++)
                 if (sounds[j].count > 0 && (sound_flags[j] & 4))
                     return -1;
     }
-    cx = players[screen_peek].oposx;
-    cy = players[screen_peek].oposy;
-    cz = players[screen_peek].oposz;
-    cs = players[screen_peek].cursectnum;
-    camera_angle = players[screen_peek].ang + players[screen_peek].look_ang;
+    cx = players[view_player].oposx;
+    cy = players[view_player].oposy;
+    cz = players[view_player].oposz;
+    cs = players[view_player].cursectnum;
+    camera_angle = players[view_player].ang + players[view_player].look_ang;
     distance = distance_3d(cx - x, cy - y, (cz - z) >> 4);
     if (index >= 0 && (sound_flags[number] & 16) == 0 && sprites[index].picnum == 5 &&
         sprites[index].lotag < 999 && (sectors[sprites[index].sectnum].lotag & 255) < 9)
@@ -101,7 +102,7 @@ int xyz_sound(short number, short index, int x, int y, int z)
         !can_see(cx, cy, cz - 6144, cs, sprites[index].x, sprites[index].y,
                  sprites[index].z - 6144, sprites[index].sectnum))
         distance += distance >> 2;
-    if (sectors[players[screen_peek].cursectnum].lotag == 2 && (sound_flags[number] & 4) == 0)
+    if (sectors[players[view_player].cursectnum].lotag == 2 && (sound_flags[number] & 4) == 0)
         pitch = -768;
     if (distance > 31444 && sprites[index].picnum != 5)
         return -1;
@@ -113,7 +114,7 @@ int xyz_sound(short number, short index, int x, int y, int z)
         else if (is_enemy(&sprites[index]) && sprites[index].extra <= 0)
             stop_sound(number);
     }
-    if (sprites[index].picnum == 3845 && sprites[index].yvel == screen_peek) {
+    if (sprites[index].picnum == 3845 && sprites[index].yvel == view_player) {
         angle = 0;
         distance = 0;
     } else {

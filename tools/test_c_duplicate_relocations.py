@@ -55,18 +55,20 @@ class DuplicateRelocationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Missing duplicate'):
                 apply_c_code_patches('duplicate', mapping[0], fixes[:1])
 
-    def test_owner_patch_keeps_the_write_and_removes_the_middle_count_read(self):
-        mapping = next(p for p in C_CODE_PATCHES['xyz_sound'] if len(p) == 4)
-        self.assertEqual(mapping[3], {45: 20})
-        fixes = [Fixup(segment=1, offset=site, width=4, location=9,
-                       relative=False, frame=(1, 2), target=(2, 1 if site in (20, 45, 64) else 2),
-                       displacement=0) for site in (20, 45, 58, 64, 72)]
-        with patch.dict(C_CODE_PATCHES, {'owner': (mapping,)}):
-            result, adjusted = apply_c_code_patches('owner', mapping[0], fixes)
-        self.assertEqual(result, mapping[1])
-        self.assertEqual([fix.offset for fix in adjusted], [20, 58, 64, 51])
-        for before, after in zip((fixes[0], *fixes[2:]), adjusted):
-            self.assertEqual(replace(before, offset=after.offset), after)
+    def test_duplicate_between_other_operands_keeps_their_order(self):
+        (old, new, _, _), (first, duplicate) = self.fixture()
+        other = replace(first, offset=6, target=(2, 2))
+        duplicate = replace(duplicate, offset=11)
+        tail = replace(other, offset=16, displacement=17)
+        load = b"\x8b\x15" + bytes(4)
+        before = old[:5] + b"\xb9" + bytes(4) + old[5:] + b"\xbb" + bytes(4)
+        after = load + new + b"\xbb" + bytes(4)
+        mapping = (before, after, {1: 7, 6: 2, 16: 12}, {11: 1})
+        with patch.dict(C_CODE_PATCHES, {"middle": (mapping,)}):
+            result, adjusted = apply_c_code_patches("middle", before, [first, other, duplicate, tail])
+        self.assertEqual(result, after)
+        self.assertEqual(adjusted, [replace(first, offset=7), replace(other, offset=2),
+                                    replace(tail, offset=12)])
 
 
 if __name__ == '__main__':

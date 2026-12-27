@@ -57,13 +57,17 @@ short classification(short);
 long predicted_x(long);
 #pragma aux predicted_x = parm nomemory [ebx] value [ebx] modify exact nomemory [];
 
+/* ESI holds the player sprite through the ceiling clamp. */
+struct sprite_record *active_sprite(struct sprite_record *);
+#pragma aux active_sprite = parm nomemory [esi] value [esi] modify exact nomemory [];
+
 void move_actor(void)
 {
     long l, *moveptr;
     short j, a, goalang, angdif;
-    long daxvel;
-    unsigned sector_offset;
     const char *trace_tag;
+    unsigned sector_offset;
+    long daxvel;
     /* Both collision recovery paths share the original sector trace/store tail. */
     a = g_sp->hitag;
     if (a == -1)
@@ -199,7 +203,7 @@ void move_actor(void)
             }
         } else if (g_sp->picnum == 3845)
             if (g_sp->z - hittype[g_i].ceilingz < 8192)
-                g_sp->z = hittype[g_i].ceilingz + 8192;
+                active_sprite(g_sp)->z = hittype[g_i].ceilingz + 8192;
         daxvel = g_sp->xvel;
         angdif = g_sp->ang;
         if (a) {

@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from omf_fixups import Fixup
 import restore
 import restoration_coverage as coverage
 import verify_control as control
@@ -100,6 +101,38 @@ class RestorationTests(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         control.apply_c_frame_slots(name, before, ())
+
+    def test_actor_collision_paths_retain_each_compiled_operand(self):
+        name = "move_actor"
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        patches = control.C_CODE_PATCHES[name]
+        self.assertEqual(sum(len(row[1]) for row in patches), 243)
+        # All nine relocated fields in these guards still come from the compiler.
+        self.assertTrue(all(len(row) <= 3 for row in patches))
+        self.assertEqual(sum(len(row[2]) for row in patches if len(row) == 3), 9)
+        for row in patches:
+            if len(row) == 3:
+                self.assertEqual(len(row[2]), len(set(row[2].values())))
+
+    def test_animation_guard_only_rebinds_stack_operands(self):
+        name = "animate_sprites"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.GAME_GUARD_OVERLAPS)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name], control.MOTION_HEADERS + control.USER_HEADER)
+        for symbol in ("_ud", "_players", "_hittype"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[name][symbol], (3, control.GAME_BSS[symbol][0]))
+        rows = control.C_FRAME_SLOT_PATCHES[name]
+        self.assertEqual(sum(count for _, _, count in rows), 22)
+        before = b"".join(old * count for old, _, count in rows)
+        self.assertEqual(len(before), 69)
+        after = b"".join(new * count for _, new, count in rows)
+        self.assertEqual(control.apply_c_frame_slots(name, before, ()), after)
+        with self.assertRaises(ValueError):
+            control.apply_c_frame_slots(name, before, (Fixup(
+                segment=1, offset=2, width=4, location=9, relative=False,
+                frame=(1, 2), target=(2, 1), displacement=0),))
+        with self.assertRaises(ValueError):
+            control.apply_c_frame_slots(name, before.replace(b"\x89\x55", b"\x8b\x55", 1), ())
 
     def test_overhead_map_imports_shared_records(self):
         name = "draw_overhead_map"

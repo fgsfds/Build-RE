@@ -1,68 +1,40 @@
-from dataclasses import replace
-import struct
-import unittest
+"""Protect the unpatched positional sound compiler output and data references."""
+from unittest import TestCase
 
-from omf_fixups import Fixup
-from verify_control import C_CODE_PATCHES, apply_c_code_patches
+import verify_control as control
 
 
-class PanningPatchTests(unittest.TestCase):
-    def fixture(self):
-        patches = C_CODE_PATCHES['pan_3d_sound']
-        code = bytes(3).join(patch[0] for patch in patches)
-        offset = code.index(patches[2][0])
-        # The compiler now owns the preceding three-byte stack load.
-        # Offsets start at the first instruction still requiring a change.
-        sites = [12, 31, 41, 51, 64, 78]
-        fixes = [Fixup(segment=1, offset=offset + site, width=4, location=9,
-                       relative=False, frame=(1, 2), target=(2, i + 1), displacement=i)
-                 for i, site in enumerate(sites)]
-        # The relative call following this region must move with the expansion.
-        fixes.append(Fixup(segment=1, offset=len(code), width=4, location=9,
-                           relative=True, frame=(1, 2), target=(2, 7), displacement=0))
-        return code + bytes(4), fixes, offset
+class PositionalSoundTests(TestCase):
+    def test_no_instruction_or_operand_rewrites(self):
+        for name in ("xyz_sound", "pan_3d_sound"):
+            with self.subTest(name=name):
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+                self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+                self.assertIn(("userdefs.h", "USERDEFS.H"), control.C_COMPILE_INCLUDE_FILES[name])
+                bindings = control.C_SYMBOL_BINDINGS[name]
+                for symbol in ("_ud", "_view_player", "_owners", "_sounds"):
+                    self.assertEqual(bindings[symbol], (3, control.GAME_BSS[symbol][0]))
 
-    def test_six_operands_keep_their_target_frame_and_displacement(self):
-        code, fixes, offset = self.fixture()
-        result, adjusted = apply_c_code_patches('pan_3d_sound', code, fixes)
-        self.assertEqual(len(result), len(code) + 4)
-        self.assertEqual([fix.offset for fix in adjusted[:-1]],
-                         [offset + site for site in (14, 33, 43, 53, 66, 80)])
-        self.assertEqual(adjusted[-1].offset, fixes[-1].offset + 4)
-        for before, after in zip(fixes, adjusted):
-            self.assertEqual(replace(before, offset=after.offset), after)
+    def references(self, name, symbol):
+        obj, address = control.C_SYMBOL_BINDINGS[name][symbol]
+        entries = next(refs for key, _, _, refs in control.CODE if key == name)
+        return {site: target - address for site, (_, _, o, target) in entries.items() if o == obj}
+
+    def test_game_settings_operands(self):
+        # The panner loads the short camera index in the high half of a dword.
+        self.assertEqual(self.references("pan_3d_sound", "_ud")[0x2c1fd], 0x58b - 2)
+        refs = self.references("xyz_sound", "_ud")
+        self.assertEqual([refs[site] for site in (0x2b7fb, 0x2b898, 0x2b8d3)],
+                         [0x5e3, 0xa73, 0x5db])
 
     def test_sector_lotag_is_relative_to_sector_base(self):
-        old, new, moves = C_CODE_PATCHES["pan_3d_sound"][2]
-        self.assertEqual(moves[64], 66)
-        self.assertEqual(struct.unpack_from("<I", old, 64)[0], 34)
-        self.assertEqual(struct.unpack_from("<I", new, 66)[0], 34)
+        self.assertEqual(self.references("pan_3d_sound", "_sectors")[0x2c38d], 34)
+        for site in (0x2b9fa, 0x2bb21):
+            self.assertEqual(self.references("xyz_sound", "_sectors")[site], 34)
 
-    def test_unmapped_operand_or_changed_input_is_rejected(self):
-        code, fixes, offset = self.fixture()
-        with self.assertRaisesRegex(ValueError, 'overlaps relocation'):
-            apply_c_code_patches('pan_3d_sound', code,
-                                 [replace(fixes[0], offset=offset + 2)])
-        changed = bytearray(code)
-        changed[offset] ^= 1
-        with self.assertRaisesRegex(ValueError, 'Expected one'):
-            apply_c_code_patches('pan_3d_sound', changed, fixes)
-        with self.assertRaisesRegex(ValueError, 'Expected one'):
-            apply_c_code_patches('pan_3d_sound', code + code, [])
-
-    def test_crossing_branches_keep_their_logical_targets(self):
-        patches = C_CODE_PATCHES['pan_3d_sound']
-        # Both forward destinations are after the four-byte expansion.
-        for index in (0, 1):
-            old, new = patches[index]
-            self.assertEqual(struct.unpack('<i', new[1:])[0],
-                             struct.unpack('<i', old[1:])[0] + 4)
-        # Both backward sources move four bytes; destinations stay before it.
-        for index in (3, 4):
-            old, new = patches[index]
-            self.assertEqual(struct.unpack('<i', new[2:])[0] + 4,
-                             struct.unpack('<i', old[2:])[0])
-
-
-if __name__ == '__main__':
-    unittest.main()
+    def test_channel_registration_uses_two_count_operands(self):
+        counts = self.references("xyz_sound", "_sounds")
+        self.assertEqual(sorted(site for site, offset in counts.items()
+                                if site >= 0x2bdc8 and offset == 9), [0x2bdc8, 0x2bdf4])
+        owners = self.references("xyz_sound", "_owners")
+        self.assertEqual((owners[0x2bde7], owners[0x2bdee]), (0, 2))

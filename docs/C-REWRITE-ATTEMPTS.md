@@ -264,8 +264,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   assignment. This matches all stack offsets. As in
   [Fate's dispatcher](https://github.com/fgsfds/Fate-RE/blob/12db1f84935f9427df704fd35df48f1f8578b3f6/src/fate/actor_dispatch.c),
   use shared sprite records. Deer needs signed sprite and sector shades.
-  The vertical clamps, close approach and trace tail still differ.
-  `work/dec25/gtest447/v22.c`, `work/dec25/gtest454/v0.c`.
+  Keep the player sprite in ESI through the ceiling clamp. The jump phase,
+  vertical velocity and trace tail still differ. All nine symbolic operands
+  in the remaining guards have a single compiler source.
+  `work/dec25/gtest601/v0.c`.
+- **Sprite animation**. Shared movement and settings records reproduce
+  the control flow and the entire seven-way switch. The short sector
+  index, frame calculation and shadow height still participate in two
+  three-slot cycles. Test stack lifetimes before changing instruction
+  selection. The verifier counts all 22 affected instructions.
+  `work/dec25/gtest683/v0.c`.
 - **Actor helpers/map**. The rotation helper receives EAX/EDX/EBX/ECX
   and a promoted stack angle. Read X from `0xbac90` and Y from `0xb8c90`
   for the original independent loads. On the overhead map, use the camera

@@ -1319,8 +1319,12 @@ def report(executable):
                          (bytes.fromhex("f7ea0fadd0"), 2))
             identity = (r"#pragma\s+aux\s+classification\s*=\s*parm\s+nomemory\s*"
                         r"\[di\]\s*value\s*\[di\]\s*modify\s+exact\s*\[\s*\]\s*;")
+            sprite = (r"#pragma\s+aux\s+active_sprite\s*=\s*parm\s+nomemory\s*"
+                      r"\[esi\]\s*value\s*\[esi\]\s*modify\s+exact\s+nomemory\s*\[\s*\]\s*;")
             if (bodies != ["add ebx,ebx", "sbb eax,eax", "cmp eax,ebx", "adc al,0",
                            "imul edx", "shrd eax,edx,cl"]
+                    or not re.search(sprite, text)
+                    or len(re.findall(r"\bactive_sprite\s*\(", text)) != 2
                     or not re.search(identity, text)
                     or len(re.findall(r"\bclassification\s*\(", text)) != 2
                     or any(len(re.findall(r"\b" + helper + r"\s*\(", text)) != 3
