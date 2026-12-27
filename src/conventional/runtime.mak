@@ -2,7 +2,13 @@
 CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
-all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
+!ifdef WASM
+STARTUP = cstrt386.obj
+!else
+STARTUP =
+!endif
+
+all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
       chipbug.obj chk8087.obj efgfmt.obj initargv.obj setenvp.obj &
       _matherr.obj cnvs2d.obj cvt.obj floor.obj fpow10.obj frexp.obj ftos.obj &
@@ -24,6 +30,11 @@ all : _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdi
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
+
+!ifdef WASM
+cstrt386.obj : cstrt386.asm crtentry.inc
+    $(WASM) -zq -3r -fo=$@ cstrt386.asm
+!endif
 
 chipbug.obj : chipbug.c
     wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@

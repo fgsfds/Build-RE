@@ -1096,7 +1096,7 @@
       "start": "0x5fe60",
       "bytes": 607,
       "sites": 31,
-      "wmake": false,
+      "wmake": true,
       "begtext_size": 16,
       "data_bytes": 136
     },
@@ -2030,6 +2030,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "99beea15474c6b6f606172b81859ee7d703aa6855b02195f224373eeebab04e2",
+  "sources_sha256": "7712cde9790fcb25a8e579e8fe1b454fdfce0466f089748bdfba62580f571025",
   "trial_sha256": "0e0eac24a884eb6f3d99ca9ccda8eb498ddcfe5ae3d342f7baa144a7c12be69c"
 }

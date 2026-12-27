@@ -1,24 +1,37 @@
 #include "WEAPONS.H"
 
-/* Watcom tests the signed sector count in ECX while saving the ceilings. */
+/* Watcom holds both sector limits in ECX. The two spread paths join
+ * with the vertical offset in EBX and adjust the horizontal angle in
+ * EDX before moving the vertical offset to EAX. */
 int in_ecx(int);
 #pragma aux in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [];
+int in_eax(int);
+#pragma aux in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
+int in_ebx(int);
+#pragma aux in_ebx = parm nomemory [ebx] value [ebx] modify exact nomemory [];
+int in_edx(int);
+#pragma aux in_edx = parm nomemory [edx] value [edx] modify exact nomemory [];
 
 void fire_hunt_pistol(short player)
 {
-    short hitsect, hitsprite, hitwall, angle;
-    long dx, dy, dz;
-    struct player_record *ps;
-    int i, j;
-    long horizontal, vertical;
+    int i;
+    long dz, dx;
+    int j;
+    long vertical;
 
     struct {
         long fromy, fromx, fromz;
     } shot;
 
+    struct player_record *ps;
+    long horizontal;
+    short hitsect, hitsprite, hitwall;
+    long dy;
+
     struct {
         long hitz, hity, hitx;
     } hit;
+    short angle;
 
     hitsect = 0;
     hitsprite = 0;
@@ -39,15 +52,15 @@ void fire_hunt_pistol(short player)
         shot.fromz = ps->posz + ps->pyoff;
         if (pistol_ammo == 3) {
             horizontal = 4 - (hunt_random() & 7);
-            vertical = 2047 - (hunt_random() & 4095);
+            vertical = in_ebx(2047 - (hunt_random() & 4095));
         } else {
             horizontal = 8 - (hunt_random() & 15);
-            vertical = 4096 - (hunt_random() & 8192);
+            vertical = in_ebx(4096 - (hunt_random() & 8192));
         }
-        horizontal += 2;
-        angle = horizontal;
-        angle += ps->ang;
-        angle &= 2047;
+        vertical = in_ebx(vertical);
+        angle = in_edx(horizontal + 2);
+        vertical = in_eax(vertical);
+        angle = (angle + ps->ang) & 2047;
         dx = sintable[(angle + 512) & 2047];
         dy = sintable[angle & 2047];
         dz = (100 - ps->horiz) << 11;
@@ -58,7 +71,7 @@ void fire_hunt_pistol(short player)
         }
         hitscan(shot.fromx, shot.fromy, shot.fromz, ps->cursectnum, dx, dy, dz, &hitsect,
                 &hitwall, &hitsprite, &hit.hitx, &hit.hity, &hit.hitz, 0x1000040);
-        for (j = 0; j < numsectors; j++)
+        for (j = 0; j < in_ecx(numsectors); j++)
             sectors[j].ceilingz = pistol_saved_ceiling[j];
         if (hitsect < 0) {
             print_notice(pistol_hitsect_error);

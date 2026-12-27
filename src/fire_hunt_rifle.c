@@ -6,19 +6,23 @@ unsigned in_ecx(unsigned);
 
 void fire_hunt_rifle(short player)
 {
-    short hitsect, hitsprite, hitwall, angle;
-    long fromx, fromz;
+    short angle;
+    long fromz;
+    short hitwall, hitsprite, hitsect;
     struct player_record *ps;
-
-    struct {
-        long fromy, dz, dx, dy;
-    } shot;
+    unsigned j;
+    long fromy, dy, fromx;
 
     struct {
         long hitz, hity, hitx;
     } hit;
 
-    unsigned i, j;
+    /* Watcom splits this pair into the vertical and horizontal hitscan slots. */
+    struct {
+        long dz, dx;
+    } shot;
+
+    unsigned i;
 
     hitsect = 0;
     hitsprite = 0;
@@ -35,19 +39,19 @@ void fire_hunt_rifle(short player)
         ps = &players[player];
         player_sound(6, ps->i);
         fromx = ps->posx;
-        shot.fromy = ps->posy;
+        fromy = ps->posy;
         fromz = ps->posz + ps->pyoff;
         angle = ps->ang;
         angle += 2;
         angle &= 2047;
         shot.dx = sintable[(angle + 512) & 2047];
-        shot.dy = sintable[angle & 2047];
+        dy = sintable[angle & 2047];
         shot.dz = (100 - ps->horiz) << 11;
         for (i = 0; i < (unsigned)numsectors; i++) {
             rifle_saved_ceiling[i] = sectors[i].ceilingz;
             sectors[i].ceilingz = -409600;
         }
-        hitscan(fromx, shot.fromy, fromz, ps->cursectnum, shot.dx, shot.dy, shot.dz, &hitsect,
+        hitscan(fromx, fromy, fromz, ps->cursectnum, shot.dx, dy, shot.dz, &hitsect,
                 &hitwall, &hitsprite, &hit.hitx, &hit.hity, &hit.hitz, 0x1000040);
         for (j = 0; j < in_ecx((unsigned)numsectors); j++)
             sectors[j].ceilingz = rifle_saved_ceiling[j];

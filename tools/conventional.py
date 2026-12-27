@@ -58,7 +58,10 @@ def sources(*, mact=True):
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
     for name in runtime_layout.SOURCES:
         path = runtime_layout.source_path(name)
+        if mact and name == runtime_layout.STARTUP:
+            path = RECIPES / path.name
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
+    src["CRT/CRTENTRY.INC"] = (runtime_layout.SOURCE / "crtentry.inc").read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
@@ -88,6 +91,12 @@ def kit_files(watcom, audio, mact=None):
     return kit
 
 
+def host_assembly(mact):
+    """Only the MACT kit includes the DOS assembler for startup."""
+    return tuple(name for name in runtime_layout.ASSEMBLY_MEMBERS
+                 if not mact or name != runtime_layout.STARTUP)
+
+
 def prepare(work, src, kit):
     """Use only public dependencies and source inputs for the producer."""
     if any(work.iterdir()):
@@ -110,7 +119,7 @@ def prepare(work, src, kit):
         (work / Path(lib).name).write_bytes((INPUTS / "rides-again" / lib).read_bytes())
     subprocess.run([str(INPUTS / "nasm/nasm.exe"), "-f", "obj", "-Ox", "-Werror",
                     "-o", "RASTER.OBJ", "RASTER.ASM"], cwd=work, check=True, timeout=30)
-    for member in runtime_layout.ASSEMBLY_MEMBERS:
+    for member in host_assembly("MACT/MAKEFILE" in src):
         obj = work / object_path(member.upper())
         runtime_layout.assemble(INPUTS / "nasm/nasm.exe", obj.with_suffix(".ASM"), obj)
 
@@ -135,9 +144,10 @@ def produce(work, dosbox, src, kit, *, audit=False):
     prepare(work, src, kit)
     jobs = [("SETUP", cmd) for cmd in ("set WATCOM=C:\\CRT", "set INCLUDE=",
                                         "set PATH=C:\\CRT;C:\\BINW;Z:\\", "cd C:\\CRT")]
-    jobs += [("CRT", "wmake -h")]
+    mact = "MACT/MAKEFILE" in src
+    jobs += [("CRT", r"wmake -h WASM=C:\MACT\BINW\WASM.EXE" if mact else "wmake -h")]
     modules = BASE_INPUTS
-    if "MACT/MAKEFILE" in src:
+    if mact:
         modules = TRIAL_INPUTS
         # Game code uses the same bundled Watcom 10.5 tools as the runtime.
         jobs += [("SETUP", r"cd C:\GAME"), ("GAME", "wmake -h")]
@@ -421,12 +431,13 @@ def scope(sites, *, mact=True):
     if counts.pop("BEGTEXT"):
         raise ValueError("Unexpected relocation in the null-call trap")
     modules = {}
+    host = host_assembly(mact)
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
         data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.PREFIX_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
-               "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
+               "wmake": name != "RASTER" and name.lower() not in host}
         if name == "CSTRT386":
             padding = sum(len(data) for _, data in runtime_layout.STARTUP_DATA[3])
             row["begtext_size"] = begtext_size
@@ -488,6 +499,8 @@ def original_modules(objects):
         blob = members[key]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected runtime member: {key}")
+        if key == runtime_layout.STARTUP and set(objects) == set(TRIAL_INPUTS) and objects[name] != blob:
+            raise ValueError("WASM startup differs from the complete CLIB3R member")
         runtime_layout.qualify(key, blob, objects[name])
         bindings = row.get("bindings", {}) if name in data else row["bindings"]
         symbols = {s: [num, int(off, 16)] for s, (num, off) in bindings.items()}

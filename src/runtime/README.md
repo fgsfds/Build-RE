@@ -210,6 +210,12 @@ the NASM MODEND32 select offset zero in `_TEXT`. The verifier checks all
 18 segments and the order of the group members, symbols in each segment
 and 34 fixups.
 
+Both NASM and the [WASM build](../conventional/cstrt386.asm) include
+[the same startup body](crtentry.inc), adapted from
+[Fate's dual-assembler version](https://github.com/fgsfds/Fate-RE/commit/2cac815ce213741c28f7068cbb56d2aef6d94343).
+The full trial uses the 10.5 segment declarations and runtime notice.
+WASM reproduces all 1,867 bytes of the library member.
+
 At startup, the program skips the runtime notice, the pointer to
 `___begtext` and the console name. The DS selector lives after `__GETDS`.
 These fields and the alignment account for 123 bytes of `_TEXT`. The

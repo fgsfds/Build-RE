@@ -111,7 +111,8 @@ def source_path(name):
 
 
 def assemble(nasm, source, output):
-    subprocess.run([str(nasm), "-f", "obj", "-Ox", "-Werror", "-o", str(output), str(source)],
+    subprocess.run([str(nasm), "-f", "obj", "-Ox", "-Werror",
+                    "-I", str(source.parent) + "/", "-o", str(output), str(source)],
                    check=True, timeout=30)
 
 

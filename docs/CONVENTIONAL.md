@@ -45,10 +45,10 @@ Keep the compiler installations outside version control.
 
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
-runtime C sources in a separate directory. The host adds the DOS assembly
-members to that directory before WMAKE starts. The [response file](../src/conventional/trial.rsp)
-names each object explicitly. These hand-written members contribute only to
-the WLINK total. The MACT recipe selects either 10.0 GA or
+runtime C sources in a separate directory. Before WMAKE starts, the host
+assembles the DOS services and emulator there with NASM. These objects
+contribute only to WLINK. The [response file](../src/conventional/trial.rsp)
+names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
 11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
 checkout reuses the verified runtime
@@ -63,8 +63,14 @@ the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32
 use seven references to `DATA32`. WLINK resolves all 64 pointers back
 into `_TEXT`. Only the code ranges count toward the progress bars.
 
-[Watcom startup](../src/runtime/cstrt386.asm) contributes two disjoint code
-segments. The trial checks that WLINK starts the image at `_cstart_`, verifies
+With the MACT kit, WMAKE uses its Watcom 10.5 WASM for
+[startup](../src/conventional/cstrt386.asm). The verifier requires the entire
+object to match the original CLIB3R member byte for byte. Without this kit,
+[NASM](../src/runtime/cstrt386.asm) assembles the same
+[instructions](../src/runtime/crtentry.inc) on the host. Both paths count
+the two code segments toward WLINK. Only the WASM path earns WMAKE credit.
+
+The trial checks that WLINK starts the image at `_cstart_`, verifies
 the 16-byte `BEGTEXT` segment separately and counts the three-byte trap with
 the startup instructions. Both the uninitialized stack and the protected
 null area in `BEGDATA` are checked outside the code counts.

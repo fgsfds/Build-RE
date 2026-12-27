@@ -18336,13 +18336,6 @@ C_FRAME_SLOT_PATCHES = {
         (bytes.fromhex("8b4de4"), bytes.fromhex("8b4dcc"), 1),
         (bytes.fromhex("894de4"), bytes.fromhex("894dcc"), 1),
     ),
-    # The rifle interchanges the horizontal and vertical hitscan deltas.
-    "fire_hunt_rifle": (
-        (bytes.fromhex("8955d0"), bytes.fromhex("8955d8"), 1),
-        (bytes.fromhex("8945d8"), bytes.fromhex("8945d0"), 1),
-        (bytes.fromhex("8b5dd8"), bytes.fromhex("8b5dd0"), 1),
-        (bytes.fromhex("8b45d0"), bytes.fromhex("8b45d8"), 1),
-    ),
 }
 
 
@@ -20025,25 +20018,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("01c38b45e8895df00305000000008b55e82b1500000000"), bytes.fromhex("8b150000000001c38b45e8895df08b1d0000000001d08b55e829da"), {10: 16, 19: 2}),
         (bytes.fromhex("0f8ccbfeffff"), bytes.fromhex("0f8cc7feffff")),
     ),
-
-    # The player height offset lives in EDX. The compiler uses EDI for
-    # this load and its add. The nine-entry table needs no correction.
-    'fire_hunt_shotgun': (
-        (bytes.fromhex("8bbe44020000"), bytes.fromhex("8b9644020000")),
-        (bytes.fromhex("01f8"), bytes.fromhex("01d0")),
-    ),
-    # fire_hunt_pistol: guarded complete instructions and original layout.
-    'fire_hunt_pistol': (
-        (bytes.fromhex("89d883c202"), bytes.fromhex("83c20289d8")),
-        (bytes.fromhex("83c304"), bytes.fromhex("83c204")),
-        (bytes.fromhex("898bfcffffff"), bytes.fromhex("898afcffffff"), {2: 2}),
-        (bytes.fromhex("428988dcffffff"), bytes.fromhex("438988dcffffff"), {3: 3}),
-        (bytes.fromhex("39ca7cd5"), bytes.fromhex("39cb7cd5")),
-        (bytes.fromhex("31db31d231c0eb1383c228"), bytes.fromhex("31d231db31c0eb1383c328")),
-        (bytes.fromhex("43898adcffffff"), bytes.fromhex("42898bdcffffff"), {3: 3}),
-        (bytes.fromhex("39cb7ce0"), bytes.fromhex("39ca7ce0")),
-    ),
-
 
     # Overhead map: original complete-instruction scheduling and stack layout.
     "draw_overhead_map": (

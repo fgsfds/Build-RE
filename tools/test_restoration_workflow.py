@@ -13,19 +13,18 @@ import verify_control as control
 
 
 class RestorationTests(unittest.TestCase):
-    def test_rifle_context_reports_only_the_counted_delta_swap(self):
+    def test_hitscans_need_no_instruction_or_frame_corrections(self):
         from unittest.mock import Mock
 
-        name = "fire_hunt_rifle"
-        with patch.object(restore, "ref_fields", return_value=restore.REGISTERED[name][2]):
-            context = restore.context(name, Mock(file_offset=lambda address: address))
-        self.assertEqual(context["guards"], 0)
-        self.assertEqual(context["frame_slot_instructions"], 4)
-        code = bytes.fromhex("8955d0 8945d8 8b5dd8 8b45d0")
-        wanted = bytes.fromhex("8955d8 8945d0 8b5dd0 8b45d8")
-        self.assertEqual(control.apply_c_frame_slots(name, code, ()), wanted)
-        with self.assertRaises(ValueError):
-            control.apply_c_frame_slots(name, code[:-1], ())
+        for name in ("fire_hunt_rifle", "fire_hunt_pistol", "fire_hunt_shotgun"):
+            with self.subTest(name=name):
+                fields = restore.REGISTERED[name][2]
+                with patch.object(restore, "ref_fields", return_value=fields):
+                    context = restore.context(name, Mock(file_offset=lambda address: address))
+                self.assertEqual(context["guards"], 0)
+                self.assertEqual(context["frame_slot_instructions"], 0)
+                self.assertNotIn(name, control.C_CODE_PATCHES)
+                self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
 
     def test_mirror_camera_and_shade_slots_swap_together(self):
         name = "render_hunt_mirrors"
@@ -669,7 +668,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (279612, 307, 303976, 336, 13469, 24141))
+        self.assertEqual(coverage.conventional_counts(), (280219, 308, 303976, 336, 13469, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

@@ -351,22 +351,24 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   equality and switches on a saved copy after checking the clock. See
   `src/weapons.h` and `src/hunt.h` for the shared layouts and calls.
   In `fire_hunt_rifle` and `fire_hunt_pistol` check the player pointer before
-  assigning the local. Keep the sector loops separate. The rifle compares
-  the restore count in ECX and still swaps the dx and dz slots at EBP-28h and
-  EBP-30h. All four affected instructions count as guarded. The pistol
-  compares the save count in ECX. The spread calculation and loop registers
-  still differ with the correct frame. `work/dec25/gtest360/v9.c`,
-  `work/dec25/gtest370/v61.c`.
+  assigning the local. Keep the sector loops separate. For the rifle, declare
+  the hit wall before the sprite and sector, group only dz and dx, and
+  compare the restore count in ECX. Watcom places dx at EBP-28h and dz at
+  EBP-30h and emits the complete 722-byte routine. The pistol compares
+  both signed sector counts in ECX. Join the spread paths with the
+  vertical offset in EBX, add two to the horizontal angle in EDX, then
+  move the vertical offset to EAX. Keeping the origin and hit coordinates
+  in separate triples lets Watcom emit all 800 bytes directly.
   For `fire_hunt_shotgun`, keep the pellet counter in the outer loop and
   bind the switch index to ECX. The nine table entries, CS dispatch and
   all nine spread paths now compile at their original offsets. The table
   contributes 36 data bytes. The two ceiling loops use signed indices.
   Group the long-lived locals as in
   [Fate's Watcom notes](https://github.com/fgsfds/Fate-RE/blob/44d8dad39728b8d4d833581ecb2d16896b86dff4/docs/WATCOM-IDIOMS.md#stack-layout-across-a-whole-routine).
-  Two instructions still use EDI for pyoff instead of EDX.
-  A separate restore index and an earlier pyoff load match the registers
-  but swap fromx and the large horizontal spread at EBP-28h and EBP-24h.
-  See `work/dec25/gtest468/v5.c` and `work/dec25/gtest465/v15.c`.
+  Load the player height offset before posy and use a separate index
+  to restore the ceilings. Pair the two horizontal spreads and keep
+  fromx with dz. Watcom then uses EDX for the offset and emits the
+  entire 1,412-byte routine, including the table.
   Snow starts at status 801. Give `inside` the full sector index in EBX
   and allow EAX, EBX and EDX to change. Keep the next link, index, Z
   and viewed player together and the new X and Y in EDI and ESI across
