@@ -16306,5 +16306,654 @@
         }
       }
     }
+  },
+  {
+    "source": "build/cache1d",
+    "name": "cache1d",
+    "flags": "/4r /s /or /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "d82e5014c229b8ef312b11db535724f16a02e50c0c2a08af3addd4253683cfdb",
+          "section": 1
+        },
+        "address": 499689,
+        "section": 1,
+        "bindings": {
+          "_lockrecip": [
+            3,
+            2459412
+          ],
+          "_zerochar": [
+            3,
+            41960
+          ],
+          "_cachestart": [
+            3,
+            41961
+          ],
+          "_cachesize": [
+            3,
+            41952
+          ],
+          "_cac": [
+            3,
+            2385684
+          ],
+          "_cacnum": [
+            3,
+            41965
+          ],
+          "@segment:CONST": [
+            3,
+            16032
+          ],
+          "printf_": [
+            1,
+            599940
+          ],
+          "reportandexit_": [
+            1,
+            435512
+          ],
+          "_cachecount": [
+            3,
+            41956
+          ],
+          "_agecount": [
+            3,
+            41969
+          ],
+          "exit_": [
+            1,
+            600430
+          ],
+          "_numgroupfiles": [
+            3,
+            42229
+          ],
+          "open_": [
+            1,
+            601724
+          ],
+          "_groupfil": [
+            3,
+            42233
+          ],
+          "_groupfilpos": [
+            3,
+            2385396
+          ],
+          "read_": [
+            1,
+            605868
+          ],
+          "close_": [
+            1,
+            602411
+          ],
+          "_gnumfiles": [
+            3,
+            2385668
+          ],
+          "kmalloc_": [
+            1,
+            320131
+          ],
+          "_gfilelist": [
+            3,
+            2385380
+          ],
+          "_gfileoffs": [
+            3,
+            2385300
+          ],
+          "kfree_": [
+            1,
+            320136
+          ],
+          "_filehan": [
+            3,
+            42249
+          ],
+          "_filegrp": [
+            3,
+            2385316
+          ],
+          "_filepos": [
+            3,
+            2385412
+          ],
+          "_toupperlookup": [
+            3,
+            41973
+          ],
+          "lseek_": [
+            1,
+            604811
+          ],
+          "min_": [
+            1,
+            606119
+          ],
+          "filelength_": [
+            1,
+            602350
+          ],
+          "_lzwbuf1": [
+            3,
+            2460220
+          ],
+          "_lzwbuflock": [
+            3,
+            2460240
+          ],
+          "allocache_": [
+            1,
+            434248
+          ],
+          "_lzwbuf2": [
+            3,
+            2460228
+          ],
+          "_lzwbuf3": [
+            3,
+            2460224
+          ],
+          "_lzwbuf4": [
+            3,
+            2460216
+          ],
+          "_lzwbuf5": [
+            3,
+            2460212
+          ],
+          "kread_": [
+            1,
+            436576
+          ],
+          "uncompress_": [
+            1,
+            439311
+          ],
+          "fread_": [
+            1,
+            606127
+          ],
+          "compress_": [
+            1,
+            438774
+          ],
+          "fwrite_": [
+            1,
+            602607
+          ],
+          "initcache_": [
+            1,
+            434153
+          ],
+          "suckcache_": [
+            1,
+            435068
+          ],
+          "agecache_": [
+            1,
+            435391
+          ],
+          "initgroupfile_": [
+            1,
+            435708
+          ],
+          "uninitgroupfile_": [
+            1,
+            436192
+          ],
+          "kopen4load_": [
+            1,
+            436270
+          ],
+          "klseek_": [
+            1,
+            436837
+          ],
+          "kfilelength_": [
+            1,
+            436964
+          ],
+          "kclose_": [
+            1,
+            437029
+          ],
+          "kdfread_": [
+            1,
+            437072
+          ],
+          "dfread_": [
+            1,
+            437613
+          ],
+          "dfwrite_": [
+            1,
+            438138
+          ],
+          "@segment:_DATA": [
+            3,
+            41952
+          ],
+          "@segment:_BSS": [
+            3,
+            2385300
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            5518
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/build/cache1d.c": "1dc4522cfa0a31781d88c1c8edd951d45becba9450c71bf7281f0c44aa8cfa4c"
+          },
+          "declarations": {
+            "src/build/cache1d.c:mulscale32": "3dfdb0f99bd8a884943988c3b78352e454d4c5e4613c8d321e06f7b3003dc07e",
+            "src/build/cache1d.c:clearbuf": "7ee4fd8945f33bef6c1f48d331693bf37213ec867df4e55869b068fbf5cfea6f",
+            "src/build/cache1d.c:copybuf": "8cc0aadfb6e553f0b317ddec6bf0b435b0069a28c6a506c57ef93f38d8da1dda",
+            "src/build/cache1d.c:setvmode": "c36315bf1ad104d945a5ef5f85d6c98c6a76267264339b8e42dd18b55826ab1e",
+            "src/build/cache1d.c:copybufbyte": "76c5f8d7a881b0590ee5544ac3a60830c03c0806dc1d96b657d3f72d50918050"
+          },
+          "code_sha256": "cad12f196b90975937f2cb3b7c37f08b299f922f0ccb2b3bae7917acbf85d4a7",
+          "ranges": [
+            {
+              "offset": 357,
+              "bytes": "f7ea",
+              "declaration": "src/build/cache1d.c:mulscale32"
+            },
+            {
+              "offset": 607,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 1216,
+              "bytes": "f3a5",
+              "declaration": "src/build/cache1d.c:copybuf"
+            },
+            {
+              "offset": 1369,
+              "bytes": "cd10",
+              "declaration": "src/build/cache1d.c:setvmode"
+            },
+            {
+              "offset": 3211,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 3761,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 4216,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 4702,
+              "bytes": "f3ab",
+              "declaration": "src/build/cache1d.c:clearbuf"
+            },
+            {
+              "offset": 4725,
+              "bytes": "f3ab",
+              "declaration": "src/build/cache1d.c:clearbuf"
+            },
+            {
+              "offset": 5198,
+              "bytes": "f3a5",
+              "declaration": "src/build/cache1d.c:copybuf"
+            }
+          ]
+        }
+      },
+      "update": {
+        "omf": {
+          "sha256": "d82e5014c229b8ef312b11db535724f16a02e50c0c2a08af3addd4253683cfdb",
+          "section": 1
+        },
+        "address": 488617,
+        "section": 1,
+        "bindings": {
+          "_lockrecip": [
+            3,
+            3055140
+          ],
+          "_zerochar": [
+            3,
+            42112
+          ],
+          "_cachestart": [
+            3,
+            42113
+          ],
+          "_cachesize": [
+            3,
+            42104
+          ],
+          "_cac": [
+            3,
+            2981412
+          ],
+          "_cacnum": [
+            3,
+            42117
+          ],
+          "@segment:CONST": [
+            3,
+            16068
+          ],
+          "printf_": [
+            1,
+            588868
+          ],
+          "reportandexit_": [
+            1,
+            424440
+          ],
+          "_cachecount": [
+            3,
+            42108
+          ],
+          "_agecount": [
+            3,
+            42121
+          ],
+          "exit_": [
+            1,
+            589358
+          ],
+          "_numgroupfiles": [
+            3,
+            42381
+          ],
+          "open_": [
+            1,
+            590638
+          ],
+          "_groupfil": [
+            3,
+            42385
+          ],
+          "_groupfilpos": [
+            3,
+            2981124
+          ],
+          "read_": [
+            1,
+            594796
+          ],
+          "close_": [
+            1,
+            591325
+          ],
+          "_gnumfiles": [
+            3,
+            2981396
+          ],
+          "kmalloc_": [
+            1,
+            309059
+          ],
+          "_gfilelist": [
+            3,
+            2981108
+          ],
+          "_gfileoffs": [
+            3,
+            2981028
+          ],
+          "kfree_": [
+            1,
+            309064
+          ],
+          "_filehan": [
+            3,
+            42401
+          ],
+          "_filegrp": [
+            3,
+            2981044
+          ],
+          "_filepos": [
+            3,
+            2981140
+          ],
+          "_toupperlookup": [
+            3,
+            42125
+          ],
+          "lseek_": [
+            1,
+            593752
+          ],
+          "min_": [
+            1,
+            595047
+          ],
+          "filelength_": [
+            1,
+            591264
+          ],
+          "_lzwbuf1": [
+            3,
+            3055948
+          ],
+          "_lzwbuflock": [
+            3,
+            3055968
+          ],
+          "allocache_": [
+            1,
+            423176
+          ],
+          "_lzwbuf2": [
+            3,
+            3055956
+          ],
+          "_lzwbuf3": [
+            3,
+            3055952
+          ],
+          "_lzwbuf4": [
+            3,
+            3055944
+          ],
+          "_lzwbuf5": [
+            3,
+            3055940
+          ],
+          "kread_": [
+            1,
+            425504
+          ],
+          "uncompress_": [
+            1,
+            428239
+          ],
+          "fread_": [
+            1,
+            595055
+          ],
+          "compress_": [
+            1,
+            427702
+          ],
+          "fwrite_": [
+            1,
+            591521
+          ],
+          "initcache_": [
+            1,
+            423081
+          ],
+          "suckcache_": [
+            1,
+            423996
+          ],
+          "agecache_": [
+            1,
+            424319
+          ],
+          "initgroupfile_": [
+            1,
+            424636
+          ],
+          "uninitgroupfile_": [
+            1,
+            425120
+          ],
+          "kopen4load_": [
+            1,
+            425198
+          ],
+          "klseek_": [
+            1,
+            425765
+          ],
+          "kfilelength_": [
+            1,
+            425892
+          ],
+          "kclose_": [
+            1,
+            425957
+          ],
+          "kdfread_": [
+            1,
+            426000
+          ],
+          "dfread_": [
+            1,
+            426541
+          ],
+          "dfwrite_": [
+            1,
+            427066
+          ],
+          "@segment:_DATA": [
+            3,
+            42104
+          ],
+          "@segment:_BSS": [
+            3,
+            2981028
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            5518
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 2,
+            "omf_section": 2
+          },
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ],
+        "inline_assembly": {
+          "sources": {
+            "src/build/cache1d.c": "1dc4522cfa0a31781d88c1c8edd951d45becba9450c71bf7281f0c44aa8cfa4c"
+          },
+          "declarations": {
+            "src/build/cache1d.c:mulscale32": "3dfdb0f99bd8a884943988c3b78352e454d4c5e4613c8d321e06f7b3003dc07e",
+            "src/build/cache1d.c:clearbuf": "7ee4fd8945f33bef6c1f48d331693bf37213ec867df4e55869b068fbf5cfea6f",
+            "src/build/cache1d.c:copybuf": "8cc0aadfb6e553f0b317ddec6bf0b435b0069a28c6a506c57ef93f38d8da1dda",
+            "src/build/cache1d.c:setvmode": "c36315bf1ad104d945a5ef5f85d6c98c6a76267264339b8e42dd18b55826ab1e",
+            "src/build/cache1d.c:copybufbyte": "76c5f8d7a881b0590ee5544ac3a60830c03c0806dc1d96b657d3f72d50918050"
+          },
+          "code_sha256": "cad12f196b90975937f2cb3b7c37f08b299f922f0ccb2b3bae7917acbf85d4a7",
+          "ranges": [
+            {
+              "offset": 357,
+              "bytes": "f7ea",
+              "declaration": "src/build/cache1d.c:mulscale32"
+            },
+            {
+              "offset": 607,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 1216,
+              "bytes": "f3a5",
+              "declaration": "src/build/cache1d.c:copybuf"
+            },
+            {
+              "offset": 1369,
+              "bytes": "cd10",
+              "declaration": "src/build/cache1d.c:setvmode"
+            },
+            {
+              "offset": 3211,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 3761,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 4216,
+              "bytes": "83f904730df6c1017401a4d1e9f366a5eb2bf7c7010000007402a449f7c702000000740566a583e90289cbc1e902f3a5f6c302740266a5f6c3017401a4",
+              "declaration": "src/build/cache1d.c:copybufbyte"
+            },
+            {
+              "offset": 4702,
+              "bytes": "f3ab",
+              "declaration": "src/build/cache1d.c:clearbuf"
+            },
+            {
+              "offset": 4725,
+              "bytes": "f3ab",
+              "declaration": "src/build/cache1d.c:clearbuf"
+            },
+            {
+              "offset": 5198,
+              "bytes": "f3a5",
+              "declaration": "src/build/cache1d.c:copybuf"
+            }
+          ]
+        }
+      }
+    }
   }
 ]

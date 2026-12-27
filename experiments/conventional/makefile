@@ -17,7 +17,7 @@ OBJECTS = os.obj gusmixer.obj gusrec.obj gusuart.obj &
           gf1dma.obj gf1voice.obj gf1dram.obj gf1mem.obj &
           gf1detct.obj gf1isr.obj gf1init.obj gusirq.obj
 
-all : mmulti.obj gf1.lib .SYMBOLIC
+all : cache1d.obj mmulti.obj gf1.lib .SYMBOLIC
 
 # WLIB prepends additions. The response file lists members in reverse.
 gf1.lib : $(OBJECTS) gf1.lst makefile
@@ -25,6 +25,9 @@ gf1.lib : $(OBJECTS) gf1.lst makefile
 
 .c.obj:
     $(CC) $< $(PLAY) /fo=$@
+
+cache1d.obj : cache1d.c makefile
+    $(CC) cache1d.c $(BUILD) /fo=$@
 
 mmulti.obj : mmulti.c mmulti.h makefile
     $(CC) mmulti.c $(BUILD) /fo=$@

@@ -17,12 +17,15 @@ headers. These are matching source profiles, not proven dates of EPB's build.
 
 All three match the complete loaded sections, public and local definitions,
 externals, typed fixups and both releases' linked bytes and ordered LE records.
-The [network module](../src/build/mmulti.c) uses that revision and the original
-`PRAGMAS.H` copy primitive under the [Build license](../BUILDLIC.TXT).
+The [network](../src/build/mmulti.c) and [cache](../src/build/cache1d.c)
+modules adapt those revisions and their `PRAGMAS.H` primitives under the
+[Build license](../BUILDLIC.TXT).
 Both releases take CODE from `mmulti.c-35ad545dcfd3.obj`. The similarly named
 `MMULTI.OBJ-de0761db5789.obj` supplies only 17 bytes of initialized data.
 The four leading bytes in network CODE are a delimiter initializer.
-Keep the engine and cache matches as research until the C and inline audits pass.
+In CACHE1D, `initgroupfile` returns through the epilogue of `suckcache`.
+Trace the shared return when checking instruction ranges. The engine match
+remains a research result pending the C and inline audits.
 
 To recheck all three, place the pinned upstream files under
 `work/build-source` with their original bytes. The script checks the Git

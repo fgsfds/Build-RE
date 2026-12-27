@@ -45,13 +45,13 @@ def verify(stage, controls, rekit):
             raise ValueError(f'WLIB changed {name}')
 
     total = 0
-    for name in ['mmulti', *order]:
+    for name in ['cache1d', 'mmulti', *order]:
         obj = name + '.obj'
         actual = fields((stage / obj).read_bytes())
         if actual != fields((controls / obj).read_bytes()):
             raise ValueError(f'Native sections, symbols or fixups differ for {obj}')
         total += sum(len(s['data']) for s in actual[0][1:] if s['cls'] == 'CODE')
-    print(f'PASS: {len(order)} ordered members and mmulti.obj, {total} CODE bytes')
+    print(f'PASS: {len(order)} ordered members, cache1d.obj and mmulti.obj, {total} CODE bytes')
 
 
 if __name__ == '__main__':

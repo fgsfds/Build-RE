@@ -5,30 +5,30 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 
 <!-- code-attribution:start -->
 
-149 registered C units across both releases.
+150 registered C units across both releases.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
 | Measured CODE bytes | 647,204 | 636,326 |
-| Restored C instructions | 33,732 (5.212%) | 33,729 (5.301%) |
+| Restored C instructions | 38,994 (6.025%) | 38,991 (6.128%) |
 | Standalone ASM | 317,058 (48.989%) | 306,181 (48.117%) |
-| Audited inline ASM | 1,000 (0.155%) | 1,002 (0.157%) |
+| Audited inline ASM | 1,256 (0.194%) | 1,258 (0.198%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 318,058 (49.143%) | 307,183 (48.274%) |
-| ASM to reconstruct | 317,848 (49.111%) | 306,973 (48.241%) |
+| Total ASM | 318,314 (49.183%) | 307,439 (48.315%) |
+| ASM to reconstruct | 318,104 (49.150%) | 307,229 (48.282%) |
 | ASM to keep | 210 (0.032%) | 210 (0.033%) |
-| Precompiled CODE | 295,414 (45.645%) | 295,414 (46.425%) |
-| ASM as a share of source-owned instructions | 90.411% | 90.106% |
+| Precompiled CODE | 289,896 (44.792%) | 289,896 (45.558%) |
+| ASM as a share of source-owned instructions | 89.087% | 88.745% |
 | Excluded table and padding bytes in audited sections | 5,522 | 5,357 |
-| Active placements | 145 | 146 |
-| Replaced historical sections | 111 | 112 |
-| Placements with audited inline ASM | 43 | 44 |
-| Compiled CODE definitions | 375 | 376 |
+| Active placements | 146 | 147 |
+| Replaced historical sections | 112 | 113 |
+| Placements with audited inline ASM | 44 | 45 |
+| Compiled CODE definitions | 392 | 393 |
 
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
 | `Redneck-Rampage-RE/AUDIO_WF.LIB` | 99,251 | 99,251 |
-| `Redneck-Rampage-RE/BUILD.LIB` | 131,326 | 131,326 |
+| `Redneck-Rampage-RE/BUILD.LIB` | 125,808 | 125,808 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 33,351 | 33,351 |
 | `watcom-startup.obj` | 743 | 743 |
 | `watcom105-full/lib386/DOS/CLIB3R.LIB` | 14,770 | 14,770 |
