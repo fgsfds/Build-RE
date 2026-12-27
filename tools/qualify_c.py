@@ -430,7 +430,6 @@ VOICE_MEMORY = {
     "voice_support_363ec": (23036, 128, "lot7p_voice_write_"),
     "voice_support_362fc": (22796, 56, "lot7p_release_voice_"),
     "voice_support_36334": (22852, 49, "lot7p_add_voice_priority_"),
-    "runtime_platform_36cd0": (25312, 40, "lot7p_mask_voice_dma_"),
 }
 VOICE_HELPERS = {
     "voice_support_35bfb": (21003, 8),
@@ -681,11 +680,10 @@ def voice_pool_layout(blob, manifest, image, layout, pages, data_at, key):
 
 def voice_pool_targets(fragment, row, edition, defines, blob, manifest, image, layout, pages, data_at):
     key = edition["version"], edition["name"]
-    _, pool, mask, dma = voice_pool_layout(blob, manifest, image, layout, pages, data_at, key)
+    _, pool, mask, _ = voice_pool_layout(blob, manifest, image, layout, pages, data_at, key)
     symbol, slot, addend, sites = {
         "voice_support_362fc": ("STATE_F5F6C", mask, 0, [26, 36]),
         "voice_support_36334": ("STATE_F5DF0", pool + 4, 4, [31]),
-        "runtime_platform_36cd0": ("STATE_F5F7C", dma, 0, [12]),
     }[row["source"]]
     if (row["fields"] != [dict(symbol=symbol, target=2, width=4, delta=None, sites=sites)]
             or edition["values"] != {symbol: slot}):
@@ -706,7 +704,7 @@ def voice_pool_targets(fragment, row, edition, defines, blob, manifest, image, l
 def voice_memory_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import c_byte_kinds
     from omf_leaf import (VOICE_MEMORY_MODULES, VOICE_IDLE_PUBLIC, VOICE_MIXED_MODULES,
-                          VOICE_STATE_MODULES, VOICE_DMA_MASK)
+                          VOICE_STATE_MODULES)
 
     key = version, name
     manifest, image = pinned_image(blob, key)
@@ -727,7 +725,7 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
     item = REPLACEMENTS[source]
     if (start != base + offset or item["symbol"] != public or not isinstance(fragment, cls) or
             fragment.data != template or fragment.bindings != bindings or
-            c_byte_kinds(item).count(1) != size - (0 if idle or public == VOICE_DMA_MASK else 5)):
+            c_byte_kinds(item).count(1) != size - (0 if idle else 5)):
         raise ValueError("Wrong voice instructions, operands or attribution")
 
     # The port function addresses move independently of the voice module.
@@ -793,6 +791,10 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "runtime_platform_36b20": (24880, 140, ("voice_support_35c70", 21120, 36, 21)),
+    "runtime_platform_36bac": (25020, 292, ("voice_support_35ee4", 21748, 300, 161, 209)),
+    "runtime_platform_36cd0": (25312, 40, ("voice_support_360a4", 22196, 149, 50)),
+    "voice_support_36010": (22048, 124, ("load_patch_file", 2040, 1132, 875, 970)),
     "music_operation_33e20": (13360, 256, ("audio_backend_query_2d180", -14448, 2213, 1669)),
     "acknowledge_pic": (25912, 43, ("runtime_platform_37580", 27536, 124, 27)),
     "voice_support_36140": (22352, 76, ()),
@@ -988,11 +990,65 @@ def gf1_dma_fields(blob, pages, layout, data_at, key, manifest, placed, state):
     state("STATE_F5DDC", control, 4)
 
 
+def gf1_dma_entries(blob, pages, data_at, placed):
+    """Two selectors feed configuration. Both transfer paths share one programmer."""
+    from omf_leaf import GF1_DMA, GF1_PUBLICS
+
+    base = placed("runtime_platform_36b20", 24880, 140)
+    for stem, public in GF1_PUBLICS.items():
+        if public not in GF1_DMA:
+            continue
+        delta, size, caller = GF1_LAYOUT[stem]
+        start = placed(stem, delta, size)
+        if start != base + GF1_DMA[public]:
+            raise ValueError("Displaced GF1 DMA public")
+        incoming = placed(*caller[:3])
+        for site in caller[3:]:
+            direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
+    direct_transfer(blob, pages, data_at, placed("voice_support_35c94", 21156, 40) + 24, b"\xe8", base)
+
+
+def gf1_dma_page_bytes(blob, pages, layout, data_at, key):
+    # A zero-extended byte indexes words. Even the highest low byte
+    # must stay inside the initialized parent in each edition.
+    data, extent, _ = VOICE_INIT_DATA_ANCHORS[key]
+    table = data + extent - 1036
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    page = layout.code_pages * 4096
+    offset = data_at + page + table
+    if (not data <= table <= min(data + extent, stored, layout.data_size, 65536) - 512
+            or offset + 512 > len(blob)
+            or blob[offset:offset+16] != bytes.fromhex("87008300810082008f008b0089008a00")):
+        raise ValueError("Incorrect DMA selector range or page ports")
+    require_no_intersecting_fixups(pages, page + table, 512)
+    return table
+
+
+def gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state):
+    context, _ = voice_critical_context(blob, manifest, *key)
+    pending = context["VOICE_PENDING_FLAGS"]
+    data, _, _ = VOICE_INIT_DATA_ANCHORS[key]
+    page = layout.code_pages * 4096
+    if blob[data_at+page+data+50:data_at+page+data+52] != b"\x26\x02":
+        raise ValueError("Invalid GF1 status port")
+    require_no_intersecting_fixups(pages, page + data + 50, 2)
+    data_reference(blob, pages, data_at, placed("voice_support_3608c", 22172, 24) + 5,
+                   b"\x83\x3d", data + 200, 2)
+    data_reference(blob, pages, data_at, placed("voice_support_35728", 19768, 124) + 19,
+                   b"\x66\xa1", data + 50, 2)
+    data_reference(blob, pages, data_at, placed("voice_support_35c22", 21042, 54) + 26,
+                   b"\xf6\x05", pending, 4)
+    state("STATE_336C", data + 200, 2)
+    state("STATE_32D6", data + 50, 2)
+    state("VOICE_PENDING_FLAGS", pending, 4)
+
+
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
     from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
-                          GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET)
+                          GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
+                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1016,6 +1072,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         raise ValueError("Incorrect GF1 code or relocation declaration")
     if public in GF1_TIMERS:
         gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed)
+    elif public in GF1_DMA:
+        gf1_dma_entries(blob, pages, data_at, placed)
     elif public == GF1_VOICE_INIT:
         startup_callback(blob, pages, layout, data_at, image, manifest, 14, 0, start)
     elif caller:
@@ -1045,7 +1103,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
                "voice_support_35a80": (20624, 28),
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
-               "voice_operation_2ff04": (-2796, 308), "runtime_platform_36cd0": (25312, 40),
+               "voice_operation_2ff04": (-2796, 308), "voice_support_357e0": (19952, 661),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
     helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
@@ -1075,6 +1133,17 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         gf1_config_fields(blob, pages, layout, data_at, key, manifest, image, state)
     if public == GF1_VOICE_INIT:
         gf1_slot_fields(blob, pages, layout, data_at, key, manifest, image, placed, state)
+    if public in GF1_DMA:
+        _, _, _, channels = voice_pool_layout(blob, manifest, image, layout, pages, data_at, key)
+        state("STATE_F5F7C", channels, 4)
+        if public == GF1_DMA_CONFIG:
+            # Validate the byte loads and selector checks at both entry points.
+            config, _ = voice_config_context(blob, manifest, *key)
+            if config["FUNCTION_36B20"] != start:
+                raise ValueError("Incorrect voice channel configuration entry")
+            state("STATE_33D0", gf1_dma_page_bytes(blob, pages, layout, data_at, key), 2)
+    if public == GF1_DMA_WAIT:
+        gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state)
     if public == GF1_DMA_STOP:
         gf1_dma_fields(blob, pages, layout, data_at, key, manifest, placed, state)
     if public in GF1_TIMERS:
@@ -1166,7 +1235,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                 raise ValueError("Wrong GF1 record member")
             result = dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
                           target_object=obj, target_offset=target, record_width=width)
-            if b.symbol_addend:
+            if b.symbol_addend or public in GF1_DMA:
                 result["symbol_addend"] = b.symbol_addend
             absolute.append(result)
     return expected, absolute

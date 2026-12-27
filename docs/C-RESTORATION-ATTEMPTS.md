@@ -166,9 +166,10 @@ Evidence: `work/create-task-candidates/`, `work/create-task-probe{1,2}/`.
 with `watcom-10.5-gf1` puts the second entry at +124. Both handlers have
 the right size. The first uses CX instead of BX for the pending flag at
 +44, +50 and +54. Forcing BX changes the later word AND to a load, mask
-and store. Check which signals are volatile across the two dispatchers.
+and store. Varying the volatile qualifiers alone did not fix the
+allocation. Compare the pending-flag dispatch in `wait_voice_dma.c`.
 Keep the saved DS to ES transfer in the inline count. Evidence:
-`work/move26/probe189/c005` and `work/move26/probe181/c000`.
+`work/move26/probe189/c005`, `work/move26/probe181/c000` and `work/move26/probe215`.
 
 ## Patch pitch interpolation — 120 bytes (`music_operation_32384`)
 
@@ -220,17 +221,6 @@ the 126-byte body length, but ESI/EDI end/base homes differ at `+17` and the
 two-byte post-return NOP is missing. Next: allocation/alignment policy; preserve
 native x87 rounding and unsigned conversion. Evidence: `work/pitch-scale-research/EVIDENCE.JSON`.
 
-## FPU port probe — 95 bytes (`runtime_platform_37680`)
-
-9.5b-frame emits 101/91/95, retaining LEA setup, wrong port homes or copies.
-Writes clobber EAX/EDX; reads clobber EAX; low-16-bit port wrapping is required.
-Descendant Add4 policy can choose ADD for tied input/result, but current LEAs
-still use EAX, so flags alone do not address the dataflow. A register-pair trial
-fails E1009/E1020 on `unsigned __int64`, with no object. Next: truthful EBX/ECX
-arithmetic-input mechanism or period compiler evidence. Evidence:
-`work/fpu-port-probe-research/`, `work/fpu-probe-codegen-policy/EVIDENCE.md`,
-`work/fpu-port-pair-research/EVIDENCE.JSON`.
-
 ## Real-mode driver wrapper — 43 bytes (`driver_function_20`)
 
 9.01 `-3r -ms -fpc -od` emits 59 with segment saves/spill; `-or -of` emits 33
@@ -251,24 +241,16 @@ indirect-call/register lifetime evidence. A future C engine also needs a full
 Evidence: `work/format-engine-research/{EVIDENCE,MIXED-EVIDENCE}.JSON`,
 `work/format-callback-abi-research/EVIDENCE.md`.
 
-## Packed voice channel setup — 140 bytes (`runtime_platform_36b20`)
+## Gravis DMA remaining count — 104 bytes (`runtime_platform_36cf8`)
 
-9.5b-386-frame with `pack(1)` emits 140 placed bytes but moves the byte-to-word
-conversion before the index store and swaps channel/port register homes. Moving
-the mask after the store and restoring signed comparison keeps 140 bytes, but
-clears CH after AND instead of BH before AND. Next: period byte-mask/lifetime policy
-for the packed 17-byte record, rather than more casts. Evidence:
-`work/voice-record-config-research/`.
-
-## Voice driver reset — 36 bytes (`runtime_platform_37160`)
-
-9.5b-386-frame emits the right placed size with immediate stores instead of
-native register stores. The 486 frame profile recovers the EDX zero stores but
-pads the companion to +48. An AH identity recovers the initial one-byte value,
-but also uses AH for the final zero byte, retains different zeroing order, and
-still places the companion at +48. Next: evidence for the original constant
-register lifetimes and module alignment together. Evidence:
-`work/voice-runtime-reset-research/`.
+The preceding three functions match as one object. The count reader
+starts at +472 with no surviving direct caller. Watcom 10.5 with
+`-5r -mf -s -of+ -ot` keeps the two port reads and POPF in order. After
+zeroing EAX it copies CL into AL before shifting EDX. The original shifts
+EDX first at +72. Scheduling with `-or` also moves an XOR before PUSHF.
+Preserve the 16-bit increment wrap before doubling word-channel counts.
+Check scheduling in the complete DMA member. Evidence in
+`work/move26/probe229/c001` and `work/move26/probe230/c039`.
 
 ## Music channel stop — 152 bytes (`music_operation_3338c`)
 

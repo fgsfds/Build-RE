@@ -11,13 +11,14 @@ import subprocess
 
 from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
-                      GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_TIMERS, GF1_TIMER_INIT,
+                      GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
+                      GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
-                      VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
+                      VOICE_RELEASE, VOICE_PRIORITY, declared_external_operands, rel32_bindings,
                       bind_replacement, extract_leaf, extract_data_leaf, extract_relocatable_leaf, extract_absolute_leaf, abs32_bindings, extract_mixed_leaf, mixed32_bindings,
                       template_bytes, Rel32Fragment, Abs32Fragment, Mixed32Fragment, DATA_LEAF_LIMIT)
 
@@ -168,13 +169,11 @@ def voice_entry(symbol):
     name = symbol[len("lot7p_"):-1]
     kind = "mixed32" if symbol in VOICE_MIXED_MODULES else ("abs32" if symbol == VOICE_IDLE_PUBLIC else "rel32")
     result = dict(source=f"src/c/{name}.c", symbol=symbol,
-                  profile="watcom-9.5b-frame" if ports or symbol in (VOICE_PRIORITY, VOICE_DMA_MASK)
+                  profile="watcom-9.5b-frame" if ports or symbol == VOICE_PRIORITY
                   else "watcom-9.5b-386-frame",
                   size=len(code), sha256=hashlib.sha256(code).hexdigest())
     result[kind] = declared_external_operands(bindings)
-    if symbol == VOICE_DMA_MASK:
-        result["headers"] = ["src/c/voiceio.h"]
-    elif symbol != VOICE_IDLE_PUBLIC:
+    if symbol != VOICE_IDLE_PUBLIC:
         result["headers"] = ["src/c/voiceirq.h"] + (["src/c/voiceio.h"] if ports else [])
         if symbol == VOICE_PRIORITY:
             result["headers"].append("src/c/gfslots.h")
@@ -190,6 +189,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_DMA_CONFIG: (), GF1_DMA_PROGRAM: (127, 279), GF1_DMA_MASK: (), GF1_DMA_WAIT: (6, 91),
     GF1_DMA_STOP: (5, 140),
     GF1_WAVE: (8, 322), GF1_TIMER_INIT: (),
     GF1_TIMER_ON1: (9, 40, 183), GF1_TIMER_ON2: (9, 40, 183),
@@ -203,19 +203,21 @@ GF1_GUARDS = {
 
 def gf1_entry(public):
     code, bindings, _ = GF1_MODULES[public]
-    name = "gf1_timers" if public in GF1_TIMERS else public[len("lot7p_"):-1]
+    name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if public == GF1_VOICE_INIT:
+    if public in (GF1_VOICE_INIT, GF1_DMA_WAIT):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
     if bindings:
         entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
     if public in GF1_GUARDS:
-        # Both exits from each timer registration restore FLAGS. Its
-        # initializer shares the object but executes no inline instructions.
+        # A shared source can declare IRQ guards even for functions
+        # that never expand them. Count each actual exit separately.
         entry["inline_ranges"] = [[site, 2 if i else 3] for i, site in enumerate(GF1_GUARDS[public])]
+        if public == GF1_DMA_WAIT:
+            entry["inline_ranges"][1:1] = [[28, 1], [61, 1]]  # CLI before polling and after dispatch
         if public == GF1_STOP:
             entry["inline_ranges"][1:1] = [[135, 1], [150, 1]]  # DS around the event callback
     return entry
@@ -4814,7 +4816,10 @@ REPLACEMENTS = {
     "src/game/voice_support_363ec.asm": voice_entry(VOICE_PORT_WRITE),
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
-    "src/game/runtime_platform_36cd0.asm": voice_entry(VOICE_DMA_MASK),
+    "src/game/runtime_platform_36b20.asm": gf1_entry(GF1_DMA_CONFIG),
+    "src/game/runtime_platform_36bac.asm": gf1_entry(GF1_DMA_PROGRAM),
+    "src/game/runtime_platform_36cd0.asm": gf1_entry(GF1_DMA_MASK),
+    "src/game/voice_support_36010.asm": gf1_entry(GF1_DMA_WAIT),
     "src/game/format_floating_argument.asm": math_entry("format_floating_argument"),
     "src/game/format_float_decimal.asm": math_entry("format_float_decimal"),
     "src/game/parse_floating_text.asm": math_entry("parse_floating_text"),
@@ -4927,10 +4932,11 @@ def inline_form_key(entry):
     # Multiple public functions can share the same directives while
     # owning distinct spans and instruction ranges.
     source = entry.get("source")
-    if source == "src/c/gf1_timers.c":
-        if entry.get("symbol") not in GF1_TIMERS:
-            raise ValueError("Unsupported GF1 timer public")
-        return source, entry["symbol"]
+    for name, (group, _) in GF1_SHARED.items():
+        if source == f"src/c/{name}.c":
+            if entry.get("symbol") not in group:
+                raise ValueError("Unsupported GF1 public for shared object")
+            return source, entry["symbol"]
     return source
 
 
@@ -4943,6 +4949,8 @@ def voice_inline_forms():
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
         ]
+        if public == GF1_DMA_WAIT:
+            form["directives"].insert(0, '#pragma aux disable_voice_irq = "cli" modify exact []')
         if public == GF1_STOP:
             form["directives"][:0] = [
                 '#pragma aux save_ds = "push ds" modify exact [edx]',

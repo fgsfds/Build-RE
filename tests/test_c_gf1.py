@@ -29,7 +29,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(omf.template_bytes(fragment), code)
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
-                profile = "watcom-10.5-gf1-loop" if public == omf.GF1_VOICE_INIT else "watcom-10.5-gf1"
+                loop = public in (omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT)
+                profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
                     self.assertNotIn(tail, omf.GF1_MODULES)
@@ -57,10 +58,15 @@ class GravisModules(unittest.TestCase):
             source = (build_c.ROOT / entry["source"]).read_bytes()
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
-            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ()) and public != omf.GF1_TIMER_INIT
+            shared_only = (omf.GF1_TIMER_INIT, omf.GF1_DMA_CONFIG, omf.GF1_DMA_MASK)
+            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ()) and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2):
                 instructions.append(b"\x66\x9d")
+            if public == omf.GF1_DMA_WAIT:
+                instructions[1:1] = [b"\xfa", b"\xfa"]
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source.replace(b"cli", b"nop"), headers)
             if public == omf.GF1_STOP:
                 instructions[1:1] = [b"\x1e", b"\x1f"]
                 self.assertEqual(code[144:150], b"\xff\x96\xd9\0\0\0")
@@ -88,7 +94,12 @@ class GravisModules(unittest.TestCase):
             depth = next(e["values"]["VOICE_CRITICAL_DEPTH"] for e in row["editions"]
                          if (e["version"], e["name"]) == key)
             end = data + qc.VOICE_INIT_DATA_ANCHORS[key][1]
-            for stem, sites in (("music_operation_33e20", {9: data, 19: depth - 32, 194: depth - 32}),
+            for stem, sites in (("runtime_platform_36b20", {14: depth + 472, 122: end - 1036}),
+                                ("runtime_platform_36bac", {22: depth + 472}),
+                                ("runtime_platform_36cd0", {12: depth + 472}),
+                                ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
+                                                         65: depth - 2, 77: depth - 2, 95: data + 200}),
+                                ("music_operation_33e20", {9: data, 19: depth - 32, 194: depth - 32}),
                                 ("voice_support_36140", {11: end - 238, 17: depth + 456, 44: depth + 72,
                                                          52: depth + 76, 59: depth - 4}),
                                 ("voice_support_360a4", {10: data + 200, 32: depth + 57, 57: depth + 56,
@@ -223,30 +234,72 @@ class GravisModules(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(fragment, entry)
 
-    def test_timer_module_checks_all_five_publics_before_accepting_one(self):
-        shape = omf.gf1_record_shape(omf.GF1_TIMER_INIT)
-        obj = module(shape)
-        self.assertEqual([int.from_bytes(d[1:5], "little") for t, d in shape if t == 0xa1],
-                         [0, 101, 274, 447, 624])
-        self.assertEqual(list(omf.GF1_TIMERS.values()), [0, 36, 232, 428, 536])
-        code = b"".join(data[5:] for tag, data in shape if tag == 0xa1)
-        self.assertEqual(len(code), 642)
-        for public, pos in omf.GF1_TIMERS.items():
-            entry = build_c.gf1_entry(public)
-            result = build_c.extract_compiled(obj, entry)
-            self.assertEqual(code[pos:pos+len(result)], result.data)
-            self.assertEqual(build_c.c_byte_kinds(entry).count(3), {0: 0, 36: 7, 232: 7}.get(pos, 5))
-            for wrong in omf.GF1_TIMERS.keys() - {public}:
-                changed = deepcopy(entry)
-                changed["symbol"] = wrong
-                with self.assertRaises(ValueError):
-                    build_c.c_byte_kinds(changed)
-        # A byte in timer 2 must invalidate the initializer too.
-        i = max(i for i, (t, _) in enumerate(shape) if t == 0xa1)
-        body = shape[i][1]
-        shape[i] = 0xa1, body[:-1] + bytes([body[-1] ^ 1])
-        with self.assertRaises(ValueError):
-            build_c.extract_compiled(module(shape), build_c.gf1_entry(omf.GF1_TIMER_INIT))
+    def test_shared_object_requires_all_publics_and_every_code_record(self):
+        for group, starts, chunks, size, inline in (
+                (omf.GF1_TIMERS, [0, 36, 232, 428, 536], [0, 101, 274, 447, 624], 642, [0, 7, 7, 5, 5]),
+                (omf.GF1_DMA, [0, 140, 432], [0, 172, 345], 472, [0, 5, 0])):
+            first = next(iter(group))
+            shape = omf.gf1_record_shape(first)
+            obj = module(shape)
+            self.assertEqual([int.from_bytes(d[1:5], "little") for t, d in shape if t == 0xa1], chunks)
+            self.assertEqual(list(group.values()), starts)
+            code = b"".join(data[5:] for tag, data in shape if tag == 0xa1)
+            self.assertEqual(len(code), size)
+            for (public, pos), count in zip(group.items(), inline, strict=True):
+                entry = build_c.gf1_entry(public)
+                result = build_c.extract_compiled(obj, entry)
+                self.assertEqual(code[pos:pos+len(result)], result.data)
+                self.assertEqual(build_c.c_byte_kinds(entry).count(3), count)
+                for wrong in group.keys() - {public}:
+                    changed = deepcopy(entry)
+                    changed["symbol"] = wrong
+                    with self.assertRaises(ValueError):
+                        build_c.c_byte_kinds(changed)
+            # A change at the last public must invalidate the first.
+            i = max(i for i, (t, _) in enumerate(shape) if t == 0xa1)
+            body = shape[i][1]
+            shape[i] = 0xa1, body[:-1] + bytes([body[-1] ^ 1])
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(shape), build_c.gf1_entry(first))
+
+    def test_dma_public_positions_are_checked_even_when_the_calls_agree(self):
+        # Retarget both calls along with the programmed transfer entry.
+        for shift in (0, 4):
+            blob = bytearray(27000)
+
+            def placed(stem, delta, size):
+                return delta + (shift if stem == "runtime_platform_36bac" else 0)
+
+            for site, target in ((21120 + 21, 24880), (21156 + 24, 24880),
+                                 (21748 + 161, 25020 + shift), (21748 + 209, 25020 + shift),
+                                 (22196 + 50, 25312)):
+                blob[site:site+5] = b"\xe8" + (target - site - 5).to_bytes(4, "little", signed=True)
+            if shift:
+                with self.assertRaisesRegex(ValueError, "Displaced GF1 DMA public"):
+                    qc.gf1_dma_entries(blob, [], 0, placed)
+            else:
+                qc.gf1_dma_entries(blob, [], 0, placed)
+
+    def test_dma_page_byte_range_covers_the_full_selector(self):
+        layout = SimpleNamespace(code_pages=1, data_pages=6, final_page_size=4096, data_size=6 * 4096)
+        for key in qc.DOS_ORDER:
+            base = qc.VOICE_INIT_DATA_ANCHORS[key][0]
+            start = base + (300 if key[1] == "LAART000.DAT" else 288)
+            offset = start + 4096
+            blob = bytearray(offset + 512)
+            blob[offset:offset+16] = bytes.fromhex("87008300810082008f008b0089008a00")
+            pages = [[] for _ in range(7)]
+            self.assertEqual(qc.gf1_dma_page_bytes(blob, pages, layout, 0, key), start)
+            with self.assertRaises(ValueError):
+                qc.gf1_dma_page_bytes(blob[:-1], pages, layout, 0, key)
+            page, site = divmod(offset + 510, 4096)
+            pages[page].append((site, 2, start, 2))
+            with self.assertRaises(ValueError):
+                qc.gf1_dma_page_bytes(blob, pages, layout, 0, key)
+            pages[page].clear()
+            blob[offset + 14] ^= 1
+            with self.assertRaises(ValueError):
+                qc.gf1_dma_page_bytes(blob, pages, layout, 0, key)
 
     def test_timer_callback_requires_the_missing_high_zero_and_full_code_relocation(self):
         layout = SimpleNamespace(data_pages=1, code_pages=1, final_page_size=95,

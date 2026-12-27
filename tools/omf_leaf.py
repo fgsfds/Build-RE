@@ -1719,7 +1719,6 @@ VOICE_PORT_MODULES = {
 }
 VOICE_RELEASE = "lot7p_release_voice_"
 VOICE_PRIORITY = "lot7p_add_voice_priority_"
-VOICE_DMA_MASK = "lot7p_mask_voice_dma_"
 
 
 def voice_enter(site):
@@ -1746,11 +1745,7 @@ VOICE_STATE_MODULES = {
         (voice_enter(15),
          Mixed32Binding("abs32", 31, "_lot7p_voice_slots", "STATE_F5DF0", "src/game/voice_support_36140.asm", 4),
          voice_leave(36)), None),
-    VOICE_DMA_MASK: (
-        bytes.fromhex("5589e55289c2c1e00401d0050000000031d28a10668b400925ffff0000e8000000008d65fc5a5dc3"),
-        (Mixed32Binding("abs32", 12, "_lot7p_voice_dma", "STATE_F5F7C", "src/game/runtime_platform_36b20.asm"),
-         Mixed32Binding("rel32", 30, "lot7p_write_port_byte_", "WRITE_PORT_BYTE", "src/game/write_port_byte.asm")),
-        None),
+
 }
 VOICE_MIXED_MODULES = {**VOICE_PORT_MODULES, **VOICE_STATE_MODULES}
 VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
@@ -1785,7 +1780,21 @@ GF1_CONFIG = "lot7p_read_ultrasnd_"
 GF1_PIC = "lot7p_acknowledge_pic_"
 GF1_VOICE_INIT = "lot7p_gf1_voice_init_"
 GF1_DMA_STOP = "lot7p_stop_voice_dma_"
+GF1_DMA_CONFIG = "lot7p_configure_voice_channel_"
+GF1_DMA_PROGRAM = "lot7p_program_voice_dma_"
+GF1_DMA_MASK = "lot7p_mask_voice_dma_"
+GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
+GF1_DMA = {GF1_DMA_CONFIG: 0, GF1_DMA_PROGRAM: 140, GF1_DMA_MASK: 432}
+GF1_SHARED = {
+    "gf1_timers": (GF1_TIMERS, (101, 274, 447, 624)),
+    "gf1_dma": (GF1_DMA, (172, 345)),
+}
+GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "runtime_platform_36b20": GF1_DMA_CONFIG,
+    "runtime_platform_36bac": GF1_DMA_PROGRAM,
+    "runtime_platform_36cd0": GF1_DMA_MASK,
+    "voice_support_36010": GF1_DMA_WAIT,
     "music_operation_33e20": GF1_CONFIG,
     "acknowledge_pic": GF1_PIC,
     "voice_support_36140": GF1_VOICE_INIT,
@@ -1815,7 +1824,8 @@ GF1_HEADERS = {
     GF1_PIC: ("voiceio.h",),
     GF1_VOICE_INIT: ("gfslots.h",),
     GF1_DMA_STOP: ("voiceio.h", "voiceirq.h"),
-    **dict.fromkeys(GF1_TIMERS, ("voiceio.h", "voiceirq.h")),
+    **dict.fromkeys(GF1_SHARED_SOURCE, ("voiceio.h", "voiceirq.h")),
+    GF1_DMA_WAIT: ("voiceio.h", "voiceirq.h"),
     GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
     GF1_APPLY_VOLUME: ("voiceio.h", "voiceirq.h", "gfvoice.h"),
@@ -1858,6 +1868,13 @@ def gf1_voice_operands(*groups):
 
 GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1}
 GF1_OPERANDS = {
+    "STATE_F5F7C": ("abs32", "voice_dma", "runtime_platform_36b20"),
+    "STATE_33D0": ("abs32", "dma_page_bytes", "runtime_voice_music_fpu_data"),
+    "STATE_32D6": ("abs32", "voice_status_port", "runtime_voice_music_fpu_data"),
+    "VOICE_PENDING_FLAGS": ("abs32", "voice_pending_flags", "voice_support_35c22"),
+    "FUNCTION_23650": ("rel32", "read_port_byte", "read_port_byte"),
+    "FUNCTION_357E0": ("rel32", "process_interrupt", "voice_support_357e0"),
+    "FUNCTION_35B89": ("rel32", "voice_io_delay", "voice_support_35b89"),
     "STATE_32A4": ("abs32", "ultrasnd_name", "runtime_voice_music_fpu_data"),
     "STATE_F5D84": ("abs32", "ultrasnd_cursor", "music_operation_33e20"),
     "FUNCTION_2F3C3": ("rel32", "find_environment_value", "find_environment_value"),
@@ -1918,6 +1935,32 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_DMA_CONFIG: (
+        bytes.fromhex("5589e553515689c3c1e00401d805000000006689500f89d330f780e30383fa037f2366c740090a0066c7"
+                      "400b0b0066c7400d0c0089d901d966894805668b480580c901eb2666c74009d40066c7400bd60066c740"
+                      "0dd80089d9c1e10289ce81cec00000006689700580c9c26689480788580180cb0488188a145500000000"
+                      "8850028d65f45e595b5dc38d4000"),
+        gf1_voice_operands(("STATE_F5F7C", (14,)), ("STATE_33D0", (122,))), None),
+    GF1_DMA_PROGRAM: (
+        bytes.fromhex("5589e55683ec0c89de66894df089c3c1e30401c381c300000000668b430f30e4240309c666837b0f0472"
+                      "34f6c20174014283ea0289d0d1e88845f831c0c1ea09668b450888d589c2c1f809d1fa88c18a65f08855"
+                      "f4f6c401742380c980eb1e88d0fec88845f88a45084a8845f431c0c1ea08668b450888d5c1f80888c131"
+                      "d2669cfa8a1331c0668b4309e80000000031d231c06689f2668b430be80000000031c0668b430d31d2e8"
+                      "0000000031d231c08a55f4668b4305e80000000031d231c088ca668b4305e80000000031d231c0668b55"
+                      "f08a4302e80000000031c0668b430d31d2e80000000031d231c08a55f8668b4307e80000000031d231c0"
+                      "88ea668b4307e80000000031d28a530131c0668b4309e800000000669d8d65fc5e5dc204008d4000"),
+        gf1_voice_operands(("STATE_F5F7C", (22,)),
+                           ("WRITE_PORT_BYTE", (139, 155, 168, 184, 199, 215, 228, 244, 259, 275))), None),
+    GF1_DMA_MASK: (
+        bytes.fromhex("5589e55289c2c1e00401d0050000000031d28a10668b400925ffff0000e8000000008d65fc5a5dc3"),
+        gf1_voice_operands(("STATE_F5F7C", (12,)), ("WRITE_PORT_BYTE", (30,))), None),
+    GF1_DMA_WAIT: (
+        bytes.fromhex("5589e5535152669cfabac0d40100833d000000000074444a744131c0fa66a100000000e800000000a880"
+                      "750c668b1d00000000f6c3047406e800000000fa668b0d00000000f6c102740a66832500000000fdebe4"
+                      "e800000000ebb3669d833d0000000000740b85d27507b809000000eb0231c08d65f45a595b5dc390"),
+        gf1_voice_operands(("STATE_336C", (16, 95)), ("STATE_32D6", (31,)),
+                           ("FUNCTION_23650", (36,)), ("VOICE_PENDING_FLAGS", (47, 65, 77)),
+                           ("FUNCTION_357E0", (57,)), ("FUNCTION_35B89", (85,))), "lot7p_wait_voice_dma_end_"),
     GF1_CONFIG: (
         bytes.fromhex("5589e553515289c1a100000000e800000000a30000000085c00f84d9000000bb10000000ba00000000e8"
                       "0000000066894102a10000000080382c750640a300000000bb0a000000ba00000000a100000000e80000"
@@ -2139,14 +2182,15 @@ def gf1_record_shape(symbol):
     cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
             GF1_CONFIG: (172,)}
-    if symbol in GF1_TIMERS:
-        # One TIMER object. Qualify the other entries and external ordinals
-        # even when only a single public was requested.
-        code = b"".join(GF1_MODULES[name][0] for name in GF1_TIMERS)
+    if symbol in GF1_SHARED_SOURCE:
+        # Require all publics and external ordinals, including those in
+        # the other functions when qualifying just one placement.
+        group, boundaries = GF1_SHARED[GF1_SHARED_SOURCE[symbol]]
+        code = b"".join(GF1_MODULES[name][0] for name in group)
         bindings = tuple(replace(b, offset=b.offset + start)
-                         for name, start in GF1_TIMERS.items() for b in GF1_MODULES[name][1])
-        records = framed_external_records(GF1_TIMER_INIT, code, bindings, None, gf1_sources(symbol),
-                                          (101, 274, 447, 624), exports=tuple(GF1_TIMERS.items())[1:])
+                         for name, start in group.items() for b in GF1_MODULES[name][1])
+        records = framed_external_records(next(iter(group)), code, bindings, None, gf1_sources(symbol),
+                                          boundaries, exports=tuple(group.items())[1:])
     else:
         code, bindings, tail = GF1_MODULES[symbol]
         # PIC acknowledgement only calls outp. Watcom omits _BSS altogether.
@@ -2194,8 +2238,6 @@ def pinned_mixed_bindings(records):
 def voice_sources(symbol):
     if symbol == VOICE_IDLE_PUBLIC:
         return (b"C:\\LEAF.C",)
-    if symbol == VOICE_DMA_MASK:
-        return b"C:\\voiceio.h", b"C:\\LEAF.C"
     if symbol == VOICE_PRIORITY:
         return b"C:\\gfslots.h", b"C:\\voiceirq.h", b"C:\\LEAF.C"
     if symbol in VOICE_PORT_MODULES:

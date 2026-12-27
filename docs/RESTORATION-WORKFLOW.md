@@ -248,6 +248,14 @@ at +1 are OMF addends. LE already names each field's final address.
 The `ULTRASND` parser calls the signed public at +10 in `integer_wrappers.c`
 five times. Verify both the pointer to the environment name and its text.
 
+The first three DMA functions share `gf1_dma.c`. Check the complete
+472-byte object when requesting `runtime_platform_36b20`, `runtime_platform_36bac`
+or `runtime_platform_36cd0`. The channel records have a 17-byte stride.
+The two configuration callers zero-extend a byte before the page lookup.
+Keep the whole 512-byte window within the initialized data. The DMA wait
+loop (`voice_support_36010`) uses `watcom-10.5-gf1-loop`. Count the two
+standalone CLI instructions as well as the save, disable and restore.
+
 The five timer entries share `gf1_timers.c`. Request their assembly stems
 `runtime_platform_37160`, `runtime_platform_37184`, `runtime_platform_37248`,
 `runtime_platform_3730c` and `runtime_platform_37378`. Each check requires
