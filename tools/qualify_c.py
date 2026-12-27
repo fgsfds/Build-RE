@@ -14,7 +14,8 @@ from le import parse as parse_le
 from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
                     ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT,
-                    MAP_LOAD_LAYOUT, RUNTIME_GLOBALS, TARGETS, TILE_OPEN_OFFSETS, compare_fixups)
+                    MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
+                    TILE_OPEN_OFFSETS, compare_fixups)
 
 
 @lru_cache(maxsize=4)
@@ -7411,6 +7412,23 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "load_map_file": (-0x5bc5, 428, (
+        (48, "map_version", 0), (66, "map_version", 0), (82, "map_version", 0), (105, "sprite_visibility", 0),
+        (119, "wall_visibility", 0), (212, "sector_count", 0), (229, "wall_count", 0), (270, "sectors", 0),
+        (295, "sector_count", 0), (313, "walls", 0), (336, "wall_count", 0), (360, "sprites", 0),
+        (384, "sprites", 30), (391, "sprites", 28))),
+    "save_map_file": (-0x5a19, 408, (
+        (52, "map_version", 0), (144, "sector_count", 0), (161, "wall_count", 0), (190, "status_heads", 0),
+        (206, "next_status", 0), (252, "sectors", 0), (275, "sector_count", 0), (292, "walls", 0),
+        (315, "wall_count", 0), (330, "status_heads", 0), (353, "sprites", 0), (376, "next_status", 0))),
+    "load_map": (None, 490, (
+        (15, "map_offsets", 0), (20, "map_file", 0), (37, "map_version", 0), (57, "map_file", 0),
+        (62, "map_version", 0), (87, "sprite_visibility", 0), (104, "wall_visibility", 0), (122, "map_file", 0),
+        (145, "map_file", 0), (168, "map_file", 0), (191, "map_file", 0), (216, "map_file", 0),
+        (241, "map_file", 0), (246, "sector_count", 0), (267, "map_file", 0), (272, "wall_count", 0),
+        (293, "map_file", 0), (320, "map_file", 0), (330, "sectors", 0), (353, "sector_count", 0),
+        (367, "map_file", 0), (377, "walls", 0), (400, "wall_count", 0), (414, "map_file", 0),
+        (430, "sprites", 0), (454, "sprites", 30), (461, "sprites", 28))),
     "engine_shutdown": (-0x4830, 253, (
         (6, "network_ready", 0), (15, "network_mode", 0), (36, "network_mode", 0),
         (50, "input_device", 0), (60, "input_ready", 0), (75, "saved_timer", 4), (81, "saved_timer", 0),
@@ -7527,6 +7545,12 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "map_version": ("MAP_VERSION", 0, 4, 4, "load_map", 490, 37, b"\xc7\x05"),
+    "wall_count": ("MAP_VERSION", 0x10f4, 2, 4, "load_map", 490, 400, b"\x0f\xbf\x05"),
+    "sprite_visibility": ("MAP_VERSION", -0x68df4, 512, 4, "load_map", 490, 87, b"\xb8"),
+    "wall_visibility": ("MAP_VERSION", -0x68bf4, 512, 4, "load_map", 490, 104, b"\xb8"),
+    "map_file": ("MAP_FILE", 0, 4, 2, "main_resources", 238, 100, b"\xa3"),
+    "map_offsets": ("MAP_OFFSETS", 0, 34 * 4, 2, "main_resources", 238, 126, b"\xb8"),
     "network_ready": ("MAP_VERSION", 0x10e8, 2, 4, "engine_display_init", 1386, 1013, b"\x66\x89\x35"),
     "network_mode": ("MAP_VERSION", 0x1092, 1, 4, "engine_display_init", 1386, 833, b"\xa0"),
     "input_device": ("MAP_VERSION", 0x1091, 1, 4, "engine_display_init", 1386, 361, b"\xa0"),
@@ -7623,6 +7647,16 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "sectors": ("save_map_file", 408, 252, b"\xba"),
+    "walls": ("save_map_file", 408, 292, b"\xba"),
+    "status_heads": ("sprite_lists", 1183, 119, b"\x66\x89\x1c\x45"),
+    "next_status": ("sprite_lists", 1183, 444, b"\x66\x8b\x04\x45"),
+    "map_version": ("load_map_file", 428, 48, b"\xc7\x05"),
+    "sprite_visibility": ("load_map_file", 428, 105, b"\xbf"),
+    "wall_visibility": ("load_map_file", 428, 119, b"\xbf"),
+    "sector_count": ("load_map_file", 428, 212, b"\xba"),
+    "wall_count": ("load_map_file", 428, 229, b"\xba"),
+    "sprites": ("load_map_file", 428, 360, b"\xba"),
     "translucency": ("load_palette", 467, 126, b"\xa3"),
     "radar_angle": ("angle_and_sqrt", 352, 192, b"\x0f\xbf\x04\x55"),
     "cache_base": ("initialize_art", 743, 586, b"\xa3"),
@@ -7742,6 +7776,58 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "load_map_file": (
+        (27, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (76, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (100, b"\xe8", "reset_sprites", "INITIALIZE_SPRITE_LISTS", "sprite_lists", 1183, 0),
+        (142, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (157, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (173, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (189, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (205, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (222, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (239, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (255, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (287, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (328, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (377, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (396, b"\xe8", "link_sprite", "INSERT_SPRITE", "sprite_lists", 1183, 216),
+        (414, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (424, b"\xe9", "return_map", "RETURN_SAVED", "draw_wall_columns", 2801, 2795)),
+    "save_map_file": (
+        (25, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (62, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (76, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (90, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (105, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (121, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (137, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (154, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (171, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (237, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (267, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (307, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (368, b"\xe8", "write_handle", "WRITE_FILE", "write_handle", 467, 0),
+        (394, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (404, b"\xe9", "return_map", "RETURN_SAVED", "draw_wall_columns", 2801, 2795)),
+    "load_map": (
+        (27, b"\xe8", "seek_stream", "SEEK_STREAM", "seek_stream", 385, 0),
+        (77, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (82, b"\xe8", "reset_sprites", "RESET_SPRITES", "sprite_lists", 1183, 0),
+        (99, b"\xe8", "fill_pattern", "FILL_PATTERN", "fill_pattern", 140, 0),
+        (116, b"\xe8", "fill_pattern", "FILL_PATTERN", "fill_pattern", 140, 0),
+        (139, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (162, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (185, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (210, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (235, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (261, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (287, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (310, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (345, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (392, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (447, b"\xe8", "read_stream_items", "READ_ITEMS", "read_stream_items", 265, 0),
+        (466, b"\xe8", "link_sprite", "LINK_SPRITE", "sprite_lists", 1183, 216)),
     "engine_shutdown": (
         (30, b"\xe8", "shutdown_serial", "FUNCTION_1F0CD", "serial_shutdown", 271, 0),
         (44, b"\xe8", "shutdown_ipx", "FUNCTION_1F095", "serial_init_and_ipx_shutdown", 579, 523),
@@ -7924,9 +8010,43 @@ def display_edges(blob, pages, data_at, position, key, stem, start):
         fixed(position("serial_init_and_ipx_shutdown", 579) + 523, b"\x53\x51\x52\x31\xc0")
 
 
+# Archive calls in both games, plus the campaign's standalone file commands.
+MAP_CALLERS = dict(zip(DOS_ORDER, (
+    ("campaign_game_logic", 53068, 328, 279, 40721),
+    ("prologue_interface_controls", 4335, 483, None, None),
+    ("campaign_game_logic", 52849, 330, 281, 40467),
+    ("prologue_interface_controls", 4406, 554, None, None),
+), strict=True))
+
+
+def map_edges(blob, pages, data_at, position, key, stem, start):
+    owner, size, archive, load, save = MAP_CALLERS[key]
+    call = {"load_map": archive, "load_map_file": load, "save_map_file": save}[stem]
+    if call is not None:
+        direct_transfer(blob, pages, data_at, position(owner, size) + call, b"\xe8", start)
+    if stem == "load_map":
+        # This call uses the byte-count entry despite the old CLEAR_DWORDS label.
+        entry = position("fill_pattern", 140)
+        if blob[data_at+entry:data_at+entry+2] != b"\x0b\xc9":
+            raise ValueError("Wrong archive visibility fill entry")
+        require_no_intersecting_fixups(pages, entry, 2)
+        return
+    # In the prologue both file routines survive without a campaign caller.
+    first = position("draw_translucent_pass", 254) + 254
+    if (position("load_map_file", 428) != first or position("save_map_file", 408) != first + 428
+            or position("initialize_engine_tables", 254) != first + 428 + 408):
+        raise ValueError("Unexpected map file boundaries")
+    tail = position("draw_wall_columns", 2801) + 2795
+    if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5ec20800"):
+        raise ValueError("Wrong map file argument cleanup")
+    require_no_intersecting_fixups(pages, tail, 6)
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
-    if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
+    if stem in ("load_map", "load_map_file", "save_map_file"):
+        map_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
         display_edges(blob, pages, data_at, position, key, stem, start)
     elif stem == "initialize_engine_tables":
         direct_transfer(blob, pages, data_at, position("engine_display_init", 1386) + 213, b"\xe8", start)
@@ -8076,6 +8196,12 @@ def engine_layout(key, stem):
     mapping = MAP_LOAD_LAYOUT[key]
     anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+    if stem == "load_map":
+        resources = dict(zip(RESOURCE_SYMBOLS, MAIN_RESOURCES[key], strict=True))
+        anchors.update(SEEK_STREAM=mapping[1], RESET_SPRITES=mapping[3],
+                       MAP_FILE=resources["VOICE_HANDLE"] - 4, MAP_OFFSETS=resources["MAP_OFFSETS"])
+    if stem in ("load_map_file", "save_map_file"):
+        anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - ENGINE_SPANS[stem][0]
     if stem == "setup_copy_display":
         anchors["VIDEO_MODE_ERROR"] = MATH_ANCHORS[key][1] - 4008 + 311
     if stem in ("engine_shutdown", "set_vesa_mode"):
@@ -8148,7 +8274,9 @@ def qualify_engine(reference, assembly, fragment):
         manifest, image = pinned_image(blob, key)
         layout, pages, data_at = parse(blob)
         mapping = MAP_LOAD_LAYOUT[key]
-        start = mapping[0] + mapping[3] + delta
+        # The game reads archives before the variable-size campaign / prologue.
+        # Build routines are fixed relative to the sprite list module.
+        start = mapping[0] if stem == "load_map" else mapping[0] + mapping[3] + delta
         anchors = engine_layout(key, stem)
         at = complete_placement(image, manifest, assembly, size)
         if at != data_at + start or not 0 <= start <= layout.code_size - size:
@@ -8187,6 +8315,8 @@ def qualify_engine(reference, assembly, fragment):
             raise ValueError("Unrecognized engine array operands")
         for binding, (site, variable, addend) in zip(arrays, sites):
             anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
+            if owner == "main_resources" and key == ("patched-1994-11-04", "LAART000.DAT"):
+                owner_size = 251
             if owner == stem and variable in ENGINE_PRIVATE_SITES:
                 if site == other:
                     other, opcode = ENGINE_PRIVATE_SITES[variable]

@@ -2737,6 +2737,12 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_map_version": ("MAP_VERSION", 0, "load_map"),
+    "_lot7p_wall_count": ("MAP_VERSION", 0x10f4, "load_map"),
+    "_lot7p_sprite_visibility": ("MAP_VERSION", -0x68df4, "load_map"),
+    "_lot7p_wall_visibility": ("MAP_VERSION", -0x68bf4, "load_map"),
+    "_lot7p_map_file": ("MAP_FILE", 0, "main_resources"),
+    "_lot7p_map_offsets": ("MAP_OFFSETS", 0, "main_resources"),
     "_lot7p_real_mode_registers": ("MAP_VERSION", 0x1148, "set_vesa_mode"),
     "_lot7p_vesa_bank_shift": ("MAP_VERSION", 0x110d, "copy_display_buffer"),
     "_lot7p_video_mode_error": ("VIDEO_MODE_ERROR", 0, "shared_data"),
@@ -2844,13 +2850,18 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
+ENGINE_EXITS = {"load_map_file": -2875, "save_map_file": -3303,
+                "set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
                 "load_palette": 0xb3dc, "remap_palette": -0x10dc0,
                 "init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
                 "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6, "initialize_art": 0x9d1d}
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "WRITE_FILE": ("OPEN_FILE", 0x36c),
+    "SEEK_STREAM": ("SEEK_STREAM", 0), "READ_ITEMS": ("SEEK_STREAM", 385),
+    "FILL_PATTERN": ("SEEK_STREAM", 847),
+    "RESET_SPRITES": ("RESET_SPRITES", 0), "LINK_SPRITE": ("RESET_SPRITES", 216),
     "FILL_BYTES": ("ALLOCATE_BYTES", 0x6b), "FREE_MEMORY": ("ALLOCATE_BYTES", 0x3b0),
     "DISABLE_INTERRUPTS": ("INTERRUPT_GUARD", 0), "SET_INTERRUPT_VECTOR": ("INTERRUPT_GUARD", 2),
     "ENABLE_INTERRUPTS": ("INTERRUPT_GUARD", 47),
@@ -2861,7 +2872,14 @@ ENGINE_RUNTIME_CALLS = {
     "NORMALIZE_PATH": ("NORMALIZE_PATH", 0), "ALLOCATE_BYTES": ("ALLOCATE_BYTES", 0),
     "DPMI_REGISTERS": ("DPMI_REGISTERS", 0), "SIMULATE_INTERRUPT": ("DPMI_REGISTERS", 30),
 }
+MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
+                      "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "load_map_file": MAP_FILE_ARGUMENTS | {"READ_FILE", "INITIALIZE_SPRITE_LISTS", "INSERT_SPRITE",
+                                           "SPRITE_VISIBILITY", "WALL_VISIBILITY", "SPRITE_STATUS", "SPRITE_SECTOR"},
+    "save_map_file": MAP_FILE_ARGUMENTS | {"WRITE_FILE", "STATUS_SPRITE_HEADS", "NEXT_STATUS_SPRITE"},
+    "load_map": {"MAP_FILE", "MAP_OFFSETS", "SEEK_FILE", "READ_ITEMS", "RESET_SPRITES", "CLEAR_DWORDS",
+                 "LINK_SPRITE", "MAP_VERSION", "SPRITE_LISTS", "SECTOR_COUNT", "SECTORS", "SPRITES"},
     "set_vesa_mode": {"FILL_BYTES", "INT386X", "RETURN_FIVE_REGISTERS_WITH_LOCALS", "CODE_BASE",
                       "REAL_MODE_REGISTERS", "REAL_MODE_EAX", "REAL_MODE_ECX", "REAL_MODE_ES", "VESA_BANK_SHIFT"},
     "setup_copy_display": {"SET_VESA_MODE", "REPORT_MODE_ERROR", "CODE_BASE", "VIDEO_MODE_ERROR"},
@@ -2895,6 +2913,8 @@ ENGINE_ARGUMENTS = {
 SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
                                 "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "load_map": {},
+    "load_map_file": {"INITIALIZE_SPRITE_LISTS": 0x5bc5, "INSERT_SPRITE": 0x5c9d},
     "setup_copy_display": {"SET_VESA_MODE": -272},
     "engine_shutdown": {"FUNCTION_1F0CD": 37650, "FUNCTION_1F095": 37594, "FUNCTION_22A60": 52389},
     "draw_translucent_pass": {"DRAW_TRANSLUCENT_COLUMN": 0xd03},
@@ -2959,6 +2979,78 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "load_map_file": (
+        bytes.fromhex("56575583ec1089d5891c24894c24046800010000680202000050e80000000083c40c8944240c0fbff083"
+                      "feff7511c705000000000400000089f0e96501000089f0ba00000000bb04000000e800000000833d0000"
+                      "000004740ab8ffffffffe941010000e800000000bf00000000b98000000031c0f3abbf00000000b98000"
+                      "000031c0f3ab89f089eabb04000000e80000000089f08b1424bb04000000e80000000089f08b542404bb"
+                      "04000000e80000000089f08b542420bb02000000e80000000089f08b542424bb02000000e80000000089"
+                      "f0ba00000000bb02000000e80000000089f0ba00000000bb02000000e80000000089f08d542408bb0200"
+                      "0000e80000000031c9eb1d0fbfc1c1e005ba0000000001c20fbf44240cbb20000000e80000000041663b"
+                      "0d000000007cda31c9eb1c0fbfd1c1e20581c2000000000fbf44240cbb20000000e80000000041663b0d"
+                      "000000007cdb31c9eb370fbfd189d6c1e60201d6c1e603ba0000000001f20fbf44240cbb28000000e800"
+                      "0000000fbf961e0000000fbf861c000000e80000000041663b4c24087cc20fbf44240ce80000000031c0"
+                      "83c410e900000000"),
+        engine_calls({
+            "map_version": (48, 66, 82), "sprite_visibility": (105,), "wall_visibility": (119,),
+            "sector_count": (212, 295), "wall_count": (229, 336), "sectors": (270,), "walls": (313,),
+            "sprites": (360, 384, 391)},
+            ("open_handle", "OPEN_FILE", "runtime_entry", (27,)),
+            ("read_handle", "READ_FILE", "read_handle", (76, 142, 157, 173, 189, 205, 222, 239, 255, 287, 328, 377)),
+            ("reset_sprites", "INITIALIZE_SPRITE_LISTS", "sprite_lists", (100,)),
+            ("link_sprite", "INSERT_SPRITE", "sprite_lists", (396,)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (414,)),
+            ("return_map", "RETURN_SAVED", "draw_wall_columns", (424,)),
+            witnesses={
+                "sectors": "save_map_file", "walls": "save_map_file"})),
+    "save_map_file": (
+        bytes.fromhex("56575583ec0889d589df890c246880000000686102000050e80000000083c40c89c60fbfc883f9ff7507"
+                      "89c8e95f01000089c8ba00000000bb04000000e80000000089c889eabb04000000e80000000089c889fa"
+                      "bb04000000e80000000089c88b1424bb04000000e80000000089c88b542418bb02000000e80000000089"
+                      "c88b54241cbb02000000e80000000089c8ba00000000bb02000000e80000000089c8ba00000000bb0200"
+                      "0000e80000000031d28954240431ff0fbfcf668b0c4d000000000fbfc183f8ff740e668b0c4500000000"
+                      "ff442404ebea476681ff00047cd70fbfc68d542404bb02000000e80000000031c9eb1b0fbfc1c1e005ba"
+                      "0000000001c20fbfc6bb20000000e80000000041663b0d000000007cdc31c9eb1b0fbfc1c1e005ba0000"
+                      "000001c20fbfc6bb20000000e80000000041663b0d000000007cdc31ff0fbfcf668b0c4d000000000fbf"
+                      "c983f9ff742889c8c1e00201c8c1e003ba0000000001c20fbfc6bb28000000e800000000668b0c4d0000"
+                      "0000ebd0476681ff00047cbd0fbfc6e80000000031c083c408e900000000"),
+        engine_calls({
+            "map_version": (52,), "sector_count": (144, 275), "wall_count": (161, 315),
+            "status_heads": (190, 330), "next_status": (206, 376), "sectors": (252,), "walls": (292,),
+            "sprites": (353,)},
+            ("open_handle", "OPEN_FILE", "runtime_entry", (25,)),
+            ("write_handle", "WRITE_FILE", "write_handle", (62, 76, 90, 105, 121, 137, 154, 171, 237, 267, 307, 368)),
+            ("close_handle", "CLOSE_FILE", "close_handle", (394,)),
+            ("return_map", "RETURN_SAVED", "draw_wall_columns", (404,)),
+            witnesses={
+                "status_heads": "sprite_lists", "next_status": "sprite_lists"})),
+    "load_map": (
+        bytes.fromhex("56575583ec0489d589de89cf8b148500000000a10000000031dbe80000000085c07414c7050000000004"
+                      "000000b8ffffffffe9aa0100008b0d00000000b800000000ba04000000bb01000000e800000000e80000"
+                      "0000b80000000031d2b980000000e800000000b80000000031d2b980000000e8000000008b0d00000000"
+                      "89e8ba04000000bb01000000e8000000008b0d0000000089f0ba04000000bb01000000e8000000008b0d"
+                      "0000000089f8ba04000000bb01000000e8000000008b0d000000008b442414ba02000000bb01000000e8"
+                      "000000008b0d000000008b442418ba02000000bb01000000e8000000008b0d00000000b800000000ba02"
+                      "000000bb01000000e8000000008b0d00000000b800000000ba02000000bb01000000e8000000008b0d00"
+                      "00000089e0ba02000000bb01000000e80000000031f6eb208b0d0000000089f0c1e0050500000000ba20"
+                      "000000bb01000000e800000000460fbf050000000039c67cd531f6eb208b0d0000000089f0c1e0050500"
+                      "000000ba20000000bb01000000e800000000460fbf050000000039c67cd531f6eb3b8b0d0000000089f0"
+                      "c1e0028d3c06c1e703b80000000001f8ba28000000bb01000000e8000000000fbf971e0000000fbf871c"
+                      "000000e800000000460fbf042439c67cbd31c083c4045d5f5ec20800"),
+        engine_calls({
+            "map_offsets": (15,), "map_file": (20, 57, 122, 145, 168, 191, 216, 241, 267, 293, 320, 367, 414),
+            "map_version": (37, 62), "sprite_visibility": (87,), "wall_visibility": (104,),
+            "sector_count": (246, 353), "wall_count": (272, 400), "sectors": (330,), "walls": (377,),
+            "sprites": (430, 454, 461)},
+            ("seek_stream", "SEEK_STREAM", "seek_stream", (27,)),
+            ("read_stream_items", "READ_ITEMS", "read_stream_items", (77, 139, 162, 185, 210, 235, 261, 287, 310, 345, 392, 447)),
+            ("reset_sprites", "RESET_SPRITES", "sprite_lists", (82,)),
+            ("fill_pattern", "FILL_PATTERN", "fill_pattern", (99, 116)),
+            ("link_sprite", "LINK_SPRITE", "sprite_lists", (466,)),
+            witnesses={
+                "map_version": "load_map_file", "sprite_visibility": "load_map_file",
+                "wall_visibility": "load_map_file", "wall_count": "load_map_file",
+                "sector_count": "load_map_file", "sprites": "load_map_file"})),
     "set_vesa_mode": (
         bytes.fromhex("535152565783ec2889c68d44241c31d2bb0c000000e80000000066c70424000166c74424041000b83100"
                       "000089e289e38d4c241ce8000000008b3c24b80000000031d2bb32000000e800000000c7051c00000001"
@@ -3432,6 +3524,38 @@ def palette_anchors(stem, fields):
     return bases
 
 
+def map_anchors(stem, fields):
+    """File I/O and the archive reader share the version-4 world arrays."""
+    version = fields["MAP_VERSION"]
+    sectors = version - 0x286d4
+    sprites = sectors - 4096 * 40
+    visibility = version - 0x68df4
+    expected = {"SECTORS": sectors, "SPRITES": sprites, "SECTOR_COUNT": version + 0x10f6}
+    bases = {"MAP_VERSION": version, **expected}
+    if stem == "load_map":
+        seek, reset = fields["SEEK_FILE"], fields["RESET_SPRITES"]
+        expected.update(SPRITE_LISTS=visibility, LINK_SPRITE=reset + 216,
+                        READ_ITEMS=seek + 385, CLEAR_DWORDS=seek + 847)
+        bases.update(SEEK_STREAM=seek, RESET_SPRITES=reset,
+                     MAP_FILE=fields["MAP_FILE"], MAP_OFFSETS=fields["MAP_OFFSETS"])
+    else:
+        if not 0 < fields["CODE_BASE"] < 1 << 32:
+            raise ValueError("Invalid map file code offset")
+        opened = fields["OPEN_FILE"]
+        bases["OPEN_FILE"] = opened
+        expected.update(WALL_COUNT=version + 0x10f4, WALLS=sectors + 1024 * 32,
+                        CLOSE_HANDLE=opened + 0x339, RESTORE_MAP_REGISTERS=ENGINE_EXITS[stem])
+        if stem == "load_map_file":
+            expected.update(ENGINE_CALLS[stem], READ_FILE=opened + 0x269, SPRITE_VISIBILITY=visibility,
+                            WALL_VISIBILITY=visibility + 512, SPRITE_STATUS=sprites + 30, SPRITE_SECTOR=sprites + 28)
+        else:
+            expected.update(WRITE_FILE=opened + 0x36c, STATUS_SPRITE_HEADS=version + 0x88c,
+                            NEXT_STATUS_SPRITE=sprites - 0xab00)
+    if any(fields[name] != value for name, value in expected.items()):
+        raise ValueError("Inconsistent map records or call targets")
+    return bases
+
+
 def display_anchors(stem, fields):
     """Cross-check the original field names against the packed DPMI, vector and cache layouts."""
     if not 0 < fields["CODE_BASE"] < 1 << 32:
@@ -3507,6 +3631,8 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem in ("load_map_file", "save_map_file", "load_map"):
+            return map_anchors(stem, values)
         if stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
             return display_anchors(stem, values)
         if stem in ("initialize_engine_tables", "draw_translucent_pass"):
@@ -3618,6 +3744,9 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "load_map_file": ("maptypes.h", "sprlist.h", "artio.h", "mapio.h"),
+    "save_map_file": ("maptypes.h", "sprlist.h", "artio.h", "mapio.h"),
+    "load_map": ("maptypes.h", "sprlist.h", "stream.h", "mapio.h"),
     "set_vesa_mode": ("vectors.h", "dosregs.h"),
     "engine_shutdown": ("tileart.h", "artio.h", "palettes.h"),
     "angle_and_sqrt": ("engtabs.h",),
@@ -3634,7 +3763,8 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"set_vesa_mode": (172,), "engine_shutdown": (95, 238), "setup_copy_display": (174,),
+ENGINE_RECORD_CUTS = {"load_map_file": (172, 344), "save_map_file": (175, 347), "load_map": (108, 281, 458),
+                      "set_vesa_mode": (172,), "engine_shutdown": (95, 238), "setup_copy_display": (174,),
                       "angle_and_sqrt": (174, 347), "initialize_engine_tables": (130,),
                       "draw_translucent_pass": (172,), "load_palette": (130, 303), "setup_effect_palette": (173,),
                       "point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),

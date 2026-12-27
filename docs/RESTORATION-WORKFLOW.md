@@ -335,6 +335,13 @@ both public records. The first record precedes the final CODE block.
 The two previous-index arrays are private to this module. Check their
 reset writes against insertion and their insertion writes against reset.
 
+The map archive uses 34 offsets. Check its stream and index against
+`main_resources` and retain the two-byte LE targets. The archive calls the
+byte-count entry of `fill_pattern` with 128 despite the `CLEAR_DWORDS` name.
+The file loader clears 128 dwords per array. Count those string instructions
+and both file routines' frame adjustments as assembly. Verify their common
+`ret 8` in `draw_wall_columns` and the prologue copies without file callers.
+
 Check the tile cache reset against the FIFO reads. Watcom 9.5b can emit
 the same instructions for three separate zero stores and one chained
 assignment while swapping the head and cursor in EXTDEF. Check their

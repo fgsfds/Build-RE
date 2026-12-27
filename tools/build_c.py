@@ -144,6 +144,10 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "load_map_file":
+        entry["inline_ranges"] = [[116, 2], [130, 2], [420, 3]]
+    if stem == "save_map_file":
+        entry["inline_ranges"] = [[400, 3]]
     if stem == "engine_shutdown":
         entry["inline_ranges"] = [[site, 1] for site in (174, 185, 196)]
     if stem == "set_vesa_mode":
@@ -4900,6 +4904,9 @@ REPLACEMENTS = {
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
+    "src/game/load_map_file.asm": engine_entry("load_map_file"),
+    "src/game/save_map_file.asm": engine_entry("save_map_file"),
+    "src/game/load_map.asm": engine_entry("load_map"),
     "src/game/engine_shutdown.asm": engine_entry("engine_shutdown"),
     "src/game/set_vesa_mode.asm": engine_entry("set_vesa_mode"),
     "src/game/setup_copy_display.asm": engine_entry("setup_copy_display"),
@@ -5155,6 +5162,15 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
     '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("load_map_file")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux clear_visibility = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx eax]',
+    '#pragma aux release_map_frame = "add esp,16" parm [eax] value [eax] modify exact []',
+])
+_form = engine_entry("save_map_file")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux release_map_frame = "add esp,8" parm [eax] value [eax] modify exact []',
+])
 _form = engine_entry("engine_shutdown")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux pit_out = "out dx, al" parm [edx] [eax] modify exact [eax edx]',
@@ -5259,6 +5275,8 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/load_map_file.c": "#pragma aux lot7p_return_map aborts parm [eax] modify exact []",
+        "src/c/save_map_file.c": "#pragma aux lot7p_return_map aborts parm [eax] modify exact []",
         "src/c/drag_point.c": "#pragma aux lot7p_return_wall aborts parm [ebx] modify exact []",
         "src/c/set_vesa_mode.c": "#pragma aux lot7p_return_vesa aborts parm [eax] modify exact []",
         "src/c/setup_copy_display.c": "#pragma aux lot7p_report_mode_error aborts parm caller [] modify exact []",

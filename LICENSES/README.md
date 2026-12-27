@@ -157,6 +157,14 @@ also confirms the order of the free-list updates. Lot7P uses 40-byte
 records, a shared exit for the reset and a negative result when the
 requested list is unchanged. The source carries the required notices.
 
+For `src/c/load_map_file.c` and `src/c/save_map_file.c`, the record order
+and sprite-chain walks were compared with Deer's
+[loadboard](https://github.com/fgsfds/Deer-RE/blob/c26725f0ff416c89e51a3a41d1f30256384d301d/src/loadboard.c)
+and [saveboard](https://github.com/fgsfds/Deer-RE/blob/c26725f0ff416c89e51a3a41d1f30256384d301d/src/saveboard.c),
+based on Ken Silverman's `ENGINE.C`. Lot7P uses version 4, 32-byte sectors
+and walls, and 40-byte sprites. Its separate `src/c/load_map.c` reads
+from the game's indexed map archive.
+
 Three early Build routines use [Fate's engine at 58b153f](https://github.com/fgsfds/Fate-RE/tree/58b153fbc338bfddf0701803d8a5b050b540335a/src/engine)
 as a reference. `src/c/tile_copy.c` adapts `copytilepiece.c` (originally
 `vanilla_duke3D` revision `05ba48edb2da5b3256736039b03a853e1ea0ceef`,

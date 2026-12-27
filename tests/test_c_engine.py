@@ -29,6 +29,7 @@ class EngineModules(unittest.TestCase):
                 inline = {"sector_and_input": 43, "initialize_art": 4, "install_serial_vectors": 2,
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
+                          "load_map_file": 7, "save_map_file": 3,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -269,6 +270,66 @@ class EngineModules(unittest.TestCase):
                 else:
                     expected = b"\x66\xef" if size == 2 else bytes.fromhex("09c07902f7d8")
                     self.assertEqual(omf.ENGINE_MODULES[stem][0][pos:pos+size], expected)
+
+    def test_map_header_and_visibility_paths(self):
+        archive, _ = omf.ENGINE_MODULES["load_map"]
+        for site in (99, 116):
+            self.assertEqual(archive[site-6:site], b"\xb9\x80\0\0\0\xe8")
+        for stem, expected in (("load_map_file", ["f3ab", "f3ab", "83c410"]),
+                               ("save_map_file", ["83c408"])):
+            entry = build_c.engine_entry(stem)
+            code, _ = omf.ENGINE_MODULES[stem]
+            self.assertEqual([code[i:i+n].hex() for i, n in entry["inline_ranges"]], expected)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            for op in (b"rep stosd", b"add esp", b"aborts"):
+                if op in source:
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(op, b"nop"))
+        for field in ("map_file", "map_offsets", "map_version", "sprite_visibility", "wall_visibility"):
+            self.assertEqual(qc.ENGINE_STATE[field][3], 2 if field in ("map_file", "map_offsets") else 4)
+
+    def test_map_arrays_and_runtime_definitions_are_cross_checked(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for stem, names in (
+                ("load_map", ("READ_ITEMS", "LINK_SPRITE", "CLEAR_DWORDS", "SPRITE_LISTS")),
+                ("load_map_file", ("READ_FILE", "INITIALIZE_SPRITE_LISTS", "INSERT_SPRITE", "WALL_COUNT",
+                                   "SPRITE_STATUS", "SPRITE_SECTOR", "WALL_VISIBILITY", "RESTORE_MAP_REGISTERS")),
+                ("save_map_file", ("WRITE_FILE", "STATUS_SPRITE_HEADS", "NEXT_STATUS_SPRITE", "CLOSE_HANDLE"))):
+            fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+            for obj in manifest["assemblies"]:
+                if obj["source"] != f"src/game/{stem}.asm":
+                    continue
+                for name in names:
+                    bad = [f"-D{name}=0" if item.startswith(f"-D{name}=") else item for item in obj["defines"]]
+                    with self.assertRaises(ValueError, msg=name):
+                        fragment.bind(bad)
+
+    def test_map_shared_return_and_uncalled_prologue_boundaries(self):
+        offsets = {"load_map_file": 254, "save_map_file": 682, "draw_translucent_pass": 0,
+                   "initialize_engine_tables": 1090, "draw_wall_columns": 1200, "campaign_game_logic": 5000}
+        blob = bytearray(55000)
+        blob[3995:4001] = bytes.fromhex("5d5f5ec20800")
+
+        def check(stem, edition):
+            qc.map_edges(blob, [[]], 0, lambda name, size: offsets[name], qc.DOS_ORDER[edition], stem, offsets[stem])
+
+        for stem, call in (("load_map_file", 279), ("save_map_file", 40721)):
+            site = 5000 + call
+            blob[site:site+5] = b"\xe8" + (offsets[stem] - site - 5).to_bytes(4, "little", signed=True)
+            check(stem, 0)
+            blob[site+1] ^= 1
+            with self.assertRaises(ValueError):
+                check(stem, 0)
+            check(stem, 1)
+            blob[3999] ^= 1
+            with self.assertRaises(ValueError):
+                check(stem, 1)
+            blob[3999] ^= 1
+            offsets["initialize_engine_tables"] += 1
+            with self.assertRaises(ValueError):
+                check(stem, 1)
+            offsets["initialize_engine_tables"] -= 1
 
     def test_display_interrupts_and_ports_stay_assembly(self):
         for stem, expected in (
