@@ -4754,6 +4754,7 @@ REPLACEMENTS = {
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
     "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
     "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
+    "src/game/tile_cache.asm": engine_entry("tile_cache"),
     "src/game/load_tile.asm": engine_entry("load_tile"),
     "src/game/sector_and_input.asm": engine_entry("sector_and_input"),
     "src/game/drag_point.asm": engine_entry("drag_point"),
@@ -5033,7 +5034,8 @@ def validate_inline_assembly(entry,source,headers=()):
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
-    exits = {"src/c/load_tile.c": "lot7p_return_five",
+    exits = {"src/c/tile_cache.c": "lot7p_return_six",
+             "src/c/load_tile.c": "lot7p_return_five",
              "src/c/sprite_lists.c": "lot7p_return_five",
              "src/c/init_packet_checksum.c": "lot7p_return_five",
              "src/c/animation_advance.c": "lot7p_return_six"}

@@ -152,6 +152,8 @@ class EngineModules(unittest.TestCase):
                     bound = omf.bind_replacement(fragment, definitions)
                     anchors = {"MAP_VERSION": layout[6], "SECTOR_COUNT": layout[8],
                                "SECTORS": layout[-2], "SPRITES": layout[-1]}
+                    if stem == "tile_cache":
+                        anchors["CACHE_BASE"] = qc.ENGINE_DATA_LAYOUT[key][0] + 0xc8
                     if stem == "load_tile":
                         anchors["OPEN_FILE"] = qc.TILE_OPEN_OFFSETS[key]
                     self.assertEqual(fragment.bind(anchors), bound)
@@ -165,6 +167,33 @@ class EngineModules(unittest.TestCase):
                         fragment.bind(definitions + definitions)
                     with self.assertRaises(ValueError):
                         fragment.bind(dict.fromkeys(anchors, -1))
+
+    def test_fifo_stores_with_identical_instructions_must_keep_their_symbols(self):
+        entry = build_c.engine_entry("tile_cache")
+        shape = omf.engine_record_shape(entry["symbol"])
+        external = next(i for i, (tag, _) in enumerate(shape) if tag == 0x8c)
+        tag, names = shape[external]
+        # A chained assignment to the three zeroed fields can leave the
+        # exact same CODE bytes but reverse the first and last destinations.
+        head = omf.named_record("_lot7p_fifo_head") + b"\0"
+        cursor = omf.named_record("_lot7p_cache_cursor") + b"\0"
+        self.assertLess(names.index(head), names.index(cursor))
+        shape[external] = tag, names.replace(head, b"@").replace(cursor, head).replace(b"@", cursor)
+        with self.assertRaises(ValueError):
+            build_c.extract_compiled(module(shape), entry)
+
+    def test_cache_targets_use_two_distinct_loader_record_widths(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["tile_cache"])
+        for key, layout in qc.MAP_LOAD_LAYOUT.items():
+            cache = qc.ENGINE_DATA_LAYOUT[key][0] + 0xc8
+            code = fragment.bind({"MAP_VERSION": layout[6], "CACHE_BASE": cache})
+            for off, target in ((14, cache + 4), (25, cache), (58, layout[6] + 12),
+                                (64, layout[6] + 16), (70, layout[6] + 8)):
+                self.assertEqual(code[off:off+4], target.to_bytes(4, "little"))
+            for name in ("cache_base", "cache_size", "fifo_head", "fifo_tail", "cache_cursor"):
+                self.assertEqual(qc.ENGINE_STATE[name][3], 2 if name in ("cache_base", "cache_size") else 4)
+            with self.assertRaises(ValueError):
+                fragment.bind({"MAP_VERSION": layout[6]})
 
     def test_tile_loader_runtime_and_conditional_exits(self):
         fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["load_tile"])

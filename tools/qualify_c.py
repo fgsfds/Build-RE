@@ -12,7 +12,8 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
 from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
-from verify import TILE_OPEN_OFFSETS, ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
+from verify import (COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT, ENGINE_HELPER_LAYOUTS,
+                    MAP_LOAD_LAYOUT, RUNTIME_GLOBALS, TARGETS, TILE_OPEN_OFFSETS, compare_fixups)
 
 
 @lru_cache(maxsize=4)
@@ -6577,7 +6578,28 @@ def format_parser_module_context(blob,manifest,version,name):
 
 # Build CODE outside the Watcom runtime helper table. These anchor offsets
 # come from the original engine layout and separate users of each DATA array.
+# Both FIFO operations and permanent tiles address the same tables.
+# Group by state slot so that reads in one path can verify the other.
+CACHE_FIELDS = (
+    ("cache_size", (14, 105, 530, 544)),
+    ("cache_base", (25, 470, 550)),
+    ("tile_cache", (33, 41, 167, 240, 267, 359, 394, 435, 478, 561, 676)),
+    ("fifo_head", (58, 133, 150, 180, 195, 219, 253, 319, 342, 376)),
+    ("fifo_tail", (64, 122, 225, 290, 419, 455)),
+    ("cache_cursor", (70, 92, 128, 279, 296, 304, 387, 410)),
+    ("tile_length", (99, 211, 274, 311, 401, 584)),
+    ("fifo_offset", (142, 204, 328, 442)),
+    ("fifo_tile", (160, 233, 352, 426)),
+    ("tile_widths", (569,)),
+    ("tile_heights", (577,)),
+    ("tile_flags", (593,)),
+    ("tile_log_size", (627, 664)),
+)
+CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for site in group))
+
+
 ENGINE_SPANS = {
+    "tile_cache": (-0x4489, 685, CACHE_SITES),
     "load_tile": (-0x41dc, 280, (
         (17, "tile_length", 0), (30, "tile_cache", 0), (43, "diagnostic_stage", 0),
         (49, "diagnostic_stage", 0), (59, "tile_archive", 0), (71, "open_archive", 0),
@@ -6628,6 +6650,14 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "cache_base": ("CACHE_BASE", 0, 4, 2, "load_palette", 467, 184, b"\xa1"),
+    "cache_size": ("CACHE_BASE", 4, 4, 2, "load_palette", 467, 179, b"\x89\x1d"),
+    "cache_cursor": ("MAP_VERSION", 8, 4, 4, "tile_cache", 685, 70, b"\x89\x2d"),
+    "fifo_head": ("MAP_VERSION", 12, 4, 4, "tile_cache", 685, 58, b"\x89\x2d"),
+    "fifo_tail": ("MAP_VERSION", 16, 4, 4, "tile_cache", 685, 64, b"\x89\x2d"),
+    "fifo_offset": ("MAP_VERSION", -0x7b15c, 4096 * 4, 4, "tile_cache", 685, 442, b"\x89\x1c\x95"),
+    "fifo_tile": ("MAP_VERSION", -0x72edc, 4096 * 4, 4, "tile_cache", 685, 426, b"\x89\x04\x95"),
+    "tile_log_size": ("MAP_VERSION", -0x7c15c, 4096, 4, "initialize_art", 743, 651, b"\x88\x82"),
     "tile_length": ("MAP_VERSION", -0x8015c, 4096 * 4, 4, "initialize_art", 743, 504, b"\x89\x14\x85"),
     "diagnostic_stage": ("MAP_VERSION", -0x5c4, 4, 4, "timer", 626, 296, b"\xa1"),
     "tile_archive": ("MAP_VERSION", -0x6dedc, 4096, 4, "initialize_art", 743, 469, b"\x88\x82"),
@@ -6660,6 +6690,12 @@ ENGINE_STATE = {
 
 
 # When qualifying an array's usual witness, require a different routine.
+# The FIFO is private to this module. Pair each original store with a
+# distinct load from the allocation or eviction path.
+CACHE_READS = {
+    "cache_cursor": (92, b"\xa1"), "fifo_head": (133, b"\xa1"), "fifo_tail": (122, b"\x8b\x35"),
+    "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
+}
 ENGINE_OTHER_USER = {
     "tile_cache": ("tile_cache", 685, 33, b"\x3b\x98"),
     "animation_count": ("animation_register", 153, 14, b"\x8b\x15"),
@@ -6755,6 +6791,10 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "tile_cache": (
+        (464, b"\x0f\x84", "return_six", "RETURN_EQUAL", "initialize_art", 743, 737),
+        (483, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
+        (669, b"\xe8", "reset_tile_cache", "LOCAL_PUBLIC", "tile_cache", 685, 0)),
     "load_tile": (
         (24, b"\x0f\x8e", "return_five", "RETURN_NONPOSITIVE", "install_serial_vectors", 255, 249),
         (37, b"\x0f\x8d", "return_five", "RETURN_NONNEGATIVE", "install_serial_vectors", 255, 249),
@@ -6783,6 +6823,21 @@ ENGINE_TRANSFERS = {
 }
 
 
+def shared_engine_exit(blob, pages, data_at, position, restore_ebp):
+    five = position("install_serial_vectors", 255) + 249
+    if blob[data_at+five:data_at+five+6] != bytes.fromhex("5f5e5a595bc3"):
+        raise ValueError("Unexpected five-register return")
+    require_no_intersecting_fixups(pages, five, 6)
+    if not restore_ebp:
+        return five
+    six = position("initialize_art", 743) + 737
+    if blob[data_at+six:data_at+six+1] != b"\x5d":
+        raise ValueError("Missing EBP restore")
+    require_no_intersecting_fixups(pages, six, 1)
+    direct_transfer(blob, pages, data_at, six + 1, b"\xe9", five)
+    return six
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem == "drag_point":
@@ -6793,13 +6848,20 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
         if blob[data_at+tail:data_at+tail+7] != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected previous-wall return sequence")
         require_no_intersecting_fixups(pages, tail, 7)
+    elif stem == "tile_cache":
+        for owner, size, site in (("load_palette", 467, 160), ("load_palette", 467, 245),
+                                  ("initialize_art", 743, 33), ("remap_palette", 175, 61)):
+            direct_transfer(blob, pages, data_at, position(owner, size) + site, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, position("load_tile", 280) + 221, b"\xe8", start + 80)
+        # No separate caller of the permanent tile entry. It follows the
+        # allocator's final branch and ends where the archive loader begins.
+        if position("load_tile", 280) != start + 685:
+            raise ValueError("Unexpected cache and tile loader boundary")
+        shared_engine_exit(blob, pages, data_at, position, True)
     elif stem == "load_tile":
         for site in (121, 145):
             direct_transfer(blob, pages, data_at, position("tile_copy", 318) + site, b"\xe8", start)
-        tail = position("install_serial_vectors", 255) + 249
-        if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5f5e5a595bc3"):
-            raise ValueError("Unexpected tile loader return sequence")
-        require_no_intersecting_fixups(pages, tail, 6)
+        shared_engine_exit(blob, pages, data_at, position, False)
     elif stem == "sector_and_input":
         direct_transfer(blob, pages, data_at, position("sprite_movement", 372) + 56, b"\xe8", start)
         rotate = (15286, 2385, 15152, 2385)[DOS_ORDER.index(key)]
@@ -6863,17 +6925,7 @@ def engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragme
     if (len(operands) != 1 + len(calls)
             or operands.get(offset) != Mixed32Binding("rel32", offset, symbol, "RETURN_SAVED", source)):
         raise ValueError("Incorrect shared engine return binding")
-    five = position("install_serial_vectors", 255) + 249
-    if blob[data_at+five:data_at+five+6] != bytes.fromhex("5f5e5a595bc3"):
-        raise ValueError("Unexpected five-register return")
-    require_no_intersecting_fixups(pages, five, 6)
-    target = five
-    if stem == "animation_advance":
-        target = position("initialize_art", 743) + entry
-        if blob[data_at+target:data_at+target+1] != b"\x5d":
-            raise ValueError("Missing EBP restore")
-        require_no_intersecting_fixups(pages, target, 1)
-        direct_transfer(blob, pages, data_at, target + 1, b"\xe9", five)
+    target = shared_engine_exit(blob, pages, data_at, position, stem == "animation_advance")
     direct_transfer(blob, pages, data_at, start + offset - 1, b"\xe9", target)
     return [dict(offset=offset, symbol=symbol, target_source=source, code_offset=target,
                  target_source_offset=entry), *calls]
@@ -6914,6 +6966,17 @@ def qualify_engine(reference, assembly, fragment):
         if at != data_at + start or not 0 <= start <= layout.code_size - size:
             raise ValueError("Unexpected engine placement")
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        if stem == "tile_cache":
+            # These two initialized globals use small LE targets. Both
+            # contain zero until the art loader establishes the cache.
+            cache = ENGINE_DATA_LAYOUT[key][0] + 0xc8
+            data = layout.code_pages * 4096
+            location = complete_placement(image, manifest, "src/game/engine_data.asm", 976) + 0xc8
+            if (location != data_at + data + cache or cache + 8 > stored
+                    or blob[location:location+8] != bytes(8)):
+                raise ValueError("Invalid initial cache address and size")
+            require_no_intersecting_fixups(pages, data + cache, 8)
+            anchors["CACHE_BASE"] = cache
         relative = engine_edges(blob, pages, data_at, manifest, image, key, stem, start, fragment)
         fixups, absolute = {}, []
         arrays = [b for b in fragment.bindings if getattr(b, "kind", "abs32") == "abs32"]
@@ -6921,7 +6984,10 @@ def qualify_engine(reference, assembly, fragment):
             raise ValueError("Unrecognized engine array operands")
         for binding, (site, variable, addend) in zip(arrays, sites):
             anchor, rel, length, width, owner, owner_size, other, opcode = ENGINE_STATE[variable]
-            if owner == stem and variable in ("prev_sector", "prev_status"):
+            if owner == stem and variable in CACHE_READS:
+                if site == other:
+                    other, opcode = CACHE_READS[variable]
+            elif owner == stem and variable in ("prev_sector", "prev_status"):
                 # Only the sprite module writes these arrays. Corroborate
                 # each list operation with another entry in the same module.
                 if site == other:
@@ -6935,7 +7001,7 @@ def qualify_engine(reference, assembly, fragment):
                 expected = Mixed32Binding("abs32", **vars(expected))
             base = anchors[anchor] + rel
             if (binding != expected
-                    or base < stored or base + length > layout.data_size
+                    or (base < stored and anchor != "CACHE_BASE") or base + length > layout.data_size
                     or base % min(length & -length, 4) or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):

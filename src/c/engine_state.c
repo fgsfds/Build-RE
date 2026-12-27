@@ -4,9 +4,18 @@
 #include "maptypes.h"
 #include "animlist.h"
 #include "sprlist.h"
+#include "tileart.h"
 
 long lot7p_animation_tick;
+short lot7p_tile_widths[4096], lot7p_tile_heights[4096];
+unsigned long lot7p_tile_cache[4096];
+long lot7p_tile_length[4096];
 long lot7p_tile_flags[4096];
+unsigned char lot7p_tile_log_size[4096];
+unsigned long lot7p_cache_base;
+long lot7p_cache_size, lot7p_cache_cursor;
+unsigned lot7p_fifo_head, lot7p_fifo_tail;
+long lot7p_fifo_offset[4096], lot7p_fifo_tile[4096];
 unsigned long lot7p_packet_checksum_table[256];
 short lot7p_sector_count;
 short lot7p_sine[2048];

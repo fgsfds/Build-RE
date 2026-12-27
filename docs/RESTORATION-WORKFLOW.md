@@ -237,6 +237,13 @@ both public records. The first record precedes the final CODE block.
 The two previous-index arrays are private to this module. Check their
 reset writes against insertion and their insertion writes against reset.
 
+Check the tile cache reset against the FIFO reads. Watcom 9.5b can emit
+the same instructions for three separate zero stores and one chained
+assignment while swapping the head and cursor in EXTDEF. Check their
+individual FIXUPPs before accepting a probe. The initialized cache base
+and size use two-byte LE targets in the games. The fresh WLINK trial
+resolves its own zero-initialized state and record widths independently.
+
 ## Commands
 
 Complete assembly verification and source-only build:

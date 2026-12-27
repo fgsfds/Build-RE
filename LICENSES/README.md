@@ -101,6 +101,13 @@ informed `src/c/load_tile.c`. Lot7P keeps separate lengths and file
 offsets for 4,096 tiles. It uses a negative cache entry to request space
 and performs an absolute DOS seek before reading the tile.
 
+The final entry in `src/c/tile_cache.c` adapts the dimension checks
+and logarithm loops in
+[Deer's allocatepermanenttile.c](https://github.com/fgsfds/Deer-RE/blob/15612f8f2ae1f37f75846cf75402ae90e4c0d12b/src/allocatepermanenttile.c).
+Lot7P reserves space at the end of the cache, leaves at least 256 KiB
+for temporary tiles and returns -1 on failure. The two other entries
+implement its own circular queue and invalidation rules.
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

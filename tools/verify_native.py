@@ -19,26 +19,38 @@ ALIASES = {"absolute": "absolute_integer", "empty_callback": "runtime_noop",
 # Watcom emits the engine globals in this BSS order. Sizes follow the C
 # declarations. WLINK aligns subsequent empty segments to four bytes.
 STATE = {
-    "_lot7p_sprites": 4096 * 40,
     "_lot7p_packet_checksum_table": 256 * 4,
+    "_lot7p_fifo_tile": 4096 * 4,
+    "_lot7p_tile_log_size": 4096,
+    "_lot7p_sine": 2048 * 2,
+    "_lot7p_tile_flags": 4096 * 4,
+    "_lot7p_fifo_offset": 4096 * 4,
+    "_lot7p_tile_cache": 4096 * 4,
+    "_lot7p_tile_heights": 4096 * 2,
+    "_lot7p_sprites": 4096 * 40,
     "_lot7p_animation_speeds": 512 * 4,
     "_lot7p_animation_pointers": 512 * 4,
     "_lot7p_prev_status": 4096 * 2,
     "_lot7p_next_status": 4096 * 2,
-    "_lot7p_sine": 2048 * 2,
-    "_lot7p_tile_flags": 4096 * 4,
+    "_lot7p_tile_widths": 4096 * 2,
+    "_lot7p_tile_length": 4096 * 4,
     "_lot7p_prev_sector": 4096 * 2,
     "_lot7p_next_sector": 4096 * 2,
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_cache_size": 4,
+    "_lot7p_cache_base": 4,
+    "_lot7p_cache_cursor": 4,
+    "_lot7p_fifo_tail": 4,
+    "_lot7p_fifo_head": 4,
     "_lot7p_animation_tick": 4,
     "_lot7p_animation_count": 4,
     "_lot7p_status_heads": 1025 * 2,
     "_lot7p_sector_heads": 1025 * 2,
     "_lot7p_sector_count": 2,
 }
-STATE_HEADERS = (b"C:\\sprlist.h", b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
+STATE_HEADERS = (b"C:\\tileart.h", b"C:\\sprlist.h", b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
 
 
 def state_symbols():
@@ -51,7 +63,9 @@ def state_symbols():
 
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
-    publics = [(0x91, b"\1\5" + b"".join(definitions[i:i+8])) for i in range(0, len(definitions), 8)]
+    # The compiler splits PUBDEFs by encoded name and record size.
+    cuts = (0, 8, 16, 25, len(definitions))
+    publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
 

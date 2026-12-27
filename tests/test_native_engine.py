@@ -20,9 +20,9 @@ class NativeEngine(unittest.TestCase):
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
         self.assertEqual(set(expected), required)
-        self.assertEqual(expected["_lot7p_sine"], 0x2d400)
-        self.assertEqual(expected["_lot7p_sectors"], 0x56c00)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x5fc0c)
+        self.assertEqual(expected["_lot7p_sine"], 0x5400)
+        self.assertEqual(expected["_lot7p_sectors"], 0x6bc00)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x74c20)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -45,6 +45,22 @@ class NativeEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             native.engine_targets(fragment, 0x900, state, {}, entry)
 
+    def test_cache_reset_and_conditional_return_have_separate_owners(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["tile_cache"])
+        start = 0x2100
+        state = native.state_symbols()
+        public = {"lot7p_reset_tile_cache_": start}
+        exits = {"lot7p_return_six_": 0x480}
+        refs, writes = native.engine_targets(fragment, start, state, exits, public)
+        self.assertEqual(len(writes), 61)
+        for site in (464, 483):
+            self.assertIn((site, "lot7p_return_six_", 0x480 - (start + site + 4)), refs)
+        self.assertIn((669, "lot7p_reset_tile_cache_", -673), refs)
+        self.assertIn((start + 426, state["_lot7p_fifo_tile"]), writes)
+        self.assertIn((start + 442, state["_lot7p_fifo_offset"]), writes)
+        with self.assertRaises(ValueError):
+            native.engine_targets(fragment, start, state, exits | public, {})
+
     def test_bss_public_cannot_be_moved_to_code(self):
         heading = "Module: engstate.obj(C:\\LEAF.C)\n"
         bss = "0002:00000400  _lot7p_animation_speeds\n"
@@ -63,7 +79,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x36c08), writes)
+                self.assertIn((0x900 + 90, 0x4bc08), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)

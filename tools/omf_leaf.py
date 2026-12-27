@@ -1824,6 +1824,14 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_cache_base": ("CACHE_BASE", 0, "load_palette"),
+    "_lot7p_cache_size": ("CACHE_BASE", 4, "load_palette"),
+    "_lot7p_cache_cursor": ("MAP_VERSION", 8, "tile_cache"),
+    "_lot7p_fifo_head": ("MAP_VERSION", 12, "tile_cache"),
+    "_lot7p_fifo_tail": ("MAP_VERSION", 16, "tile_cache"),
+    "_lot7p_fifo_offset": ("MAP_VERSION", -0x7b15c, "tile_cache"),
+    "_lot7p_fifo_tile": ("MAP_VERSION", -0x72edc, "tile_cache"),
+    "_lot7p_tile_log_size": ("MAP_VERSION", -0x7c15c, "initialize_art"),
     "_lot7p_tile_length": ("MAP_VERSION", -0x8015c, "initialize_art"),
     "_lot7p_diagnostic_stage": ("MAP_VERSION", -0x5c4, "timer"),
     "_lot7p_tile_archive": ("MAP_VERSION", -0x6dedc, "initialize_art"),
@@ -1879,7 +1887,7 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 # Distance from the start of the calling routine to the shared restore sequence.
 ENGINE_EXITS = {"init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
-                "drag_point": -0x49a0, "load_tile": 0x9e35}
+                "drag_point": -0x49a0, "load_tile": 0x9e35, "tile_cache": 0x6a6}
 # The four DOS file entry points move together relative to open.
 ENGINE_FILE_CALLS = {"OPEN_FILE": 0, "CLOSE_FILE": 0x339, "SEEK_FILE": 0x5b3, "READ_FILE": 0x269}
 ENGINE_CALLS = {
@@ -1937,6 +1945,39 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "tile_cache": (
+        bytes.fromhex("535152575531d2bfffffffff8b0d0000000089d0c1e0028b1d0000000001cb3b9800000000760689b800"
+                      "0000004281fa001000007cdc31ed892d00000000892d00000000892d000000005d5f5a595bc353515256"
+                      "575589c10fbfd0a100000000030495000000003b05000000000f8ead000000bfffffffff8b3500000000"
+                      "8b1d00000000a100000000c1e0023b98000000007f268b150000000039f2741c8b8000000000893c8500"
+                      "0000008d420125ff0f0000a300000000ebcabfffffffff0fbfd1a100000000c1e0028b98000000003b1c"
+                      "95000000007d2a8b15000000003b1500000000741c8b8000000000893c85000000008d420125ff0f0000"
+                      "a300000000ebbc0fbfc131f6893485000000008b048500000000a300000000e97e0000008b3500000000"
+                      "8b1d000000000fbfd1a1000000008b3c95000000008d1438a100000000c1e0028ba80000000039ea7e2e"
+                      "39dd7c2a8b150000000039f274208b8000000000c7048500000000ffffffff8d420125ff0f0000a30000"
+                      "0000ebae0fbfc18b1500000000891485000000008b0485000000008d3c02893d000000000fbfc18b1500"
+                      "00000089049500000000c1e0028b9800000000891c95000000004281e2ff0f000089150000000083fbff"
+                      "0f84000000008b150000000001d3899800000000e9000000005156575589c789d685d27e0f85db7e0b0f"
+                      "bfd0f7c200f0ffff740ab8ffffffff5d5f5e59c389f10fafcba10000000029c83d000004007ce3a30000"
+                      "00008b2d0000000001c589d0892c9500000000668934550000000066891c5500000000890c9500000000"
+                      "31d289148500000000b80f000000eb054885c07e0d88c1ba01000000d3e239f27fee0fbfd78882000000"
+                      "00b80f000000eb054885c07e0d88c1ba01000000d3e239da7fee0fbfd7c0e004008200000000e8000000"
+                      "008b0495000000005d5f5e59c3"),
+        engine_calls(
+            {
+                "cache_size": (14, 105, 530, 544), "cache_base": (25, 470, 550),
+                "tile_cache": (33, 41, 167, 240, 267, 359, 394, 435, 478, 561, 676),
+                "fifo_head": (58, 133, 150, 180, 195, 219, 253, 319, 342, 376),
+                "fifo_tail": (64, 122, 225, 290, 419, 455),
+                "cache_cursor": (70, 92, 128, 279, 296, 304, 387, 410),
+                "tile_length": (99, 211, 274, 311, 401, 584),
+                "fifo_offset": (142, 204, 328, 442), "fifo_tile": (160, 233, 352, 426),
+                "tile_widths": (569,), "tile_heights": (577,), "tile_flags": (593,),
+                "tile_log_size": (627, 664),
+            },
+            ("return_six", "RETURN_EQUAL", "initialize_art", (464,)),
+            ("return_six", "RETURN_SAVED", "initialize_art", (483,)),
+            ("reset_tile_cache", "LOCAL_PUBLIC", "tile_cache", (669,)))),
     "load_tile": (
         bytes.fromhex("535152565789c70fbfd889dac1e20283ba00000000000f8e0000000083ba00000000000f8d000000008b"
                       "3500000000c70500000000090000008a9b0000000081e3ff0000003b1d000000000f84870000008b1500"
@@ -2101,6 +2142,9 @@ ENGINE_EXPORTS["sprite_lists"] = {
     "lot7p_remove_sector_": 0x23f, "lot7p_remove_status_": 0x31f,
     "lot7p_change_sector_": 0x3ff, "lot7p_change_status_": 0x44f,
 }
+ENGINE_EXPORTS["tile_cache"] = {
+    "lot7p_reset_tile_cache_": 0, "lot7p_allocate_tile_": 80, "lot7p_permanent_tile_": 487,
+}
 ENGINE_EXPORTS["sector_and_input"] = {
     "lot7p_update_sector_": 0, "lot7p_rotate_point_": 182,
     "lot7p_read_mouse_motion_": 382, "lot7p_bios_print_screen_": 420,
@@ -2173,6 +2217,8 @@ def engine_anchors(stem, defines):
 
 
 def engine_opcode(binding):
+    if binding.define == "RETURN_EQUAL":
+        return b"\x0f\x84"
     if binding.define == "RETURN_NONPOSITIVE":
         return b"\x0f\x8e"
     if binding.define == "RETURN_NONNEGATIVE":
@@ -2199,7 +2245,8 @@ def bind_engine(fragment, defines):
                 raise ValueError("Expected a direct call or shared exit jump")
             if binding.define == "LOCAL_PUBLIC":
                 target = ENGINE_EXPORTS[stem][binding.symbol]
-            elif binding.define in ("RETURN_SAVED", "RETURN_GREATER", "RETURN_NONPOSITIVE", "RETURN_NONNEGATIVE"):
+            elif binding.define in ("RETURN_SAVED", "RETURN_GREATER", "RETURN_EQUAL",
+                                      "RETURN_NONPOSITIVE", "RETURN_NONNEGATIVE"):
                 target = ENGINE_EXITS[stem]
             elif binding.define in ENGINE_FILE_CALLS:
                 base = defines.get("OPEN_FILE")
@@ -2235,7 +2282,7 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
-    "load_tile": ("tileart.h",),
+    "load_tile": ("tileart.h",), "tile_cache": ("tileart.h",),
     "sector_and_input": ("maptypes.h",),
     "point_in_sector": ("maptypes.h",), "neighbor_height": ("maptypes.h",), "drag_point": ("maptypes.h",),
     "animation_register": ("animlist.h",), "animation_advance": ("animlist.h",),
@@ -2245,7 +2292,7 @@ ENGINE_HEADERS = {
 ENGINE_RECORD_CUTS = {"point_in_sector": (173,), "neighbor_height": (172,), "animation_advance": (177,),
                       "sprite_lists": (174, 347, 519, 694, 871, 1044), "sprite_movement": (173, 346),
                       "drag_point": (173,), "tile_copy": (173,), "sector_and_input": (174, 350),
-                      "load_tile": (174,)}
+                      "load_tile": (174,), "tile_cache": (174, 346, 519)}
 
 
 def engine_sources(stem):

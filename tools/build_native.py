@@ -47,14 +47,16 @@ UNITS = {
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
-        "drag": "drag_point", "sectinp": "sector_and_input", "engstate": "engine_state",
+        "drag": "drag_point", "sectinp": "sector_and_input",
+        "artcache": "tile_cache", "engstate": "engine_state",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
 }
-HEADERS = ("dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h", "sprlist.h")
+HEADERS = ("dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
+           "sprlist.h", "tileart.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
