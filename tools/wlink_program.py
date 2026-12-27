@@ -24,6 +24,10 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "streams": ("iotest", "Stream opening, closing and slot reuse passed",
+                "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
+    "streame": ("iotest", "Stream opening, closing and slot reuse passed",
+                "2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e"),
     "frames": ("sqtest", "Sequence loading, drawing and sound passed",
                "fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3"),
     "packets": ("pkttest", "Input, packets and recording passed",

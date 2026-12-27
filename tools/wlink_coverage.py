@@ -35,17 +35,25 @@ def verify_module(image, symbols, blob, parts, unit, release, info, spans, debug
     linked, matched = link_code_section(blob, unit, release, info, spans, debug, matched_ranges=ranges)
     span = code_span(unit, release, spans)
     _, base, size = parts["_TEXT"]
-    sections, publics = read_object(blob)
-    entries = sorted((off, name) for idx, off, name in publics if sections[idx]["cls"] == "CODE")
+    private = []
+    sections, publics = read_object(blob, local_publics=private)
+    entries = sorted((off, name) for idx, off, name in publics + private if sections[idx]["cls"] == "CODE")
     sites = instruction_sites(ranges, spans)
+    functions = resolve_functions_for_release(unit, release)
     if partial:
-        functions = resolve_functions_for_release(unit, release)
         offsets = selected_sites(entries, size, functions, ranges, sites)
     else:
-        require(size == span["size"] and entries == code_entries(debug, span["offset"], size),
+        # Same-layout objects can still have selected functions (NetBIOS).
+        # Only the whole-object verifier authenticates trailing linker zeros.
+        if functions is None:
+            require(size == matched and ranges == [(span["offset"], size)] and size <= span["size"],
+                    f"Wrong complete contribution in {unit['name']}")
+        else:
+            require(size == span["size"], f"Wrong original extent in {unit['name']}")
+        require(entries == code_entries(debug, span["offset"], span["size"]),
                 f"Moved entries in {unit['name']}")
         offsets = {a - span["offset"] for a in sites}
-    if partial or matched != size:
+    if functions is not None:
         # The C verifier returns selected functions in manifest order. Check
         # WLINK against the entire WCC object, including uncredited functions.
         linked, = [s["data"] for s in sections if s and s["cls"] == "CODE"]

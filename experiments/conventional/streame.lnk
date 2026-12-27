@@ -1,0 +1,6 @@
+system dos4g
+name streame.exe
+option map=streame.map,verbose
+option nodefaultlibs
+file iotest_e.obj
+library rtio_e.lib,clib3r.lib

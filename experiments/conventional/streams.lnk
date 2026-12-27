@@ -1,0 +1,6 @@
+system dos4g
+name streams.exe
+option map=streams.map,verbose
+option nodefaultlibs
+file iotest.obj
+library rtio.lib,clib3r.lib

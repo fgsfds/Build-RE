@@ -5,6 +5,7 @@ from pathlib import Path
 from struct import pack
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ if str(TOOLS) not in sys.path:
 
 import c_inline
 import c_restoration
+from wlink_coverage import verify_module
 
 
 def omf_record(kind, payload):
@@ -121,6 +123,51 @@ class CRestorationTests(unittest.TestCase):
                               ([(1, 1, "callback_")], {1})):
             with self.subTest(defs=defs, indices=indices), self.assertRaises(ValueError):
                 c_restoration.local_targets(debug, 7, sections, 1, defs, [None, "callback_"], indices, {})
+
+    def test_native_original_layout_can_have_partial_credit(self):
+        code = b"\x31\xc0\xc3\xc3"
+        blob = build_synthetic_obj(code, publics=(("start_", 0), ("other_", 3)))
+        unit = dict(name="test", span="test.s", functions=["start_"])
+        span = dict(source="test.s", offset=16, size=4, sha256=sha256(code).hexdigest(), relocations=[])
+        image = SimpleNamespace(payload=code, fixup_pages=[[]])
+        debug = FakeDebug([(16, 1, 0, 0, b"start_"), (19, 1, 0, 0, b"other_")])
+
+        def check(size=4):
+            info = {"references": {"test.s": code}}
+            return verify_module(image, {}, blob, {"_TEXT": (1, 0, size)}, unit, "test",
+                                 info, {"extra_sources": [span]}, debug)
+
+        self.assertEqual(check(), (3, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, "extent"):
+            check(3)
+        image.payload = code[:3] + b"\x90"
+        with self.assertRaisesRegex(ValueError, "tail"):
+            check()
+
+    def test_native_private_entry_ends_before_linker_alignment(self):
+        code = b"\x31\xc0\xc3"
+        blob = build_synthetic_obj(code, publics=(("helper_", 0),), local=True)
+        unit = dict(name="test", span="test.s")
+        span = dict(source="test.s", offset=16, size=4, sha256=sha256(code + b"\0").hexdigest(),
+                    data_ranges=[dict(kind="zero_alignment", offset=3, size=1, boundary=4)],
+                    relocations=[])
+        image = SimpleNamespace(payload=code + b"\x90", fixup_pages=[[]])
+
+        def check(size=3, entry=16):
+            debug = FakeDebug([(entry, 1, 7, 5, b"helper_")])
+            debug.segments = [(16, 1, None, [(4, 7)])]
+            return verify_module(image, {}, blob, {"_TEXT": (1, 0, size)}, unit, "test",
+                                 {}, {"extra_sources": [span]}, debug)
+
+        self.assertEqual(check(), (3, 0, 0, 0))
+        for size in (2, 4):
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                check(size)
+        with self.assertRaisesRegex(ValueError, "public CODE entries"):
+            check(entry=17)
+        span["data_ranges"] = []
+        with self.assertRaises(ValueError):
+            check()
 
     def test_whole_module_excludes_only_declared_terminal_alignment(self):
         code = b"\x31\xc0\xc3"

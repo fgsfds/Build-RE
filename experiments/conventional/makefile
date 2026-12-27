@@ -157,3 +157,43 @@ sqtest.obj: sqtest.c $(seqhdr) makefile
 
 frames.exe: sequence.obj trigdat.obj sqtest.obj frames.lnk clib3r.lib
     wlink @frames.lnk
+
+rtflags = $(cflags) /5r /or /ms /r /zp1 /i=.
+rtflags_e = $(rtflags) /dRELEASE_EU
+
+allocfp.obj fopen.obj fclose.obj flushall.obj ioexit.obj iotest.obj: rtstream.h makefile
+    $(cc) $*.c $(rtflags) /fo=$@
+
+allocfp.obj: allocfp.c
+fopen.obj: fopen.c
+fclose.obj: fclose.c
+flushall.obj: flushall.c
+ioexit.obj: ioexit.c
+iotest.obj: iotest.c
+
+rtio.lib: allocfp.obj fopen.obj fclose.obj flushall.obj ioexit.obj makefile
+    wlib -q -n $@ +allocfp.obj +fopen.obj +fclose.obj +flushall.obj +ioexit.obj
+
+streams.exe: iotest.obj rtio.lib streams.lnk clib3r.lib
+    wlink @streams.lnk
+
+allocf_e.obj: allocfp.c rtstream.h makefile
+    $(cc) allocfp.c $(rtflags_e) /fo=$@
+
+fopen_e.obj: fopen.c rtstream.h makefile
+    $(cc) fopen.c $(rtflags_e) /fo=$@
+
+fclose_e.obj: fclose.c rtstream.h makefile
+    $(cc) fclose.c $(rtflags_e) /fo=$@
+
+ioexit_e.obj: ioexit.c rtstream.h makefile
+    $(cc) ioexit.c $(rtflags_e) /fo=$@
+
+iotest_e.obj: iotest.c rtstream.h makefile
+    $(cc) iotest.c $(rtflags_e) /fo=$@
+
+rtio_e.lib: allocf_e.obj fopen_e.obj fclose_e.obj flushall.obj ioexit_e.obj makefile
+    wlib -q -n $@ +allocf_e.obj +fopen_e.obj +fclose_e.obj +flushall.obj +ioexit_e.obj
+
+streame.exe: iotest_e.obj rtio_e.lib streame.lnk clib3r.lib
+    wlink @streame.lnk

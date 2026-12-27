@@ -12,12 +12,34 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
 from check_replay_link import expected_recording, expected_save, verify_outputs
+from check_streams_link import check_archive, check_output
 from omf_fixups import Fixup
 from wlink_program import run_test
 from wlink_verification import compare_operands, contributions, verify_layout
 
 
 class SubsystemTests(unittest.TestCase):
+    def test_stream_archive_requires_each_restored_member_in_link_order(self):
+        rows = [f"Module: rtio.lib(C:\\{name}.c)" for name in
+                ("fopen", "flushall", "fclose", "ioexit", "allocfp")]
+        text = "\nModule: clib3r.lib(fgetc)\n".join(rows)
+        check_archive(text, "rtio.lib")
+        for invalid in (text.replace("rtio.lib", "clib3r.lib", 1), "\n".join(rows[::-1]),
+                        text + "\n" + rows[0], text.replace("allocfp.c", "allocfp.obj")):
+            with self.subTest(text=invalid), self.assertRaises(ValueError):
+                check_archive(invalid, "rtio.lib")
+
+    def test_stream_contents_include_eof_marker_nul_and_ff(self):
+        with TemporaryDirectory() as directory:
+            run = Path(directory)
+            data = run / "STREAM.DAT"
+            data.write_bytes(b"\x1a\0\xff")
+            check_output(run)
+            for contents in (b"", b"\x1a\0", b"\x1a\0\xff\0"):
+                data.write_bytes(contents)
+                with self.assertRaises(ValueError):
+                    check_output(run)
+
     def test_tail_jump_requires_the_exact_declared_public(self):
         raw = b"\xe9" + bytes(4)
         fix = Fixup(1, 1, 4, 9, True, (5, 0), (2, 1), 0)

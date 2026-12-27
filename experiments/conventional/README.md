@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds ten DOS/4G targets.
+The [makefile](makefile) builds twelve DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -20,8 +20,11 @@ the default for all three releases.
 | [Retail events](events.lnk) | 4,586 | 283 |
 | [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
-| **Each retail release** | **34,226** | **1,367** |
-| **September release** | **32,528** | **1,264** |
+| [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
+| [Exhumed streams](streame.lnk) | 1,375 | 22 |
+| **US retail** | **35,511** | **1,389** |
+| **Exhumed retail** | **35,601** | **1,389** |
+| **September release** | **33,813** | **1,286** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -42,12 +45,13 @@ files listed in [tools.json](tools.json) by basename, except for
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
+| `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the nine runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the eleven runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -63,6 +67,8 @@ wmake -h events.exe
 wmake -h evsept.exe
 wmake -h packets.exe
 wmake -h frames.exe
+wmake -h streams.exe
+wmake -h streame.exe
 wmake -h replay.exe
 wmake -h color.exe
 wmake -h hmi.exe
@@ -88,6 +94,8 @@ python -B tools/check_events_link.py --build "work/events-$fresh" --watcom $watc
 python -B tools/check_events_link.py --target evsept --build "work/evsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_packets_link.py --build "work/packets-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_frames_link.py --build "work/frames-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_streams_link.py --build "work/streams-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_streams_link.py --target streame --build "work/streame-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_hmi_link.py --build "work/hmi-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
@@ -170,6 +178,18 @@ the transport calls locally. Its stack test starts with one entry already
 present because the retail slot at index zero starts 11 bytes before the
 public symbol. Both retail functions are compared in full.
 
+The [stream checker](../../tools/check_streams_link.py) verifies two WLIB
+archives built from the [five stream modules](../../docs/C-RESTORATION-PROGRESS.md#file-streams).
+WLINK searches `rtio.lib` or `rtio_e.lib` before the vendor library.
+The map must show that WLINK selected every restored member in order.
+The verifier checks private entries, the jump to `__purgefp` and all
+22 LE records in each release. Alignment after `fclose` earns no credit.
+
+The [stream driver](iotest.c) opens, appends, reopens and reads a binary
+file. It checks double close, slot reuse, allocation past the static table
+and Exhumed's response to an invalid reopen mode. The host independently
+checks the three bytes in `STREAM.DAT` after the test exits.
+
 The [sequence checker](../../tools/check_frames_link.py) verifies all 14
 restored sequence entries and the shared angle module for each release.
 Together they account for 2,288 instruction bytes, 120 native LE records
@@ -213,7 +233,7 @@ reads synthetic network and audio settings, checks flags, numbers and
 device fields, and writes an INI section. It checks the entire 492-byte
 file. It calls no network or audio drivers.
 
-The nine standalone tests link Watcom's `clib3r.lib` conventionally.
+The eleven standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -226,6 +246,8 @@ consume no precompiled code.
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
+| `streams.exe` | 8,559 | 1,285 | 564 | 6,710 |
+| `streame.exe` | 8,687 | 1,375 | 594 | 6,718 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
 | `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
@@ -235,7 +257,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All ten targets use two LE objects.
+original field widths and addresses. All twelve targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -250,6 +272,8 @@ timestamps and record checksums can vary.
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
+| `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
+| `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
 | `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |
