@@ -1068,7 +1068,8 @@
         "InitGrenades_",
         "GrabGrenade_",
         "DestroyGrenade_",
-        "BounceGrenade_"
+        "BounceGrenade_",
+        "FuncGrenade_"
       ],
       "per_release": true
     },

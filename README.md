@@ -13,19 +13,22 @@ preserves the original assembly baseline.
 
 <!-- code-attribution:start -->
 
-| Measure | Share of CODE | Progress |
-| --- | ---: | --- |
-| C | **19.133%** | `████▋░░░░░░░░░░░░░░░░░░░` |
-| ASM to reconstruct | **77.576%** | `██████████████████▋░░░░░` |
-| ASM to keep | **3.291%** | `▊░░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **11.342%** | `██▊░░░░░░░░░░░░░░░░░░░░░` |
-| Precompiled code | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
+| --- | ---: | ---: | ---: |
+| Restored C | **19.082%** `████▋░░░░░░░░░░░░░░░░░░░` | **20.229%** `████▉░░░░░░░░░░░░░░░░░░░` | **18.727%** `████▌░░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **77.629%** `██████████████████▋░░░░░` | **76.513%** `██████████████████▍░░░░░` | **77.946%** `██████████████████▊░░░░░` |
+| ASM to keep | **3.289%** `▊░░░░░░░░░░░░░░░░░░░░░░░` | **3.258%** `▊░░░░░░░░░░░░░░░░░░░░░░░` | **3.327%** `▊░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **11.454%** `██▊░░░░░░░░░░░░░░░░░░░░░` | **11.366%** `██▊░░░░░░░░░░░░░░░░░░░░░` | **11.204%** `██▊░░░░░░░░░░░░░░░░░░░░░` |
+| Precompiled code | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` | **0.000%** `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->
 
-The table counts instruction bytes across all three files. The C verifier
-checks matching Watcom output separately. The executable build still uses
-assembly for those ranges. See [measurements by release](docs/C-RESTORATION-PROGRESS.md#measured-coverage)
+Each column uses the instruction bytes in that executable. The September 24
+column covers the modified 1996 build. Restored C matches Watcom output.
+The exact builds still use assembly for those ranges. WMAKE / WLINK measures
+native linking separately and overlaps the source categories.
+
+See [instruction counts by release](docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 and the [restoration workflow](docs/RESTORATION-WORKFLOW.md).
 
 ## Build

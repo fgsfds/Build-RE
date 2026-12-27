@@ -197,10 +197,12 @@ Keep the numeric image and game executables out of runtime tests.
 
 Stop on any failed command. Require all three complete size, CRC32 and SHA-256
 pins. Reconcile the inline audit and [instruction counts](C-RESTORATION-PROGRESS.md#measured-coverage).
-Update the README's marked block only when the numbers change. Divide each
-measure by total instruction bytes. Round to three decimal places for the label
-and to the nearest eighth of a cell for each 24-cell bar. Report the combined
-remaining assembly including inline instructions.
+Update the measured counts for each release, then run
+`python -B tools/restoration_progress.py --write` to refresh the README table.
+Omit `--write` to check it. Each column uses that executable's instruction
+bytes. Percentages use three decimals and bars use 24 cells in eighths.
+WMAKE / WLINK overlaps the other rows. Report remaining assembly including
+inline instructions.
 
 For documentation-only work check the affected claims, commands and links.
 Leave compilation and new restoration work paused.

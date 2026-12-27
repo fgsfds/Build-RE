@@ -2,25 +2,27 @@
 
 ## Measured coverage
 
-The [README](../README.md#restoration) measures the share of identified
-instructions with a matching source implementation. Each release contributes
-its own bytes, including shared code. The percentages use the totals below.
+Each [README](../README.md#restoration) column divides the counts below by
+the instruction bytes in that executable. The columns cover the US retail
+`PS.EXE`, EU retail `EX.EXE` and modified September 24, 1996 `PS.EXE` builds.
 
-| Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
-| --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 84,301 | 347,885 | 14,697 |
-| Exhumed EU retail | 451,137 | 90,288 | 346,152 | 14,697 |
-| September 24 modified | 441,724 | 81,749 | 345,278 | 14,697 |
-| **Total** | **1,339,744** | **256,338** | **1,039,315** | **44,091** |
+| Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
+| --- | ---: | ---: | ---: |
+| Instruction bytes | 446,883 | 451,137 | 441,724 |
+| Restored C | 85,275 | 91,262 | 82,723 |
+| ASM to reconstruct | 346,911 | 345,178 | 344,304 |
+| ASM to keep | 14,697 | 14,697 | 14,697 |
+| WMAKE / WLINK | 51,188 | 51,278 | 49,490 |
+| Precompiled code | 0 | 0 | 0 |
 
-**80.867% remains in assembly** including inline code. Each release includes
-401 bytes of original inline instructions in the retained assembly total.
+Across all 1,339,744 instruction bytes, **80.649% remains in assembly**
+including inline code. The retained assembly total includes 401 bytes of
+inline instructions per release.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [fourteen
-targets](../experiments/conventional/README.md) link 51,188 verified
-instruction bytes in US retail, 51,278 in Exhumed and 49,490 in September.
+WMAKE / WLINK measures the overlapping share verified by the [fourteen
+native targets](../experiments/conventional/README.md).
 Both retail releases have 1,930 native relocation records each. September
 has 1,827. The event and stream programs each cover two release profiles.
 The cache, recording, CRC and angle modules count once per release even when
@@ -64,9 +66,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 85,502 | 445,051 | 84,301 |
-| Exhumed EU retail | 91,489 | 449,309 | 90,288 |
-| September 24 modified | 82,950 | 439,915 | 81,749 |
+| PowerSlave US retail | 86,476 | 445,051 | 85,275 |
+| Exhumed EU retail | 92,463 | 449,309 | 91,262 |
+| September 24 modified | 83,924 | 439,915 | 82,723 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment and 401 are inline assembly. The README
@@ -544,6 +546,15 @@ The close-range hit test keeps the low 32 bits of the squared distance
 and returns a tagged sprite or wall index. The DOS register calls and
 object layouts were checked against all three releases. The behavior
 draws on [PCExhumed gun.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/gun.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+Five functions in [grenade.c](../src/c/grenade.c) match 1,234 instruction
+bytes in each retail build and 1,233 in September, with 83 LE records each.
+The handler advances the fuse and animation, switches weapons when a held
+grenade explodes and handles bounces and radial damage. The 32-byte DOS
+record has separate sprite and clock run handles. Three empty register
+declarations preserve Watcom's register choices and emit no instructions.
+The behavior draws on [PCExhumed grenade.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/grenade.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## Switches
