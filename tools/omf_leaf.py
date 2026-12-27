@@ -1,6 +1,6 @@
 """Strict OMF32 CODE/DATA leaves and qualified external binding forms."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import re
 
@@ -1757,8 +1757,8 @@ VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
 
 
 # Gravis GF1 routines. The 10.5 compiler records the C file before its
-# headers. The 5r model uses four-byte function alignment. Both empty
-# companions are outside the placements.
+# headers. The 5r model uses four-byte function alignment. Empty
+# alignment companions are outside the placements.
 GF1_DETECT = "lot7p_gf1_detect_card_"
 GF1_ADDRESS = "lot7p_gf1_set_address_"
 GF1_PHYSICAL = "lot7p_make_physical_address_"
@@ -1773,7 +1773,21 @@ GF1_FREQUENCY = "lot7p_update_frequency_"
 GF1_START = "lot7p_start_voice_"
 GF1_APPLY_VOLUME = "lot7p_apply_volume_"
 GF1_STOP = "lot7p_stop_voice_"
+GF1_WAVE = "lot7p_gf1_update_waveform_"
+GF1_TIMER_INIT = "lot7p_gf1_timer_init_"
+GF1_TIMER_ON2 = "lot7p_gf1_enable_timer2_"
+GF1_TIMER_ON1 = "lot7p_gf1_enable_timer1_"
+GF1_TIMER_OFF1 = "lot7p_gf1_disable_timer1_"
+GF1_TIMER_OFF2 = "lot7p_gf1_disable_timer2_"
+GF1_TIMERS = {GF1_TIMER_INIT: 0, GF1_TIMER_ON2: 36, GF1_TIMER_ON1: 232,
+              GF1_TIMER_OFF1: 428, GF1_TIMER_OFF2: 536}
 GF1_PUBLICS = {
+    "runtime_platform_37010": GF1_WAVE,
+    "runtime_platform_37160": GF1_TIMER_INIT,
+    "runtime_platform_37184": GF1_TIMER_ON2,
+    "runtime_platform_37248": GF1_TIMER_ON1,
+    "runtime_platform_3730c": GF1_TIMER_OFF1,
+    "runtime_platform_37378": GF1_TIMER_OFF2,
     "voice_operation_2f900": GF1_START,
     "voice_operation_2f9e8": GF1_APPLY_VOLUME,
     "voice_operation_2fd88": GF1_STOP,
@@ -1790,6 +1804,8 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    **dict.fromkeys(GF1_TIMERS, ("voiceio.h", "voiceirq.h")),
+    GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
     GF1_APPLY_VOLUME: ("voiceio.h", "voiceirq.h", "gfvoice.h"),
     GF1_STOP: ("voiceirq.h", "gfvoice.h"),
@@ -1829,6 +1845,16 @@ def gf1_voice_operands(*groups):
 
 
 GF1_OPERANDS = {
+    "STATE_F5DA0": ("abs32", "voice_count", "initialize_voice_runtime"),
+    "FUNCTION_35A80": ("rel32", "voice_support_35a80", "voice_support_35a80"),
+    "STATE_37D0": ("abs32", "timer_init_data", "runtime_voice_music_fpu_data"),
+    "STATE_32D8": ("abs32", "timer_control", "runtime_voice_music_fpu_data"),
+    "STATE_32DA": ("abs32", "timer_data", "runtime_voice_music_fpu_data"),
+    "STATE_32E6": ("abs32", "voice_select_port", "runtime_voice_music_fpu_data"),
+    "STATE_32EA": ("abs32", "voice_data_port", "runtime_voice_music_fpu_data"),
+    "STATE_F5FAC": ("abs32", "timer_mask", "runtime_platform_37160"),
+    "STATE_F5DBC": ("abs32", "adlib_control", "initialize_voice_callbacks"),
+    "FUNCTION_35684": ("rel32", "voice_support_35684", "voice_support_35684"),
     "VOICE_HELPER_35A80": ("rel32", "voice_support_35a80", "voice_support_35a80"),
     "WRITE_VOICE_ADDRESSES": ("rel32", "write_voice_addresses", "write_voice_addresses"),
     "UPDATE_VOICE_CONTROL": ("rel32", "update_voice_control", "update_voice_control"),
@@ -1855,7 +1881,58 @@ GF1_OPERANDS = {
 }
 
 
+GF1_ENABLE_OPERANDS = gf1_voice_operands(
+    ("VOICE_ENTER_CRITICAL", (13,)), ("FUNCTION_35684", (25,)), ("VOICE_LEAVE_CRITICAL", (36, 179)),
+    ("STATE_32E6", (56, 96)), ("STATE_32EA", (71, 117)), ("STATE_F5DBC", (82, 111)),
+    ("STATE_F5FAC", (128, 145, 163)), ("STATE_32D8", (139,)), ("STATE_32DA", (169,)),
+    ("WRITE_PORT_BYTE", (61, 76, 101, 122, 155, 174)))
+GF1_DISABLE_OPERANDS = gf1_voice_operands(
+    ("VOICE_ENTER_CRITICAL", (8,)), ("FUNCTION_35684", (20,)), ("VOICE_LEAVE_CRITICAL", (94,)),
+    ("STATE_F5DBC", (26, 44, 78)), ("STATE_F5FAC", (32, 50)), ("STATE_32E6", (63,)),
+    ("STATE_32EA", (84,)), ("WRITE_PORT_BYTE", (68, 89)))
+
+
 GF1_MODULES = {
+    GF1_WAVE: (
+        bytes.fromhex("5589e553515289c3669cfae8000000008a63488b4b14f6c401740b89c8e80000000089c2eb0289ca89d0"
+                      "30f4c1ea0781e2ff1f000066895320247f8b13c1e00901d18a53486689431ef6c201740b89c8e8000000"
+                      "0089c2eb0289ca89d030f4247fc1e0096689432289d0c1e80725ff1f0000668943248a4334240f30e466"
+                      "8b5322c1e00509c2668953228b4b048b43148a734801c8f6c6017405e80000000089c289d030f4247fc1"
+                      "e009668943268a4334c1ea0724f081e2ff1f000030e4668b4b2601c06689532809c166894b268a4b488b"
+                      "4314f6c10174118b533083ea0201d0e80000000089c2eb060343308d50ff89d030f4247fc1ea07c1e009"
+                      "81e2ff1f00006689432a6689532c31c066a100000000668b04450000000089c231c931c081e2ffff0000"
+                      "668b431ac1e209d1f8668b4b1a01d031d2f7f16689432ee800000000669d31c08d65f45a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (12,)), ("FUNCTION_35A80", (30, 81, 155, 226)),
+            ("STATE_F5DA0", (270,)), ("STATE_3328", (278,)), ("VOICE_LEAVE_CRITICAL", (318,))), None),
+    GF1_TIMER_INIT: (
+        bytes.fromhex("5589e552b40131d288250000000089150000000030d231c08815000000008d65fc5a5dc3"),
+        gf1_voice_operands(
+            ("STATE_37D0", (10,)), ("STATE_F5FAC", (16,)), ("STATE_F5DBC", (26,))), None),
+    GF1_TIMER_ON2: (
+        bytes.fromhex("5589e5535189c389d1669cfae800000000b80200000089dae80000000089c385c0740ee800000000669d"
+                      "89d8e98a000000ba4700000066a100000000e80000000031c089ca66a100000000e800000000800d0000"
+                      "00000831c0ba4500000066a100000000e80000000031d231c08a150000000066a100000000e800000000"
+                      "8a150000000031c080ca0266a100000000881500000000ba04000000e80000000031c08b150000000066"
+                      "a100000000e800000000e800000000669d31c08d65f8595b5dc38bc0"),
+        GF1_ENABLE_OPERANDS, None),
+    GF1_TIMER_ON1: (
+        bytes.fromhex("5589e5535189c389d1669cfae800000000b80100000089dae80000000089c385c0740ee800000000669d"
+                      "89d8e98a000000ba4600000066a100000000e80000000031c089ca66a100000000e800000000800d0000"
+                      "00000431c0ba4500000066a100000000e80000000031d231c08a150000000066a100000000e800000000"
+                      "8a150000000031c080ca0166a100000000881500000000ba04000000e80000000031c08b150000000066"
+                      "a100000000e800000000e800000000669d31c08d65f8595b5dc38bc0"),
+        GF1_ENABLE_OPERANDS, None),
+    GF1_TIMER_OFF1: (
+        bytes.fromhex("5589e552669cfae800000000b80100000031d2e8000000008a25000000008a150000000080e4fb80e2fe"
+                      "88250000000088150000000031c0ba4500000066a100000000e80000000031d231c08a150000000066a1"
+                      "00000000e800000000e800000000669d8d65fc5a5dc38bc0"),
+        GF1_DISABLE_OPERANDS, None),
+    GF1_TIMER_OFF2: (
+        bytes.fromhex("5589e552669cfae800000000b80200000031d2e8000000008a25000000008a150000000080e4f780e2fd"
+                      "88250000000088150000000031c0ba4500000066a100000000e80000000031d231c08a150000000066a1"
+                      "00000000e800000000e800000000669d8d65fc5a5dc3"),
+        GF1_DISABLE_OPERANDS, None),
     GF1_START: (
         bytes.fromhex("5589e5535152565789c769f0dd00000081c600000000669cfae800000000668b0630e42403663d020075"
                       "3331d2668b562e8d04950000000001d08b4446438a5602f6c2017505e800000000b90a000000bb0b0000"
@@ -2002,10 +2079,19 @@ def gf1_sources(symbol):
 
 
 def gf1_record_shape(symbol):
-    code, bindings, tail = GF1_MODULES[symbol]
     cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
-            GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,)}
-    records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()))
+            GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,)}
+    if symbol in GF1_TIMERS:
+        # One TIMER object. Qualify the other entries and external ordinals
+        # even when only a single public was requested.
+        code = b"".join(GF1_MODULES[name][0] for name in GF1_TIMERS)
+        bindings = tuple(replace(b, offset=b.offset + start)
+                         for name, start in GF1_TIMERS.items() for b in GF1_MODULES[name][1])
+        records = framed_external_records(GF1_TIMER_INIT, code, bindings, None, gf1_sources(symbol),
+                                          (101, 274, 447, 624), exports=tuple(GF1_TIMERS.items())[1:])
+    else:
+        code, bindings, tail = GF1_MODULES[symbol]
+        records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()))
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
     records[index:index+2] = [(0x96, records[index][1] + records[index+1][1])]

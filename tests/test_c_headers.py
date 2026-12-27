@@ -1,5 +1,8 @@
 """Declared C headers must remain reproducible, source-only DOS inputs."""
 from pathlib import Path
+from contextlib import nullcontext
+import hashlib
+import json
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -20,6 +23,40 @@ class HeaderInputTests(unittest.TestCase):
         patcher = patch("build_c.ROOT", self.root)
         patcher.start()
         self.addCleanup(patcher.stop)
+
+    def test_shared_publics_compile_once_per_fresh_translation_unit(self):
+        dosbox = self.root / "dosbox.exe"
+        dosbox.write_bytes(b"fixture")
+        (self.root / "src/c/unit.c").write_text("int leaf(void) { return 0; }\n")
+        base = dict(source="src/c/unit.c", size=1, headers=["src/c/types.h"])
+        entries = dict(a=dict(base, symbol="one_"), b=dict(base, symbol="two_"),
+                       c=dict(base, symbol="three_", headers=[]),
+                       d=dict(base, symbol="four_", profile="watcom-10.5-gf1"))
+        jobs = []
+
+        def compile_group(emulator, tools, guest, group):
+            for name, flags in group:
+                jobs.append((name, flags))
+                for path, data in (("LEAF.OBJ", name), ("COMPILE.LOG", "0 errors"), ("STATUS.TXT", "OK")):
+                    (guest / name / path).write_bytes(data.encode("ascii"))
+
+        with (patch.dict("build_c.TOOL_HASHES", {"dosbox.exe": hashlib.sha256(b"fixture").hexdigest()}),
+              patch("build_c.compiler_profile", side_effect=lambda profile, *_: ("wcc", (profile,), {})),
+              patch("build_c.stage_compiler", return_value="tools"),
+              patch("build_c.compiler_slot", side_effect=lambda _: nullcontext()),
+              patch("build_c.run_compiler", side_effect=compile_group),
+              patch("build_c.extract_compiled", return_value=b"\xc3") as extract):
+            for attempt in range(2):
+                work = self.root / str(attempt)
+                work.mkdir()
+                self.assertEqual(set(compile_replacements("wcc", dosbox, work, entries)), set(entries))
+                self.assertEqual(len(jobs), 3 * (attempt+1))
+                self.assertEqual(extract.call_count, 4 * (attempt+1))
+                self.assertEqual([(work / f"c{i:03}/LEAF.OBJ").read_bytes() for i in range(4)],
+                                 [b"c000", b"c000", b"c002", b"c003"])
+                for i, key in enumerate(entries):
+                    row = json.loads((work / f"c{i:03}/EVIDENCE.JSON").read_bytes())
+                    self.assertEqual((row["assembly"], row["symbol"]), (key, entries[key]["symbol"]))
 
     def test_inputs_capture_exact_bytes_and_canonical_dos_name(self):
         inputs = header_inputs({"headers": ["src/c/types.h"]})

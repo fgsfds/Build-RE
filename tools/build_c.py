@@ -11,7 +11,8 @@ import subprocess
 
 from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
-                      GF1_START, GF1_APPLY_VOLUME, GF1_STOP,
+                      GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_TIMERS, GF1_TIMER_INIT,
+                      GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -185,6 +186,9 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_WAVE: (8, 322), GF1_TIMER_INIT: (),
+    GF1_TIMER_ON1: (9, 40, 183), GF1_TIMER_ON2: (9, 40, 183),
+    GF1_TIMER_OFF1: (4, 98), GF1_TIMER_OFF2: (4, 98),
     GF1_START: (22, 132), GF1_APPLY_VOLUME: (7, 466), GF1_STOP: (22, 185),
     GF1_ADDRESS: (10, 128), GF1_PAN: (9, 76),
     GF1_VOICE_PAN: (22, 59), GF1_VOICE_RATE: (22, 57), GF1_VOICE_VOLUME: (25, 83),
@@ -194,7 +198,7 @@ GF1_GUARDS = {
 
 def gf1_entry(public):
     code, bindings, _ = GF1_MODULES[public]
-    name = public[len("lot7p_"):-1]
+    name = "gf1_timers" if public in GF1_TIMERS else public[len("lot7p_"):-1]
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
     if public in GF1_HEADERS:
@@ -202,8 +206,9 @@ def gf1_entry(public):
     if bindings:
         entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
     if public in GF1_GUARDS:
-        enter, leave = GF1_GUARDS[public]
-        entry["inline_ranges"] = [[enter, 3], [leave, 2]]
+        # Both exits from each timer registration restore FLAGS. Its
+        # initializer shares the object but executes no inline instructions.
+        entry["inline_ranges"] = [[site, 2 if i else 3] for i, site in enumerate(GF1_GUARDS[public])]
         if public == GF1_STOP:
             entry["inline_ranges"][1:1] = [[135, 1], [150, 1]]  # DS around the event callback
     return entry
@@ -219,6 +224,12 @@ REPLACEMENTS = {
     "src/game/voice_operation_2f900.asm": gf1_entry(GF1_START),
     "src/game/voice_operation_2f9e8.asm": gf1_entry(GF1_APPLY_VOLUME),
     "src/game/voice_operation_2fd88.asm": gf1_entry(GF1_STOP),
+    "src/game/runtime_platform_37010.asm": gf1_entry(GF1_WAVE),
+    "src/game/runtime_platform_37160.asm": gf1_entry(GF1_TIMER_INIT),
+    "src/game/runtime_platform_37184.asm": gf1_entry(GF1_TIMER_ON2),
+    "src/game/runtime_platform_37248.asm": gf1_entry(GF1_TIMER_ON1),
+    "src/game/runtime_platform_3730c.asm": gf1_entry(GF1_TIMER_OFF1),
+    "src/game/runtime_platform_37378.asm": gf1_entry(GF1_TIMER_OFF2),
     "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
     "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),
     "src/game/voice_support_35a9c.asm": gf1_entry(GF1_PHYSICAL),
@@ -1653,7 +1664,7 @@ REPLACEMENTS = {
             {
                 "kind": "rel32",
                 "offset": 4,
-                "symbol": "lot7p_runtime_platform_37378_",
+                "symbol": "lot7p_gf1_disable_timer2_",
                 "define": "FUNCTION_37378",
                 "target_source": "src/game/runtime_platform_37378.asm"
             }
@@ -4901,6 +4912,17 @@ INLINE_ASSEMBLY_FORMS.update({
 })
 
 
+def inline_form_key(entry):
+    # Multiple public functions can share the same directives while
+    # owning distinct spans and instruction ranges.
+    source = entry.get("source")
+    if source == "src/c/gf1_timers.c":
+        if entry.get("symbol") not in GF1_TIMERS:
+            raise ValueError("Unsupported GF1 timer public")
+        return source, entry["symbol"]
+    return source
+
+
 def voice_inline_forms():
     forms = {}
     for public in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC, VOICE_PORT_READ, VOICE_PORT_WRITE,
@@ -4915,7 +4937,7 @@ def voice_inline_forms():
                 '#pragma aux save_ds = "push ds" modify exact [edx]',
                 '#pragma aux restore_ds = "pop ds" modify exact []',
             ]
-        forms[form["source"]] = form
+        forms[inline_form_key(form)] = form
     return forms
 
 
@@ -5039,7 +5061,7 @@ for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
 
 def inline_assembly_ranges(entry):
     """Accept only source/object/range combinations qualified as inline forms."""
-    ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(entry.get('source'))
+    ranges=entry.get('inline_ranges',[]);form=INLINE_ASSEMBLY_FORMS.get(inline_form_key(entry))
     if form is None:
         if ranges!=[]:raise ValueError('Unqualified inline assembly attribution')
         return []
@@ -5088,7 +5110,8 @@ def inline_source_text(data):
 def validate_inline_assembly(entry,source,headers=()):
     """Accept register-only aux contracts and the pinned balanced hardware block."""
     ranges=inline_assembly_ranges(entry)
-    allowed=INLINE_ASSEMBLY_FORMS[entry['source']]['directives'] if ranges else []
+    form = INLINE_ASSEMBLY_FORMS.get(inline_form_key(entry))
+    allowed = form['directives'] if form else []
     contents='\n'.join(inline_source_text(data) for data in [source,*headers])
     space=r'[ \t\f\v]'
     directive=space+r'*(?:#|%:)'+space+r'*'
@@ -5387,6 +5410,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
                 for name in sorted(requested)}
     work = Path(work).resolve()
     mounts, groups, inputs = {}, {}, {}
+    # Only coalesce identical translation units in this fresh invocation.
+    # Each selected public still has its own extraction, headers and evidence.
+    units, shared = {}, {}
     for number, (assembly, entry) in enumerate(entries.items()):
         profile = entry.get("profile", "watcom-10.5")
         compiler, flags, tools = profiles[profile]
@@ -5404,7 +5430,12 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
             (directory / name).write_bytes(data)
             header_evidence.append(dict(source=path, name=name, sha256=hashlib.sha256(data).hexdigest()))
         inputs[assembly] = directory, source_data, header_evidence
-        jobs.append((directory, flags))
+        key = (profile, entry["source"], source_data, tuple(headers[assembly]))
+        if key in units:
+            shared[directory] = units[key]
+        else:
+            units[key] = directory
+            jobs.append((directory, flags))
 
     with compiler_slot(dosbox):
         for group, (compiler, jobs) in enumerate(groups.items()):
@@ -5433,6 +5464,9 @@ def compile_replacements(wcc386, dosbox, work, entries=None, wcc386_95b=None, wc
         directory, source_data, header_evidence = inputs[assembly]
         profile = entry.get("profile", "watcom-10.5")
         _, flags, tools = profiles[profile]
+        if directory in shared:
+            for name in ("STATUS.TXT", "COMPILE.LOG", "LEAF.OBJ"):
+                (directory / name).write_bytes((shared[directory] / name).read_bytes())
         obj = (directory / "LEAF.OBJ").read_bytes()
         fragment = extract_compiled(obj, entry)
         code = template_bytes(fragment)

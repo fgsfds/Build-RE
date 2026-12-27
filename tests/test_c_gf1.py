@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import unittest
 
@@ -54,8 +55,10 @@ class GravisModules(unittest.TestCase):
             source = (build_c.ROOT / entry["source"]).read_bytes()
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
-            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ())
+            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ()) and public != omf.GF1_TIMER_INIT
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
+            if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2):
+                instructions.append(b"\x66\x9d")
             if public == omf.GF1_STOP:
                 instructions[1:1] = [b"\x1e", b"\x1f"]
                 self.assertEqual(code[144:150], b"\xff\x96\xd9\0\0\0")
@@ -86,6 +89,14 @@ class GravisModules(unittest.TestCase):
                                 ("voice_support_35af8", {45: data + 64, 62: data + 66, 77: data + 68,
                                                         95: data + 66, 114: data + 68}),
                                 ("write_voice_addresses", {24: depth - 0x23c8}),
+                                ("runtime_platform_37010", {270: depth - 4, 278: data + 132}),
+                                ("runtime_platform_37160", {10: data + qc.VOICE_INIT_DATA_ANCHORS[key][1] - 12,
+                                                            16: depth + 520, 26: depth + 24}),
+                                ("runtime_platform_37184", {56: data + 66, 71: data + 70, 82: depth + 24,
+                                                            128: depth + 520, 139: data + 52, 169: data + 54}),
+                                ("runtime_platform_37248", {111: depth + 24, 163: depth + 520}),
+                                ("runtime_platform_3730c", {26: depth + 24, 32: depth + 520, 63: data + 66}),
+                                ("runtime_platform_37378", {50: depth + 520, 78: depth + 24, 84: data + 70}),
                                 ("voice_operation_2f900", {18: depth - 0x23c8}),
                                 ("voice_operation_2f9e8", {25: data + 64, 43: data + 66, 73: data + 70,
                                                          131: data + 68, 411: data + 66, 449: data + 70}),
@@ -115,6 +126,49 @@ class GravisModules(unittest.TestCase):
                         delta = int.from_bytes(original[site:site+4], "little", signed=True)
                         self.assertEqual(caller + site + 4 + delta, base + qc.GF1_LAYOUT["voice_support_35af8"][0])
                 qc.require_voice_editions(next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == stem))
+
+    def test_timer_module_checks_all_five_publics_before_accepting_one(self):
+        shape = omf.gf1_record_shape(omf.GF1_TIMER_INIT)
+        obj = module(shape)
+        self.assertEqual([int.from_bytes(d[1:5], "little") for t, d in shape if t == 0xa1],
+                         [0, 101, 274, 447, 624])
+        self.assertEqual(list(omf.GF1_TIMERS.values()), [0, 36, 232, 428, 536])
+        code = b"".join(data[5:] for tag, data in shape if tag == 0xa1)
+        self.assertEqual(len(code), 642)
+        for public, pos in omf.GF1_TIMERS.items():
+            entry = build_c.gf1_entry(public)
+            result = build_c.extract_compiled(obj, entry)
+            self.assertEqual(code[pos:pos+len(result)], result.data)
+            self.assertEqual(build_c.c_byte_kinds(entry).count(3), {0: 0, 36: 7, 232: 7}.get(pos, 5))
+            for wrong in omf.GF1_TIMERS.keys() - {public}:
+                changed = deepcopy(entry)
+                changed["symbol"] = wrong
+                with self.assertRaises(ValueError):
+                    build_c.c_byte_kinds(changed)
+        # A byte in timer 2 must invalidate the initializer too.
+        i = max(i for i, (t, _) in enumerate(shape) if t == 0xa1)
+        body = shape[i][1]
+        shape[i] = 0xa1, body[:-1] + bytes([body[-1] ^ 1])
+        with self.assertRaises(ValueError):
+            build_c.extract_compiled(module(shape), build_c.gf1_entry(omf.GF1_TIMER_INIT))
+
+    def test_timer_callback_requires_the_missing_high_zero_and_full_code_relocation(self):
+        layout = SimpleNamespace(data_pages=1, code_pages=1, final_page_size=95,
+                                 data_size=120, code_size=3072)
+        image = {"pieces": [dict(assembly=0, start=0, offset=4096, size=95)]}
+        manifest = {"assemblies": [dict(source="src/game/callback_records.asm", size=96)]}
+        blob = bytes(4096 + 92) + b"\x10\x03\0"
+        pages = [[], [(92, 1, 0x310, 4)]]
+        qc.startup_callback(blob, pages, layout, 0, image, manifest, 15, 0, 0x310)
+        for bad in (blob[:-1], blob[:-1] + b"\1", blob[:-4] + b"\1" + blob[-3:]):
+            with self.assertRaises(ValueError):
+                qc.startup_callback(bad, pages, layout, 0, image, manifest, 15, 0, 0x310)
+        for wrong in ([], [(92, 1, 0x310, 2)], [(92, 2, 0x310, 4)]):
+            with self.assertRaises(ValueError):
+                qc.startup_callback(blob, [[], wrong], layout, 0, image, manifest, 15, 0, 0x310)
+        layout.data_size = 95
+        with self.assertRaises(ValueError):
+            qc.startup_callback(blob, pages, layout, 0, image, manifest, 15, 0, 0x310)
 
     def test_both_stop_callbacks_need_code_fixups_even_across_a_page(self):
         allocator, stop = 4056, 0x2fd88

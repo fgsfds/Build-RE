@@ -114,9 +114,11 @@ qualification and attribution. `batch --finish` also runs the tests and
 refreshes the README. Use `--build work/<batch>` for a named fresh evidence
 directory. A focused batch takes registered source stems and qualifies them
 against every affected original. Reuse is limited to matching inputs during
-iteration. Acceptance always recompiles all units. Within a qualification
-run, identical LE images share an immutable decoded page table. Every placement
-still gets its own operand, byte and relocation checks.
+iteration. Acceptance recompiles every translation unit. Within a fresh build,
+publics with the same source path, source bytes, headers and profile share one
+compiler invocation. Each still gets its own extraction and evidence. Identical
+LE images share an immutable decoded page table. Every placement gets its own
+operand, byte and relocation checks.
 
 ## Historical linking
 
@@ -228,6 +230,14 @@ register selector and low and high data ports are consecutive words.
 Check the packed voice array against the initializer and control path.
 Each of the 32 records is 221 bytes. The active count immediately follows
 the array. The data object has different trailing padding across releases.
+
+The five timer entries share `gf1_timers.c`. Request their assembly stems
+`runtime_platform_37160`, `runtime_platform_37184`, `runtime_platform_37248`,
+`runtime_platform_3730c` and `runtime_platform_37378`. Each check requires
+the complete 642-byte object. Count both restore paths for each enable
+routine. The final startup callback has three stored address bytes and one
+loader-supplied zero. Require a four-byte CODE relocation. The 73-byte
+waveform record has two fractional loop offsets in one byte.
 
 For the Build engine, start with `watcom-9.5b-default`. Its byte-aligned
 CODE and default scheduling recover `animateoffs`, the packet checksum and

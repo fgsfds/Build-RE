@@ -68,6 +68,12 @@ used by the driver. Each interrupt guard contributes five inline bytes.
 restore DS around the user callback. The start and volume paths use
 register constraints that generate no additional instructions.
 
+`src/c/gf1_timers.c` adapts [TIMER](https://github.com/fgsfds/Deer-RE/blob/dbf5837c7dfa2ed55008d4f0fb63325a7fc33b8b/src/audio/timer.c).
+`src/c/gf1_update_waveform.c` adapts [GF1WAVE](https://github.com/fgsfds/Deer-RE/blob/dbf5837c7dfa2ed55008d4f0fb63325a7fc33b8b/src/audio/gf1wave.c)
+and the [packed waveform record](https://github.com/fgsfds/Deer-RE/blob/dbf5837c7dfa2ed55008d4f0fb63325a7fc33b8b/src/audio/gf1abi.h)
+from the same Deer driver. Lot7P passes a 32-bit handler address and
+indexes its rate table by voice count, including 14 leading zero words.
+
 ## Build engine
 
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from

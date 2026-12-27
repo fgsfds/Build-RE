@@ -520,12 +520,12 @@ def argument_state_targets(image, manifest, layout, pages, data_at, blob):
         require_no_intersecting_fixups(pages, data_base + start, 8)
         return start
 
-    def reference(start, opcode, target, width, obj=2):
+    def reference(start, opcode, target, width):
         site = data_at + start
         if (blob[site-len(opcode):site] != opcode
                 or blob[site:site + 4] != target.to_bytes(4, "little")):
             raise ValueError("Unexpected command-line state reference")
-        require_canonical_page_fixups(pages, start, 4, {0: (obj, target, width)})
+        require_canonical_page_fixups(pages, start, 4, {0: (2, target, width)})
 
     raw = pair("sound_driver_data", 2044, 1992)
     count = pair("runtime_initialized_state", 864, 88)
@@ -538,16 +538,8 @@ def argument_state_targets(image, manifest, layout, pages, data_at, blob):
 
     # The first priority-32 startup callback builds the vector. The wrapper
     # sets heap growth separately before passing the two BSS slots to main.
-    # The six-byte records end exactly one byte past the last stored page.
-    # Require the original prefix and account for the loader's high zero.
-    callback = data_base + stored - 95
-    pieces = [(p, manifest["assemblies"][p["assembly"]]) for p in image["pieces"]
-              if manifest["assemblies"][p["assembly"]]["source"] == "src/game/callback_records.asm"]
-    if (len(pieces) != 1 or pieces[0][1]["size"] != 96 or pieces[0][0]["start"] != 0
-            or pieces[0][0]["size"] != 95 or pieces[0][0]["offset"] != callback + data_at
-            or stored >= layout.data_size):
-        raise ValueError("Unexpected startup callback table or zero-fill boundary")
-    reference(callback + 2, b"\0\x20", position("build_command_arguments", 183), 4, 1)
+    startup_callback(blob, pages, layout, data_at, image, manifest, 0, 32,
+                     position("build_command_arguments", 183))
     wrapper = position("main_wrapper", 75 if image["version"] == "retail-1.00" else 74)
     site = data_at + wrapper
     target = wrapper + 53 + int.from_bytes(blob[site+49:site+53], "little", signed=True)
@@ -796,6 +788,12 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "runtime_platform_37010": (26144, 334, ("load_patch_file", 2040, 1132, 1043)),
+    "runtime_platform_37160": (26480, 36, ()),
+    "runtime_platform_37184": (26516, 196, ("music_operation_3208c", 5788, 28, 14)),
+    "runtime_platform_37248": (26712, 196, ()),
+    "runtime_platform_3730c": (26908, 108, ()),
+    "runtime_platform_37378": (27016, 106, ("music_operation_320a8", 5816, 12, 3)),
     "voice_operation_2f900": (-4336, 144, ("voice_operation_2ff04", -2796, 308, 283)),
     "voice_operation_2f9e8": (-4104, 476, ("voice_operation_2fbc4", -3628, 96, 52, 73)),
     "voice_operation_2fd88": (-3176, 200, ("audio_backend_dispatch_29ebd", -27443, 3683, 2838, 2882, 3538)),
@@ -813,6 +811,90 @@ GF1_LAYOUT = {
 }
 
 
+def startup_callback(blob, pages, layout, data_at, image, manifest, index, priority, target):
+    """The loader zero-fills the last high address byte of the 16th record."""
+    records = [p for p in image["pieces"] if
+               manifest["assemblies"][p["assembly"]]["source"] == "src/game/callback_records.asm"]
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    table = layout.code_pages * 4096 + stored - 95
+    if (len(records) != 1 or records[0]["start"] or records[0]["size"] != 95
+            or manifest["assemblies"][records[0]["assembly"]]["size"] != 96
+            or records[0]["offset"] != data_at + table or stored >= layout.data_size
+            or not 0 <= index < 16 or not 0 <= target < layout.code_size):
+        raise ValueError("Unexpected startup callback table or zero-fill boundary")
+    data = blob[data_at+table:data_at+table+95]
+    record = table + 6 * index
+    if len(data) != 95 or (data + b"\0")[6*index:6*index+6] != bytes((0, priority)) + target.to_bytes(4, "little"):
+        raise ValueError("Wrong startup callback or priority")
+    require_canonical_page_fixups(pages, record, 6, {2: (1, target, 4)})
+
+
+def gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed):
+    from omf_leaf import GF1_TIMERS, GF1_PUBLICS
+
+    # Timer 1 has no live caller. Require the complete five-public sequence,
+    # the startup record and both Timer 2 edges around those two functions.
+    first = placed("runtime_platform_37160", 26480, 36)
+    startup_callback(blob, pages, layout, data_at, image, manifest, 15, 0, first)
+    for name, public in GF1_PUBLICS.items():
+        if public not in GF1_TIMERS:
+            continue
+        delta, size, caller = GF1_LAYOUT[name]
+        target = first + GF1_TIMERS[public]
+        if placed(name, delta, size) != target:
+            raise ValueError("Displaced GF1 timer public")
+        if caller:
+            direct_transfer(blob, pages, data_at, placed(*caller[:3]) + caller[3], b"\xe8", target)
+
+
+def gf1_timer_fields(blob, pages, layout, data_at, key, manifest, placed, public, state):
+    from omf_leaf import GF1_TIMER_INIT, GF1_TIMER_ON1, GF1_TIMER_ON2
+
+    # The timer mask has both low-byte and dword accesses.
+    # The initialized hardware ports use short fixups.
+    init = voice_initializer_targets(blob, manifest, *key)
+    control = init["STATE_F5DBC"]
+    mask = control + 496
+    data, extent, _ = VOICE_INIT_DATA_ANCHORS[key]
+    page = layout.code_pages * 4096
+    ports = data_at + page + data
+    if (mask + 4 > layout.data_size or mask % 4 or blob[ports+52:ports+56] != bytes.fromhex("28022902")
+            or blob[ports+64:ports+72] != bytes.fromhex("2203230324032503")):
+        raise ValueError("Unexpected GF1 timer ports or mask")
+    require_no_intersecting_fixups(pages, page + mask, 4)
+    require_no_intersecting_fixups(pages, page + data + 52, 4)
+    require_no_intersecting_fixups(pages, page + data + 64, 8)
+    callbacks = placed("initialize_voice_callbacks", 19264, 92)
+    data_reference(blob, pages, data_at, callbacks + 74, b"\x89\x15", control, 4)
+    if public == GF1_TIMER_INIT:
+        entry = placed("runtime_platform_37184", 26516, 196)
+        data_reference(blob, pages, data_at, entry + 163, b"\x8b\x15", mask, 4)
+        flag = data + extent - 12
+        if blob[data_at+page+flag] != 0:
+            raise ValueError("Wrong initial GF1 timer flag")
+        require_no_intersecting_fixups(pages, page + flag, 1)
+        state("STATE_37D0", flag, 2)
+        state("STATE_F5FAC", mask, 4)
+        state("STATE_F5DBC", control, 4)
+        return
+
+    entry = placed("runtime_platform_37160", 26480, 36)
+    data_reference(blob, pages, data_at, entry + 16, b"\x89\x15", mask, 4)
+    data_reference(blob, pages, data_at, entry + 26, b"\x88\x15", control, 4)
+    if public in (GF1_TIMER_ON1, GF1_TIMER_ON2):
+        state("STATE_32E6", data + 66, 2)
+        state("STATE_32EA", data + 70, 2)
+        state("STATE_F5DBC", control, 4)
+        state("STATE_F5FAC", mask, 4)
+        state("STATE_32D8", data + 52, 2)
+        state("STATE_32DA", data + 54, 2)
+    else:
+        state("STATE_F5DBC", control, 4)
+        state("STATE_F5FAC", mask, 4)
+        state("STATE_32E6", data + 66, 2)
+        state("STATE_32EA", data + 70, 2)
+
+
 def gf1_stop_pointers(blob, pages, data_at, allocator, stop):
     # The allocator passes the same callback in EDX for both channels.
     for site in (allocator + 38, allocator + 94):
@@ -824,7 +906,8 @@ def gf1_stop_pointers(blob, pages, data_at, allocator, stop):
 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP, GF1_APPLY_VOLUME
+    from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
+                          GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -846,7 +929,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     if (start != placed(stem, delta, size) or REPLACEMENTS[f"src/game/{stem}.asm"] != gf1_entry(public)
             or fragment != (cls(template, bindings) if bindings else template)):
         raise ValueError("Incorrect GF1 code or relocation declaration")
-    if caller:
+    if public in GF1_TIMERS:
+        gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed)
+    elif caller:
         incoming = placed(*caller[:3])
         for site in caller[3:]:
             direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
@@ -870,7 +955,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
                "voice_support_35b89": (20889, 20), "voice_support_35c58": (21096, 9),
                "voice_support_35a80": (20624, 28), "voice_support_360a4": (22196, 149),
-               "voice_support_362fc": (22796, 56),
+               "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
                "voice_operation_2ff04": (-2796, 308)}
     helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
@@ -894,9 +979,12 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             expected[site] = (2, target, width)
 
     used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
+    if public in GF1_TIMERS:
+        gf1_timer_fields(blob, pages, layout, data_at, key, manifest, placed, public, state)
+    if "VOICE_RECORDS" in used or public == GF1_WAVE:
+        context, _ = voice_critical_context(blob, manifest, version, name)
     if "VOICE_RECORDS" in used:
         # The active-count word immediately follows 32 packed records.
-        context, _ = voice_critical_context(blob, manifest, version, name)
         records = context["VOICE_CRITICAL_DEPTH"] - 0x23c8
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
         if not stored <= records <= layout.data_size - 32 * 221 - 2:
@@ -924,6 +1012,25 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             data_reference(blob, pages, data_at, timer + 81, b"\x66\x8b\x1d", count, 4)
             state("VOICE_COUNT", count, 4)
 
+    if "STATE_3328" in used:
+        data, _, _ = VOICE_INIT_DATA_ANCHORS[key]
+        rate = data + 132
+        page = layout.code_pages * 4096
+        table = bytes(28) + b"".join((617400 // n).to_bytes(2, "little") for n in range(14, 33))
+        if blob[data_at+page+rate:data_at+page+rate+len(table)] != table:
+            raise ValueError("Invalid GF1 sample rate table")
+        require_no_intersecting_fixups(pages, page + rate, len(table))
+        if public == GF1_WAVE:
+            count = context["VOICE_CRITICAL_DEPTH"] - 4
+            frequency = placed("voice_operation_2fc68", -3464, 220)
+            data_reference(blob, pages, data_at, frequency + 24, b"\x66\xa1", count, 4)
+            data_reference(blob, pages, data_at, frequency + 32, b"\x66\x8b\x04\x45", rate, 2)
+            state("STATE_F5DA0", count, 4)
+        else:
+            setup = placed("runtime_platform_37010", 26144, 334)
+            data_reference(blob, pages, data_at, setup + 278, b"\x66\x8b\x04\x45", rate, 2)
+        state("STATE_3328", rate, 2)
+
     if "VOICE_SELECT_PORT" in used:
         data, extent, digest = VOICE_INIT_DATA_ANCHORS[key]
         parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", extent)
@@ -942,15 +1049,6 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         else:
             data_reference(blob, pages, data_at, control + 31, b"\x66\x8b\x0d", data + 64, 2)
         data_reference(blob, pages, data_at, reader + 24, b"\x66\xa1", data + 66, 2)
-        if "STATE_3328" in used:
-            rate = data + 132
-            table = bytes(28) + b"".join((617400 // n).to_bytes(2, "little") for n in range(14, 33))
-            if blob[parent+132:parent+198] != table:
-                raise ValueError("Invalid GF1 sample rate table")
-            require_no_intersecting_fixups(pages, page + rate, len(table))
-            setup = placed("runtime_platform_37010", 26144, 334)
-            data_reference(blob, pages, data_at, setup + 278, b"\x66\x8b\x04\x45", rate, 2)
-            state("STATE_3328", rate, 2)
         state("VOICE_SELECT_PORT", data + 64, 2)
         state("VOICE_REGISTER_PORT", data + 66, 2)
         if "VOICE_DATA_PORT" in used:
@@ -1284,7 +1382,6 @@ def fade_task_target(blob, version, name):
 
 MIXED_ASSEMBLY_TARGETS = {
     "src/game/runtime_platform_36ea4.asm": "lot7p_runtime_platform_36ea4_",
-    "src/game/runtime_platform_37378.asm": "lot7p_runtime_platform_37378_",
     "src/game/create_task.asm": "lot7p_create_task_",
     "src/game/activate_tasks.asm": "lot7p_activate_tasks_",
     "src/game/remove_task.asm": "lot7p_remove_task_",
@@ -7622,15 +7719,7 @@ def fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start):
         raise ValueError("Wrong default x87 callbacks")
     require_no_intersecting_fixups(pages, stub, 1)
     require_canonical_page_fixups(pages, table, 8, {0: (1, stub, 4), 4: (1, stub, 4)})
-    # The last high zero of the 96-byte initialization table is loader-supplied.
-    records = [p for p in image["pieces"] if
-               manifest["assemblies"][p["assembly"]]["source"] == "src/game/callback_records.asm"]
-    xi = base + stored - 95
-    if (len(records) != 1 or records[0]["offset"] != data_at + xi or records[0]["start"]
-            or records[0]["size"] != 95 or manifest["assemblies"][records[0]["assembly"]]["size"] != 96
-            or blob[data_at+xi+36:data_at+xi+42] != b"\0\2" + (start+60).to_bytes(4, "little")):
-        raise ValueError("Wrong priority-2 x87 detection entry")
-    require_canonical_page_fixups(pages, xi+36, 6, {2: (1, start+60, 4)})
+    startup_callback(blob, pages, layout, data_at, image, manifest, 6, 2, start + 60)
     probe = pos("probe_fpu_generation", 45)
     check_x87_member("ini87386", blob[data_at+probe:data_at+probe+45])
     require_no_intersecting_fixups(pages, probe, 45)
