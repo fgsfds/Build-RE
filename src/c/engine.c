@@ -9,6 +9,7 @@
  * stores the adjacent sector before the opposite wall.
  */
 #include "build95.h"
+#include "buildaux.h"
 
 extern int insertspritesect(int sectnum);
 extern int insertspritestat(int statnum);
@@ -272,6 +273,15 @@ int inside(long x, long y, short sectnum) {
     return parity;
 }
 
+/* Unlike later Build versions, this compares the low halves of both products. */
+int spritewallfront(spritetype *spr, long index) {
+    walltype *wal = &wall[index];
+    long x1 = wal->x, y1 = wal->y;
+    wal = &wall[wal->point2];
+    return PRODUCT32(wal->x - (unsigned long)x1, spr->y - (unsigned long)y1) >=
+           PRODUCT32(spr->x - (unsigned long)x1, wal->y - (unsigned long)y1);
+}
+
 #undef PRODUCT32
 
 long bunchfront(long b1, long b2) {
@@ -392,4 +402,88 @@ int sectorofwall(short theline) {
     while (sector[i].wallptr > theline) i--;
     while (sector[i].wallptr + sector[i].wallnum <= theline) i++;
     return i;
+}
+
+/* Angle octants adapted from Lot7P-RE (d1cb55e), angle_and_sqrt.c.
+ * This engine keeps six fractional bits in radarang. */
+extern short radarang[];
+
+int getangle(int x, int y) {
+    if ((x | y) == 0)
+        return 0;
+    if (x == 0)
+        return 512 + ((y < 0) << 10);
+    if (y == 0)
+        return (x < 0) << 10;
+    if (x == y)
+        return 256 + ((x < 0) << 10);
+    /* Wrap negation and products to 32 bits before signed division. */
+    if (x == (int)(0U - (unsigned)y))
+        return 768 + ((x > 0) << 10);
+    if (klabs(x) > klabs(y))
+        return ((radarang[160 + (int)(160U * y) / x] >> 6)
+                + ((x < 0) << 10) + 2048) & 2047;
+    return ((radarang[160 - (int)(160U * x) / y] >> 6)
+            + 512 + ((y < 0) << 10) + 2048) & 2047;
+}
+
+/* DOS interrupt helpers from Build PRAGMAS.H. The mouse-present flag is
+ * a byte. The driver writes relative motion and button state as words. */
+extern unsigned char moustat;
+extern int setupmouse(void);
+extern void readmousexy(short *, short *);
+extern void readmousebstatus(short *);
+extern void int5(void);
+#pragma aux setupmouse = "mov ax, 0" "int 33h" "and eax, 0x0000ffff" modify exact [eax]
+#pragma aux readmousexy = "mov ax, 11" "int 33h" "mov [esi], cx" "mov [edi], dx" \
+    parm [esi][edi] modify exact [eax ebx ecx edx]
+#pragma aux readmousebstatus = "mov ax, 5" "int 33h" "mov [esi], ax" \
+    parm [esi] modify exact [eax ebx ecx edx]
+#pragma aux int5 = "int 5"
+
+int initmouse(void) {
+    return moustat = setupmouse();
+}
+
+void getmousevalues(short *x, short *y, short *buttons) {
+    if (moustat == 0) {
+        *x = 0;
+        *y = 0;
+        *buttons = 0;
+        return;
+    }
+    readmousexy(x, y);
+    readmousebstatus(buttons);
+}
+
+void printscreeninterrupt(void) {
+    int5();
+}
+
+/* Chain mode selects the VGA plane from the low two bits of x.
+ * Plotting calls the library outpw. Reading uses Build's inline koutpw. */
+extern long ylookup[], chainplace, frameplace, chainnumpages;
+extern int outpw(unsigned int port, int value);
+extern void drawpixel(long where, long color);
+extern unsigned char readpixel(long where);
+extern void koutpw(int port, int value);
+#pragma aux drawpixel = "mov byte ptr [edi], al" parm [edi][eax] modify exact
+#pragma aux readpixel = "mov al, byte ptr [edi]" parm nomemory [edi] modify exact [eax]
+#pragma aux koutpw = "out dx,ax" parm [edx][eax] modify exact
+
+void plotpixel(long x, long y, unsigned char color) {
+    if (chainnumpages >= 2) {
+        outpw(0x3c4, 2 + (256 << (x & 3)));
+        drawpixel(ylookup[y] + (x >> 2) + chainplace, (long)color);
+    } else {
+        drawpixel(ylookup[y] + x + frameplace, (long)color);
+    }
+}
+
+unsigned char getpixel(long x, long y) {
+    if (chainnumpages >= 2) {
+        koutpw(0x3ce, 4 + ((x & 3) << 8));
+        return readpixel(ylookup[y] + (x >> 2) + chainplace);
+    }
+    return readpixel(ylookup[y] + x + frameplace);
 }

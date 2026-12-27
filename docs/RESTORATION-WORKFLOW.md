@@ -90,6 +90,23 @@ every registration. Use a new named
 directory directly under `work/` for acceptance. The `--clean` flag deletes
 the specified build directory.
 
+### Measure inline instructions
+
+After changing a unit with Watcom inline helpers or its local headers,
+regenerate the [inline measurements](C-RESTORATION-PROGRESS.md#inline-assembly).
+Use matching-decomp's scripts and a Python environment with Capstone 5.
+Resolve `$scripts` as in [batch planning](#plan-a-batch).
+
+```powershell
+python -B tools/c_inline.py --scripts $scripts --watcom $watcom --dosbox $dosbox --write
+```
+
+Review the changed ranges. Omit `--write` and use a fresh `--build` directory
+to reproduce them. The audit compiles separate diagnostic copies and checks
+ordinary instructions, public entries, local branch targets and ordered
+OMF fixups. Never link or run a marked object. The normal C verifier
+checks the saved evidence without requiring Capstone or plugin imports.
+
 ## Historical linking
 
 Keep the [source-only build](INDEPENDENT-BUILD.md) independent and exact.

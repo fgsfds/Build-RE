@@ -12,6 +12,7 @@ TOOLS = Path(__file__).resolve().parents[1]
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import c_inline
 import c_restoration
 
 
@@ -173,11 +174,58 @@ class CRestorationTests(unittest.TestCase):
         )
         self.assertFalse(c_restoration.has_inline_asm("int f(int x) { return x + 1; }"))
         self.assertTrue(c_restoration.has_inline_asm("void f(void) { __asm { nop } }"))
-        row = c_restoration.release_coverage_row([(370, False), (80, False), (20, True)], 1000)
+        row = c_restoration.release_coverage_row(3, 480, 470, 20, 1000)
+        self.assertEqual(row["span_bytes"], 480)
+        self.assertEqual(row["instruction_bytes"], 450)
+        with self.assertRaises(ValueError):
+            c_restoration.release_coverage_row(3, 480, 470, 471, 1000)
         self.assertEqual(row["c_bytes"], 450)
         self.assertEqual(row["inline_asm_bytes"], 20)
         self.assertEqual(row["remaining_asm_bytes"], 550)
         self.assertAlmostEqual(row["remaining_asm_percent"], 55.0)
+
+    def test_inline_measurement_translates_only_selected_code(self):
+        # One helper in each of two functions. Aliases must not double count.
+        code = b"\xcd\x05\xc3\x90\x66\xef\xc3"
+        obj = build_synthetic_obj(code, publics=(("first_", 0), ("second_", 3), ("alias_", 3)))
+        proof = c_inline.certificate("source", obj, [[0, 2], [4, 6]])
+        whole = c_inline.measured_sites("source", obj, proof, None, [(100, 7)])
+        self.assertEqual(whole, {100, 101, 104, 105})
+        part = c_inline.measured_sites("source", obj, proof, ["second_", "alias_"],
+                                       [(900, 4), (900, 4)])
+        self.assertEqual(part, {901, 902})
+        with self.assertRaisesRegex(ValueError, "boundary"):
+            c_inline.measured_sites("source", obj, proof, ["first_"], [(100, 1)])
+        with self.assertRaises(ValueError):
+            c_inline.measured_sites("source", obj, proof, ["first_", "second_"], [(100, 3)])
+
+    def test_inline_measurement_rejects_stale_or_overlapping_evidence(self):
+        obj = build_synthetic_obj(b"\xcd\x05\xc3", publics=(("entry_", 0),))
+        proof = c_inline.certificate("original", obj, [[0, 2]])
+        changed = build_synthetic_obj(b"\xcd\x06\xc3", publics=(("entry_", 0),))
+        renamed = build_synthetic_obj(b"\xcd\x05\xc3", publics=(("other_", 0),))
+        for source, blob, evidence in (
+            ("changed", obj, proof), ("original", changed, proof), ("original", renamed, proof),
+            ("original", obj, dict(proof, ranges=[[0, 1]])), ("original", obj, None),
+        ):
+            with self.assertRaisesRegex(ValueError, "stale"):
+                c_inline.measured_sites(source, blob, evidence, None, [(500, 3)])
+        for ranges in ([], [[0, 2], [1, 3]], [[1, 1]], [[-1, 2]], [[0, 4]], [[False, 1]]):
+            with self.assertRaises(ValueError):
+                c_inline.certificate("original", obj, ranges)
+
+    def test_inline_audit_includes_local_headers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            src = Path(directory) / "module.c"
+            hdr = src.with_name("helper.h")
+            src.write_text('#include "helper.h"\n// __asm\n')
+            hdr.write_text('/* #pragma aux foo = "nop" */\n')
+            self.assertFalse(c_inline.has_inline_asm(c_inline.expanded_source(src)))
+            hdr.write_text('#pragma aux fn = "int 5"\n')
+            self.assertTrue(c_inline.has_inline_asm(c_inline.expanded_source(src)))
+            hdr.write_text('#include "helper.h"\n')
+            with self.assertRaisesRegex(ValueError, "Recursive"):
+                c_inline.expanded_source(src)
 
     def test_per_function_verification_pass_and_failures(self):
         # fn_a (2 bytes, unmatched) + fn_b (6 bytes: mov eax, _sym; ret)

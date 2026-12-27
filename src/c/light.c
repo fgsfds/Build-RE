@@ -1,4 +1,5 @@
 #include "cache1d.h"
+#include "buildaux.h"
 #include <i86.h>
 #include <dos.h>
 
@@ -317,20 +318,19 @@ void TintPalette(int r, int g, int b) {
         return;
     }
     rtint += r;
-    mx = (r < 0 ? -r : r) > (g < 0 ? -g : g) ? r : g;
-    if (mx < 0) mx = -mx;
-    mx = (short)mx;
-    nPalDiff += (short)((mx > (b < 0 ? -b : b)) ? mx : (b < 0 ? -b : b));
     p = curpal;
+    /* The original compares magnitudes and narrows the first result. */
+    mx = klabs(klabs(r) > klabs(g) ? r : g);
+    nPalDiff += (short)((short)mx > klabs(b) ? (short)mx : klabs(b));
     for (i = 0; i < 256; i++) {
         *p += (unsigned char)r;
-        if (*p > 63) *p = 63;
+        if ((int)*p > 63) *p = 63;
         p++;
         *p += (unsigned char)g;
-        if (*p > 63) *p = 63;
+        if ((int)*p > 63) *p = 63;
         p++;
         *p += (unsigned char)b;
-        if (*p > 63) *p = 63;
+        if ((int)*p > 63) *p = 63;
         p++;
     }
     nPalDelay = 0;
@@ -346,7 +346,7 @@ void DoOverscanSet(short col) {
 
 void SetWhiteOverscan(unsigned char *pal) {
     unsigned int best = 0;
-    int bestidx = 0;
+    short bestidx = 0;
     unsigned int i;
     for (i = 0; i < 256; i++) {
         unsigned int sum;

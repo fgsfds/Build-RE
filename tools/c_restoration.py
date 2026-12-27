@@ -23,6 +23,8 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 from build_powerslave import TARGETS, assemble, select_nasm
+import c_inline
+from c_inline import has_inline_asm
 from c_literals import resolve_literal
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
@@ -77,12 +79,6 @@ def resolve_span_name(unit, release):
     return span
 
 
-def has_inline_asm(source_text):
-    """Return True if C source contains inline assembly blocks or pragma aux."""
-    stripped = re.sub(r"//[^\n]*|/\*.*?\*/", "", source_text, flags=re.S)
-    return bool(re.search(r"\b(?:__asm|_asm)\b|#\s*pragma\s+aux\b", stripped))
-
-
 def compile_targets_for_unit(unit):
     if unit.get("per_release"):
         return [
@@ -92,20 +88,21 @@ def compile_targets_for_unit(unit):
     return [(None, unit["name"][:8], "")]
 
 
-def header_digests():
+def header_digests(source_dir):
     return {
         p.name: digest(p)
-        for p in sorted(C_SRC.glob("*.h"))
+        for p in sorted(source_dir.glob("*.h"))
     }
 
 
-def unit_cache_key(unit, compiler_pin, extra_define=""):
-    src_path = C_SRC / unit["source"]
+def unit_cache_key(unit, compiler_pin, extra_define="", *, source_dir=None):
+    source_dir = source_dir or C_SRC
+    src_path = source_dir / unit["source"]
     state = {
         "unit": unit,
         "extra_define": extra_define,
         "source_sha256": digest(src_path),
-        "headers": header_digests(),
+        "headers": header_digests(source_dir),
         "compiler": compiler_pin,
     }
     return sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
@@ -158,15 +155,15 @@ def run_dosbox_batch(dosbox, build_dir):
         raise RuntimeError(f"Staging failed (rc={result.returncode}) in {stem}: {detail[-900:]}")
 
 
-def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=False):
+def compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, *, clean=False, source_dir=None):
     build_dir = Path(build_dir).resolve()
     if build_dir.parent != (ROOT / "work").resolve() or not re.fullmatch(r"[\w-]+", build_dir.name):
         raise ValueError("C build directory must be a named directory directly under work/")
     with compiler_slot():
-        return _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean)
+        return _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, source_dir or C_SRC)
 
 
-def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean):
+def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, source_dir):
     wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
     headers = Path(watcom_dir) / "H"
     pin = dict(manifest["compiler"], headers={h: digest(headers / h) for h in SYSTEM_HEADERS})
@@ -184,7 +181,7 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean):
             if not re.fullmatch(r"[a-zA-Z0-9_-]{1,8}", obj_stem) or obj_stem.lower() in stems:
                 raise ValueError(f"Invalid or duplicate DOS object name {obj_stem!r}")
             stems.add(obj_stem.lower())
-            key = unit_cache_key(unit, pin, extra_define)
+            key = unit_cache_key(unit, pin, extra_define, source_dir=source_dir)
             obj = build_dir / f"{obj_stem}.obj"
             obj_map[(unit["name"], release)] = obj
             if not obj.is_file() or prov.get(obj_stem) != [key, digest(obj)]:
@@ -199,10 +196,10 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean):
             shutil.copy2(headers / header, h_dst / header)
 
         cmds = ["@echo off", "SET INCLUDE=C:\\H"]
-        for header in sorted(C_SRC.glob("*.h")):
+        for header in sorted(source_dir.glob("*.h")):
             shutil.copy2(header, build_dir / header.name)
         for unit, obj_stem, extra_define, _ in dirty:
-            src_file = C_SRC / unit["source"]
+            src_file = source_dir / unit["source"]
             shutil.copy2(src_file, build_dir / unit["source"])
             flags = f"{unit['flags']} {extra_define}".strip()
             for ext in ("obj", "log", "err"):
@@ -571,12 +568,15 @@ def instruction_sites(ranges, spans):
     return sites
 
 
-def release_coverage_row(unit_sizes, total_code_bytes):
-    native_c = sum(sz for sz, inline in unit_sizes if not inline)
-    inline_c = sum(sz for sz, inline in unit_sizes if inline)
+def release_coverage_row(units, span_bytes, instructions, inline_c, total_code_bytes):
+    if not 0 <= inline_c <= instructions <= span_bytes <= total_code_bytes:
+        raise ValueError("Invalid span or inline count")
+    native_c = instructions - inline_c
     remaining_asm = total_code_bytes - native_c
     return {
-        "units": len(unit_sizes),
+        "units": units,
+        "span_bytes": span_bytes,
+        "instruction_bytes": native_c,
         "c_bytes": native_c,
         "inline_asm_bytes": inline_c,
         "remaining_asm_bytes": remaining_asm,
@@ -592,10 +592,15 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     units = manifest["units"]
     obj_map = compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean=clean)
     spans = json.loads((INPUTS / "source-spans.json").read_text(encoding="utf-8"))
-    inline_flags = {
-        unit["name"]: has_inline_asm((C_SRC / unit["source"]).read_text(encoding="utf-8"))
-        for unit in units
-    }
+    proofs = json.loads(c_inline.CATALOG.read_text(encoding="ascii"))
+    mixed = {}
+    for unit in units:
+        source = c_inline.expanded_source(C_SRC / unit["source"])
+        if has_inline_asm(source):
+            mixed[unit["name"]] = source
+    stems = {path.stem for (name, _), path in obj_map.items() if name in mixed}
+    if stems != proofs.keys():
+        raise ValueError("Inline measurements do not cover the compiled units. Run tools/c_inline.py")
     summary = {}
     nasm = select_nasm()
     with tempfile.TemporaryDirectory() as tmp_dir:
@@ -603,19 +608,28 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
         for release, *_ in TARGETS:
             target_info = {"loader": loader_records(release)}
             debug = restored_debug(release)
-            unit_sizes = []
             matched_ranges = []
+            inline = set()
             for unit in units:
                 obj_path = obj_map.get((unit["name"], release)) or obj_map[(unit["name"], None)]
-                _, sz = link_code_section(
-                    obj_path.read_bytes(), unit, release, target_info, spans[release], debug,
-                    scratch=scratch, nasm=nasm,
-                    matched_ranges=None if inline_flags[unit["name"]] else matched_ranges,
+                blob = obj_path.read_bytes()
+                ranges = []
+                link_code_section(
+                    blob, unit, release, target_info, spans[release], debug,
+                    scratch=scratch, nasm=nasm, matched_ranges=ranges,
                 )
-                unit_sizes.append((sz, inline_flags[unit["name"]]))
-            row = release_coverage_row(unit_sizes, spans[release]["code_object_size"])
+                if unit["name"] in mixed:
+                    inline.update(c_inline.measured_sites(
+                        mixed[unit["name"]], blob, proofs[obj_path.stem],
+                        resolve_functions_for_release(unit, release), ranges,
+                    ))
+                matched_ranges.extend(ranges)
             sites = instruction_sites(matched_ranges, spans[release])
-            row["instruction_bytes"] = len(sites)
+            if not inline <= sites:
+                raise ValueError(f"{release}: inline measurement includes data or alignment")
+            total = spans[release]["code_object_size"]
+            span_bytes = len({i for at, size in matched_ranges for i in range(at, at + size)})
+            row = release_coverage_row(len(units), span_bytes, len(sites), len(inline), total)
             summary[release] = row
     return summary
 
@@ -632,8 +646,8 @@ def main(argv=None):
         print(
             f"{release}: {row['units']} C units, "
             f"{row['instruction_bytes']} C instruction bytes, "
-            f"matched spans {row['c_bytes']}/{row['code_object_bytes']} ({row['c_percent']:.3f}%), "
-            f"{row['inline_asm_bytes']} bytes in units with inline assembly MATCH"
+            f"matched spans {row['span_bytes']}/{row['code_object_bytes']}, "
+            f"{row['inline_asm_bytes']} inline assembly bytes MATCH"
         )
     return 0
 

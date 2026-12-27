@@ -8,13 +8,13 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 48,836 | 383,751 | 14,296 |
-| Exhumed EU retail | 451,137 | 48,626 | 388,215 | 14,296 |
-| September 24 modified | 441,724 | 45,143 | 382,285 | 14,296 |
-| **Total** | **1,339,744** | **142,605** | **1,154,251** | **42,888** |
+| PowerSlave US retail | 446,883 | 49,818 | 382,687 | 14,378 |
+| Exhumed EU retail | 451,137 | 49,608 | 387,151 | 14,378 |
+| September 24 modified | 441,724 | 46,125 | 381,221 | 14,378 |
+| **Total** | **1,339,744** | **145,551** | **1,151,059** | **43,134** |
 
-**89.356% remains in assembly** including inline code. The current C units
-contain zero inline instructions. The [independent build](INDEPENDENT-BUILD.md)
+**89.136% remains in assembly** including inline code. Each release includes
+82 bytes of original inline instructions in the retained assembly total. The [independent build](INDEPENDENT-BUILD.md)
 uses assembly throughout and consumes no precompiled game code. WMAKE / WLINK
 measures a separate, overlapping share. The [numeric subsystem](../experiments/conventional/README.md)
 links 450 matching instruction bytes with 21 native relocations per release.
@@ -37,7 +37,8 @@ assembly versions.
   [Watcom debug records](../tools/inputs/debug-metadata.json) (`a`, `aila`,
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
-  (607), and the DOS BEGTEXT and DOSSEG markers (8). Treat the remaining
+  (607), the DOS BEGTEXT and DOSSEG markers (8), and the
+  [measured Build helpers](#inline-assembly) (82). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -45,20 +46,20 @@ assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 73 units. Nine use whole
+The [C verifier](../tools/c_restoration.py) checks 73 units. Ten use whole
 modules in every release. `aistuff` also uses a whole module in both retail
 releases. The other selections depend on the release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 49,464 | 445,051 | 48,836 |
-| Exhumed EU retail | 49,254 | 449,309 | 48,626 |
-| September 24 modified | 45,771 | 439,915 | 45,143 |
+| PowerSlave US retail | 50,528 | 445,051 | 49,818 |
+| Exhumed EU retail | 50,318 | 449,309 | 49,608 |
+| September 24 modified | 46,835 | 439,915 | 46,125 |
 
-The verifier reports the union of C instruction sites and the matched
-span bytes over the primary CODE object. The current
-matches include 628 bytes of tables and alignment per release. The README
-excludes these bytes and includes instructions outside that object. Recompute
+The verifier counts the union of the matched spans. In each release
+628 bytes are tables or alignment and 82 are inline assembly. The README
+excludes both from C credit and includes instructions outside the primary
+CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
 flags in the [manifest](../tools/inputs/c-units.json).
 
@@ -113,3 +114,29 @@ in a ring. The [palette loader](../src/c/light.c) shares its declarations.
 and target validation from [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/move.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
+
+## Inline assembly
+
+The [inline audit](../tools/c_inline.py) measures compiler output with
+and without diagnostic markers. The [measurements](../tools/inputs/c-inline.json)
+use half-open ranges within the OMF CODE contribution. They only subtract
+from C coverage. The verifier checks their digest against the expanded
+source, public entries and unmodified object code, then maps each measured
+range into the verified function. It counts shared instructions once.
+
+| Module | Measured instructions per release | Bytes |
+| --- | --- | ---: |
+| [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA plane and pixel access | 52 |
+| [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
+
+[Build's PRAGMAS.H](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/PRAGMAS.H)
+supplies the inline instructions, including the shared [klabs](../src/c/buildaux.h).
+The angle routine adapts [Lot7P's octant calculation](https://github.com/fgsfds/Lot7P-RE/blob/d1cb55e699ab49e1e7e268739df0d8ced987b065/src/c/angle_and_sqrt.c)
+to the fractional `radarang` table. The mouse interface follows
+[Deer's engine](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/build/engine.c).
+See [BUILDLIC.TXT](../BUILDLIC.TXT) for the Build terms.
+
+The complete palette object matches all 22 entries. The DOS code uses
+six-bit channels and narrows the first magnitude comparison to a signed
+word. [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/light.cpp)
+also uses `klabs` but has different channel limits.

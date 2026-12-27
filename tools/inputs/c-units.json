@@ -59,28 +59,7 @@
         "powerslave-us-retail": "light.s",
         "exhumed-eu-retail": "light_eu.s",
         "powerslave-1996-09-24-modified": "light_early.s"
-      },
-      "functions": [
-        "MyLoadPalette_",
-        "LoadPaletteLookups_",
-        "SetGreenPal_",
-        "RestoreGreenPal_",
-        "WaitVBL_",
-        "MySetPalette_",
-        "GetCurPal_",
-        "GrabPalette_",
-        "BlackOut_",
-        "RestorePalette_",
-        "WaitTicks_",
-        "DoFadeToRed_",
-        "FadeToWhite_",
-        "FadeOut_",
-        "StartFadeIn_",
-        "DoFadeIn_",
-        "FadeIn_",
-        "FixPalette_",
-        "DoOverscanSet_"
-      ]
+      }
     },
     {
       "name": "bubbles",
@@ -992,7 +971,14 @@
         "nextsectorneighborz_",
         "dragpoint_",
         "updatesector_",
-        "sectorofwall_"
+        "sectorofwall_",
+        "spritewallfront_",
+        "getangle_",
+        "initmouse_",
+        "getmousevalues_",
+        "printscreeninterrupt_",
+        "plotpixel_",
+        "getpixel_"
       ]
     },
     {

@@ -17,7 +17,7 @@ under both `/5r` and `/4r` due to an extra `ebp` save/restore in `GrabTimeSlot_`
 (`work/c-probe/batch3_a/`). Next hypothesis: reorder loop/index variables in
 `GrabTimeSlot` without CSEing `TimeSlot[(i + localclock) & 15]`.
 
-## `record.c`, `mono.c`, `rgb.c`, `bubbles.c`, `light.c`, `mathutil.c`
+## `record.c`, `mono.c`, `rgb.c`, `bubbles.c`, `mathutil.c`
 
 - `record.c` (`/4r /s /or /bt=dos`): `GetRecord_` (`125/125`) and `PutRecord_`
   (`82/82`) match 0 diffs; `OpenRecord_` (`237/227`), `ExecRecord_` (`106/101`),
@@ -29,8 +29,4 @@ under both `/5r` and `/4r` due to an extra `ebp` save/restore in `GrabTimeSlot_`
 - `rgb.c` (`/5r /s /otexan /bt=dos`): `792/832` (`work/c-probe/batch1_c/`).
 - `bubbles.c` still differs in `BuildBubble_` and `FuncBubble_`. Resolve their
   assertion text and argument order before tuning register allocation.
-- `light.c` (`/4r /s /ox /bt=dos`): `1,822/1,816` with `20/22` functions
-  matched (including `SetOverscan_` `82/82` with `DoOverscanSet(short col)`);
-  remaining: `TintPalette_` (`337/329`, avoid `ebp` spill) and
-  `SetWhiteOverscan_` (`72/74`) (`work/c-probe/batch3_light/light9.c`).
 - `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.
