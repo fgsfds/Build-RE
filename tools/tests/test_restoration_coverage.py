@@ -61,6 +61,39 @@ class CoverageRendering(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(source, transfer, dict.fromkeys(('a', 'b'), dict(owner, **change)))
 
+    def test_consolidation_maps_disjoint_compiler_fragments_to_the_new_public(self):
+        check = restoration_coverage.check_consolidated_public
+        first = dict(symbol='low', raw_offset=12, offset=0, bytes=3, inline_bytes=0, inline_offsets=[])
+        last = dict(first, symbol='high', raw_offset=22, offset=3, bytes=2)
+        prior = dict(target_sha256=TARGET_SHA256, object='old.obj', source_sha256='abc',
+                     bytes=5, inline_bytes=0, publics=[first, last])
+        owner = dict(raw_offset=10, bytes=16, compiler_slice=[0, 16], compiler_public_bytes=16,
+                     inline_offsets=[[6, 10]], consolidates=dict(source_sha256='abc', object='old.obj',
+                                                                fragments=['low', 'high']))
+        check([prior], owner)
+        for change in (dict(raw_offset=13), dict(raw_offset=16), dict(raw_offset=25),
+                       dict(offset=4), dict(symbol='low'), dict(inline_bytes=1)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check([dict(prior, publics=[first, dict(last, **change)])], owner)
+        with self.assertRaises(ValueError):
+            check([prior], dict(owner, compiler_slice=[0, 14]))
+
+    def test_rendering_history_needs_complete_current_owners_and_no_inline_loss(self):
+        check = restoration_coverage.check_retired_render_source
+        public = dict(source='old.c', source_sha256='abc')
+        rows = [dict(symbol='shared', raw_offset='0x10', bytes=6),
+                dict(symbol='replaced', raw_offset='0x24', bytes=5)]
+        owner = dict(symbol='new', raw_offset=32, bytes=16, inline_offsets=[[0, 3]],
+                     retired_sources={'old.c': 'abc'})
+        spans = {('new', 32, 16), ('shared', 16, 6)}
+        check(public, rows, [('new.c', owner)], spans)
+        for change in (dict(inline_offsets=[[5, 6]]), dict(retired_sources={}),
+                       dict(symbol='missing')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(public, rows, [('new.c', dict(owner, **change))], spans)
+        with self.assertRaises(ValueError):
+            check(public, rows, [('new.c', owner)], {('new', 32, 16)})
+
     def test_consolidation_preserves_one_whole_compiler_public(self):
         public = dict(symbol='a_', raw_offset=10, offset=0, bytes=18)
         prior = dict(target_sha256=TARGET_SHA256, object='old.obj', source_sha256='abc',

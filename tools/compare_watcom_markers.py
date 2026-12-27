@@ -533,20 +533,23 @@ def identical_jump_group(ordinary, marked):
 
 
 def intrinsic_memchr_entry(span, test, branch):
-    """Prove the two side entries in Watcom's small-model byte scan."""
-    # PUSH ES, JECXZ miss, MOV EDX,DS, MOV ES,EDX, REPNE SCASB,
-    # JNE miss, DEC EDI, TEST AX,imm16, POP ES. The immediate at
-    # 'miss' decodes as MOV EDI,ECX. Both paths restore ES.
-    if test < 7 or branch not in (test - 6, test - 2):
+    """Check the complete small-model memchr or _fmemchr with two miss edges."""
+    # Both paths restore ES. On a hit the near scan uses DS and the far
+    # scan returns ES in ECX. A miss enters TEST's immediate as MOV EDI,ECX.
+    if test < 7 or test + 1 >= len(span.instructions):
         return False
     indices = range(test - 7, test + 2)
     if any(i in span.references or span.inline[i] for i in indices):
         return False
-    start = span.instructions[test - 7].address
     block = span.instructions[test - 7:test + 2]
-    return (block[-1].address == start + 16 and
-            b''.join(insn.bytes for insn in block) == bytes.fromhex(
-                '06 e3 0b 8c da 8e c2 f2 ae 75 03 4f 66 a9 89 cf 07'))
+    if block[-1].address != block[0].address + 16:
+        return False
+    scan = b''.join(insn.bytes for insn in block)
+    if scan == bytes.fromhex('06 e3 0b 8c da 8e c2 f2 ae 75 03 4f 66 a9 89 cf 07'):
+        return branch in (test - 6, test - 2)
+    if scan == bytes.fromhex('06 e3 0b 8e c2 f2 ae 75 05 4f 8c c1 66 a9 89 cf 07'):
+        return branch in (test - 6, test - 3)
+    return False
 
 
 def branch_target_pair(ordinary, marked, symbol, base, probe, before, after,

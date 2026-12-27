@@ -4243,7 +4243,7 @@ def verify_compiler_groups(exe, directory, names=None):
             from verify_key_bindings import sections
             sections((directory/'keyunit.obj').read_bytes(), layout=layout)
             continue
-        if name in ('rttok', 'delimmap', 'hook387', 'noefgfmt'):
+        if name in ('rttok', 'delimmap', 'hook387', 'noefgfmt', 'svgainfo'):
             from verify_runtime_tables import sections
             sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)
             continue
@@ -5209,23 +5209,12 @@ GROUPS['modechk'] = (50, (
     *(f'mode_check_{part}_{i}_' for i in range(6) for part in ('mask', 'clear')),
     *(f'mode_check_compare_{i}_' for i in (0, 1, 5)),
 ))
-GROUPS['modechk'] = (50, GROUPS['modechk'][1] + ('graphics_probe_bios_interrupt_',))
-OBJECT_NAMES['graphics_probe_bios_interrupt_'] = 'modechk'
-GROUPS['modechk'] = (50, GROUPS['modechk'][1] + tuple(f'graphics_bios_setup_{i}_' for i in range(4)))
+GROUPS['modechk'] = (50, GROUPS['modechk'][1] + ('graphics_bios_setup_0_',))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['modechk'][1], 'modechk'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['modechk'] = (('check_extended_mode_', 0),)
 
-GROUPS['ovrtest'] = (21, ('adapter_override_test_', 'adapter_override_load_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['ovrtest'][1], 'ovrtest'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['ovrtest'] = (('probe_video_adapter_override_', 0),)
-
-GROUPS['legbios'] = (64, tuple(f'legacy_bios_span_{i}_' for i in range(6)))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['legbios'][1], 'legbios'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['legbios'] = (('detect_legacy_video_bios_', 0),)
-
-GROUPS['vgareg'] = (159, tuple(f'vga_register_span_{i}_' for i in range(15)))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['vgareg'][1], 'vgareg'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['vgareg'] = (('probe_vga_registers_', 0),)
+GROUPS['svgainfo'] = (920, ('_SuperVGAType_',))
+OBJECT_NAMES['_SuperVGAType_'] = 'svgainfo'
 
 GROUPS['vberet'] = (83, GROUPS['vberet'][1] + ('graphics_vbe_status_setup_',))
 OBJECT_NAMES['graphics_vbe_status_setup_'] = 'vberet'
@@ -5535,12 +5524,6 @@ OBJECT_NAMES['text_scroll_count_'] = 'txtscnt'
 
 for _n in (1, 2, 4, 8):
     OBJECT_NAMES[f'presentation_plane_mask_{_n}_'] = 'plnmask'
-
-for _symbol in ('rom_scan_cursor_', 'rom_scan_advance_', 'rom_scan_second_'):
-    OBJECT_NAMES[_symbol] = 'romstep'
-
-for _n in (7, 8, 10, 12):
-    OBJECT_NAMES[f'adapter_result_code_{_n}_'] = 'adapres'
 
 OBJECT_NAMES.update(dict.fromkeys(('free_scan_allocation_count_',), 'heapfld'))
 

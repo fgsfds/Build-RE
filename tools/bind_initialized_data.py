@@ -58,6 +58,9 @@ def bind_data_fields(segment, data, externals, fixups, symbols, *, constants=Non
 
 # Anchor, extent and valid PUSH/MOV operands for local string pools.
 LOCAL_STRINGS = {
+    '_SuperVGAType_': ('_graphics_rom_signatures', 27, {
+        0xbf: (b'VGA=', b'761295520'), 0xbe: (b'OAK', b'TRIDENT'),
+    }),
     '_no_support_loaded_': ('_float_support_message', 36, {0xb8: (b'Floating-point support not loaded\r\n',)}),
     '__hook387': ('_dpmi_vendor', 16, {0xbe: (b'RATIONAL DOS/4G',)}),
     'confirm_reset_key_bindings_': ('_key_blank_name', 852, {0xb9: (b'KEYBOARD DEFAULTS',)}),
@@ -74,7 +77,7 @@ def local_string(symbol, segments, fix, instruction):
     kind, index = fix.target
     # Small-model members declare DGROUP first. The other callers declare
     # FLAT first. The marker audit and exact binder must agree on the frame.
-    dgroup = 1 if symbol in ('__hook387', '_no_support_loaded_') else 2
+    dgroup = 1 if symbol in ('__hook387', '_no_support_loaded_', '_SuperVGAType_') else 2
     if (symbol not in LOCAL_STRINGS or kind != 0 or not 0 < index < len(segments)
             or fix.relative or fix.width != 4 or fix.location != 9
             or fix.frame != (1, dgroup) or fix.displacement or len(instruction) != 5):

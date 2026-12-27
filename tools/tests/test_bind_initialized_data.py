@@ -24,6 +24,22 @@ class InitializedDataBinding(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Unknown DATA pointer'):
             self.bind([fix], {})
 
+    def test_graphics_rom_pool_checks_string_starts_registers_and_dgroup(self):
+        pool = dict(name='CONST', cls='DATA', data=b'VGA=\0' b'761295520\0OAK\0TRIDENT\0')
+        segments = [None, None, pool]
+        field = Fixup(1, 0, 4, 9, False, (1, 1), (0, 2), 0)
+        for opcode, start in ((0xbf, 0), (0xbf, 5), (0xbe, 15), (0xbe, 19)):
+            with self.subTest(start=start):
+                insn = pack('<BI', opcode, start)
+                self.assertEqual(local_string('_SuperVGAType_', segments, field, insn),
+                                 '_graphics_rom_signatures')
+                for invalid in (pack('<BI', opcode ^ 1, start), pack('<BI', opcode, start + 1)):
+                    with self.assertRaises(ValueError):
+                        local_string('_SuperVGAType_', segments, field, invalid)
+        flat = Fixup(1, 0, 4, 9, False, (1, 2), (0, 2), 0)
+        with self.assertRaises(ValueError):
+            local_string('_SuperVGAType_', segments, flat, pack('<BI', 0xbf, 0))
+
     def test_private_callback_uses_target_frame_only_when_requested(self):
         symbol = '_no_support_loaded_'
         fixtures = [Fixup(4, k, 4, 9, False, (5, None), (2, 1), 0) for k in (0, 4)]

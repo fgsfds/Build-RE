@@ -28,8 +28,6 @@ UNITS = {
          (('_graphics_planar_maps', 0),)),
         ('Hercules CRT timing registers', 'gfxcrt', 0xb2464, 0x16e64, 12,
          (('_graphics_crt_timing', 0),)),
-        ('graphics adapter ROM signatures', 'gfxrom', 0x9d4fc, 0x1efc, 27,
-         (('_graphics_rom_signatures', 0),)),
         ('keyboard scan code to ASCII tables', 'keyascii', 0x9f304, 0x3d04, 256,
          (('_keyboard_ascii_tables', 0),)),
         ('runtime static stream defaults', 'strmdefs', 0xaf854, 0x14254, 521,

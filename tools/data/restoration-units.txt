@@ -995,11 +995,7 @@ runtime/graphics_vbe_retry vberet /4r /s /or /os /r /bt=dos
 
 runtime/graphics_mode_check modechk /4r /s /or /os /r /bt=dos
 
-runtime/graphics_adapter_override ovrtest /4r /s /or /os /r /bt=dos
-
-runtime/graphics_legacy_bios legbios /4r /s /or /os /r /bt=dos
-
-runtime/graphics_vga_register_probe vgareg /4r /s /or /os /r /bt=dos
+runtime/graphics_adapter svgainfo /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=svgainfor
 
 runtime/graphics_packed_read pkread /4r /s /or /bt=dos
 
@@ -1124,10 +1120,6 @@ runtime/graphics_text_scroll_count txtscnt
 
 engine/presentation_plane_mask plnmask
 
-runtime/graphics_rom_scan_step romstep
-
-runtime/graphics_adapter_results adapres
-
 
 runtime/extended_bit_fields expbits /4r /s /or /os /bt=dos
 runtime/fp_word_constants fpwords /4r /s /or /os /bt=dos
@@ -1141,7 +1133,5 @@ fate/control_menu_records dlgstate
 runtime/graphics_vendor_modes gfxvmod /4r /s /or /os /bt=dos
 runtime/graphics_planar_maps gfxmaps /4r /s /or /os /bt=dos
 runtime/graphics_crt_timing gfxcrt /4r /s /or /os /bt=dos
-runtime/graphics_rom_signatures gfxrom /4r /s /or /os /bt=dos
-
 runtime/dos_register_save regsav
 runtime/graphics_planar_constants gfxpcnst /4r /s /or /os /bt=dos

@@ -11,10 +11,21 @@ STRINGS = {
     'rttok': ('strtok_', 149, '_DATA', '_nexttok', 4, 'token continuation pointer'),
     'delimmap': ('__setbits_', 62, 'CONST2', '__Bits', 8, 'delimiter bit masks'),
 }
-UNITS = (*STRINGS, 'gfxmode', 'hook387', 'noefgfmt')
+UNITS = (*STRINGS, 'gfxmode', 'hook387', 'noefgfmt', 'svgainfo')
 
 
 def sections(name, blob, *, layout=None):
+    if name == 'svgainfo':
+        public = '_SuperVGAType_'
+        check_runtime_member(blob, public)
+        segments, symbols = read_object(blob)
+        if (symbols != [(1, 0, public)] or (layout is not None and layout != [(public, 0)])
+                or segments[2]['name'] != 'CONST' or len(segments[2]['data']) != 27
+                or any(fix.segment != 1 for fix in read_fixups(blob))):
+            raise ValueError('Unexpected graphics adapter object layout')
+        return {'CONST': ('graphics adapter ROM signatures', DATA_OFFSETS['_graphics_rom_signatures'],
+                          bytes(segments[2]['data']), {}, set())}
+
     if name == 'noefgfmt':
         callback = '_no_support_loaded_'
         check_runtime_member(blob, callback)

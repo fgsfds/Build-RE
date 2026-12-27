@@ -533,9 +533,6 @@ ROUTINES = [
      {30: 0x309249, 38: 0x3091e8}),
     ('scan_banked_pixels_right', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72c87, 54,
      {38: 0x309249, 46: 0x3091e8}),
-    ('probe_video_adapter', 'runtime/graphics_adapter_probe.asm', 'graphics_adapter_probe.bin', 0x72ed2, 920,
-     {13: 0x309236, 22: 0x309236, 57: 0x81efc, 68: 0x96d11, 75: 0x96cff, 119: 0x81f01, 130: 0x96d11, 137: 0x96cff,
-      189: 0x96d11, 195: 0x96cff, 247: 0x81f0b, 328: 0x96d11, 335: 0x96cff, 385: 0x81f0f, 459: 0x96d11, 465: 0x96cff, 479: 0x96d11}),
     ('address_cga_two_bit_pixel', 'runtime/graphics_cga_pixels.asm', 'graphics_cga_pixels.bin', 0x7015e, 109,
      {44: 0x309226, 56: 0x3091f6, 63: 0x3091f0, 69: 0x3091f6, 75: 0x309228, 82: 0x3091ec}),
     ('set_extended_graphics_mode', 'runtime/graphics_extended_mode.asm', 'graphics_extended_mode.bin', 0x70774, 914,
@@ -1201,7 +1198,6 @@ DATA_POINTER_SITES = {
     'set_banked_graphics_mode': (47, 85, 90, 104, 136, 143, 178, 187, 204, 211, 246, 255, 272, 279, 314, 323, 340, 347, 377, 384, 414, 421, 456, 465, 474, 488),
     'set_extended_graphics_mode': (210, 229, 329, 341, 817, 826),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
-    'probe_video_adapter': (13, 22, 57, 68, 75, 119, 130, 137, 189, 195, 247, 328, 335, 385, 459, 465, 479),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
     'blit_banked_pixels': (36, 44),
@@ -1957,16 +1953,10 @@ for _index, (_target, _start) in enumerate(_mode_check_spans):
 for _owner, _spans in _compare_splits.items():
     _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'comparison')
 
-# The BIOS setup also occurs in adapter detection and mode selection.
-from verify_c_leaf import GRAPHICS_BIOS_SETUP_SPANS as _bios_setup_spans
-_bios_splits = {}
-for _target in _bios_setup_spans:
-    _row = next(row for row in ROUTINES
-                if row[1] in ('runtime/graphics_extended_mode.asm', 'runtime/graphics_adapter_probe.asm')
-                and row[3] <= _target and _target + 12 <= row[3] + row[4])
-    _bios_splits.setdefault(_row[0], []).append((_target - _row[3], _target - _row[3] + 12))
-for _owner, _spans in _bios_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'bios_setup')
+# The BIOS setup also occurs in extended mode selection.
+_row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_extended_mode.asm'
+            and row[3] <= 0x70878 and 0x70884 <= row[3] + row[4])
+_split_assembly_c_slices(_row[0], ((0x70878 - _row[3], 0x70884 - _row[3]),), 'bios_setup')
 
 _split_assembly_c_slices('scroll_text_retained_0_save_registers_retained_suffix',
     ((6, 8), (8, 15)), 'entry_test', {10: 0x96c65})
@@ -1984,33 +1974,6 @@ for _target, _start, _size, _data_name in _move_load_spans:
 for _owner, (_spans, _fields) in _move_load_splits.items():
     _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'pixel_load', _fields)
 
-_override_row = next(row for row in ROUTINES
-                     if row[1] == 'runtime/graphics_adapter_probe.asm'
-                     and row[3] <= 0x72edc and 0x72eec <= row[3] + row[4])
-_override_base = _override_row[3]
-_split_assembly_c_slices(_override_row[0],
-    ((0x72edc - _override_base, 0x72ee4 - _override_base),
-     (0x72ee6 - _override_base, 0x72eec - _override_base)), 'override',
-    {0x72edf - _override_base: 0x309236, 0x72ee8 - _override_base: 0x309236})
-
-from verify_c_leaf import LEGACY_BIOS_SPANS as _legacy_bios_spans
-_legacy_splits = {}
-for _target, _start, _end in _legacy_bios_spans:
-    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_adapter_probe.asm'
-                and row[3] <= _target and _target + _end - _start <= row[3] + row[4])
-    _legacy_splits.setdefault(_row[0], []).append((_target - _row[3], _target - _row[3] + _end - _start))
-for _owner, _spans in _legacy_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'legacy_bios')
-
-from verify_c_leaf import VGA_REGISTER_SPANS as _vga_register_spans
-_vga_splits = {}
-for _target, _start, _size in _vga_register_spans:
-    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_adapter_probe.asm'
-                and row[3] <= _target and _target + _size <= row[3] + row[4])
-    _vga_splits.setdefault(_row[0], []).append((_target - _row[3], _target - _row[3] + _size))
-for _owner, _spans in _vga_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'vga_register')
-
 # The VBE retry supplies the same register transfer and BIOS interrupt.
 _legacy_setup_row = next(row for row in ROUTINES
     if row[1] == 'runtime/graphics_extended_mode.asm'
@@ -2018,13 +1981,10 @@ _legacy_setup_row = next(row for row in ROUTINES
 _split_assembly_c_slices(_legacy_setup_row[0],
     ((0x70867 - _legacy_setup_row[3], 0x70873 - _legacy_setup_row[3]),), 'legacy_bios_setup')
 
-# Reuse the BIOS interrupt setup and text-font register frame.
-for _source, _lo, _hi, _label in (
-        ('runtime/graphics_adapter_probe.asm', 0x731d4, 0x731dc, 'probe_bios_interrupt'),
-        ('runtime/graphics_text_rows.asm', 0x712b3, 0x712bb, 'other_font_frame')):
-    _row = next(row for row in ROUTINES if row[1] == _source
-                and row[3] <= _lo and _hi <= row[3] + row[4])
-    _split_assembly_c_slices(_row[0], ((_lo - _row[3], _hi - _row[3]),), _label)
+# Reuse the text-font register frame.
+_row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_text_rows.asm'
+            and row[3] <= 0x712b3 and 0x712bb <= row[3] + row[4])
+_split_assembly_c_slices(_row[0], ((0x712b3 - _row[3], 0x712bb - _row[3]),), 'other_font_frame')
 
 for _lo, _hi, _label in ((0x70827, 0x70835, 'vbe_status'),
                          (0x70886, 0x7088e, 'legacy_compare')):
@@ -2481,22 +2441,6 @@ _start = 0x94be8 - 0x25600 - _row[3]
 SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
 _split_assembly_c_slices(_row[0], ((_start, _start + 15),), 'text_scroll_count',
                          {_start + 3: 0x309240, _start + 10: 0x309244})
-
-# Video ROM search cursor and remaining-length updates.
-for _raw, _size, _label in ((0x985f6, 2, 'cursor'), (0x985fc, 15, 'advance'), (0x98684, 17, 'second')):
-    _address = _raw - 0x25600
-    _row = next(row for row in ROUTINES if row[3] <= _address and _address + _size <= row[3] + row[4])
-    _start = _address - _row[3]
-    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-    _split_assembly_c_slices(_row[0], ((_start, _start + _size),), 'rom_scan_' + _label)
-
-# Video adapter result codes.
-for _raw in (0x985ec, 0x98676, 0x986d0, 0x987e8):
-    _address = _raw - 0x25600
-    _row = next(row for row in ROUTINES if row[3] <= _address and _address + 5 <= row[3] + row[4])
-    _start = _address - _row[3]
-    SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-    _split_assembly_c_slices(_row[0], ((_start, _start + 5),), 'adapter_result_' + format(_raw, 'x'))
 
 # Reuse the allocator's C field accessors in the free-list path.
 for _raw in (0x8a6be,):

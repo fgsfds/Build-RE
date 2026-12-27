@@ -3344,6 +3344,8 @@ HOOK_CALLBACKS = ('__hook387', '__unhook387')
 import heap_growth_unit as _grow
 
 RUNTIME_MEMBERS = (
+    (('_SuperVGAType_',),
+     '56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2'),
     (('sbrk_', '__brk_'),
      '7447fd99f755c21cab14a7dcf34de51c3b33b1806aa11b62ca373cc137a8a96d'),
     (tuple(name for name, _ in _grow.LAYOUT), _grow.DIGEST),
@@ -22054,12 +22056,9 @@ for _index, (_target, _start) in enumerate(GRAPHICS_MODE_CHECK_SPANS):
         LEAVES[_part] = (_base + 35 + 0x25600, 8)
         LEAF_CODE_SLICES[_part] = ('check_extended_mode_', 35, 43, 50)
 
-# Reuse the zero-register and BIOS interrupt setup for other graphics queries.
-GRAPHICS_BIOS_SETUP_SPANS = (0x70878, 0x72ef6, 0x730df, 0x73101)
-for _index, _target in enumerate(GRAPHICS_BIOS_SETUP_SPANS):
-    _symbol = f'graphics_bios_setup_{_index}_'
-    LEAVES[_symbol] = (_target + 0x25600, 12)
-    LEAF_CODE_SLICES[_symbol] = ('check_extended_mode_', 2, 14, 50)
+# Reuse the register and BIOS interrupt setup for extended mode selection.
+LEAVES['graphics_bios_setup_0_'] = (0x95e78, 12)
+LEAF_CODE_SLICES['graphics_bios_setup_0_'] = ('check_extended_mode_', 2, 14, 50)
 
 # Reuse the row mover's pixel-state loads at their other exact placements.
 GRAPHICS_MOVE_LOAD_SPANS = (
@@ -22073,35 +22072,24 @@ for _index, (_target, _start, _size, _data_name) in enumerate(GRAPHICS_MOVE_LOAD
     LEAVES[_symbol] = (_target + 0x25600, _size)
     LEAF_CODE_SLICES[_symbol] = ('move_graphics_rows_', _start, _start + _size, 303)
 
-# Adapter override test and load. The fallback enters the original BIOS probe.
-DATA_OFFSETS['_video_adapter_override'] = 0x289236
-FUNCTION_ADDRESSES['detect_video_adapter_'] = 0x72ef1
-LEAF_CONTEXT_SHA256['probe_video_adapter_override_'] = 'cd359df5f1b5e2e34400c8af332176d0df30a0cd37fb99dc04f16e7eb07fea25'
-for _symbol, _target, _start, _end in (
-    ('adapter_override_test_', 0x72edc, 0, 8),
-    ('adapter_override_load_', 0x72ee6, 14, 20),
-):
-    LEAVES[_symbol] = (_target + 0x25600, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('probe_video_adapter_override_', _start, _end, 21)
-
-# Legacy graphics BIOS queries and their successful return values.
-LEAF_CONTEXT_SHA256['detect_legacy_video_bios_'] = 'ea5154f5ca800626dcec1b6f29fe4550dc5c73ee479fcc2ab902b4988f2512b8'
-LEGACY_BIOS_SPANS = (
-    (0x730da, 0, 5), (0x730eb, 0x11, 0x16), (0x730f2, 0x18, 0x1d),
-    (0x730fc, 0x1e, 0x23), (0x7310d, 0x2f, 0x35), (0x73115, 0x37, 0x3c),
-)
-for _index, (_target, _start, _end) in enumerate(LEGACY_BIOS_SPANS):
-    _symbol = f'legacy_bios_span_{_index}_'
-    LEAVES[_symbol] = (_target + 0x25600, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('detect_legacy_video_bios_', _start, _end, 64)
+# Complete GRAPH small-model member, including its four ROM signatures.
+LEAVES['_SuperVGAType_'] = (0x984d2, 920)
+DATA_OFFSETS.update({
+    '__SVGAType': 0x289236, '__RomOff': DATA_OFFSETS['_video_rom_offset'],
+    '__RomSeg': DATA_OFFSETS['_video_rom_selector'], '_graphics_rom_signatures': 0x1efc,
+})
+FUNCTION_ADDRESSES.update({
+    '_SuperVGAType_': FUNCTION_ADDRESSES['probe_video_adapter_'],
+    '_RMAlloc_': FUNCTION_ADDRESSES['allocate_graphics_dos_buffer_'],
+    '_RMInterrupt_': FUNCTION_ADDRESSES['call_graphics_real_mode_interrupt_'],
+    '_RMFree_': FUNCTION_ADDRESSES['free_graphics_dos_buffer_'],
+})
 
 # Reuse the BIOS register transfer and interrupt from the VBE retry.
 LEAVES['graphics_legacy_bios_setup_'] = (0x95e67, 12)
 LEAF_CODE_SLICES['graphics_legacy_bios_setup_'] = ('set_vbe_mode_retry_', 5, 17, 83)
 
-# Reuse the BIOS interrupt and the text-font entry frame at equivalent sites.
-LEAVES['graphics_probe_bios_interrupt_'] = (0x987d4, 8)
-LEAF_CODE_SLICES['graphics_probe_bios_interrupt_'] = ('check_extended_mode_', 6, 14, 50)
+# Share the text-font entry frame.
 LEAF_CONTEXT_SHA256['configure_ega_text_font_'] = '1f5153d97957db23290dae96926cbf956c308f3df82c0d1e4794d85089a13dd5'
 LEAVES['other_font_entry_frame_'] = (0x968b3, 8)
 LEAF_CODE_SLICES['other_font_entry_frame_'] = ('configure_ega_text_font_', 0, 8, 149)
@@ -22151,30 +22139,6 @@ LEAF_CONTEXT_SHA256.update({
 })
 LEAVES['other_font_video_segment_'] = (0x968f1, 7)
 LEAF_CODE_SLICES['other_font_video_segment_'] = ('configure_other_text_font_', 67, 74, 234)
-
-# VGA register probe. Port operations are inline, with C control flow.
-LEAF_CONTEXT_SHA256['probe_vga_registers_'] = '80a4d0cd001ef0c81ab567ab4154474c8e4e4f6814046d05178fbf118508bd6c'
-VGA_REGISTER_SPANS = (
-    (0x7311f, 0x2, 5),
-    (0x73126, 0x7, 1),
-    (0x73127, 0xa, 5),
-    (0x7312e, 0xf, 1),
-    (0x7312f, 0x12, 5),
-    (0x73136, 0x17, 28),
-    (0x73154, 0x35, 5),
-    (0x7315e, 0x3b, 43),
-    (0x7318c, 0x68, 3),
-    (0x73191, 0x72, 5),
-    (0x73198, 0x77, 9),
-    (0x731a3, 0x82, 8),
-    (0x731ae, 0x8c, 1),
-    (0x731b4, 0x93, 5),
-    (0x731be, 0x99, 5),
-)
-for _index, (_target, _start, _size) in enumerate(VGA_REGISTER_SPANS):
-    _symbol = f'vga_register_span_{_index}_'
-    LEAVES[_symbol] = (_target + 0x25600, _size)
-    LEAF_CODE_SLICES[_symbol] = ('probe_vga_registers_', _start, _start + _size, 159)
 
 LEAF_CONTEXT_SHA256['and_byte_run_'] = '74bac665df9fcfef34ed610d168ae9a28c45745db4607094d4c6ea52920e092c'
 LEAVES['and_byte_run_loop_c_0'] = (0x99195, 13)
@@ -22718,9 +22682,7 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('graphics_constant_987f2_', 0x987f2, 'configure_other_text_font_', 0x90, 0x95, 234, 'stdrows'),
     ('graphics_constant_95d95_', 0x95d95, 'configure_other_text_font_', 0x90, 0x95, 234, 'stdrows'),
-    ('graphics_local_load_9859e_', 0x9859e, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('graphics_local_load_95144_', 0x95144, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('graphics_local_load_95186_', 0x95186, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('scroll_frame_setup_', 0x94bd3, 'dispatch_device_line_prefix_', 0x2, 0x8, 184, 'gfxlpre'),
@@ -22742,7 +22704,6 @@ RENDER_NATIVE_SLICES = (
     ('line_signed_argument_load_973ab_', 0x973ab, 'dispatch_device_line_prefix_', 0x88, 0x8c, 184, 'gfxlpre'),
     ('text_glyph_saved_registers_', 0x94fa9, 'configure_ega_text_font_', 0, 4, 149, 'stdrows'),
     ('extended_mode_saved_registers_', 0x95d75, 'configure_ega_text_font_', 0, 4, 149, 'stdrows'),
-    ('probe_far_word_load_', 0x986aa, 'read_graphics_mode_state_', 97, 101, 296, 'stdrows'),
     ('text_row_native_965bb_', 615867, 'select_text_row_font_', 130, 135, 334, 'stdrows'),
     ('text_row_native_965c0_', 615872, 'select_text_row_font_', 125, 130, 334, 'stdrows'),
     ('text_row_native_965c7_', 615879, 'select_text_row_font_', 164, 169, 334, 'stdrows'),
@@ -22783,8 +22744,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_reuse_95119_', 0x95119, 'draw_clipped_patterned_line_', 153, 157, 176, 'gclipwr'),
     ('graphics_reuse_95dad_', 0x95dad, 'clear_graphics_region_', 57, 61, 94, 'gfxclip'),
     ('graphics_reuse_960ff_', 0x960ff, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
-    ('graphics_reuse_985f8_', 0x985f8, 'draw_clipped_patterned_line_', 158, 162, 176, 'gclipwr'),
-    ('graphics_reuse_98680_', 0x98680, 'draw_clipped_patterned_line_', 75, 79, 176, 'gclipwr'),
     ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
     ('line_argument_97382_', 0x97382, 'draw_clipped_patterned_line_', 157, 162, 176, 'gclipwr'),
     ('line_argument_9738b_', 0x9738b, 'draw_clipped_patterned_line_', 157, 162, 176, 'gclipwr'),
@@ -22793,7 +22752,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98be3_', 0x98be3, 'sx_ax_to_edi_', 0, 3, 4, 'gfxregs'),
     ('native_register_98be6_', 0x98be6, 'sx_dx_to_esi_', 0, 3, 4, 'gfxregs'),
-    ('native_register_98789_', 0x98789, 'sx_bx_to_eax_', 0, 3, 4, 'gfxregs'),
     ('native_register_981b4_', 0x981b4, 'zx_di_to_esi_', 0, 3, 4, 'gfxregs'),
     ('native_register_98224_', 0x98224, 'zx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9822f_', 0x9822f, 'zx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
@@ -22823,9 +22781,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd3a_', 0x8dd3a, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8dd0f_', 0x8dd0f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
-    ('native_register_987ab_', 0x987ab, 'move_graphics_rows_', 45, 48, 303, 'growmov'),
-    ('native_register_987ff_', 0x987ff, 'draw_clipped_patterned_line_', 39, 42, 176, 'gclipwr'),
-    ('native_register_98826_', 0x98826, 'set_vbe_mode_retry_', 17, 21, 83, 'vberet'),
     ('native_register_97294_', 0x97294, 'draw_clipped_patterned_line_', 50, 54, 176, 'gclipwr'),
     ('native_register_9737f_', 0x9737f, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
     ('native_register_97391_', 0x97391, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
@@ -22833,8 +22788,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_95dcb_', 0x95dcb, 'set_vbe_mode_retry_', 17, 21, 83, 'vberet'),
     ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
     ('native_register_9693b_', 0x9693b, 'move_graphics_rows_', 45, 48, 303, 'growmov'),
-    ('graphics_register_986ae_', 0x986ae, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_98860_', 0x98860, 'clear_register_eax_', 0, 2, 3, "gfxregs"),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_register_9734d_', 0x9734d, 'negate_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_97362_', 0x97362, 'negate_register_ebx_', 0, 2, 3, "gfxregs"),
@@ -22987,20 +22940,10 @@ RENDER_NATIVE_SLICES = (
     ('controller_bank_compare_', 0x97f13, 'select_crtc_bank_', 2, 8, 58, 'crtcsel'),
     ('controller_bank_store_', 0x97f1c, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
     ('graphics_registers_98ff8_', 0x98ff8, 'move_graphics_rows_', 27, 32, 303, 'growmov'),
-    ('graphics_registers_98813_', 0x98813, 'detect_legacy_video_bios_', 5, 9, 64, 'legbios'),
-    ('graphics_registers_9690b_', 0x9690b, 'detect_legacy_video_bios_', 5, 11, 64, 'legbios'),
-    ('graphics_registers_984d2_', 0x984d2, 'toggle_graphics_cursor_line_', 0, 5, 155, 'gfxclip'),
-    ('graphics_registers_98864_', 0x98864, 'toggle_graphics_cursor_line_', 149, 154, 155, 'gfxclip'),
+    ('graphics_registers_9690b_', 0x9690b, 'check_extended_mode_', 2, 8, 50, 'modechk'),
     ('graphics_immediate_95dbe_', 0x95dbe, 'set_vbe_mode_retry_', 60, 65, 83, 'vberet'),
     ('graphics_immediate_95e20_', 0x95e20, 'set_vbe_mode_retry_', 0, 5, 83, 'vberet'),
     ('graphics_immediate_960fa_', 0x960fa, 'draw_clipped_patterned_line_', 167, 172, 176, 'gclipwr'),
-    ('graphics_immediate_9850f_', 0x9850f, 'toggle_graphics_cursor_line_', 9, 14, 155, 'gfxclip'),
-    ('graphics_immediate_9853e_', 0x9853e, 'clear_graphics_region_', 7, 12, 94, 'gfxclip'),
-    ('graphics_immediate_9854d_', 0x9854d, 'detect_legacy_video_bios_', 55, 60, 64, 'legbios'),
-    ('graphics_immediate_9857c_', 0x9857c, 'toggle_graphics_cursor_line_', 9, 14, 155, 'gfxclip'),
-    ('graphics_immediate_985cd_', 0x985cd, 'clear_graphics_region_', 7, 12, 94, 'gfxclip'),
-    ('graphics_immediate_98819_', 0x98819, 'set_vbe_mode_retry_', 60, 65, 83, 'vberet'),
-    ('graphics_immediate_98859_', 0x98859, 'draw_clipped_patterned_line_', 167, 172, 176, 'gclipwr'),
     ('mono_pattern_count_', 0x97547, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_pattern_count_', 0x97584, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_scan_count_', 0x9763f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
@@ -23175,26 +23118,6 @@ for _n, _raw in ((1, 0x70cb4), (2, 0x70d14), (4, 0x70d75), (8, 0x70dd8)):
     LEAVES[_symbol] = (_raw, 5)
     LEAF_CODE_SLICES[_symbol] = (_public, 0, 5, 6)
 LEAF_CONTEXT_FIXUPS['capture_byte_value_'] = {}
-
-
-
-LEAF_CONTEXT_FIXUPS['advance_search_'] = {}
-LEAF_CONTEXT_FIXUPS['advance_second_search_'] = {}
-for _symbol, _raw, _size, _public, _lo, _hi in (
-    ('rom_scan_cursor_', 0x985f6, 2, 'advance_search_', 0, 2),
-    ('rom_scan_advance_', 0x985fc, 15, 'advance_search_', 2, 17),
-    ('rom_scan_second_', 0x98684, 17, 'advance_second_search_', 0, 17)):
-    LEAVES[_symbol] = (_raw, _size)
-    LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, 17)
-
-
-
-for _n, _raw in ((7, 0x985ec), (8, 0x98676), (10, 0x986d0), (12, 0x987e8)):
-    _public = f'adapter_result_{_n}_'
-    _symbol = f'adapter_result_code_{_n}_'
-    LEAF_CONTEXT_FIXUPS[_public] = {}
-    LEAVES[_symbol] = (_raw, 5)
-    LEAF_CODE_SLICES[_symbol] = (_public, 0, 5, 6)
 
 
 # Watcom saves the row-copy registers and ES in the generated prologue.

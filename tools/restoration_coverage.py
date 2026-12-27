@@ -155,10 +155,59 @@ def check_standalone_inline(transfer, rows):
         raise ValueError('Incorrect standalone transfer totals')
 
 
+def check_consolidated_fragments(prior, owner):
+    """Verify a packed marker report against the original, disjoint CODE sites."""
+    old = owner['consolidates']
+    rows = prior.get('publics', [])
+    names = [item['symbol'] for item in rows]
+    if (not rows or names != old['fragments'] or len(set(names)) != len(names)
+            or prior.get('target_sha256') != TARGET_SHA256
+            or prior.get('source_sha256') != old['source_sha256']
+            or prior.get('object') != old['object']
+            or owner.get('compiler_slice') != [0, owner['bytes']]
+            or owner.get('compiler_public_bytes') != owner['bytes']):
+        raise ValueError('Incomplete consolidation of measured fragments')
+    packed, last = 0, 0
+    for item in rows:
+        if item['offset'] != packed or item['raw_offset'] < last or item['bytes'] <= 0:
+            raise ValueError('Overlapping or displaced measured fragments')
+        packed += item['bytes']
+        last = item['raw_offset'] + item['bytes']
+    # This consolidation is for already recovered instructions. A mixed
+    # history needs an explicit mapping of the old inline ranges.
+    if (packed != prior['bytes'] or prior['inline_bytes'] or prior.get('inline_offsets')
+            or any(item['inline_offsets'] or item['inline_bytes'] for item in rows)):
+        raise ValueError('Expected fully recovered compiler fragments')
+    check_absorbed_slices({item['symbol']: item for item in rows}, dict.fromkeys(names, owner))
+
+
+def check_retired_render_source(public, rows, replacements, spans):
+    """Trace every use of a retired renderer helper to an existing or larger C owner."""
+    source = public['source']
+    owners = [row for _, transfer in replacements for row in transfer.get('transfers', [transfer])
+              if row.get('retired_sources', {}).get(source) == public['source_sha256']]
+    if not owners or not rows:
+        raise ValueError('Missing retired rendering evidence')
+    for item in rows:
+        start = int(item['raw_offset'], 16)
+        name, size = item['symbol'], item['bytes']
+        if (name, start, size) in spans:
+            continue
+        matches = [row for row in owners if row['raw_offset'] <= start
+                   and start + size <= row['raw_offset'] + row['bytes']
+                   and (row['symbol'], row['raw_offset'], row['bytes']) in spans]
+        if len(matches) != 1:
+            raise ValueError('Unaccounted retired rendering slice')
+        check_absorbed_slices({name: dict(raw_offset=start, bytes=size, inline_offsets=[])},
+                              {name: matches[0]})
+
+
 def check_consolidated_public(changes, row):
     """Keep a retired one-public C unit's measurement chain attached to its new owner."""
     prior = next((item for item in reversed(changes) if item.get('kind') != 'header_revision'), {})
     old = row['consolidates']
+    if 'fragments' in old:
+        return check_consolidated_fragments(prior, row)
     expected = (old['symbol'], row['raw_offset'], row['bytes'])
     publics = prior.get('publics', [])
     if (prior.get('target_sha256') != TARGET_SHA256
@@ -414,6 +463,10 @@ def read_attribution_audit():
         if transfer['target_sha256'] != TARGET_SHA256:
             raise ValueError('Rendering evidence target differs')
         for symbol, public in transfer['publics'].items():
+            if not (ROOT / public['source']).is_file():
+                rows = [row for row in transfer['spans'] if row['public'] == symbol]
+                check_retired_render_source(public, rows, replacements, spans)
+                continue
             # Source files are stored with LF endings in Git.
             source = (ROOT / public['source']).read_bytes().replace(b'\r\n', b'\n')
             if sha256(source).hexdigest() != public['source_sha256']:

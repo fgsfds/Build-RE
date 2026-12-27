@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 375,344 instruction bytes (90.523% of CODE).
+- **Restored C** accounts for 375,906 instruction bytes (90.659% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 8,130 routines
-  and tables totaling 395,228 bytes (95.32% of CODE).
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 8,076 routines
+  and tables totaling 395,790 bytes (95.45% of CODE).
   These mixed C/inline-assembly objects include 14,553 inline bytes
   and 5,331 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 19,411 bytes (4.681% of CODE)
+  The default build uses 18,849 bytes (4.546% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -153,6 +153,32 @@ adjusted branches. The [fixture](../tools/check_play_sound.py) checks all
 57 loader targets, the stack and data effects of 60 cases, the archive guard
 and deliberate changes to the object. It models file and sound driver calls.
 The complete executable still uses the exact build described above.
+
+## Super VGA detection
+
+[graphics_adapter.c](../src/runtime/graphics_adapter.c) compiles the entire
+`_SuperVGAType_` detector and the four ROM signatures it reads. With the
+bundled 10.5 compiler the 920 CODE bytes, 27 CONST bytes, public, external
+names and 20 OMF fixups match member 50 of DOS Watcom 10.0a GRAPH.LIB.
+The physical OMF files differ. The demo matches the bound function at
+0x72ed2, with three calls and 17 LE references. No vendor object is needed.
+
+The original DOS member checks the override and BIOS first, then the ROM
+and VGA hardware, with VESA last. The later [Open Watcom source](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/svgainfo.c)
+helped identify the adapters and the two ROM scans. It tests VESA earlier.
+The demo and the historical member determine the control flow here.
+Separate bank and S3 variables and a preincrement in the Trident loop
+recover the original ordering of the two far selectors on the stack.
+
+The paired compiler audit measures 896 compiler instruction bytes and four
+six-byte BIOS calls. Its far memory scan check accepts the two entries
+into the immediate of TEST only in Watcom's full matching intrinsic.
+The [ownership record](../tools/data/watcom-graphics-adapter-transfer.json)
+traces 562 new instruction bytes and preserves 334 previously recovered
+bytes. A six-byte register setup outside the detector still comes from
+an identical C sequence in the extended mode checker. The focused
+fixtures exercise the complete detector with simulated ROM contents,
+BIOS responses, writable or fixed VGA registers and transfer buffers.
 
 ## Near-heap growth
 
