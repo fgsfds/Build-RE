@@ -21,7 +21,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_IRQ_SET, GF1_IRQ_REMOVE, GF1_PATCH_READ, GF1_UPLOAD,
                       GF1_XFER_SETUP, GF1_XFER_START, GF1_XFER_NEXT, GF1_IRQ, GF1_MEMORY,
                       GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
-                      PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
+                      SPACEWARE_UNITS, PROLOGUE_UNITS, SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, declared_external_operands, rel32_bindings,
@@ -55,6 +55,7 @@ RUNTIME_TOOL_HASHES = {
 
 
 LEGACY_PROFILES = {
+    "watcom-9.5b-unoptimized": ("-4r", "-mf", "-od"),
     "watcom-9.5b-default": ("-4r", "-mf", "-s"),
     "watcom-9.5b-386-default": ("-3r", "-mf", "-s"),
     "watcom-9.5b": LEGACY_FLAGS, "watcom-9.5b-386": LEGACY_386_FLAGS,
@@ -76,13 +77,21 @@ WATCOM_105_PROFILES = {
 PROFILE_FLAGS = {**WATCOM_105_PROFILES, **LEGACY_PROFILES, **RUNTIME_PROFILES}
 
 
-def prologue_entry(stem):
-    unit = PROLOGUE_UNITS[stem]
+def flat_entry(stem, unit, profile):
     entry = dict(source=f"src/c/{stem}.c", symbol=unit.publics[0][0], size=unit.size,
-                 sha256=unit.digest, profile="watcom-9.5b-386-default",
+                 sha256=unit.digest, profile=profile,
                  mixed32=declared_external_operands(unit.bindings))
     if unit.headers:
         entry["headers"] = [f"src/c/{header}" for header in unit.headers]
+    return entry
+
+
+def spaceware_entry(stem):
+    return flat_entry(stem, SPACEWARE_UNITS[stem], "watcom-9.5b-unoptimized")
+
+
+def prologue_entry(stem):
+    entry = flat_entry(stem, PROLOGUE_UNITS[stem], "watcom-9.5b-386-default")
     if stem == "prologue_sequence":
         entry["inline_ranges"] = [[13, 2]]
     return entry
@@ -4971,6 +4980,17 @@ REPLACEMENTS = {
     "src/game/draw_atlas_text.asm": engine_entry("draw_atlas_text"),
     "src/game/draw_planar_text.asm": engine_entry("draw_planar_text"),
     "src/game/screen_text_and_projection.asm": engine_entry("screen_text_and_projection"),
+    "src/game/get_real_mode_vector.asm": spaceware_entry("get_real_mode_vector"),
+    "src/game/detect_spaceware.asm": spaceware_entry("detect_spaceware"),
+    "src/game/allocate_driver_buffer.asm": spaceware_entry("allocate_driver_buffer"),
+    "src/game/copy_to_driver.asm": spaceware_entry("copy_to_driver"),
+    "src/game/copy_from_driver.asm": spaceware_entry("copy_from_driver"),
+    "src/game/mark_driver_buffer.asm": spaceware_entry("mark_driver_buffer"),
+    "src/game/call_real_mode_driver.asm": spaceware_entry("call_real_mode_driver"),
+    "src/game/query_driver_fields.asm": spaceware_entry("query_driver_fields"),
+    "src/game/initialize_spaceware.asm": spaceware_entry("initialize_spaceware"),
+    "src/game/driver_function_20.asm": spaceware_entry("driver_function_20"),
+    "src/game/driver_function_1f.asm": spaceware_entry("driver_function_1f"),
     "src/game/prologue_spawn.asm": prologue_entry("prologue_spawn"),
     "src/game/prologue_input.asm": prologue_entry("prologue_input"),
     "src/game/prologue_sequence.asm": prologue_entry("prologue_sequence"),

@@ -9634,6 +9634,132 @@ def qualify_support(reference, assembly, fragment):
     return rows
 
 
+# The same real-mode driver module follows the mixer in all four games.
+# Its external runtime calls move independently in each release.
+SPACEWARE_RUNTIME = {
+    "stack_probe": 19, "dos_interrupt": 30, "dos_interrupt_segments": 29,
+    "print_formatted": 36, "fill_bytes": 30,
+}
+SPACEWARE_INPUT = dict(zip(DOS_ORDER, (
+    ("campaign_game_logic", 53068, 41395), ("prologue_input", 1159, 219),
+    ("campaign_game_logic", 52849, 41141), ("prologue_input", 1159, 219),
+), strict=True))
+SPACEWARE_MESSAGES = {
+    "SPACEWARE_SIGNATURE": (328, b"SpaceWare (R)\0"),
+    "REAL_MEMORY_ERROR": (342, b"Cannot allocate real memory data packet!\n\0"),
+    "DRIVER_DATA_ERROR": (384, b"Cannot get real mode data packet\n\0"),
+    "DRIVER_INIT_ERROR": (418, b"Cannot init driver\n\0"),
+}
+
+
+def spaceware_layout(blob, pages, data_at, layout, key, pos):
+    from omf_leaf import SPACEWARE_UNITS
+
+    mapping = MAP_LOAD_LAYOUT[key]
+    base = mapping[0] + mapping[3] + 0x7f20
+    if pos("mix_audio_samples", 147) + 147 != base or pos("initialize_mouse_extension", 347) != base + 1408:
+        raise ValueError("Unexpected SpaceWare boundaries")
+    entries = {}
+    cursor = base
+    for name, unit in SPACEWARE_UNITS.items():
+        entries[name] = pos(name, unit.size)
+        if entries[name] != cursor:
+            raise ValueError("Unexpected SpaceWare entry")
+        cursor += unit.size
+    if cursor != base + 1408 or cursor > layout.code_size:
+        raise ValueError("Incorrect SpaceWare extent")
+    entries.update({name: pos(name, n) for name, n in SPACEWARE_RUNTIME.items()})
+    owner, size, site = SPACEWARE_INPUT[key]
+    for name, caller, length, call in (
+            ("initialize_spaceware", "engine_display_init", 1386, 407),
+            ("driver_function_20", "engine_display_init", 1386, 416),
+            ("driver_function_1f", "engine_shutdown", 253, 67),
+            ("call_real_mode_driver", owner, size, site)):
+        direct_transfer(blob, pages, data_at, pos(caller, length) + call, b"\xe8", entries[name])
+    # Both packet directions use the paragraph saved by the allocator.
+    # The copy to the driver and function 24h have no surviving direct
+    # callers. Check their stack arguments, neighboring RETs and data users.
+    for name, size in (("copy_to_driver", 0x28), ("query_driver_fields", 0x80)):
+        start = entries[name]
+        if blob[data_at+start-1:data_at+start+5] != b"\xc3\x68" + size.to_bytes(4, "little"):
+            raise ValueError("Unexpected unused SpaceWare entry")
+        direct_transfer(blob, pages, data_at, start + 5, b"\xe8", entries["stack_probe"])
+    segment = mapping[6] + 0x117c
+    vector = ENGINE_DATA_LAYOUT[key][0] + 948
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    data = layout.code_pages * 4096
+    if not stored <= segment <= layout.data_size - 2:
+        raise ValueError("Invalid conventional memory segment slot")
+    for name, site, op in (("allocate_driver_buffer", 65, "66a3"), ("copy_to_driver", 33, "66a1"),
+                           ("copy_from_driver", 33, "66a1"), ("mark_driver_buffer", 28, "66a1"),
+                           ("call_real_mode_driver", 81, "66a1")):
+        data_reference(blob, pages, data_at, entries[name] + site, bytes.fromhex(op), segment, 4)
+    check_engine_text(blob, pages, data_at, pos("engine_data", 976) + 948, data, vector, stored, 4, b"\xff\x7f\0\0")
+    for name, site, op in (("initialize_spaceware", 79, "a3"), ("call_real_mode_driver", 116, "a0"),
+                           ("query_driver_fields", 92, "a0")):
+        data_reference(blob, pages, data_at, entries[name] + site, bytes.fromhex(op), vector, 2)
+    targets = {"DRIVER_BUFFER_SEGMENT": (segment, 4), "DRIVER_INTERRUPT": (vector, 2)}
+    messages = pos("shared_data", 4008)
+    for name, (offset, text) in SPACEWARE_MESSAGES.items():
+        target = messages + offset - data
+        check_engine_text(blob, pages, data_at, messages + offset, data, target, stored, len(text), text)
+        targets[name] = target, 2
+    return entries, targets
+
+
+def qualify_spaceware(reference, fragments):
+    from build_c import spaceware_entry
+    from omf_leaf import SPACEWARE_UNITS, SpaceWareFragment
+
+    for path, fragment in fragments.items():
+        stem = Path(path).stem
+        if (stem not in SPACEWARE_UNITS or path != f"src/game/{stem}.asm"
+                or type(fragment) is not SpaceWareFragment or fragment.stem != stem
+                or fragment.bindings != SPACEWARE_UNITS[stem].bindings or REPLACEMENTS[path] != spaceware_entry(stem)):
+            raise ValueError("Expected complete SpaceWare units")
+    rows = []
+    for key in DOS_ORDER:
+        version, name = key
+        blob = (Path(reference) / version / name).read_bytes()
+        manifest, image = pinned_image(blob, key)
+        layout, pages, data_at = parse(blob)
+
+        def pos(owner, length):
+            return complete_placement(image, manifest, f"src/game/{owner}.asm", length) - data_at
+
+        entries, targets = spaceware_layout(blob, pages, data_at, layout, key, pos)
+        for path, fragment in fragments.items():
+            start, size = entries[fragment.stem], len(fragment)
+            defines = {"CODE_BASE": start}
+            fixups, relative, absolute = {}, [], []
+            for f in fragment.bindings:
+                site = f.offset
+                if f.kind == "rel32":
+                    target = entries[Path(f.target_source).stem]
+                    direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", target)
+                    defines[f.define] = target - start
+                    relative.append(dict(offset=site, symbol=f.symbol, target_source=f.target_source,
+                                         code_offset=target, target_source_offset=0))
+                else:
+                    target, width = targets[f.define]
+                    defines[f.define] = target
+                    absolute.append(dict(offset=site, symbol=f.symbol, target_source=f.target_source,
+                                         target_object=2, target_offset=target, symbol_addend=0, record_width=width))
+                    fixups[site] = 2, target, width
+            code = fragment.bind(defines)
+            at = data_at + start
+            if code != blob[at:at+size]:
+                raise ValueError("Bound SpaceWare instructions differ")
+            compare_fixups(pages, start, size, fixups, fragment.stem)
+            physical = require_canonical_page_fixups(pages, start, size, fixups)
+            rows.append(dict(source=path, version=version, program=name, code_offset=start, file_offset=at,
+                             size=size, kind="code", sha256=hashlib.sha256(code).hexdigest(),
+                             omf_rel32_targets=relative, omf_abs32_targets=absolute, le_physical_fixup_records=physical,
+                             le_fixups=[dict(offset=p, target_object=o, target_offset=t, record_width=w)
+                                        for p, (o, t, w) in sorted(fixups.items())]))
+    return rows
+
+
 # The two LTART programs share instructions but reorder player state and
 # initialized data independently. Each row gives both addresses and the
 # storage extent, including both slots of an interpolated player field.
@@ -9914,10 +10040,13 @@ def qualify_prologue(reference, assembly, fragment):
 
 
 def qualify(reference, replacements):
-    from omf_leaf import PROLOGUE_UNITS
+    from omf_leaf import PROLOGUE_UNITS, SPACEWARE_UNITS
 
-    results = []
+    drivers = {k: v for k, v in replacements.items() if Path(k).stem in SPACEWARE_UNITS}
+    results = qualify_spaceware(reference, drivers) if drivers else []
     for assembly, fragment in replacements.items():
+        if assembly in drivers:
+            continue
         if Path(assembly).stem in PROLOGUE_UNITS:
             results.extend(qualify_prologue(reference, assembly, fragment))
             continue

@@ -1,5 +1,6 @@
 #include "maptypes.h"
 #include "proplay.h"
+#include "spacewar.h"
 
 extern long lot7p_forward_axis, lot7p_strafe_axis, lot7p_turn_axis;
 extern signed char lot7p_forward_input[2], lot7p_strafe_input[2], lot7p_turn_input[2];
@@ -22,13 +23,11 @@ struct input_sample {
     unsigned char reserved[8];
 };
 #pragma pack()
-typedef char sample_size[sizeof(struct input_sample) == 28 ? 1 : -1];
+typedef char sample_size[sizeof(struct input_sample) == DRIVER_PACKET_SIZE ? 1 : -1];
 extern struct input_sample lot7p_device_sample, lot7p_previous_sample;
 
 extern void lot7p_read_mouse_motion(short *, short *, short *);
 #pragma aux lot7p_read_mouse_motion modify exact [eax edx ebx]
-extern short lot7p_call_real_mode_driver(int, void *);
-#pragma aux lot7p_call_real_mode_driver modify exact [eax edx]
 extern void *lot7p_copy_bytes(void *, const void *, unsigned);
 #pragma aux lot7p_copy_bytes modify exact [eax edx ebx]
 extern unsigned long lot7p_absolute(long);

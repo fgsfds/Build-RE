@@ -2673,7 +2673,7 @@ def pinned_mixed_bindings(records):
     if not isinstance(records, list) or not all(isinstance(item, dict) and type(item.get("offset")) is int
                                                 and type(item.get("symbol_addend", 0)) is int for item in records):
         return None
-    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS:
+    for bindings in MATH_OPERANDS | SUPPORT_OPERANDS | PROLOGUE_OPERANDS | SPACEWARE_OPERANDS:
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
             return bindings
     for stem in ENGINE_MIXED:
@@ -4563,16 +4563,17 @@ ENGINE_RECORD_CUTS = {
                       "initialize_art": (100, 276, 449, 621), "install_serial_vectors": (157,)}
 
 
-# The prologue's private globals move between releases. Leave all
-# compiler operands symbolic until the source-only builder binds one image.
+# A Watcom 9.5b flat CODE unit with external operands. The private globals
+# move between editions, so the source-only build binds one image at a time.
 @dataclass(frozen=True)
-class PrologueUnit:
+class FlatUnit:
     size: int
     digest: str
     publics: tuple
     headers: tuple
     cuts: tuple
     bindings: tuple
+    bss_size: int | None = 0
 
 
 # NASM names some structure members individually. C uses the
@@ -4620,7 +4621,7 @@ def prologue_fields(arrays, calls):
 
 
 PROLOGUE_UNITS = {
-    "prologue_spawn": PrologueUnit(
+    "prologue_spawn": FlatUnit(
         789, "2fb72bf542494274095ec5a3b799ca7e839828313b2c5bd53a24c37ee41e376c",
         (('lot7p_initialize_player_sprites_', 0), ('lot7p_initialize_player_view_', 232), ('lot7p_choose_sector_position_', 400), ('lot7p_play_sprite_sound_', 601)),
         ('maptypes.h', 'sprlist.h', 'proplay.h'), (156, 328, 501, 673),
@@ -4665,10 +4666,10 @@ PROLOGUE_UNITS = {
                 ("VECTOR_ANGLE", "vector_angle", "angle_and_sqrt", (685,)),
                 ("PLAY_SPATIAL_SOUND", "play_sound", "early_video_interface", (778,)),
             ))),
-    "prologue_input": PrologueUnit(
+    "prologue_input": FlatUnit(
         1159, "3d937d1a444bc3d02f1b01db49ed1db04a82e7ff9f3100d65a33222b35dfd632",
         (('lot7p_read_prologue_input_', 0),),
-        ('maptypes.h', 'proplay.h'), (173, 348, 522, 694, 869, 1045),
+        ('maptypes.h', 'proplay.h', 'spacewar.h'), (173, 348, 522, 694, 869, 1045),
         prologue_fields(
             (
                 ("KEY_STATE", "keyboard_axes", ((590, 57), (702, 26), (783, 26), (790, 27), (871, 27), (878, 51), (959, 51), (966, 52), (1047, 52), (1075, 1), (1103, 1), (1110, 25), (1123, 25))),
@@ -4706,7 +4707,7 @@ PROLOGUE_UNITS = {
                 ("APPLY_SELECTOR_RESOURCE", "set_music_control", "set_music_control", (953, 1041)),
                 ("INPUT_EPILOGUE", "return_input", "prologue_interface", (1117, 1143, 1155)),
             ))),
-    "prologue_sequence": PrologueUnit(
+    "prologue_sequence": FlatUnit(
         125, "b069903cc1442575551780db410b07e44c1cb5c3b440aca3e8e17d01176776cf",
         (('lot7p_show_prologue_screens_', 0),),
         (), (),
@@ -4718,7 +4719,7 @@ PROLOGUE_UNITS = {
                 ("PLAY_SOUND", "play_sound", "early_video_interface", (74,)),
                 ("FINISH_SEQUENCE", "setup_display", "setup_display", (117,)),
             ))),
-    "prologue_tick": PrologueUnit(
+    "prologue_tick": FlatUnit(
         269, "b638f12d2fc91495e36336cb5f7782dc5f35260353c77b9ca4b17322c8be3adf",
         (('lot7p_update_prologue_tick_', 0), ('lot7p_prologue_sound_volume_', 193)),
         ('proplay.h',), (80, 173),
@@ -4747,7 +4748,7 @@ PROLOGUE_UNITS = {
                 ("ADVANCE_ANIMATIONS", "animation_advance", "animation_advance", (164,)),
                 ("UPDATE_SECTORS", "update_prologue_sectors", "prologue_sector_tags", (169,)),
             ))),
-    "prologue_view": PrologueUnit(
+    "prologue_view": FlatUnit(
         789, "f9416381830a1e8dd4460201318c2af071bf62db472eb9c33ab64e578d70d80b",
         (('lot7p_draw_prologue_view_', 0),),
         ('maptypes.h', 'proplay.h'), (173, 344, 516, 688),
@@ -4796,13 +4797,158 @@ PROLOGUE_OPERANDS = {u.bindings for u in PROLOGUE_UNITS.values()}
 PROLOGUE_PUBLICS = {u.publics[0][0]: u for u in PROLOGUE_UNITS.values()}
 
 
-def prologue_sources(unit):
+def flat_unit_sources(unit):
     return tuple(b"C:\\" + name.encode("ascii") for name in reversed(unit.headers)) + (b"C:\\LEAF.C",)
 
 
-def prologue_object(unit, code):
-    return framed_external_records(unit.publics[0][0], code, unit.bindings, None, prologue_sources(unit),
-                                   unit.cuts, attributes=0x29, exports=unit.publics[1:])
+def flat_unit_records(unit, code):
+    return framed_external_records(unit.publics[0][0], code, unit.bindings, None, flat_unit_sources(unit),
+                                   unit.cuts, attributes=0x29, exports=unit.publics[1:], bss_size=unit.bss_size)
+
+
+def extract_flat_code(blob, unit):
+    records = read_legacy_flat_records(blob, flat_unit_sources(unit))
+    code = b"".join(body[5:] for tag, body in records if tag == 0xa1 and body[:1] == b"\1")
+    if records != flat_unit_records(unit, code):
+        raise ValueError("Wrong Watcom flat OMF record layout")
+    return code
+
+
+def flat_defines(defines, required):
+    if not isinstance(defines, dict):
+        values = {}
+        for arg in defines:
+            key, sep, number = arg[2:].partition("=")
+            if not arg.startswith("-D") or not sep or key in values:
+                raise ValueError("Invalid or duplicate Watcom unit definition")
+            values[key] = int(number, 0)
+        defines = values
+    if defines.keys() != required or any(type(v) is not int for v in defines.values()):
+        raise ValueError("Unexpected Watcom unit definitions")
+    return defines
+
+
+# One unoptimized module per routine. CHECK_STACK is a compiler-inserted
+# near call with a dword argument on the stack. Packet copies use far
+# addresses, but the driver and all the other callees are near.
+SPACEWARE_DATA = {
+    "SPACEWARE_SIGNATURE": "shared_data", "REAL_MEMORY_ERROR": "shared_data",
+    "DRIVER_DATA_ERROR": "shared_data", "DRIVER_INIT_ERROR": "shared_data",
+    "DRIVER_BUFFER_SEGMENT": "allocate_driver_buffer", "DRIVER_INTERRUPT": "engine_data",
+}
+SPACEWARE_CALLS = {"INT386": "dos_interrupt", "INT386X": "dos_interrupt_segments",
+                   "PRINT_ERROR": "print_formatted"}
+
+
+def spaceware_fields(*operands):
+    fields = [Mixed32Binding("rel32", 6, "__CHK", "CHECK_STACK", "src/game/stack_probe.asm")]
+    for name, *sites in operands:
+        if name in SPACEWARE_DATA:
+            owner, kind = SPACEWARE_DATA[name], "abs32"
+            symbol = "_lot7p_" + name.lower()
+        else:
+            owner, kind = SPACEWARE_CALLS.get(name, name.lower()), "rel32"
+            symbol = "lot7p_" + owner + "_"
+        for site in sites:
+            fields.append(Mixed32Binding(kind, site, symbol, name, f"src/game/{owner}.asm"))
+    return tuple(sorted(fields, key=lambda f: f.offset))
+
+
+SPACEWARE_UNITS = {
+    "get_real_mode_vector": FlatUnit(
+        107, "8a4a7f879cf54d070d78dba4219208f54a9dfe42493e9f831026ae98dc9ba57d",
+        (('lot7p_get_real_mode_vector_', 0),), ('spacewar.h', 'dosregs.h'), (),
+        spaceware_fields(
+            ("INT386", 51))),
+    "detect_spaceware": FlatUnit(
+        179, "fc4e3dc34a9ca99d28820ea2ace3164b8f93fada2509251486c19a6285f65557",
+        (('lot7p_detect_spaceware_', 0),), ('spacewar.h',), (172,),
+        spaceware_fields(
+            ("SPACEWARE_SIGNATURE", 30), ("GET_REAL_MODE_VECTOR", 38))),
+    "allocate_driver_buffer": FlatUnit(
+        117, "e52caa0dba927739621af3cf46c03192bbf51de855fdb746fc63f39d7d0a0314",
+        (('lot7p_allocate_driver_buffer_', 0),), ('spacewar.h', 'dosregs.h'), (),
+        spaceware_fields(
+            ("INT386", 56), ("DRIVER_BUFFER_SEGMENT", 65), ("REAL_MEMORY_ERROR", 76), ("PRINT_ERROR", 82))),
+    "copy_to_driver": FlatUnit(
+        91, "eba0b01e418f0f1efae818252889d21e19ced11416faced7a4d34de0bab91dfe",
+        (('lot7p_copy_to_driver_', 0),), ('spacewar.h',), (),
+        spaceware_fields(
+            ("DRIVER_BUFFER_SEGMENT", 33))),
+    "copy_from_driver": FlatUnit(
+        91, "231dd8de87e04ab716e0721dc1b04013d371fdf04754df6afa74c46069937004",
+        (('lot7p_copy_from_driver_', 0),), ('spacewar.h',), (),
+        spaceware_fields(
+            ("DRIVER_BUFFER_SEGMENT", 33))),
+    "mark_driver_buffer": FlatUnit(
+        76, "0dd66fd5d6ddcc7a89b1cf45305131f8c68a958aebd59c6649d14f9e5780c9e6",
+        (('lot7p_mark_driver_buffer_', 0),), ('spacewar.h',), (),
+        spaceware_fields(
+            ("DRIVER_BUFFER_SEGMENT", 28))),
+    "call_real_mode_driver": FlatUnit(
+        222, "77768a73d01434b1f63bd9b27b5f399c405053d5f6085b6fcfab756a3e8f8562",
+        (('lot7p_call_real_mode_driver_', 0),), ('spacewar.h', 'dosregs.h'), (175,),
+        spaceware_fields(
+            ("FILL_BYTES", 40, 55, 70), ("MARK_DRIVER_BUFFER", 75), ("DRIVER_BUFFER_SEGMENT", 81),
+            ("DRIVER_INTERRUPT", 116), ("INT386X", 171), ("COPY_FROM_DRIVER", 201))),
+    "query_driver_fields": FlatUnit(
+        245, "08238333750a781d507064fd2409596235936adc3856f10b744726f5241e699e",
+        (('lot7p_query_driver_fields_', 0),), ('spacewar.h', 'dosregs.h'), (172,),
+        spaceware_fields(
+            ("FILL_BYTES", 44, 59, 74), ("DRIVER_INTERRUPT", 92), ("INT386X", 147))),
+    "initialize_spaceware": FlatUnit(
+        194, "c8b6d8b0607234650967d14edce2f583c8afe987c7b28d93127e5818903286f6",
+        (('lot7p_initialize_spaceware_', 0),), ('spacewar.h',), (148,),
+        spaceware_fields(
+            ("DETECT_SPACEWARE", 67), ("DRIVER_INTERRUPT", 79), ("ALLOCATE_DRIVER_BUFFER", 99),
+            ("DRIVER_DATA_ERROR", 108), ("PRINT_ERROR", 114, 150), ("CALL_REAL_MODE_DRIVER", 135),
+            ("DRIVER_INIT_ERROR", 144))),
+    "driver_function_20": FlatUnit(
+        43, "b87f22d4aa27bb4e982e1e39b76bf2ce153611f343d72964048f5a8914ad2308",
+        (('lot7p_start_input_', 0),), ('spacewar.h',), (),
+        spaceware_fields(("CALL_REAL_MODE_DRIVER", 32)), bss_size=None),
+    "driver_function_1f": FlatUnit(
+        43, "66cce755321a8b0510b3698eac3d012e89ffdda7d3f439d013ff1d3dee9a0c79",
+        (('lot7p_shutdown_input_', 0),), ('spacewar.h',), (),
+        spaceware_fields(("CALL_REAL_MODE_DRIVER", 32)), bss_size=None),
+}
+SPACEWARE_PUBLICS = {u.publics[0][0]: stem for stem, u in SPACEWARE_UNITS.items()}
+SPACEWARE_OPERANDS = {u.bindings for u in SPACEWARE_UNITS.values()}
+
+
+def check_spaceware_code(unit, code):
+    if (len(code) != unit.size or sha256(code).hexdigest() != unit.digest
+            or code[0] != 0x68 or code[-1] != 0xc3):
+        raise ValueError("Unexpected SpaceWare instructions")
+    for f in unit.bindings:
+        if code[f.offset:f.offset+4] != bytes(4) or (f.kind == "rel32" and code[f.offset-1] != 0xe8):
+            raise ValueError("Unexpected SpaceWare operand")
+
+
+@dataclass(frozen=True)
+class SpaceWareFragment(Mixed32Fragment):
+    # The two packet copies have identical bindings, as do the two
+    # status calls. Use the full public identity to select the template.
+    stem: str
+
+    def bind(self, defines):
+        unit = SPACEWARE_UNITS.get(self.stem)
+        if not unit or self.bindings != unit.bindings:
+            raise ValueError("Not a complete SpaceWare unit")
+        check_spaceware_code(unit, self.data)
+        values = flat_defines(defines, {"CODE_BASE", *(f.define for f in self.bindings)})
+        if not 0 <= values["CODE_BASE"] <= (1 << 32) - unit.size:
+            raise ValueError("Invalid SpaceWare code base")
+        return super().bind(values)
+
+
+def extract_spaceware(blob, symbol, bindings):
+    stem = SPACEWARE_PUBLICS.get(symbol)
+    if not stem or bindings != SPACEWARE_UNITS[stem].bindings:
+        raise ValueError("Wrong SpaceWare public or bindings")
+    code = extract_flat_code(blob, SPACEWARE_UNITS[stem])
+    check_spaceware_code(SPACEWARE_UNITS[stem], code)
+    return SpaceWareFragment(code, bindings, stem)
 
 
 def check_prologue_code(unit, code):
@@ -4822,16 +4968,7 @@ class PrologueFragment(Mixed32Fragment):
         if not unit:
             raise ValueError("Not a complete prologue unit")
         check_prologue_code(unit, self.data)
-        if not isinstance(defines, dict):
-            values = {}
-            for arg in defines:
-                key, sep, number = arg[2:].partition("=")
-                if not arg.startswith("-D") or not sep or key in values:
-                    raise ValueError("Invalid or duplicate prologue definition")
-                values[key] = int(number, 0)
-            defines = values
-        if defines.keys() != {f.define for f in self.bindings} or any(type(v) is not int for v in defines.values()):
-            raise ValueError("Unexpected prologue definitions")
+        defines = flat_defines(defines, {f.define for f in self.bindings})
         if "SPRITE_X" in defines and any(defines[k] != defines["SPRITE_X"] + offset
                                          for k, offset in PROLOGUE_MEMBERS.items() if k.startswith("SPRITE_")):
             raise ValueError("Inconsistent prologue sprite fields")
@@ -4856,11 +4993,8 @@ def extract_prologue(blob, symbol, bindings):
     unit = PROLOGUE_PUBLICS.get(symbol)
     if not unit or bindings != unit.bindings:
         raise ValueError("Wrong prologue public or bindings")
-    records = read_legacy_flat_records(blob, prologue_sources(unit))
-    code = b"".join(body[5:] for tag, body in records if tag == 0xa1 and body[:1] == b"\1")
+    code = extract_flat_code(blob, unit)
     check_prologue_code(unit, code)
-    if records != prologue_object(unit, code):
-        raise ValueError("Wrong prologue OMF record layout")
     return PrologueFragment(code, bindings)
 
 
@@ -6924,6 +7058,8 @@ SPLIT_MIXED_LAYOUTS = {
 
 def extract_mixed_leaf(blob, symbol, declarations):
     bindings = mixed32_bindings(declarations)
+    if symbol in SPACEWARE_PUBLICS or bindings in SPACEWARE_OPERANDS:
+        return extract_spaceware(blob, symbol, bindings)
     if symbol in PROLOGUE_PUBLICS or bindings in PROLOGUE_OPERANDS:
         return extract_prologue(blob, symbol, bindings)
     if symbol in SUPPORT_PUBLICS or bindings in SUPPORT_OPERANDS:

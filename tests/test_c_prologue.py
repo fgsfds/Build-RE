@@ -33,7 +33,7 @@ class PrologueObjects(unittest.TestCase):
         for stem in omf.PROLOGUE_UNITS:
             unit, code = fixture(stem)
             public = unit.publics[0][0]
-            shape = omf.prologue_object(unit, code)
+            shape = omf.flat_unit_records(unit, code)
             with self.subTest(stem=stem), patch.dict(omf.PROLOGUE_PUBLICS, {public: unit}):
                 def extract(blob):
                     return omf.extract_prologue(blob, public, unit.bindings)

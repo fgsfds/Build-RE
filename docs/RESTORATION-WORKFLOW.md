@@ -356,6 +356,16 @@ routine. The final startup callback has three stored address bytes and one
 loader-supplied zero. Require a four-byte CODE relocation. The 73-byte
 waveform record has two fractional loop offsets in one byte.
 
+SpaceWare spans eleven routines between the mixer and mouse extension.
+Use `watcom-9.5b-unoptimized` with stack checking enabled. The first
+relocation in every routine calls `__CHK`. The driver copies a 28-byte
+packet through a paragraph address. DPMI 0300h takes a separate 50-byte
+register image on SS. Check the vector scan's dword store and the two
+low-byte readers against the initialized value 0x7fff. Watcom's
+`FP_SEG` register convention recovers the transfer from DX without
+handwritten instructions. Check the full public and body for both
+packet directions and both status calls, which share operand layouts.
+
 For the LTART prologue, start with `watcom-9.5b-386-default`. The player
 tick saves both views before it runs player updates. Cross-check its stores
 with the interpolation loads in `prologue_view.c`. Check the second tick
@@ -550,6 +560,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | `watcom-9.01-386-native-loops` | `-3r -ms -fpi -s -or -ol` |
 | `watcom-9.01-386-native-math` | `-3r -ms -fpi -s -or -ol -om` |
 | `watcom-9.01-loops` | `-4r -ms -fpc -s -or -ol` |
+| `watcom-9.5b-unoptimized` | `-4r -mf -od` |
 | `watcom-9.5b-default` | `-4r -mf -s` |
 | `watcom-9.5b-386-default` | `-3r -mf -s` |
 | `watcom-9.5b` | `-4r -mf -s -ot -or` |
