@@ -1,5 +1,5 @@
 {
-  "sources_sha256": "5b48e4fa63a4d29281e5c032c8dc52e0e4788bffb708ac26382ac53d5fdb4307",
+  "sources_sha256": "f82d2b546fdba415082e29b6f9fe2219fe37313f2f78aab89442b798dc20b584",
   "kit_sha256": "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d",
   "patterns": {
     "SetES": "31c0668cc0668cdb8ec3",
@@ -556,6 +556,37 @@
         195,
         "set_es"
       ]
-    ]
+    ],
+    "GF1VOICE": [
+      [
+        91,
+        "save_flags"
+      ],
+      [
+        209,
+        "restore_flags"
+      ],
+      [
+        404,
+        "restore_flags"
+      ],
+      [
+        427,
+        "save_flags"
+      ],
+      [
+        465,
+        "restore_flags"
+      ],
+      [
+        485,
+        "save_flags"
+      ],
+      [
+        516,
+        "restore_flags"
+      ]
+    ],
+    "GF1UTILS": []
   }
 }

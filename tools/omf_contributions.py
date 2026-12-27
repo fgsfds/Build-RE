@@ -13,11 +13,11 @@ def symbolic(fields, externals):
     return [replace(f, frame=resolve(f.frame), target=resolve(f.target)) for f in fields]
 
 
-def check_empty_suffix(name, sections, labels, fields, first, allowed):
-    """Allow a known compiler-only tail if it contributes no storage or symbols."""
+def check_empty_suffix(name, sections, labels, fields, first, expected):
+    """Require an exact declaration with no storage, symbols or references."""
     ids = range(first, len(sections))
     suffix = tuple((s["name"], s["cls"], s["attributes"]) for s in sections[first:])
-    if (first > len(sections) or suffix not in allowed
+    if (first > len(sections) or suffix != expected
             or any(sections[i]["data"] for i in ids)
             or any(i in ids for i, _, _ in labels)
             or any(f.segment in ids or any(method == 0 and index in ids

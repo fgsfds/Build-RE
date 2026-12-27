@@ -13,9 +13,9 @@ struct gf1_dma_buff {
 
 struct load_os {
     unsigned short voices;
-    unsigned char config[2];
-    unsigned char forced_gf1_irq;
-    unsigned char remaining[3];
+    unsigned short base;
+    unsigned char forced_gf1_irq, midi_irq;
+    unsigned char dma2, dma1;
 };
 
 struct patch { unsigned short nlayers; unsigned char state[26]; };

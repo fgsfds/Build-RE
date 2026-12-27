@@ -1,7 +1,7 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, seven [Gravis modules](../src/audio/README.md#gravis-ultrasound),
+Build C modules, 24 Apogee modules, nine [Gravis modules](../src/audio/README.md#gravis-ultrasound),
 all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
 NASM assembles the Build rasterizer, the DOS services and the x87 emulator.
@@ -340,10 +340,10 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    the declarations. Historical Watcom data padding between string literals
    and five pairs of fields is specified separately. Only DATA gaps are
    eligible. No instructions or relocated fields are filled this way.
-   Three GF1 members differ only in the empty segment declarations after
-   `_DATA`. The verifier checks the exact declarations and rejects any
-   storage, labels or fixups involving those segments. The GF1 initialization
-   list uses separate, referenced segments that must match in full.
+   GF1 far types reproduce the original segment declarations and BSS
+   alignment. The verifier requires the empty FAR_DATA segment and rejects
+   storage, labels or fixups involving it. The voice state, the configuration
+   string pointer and the referenced initialization list match in full.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

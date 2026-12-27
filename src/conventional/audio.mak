@@ -12,6 +12,7 @@ all : fx_man.obj music.obj blaster.obj pas16.obj sndscape.obj guswave.obj &
       midi.obj al_midi.obj mpu401.obj gusmidi.obj dma.obj dpmi.obj &
       irq.obj debugio.obj pitch.obj mvreverb.obj mv_mix.obj mv_mix16.obj &
       gf1addr.obj gf1detct.obj gf1error.obj gf1wisr.obj &
+      gf1voice.obj gf1utils.obj &
       gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
 
 .c.obj:
@@ -47,8 +48,14 @@ gf1detct.obj : gf1detct.c gf1drv.h
 gf1error.obj : gf1error.c gf1abi.h
     $(GF1) gf1error.c /fo=$@
 
-gf1wisr.obj : gf1wisr.c
+gf1wisr.obj : gf1wisr.c gf1drv.h
     $(GF1) gf1wisr.c /fo=$@
+
+gf1voice.obj : gf1voice.c gf1drv.h
+    $(GF1) gf1voice.c /fo=$@
+
+gf1utils.obj : gf1utils.c gf1abi.h
+    $(GF1) gf1utils.c /fo=$@
 
 gf1init2.obj : gf1init2.asm gfports.inc
     tasm /t /ml gf1init2.asm,$@

@@ -34,10 +34,16 @@ opaque fields.
 
 The GF1 sources were reconstructed from the Gravis members of the pinned
 `AUDIO_WF.LIB`. Watcom 10.5 builds banked sample addressing, card detection,
-error messages and the IRQ handlers. TASM 3.1 with `/ml` assembles the port
+error messages, IRQ handlers, voice allocation and the ULTRASND parser. TASM 3.1 with `/ml` assembles the port
 relocation, semaphore and startup routines. The initialization list has
 six-byte records between `Gf1InitStart` and `Gf1InitEnd`. Its boundary
 segments must survive even though they contain no storage.
+
+The configuration record maps the base port and the two IRQ and DMA
+pairs in eight bytes. The voice allocator uses a 32-bit mask and 32
+twelve-byte records. It consults the active voice count on each iteration.
+The far sample and pointer types in [gf1drv.h](gf1drv.h) reproduce both
+the SDK segment declaration and the alignment of the voice records.
 
 The error switch has a 76-byte dispatch table and the delay module starts
 with five zero bytes. Both regions participate in the binary checks and
@@ -51,4 +57,4 @@ in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d3
 Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 31 modules and the provider for its other linked members.
+reference for all 33 modules and the provider for its other linked members.

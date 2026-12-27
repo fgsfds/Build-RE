@@ -266,7 +266,7 @@ def native_module(image, name, blob, tables, *, section=1):
     placements, symbols, exports = tables
     spans = placements[module]
     segments, labels = link.read_object(blob, include_static=True, track_data=True)
-    wanted = {s["name"] for s in segments[1:] if s["cls"] in {"CODE", "DATA", "BSS"}}
+    wanted = {s["name"] for s in segments[1:] if s["cls"] in {"CODE", "DATA", "BSS", "FAR_DATA"}}
     if name == "JOYSTICK":
         wanted.add("TEXT")
     if set(spans) != wanted:

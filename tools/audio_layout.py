@@ -3,7 +3,7 @@ import link_enginera as link
 import omf_contributions
 
 
-GF1_C = ("GF1ADDR", "GF1DETCT", "GF1ERROR", "GF1WISR")
+GF1_C = ("GF1ADDR", "GF1DETCT", "GF1ERROR", "GF1WISR", "GF1VOICE", "GF1UTILS")
 GF1_ASM = ("GF1INIT2", "GF1SEM", "GF1AINIT")
 AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC USER LL_MAN "
                  "AWE32 GUS MIDI AL_MIDI MPU401 GUSMIDI DMA DPMI IRQ DEBUGIO PITCH").split()) + GF1_C
@@ -41,7 +41,7 @@ FIELDS = {
 
 
 def alignment(name, segment, payload, labels):
-    """Locate the original alignment in DATA only. The audio data have no fixups."""
+    """Locate the original alignment in DATA only. Leave all fixups intact."""
     if segment == "CONST":
         for at, value in STRINGS.get(name, {}).items():
             gap = bytes.fromhex(value)
@@ -61,7 +61,11 @@ def alignment(name, segment, payload, labels):
 def data_section(blob, index, name):
     payload, fixes, publics, sections = link.read_section(blob, index)
     desc = sections[index]
-    if desc["cls"] != "DATA" or fixes:
+    # The configuration name is a pointer to the first byte of CONST.
+    # Compare its complete OMF record in qualify() as well.
+    pointer = name == "GF1UTILS" and desc["name"] == "_DATA"
+    expected = [(0, False, "@segment:CONST", 0)] if pointer else []
+    if desc["cls"] != "DATA" or fixes != expected or (pointer and len(payload) != 4):
         raise ValueError(f"Unexpected Apogee data section in {name}")
     labels = {s: off for i, off, s in link.read_object(blob, include_static=True)[1] if i == index}
     for at, gap in alignment(name, desc["name"], payload, labels):
@@ -89,11 +93,9 @@ def qualify(name, original, candidate):
     if name not in AUDIO:
         raise ValueError(f"Unexpected Apogee module {name}")
     suffix = None
-    if name in ("GF1ADDR", "GF1DETCT", "GF1WISR"):
-        # The GF1 SDK left two unused segment declarations after _DATA.
-        # Watcom emits an empty _BSS or nothing here with the local headers.
-        sdk = (("_BSS", "BSS", 0x69), (name.lower() + "11_DATA", "FAR_DATA", 0x61))
-        local = () if name == "GF1WISR" else (("_BSS", "BSS", 0xa9),)
-        suffix = (5, (sdk, local))
+    if name in ("GF1ADDR", "GF1DETCT", "GF1WISR", "GF1VOICE"):
+        # Require the SDK segment, even though it contains no data. The
+        # preceding _BSS, including alignment and voice state, matches in full.
+        suffix = (6, ((name.lower() + "11_DATA", "FAR_DATA", 0x61),))
     return omf_contributions.qualify(name, original, candidate, data_section=data_section,
                                      empty_suffix=suffix)

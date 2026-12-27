@@ -928,6 +928,12 @@
       "wmake": true,
       "data_bytes": 76
     },
+    "GF1UTILS": {
+      "start": "0x7d750",
+      "bytes": 256,
+      "sites": 19,
+      "wmake": true
+    },
     "GF1ADDR": {
       "start": "0x871e0",
       "bytes": 257,
@@ -945,6 +951,12 @@
       "start": "0x87350",
       "bytes": 112,
       "sites": 8,
+      "wmake": true
+    },
+    "GF1VOICE": {
+      "start": "0x878c0",
+      "bytes": 525,
+      "sites": 31,
       "wmake": true
     },
     "GF1WISR": {
@@ -1938,6 +1950,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "0b28a2d8f890caf7eb55829b46b65c37479f9f95eae67fa5e3feaf6990dd58af",
-  "trial_sha256": "91592d3958a822ee975a32983609c2066101332dd33be0e19a7a70a5b2b418f9"
+  "sources_sha256": "5fd28e5d987600c5b8d26630610a572c3ca9051aa20f5af5688d8dadfbb8c0ae",
+  "trial_sha256": "74be32425e972415ca8e136cc29e7bec8db2bdcf722fac839221bb6759960f55"
 }

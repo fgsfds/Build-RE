@@ -2,6 +2,11 @@
 #ifndef DEER_GF1_DRIVER_H
 #define DEER_GF1_DRIVER_H
 
+/* The SDK used both far data and 16:32 pointers. Watcom emits an empty
+ * FAR_DATA segment and paragraph-aligns _BSS for these declarations. */
+typedef unsigned char __far gf1_sample;
+typedef unsigned char __far *gf1_sample_ptr;
+
 extern unsigned short gf1_page_register, gf1_register_select, gf1_data_low;
 extern unsigned short gf1_data_high, gf1_mix_control;
 extern int inp(unsigned);

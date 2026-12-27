@@ -72,20 +72,42 @@ class AudioTrialTests(TestCase):
         original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
         sections, labels = omf_contributions.read_object(original, include_static=True)
         field = omf_contributions.read_fixups(original)[0]
-        suffix = (("_BSS", "BSS", 0x69), ("gf1addr11_DATA", "FAR_DATA", 0x61))
+        suffix = (("gf1addr11_DATA", "FAR_DATA", 0x61),)
 
         def check(storage, names, refs):
-            return omf_contributions.check_empty_suffix("GF1ADDR", storage, names, refs, 5, (suffix,))
+            return omf_contributions.check_empty_suffix("GF1ADDR", storage, names, refs, 6, suffix)
 
-        self.assertEqual(check(sections, labels, [field]), range(5, 7))
+        self.assertEqual(check(sections, labels, [field]), range(6, 7))
+        with self.assertRaises(ValueError):
+            check(sections[:-1], labels, [field])
         for change in ({"data": b"0"}, {"cls": "DATA"}, {"attributes": 0x69}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check(sections[:-1] + [sections[-1] | change], labels, [field])
         with self.assertRaises(ValueError):
-            check(sections, [*labels, (5, 0, "_used")], [field])
-        for change in ({"segment": 6}, {"frame": (0, 5)}, {"target": (0, 6)}):
+            check(sections, [*labels, (6, 0, "_used")], [field])
+        for change in ({"segment": 6}, {"frame": (0, 6)}, {"target": (0, 6)}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 check(sections, labels, [replace(field, **change)])
+
+    def test_gf1_config_pointer_and_voice_storage(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        cfg = objects[rows["GF1UTILS"]["member"]]
+        payload, refs, pubs, sections = audio_layout.data_section(cfg, 4, "GF1UTILS")
+        self.assertEqual(sections[2]["data"], b"ULTRASND\0")
+        self.assertEqual(refs, [(0, False, "@segment:CONST", 0)])
+        for changed in ([], [(0, False, "@segment:CONST", 1)], [(0, False, "_ustr", 0)]):
+            with patch.object(audio_layout.link, "read_section",
+                              return_value=(payload, changed, pubs, sections)):
+                with self.assertRaises(ValueError):
+                    audio_layout.data_section(cfg, 4, "GF1UTILS")
+        voice = objects[rows["GF1VOICE"]["member"]]
+        storage, labels = omf_contributions.read_object(voice, include_static=True)
+        self.assertEqual(storage[5]["attributes"], 0x69)
+        self.assertEqual(len(storage[5]["data"]), 388)
+        self.assertEqual([row for row in labels if row[0] == 5],
+                         [(5, 0, "_voice_array"), (5, 384, "_voice_mask")])
 
     def test_gf1_data_in_code(self):
         archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
@@ -103,19 +125,19 @@ class AudioTrialTests(TestCase):
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 125)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 132)
         self.assertEqual(sum(r["data_bytes"] for r in result.values()), 81)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=69476, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=69476, runtime_sections={},
+        old.update(whole_code_bearing_bytes=70257, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=70257, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (66556, 0, 581, 2336, 0, 3))
+        self.assertEqual(restoration_coverage.counts(new), (67320, 0, 598, 2336, 0, 3))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 69476)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 70257)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):
