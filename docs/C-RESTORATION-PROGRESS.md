@@ -1818,15 +1818,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 375,906 | 90.659% |
+| Compiler-generated instructions | 376,037 | 90.690% |
 | Compiler tables and alignment | 5,331 | 1.286% |
 | Inline assembly in C objects | 14,553 | 3.510% |
-| Standalone assembly, tables and alignment | 18,849 | 4.546% |
+| Standalone assembly, tables and alignment | 18,718 | 4.514% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 33,402 bytes (8.056% of CODE).**
+**Remaining assembly is 33,271 bytes (8.024% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

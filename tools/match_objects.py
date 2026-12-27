@@ -77,6 +77,7 @@ def read_code_object(blob):
     from heap_growth_unit import LOCALS as grownear_locals
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
+        b'outtextr': ('OutputString_',),
         b'fprtf': ('file_putc_',),
         b'noefgfmt': ('_no_support_loaded_',),
         b'initargv': ('_SplitParms_',),

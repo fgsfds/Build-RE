@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 375,906 instruction bytes (90.659% of CODE).
+- **Restored C** accounts for 376,037 instruction bytes (90.690% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 8,076 routines
-  and tables totaling 395,790 bytes (95.45% of CODE).
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 8,059 routines
+  and tables totaling 395,921 bytes (95.49% of CODE).
   These mixed C/inline-assembly objects include 14,553 inline bytes
   and 5,331 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 18,849 bytes (4.546% of CODE)
+  The default build uses 18,718 bytes (4.514% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -153,6 +153,29 @@ adjusted branches. The [fixture](../tools/check_play_sound.py) checks all
 57 loader targets, the stack and data effects of 60 cases, the archive guard
 and deliberate changes to the object. It models file and sound driver calls.
 The complete executable still uses the exact build described above.
+
+## Text window output
+
+[graphics_text_output.c](../src/runtime/graphics_text_output.c) builds the complete
+`outtextr` module from source. Its private `OutputString_` handles counted text.
+`_outtext` translates CR and LF up to the first NUL. `_outmem` treats those
+characters and embedded NULs as ordinary bytes. The compiler retains a
+double-byte fallback even though this DOS build uses single-byte text.
+The later [Open Watcom implementation](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/outtext.c)
+helped identify that path and the scroll and cursor services.
+
+With WCC386 10.5 and `/ors`, all 686 CODE bytes, five exports, the private
+entry, external names, 17 relative calls and 35 DATA fixups match member
+116 of Watcom 10.0a DOS GRAPH.LIB. The historical object has two initial
+LNAMES records. The rebuild emits the same names in one record. Both
+the ordinary and marked builds retain the local call target inside the
+module. The compiler generates 674 bytes including 131 former assembly
+bytes. Two BIOS interrupts with their BP saves account for 12 inline bytes.
+
+The [fixture](../tools/check_text_window.py) runs all six routines at the
+demo address and a second base, including the string scan with distinct
+DS and ES selectors. It checks stack balance, saved registers, window
+state, callback order, BIOS arguments, cursor shape and error returns.
 
 ## Super VGA detection
 

@@ -84,7 +84,6 @@ runtime/strupr rtstrupr /4r /ms /r /s /or /fpc /zl /zld /nm=strupr /bt=dos
 runtime/strcpy rtstrcpy /4r /ms /r /s /or /fpc /zl /zld /nm=strcpy /bt=dos
 runtime/strncpy rtncpy /4r /ms /r /s /or /fpc /zl /zld /nm=strncpy /bt=dos
 runtime/strncmp rtncmp /4r /ms /r /s /or /fpc /zl /zld /nm=strncmp /bt=dos
-runtime/text_output_enabled txtenabl /4r /s /or /bt=dos
 runtime/strcat_segmented catseg /4r /s /or /ot /ms /r /bt=dos
 runtime/formatted_output printfmt
 runtime/common_init rtcommon
@@ -214,7 +213,7 @@ runtime/viewport_bitmap_size vpbits /4r /s /or /os /bt=dos
 runtime/graphics_available gfxavail /4r /s /or /os /bt=dos
 runtime/bitmap_row_bytes bitrow /4r /s /or /os /bt=dos
 runtime/get_text_window gettxtw /4r /s /or /os /bt=dos
-runtime/output_text_string txtstr /4r /s /or /os /ms /bt=dos
+runtime/graphics_text_output outtext /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=outtextr
 runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos
 runtime/graphics_clip_helpers gfxclip /4r /s /or /os /bt=dos
 runtime/get_drawing_action drawact /4r /s /or /os /bt=dos

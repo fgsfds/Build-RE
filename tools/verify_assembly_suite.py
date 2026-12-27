@@ -542,12 +542,6 @@ ROUTINES = [
       178: 0x309200, 187: 0x309202, 204: 0x96d0d, 211: 0x96cfd, 246: 0x309200, 255: 0x309202, 272: 0x96d0d,
       279: 0x96cfd, 314: 0x309200, 323: 0x309202, 340: 0x96d0d, 347: 0x96cfd, 377: 0x96d0d, 384: 0x96cfd,
       414: 0x96d0d, 421: 0x96cfd, 456: 0x309200, 465: 0x309202, 474: 0x30920c, 488: 0x30920a}),
-    ('write_text_window', 'runtime/graphics_text_output.asm', 'graphics_text_output.bin', 0x6e912, 412,
-     {49: 0x309242, 55: 0x3091fa, 61: 0x3091f8, 68: 0x309240, 91: 0x3091f8, 119: 0x309242,
-      156: 0x3091fa, 166: 0x3091f8, 178: 0x3091fa, 193: 0x30923e, 200: 0x3091fa, 233: 0x3091f8,
-      245: 0x3091fa, 255: 0x3091fa, 266: 0x3091fa, 273: 0x30923e, 282: 0x96c72, 291: 0x309242,
-      297: 0x3091fa, 303: 0x3091f8, 310: 0x309240, 333: 0x3091f8, 341: 0x30923e, 349: 0x3091fa,
-      375: 0x3091f8, 382: 0x96c78, 397: 0x3091fa}),
     ('scroll_text_window', 'runtime/graphics_text_scroll.asm', 'graphics_text_scroll.bin', 0x6f5cf, 455,
      {14: 0x96c65, 28: 0x309240, 35: 0x309244, 54: 0x30923e, 64: 0x309240, 72: 0x309242, 98: 0x30923e,
       111: 0x309242, 125: 0x309244, 146: 0x309244, 155: 0x30923e, 163: 0x309242, 173: 0x309244, 190: 0x30923e,
@@ -831,7 +825,6 @@ GROUP_SLICES = {
     'raster_alignment_752a4': (28, 49),
     'raster_alignment_75307': (40, 49),
     'retrace_alignment': (0, 24),
-    'write_text_window': (0, 686),
     'scroll_text_window': (291, 746),
     'move_graphics_rows': (0, 531),
     'move_text_rows_prefix': (305, 531),
@@ -1182,8 +1175,6 @@ DATA_POINTER_SITES = {
 
 
     'load_video_settings': (18, 44, 83, 95, 125, 143, 148, 153, 158, 163, 168, 174,),
-    'write_text_window': (49, 55, 61, 68, 91, 119, 156, 166, 178, 193, 200, 233, 245, 255, 266,
-                          273, 282, 291, 297, 303, 310, 333, 341, 349, 375, 382, 397),
     'scroll_text_window': (14, 28, 35, 54, 64, 72, 98, 111, 125, 146, 155, 163, 173, 190, 196,
                            204, 213, 223, 230, 242, 249, 262, 275, 291, 304),
     'move_graphics_rows': (63, 103, 131, 184, 191, 204, 245, 251, 260),
@@ -1403,28 +1394,6 @@ def verify(exe, directory, c_inventory):
                 format='NASM flat binaries', final_linked_placement_verified=False,
                 c_inventory_used_only_for_overlap_check=True, spans=rows)
 
-
-# Translated newline handling is compiled separately from the text output loop.
-_original = next(row for row in ROUTINES if row[0] == 'write_text_window')
-ROUTINES.remove(_original)
-_name, _source, _file, _base, _size, _fields = _original
-_offset, _group = GROUP_SLICES.pop(_name, (0, _size))
-_data = DATA_POINTER_SITES.pop(_name, ())
-if (_base != 0x6e912 or _size != 412
-        or {site for site in _fields if 0x2f <= site < 0x64} != {49, 55, 61, 68, 91}
-        or {site for site in _fields if 0x75 <= site < 0x80} != {119}
-        or {site for site in _fields if 0x99 <= site < 0xb6} != {156, 166, 178}
-        or {site for site in _fields if 0x16f <= site < 0x197} != {375, 382, 397}
-        or {site for site in _fields if 0xbe <= site < 0xcf} != {193, 200}
-        or {site for site in _fields if 0x108 <= site < 0x161} != {266, 273, 282, 291, 297, 303, 310, 333, 341, 349}
-        or any(site < bound < site + 4 for site in _fields for bound in (0x2f, 0x64, 0x75, 0x80, 0x99, 0xb6, 0xbe, 0xcf, 0x108, 0x161, 0x16f, 0x18a))):
-    raise ValueError('Unexpected translated newline partition')
-for _a, _b in ((0, 0x2f), (0x64, 0x75), (0x80, 0x99), (0xb6, 0xbe), (0xcf, 0x108), (0x161, 0x16f), (0x197, _size)):
-    _symbol = 'write_text_retained_' + format(_a, 'x')
-    _pointers = {site - _a: target for site, target in _fields.items() if _a <= site < _b}
-    ROUTINES.append((_symbol, _source, _file, _base + _a, _b - _a, _pointers))
-    GROUP_SLICES[_symbol] = (_offset + _a, _group)
-    DATA_POINTER_SITES[_symbol] = tuple(site - _a for site in _data if _a <= site < _b)
 
 # The graphics scroll cell dimensions use the same signed divisions in C.
 _original = next(row for row in ROUTINES if row[0] == 'scroll_text_window')
@@ -1857,10 +1826,6 @@ _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap
 _split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_suffix',
     ((0, 0x1d), (0x21, 0x2f)), 'glyph_position')
 
-# Transfer only instruction-aligned spans of the counted text draft.
-_split_assembly_c_slices('write_text_retained_0', ((0, 3), (7, 9)), 'window_entry')
-_split_assembly_c_slices('write_text_retained_197', ((1, 5),), 'window_return')
-
 # The legacy font C draft supplies the BIOS calls and cursor port setup.
 _split_assembly_c_slices('configure_other_text_font_suffix',
     ((0x23, 0x4b), (0x4e, 0x58)), 'font_services')
@@ -2067,7 +2032,6 @@ for _start, _end, _source in (
     (0x71daf, 0x71dc4, 'runtime/graphics_draw_line.asm'),
     (0x70fe5, 0x70ff1, 'runtime/graphics_text_rows.asm'),
     (0x70ff1, 0x70fff, 'runtime/graphics_text_rows.asm'),
-    (0x6e9f8, 0x6ea04, 'runtime/graphics_text_output.asm'),
 ):
     _row = next(row for row in ROUTINES if row[1] == _source
                 and row[3] <= _start and _end <= row[3] + row[4])
@@ -2524,20 +2488,6 @@ for _raw in sorted(TOP_TABLE_OFFSETS + CLEAR_TABLE_OFFSETS + EMPTY_TABLE_OFFSETS
 # DPMI region services load the same four stack words.
 _split_assembly_c_slices('lock_memory_region', ((12, 28),), 'dpmi_words')
 _split_assembly_c_slices('unlock_memory_region', ((12, 28),), 'dpmi_words')
-
-# The text writer tests the signed length in SI.
-_address = 0x93f25 - 0x25600
-_row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
-_start = _address - _row[3]
-SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-_split_assembly_c_slices(_row[0], ((_start, _start + 3),), 'length_test')
-
-# The text writer tests its output-enable flag in DI.
-_address = 0x93f97 - 0x25600
-_row = next(row for row in ROUTINES if row[3] <= _address and _address + 3 <= row[3] + row[4])
-_start = _address - _row[3]
-SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-_split_assembly_c_slices(_row[0], ((_start, _start + 3),), 'output_enabled')
 
 from x87_top_placements import STATUS_DX_OFFSETS
 for _raw in sorted(STATUS_DX_OFFSETS):

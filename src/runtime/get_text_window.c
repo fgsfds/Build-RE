@@ -49,27 +49,8 @@ void set_text_window(short top, short left, short bottom, short right)
 
 extern void hide_graphics_cursor(void);
 #pragma aux hide_graphics_cursor modify exact [eax];
-/* Match the parameter setup order of the Watcom text writer call. */
-#pragma aux write_text_window_mode_first "write_text_window_" parm [ebx] [edx] [eax] modify exact [eax edx ebx];
-extern void write_text_window_mode_first(short translate_controls, short length, const char *text);
 extern void restore_cursor_if_enabled(void);
 #pragma aux restore_cursor_if_enabled modify exact [eax];
-
-void output_counted_text(const char *text, short length)
-{
-    initialize_graphics_once();
-    hide_graphics_cursor();
-    write_text_window_mode_first(0, length, text);
-    restore_cursor_if_enabled();
-}
-
-extern short cursor_shape;
-
-short get_text_cursor_shape(void)
-{
-    initialize_graphics_once();
-    return cursor_shape;
-}
 
 extern short text_cursor_row, text_cursor_column;
 
@@ -182,51 +163,6 @@ void clear_screen(short mode)
     }
 done:
     restore_cursor_if_enabled();
-}
-
-/* Hold the scroll direction in CX while computing the text-window height. */
-extern short scroll_direction_in_cx(short direction);
-#pragma aux scroll_direction_in_cx = "" parm [cx] value [cx] modify exact [];
-extern short graphics_error;
-extern void scroll_text_window(short direction, short rows);
-#pragma aux scroll_text_window modify exact [eax edx];
-
-void scroll_text_by_rows(short rows)
-{
-    short direction;
-    if (!rows) {
-        graphics_error = -4;
-        return;
-    }
-    initialize_graphics_once();
-    hide_graphics_cursor();
-    if (rows < 0) {
-        direction = 2;
-        rows = -rows;
-    } else {
-        direction = 1;
-    }
-    if (rows >= text_window_bottom - text_window_top + 1)
-        rows = 0;
-    scroll_text_window(scroll_direction_in_cx(direction), rows);
-    restore_cursor_if_enabled();
-}
-
-/* BIOS service 01h reads the cursor shape from CX. */
-extern void set_bios_cursor_shape(short shape, int service, int reserved_dx, int reserved_bx);
-#pragma aux set_bios_cursor_shape = "push bp" "int 10h" "pop bp" parm [cx] [eax] [edx] [ebx] modify exact [eax ebx ecx edx];
-
-short set_text_cursor_shape(short shape)
-{
-    short previous;
-    if (graphics_active) {
-        graphics_error = -3;
-        return -1;
-    }
-    previous = cursor_shape;
-    cursor_shape = shape;
-    set_bios_cursor_shape(shape, 0x100, 0, 0);
-    return previous;
 }
 
 extern short clip_left, clip_top, clip_right, clip_bottom, pixel_width, pixel_height;

@@ -371,12 +371,14 @@ OBJECT_NAMES.update({'get_errno_address_': 'erraddr', 'get_dos_error_address_': 
 
 OBJECT_NAMES.update(dict.fromkeys(('bitmap_row_bytes_', 'bitmap_rectangle_size_'), 'bitrow'))
 GRAPHICS_TEXT_WINDOW = (
-    'get_text_window_', 'set_text_window_', 'output_counted_text_', 'get_text_cursor_shape_',
-    'get_text_position_', 'get_text_color_', 'set_text_color_', 'set_text_position_', 'clear_screen_',
-    'scroll_text_by_rows_', 'set_text_cursor_shape_', 'clear_graphics_display_',
+    'get_text_window_', 'set_text_window_', 'get_text_position_', 'get_text_color_',
+    'set_text_color_', 'set_text_position_', 'clear_screen_', 'clear_graphics_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_TEXT_WINDOW, 'gettxtw'))
-OBJECT_NAMES['output_text_string_'] = 'txtstr'
+TEXT_OUTPUT = (
+    'OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_',
+)
+OBJECT_NAMES.update(dict.fromkeys(TEXT_OUTPUT, 'outtext'))
 GRAPHICS_FILL_PATTERN = ('get_fill_pattern_', 'set_fill_pattern_')
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_FILL_PATTERN, 'gfxfill'))
 OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
@@ -3971,8 +3973,8 @@ GROUPS = {
     'crtfinal': (79, ('__FiniRtns',)),
     'rtspawn': (44, ('spawn_with_arguments_', 'spawn_with_path_search_')),
     'bitrow': (123, ('bitmap_row_bytes_', 'bitmap_rectangle_size_')),
-    'gettxtw': (1055, GRAPHICS_TEXT_WINDOW),
-    'txtstr': (61, ('output_text_string_',)),
+    'gettxtw': (842, GRAPHICS_TEXT_WINDOW),
+    'outtext': (686, TEXT_OUTPUT),
     'gfxfill': (158, GRAPHICS_FILL_PATTERN),
     'gfxconf': (34, ('get_video_configuration_',)),
     'vidmode': (2274, VIDEO_MODES),
@@ -4223,7 +4225,7 @@ def verify_compiler_groups(exe, directory, names=None):
                 raise ValueError('Presentation group must stay contiguous')
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in HMI_GROUPS or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -5087,13 +5089,16 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'] = (
     ('scroll_clear_text_top_', 316), ('scroll_clear_text_bottom_', 354), ('prepare_text_row_addresses_', 385), ('prepare_text_row_copy_', 436), ('scale_text_row_stride_', 460), ('load_text_row_copy_', 474), ('advance_text_row_copy_', 486), ('scroll_text_window_', 500))
 
 
-OBJECT_NAMES.update(dict.fromkeys(('newline_column_', 'text_newline_', 'text_wrap_cursor_', 'text_draw_single_', 'text_carriage_return_', 'text_update_bios_cursor_', 'text_pair_fits_', 'finish_text_cursor_update_'), 'txtout'))
 OBJECT_NAMES['select_text_cell_buffer_'] = 'txtout'
 OBJECT_NAMES['select_text_row_buffer_'] = 'txtout'
 OBJECT_NAMES.update(dict.fromkeys(('select_small_bitmap_glyph_', 'select_tall_bitmap_glyph_', 'load_bitmap_pixel_height_', 'load_bitmap_text_rows_', 'divide_bitmap_text_height_'), 'txtout'))
 OBJECT_NAMES.update(dict.fromkeys(('prepare_bitmap_glyph_coordinates_', 'center_bitmap_glyph_coordinates_'), 'txtout'))
-GROUPS['txtout'] = (470, ())
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtout'] = (('newline_column_', 0), ('text_newline_', 12), ('text_wrap_cursor_', 53), ('text_draw_single_', 142), ('text_carriage_return_', 171), ('text_update_bios_cursor_', 182), ('text_pair_fits_', 226), ('finish_text_cursor_update_', 252), ('select_text_cell_buffer_', 265), ('select_text_row_buffer_', 301), ('select_bitmap_glyph_', 337), ('measure_bitmap_text_height_', 394), ('prepare_bitmap_glyph_position_', 417))
+GROUPS['txtout'] = (206, ())
+COMPILER_GROUP_PUBLIC_LAYOUTS['txtout'] = (
+    ('select_text_cell_buffer_', 0), ('select_text_row_buffer_', 36),
+    ('select_bitmap_glyph_', 72), ('measure_bitmap_text_height_', 129),
+    ('prepare_bitmap_glyph_position_', 152),
+)
 
 OBJECT_NAMES['sopen_default_mode_'] = 'openflag'
 
@@ -5131,11 +5136,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
 ) + (('reconstruct_graphics_line_clip_', 1080),)
 for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
     OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
-
-OBJECT_NAMES.update(dict.fromkeys(('write_window_save_registers_',
-    'write_window_load_pointer_', 'write_window_restore_registers_'), 'txtout'))
-GROUPS['txtout'] = (778, ())
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtout'] += (('write_text_window_', 470),)
 
 OBJECT_NAMES.update(dict.fromkeys(('other_font_bios_services_', 'other_font_cursor_port_'), 'stdrows'))
 GROUPS['stdrows'] = (3007, GROUPS['stdrows'][1])
@@ -5319,7 +5319,7 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['ovrflow'] = (('report_stack_overflow_', 0),)
 
 OBJECT_NAMES.update({
     'line_kernel_finish_': 'gfxlpre', 'text_rows_error_return_': 'stdrows',
-    'text_rows_monitor_check_': 'stdrows', 'text_window_cursor_lookup_': 'txtout',
+    'text_rows_monitor_check_': 'stdrows',
 })
 
 
@@ -5552,8 +5552,6 @@ for _kind, _offsets in (('clear', CLEAR_TAG_OFFSETS), ('set', SET_TAG_OFFSETS)):
 from x87_top_placements import RAW_OFFSETS as X87_TOP_OFFSETS
 OBJECT_NAMES.update({f'x87_top_merge_{raw:x}_': 'x87top' for raw in X87_TOP_OFFSETS})
 OBJECT_NAMES.update(dict.fromkeys(('lock_region_word_loads_', 'unlock_region_word_loads_'), 'dpmiword'))
-OBJECT_NAMES['text_output_enabled_test_'] = 'txtenabl'
-OBJECT_NAMES['text_window_length_test_'] = 'txtenabl'
 
 from x87_top_placements import STATUS_STORE_DX_OFFSETS, TAG_MERGE_AX_OFFSETS
 for _kind, _offsets in (('status_store_dx', STATUS_STORE_DX_OFFSETS), ('tag_merge_ax', TAG_MERGE_AX_OFFSETS)):

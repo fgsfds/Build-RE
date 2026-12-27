@@ -1416,16 +1416,17 @@ LEAVES.update({
     'disabled_positioned_sound_': (0x5a571, 8),
     'set_cursor_enabled_': (0x94bbd, 18),
     'fill_graphics_rectangle_': (0x97082, 73),
-    'output_counted_text_': (0x940eb, 32),
-    'get_text_cursor_shape_': (0x9416f, 12),
-    'set_text_cursor_shape_': (0x9417b, 69),
-    'scroll_text_by_rows_': (0x9410b, 100),
+    'OutputString_': (0x93f12, 412),
+    '_outtext_': (0x940ae, 61),
+    '_outmem_': (0x940eb, 32),
+    '_scrolltextwindow_': (0x9410b, 100),
+    '_gettextcursor_': (0x9416f, 12),
+    '_settextcursor_': (0x9417b, 69),
     'get_text_position_': (0x941c0, 50),
     'set_text_position_': (0x941f2, 152),
     'clear_screen_': (0x94a2c, 128),
     'get_text_color_': (0x9482c, 49),
     'set_text_color_': (0x9485d, 85),
-    'output_text_string_': (0x940ae, 61),
     'replace_palette_entry_': (0x96cfc, 82),
     'read_palette_entry_': (0x96eac, 67),
     'replace_palette_': (0x96d85, 82),
@@ -2502,8 +2503,9 @@ FUNCTION_ADDRESSES.update({
     'get_drawing_color_': 0x71a3f,
     'set_drawing_color_': 0x71a46,
     'fill_graphics_rectangle_': 0x71a82,
-    'write_text_window_': 0x6e912,
+    'OutputString_': 0x6e912,
     'scroll_text_window_': 0x6f5cf,
+    'draw_text_character_': 0x6f9a9,
     'get_text_color_': 0x6f22c,
     'map_first_coordinate_': 0x7326a,
     'map_second_coordinate_': 0x73295,
@@ -3344,6 +3346,8 @@ HOOK_CALLBACKS = ('__hook387', '__unhook387')
 import heap_growth_unit as _grow
 
 RUNTIME_MEMBERS = (
+    (('OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_'),
+     '474b72edcdb0f55af682f68b6a19e108a95d62a9f550747773db94242ef31d6d'),
     (('_SuperVGAType_',),
      '56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2'),
     (('sbrk_', '__brk_'),
@@ -21324,48 +21328,6 @@ LEAF_CONTEXT_FIXUPS['scroll_clear_text_bottom_'] = {
     3: ('_text_window_right', False), 9: ('_text_window_bottom', False),
     17: ('_text_window_bottom', False), 26: ('_text_window_left', False)}
 
-LEAVES['newline_column_'] = (0x93f41, 12)
-LEAF_CODE_SLICES['newline_column_'] = ('newline_column_', 0, 12, 12)
-LEAF_CONTEXT_FIXUPS['newline_column_'] = {2: ('_text_window_left', False), 8: ('_text_cursor_column', False)}
-LEAVES['text_newline_'] = (0x93f4d, 41)
-LEAF_CODE_SLICES['text_newline_'] = ('text_newline_', 0, 41, 41)
-LEAF_CONTEXT_FIXUPS['text_newline_'] = {
-    2: ('_text_cursor_row', False), 9: ('_text_window_bottom', False),
-    23: ('scroll_text_window_', True), 32: ('_text_cursor_row', False)}
-
-LEAVES['text_wrap_cursor_'] = (0x9401a, 89)
-LEAF_CODE_SLICES['text_wrap_cursor_'] = ('text_wrap_cursor_', 0, 89, 89)
-LEAF_CONTEXT_FIXUPS['text_wrap_cursor_'] = {
-    2: ('_text_cursor_column', False), 9: ('_text_window_right', False),
-    18: ('_text_wrap_enabled', False), 27: ('_text_window_left', False),
-    33: ('_text_cursor_column', False), 39: ('_text_cursor_row', False),
-    46: ('_text_window_bottom', False), 60: ('scroll_text_window_', True),
-    69: ('_text_cursor_row', False), 77: ('_text_window_right', False),
-    85: ('_text_cursor_column', False)}
-
-FUNCTION_ADDRESSES['draw_text_character_'] = 0x6f9a9
-
-LEAVES['text_draw_single_'] = (0x93fab, 29)
-LEAF_CODE_SLICES['text_draw_single_'] = ('text_draw_single_', 0, 29, 29)
-LEAF_CONTEXT_FIXUPS['text_draw_single_'] = {
-    3: ('_text_cursor_column', False), 13: ('_text_cursor_row', False),
-    18: ('draw_text_character_', True), 25: ('_text_cursor_column', False)}
-
-LEAVES['text_carriage_return_'] = (0x93f87, 11)
-LEAF_CODE_SLICES['text_carriage_return_'] = ('text_carriage_return_', 0, 11, 11)
-LEAF_CONTEXT_FIXUPS['text_carriage_return_'] = {2: ('_text_window_left', False)}
-
-LEAVES['text_update_bios_cursor_'] = (0x94081, 27)
-LEAF_CODE_SLICES['text_update_bios_cursor_'] = ('text_update_bios_cursor_', 0, 27, 44)
-LEAF_CONTEXT_FIXUPS['text_update_bios_cursor_'] = {
-    8: ('_text_cursor_row', False), 15: ('_active_text_page', False),
-    30: ('_text_cursor_column', False)}
-
-LEAVES['text_pair_fits_'] = (0x93fd0, 17)
-LEAF_CODE_SLICES['text_pair_fits_'] = ('text_pair_fits_', 0, 17, 26)
-LEAF_CONTEXT_FIXUPS['text_pair_fits_'] = {
-    3: ('_text_window_right', False), 10: ('_text_cursor_column', False)}
-
 
 LEAVES['strcat_prologue_'] = (0x85823, 7)
 LEAF_CODE_SLICES['strcat_prologue_'] = ('runtime_strcat_segmented_', 0, 7, 51)
@@ -21511,10 +21473,6 @@ LEAF_CONTEXT_SHA256['validate_graphics_text_mode_'] = 'bec44d663b5ff37b720a19d41
 LEAVES['graphics_rows_mode_guard_'] = (0x96666, 13)
 LEAF_CODE_SLICES['graphics_rows_mode_guard_'] = ('validate_graphics_text_mode_', 0, 13, 30)
 
-LEAVES['finish_text_cursor_update_'] = (0x9409c, 13)
-LEAF_CODE_SLICES['finish_text_cursor_update_'] = ('finish_text_cursor_update_', 0, 13, 13)
-LEAF_CONTEXT_FIXUPS['finish_text_cursor_update_'] = {3: ('_text_cursor_column', False)}
-
 # Text-mode character output selects the BIOS text buffer and selector together.
 LEAVES['select_text_cell_buffer_'] = (0x94fbf, 36)
 LEAF_CODE_SLICES['select_text_cell_buffer_'] = ('select_text_cell_buffer_', 0, 36, 36)
@@ -21611,12 +21569,12 @@ for _symbol, _raw, _start, _end in (
     LEAVES[_symbol] = (_raw, _end - _start)
     LEAF_CODE_SLICES[_symbol] = ('measure_bitmap_text_height_', _start, _end, 23)
 
-LEAF_CONTEXT_SHA256['prepare_bitmap_glyph_position_'] = 'e456a0a0977d7b1927e9e1aa14c697e77cfdedce67703e7d315e81940d50e935'
+LEAF_CONTEXT_SHA256['prepare_bitmap_glyph_position_'] = 'b33543f6083308501134147b2a6a7d19dbe41d7d7ddf0bbcd8a9abdc0143f52d'
 for _symbol, _raw, _start, _end in (
         ('prepare_bitmap_glyph_coordinates_', 0x95075, 0, 29),
         ('center_bitmap_glyph_coordinates_', 0x95096, 0x27, 0x35)):
     LEAVES[_symbol] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('prepare_bitmap_glyph_position_', _start, _end, 53)
+    LEAF_CODE_SLICES[_symbol] = ('prepare_bitmap_glyph_position_', _start, _end, 54)
 
 # Only the register saves and restores currently match the linked scroll code.
 LEAF_CONTEXT_SHA256['scroll_text_window_'] = 'dfb18a59595d04b371b36adb88ef93e71832ad1b40569c377fae9d70de0ddd99'
@@ -21681,22 +21639,27 @@ LEAVES['lock_region_word_loads_'] = (0x8b99d, 16)
 LEAVES['unlock_region_word_loads_'] = (0x8b9da, 16)
 LEAF_CODE_SLICES['lock_region_word_loads_'] = ('load_region_words_', 0, 16, 17)
 LEAF_CODE_SLICES['unlock_region_word_loads_'] = ('load_region_words_', 0, 16, 17)
-LEAF_CONTEXT_SHA256['text_window_has_characters_'] = '97dfd822ba4dafdaed2e2c290dd930547543e16d7a37ec06fbc1f5d70b514c40'
-LEAF_CONTEXT_FIXUPS['text_window_has_characters_'] = {}
-LEAVES['text_window_length_test_'] = (0x93f25, 3)
-LEAF_CODE_SLICES['text_window_length_test_'] = ('text_window_has_characters_', 0, 3, 9)
-LEAF_CONTEXT_SHA256['text_output_enabled_'] = '996279c738e85756c837e3525b8832ca838e9252298dada62f9f2284de99ea5f'
-LEAF_CONTEXT_FIXUPS['text_output_enabled_'] = {}
-LEAVES['text_output_enabled_test_'] = (0x93f97, 3)
-LEAF_CODE_SLICES['text_output_enabled_test_'] = ('text_output_enabled_', 0, 3, 9)
-
-LEAF_CONTEXT_SHA256['write_text_window_'] = '5e03ac842f34159b001548475fd212beba6714f3778b786aa38a44a1ac20fcba'
-for _name, _raw, _start, _end in (
-        ('write_window_save_registers_', 0x93f12, 0, 3),
-        ('write_window_load_pointer_', 0x93f19, 6, 8),
-        ('write_window_restore_registers_', 0x940aa, 0x130, 0x134)):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('write_text_window_', _start, _end, 308)
+# The local OutputString and the five exported entries share one GRAPH member.
+# The original OMF uses the same symbols for each field of the text position.
+DATA_OFFSETS.update({
+    '__Tx_Col_Min': DATA_OFFSETS['_text_window_left'],
+    '__Tx_Col_Max': DATA_OFFSETS['_text_window_right'],
+    '__Tx_Row_Min': DATA_OFFSETS['_text_window_top'],
+    '__Tx_Row_Max': DATA_OFFSETS['_text_window_bottom'],
+    '__TextPos': DATA_OFFSETS['_text_cursor_row'],
+    '__Wrap': DATA_OFFSETS['_text_wrap_enabled'],
+    '__CurrActivePage': DATA_OFFSETS['_active_text_page'],
+    '__ErrorStatus': DATA_OFFSETS['_graphics_error'],
+    '__CursorShape': DATA_OFFSETS['_cursor_shape'],
+    '__GrMode': DATA_OFFSETS['_graphics_active'],
+})
+FUNCTION_ADDRESSES.update({
+    '_ScrollWindow_': FUNCTION_ADDRESSES['scroll_text_window_'],
+    '_PutChar_': FUNCTION_ADDRESSES['draw_text_character_'],
+    '_InitState_': FUNCTION_ADDRESSES['initialize_graphics_once_'],
+    '_CursorOff_': FUNCTION_ADDRESSES['hide_graphics_cursor_'],
+    '_GrEpilog_': FUNCTION_ADDRESSES['restore_cursor_if_enabled_'],
+})
 
 # The legacy font draft matches the BIOS sequence and cursor port setup.
 LEAF_CONTEXT_SHA256['configure_other_text_font_'] = '1a97d78d54534bbeb985df0a2fb72ddb44e6989d8796d6e9d6767a4aeaaa0380'
@@ -22362,7 +22325,6 @@ for _symbol, _raw, _public, _lo, _hi, _size in (
     ('line_kernel_finish_', 0x973af, 'dispatch_device_line_prefix_', 0xa3, 0xb8, 184),
     ('text_rows_error_return_', 0x965e5, 'select_text_row_font_', 0xbd, 0xc9, 334),
     ('text_rows_monitor_check_', 0x965f1, 'select_text_row_font_', 0xd3, 0xe1, 334),
-    ('text_window_cursor_lookup_', 0x93ff8, 'write_text_window_', 0x8a, 0x96, 308),
 ):
     LEAVES[_symbol] = (_raw, _hi - _lo)
     LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, _size)
@@ -22737,8 +22699,6 @@ RENDER_NATIVE_SLICES = (
     ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
     ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),
     ('scroll_text_direction_', 0x94c59, 'scroll_clear_bounds_', 0, 4, 51, 'txtscrl'),
-    ('text_enabled_entry_', 0x93f20, 'text_carriage_return_', 6, 11, 11, 'txtout'),
-    ('graphics_reuse_94073_', 0x94073, 'draw_clipped_patterned_line_', 75, 79, 176, 'gclipwr'),
     ('graphics_reuse_94e81_', 0x94e81, 'draw_clipped_patterned_line_', 141, 145, 176, 'gclipwr'),
     ('graphics_reuse_950cd_', 0x950cd, 'draw_clipped_patterned_line_', 153, 157, 176, 'gclipwr'),
     ('graphics_reuse_95119_', 0x95119, 'draw_clipped_patterned_line_', 153, 157, 176, 'gclipwr'),
@@ -22762,7 +22722,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_95116_', 0x95116, 'sx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98c4c_', 0x98c4c, 'sx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_950da_', 0x950da, 'sx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_93ff5_', 0x93ff5, 'sx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9818d_', 0x9818d, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981bf_', 0x981bf, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981f7_', 0x981f7, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
@@ -22874,7 +22833,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cdc_', 0x97cdc, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cee_', 0x97cee, 'advance_plane_source_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_93fe7_', 0x93fe7, 'scale_graphics_byte_eax_', 0, 3, 4, "spanoffs"),
     ('bank_cursor_step_9808b_', 0x9808b, 'bank_cursor_up_128_', 0, 5, 6, "bankcur"),
     ('bank_cursor_step_980a4_', 0x980a4, 'bank_cursor_down_128_', 0, 5, 6, "bankcur"),
     ('bank_cursor_step_980ed_', 0x980ed, 'bank_cursor_up_640_', 0, 5, 6, "bankcur"),
