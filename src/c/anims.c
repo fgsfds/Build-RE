@@ -1,4 +1,34 @@
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+
+/* Animation effects adapted from PCExhumed anims.cpp (NBlood 6f382f3).
+ * See licenses/GPL-2.0.txt. The DOS releases store 16-bit animation IDs
+ * and use the sprite's high tag to track a burning target. */
 #include "build95.h"
+#include "anims.h"
+#ifdef RELEASE_SEPT
+#include <stdio.h>
+#endif
+
+#define MAX_LIL_ANIM 400
 
 typedef struct {
     short nSeq;
@@ -7,33 +37,36 @@ typedef struct {
     short nSprite;
 } Anim;
 
-extern short nMagicSeq;
-extern short nPreMagicSeq;
-extern short nSavePointSeq;
-extern short nAnimsFree;
-extern short AnimRunRec[];
-extern short AnimsFree[];
-extern Anim AnimList[];
-extern unsigned char AnimFlags[];
-extern void *AnimCallback[];
-extern short SeqOffsets[];
-extern short SeqSize[];
+short nMagicSeq = -1;
+short nPreMagicSeq = -1;
+short nSavePointSeq = -1;
+short nAnimsFree = 0;
+
+/* Explicit zero initializers keep the array definitions in source order.
+ * WLINK gives these arrays 6,800 bytes of zero-filled storage. */
+#pragma data_seg("_BSS", "BSS")
+short AnimRunRec[MAX_LIL_ANIM] = { 0 };
+short AnimsFree[MAX_LIL_ANIM] = { 0 };
+void *AnimCallback[MAX_LIL_ANIM] = { 0 };
+Anim AnimList[MAX_LIL_ANIM] = { 0 };
+unsigned char AnimFlags[MAX_LIL_ANIM] = { 0 };
+#pragma data_seg()
+
 extern unsigned short StaticSound[];
 extern unsigned short SectFlag[];
-extern short NewRun;
 
 extern void StopSpriteSound(int nSprite);
-extern void MoveSequence(int nSprite, int nSeq, int nFrame);
-extern void PlotSequence(int nSprite, int nSeq, int nFrame, int a);
 extern void mychangespritesect(int nSprite, int nSector);
-extern void DamageEnemy(int a, int b, int c);
-extern void mydeletesprite(int nSprite);
+#ifdef RELEASE_SEPT
+extern void DamageEnemy(int nSprite, int nSource, int nDamage);
+#else
+extern void DamageEnemy(short nSprite, short nSource, short nDamage);
+#endif
 extern void D3PlayFX(int nSound, int nSprite);
-extern void __assert(int a, char *expr, char *file, int line);
 
 void InitAnims(void) {
     int i;
-    for (i = 0; i < 400; i++) {
+    for (i = 0; i < MAX_LIL_ANIM; i++) {
         AnimsFree[i] = i;
     }
     nAnimsFree = i;
@@ -49,28 +82,39 @@ void DestroyAnim(short nAnim) {
         StopSpriteSound(nSprite);
         SubRunRec(AnimRunRec[nAnim]);
         DoSubRunRec(sprite[nSprite].extra);
-        FreeRun(sprite[nSprite].lotag - 1);
+        FreeRun((short)sprite[nSprite].lotag - 1);
     }
 
-    AnimsFree[nAnimsFree] = nAnim;
-    nAnimsFree++;
+    AnimsFree[nAnimsFree++] = nAnim;
 }
 
 void SetAnimCallback(short nAnim, void *cb) {
     AnimCallback[nAnim] = cb;
 }
 
-int BuildAnim(short nSprite, short val, short val2, int x, int y, int z, short nSector, short nRepeat, short nFlag) {
+/* September passes promoted arguments. The scale is read as a byte. */
+#ifdef RELEASE_SEPT
+short BuildAnim(nSprite, nSequence, nOffset, x, y, z, nSector, nRepeat, nFlag)
+short nSprite, nSequence, nOffset;
+int x, y, z;
+short nSector;
+int nRepeat;
+short nFlag;
+{
+#else
+short BuildAnim(short nSprite, short nSequence, short nOffset, int x, int y, int z,
+                short nSector, short nRepeat, short nFlag) {
+#endif
     short nAnim;
+    short nSeq;
 
     if (!nAnimsFree) {
         return -1;
     }
 
-    nAnimsFree--;
-    nAnim = AnimsFree[nAnimsFree];
+    nAnim = AnimsFree[--nAnimsFree];
 
-    if (nSprite == -1) {
+    if ((int)nSprite == -1) {
         nSprite = insertsprite(nSector, 500);
     }
 
@@ -79,7 +123,7 @@ int BuildAnim(short nSprite, short val, short val2, int x, int y, int z, short n
     sprite[nSprite].z = z;
     sprite[nSprite].cstat = 0;
 
-    if (nFlag & 4) {
+    if ((int)(short)(nFlag & 4)) {
         sprite[nSprite].pal = 4;
         sprite[nSprite].shade = -64;
     } else {
@@ -88,17 +132,16 @@ int BuildAnim(short nSprite, short val, short val2, int x, int y, int z, short n
     }
 
     sprite[nSprite].clipdist = 10;
-    sprite[nSprite].xrepeat = nRepeat;
-    sprite[nSprite].yrepeat = nRepeat;
+    sprite[nSprite].yrepeat = sprite[nSprite].xrepeat = nRepeat;
     sprite[nSprite].picnum = 1;
-    sprite[nSprite].ang = 0;
     sprite[nSprite].xoffset = 0;
     sprite[nSprite].yoffset = 0;
+    sprite[nSprite].ang = 0;
     sprite[nSprite].xvel = 0;
-    sprite[nSprite].zvel = 0;
     sprite[nSprite].yvel = 0;
+    sprite[nSprite].zvel = 0;
 
-    if (sprite[nSprite].statnum < 900) {
+    if ((int)sprite[nSprite].statnum < 900) {
         sprite[nSprite].hitag = -1;
     }
 
@@ -107,13 +150,14 @@ int BuildAnim(short nSprite, short val, short val2, int x, int y, int z, short n
     sprite[nSprite].extra = AddRunRec(sprite[nSprite].lotag - 1, nAnim | 0x100000);
     AnimRunRec[nAnim] = AddRunRec(NewRun, nAnim | 0x100000);
 
-    AnimList[nAnim].nSeq = SeqOffsets[val] + val2;
+    nSeq = SeqOffsets[nSequence] + nOffset;
+    AnimList[nAnim].nSeq = nSeq;
     AnimList[nAnim].nFrame = 0;
+    AnimList[nAnim].field_04 = 256;
     AnimList[nAnim].nSprite = nSprite;
     AnimFlags[nAnim] = (unsigned char)nFlag;
-    AnimList[nAnim].field_04 = 256;
 
-    if (nFlag & 0x80) {
+    if ((int)(short)(nFlag & 0x80)) {
         sprite[nSprite].cstat |= 2;
     }
 
@@ -125,67 +169,65 @@ short GetAnimSprite(short nAnim) {
 }
 
 void FuncAnim(int a, int b, short nRun) {
-    short nAnim = RunData[nRun].nVal;
+    short nAnim;
     short nSprite;
+    short nIgnitedSprite;
     short nSeq;
-    int nMessage;
+    short nFrame;
+    short nSector;
 
-    if (!(nAnim >= 0 && nAnim < 400)) {
-        __assert(0, "nAnim >= 0 && nAnim < kMaxAnims", "anims.c", 212);
+    nAnim = RunData[nRun].nVal;
+    if (!(nAnim >= 0 && (int)nAnim < MAX_LIL_ANIM)) {
+        __assert(0, "nAnim>=0 && nAnim<MAX_LIL_ANIM", "anims.c", 212);
     }
 
     nSprite = AnimList[nAnim].nSprite;
     nSeq = AnimList[nAnim].nSeq;
-    nMessage = a & 0x7f0000;
 
-    switch (nMessage) {
+    switch (a & 0x7f0000) {
         case 0x20000: {
-            short nFrame = AnimList[nAnim].nFrame;
+            nFrame = AnimList[nAnim].nFrame;
 
-            if (!(sprite[nSprite].cstat & 0x8000)) {
+            if (!(sprite[nSprite].cstat & (short)0x8000)) {
                 MoveSequence(nSprite, nSeq, nFrame);
             }
 
-            if (sprite[nSprite].statnum == 404) {
-                short nIgnitedSprite = sprite[nSprite].hitag;
-                if (nIgnitedSprite > -1) {
+            if ((int)sprite[nSprite].statnum == 404) {
+                nIgnitedSprite = sprite[nSprite].hitag;
+                if ((int)nIgnitedSprite > -1) {
                     sprite[nSprite].x = sprite[nIgnitedSprite].x;
                     sprite[nSprite].y = sprite[nIgnitedSprite].y;
                     sprite[nSprite].z = sprite[nIgnitedSprite].z;
 
-                    if (sprite[nIgnitedSprite].sectnum != sprite[nSprite].sectnum) {
-                        if (sprite[nIgnitedSprite].sectnum < 0 || sprite[nIgnitedSprite].sectnum >= 1024) {
-                            DestroyAnim(nAnim);
-                            mydeletesprite(nSprite);
-                            return;
+                    nSector = sprite[nIgnitedSprite].sectnum;
+                    if (nSector != sprite[nSprite].sectnum) {
+                        if (nSector >= 0 && (int)nSector < 1024) {
+                            mychangespritesect(nSprite, nSector);
+                        } else {
+                            goto destroy;
                         }
-                        mychangespritesect(nSprite, sprite[nIgnitedSprite].sectnum);
                     }
 
                     if (!nFrame) {
-                        if (sprite[nIgnitedSprite].cstat != (short)0x8000) {
-                            short hitag2 = sprite[nIgnitedSprite].hitag;
-                            sprite[nIgnitedSprite].hitag--;
-                            if (hitag2 >= 15) {
-                                DamageEnemy(nIgnitedSprite, -1, (sprite[nIgnitedSprite].hitag - 14) * 2);
-                                if (sprite[nIgnitedSprite].shade < 100) {
-                                    sprite[nIgnitedSprite].pal = 0;
-                                    sprite[nIgnitedSprite].shade++;
-                                }
-                                if (!(sprite[nIgnitedSprite].cstat & 0x101)) {
-                                    DestroyAnim(nAnim);
-                                    mydeletesprite(nSprite);
-                                    return;
-                                }
-                            } else {
-                                sprite[nIgnitedSprite].hitag = 1;
-                                DestroyAnim(nAnim);
-                                mydeletesprite(nSprite);
-                            }
-                        } else {
+                        if (sprite[nIgnitedSprite].cstat == (short)0x8000 ||
+                            (int)sprite[nIgnitedSprite].hitag-- < 15) {
+                            /* Expiry still reaches the frame update below. */
                             sprite[nIgnitedSprite].hitag = 1;
                             DestroyAnim(nAnim);
                             mydeletesprite(nSprite);
+                        } else {
+                            DamageEnemy(nIgnitedSprite, -1,
+                                        (sprite[nIgnitedSprite].hitag - 14) * 2);
+                            if ((int)sprite[nIgnitedSprite].shade < 100) {
+                                sprite[nIgnitedSprite].shade++;
+                                sprite[nIgnitedSprite].pal = 0;
+                            }
+                            if (!(int)(short)(sprite[nIgnitedSprite].cstat & 0x101)) {
+destroy:
+                                DestroyAnim(nAnim);
+                                mydeletesprite(nSprite);
+                                return;
+                            }
                         }
                     }
                 }
@@ -193,7 +235,7 @@ void FuncAnim(int a, int b, short nRun) {
 
             AnimList[nAnim].nFrame++;
             if (AnimList[nAnim].nFrame >= SeqSize[nSeq]) {
-                if (AnimFlags[nAnim] & 0x10) {
+                if ((int)(unsigned char)(AnimFlags[nAnim] & 0x10)) {
                     AnimList[nAnim].nFrame = 0;
                 } else if (nSeq == nPreMagicSeq) {
                     AnimList[nAnim].nFrame = 0;
@@ -201,8 +243,8 @@ void FuncAnim(int a, int b, short nRun) {
                     AnimFlags[nAnim] |= 0x10;
                     sprite[AnimList[nAnim].nSprite].cstat |= 2;
                 } else if (nSeq == nSavePointSeq) {
-                    AnimList[nAnim].nFrame = 0;
                     AnimList[nAnim].nSeq++;
+                    AnimList[nAnim].nFrame = 0;
                     AnimFlags[nAnim] |= 0x10;
                 } else {
                     DestroyAnim(nAnim);
@@ -220,37 +262,45 @@ void FuncAnim(int a, int b, short nRun) {
         case 0xA0000:
             return;
         default:
-            DebugOut("unknown msg %x for anim\n", nMessage);
+#ifdef RELEASE_SEPT
+            printf("unknown msg %x for anim\n", a & 0x7f0000);
+#else
+            DebugOut("unknown msg %x for anim\n", a & 0x7f0000);
+#endif
             return;
     }
 }
 
-void BuildExplosion(short nSprite) {
-    short nSector = sprite[nSprite].sectnum;
-    int nSeq = 36;
+/* The caller passes a full register. Sprite subscripts use its signed low word. */
+void BuildExplosion(int nSprite) {
+    short nSeq;
 
-    if (SectFlag[nSector] & 0x2000) {
+    if ((int)(unsigned short)(SectFlag[sprite[(short)nSprite].sectnum] & 0x2000)) {
         nSeq = 75;
-    } else if (sprite[nSprite].z == sector[nSector].floorz) {
+    } else if (sprite[(short)nSprite].z == sector[sprite[(short)nSprite].sectnum].floorz) {
         nSeq = 34;
+    } else {
+        nSeq = 36;
     }
 
-    BuildAnim(-1, nSeq, 0, sprite[nSprite].x, sprite[nSprite].y, sprite[nSprite].z, sprite[nSprite].sectnum, sprite[nSprite].xrepeat, 4);
+    BuildAnim(-1, nSeq, 0, sprite[(short)nSprite].x, sprite[(short)nSprite].y,
+              sprite[(short)nSprite].z, sprite[(short)nSprite].sectnum,
+              sprite[(short)nSprite].xrepeat, 4);
 }
 
-int BuildSplash(short nSprite, short nSector) {
-    int nRepeat;
+short BuildSplash(short nSprite, short nSector) {
+    short nRepeat;
     short nSound;
     short bIsLava;
-    short nSeq;
     short nFlag;
-    short nAnim;
+    short nSeq;
+    short nSplash;
 
-    if (sprite[nSprite].statnum != 200) {
-        nRepeat = sprite[nSprite].xrepeat + (RandomWord() % sprite[nSprite].xrepeat);
+    if ((int)sprite[nSprite].statnum == 200) {
+        nRepeat = 20;
         nSound = 1;
     } else {
-        nRepeat = 20;
+        nRepeat = sprite[nSprite].xrepeat + (RandomWord() % sprite[nSprite].xrepeat);
         nSound = 0;
     }
 
@@ -263,10 +313,12 @@ int BuildSplash(short nSprite, short nSector) {
         nFlag = 0;
     }
 
-    nAnim = BuildAnim(-1, nSeq, 0, sprite[nSprite].x, sprite[nSprite].y, sector[nSector].floorz, nSector, nRepeat, nFlag);
+    nSplash = BuildAnim(-1, nSeq, 0, sprite[nSprite].x, sprite[nSprite].y,
+                        sector[nSector].floorz, nSector, nRepeat, nFlag);
+    nSplash = AnimList[nSplash].nSprite;
     if (!bIsLava) {
-        D3PlayFX(StaticSound[nSound] | 0xa00, AnimList[nAnim].nSprite);
+        D3PlayFX((unsigned short)(StaticSound[nSound] | 0xa00), nSplash);
     }
 
-    return AnimList[nAnim].nSprite;
+    return nSplash;
 }

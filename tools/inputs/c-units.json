@@ -70,34 +70,15 @@
         "exhumed-eu-retail": "bubbles_eu.s",
         "powerslave-1996-09-24-modified": "bubbles_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitBubbles_",
-          "DestroyBubble_",
-          "GetBubbleSprite_",
-          "BuildBubble_",
-          "DoBubbleMachines_",
-          "BuildBubbleMachine_",
-          "DoBubbles_"
-        ],
-        "exhumed-eu-retail": [
-          "InitBubbles_",
-          "DestroyBubble_",
-          "GetBubbleSprite_",
-          "BuildBubble_",
-          "DoBubbleMachines_",
-          "BuildBubbleMachine_",
-          "DoBubbles_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "InitBubbles_",
-          "DestroyBubble_",
-          "GetBubbleSprite_",
-          "DoBubbleMachines_",
-          "BuildBubbleMachine_",
-          "DoBubbles_"
-        ]
-      },
+      "functions": [
+        "InitBubbles_",
+        "DestroyBubble_",
+        "GetBubbleSprite_",
+        "BuildBubble_",
+        "DoBubbleMachines_",
+        "BuildBubbleMachine_",
+        "DoBubbles_"
+      ],
       "per_release": true
     },
     {
@@ -194,11 +175,7 @@
         "exhumed-eu-retail": "anims_eu.s",
         "powerslave-1996-09-24-modified": "anims_early.s"
       },
-      "functions": [
-        "InitAnims_",
-        "SetAnimCallback_",
-        "GetAnimSprite_"
-      ]
+      "per_release": true
     },
     {
       "name": "input",
@@ -511,30 +488,16 @@
         "exhumed-eu-retail": "gun_eu.s",
         "powerslave-1996-09-24-modified": "gun_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitWeapons_",
-          "StopFiringWeapon_",
-          "FireWeapon_",
-          "ResetSwordSeqs_",
-          "FreeRa_",
-          "SetNewWeaponImmediate_"
-        ],
-        "exhumed-eu-retail": [
-          "InitWeapons_",
-          "StopFiringWeapon_",
-          "FireWeapon_",
-          "ResetSwordSeqs_",
-          "FreeRa_",
-          "SetNewWeaponImmediate_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "StopFiringWeapon_",
-          "FireWeapon_",
-          "ResetSwordSeqs_",
-          "SetNewWeaponImmediate_"
-        ]
-      }
+      "functions": [
+        "InitWeapons_",
+        "SetNewWeaponImmediate_",
+        "SetNewWeaponIfBetter_",
+        "StopFiringWeapon_",
+        "FireWeapon_",
+        "ResetSwordSeqs_",
+        "FreeRa_"
+      ],
+      "per_release": true
     },
     {
       "name": "object",
@@ -1000,28 +963,15 @@
         "exhumed-eu-retail": "bullet_eu.s",
         "powerslave-1996-09-24-modified": "bullet_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitBullets_",
-          "GrabBullet_",
-          "BackUpBullet_",
-          "SetBulletEnemy_",
-          "DestroyBullet_"
-        ],
-        "exhumed-eu-retail": [
-          "InitBullets_",
-          "GrabBullet_",
-          "BackUpBullet_",
-          "SetBulletEnemy_",
-          "DestroyBullet_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "InitBullets_",
-          "GrabBullet_",
-          "BackUpBullet_",
-          "SetBulletEnemy_"
-        ]
-      }
+      "functions": [
+        "InitBullets_",
+        "GrabBullet_",
+        "DestroyBullet_",
+        "IgniteSprite_",
+        "BackUpBullet_",
+        "SetBulletEnemy_"
+      ],
+      "per_release": true
     },
     {
       "name": "snake",
@@ -1032,25 +982,13 @@
         "exhumed-eu-retail": "snake_eu.s",
         "powerslave-1996-09-24-modified": "snake_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitSnakes_",
-          "GrabSnake_",
-          "ExplodeSnakeSprite_",
-          "DestroySnake_"
-        ],
-        "exhumed-eu-retail": [
-          "InitSnakes_",
-          "GrabSnake_",
-          "ExplodeSnakeSprite_",
-          "DestroySnake_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "InitSnakes_",
-          "GrabSnake_",
-          "ExplodeSnakeSprite_"
-        ]
-      }
+      "functions": [
+        "InitSnakes_",
+        "GrabSnake_",
+        "DestroySnake_",
+        "ExplodeSnakeSprite_"
+      ],
+      "per_release": true
     },
     {
       "name": "grenade",
@@ -1196,22 +1134,13 @@
         "exhumed-eu-retail": "fish_eu.s",
         "powerslave-1996-09-24-modified": "fish_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitFishes_",
-          "DestroyFish_",
-          "BuildBlood_"
-        ],
-        "exhumed-eu-retail": [
-          "InitFishes_",
-          "DestroyFish_",
-          "BuildBlood_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "InitFishes_",
-          "BuildBlood_"
-        ]
-      }
+      "functions": [
+        "InitFishes_",
+        "BuildBlood_",
+        "FishBitesEnemy_",
+        "DestroyFish_"
+      ],
+      "per_release": true
     },
     {
       "name": "lion",

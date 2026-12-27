@@ -85,7 +85,13 @@ short GrabRun(void) {
     return RunFree[RunCount];
 }
 
+#ifdef RELEASE_SEPT
+int FreeRun(nRun)
+short nRun;
+{
+#else
 int FreeRun(short nRun) {
+#endif
     RunRec *rec;
     if (RunCount < 0 || (int)RunCount >= 25600) {
         __assert(0, "RunCount>=0 && RunCount<MAXRUN", "runlist.c", RUN_LINE(128, 135));

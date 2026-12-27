@@ -73,20 +73,21 @@ extern short NewRun;
 extern int RandomSize(short n);
 extern unsigned RandomWord(void);
 extern int insertsprite(short sectnum, short statnum);
+extern int changespritestat(short spritenum, short newstatnum);
 extern void mydeletesprite(short nSprite);
-extern int FreeRun(short nRun);
 extern short HeadRun(void);
 extern short AddRunRec(short nRun, int nVal);
 #ifdef RELEASE_SEPT
 /* The earlier calls pass the promoted result of signed lotag - 1. */
+extern int FreeRun(int nRun);
 extern void DoSubRunRec(int nRun);
 #else
+extern int FreeRun(short nRun);
 extern void DoSubRunRec(short nRun);
 #endif
 extern void SubRunRec(short nRun);
 extern void MoveSequence(short nSprite, short nSeq, short nFrame);
 extern void PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);
-extern int BuildAnim(int a, int b, int c, int x, int y, int z, short sect, int scale, int flags);
 extern short GrabTimeSlot(short nSlot);
 extern void DebugOut(const char *fmt, ...);
 extern void bail2dos(const char *fmt, ...);

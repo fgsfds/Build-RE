@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * The DOS game uses a packed run ID and two release-specific diagnostic
  * paths. See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#include "anims.h"
 #ifdef RELEASE_SEPT
 #include <stdio.h>
 #endif
@@ -77,11 +78,21 @@ short GetBubbleSprite(short nBubble) {
     return BubbleList[nBubble].nSprite;
 }
 
+/* The September build narrows the sector on entry. Its local order
+ * preserves x in ESI and y in EBP across the allocator calls. */
+#ifdef RELEASE_SEPT
+int BuildBubble(int x, int y, int z, short nSect) {
+    short nSize;
+    int run;
+    short spr;
+    short nBubble;
+#else
 int BuildBubble(int x, int y, int z, int nSect) {
     short nSize;
     short nBubble;
     short spr;
     int run;
+#endif
 
     nSize = RandomSize(3);
     if ((int)nSize > 4) {

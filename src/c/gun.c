@@ -38,8 +38,12 @@ typedef struct {
 extern PlayerGun PlayerList[];
 extern Weapon WeaponInfo[];
 extern RaStruct Ra[];
-extern short nPlayerGrenade[];
-extern short nGrenadePlayer[];
+#ifdef RELEASE_SEPT
+extern short nPlayerGrenade[16];
+#else
+extern short nPlayerGrenade[8];
+#endif
+extern short nGrenadePlayer[50];
 extern int nLocalPlayer;
 extern short nCounterBullet;
 
@@ -47,12 +51,11 @@ extern void *memset(void *dst, int c, unsigned int n);
 extern void SetNewWeapon(short nPlayer, int nWeapon);
 extern void SetCounterImmediate(short nVal);
 extern void SetPlayerMummified(short nPlayer, int bMummified);
-extern void mydeletesprite(int nSprite);
 extern short nPlayerOldWeapon[];
 
 void InitWeapons(void) {
-    memset(nPlayerGrenade, 0, 16);
-    memset(nGrenadePlayer, 0, 100);
+    memset(nPlayerGrenade, 0, sizeof(nPlayerGrenade));
+    memset(nGrenadePlayer, 0, sizeof(nGrenadePlayer));
 }
 
 void SetNewWeaponImmediate(short nPlayer, int nWeapon) {
@@ -63,7 +66,7 @@ void SetNewWeaponImmediate(short nPlayer, int nWeapon) {
     PlayerList[nPlayer].field_3a = 0;
 }
 
-void SetNewWeaponIfBetter(short nPlayer, short nWeapon) {
+void SetNewWeaponIfBetter(short nPlayer, int nWeapon) {
     if (nWeapon > PlayerList[nPlayer].nCurrentWeapon) {
         SetNewWeapon(nPlayer, nWeapon);
     }
@@ -104,7 +107,7 @@ void FreeRa(short nPlayer) {
     short nSprite = Ra[nPlayer].nSprite;
     SubRunRec(Ra[nPlayer].nRun);
     DoSubRunRec(sprite[nSprite].owner);
-    FreeRun((short)(sprite[nSprite].lotag - 1));
+    FreeRun((short)sprite[nSprite].lotag - 1);
     mydeletesprite(nSprite);
 }
 

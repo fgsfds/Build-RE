@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "anims.h"
 
 typedef struct {
     short f0;
@@ -19,7 +20,6 @@ typedef struct {
 extern void *memset(void *dst, int c, unsigned int n);
 extern void RefreshStatus(void);
 extern void RadialDamageEnemy(int nSprite, int damage, int radius);
-extern void BuildAnim(int a1, int a2, int a3, int x, int y, int z, int nSect, int a8, int a9);
 extern void AddFlash(short nSect, int x, int y, int z, int a5);
 extern void StopSpriteSound(int nSprite);
 
@@ -54,7 +54,7 @@ void DestroySnake(short nSnake) {
     SubRunRec(SnakeList[nSnake].f14);
     for (i = 0; i < 8; i++) {
         short nSprite = SnakeList[nSnake].nSprites[i];
-        DoSubRunRec((short)(sprite[nSprite].lotag - 1));
+        DoSubRunRec((short)sprite[nSprite].lotag - 1);
         DoSubRunRec(sprite[nSprite].owner);
         mydeletesprite(nSprite);
     }

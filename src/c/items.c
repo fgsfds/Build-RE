@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "anims.h"
 
 typedef struct {
     short nHealth;
@@ -45,9 +46,6 @@ extern short nRegenerates;
 extern short nFirstRegenerate;
 extern short nMagicCount;
 
-extern int BuildAnim(int a, int b, int c, int x, int y, int z, int sect, int rep, int d);
-extern short GetAnimSprite(int nAnim);
-extern void DestroyAnim(int nAnim);
 extern void TintPalette(int r, int g, int b);
 extern void SetMagicFrame(void);
 extern void SetPlayerItem(int nPlayer, int nItem);

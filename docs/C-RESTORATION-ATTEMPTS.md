@@ -22,7 +22,7 @@ translation unit before giving these three functions credit.
   cursor. In the original ESC path it reads signed bytes one through
   three after advancing the cursor. Confirm switch layout and the
   shared `MonoOpen` / `MonoInUse` entry before counting the whole unit.
-- [Bubbles](../src/c/bubbles.c) still needs the September constructor
-  register order and the sector-above load before the sprite tag check
-  in all three message handlers. Both assertion strings now resolve.
+- [Bubbles](../src/c/bubbles.c) needs the sector-above load in AX before
+  the signed sprite tag in EDX at offset 0x100 in the 415-byte handler.
+  Both assertion strings resolve. All three constructors match.
 - `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.

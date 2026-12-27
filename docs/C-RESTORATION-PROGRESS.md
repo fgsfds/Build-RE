@@ -8,13 +8,13 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 55,401 | 377,104 | 14,378 |
-| Exhumed EU retail | 451,137 | 55,191 | 381,568 | 14,378 |
-| September 24 modified | 441,724 | 51,657 | 375,689 | 14,378 |
-| **Total** | **1,339,744** | **162,249** | **1,134,361** | **43,134** |
+| PowerSlave US retail | 446,883 | 57,408 | 375,079 | 14,396 |
+| Exhumed EU retail | 451,137 | 57,198 | 379,543 | 14,396 |
+| September 24 modified | 441,724 | 54,513 | 372,815 | 14,396 |
+| **Total** | **1,339,744** | **169,119** | **1,127,437** | **43,188** |
 
-**87.890% remains in assembly** including inline code. Each release includes
-82 bytes of original inline instructions in the retained assembly total.
+**87.377% remains in assembly** including inline code. Each release includes
+100 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -43,7 +43,7 @@ assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured Build helpers](#inline-assembly) (82). Treat the remaining
+  [measured Build helpers](#inline-assembly) (100). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -51,18 +51,18 @@ assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Seventeen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Eighteen
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 56,113 | 445,051 | 55,401 |
-| Exhumed EU retail | 55,903 | 449,309 | 55,191 |
-| September 24 modified | 52,369 | 439,915 | 51,657 |
+| PowerSlave US retail | 58,138 | 445,051 | 57,408 |
+| Exhumed EU retail | 57,928 | 449,309 | 57,198 |
+| September 24 modified | 55,243 | 439,915 | 54,513 |
 
 The verifier counts the union of the matched spans. In each release
-630 bytes are tables or alignment and 82 are inline assembly. The README
+630 bytes are tables or alignment and 100 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -131,13 +131,22 @@ phase selection and reservation under Watcom 10.0 `/4r /s /ox`. The
 September build rotates a 16-tick window using the local clock. Both
 retail executables still clear the table but return -1 from `GrabTimeSlot`.
 
-The [bubble](../src/c/bubbles.c) and [grenade](../src/c/grenade.c)
-cleanup paths use the sprite's signed low tag minus one. The September
-caller promotes the result to an integer. The C89 definition narrows it
-on entry to `DoSubRunRec`. Retail uses the short prototype. Both forms
-match the same 66-byte callee apart from release-specific operands.
-The bubble constructor matches both retail releases. Its sprite setup
-and the message handler draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
+The [animation module](../src/c/anims.c) matches all eight public entries,
+1,827 bytes in each retail release and 1,826 in September. Each has 118 LE
+relocation records. Its four initialized counters and five zero-filled arrays
+match the original symbol order and occupy 8 and 6,800 bytes respectively.
+The [shared declarations](../src/c/anims.h) keep the September argument
+promotions separate from the retail prototypes. The animation logic draws
+on [PCExhumed anims.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/anims.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+For sprite cleanup September passes the promoted result of signed
+`lotag - 1` to `FreeRun` and `DoSubRunRec`. Their C89 definitions
+narrow the index on entry. Retail callers narrow it before the call.
+The [weapon initializer](../src/c/gun.c) clears 16 short grenade slots
+in September and eight in retail. The [bubble constructor](../src/c/bubbles.c)
+now matches all three releases. Its sprite setup and the message handler
+draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
 
 ## HMI network drivers
@@ -211,6 +220,7 @@ range into the verified function. It counts shared instructions once.
 | --- | --- | ---: |
 | [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA plane and pixel access | 52 |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
+| [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 
 [Build's PRAGMAS.H](https://github.com/NBlood/Redneck-Rampage-RE/blob/4109fb04260eaaddf9ccfcd5ef42bcd355b5f353/enginera/PRAGMAS.H)
 supplies the inline instructions, including the shared [klabs](../src/c/buildaux.h).

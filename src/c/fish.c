@@ -1,4 +1,6 @@
 #include "build95.h"
+#include "anims.h"
+#include "buildaux.h"
 
 typedef struct {
     short f0;
@@ -10,8 +12,6 @@ typedef struct {
     short fc;
     short f14;
 } FishRec;
-
-extern void BuildAnim(int a1, int a2, int a3, int x, int y, int z, int nSect, int a8, int a9);
 
 extern short FishCount;
 extern short FishSprite;
@@ -36,21 +36,16 @@ void BuildBlood(int x, int y, int z, short nSect) {
 void DestroyFish(short nFish) {
     short nSprite = FishList[nFish].nSprite;
     DoSubRunRec(sprite[nSprite].owner);
-    FreeRun((short)(sprite[nSprite].lotag - 1));
+    FreeRun((short)sprite[nSprite].lotag - 1);
     SubRunRec(FishList[nFish].f14);
     mydeletesprite(nSprite);
 }
 
 int FishBitesEnemy(short nFishSprite, short nTargetSprite) {
-    int d;
-    d = sprite[nTargetSprite].x - sprite[nFishSprite].x;
-    if (d < 0) d = -d;
-    if (d > 0x500) return 0;
-    d = sprite[nTargetSprite].y - sprite[nFishSprite].y;
-    if (d < 0) d = -d;
-    if (d > 0x500) return 0;
-    d = sprite[nTargetSprite].z - sprite[nFishSprite].z;
-    if (d < 0) d = -d;
-    if (d > 0xa00) return 0;
+    if (klabs((int)((unsigned long)sprite[nTargetSprite].x - sprite[nFishSprite].x)) > 0x500 ||
+        klabs((int)((unsigned long)sprite[nTargetSprite].y - sprite[nFishSprite].y)) > 0x500 ||
+        klabs((int)((unsigned long)sprite[nTargetSprite].z - sprite[nFishSprite].z)) > 0xa00) {
+        return 0;
+    }
     return 1;
 }

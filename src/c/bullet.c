@@ -1,8 +1,7 @@
 #include "build95.h"
+#include "anims.h"
 
 extern void *memset(void *dst, int c, unsigned int n);
-extern int BuildAnim(int a, int b, int c, int x, int y, int z, int sect, int rep, int d);
-extern short GetAnimSprite(int nAnim);
 
 extern int nBulletCount;
 extern short BulletFree[500];
@@ -55,12 +54,13 @@ void IgniteSprite(short nSprite) {
     short nAnim;
 
     sprite[nSprite].hitag += 2;
-    nAnim = (short)BuildAnim(-1, 38, 0, sprite[nSprite].x, sprite[nSprite].y, sprite[nSprite].z, sprite[nSprite].sectnum, 40, 276);
+    nAnim = BuildAnim(-1, 38, 0, sprite[nSprite].x, sprite[nSprite].y,
+                      sprite[nSprite].z, sprite[nSprite].sectnum, 40, 276);
     nFlame = GetAnimSprite(nAnim);
     sprite[nFlame].hitag = nSprite;
     changespritestat(nFlame, 404);
-    yrep = (short)((tilesizy[sprite[nFlame].picnum] << 5) / nFlameHeight);
-    if (yrep < 1) {
+    yrep = (short)((tilesizy[sprite[nFlame].picnum] * 32) / nFlameHeight);
+    if ((int)yrep < 1) {
         yrep = 1;
     }
     sprite[nFlame].yrepeat = (unsigned char)yrep;
@@ -69,7 +69,7 @@ void IgniteSprite(short nSprite) {
 void DestroyBullet(short nBullet) {
     short nSprite = BulletList[nBullet].nSprite;
     DoSubRunRec(BulletList[nBullet].nRun);
-    DoSubRunRec((short)(sprite[nSprite].lotag - 1));
+    DoSubRunRec((short)sprite[nSprite].lotag - 1);
     SubRunRec(BulletList[nBullet].f8);
     StopSpriteSound(nSprite);
     mydeletesprite(nSprite);
