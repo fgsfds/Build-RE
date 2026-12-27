@@ -8,6 +8,7 @@ CFLAGS = /4r /s /or /bt=dos
 HOSTFLAGS = /4r /s /os /bt=dos
 STREAMFLAGS = /4r /s /or /ms /r /bt=dos
 STRINGFLAGS = /4r /ms /r /s /fpc /zl /zld /bt=dos
+RT3FLAGS = /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1
 GAME = interp.obj intdraw.obj
 BUILD = ksqrt.obj krand.obj slphgt.obj
 SUPPORT = host.obj state.obj returns.obj
@@ -69,8 +70,57 @@ ksqrt.obj : ksqrt.c
 gchost.obj : gchost.c
     $(CC) gchost.c /4r /s /od /bt=dos /fo=$@
 
-startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj startup.rsp
-    $(LD) @startup.rsp
+# Keep DOS WMAKE from parsing unrelated rules for the startup link.
+!ifdef RTPROC
+# DOS child process, path and environment support. The stack probe is
+# enabled throughout spvpe and only for the final entry of spve.
+cenvarg.obj : cenvarg.c
+    $(CC105) cenvarg.c $(RT3FLAGS) /nm=cenvarg /os /or /fo=$@
+
+spl.obj : spl.c
+    $(CC105) spl.c $(RT3FLAGS) /nm=spl /or /fo=$@
+
+splp.obj : splp.c
+    $(CC105) splp.c $(RT3FLAGS) /nm=splp /fo=$@
+
+spve.obj : spve.c
+    $(CC105) spve.c $(RT3FLAGS) /nm=spve /os /fo=$@
+
+spvp.obj : spvp.c
+    $(CC105) spvp.c $(RT3FLAGS) /nm=spvp /fo=$@
+
+spvpe.obj : spvpe.c
+    $(CC105) spvpe.c /3r /ms /r /fpc /zl /zld /bt=dos /zp1 /nm=spvpe /os /fo=$@
+
+system.obj : system.c
+    $(CC105) system.c $(STRINGFLAGS) /zp1 /nm=system /fo=$@
+
+makepath.obj : makepath.c
+    $(CC105) makepath.c $(RT3FLAGS) /nm=makepath /fo=$@
+
+split2.obj : split2.c
+    $(CC105) split2.c $(RT3FLAGS) /nm=split2 /fo=$@
+
+enterdb.obj : enterdb.c
+    $(CC105) enterdb.c $(STRINGFLAGS) /zp1 /or /nm=enterdb /fo=$@
+
+save8087.obj : save8087.c
+    $(CC105) save8087.c $(RT3FLAGS) /nm=save8087 /fo=$@
+
+getenv.obj : getenv.c
+    $(CC105) getenv.c $(RT3FLAGS) /nm=getenv /fo=$@
+
+rtproc.lib : cenvarg.obj spl.obj splp.obj spve.obj spvp.obj spvpe.obj &
+             system.obj makepath.obj split2.obj enterdb.obj save8087.obj getenv.obj rtproc.lst
+    $(AR) $@ /n /b @rtproc.lst
+
+startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib startup.rsp
+    $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
+    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib
+
+!else
+startup.exe : .SYMBOLIC
+    wmake startup.exe RTPROC=1 CC105=$(CC105)
 
 paths : paths.exe routes.exe .SYMBOLIC
 
@@ -460,14 +510,12 @@ rtheap.lib : grownear.obj sbrk386.obj
     $(AR) $@ /n /b -+sbrk386.obj -+grownear.obj
 
 # All three string formatting members use the same 386 register ABI.
-PRINTFLAGS = /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1
-
 fmtsp.obj : fmtsp.c rtput.h
-    $(CC105) fmtsp.c $(PRINTFLAGS) /nm=sprintf /fo=$@
+    $(CC105) fmtsp.c $(RT3FLAGS) /nm=sprintf /fo=$@
 printfmt.obj : printfmt.c rtput.h
-    $(CC105) printfmt.c $(PRINTFLAGS) /nm=vsprintf /fo=$@
+    $(CC105) printfmt.c $(RT3FLAGS) /nm=vsprintf /fo=$@
 prtf.obj : prtf.c
-    $(CC105) prtf.c $(PRINTFLAGS) /nm=prtf /fo=$@
+    $(CC105) prtf.c $(RT3FLAGS) /nm=prtf /fo=$@
 
 rtprint.lib : fmtsp.obj printfmt.obj prtf.obj
     $(AR) $@ /n /b -+prtf.obj -+printfmt.obj -+fmtsp.obj
@@ -900,6 +948,8 @@ engunit.obj : engunit.c bgeom.h dmul14.h scale4.h bufbyte.h vgaport.h &
 
 native.lib : engunit.obj
     $(AR) native.lib /n /b +engunit.obj
+
+!endif
 
 .c.obj :
     $(CC) $< $(CFLAGS) /fo=$@

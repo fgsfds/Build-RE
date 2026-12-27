@@ -1,9 +1,9 @@
 """Check complete string runtime objects and the packed video mode map."""
-from bind_initialized_data import bind_data_fields, bind_initialized_data, verify_data_span
+from bind_initialized_data import LOCAL_STRINGS, bind_data_fields, bind_initialized_data, verify_data_span
 from graphics_device_data import TABLES
 from match_objects import read_code_object, read_object
 from omf_fixups import read_externals, read_fixups
-from verify_c_leaf import DATA_OFFSETS, LEAVES, check_hook_object, check_runtime_member
+from verify_c_leaf import DATA_OFFSETS, LEAVES, PROCESS_MEMBERS, check_hook_object, check_runtime_member
 
 
 # The token cursor is module-private. The delimiter masks are a public constant.
@@ -11,10 +11,36 @@ STRINGS = {
     'rttok': ('strtok_', 149, '_DATA', '_nexttok', 4, 'token continuation pointer'),
     'delimmap': ('__setbits_', 62, 'CONST2', '__Bits', 8, 'delimiter bit masks'),
 }
-UNITS = (*STRINGS, 'gfxmode', 'hook387', 'noefgfmt', 'svgainfo')
+PROCESS_STRINGS = {
+    'system': ('system_', 'runtime shell names'),
+    'spve': ('spawnve_', 'runtime spawn extensions and shell names'),
+    'spvpe': ('spawnvpe_', 'runtime PATH variable name'),
+}
+UNITS = (*STRINGS, *PROCESS_STRINGS, 'gfxmode', 'hook387', 'noefgfmt', 'svgainfo', 'save8087', 'enterdb')
 
 
 def sections(name, blob, *, layout=None):
+    if name in PROCESS_STRINGS or name == 'enterdb':
+        entries, _ = PROCESS_MEMBERS[name]
+        check_runtime_member(blob, entries[0])
+        segments, symbols = read_code_object(blob)
+        base = LEAVES[entries[0]][0]
+        expected = [(sym, LEAVES[sym][0] - base) for sym in entries]
+        exports = [(1, off, sym) for sym, off in expected]
+        if name == 'enterdb':
+            exports.append((4, 0, '___WD_Present'))
+            section, size, anchor, kind = '_DATA', 1, '___WD_Present', 'WVIDEO presence flag'
+        else:
+            label, kind = PROCESS_STRINGS[name]
+            anchor, size, _ = LOCAL_STRINGS[label]
+            section = 'CONST'
+        data = [s for s in segments[1:] if s['cls'] == 'DATA' and s['data']]
+        if (sorted(exports) != sorted(symbols) or (layout is not None and layout != expected)
+                or len(data) != 1 or data[0]['name'] != section or len(data[0]['data']) != size
+                or any(fix.segment != 1 for fix in read_fixups(blob))):
+            raise ValueError(f'Unexpected {name} runtime sections')
+        return {section: (kind, DATA_OFFSETS[anchor], bytes(data[0]['data']), {}, set())}
+
     if name == 'svgainfo':
         public = '_SuperVGAType_'
         check_runtime_member(blob, public)
@@ -26,11 +52,14 @@ def sections(name, blob, *, layout=None):
         return {'CONST': ('graphics adapter ROM signatures', DATA_OFFSETS['_graphics_rom_signatures'],
                           bytes(segments[2]['data']), {}, set())}
 
-    if name == 'noefgfmt':
-        callback = '_no_support_loaded_'
+    if name in ('noefgfmt', 'save8087'):
+        if name == 'save8087':
+            callback, first, second = '_do_nothing_', '___Save8087', '___Rest8087'
+        else:
+            callback, first, second = '_no_support_loaded_', '___EFG_printf', '___EFG_scanf'
         check_runtime_member(blob, callback)
         segments, symbols = read_code_object(blob)
-        if (symbols != [(1, 0, callback), (4, 0, '___EFG_printf'), (4, 4, '___EFG_scanf')]
+        if (symbols != [(1, 0, callback), (4, 0, first), (4, 4, second)]
                 or (layout is not None and layout != [(callback, 0)])):
             raise ValueError('Unexpected floating-point fallback layout')
         # Both function pointers refer to the same private CODE entry.
@@ -39,7 +68,10 @@ def sections(name, blob, *, layout=None):
                                             [fix for fix in read_fixups(blob) if fix.segment == 4],
                                             {callback: target}, frame=(5, None))
         if len(payload) != 8 or targets != {0: target, 4: target}:
-            raise ValueError('Wrong format callback pointers')
+            raise ValueError(f'Wrong {name} callback pointers')
+        if name == 'save8087':
+            return {'_DATA': ('runtime spawn callback defaults', DATA_OFFSETS[first],
+                              payload, targets, set(targets))}
         return {
             'CONST': ('missing floating-point support message', DATA_OFFSETS['_float_support_message'],
                       bytes(segments[2]['data']), {}, set()),

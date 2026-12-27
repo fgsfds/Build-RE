@@ -128,7 +128,6 @@ runtime/delimiter_map delimmap /4r /ms /r /s /or /fpc /zl /zld /nm=bits /bt=dos
 runtime/tokenize rttok /4r /ms /r /s /or /ol /fpc /zl /zld /nm=strtok /bt=dos
 runtime/find_character rtstrchr /4r /ms /r /s /or /fpc /zl /zld /nm=strchr /bt=dos
 runtime/fatal_error xmsg /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=xmsg
-runtime/notify_debugger rtdbg /4r /s /or /os /bt=dos
 runtime/allocate_stream_buffer strmbuf
 runtime/stdio_read_character rtfgetc /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 runtime/stdio_write_character rtfputc
@@ -137,16 +136,20 @@ runtime/flush_stream rtflush
 runtime/close_streams_from_index rtclidx /4r /s /bt=dos
 runtime/seek_stream rtfseek /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
 runtime/open_stdio_stream rtdoopen
-runtime/copy_path_part pathpart /4r /s /or /ms /r /bt=dos
 runtime/signed_division rtdiv /4r /s /or /ms /r /bt=dos
-runtime/spawn_wrappers rtspawn
-runtime/environment_lookup rtgetenv /4r /s /or /ms /r /bt=dos
-runtime/run_dos_system rtsystem /4r /s /bt=dos
-runtime/spawnlp rtspawnl
+runtime/spawn_environment cenvarg /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=cenvarg /os /or
+runtime/spawnl spl /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=spl /or
+runtime/spawnlp splp /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=splp
+runtime/spawn_process spve /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=spve /os
+runtime/spawnvp spvp /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=spvp
+runtime/spawn_search spvpe /3r /ms /r /fpc /zl /zld /bt=dos /zp1 /nm=spvpe /os
+runtime/run_dos_system system /4r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=system
+runtime/make_path makepath /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=makepath
+runtime/spawn_path split2 /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=split2
+runtime/notify_debugger enterdb /4r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /or /nm=enterdb
+runtime/environment_lookup getenv /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=getenv
+runtime/spawn_defaults save8087 /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=save8087
 runtime/seek_dos_descriptor rtlseek /4r /s /bt=dos
-runtime/probe_executable rtexepr /4r /s /or /os /bt=dos
-runtime/prepare_spawn rtprep /4r /s /or /os /bt=dos
-runtime/build_command_tail rtdostl /4r /s /or /os /bt=dos
 runtime/stack_available rtstack /4r /s /bt=dos
 runtime/c_runtime_main rtcmain
 runtime/format_sprintf fmtsp /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=sprintf
@@ -154,10 +157,6 @@ runtime/itoa rtitoa /4r /ms /r /s /or /fpc /zl /zld /nm=itoa /bt=dos
 runtime/ltoa rtltoa /4r /ms /r /s /or /fpc /zl /zld /nm=ltoa /bt=dos
 runtime/format_stream fprtf /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=fprtf
 runtime/format_engine prtf /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=prtf
-runtime/spawn_path pathutil /3r /s /bt=dos
-runtime/spawn_search spsearch /3r /s /bt=dos
-runtime/spawn_environment spenv /3r /s /bt=dos
-runtime/spawn_process spawnve /3r /s /bt=dos
 runtime/spawn_fpu_callbacks chk8087 /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=chk8087
 runtime/compare_ascii_case rtstric /4r /ms /r /s /or /fpc /zl /zld /nm=stricmp /bt=dos
 runtime/compare_ascii_case_n rtnicmp /4r /ms /r /s /or /fpc /zl /zld /nm=strnicmp /bt=dos
@@ -183,7 +182,6 @@ runtime/query_driver_info qwin
 runtime/set_driver_callback sdc
 runtime/release_dos_selector rds
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
-runtime/select_shell_switch rtshell /4r /s /or /os /bt=dos
 runtime/set_text_video_mode txtvmode
 runtime/graphics_mono_detection monodet /4r /s /or /os /bt=dos
 runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
@@ -969,7 +967,6 @@ runtime/graphics_io_ports gfxports
 runtime/graphics_hercules_device_table gfxherc
 runtime/graphics_mode_device_map gfxmode
 
-runtime/system_shell_strings shlstr
 runtime/graphics_bitand_loop bitand /4r /s /or /bt=dos
 runtime/graphics_bitor_loop bitor /4r /s /or /bt=dos
 runtime/graphics_bitxor_loop bitxor /4r /s /or /bt=dos

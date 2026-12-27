@@ -10,7 +10,7 @@ from restoration_registry import switch_groups
 from compare_exe import TARGET_SHA256
 from le_fixups import read_le_fixups
 from match_objects import read_object
-from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS,
+from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS, PROCESS_MEMBERS,
                            GROUSCAN_SHADE_SHARED_LEAVES,
                            CLIPPOLY_OPPOSITE_SHARED_LEAVES,
                            CLIPPOLY_TOP_SHARED_LEAVES,
@@ -413,7 +413,6 @@ OBJECT_NAMES['draw_intro_screen_'] = 'menuunit'
 OBJECT_NAMES['draw_animated_intro_'] = 'menuunit'
 OBJECT_NAMES['__fatal_runtime_error_'] = 'xmsg'
 OBJECT_NAMES['__exit_with_msg_'] = 'xmsg'
-OBJECT_NAMES['notify_debugger_'] = 'rtdbg'
 OBJECT_NAMES['allocate_stream_buffer_'] = 'strmbuf'
 OBJECT_NAMES['fill_buffer_'] = 'rtfgetc'
 OBJECT_NAMES['refill_and_get_character_'] = 'rtfgetc'
@@ -444,20 +443,12 @@ CLOSE_STREAMS = ('close_nonstandard_streams_', 'close_streams_from_index_')
 OBJECT_NAMES.update(dict.fromkeys(CLOSE_STREAMS, 'rtclidx'))
 OBJECT_NAMES['fseek_'] = 'rtfseek'
 OBJECT_NAMES['__doopen_'] = 'rtdoopen'
-OBJECT_NAMES['copy_path_part_'] = 'pathpart'
 OBJECT_NAMES['div_'] = 'rtdiv'
-OBJECT_NAMES['getenv_'] = 'rtgetenv'
-OBJECT_NAMES['system_'] = 'rtsystem'
-OBJECT_NAMES['spawnlp_'] = 'rtspawnl'
+for _unit, (_entries, _) in PROCESS_MEMBERS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_entries, _unit))
 OBJECT_NAMES['lseek_'] = 'rtlseek'
-OBJECT_NAMES['probe_executable_'] = 'rtexepr'
-OBJECT_NAMES['prepare_spawn_'] = 'rtprep'
-OBJECT_NAMES['build_command_tail_'] = 'rtdostl'
-OBJECT_NAMES['build_child_environment_'] = 'spenv'
-OBJECT_NAMES['spawnve_'] = 'spawnve'
 OBJECT_NAMES['stackavail_'] = 'rtstack'
 OBJECT_NAMES['__CMain'] = 'rtcmain'
-OBJECT_NAMES.update(dict.fromkeys(('spawn_with_arguments_', 'spawn_with_path_search_'), 'rtspawn'))
 
 OBJECT_NAMES['draw_view_border_'] = 'viewbdf'
 OBJECT_NAMES['draw_status_message_'] = 'sttext'
@@ -544,9 +535,7 @@ FORMATTED_OUTPUT = ('vsprintf_putc_', 'vsprintf_')
 OBJECT_NAMES.update(dict.fromkeys(FORMATTED_OUTPUT, 'printfmt'))
 OBJECT_NAMES['sprintf_putc_'] = 'fmtsp'
 OBJECT_NAMES['sprintf_'] = 'fmtsp'
-OBJECT_NAMES['search_and_spawn_'] = 'spsearch'
 OBJECT_NAMES.update(dict.fromkeys(('file_putc_', '__fprtf_'), 'fprtf'))
-OBJECT_NAMES.update(dict.fromkeys(('split_path_', 'path_noop_', 'make_path_'), 'pathutil'))
 OBJECT_NAMES.update(dict.fromkeys(('utoa_', 'itoa_'), 'rtitoa'))
 OBJECT_NAMES.update(dict.fromkeys(('ultoa_', 'ltoa_'), 'rtltoa'))
 OBJECT_NAMES['stricmp_'] = 'rtstric'
@@ -607,7 +596,6 @@ OBJECT_NAMES.update(dict.fromkeys(AUDIO_COMMAND_WRAPPERS, 'audiocmd'))
 OBJECT_NAMES.update(dict.fromkeys(TIMER_IRQ_MASK, 'timerirq'))
 HEAP_REQUEST_ROUTINES = ('round_heap_request_', 'request_more_heap_')
 OBJECT_NAMES.update(dict.fromkeys(HEAP_REQUEST_ROUTINES, 'heaprnd'))
-OBJECT_NAMES['select_shell_switch_'] = 'rtshell'
 OBJECT_NAMES.update({'__CommonInit_': 'rtcommon', '_no_support_loaded_': 'noefgfmt'})
 
 DOS_EXIT_WRAPPERS = ('exit_', '_exit_')
@@ -698,8 +686,7 @@ OBJECT_NAMES.update({'atoi_': 'rtatoi', 'strlen_': 'rtstrlen', 'memcpy_': 'rtmem
 from verify_c_leaf import GRAPHICS_LINE_COPY_ALIASES
 OBJECT_NAMES.update({alias['symbol']: 'rtfmemcp'
                      for alias in GRAPHICS_LINE_COPY_ALIASES})
-DOS_PATH_HELPERS = ('copy_c_string_', 'normalize_separator_', 'dos_find_close_',
-                    'dos_find_next_', 'dos_find_first_')
+DOS_PATH_HELPERS = ('dos_find_close_', 'dos_find_next_', 'dos_find_first_')
 OBJECT_NAMES.update(dict.fromkeys(DOS_PATH_HELPERS, 'dospath'))
 OBJECT_NAMES['dos_search_status_'] = 'dossstat'
 OBJECT_NAMES['copy_dta_to_caller_'] = 'dosdta'
@@ -3811,7 +3798,7 @@ GROUPS = {
     'rtstrlen': (25, ('strlen_',)),
     'rtmemcpy': (37, ('memcpy_',)),
     'rtfmemcp': (40, ('_fmemcpy_',)),
-    'dospath': (93, DOS_PATH_HELPERS),
+    'dospath': (60, DOS_PATH_HELPERS),
     'doserrno': (114, ('dosret0_', 'translate_exec_result_', 'set_dos_errno_')),
     'fltint': (60, FLOAT_INTEGER_CONVERSIONS),
     'initargv': (422, ('__Init_Argv_', '_SplitParms_')),
@@ -3859,9 +3846,19 @@ GROUPS = {
     'rtcommon': (11, ('__CommonInit_',)),
     'noefgfmt': (18, ('_no_support_loaded_',)),
     'fmtsp': (67, ('sprintf_putc_', 'sprintf_')),
-    'spsearch': (305, ('search_and_spawn_',)),
+    'cenvarg': (412, PROCESS_MEMBERS['cenvarg'][0]),
+    'spl': (30, PROCESS_MEMBERS['spl'][0]),
+    'splp': (22, PROCESS_MEMBERS['splp'][0]),
+    'spve': (886, PROCESS_MEMBERS['spve'][0]),
+    'spvp': (14, PROCESS_MEMBERS['spvp'][0]),
+    'spvpe': (305, PROCESS_MEMBERS['spvpe'][0]),
+    'system': (105, PROCESS_MEMBERS['system'][0]),
+    'makepath': (221, PROCESS_MEMBERS['makepath'][0]),
+    'split2': (205, PROCESS_MEMBERS['split2'][0]),
+    'enterdb': (38, PROCESS_MEMBERS['enterdb'][0]),
+    'getenv': (90, PROCESS_MEMBERS['getenv'][0]),
+    'save8087': (1, PROCESS_MEMBERS['save8087'][0]),
     'fprtf': (150, ('file_putc_', '__fprtf_')),
-    'pathutil': (341, ('split_path_', 'path_noop_', 'make_path_')),
     'rtitoa': (138, ('utoa_', 'itoa_')),
     'rtltoa': (137, ('ultoa_', 'ltoa_')),
     'rtstric': (57, ('stricmp_',)),
@@ -3887,7 +3884,6 @@ GROUPS = {
     'sdc': (54, SET_DRIVER_CALLBACK),
     'rds': (46, RELEASE_DOS_SELECTOR),
     'heaprnd': (122, HEAP_REQUEST_ROUTINES),
-    'rtshell': (38, ('select_shell_switch_',)),
     'rtncpy': (37, ('strncpy_',)),
     'rtncmp': (41, ('strncmp_',)),
     'catseg': (51, STRCAT_INTRINSIC),
@@ -3920,7 +3916,6 @@ GROUPS = {
     'viewbdf': (201, ('draw_view_border_',)),
     'sttext': (197, ('draw_status_message_',)),
     'xmsg': (34, ('__exit_with_msg_', '__fatal_runtime_error_')),
-    'rtdbg': (38, ('notify_debugger_',)),
     'strmbuf': (168, ('detect_terminal_', 'allocate_stream_buffer_')),
     'rtfread': (458, ('fread_',)),
     'rtfwrite': (487, ('fwrite_',)),
@@ -3930,22 +3925,12 @@ GROUPS = {
     'rtclidx': (87, CLOSE_STREAMS),
     'rtfseek': (318, ('seek_within_buffer_', 'fseek_')),
     'rtdoopen': (237, ('__doopen_', '_fsopen_', 'fopen_')),
-    'pathpart': (68, ('copy_path_part_',)),
     'rtdiv': (56, ('div_',)),
-    'rtgetenv': (90, ('getenv_',)),
-    'rtsystem': (105, ('system_',)),
-    'rtspawnl': (22, ('spawnlp_',)),
     'rtlseek': (65, ('lseek_',)),
-    'rtexepr': (31, ('probe_executable_',)),
-    'rtprep': (51, ('prepare_spawn_',)),
-    'rtdostl': (85, ('build_command_tail_',)),
-    'spenv': (312, ('build_child_environment_',)),
-    'spawnve': (766, ('spawnve_',)),
     'rtstack': (9, ('stackavail_',)),
     'rtcmain': (79, ('__CMain',)),
     'crtinit': (75, ('__InitRtns',)),
     'crtfinal': (79, ('__FiniRtns',)),
-    'rtspawn': (44, ('spawn_with_arguments_', 'spawn_with_path_search_')),
     'bitrow': (123, ('bitmap_row_bytes_', 'bitmap_rectangle_size_')),
     'gettxtw': (842, GRAPHICS_TEXT_WINDOW),
     'outtext': (686, TEXT_OUTPUT),
@@ -4169,6 +4154,7 @@ def presentation_raw():
 
 
 def verify_compiler_groups(exe, directory, names=None):
+    from verify_runtime_tables import UNITS as runtime_units, sections as runtime_sections
     from verify_menu_records import WITH_CODE, code_constants
     selected = lambda name: names is None or name in names
     if selected('fpud9reg'):
@@ -4199,7 +4185,7 @@ def verify_compiler_groups(exe, directory, names=None):
             if name == 'presgrp' and LEAVES[symbol][0] != presentation_raw() + offset:
                 raise ValueError('Presentation group must stay contiguous')
             # Intact units must match all public positions relative to their first symbol.
-            contiguous = name in HMI_GROUPS or name in DESCRIPTOR_UNITS or name in (
+            contiguous = name in PROCESS_MEMBERS or name in HMI_GROUPS or name in DESCRIPTOR_UNITS or name in (
                 'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
@@ -4220,9 +4206,8 @@ def verify_compiler_groups(exe, directory, names=None):
             from verify_key_bindings import sections
             sections((directory/'keyunit.obj').read_bytes(), layout=layout)
             continue
-        if name in ('rttok', 'delimmap', 'hook387', 'noefgfmt', 'svgainfo'):
-            from verify_runtime_tables import sections
-            sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)
+        if name in runtime_units:
+            runtime_sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)
             continue
         if name in ('hmindet', 'hmiimage'):
             from verify_hmi_state import sections

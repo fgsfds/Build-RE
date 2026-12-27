@@ -846,7 +846,21 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['src/engine/ksqrt.c'] = 'ksqrt.c'
         $sources['src/fate/interaction_sprite_templates.c'] = 'sprdefs.c'
         $sources['experiments/conventional/gchost.c'] = 'gchost.c'
+        New-Item -ItemType Directory -Path (Join-Path $stage 'control') | Out-Null
         $sources['experiments/conventional/startup.rsp'] = 'startup.rsp'
+        $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
+        $sources['src/runtime/spawn_environment.c'] = 'cenvarg.c'
+        $sources['src/runtime/spawnl.c'] = 'spl.c'
+        $sources['src/runtime/spawnlp.c'] = 'splp.c'
+        $sources['src/runtime/spawn_process.c'] = 'spve.c'
+        $sources['src/runtime/spawnvp.c'] = 'spvp.c'
+        $sources['src/runtime/spawn_search.c'] = 'spvpe.c'
+        $sources['src/runtime/run_dos_system.c'] = 'system.c'
+        $sources['src/runtime/make_path.c'] = 'makepath.c'
+        $sources['src/runtime/spawn_path.c'] = 'split2.c'
+        $sources['src/runtime/notify_debugger.c'] = 'enterdb.c'
+        $sources['src/runtime/spawn_defaults.c'] = 'save8087.c'
+        $sources['src/runtime/environment_lookup.c'] = 'getenv.c'
     }
 }
 if ($Target -in 'movement', 'collide') {
@@ -1173,7 +1187,22 @@ if ($isolated) {
                         '386inite', 'emu387', 'fchop', 'dosinite', 'hook387', 'stk386', '__stos', 'ini87386', 'cstrt386'
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
-        if ($Target -eq 'startup') { $members += 'ksqrt', 'sprdefs', 'gchost' }
+        if ($Target -eq 'startup') {
+            $process = @(Get-Content -LiteralPath (Join-Path $stage 'rtproc.lst') | ForEach-Object {
+                if ($_ -notmatch '^\-\+([a-z0-9_]{1,8})\.obj$') { throw "Invalid rtproc input $_" }
+                $Matches[1]
+            })
+            [array]::Reverse($process)
+            $processObjects = @($process | ForEach-Object { "$_.obj" })
+            if ($rules -notmatch '(?mi)^rtproc\.lib\s*:\s*([^\r\n]+)' -or
+                ($process | Sort-Object -Unique).Count -ne $process.Count -or
+                ($processObjects + 'rtproc.lst') -join ' ' -ne (($Matches[1].Trim() -split '\s+') -join ' ')) {
+                throw 'WLIB order differs from the rtproc.lib prerequisites'
+            }
+            $members += 'ksqrt', 'sprdefs', 'gchost'
+            $members += $process
+            $objects += $processObjects
+        }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
             $members += 'fmtsp', 'printfmt', 'prtf'
@@ -1233,9 +1262,10 @@ if ($Target -eq 'menus') {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
+if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
 if ($legacyLink -and $Target -eq 'menus') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
-if ($legacyLink -and ($runtimeStartup -or $Target -eq 'updates')) {
+if ($legacyLink -and ($runtimeStartup -or $Target -in 'updates', 'startup')) {
     # Reproduce the verified small-model library objects with 10.5
     # while exercising the older compiler on the game units.
     New-Item -ItemType Directory -Path (Join-Path $stage 'bin105') | Out-Null
@@ -1347,7 +1377,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'gamecore.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

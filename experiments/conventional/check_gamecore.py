@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
+import check_runtime_process
 from check_runtime_text import check_runtime_text
 from check_storage import check_data, data_scopes
 from verify import DEMO, report, require
@@ -20,8 +21,8 @@ DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db8
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
 # Pinned CLIB3R -> linked image, native LE records and selected runtime members.
 IMAGES = {
-    CLIB105: ('179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c', 596, 98, 0x100),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 87, 0xb0),
+    CLIB105: ('c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e', 525, 75, 0xb0),
+    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 75, 0xb0),
 }
 
 
@@ -99,7 +100,7 @@ def check_trap(rekit, clib, image, demo, link_map):
     return dict(member='cstrt386', segment='BEGTEXT', bytes=16, address=START - 16)
 
 
-def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, demo, controls):
+def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, demo, controls, crt):
     image = stage / 'startup.exe'
     link_map = stage / 'startup.map'
     clib = stage / 'lib386/dos/clib3r.lib'
@@ -109,8 +110,7 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == digest and not le['issues'] and
             le['records'] == le['unique_sites'] == records, 'Changed DOS/4G executable or LE records')
-    runtime = re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387)\.lib\(([^)]+)\)',
-                         link_map.read_text('ascii'), re.I | re.M)
+    runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map) if lib != 'rtproc']
     require(len(runtime) == count and ('clib3r', 'cstrt386') in runtime and
             [(lib, member) for lib, member in runtime if lib != 'clib3r'] == [('math387r', 'fchop')],
             'Unexpected CRT or math providers')
@@ -145,12 +145,15 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
                 'Unexpected Build or link-only support placement')
     return dict(sha256=digest, records=records, runtime_members=count, aliases=len(aliases),
                 vendor_prefix=check_trap(rekit, clib, image, demo, link_map),
-                vendor_text=check_runtime_text(rekit, clib, library, image, demo, link_map),
+                process=check_runtime_process.verify(stage, rekit, demo, controls, library, digest, crt),
+                vendor_control_text=check_runtime_text(rekit, clib, library, stage / 'control/startup.exe',
+                                                       demo, stage / 'control/startup.map'),
                 initialized_bytes=4112, initialized_fields=27,
                 external_names=comparison['external_names'], providers=comparison['providers'])
 
 
-def verify(stage, rekit, *, demo=None, controls=None, startup=False):
+def verify(stage, rekit, *, demo=None, controls=None, startup=False, crt=None):
+    require(not crt or startup, '--compare-crt requires --startup')
     require(not startup or demo, 'The startup link check needs --reference for alias evidence')
     lib = stage / 'gamecore.lib'
     scopes = batch_scopes(rekit, lib, UNITS, controls, direct=('ksqrt',) if startup else ())
@@ -179,7 +182,7 @@ def verify(stage, rekit, *, demo=None, controls=None, startup=False):
         result['demo'] = check_placements(reference, counts)
         if startup:
             result['startup'] = check_startup(stage, rekit, counts, result['demo'],
-                                              reference['provider_comparison'], reference, demo, controls)
+                                              reference['provider_comparison'], reference, demo, controls, crt)
     return result
 
 
@@ -189,15 +192,21 @@ if __name__ == '__main__':
     parser.add_argument('rekit', type=Path)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--startup', action='store_true', help='Verify the complete startup link against --reference')
+    parser.add_argument('--compare-crt', type=Path, help='Check restored process members against CLIB3R 10.0a')
     parser.add_argument('--controls', type=Path, help='Optional exact-build directory of loose objects')
     parser.add_argument('--repeat', type=Path, help='A second fresh stage made with the same compiler')
     args = parser.parse_args()
-    summary = verify(args.stage, args.rekit, demo=args.reference, controls=args.controls, startup=args.startup)
+    summary = verify(args.stage, args.rekit, demo=args.reference, controls=args.controls, startup=args.startup,
+                     crt=args.compare_crt)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Repeat requires a different stage')
         repeat = verify(args.repeat, args.rekit, demo=args.reference, startup=args.startup)
         require(repeat == summary, 'Different gamecore verification results')
-        for unit in UNITS + (('ksqrt', 'sprdefs', 'gchost') if args.startup else ()):
+        units = UNITS
+        if args.startup:
+            units += ('ksqrt', 'sprdefs', 'gchost') + tuple(x[0] for x in check_runtime_process.MEMBERS)
+            summary['process_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtproc.lib')
+        for unit in units:
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
         summary['repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'gamecore.lib')

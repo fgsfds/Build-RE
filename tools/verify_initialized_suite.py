@@ -262,21 +262,6 @@ def verify(exe, directory, binaries):
     rows.append(dict(kind='runtime exit hooks', binary='exit_hooks.bin', bytes=12,
                      payload_sha256=hashlib.sha256(hooks).hexdigest(),
                      raw_offset=hex(raw), ds_offset=hex(ds), le_targets=3))
-    raw, ds = 0xb2a08, 0x17408
-    hooks = (binaries/'spawn_defaults.bin').read_bytes()
-    address = 0x80000 + ds
-    target = 0x6792b
-    targets = {address: target, address + 4: target}
-    if (len(hooks) != 8 or hooks != exe[raw:raw + 8]
-            or {site: value for site, value in pointers.items()
-                if address <= site < address + 8} != targets
-            or struct.unpack('<2I', hooks) != (target - 0x10000,) * 2
-            or loaded[address:address + 8] != struct.pack('<2I', target, target)):
-        raise ValueError('Runtime spawn callback DATA differs')
-    rows.append(dict(kind='runtime spawn callback defaults',
-                     binary='spawn_defaults.bin', bytes=8,
-                     payload_sha256=hashlib.sha256(hooks).hexdigest(),
-                     raw_offset=hex(raw), ds_offset=hex(ds), le_targets=2))
     rows.append(verify_crt_records(exe, (directory/'crtinitr.obj').read_bytes(), loaded, pointers))
     residual = (binaries/'remaining_initialized_data.bin').read_bytes()
     offset = 0
@@ -321,7 +306,8 @@ def verify(exe, directory, binaries):
         (0x16cf7, 37, (30,)),
         (0x173d8, 48, ()),
         (0x17ec2, 2, ()),
-        (0x199a4, 8, ()),
+        (0x199a4, 4, ()),
+        (0x199a9, 3, ()),
     ):
         payload = residual[offset:offset + size]
         raw = 0x9b600 + ds

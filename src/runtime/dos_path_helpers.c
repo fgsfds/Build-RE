@@ -1,28 +1,3 @@
-extern char copy_byte_in_bl(char);
-#pragma aux copy_byte_in_bl = parm [bl] value [bl] modify exact [];
-char *copy_c_string(char *dest, const char *source)
-{
-    char ch;
-    for (;;) {
-        ch = copy_byte_in_bl(*source);
-        *dest = ch;
-        if (!ch)
-            return dest;
-        ++dest;
-        ++source;
-    }
-}
-
-char normalize_separator(char separator, char *saved)
-{
-    if (separator == '\\' || separator == '/') {
-        if (!*saved)
-            *saved = separator;
-        return *saved;
-    }
-    return separator;
-}
-
 int dos_find_close(void)
 {
     return 0;

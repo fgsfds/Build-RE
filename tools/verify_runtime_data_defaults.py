@@ -13,8 +13,7 @@ FIELDS = (
     ('runtime heap defaults', 4, 10, 0x17492),
     ('runtime file translation default', 14, 4, 0x1445d),
     ('runtime random seed', 18, 4, 0x141a4),
-    ('runtime PATH variable name', 22, 5, 0x1f18),
-    ('runtime stack selector and overflow message', 27, 20, 0x16c50),
+    ('runtime stack selector and overflow message', 22, 20, 0x16c50),
 )
 
 
@@ -28,9 +27,9 @@ def verify(exe, blob):
         raise ValueError('Expected one initialized runtime DATA segment')
     index, segment = populated[0]
     payload = bytes(segment['data'])
-    if (segment['name'] != '_DATA' or segment['cls'] != 'DATA' or len(payload) != 47
+    if (segment['name'] != '_DATA' or segment['cls'] != 'DATA' or len(payload) != 42
             or publics != [(index, 0, '_runtime_defaults')]
-            or initialized != {index: set(range(47))} or read_fixups(blob)):
+            or initialized != {index: set(range(42))} or read_fixups(blob)):
         raise ValueError('Unexpected runtime DATA layout or fixups')
     pointers = read_le_fixups(exe)['pointers']
     rows = []

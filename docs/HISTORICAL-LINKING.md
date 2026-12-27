@@ -129,6 +129,15 @@ targets. Both reproduce their own output from clean stages. The links
 still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
+WLINK also selects twelve restored process and path members from
+`rtproc.lib` before searching CLIB3R. A companion link omits that library.
+Under 10.0a the two outputs are identical, including all 524 LE records.
+With 10.5, selecting the restored members removes eleven additional
+runtime dependencies and reduces the record count from 596 to 525. The
+[process check](../experiments/conventional/check_runtime_process.py)
+verifies both maps and every initialized section of the source archive.
+The restored library uses WCC386 10.5 in both profiles.
+
 ### Wall counter binding
 
 A separate 10.5 WMAKE check linked the complete scanner, wall renderer
@@ -392,7 +401,7 @@ object also contains BEGTEXT. The startup trial verifies the 16-byte
 BEGTEXT segment separately. Both kits reproduce it at the start of CODE.
 The [runtime comparison](../experiments/conventional/check_runtime_text.py)
 confirms 12,821 bytes from 65 complete 10.0a CRT text segments across the
-demo and startup trial. The 10.5 control confirms 3,315 bytes in 26 segments.
+demo and vendor-only startup control. The 10.5 control confirms 3,315 bytes in 26 segments.
 For the 63 older members with full public map evidence, 62 change rank
 between images. The original runtime order remains open.
 

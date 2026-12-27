@@ -15,6 +15,18 @@ class InitializedDataBinding(unittest.TestCase):
             return bind_initialized_data(b'', '_table', len(payload),
                                          {'_table': 0x100} if symbols is None else symbols)
 
+    def test_spawn_directory_and_suffix_pool(self):
+        data = b'.\\\0.bat\0.com\0.exe\0COMSPEC\0CMD\0COMMAND\0'
+        parts = [None, None, {'name': 'CONST', 'cls': 'DATA', 'data': data}]
+        fix = Fixup(1, 0, 4, 9, False, (1, 1), (0, 2), 0)
+        load = b'\xc7\x45\x4a' + bytes(4)
+        for instruction in (load, pack('<BI', 0xbe, 8), pack('<BI', 0xb8, 18)):
+            self.assertEqual(local_string('spawnve_', parts, fix, instruction), '_current_directory_prefix')
+        for wrong in (load[2:], b'\xc7\x45\x4b' + bytes(4), b'\xc6' + load[1:],
+                      load[:3] + pack('<I', 3), pack('<BI', 0xb8, 19), pack('<BI', 0xbe, 18)):
+            with self.assertRaises(ValueError):
+                local_string('spawnve_', parts, fix, wrong)
+
     def test_external_with_addend(self):
         fix = Fixup(1, 0, 4, 9, False, (1, 2), (2, 1), 0)
         self.assertEqual(self.bind([fix]), (b'\x04\x01\0\0', {0: 0x104}))

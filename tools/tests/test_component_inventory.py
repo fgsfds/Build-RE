@@ -5,6 +5,27 @@ import component_inventory as audit
 
 
 class ComponentTests(unittest.TestCase):
+    def test_process_inline_evidence_requires_member_location_and_instructions(self):
+        cases = [('spve', 224, 0x8961b, '_DOS_Switch_Char', '52b437b000cd2188d0b4005a'),
+                 ('spve', 224, 0x89714, '__doalloca', '29c4'),
+                 ('spve', 224, 0x89783, '__doalloca', '29c4'),
+                 ('enterdb', 272, 0x93ee3, 'EnterDebuggerWithMessage', 'cceb0657564944454f')]
+        for name, owner, start, helper, code in cases:
+            data = bytes.fromhex(code)
+            image = bytes(start) + data
+            row = dict(region='CODE', object=name + '.obj', implementation='inline assembly',
+                       alternatives=[f'crt/{owner}'], raw_offset=hex(start), bytes=len(data))
+            self.assertEqual(list(audit.tag_process_inline([row], image)),
+                             [dict(row, historical_assembly=True, historical_helper=helper)])
+            for change in (dict(object='different.obj'), dict(alternatives=['crt/1']),
+                           dict(implementation='compiler instructions')):
+                other = dict(row, **change)
+                self.assertEqual(list(audit.tag_process_inline([other], image)), [other])
+            for entry, blob in ((dict(row, bytes=1), image), (dict(row, raw_offset=hex(start - 1)), image),
+                                (row, image[:-1] + b'!')):
+                with self.assertRaisesRegex(ValueError, 'process inline'):
+                    list(audit.tag_process_inline([entry], blob))
+
     def test_line_rotation_requires_exact_owner_offset_and_opcode(self):
         row = dict(region='CODE', object='gclipwr.obj', implementation='inline assembly',
                    alternatives=['graphics/124'], raw_offset='0x972da', bytes=3)

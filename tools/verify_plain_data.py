@@ -36,8 +36,6 @@ UNITS = {
          (('_dos_errno_values', 0),)),
         ('runtime x87 emulator state', 'x87state', 0xb2a10, 0x17410, 124,
          (('_x87_emulator_state', 0),)),
-        ('runtime shell and spawn strings', 'shlstr', 0x9d1fc, 0x1bfc, 78,
-         (('_runtime_shell_strings', 0),)),
         ('graphics adapter mode masks', 'gfxmask', 0xb4f5c, 0x1995c, 72,
          (('_adapter_mode_masks', 0),)),
         ('graphics adapter classes and memory sizes', 'gfxclass', 0xb231c, 0x16d1c, 88,

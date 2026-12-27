@@ -12,6 +12,7 @@ import check_runtime_assembly
 import check_runtime_entry
 import check_runtime_io
 import check_runtime_format
+import check_runtime_process
 import check_runtime_graphics
 import check_runtime_heap
 import check_runtime_startup
@@ -101,6 +102,7 @@ def trials():
     yield check_runtime_entry.RANGES
     yield check_runtime_heap.RANGES
     yield check_runtime_format.RANGES
+    yield check_runtime_process.RANGES
     yield check_runtime_graphics.RANGES
 
 

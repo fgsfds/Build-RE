@@ -204,4 +204,7 @@ data_17ec2:
     dw 0
 
 data_199a4:
-    times 8 db 0x00
+    times 4 db 0x00
+
+data_199a9:
+    times 3 db 0x00

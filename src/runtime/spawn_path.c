@@ -1,84 +1,102 @@
+extern void *memcpy(void *, const void *, unsigned);
+#pragma intrinsic(memcpy);
+/* Keep the same register setup for the Watcom string-copy intrinsic. */
+extern const char *source_in_esi(const char *);
+#pragma aux source_in_esi = parm [esi] value [esi] modify exact [];
+extern const char *saved_start(void);
+#pragma aux saved_start = value [esi] modify exact [];
+extern char *target_in_edi(char *);
+#pragma aux target_in_edi = parm [edi] value [edi] modify exact [];
+extern unsigned size_in_ebx(unsigned);
+#pragma aux size_in_ebx = parm [ebx] value [ebx] modify exact [];
+extern char *end_in_eax(char *);
+#pragma aux end_in_eax = parm [eax] value [eax] modify exact [];
+
+static char *pcopy(char **, char *, const char *, const char *);
+#pragma aux pcopy modify exact [eax ebx ecx edx];
+static char *pcopy(char **part, char *destination, const char *start, const char *end)
+{
+    unsigned length;
+    char *target;
+
+    source_in_esi(start);
+    if (!part)
+        return destination;
+    length = size_in_ebx(end - saved_start());
+    *part = destination;
+    /* Reserve a byte for the terminator in the DOS path component. */
+    if (length >= 147)
+        length = size_in_ebx(146);
+    target = target_in_edi(destination);
+    memcpy(target, saved_start(), length);
+    target = end_in_eax(destination + length);
+    *target = 0;
+    return end_in_eax(target + 1);
+}
+
 /* Split a DOS path into NUL-terminated components in the caller's buffer. */
-extern char *copy_path_part(char **, char *, const char *, const char *);
-#pragma aux copy_path_part modify exact [eax ebx ecx edx];
-extern void begin_split(const char *);
-#pragma aux begin_split = "push ebp" "mov esi,eax" parm [eax] modify exact [esi edi];
-extern const char *initial_path(void);
-#pragma aux initial_path = value [eax] modify exact [];
 extern void set_extension(const char *);
-#pragma aux set_extension = "" parm [edi] modify exact [];
+#pragma aux set_extension = parm [edi] modify exact [];
 extern void set_scan(const char *);
-#pragma aux set_scan = "" parm [esi] modify exact [];
+#pragma aux set_scan = parm [esi] modify exact [esi];
 extern const char *scan_position(void);
 #pragma aux scan_position = value [esi] modify exact [];
-extern char **drive_result(void);
-#pragma aux drive_result = value [ebx] modify exact [];
-extern void set_buffer(char *);
-#pragma aux set_buffer = "" parm [edx] modify exact [];
-extern char *split_buffer(void);
-#pragma aux split_buffer = value [edx] modify exact [];
 extern char read_path_byte(char);
-#pragma aux read_path_byte = "" parm [al] value [al] modify exact [];
+#pragma aux read_path_byte = parm [al] value [al] modify exact [];
 
-extern void begin_components(void);
-#pragma aux begin_components = "mov ebp,esi" "mov ebx,esi" modify exact [ebx];
 extern void reset_extension(unsigned long zero);
-#pragma aux reset_extension = "" parm [edi] modify exact [];
+#pragma aux reset_extension = parm [edi] modify exact [];
 
-extern void mark_directory_end(void);
-#pragma aux mark_directory_end = "mov ebp,esi" modify exact [];
 extern const char *extension_start(void);
 #pragma aux extension_start = value [edi] modify exact [];
 extern const char *path_begin(void);
 #pragma aux path_begin = value [ebx] modify exact [];
 extern char **directory_result(void);
 #pragma aux directory_result = value [ecx] modify exact [];
-extern const char *directory_end(void);
-#pragma aux directory_end = value [ebp] modify exact [];
 extern char *continued_buffer(char *);
-#pragma aux continued_buffer = "" parm [edx] value [edx] modify exact [];
-extern char **basename_result(void);
-#pragma aux basename_result = "mov eax,[esp+10h]" value [eax] modify exact [eax];
-extern char **extension_result(void);
-#pragma aux extension_result = "mov eax,[esp+14h]" value [eax] modify exact [eax];
+#pragma aux continued_buffer = parm [edx] value [edx] modify exact [];
 
 extern void set_start(const char *);
-#pragma aux set_start = "" parm [ebx] modify exact [];
+#pragma aux set_start = parm [ebx] modify exact [];
 extern void set_end(const char *);
-#pragma aux set_end = "" parm [ecx] modify exact [];
+#pragma aux set_end = parm [ecx] modify exact [];
 extern const char *component_start(void);
 #pragma aux component_start = value [ebx] modify exact [];
 extern const char *component_end(void);
 #pragma aux component_end = value [ecx] modify exact [];
-extern void end_split(void);
-#pragma aux end_split = "pop ebp" modify exact [];
 
-char *split_path(const char *, char *, char **, char **, char **, char **);
-#pragma aux split_path modify exact [eax ebx ecx edx];
-char *split_path(const char *path, char *out, char **drive, char **directory,
+extern char **result_in_eax(char **);
+#pragma aux result_in_eax = parm [eax] value [eax] modify exact [];
+
+char *_splitpath2(const char *, char *, char **, char **, char **, char **);
+#pragma aux _splitpath2 modify exact [eax ebx ecx edx];
+char *_splitpath2(const char *path, char *out, char **drive, char **directory,
                  char **basename, char **extension)
 {
     char ch, *next;
     char **part;
+    const char *name;
 
-    begin_split(path);
-    if (*initial_path() && scan_position()[1] == ':') {
-        if (drive_result()) {
-            *drive_result() = split_buffer();
+    set_scan(path);
+    if (*path && scan_position()[1] == ':') {
+        if (drive) {
+            *drive = out;
             ch = read_path_byte(*scan_position());
-            split_buffer()[1] = ':';
-            split_buffer()[2] = '\0';
-            split_buffer()[0] = ch;
-            set_buffer(split_buffer() + 3);
+            out[1] = ':';
+            out[2] = '\0';
+            out[0] = ch;
+            out += 3;
         }
         set_scan(scan_position() + 2);
-    } else if (drive_result()) {
-        *drive_result() = split_buffer();
-        *split_buffer() = '\0';
-        set_buffer(split_buffer() + 1);
+    } else if (drive) {
+        *drive = out;
+        *out = '\0';
+        ++out;
     }
 
-    begin_components();
+    /* A dot in a directory is ignored when a new component begins. */
+    name = scan_position();
+    set_start(scan_position());
 reset_component:
     reset_extension(0);
     for (;;) {
@@ -91,160 +109,23 @@ reset_component:
         } else {
             set_scan(scan_position() + 1);
             if (ch == '\\' || ch == '/') {
-                mark_directory_end();
+                name = scan_position();
                 goto reset_component;
             }
         }
     }
 
     part = directory_result();
-    next = continued_buffer(copy_path_part(part, split_buffer(), path_begin(), directory_end()));
+    next = continued_buffer(pcopy(part, out, path_begin(), name));
     if (!extension_start())
         set_extension(scan_position());
-    part = basename_result();
-    set_start(directory_end());
+    part = result_in_eax(basename);
+    set_start(name);
     set_end(extension_start());
-    next = continued_buffer(copy_path_part(part, next, component_start(), component_end()));
+    next = continued_buffer(pcopy(part, next, component_start(), component_end()));
     set_start(extension_start());
     set_end(scan_position());
-    part = extension_result();
-    next = copy_path_part(part, next, component_start(), component_end());
-    end_split();
+    part = extension;
+    next = pcopy(part, next, component_start(), component_end());
     return next;
-}
-
-void path_noop(void)
-{
-}
-
-/* Assemble the components using the first slash style found in the input. */
-extern char normalize_separator(unsigned, char *);
-#pragma aux normalize_separator parm [eax] [edx] modify exact [eax];
-
-extern void begin_path_output(char *);
-#pragma aux begin_path_output = "mov edi,[esp+10h]" "mov esi,eax" \
-    parm [eax] modify exact [eax esi edi];
-extern char high_separator_byte(char);
-#pragma aux high_separator_byte = parm [ah] value [ah] modify exact [eax];
-extern char *path_output(void);
-#pragma aux path_output = value [esi] modify exact [];
-extern void set_path_output(char *);
-#pragma aux set_path_output = parm [esi] modify exact [];
-extern const char *drive_input(void);
-#pragma aux drive_input = value [edx] modify exact [];
-extern char byte_in_al(char);
-#pragma aux byte_in_al = parm [al] value [al] modify exact [];
-extern const char *directory_input(void);
-#pragma aux directory_input = value [ebx] modify exact [];
-extern void read_directory_byte(void);
-#pragma aux read_directory_byte = "xor eax,eax" "mov edx,esp" "mov al,[ebx]" "inc ebx" modify exact [eax ebx edx];
-extern char next_directory_byte(void);
-#pragma aux next_directory_byte = "mov dl,[ebx]" value [dl] modify exact [edx];
-extern unsigned current_separator_input(void);
-#pragma aux current_separator_input = value [eax] modify exact [];
-extern char *separator_buffer(void);
-#pragma aux separator_buffer = value [edx] modify exact [];
-extern char read_separator_in_bh(void);
-#pragma aux read_separator_in_bh = "mov bh,[esp]" value [bh] modify exact [ebx];
-extern char read_separator_in_dh(void);
-#pragma aux read_separator_in_dh = "mov dh,[esp]" value [dh] modify exact [edx];
-extern char read_separator_in_dl(void);
-#pragma aux read_separator_in_dl = "mov dl,[esp]" value [dl] modify exact [edx];
-extern const char *basename_input(void);
-#pragma aux basename_input = value [ecx] modify exact [];
-
-extern void read_basename_start(void);
-#pragma aux read_basename_start = "xor eax,eax" "mov edx,esp" "mov al,[ecx]" modify exact [eax edx];
-extern char next_basename_byte(char);
-#pragma aux next_basename_byte = "" parm [dl] value [dl] modify exact [];
-extern unsigned normalize_next_base_byte(void);
-#pragma aux normalize_next_base_byte = "xor eax,eax" "mov al,dl" "mov edx,esp" "inc ecx" \
-    value [eax] modify exact [eax ecx edx];
-extern const char *extension_input(void);
-#pragma aux extension_input = value [edi] modify exact [];
-extern char first_extension_byte(void);
-#pragma aux first_extension_byte = "mov dh,[edi]" value [dh] modify exact [edx];
-extern char next_extension_byte(void);
-#pragma aux next_extension_byte = "mov bh,[edi]" value [bh] modify exact [ebx];
-extern void set_extension_input(const char *);
-#pragma aux set_extension_input = parm [edi] modify exact [];
-
-void make_path(char *, const char *, const char *, const char *, const char *);
-#pragma aux make_path modify exact [eax ebx ecx edx];
-void make_path(char *out, const char *drive, const char *directory, const char *base,
-               const char *extension)
-{
-    /* The original keeps the selected slash style in a one-byte stack slot. */
-    volatile char saved_slash;
-    char separator, current;
-    unsigned input;
-
-    begin_path_output(out);
-    saved_slash = high_separator_byte(0);
-    if (drive_input()) {
-        current = byte_in_al(*drive_input());
-        if (current) {
-            *path_output() = current;
-            set_path_output(path_output() + 1);
-            *path_output() = ':';
-            set_path_output(path_output() + 1);
-        }
-    }
-
-    *path_output() = '\0';
-    if (directory_input() && *directory_input()) {
-        do {
-            read_directory_byte();
-            *path_output() = normalize_separator(current_separator_input(), separator_buffer());
-            current = next_directory_byte();
-            set_path_output(path_output() + 1);
-        } while (current);
-        if (!saved_slash)
-            saved_slash = '\\';
-        separator = read_separator_in_bh();
-        if (separator == path_output()[-1])
-            set_path_output(path_output() - 1);
-        else
-            *path_output() = separator;
-    }
-    if (!saved_slash)
-        saved_slash = '\\';
-
-    set_start(path_output() + 1);
-    if (basename_input()) {
-        read_basename_start();
-        current = normalize_separator(current_separator_input(), separator_buffer());
-        separator = read_separator_in_dh();
-        if (current != separator && separator == *path_output())
-            set_path_output(path_begin());
-        for (;;) {
-            if (!next_basename_byte(*basename_input()))
-                break;
-            input = normalize_next_base_byte();
-            current = normalize_separator(input, separator_buffer());
-            *path_output() = current;
-            set_path_output(path_output() + 1);
-        }
-    } else if (read_separator_in_dl() == *path_output()) {
-        set_path_output(path_begin());
-    }
-
-    if (extension_input()) {
-        current = first_extension_byte();
-        if (current) {
-            if (current == '.')
-                goto copy_extension;
-            *path_output() = '.';
-advance_extension_output:
-            set_path_output(path_output() + 1);
-copy_extension:
-            current = next_extension_byte();
-            if (current) {
-                set_extension_input(extension_input() + 1);
-                *path_output() = current;
-                goto advance_extension_output;
-            }
-        }
-    }
-    *path_output() = '\0';
 }

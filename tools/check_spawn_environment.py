@@ -13,7 +13,7 @@ from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES
 
 ARGV, ENVP, DEFAULT, OUT, HEAP = 0x390000,0x390100,0x390200,0x390300,0x391000
 STACK, STOP = 0x3ff000,0x3fff00
-ENTRY = LEAVES['build_child_environment_'][0] - 0x25600
+ENTRY = LEAVES['__cenvarg_'][0] - 0x25600
 
 def check(memory, argv, env, *, includes_name=False, fail=0, error=None, fallback=()):
     cpu = Uc(UC_ARCH_X86,UC_MODE_32)

@@ -58,7 +58,7 @@ def check(memory, program, path, statuses, attempts, result, errors=()):
     preserved = (UC_X86_REG_ESI,UC_X86_REG_EDI,UC_X86_REG_EBP)
     for reg in preserved:
         cpu.reg_write(reg,0x12300000+reg)
-    cpu.emu_start(FUNCTION_ADDRESSES['search_and_spawn_'],STOP,count=20000)
+    cpu.emu_start(FUNCTION_ADDRESSES['spawnvpe_'],STOP,count=20000)
     assert cpu.reg_read(UC_X86_REG_EIP)==STOP and cpu.reg_read(UC_X86_REG_ESP)==STACK+4
     assert all(cpu.reg_read(reg)==0x12300000+reg for reg in preserved)
     assert called==attempts and cpu.reg_read(UC_X86_REG_EAX)==result & 0xffffffff

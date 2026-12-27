@@ -405,7 +405,7 @@ def decode(blob, symbol, marked, tables=()):
         if item.target[0] == 2:
             target = externals[item.target[1]]
         elif item.target[0] == 0 and symbol in LOCAL_STRINGS:
-            if site != insn.address + 1:
+            if site + item.width != insn.address + insn.size:
                 raise ValueError('Unexpected local string argument')
             name = local_string(symbol, segments, item, insn.bytes)
             digest = sha256(segments[item.target[1]]['data']).hexdigest()

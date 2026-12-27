@@ -44,6 +44,7 @@ LINKED = (
     ('DOS extender entry, trap and selector', 727 + 16, 31),
     ('Near-heap growth and program break', 1439 + 385, 33 + 12),
     ('String writers and printf engine', 67 + 40 + 2554, 3),
+    ('Process, environment and DOS paths', 2329, 25),
     ('GRAPH lines, clipping, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251 + 713, 17 + 73 + 39 + 35 + 9 + 16 + 17),
 )
 ARCHIVED = ()

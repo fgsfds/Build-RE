@@ -1,25 +1,19 @@
-extern const unsigned char debugger_present;
+/* The far-pointer ABI matches Deer-RE e82f4c0 and the fatal-error caller. */
+volatile unsigned char __WD_Present = 0;
 
-/* WVIDEO detects this trap by the signature immediately following the jump. */
-extern void signal_wvideo(const char *, unsigned);
-#pragma aux signal_wvideo = "push edx" "push eax" "int 3" "jmp short skip_signature" 0x57 0x56 0x49 0x44 0x45 0x4f "skip_signature:" parm [eax] [edx] modify exact [];
-extern int status_in_eax(int);
-#pragma aux status_in_eax = parm [eax] value [eax] modify exact [];
-/* Discard the two arguments after setting the debugger result. */
-extern void release_debugger_arguments(int);
-#pragma aux release_debugger_arguments = "add esp,8" parm [eax] modify exact [];
+/* WVIDEO recognizes the six bytes skipped after INT 3. Watcom passes
+   the far pointer on the stack and the caller removes both slots. */
+extern void signal_wvideo(const char __far *);
+#pragma aux signal_wvideo = "int 3" "jmp short done" "db 'WVIDEO'" "done:" \
+    parm caller [];
 
-int notify_debugger(const char *message, unsigned selector);
-#pragma aux notify_debugger parm [eax] [edx] modify exact [eax edx];
-int notify_debugger(const char *message, unsigned selector)
+int __EnterWVIDEO(const char __far *);
+#pragma aux __EnterWVIDEO parm [dx eax] modify exact [eax edx];
+int __EnterWVIDEO(const char __far *message)
 {
-    int handled;
-
-    if (debugger_present) {
-        signal_wvideo(message, selector & 0xffff);
-        handled = status_in_eax(1);
-        release_debugger_arguments(handled);
-        return handled;
+    if (__WD_Present) {
+        signal_wvideo(message);
+        return 1;
     }
     return 0;
 }

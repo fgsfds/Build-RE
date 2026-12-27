@@ -67,7 +67,6 @@ def build(nasm, destination, incremental=False):
     units['sprite_navigation_messages.bin'] = 'fate/sprite_navigation_messages.asm'
     units['sprite_path_messages.bin'] = 'fate/sprite_path_messages.asm'
     units['realcom.bin'] = 'network/realcom.asm'
-    units['spawn_defaults.bin'] = 'runtime/spawn_defaults.asm'
     units['exit_hooks.bin'] = 'runtime/exit_hooks.asm'
     units['graphics_bitmap_defaults.bin'] = 'runtime/graphics_bitmap_defaults.asm'
     version = subprocess.run([str(nasm), '-v'], check=True, capture_output=True,

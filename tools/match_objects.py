@@ -91,6 +91,11 @@ def read_code_object(blob):
         b'vsprintf': {'mem_putc_': 'vsprintf_putc_'},
         b'fprtf': ('file_putc_',),
         b'noefgfmt': ('_no_support_loaded_',),
+        b'save8087': ('_do_nothing_',),
+        b'cenvarg': ('stpcpy_',),
+        b'spve': ('file_exists_', 'x_dospawn_'),
+        b'split2': ('pcopy_',),
+        b'makepath': ('pickup_',),
         b'initargv': ('_SplitParms_',),
         b'chk8087': ('__save_8087_', '__rest_8087_'),
     })

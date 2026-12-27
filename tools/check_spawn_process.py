@@ -62,12 +62,12 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
     allocations = iter((PATH if heap_path else 0, TAIL))
     pending = iter(attempts)
     path = switch = None
-    return_sizes = {'check_stack_': 4, 'build_child_environment_': 12}
+    return_sizes = {'check_stack_': 4, '__cenvarg_': 12}
     # Observe the actual wrappers and stop at DOS exec or the nested shell launch.
-    observe = ('split_path_', 'make_path_', 'prepare_spawn_', 'build_command_tail_',
-               'select_shell_switch_', 'spawn_with_arguments_', 'spawnve_')
+    observe = ('_splitpath2_', '_makepath_', 'x_dospawn_', '__ccmdline_',
+               '__Slash_C_', 'spawnl_', 'spawnve_')
     names = (*return_sizes, *observe, 'malloc_', 'free_', 'set_errno_', 'stackavail_',
-             'get_errno_address_', 'probe_executable_', 'getenv_', 'dos_exec_')
+             'get_errno_address_', 'file_exists_', 'getenv_', 'dos_exec_')
     hooks = {FUNCTION_ADDRESSES[name]: name for name in names} | {SAVE: 'save', RESTORE: 'restore'}
 
     def dos_switch(engine, number, _data):
@@ -85,7 +85,7 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
         calls.append((name, eax) if name in ('set_errno_', 'free_', 'malloc_') else name)
         if name == 'check_stack_':
             assert get(sp + 4) == 0xe4
-        elif name == 'build_child_environment_':
+        elif name == '__cenvarg_':
             assert (eax, edx, get(sp + 12)) == (ARGV, ENVP, 0)
             if environment_ok:
                 put(ebx, ENVIRONMENT)
@@ -101,16 +101,16 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
             put(ERRNO, eax)
         elif name == 'get_errno_address_':
             engine.reg_write(UC_X86_REG_EAX, ERRNO)
-        elif name == 'split_path_':
+        elif name == '_splitpath2_':
             assert eax == PROGRAM
             # Two output slots and the return address precede the stack buffer.
             path = PATH if heap_path else sp + 12
             assert edx == path + len(program) + 7, (hex(edx), hex(path), program)
-        elif name == 'make_path_':
+        elif name == '_makepath_':
             assert eax == path
             assert (string(edx), string(ebx)) == ((b'', b'.\\') if relative else (b'C:', b'\\DOS\\'))
             assert (string(ecx), string(get(sp + 4))) == (b'FATE', suffix)
-        elif name == 'prepare_spawn_':
+        elif name == 'x_dospawn_':
             assert (eax, edx, ebx, ecx, get(sp + 4)) == (mode, path, TAIL, ENVIRONMENT, ARGV)
         elif name == 'dos_exec_':
             assert unpack('<5I', engine.mem_read(sp + 4, 20)) == (mode, path, TAIL, ENVIRONMENT, ARGV)
@@ -121,19 +121,19 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
             missing = probe is not None or extension != attempts[-1]
             put(ERRNO, int(missing))
             engine.reg_write(UC_X86_REG_EAX, 0xffffffff if missing else 31)
-        elif name == 'probe_executable_':
+        elif name == 'file_exists_':
             assert probe is not None and eax == path and string(eax) == stem + (suffix or b'.bat')
             engine.reg_write(UC_X86_REG_EAX, int(probe))
-        elif name == 'build_command_tail_':
+        elif name == '__ccmdline_':
             plain = string(path).lower().endswith(b'.bat')
             assert (eax, edx, ebx, ecx) == (path, ARGV, TAIL, int(plain))
-        elif name == 'select_shell_switch_':
+        elif name == '__Slash_C_':
             assert edx == 0 and STACK - 0x100 <= eax <= STACK - 3
             switch = eax
         elif name == 'getenv_':
             assert string(eax) == b'COMSPEC'
             engine.reg_write(UC_X86_REG_EAX, INTERPRETER)
-        elif name == 'spawn_with_arguments_':
+        elif name == 'spawnl_':
             command = DS + DATA_OFFSETS['_spawn_command_name']
             assert unpack('<7I', engine.mem_read(sp + 4, 28)) == (
                 mode, INTERPRETER, command, switch, path, TAIL, 0)
@@ -167,23 +167,23 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
     if mode >= 2:
         sequence = ['check_stack_', ('set_errno_', 9)]
     elif not environment_ok:
-        sequence = ['check_stack_', 'build_child_environment_']
+        sequence = ['check_stack_', '__cenvarg_']
     else:
-        sequence = ['check_stack_', 'build_child_environment_', ('malloc_', path_size)]
+        sequence = ['check_stack_', '__cenvarg_', ('malloc_', path_size)]
         if not heap_path:
             sequence.append('stackavail_')
-        sequence.extend(('split_path_', 'save', ('malloc_', 144), 'make_path_', ('set_errno_', 1)))
+        sequence.extend(('_splitpath2_', 'save', ('malloc_', 144), '_makepath_', ('set_errno_', 1)))
         for _ in attempts:
-            sequence.extend((('set_errno_', 0), 'prepare_spawn_', 'build_command_tail_', 'dos_exec_'))
+            sequence.extend((('set_errno_', 0), 'x_dospawn_', '__ccmdline_', 'dos_exec_'))
             if not suffix:
                 sequence.append('get_errno_address_')
         if probe is not None:
             if not suffix:
                 sequence.append(('set_errno_', 0))
-            sequence.append('probe_executable_')
+            sequence.append('file_exists_')
         if probe:
-            sequence.extend((('free_', ENVIRONMENT), 'build_command_tail_', 'select_shell_switch_',
-                             'getenv_', 'spawn_with_arguments_', 'spawnve_'))
+            sequence.extend((('free_', ENVIRONMENT), '__ccmdline_', '__Slash_C_',
+                             'getenv_', 'spawnl_', 'spawnve_'))
         sequence.extend((('free_', TAIL), ('free_', PATH if heap_path else 0),
                          ('free_', 0 if probe else ENVIRONMENT), 'restore'))
         assert len(snapshots) == 2 and snapshots[0] == snapshots[1]

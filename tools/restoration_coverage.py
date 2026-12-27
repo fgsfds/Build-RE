@@ -315,41 +315,53 @@ def retained_source_chain(prior, revisions):
 
 
 def check_merged_unit(transfer, history, inventory):
-    """Join measured C units by executable position, even if private names changed."""
-    unit = transfer['unit']
-    output = transfer['source']
+    """Track each executable span through a merge or a split into whole members."""
+    outputs = transfer.get('outputs')
+    if outputs is None:
+        outputs = {transfer['unit']: transfer}
+    paths = {item['source'] for item in outputs.values()}
     if (transfer.get('target_sha256') != TARGET_SHA256 or len(transfer['inputs']) < 2
-            or not text_sha_matches((ROOT / output).read_bytes(), transfer['source_sha256'])):
+            or not paths or len(paths) != len(outputs)
+            or any(not text_sha_matches((ROOT / item['source']).read_bytes(), item['source_sha256'])
+                   for item in outputs.values())):
         raise ValueError('Invalid merged C source')
 
-    spans = [(row['symbol'], int(row['raw_offset'], 16), row['bytes'])
-             for row in inventory['spans'] if row['object'] == unit]
+    spans = [(row['object'], row['symbol'], int(row['raw_offset'], 16), row['bytes'])
+             for row in inventory['spans'] if row['object'] in outputs]
     measured = []
     sources = set()
     total = before = after = 0
     for obj, item in transfer['inputs'].items():
         source = item['source']
         rows = item['publics']
-        if not rows or source in sources or (source != output and (ROOT / source).exists()):
+        if not rows or source in sources or (source not in paths and (ROOT / source).exists()):
             raise ValueError('Ambiguous merged C input')
         sources.add(source)
         changes = history.get(source, ())
         if changes:
             # Source-only revisions keep all measurements from the prior records.
             last = changes[-1]
-            if (last.get('unit') != obj or last['source_sha256'] != item['source_sha256']
-                    or last.get('measured_publics') != len(rows)
-                    or last.get('measured_bytes') != sum(row['bytes'] for row in rows)
-                    or any(item[key] != last[key] for key in ('ordinary_content_sha256', 'marker_content_sha256'))):
-                raise ValueError('Merged object differs from its revision')
+            if last.get('source_sha256') != item['source_sha256']:
+                raise ValueError('Merged source differs from its revision')
+            if 'unit' in last:
+                if (last['unit'] != obj or last.get('measured_publics') != len(rows)
+                        or last.get('measured_bytes') != sum(row['bytes'] for row in rows)
+                        or any(item[key] != last[key] for key in ('ordinary_content_sha256', 'marker_content_sha256'))):
+                    raise ValueError('Merged object differs from its revision')
+            elif (last.get('object') != obj or len(rows) != 1 or rows[0]['bytes'] != last['bytes']
+                  or int(last['raw_offset'], 16) != rows[0]['raw_offset']
+                  or last['after_sha256'] != item['ordinary_object_sha256']
+                  or last['after_marker_sha256'] != item['marker_object_sha256']):
+                raise ValueError('Merged object differs from its single-public measurement')
             recorded = {change['symbol']: change['inline_offsets'] for change in changes if 'symbol' in change}
             if any(not any(row['previous_symbol'] == name and row['previous_inline_offsets'] == ranges
                            for row in rows) for name, ranges in recorded.items()):
                 raise ValueError('Merged public differs from previous inline measurement')
         for row in rows:
             start, size = row['raw_offset'], row['bytes']
-            if size <= 0 or (measured and start != measured[-1][1] + measured[-1][2]):
-                raise ValueError('Merged CODE is not contiguous')
+            unit = row.get('unit', transfer.get('unit'))
+            if size <= 0 or unit not in outputs:
+                raise ValueError('Unknown or empty merged CODE span')
             old = public_sites(row['previous_inline_offsets'], size)
             new = public_sites(row['inline_offsets'], size)
             if not new <= old or len(old - new) != row['recovered_bytes']:
@@ -357,7 +369,11 @@ def check_merged_unit(transfer, history, inventory):
             before += len(old)
             after += len(new)
             total += size
-            measured.append((row['symbol'], start, size))
+            measured.append((unit, row['symbol'], start, size))
+    for unit in outputs:
+        ranges = sorted((start, start + size) for obj, _, start, size in measured if obj == unit)
+        if not ranges or any(end != following for (_, end), (following, _) in zip(ranges, ranges[1:])):
+            raise ValueError('Merged CODE is not contiguous')
     if (sorted(spans) != sorted(measured) or total != transfer['bytes']
             or before != transfer['previous_inline'] or after != transfer['inline_bytes']
             or before - after != transfer['recovered_bytes']):

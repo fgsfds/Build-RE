@@ -75,10 +75,11 @@ check_drawmasks {exe} {build} | drawproj transcol
 check_present_regions {exe} {build} | presregs vesapage transcol presext prowcopy pcpyprt ptimtick prolimit
 check_load_art {exe} {build}/loadart.obj | loadart
 check_pushmove {exe} {build}/pushmove.obj --setup-object {build}/pusetup.obj --frame-object {build}/puframe.obj | pushmove pusetup puframe
-check_spawn_search {exe} | spsearch
-check_spawn_environment {exe} | spenv
+check_dos_paths {exe} | split2 makepath
+check_spawn_search {exe} | spvpe
+check_spawn_environment {exe} | cenvarg
 check_environment_copy {exe} {build}/setenvp.obj | setenvp
-check_spawn_process {exe} | spawnve pathutil pathpart dospath rtprep rtdostl rtshell rtspawn rtstrlen rtstric
+check_spawn_process {exe} | spve split2 makepath cenvarg spl rtstrlen rtstric
 check_sprite_sequence_state {exe} {build}/sprseq.obj | sprseq
 check_editor_video {exe} {build} | editor16 stereo
 check_clearallviews {exe} {build}/clrviews.obj {build}/pagefill.obj | clrviews pagefill
@@ -129,7 +130,7 @@ check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
 check_mono_pixel_address {exe} {build}/vgapix.obj | vgapix
 check_float_integer_conversions {exe} | fltint u32float i32float flttrunc fltwiden
-check_spawn_fpu_callbacks {exe} | chk8087
+check_spawn_fpu_callbacks {exe} | chk8087 save8087
 check_mouse_binding {exe} | mouseui
 check_mouse_scale {exe} {build}/mouseui.obj | mouseui
 check_mouse_button_menu {exe} {build}/mouseui.obj | mouseui

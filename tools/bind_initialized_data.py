@@ -56,8 +56,17 @@ def bind_data_fields(segment, data, externals, fixups, symbols, *, constants=Non
     return bytes(payload), targets
 
 
+# MOV [ebp+4Ah], imm32 installs the default directory in the DOS launch frame.
+DIRECTORY_STORE = b'\xc7\x45\x4a'
+
 # Anchor, extent and valid PUSH/MOV operands for local string pools.
 LOCAL_STRINGS = {
+    'system_': ('_comspec', 40, {0xb8: (b'COMSPEC', b'CMD', b'COMMAND'), 0xbb: (b'COMMAND.COM',)}),
+    'spawnvpe_': ('_spawn_path_variable', 5, {0xb8: (b'PATH',)}),
+    'spawnve_': ('_current_directory_prefix', 38, {
+        DIRECTORY_STORE: (b'.\\',), 0xba: (b'.bat',), 0xbe: (b'.com', b'.exe', b'.bat'),
+        0xb8: (b'COMSPEC', b'CMD', b'COMMAND'),
+    }),
     '_SuperVGAType_': ('_graphics_rom_signatures', 27, {
         0xbf: (b'VGA=', b'761295520'), 0xbe: (b'OAK', b'TRIDENT'),
     }),
@@ -77,19 +86,21 @@ def local_string(symbol, segments, fix, instruction):
     kind, index = fix.target
     # Small-model members declare DGROUP first. The other callers declare
     # FLAT first. The marker audit and exact binder must agree on the frame.
-    dgroup = 1 if symbol in ('__hook387', '_no_support_loaded_', '_SuperVGAType_') else 2
+    dgroup = 1 if symbol in ('__hook387', '_no_support_loaded_', '_SuperVGAType_',
+                             'system_', 'spawnvpe_', 'spawnve_') else 2
     if (symbol not in LOCAL_STRINGS or kind != 0 or not 0 < index < len(segments)
             or fix.relative or fix.width != 4 or fix.location != 9
-            or fix.frame != (1, dgroup) or fix.displacement or len(instruction) != 5):
+            or fix.frame != (1, dgroup) or fix.displacement or len(instruction) not in (5, 7)):
         raise ValueError(f'Unexpected string reference for {symbol}')
     anchor, size, allowed = LOCAL_STRINGS[symbol]
     pool = segments[index]
     if not pool or pool['name'] != 'CONST' or pool['cls'] != 'DATA' or len(pool['data']) != size:
         raise ValueError(f'Unexpected string pool for {symbol}')
     data = pool['data']
-    off = int.from_bytes(instruction[1:], 'little')
+    opcode = instruction[0] if len(instruction) == 5 else bytes(instruction[:-4])
+    off = int.from_bytes(instruction[-4:], 'little')
     if (off >= size or (off and data[off - 1]) or (off and not data[off])
-            or not any(data.startswith(label + b'\0', off) for label in allowed.get(instruction[0], ()))):
+            or not any(data.startswith(label + b'\0', off) for label in allowed.get(opcode, ()))):
         raise ValueError(f'Unexpected string operand for {symbol}')
     return anchor
 

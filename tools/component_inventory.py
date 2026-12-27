@@ -385,6 +385,35 @@ def split_regions(parts, claims):
             index += 1
 
 
+# Only documented inline operations in the matching CLIB3R members.
+# Leave argument pushes, stack cleanup and alignment to the compiler.
+PROCESS_INLINE = {
+    ('spve.obj', 'crt/224'): {
+        0x8961b: ('_DOS_Switch_Char', bytes.fromhex('52 b4 37 b0 00 cd 21 88 d0 b4 00 5a')),
+        0x89714: ('__doalloca', bytes.fromhex('29 c4')),
+        0x89783: ('__doalloca', bytes.fromhex('29 c4')),
+    },
+    ('enterdb.obj', 'crt/272'): {
+        0x93ee3: ('EnterDebuggerWithMessage', bytes.fromhex('cc eb 06') + b'WVIDEO'),
+    },
+}
+
+
+def tag_process_inline(rows, image):
+    for row in rows:
+        owners = row.get('alternatives', ())
+        if row['region'] == 'CODE' and row['implementation'] == 'inline assembly' and len(owners) == 1:
+            sites = PROCESS_INLINE.get((row.get('object'), owners[0]))
+            if sites:
+                start = int(row['raw_offset'], 16)
+                evidence = sites.get(start)
+                if (not evidence or row['bytes'] != len(evidence[1])
+                        or image[start:start + row['bytes']] != evidence[1]):
+                    raise ValueError('Unexpected process inline operation')
+                row = dict(row, historical_assembly=True, historical_helper=evidence[0])
+        yield row
+
+
 def tag_line_rotation(rows, image):
     """Match the word rotation from GRAPH's rotate.h and l1liner member."""
     for row in rows:
@@ -634,7 +663,7 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     sites = helpers.ranges(image, evidence, helper_ledger)
     from graph_text_modes import tag_helpers
     graphics = tag_line_rotation(tag_helpers(split_regions(rows, claims), image), image)
-    final = list(helpers.partition(graphics, sites))
+    final = list(helpers.partition(tag_process_inline(graphics, image), sites))
     helpers.overlay_evidence(final, image, helper_ledger)
     helpers.motion_evidence(final, image, helper_ledger)
     helpers.game_evidence(final, image, helper_ledger)

@@ -15,10 +15,10 @@ The source figures use the **Default (10.5)** build.
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| Restored C | **90.974%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.562%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **7.167%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **84.747%** | `████████████████████▍░░░` |
+| Restored C | **91.012%** | `█████████████████████▉░░` |
+| ASM to reconstruct | **0.518%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **7.173%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **85.309%** | `████████████████████▌░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -26,18 +26,18 @@ The source figures use the **Default (10.5)** build.
 
 **Default (10.5)** uses the Watcom compiler included in this repository.
 Of 414,639 CODE bytes, 17,738 standalone assembly bytes
-(4.278%, including tables and alignment) and 14,307 inline bytes
-(3.450%) make up the remaining assembly.
-Together they account for **7.728%** (32,045 bytes).
+(4.278%, including tables and alignment) and 14,152 inline bytes
+(3.413%) make up the remaining assembly.
+Together they account for **7.691%** (31,890 bytes).
 
-**ASM to keep** covers 29,716 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
+**ASM to keep** covers 29,741 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 2,329 bytes,
+**ASM to reconstruct** covers the remaining 2,149 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
-**Restored C** counts 377,215 instruction bytes (90.974%).
+**Restored C** counts 377,370 instruction bytes (91.012%).
 It excludes precompiled libraries, inline and standalone assembly, tables and alignment.
 Compiler tables and alignment account for 5,379 more bytes.
 All CODE bytes are now accounted for.
@@ -48,16 +48,16 @@ Both profiles build every matched byte from source.
 The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.
 
 **Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)
-supply 91,493 and 4,032 bytes respectively. GRAPH.LIB supplies
+supply 91,502 and 4,023 bytes respectively. GRAPH.LIB supplies
 9,406 bytes of font data outside CODE. The DOS/4G stub is also a separate binary input.
 
 **[Mixed (10.5 + 10.0a)](docs/EXACT-BUILD.md#optional-watcom-100a-modules)**
 recompiles 31 functions in 25 complete units with Watcom 10.0a.
 The other C units still use 10.5. Both builds match the same demo byte for byte.
 
-It uses **33,409 assembly bytes (8.057%)**,
+It uses **33,254 assembly bytes (8.020%)**,
 including 17,738 standalone (4.278%)
-and 15,671 inline (3.779%).
+and 15,516 inline (3.742%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.
 
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 351,395 distinct CODE bytes (84.747%).
-WLINK placed 351,395 of those bytes (84.747% of demo CODE)
+WMAKE built 353,724 distinct CODE bytes (85.309%).
+WLINK placed 353,724 of those bytes (85.309% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,402 of 22,549 unique LE relocation
-sites in demo CODE (86.044%)**. This measures the
+The linked ranges contain **19,427 of 22,549 unique LE relocation
+sites in demo CODE (86.155%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -110,6 +110,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | DOS extender entry, trap and selector | WLINK | 743 | 31 |
 | Near-heap growth and program break | WLINK | 1,824 | 45 |
 | String writers and printf engine | WLINK | 2,661 | 3 |
+| Process, environment and DOS paths | WLINK | 2,329 | 25 |
 | GRAPH lines, clipping, spans, text output, rows and Super VGA | WLINK | 6,149 | 206 |
 
 Each demo byte counts once. The three interpolation link orders use the same

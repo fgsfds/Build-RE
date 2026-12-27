@@ -1,7 +1,5 @@
 system dos4g
-name startup.exe
 option verbose
-option map=startup.map
 file gamecore.lib
 file ksqrt.obj
 file sprdefs.obj

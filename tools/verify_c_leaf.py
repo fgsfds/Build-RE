@@ -11,7 +11,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
-from bind_initialized_data import LOCAL_STRINGS, local_string
+from bind_initialized_data import DIRECTORY_STORE, LOCAL_STRINGS, local_string
 from compare_exe import TARGET_SHA256
 from match_objects import read_code_object
 from omf_fixups import Reader, read_externals, read_fixups
@@ -1265,7 +1265,7 @@ LEAVES.update({
     'strlen_': (0x85981, 25),
     'memcpy_': (0x88845, 37),
     '_fmemcpy_': (0x88872, 40),
-    'copy_c_string_': (0x8cbf4, 15),
+    'stpcpy_': (0x8cbf4, 15),
     'dos_find_close_': (0x8cbab, 3),
     'dos_search_status_': (0x93d8e, 19),
     'copy_dta_to_caller_': (0x8cbae, 35),
@@ -1302,13 +1302,13 @@ LEAVES.update({
     'inp_': (0x8886a, 8),
     'outpw_': (0x88920, 11),
     'outp_': (0x8599a, 14),
-    'normalize_separator_': (0x8cf2c, 18),
-    'split_path_': (0x8cea2, 137),
-    'path_noop_': (0x8cf2b, 1),
-    'make_path_': (0x8cf3e, 203),
+    'pickup_': (0x8cf2c, 18),
+    '_splitpath2_': (0x8cea2, 137),
+    '_do_nothing_': (0x8cf2b, 1),
+    '_makepath_': (0x8cf3e, 203),
     'seek_within_buffer_': (0x89dc3, 66),
     'fseek_': (0x89e05, 252),
-    'copy_path_part_': (0x8ce5e, 68),
+    'pcopy_': (0x8ce5e, 68),
     'far_strlen_': (0x88fca, 36),
     'fmt4hex_': (0x89011, 97),
     'FixedPoint_Format_': (0x89072, 219),
@@ -1316,10 +1316,10 @@ LEAVES.update({
     'div_': (0x888e8, 56),
     'getenv_': (0x895b5, 90),
     'float_format_': (0x8914d, 7),
-    'probe_executable_': (0x89635, 31),
-    'prepare_spawn_': (0x89654, 51),
-    'build_command_tail_': (0x8cd3b, 85),
-    'build_child_environment_': (0x8cc03, 312),
+    'file_exists_': (0x89635, 31),
+    'x_dospawn_': (0x89654, 51),
+    '__ccmdline_': (0x8cd3b, 85),
+    '__cenvarg_': (0x8cc03, 312),
     'spawnve_': (0x89687, 766),
     'stackavail_': (0x8c606, 9),
     '__CMain': (0x8892b, 79),
@@ -1328,8 +1328,8 @@ LEAVES.update({
     'system_': (0x8585a, 105),
     'spawnlp_': (0x89985, 22),
     'lseek_': (0x86bb6, 65),
-    'spawn_with_arguments_': (0x8d015, 30),
-    'spawn_with_path_search_': (0x8d033, 14),
+    'spawnl_': (0x8d015, 30),
+    'spawnvp_': (0x8d033, 14),
     'free_recycled_streams_': (0x89da5, 30),
     'recycle_stream_': (0x89d6c, 57),
     'call_stream_hook_': (0x89cbd, 7),
@@ -1386,7 +1386,7 @@ LEAVES.update({
     'free_space_at_break_': (0x8a965, 78),
     'link_and_initialize_heap_': (0x8a8f1, 116),
     'round_heap_request_': (0x8ac79, 119),
-    'select_shell_switch_': (0x8960f, 38),
+    '__Slash_C_': (0x8960f, 38),
     'request_more_heap_': (0x8acf0, 3),
     'vsprintf_': (0x884ca, 21),
     '__null_int23_exit_': (0x85952, 1),
@@ -1431,7 +1431,7 @@ LEAVES.update({
     'strstr_': (0x8851b, 194),
     'strtok_': (0x885dd, 149),
     'strchr_': (0x93ef8, 26),
-    'search_and_spawn_': (0x93da1, 305),
+    'spawnvpe_': (0x93da1, 305),
     'set_text_video_mode_': (0x957cb, 30),
     'begin_planar_drawing_': (0x95ad6, 37),
     'end_planar_drawing_': (0x95b08, 36),
@@ -1474,7 +1474,7 @@ LEAVES.update({
     'draw_intro_screen_': (0x5de08, 207),
     'draw_animated_intro_': (0x5ded7, 319),
     '__fatal_runtime_error_': (0x93c9c, 29),
-    'notify_debugger_': (0x93ed2, 38),
+    '__EnterWVIDEO_': (0x93ed2, 38),
     'scale_mouse_': (0x5ff6d, 61),
     'get_errno_address_': (0x8d009, 6),
     'get_dos_error_address_': (0x8d00f, 6),
@@ -2525,8 +2525,8 @@ FUNCTION_ADDRESSES.update({
     'get_dos_error_address_': 0x67a0f,
     'set_errno_': 0x6468e,
     'write_stream_format_': 0x6317c,
-    'normalize_separator_': 0x6792c,
-    'copy_path_part_': 0x6785e,
+    'pickup_': 0x6792c,
+    'pcopy_': 0x6785e,
     'graphics_available_': 0x6ffe6,
     'replace_drawing_color_': 0x71a64,
     'bitmap_rectangle_size_': 0x71b0b,
@@ -2639,7 +2639,7 @@ FUNCTION_ADDRESSES.update({
     'discard_heap_request_': 0x6547d,
     'heap_release_restore_': 0x65480,
     'free_space_at_break_': 0x65365,
-    'notify_debugger_': 0x6e8d2,
+    '__EnterWVIDEO_': 0x6e8d2,
     'detect_terminal_': 0x64901,
     'fputc_': 0x64c57,
     'fill_buffer_': 0x64a80,
@@ -2711,25 +2711,25 @@ FUNCTION_ADDRESSES.update({
     'system_': 0x6025a,
     'getenv_': 0x63fb5,
     'dos_find_first_': 0x67572,
-    'select_shell_switch_': 0x6400f,
+    '__Slash_C_': 0x6400f,
     'spawnlp_': 0x64385,
-    'spawn_with_path_search_': 0x67a33,
-    'build_command_tail_': 0x6773b,
+    'spawnvp_': 0x67a33,
+    '__ccmdline_': 0x6773b,
     'dos_exec_': 0x67790,
     'stackavail_': 0x67006,
     'common_init_': 0x67474,
     'game_main_': 0x1002c,
     'runtime_exit_': 0x60353,
-    'copy_c_string_': 0x675f4,
+    'stpcpy_': 0x675f4,
     'spawnve_': 0x64087,
-    'split_path_': 0x678a2,
-    'make_path_': 0x6793e,
-    'build_child_environment_': 0x67603,
-    'probe_executable_': 0x64035,
-    'prepare_spawn_': 0x64054,
-    'spawn_with_arguments_': 0x67a15,
+    '_splitpath2_': 0x678a2,
+    '_makepath_': 0x6793e,
+    '__cenvarg_': 0x67603,
+    'file_exists_': 0x64035,
+    'x_dospawn_': 0x64054,
+    'spawnl_': 0x67a15,
     'strnicmp_': 0x6751a,
-    'search_and_spawn_': 0x6e7a1,
+    'spawnvpe_': 0x6e7a1,
     'check_stack_': 0x67018,
     'strchr_': 0x6e8f8,
     'read_game_data_': 0x2f46b,
@@ -3316,7 +3316,36 @@ PRTF_LAYOUT = (
     ('formstring_', 1433), ('zupstr_', 2530),
 )
 
+# Complete DOS runtime members, including local procedures and initialized sections.
+PROCESS_MEMBERS = {
+    'cenvarg': (('stpcpy_', '__cenvarg_', '__ccmdline_'),
+        'd193e0855cb2043c3178682fa412be311651cf6ba59a6cfc38e2d8d8e9481fc4'),
+    'spl': (('spawnl_',),
+        '63f74f761a8d6b6b3a2b3143a22a55212b4986981d96072372325ba4902ac32c'),
+    'splp': (('spawnlp_',),
+        '34940e33a2a41ffe808265bacca7b8dccbe9b6d2ce78f9481aeb9b2df32f842c'),
+    'spve': (('__Slash_C_', 'file_exists_', 'x_dospawn_', 'spawnve_'),
+        '1fb5c0f0db3eb8498eb16dc98e234aad9079591dfffd59911369ebbad911f175'),
+    'spvp': (('spawnvp_',),
+        '8851f9a4ea5dc1464fd572af3a8d0e5c938bec179bcfd677e2136441f5fa37a1'),
+    'spvpe': (('spawnvpe_',),
+        'c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f'),
+    'system': (('system_',),
+        'ac99dcb4c3e8c3ab859f733cf3d8d100bfd38333b2989ff52ca08d01546b5b06'),
+    'makepath': (('pickup_', '_makepath_'),
+        '7ab4ad31819547fd8880fa0ff673ef29991c208ce9351f1e16b15fc62af56ded'),
+    'split2': (('pcopy_', '_splitpath2_'),
+        '93ff598a16cbbd29ca0bb11674472803a5dc5fde2e82f89b846e9cbc2d9663a0'),
+    'enterdb': (('__EnterWVIDEO_',),
+        '8191b3f9e465c5d2b493a569ae7f22781d29ff31fa1e26891a49c93912152526'),
+    'getenv': (('getenv_',),
+        '7663a2759c57e5b4efc39f1949a08c96da41533b2a48e9505bc9c96e0a5bcfe1'),
+    'save8087': (('_do_nothing_',),
+        'eb830e1725c5f2500bcb903b2c4d52ac8a66aa99a7839170ded0691cae2e6189'),
+}
+
 RUNTIME_MEMBERS = (
+    *PROCESS_MEMBERS.values(),
     (('sprintf_putc_', 'sprintf_'),
      'abe5f7d8f563b54346425cee1ecdca27d6180c5cbfbb89360e7ee510a3c75e3b'),
     (('vsprintf_putc_', 'vsprintf_'),
@@ -3593,7 +3622,8 @@ def bind_leaf_details(blob, symbol, values, *, address=None, functions=None,
                             and not fix.displacement and offset > 0
                             and code[offset-1:offset+4] == b'\xe8\x00\x00\x00\x00')
         if pooled:
-            name = local_string(public_name, segments, fix, code[offset-1:offset+4])
+            prefix = 3 if public_name == 'spawnve_' and code[offset-3:offset] == DIRECTORY_STORE else 1
+            name = local_string(public_name, segments, fix, code[offset-prefix:offset+4])
         elif not 0 < fix.target[1] < len(externals):
             raise ValueError('External index outside table')
         else:
@@ -21522,13 +21552,23 @@ DATA_OFFSETS.update({'_dpmi_vendor': 0x1eb0, '_hooked': 0x1748c,
                      '_has_wgod_emu': 0x1748d, '_FPArea': 0x28925c})
 CODE_OFFSETS['__int7'] = 0x57e2c
 DATA_OFFSETS['___EFG_printf'] = DATA_OFFSETS['_float_formatter']
+DATA_OFFSETS.update({
+    '__osmajor': DATA_OFFSETS['_dos_major_version'],
+    '___WD_Present': DATA_OFFSETS['_debugger_present'],
+})
+FUNCTION_ADDRESSES.update({
+    '__CHK': FUNCTION_ADDRESSES['check_stack_'],
+    '__set_errno_': FUNCTION_ADDRESSES['set_errno_'],
+    '__set_doserrno_': FUNCTION_ADDRESSES['set_runtime_error_'],
+    '__dospawn': FUNCTION_ADDRESSES['dos_exec_'],
+    '_dos_findfirst_': FUNCTION_ADDRESSES['dos_find_first_'],
+})
 DATA_OFFSETS['__Extender'] = DATA_OFFSETS['_dos_extender_type']
 FUNCTION_ADDRESSES.update({
     'vsprintf_': FUNCTION_ADDRESSES['video_vformat_'],
     '__fprtf_': FUNCTION_ADDRESSES['write_stream_format_'],
     '__ioalloc_': FUNCTION_ADDRESSES['allocate_stream_buffer_'],
     '__flush_': FUNCTION_ADDRESSES['flush_stream_'],
-    '__EnterWVIDEO_': FUNCTION_ADDRESSES['notify_debugger_'],
     '__do_exit_with_msg__': FUNCTION_ADDRESSES['write_console_and_exit_'],
     '__fatal_runtime_error_': FUNCTION_ADDRESSES['fatal_runtime_error_'],
 })

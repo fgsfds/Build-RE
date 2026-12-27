@@ -6,8 +6,8 @@ links seven consecutive functions from one archive member. The
 [palette target](#linked-palette-and-input) links 21 functions across four
 archive members with either of two runtimes. The [slope trial](#linked-slope-renderer)
 links the entire sloped-plane renderer with three source-built peers. The
-[startup target](#startup-and-gameplay-archive) links the first fourteen
-complete game objects in demo order using the game's own main. The
+[startup target](#startup-and-gameplay-archive) links twelve consecutive
+game objects in demo order and twelve source-built runtime members. The
 [front-end target](#linked-presentation-sound-and-settings) links the
 continuous block from interpolation through video settings. The
 [PCM target](#linked-pcm-mixer) links two complete mixer modules. The
@@ -518,7 +518,8 @@ counted effect, melee, blast, events, record lookups and template creation.
 It ends before the mouse-held sprite update, which still uses several
 compiler contexts. The result is an independently buildable WLIB archive.
 The `startup` target links that archive with Build's `ksqrt`, the initialized
-sprite templates, a link-only host and Watcom's startup and libraries.
+sprite templates, a link-only host, `rtproc.lib` and Watcom startup.
+A second link in `control/` uses the toolchain libraries directly.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target gamecore
@@ -576,9 +577,14 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 
 ### Native startup link
 
-Use matching-decomp 2.5.206 or newer. Run the following in the repository
+Use matching-decomp 2.5.242 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
-to both build lines for the historical compiler and linker.
+to both build lines for the historical game compiler and linker. Both
+profiles compile the process library with 10.5. The staging script sets
+`RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
+`wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
+Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib` to the
+verification command to compare all initialized sections against 10.0a.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target startup
@@ -601,9 +607,20 @@ The segment matches once in the demo and once in each linked image.
 The WLINK map confirms its placement. The source total excludes this
 prefix. The exact build still uses the NASM trap.
 
-The [CRT text check](check_runtime_text.py) requires matching-decomp
-2.5.226 or newer. It uses `omf-candidates --members` on the pinned
-CLIB3R library after linking. Each listed member must place its complete
+The [process check](check_runtime_process.py) follows all twelve members
+from [rtproc.lst](rtproc.lst) through WLIB and WLINK. It verifies the
+2,329 CODE bytes, 78 relative fields, 25 CODE relocation sites and 92
+initialized bytes including two more LE sites. The 34 external names
+resolve to 32 targets. The two allocation names share one function, as
+do the two release names. The x87 fallback consists of a single private
+return. `--companions --private-callbacks --min-literal-bytes 1` requires
+both public pointer slots and every inbound DATA reference to that entry.
+The verifier checks the two published addresses in the startup map and
+the private target independently in the demo.
+
+The [CRT text check](check_runtime_text.py) uses the unchanged
+`control/startup.exe` and its map. It runs `omf-candidates --members` on
+the pinned CLIB3R library after linking. Each listed member must place its complete
 `_TEXT` once in each image, resolve the same external name groups and
 pass the WLINK map check. Each digest covers ordered addresses, sizes
 and member names. Rank refers to order within the selected subset.
@@ -625,7 +642,7 @@ Only the latter matches its complete 36-byte CONST message at the
 referenced location in both images. The detailed map confirms both
 segment positions. The 65 members together account for 12,821 vendor
 CODE bytes and 128 external names in 126 groups. This figure describes
-common code across the trial and demo. It includes ranges already
+common code across the vendor control and demo. It includes ranges already
 restored from source. Keep these measurements separate from both source
 coverage and the libraries actually consumed by the exact build.
 
@@ -635,8 +652,8 @@ lookups share the [31-byte template](../../src/fate/sprtmpl.h) with creation.
 Both linkers resolve all 27 references to the trigger count, moving-sprite
 count and template fields in [sprdefs.obj](../../src/fate/interaction_sprite_templates.c).
 The [storage verifier](check_storage.py) checks all 22 publics and the
-4,112-byte payload. Its offset in DATA is `0x100` with 10.5 and `0xb0` with
-10.0a. The demo places it at `0x2bdc`.
+4,112-byte payload. Both restored links place it at DATA offset `0xb0`.
+The 10.5 vendor control uses `0x100`. The demo places it at `0x2bdc`.
 
 The 167 external names resolve to 143 distinct targets. The response's
 24 aliases reproduce all 18 groups of shared destinations in the demo.
@@ -647,23 +664,30 @@ calls and local melee pointers. It checks each placement against the map,
 including the separate host, and compares the executable digest and LE
 counts for each profile.
 
-| WCC386 / WLINK | Runtime members | EXE bytes | All LE records | SHA-256 |
+| Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 98 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 87 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.5 / 10.5 | 75 + 12 | 42,042 | 525 | `c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e` |
+| 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
+| 10.0a / 10.0 | 75 + 12 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
+The 10.0a control has the same hash and uses 87 vendor members. The 10.5
+control also pulls in `mbncnt`, `mbscat`, `mbconv`, `isdbcs`, `mbtype`,
+`mbsinc`, `strncat`, `strncpy`, `intr`, `inirmsel` and `intxa386`.
+Replacing the process library drops those eleven dependencies, changing
+record pages 0 through 7. Against that control, 208 bindings appear, 279
+disappear and 301 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-The maps select `fchop` from MATH387R and all other runtime members from
+Both restored maps select `fchop` from MATH387R and 74 members from
 CLIB3R, including `cstrt386`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional
 storage and 33 stand-in callbacks. With `/os`, both compilers folded all
 callbacks into a single return, causing unrelated names to alias.
 Compiling the host alone with `/od` preserved all 33 addresses. Neither
-the host nor the selected runtime receives source credit. Replacing the
+the host nor the vendor members receive source credit. Replacing the
 host with real providers and matching the complete layout remain open.
 
 ## Provenance and open work

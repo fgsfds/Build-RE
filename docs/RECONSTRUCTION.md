@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 377,215 instruction bytes (90.974% of CODE).
+- **Restored C** accounts for 377,370 instruction bytes (91.012% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,631 routines
   and tables totaling 396,901 bytes (95.72% of CODE).
-  These mixed C/inline-assembly objects include 14,307 inline bytes
+  These mixed C/inline-assembly objects include 14,152 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,738 bytes (4.278% of CODE)
@@ -52,8 +52,8 @@ from reconstructed operands.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
 - [Source DATA inventory](../tools/data/matching-initialized.json) covers
-  95,525 stored bytes. C objects supply 91,493 bytes
-  and assembled blocks supply 4,032 bytes.
+  95,525 stored bytes. C objects supply 91,502 bytes
+  and assembled blocks supply 4,023 bytes.
 - [Watcom font dependency](../tools/data/matching-graphics-font-dependency.json) supplies
   9,406 stored bytes from the pinned `GRAPH.LIB`.
 <!-- restoration-coverage:end -->
@@ -443,6 +443,25 @@ Prefer completing the module or its native link over chasing isolated
 register moves. The checkpoint recomputes both groups from active
 ownership and checks the bundled preservation count against the audit.
 Selected precompiled libraries are excluded from both groups.
+
+### Process library inline boundaries
+
+The [process inventory](../tools/component_inventory.py) checks four
+specific operations against their CLIB3R members, raw offsets, lengths and
+instructions. The original 10.0a member 224 contains the 12-byte
+[DOS switch-character query](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/process/c/_slashc.c)
+and two two-byte stack adjustments. Watcom 10.5 `h/malloc.h` (SHA-256
+`9d4b552237794772aedebad9266980e7af89c695d40544ca6db16597c3a6ad84`)
+declares `__doalloca` with `sub esp,eax` and returns ESP. The
+[launcher](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/process/c/spve.c)
+uses two checked stack buffers. The 386 header supplies evidence for
+the instructions, without identifying the compiler used for Fate.
+
+Member 272 retains the nine-byte trap, jump and WVIDEO signature in
+[the debugger call](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/watcom/h/enterdb.h).
+The [runtime declaration](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/clib/startup/c/enterdb.c)
+uses a far argument. The compiler emits the two pushes and stack cleanup.
+The 25 retained bytes stay in the inline assembly count.
 
 ## Inline assembly audit
 

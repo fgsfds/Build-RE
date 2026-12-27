@@ -1,8 +1,7 @@
-extern const char comspec[], default_shell[], cmd_name[], command_name[];
 extern char *getenv(const char *);
 #pragma aux getenv modify exact [eax];
-extern char *select_shell_switch(char *, int);
-#pragma aux select_shell_switch modify exact [eax edx ecx];
+extern char *__Slash_C(char *, int);
+#pragma aux __Slash_C modify exact [eax edx ecx];
 extern int spawnlp(int, const char *, const char *, ...);
 #pragma aux spawnlp parm caller [] modify exact [eax];
 
@@ -20,15 +19,15 @@ extern const char *name_in_eax(const char *);
 #pragma aux name_in_eax = parm [eax] value [eax] modify exact [];
 
 extern const char *saved_command(void);
-#pragma aux saved_command = "" value [edx] modify exact [];
+#pragma aux saved_command = value [edx] modify exact [];
 extern char *option_in_eax(char *);
-#pragma aux option_in_eax = "" parm [eax] value [eax] modify exact [];
+#pragma aux option_in_eax = parm [eax] value [eax] modify exact [];
 extern void clear_switch_argument(unsigned long zero);
-#pragma aux clear_switch_argument = "" parm [edx] modify exact [];
+#pragma aux clear_switch_argument = parm [edx] modify exact [];
 extern int switch_argument(void);
-#pragma aux switch_argument = "" value [edx] modify exact [];
+#pragma aux switch_argument = value [edx] modify exact [];
 extern unsigned char last_force(void);
-#pragma aux last_force = "" value [dl] modify exact [];
+#pragma aux last_force = value [dl] modify exact [];
 int system(const char *);
 #pragma aux system modify exact [eax];
 int system(const char *command)
@@ -38,18 +37,19 @@ int system(const char *command)
     const char *path, *environment_path;
 
     keep_command(command);
-    environment_path = path_in_ecx(getenv(comspec));
+    environment_path = path_in_ecx(getenv("COMSPEC"));
     path = path_in_ebx(environment_path);
     if (!saved_command())
         return 1;
     force_slash = in_ah(0);
+    /* The pool keeps both DOS shell names. The fallback starts at the second. */
     if (!environment_path)
-        path = path_in_ebx(default_shell);
+        path = path_in_ebx("CMD.EXE\0COMMAND.COM" + sizeof("CMD.EXE"));
     /* Watcom pushes these variadic arguments right to left. Save the command
        before setting up the switch, then reload the flag before selecting argv[0]. */
-    return spawnlp(0, path, name_in_eax(last_force() ? cmd_name : command_name),
+    return spawnlp(0, path, name_in_eax(last_force() ? "CMD" : "COMMAND"),
                    (clear_switch_argument(0), option = option_in_eax(switch_text),
-                    in_dl(force_slash), option = select_shell_switch(option, switch_argument()),
+                    in_dl(force_slash), option = __Slash_C(option, switch_argument()),
                     in_dl(force_slash), option),
                    saved_command(), (char *)0);
 }

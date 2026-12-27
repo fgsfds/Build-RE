@@ -537,6 +537,42 @@
       "object_content_sha256": "3fad691169ae50a49e7150bec96cd161be3dd47f939aa78b6b3b2587745c125d"
     },
     {
+      "kind": "runtime shell names",
+      "object": "system.obj",
+      "bytes": 40,
+      "object_sha256": "ac99dcb4c3e8c3ab859f733cf3d8d100bfd38333b2989ff52ca08d01546b5b06",
+      "payload_sha256": "2a7629296b3b4d46a327d0cf39e45ee98bd8eae450803558b452f6167d6c72ce",
+      "raw_offset": "0x9d1fc",
+      "ds_offset": "0x1bfc",
+      "le_targets": 0,
+      "object_segment": "CONST",
+      "object_content_sha256": "ac99dcb4c3e8c3ab859f733cf3d8d100bfd38333b2989ff52ca08d01546b5b06"
+    },
+    {
+      "kind": "runtime spawn extensions and shell names",
+      "object": "spve.obj",
+      "bytes": 38,
+      "object_sha256": "1fb5c0f0db3eb8498eb16dc98e234aad9079591dfffd59911369ebbad911f175",
+      "payload_sha256": "de18f268d716b8924992f7c7b77bf60e03c8bb6fa897e427c31e96c320694fde",
+      "raw_offset": "0x9d224",
+      "ds_offset": "0x1c24",
+      "le_targets": 0,
+      "object_segment": "CONST",
+      "object_content_sha256": "1fb5c0f0db3eb8498eb16dc98e234aad9079591dfffd59911369ebbad911f175"
+    },
+    {
+      "kind": "runtime PATH variable name",
+      "object": "spvpe.obj",
+      "bytes": 5,
+      "object_sha256": "c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f",
+      "payload_sha256": "0b71980571e71c06bf232e496876f9d914e66b8faa444e96ccc5ba8d3b757a3b",
+      "raw_offset": "0x9d518",
+      "ds_offset": "0x1f18",
+      "le_targets": 0,
+      "object_segment": "CONST",
+      "object_content_sha256": "c2b73963e2d0108cd0377e9ae2708c58421d70cf22520e473c9579912a9c595f"
+    },
+    {
       "kind": "graphics mode device map",
       "object": "gfxmode.obj",
       "bytes": 140,
@@ -607,6 +643,30 @@
       "le_targets": 0,
       "object_segment": "CONST",
       "object_content_sha256": "56b07c405c523c0d194315949f590244b169ecb96378c93d2b143a123716afe2"
+    },
+    {
+      "kind": "runtime spawn callback defaults",
+      "object": "save8087.obj",
+      "bytes": 8,
+      "object_sha256": "eb830e1725c5f2500bcb903b2c4d52ac8a66aa99a7839170ded0691cae2e6189",
+      "payload_sha256": "d61ae23abde7604b1c1a66e62c57c56ff44fb43c8f590d1854d3492d4938a7fd",
+      "raw_offset": "0xb2a08",
+      "ds_offset": "0x17408",
+      "le_targets": 2,
+      "object_segment": "_DATA",
+      "object_content_sha256": "eb830e1725c5f2500bcb903b2c4d52ac8a66aa99a7839170ded0691cae2e6189"
+    },
+    {
+      "kind": "WVIDEO presence flag",
+      "object": "enterdb.obj",
+      "bytes": 1,
+      "object_sha256": "8191b3f9e465c5d2b493a569ae7f22781d29ff31fa1e26891a49c93912152526",
+      "payload_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "raw_offset": "0xb4fa8",
+      "ds_offset": "0x199a8",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "8191b3f9e465c5d2b493a569ae7f22781d29ff31fa1e26891a49c93912152526"
     },
     {
       "kind": "CRT character classes",
@@ -690,15 +750,6 @@
       "object_content_sha256": "46e84ab660101540d139851fe5bc2a9713ee32e87d80d661cb281ba60b3e6574"
     },
     {
-      "kind": "runtime shell and spawn strings",
-      "object": "shlstr.obj",
-      "object_sha256": "421e01d5027f17991c6ffa6cc098930a214a88c2dbf7444236cc0d4d238b7d80",
-      "bytes": 78,
-      "raw_offset": "0x9d1fc",
-      "ds_offset": "0x1bfc",
-      "object_content_sha256": "a9ea0906cd4bce3ce145b24bd520eabf2e8887609017717a4f5f42169ff23d5b"
-    },
-    {
       "kind": "graphics adapter mode masks",
       "object": "gfxmask.obj",
       "object_sha256": "4128a7cd59d59be836f7e3929887e747941698f734ff3785adf17ddd74da19bc",
@@ -746,68 +797,57 @@
     {
       "kind": "runtime initial x87 control word and alignment",
       "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
+      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
       "object_data_offset": 0,
       "bytes": 4,
       "raw_offset": "0xb2a8e",
       "ds_offset": "0x1748e",
       "payload_sha256": "d95f2019f06d7fb5469adfeb2e6973cb8b2cab4b48899bb90833c1920c75b8fc",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
+      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
     },
     {
       "kind": "runtime heap defaults",
       "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
+      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
       "object_data_offset": 4,
       "bytes": 10,
       "raw_offset": "0xb2a92",
       "ds_offset": "0x17492",
       "payload_sha256": "4eada413225fc6b30e4c6c391337bb002fd3e26d457db3bf34f65569223b70c4",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
+      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
     },
     {
       "kind": "runtime file translation default",
       "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
+      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
       "object_data_offset": 14,
       "bytes": 4,
       "raw_offset": "0xafa5d",
       "ds_offset": "0x1445d",
       "payload_sha256": "bf5e8ffa51a9e748985800c1d3d7f1a2a6ae7435136593ca8d9637e3f87c699c",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
+      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
     },
     {
       "kind": "runtime random seed",
       "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
+      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
       "object_data_offset": 18,
       "bytes": 4,
       "raw_offset": "0xaf7a4",
       "ds_offset": "0x141a4",
       "payload_sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
-    },
-    {
-      "kind": "runtime PATH variable name",
-      "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
-      "object_data_offset": 22,
-      "bytes": 5,
-      "raw_offset": "0x9d518",
-      "ds_offset": "0x1f18",
-      "payload_sha256": "0b71980571e71c06bf232e496876f9d914e66b8faa444e96ccc5ba8d3b757a3b",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
+      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
     },
     {
       "kind": "runtime stack selector and overflow message",
       "object": "rtdefs.obj",
-      "object_sha256": "cd3b72ed6104922ce2d8bf66b935e304cd960f5b345522b73e0d490291e13880",
-      "object_data_offset": 27,
+      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
+      "object_data_offset": 22,
       "bytes": 20,
       "raw_offset": "0xb2250",
       "ds_offset": "0x16c50",
       "payload_sha256": "e7922b806af440bb9e16aae436c1d573aea2ee7366c1c7446fd075e2d440fe1a",
-      "object_content_sha256": "79d70a91885d74a609812242b3d4829b5526fedd0af83e8519bc49036f0090a2"
+      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
     },
     {
       "kind": "level modification and status strings",
@@ -1030,15 +1070,6 @@
       "raw_offset": "0xaf7ac",
       "ds_offset": "0x141ac",
       "le_targets": 3
-    },
-    {
-      "kind": "runtime spawn callback defaults",
-      "binary": "spawn_defaults.bin",
-      "bytes": 8,
-      "payload_sha256": "d61ae23abde7604b1c1a66e62c57c56ff44fb43c8f590d1854d3492d4938a7fd",
-      "raw_offset": "0xb2a08",
-      "ds_offset": "0x17408",
-      "le_targets": 2
     },
     {
       "kind": "CRT initializer and finalizer records",
@@ -1456,10 +1487,20 @@
       "kind": "initialized fields, strings or padding",
       "binary": "remaining_initialized_data.bin",
       "binary_offset": 912,
-      "bytes": 8,
-      "payload_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "bytes": 4,
+      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
       "raw_offset": "0xb4fa4",
       "ds_offset": "0x199a4",
+      "le_targets": 0
+    },
+    {
+      "kind": "initialized fields, strings or padding",
+      "binary": "remaining_initialized_data.bin",
+      "binary_offset": 916,
+      "bytes": 3,
+      "payload_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "raw_offset": "0xb4fa9",
+      "ds_offset": "0x199a9",
       "le_targets": 0
     }
   ]

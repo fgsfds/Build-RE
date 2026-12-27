@@ -172,6 +172,22 @@ class CompilerGroups(unittest.TestCase):
         self.assertEqual(GROUPS['gfxclip'][0], 582)
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 427))
 
+    def test_process_groups_use_complete_procedures_in_original_order(self):
+        for unit, length, expected in (
+            ('spve', 886, (('__Slash_C_', 0), ('file_exists_', 38), ('x_dospawn_', 69), ('spawnve_', 120))),
+            ('cenvarg', 412, (('stpcpy_', 0), ('__cenvarg_', 15), ('__ccmdline_', 327))),
+            ('split2', 205, (('pcopy_', 0), ('_splitpath2_', 68))),
+            ('makepath', 221, (('pickup_', 0), ('_makepath_', 18))),
+            ('save8087', 1, (('_do_nothing_', 0),)),
+        ):
+            names = tuple(name for name, _ in expected)
+            self.assertEqual(GROUPS[unit], (length, names))
+            base = LEAVES[names[0]][0]
+            self.assertEqual(tuple((name, LEAVES[name][0] - base) for name in names), expected)
+            self.assertEqual(sum(LEAVES[name][1] for name in names), length)
+            self.assertEqual({OBJECT_NAMES[name] for name in names}, {unit})
+        self.assertEqual(GROUPS['dospath'][0], 60)
+
     def test_printf_is_one_unit_with_nine_local_entries(self):
         names = ('__prtf_', 'getprintspecs_', 'evalflags_', 'far_strlen_', 'far_other_strlen_',
                  'fmt4hex_', 'FixedPoint_Format_', 'float_format_', 'formstring_', 'zupstr_')
