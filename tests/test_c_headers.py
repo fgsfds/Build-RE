@@ -28,10 +28,12 @@ class HeaderInputTests(unittest.TestCase):
         dosbox = self.root / "dosbox.exe"
         dosbox.write_bytes(b"fixture")
         (self.root / "src/c/unit.c").write_text("int leaf(void) { return 0; }\n")
+        (self.root / "src/c/second.c").write_bytes((self.root / "src/c/unit.c").read_bytes())
         base = dict(source="src/c/unit.c", size=1, headers=["src/c/types.h"])
         entries = dict(a=dict(base, symbol="one_"), b=dict(base, symbol="two_"),
                        c=dict(base, symbol="three_", headers=[]),
-                       d=dict(base, symbol="four_", profile="watcom-10.5-gf1"))
+                       d=dict(base, symbol="four_", profile="watcom-10.5-gf1"),
+                       e=dict(base, symbol="five_", source="src/c/second.c"))
         jobs = []
 
         def compile_group(emulator, tools, guest, group):
@@ -50,10 +52,10 @@ class HeaderInputTests(unittest.TestCase):
                 work = self.root / str(attempt)
                 work.mkdir()
                 self.assertEqual(set(compile_replacements("wcc", dosbox, work, entries)), set(entries))
-                self.assertEqual(len(jobs), 3 * (attempt+1))
-                self.assertEqual(extract.call_count, 4 * (attempt+1))
-                self.assertEqual([(work / f"c{i:03}/LEAF.OBJ").read_bytes() for i in range(4)],
-                                 [b"c000", b"c000", b"c002", b"c003"])
+                self.assertEqual(len(jobs), 4 * (attempt+1))
+                self.assertEqual(extract.call_count, 5 * (attempt+1))
+                self.assertEqual([(work / f"c{i:03}/LEAF.OBJ").read_bytes() for i in range(5)],
+                                 [b"c000", b"c000", b"c002", b"c003", b"c004"])
                 for i, key in enumerate(entries):
                     row = json.loads((work / f"c{i:03}/EVIDENCE.JSON").read_bytes())
                     self.assertEqual((row["assembly"], row["symbol"]), (key, entries[key]["symbol"]))

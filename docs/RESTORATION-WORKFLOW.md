@@ -153,6 +153,16 @@ offset 2. The rover and counters use field offsets 8, 12, 16 and 20 from
 the heap state. Count the hardware blocks in both shared headers as
 inline assembly at each use.
 
+The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
+The head and anchor name one pointer. The sentinel's previous pointer
+also names the last free block. Verify that all three initial links target
+the sentinel and that its previous and next links stay inside the
+40-byte record. WLINK stores 65 of the 68 initialized bytes. The loader
+supplies the last three zeros, followed by eight bytes of heap BSS and
+the engine arrays. Verify CODE padding separately from stored DATA and
+project loader writes relative to the start of each object. Only the linked
+instruction spans count toward WMAKE / WLINK coverage.
+
 For `check_8087`, verify the priority-2 detection entry, both initial no-op
 callbacks, two private CODE addresses with addends 0 and 5, and the reset
 branch into the initializer. Check the control word and flags against the

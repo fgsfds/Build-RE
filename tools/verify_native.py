@@ -8,7 +8,7 @@ from struct import pack, unpack_from
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
 from omf_leaf import (GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
-                      FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
+                      FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
 # One linked function cannot stand in for several distinct originals.
@@ -53,8 +53,8 @@ STATE = {
 STATE_HEADERS = (b"C:\\tileart.h", b"C:\\sprlist.h", b"C:\\animlist.h", b"C:\\maptypes.h", b"C:\\LEAF.C")
 
 
-def state_symbols():
-    symbols, offset = {}, 0
+def state_symbols(offset=0):
+    symbols = {}
     for name, size in STATE.items():
         symbols[name] = offset
         offset += size
@@ -69,18 +69,103 @@ def state_records():
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 
 
-def loader_records(fixups, code_size, state_size):
-    """Each logical fixup writes a dword, including either side of a page boundary."""
-    pages = [bytearray() for _ in range((code_size + 4095) // 4096)]
-    last = -4
-    for site, target in sorted(fixups):
-        if not last + 4 <= site <= code_size - 4 or not 0 <= target < state_size:
-            raise ValueError("Invalid or overlapping native fixup")
-        last = site
-        wide = target >= 0x10000
-        for page in range(site // 4096, (site + 3) // 4096 + 1):
-            pages[page].extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, 2))
-            pages[page].extend(target.to_bytes(4 if wide else 2, "little"))
+# The initialized heap has a self-referential free-list sentinel. WASM
+# supplies two names for its block head and a label on the prev field.
+HEAP_DATA = {
+    "_lot7p_dos_limit": 0, "_lot7p_heap_block_head": 4, "_lot7p_heap_anchor": 4,
+    "_lot7p_heap_tail": 8, "_lot7p_heap": 12, "_lot7p_heap_last_free_block": 44,
+    "_lot7p_program_break": 52, "_lot7p_stack_top": 56, "_lot7p_dos_extender_kind": 60,
+    "_lot7p_heap_grow_size": 64,
+}
+HEAP_BSS = {"_lot7p_heap_clean": 0, "_lot7p_errno_value": 4}
+HEAP_INITIAL = pack("<17I", 256, 0, 0, 0, 0, 40, 0, 0xffffffff, 0, 0, 0, 40, 40, 0, 0, 0, 16)
+HEAP_LINKS = ((20, 40), (44, 40), (48, 40))
+HEAP_STATE = {**HEAP_DATA, **{k: len(HEAP_INITIAL) + v for k, v in HEAP_BSS.items()}}
+HEAP_SIZE = len(HEAP_INITIAL) + 8
+HEAP_UNITS = {
+    "erraddr": "errno_address", "heapinit": "initialize_heap_growth", "heaptail": "heap_tail_size",
+    "dpmialoc": "allocate_dpmi_region", "rtbrk": "runtime_break", "growheap": "heap_retry_allocation",
+    "malloc": "allocate_memory", "free": "release_memory",
+}
+
+
+def heap_state_records():
+    def publics(symbols):
+        return b"".join(named_record(k) + pack("<HB", v, 0) for k, v in symbols.items())
+
+    # Segment 2 is initialized DATA, segment 3 is the eight-byte BSS.
+    return [
+        (0x80, named_record("hpstate.asm")),
+        (0x96, b"\0\4FLAT\4CODE\5_TEXT\4DATA\5_DATA\3BSS\4_BSS"),
+        (0x99, b"\xa9" + bytes(4) + b"\4\3\1"),
+        (0x99, b"\xa9" + pack("<I", len(HEAP_INITIAL)) + b"\6\5\1"),
+        (0x99, b"\xa9" + pack("<I", 8) + b"\x08\7\1"),
+        (0x9a, b"\2"),
+        (0x90, b"\0\2" + publics(HEAP_DATA)),
+        (0x90, b"\0\3" + publics(HEAP_BSS)),
+        (0x88, b"\0\xa2\1"),
+        (0xa0, b"\2\0\0" + HEAP_INITIAL),
+        (0x9d, b"".join(bytes((0xe4, site, 0x54, 2)) for site, _ in HEAP_LINKS)),
+        (0x8a, b"\0"),
+    ]
+
+
+def heap_symbols(symbols):
+    """Validate the module of each call target and the shared break restore."""
+    if symbols.get("hpstate") != HEAP_STATE:
+        raise ValueError("Incorrect WLINK heap state or aliases")
+    targets = {}
+    for module, stem in {**HEAP_UNITS, "nomem": "heap_expand", "memalloc": "heap_allocate"}.items():
+        exports = SUPPORT_EXPORTS.get(stem)
+        if module == "memalloc":
+            exports = ASSEMBLY_SPANS[module][2]
+        if exports is None:
+            exports = {REPLACEMENTS[f"src/game/{stem}.asm"]["symbol"]: 0}
+        owners = symbols.get(module, {})
+        first = owners.get(next(iter(exports)))
+        if type(first) is not int or first < 7 or owners != {k: first + off for k, off in exports.items()}:
+            raise ValueError(f"Incorrect native heap entry in {module}")
+        targets.update(owners)
+    return targets
+
+
+def heap_operands(fragment, start, targets):
+    operands, writes = [], []
+    for b in fragment.bindings:
+        site, name = b.offset, b.symbol
+        addend = int.from_bytes(fragment.data[site:site+4], "little")
+        if getattr(b, "kind", "abs32") == "rel32":
+            if addend or name not in targets or fragment.data[site-1:site] != b"\xe8":
+                raise ValueError("Incorrect native heap call")
+            value = targets[name] - (start + site + 4)
+        else:
+            fields = {"_lot7p_dos_limit": (0, 2), "_lot7p_heap": (0, 8, 12, 16, 20)}
+            if (name not in HEAP_STATE or addend not in fields.get(name, (0,))
+                    or addend != getattr(b, "symbol_addend", 0)):
+                raise ValueError("Incorrect native heap field")
+            value = HEAP_STATE[name] + addend
+            writes.append((start + site, value))
+        operands.append((site, name, value))
+    return tuple(operands), writes
+
+
+def loader_records(fixups, code_size, state_size, stored=0, data_fixups=()):
+    """Keep CODE and DATA projections separate even when CODE has page padding."""
+    if not 0 <= stored <= state_size:
+        raise ValueError("Native DATA exceeds its object")
+    code_pages = (code_size + 4095) // 4096
+    pages = [bytearray() for _ in range(code_pages + (stored + 4095) // 4096)]
+    for entries, limit, first in ((fixups, code_size, 0), (data_fixups, stored, code_pages)):
+        last = -4
+        for site, target in sorted(entries):
+            if not last + 4 <= site <= limit - 4 or not 0 <= target < state_size:
+                raise ValueError("Invalid or overlapping native fixup")
+            last = site
+            wide = target >= 0x10000
+            for page in range(site // 4096, (site + 3) // 4096 + 1):
+                record = pages[first + page]
+                record.extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, 2))
+                record.extend(target.to_bytes(4 if wide else 2, "little"))
     offsets, data = bytearray(4), bytearray()
     for records in pages:
         data.extend(records)
@@ -114,7 +199,7 @@ def check_loader_records(actual, expected, count):
             raise ValueError(f"Changed native loader write on page {page+1}")
 
 
-def trial_code(blob, fixups=(), state_size=0):
+def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=()):
     """Verify the WLINK code pages, zero-fill objects and every loader record."""
     if blob[:2] != b"MZ" or len(blob) < 64:
         raise ValueError("Missing native trial MZ header")
@@ -126,18 +211,28 @@ def trial_code(blob, fixups=(), state_size=0):
         return unpack_from("<I", blob, base + offset)[0]
 
     count, at, final = field(0x14), field(0x80), field(0x2c)
-    size = (count - 1) * 4096 + final
-    if (not count or not 0 < final <= 4096 or at + size != len(blob)
+    if (not count or not 0 < final <= 4096 or at + (count - 1) * 4096 + final != len(blob)
             or (field(0x18), field(0x1c), field(0x20), field(0x24), field(0x28)) != (1, 0, 3, 4096, 4096)
-            or (field(0x40), field(0x44), field(0x48)) != (0xc4, 3, 0x10c)):
+            or (field(0x40), field(0x44), field(0x48)) != (0xc4, 3, 0x10c)
+            or base + 0x10c > len(blob) or len(initial) > state_size):
         raise ValueError("Unexpected native trial pages or entry")
+    size = field(0xc4)
+    stored = initial.rstrip(b"\0")
+    code_pages = (size + 4095) // 4096
+    data_pages = (len(stored) + 4095) // 4096
+    if not size or code_pages + data_pages != count:
+        raise ValueError("Unexpected native CODE or DATA length")
+    # WLINK zero-pads CODE to a page only if DATA has stored pages.
+    padding = (code_pages * 4096 - size) if stored else 0
+    if at + size + padding + len(stored) != len(blob) or blob[at+size:] != bytes(padding) + stored:
+        raise ValueError("Wrong native page padding or initialized DATA")
     state_at = 0x10000 + ((size + 65535) & ~65535)
     stack_at = state_at + ((state_size + 65535) & ~65535)
-    objects = pack("<18I", size, 0x10000, 0x2045, 1, count, 0,
-                   state_size, state_at, 0x2043, count + 1, 0, 0,
+    objects = pack("<18I", size, 0x10000, 0x2045, 1, code_pages, 0,
+                   state_size, state_at, 0x2043, code_pages + 1, data_pages, 0,
                    4096, stack_at, 0x2043, count + 1, 0, 0)
     table, pages, records = [base + field(i) for i in (0x40, 0x48, 0x68)]
-    expected = loader_records(fixups, size, state_size)
+    expected = loader_records(fixups, size, state_size, len(stored), data_fixups)
     imports = records + len(expected)
     if (blob[table:pages] != objects or not pages + count * 4 <= records < imports < at
             or blob[pages:pages+4*count] != b"".join(pack(">I", i << 8) for i in range(1, count+1))
@@ -146,7 +241,7 @@ def trial_code(blob, fixups=(), state_size=0):
             or blob[imports] != 0):
         raise ValueError("Wrong native object, page or fixup layout")
     check_loader_records(blob[records:imports], expected, count)
-    return blob[at:]
+    return blob[at:at+size]
 
 
 def linked_symbols(text):
@@ -160,7 +255,7 @@ def linked_symbols(text):
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[3] in names or public[1] != ("0002" if name == "engstate" else "0001"):
+            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate") else "0001"):
                 raise ValueError("Unowned, misplaced or duplicate WLINK public")
             result[name][public[3]] = int(public[2], 16)
             names.add(public[3])
@@ -301,7 +396,7 @@ def gf1_port_transfers(fragment, start, symbols):
     return tuple(result)
 
 
-RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment)
+RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment)
 
 
 @dataclass(frozen=True)
@@ -358,11 +453,13 @@ def engine_targets(fragment, start, state, exits, local=None):
 def verify(directory, compiled):
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
-    if (list(symbols) != ["start", *ASSEMBLY_SPANS, *modules] or symbols["start"] != {"trial_start": 0}
-            or symbols["engstate"] != state_symbols()):
+    if (list(symbols) != ["start", "hpstate", *ASSEMBLY_SPANS, *modules]
+            or symbols["start"] != {"trial_start": 0} or symbols["engstate"] != state_symbols(HEAP_SIZE)):
         raise ValueError("Unexpected WLINK module order, start or data ownership")
     check_legacy_flat_records((directory / "ENGSTATE.OBJ").read_bytes(), state_records(), STATE_HEADERS)
-    state_size = (sum(STATE.values()) + 3) & ~3
+    check_legacy_flat_records((directory / "HPSTATE.OBJ").read_bytes(), heap_state_records(), ())
+    heap_targets = heap_symbols(symbols)
+    state_size = (HEAP_SIZE + sum(STATE.values()) + 3) & ~3
     code = (directory / "TRIAL.EXE").read_bytes()
     # Only inspect instructions after the LE bounds, permissions and fixups pass.
     claims, fixups, occupied = {}, [], set()
@@ -413,7 +510,12 @@ def verify(directory, compiled):
             if fresh != compiled[source] or start is None:
                 raise ValueError(f"Unverified native object for {source}")
             operands = ()
-            if stem in ("runtime_strings", "string_tail", "copy_bytes", "heap_expand"):
+            if name in HEAP_UNITS:
+                if stem != HEAP_UNITS[name] or type(fresh) not in (Abs32Fragment, Mixed32Fragment):
+                    raise ValueError("Incorrect heap object owner or type")
+                operands, writes = heap_operands(fresh, start, heap_targets)
+                fixups.extend(writes)
+            elif stem in ("runtime_strings", "string_tail", "copy_bytes", "heap_expand"):
                 if symbols[name] != {k: start+v for k, v in SUPPORT_EXPORTS[stem].items()}:
                     raise ValueError("Displaced memory or string public")
             elif stem == "format_exponent":
@@ -442,7 +544,9 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    text = trial_code(code, fixups, state_size)
+    text = trial_code(code, fixups, state_size, HEAP_INITIAL, HEAP_LINKS)
+    if len(text) != max(occupied) + 1:
+        raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):
         raise ValueError("Changed native entry")
     fields = symbols["fmtexp"]["lot7p_format_exponent_"]

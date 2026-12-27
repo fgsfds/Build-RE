@@ -21,6 +21,7 @@ NATIVE = {
 # DOS filenames and compiler options. No addresses, original image or placement tables.
 UNITS = {
     "w105": ("-3r -mf -s -os", {
+        "erraddr": "errno_address",
         "absi": "absolute", "hex": "hex_digit", "upper": "ascii_uppercase",
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
@@ -34,11 +35,14 @@ UNITS = {
         "radix": "radix_value", "fmtupper": "format_uppercase",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
+        "heaptail": "heap_tail_size", "dpmialoc": "allocate_dpmi_region",
+        "rtbrk": "runtime_break", "malloc": "allocate_memory", "free": "release_memory",
         "copybyte": "copy_bytes", "nomem": "heap_expand",
         "floatout": "copy_floating_result", "fmtexp": "format_exponent", "limit": "scan_read_limited",
         "scanhex": "scan_decode_hex_digit", "segread": "save_segment_registers", "isatty": "is_terminal", "splitarg": "parse_command_arguments",
     }),
     "w95": ("-3r -mf -s -ot -or", {
+        "heapinit": "initialize_heap_growth",
         "listadd": "list_insert", "inbyte": "read_port_byte",
         "outbyte": "write_port_byte", "outword": "write_port_word", "inword": "read_port_word",
     }),
@@ -57,8 +61,9 @@ UNITS = {
     "w105-gf1": ("-5r -mf -s -of+ -otexan", {
         "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
     }),
+    "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
-HEADERS = ("dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
+HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "sprlist.h", "tileart.h", "voiceio.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
@@ -113,7 +118,9 @@ def stage(directory, config):
     stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
     for header in HEADERS:
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
-    objects, rules = [], []
+    (directory / "hpstate.asm").write_bytes((ROOT / "src/conventional/hpstate.asm").read_bytes())
+    objects = ["hpstate.obj"]
+    rules = ["hpstate.obj : hpstate.asm", "    wasm -q hpstate.asm"]
     for module, publics in ASSEMBLY.items():
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:
