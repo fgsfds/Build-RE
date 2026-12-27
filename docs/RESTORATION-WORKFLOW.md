@@ -234,12 +234,19 @@ stack allocation as assembly. Check LEDATA offsets within each record and
 external ordinals across the complete object.
 
 For the [Gravis GF1 routines](../LICENSES/README.md#gravis-ultrasound),
-use `watcom-10.5-gf1`. It produces four-byte function alignment and
+start with `watcom-10.5-gf1`. It produces four-byte function alignment and
 records `_TEXT` with `DGROUP` in the same LNAMES record. The page selector,
 register selector and low and high data ports are consecutive words.
 Check the packed voice array against the initializer and control path.
 Each of the 32 records is 221 bytes. The active count immediately follows
 the array. The data object has different trailing padding across releases.
+
+Use `watcom-10.5-gf1-loop` for the voice slot initializer. This keeps
+the original bottom test and the word-sized index into the 12-byte slots.
+Its callback is at index 14. The priority field at +4 and the DMA flags
+at +1 are OMF addends. LE already names each field's final address.
+The `ULTRASND` parser calls the signed public at +10 in `integer_wrappers.c`
+five times. Verify both the pointer to the environment name and its text.
 
 The five timer entries share `gf1_timers.c`. Request their assembly stems
 `runtime_platform_37160`, `runtime_platform_37184`, `runtime_platform_37248`,
@@ -328,6 +335,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | --- | --- |
 | `watcom-10.5` | `-3r -mf -s -os` |
 | `watcom-10.5-gf1` | `-5r -mf -s -of+ -otexan` |
+| `watcom-10.5-gf1-loop` | `-5r -mf -s -of+ -ot -or` |
 | `watcom-9.01` | `-4r -ms -fpc -s -or` |
 | `watcom-9.01-386` | `-3r -ms -fpc -s -or` |
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |

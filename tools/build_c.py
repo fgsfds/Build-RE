@@ -13,6 +13,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_TIMERS, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
+                      GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -62,6 +63,7 @@ RUNTIME_PROFILES = {
 WATCOM_105_PROFILES = {
     "watcom-10.5": FLAGS,
     "watcom-10.5-gf1": ("-5r", "-mf", "-s", "-of+", "-otexan"),
+    "watcom-10.5-gf1-loop": ("-5r", "-mf", "-s", "-of+", "-ot", "-or"),
 }
 PROFILE_FLAGS = {**WATCOM_105_PROFILES, **LEGACY_PROFILES, **RUNTIME_PROFILES}
 
@@ -174,6 +176,8 @@ def voice_entry(symbol):
         result["headers"] = ["src/c/voiceio.h"]
     elif symbol != VOICE_IDLE_PUBLIC:
         result["headers"] = ["src/c/voiceirq.h"] + (["src/c/voiceio.h"] if ports else [])
+        if symbol == VOICE_PRIORITY:
+            result["headers"].append("src/c/gfslots.h")
         result["inline_ranges"] = {
             VOICE_READ_PUBLIC: [[7, 3], [44, 2]],
             VOICE_WRITE_PUBLIC: [[8, 3], [47, 2]],
@@ -186,6 +190,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_DMA_STOP: (5, 140),
     GF1_WAVE: (8, 322), GF1_TIMER_INIT: (),
     GF1_TIMER_ON1: (9, 40, 183), GF1_TIMER_ON2: (9, 40, 183),
     GF1_TIMER_OFF1: (4, 98), GF1_TIMER_OFF2: (4, 98),
@@ -201,6 +206,8 @@ def gf1_entry(public):
     name = "gf1_timers" if public in GF1_TIMERS else public[len("lot7p_"):-1]
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
+    if public == GF1_VOICE_INIT:
+        entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
     if bindings:
@@ -230,6 +237,10 @@ REPLACEMENTS = {
     "src/game/runtime_platform_37248.asm": gf1_entry(GF1_TIMER_ON1),
     "src/game/runtime_platform_3730c.asm": gf1_entry(GF1_TIMER_OFF1),
     "src/game/runtime_platform_37378.asm": gf1_entry(GF1_TIMER_OFF2),
+    "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
+    "src/game/acknowledge_pic.asm": gf1_entry(GF1_PIC),
+    "src/game/voice_support_36140.asm": gf1_entry(GF1_VOICE_INIT),
+    "src/game/voice_support_360a4.asm": gf1_entry(GF1_DMA_STOP),
     "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
     "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),
     "src/game/voice_support_35a9c.asm": gf1_entry(GF1_PHYSICAL),

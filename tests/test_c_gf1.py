@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_c
@@ -28,7 +29,8 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(omf.template_bytes(fragment), code)
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
-                self.assertEqual(entry["profile"], "watcom-10.5-gf1")
+                profile = "watcom-10.5-gf1-loop" if public == omf.GF1_VOICE_INIT else "watcom-10.5-gf1"
+                self.assertEqual(entry["profile"], profile)
                 if tail:
                     self.assertNotIn(tail, omf.GF1_MODULES)
                     self.assertTrue(shape[-4][1].endswith(omf.named_record(tail) +
@@ -85,7 +87,13 @@ class GravisModules(unittest.TestCase):
             row = next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == "voice_support_35bfb")
             depth = next(e["values"]["VOICE_CRITICAL_DEPTH"] for e in row["editions"]
                          if (e["version"], e["name"]) == key)
-            for stem, sites in (("voice_operation_2f990", {23: data + 64, 44: data + 66, 59: data + 70}),
+            end = data + qc.VOICE_INIT_DATA_ANCHORS[key][1]
+            for stem, sites in (("music_operation_33e20", {9: data, 19: depth - 32, 194: depth - 32}),
+                                ("voice_support_36140", {11: end - 238, 17: depth + 456, 44: depth + 72,
+                                                         52: depth + 76, 59: depth - 4}),
+                                ("voice_support_360a4", {10: data + 200, 32: depth + 57, 57: depth + 56,
+                                                         71: data + 66, 131: data + 70}),
+                                ("voice_operation_2f990", {23: data + 64, 44: data + 66, 59: data + 70}),
                                 ("voice_support_35af8", {45: data + 64, 62: data + 66, 77: data + 68,
                                                         95: data + 66, 114: data + 68}),
                                 ("write_voice_addresses", {24: depth - 0x23c8}),
@@ -126,6 +134,94 @@ class GravisModules(unittest.TestCase):
                         delta = int.from_bytes(original[site:site+4], "little", signed=True)
                         self.assertEqual(caller + site + 4 + delta, base + qc.GF1_LAYOUT["voice_support_35af8"][0])
                 qc.require_voice_editions(next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == stem))
+
+    def test_ultrasnd_uses_the_signed_entry_for_all_five_values(self):
+        owner = "src/game/runtime_platform_3751e.asm"
+        entry = build_c.REPLACEMENTS[owner]
+        blob = bytes(64) + omf.INTEGER_WRAPPER_TEMPLATE
+        fields = [b for b in omf.GF1_MODULES[omf.GF1_CONFIG][1] if b.target_source == owner]
+        self.assertEqual([b.offset for b in fields], [42, 82, 121, 160, 199])
+        for b in fields:
+            self.assertEqual(qc.gf1_signed_target(b, entry, blob, [[]], 0, 64), 74)
+        for wrong in (None, dict(entry, symbol=b.symbol), dict(entry, le_object=2)):
+            with self.assertRaises(ValueError):
+                qc.gf1_signed_target(b, wrong, blob, [[]], 0, 64)
+        with self.assertRaises(ValueError):
+            qc.gf1_signed_target(b, entry, blob[:-1] + b"\0", [[]], 0, 64)
+        with self.assertRaises(ValueError):
+            qc.gf1_signed_target(b, entry, blob, [[(72, 1, 64, 2)]], 0, 64)
+
+    def test_ultrasnd_requires_a_short_data_link_to_the_complete_name(self):
+        key = qc.DOS_ORDER[0]
+        data = qc.VOICE_INIT_DATA_ANCHORS[key][0]
+        layout = SimpleNamespace(code_pages=1, data_pages=4, final_page_size=3100, data_size=0xa000)
+        image = {"pieces": [dict(assembly=0, start=0, size=4008, offset=4096)]}
+        manifest = {"assemblies": [dict(source="src/game/shared_data.asm", size=4008)]}
+        blob = bytearray(5 * 4096)
+        blob[4096+3416:4096+3425] = b"ULTRASND\0"
+        blob[4096+data:4100+data] = (3416).to_bytes(4, "little")
+        fields = []
+
+        def check(records):
+            qc.gf1_config_fields(blob, [[], [], [], [], records], layout, 0, key, manifest, image,
+                                 lambda *args: fields.append(args))
+
+        with patch.object(qc, "voice_critical_context", return_value=({"VOICE_CRITICAL_DEPTH": 0x9000}, {})):
+            site = data % 4096
+            correct = [(site, 2, 3416, 2)]
+            check(correct)
+            self.assertEqual(fields, [("STATE_32A4", data, 2), ("STATE_F5D84", 0x8fe0, 4)])
+            for bad in ([], [(site, 1, 3416, 2)], [(site, 2, 3416, 4)], [(site, 2, 3417, 2)]):
+                with self.assertRaises(ValueError):
+                    check(bad)
+            blob[4096+3424] = 1
+            with self.assertRaises(ValueError):
+                check(correct)
+
+    def test_dma_setup_writes_the_control_and_unaligned_flags(self):
+        key = qc.DOS_ORDER[0]
+        data = qc.VOICE_INIT_DATA_ANCHORS[key][0]
+        depth = 0x9000
+        layout = SimpleNamespace(code_pages=1, data_pages=4, final_page_size=3100, data_size=0xa000)
+        blob = bytearray(4096)
+        pages = [[]]
+        setup, idle = 0x100, 0x200
+
+        def placed(stem, delta, size):
+            return {"voice_support_35d18": setup, "voice_support_3608c": idle}[stem]
+
+        def write(site, opcode, target, width):
+            blob[site-len(opcode):site+4] = opcode + target.to_bytes(4, "little")
+            pages[0].append((site, 2, target, width))
+
+        write(setup + 36, b"\x66\xa3", depth + 57, 4)
+        write(setup + 156, b"\x88\x0d", depth + 56, 4)
+        write(idle + 5, b"\x83\x3d", data + 200, 2)
+        fields = []
+        with patch.object(qc, "voice_critical_context", return_value=({"VOICE_CRITICAL_DEPTH": depth}, {})):
+            def check():
+                qc.gf1_dma_fields(blob, pages, layout, 0, key, {}, placed, lambda *args: fields.append(args))
+
+            check()
+            self.assertEqual(fields, [("STATE_336C", data + 200, 2), ("STATE_F5DDD", depth + 57, 4),
+                                      ("STATE_F5DDC", depth + 56, 4)])
+            pages[0].pop(0)
+            for wrong, width in ((56, 4), (65, 4), (57, 2)):
+                write(setup + 36, b"\x66\xa3", depth + wrong, width)
+                with self.assertRaises(ValueError):
+                    check()
+                pages[0].pop()
+
+    def test_gf1_member_addends_must_match_the_compiled_object(self):
+        for public, offset, member in ((omf.GF1_DMA_STOP, 32, 1), (omf.GF1_VOICE_INIT, 52, 4)):
+            entry = build_c.gf1_entry(public)
+            fragment = module(omf.gf1_record_shape(public))
+            binding, = [b for b in entry["mixed32"] if b["offset"] == offset]
+            self.assertEqual(binding["symbol_addend"], member)
+            for wrong in (0, float(member), member + 4):
+                binding["symbol_addend"] = wrong
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(fragment, entry)
 
     def test_timer_module_checks_all_five_publics_before_accepting_one(self):
         shape = omf.gf1_record_shape(omf.GF1_TIMER_INIT)

@@ -48,6 +48,8 @@ class CompilerProfileTests(unittest.TestCase):
         compiler, flags, tools = compiler_profile(profile, self.default, self.legacy)
         self.assertEqual(compiler, self.default)
         self.assertEqual(flags, ("-5r", "-mf", "-s", "-of+", "-otexan"))
+        loop = compiler_profile("watcom-10.5-gf1-loop", self.default, self.legacy)
+        self.assertEqual(loop, (compiler, ("-5r", "-mf", "-s", "-of+", "-ot", "-or"), tools))
         self.assertEqual(set(tools), {"wcc386.exe", "w32run.exe"})
         self.assertEqual(compiler_profile("watcom-10.5", self.default)[1], FLAGS)
         self.default.with_name("w32run.exe").write_bytes(b"wrong runtime")

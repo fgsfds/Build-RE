@@ -1781,7 +1781,15 @@ GF1_TIMER_OFF1 = "lot7p_gf1_disable_timer1_"
 GF1_TIMER_OFF2 = "lot7p_gf1_disable_timer2_"
 GF1_TIMERS = {GF1_TIMER_INIT: 0, GF1_TIMER_ON2: 36, GF1_TIMER_ON1: 232,
               GF1_TIMER_OFF1: 428, GF1_TIMER_OFF2: 536}
+GF1_CONFIG = "lot7p_read_ultrasnd_"
+GF1_PIC = "lot7p_acknowledge_pic_"
+GF1_VOICE_INIT = "lot7p_gf1_voice_init_"
+GF1_DMA_STOP = "lot7p_stop_voice_dma_"
 GF1_PUBLICS = {
+    "music_operation_33e20": GF1_CONFIG,
+    "acknowledge_pic": GF1_PIC,
+    "voice_support_36140": GF1_VOICE_INIT,
+    "voice_support_360a4": GF1_DMA_STOP,
     "runtime_platform_37010": GF1_WAVE,
     "runtime_platform_37160": GF1_TIMER_INIT,
     "runtime_platform_37184": GF1_TIMER_ON2,
@@ -1804,6 +1812,9 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_PIC: ("voiceio.h",),
+    GF1_VOICE_INIT: ("gfslots.h",),
+    GF1_DMA_STOP: ("voiceio.h", "voiceirq.h"),
     **dict.fromkeys(GF1_TIMERS, ("voiceio.h", "voiceirq.h")),
     GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
@@ -1840,11 +1851,25 @@ def gf1_voice_operands(*groups):
         kind, name, owner = GF1_OPERANDS[define]
         symbol = f"_lot7p_{name}" if kind == "abs32" else f"lot7p_{name}_"
         for site in sites:
-            bindings.append(Mixed32Binding(kind, site, symbol, define, f"src/game/{owner}.asm"))
+            bindings.append(Mixed32Binding(kind, site, symbol, define, f"src/game/{owner}.asm",
+                                           GF1_ADDENDS.get(define, 0)))
     return tuple(sorted(bindings, key=lambda b: b.offset))
 
 
+GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1}
 GF1_OPERANDS = {
+    "STATE_32A4": ("abs32", "ultrasnd_name", "runtime_voice_music_fpu_data"),
+    "STATE_F5D84": ("abs32", "ultrasnd_cursor", "music_operation_33e20"),
+    "FUNCTION_2F3C3": ("rel32", "find_environment_value", "find_environment_value"),
+    "FUNCTION_37528": ("rel32", "strtol", "runtime_platform_3751e"),
+    "STATE_36EE": ("abs32", "voice_init_data", "runtime_voice_music_fpu_data"),
+    "STATE_F5F6C": ("abs32", "active_voices", "voice_support_36140"),
+    "STATE_F5DEC": ("abs32", "voice_slots", "voice_support_36140"),
+    "STATE_F5DF0": ("abs32", "voice_slots", "voice_support_36140"),
+    "STATE_336C": ("abs32", "voice_busy", "runtime_voice_music_fpu_data"),
+    "STATE_F5DDC": ("abs32", "voice_dma_state", "voice_support_35d18"),
+    "STATE_F5DDD": ("abs32", "voice_dma_state", "voice_support_35d18"),
+    "FUNCTION_36CD0": ("rel32", "mask_voice_dma", "runtime_platform_36cd0"),
     "STATE_F5DA0": ("abs32", "voice_count", "initialize_voice_runtime"),
     "FUNCTION_35A80": ("rel32", "voice_support_35a80", "voice_support_35a80"),
     "STATE_37D0": ("abs32", "timer_init_data", "runtime_voice_music_fpu_data"),
@@ -1893,6 +1918,38 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_CONFIG: (
+        bytes.fromhex("5589e553515289c1a100000000e800000000a30000000085c00f84d9000000bb10000000ba00000000e8"
+                      "0000000066894102a10000000080382c750640a300000000bb0a000000ba00000000a100000000e80000"
+                      "0000884107a10000000080382c750640a300000000bb0a000000ba00000000a100000000e80000000088"
+                      "4106a10000000080382c750640a300000000bb0a000000ba00000000a100000000e800000000884104a1"
+                      "0000000080382c750640a300000000bb0a000000ba00000000a100000000e800000000668b5102884105"
+                      "6685d2741f80790600741980790700741380790400740d807905007407b801000000eb0231c08d65f45a"
+                      "595b5dc3"),
+        gf1_voice_operands(
+            ("STATE_32A4", (9,)), ("FUNCTION_2F3C3", (14,)),
+            ("STATE_F5D84", (19, 37, 51, 62, 72, 77, 90, 101, 111, 116, 129, 140, 150, 155, 168, 179, 189, 194)),
+            ("FUNCTION_37528", (42, 82, 121, 160, 199))), None),
+    GF1_PIC: (
+        bytes.fromhex("5589e552663d0700760fba20000000b8a0000000e800000000ba2000000089d0e8000000008d65fc5a5d"
+                      "c3"),
+        gf1_voice_operands(
+            ("WRITE_PORT_BYTE", (21, 33))), None),
+    GF1_VOICE_INIT: (
+        bytes.fromhex("5589e55352b40131d288250000000089150000000031d2eb1f31db6689d38d049d0000000029d831db89"
+                      "1c850000000042891c8504000000663b150000000072d831c08d65f85a5b5dc38bc0"),
+        gf1_voice_operands(
+            ("STATE_36EE", (11,)), ("STATE_F5F6C", (17,)), ("STATE_F5DEC", (44,)),
+            ("STATE_F5DF0", (52,)), ("STATE_F5DA0", (59,))), "lot7p_gf1_voice_init_end_"),
+    GF1_DMA_STOP: (
+        bytes.fromhex("5589e55352669cfa833d00000000000f847700000031db891d00000000668b1501000000f6c201740431"
+                      "c0eb05b801000000e800000000802500000000de31c0ba4100000066a100000000e80000000031d28a15"
+                      "0000000031c066a100000000e80000000031c0ba4900000066a100000000e80000000031d28a15000000"
+                      "0031c066a100000000e800000000669d8d65f85a5b5dc3"),
+        gf1_voice_operands(
+            ("STATE_336C", (10, 25)), ("STATE_F5DDD", (32,)), ("FUNCTION_36CD0", (51,)),
+            ("STATE_F5DDC", (57, 84, 123)), ("VOICE_REGISTER_PORT", (71, 110)),
+            ("WRITE_PORT_BYTE", (76, 97, 115, 136)), ("VOICE_DATA_PORT", (92, 131))), None),
     GF1_WAVE: (
         bytes.fromhex("5589e553515289c3669cfae8000000008a63488b4b14f6c401740b89c8e80000000089c2eb0289ca89d0"
                       "30f4c1ea0781e2ff1f000066895320247f8b13c1e00901d18a53486689431ef6c201740b89c8e8000000"
@@ -2080,7 +2137,8 @@ def gf1_sources(symbol):
 
 def gf1_record_shape(symbol):
     cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345),
-            GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,)}
+            GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
+            GF1_CONFIG: (172,)}
     if symbol in GF1_TIMERS:
         # One TIMER object. Qualify the other entries and external ordinals
         # even when only a single public was requested.
@@ -2091,7 +2149,9 @@ def gf1_record_shape(symbol):
                                           (101, 274, 447, 624), exports=tuple(GF1_TIMERS.items())[1:])
     else:
         code, bindings, tail = GF1_MODULES[symbol]
-        records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()))
+        # PIC acknowledgement only calls outp. Watcom omits _BSS altogether.
+        records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
+                                          bss_size=None if symbol == GF1_PIC else 0)
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
     records[index:index+2] = [(0x96, records[index][1] + records[index+1][1])]
@@ -2136,12 +2196,14 @@ def voice_sources(symbol):
         return (b"C:\\LEAF.C",)
     if symbol == VOICE_DMA_MASK:
         return b"C:\\voiceio.h", b"C:\\LEAF.C"
+    if symbol == VOICE_PRIORITY:
+        return b"C:\\gfslots.h", b"C:\\voiceirq.h", b"C:\\LEAF.C"
     if symbol in VOICE_PORT_MODULES:
         return b"C:\\voiceirq.h", b"C:\\voiceio.h", b"C:\\LEAF.C"
     return b"C:\\voiceirq.h", b"C:\\LEAF.C"
 
 
-def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69, exports=()):
+def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69, exports=(), bss_size=0):
     """Watcom flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
     publics = b"\2\1" + named_record(symbol) + bytes(5)
@@ -2172,7 +2234,7 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
         if fixups:
             body.append((0x9d, bytes(fixups)))
         begin = end
-    return flat_records(len(module), attributes, sources, [*body, (0x91, publics)])
+    return flat_records(len(module), attributes, sources, [*body, (0x91, publics)], bss_size=bss_size)
 
 
 # The engine's NASM units use layout anchors shared by multiple arrays.
@@ -3253,7 +3315,11 @@ def named_record(value):
 
 
 def flat_records(code_size, attributes, sources, body, *, bss_size=0):
-    """Watcom 9.5b and 10.5 flat memory model with one CODE segment and DGROUP."""
+    """A BSS size of None omits the segment. Zero keeps the empty segment."""
+    bss = [] if bss_size is None else [
+        (0x96, bytes.fromhex("045f425353")),
+        (0x99, b"\xa9" + bss_size.to_bytes(4, "little") + b"\x0b\4\1"),
+    ]
     return [(0x80, bytes.fromhex("09433a5c4c4541462e43")),
             (0x88, bytes.fromhex("80aa4f53323230")),
             (0x88, bytes.fromhex("809b33664f70")),
@@ -3270,9 +3336,8 @@ def flat_records(code_size, attributes, sources, body, *, bss_size=0):
             (0x99, bytes.fromhex("a900000000090301")),
             (0x96, bytes.fromhex("055f44415441")),
             (0x99, bytes.fromhex("a9000000000a0301")),
-            (0x96, bytes.fromhex("045f425353")),
-            (0x99, b"\xa9" + bss_size.to_bytes(4, "little") + b"\x0b\4\1"),
-            (0x9a, bytes.fromhex("06ff02ff03ff04ff05")),
+            *bss,
+            (0x9a, bytes.fromhex("06ff02ff03ff04ff05" if bss else "06ff02ff03ff04")),
             (0x9a, bytes.fromhex("05")),
             *body,
             (0x88, bytes.fromhex("809f6d61746833383772")),
@@ -3474,6 +3539,7 @@ RADIX_DIGIT_TEMPLATE=bytes.fromhex('5288c23c30720d3c39770931c088d083e830eb3a31c0
 
 INTEGER_WRAPPER_PUBLIC='lot7p_strtoul_'
 INTEGER_WRAPPER_SIGNED_PUBLIC='lot7p_strtol_'
+INTEGER_WRAPPER_SIGNED_OFFSET = 10
 INTEGER_WRAPPER_BINDING=Rel32Binding(4,'lot7p_runtime_platform_373f0_','FUNCTION_373F0','src/game/runtime_platform_373f0.asm')
 INTEGER_WRAPPER_TEMPLATE=bytes.fromhex('5131c9e80000000059c351b901000000ebf1')
 
@@ -4587,7 +4653,7 @@ def integer_wrapper_record_shape():
     shape[19]=(0x9d,bytes.fromhex('a4045601'))
     raw=INTEGER_WRAPPER_PUBLIC.encode('ascii');signed=INTEGER_WRAPPER_SIGNED_PUBLIC.encode('ascii')
     shape[20]=(0x91,b'\0\1'+bytes([len(raw)])+raw+bytes(5)+
-               bytes([len(signed)])+signed+(10).to_bytes(4,'little')+b'\0')
+               bytes([len(signed)])+signed+INTEGER_WRAPPER_SIGNED_OFFSET.to_bytes(4,'little')+b'\0')
     return shape
 
 

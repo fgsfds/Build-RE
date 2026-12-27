@@ -74,6 +74,12 @@ and the [packed waveform record](https://github.com/fgsfds/Deer-RE/blob/dbf5837c
 from the same Deer driver. Lot7P passes a 32-bit handler address and
 indexes its rate table by voice count, including 14 leading zero words.
 
+`src/c/read_ultrasnd.c` adapts [Deer's GF1UTILS parser](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e32268d7fcdf5a1e346a8cf5eff/src/audio/gf1utils.c)
+and [configuration record](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e32268d7fcdf5a1e346a8cf5eff/src/audio/gf1abi.h).
+`src/c/gf1_voice_init.c` adapts the initializer in [GF1VOICE](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e32268d7fcdf5a1e346a8cf5eff/src/audio/gf1voice.c).
+Lot7P's voice initializer and priority adjustment share the 12-byte slot
+declaration in `src/c/gfslots.h`.
+
 ## Build engine
 
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from

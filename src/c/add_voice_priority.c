@@ -1,12 +1,5 @@
 #include "voiceirq.h"
-
-struct voice_slot {
-    unsigned serial;
-    unsigned priority;
-    unsigned owner;
-};
-typedef char voice_slot_stride[sizeof(struct voice_slot) == 12 ? 1 : -1];
-extern struct voice_slot lot7p_voice_slots[32];
+#include "gfslots.h"
 
 unsigned slot_number(unsigned);
 #pragma aux slot_number = parm [edx] value [edx] modify exact []
