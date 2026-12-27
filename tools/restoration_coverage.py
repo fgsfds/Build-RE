@@ -189,6 +189,31 @@ def check_consolidated_fragments(prior, owner):
     check_absorbed_slices({item['symbol']: item for item in rows}, dict.fromkeys(names, owner))
 
 
+def check_moved_render_public(symbol, public, revisions, replacements, spans):
+    """Follow a complete public that left a still-active rendering source."""
+    # Find the split that removed the helper. Older and later retained sets
+    # belong to different objects and cannot vouch for its new placement.
+    steps = [new for old, new in zip(revisions, revisions[1:])
+             if symbol in old['retained'] and symbol not in new['retained']]
+    if len(steps) != 1:
+        raise ValueError('Missing or ambiguous rendering split')
+    change, = steps
+    rows = [row for _, record in replacements
+            if record.get('retained_sources', {}).get(public['source']) == change
+            for row in record.get('transfers', ())
+            if row.get('previous_symbol') == symbol and row.get('previous_object') == change['object']]
+    if len(rows) != 1:
+        raise ValueError('Expected one moved rendering public')
+    row, = rows
+    size = row['bytes']
+    if (not public.get('public_sha256') or row.get('public_sha256') != public['public_sha256']
+            or row.get('compiler_public') != row['symbol'] or row.get('compiler_slice') != [0, size]
+            or row.get('compiler_public_bytes') != size or row.get('compiler_bytes') != size
+            or public['inline_ranges'] or row.get('previous_inline_ranges') or row.get('inline_bytes')
+            or (row['symbol'], row['raw_offset'], size) not in spans):
+        raise ValueError('Moved rendering public changed')
+
+
 def check_retired_render_source(public, rows, replacements, spans):
     """Trace every use of a retired renderer helper to an existing or larger C owner."""
     source = public['source']
@@ -651,9 +676,10 @@ def read_attribution_audit():
             source = (ROOT / public['source']).read_bytes().replace(b'\r\n', b'\n')
             revisions = retained_publics.get(public['source'], [])
             if any(public['source_sha256'] == rev['before_source_sha256'] for rev in revisions):
-                if (symbol not in revisions[-1]['retained']
-                        or not text_sha_matches(source, revisions[-1]['source_sha256'])):
+                if not text_sha_matches(source, revisions[-1]['source_sha256']):
                     raise ValueError('Retained rendering public differs')
+                if symbol not in revisions[-1]['retained']:
+                    check_moved_render_public(symbol, public, revisions, replacements, spans)
                 continue
             if sha256(source).hexdigest() != public['source_sha256']:
                 changes = source_transfers.get(public['source'], [])

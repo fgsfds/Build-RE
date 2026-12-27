@@ -7,7 +7,9 @@ check_scroll_window {exe} {build}/txtscrl.obj | txtscrl
 check_graphics_move_rows {exe} {build}/txtscrl.obj | txtscrl
 check_text_rows {exe} {build}/txtscrl.obj | txtscrl
 check_other_font {exe} {build}/setrows.obj | setrows
-check_bios_display {exe} {build}/stdrows.obj | stdrows
+check_bios_display {exe} {build}/stdrows.obj {build}/txtclear.obj | stdrows txtclear
+check_graphics_clear {exe} {build}/txtclear.obj | txtclear
+check_text_window_state {exe} {build}/txtpos.obj {build}/txtcolor.obj {build}/txtwind.obj {build}/txtcurs.obj | txtpos txtcolor txtwind txtcurs
 check_palette_bios {exe} {build}/palrepl.obj | palrepl
 check_palette_upload {exe} {build}/upal.obj | upal
 check_loadtile {exe} {build}/loadart.obj | loadart

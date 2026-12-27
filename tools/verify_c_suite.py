@@ -369,11 +369,6 @@ OBJECT_NAMES.update({'__get_errno_ptr_': 'erraddr', '__get_doserrno_ptr_': 'erra
 
 
 OBJECT_NAMES.update(dict.fromkeys(('bitmap_row_bytes_', 'bitmap_rectangle_size_'), 'bitrow'))
-GRAPHICS_TEXT_WINDOW = (
-    'get_text_window_', 'set_text_window_', 'get_text_position_', 'get_text_color_',
-    'set_text_color_', 'set_text_position_', 'clear_screen_', 'clear_graphics_display_',
-)
-OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_TEXT_WINDOW, 'gettxtw'))
 TEXT_OUTPUT = (
     'OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_',
 )
@@ -397,7 +392,7 @@ STANDARD_TEXT_ROWS = (
     'initialize_text_pages_',
     'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
     'apply_graphics_mode_state_', 'set_and_query_bios_mode_', 'detect_display_adapters_',
-    'detect_legacy_display_adapters_', 'program_hercules_graphics_', 'clear_text_region_',
+    'detect_legacy_display_adapters_', 'program_hercules_graphics_',
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
@@ -491,8 +486,8 @@ OBJECT_NAMES['round_single_store_'] = 'rndsst'
 OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
 GRAPHICS_CLIP_HELPERS = (
-    'set_cursor_enabled_', 'fill_graphics_rectangle_', 'show_graphics_cursor_',
-    'clear_graphics_region_', 'set_drawing_action_', 'set_graphics_clipping_',
+    'fill_graphics_rectangle_', 'show_graphics_cursor_',
+    'set_drawing_action_', 'set_graphics_clipping_',
     'toggle_graphics_cursor_line_',
 )
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_CLIP_HELPERS, 'gfxclip'))
@@ -3911,7 +3906,7 @@ GROUPS = {
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
-    'gfxclip': (582, GRAPHICS_CLIP_HELPERS),
+    'gfxclip': (470, GRAPHICS_CLIP_HELPERS),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'coordpr': (126, COORDINATE_PAIRS),
@@ -3935,13 +3930,12 @@ GROUPS = {
     'crtinit': (75, ('__InitRtns',)),
     'crtfinal': (79, ('__FiniRtns',)),
     'bitrow': (123, ('bitmap_row_bytes_', 'bitmap_rectangle_size_')),
-    'gettxtw': (842, GRAPHICS_TEXT_WINDOW),
     'outtext': (686, TEXT_OUTPUT),
     'gfxfill': (158, GRAPHICS_FILL_PATTERN),
     'gfxconf': (34, ('get_video_configuration_',)),
     'vidmode': (2135, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
-    'stdrows': (1712, STANDARD_TEXT_ROWS),
+    'stdrows': (1533, STANDARD_TEXT_ROWS),
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'palrepl': (608, PALETTE_REPLACEMENT),
@@ -5033,7 +5027,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
     ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
     ('set_and_query_bios_mode_', 803), ('detect_display_adapters_', 922),
     ('detect_legacy_display_adapters_', 1133), ('program_hercules_graphics_', 1363),
-    ('clear_text_region_', 1533),
 )
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
@@ -5076,6 +5069,20 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65), 
 GROUPS['bmsel'] = (84, ('bitmap_select_replace_mask_', 'bitmap_select_replace_run_', 'bitmap_select_replace_return_', 'bitmap_select_and_mask_', 'bitmap_select_and_run_', 'bitmap_select_and_return_', 'bitmap_select_or_mask_', 'bitmap_select_or_run_', 'bitmap_select_or_return_', 'bitmap_select_xor_mask_', 'bitmap_select_xor_run_', 'bitmap_select_xor_return_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['bmsel'][1], 'bmsel'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['bmsel'] = (('select_bitmap_replace_', 0), ('select_bitmap_and_', 21), ('select_bitmap_or_', 42), ('select_bitmap_xor_', 63))
+
+from verify_c_leaf import (TEXT_POSITION_LAYOUT, TEXT_COLOR_LAYOUT, TEXT_WINDOW_LAYOUT,
+                           GRAPHICS_CLEAR_LAYOUT, DISPLAY_CURSOR_LAYOUT)
+
+for _unit, (_size, _publics) in {
+    'txtpos': (202, TEXT_POSITION_LAYOUT),
+    'txtcolor': (134, TEXT_COLOR_LAYOUT),
+    'txtwind': (177, TEXT_WINDOW_LAYOUT),
+    'txtclear': (602, GRAPHICS_CLEAR_LAYOUT),
+    'txtcurs': (18, DISPLAY_CURSOR_LAYOUT),
+}.items():
+    GROUPS[_unit] = (_size, tuple(name for name, _ in _publics))
+    OBJECT_NAMES.update(dict.fromkeys(GROUPS[_unit][1], _unit))
+    COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _publics
 
 GROUPS['txtscrl'] = (986, ('_ScrollWindow_', 'GrShift_', 'TxtShift_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtscrl'][1], 'txtscrl'))

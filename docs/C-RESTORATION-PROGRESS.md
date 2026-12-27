@@ -3,6 +3,23 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### Text window state and screen clearing
+
+Five source-built GRAPH members cover 1,133 bytes across 11 routines.
+The new objects keep the C implementations from the text window, clipping
+and BIOS modules. The [clear routine](../src/runtime/clear_screen.c) now
+uses signed C expressions for pixel bounds and a far pointer for the
+blank-cell loop. Watcom generates all 602 bytes, including 21 formerly
+inline bytes. The [measurement](../tools/data/watcom-graphics-clear-transfer.json)
+also checks that the retained parts of the two older objects have
+unchanged code and fixups. Across all five members only six bytes remain
+inline for the [BIOS cursor call](../src/runtime/text_position.c).
+
+The [state fixture](../tools/check_text_window_state.py) checks 37 cases
+at the original and relocated addresses. The [clear fixture](../tools/check_graphics_clear.py)
+checks ten dispatch and drawing-state cases. The [display fixture](../tools/check_bios_display.py)
+also exercises actual text writes to protected-mode video buffers.
+
 ### Scrolling text and graphics windows
 
 [Window scrolling](../src/runtime/txtscrl.c) builds as one 986-byte GRAPH
@@ -1927,15 +1944,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 377,701 | 91.092% |
+| Compiler-generated instructions | 377,722 | 91.097% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,103 | 3.401% |
+| Inline assembly in C objects | 14,082 | 3.396% |
 | Standalone assembly, tables and alignment | 17,456 | 4.210% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,559 bytes (7.611% of CODE).**
+**Remaining assembly is 31,538 bytes (7.606% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

@@ -14,7 +14,7 @@ from verify_c_suite import production_binder
 SET = 'set_and_query_bios_mode_'
 DETECT = 'detect_display_adapters_'
 LEGACY = 'detect_legacy_display_adapters_'
-CLEAR = 'clear_text_region_'
+CLEAR = '_TxtClear_'
 HERCULES = 'program_hercules_graphics_'
 SUPPORT = 'bios_mode_supported_'
 MONO = 'detect_mono_adapter_'
@@ -29,7 +29,7 @@ MONO_SCREEN, COLOR_SCREEN = MONO_BASE + MONO_OFFSET, COLOR_BASE + COLOR_OFFSET
 REGS = (r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX)
 
 
-def routines(exe, obj):
+def routines(exe, obj, clear):
     if sha256(exe).hexdigest() != TARGET_SHA256:
         raise ValueError('Wrong reference executable')
     bind = production_binder(DATA_OFFSETS, FUNCTION_ADDRESSES, CODE_OFFSETS)
@@ -37,7 +37,7 @@ def routines(exe, obj):
     for name in (SET, DETECT, LEGACY, CLEAR, HERCULES):
         raw, size = LEAVES[name]
         address = raw - 0x25600
-        code, _ = bind(obj, name, address, cache)
+        code, _ = bind(clear if name == CLEAR else obj, name, address, cache)
         if code != exe[raw:raw + size]:
             raise ValueError(f'{name} differs from the demo')
         result[name] = address, bytes(code)
@@ -176,8 +176,8 @@ def exercise(code, name, calls, expected, *, request=0, preserve=0, flags=0, equ
     return 1
 
 
-def check(exe, obj):
-    code = routines(exe, obj)
+def check(exe, obj, clear):
+    code = routines(exe, obj, clear)
     count = check_text_cells(code) + check_hercules(code)
 
     def query(mode):
@@ -227,5 +227,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
     parser.add_argument('object', type=Path)
+    parser.add_argument('clear', type=Path)
     args = parser.parse_args()
-    print(f'PASS: {check(args.executable.read_bytes(), args.object.read_bytes())} display cases')
+    count = check(args.executable.read_bytes(), args.object.read_bytes(), args.clear.read_bytes())
+    print(f'PASS: {count} display cases')

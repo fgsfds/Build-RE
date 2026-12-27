@@ -205,7 +205,11 @@ runtime/graphics_device gfxdev
 runtime/viewport_bitmap_size vpbits /4r /s /or /os /bt=dos
 runtime/graphics_available gfxavail /4r /s /or /os /bt=dos
 runtime/bitmap_row_bytes bitrow /4r /s /or /os /bt=dos
-runtime/get_text_window gettxtw /4r /s /or /os /bt=dos
+runtime/text_position txtpos /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textposr
+runtime/text_color txtcolor /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textcolr
+runtime/get_text_window txtwind /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textwindr
+runtime/clear_screen txtclear /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=clearscrr
+runtime/display_cursor txtcurs /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=dispcursr
 runtime/graphics_text_modes setrows /3r /s /oars /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setrowsr
 runtime/graphics_text_output outtext /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=outtextr
 runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos

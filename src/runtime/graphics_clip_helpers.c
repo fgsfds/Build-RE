@@ -1,13 +1,4 @@
 extern short clip_left, clip_right, clip_top, clip_bottom;
-extern short cursor_enabled;
-
-short set_cursor_enabled(short enable)
-{
-    short previous = cursor_enabled;
-    cursor_enabled = enable;
-    return previous;
-}
-
 extern void begin_graphics_device(void);
 #pragma aux begin_graphics_device modify exact [eax];
 extern void end_graphics_device(void);
@@ -54,38 +45,6 @@ void show_graphics_cursor(void)
     else
         toggle_graphics_cursor_line();
     cursor_visible = 1;
-}
-
-/* Preserve the original allocation of the saved drawing action in SI. */
-extern short saved_action_in_si(short action);
-#pragma aux saved_action_in_si = "" parm [si] value [si] modify exact [];
-extern short set_clear_drawing_action(short action);
-#pragma aux set_clear_drawing_action "set_drawing_action_" modify exact [eax];
-extern unsigned char *get_fill_pattern(unsigned char *pattern);
-#pragma aux get_fill_pattern modify exact [eax];
-extern void set_fill_pattern(const unsigned char *pattern);
-#pragma aux set_fill_pattern modify exact [eax];
-extern short get_drawing_color(void);
-#pragma aux get_drawing_color modify exact [eax];
-extern short set_drawing_color(short color);
-#pragma aux set_drawing_color modify exact [eax];
-extern void fill_clear_rectangle(short x1, short y1, short x2, short y2);
-#pragma aux fill_clear_rectangle "fill_graphics_rectangle_" modify exact [eax edx ebx ecx];
-
-void clear_graphics_region(short x1, short y1, short x2, short y2)
-{
-    unsigned char fill[8];
-    short previous_action, previous_color;
-
-    previous_action = set_clear_drawing_action(3);
-    get_fill_pattern(fill);
-    set_fill_pattern(0);
-    previous_color = get_drawing_color();
-    set_drawing_color(0);
-    fill_clear_rectangle(x1, y1, x2, y2);
-    set_drawing_color(previous_color);
-    set_fill_pattern(fill);
-    set_clear_drawing_action(saved_action_in_si(previous_action));
 }
 
 extern short drawing_action;

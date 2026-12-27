@@ -1201,8 +1201,8 @@ LEAVES.update({
     'flatten_sprite_': (0x65f91, 183),
     'bitmap_row_bytes_': (0x9714a, 60),
     'bitmap_rectangle_size_': (0x9710b, 63),
-    'set_text_window_': (0x948e7, 124),
-    'get_text_window_': (0x948b2, 53),
+    '_settextwindow_': (0x948e7, 124),
+    '_gettextwindow_': (0x948b2, 53),
     'draw_view_border_': (0x59cf2, 201),
     'draw_status_message_': (0x59c2d, 197),
     'map_first_coordinate_': (0x9886a, 43),
@@ -1405,7 +1405,7 @@ LEAVES.update({
     '_heapenable_': (0x90559, 16),
     'getpid_': (0x8a12b, 6),
     'disabled_positioned_sound_': (0x5a571, 8),
-    'set_cursor_enabled_': (0x94bbd, 18),
+    '_displaycursor_': (0x94bbd, 18),
     'fill_graphics_rectangle_': (0x97082, 73),
     'OutputString_': (0x93f12, 412),
     '_outtext_': (0x940ae, 61),
@@ -1413,11 +1413,11 @@ LEAVES.update({
     '_scrolltextwindow_': (0x9410b, 100),
     '_gettextcursor_': (0x9416f, 12),
     '_settextcursor_': (0x9417b, 69),
-    'get_text_position_': (0x941c0, 50),
-    'set_text_position_': (0x941f2, 152),
-    'clear_screen_': (0x94a2c, 128),
-    'get_text_color_': (0x9482c, 49),
-    'set_text_color_': (0x9485d, 85),
+    '_gettextposition_': (0x941c0, 50),
+    '_settextposition_': (0x941f2, 152),
+    '_clearscreen_': (0x94a2c, 128),
+    '_gettextcolor_': (0x9482c, 49),
+    '_settextcolor_': (0x9485d, 85),
     'replace_palette_entry_': (0x96cfc, 82),
     'read_palette_entry_': (0x96eac, 67),
     'replace_palette_': (0x96d85, 82),
@@ -1441,9 +1441,9 @@ LEAVES.update({
     'free_graphics_dos_buffer_': (0x983f4, 44),
     'allocate_graphics_dos_buffer_': (0x98363, 145),
     'initialize_graphics_memory_windows_': (0x9718c, 151),
-    'clear_graphics_region_': (0x94aac, 94),
-    'clear_text_region_': (0x94b0a, 179),
-    'clear_graphics_display_': (0x94963, 201),
+    '_GrClear_': (0x94aac, 94),
+    '_TxtClear_': (0x94b0a, 179),
+    '_L2clearscreen_': (0x94963, 201),
     '_L1SLine_': (0x97223, 65),
     '_L1Line_': (0x97264, 171),
     '_L0Line_': (0x9730f, 181),
@@ -2887,19 +2887,6 @@ SMALL_MODEL_DATA_REFERENCES = {
         238: ('_file_creation_mask', b'\x33\x05'),
         423: ('_default_file_mode', b'\x81\x3d'),
     },
-    'clear_text_region_': {
-        22: ('_video_mode', b'\x66\x83\x3d'),
-        31: ('_mono_text_selector', b'\x8e\x25'),
-        36: ('_mono_text_offset', b'\xa1'),
-        44: ('_color_text_selector', b'\x8e\x25'),
-        49: ('_color_text_offset', b'\xa1'),
-        56: ('_text_columns', b'\x0f\xbf\x1d'),
-        68: ('_bios_data_offset', b'\x8b\x15'),
-        74: ('_bios_data_selector', b'\x8e\x05'),
-        94: ('_active_text_page', b'\x0f\xbf\x1d'),
-        114: ('_text_attribute', b'\x66\x0f\xb6\x0d'),
-        158: ('_text_columns', b'\x0f\xbf\x15'),
-    },
     'call_graphics_real_mode_interrupt_': {
         16: ('_dos_extender_type', b'\x80\x3d'),
     },
@@ -3379,6 +3366,16 @@ RUNTIME_MEMBERS = (
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
     (('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_'),
      '34b51b8a2939216f6c4d6a69a312ffc78355092abe821180aea12c84fcd29d44'),
+    (('_gettextposition_', '_settextposition_'),
+     'f2a57e7e670f90dfa9bdbb792f9d40ede59a424a9d640f2297f918523cceb315'),
+    (('_gettextcolor_', '_settextcolor_'),
+     '2a19211c891f881749066888f0ce53173a832730382f4899f8a222e9bf75a72d'),
+    (('_gettextwindow_', '_settextwindow_'),
+     '8f3f43f1c4f80e8b82dc1e30445b846d5984c68f39757b18dcdd796014646f4f'),
+    (('_L2clearscreen_', '_clearscreen_', '_GrClear_', '_TxtClear_'),
+     'e090aa291a9b022016498aa22b30b49aad507aae1662d408a9268d9bd8fae63f'),
+    (('_displaycursor_',),
+     '5370d5e870f21695e9370cef79788c46198b31a423433926e13d5038ccc13a7f'),
     (('_ScrollWindow_', 'GrShift_', 'TxtShift_'),
      '7519bfc64db9f91a64daf2f072285468e35e7dd26536f4815abe7982c3284acf'),
     (('_PutChar_',),
@@ -21368,6 +21365,7 @@ DATA_OFFSETS.update({
     '__Tx_Col_Max': DATA_OFFSETS['_text_window_right'],
     '__Tx_Row_Min': DATA_OFFSETS['_text_window_top'],
     '__Tx_Row_Max': DATA_OFFSETS['_text_window_bottom'],
+    '__CursState': DATA_OFFSETS['_cursor_enabled'],
     '__TextPos': DATA_OFFSETS['_text_cursor_row'],
     '__Wrap': DATA_OFFSETS['_text_wrap_enabled'],
     '__CurrActivePage': DATA_OFFSETS['_active_text_page'],
@@ -21376,6 +21374,19 @@ DATA_OFFSETS.update({
     '__GrMode': DATA_OFFSETS['_graphics_active'],
 })
 FUNCTION_ADDRESSES.update({
+    '_gettextposition_': FUNCTION_ADDRESSES['get_text_position_'],
+    '_settextposition_': FUNCTION_ADDRESSES['set_text_position_'],
+    '_gettextcolor_': FUNCTION_ADDRESSES['get_text_color_'],
+    '_settextcolor_': FUNCTION_ADDRESSES['set_text_color_'],
+    '_settextwindow_': FUNCTION_ADDRESSES['set_text_window_'],
+    '_L2clearscreen_': FUNCTION_ADDRESSES['clear_graphics_display_'],
+    '_clearscreen_': FUNCTION_ADDRESSES['clear_screen_'],
+    '_displaycursor_': FUNCTION_ADDRESSES['set_cursor_enabled_'],
+    '_getfillmask_': FUNCTION_ADDRESSES['get_fill_pattern_'],
+    '_setfillmask_': FUNCTION_ADDRESSES['set_fill_pattern_'],
+    '_getcolor_': FUNCTION_ADDRESSES['get_drawing_color_'],
+    '_setcolor_': FUNCTION_ADDRESSES['set_drawing_color_'],
+    '_L1Block_': FUNCTION_ADDRESSES['fill_graphics_rectangle_'],
     '_ScrollWindow_': FUNCTION_ADDRESSES['scroll_text_window_'],
     '_PutChar_': FUNCTION_ADDRESSES['draw_text_character_'],
     '_InitState_': FUNCTION_ADDRESSES['initialize_graphics_once_'],
@@ -21511,6 +21522,36 @@ def bind_printf_member(blob, address, float_slot):
     if sites != {1428: float_slot}:
         raise ValueError('Unexpected printf callback pointer')
     return code
+
+
+TEXT_POSITION_LAYOUT = (('_gettextposition_', 0), ('_settextposition_', 50))
+TEXT_COLOR_LAYOUT = (('_gettextcolor_', 0), ('_settextcolor_', 49))
+TEXT_WINDOW_LAYOUT = (('_gettextwindow_', 0), ('_settextwindow_', 53))
+GRAPHICS_CLEAR_LAYOUT = (
+    ('_L2clearscreen_', 0), ('_clearscreen_', 201),
+    ('_GrClear_', 329), ('_TxtClear_', 423),
+)
+DISPLAY_CURSOR_LAYOUT = (('_displaycursor_', 0),)
+
+
+def bind_text_position_module(blob, address):
+    return _bind_runtime_member(blob, address, TEXT_POSITION_LAYOUT)[0]
+
+
+def bind_text_color_module(blob, address):
+    return _bind_runtime_member(blob, address, TEXT_COLOR_LAYOUT)[0]
+
+
+def bind_text_window_module(blob, address):
+    return _bind_runtime_member(blob, address, TEXT_WINDOW_LAYOUT)[0]
+
+
+def bind_graphics_clear_module(blob, address):
+    return _bind_runtime_member(blob, address, GRAPHICS_CLEAR_LAYOUT)[0]
+
+
+def bind_display_cursor_module(blob, address):
+    return _bind_runtime_member(blob, address, DISPLAY_CURSOR_LAYOUT)[0]
 
 
 def bind_scroll_module(blob, address):

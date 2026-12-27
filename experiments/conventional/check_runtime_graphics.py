@@ -12,13 +12,22 @@ MEMBERS = (('svgainfo', (('graph_text', 920, 20), ('CONST', 27, 0))),
            ('gspan', (('graph_text', 251, 17),)),
            ('gclrect', (('graph_text', 713, 27),)),
            ('txtchr', (('graph_text', 559, 30),)),
-           ('txtscrl', (('graph_text', 986, 54),)))
+           ('txtscrl', (('graph_text', 986, 54),)),
+           ('txtpos', (('graph_text', 202, 21),)),
+           ('txtcolor', (('graph_text', 134, 12),)),
+           ('txtwind', (('graph_text', 177, 15),)),
+           ('txtclear', (('graph_text', 602, 50),)),
+           ('txtcurs', (('graph_text', 18, 2),)))
 RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39),
           (0x6e912, 686, 35), (0x71c23, 417, 9), (0x735c4, 251, 16), (0x736bf, 713, 17),
-          (0x6f9a9, 559, 25), (0x6f5cf, 986, 44))
+          (0x6f9a9, 559, 25), (0x6f5cf, 986, 44), (0x6ebc0, 202, 17),
+          (0x6f22c, 134, 9), (0x6f2b2, 177, 12), (0x6f363, 602, 32), (0x6f5bd, 18, 2))
 MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr',
-                'txtchr': 'putcharr', 'txtscrl': 'scrollwr'}
-PROVIDERS = ('outtextr', 'scrollwr', 'putcharr', 'grsvgar', 'setrowsr',
+                'txtchr': 'putcharr', 'txtscrl': 'scrollwr', 'txtpos': 'textposr',
+                'txtcolor': 'textcolr', 'txtwind': 'textwindr',
+                'txtclear': 'clearscrr', 'txtcurs': 'dispcursr'}
+PROVIDERS = ('outtextr', 'textposr', 'textcolr', 'textwindr', 'clearscrr',
+             'dispcursr', 'scrollwr', 'putcharr', 'grsvgar', 'setrowsr',
              'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
 
 
@@ -54,7 +63,8 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     link = stage / 'front.map'
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
-    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124, 71, 130, 111, 107))
+    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
+                   (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -108,6 +118,21 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 require(private == [('_L0Line_', 236)] and
                         calls == [(site, '_L0Line_', True, 1, 236) for site in (59, 217)],
                         'Both line wrappers must call their own private dispatcher')
+            elif module == 'dispcursr':
+                # Several GRAPH state swaps use this instruction sequence.
+                # Both references must select the actual cursor state word.
+                cursor = 0x16c74 if demo else 0x88c
+                require([(b['site'], b['target']['external'], b['object'], b['offset'])
+                         for b in pos['bindings']] == [(5, '__CursState', 2, cursor),
+                                                       (12, '__CursState', 2, cursor)],
+                        'Cursor state provider changed')
+            elif module == 'clearscrr':
+                internal = [(b['site'], b['target']['external'], b['object'], b['offset'] - pos['offset'])
+                            for b in pos['bindings'] if b['relative'] and b['target']['external'] in
+                            ('_GrClear_', '_L2clearscreen_', '_TxtClear_')]
+                require(internal == [(56, '_GrClear_', 1, 329), (180, '_GrClear_', 1, 329),
+                                     (229, '_L2clearscreen_', 1, 0), (304, '_TxtClear_', 1, 423)],
+                        'Changed screen clear dispatch')
             elif module == 'scrollwr':
                 private = [(p['name'], p['offset']) for p in match['publics'] if p['local']]
                 calls = [(b['site'], b['target']['external'], b['target']['local'], b['object'],
@@ -142,13 +167,13 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (118, 117) and
+                    (info['external_names'], info['providers']) == (128, 127) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (22, 118, 10),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (33, 128, 15),
                     'Incomplete graphics map')
         return addresses
 

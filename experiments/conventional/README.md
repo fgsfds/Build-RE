@@ -1496,9 +1496,9 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from nine complete C objects compiled by the bundled WCC386. WLINK
+from 14 complete C objects compiled by the bundled WCC386. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
-50 members. The bundled front end keeps all 59 providers from 10.5.
+45 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1513,13 +1513,18 @@ That version calls `_SetRows_`, an extra entry absent from the matching
 | [l1clipr](../../src/runtime/graphics_clipping.c) | 130 | 713 | 17 | 10 | 0 |
 | [putcharr](../../src/runtime/draw_text_character.c) | 111 | 559 | 25 | 5 | 0 |
 | [scrollwr](../../src/runtime/txtscrl.c) | 107 | 986 | 44 | 10 | 0 |
+| [textposr](../../src/runtime/text_position.c) | 95 | 202 | 17 | 4 | 0 |
+| [textcolr](../../src/runtime/text_color.c) | 96 | 134 | 9 | 3 | 0 |
+| [textwindr](../../src/runtime/get_text_window.c) | 94 | 177 | 12 | 3 | 0 |
+| [clearscrr](../../src/runtime/clear_screen.c) | 153 | 602 | 32 | 18 | 0 |
+| [dispcursr](../../src/runtime/display_cursor.c) | 147 | 18 | 2 | 0 | 0 |
 
 [The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
 It verifies both archives, the 27-byte constant pool and all 112 function
 pointers in the Super VGA device records. Only the second member has
 initialized `_DATA`. The verifier scans every member for CODE and pairs
 that segment with its own private CODE by physical member number. It
-requires both directions to agree and checks all 22 exported symbols
+requires both directions to agree and checks all 33 exported symbols
 against the map. Both private line calls must land at the local entry
 inside the same member. The clipping call in `l1fillr` must reach the
 first byte of its own span routine. In `l1clipr`, six calls reach
@@ -1528,8 +1533,11 @@ at offsets 68 and 521. In `putcharr` the verifier checks the two drawing
 action calls, the clear and both device transitions. The font references
 resolve to DATA. In `scrollwr` the two private row helpers must sit at
 offsets 455 and 760. The verifier checks both call destinations and all
-eight external calls. The 112 device callback fields are in DATA, leaving
-275 absolute CODE fields in the relocation count.
+eight external calls. The four internal calls in `clearscrr` select the
+graphics or text helper in the same member. Both `dispcursr` fields must
+resolve to `__CursState`. Other state switches share the same opcodes.
+The 112 device callback fields are in DATA, leaving 347 absolute CODE
+fields in the relocation count.
 
 To reproduce the control for `--compare-graph PATH/FRONT.EXE`, omit only
 `GRAPH100=1` from a separate 10.0a stage's WMAKE command. Keep `CC105`,

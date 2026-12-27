@@ -522,7 +522,23 @@ txtchr.obj : txtchr.c
 txtscrl.obj : txtscrl.c
     $(CC105) txtscrl.c $(GRAPHFLAGS) /ors /nm=scrollwr /fo=$@
 
-rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj rtgraph.lst
+txtpos.obj : txtpos.c
+    $(CC105) txtpos.c $(GRAPHFLAGS) /ors /nm=textposr /fo=$@
+
+txtcolor.obj : txtcolor.c
+    $(CC105) txtcolor.c $(GRAPHFLAGS) /ors /nm=textcolr /fo=$@
+
+txtwind.obj : txtwind.c
+    $(CC105) txtwind.c $(GRAPHFLAGS) /ors /nm=textwindr /fo=$@
+
+txtclear.obj : txtclear.c
+    $(CC105) txtclear.c $(GRAPHFLAGS) /ors /nm=clearscrr /fo=$@
+
+txtcurs.obj : txtcurs.c
+    $(CC105) txtcurs.c $(GRAPHFLAGS) /ors /nm=dispcursr /fo=$@
+
+rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj &
+    txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 
 grownear.obj : grownear.c rtbreak.h

@@ -180,8 +180,30 @@ class CompilerGroups(unittest.TestCase):
         names = ('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_')
         self.assertEqual(GROUPS['gclrect'], (713, names))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'], tuple(zip(names, (0, 68, 172, 521, 583))))
-        self.assertEqual(GROUPS['gfxclip'][0], 582)
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 427))
+        self.assertEqual(GROUPS['gfxclip'][0], 470)
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 315))
+
+    def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
+        self.assertNotIn('gettxtw', GROUPS)
+        self.assertEqual(GROUPS['stdrows'][0], 1533)
+        for unit, origin, size, names in (
+                ('txtpos', 0x941c0, 202, ('_gettextposition_', '_settextposition_')),
+                ('txtcolor', 0x9482c, 134, ('_gettextcolor_', '_settextcolor_')),
+                ('txtwind', 0x948b2, 177, ('_gettextwindow_', '_settextwindow_')),
+                ('txtclear', 0x94963, 602, ('_L2clearscreen_', '_clearscreen_', '_GrClear_', '_TxtClear_')),
+                ('txtcurs', 0x94bbd, 18, ('_displaycursor_',))):
+            with self.subTest(unit=unit):
+                self.assertEqual(GROUPS[unit], (size, names))
+                layout = []
+                offset = 0
+                for name in names:
+                    self.assertEqual(OBJECT_NAMES[name], unit)
+                    self.assertNotIn(name, LEAF_CODE_SLICES)
+                    self.assertEqual(LEAVES[name][0], origin + offset)
+                    layout.append((name, offset))
+                    offset += LEAVES[name][1]
+                self.assertEqual(offset, size)
+                self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS[unit], tuple(layout))
 
     def test_process_groups_use_complete_procedures_in_original_order(self):
         for unit, length, expected in (
