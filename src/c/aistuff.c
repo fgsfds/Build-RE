@@ -1,4 +1,4 @@
-extern int TimeSlot[16];
+int TimeSlot[16];
 #ifdef RELEASE_SEPT
 extern int localclock;
 #endif
@@ -11,23 +11,28 @@ void InitTimeSlot(void) {
 }
 
 #ifdef RELEASE_SEPT
+/* Callers pass a positive period. Pick the least occupied phase,
+ * then reserve its ticks in the rotating 16-tick window. */
 short GrabTimeSlot(short nSlot) {
     short best = -1;
-    short bestval;
+    short bestCount;
     short i;
+    short tick;
+
     for (i = 0; i < nSlot; i++) {
-        if (best < 0 || bestval > TimeSlot[(i + localclock) & 15]) {
+        if (best < 0 || bestCount > TimeSlot[(i + localclock) & 15]) {
+            bestCount = TimeSlot[(i + localclock) & 15];
             best = i;
-            bestval = TimeSlot[(i + localclock) & 15];
         }
     }
-    for (i = best; (int)i < 16; i += nSlot) {
-        TimeSlot[(i + localclock) & 15]++;
+    for (tick = best; (int)tick < 16; tick += nSlot) {
+        TimeSlot[(tick + localclock) & 15]++;
     }
     return best;
 }
 #else
-int GrabTimeSlot(short nSlot) {
+/* Retail retains the entry point but disables time-slot allocation. */
+short GrabTimeSlot(short nSlot) {
     return -1;
 }
 #endif

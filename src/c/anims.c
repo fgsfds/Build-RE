@@ -23,11 +23,6 @@ extern unsigned short SectFlag[];
 extern short NewRun;
 
 extern void StopSpriteSound(int nSprite);
-extern void SubRunRec(int nRun);
-extern void DoSubRunRec(int nRun);
-extern void FreeRun(int nRun);
-extern int HeadRun(void);
-extern int AddRunRec(int a, int b);
 extern void MoveSequence(int nSprite, int nSeq, int nFrame);
 extern void PlotSequence(int nSprite, int nSeq, int nFrame, int a);
 extern void mychangespritesect(int nSprite, int nSector);

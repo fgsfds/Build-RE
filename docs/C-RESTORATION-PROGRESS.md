@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 50,208 | 382,297 | 14,378 |
-| Exhumed EU retail | 451,137 | 49,998 | 386,761 | 14,378 |
-| September 24 modified | 441,724 | 46,515 | 380,831 | 14,378 |
-| **Total** | **1,339,744** | **146,721** | **1,149,889** | **43,134** |
+| PowerSlave US retail | 446,883 | 51,684 | 380,821 | 14,378 |
+| Exhumed EU retail | 451,137 | 51,474 | 385,285 | 14,378 |
+| September 24 modified | 441,724 | 48,266 | 379,080 | 14,378 |
+| **Total** | **1,339,744** | **151,424** | **1,145,186** | **43,134** |
 
-**89.049% remains in assembly** including inline code. Each release includes
+**88.698% remains in assembly** including inline code. Each release includes
 82 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -50,15 +50,15 @@ still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Twelve use whole
-modules in every release. `aistuff` also uses a whole module in both retail
-releases. The other selections depend on the release.
+The [C verifier](../tools/c_restoration.py) checks 74 units. Thirteen
+match as whole modules in every release. The rest use selected public
+functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 50,918 | 445,051 | 50,208 |
-| Exhumed EU retail | 50,708 | 449,309 | 49,998 |
-| September 24 modified | 47,225 | 439,915 | 46,515 |
+| PowerSlave US retail | 52,394 | 445,051 | 51,684 |
+| Exhumed EU retail | 52,184 | 449,309 | 51,474 |
+| September 24 modified | 48,976 | 439,915 | 48,266 |
 
 The verifier counts the union of the matched spans. In each release
 628 bytes are tables or alignment and 82 are inline assembly. The README
@@ -112,6 +112,23 @@ under [BUILDLIC.TXT](../BUILDLIC.TXT). This version supports a single
 group file, folds names through `{` and manages locked cache entries
 in a ring. The [file slots](../src/c/grpslot.c) link before the arena
 tables to preserve the complete BSS layout. The [palette loader](../src/c/light.c) shares its declarations.
+
+## Run lists and scheduling
+
+The [run list](../src/c/runlist.c) matches 19 entry points in each
+release, covering 1,696 bytes in each retail file and 1,731 in September.
+It uses the [eight-byte record](../src/c/build95.h) for both the packed
+message and the 16-bit links. The [dispatch data](../tools/inputs/runlist-data.json)
+has 38 September handlers and one extra retail handler, followed by a
+signed recursion counter. The September diagnostics resolve from the
+[variant catalog](../tools/inputs/variant-literals.json). Dispatch and
+channel processing adapt [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/runlist.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+The complete [scheduler](../src/c/aistuff.c) uses separate counters for
+phase selection and reservation under Watcom 10.0 `/4r /s /ox`. The
+September build rotates a 16-tick window using the local clock. Both
+retail executables still clear the table but return -1 from `GrabTimeSlot`.
 
 ## Game angles
 

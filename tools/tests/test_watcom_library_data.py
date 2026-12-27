@@ -12,7 +12,7 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import watcom_library_data as data
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
 
@@ -28,8 +28,8 @@ class WatcomLibraryData(unittest.TestCase):
     def test_all_27_original_spans_assemble_with_exact_fixups(self):
         with TemporaryDirectory() as directory:
             for release,spans in self.spans():
-                for span,model in zip(spans,data.library_groups(release)):
-                    body = assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
+                results = assemble_spans(select_nasm(), Path(directory), spans)
+                for (span, body), model in zip(results, data.library_groups(release), strict=True):
                     self.assertEqual(body,model.body)
                     self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                     verify_module_relocations(body,span)

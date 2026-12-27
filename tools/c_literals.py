@@ -10,6 +10,7 @@ import plain_text_data
 import remaining_literal_data
 import session_text_data
 import slot_control_data
+import variant_state_data
 
 
 @lru_cache(maxsize=3)
@@ -30,6 +31,7 @@ def literal_index(release):
         *miles_protocol_data.protocol_fields(release),
         *session_text_data.fields(release, "torch_cd_text_fields").values(),
         *slot_control_data.fields(release, "control_diagnostic_fields").values(),
+        *variant_state_data.variant_fields(release).values(),
     ):
         if item.body.endswith(b"\0") and b"\0" not in item.body[:-1]:
             addresses[item.body].append(item.origin)

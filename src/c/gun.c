@@ -47,9 +47,6 @@ extern void *memset(void *dst, int c, unsigned int n);
 extern void SetNewWeapon(short nPlayer, int nWeapon);
 extern void SetCounterImmediate(short nVal);
 extern void SetPlayerMummified(short nPlayer, int bMummified);
-extern void SubRunRec(int nRun);
-extern void DoSubRunRec(int nRun);
-extern void FreeRun(int nRun);
 extern void mydeletesprite(int nSprite);
 extern short nPlayerOldWeapon[];
 

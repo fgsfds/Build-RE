@@ -20,8 +20,6 @@ typedef struct {
 } BulletRec;
 
 extern BulletRec BulletList[];
-extern void DoSubRunRec(int nRun);
-extern void SubRunRec(int nRun);
 extern void StopSpriteSound(int nSprite);
 extern short nFlameHeight;
 

@@ -14,7 +14,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import scan_stack_data as scan
 import final_scalar_data as scalars
 import hmi_hex_data as hexdata
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
 
@@ -37,8 +37,7 @@ class RuntimeFields(unittest.TestCase):
     def test_all_30_original_spans_assemble_and_classify_completely(self):
         with TemporaryDirectory() as directory:
             for release,spans in self.spans():
-                for span in spans:
-                    body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
+                for span, body in assemble_spans(select_nasm(), Path(directory), spans):
                     self.assertEqual(body,self.model(release,span).body)
                     self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                     verify_module_relocations(body,span)

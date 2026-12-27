@@ -142,10 +142,13 @@ python -B -m unittest discover -s tools/tests
 python -B tools/restoration_coverage.py
 ```
 
-The two host assembly commands and the largest data tests use up to eight
-workers with independent scratch directories. The checks run in source
-order. Use `--jobs 1` on the two commands for serial diagnosis. DOSBox
-remains serialized.
+The C verifier, source verifier, independent build and largest data tests
+use up to eight assembler workers with separate scratch directories.
+Each C verification assembles a partial module once per release and
+checks its full size and SHA-256 before comparing the chosen functions.
+The checks run in source order. Use `--jobs 1` on any of the three build
+or verification commands for serial diagnosis. DOSBox stays serialized.
+
 Run the [native build checks](../experiments/conventional/README.md#check-from-the-host)
 when changing their inputs. Use separate fresh directories to test
 reproducibility. Only the isolated cache target has a test entry. Keep

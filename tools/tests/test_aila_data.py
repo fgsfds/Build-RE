@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import aila_data as data
-from build_powerslave import INPUTS, assemble, select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges, verify_module_relocations
 
@@ -28,9 +28,8 @@ class AilaData(unittest.TestCase):
         with TemporaryDirectory() as directory:
             for release, spans in self.registrations():
                 models = data.aila_groups(release)
-                for span in spans:
+                for span, body in assemble_spans(select_nasm(), Path(directory), spans):
                     model = models[span['bindings']['AILA_DATA_GROUP']]
-                    body = assemble(select_nasm(), Path(directory), span['source'], **span['bindings'])
                     self.assertEqual(body, model.body)
                     self.assertEqual((len(body), sha256(body).hexdigest()), (span['size'], span['sha256']))
                     verify_module_relocations(body, span)

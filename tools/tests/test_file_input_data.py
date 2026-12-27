@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from file_input_data import fields,GROUPS,RELEASES
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
@@ -28,9 +28,10 @@ class FileInputData(unittest.TestCase):
 
     def test_all_45_original_spans_assemble_and_are_data_only(self):
         with TemporaryDirectory() as directory:
-            for release,span,model in self.spans():
+            cases = list(self.spans())
+            results = assemble_spans(select_nasm(), Path(directory), (span for _, span, _ in cases))
+            for (release, span, model), (_, body) in zip(cases, results, strict=True):
                 with self.subTest(release=release,field=model.label):
-                    body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
                     self.assertEqual(body,model.body)
                     self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                     verify_module_relocations(body,span)

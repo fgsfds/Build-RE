@@ -1,83 +1,130 @@
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
+
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+
+/* Dispatch and channel logic adapted from PCExhumed runlist.cpp
+ * (NBlood 6f382f3). The DOS versions pack the message into one dword
+ * and keep 16-bit links. See licenses/GPL-2.0.txt. */
 #include "build95.h"
 
+#ifdef RELEASE_SEPT
+#define RUN_LINE(early, retail) (early)
+#else
+#define RUN_LINE(early, retail) (retail)
+#endif
+
 typedef struct {
-    short a;
-    short b;
-    short c;
-    short d;
+    short run, next, value, flags;
 } RunChannel;
 
 typedef struct {
-    short nRun_pad[31];
+    short reserved[31];
     short nRun;
 } PlayerRun;
 
+typedef struct {
+    short depth, signaling;
+} RunStack;
+
 extern short RunCount;
 extern short nRadialSpr;
-extern short nStackCount;
-extern short word_966BE;
+/* The private recursion flag directly follows the move stack count. */
+extern RunStack nStackCount;
 extern short ChannelList;
 extern short ChannelLast;
 extern short RunChain;
-extern int sRunStack[];
-extern short RunFree[];
-extern RunChannel channel[];
+extern int sRunStack[200];
+extern short RunFree[25600];
+extern RunChannel channel[4096];
 extern PlayerRun PlayerList[];
 extern int totalmoves;
-extern void (*funclist[])(int, int, int);
+
+#ifdef RELEASE_SEPT
+#define RUN_HANDLERS 38
+#else
+#define RUN_HANDLERS 39
+#endif
+
+/* The last retail handler is FuncSpark. The 16-bit nesting count
+ * immediately follows the last pointer in both releases. */
+#pragma pack(1)
+typedef struct {
+    void (*handlers[RUN_HANDLERS])(int, int, int);
+    short radialDepth;
+} RunDispatch;
+#pragma pack()
+typedef char DispatchSize[sizeof(RunDispatch) == 4 * RUN_HANDLERS + 2 ? 1 : -1];
+
+extern RunDispatch funclist;
 extern int nRadialDamage;
 extern int nDamageRadius;
 extern int nRadialOwner;
-extern void ExplodeSignalRun(void);
 
-int GrabRun(void) {
-    if (RunCount <= 0 || RunCount > 25600) {
-        __assert(0, "RunCount > 0 && RunCount <= MAXRUNS", "runlist.c", 122);
+short GrabRun(void) {
+    if (RunCount <= 0 || (int)RunCount > 25600) {
+        __assert(0, "RunCount >0 && RunCount<=MAXRUN", "runlist.c", RUN_LINE(115, 122));
     }
     RunCount--;
     return RunFree[RunCount];
 }
 
 int FreeRun(short nRun) {
-    if (RunCount < 0 || RunCount >= 25600) {
-        __assert(0, "RunCount >= 0 && RunCount < MAXRUNS", "runlist.c", 135);
+    RunRec *rec;
+    if (RunCount < 0 || (int)RunCount >= 25600) {
+        __assert(0, "RunCount>=0 && RunCount<MAXRUN", "runlist.c", RUN_LINE(128, 135));
     }
-    if (nRun < 0 || nRun >= 25600) {
-        __assert(0, "nRun >= 0 && nRun < MAXRUNS", "runlist.c", 136);
+    if (nRun < 0 || (int)nRun >= 25600) {
+        __assert(0, "run>=0 && run<MAXRUN", "runlist.c", RUN_LINE(129, 136));
     }
 
-    RunFree[RunCount] = nRun;
-    RunCount++;
+    RunFree[RunCount++] = nRun;
 
-    RunData[nRun].f6 = -1;
-    *(int *)&RunData[nRun] = -1;
-    RunData[nRun].f4 = RunData[nRun].f6;
+    rec = &RunData[nRun];
+    rec->prev = -1;
+    rec->value = -1;
+    rec->next = rec->prev;
     return 1;
 }
 
-int HeadRun(void) {
-    int nRun = GrabRun();
-    RunData[nRun].f4 = -1;
-    RunData[nRun].f6 = -1;
+short HeadRun(void) {
+    short nRun = GrabRun();
+    RunData[nRun].next = -1;
+    RunData[nRun].prev = -1;
     return nRun;
 }
 
 void InitRun(void) {
     short i;
     RunCount = 25600;
-    nStackCount = 0;
+    nStackCount.depth = 0;
 
-    for (i = 0; i < 25600; i++) {
-        *(int *)&RunData[i] = -1;
-        RunData[i].f6 = -1;
+    for (i = 0; (int)i < 25600; i++) {
         RunFree[i] = i;
-        RunData[i].f4 = -1;
+        RunData[i].value = -1;
+        RunData[i].next = RunData[i].prev = -1;
     }
 
-    RunChain = (short)HeadRun();
+    RunChain = HeadRun();
     NewRun = RunChain;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; (int)i < 8; i++) {
         PlayerList[i].nRun = -1;
     }
 
@@ -85,56 +132,58 @@ void InitRun(void) {
 }
 
 short UnlinkRun(short nRun) {
-    if (nRun < 0 || nRun >= 25600) {
-        __assert(0, "nRun >= 0 && nRun < MAXRUNS", "runlist.c", 218);
+    RunRec *rec;
+    if (nRun < 0 || (int)nRun >= 25600) {
+        __assert(0, "RunNum >= 0 && RunNum<MAXRUN", "runlist.c", RUN_LINE(211, 218));
     }
 
+    rec = &RunData[nRun];
     if (nRun == RunChain) {
-        RunChain = RunData[nRun].f4;
+        RunChain = rec->next;
         return nRun;
     }
 
-    if (RunData[nRun].f6 >= 0) {
-        RunData[RunData[nRun].f6].f4 = RunData[nRun].f4;
+    if (rec->prev >= 0) {
+        RunData[rec->prev].next = rec->next;
     }
-    if (RunData[nRun].f4 >= 0) {
-        RunData[RunData[nRun].f4].f6 = RunData[nRun].f6;
+    if (rec->next >= 0) {
+        RunData[rec->next].prev = rec->prev;
     }
 
     return nRun;
 }
 
-int InsertRun(int RunLst, int RunNum) {
-    short val;
-    if (RunLst < 0 || RunLst >= 25600) {
-        __assert(0, "RunLst >= 0 && RunLst < MAXRUNS", "runlist.c", 240);
-    }
-    if (RunNum < 0 || RunNum >= 25600) {
-        __assert(0, "RunNum >= 0 && RunNum < MAXRUNS", "runlist.c", 241);
-    }
+short InsertRun(short RunLst, short RunNum) {
+    RunRec *rec;
 
-    RunData[RunNum].f6 = (short)RunLst;
-    val = RunData[RunLst].f4;
-    RunData[RunNum].f4 = val;
-
-    if (val >= 0) {
-        RunData[val].f6 = (short)RunNum;
+    if (RunLst < 0 || (int)RunLst >= 25600) {
+        __assert(0, "RunLst >= 0 && RunLst<MAXRUN", "runlist.c", RUN_LINE(233, 240));
+    }
+    if (RunNum < 0 || (int)RunNum >= 25600) {
+        __assert(0, "RunNum >= 0 && RunNum<MAXRUN", "runlist.c", RUN_LINE(234, 241));
     }
 
-    RunData[RunLst].f4 = (short)RunNum;
+    rec = &RunData[RunNum];
+    rec->prev = RunLst;
+    rec->next = RunData[RunLst].next;
+    if (rec->next >= 0) {
+        RunData[RunData[RunLst].next].prev = RunNum;
+    }
+
+    RunData[RunLst].next = RunNum;
     return RunNum;
 }
 
-int AddRunRec(int a, int val) {
-    int nRun = GrabRun();
-    *(int *)&RunData[nRun] = val;
-    InsertRun(a, nRun);
+short AddRunRec(short head, int val) {
+    short nRun = GrabRun();
+    RunData[nRun].value = val;
+    InsertRun(head, nRun);
     return nRun;
 }
 
 void DoSubRunRec(short RunPtr) {
-    if (RunPtr < 0 || RunPtr >= 25600) {
-        __assert(0, "RunPtr >= 0 && RunPtr < MAXRUNS", "runlist.c", 286);
+    if (RunPtr < 0 || (int)RunPtr >= 25600) {
+        __assert(0, "RunPtr>=0 && RunPtr<MAXRUN", "runlist.c", RUN_LINE(279, 286));
     }
     UnlinkRun(RunPtr);
     FreeRun(RunPtr);
@@ -142,21 +191,21 @@ void DoSubRunRec(short RunPtr) {
 
 void CleanRunRecs(void) {
     short nextPtr = RunChain;
+    short runPtr;
     if (nextPtr >= 0) {
-        if (nextPtr >= 25600) {
-            __assert(0, "nextPtr < MAXRUNS", "runlist.c", 300);
+        if ((int)nextPtr >= 25600) {
+            __assert(0, "NxtPtr<MAXRUN", "runlist.c", RUN_LINE(311, 318));
         }
-        nextPtr = RunData[nextPtr].f4;
+        nextPtr = RunData[nextPtr].next;
     }
 
-    while (nextPtr >= 0) {
-        short runPtr = nextPtr;
+    while ((runPtr = nextPtr) >= 0) {
         int val;
-        if (runPtr >= 25600) {
-            __assert(0, "runPtr < MAXRUNS", "runlist.c", 307);
+        if ((int)runPtr >= 25600) {
+            __assert(0, "RunPtr<MAXRUN", "runlist.c", RUN_LINE(317, 324));
         }
-        val = *(int *)&RunData[runPtr] >> 16;
-        nextPtr = RunData[runPtr].f4;
+        val = RunData[runPtr].value >> 16;
+        nextPtr = RunData[runPtr].next;
         if (val < 0) {
             DoSubRunRec(runPtr);
         }
@@ -164,68 +213,103 @@ void CleanRunRecs(void) {
 }
 
 void SubRunRec(short RunPtr) {
-    if (RunPtr < 0 || RunPtr >= 25600) {
-        __assert(0, "RunPtr >= 0 && RunPtr < MAXRUNS", "runlist.c", 358);
+    if (RunPtr < 0 || (int)RunPtr >= 25600) {
+        __assert(0, "RunPtr>=0 && RunPtr<MAXRUN", "runlist.c", RUN_LINE(351, 358));
     }
-    *(int *)&RunData[RunPtr] = -totalmoves;
+    RunData[RunPtr].value = 0U - (unsigned)totalmoves;
 }
 
 void SendMessageToRunRec(short nRun, int nMessage, int nDamage) {
-    short nFunc = (short)(*(int *)&RunData[nRun] >> 16);
+    /* The original compares the extracted index with a packed constant.
+     * Preserve the September strict bound and the retail inclusive one. */
+    short nFunc = (short)(RunData[nRun].value >> 16);
     if (nFunc < 0) {
         return;
     }
-    if (nFunc > 0x260000) {
-        __assert(0, "nFunc <= 0x260000", "runlist.c", 376);
+#ifdef RELEASE_SEPT
+    if (nFunc < 0 || (int)nFunc >= 0x320000) {
+        __assert(0, "func>=0 && func<FUNC_MAX", "runlist.c", 369);
     }
-    if (nFunc <= 0x260000) {
-        funclist[nFunc](nMessage, nDamage, nRun);
+    funclist.handlers[nFunc](nMessage, nDamage, nRun);
+#else
+    if (nFunc < 0 || (int)nFunc > 0x260000) {
+        __assert(0, "func>=0 && func<=FUNC_MAX", "runlist.c", 376);
+    }
+    if ((int)nFunc <= 0x260000) {
+        funclist.handlers[nFunc](nMessage, nDamage, nRun);
+    }
+#endif
+}
+
+void ExplodeSignalRun(void) {
+    short nextPtr = RunChain;
+    short runPtr;
+    if (nextPtr >= 0) {
+        if ((int)nextPtr >= 25600) {
+            __assert(0, "NxtPtr<MAXRUN", "runlist.c", RUN_LINE(390, 403));
+        }
+        nextPtr = RunData[nextPtr].next;
+    }
+
+    while ((runPtr = nextPtr) >= 0) {
+        int val;
+        if ((int)runPtr >= 25600) {
+            __assert(0, "RunPtr<MAXRUN", "runlist.c", RUN_LINE(396, 409));
+        }
+        val = RunData[runPtr].value;
+        nextPtr = RunData[runPtr].next;
+        if (val >= 0) {
+            SendMessageToRunRec(runPtr, 0xa0000, 0);
+        }
     }
 }
 
 void PushMoveRun(int val) {
-    if (nStackCount < 200) {
-        sRunStack[nStackCount] = val;
-        nStackCount++;
+    if ((int)nStackCount.depth < 200) {
+        sRunStack[nStackCount.depth++] = val;
     }
 }
 
 int PopMoveRun(void) {
-    if (nStackCount <= 0) {
+    if (nStackCount.depth <= 0) {
         bail2dos("PopMoveRun() called inappropriately\n");
     }
-    nStackCount--;
-    return sRunStack[nStackCount];
+    nStackCount.depth--;
+    return sRunStack[nStackCount.depth];
 }
 
-void SignalRun(short NxtPtr, int msg) {
-    if (NxtPtr == RunChain && word_966BE != 0) {
+void SignalRun(int number, int msg) {
+    short NxtPtr = (short)number;
+    short runPtr;
+    if (NxtPtr == RunChain && nStackCount.signaling != 0) {
+#ifdef RELEASE_SEPT
+        bail2dos("run within a run\n");
+#endif
         PushMoveRun(msg);
         return;
     }
 
     while (1) {
-        word_966BE = 1;
+        nStackCount.signaling = 1;
         if (NxtPtr >= 0) {
-            if (NxtPtr >= 25600) {
-                __assert(0, "NxtPtr < MAXRUNS", "runlist.c", 420);
+            if ((int)NxtPtr >= 25600) {
+                __assert(0, "NxtPtr<MAXRUN", "runlist.c", RUN_LINE(460, 473));
             }
-            NxtPtr = RunData[NxtPtr].f4;
+            NxtPtr = RunData[NxtPtr].next;
         }
 
-        while (NxtPtr >= 0) {
-            short runPtr = NxtPtr;
-            if (runPtr >= 25600) {
-                __assert(0, "runPtr < MAXRUNS", "runlist.c", 427);
+        while ((runPtr = NxtPtr) >= 0) {
+            if ((int)runPtr >= 25600) {
+                __assert(0, "RunPtr<MAXRUN", "runlist.c", RUN_LINE(466, 479));
             }
-            NxtPtr = RunData[runPtr].f4;
-            if (*(int *)&RunData[runPtr] >= 0) {
+            NxtPtr = RunData[runPtr].next;
+            if (RunData[runPtr].value >= 0) {
                 SendMessageToRunRec(runPtr, msg, 0);
             }
         }
 
-        word_966BE = 0;
-        if (nStackCount == 0) {
+        nStackCount.signaling = 0;
+        if (nStackCount.depth == 0) {
             return;
         }
         msg = PopMoveRun();
@@ -234,94 +318,90 @@ void SignalRun(short NxtPtr, int msg) {
 }
 
 void InitChan(void) {
-    int i;
+    short i;
     ChannelList = -1;
     ChannelLast = -1;
-    for (i = 0; i < 4096; i++) {
-        channel[i].c = -1;
-        channel[i].a = (short)HeadRun();
-        channel[i].b = -1;
-        channel[i].d = 0;
+    for (i = 0; (int)i < 4096; i++) {
+        channel[i].value = -1;
+        channel[i].run = HeadRun();
+        channel[i].next = -1;
+        channel[i].flags = 0;
     }
 }
 
-void ChangeChannel(int nChannel, short nVal) {
-    if (channel[nChannel].b < 0) {
-        short tmp = ChannelList;
-        ChannelList = (short)nChannel;
-        channel[nChannel].b = tmp;
+void ChangeChannel(short nChannel, short nVal) {
+    if (channel[nChannel].next < 0) {
+        channel[nChannel].next = ChannelList;
+        ChannelList = nChannel;
     }
-    channel[nChannel].c = nVal;
-    channel[nChannel].d |= 2;
+    channel[nChannel].value = nVal;
+    channel[nChannel].flags |= 2;
 }
 
-void ReadyChannel(int nChannel) {
-    if (channel[nChannel].b < 0) {
-        short tmp = ChannelList;
-        ChannelList = (short)nChannel;
-        channel[nChannel].b = tmp;
+void ReadyChannel(short nChannel) {
+    if (channel[nChannel].next < 0) {
+        channel[nChannel].next = ChannelList;
+        ChannelList = nChannel;
     }
-    channel[nChannel].d |= 1;
+    channel[nChannel].flags |= 1;
 }
 
 void ProcessChannels(void) {
-    short v0;
-    short v1;
+    short tail;
+    short first;
 
     do {
-        v0 = -1;
-        v1 = -1;
+        tail = -1;
+        first = -1;
         while (ChannelList >= 0) {
-            short b = channel[ChannelList].b;
-            short d = channel[ChannelList].d;
+            RunChannel *ch = &channel[ChannelList];
+            short next = ch->next;
+            short flags = ch->flags;
 
-            if (d & 2) {
-                channel[ChannelList].d ^= 2;
-                SignalRun(channel[ChannelList].a, ChannelList | 0x10000);
+            if ((int)(short)(flags & 2)) {
+                ch->flags ^= 2;
+                SignalRun(ch->run, ChannelList | 0x10000);
             }
-            if (d & 1) {
-                channel[ChannelList].d ^= 1;
-                SignalRun(channel[ChannelList].a, 0x30000);
+            if ((int)(short)(flags & 1)) {
+                ch->flags ^= 1;
+                SignalRun(ch->run, 0x30000);
             }
-            if (channel[ChannelList].d) {
-                if (v1 == -1) {
-                    v1 = ChannelList;
-                    v0 = ChannelList;
-                } else {
-                    short v5 = v0;
-                    v0 = ChannelList;
-                    channel[v5].b = ChannelList;
-                }
+            if (!ch->flags) {
+                channel[ChannelList].next = -1;
+            } else if ((int)first == -1) {
+                first = ChannelList;
+                tail = ChannelList;
             } else {
-                channel[ChannelList].b = -1;
+                channel[tail].next = ChannelList;
+                tail = ChannelList;
             }
-            ChannelList = b;
+            ChannelList = next;
         }
-        ChannelList = v1;
-    } while (v1 != -1);
+        ChannelList = first;
+    } while ((int)first != -1);
 }
 
-int FindChannel(short ax) {
+int FindChannel(int value) {
     int i;
     for (i = 0; i < 4096; i++) {
-        if (channel[i].c == -1) {
-            channel[i].c = ax;
+        if (channel[i].value == -1) {
+            channel[i].value = value;
             return i;
         }
     }
     return -1;
 }
 
-int AllocChannel(short a) {
-    if (a) {
+int AllocChannel(int value) {
+    if (value) {
         int i;
         for (i = 0; i < 4096; i++) {
-            if (channel[i].c == a) {
+            if (channel[i].value == value) {
                 return i;
             }
         }
     }
-    return FindChannel(a);
+    return FindChannel(value);
 }
 
 void ExecObjects(void) {
@@ -333,8 +413,13 @@ void RadialDamageEnemy(short nSprite, short nDamage, short nRadius) {
     if (!nRadius) {
         return;
     }
-    (*(short *)(funclist + 39))++;
-    if (nRadialSpr != -1) {
+    funclist.radialDepth++;
+#ifdef RELEASE_SEPT
+    if ((int)funclist.radialDepth > 1) {
+        bail2dos("RadialDamageEnemy called recursively!\n");
+    }
+#endif
+    if ((int)nRadialSpr != -1) {
         return;
     }
     nRadialDamage = nDamage * 4;
@@ -343,5 +428,5 @@ void RadialDamageEnemy(short nSprite, short nDamage, short nRadius) {
     nRadialOwner = sprite[nSprite].owner;
     ExplodeSignalRun();
     nRadialSpr = -1;
-    (*(short *)(funclist + 39))--;
+    funclist.radialDepth--;
 }

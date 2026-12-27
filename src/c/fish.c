@@ -12,9 +12,6 @@ typedef struct {
 } FishRec;
 
 extern void BuildAnim(int a1, int a2, int a3, int x, int y, int z, int nSect, int a8, int a9);
-extern void DoSubRunRec(int nRun);
-extern void FreeRun(int nRun);
-extern void SubRunRec(int nRun);
 
 extern short FishCount;
 extern short FishSprite;

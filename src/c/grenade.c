@@ -14,8 +14,6 @@ typedef struct {
     int f1c;
 } GrenadeRec;
 
-extern void DoSubRunRec(int nRun);
-extern void SubRunRec(int nRun);
 extern void D3PlayFX(int nSound, int nSprite);
 
 extern int nGrenadeCount;

@@ -22,7 +22,7 @@ C_MANIFEST = INPUTS / "c-units.json"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-from build_powerslave import TARGETS, assemble, select_nasm
+from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import resolve_literal
@@ -252,20 +252,34 @@ def module_records(records, offset, size):
     return [[site - offset, *fields] for site, *fields in records[first:end]]
 
 
+def code_span(unit, release, release_spans):
+    """Use the same source, bindings and digest for single and batch checks."""
+    name = resolve_span_name(unit, release)
+    if isinstance(release_spans.get(name), list):
+        offset, size, digest = release_spans[name]
+        return dict(source=name, offset=offset, size=size, sha256=digest, bindings={})
+    row = next(s for s in release_spans["extra_sources"] if s["source"] == name)
+    return row if "bindings" in row else dict(row, bindings={})
+
+
+def assemble_references(units, release, release_spans, nasm, scratch, jobs):
+    """Whole modules use the digest directly. Assemble each other module once."""
+    selected = {}
+    for unit in units:
+        if resolve_functions_for_release(unit, release) is not None:
+            row = code_span(unit, release, release_spans)
+            selected[row["source"]] = row
+    return {row["source"]: body for row, body in assemble_spans(nasm, scratch, selected.values(), jobs)}
+
+
 def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs):
-    span_name = resolve_span_name(unit, release)
-    span_row = None
-    if span_name in release_spans and isinstance(release_spans[span_name], list):
-        offset, expected_size, expected_sha = release_spans[span_name]
-        bindings = {}
-        expected_relocs = None
-    else:
-        span_row = next(s for s in release_spans["extra_sources"] if s["source"] == span_name)
-        offset = span_row["offset"]
-        expected_size = span_row["size"]
-        expected_sha = span_row["sha256"]
-        bindings = span_row.get("bindings", {})
-        expected_relocs = span_row.get("relocations")
+    span_row = code_span(unit, release, release_spans)
+    span_name = span_row["source"]
+    offset = span_row["offset"]
+    expected_size = span_row["size"]
+    expected_sha = span_row["sha256"]
+    bindings = span_row["bindings"]
+    expected_relocs = span_row.get("relocations")
 
     loader = target_info.get("loader")
     descriptors = None
@@ -283,7 +297,7 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
 
     return {
         "span_name": span_name,
-        "span_row": span_row,
+        "span_row": None if isinstance(release_spans.get(span_name), list) else span_row,
         "offset": offset,
         "expected_size": expected_size,
         "expected_sha": expected_sha,
@@ -432,13 +446,18 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
     got_pub_map = {name: off for off, name in got_pubs}
     got_pub_to_ref = {off: ref_pub_map[name] for off, name in got_pubs if name in ref_pub_map}
 
-    if nasm is None:
-        nasm = select_nasm()
-    if scratch is None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            ref_code = assemble(nasm, Path(tmp_dir), tables["span_name"], **tables["bindings"])
+    if "references" in target_info:
+        ref_code = target_info["references"][tables["span_name"]]
     else:
-        ref_code = assemble(nasm, scratch, tables["span_name"], **tables["bindings"])
+        if nasm is None:
+            nasm = select_nasm()
+        if scratch is None:
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                ref_code = assemble(nasm, Path(tmp_dir), tables["span_name"], **tables["bindings"])
+        else:
+            ref_code = assemble(nasm, scratch, tables["span_name"], **tables["bindings"])
+    if len(ref_code) != expected_size or sha256(ref_code).hexdigest() != tables["expected_sha"]:
+        raise ValueError(f"{tables['span_name']}: assembled reference size or SHA-256 mismatch")
 
     fixups = [f for f in read_fixups(obj_bytes) if f.segment == code_idx]
     matched = bytearray()
@@ -587,7 +606,9 @@ def release_coverage_row(units, span_bytes, instructions, inline_c, total_code_b
 
 
 def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT_WATCOM,
-                         dosbox_path=DEFAULT_DOSBOX, *, clean=False):
+                         dosbox_path=DEFAULT_DOSBOX, *, clean=False, jobs=min(8, os.cpu_count() or 1)):
+    if jobs < 1:
+        raise ValueError("Expected at least one assembler worker")
     manifest = load_manifest()
     units = manifest["units"]
     obj_map = compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean=clean)
@@ -606,7 +627,10 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     with tempfile.TemporaryDirectory() as tmp_dir:
         scratch = Path(tmp_dir)
         for release, *_ in TARGETS:
-            target_info = {"loader": loader_records(release)}
+            target_info = {
+                "loader": loader_records(release),
+                "references": assemble_references(units, release, spans[release], nasm, scratch, jobs),
+            }
             debug = restored_debug(release)
             matched_ranges = []
             inline = set()
@@ -640,8 +664,10 @@ def main(argv=None):
     parser.add_argument("--watcom", type=Path, default=DEFAULT_WATCOM)
     parser.add_argument("--dosbox", type=Path, default=DEFAULT_DOSBOX)
     parser.add_argument("--clean", action="store_true")
+    parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1),
+                        help="Host assembler workers. DOSBox always runs serially.")
     args = parser.parse_args(argv)
-    summary = verify_c_restoration(args.build, args.watcom, args.dosbox, clean=args.clean)
+    summary = verify_c_restoration(args.build, args.watcom, args.dosbox, clean=args.clean, jobs=args.jobs)
     for release, row in summary.items():
         print(
             f"{release}: {row['units']} C units, "

@@ -133,19 +133,13 @@
     {
       "name": "aistuff",
       "source": "aistuff.c",
-      "flags": "/4r /s /or /bt=dos",
+      "flags": "/4r /s /ox /bt=dos",
       "span": {
         "powerslave-us-retail": "aistuff.s",
         "exhumed-eu-retail": "aistuff.s",
         "powerslave-1996-09-24-modified": "aistuff_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": null,
-        "exhumed-eu-retail": null,
-        "powerslave-1996-09-24-modified": [
-          "InitTimeSlot_"
-        ]
-      }
+      "per_release": true
     },
     {
       "name": "items",
@@ -314,22 +308,28 @@
         "exhumed-eu-retail": "runlist_eu.s",
         "powerslave-1996-09-24-modified": "runlist_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "FindChannel_",
-          "RadialDamageEnemy_",
-          "PopMoveRun_"
-        ],
-        "exhumed-eu-retail": [
-          "FindChannel_",
-          "RadialDamageEnemy_",
-          "PopMoveRun_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "FindChannel_",
-          "PopMoveRun_"
-        ]
-      }
+      "functions": [
+        "GrabRun_",
+        "FreeRun_",
+        "HeadRun_",
+        "InitRun_",
+        "UnlinkRun_",
+        "InsertRun_",
+        "AddRunRec_",
+        "DoSubRunRec_",
+        "SubRunRec_",
+        "SendMessageToRunRec_",
+        "PushMoveRun_",
+        "PopMoveRun_",
+        "SignalRun_",
+        "InitChan_",
+        "ChangeChannel_",
+        "ReadyChannel_",
+        "FindChannel_",
+        "AllocChannel_",
+        "RadialDamageEnemy_"
+      ],
+      "per_release": true
     },
     {
       "name": "sequence",

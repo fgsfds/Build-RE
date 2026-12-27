@@ -71,6 +71,19 @@ class LiteralTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 literals.resolve_literal(release, debug, origin, dict(segment, data=value.upper()), 0)
 
+    def test_dispatch_assertions_follow_the_release_and_module(self):
+        retail = b"func>=0 && func<=FUNC_MAX\0"
+        early = b"func>=0 && func<FUNC_MAX\0"
+        for release in RELEASE_DEFINES:
+            with self.subTest(release=release):
+                debug = restored_debug(release)
+                origin = debug.symbol("runlist.c", "SendMessageToRunRec_", 1)
+                expected, wrong = (early, retail) if "1996-09-24" in release else (retail, early)
+                site = literals.resolve_literal(release, debug, origin, dict(name="CONST", data=expected), 0)
+                self.assertEqual(literals.literal_index(release)[expected], (site,))
+                with self.assertRaises(ValueError):
+                    literals.resolve_literal(release, debug, origin, dict(name="CONST", data=wrong), 0)
+
     def test_manifest_has_no_manual_string_or_seed_placements(self):
         for unit in load_manifest()["units"]:
             self.assertFalse({"const_offsets", "bss_base", "bss_order"} & unit.keys())

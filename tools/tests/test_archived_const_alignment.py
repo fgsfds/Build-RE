@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from build_powerslave import INPUTS,assemble,select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from source_modules import module_data_ranges,verify_module_relocations
 from watcom_data_alignment import archived_const_alignment_spans
@@ -24,8 +24,7 @@ class ArchivedConstAlignment(unittest.TestCase):
     def test_all_twenty_seven_original_gap_pins_and_classification(self):
         with TemporaryDirectory() as directory:
             for release,spans in self.registrations():
-                for span in spans:
-                    body=assemble(select_nasm(),Path(directory),span['source'],**span['bindings'])
+                for span, body in assemble_spans(select_nasm(), Path(directory), spans):
                     self.assertEqual((len(body),sha256(body).hexdigest()),(span['size'],span['sha256']))
                     self.assertEqual(body,bytes((-span['offset'])%4))
                     self.assertEqual(module_data_ranges(span,body),span['data_ranges'])

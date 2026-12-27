@@ -273,6 +273,12 @@ class CRestorationTests(unittest.TestCase):
             )
             self.assertEqual(sz, 6)
             self.assertEqual(matched, ref_code[2:])
+            # Changing a different function must invalidate the whole assembled reference.
+            with self.assertRaisesRegex(ValueError, "reference size or SHA-256"):
+                c_restoration.link_code_section(
+                    obj, unit, "powerslave-us-retail",
+                    {"references": {"demo.s": bytes([ref_code[0] ^ 1]) + ref_code[1:]}}, spans, debug
+                )
 
             spans["extra_sources"][0]["relocations"] = [[4, 3, 0x12345678]]
             with self.assertRaisesRegex(ValueError, "relocation sites"):
@@ -280,11 +286,32 @@ class CRestorationTests(unittest.TestCase):
 
             c_restoration.assemble = lambda *args, **kwargs: b"\xcc\xc3\xb8\x78\x56\x34\x12\x90"
             spans["extra_sources"][0]["relocations"] = [[3, 3, 0x12345678]]
+            spans["extra_sources"][0]["sha256"] = sha256(c_restoration.assemble()).hexdigest()
             with self.assertRaisesRegex(ValueError, "byte mismatch"):
                 c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, debug)
         finally:
             c_restoration.assemble = orig_assemble
             c_restoration.select_nasm = orig_nasm
+
+    def test_batch_assembles_only_partial_units_once_with_release_bindings(self):
+        release = "test"
+        units = [
+            {"name": "a", "span": {release: "a.s"}, "functions": ["A_"]},
+            {"name": "other", "span": "a.s", "functions": ["B_"]},
+            {"name": "whole", "span": "b.s", "functions": {release: None}},
+            {"name": "named", "span": "c.asm", "functions": ["C_"]},
+        ]
+        a = dict(source="a.s", bindings={"CODE_ORG": 12}, size=1, offset=12, sha256="a")
+        spans = {"extra_sources": [a], "c.asm": [19, 2, "c"]}
+        with patch.object(c_restoration, "assemble_spans", return_value=[(a, b"a")]) as run:
+            refs = c_restoration.assemble_references(units, release, spans, "nasm", "tmp", 4)
+        self.assertEqual(refs, {"a.s": b"a"})
+        self.assertEqual(list(run.call_args.args[2]), [
+            a, dict(source="c.asm", bindings={}, size=2, offset=19, sha256="c")
+        ])
+        self.assertEqual(run.call_args.args[3], 4)
+        with self.assertRaisesRegex(ValueError, "worker"):
+            c_restoration.verify_c_restoration(jobs=0)
 
     def test_watcom_align_pad_trimming(self):
         # fn_a (c3 + 3B lea eax,[eax+0] pad) + fn_b (c3) vs ref with 1B nop pad and 2B zero tail
@@ -316,6 +343,7 @@ class CRestorationTests(unittest.TestCase):
 
             # Non-NOP trailing byte must not be stripped
             c_restoration.assemble = lambda *args, **kwargs: b"\xc3\xcc\xc3\x00\x00"
+            spans["extra_sources"][0]["sha256"] = sha256(c_restoration.assemble()).hexdigest()
             with self.assertRaisesRegex(ValueError, "size 4 != expected 2"):
                 c_restoration.link_code_section(obj, unit, "powerslave-us-retail", {}, spans, debug)
         finally:

@@ -43,10 +43,18 @@ typedef struct {
     short hitag, extra;
 } spritetype; /* 43 bytes */
 
+/* Watcom treats the low word as the actor index and the high word as
+ * its dispatch class. Removal marks both words with one signed store. */
 typedef struct {
-    short nVal;
-    short f2, f4, f6;
+    union {
+        int value;
+        struct {
+            short nVal, function;
+        };
+    };
+    short next, prev;
 } RunRec;
+typedef char RunRecSize[sizeof(RunRec) == 8 ? 1 : -1];
 
 #pragma pack()
 
@@ -57,7 +65,7 @@ extern sectortype sector[];
 extern walltype wall[];
 extern spritetype sprite[];
 extern spritetype tsprite[];
-extern RunRec RunData[];
+extern RunRec RunData[25600];
 extern short SeqOffsets[];
 extern short SeqSize[];
 extern short NewRun;
@@ -66,14 +74,15 @@ extern int RandomSize(short n);
 extern unsigned RandomWord(void);
 extern int insertsprite(short sectnum, short statnum);
 extern void mydeletesprite(short nSprite);
-extern int HeadRun(void);
-extern int AddRunRec(int nRun, int nVal);
+extern int FreeRun(short nRun);
+extern short HeadRun(void);
+extern short AddRunRec(short nRun, int nVal);
 extern void DoSubRunRec(short nRun);
 extern void SubRunRec(short nRun);
 extern void MoveSequence(short nSprite, short nSeq, short nFrame);
 extern void PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);
 extern int BuildAnim(int a, int b, int c, int x, int y, int z, short sect, int scale, int flags);
-extern int GrabTimeSlot(short nSlot);
+extern short GrabTimeSlot(short nSlot);
 extern void DebugOut(const char *fmt, ...);
 extern void bail2dos(const char *fmt, ...);
 

@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build_powerslave import INPUTS, assemble, select_nasm
+from build_powerslave import INPUTS, assemble_spans, select_nasm
 from object_sources import object_source_spans
 from pointer_bank_data import RELEASES, pointer_bank
 from pointer_bank_text import text_groups
@@ -32,8 +32,7 @@ class PointerBanks(unittest.TestCase):
         with TemporaryDirectory() as directory:
             for release, rows in self.registrations():
                 self.assertEqual(sum(len(row['relocations']) for row in rows), 248)
-                for span in rows:
-                    body = assemble(select_nasm(), Path(directory), span['source'], **span['bindings'])
+                for span, body in assemble_spans(select_nasm(), Path(directory), rows):
                     self.assertEqual((len(body), sha256(body).hexdigest()), (span['size'], span['sha256']))
                     verify_module_relocations(body, span)
                     self.assertEqual(sum(row['size'] for row in span['data_ranges']), len(body))

@@ -1,12 +1,13 @@
 # Unresolved C restoration attempts
 
-## `aistuff.c` (September `aistuff_early.s`)
+## Run-list returns
 
-US and EU `aistuff.s` (`InitTimeSlot_`, `GrabTimeSlot_`) match 33/33 bytes under
-`/5r /s /or /bt=dos`, while September `aistuff_early.s` is `154` vs `152` bytes
-under both `/5r` and `/4r` due to an extra `ebp` save/restore in `GrabTimeSlot_`
-(`work/c-probe/batch3_a/`). Next hypothesis: reorder loop/index variables in
-`GrabTimeSlot` without CSEing `TimeSlot[(i + localclock) & 15]`.
+In [runlist.c](../src/c/runlist.c), the original cleanup and explosion
+loops share the final register restores in the channel processor. Watcom
+currently emits the common return in the cleanup routine. The explosion
+loop has the correct 141-byte size, and the channel processor matches
+through its last local pop. Resolve the sharing decision in the complete
+translation unit before giving these three functions credit.
 
 ## `record.c`, `mono.c`, `rgb.c`, `bubbles.c`, `mathutil.c`
 
