@@ -7,16 +7,6 @@ extern __set_errno_dos_
 segment _TEXT public use32 class=CODE align=2
 global __doserror_
 
-__doserror_:
-    jnc .success
-    and eax, 0xffff
-    push eax
-    call __set_errno_dos_
-    pop eax
-    jmp short .done
-.success:
-    sub eax, eax
-.done:
-    ret
+%include "error386.inc"
 
 segment _DATA public use32 class=DATA align=2

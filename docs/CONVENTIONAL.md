@@ -4,7 +4,7 @@ The extended profile compiles [Deer game units](#game-code), both full
 Build C modules, 24 Apogee modules, eighteen [Gravis modules](../src/audio/README.md#gravis-ultrasound),
 all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
-NASM assembles the Build rasterizer, the DOS services and the x87 emulator.
+NASM assembles the Build rasterizer, the x87 emulator and the remaining host runtime modules.
 WLINK places all these objects in an isolated DOS/4G executable. The full Deer build then
 uses the verified objects with the [exact linker](EXACT-BUILD.md).
 No test host or test executable contributes bytes to the game.
@@ -50,9 +50,10 @@ Keep the compiler installations outside version control.
 
 The [runtime makefile](../src/conventional/runtime.mak) uses the bundled
 10.5 compiler with the original small-model options. WMAKE builds the
-runtime C sources in a separate directory. Before WMAKE starts, the host
-assembles the DOS services and emulator there with NASM. These objects
-contribute only to WLINK. The [response file](../src/conventional/trial.rsp)
+runtime C and WASM sources in a separate directory. Before WMAKE starts,
+NASM supplies the interrupt flag controls, the Pentium division and DOS
+emulator support, and both EMU387 objects. Those objects earn only WLINK
+credit. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. The MACT recipe selects either 10.0 GA or
 10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
 11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
@@ -68,10 +69,18 @@ the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32
 use seven references to `DATA32`. WLINK resolves all 64 pointers back
 into `_TEXT`. Only the code ranges count toward the progress bars.
 
-With the MACT kit, WMAKE uses Watcom 10.5 WASM to rebuild four complete
-CLIB3R objects. Compare every byte of each object, including its record order.
-Without this kit, NASM assembles the same instruction bodies on the host.
+With the MACT kit, WMAKE uses Watcom 10.5 WASM to rebuild 31 complete
+CLIB3R and MATH387R objects. Compare every byte of each object, including
+record order, private labels and the absolute selector marker. Only 24
+of the objects contain code. The other seven define data, callbacks or
+a symbol. Without this kit, NASM supplies the same routines on the host.
 Both paths earn WLINK credit. WMAKE credit requires the WASM build.
+
+The [runtime recipes](../src/conventional/runtime.mak) list every include
+dependency. Pass only the target stem with the assembly extension to WASM.
+WMAKE expands `$<` to the whole prerequisite list on these rules.
+The two assemblers share 23 instruction bodies, including the following
+startup routines.
 
 | Member | Shared instructions | WASM source |
 | --- | --- | --- |
@@ -96,7 +105,7 @@ references and the separate eight-byte scanset mask. The string reader
 calls `__scnf_`, which dispatches floating conversions through
 `__EFG_scanf` to [cnvs2d](../src/runtime/cnvs2d.c),
 [strtod](../src/runtime/strtod.c) and its
-[software conversion helper](../src/runtime/amodf386.asm).
+[software conversion helper](../src/runtime/amodf386.inc).
 
 The [math members](../src/runtime/README.md#math-library) use the same
 small model with `/fpi87 /zl`. The link checks the complete 454-byte
@@ -112,8 +121,8 @@ archive member and count it as precompiled code.
 
 WLINK now uses the source-built objects for all three Watcom libraries.
 The response file disables implicit library searches. The verifier alone
-opens `CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB`. NASM assembles the
-startup records in the [runtime directory](../src/runtime/README.md).
+opens `CLIB3R.LIB`, `MATH387R.LIB` and `EMU387.LIB`. The [startup records](../src/runtime/README.md)
+are assembled by WASM in the full profile and by NASM in the smaller trial.
 The verifier checks BSS reservations and absolute symbols alongside the
 initialized bytes. None of these data contributions earn code credit.
 
@@ -154,10 +163,10 @@ an absolute address. The file writer and both string writers call the
 same engine. Check the 140-byte radix limit array and the
 16 error-message pointers in the respective DATA sections.
 
-[The memory fill wrapper](../src/runtime/set386.asm) has one relative call
+[The memory fill wrapper](../src/runtime/set386.inc) has one relative call
 at operand offset 17. Declaring `__STOSB` before any segment preserves
 Watcom's target frame in NASM. The [startup jumps](../src/runtime/386inite.asm)
-and [math error dispatch](../src/runtime/__mtherr.asm) follow the same
+and [math error dispatch](../src/runtime/__mtherr.inc) follow the same
 rule. [The regression tests](../tools/test_runtime_layout.py) reject a
 changed frame even if the call would reach the same address.
 
@@ -322,7 +331,7 @@ of each exported symbol and the actual operands, following
 The [range setup](../src/initialize_range_targets.c) resets the shared hit
 counter, changes sprite status via Build's `changespritestat_` and takes a
 short speed from [the range helper](../src/random_target_speed.c).
-The game alias `config_clock_` resolves to [Watcom's clock entry](../src/runtime/clockxib.asm).
+The game alias `config_clock_` resolves to [Watcom's clock entry](../src/runtime/clockxib.inc).
 Its five-byte jump and XI startup record both target [the clock object](../src/runtime/clock.c).
 
 The [game response file](../src/conventional/game.rsp) uses WLINK aliases

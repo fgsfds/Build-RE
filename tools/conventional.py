@@ -43,8 +43,16 @@ RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
 RUNTIME_SUPPORT = tuple(n.upper() for n in runtime_layout.LINK_ONLY)
 RUNTIME_INPUTS = RUNTIME + RUNTIME_DATA + RUNTIME_SUPPORT
-WASM_RUNTIME = {runtime_layout.STARTUP: "crtentry.inc", "memalloc": "memalloc.inc",
-                "inirt386": "inirt.inc", "stk386": "stk.inc"}
+# Keep the native and bundled paths on the same instruction bodies.
+WASM_SHARED = {
+    runtime_layout.STARTUP: "crtentry.inc", "memalloc": "memalloc.inc",
+    "inirt386": "inirt.inc", "stk386": "stk.inc",
+    **{name: name + ".inc" for name in (
+        "__mtherr", "__stos", "amodf386", "chint386", "clockxib", "cmp386",
+        "drive386", "error386", "fchop", "fdfs386", "file386", "i64ts386",
+        "ini87386", "intxa386", "io386", "log387", "modf387", "set386", "stjmp386")},
+}
+WASM_RUNTIME = (*WASM_SHARED, *runtime_layout.DATA_ASSEMBLY, "crwd386", "seg386")
 BASE_MODULES = BUILD + AUDIO + RUNTIME
 BASE_INPUTS = BASE_MODULES + PARTIAL_C + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
@@ -65,7 +73,7 @@ def sources(*, mact=True):
         if mact and name in WASM_RUNTIME:
             path = RECIPES / path.name
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
-    for include in ("rtinit.inc", *WASM_RUNTIME.values()):
+    for include in ("rtinit.inc", *WASM_SHARED.values()):
         src["CRT/" + include.upper()] = (runtime_layout.SOURCE / include).read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
@@ -474,6 +482,13 @@ def expected_scope(*, mact=True):
     return scope(sites, mact=mact)
 
 
+def qualify_runtime(name, original, candidate, *, wasm):
+    """Require the whole Watcom object, including group and record order."""
+    if wasm and name in WASM_RUNTIME and candidate != original:
+        raise ValueError(f"WASM {name} differs from the complete runtime member")
+    runtime_layout.qualify(name, original, candidate)
+
+
 def original_modules(objects):
     """Rebase each freshly produced section separately to its Deer location."""
     directory = INPUTS / "rides-again"
@@ -515,16 +530,15 @@ def original_modules(objects):
     rows = runtime_layout.data_placements(layout["watcom"]["data"])
     rows += runtime_layout.data_placements(layout["math"]["data"], runtime_layout.MATH_DATA)
     data = {r["member"].upper(): r for r in rows}
+    wasm = set(objects) == set(TRIAL_INPUTS)
     for key in runtime_layout.LINK_ONLY:
-        runtime_layout.qualify(key, members[key], objects[key.upper()])
+        qualify_runtime(key, members[key], objects[key.upper()], wasm=wasm)
     for name, row in (runtime_rows() | data).items():
         key = row["member"]
         blob = members[key]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected runtime member: {key}")
-        if key in WASM_RUNTIME and set(objects) == set(TRIAL_INPUTS) and objects[name] != blob:
-            raise ValueError(f"WASM {key} differs from the complete CLIB3R member")
-        runtime_layout.qualify(key, blob, objects[name])
+        qualify_runtime(key, blob, objects[name], wasm=wasm)
         bindings = row.get("bindings", {}) if name in data else row["bindings"]
         symbols = {s: [num, int(off, 16)] for s, (num, off) in bindings.items()}
         if name in data:

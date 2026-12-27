@@ -1263,7 +1263,7 @@
       "start": "0x5aed8",
       "bytes": 5,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "FOPEN": {
       "start": "0x5d973",
@@ -1312,7 +1312,7 @@
       "start": "0x5ea10",
       "bytes": 163,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "CSTRT386": {
       "start": "0x5fe60",
@@ -1326,7 +1326,7 @@
       "start": "0x60140",
       "bytes": 161,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "ATOL": {
       "start": "0x601e1",
@@ -1362,7 +1362,7 @@
       "start": "0x61292",
       "bytes": 25,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "STRTOK": {
       "start": "0x612ab",
@@ -1488,7 +1488,7 @@
       "start": "0x61f9c",
       "bytes": 40,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "KBHIT": {
       "start": "0x61fc4",
@@ -1674,7 +1674,7 @@
       "start": "0x6da72",
       "bytes": 1,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "IOALLOC": {
       "start": "0x6da73",
@@ -1692,7 +1692,7 @@
       "start": "0x72d3a",
       "bytes": 990,
       "sites": 2,
-      "wmake": false
+      "wmake": true
     },
     "BITS": {
       "start": "0x73118",
@@ -1728,7 +1728,7 @@
       "start": "0x73370",
       "bytes": 24,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "STRNCPY": {
       "start": "0x73388",
@@ -1957,7 +1957,7 @@
       "start": "0x82978",
       "bytes": 300,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "SCALE": {
       "start": "0x82aa4",
@@ -1969,7 +1969,7 @@
       "start": "0x82c02",
       "bytes": 76,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "EFGFMT": {
       "start": "0x82c4e",
@@ -1999,7 +1999,7 @@
       "start": "0x86118",
       "bytes": 39,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "NHEAPWAL": {
       "start": "0x86b0a",
@@ -2090,7 +2090,7 @@
       "start": "0x890f0",
       "bytes": 278,
       "sites": 0,
-      "wmake": false,
+      "wmake": true,
       "data_bytes": 176
     },
     "CHIPD32": {
@@ -2115,19 +2115,19 @@
       "start": "0x8a19c",
       "bytes": 146,
       "sites": 1,
-      "wmake": false
+      "wmake": true
     },
     "IO386": {
       "start": "0x8ac1c",
       "bytes": 49,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "FILE386": {
       "start": "0x8ac4e",
       "bytes": 46,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "GTCTM": {
       "start": "0x8acea",
@@ -2163,7 +2163,7 @@
       "start": "0x8b046",
       "bytes": 111,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "FLOOR": {
       "start": "0x8b0b5",
@@ -2175,7 +2175,7 @@
       "start": "0x8b0f2",
       "bytes": 29,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "CVT": {
       "start": "0x8b10f",
@@ -2193,7 +2193,7 @@
       "start": "0x8b336",
       "bytes": 19,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "TIMEUTIL": {
       "start": "0x8b35e",
@@ -2223,7 +2223,7 @@
       "start": "0x8bcf2",
       "bytes": 25,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "FREXP": {
       "start": "0x8bd0b",
@@ -2247,7 +2247,7 @@
       "start": "0x8c18a",
       "bytes": 5,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "IOBADDR": {
       "start": "0x8c18f",
@@ -2348,6 +2348,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "6036af4a17a5b265d55753466f76d179014bdbf943a006af1c8dc395bc3a7e63",
-  "trial_sha256": "cf7648e2e43fc8dcdc24f313a9749cb160847f7ccee6788fbc693c179f1a7601"
+  "sources_sha256": "9b2a70d65669d7188b72744f1832f774afdd7566e9523c0d6728a2a822e3c3e8",
+  "trial_sha256": "9d20c5a27425c22408efb0dff19207c95ff3676c5ac36bb4bfcf9f150b8ca2b4"
 }

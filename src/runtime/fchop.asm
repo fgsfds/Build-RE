@@ -9,17 +9,5 @@ required __8087
 global __CHP
 segment _TEXT
 
-
-__CHP:
-    push eax
-    wait
-    fnstcw [esp]
-    wait
-    push dword [esp]
-    mov byte [esp+1],0x1f
-    fldcw [esp]
-    frndint
-    fldcw [esp+4]
-    wait
-    lea esp,[esp+8]
-    ret
+%define ptr
+%include "fchop.inc"

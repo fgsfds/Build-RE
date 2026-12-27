@@ -380,21 +380,40 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         self.assertIn("CRT/RTSEG.INC", full)
         host = conventional.expected_scope(mact=False)["modules"]
         native = conventional.expected_scope()["modules"]
-        for member, body in (("cstrt386", "crtentry.inc"), ("memalloc", "memalloc.inc"),
-                             ("inirt386", "inirt.inc"), ("stk386", "stk.inc")):
+        recipe = full["CRT/MAKEFILE"]
+        self.assertIn("$(WASM) -zq -3r -fo=$@ $*.asm", recipe)
+        for member, body in conventional.WASM_SHARED.items():
             file = "CRT/" + member.upper() + ".ASM"
             shared = "CRT/" + body.upper()
             self.assertEqual(base[shared], full[shared])
             self.assertIn(f'%include "{body}"', base[file])
             self.assertIn(f"include {body}", full[file])
-            deps = body + (" rtseg.inc" if member in ("inirt386", "stk386") else "")
+            deps = body + (" rtseg.inc" if member in ("inirt386", "stk386", "clockxib") else "")
             self.assertIn(f"{member}.obj : {member}.asm {deps}", full["CRT/MAKEFILE"])
             self.assertIn(member, conventional.host_assembly(False))
             self.assertNotIn(member, conventional.host_assembly(True))
             self.assertTrue(native[member.upper()]["wmake"])
             self.assertEqual(host[member.upper()], dict(native[member.upper()], wmake=False))
 
-    def test_host_assembled_dos_services_are_linked_without_wmake_credit(self):
+    def test_wasm_runtime_objects_require_complete_archive_identity(self):
+        directory = conventional.INPUTS / "watcom/LIB386"
+        members = dict(link_libraries.members((directory / "DOS/CLIB3R.LIB").read_bytes()))
+        members.update({k: b for k, b in link_libraries.members((directory / "MATH387R.LIB").read_bytes())
+                        if k in runtime_layout.MATH_MEMBERS})
+        for name in conventional.WASM_RUNTIME:
+            with self.subTest(member=name):
+                obj = members[name]
+                conventional.qualify_runtime(name, obj, obj, wasm=True)
+                # Change only the module name and its checksum. A comparison
+                # limited to sections, symbols and fixups would accept this.
+                renamed = bytearray(obj)
+                renamed[4] ^= 32
+                end = 3 + int.from_bytes(renamed[1:3], "little")
+                renamed[end - 1] = -sum(renamed[:end - 1]) & 255
+                with self.assertRaisesRegex(ValueError, "complete runtime member"):
+                    conventional.qualify_runtime(name, obj, bytes(renamed), wasm=True)
+
+    def test_runtime_assembly_credit_follows_the_actual_producer(self):
         sources = conventional.sources()
         native = conventional.expected_scope()["modules"]
         for member in runtime_layout.ASSEMBLY_MEMBERS:
@@ -403,7 +422,7 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
             self.assertNotIn("CRT/" + name + ".C", sources)
             self.assertEqual(native[name]["wmake"], member in conventional.WASM_RUNTIME)
         self.assertTrue(native["DOSRET"]["wmake"])
-        self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": False,
+        self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": True,
                                                "bytes": 278, "data_bytes": 176, "sites": 0})
         self.assertIn("FPOW10", conventional.RUNTIME_DATA)
         for member in runtime_layout.MATH_C:
@@ -416,10 +435,16 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         self.assertIn("option nodefaultlibs", sources["TRIAL.RSP"])
         for library in ("clib3r.lib", "emu387.lib", "math387r.lib"):
             self.assertNotIn(library, sources["TRIAL.RSP"].lower())
-        for member in runtime_layout.DATA_ASSEMBLY:
-            self.assertIn(member, conventional.host_assembly(True))
-            self.assertIn(member.upper(), conventional.RUNTIME_DATA)
-            self.assertNotIn(member.upper(), native)
+        for member in (*runtime_layout.DATA_ASSEMBLY, "seg386", "crwd386"):
+            self.assertIn(member, conventional.host_assembly(False))
+            self.assertNotIn(member, conventional.host_assembly(True))
+            self.assertIn(f"{member}.obj : {member}.asm", sources["CRT/MAKEFILE"])
+            if member in runtime_layout.DATA_ASSEMBLY:
+                self.assertIn(member.upper(), conventional.RUNTIME_DATA)
+            if member != "crwd386":
+                self.assertNotIn(member.upper(), native)
+        self.assertTrue(native["CRWD386"]["wmake"])
+        self.assertEqual(native["CRWD386"]["bytes"], 1)
         self.assertEqual(native["HEAPEN"], {"start": "0x88860", "wmake": True,
                                             "bytes": 16, "sites": 2})
         self.assertEqual(native["TIMEUTIL"], {"start": "0x8b35e", "wmake": True,

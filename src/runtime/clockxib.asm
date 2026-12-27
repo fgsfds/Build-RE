@@ -12,5 +12,5 @@ segment XI
 
 segment _TEXT
 global clock_
-clock_:
-    jmp near __clock_
+
+%include "clockxib.inc"

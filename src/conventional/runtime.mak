@@ -3,7 +3,12 @@ CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
 !ifdef WASM
-WASMOBJS = cstrt386.obj memalloc.obj inirt386.obj stk386.obj
+WASMOBJS = cstrt386.obj memalloc.obj inirt386.obj stk386.obj _8087386.obj &
+           __mtherr.obj __stos.obj amodf386.obj argcv386.obj chint386.obj &
+           chipvar.obj clockxib.obj cmp386.obj crwd386.obj drive386.obj environ.obj &
+           error386.obj fchop.obj fdfs386.obj file386.obj fltused.obj i64ts386.obj &
+           ini87386.obj intxa386.obj io386.obj log387.obj modf387.obj seg386.obj &
+           set386.obj stinit.obj stjmp386.obj
 !else
 WASMOBJS =
 !endif
@@ -34,17 +39,40 @@ all : $(WASMOBJS) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj b
       vsprintf.obj write.obj .SYMBOLIC
 
 !ifdef WASM
+.asm.obj:
+    $(WASM) -zq -3r -fo=$@ $*.asm
+
 cstrt386.obj : cstrt386.asm crtentry.inc
-    $(WASM) -zq -3r -fo=$@ cstrt386.asm
-
 memalloc.obj : memalloc.asm memalloc.inc
-    $(WASM) -zq -3r -fo=$@ memalloc.asm
-
 inirt386.obj : inirt386.asm inirt.inc rtseg.inc
-    $(WASM) -zq -3r -fo=$@ inirt386.asm
-
 stk386.obj : stk386.asm stk.inc rtseg.inc
-    $(WASM) -zq -3r -fo=$@ stk386.asm
+_8087386.obj : _8087386.asm rtseg.inc
+__mtherr.obj : __mtherr.asm __mtherr.inc
+__stos.obj : __stos.asm __stos.inc
+amodf386.obj : amodf386.asm amodf386.inc
+argcv386.obj : argcv386.asm rtseg.inc
+chint386.obj : chint386.asm chint386.inc
+chipvar.obj : chipvar.asm
+clockxib.obj : clockxib.asm clockxib.inc rtseg.inc
+cmp386.obj : cmp386.asm cmp386.inc
+crwd386.obj : crwd386.asm
+drive386.obj : drive386.asm drive386.inc
+environ.obj : environ.asm rtseg.inc
+error386.obj : error386.asm error386.inc
+fchop.obj : fchop.asm fchop.inc
+fdfs386.obj : fdfs386.asm fdfs386.inc
+file386.obj : file386.asm file386.inc
+fltused.obj : fltused.asm rtseg.inc
+i64ts386.obj : i64ts386.asm i64ts386.inc
+ini87386.obj : ini87386.asm ini87386.inc
+intxa386.obj : intxa386.asm intxa386.inc
+io386.obj : io386.asm io386.inc
+log387.obj : log387.asm log387.inc
+modf387.obj : modf387.asm modf387.inc
+seg386.obj : seg386.asm
+set386.obj : set386.asm set386.inc
+stinit.obj : stinit.asm rtseg.inc
+stjmp386.obj : stjmp386.asm stjmp386.inc
 !endif
 
 cinit.obj : cinit.c rtregion.h

@@ -8,5 +8,4 @@ group DGROUP _DATA
 global __matherr
 segment _TEXT
 
-__matherr:
-    jmp matherr_
+%include "__mtherr.inc"

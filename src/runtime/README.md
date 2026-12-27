@@ -8,6 +8,12 @@ one-byte structure packing matter here. The command line after the common
 
 ## Origin
 
+The full WMAKE build uses [Fate's startup-state sources](https://github.com/fgsfds/Fate-RE/tree/9ab1b9ed8ba32391517fa1788cb5d5d0018771ad/experiments/conventional)
+for CRWD386, ENVIRON, ARGCV386, _8087386, STINIT and SEG386. Each WASM
+object matches the complete Deer archive member, including DGROUP order
+and the unused external in _8087386. The [makefile](../conventional/runtime.mak)
+also assembles Deer's CHIPVAR and FLTUSED. The bundled build keeps NASM.
+
 The C starting point was the matching reconstruction in
 [Fate-RE at 969ecd65](https://github.com/fgsfds/Fate-RE/tree/969ecd653a9a24c445f7f29fddac38516a4bc82f/src/runtime)
 by the same project owner. The files here were adapted for Deer's actual
@@ -260,7 +266,7 @@ receive no code credit. NASM keeps the three internal procedures private.
 The verifier follows the near calls from the public entries and checks
 their targets against the archive's local labels.
 
-[Nonlocal jumps](stjmp386.asm) save the return address and the caller's
+[Nonlocal jumps](stjmp386.inc) save the return address and the caller's
 post-return stack pointer separately. The handler sees the target stack
 before the switch. On return the helper checks the saved ES, FS and GS
 selectors and replaces an invalid one with zero.
@@ -270,6 +276,14 @@ The stack checker and [heap primitives](memalloc.asm) adapt
 The Deer allocator reads the allocated block count at region offset 24
 when choosing between the free list and a forward scan. That load belongs
 to the same assembly member in Deer.
+
+The two assemblers share the code for DOS services, string operations
+and conversion. The [interrupt dispatch table](intxa386.inc) has sixteen
+rows of sixteen three-byte entries. The one-byte breakpoint instruction
+needs a NOP before its return. The [decimal conversion table](i64ts386.inc)
+stores the high dword first. Its [WASM macro](../conventional/i64ts386.asm)
+multiplies in 16-bit halves to recover the carry using 32-bit expressions.
+Both assemblers reproduce the two sentinels and all twenty powers of ten.
 
 The shared [allocator](memalloc.inc) and [dispatcher](inirt.inc) use
 [Fate's heap source](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/src/runtime/memalloc.inc)
@@ -282,7 +296,7 @@ callback segments in reverse order in its group directive to match
 the original DGROUP record.
 
 [Hardware detection](chk8087.c) probes the default control word, delegates
-the model test to [ini87386](ini87386.asm) and installs save and restore
+the model test to [ini87386](ini87386.inc) and installs save and restore
 callbacks on hardware. Its three hardware helpers account for 18 inline
 bytes. The two callback returns are compiler output.
 
@@ -385,18 +399,18 @@ out those seven two-byte MOVs, each counted as inline assembly.
 the input registers. Its 45-byte transfer block ends by expanding carry
 for [DOS status handling](dosret.c).
 
-[The byte and dword fill routines](__stos.asm) share the
+[The byte and dword fill routines](__stos.inc) share the
 `rtfill.inc` implementation from [Fate-RE](https://github.com/fgsfds/Fate-RE/tree/b901f132e474767c48901887ea20558279d11e80/src/runtime). The
-[memset entry](set386.asm) broadcasts the byte before calling `__STOSB`.
-[The comparison routine](cmp386.asm) tests four dwords per pass. A mismatch
+[memset entry](set386.inc) broadcasts the byte before calling `__STOSB`.
+[The comparison routine](cmp386.inc) tests four dwords per pass. A mismatch
 falls back to byte order to respect an earlier terminator.
-[The x87 initializer](ini87386.asm) compares opposite infinities and loads
+[The x87 initializer](ini87386.inc) compares opposite infinities and loads
 the caller's control word. All four are retained assembly.
 
-The [interrupt dispatchers](intxa386.asm) and [descriptor I/O](io386.asm)
+The [interrupt dispatchers](intxa386.inc) and [descriptor I/O](io386.inc)
 adapt the [Fate-RE frame](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dosframe.inc)
 and [transfer](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dosio.inc)
-sources for NASM. Both dispatcher entries address the same 256 interrupt
+sources for both assemblers. Both dispatcher entries address the same 256 interrupt
 slots at offset 222. Each slot is three bytes. A NOP after INT3 keeps
 the next slot aligned with the vector index.
 
@@ -406,11 +420,11 @@ routine comes from a separate CLIB3R member with byte-aligned code and
 three empty, DWORD-aligned data segments in DGROUP. Keep both public
 names so WLINK can resolve the driver's calls.
 
-The [chain](chint386.asm), [drive](drive386.asm), [file](file386.asm) and
-[status](error386.asm) helpers were reconstructed from the corresponding
+The [chain](chint386.inc), [drive](drive386.inc), [file](file386.inc) and
+[status](error386.inc) helpers were reconstructed from the corresponding
 Deer CLIB3R members. File services pass carry directly to the status
 helper. Declare external callees before the code segment so the OMF frame
-follows the target of the call. Together the six NASM sources account for
+follows the target of the call. Together the six shared sources account for
 1,169 bytes of retained assembly.
 
 [dosret.c](dosret.c) adapts Fate's [DOS error translation](https://github.com/fgsfds/Fate-RE/blob/7ed10a023a1b5014c60165f90ff7f2f1027a1774/src/runtime/dos_errno.c)
@@ -431,7 +445,7 @@ The [clock reader](clock.c) uses the same 28-byte register union as
 int386. DOS service 2Ch returns hours and minutes in CH and CL and
 seconds and hundredths in DH and DL. The elapsed time includes one
 midnight rollover when the current count is below the saved start.
-The five-byte [public entry](clockxib.asm) jumps to this member.
+The five-byte [public entry](clockxib.inc) jumps to this member.
 Its XI record calls the start-time initializer at priority 32.
 [Standard I/O](stinit.asm) contributes both an XI initializer and a YI
 shutdown record. [Floating-point formatting](fltused.asm) publishes an
@@ -462,10 +476,10 @@ places and any stripped trailing zeros. Without exponent digits, the
 end pointer falls back to the exponent marker. Use `/ol` and promote each
 masked flag byte to `int` for the original Watcom tests.
 
-[Software conversion](amodf386.asm) shares the same normalizer between
+[Software conversion](amodf386.inc) shares the same normalizer between
 `__ModF` and `__ZBuf2F`. The latter accumulates the digits in two
 32-bit registers and rounds the significand to binary64.
-[The single-precision helper](fdfs386.asm) rounds the low word and
+[The single-precision helper](fdfs386.inc) rounds the low word and
 rebiases the exponent. Both are original assembly members in CLIB3R.
 
 [Formatted output](efgfmt.c) consumes eight bytes through the variadic
@@ -500,30 +514,30 @@ notation, writes the exponent and right-justifies the result. Its
 [conversion declarations](rtcvt.h) specify the packed table entries and
 the C calling conventions shared by the input and output routines.
 
-[Logarithms](log387.asm) provide three C and six `IF@` entries. The
+[Logarithms](log387.inc) provide three C and six `IF@` entries. The
 error path passes its function number and argument to [log87e](log87e.c).
 [Exception setup](math2err.c) copies both arguments and uses the low five
 bits to index a 23-entry name table. [Error reporting](_matherr.c) calls
 the selected handler and chooses the diagnostic and errno for an
 unhandled exception. The two tables supply 29 string relocations in all.
 
-The initial callback points at [a five-byte jump](__mtherr.asm) to
+The initial callback points at [a five-byte jump](__mtherr.inc) to
 [the default handler](matherr.c). Its zero return requests the normal
 diagnostic. These are the archive members at `0x8c18a` and `0x8c1ae`.
 The preceding byte at `0x8c189` aligns the jump to a word boundary.
 
 [Decomposition](frexp.c) and [special value output](nan_inf.c) use a
 shared [binary64 layout](rtdouble.h). [Rounding down](floor.c) uses
-[modf](modf387.asm) to split the argument. The same library supplies
+[modf](modf387.inc) to split the argument. The same library supplies
 [the leading zero test](leadzero.c), [conversion from a string](cnvs2d.c)
 and the eight packed [decimal scale factors](fpow10.c).
 
-[Integer conversion](i64ts386.asm) rounds the binary significand,
+[Integer conversion](i64ts386.inc) rounds the binary significand,
 compares the integer with decimal powers, and formats four digits per
 division by 10,000. Its address helper calls across 22 pairs of 32-bit words in the code segment. The verifier checks the sentinels and powers
 of ten at offset `0x114`. Only 278 of the 454 bytes are instructions.
 
-[Startup and shutdown](dosinite.asm) and [x87 truncation](fchop.asm)
+[Startup and shutdown](dosinite.asm) and [x87 truncation](fchop.inc)
 adapt `fpu_startup.asm` and `chp.asm` from
 [Fate-RE at 013e1470](https://github.com/fgsfds/Fate-RE/tree/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime).
 The original Deer objects verify the extender state, vector operands,
