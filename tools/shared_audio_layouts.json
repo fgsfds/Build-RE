@@ -10454,7 +10454,7 @@
   {
     "source": "shared_library_callback_ret",
     "offset": 96391,
-    "size": 0,
+    "size": 1,
     "fields": [],
     "editions": [
       {
@@ -10467,7 +10467,8 @@
           "PROLOGUE": 0,
           "PATCHED": 0,
           "LEADING_PADDING_BYTES": 0
-        }
+        },
+        "offset_delta": 2435
       },
       {
         "version": "retail-1.00",
@@ -10475,7 +10476,7 @@
         "values": {},
         "types": {},
         "calls": {},
-        "offset_delta": 2175,
+        "offset_delta": 2402,
         "defines": {
           "PROLOGUE": 1,
           "PATCHED": 0,
@@ -10493,8 +10494,7 @@
           "PROLOGUE": 0,
           "PATCHED": 1,
           "LEADING_PADDING_BYTES": 12
-        },
-        "size": 1
+        }
       },
       {
         "version": "patched-1994-11-04",
@@ -10507,8 +10507,7 @@
           "PROLOGUE": 1,
           "PATCHED": 1,
           "LEADING_PADDING_BYTES": 4
-        },
-        "size": 1
+        }
       }
     ]
   },

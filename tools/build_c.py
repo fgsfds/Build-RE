@@ -106,7 +106,14 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem == "scan_conversion_helpers":
+    if stem == "runtime_platform_3774b":
+        entry.update(source="src/c/copy_environment.c", profile="watcom-9.01-loops",
+                     mixed32=declared_external_operands(bindings))
+    elif stem == "main_wrapper":
+        entry.update(profile="watcom-9.01", mixed32=declared_external_operands(bindings), inline_ranges=[[27, 2]])
+    elif stem == "terminate_process_chain":
+        entry.update(profile="watcom-9.01", mixed32=declared_external_operands(bindings))
+    elif stem == "scan_conversion_helpers":
         entry.update(profile="watcom-9.01", headers=["src/c/scanctx.h"],
                      mixed32=declared_external_operands(bindings))
     elif stem == "scan_formatted_input":
@@ -5099,6 +5106,9 @@ REPLACEMENTS = {
     "src/game/runtime_strings.asm": support_entry("runtime_strings"),
     "src/game/string_copy.asm": support_entry("string_copy"),
     "src/game/string_tail.asm": support_entry("string_tail"),
+    "src/game/runtime_platform_3774b.asm": support_entry("runtime_platform_3774b"),
+    "src/game/main_wrapper.asm": support_entry("main_wrapper"),
+    "src/game/terminate_process_chain.asm": support_entry("terminate_process_chain"),
     "src/game/scan_conversion_helpers.asm": support_entry("scan_conversion_helpers"),
     "src/game/scan_formatted_input.asm": support_entry("scan_formatted_input"),
     "src/game/find_substring.asm": support_entry("find_substring"),
@@ -5491,6 +5501,10 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mouse_buttons = "mov ax,5" "int 33h" "mov [esi],ax" parm [esi] modify exact [eax ebx ecx edx]',
     '#pragma aux print_screen = "int 5" modify exact []',
 ])
+_form = support_entry("main_wrapper")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux reserve_workspace = "sub esp,eax" parm nomemory [eax] value [esp] modify exact nomemory [esp]',
+])
 _form = support_entry("scan_formatted_input")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux clear_scan_end = "and byte ptr [esi+10h],0fdh" parm [esi] value [esi] modify exact []',
@@ -5572,6 +5586,8 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/main_wrapper.c": "#pragma aux lot7p_exit aborts parm [eax] modify exact [eax edx]",
+        "src/c/terminate_process_chain.c": "#pragma aux lot7p_exit_after_hooks aborts modify exact [eax edx]",
         "src/c/no_floating_point.c": "#pragma aux lot7p_runtime_fatal aborts parm [eax] [edx] modify exact [eax edx]",
         "src/c/can_see.c": "#pragma aux lot7p_return_visibility aborts parm [eax] modify exact [eax]",
         "src/c/ipx_nodes.c": "#pragma aux lot7p_return_node aborts parm [eax] modify exact []",

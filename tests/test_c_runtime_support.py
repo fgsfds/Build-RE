@@ -41,6 +41,40 @@ class RuntimeSupport(unittest.TestCase):
                             with self.assertRaises(ValueError):
                                 build_c.extract_compiled(obj, bad)
 
+    def test_environment_selector_and_mask(self):
+        stem = "runtime_platform_3774b"
+        code, fields = omf.SUPPORT_UNITS[stem]
+        self.assertEqual(omf.SUPPORT_CUTS[stem], (172,))
+        self.assertEqual([(f.offset, f.symbol_addend) for f in fields if f.symbol == "_lot7p_environment_source"],
+                         [(23, 4), (33, 0)])
+        self.assertEqual(code[21:27], b"\x8e\x25\x04\x00\x00\x00")
+        self.assertEqual([f.offset for f in fields if f.symbol == "_lot7p_environment_mask"], [185])
+        self.assertEqual([f.offset for f in fields if f.kind == "rel32"], [68, 95, 211])
+        self.assertEqual(build_c.c_byte_kinds(build_c.support_entry(stem)), b"\1" * 224)
+
+    def test_main_tail_jump_and_exit_fallthrough(self):
+        entry = build_c.support_entry("main_wrapper")
+        src = (ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, src)
+        with self.assertRaises(ValueError):
+            build_c.validate_inline_assembly(entry, src.replace(b"sub esp,eax", b"sub esp,edx"))
+        code, fields = omf.SUPPORT_UNITS["main_wrapper"]
+        self.assertEqual(build_c.c_byte_kinds(entry), b"\1" * 27 + b"\3\3" + b"\1" * 45)
+        self.assertEqual((code[27:29], code[69:]), (b"\x29\xc4", b"\xe9" + bytes(4)))
+        self.assertEqual(fields[-1].symbol, "lot7p_exit_")
+        manifest = qc.game_manifest()
+        for image in manifest["images"][:4]:
+            wrapper = qc.complete_placement(image, manifest, "src/game/main_wrapper.asm", 74)
+            handler = qc.complete_placement(image, manifest, "src/game/shared_library_callback_ret.asm", 1)
+            self.assertEqual(handler == wrapper + 74, image["version"] == "retail-1.00")
+        stem = "terminate_process_chain"
+        self.assertEqual(omf.SUPPORT_EXPORTS[stem], {"lot7p_exit_": 0, "lot7p_exit_after_hooks_": 16})
+        code, fields = omf.SUPPORT_UNITS[stem]
+        self.assertEqual([f.define for f in fields[:-1]], ["EXIT_CALLBACK_1", "EXIT_CALLBACK_2",
+                                                           "EXIT_CALLBACK_2", "EXIT_CALLBACK_3"])
+        self.assertEqual(code[14:18], b"\x89\xd0\x89\xc2")
+        self.assertEqual(code[32:], b"\xe8" + bytes(4))
+
     def test_scanner_conversion_block_and_failure_paths(self):
         stem = "scan_conversion_helpers"
         code, refs = omf.SUPPORT_UNITS[stem]

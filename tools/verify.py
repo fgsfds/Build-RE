@@ -4355,12 +4355,14 @@ def verify(reference, nasm):
             arguments, game_main, runtime_exit = MAIN_WRAPPER_LAYOUTS[(version, name)]
             retail = version == RETAIL
             wrapper = assemble(nasm, work, "game/main_wrapper",
-                               f"-DSTACK_BASE={stack_base}", f"-DARGUMENTS={arguments}",
+                               f"-DSCRATCH_SIZE={stack_base + 12}", f"-DSCRATCH_END={stack_base + 16}",
+                               f"-DGAME_ARGUMENT_VECTOR={arguments}", f"-DGAME_ARGUMENT_COUNT={arguments + 4}",
                                f"-DSTACK_AVAILABLE={0x35A + retail}",
                                f"-DINITIALIZE_HEAP_GROWTH={0x6345 + retail}", f"-DGAME_MAIN={game_main}",
-                               f"-DRUNTIME_EXIT={runtime_exit}", f"-DRETAIL_BUILD={int(retail)}")
-            if len(wrapper) != init - main_wrapper:
-                raise ValueError(f"{label}: wrapper does not end at initializer")
+                               f"-DRUNTIME_EXIT={runtime_exit}")
+            # The default floating exception callback occupies the retail gap.
+            if len(wrapper) != 74 or len(wrapper) + int(retail) != init - main_wrapper:
+                raise ValueError(f"{label}: incorrect main wrapper boundary")
             wrapper_start = layout.entry + main_wrapper
             compare(blob, data_at + wrapper_start, wrapper, f"{label} main wrapper")
             compare_fixups(pages, wrapper_start, len(wrapper), {

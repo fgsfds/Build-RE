@@ -601,7 +601,7 @@ def argument_state_targets(image, manifest, layout, pages, data_at, blob):
     # sets heap growth separately before passing the two BSS slots to main.
     startup_callback(blob, pages, layout, data_at, image, manifest, 0, 32,
                      position("build_command_arguments", 183))
-    wrapper = position("main_wrapper", 75 if image["version"] == "retail-1.00" else 74)
+    wrapper = position("main_wrapper", 74)
     site = data_at + wrapper
     target = wrapper + 53 + int.from_bytes(blob[site+49:site+53], "little", signed=True)
     if blob[site+48] != 0xe8 or target != position("initialize_heap_growth", 11):
@@ -9470,6 +9470,9 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "runtime_platform_3774b": (0x3774b, 0x2fa2b, 0x3761b, 0x2fa0b),
+    "main_wrapper": (0x2e6e7, 0x269c7, 0x2e5b8, 0x269a8),
+    "terminate_process_chain": (0x239e3, 0x1bce3, 0x23873, 0x1bc93),
     "scan_conversion_helpers": (0x34d8f, 0x2d06f, 0x34c5f, 0x2d04f),
     "scan_formatted_input": (0x34a7a, 0x2cd5a, 0x3494a, 0x2cd3a),
     "shared_library_2e250": (0x2e250, 0x26442, 0x2e121, 0x26422),
@@ -9673,6 +9676,78 @@ def scan_conversion_targets(blob, pages, data_at, layout, manifest, image, versi
             "_lot7p_float_input_callback": slot}
 
 
+def startup_support_targets(stem, blob, pages, layout, data_at, manifest, image, position, start):
+    """Identify the loader's far environment, main arguments and both exit stages."""
+    version, name = image["version"], image["program"]
+    data_base = layout.code_pages * 4096
+    entry = position("src/game/runtime_entry.asm", 721)
+    if entry != layout.entry:
+        raise ValueError("Displaced runtime entry")
+
+    def initialized(owner, size, offset, initial):
+        parent = complete_placement(image, manifest, "src/game/" + owner + ".asm", size) - data_at
+        at = parent + offset
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        if (not data_base <= parent <= data_base + min(stored, layout.data_size) - size or at % 4
+                or blob[data_at+at:data_at+at+len(initial)] != initial):
+            raise ValueError("Unexpected initialized runtime state")
+        require_no_intersecting_fixups(pages, at, len(initial))
+        return at - data_base
+
+    if stem == "runtime_platform_3774b":
+        startup_callback(blob, pages, layout, data_at, image, manifest, 7, 32, start)
+        source = initialized("sound_driver_data", 2044, 2036, bytes(8))
+        data_reference(blob, pages, data_at, entry + 351, b"\x89\x35", source, 2)
+        data_reference(blob, pages, data_at, entry + 358, b"\x89\x0d", source + 4, 2)
+        data_reference(blob, pages, data_at, entry + 424, b"\x8e\x1d", source + 4, 2)
+        callbacks = runtime_callback_init_targets(blob, manifest, version, name)
+        vector = initialized("runtime_voice_music_fpu_data", VOICE_INIT_DATA_ANCHORS[version, name][1], 32, bytes(8))
+        if vector != callbacks["FLOAT_INPUT_CALLBACK"][1] + 4:
+            raise ValueError("Displaced environment vector or mask")
+        reader = position("src/game/find_environment_value.asm", 81)
+        data_reference(blob, pages, data_at, reader + 11, b"\x8b\x3d", vector, 2)
+        return {"_lot7p_environment_source": source, "_lot7p_environment_vector": vector,
+                "_lot7p_environment_mask": vector + 4}
+
+    if stem == "main_wrapper":
+        direct_transfer(blob, pages, data_at, entry + 552, b"\xe8", start)
+        scratch = initialized("sound_driver_data", 2044, 2012, bytes(8))
+        args = argument_state_targets(image, manifest, layout, pages, data_at, blob)
+        vector = args["GAME_ARGUMENT_VECTOR"]
+        writer = position("src/game/build_command_arguments.asm", 183)
+        data_reference(blob, pages, data_at, writer + 162, b"\xa3", vector + 4, 4)
+        data_reference(blob, pages, data_at, writer + 172, b"\xa3", vector, 4)
+        # The RET after the retail tail jump is a separate CODE pointer target.
+        handler = position("src/game/shared_library_callback_ret.asm", 1)
+        following = position("src/game/runtime_callbacks.asm", 130)
+        anchor = start + 74 if version == "retail-1.00" else position("src/game/shared_library_2dda9.asm", 5) + 5
+        if (following != start + 74 + int(version == "retail-1.00") or handler != anchor
+                or blob[data_at+handler] != 0xc3):
+            raise ValueError("Wrong default floating exception callback")
+        require_no_intersecting_fixups(pages, handler, 1)
+        slot = complete_placement(image, manifest, "src/game/runtime_file_and_opl_data.asm", 2372) - data_at
+        if blob[data_at+slot:data_at+slot+4] != handler.to_bytes(4, "little"):
+            raise ValueError("Incorrect floating exception callback pointer")
+        require_canonical_page_fixups(pages, slot, 4, {0: (1, handler, 4)})
+        return {"_lot7p_scratch_size": scratch, "_lot7p_scratch_end": scratch + 4,
+                "_lot7p_game_argument_vector": vector, "_lot7p_game_argument_count": vector + 4}
+
+    noop = position("src/game/runtime_noop.asm", 1)
+    hooks = complete_placement(image, manifest, "src/game/runtime_initialized_state.asm", 864) - data_at + 32
+    if (noop + 1 != start or blob[data_at+noop] != 0xc3 or hooks < data_base
+            or blob[data_at+hooks:data_at+hooks+12] != noop.to_bytes(4, "little") * 3):
+        raise ValueError("Invalid initial exit hooks")
+    require_no_intersecting_fixups(pages, noop, 1)
+    require_canonical_page_fixups(pages, hooks, 12, {i: (1, noop, 4) for i in (0, 4, 8)})
+    installer = position("src/game/shared_library_2dc8e.asm", 50)
+    data_reference(blob, pages, data_at, installer + 3, b"\xc7\x05", hooks - data_base, 2)
+    if blob[data_at+entry+557:data_at+entry+559] != b"\xeb\x23":
+        raise ValueError("Wrong common process termination branch")
+    require_no_intersecting_fixups(pages, entry + 557, 2)
+    return {"_lot7p_exit_hook": hooks - data_base, "_lot7p_break_exit": hooks - data_base + 4,
+            "_lot7p_fpu_exit": hooks - data_base + 8}
+
+
 def qualify_support(reference, assembly, fragment):
     from build_c import support_entry
     from omf_leaf import SUPPORT_EXPORTS, SUPPORT_UNITS, check_heap_module, template_bytes
@@ -9702,7 +9777,9 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem == "scan_conversion_helpers":
+        if stem in ("runtime_platform_3774b", "main_wrapper", "terminate_process_chain"):
+            data = startup_support_targets(stem, blob, pages, layout, data_at, manifest, image, position, start)
+        elif stem == "scan_conversion_helpers":
             data = scan_conversion_targets(blob, pages, data_at, layout, manifest, image, version,
                                            name, position, start, code)
         elif stem == "scan_formatted_input":
@@ -9786,7 +9863,8 @@ def qualify_support(reference, assembly, fragment):
         for b in bindings:
             if getattr(b, "kind", None) == "abs32":
                 obj = 1 if b.symbol == "_TEXT" else 2
-                width = 4 if obj == 1 or b.symbol == "_lot7p_heap_clean" else 2
+                width = 4 if obj == 1 or b.symbol in (
+                    "_lot7p_heap_clean", "_lot7p_game_argument_vector", "_lot7p_game_argument_count") else 2
                 if code[b.offset:b.offset+4] != b.symbol_addend.to_bytes(4, "little"):
                     raise ValueError("Incorrect support object field addend")
                 target = data[b.symbol] + b.symbol_addend
@@ -9796,7 +9874,11 @@ def qualify_support(reference, assembly, fragment):
                                      target_object=obj, target_offset=target,
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
-                length, entry = {"lot7p_scan_make_set_": (1820, 386),
+                length, entry = {"lot7p_allocate_memory_": (107, 0), "lot7p_available_stack_bytes_": (9, 0),
+                                 "lot7p_initialize_heap_growth_": (11, 0), "lot7p_exit_": (37, 0),
+                                 "lot7p_game_main_": (251 if index == 2 else 238, 0),
+                                 "lot7p_terminate_process_": (721, 557),
+                                 "lot7p_scan_make_set_": (1820, 386),
                                  "lot7p_scan_read_limited_": (30, 0), "lot7p_scan_decode_hex_digit_": (39, 0),
                                  "__FDFS": (88, 0),
                                  "lot7p_scan_parse_specifier_": (205, 0),
@@ -9828,7 +9910,7 @@ def qualify_support(reference, assembly, fragment):
                         raise ValueError("Wrong conversion entry in the scanner object")
                 if stem == "shared_library_2e250" and REPLACEMENTS[b.target_source]["symbol"] != b.symbol:
                     raise ValueError("Conversion helper public does not match its original owner")
-                opcode = b"\xe9" if b.symbol in ("__init_80x87", "lot7p_runtime_fatal_") else b"\xe8"
+                opcode = b"\xe9" if b.symbol in ("__init_80x87", "lot7p_runtime_fatal_", "lot7p_exit_") else b"\xe8"
                 direct_transfer(blob, pages, data_at, start + b.offset - 1, opcode, target)
                 defs[b.define] = target - start
                 relative.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,

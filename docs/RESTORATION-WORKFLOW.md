@@ -326,6 +326,15 @@ BSS. Check both paths when moving startup code. The Watcom 9.01 compiler
 generates the complete argument copy from `_inline_memcpy`. The two option
 lookups use the 9.5b loop profile. Their register hints emit no instructions.
 
+The environment copy is callback 7 at priority 32. Use the 9.01 loop
+profile to keep the original far pointer in FS and scan through ES.
+The selector has a +4 OMF addend. Check it against both loader writes
+and the segment reload. Keep the 74-byte main wrapper separate from
+the floating exception RET targeted by the first file-data pointer.
+This RET follows the wrapper only in retail. Count the two-byte stack
+reservation as inline assembly. The exit entries at +0 and +16 share
+a fallthrough and both call the break hook.
+
 The allocator follows [Fate's argument initialization](https://github.com/fgsfds/Fate-RE/blob/013e1470d6ab0e11d2302f23df760d5a6316d065/src/runtime/initialize_arguments.c).
 The text writer shares its buffering strategy with
 [Deer's writer](https://github.com/fgsfds/Deer-RE/blob/27755ac8bea78c80421f09707dd345cc62f7f870/src/runtime/write.c)

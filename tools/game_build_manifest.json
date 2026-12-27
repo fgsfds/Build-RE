@@ -298,15 +298,16 @@
     {
       "source": "src/game/main_wrapper.asm",
       "defines": [
-        "-DSTACK_BASE=10048",
-        "-DARGUMENTS=1007000",
+        "-DSCRATCH_SIZE=10060",
+        "-DSCRATCH_END=10064",
+        "-DGAME_ARGUMENT_VECTOR=1007000",
+        "-DGAME_ARGUMENT_COUNT=1007004",
         "-DSTACK_AVAILABLE=859",
         "-DINITIALIZE_HEAP_GROWTH=25414",
         "-DGAME_MAIN=-187836",
-        "-DRUNTIME_EXIT=-44292",
-        "-DRETAIL_BUILD=1"
+        "-DRUNTIME_EXIT=-44292"
       ],
-      "size": 75
+      "size": 74
     },
     {
       "source": "src/game/runtime_callbacks.asm",
@@ -8557,12 +8558,12 @@
     {
       "source": "src/game/shared_library_callback_ret.asm",
       "defines": [
-        "-DCODE_BASE=187822",
+        "-DCODE_BASE=190257",
         "-DPROLOGUE=0",
         "-DPATCHED=0",
         "-DLEADING_PADDING_BYTES=0"
       ],
-      "size": 0
+      "size": 1
     },
     {
       "source": "src/game/shared_library_2ddae.asm",
@@ -10352,15 +10353,16 @@
     {
       "source": "src/game/main_wrapper.asm",
       "defines": [
-        "-DSTACK_BASE=9948",
-        "-DARGUMENTS=1008680",
+        "-DSCRATCH_SIZE=9960",
+        "-DSCRATCH_END=9964",
+        "-DGAME_ARGUMENT_VECTOR=1008680",
+        "-DGAME_ARGUMENT_COUNT=1008684",
         "-DSTACK_AVAILABLE=859",
         "-DINITIALIZE_HEAP_GROWTH=25414",
         "-DGAME_MAIN=-155583",
-        "-DRUNTIME_EXIT=-44260",
-        "-DRETAIL_BUILD=1"
+        "-DRUNTIME_EXIT=-44260"
       ],
-      "size": 75
+      "size": 74
     },
     {
       "source": "src/game/runtime_callbacks.asm",
@@ -18562,12 +18564,12 @@
     {
       "source": "src/game/shared_library_callback_ret.asm",
       "defines": [
-        "-DCODE_BASE=157998",
+        "-DCODE_BASE=158225",
         "-DPROLOGUE=1",
         "-DPATCHED=0",
         "-DLEADING_PADDING_BYTES=8"
       ],
-      "size": 0
+      "size": 1
     },
     {
       "source": "src/game/shared_library_2ddae.asm",
@@ -20388,13 +20390,14 @@
     {
       "source": "src/game/main_wrapper.asm",
       "defines": [
-        "-DSTACK_BASE=18416",
-        "-DARGUMENTS=1017000",
+        "-DSCRATCH_SIZE=18428",
+        "-DSCRATCH_END=18432",
+        "-DGAME_ARGUMENT_VECTOR=1017000",
+        "-DGAME_ARGUMENT_COUNT=1017004",
         "-DSTACK_AVAILABLE=858",
         "-DINITIALIZE_HEAP_GROWTH=25413",
         "-DGAME_MAIN=-187770",
-        "-DRUNTIME_EXIT=-44357",
-        "-DRETAIL_BUILD=0"
+        "-DRUNTIME_EXIT=-44357"
       ],
       "size": 74
     },
@@ -30377,13 +30380,14 @@
     {
       "source": "src/game/main_wrapper.asm",
       "defines": [
-        "-DSTACK_BASE=18648",
-        "-DARGUMENTS=1017428",
+        "-DSCRATCH_SIZE=18660",
+        "-DSCRATCH_END=18664",
+        "-DGAME_ARGUMENT_VECTOR=1017428",
+        "-DGAME_ARGUMENT_COUNT=1017432",
         "-DSTACK_AVAILABLE=858",
         "-DINITIALIZE_HEAP_GROWTH=25413",
         "-DGAME_MAIN=-155729",
-        "-DRUNTIME_EXIT=-44309",
-        "-DRETAIL_BUILD=0"
+        "-DRUNTIME_EXIT=-44309"
       ],
       "size": 74
     },
@@ -40428,7 +40432,7 @@
         {
           "assembly": 57,
           "start": 0,
-          "size": 75,
+          "size": 74,
           "offset": 299239
         },
         {
@@ -44092,6 +44096,12 @@
           "offset": 296873
         },
         {
+          "assembly": 665,
+          "start": 0,
+          "size": 1,
+          "offset": 299313
+        },
+        {
           "assembly": 666,
           "start": 0,
           "size": 485,
@@ -44403,7 +44413,7 @@
         {
           "assembly": 717,
           "start": 0,
-          "size": 75,
+          "size": 74,
           "offset": 251847
         },
         {
@@ -48059,6 +48069,12 @@
           "start": 0,
           "size": 5,
           "offset": 251689
+        },
+        {
+          "assembly": 1317,
+          "start": 0,
+          "size": 1,
+          "offset": 251921
         },
         {
           "assembly": 1318,

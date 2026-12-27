@@ -364,6 +364,15 @@ stores. The scanset mask belongs to the existing shared data.
 
 ## Watcom startup, interrupts, strings and heap
 
+The environment copy uses the layout in
+[Fate's environment_copy.c](https://github.com/fgsfds/Fate-RE/blob/d9892f64a123209054182882f0ee6340c1cbaf7e/src/runtime/environment_copy.c)
+and [Deer's setenvp.c](https://github.com/fgsfds/Deer-RE/blob/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime/setenvp.c).
+The main and exit paths adapt Deer's
+[cmain386.c](https://github.com/fgsfds/Deer-RE/blob/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime/cmain386.c)
+and [exit.c](https://github.com/fgsfds/Deer-RE/blob/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime/exit.c).
+Lot7P uses a far environment source, allocates the mask after the vector,
+and reserves stack space before setting the heap growth increment.
+
 The 8087 startup code and DOS interrupt wrappers adapt Deer's
 [chk8087.c](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/chk8087.c),
 [int386.c](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/int386.c) and
@@ -383,11 +392,23 @@ The substring search adapts [Deer's strstr](https://github.com/fgsfds/Deer-RE/bl
 Lot7P uses a signed length and Watcom 9.01 intrinsic declarations.
 The compiler emits all three overlapping instruction sequences.
 
+The following assembly members match the pinned 9.01 archive identified
+below. Indexes start at zero. Compare the first CODE segment after
+normalizing the listed four-byte call operands to zero. All four editions
+agree. The six-byte errno setter after DOSFILE lies outside that member.
+
+| Index | Member | Bytes | Call operands | Normalized CODE SHA-256 |
+| ---: | --- | ---: | --- | --- |
+| 35 | FDFS | 88 | None | `fdede3229a5b94b723c4748aad6a227391474dce8e05e27776f6cf050ff5dac9` |
+| 40 | DOSIO | 49 | +31 to DOSERROR | `e853901f8df48bb8560e45072662d060e16c9d558b215040f8a1f863aad41896` |
+| 44 | DOSFILE | 30 | +9 and +25 to DOSERROR | `763be5535f13ec9efcb5447fa20025f67b417243d242130a0acaca4c7f57a129` |
+| 45 | DOSERROR | 19 | +9 to `set_dos_error` | `d272460effdbc72c3c24d90de0a276542bba5db68daa08d9716abc652fc31c0f` |
+
 The DOS date and time readers match the 53-byte DOSGTIME assembly member
-of the same 9.01 archive (member 41, CODE SHA-256
+of the same 9.01 archive (index 41, CODE SHA-256
 `80ca54f6dfd4a0cf937cfadc75c18170eac7628a8a67315455d4dc4d013c249c`).
 The selector saver, stack probe, limit check and overflow handler form STK
-(member 331, 70 bytes, CODE SHA-256
+(index 331, 70 bytes, CODE SHA-256
 `2df9f2566abd8bfb38015569917290e0582f270e1ebd01abd2440244ea7204d1`).
 Normalize the two selector references at +2 and +48, the stack bottom at
 +36, the adjacent overflow message at +56 and the fatal transfer at +66

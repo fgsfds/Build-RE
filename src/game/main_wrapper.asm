@@ -5,7 +5,7 @@ bits 32
     push edx
     push ebp
     mov ebp, esp
-    mov edx, [STACK_BASE + 12]
+    mov edx, [SCRATCH_SIZE]
     add edx, byte 3
     and dl, 0xfc
     call STACK_AVAILABLE
@@ -18,14 +18,11 @@ bits 32
 .no_scratch:
     xor eax, eax
 .save_scratch:
-    mov edx, [STACK_BASE + 12]
+    mov edx, [SCRATCH_SIZE]
     add eax, edx
-    mov [STACK_BASE + 16], eax
+    mov [SCRATCH_END], eax
     call INITIALIZE_HEAP_GROWTH
-    mov edx, [ARGUMENTS]
-    mov eax, [ARGUMENTS + 4]
+    mov edx, [GAME_ARGUMENT_VECTOR]
+    mov eax, [GAME_ARGUMENT_COUNT]
     call GAME_MAIN
     jmp near RUNTIME_EXIT
-%if RETAIL_BUILD
-    ret
-%endif

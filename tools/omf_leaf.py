@@ -1363,12 +1363,16 @@ def heap_operands(*groups):
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
-SUPPORT_CUTS = {"scan_conversion_helpers": (171, 343, 517, 688, 863, 1034, 1205, 1377, 1548, 1720),
+SUPPORT_CUTS = {"runtime_platform_3774b": (172,),
+                "scan_conversion_helpers": (171, 343, 517, 688, 863, 1034, 1205, 1377, 1548, 1720),
                 "scan_formatted_input": (171, 344, 516),
                 "find_substring": (173,), "runtime_break": (171,), "heap_retry_allocation": (177, 351),
                 "shared_library_2ddae": (172, 344),
                 "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "runtime_platform_3774b": {"lot7p_copy_environment_": 0},
+    "main_wrapper": {"lot7p_main_wrapper_": 0},
+    "terminate_process_chain": {"lot7p_exit_": 0, "lot7p_exit_after_hooks_": 16},
     "scan_conversion_helpers": {
         "lot7p_scan_characters_": 0, "lot7p_scan_word_": 109, "lot7p_scan_position_": 324,
         "lot7p_scan_make_set_": 386, "lot7p_scan_set_": 467, "lot7p_scan_number_": 661,
@@ -1414,6 +1418,45 @@ SCAN_CONVERSION_OPERANDS = tuple(sorted((
     Mixed32Binding("rel32", 1338, "__FDFS", "FUNCTION_3782C", "src/game/double_to_float_bits.asm"),
 ), key=lambda binding: binding.offset))
 SUPPORT_UNITS = {
+    "runtime_platform_3774b": (
+        bytes.fromhex("5351525657060fa0833d00000000000f85c20000008e250400000031db8ce08b3d000000008ec089f826"
+                      "80380074128d500126803800740489d0ebf389d043ebe829f8e80000000089c189c285c00f8483000000"
+                      "89d8c1e00283c00401d8e80000000085c07469a30000000031f68ce031c98ec089f88b1d000000008914"
+                      "19268a1840881a4284db75f583c104462680380075e289f08b1500000000c1e002c70410000000008b15"
+                      "0000000083c00401c289f189d730c0891500000000061e075788c4d1e9f266ab11c9f2aa5f07eb0789c8"
+                      "e8000000000fa1075f5e5a595bc3"),
+        (Mixed32Binding("abs32", 10, "_lot7p_environment_vector", "STATE_32C4",
+                        "src/game/runtime_voice_music_fpu_data.asm"),
+         Mixed32Binding("abs32", 23, "_lot7p_environment_source", "STATE_2768", "src/game/sound_driver_data.asm", 4),
+         Mixed32Binding("abs32", 33, "_lot7p_environment_source", "STATE_2764", "src/game/sound_driver_data.asm"),
+         Mixed32Binding("rel32", 68, "lot7p_allocate_memory_", "FUNCTION_23658", "src/game/allocate_memory.asm"),
+         Mixed32Binding("rel32", 95, "lot7p_allocate_memory_", "FUNCTION_23658", "src/game/allocate_memory.asm"),
+         *(Mixed32Binding("abs32", site, "_lot7p_environment_vector", "STATE_32C4",
+                          "src/game/runtime_voice_music_fpu_data.asm") for site in (104, 120, 152, 168)),
+         Mixed32Binding("abs32", 185, "_lot7p_environment_mask", "STATE_32C8",
+                        "src/game/runtime_voice_music_fpu_data.asm"),
+         Mixed32Binding("rel32", 211, "lot7p_release_memory_", "FUNCTION_23A08", "src/game/release_memory.asm"))),
+    "main_wrapper": (
+        bytes.fromhex("525589e58b150000000083c20380e2fce80000000039c2730889d029c489e0eb0231c08b150000000001"
+                      "d0a300000000e8000000008b1500000000a100000000e800000000e900000000"),
+        (Mixed32Binding("abs32", 6, "_lot7p_scratch_size", "SCRATCH_SIZE", "src/game/sound_driver_data.asm"),
+         Mixed32Binding("rel32", 17, "lot7p_available_stack_bytes_", "STACK_AVAILABLE",
+                        "src/game/available_stack_bytes.asm"),
+         Mixed32Binding("abs32", 37, "_lot7p_scratch_size", "SCRATCH_SIZE", "src/game/sound_driver_data.asm"),
+         Mixed32Binding("abs32", 44, "_lot7p_scratch_end", "SCRATCH_END", "src/game/sound_driver_data.asm"),
+         Mixed32Binding("rel32", 49, "lot7p_initialize_heap_growth_", "INITIALIZE_HEAP_GROWTH",
+                        "src/game/initialize_heap_growth.asm"),
+         Mixed32Binding("abs32", 55, "_lot7p_game_argument_vector", "GAME_ARGUMENT_VECTOR", "src/game/main_wrapper.asm"),
+         Mixed32Binding("abs32", 60, "_lot7p_game_argument_count", "GAME_ARGUMENT_COUNT", "src/game/main_wrapper.asm"),
+         Mixed32Binding("rel32", 65, "lot7p_game_main_", "GAME_MAIN", "src/game/main_resources.asm"),
+         Mixed32Binding("rel32", 70, "lot7p_exit_", "RUNTIME_EXIT", "src/game/terminate_process_chain.asm"))),
+    "terminate_process_chain": (
+        bytes.fromhex("89c2ff1500000000ff150000000089d089c2ff1500000000ff150000000089d0e800000000"),
+        (Mixed32Binding("abs32", 4, "_lot7p_exit_hook", "EXIT_CALLBACK_1", "src/game/runtime_initialized_state.asm"),
+         Mixed32Binding("abs32", 10, "_lot7p_break_exit", "EXIT_CALLBACK_2", "src/game/runtime_initialized_state.asm"),
+         Mixed32Binding("abs32", 20, "_lot7p_break_exit", "EXIT_CALLBACK_2", "src/game/runtime_initialized_state.asm"),
+         Mixed32Binding("abs32", 26, "_lot7p_fpu_exit", "EXIT_CALLBACK_3", "src/game/runtime_initialized_state.asm"),
+         Mixed32Binding("rel32", 33, "lot7p_terminate_process_", "TERMINATE_PROCESS", "src/game/runtime_entry.asm"))),
     "scan_conversion_helpers": (
         bytes.fromhex("5351560689c3f64010017420f6401004740a8302088b02c448f8eb10f64010088302048b028cda8ec28b"
                       "48fc8b530c31f683faff7505ba0100000085d27e2789d8ff13f6431002751d4a46f643100174eaf64310"

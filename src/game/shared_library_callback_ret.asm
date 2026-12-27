@@ -1,7 +1,6 @@
 bits 32
 
-; The patched editions retain an extra RET after the callback forwarding jump.
+; Default floating exception callback. The retail linker places this
+; after the main wrapper, the patched linker after the callback forwarding jump.
 shared_library_callback_ret:
-%if PATCHED
     ret
-%endif

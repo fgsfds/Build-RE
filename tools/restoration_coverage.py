@@ -10,6 +10,9 @@ from build_dos_stub import STUB_SIZE
 START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 # Watcom hand assembly, indexed interrupt slots and Build's self-modifying loops and patchers.
 KEEP = {
+    # The full FDFS, DOSIO and DOSERROR assembly members.
+    "src/game/double_to_float_bits.asm", "src/game/dos_buffer_read_write.asm",
+    "src/game/dos_carry_to_errno.asm",
     # DOSGTIME and STK in the pinned Watcom 9.01 runtime.
     "src/game/get_dos_date.asm", "src/game/get_dos_time.asm",
     "src/game/save_stack_selector.asm", "src/game/stack_probe.asm",
@@ -144,6 +147,18 @@ def shared_return_kinds(manifest, image, piece, blob, compiled, kinds):
     return c_byte_kinds(REPLACEMENTS[owner])[site:]
 
 
+def retained_assembly(source, kinds):
+    if source in KEEP:
+        return kinds.replace(bytes([ASM]), bytes([HAND]))
+    if source == "src/game/dos_close_open_helpers.asm":
+        # DOSFILE ends after the second RET. The adjacent six-byte errno
+        # setter is a separate C candidate in the same NASM source.
+        if kinds != bytes([ASM]) * 36:
+            raise ValueError("Incorrect DOSFILE or adjacent errno setter extent")
+        return bytes([HAND]) * 30 + kinds[30:]
+    return kinds
+
+
 def measure(manifest, compiled, audit, images, native=None):
     """Only count actual placements in pinned files. The shared launcher occurs once."""
     cache, rows, used = {}, [], set()
@@ -168,9 +183,7 @@ def measure(manifest, compiled, audit, images, native=None):
                     kinds = c_byte_kinds(REPLACEMENTS[source])
                 else:
                     listing = (audit / f"assembly-{index:05}.lst").read_text(errors="replace")
-                    kinds = instruction_map(listing, entry["size"])
-                    if source in KEEP:
-                        kinds = kinds.replace(bytes([ASM]), bytes([HAND]))
+                    kinds = retained_assembly(source, instruction_map(listing, entry["size"]))
                 cache[index] = kinds
             start, count, offset = piece["start"], piece["size"], piece["offset"]
             kinds = cache[index][start:start + count]
