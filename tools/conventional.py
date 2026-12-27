@@ -369,7 +369,7 @@ def audio_layout_rows():
 
 
 def runtime_rows():
-    """Credit one placement per linked member, using the first live _fmemcpy."""
+    """Credit just the first live placement of each linked member."""
     layout = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())
     rows = layout["watcom"]["sections"]
     selected = {}

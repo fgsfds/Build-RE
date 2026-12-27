@@ -117,12 +117,16 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(assembly, set(runtime.ASSEMBLY_MEMBERS))
         self.assertFalse(sources & assembly)
         self.assertEqual(sources | assembly, set(runtime.SOURCES))
-        repeated = [r for r in self.rows if r["member"] == "fmemcpy"]
-        self.assertEqual([r["address"] for r in repeated], ["0x61987", "0x62a66"])
-        for invalid in (self.rows + [repeated[0]], [r for r in self.rows if r != repeated[0]],
-                        [repeated[0] if r == repeated[1] else r for r in self.rows]):
-            with self.assertRaisesRegex(ValueError, "placements"):
-                runtime.placements(invalid)
+        for name, addresses in (("fmemcpy", ["0x61987", "0x62a66"]),
+                                ("strcpy", ["0x61e18", "0x62682"])):
+            repeated = [r for r in self.rows if r["member"] == name]
+            self.assertEqual([r["address"] for r in repeated], addresses)
+            first, second = repeated
+            for invalid in (self.rows + [first], [r for r in self.rows if r != first],
+                            [first if r == second else r for r in self.rows],
+                            [dict(r, sha256="0" * 64) if r == second else r for r in self.rows]):
+                with self.subTest(member=name), self.assertRaisesRegex(ValueError, "placements"):
+                    runtime.placements(invalid)
         with self.assertRaisesRegex(ValueError, "complete"):
             link_libraries.verify(None, {}, {}, None, runtime_objects={})
 
@@ -369,6 +373,20 @@ class RuntimeTests(unittest.TestCase):
                           (51, "_nexpand_"), (78, "__ReAllocDPMIBlock_"), (94, "_nmalloc_"),
                           (135, "_nfree_"), (146, "_nexpand_")])
 
+    def test_in_place_expansion_shares_entry_and_straddles_helper(self):
+        code, fields, entries, _ = link_libraries.read_section(self.objects["nexpand"], 1)
+        self.assertEqual((len(code), len(fields)), (560, 13))
+        self.assertEqual(entries, [(0, "_nexpand_"), (0, "_expand_"), (56, "__HeapManager_expand_")])
+        self.assertEqual([(at, name) for at, relative, name, _ in fields if relative],
+                         [(35, "__HeapManager_expand_"), (440, "_nfree_"), (528, "__ExpandDGROUP_")])
+        # Only the near wrapper calls this DS-specific helper.
+        self.assertEqual([r["member"] for r in self.rows if "__HeapManager_expand_" in r["bindings"]],
+                         ["nexpand"])
+        self.assertEqual(code[21:23], bytes.fromhex("8cda"))  # mov dx,ds
+        self.assertEqual(code[29:32], bytes.fromhex("6689d0"))  # mov ax,dx
+        for branch, target in ((45, 455), (52, 552), (546, 16)):
+            self.assertEqual(branch + 4 + struct.unpack_from("<i", code, branch)[0], target)
+
     def test_heap_growth_and_program_break(self):
         code, fields, entries, _ = link_libraries.read_section(self.objects["grownear"], 1)
         self.assertEqual((len(code), len(fields)), (1448, 49))
@@ -393,6 +411,18 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unreviewed"):
             runtime.inline_bytes("rtbreak.h", header.replace("int 31h", "int 21h"), b"")
 
+    def test_strcpy_preserves_ecx_around_the_inline_pair_loop(self):
+        code, fields, entries, _ = link_libraries.read_section(self.objects["strcpy"], 1)
+        self.assertEqual((len(code), fields, entries), (31, [], [(0, "strcpy_")]))
+        self.assertEqual(code[:1] + code[-2:], bytes.fromhex("5159c3"))
+        source = runtime.source_path("strcpy").read_text(encoding="ascii")
+        self.assertEqual(runtime.inline_bytes("strcpy", source, code), 28)
+        for offset in (10, 27):  # Short exit and repeat displacements
+            changed = bytearray(code)
+            changed[offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "inline instructions differ"):
+                runtime.inline_bytes("strcpy", source, changed)
+
     def test_runtime_code_excludes_embedded_data(self):
         image = SimpleNamespace(blob=bytearray(), file_offset=int)
         members = self.objects | self.math
@@ -405,6 +435,9 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(sum(r["data_bytes"] for r in report.values()), 74 + 176 + 6 + 123 + 13)
         self.assertEqual(report["0x10000"]["assembly"], 3)
         self.assertEqual(report["0x5fe60"]["assembly"], 604)
+        for address in ("0x61e18", "0x62682"):
+            row = report[address]
+            self.assertEqual((row["member"], row["compiler"], row["inline"]), ("strcpy", 3, 28))
         for address, row in report.items():
             self.assertEqual(row["compiler"] + row["assembly"] + row["inline"] + row["data_bytes"],
                              row["bytes"])
@@ -756,7 +789,8 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 665)
+        self.assertEqual(sum(counts.values()), 693)
+        self.assertEqual(counts["strcpy"], 28)  # Per member, repeated in the linked image.
         self.assertEqual((counts["grownear"], counts["sbrk386"], counts["enterdb"]), (145, 83, 8))
         self.assertEqual(counts["chk8087"], 18)
         self.assertEqual(counts["hook387"], 60)

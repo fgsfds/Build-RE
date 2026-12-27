@@ -279,9 +279,11 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         self.assertEqual(set(rows), {name.upper() for name in runtime_layout.MEMBERS})
         self.assertEqual(len(conventional.TRIAL_MODULES), len(set(conventional.TRIAL_MODULES)))
         self.assertEqual(rows["FMEMCPY"]["address"], "0x61987")
+        self.assertEqual(rows["STRCPY"]["address"], "0x61e18")
         self.assertEqual(rows["CSTRT386"]["section"], 1)
         native = conventional.expected_scope()["modules"]
-        self.assertNotIn("0x62a66", [row["start"] for row in native.values()])
+        for second in ("0x62a66", "0x62682"):
+            self.assertNotIn(second, [row["start"] for row in native.values()])
         self.assertEqual(native["CSTRT386"], {"start": "0x5fe60", "wmake": True,
                                              "begtext_size": 16, "bytes": 607,
                                              "data_bytes": 136, "sites": 31})

@@ -112,10 +112,10 @@ and excludes the 1,700 table bytes, including the relocated pointers.
 Following [Fate's link aliases](https://github.com/fgsfds/Fate-RE/blob/5419ff8e8cc850689eebda8080bb941ff091547e/experiments/conventional/menus.rsp),
 the response file names each alternate runtime entry explicitly. For
 example, linking `_msize_` as `_nmsize_` prevents the library from supplying
-a second copy. A diagnostic in the map fails verification. The two copies
-of `fmemcpy` in Deer use the same archive member. The independent link
-uses a single object and receives credit for the first placement only.
-Both copies must still match in the full image.
+a second copy. A diagnostic in the map fails verification. Deer places both
+`fmemcpy` and `strcpy` twice. The independent link uses each object once
+and receives credit for its first placement. All four copies must match
+in the full image.
 
 The two access names share the same entry. [The response file](../src/conventional/trial.rsp)
 binds `_access_` to `access_`. The local callback for [file output](../src/runtime/fprtf.c)
@@ -132,8 +132,10 @@ changed frame even if the call would reach the same address.
 
 The `malloc_` and `free_` aliases resolve to `_nmalloc_` and `_nfree_`.
 Each pair precedes the original DATA or BSS names in its object.
-The resize entry also has two names. In the heap walker, the two
-names at offset zero precede the separate helper at offset 14.
+The resize entry also has two names. Watcom emits `_expand_` and
+`_nexpand_` at offset zero directly. The heap manager at offset 56
+sits between two blocks of the same wrapper. In the heap walker,
+the two names at offset zero precede the separate helper at offset 14.
 The verifier compares the ordered labels and storage along with the CODE
 and all symbolic references.
 

@@ -154,6 +154,7 @@ file crt\memalloc.obj
 file crt\memcpy.obj
 file crt\min.obj
 file crt\mktime.obj
+file crt\nexpand.obj
 file crt\nfree.obj
 file crt\nheapwal.obj
 file crt\nmalloc.obj
@@ -183,6 +184,7 @@ file crt\stjmp386.obj
 file crt\stk386.obj
 file crt\strcat.obj
 file crt\strchr.obj
+file crt\strcpy.obj
 file crt\strerror.obj
 file crt\stricmp.obj
 file crt\strlen.obj

@@ -233,8 +233,10 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
   jumps, the Apogee mixer and reverb,
   the original GF1 assembly modules, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
-  fixed-point math and buffer operations, and runtime DOS, stack, port and
-  selector operations selected in [the coverage tool](../tools/restoration_coverage.py).
+  fixed-point math and buffer operations, the small-model
+  [string copy loop](../src/runtime/strcpy.c) and runtime DOS, stack,
+  port and selector operations selected in
+  [the coverage tool](../tools/restoration_coverage.py).
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
   still under review and any unclassified mixed code.
   Inline workarounds for register or frame allocation stay here until

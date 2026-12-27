@@ -1226,6 +1226,12 @@
       "sites": 0,
       "wmake": true
     },
+    "STRCPY": {
+      "start": "0x61e18",
+      "bytes": 31,
+      "sites": 0,
+      "wmake": true
+    },
     "DISABLE": {
       "start": "0x61e37",
       "bytes": 2,
@@ -1786,6 +1792,12 @@
       "sites": 0,
       "wmake": true
     },
+    "NEXPAND": {
+      "start": "0x88ebf",
+      "bytes": 560,
+      "sites": 10,
+      "wmake": true
+    },
     "I64TS386": {
       "start": "0x890f0",
       "bytes": 278,
@@ -2036,6 +2048,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "3ef6e97fa207233786f5640484d4fa72f2b49ee6afd3edbfc3c76d8008ae6369",
-  "trial_sha256": "87378a9414ae620f576af27ab12a9196835002a3387506c78c149b176c60a99f"
+  "sources_sha256": "2634887c87e3821d8fd4bdb02f0c566a5b5d90d701c296ae8b6cf76a267e0aa1",
+  "trial_sha256": "f5f3721375f3e56932160fef265645c4f646866104900f72b155db30afdcc42c"
 }

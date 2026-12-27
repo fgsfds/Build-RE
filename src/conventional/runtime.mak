@@ -23,10 +23,10 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
       gtche.obj initfile.obj inp.obj inpw.obj int386.obj intx386.obj &
       ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
       enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj &
-      nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
+      nexpand.obj nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
       open.obj outp.obj outpw.obj printf.obj puts.obj &
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
-      sscanf.obj stack386.obj strcat.obj strchr.obj stricmp.obj strlen.obj &
+      sscanf.obj stack386.obj strcat.obj strchr.obj strcpy.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
       time.obj tolower.obj toupper.obj tzset.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
@@ -92,6 +92,9 @@ setenvp.obj : setenvp.c
 
 grownear.obj : grownear.c rtregion.h rtbreak.h
     wcc386 grownear.c $(CFLAGS) /ol /fo=$@
+
+nexpand.obj : nexpand.c rtregion.h
+    wcc386 nexpand.c $(CFLAGS) /ol /fo=$@
 
 sbrk386.obj : sbrk386.c rtbreak.h
     wcc386 sbrk386.c $(CFLAGS) /ol /fo=$@

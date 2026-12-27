@@ -17,9 +17,9 @@ CLIB_C = tuple("""
 _clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty clock cmain386 d_getvec d_setvec div dosret
 efgfmt enterdb exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm hook387 initargv initfile inp inpw int386 intd386
-intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nfree nheapwal
+intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
 nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind sbrk386 segread
-setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
+setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strcpy strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper tzset unlnk vprintf vsprintf write xmsg
 """.split())
 CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "chipd32", "cmp386", "cstrt386",
@@ -119,7 +119,8 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES if name in BUNDLED_SOURCES]
     flags = {path.stem: ("/ms", "/r", "/zp1", "/5r") for path in sources}
-    for name in ("atexit", "atoi", "atol", "ftos", "grownear", "sbrk386", "strtod", "strtol", "tzset"):
+    for name in ("atexit", "atoi", "atol", "ftos", "grownear", "nexpand", "sbrk386",
+                 "strtod", "strtol", "tzset"):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)
@@ -332,6 +333,10 @@ INLINE = {
               ('"sub esp,eax"', 0xd7, "29c4")),
     "unlnk": (('"int 21h" "rcl eax,1" "ror eax,1"', 5, "cd21d1d0d1c8"),),
     "cmain386": (('"sub esp,eax"', 27, "29c4"),),
+    "strcpy": (('"push eax" "copy_next:" "mov cl,[edx]" "mov [eax],cl" "cmp cl,0" '
+                '"je short copy_done" "mov cl,[edx+1]" "add edx,2" "mov [eax+1],cl" '
+                '"add eax,2" "cmp cl,0" "jne short copy_next" "copy_done:" "pop eax"',
+                1, "508a0a880880f90074118a4a0183c20288480183c00280f90075e658"),),
     "fputc": (('"push ebp" "mov ebx, eax"', 4, "5589c3"),
               ('"pop ebp"', 158, "5d"),
               ('"mov ebp, dword ptr [edx+14h]"', 90, "8b6a14")),
@@ -372,16 +377,17 @@ def inline_bytes(name, source, code):
 
 
 def placements(rows):
-    """Keep both _fmemcpy copies and both CODE segments of the startup member."""
+    """Keep both copies of each repeated routine and both startup CODE segments."""
+    repeated = ("fmemcpy", "strcpy", STARTUP)
     selected = [row for row in rows if row["member"] in CLIB_MEMBERS]
     startup = [r for r in selected if r["member"] == STARTUP]
-    if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, "fmemcpy", STARTUP))
+    if (Counter(row["member"] for row in selected) != Counter((*CLIB_MEMBERS, *repeated))
             or any(row["section"] != 1 for row in selected if row["member"] != STARTUP)
             or sorted((r["section"], r["size"]) for r in startup) != [(1, 727), (3, 16)]
             or any(r["section"] == 3 and int(r["address"], 16) != 0x10000 for r in startup)
             or len({int(row["address"], 16) for row in selected}) != len(selected)
             or any(len({row["sha256"] for row in selected if row["member"] == name}) != 1
-                   for name in ("fmemcpy", STARTUP))):
+                   for name in repeated)):
         raise ValueError("Unexpected Watcom runtime placements")
     return selected
 
