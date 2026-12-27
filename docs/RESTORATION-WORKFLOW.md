@@ -85,7 +85,10 @@ python -B tools/c_restoration.py --build work/c-build --watcom $watcom --dosbox 
 
 The verifier reuses cached objects keyed by source, project headers, unit
 settings, release define, compiler and runner pins and the staged Watcom
-headers. Each cached object must also match its recorded digest. It checks
+headers. Project header hashes are shared within a single compilation batch.
+The MACT random unit also checks its [published header](APOGEE-RANDOM.md)
+on cache hits and when copying it to the staged include directory.
+Each cached object must also match its recorded digest. The verifier checks
 every registration. Use a new named
 directory directly under `work/` for acceptance. The `--clean` flag deletes
 the specified build directory.

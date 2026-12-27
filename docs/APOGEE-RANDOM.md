@@ -29,6 +29,13 @@ generate the table. The resulting data matches all three pinned references:
 | `_RandomTable` | 2,048 | `cc4bd438000908b1499c193d10e6ee157918ad40fda23bf919f2de5aaad985f7` |
 | Table and `_sndindex` dword | 2,052 | `51f23b9ebbd896e76f1c0e69b8dcfbe0afb042e50fe0d571ac727ae54b016f63` |
 
+The [C module](../src/c/mactrand.c) includes the pinned header as published.
+The verifier checks the digest before using a cached object or staging a
+new compilation. Watcom 10.0 GA inlines two calls to the seed routine with
+the MACT flags. It emits the complete 2,052-byte initialized contribution
+and a separate four-byte BSS cursor. The verifier checks the retail suffix
+against its [own field model](../tools/mact_random_tail_data.py).
+
 The MACT consumers in `src/mact_random.s` increment separate game and sound
 cursors, mask with `0x7ff`, and read table elements as bytes. They access the
 sound cursor as a dword; the game cursor is in unstored BSS. All five incoming

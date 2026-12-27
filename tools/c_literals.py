@@ -4,6 +4,7 @@ from functools import lru_cache
 
 import diagnostics_state_data
 import file_input_data
+import keyboard_names
 import miles_debug_data
 import miles_protocol_data
 import plain_text_data
@@ -23,6 +24,8 @@ def literal_index(release):
             value = text.encode("ascii") + b"\0"
             addresses[value].append(offset)
             offset += len(value)
+    for field in keyboard_names.restored_names(release).fields:
+        addresses[field.body].append(field.offset)
     for item in (
         *remaining_literal_data.literals(release, "asciiz"),
         *diagnostics_state_data.diagnostics(release),

@@ -76,6 +76,31 @@ class CRestorationTests(unittest.TestCase):
         standalone = c_restoration.storage_records(release, context["loader"])
         self.assertEqual(standalone(0, 65536), rows)
 
+    def test_published_header_digest_is_checked_before_compiling(self):
+        audio = c_restoration.audio_random_data
+        unit = {"published_headers": ["_rt_rand.h"]}
+        header = audio.SOURCES / "_rt_rand.h"
+        self.assertEqual(c_restoration.published_headers([unit]), {"_rt_rand.h": header})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(audio, "SOURCES", Path(tmp)):
+            (Path(tmp) / header.name).write_bytes(header.read_bytes() + b" ")
+            with self.assertRaisesRegex(ValueError, "Altered published header"):
+                c_restoration.published_headers([unit])
+        with self.assertRaisesRegex(ValueError, "Unknown published header"):
+            c_restoration.published_headers([{"published_headers": ["../_rt_rand.h"]}])
+
+    def test_header_batch_digest_preserves_keys_and_detects_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "x.c").write_bytes(b"int x;")
+            header = root / "y.h"
+            header.write_bytes(b"int y;")
+            unit = {"source": "x.c"}
+            key = c_restoration.unit_cache_key(unit, {}, source_dir=root)
+            headers = c_restoration.header_digests(root)
+            self.assertEqual(key, c_restoration.unit_cache_key(unit, {}, source_dir=root, headers=headers))
+            header.write_bytes(b"int z;")
+            self.assertNotEqual(key, c_restoration.unit_cache_key(unit, {}, source_dir=root))
+
     def test_manifest_loads(self):
         manifest = c_restoration.load_manifest()
         self.assertIn("compiler", manifest)

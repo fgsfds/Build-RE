@@ -3,7 +3,9 @@ from dataclasses import replace
 from hashlib import sha256
 from struct import pack, unpack_from
 
+from audio_random_data import DATA_SHA256 as RANDOM_DATA_SHA256
 from c_literals import literal_index, module_at
+from mact_random_tail_data import random_tail_field, verify_fields as verify_random_tail
 from compiler_buffer_residue import residue_fields, verify_fields as verify_residue
 from watcom_demand import address_ranges
 from watcom_library_data import callback_sites
@@ -123,6 +125,27 @@ def check_initializers(spans, base, data, fixups, constants, records, callbacks=
         raise ValueError("Incomplete initializer coverage")
 
 
+def separate_random_tail(spans, base, size, section, release):
+    """Require the published table and index, then a separate pinned retail field."""
+    if release is None or section["name"] != "_DATA" or section["cls"] != "DATA":
+        return False
+    data = section["data"]
+    tail = random_tail_field(release)
+    end = base + len(data)
+    if (not tail or end != tail.origin or size != len(data) + tail.size
+            or sha256(data).hexdigest() != RANDOM_DATA_SHA256):
+        return False
+    rows = [row for row in data_fields(spans)
+            if row["offset"] < base + size and end < row["offset"] + row["size"]]
+    if len(rows) != 1 or len(rows[0].get("data_ranges", [])) != 1:
+        return False
+    if (rows[0]["offset"] != end or rows[0]["sha256"] != sha256(tail.body).hexdigest()
+            or rows[0]["data_ranges"][0].get("release") != release):
+        return False
+    verify_random_tail(rows[0], rows[0]["data_ranges"][0], tail.body)
+    return True
+
+
 def verified_alignment(spans, base, size, section, has_pointers):
     """CONST and pointer tables can end before a pinned linker alignment field."""
     end = base + len(section["data"])
@@ -219,7 +242,7 @@ def check_pointer_field(field, data, fixups, constants, callbacks=None):
 
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
                    records=None, initialized_only=False, callbacks=None, string_release=None,
-                   include_private=False):
+                   include_private=False, random_release=None):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
     stored = spans["other_object_stored_sizes"]["3"]
@@ -257,7 +280,9 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         if base + size > extent:
             raise ValueError(f"Data outside DGROUP in {section['name']}")
         if len(data) != size:
-            if not verified_alignment(spans, base, size, section, index in pointers):
+            if not (verified_alignment(spans, base, size, section, index in pointers)
+                    or (index not in pointers and separate_random_tail(
+                        spans, base, size, section, random_release))):
                 raise ValueError(f"Data extent differs in {section['name']}")
             if records is not None and records(base + len(data), size - len(data)):
                 raise ValueError("Unexpected relocation in linker alignment")

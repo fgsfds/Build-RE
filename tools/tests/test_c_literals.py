@@ -79,6 +79,16 @@ class LiteralTests(unittest.TestCase):
                 target = literals.resolve_literal(release, debug, origin, segment, pos)
                 self.assertEqual(target, block.offset + pos)
 
+    def test_keyboard_banner_resolves_within_its_own_contribution(self):
+        value = b"KB_Startup: Keyboard Started\n\0"
+        for release in RELEASE_DEFINES:
+            debug = restored_debug(release)
+            site = debug.symbol("keyboard.c", "KB_Startup_", 1)
+            actual = literals.resolve_literal(release, debug, site, dict(name="CONST", data=value), 0)
+            self.assertIn(actual, literals.literal_index(release)[value])
+            with self.assertRaises(ValueError):
+                literals.resolve_literal(release, debug, site, dict(name="CONST", data=value[:-2] + b"\0"), 0)
+
     def test_catalog_and_debug_agree_for_each_release(self):
         for release in RELEASE_DEFINES:
             debug = restored_debug(release)

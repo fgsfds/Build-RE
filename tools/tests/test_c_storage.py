@@ -9,7 +9,10 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import audio_random_data
 from c_restoration import _apply_code_fixup
+from c_storage import separate_random_tail
+from mact_random_tail_data import RELEASES, random_tail_field
 from c_storage import aligned_strings, callback_targets, check_initializers, verify_storage, verify_table
 from compiler_buffer_residue import residue_fields
 from omf_fixups import Fixup
@@ -60,6 +63,31 @@ class StorageTests(unittest.TestCase):
                      (4, -1, 699), (4, 8, 708), (4, 0, 704), (4, 4, 704, bases, True)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 resolve(*args)
+
+    def test_published_table_ends_before_the_independent_retail_tail(self):
+        data = audio_random_data.packed_data()
+        section = dict(name="_DATA", cls="DATA", data=data)
+        for release in RELEASES[:2]:
+            tail = random_tail_field(release)
+            base = tail.origin - len(data)
+            size = len(data) + tail.size
+            field = dict(object=3, offset=tail.origin, size=tail.size, source="mact_random_tail.s",
+                         sha256=sha256(tail.body).hexdigest(), bindings=tail.bindings, relocations=[],
+                         data_ranges=[dict(kind="mact_random_tail_fields", release=release,
+                                           offset=0, size=tail.size)])
+
+            def verified(rows, sec=section, extent=size, version=release):
+                return separate_random_tail({"extra_object_sources": rows}, base, extent, sec, version)
+
+            self.assertTrue(verified([field]))
+            self.assertFalse(verified([]))
+            self.assertFalse(verified([field, field]))
+            self.assertFalse(verified([field], extent=size - 1))
+            self.assertFalse(verified([field], version=RELEASES[2]))
+            self.assertFalse(verified([field], sec=dict(section, data=data[::-1])))
+            self.assertFalse(verified([dict(field, sha256="0" * 64)]))
+            with self.assertRaises(ValueError):
+                verified([dict(field, relocations=[[0, 7, 0, 3, 0, 4]])])
 
     def test_private_table_requires_complete_unique_module_field(self):
         table = dict(name="CONST2", cls="DATA", data=b"ABC")

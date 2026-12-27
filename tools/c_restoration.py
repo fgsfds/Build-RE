@@ -23,6 +23,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
+import audio_random_data
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import module_at, resolve_literal
@@ -97,14 +98,28 @@ def header_digests(source_dir):
     }
 
 
-def unit_cache_key(unit, compiler_pin, extra_define="", *, source_dir=None):
+def published_headers(units):
+    """Check the exact published C header before staging or reusing objects."""
+    result = {}
+    for unit in units:
+        for name in unit.get("published_headers", ()):
+            if name != "_rt_rand.h":
+                raise ValueError(f"Unknown published header {name!r}")
+            path = audio_random_data.SOURCES / name
+            if digest(path) != audio_random_data.SOURCE_PINS[name]:
+                raise ValueError(f"Altered published header {name}")
+            result[name] = path
+    return result
+
+
+def unit_cache_key(unit, compiler_pin, extra_define="", *, source_dir=None, headers=None):
     source_dir = source_dir or C_SRC
     src_path = source_dir / unit["source"]
     state = {
         "unit": unit,
         "extra_define": extra_define,
         "source_sha256": digest(src_path),
-        "headers": header_digests(source_dir),
+        "headers": header_digests(source_dir) if headers is None else headers,
         "compiler": compiler_pin,
     }
     return sha256(json.dumps(state, sort_keys=True).encode("utf-8")).hexdigest()
@@ -169,6 +184,12 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
     wcc, w32, dosbox = verify_toolchain(watcom_dir, dosbox_path, manifest)
     headers = Path(watcom_dir) / "H"
     pin = dict(manifest["compiler"], headers={h: digest(headers / h) for h in SYSTEM_HEADERS})
+    units = list(units)
+    project = header_digests(source_dir)
+    published = published_headers(units)
+    for name in published:
+        if (source_dir / name).exists():
+            raise ValueError(f"Project header shadows published header {name}")
     if clean and build_dir.exists():
         shutil.rmtree(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
@@ -183,7 +204,8 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
             if not re.fullmatch(r"[a-zA-Z0-9_-]{1,8}", obj_stem) or obj_stem.lower() in stems:
                 raise ValueError(f"Invalid or duplicate DOS object name {obj_stem!r}")
             stems.add(obj_stem.lower())
-            key = unit_cache_key(unit, pin, extra_define, source_dir=source_dir)
+            inputs = {name: audio_random_data.SOURCE_PINS[name] for name in unit.get("published_headers", ())}
+            key = unit_cache_key(unit, pin, extra_define, source_dir=source_dir, headers=project | inputs)
             obj = build_dir / f"{obj_stem}.obj"
             obj_map[(unit["name"], release)] = obj
             if not obj.is_file() or prov.get(obj_stem) != [key, digest(obj)]:
@@ -196,6 +218,10 @@ def _compile_units(units, build_dir, watcom_dir, dosbox_path, manifest, clean, s
         h_dst.mkdir(exist_ok=True)
         for header in SYSTEM_HEADERS:
             shutil.copy2(headers / header, h_dst / header)
+        for name, path in published.items():
+            shutil.copy2(path, h_dst / name)
+            if digest(h_dst / name) != audio_random_data.SOURCE_PINS[name]:
+                raise ValueError(f"Published header changed during staging: {name}")
 
         cmds = ["@echo off", "SET INCLUDE=C:\\H"]
         for header in sorted(source_dir.glob("*.h")):
@@ -383,6 +409,7 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
             initialized_only=not unit.get("verify_storage"),
             string_release=release if unit.get("verify_aligned_strings") else None,
             include_private=True,
+            random_release=release if unit.get("verify_random_tail") else None,
         )
     if unit.get("verify_const2"):
         if "verified_bases" in tables:

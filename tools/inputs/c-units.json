@@ -1493,15 +1493,17 @@
       },
       "functions": [
         "KB_KeyWaiting_",
+        "KB_Getch_",
+        "KB_Addch_",
         "KB_TurnKeypadOn_",
         "KB_TurnKeypadOff_",
         "KB_KeypadActive_",
         "KB_FlushKeyboardQueue_",
-        "KB_Addch_",
         "KB_ClearKeysDown_",
         "KB_ScanCodeToString_",
-        "KB_Shutdown_",
-        "KB_Getch_"
+        "KB_StringToScanCode_",
+        "KB_Startup_",
+        "KB_Shutdown_"
       ]
     },
     {
@@ -1657,15 +1659,13 @@
     {
       "name": "mact_random",
       "source": "mactrand.c",
-      "flags": "/4r /s /ox /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos",
       "span": "mact_random.s",
-      "functions": [
-        "GetRandomNumberSeed_",
-        "InitializeRandomNumberGenerator_",
-        "SetRandomNumberIndex_",
-        "GetRandomNumberIndex_",
-        "GameRandom_"
-      ]
+      "published_headers": [
+        "_rt_rand.h"
+      ],
+      "verify_storage": true,
+      "verify_random_tail": true
     },
     {
       "name": "rgb",

@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 79,299 | 352,889 | 14,695 |
-| Exhumed EU retail | 451,137 | 85,286 | 351,156 | 14,695 |
-| September 24 modified | 441,724 | 76,747 | 350,282 | 14,695 |
-| **Total** | **1,339,744** | **241,332** | **1,054,327** | **44,085** |
+| PowerSlave US retail | 446,883 | 79,519 | 352,669 | 14,695 |
+| Exhumed EU retail | 451,137 | 85,506 | 350,936 | 14,695 |
+| September 24 modified | 441,724 | 76,967 | 350,062 | 14,695 |
+| **Total** | **1,339,744** | **241,992** | **1,053,667** | **44,085** |
 
-**81.987% remains in assembly** including inline code. Each release includes
+**81.937% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-two
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-three
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 80,421 | 445,051 | 79,299 |
-| Exhumed EU retail | 86,408 | 449,309 | 85,286 |
-| September 24 modified | 77,869 | 439,915 | 76,747 |
+| PowerSlave US retail | 80,651 | 445,051 | 79,519 |
+| Exhumed EU retail | 86,638 | 449,309 | 85,506 |
+| September 24 modified | 78,099 | 439,915 | 76,967 |
 
 The verifier counts the union of the matched spans. In each release
-723 bytes are tables or alignment and 399 are inline assembly. The README
+733 bytes are tables or alignment and 399 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -216,6 +216,26 @@ The two empty exit hooks share a return instruction. The [storage check](../tool
 distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
+
+## MACT keyboard and random numbers
+
+The [keyboard module](../src/c/keyboard.c) matches 12 public routines,
+including startup and scan name lookup. Each release contributes 528
+verified C instruction bytes and 45 code relocation sites. Startup installs
+the address of the private interrupt routine and prints a message from the
+[keyboard text catalog](../tools/keyboard_names.py). The [interrupt handler](C-RESTORATION-ATTEMPTS.md#keyboard-interrupt)
+is still excluded from coverage.
+
+The event logic adapts [Deer-RE's keyboard module](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/keyboard.c).
+The DOS interrupt sequence follows the [Apogee ISR source](../tools/inputs/apogee-keyboard/rott_isr.c).
+The sources retain the Apogee notice and [GPL terms](../licenses/GPL-2.0.txt).
+
+All six [MACT random functions](../src/c/mactrand.c) match together,
+including the two seed reads, independent cursors and all ten code
+relocations. The compiler emits 220 instruction bytes and seven alignment
+bytes. The [published table](APOGEE-RANDOM.md) supplies the 2,048 entries
+directly. The four-byte game cursor lives in BSS. The initialized sound
+cursor follows the table. Separate retail fields receive no C credit.
 
 ## MACT utilities and arithmetic
 
