@@ -121,7 +121,7 @@ def support_entry(stem):
                      rel32=declared_external_operands(bindings))
     elif stem == "string_copy":
         entry.update(profile="watcom-9.01", inline_ranges=[[1, 30]])
-    elif stem in ("runtime_strings", "string_tail"):
+    elif stem in ("runtime_strings", "string_tail", "find_substring"):
         entry["profile"] = "watcom-9.01"
     elif stem in ("dos_interrupt", "dos_interrupt_segments"):
         entry.update(headers=["src/c/dosregs.h"], rel32=declared_external_operands(bindings))
@@ -5093,6 +5093,7 @@ REPLACEMENTS = {
     "src/game/runtime_strings.asm": support_entry("runtime_strings"),
     "src/game/string_copy.asm": support_entry("string_copy"),
     "src/game/string_tail.asm": support_entry("string_tail"),
+    "src/game/find_substring.asm": support_entry("find_substring"),
     "src/game/copy_bytes.asm": support_entry("copy_bytes"),
     "src/game/dos_interrupt.asm": support_entry("dos_interrupt"),
     "src/game/dos_interrupt_segments.asm": support_entry("dos_interrupt_segments"),

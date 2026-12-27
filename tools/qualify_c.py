@@ -9483,6 +9483,7 @@ SUPPORT_STARTS = {
     "runtime_strings": (0x251b8, 0x1d4f8, 0x25048, 0x1d4a8),
     "string_copy": (0x251fc, 0x1d53c, 0x2508c, 0x1d4ec),
     "string_tail": (0x2521d, 0x1d55d, 0x250ad, 0x1d50d),
+    "find_substring": (0x25e7f, 0x1e157, 0x25d2b, 0x1e123),
     "copy_bytes": (0x255c1, 0x1d89a, 0x2546c, 0x1d865),
     "dos_interrupt": (0x25f43, 0x1e21b, 0x25def, 0x1e1e7),
     "dos_interrupt_segments": (0x25f61, 0x1e239, 0x25e0d, 0x1e205),
@@ -9694,6 +9695,10 @@ def qualify_support(reference, assembly, fragment):
                 direct_transfer(blob, pages, data_at, art + 43, b"\xe8", start)
             for site, entry in calls[stem]:
                 direct_transfer(blob, pages, data_at, caller + site - delta, b"\xe8", start + entry)
+        elif stem == "find_substring":
+            caller = position("src/game/music_playback.asm", 2408)
+            for site in (276, 292):
+                direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
         elif stem == "copy_bytes":
             caller = position("src/game/ipx_and_serial_send.asm", 758)
             for site in (115, 234, 360):

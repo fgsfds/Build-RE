@@ -10,6 +10,10 @@ from build_dos_stub import STUB_SIZE
 START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 # Watcom hand assembly, indexed interrupt slots and Build's self-modifying loops and patchers.
 KEEP = {
+    # DOSGTIME and STK in the pinned Watcom 9.01 runtime.
+    "src/game/get_dos_date.asm", "src/game/get_dos_time.asm",
+    "src/game/save_stack_selector.asm", "src/game/stack_probe.asm",
+    "src/game/check_stack_limit.asm", "src/game/stack_overflow.asm",
     "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
     # Watcom 9.01 INT386XA includes the frame loaders and both dispatchers.
     "src/game/execute_dos_interrupt.asm", "src/game/load_interrupt_registers.asm",

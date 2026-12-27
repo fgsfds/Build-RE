@@ -1363,10 +1363,11 @@ def heap_operands(*groups):
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
-SUPPORT_CUTS = {"runtime_break": (171,), "heap_retry_allocation": (177, 351),
+SUPPORT_CUTS = {"find_substring": (173,), "runtime_break": (171,), "heap_retry_allocation": (177, 351),
                 "shared_library_2ddae": (172, 344),
                 "shared_library_2e250": (171, 343, 515, 687, 860)}
 SUPPORT_EXPORTS = {
+    "find_substring": {"lot7p_find_substring_": 0},
     "shared_library_2e250": {"lot7p_format_value_": 0},
     "shared_library_2e249": {"lot7p_dispatch_floating_output_": 0},
     "fatal_memory_error": {"lot7p_no_floating_point_": 0},
@@ -1387,6 +1388,12 @@ SUPPORT_EXPORTS = {
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
 SUPPORT_UNITS = {
+    "find_substring": (
+        bytes.fromhex("535156575589e583ec0889c689d3803a000f84a5000000807a010075218a1266ad38d0741084c0740838"
+                      "d4740984e475ee31f666a94e4e89f0e97e000000b9ffffffff89c730c006e30b8cda8ec2f2ae75034f66"
+                      "a989cf07897dfc89df068cd88ec029c94931c0f2aef7d14907894df88b4dfc29f13b4df87c4089f78a03"
+                      "06e30b8cda8ec2f2ae75034f66a989cf0789fa85ff74258b4df889fe89df068cd88ec031c0f3a6740519"
+                      "c083d8ff0785c0750489d0eb078d7201ebb631c089ec5d5f5e595bc3"), ()),
     "shared_library_2e250": (
         bytes.fromhex("515657065589e583ec1089c689d98cd88ec0c7430c00000000c745fc010000008a431589f73c69721276"
                       "4c3c75720876163c787412eb4a3c6febf83c58724276063c647432eb3af6411420740a8302048b028b40"

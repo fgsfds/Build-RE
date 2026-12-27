@@ -114,6 +114,34 @@ class NativeRuntime(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     native.check_decimal_module(module, wrong)
 
+    def test_cs_digit_tables_have_separate_owners(self):
+        for stem, (module, table, public) in native.DIGIT_TABLES.items():
+            entry, = (e for e in build_c.REPLACEMENTS.values() if e["source"] == f"src/c/{stem}.c")
+            binding, = omf_leaf.abs32_bindings(entry["abs32"])
+            data = bytearray(entry["size"])
+            data[33:36] = b"\x2e\x8a\x92"
+            fragment = omf_leaf.Abs32Fragment(bytes(data), (binding,))
+            symbols = {module: {public: 512}}
+            field = native.digit_operand(stem, fragment, symbols)
+            self.assertEqual(field, (36, public, 512))
+            span = native.LinkedSpan(700, fragment.bind({binding.define: 512}), (field,))
+            original = fragment.bind({binding.define: 1024})
+            self.assertTrue(span.covers(fragment, {binding.define: 1024}, original))
+            self.assertFalse(span.covers(fragment, {binding.define: 512}, original))
+            for wrong in ({}, {"other": {public: 512}}, {module: {public: 512, "extra": 1024}},
+                          {module: {public: True}}, {module: {public: 6}}):
+                with self.assertRaises(ValueError):
+                    native.digit_operand(stem, fragment, wrong)
+            for name in ("offset", "symbol", "define", "target_source"):
+                bad = replace(binding, **{name: 35 if name == "offset" else "other"})
+                with self.assertRaises(ValueError):
+                    native.digit_operand(stem, replace(fragment, bindings=(bad,)), symbols)
+            for i in range(33, 40):
+                bad = data.copy()
+                bad[i] ^= 1
+                with self.assertRaises(ValueError):
+                    native.digit_operand(stem, replace(fragment, data=bytes(bad)), symbols)
+
     def test_runtime_transfers_resolve_map_and_original_separately(self):
         for stem, (module, public, offset, opcode) in native.RUNTIME_LINKS.items():
             entry, = (e for e in build_c.REPLACEMENTS.values() if e["source"] == f"src/c/{stem}.c")

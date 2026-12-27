@@ -26,6 +26,10 @@ UNITS = {
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
+        "itoa": "signed_integer_to_string", "utoa": "unsigned_integer_to_string",
+        "ltoa": "signed_long_to_string", "ultoa": "unsigned_long_to_string",
+        "fmtfixed": "format_fixed_point",
+        "strstr": "find_substring",
         "strhead": "runtime_strings", "strcpy": "string_copy", "strtail": "string_tail",
         "fillbyte": "fill_bytes", "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
         "lower": "ascii_lowercase", "emit": "buffer_emit_byte",
@@ -93,11 +97,13 @@ UNITS = {
         "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
         "gfrdown": "ramp_down_voices",
     }),
-    "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
+    "w901-loop": ("-4r -ms -fpc -s -or -ol", {"fmthex": "format_hex_field", "growheap": "heap_retry_allocation"}),
 }
-HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
+HEADERS = ("sigtostr.h", "utostr.h", "heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
            "stream.h", "strglob.h", "engtabs.h", "palettes.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
 ASSEMBLY = {
+    "dosgtime": ("get_dos_date", "get_dos_time"),
+    "idigits": ("_lot7p_integer_digits",), "ldigits": ("_lot7p_long_digits",),
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
     "amodf": ("lot7p_split_fraction_", "lot7p_digits_to_double_", "lot7p_normalize_binary64_"),
@@ -114,6 +120,8 @@ ASSEMBLY = {
     "gfleave": ("lot7p_leave_voice_critical_",),
 }
 MODULE_INCLUDES = {
+    "dosgtime": ("dosdate", "dostime"),
+    "idigits": ("digits",), "ldigits": ("digits",),
     "int386xa": ("intcall", "intregs", "intrcall", "intrregs", "intslot"),
     "restregs": ("restregs", "textret", "palret", "gridret"),
     "memalloc": ("alloc386", "free386"),
@@ -173,7 +181,8 @@ def stage(directory, config):
         includes = "\n".join("include " + part for part in parts)
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
-        prefix = {"int386xa": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
+        prefix = {"idigits": "_lot7p_integer_digits:\n", "ldigits": "_lot7p_long_digits:\n",
+                  "int386xa": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         floating = ".387\n" if module in ("chp", "ini87386") else ""
         declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",
                         "gfenter": "extrn _lot7p_voice_critical_depth:word\n"

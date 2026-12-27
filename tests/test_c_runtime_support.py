@@ -194,6 +194,16 @@ class RuntimeSupport(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     build_c.c_byte_kinds(wrong)
 
+    def test_substring_search_intrinsics_and_shared_instruction_bytes(self):
+        code, refs = omf.SUPPORT_UNITS["find_substring"]
+        self.assertEqual((len(code), refs), (196, ()))
+        self.assertEqual(code.count(b"\x66\xa9\x4e\x4e"), 1)
+        self.assertEqual(code.count(b"\x66\xa9\x89\xcf"), 2)
+        self.assertEqual(omf.SUPPORT_CUTS["find_substring"], (173,))
+        entry = build_c.support_entry("find_substring")
+        self.assertEqual(entry["profile"], "watcom-9.01")
+        self.assertNotIn("inline_ranges", entry)
+
     def test_support_rejects_missing_destinations(self):
         for stem, (code, bindings) in omf.SUPPORT_UNITS.items():
             if not bindings:

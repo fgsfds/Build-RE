@@ -341,6 +341,9 @@ def linked_symbols(text):
 
 
 ASSEMBLY_SPANS = {
+    "dosgtime": ("get_dos_date", 53, {"get_dos_date": 0, "get_dos_time": 27}),
+    "idigits": ("integer_digits", 37, {"_lot7p_integer_digits": 0}),
+    "ldigits": ("scan_integer_digits", 37, {"_lot7p_long_digits": 0}),
     "memalloc": ("heap_allocate", 443, {"__MemAllocator": 0, "__MemFree": 176}),
     "chp": ("truncate_floating_integer", 31, {"__CHP": 0}),
     "ini87386": ("probe_fpu_generation", 45, {"__init_80x87": 0}),
@@ -455,6 +458,9 @@ def check_interrupt_slots(code):
 # Complete direct calls or tail jumps to an already linked compiler module.
 # Bind by public and owner. The map address is independent of the original.
 RUNTIME_LINKS = {
+    "signed_integer_to_string": ("utoa", "lot7p_unsigned_integer_to_string_", 19, 0xe8),
+    "signed_long_to_string": ("ultoa", "lot7p_unsigned_long_to_string_", 19, 0xe8),
+    "format_hex_field": ("itoa", "lot7p_signed_integer_to_string_", 17, 0xe8),
     "runtime_vector_get": ("getvect", "lot7p_get_interrupt_vector_", 4, 0xe8),
     "invalid_argument_error": ("erraddr", "lot7p_errno_address_", 1, 0xe8),
     "format_uppercase": ("upper", "lot7p_ascii_uppercase_", 13, 0xe8),
@@ -462,6 +468,28 @@ RUNTIME_LINKS = {
     "scan_decode_hex_digit": ("lower", "lot7p_ascii_lowercase_", 15, 0xe8),
     "runtime_zero_forward": ("zero", "lot7p_runtime_zero_result_", 1, 0xe9),
 }
+
+
+# The digit tables are in CODE. A DATA relocation to an equal string
+# would not work with MOV DL,CS:[EDX+...].
+DIGIT_TABLES = {
+    "unsigned_integer_to_string": ("idigits", "integer_digits", "_lot7p_integer_digits"),
+    "unsigned_long_to_string": ("ldigits", "scan_integer_digits", "_lot7p_long_digits"),
+}
+
+
+def digit_operand(stem, fragment, symbols):
+    module, table, public = DIGIT_TABLES[stem]
+    if type(fragment) is not Abs32Fragment or len(fragment.bindings) != 1:
+        raise ValueError("Wrong integer digit operand count")
+    field, = fragment.bindings
+    define = "DIGITS_TABLE" if module == "idigits" else "INTEGER_DIGITS"
+    target = symbols.get(module, {}).get(public)
+    if (type(target) is not int or target < 7 or symbols[module] != {public: target}
+            or field != Abs32Binding(36, public, define, f"src/game/{table}.asm")
+            or fragment.data[33:40] != bytes.fromhex("2e8a9200000000")):
+        raise ValueError("Incorrect CS-relative digit lookup")
+    return (36, public, target)
 
 
 def runtime_transfer(stem, fragment, start, symbols):
@@ -482,6 +510,7 @@ def runtime_transfer(stem, fragment, start, symbols):
 # three math entries that share a single external errno call.
 INTEGER_WRAPPERS = {INTEGER_WRAPPER_PUBLIC: 0, INTEGER_WRAPPER_SIGNED_PUBLIC: INTEGER_WRAPPER_SIGNED_OFFSET}
 RUNTIME_OWNERS = {
+    "lot7p_signed_integer_to_string_": "itoa",
     "lot7p_save_segment_registers_": "segread", "lot7p_dos_interrupt_segments_": "int386x",
     "lot7p_execute_interrupt_": "int386xa",
     "lot7p_runtime_platform_37530_": "radix", "lot7p_runtime_platform_373f0_": "strto",
@@ -497,6 +526,7 @@ RUNTIME_STATE = {
     "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
 }
 RUNTIME_TYPES = {
+    "format_fixed_point": Mixed32Fragment,
     "dos_interrupt": Rel32Fragment, "dos_interrupt_segments": Rel32Fragment,
     "integer_wrappers": Rel32Fragment, "math_errno": MathFragment,
     **dict.fromkeys(("string_to_integer", "ascii_to_integer", "scan_parse_specifier", "scan_skip_whitespace",
@@ -572,7 +602,7 @@ RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment,
 class LinkedSpan:
     offset: int
     code: bytes
-    # Values are either object 2 offsets or signed distances from the operand end.
+    # Values are object-relative offsets or signed distances from the operand end.
     operands: tuple = ()
 
     def covers(self, fragment, defines, original):
@@ -692,6 +722,16 @@ def verify(directory, compiled):
                 fixups.extend(writes)
             continue
         fresh = wasm_code(obj, module)
+        if module == "dosgtime":
+            if fresh != bytes.fromhex("5251538bd8b42acd2166894b0288730188138843042bc05b595ac3"
+                                      "5251538bd8b42ccd21882b884b018873028853032bc05b595ac3"):
+                raise ValueError("Changed Watcom DOS date or time routine")
+            claim(source, begin, fresh[:27])
+            claim("src/game/get_dos_time.asm", begin + 27, fresh[27:])
+            continue
+        if module in ("idigits", "ldigits"):
+            if fresh != b"0123456789abcdefghijklmnopqrstuvwxyz\0":
+                raise ValueError("Incorrect integer digit alphabet")
         if module in ("chp", "ini87386"):
             check_x87_member(module, fresh)
         if module == "int386xa":
@@ -772,6 +812,12 @@ def verify(directory, compiled):
             elif stem == "make_physical_address":
                 if symbols[name] != {entry["symbol"]: start, "lot7p_end_pack_": start + len(fresh)}:
                     raise ValueError("Displaced GF1 address companion")
+            elif stem in DIGIT_TABLES:
+                if symbols[name] != {entry["symbol"]: start}:
+                    raise ValueError("Additional unsigned conversion public")
+                field = digit_operand(stem, fresh, symbols)
+                operands = (field,)
+                code_fixups.append((start + field[0], field[2]))
             elif stem in RUNTIME_TYPES:
                 exports = (INTEGER_WRAPPERS if stem == "integer_wrappers" else
                            MATH_EXPORTS[stem] if stem == "math_errno" else {entry["symbol"]: 0})

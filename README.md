@@ -14,10 +14,10 @@ reconstruction is on [`assembly`](https://github.com/fgsfds/Lot7P-RE/tree/assemb
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| C | **22.852%** | `█████▌░░░░░░░░░░░░░░░░░░` |
-| ASM to reconstruct | **74.270%** | `█████████████████▉░░░░░░` |
-| ASM to keep | **2.877%** | `▊░░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **10.087%** | `██▍░░░░░░░░░░░░░░░░░░░░░` |
+| C | **22.934%** | `█████▌░░░░░░░░░░░░░░░░░░` |
+| ASM to reconstruct | **74.137%** | `█████████████████▊░░░░░░` |
+| ASM to keep | **2.929%** | `▊░░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **10.408%** | `██▌░░░░░░░░░░░░░░░░░░░░░` |
 | Precompiled code | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <!-- code-attribution:end -->

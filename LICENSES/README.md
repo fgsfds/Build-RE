@@ -367,6 +367,20 @@ also matches all four Lot7P placements when compiled with 9.01. Its full-width
 ADD EAX,2 makes the helper 30 inline bytes long. The outer save, restore
 and return contribute three compiler bytes.
 
+The substring search adapts [Deer's strstr](https://github.com/fgsfds/Deer-RE/blob/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime/strstr.c).
+Lot7P uses a signed length and Watcom 9.01 intrinsic declarations.
+The compiler emits all three overlapping instruction sequences.
+
+The DOS date and time readers match the 53-byte DOSGTIME assembly member
+of the same 9.01 archive (member 41, CODE SHA-256
+`80ca54f6dfd4a0cf937cfadc75c18170eac7628a8a67315455d4dc4d013c249c`).
+The selector saver, stack probe, limit check and overflow handler form STK
+(member 331, 70 bytes, CODE SHA-256
+`2df9f2566abd8bfb38015569917290e0582f270e1ebd01abd2440244ea7204d1`).
+Normalize the two selector references at +2 and +48, the stack bottom at
++36, the adjacent overflow message at +56 and the fatal transfer at +66
+to the library's zero operands for comparison. All four editions agree.
+
 The four register-frame routines and the interrupt table match the original
 handwritten `int386xa` member of the same 9.01 library identified below.
 [Deer's dispatcher](https://github.com/fgsfds/Deer-RE/blob/3ce42f6a4709e7e8ca955755d93114509812e6b9/src/runtime/intxa386.asm)

@@ -132,8 +132,11 @@ the layout. The link consumes no original, placement manifest, prior objects
 or reference libraries. Run no game or trial executable.
 
 The DOS/4G trial links the C runtime and engine units in `UNITS` and assembles
-the shared fill, comparison, return, heap, x87, decimal and interrupt sources
-with WASM.
+the shared fill, comparison, return, heap, x87, decimal, interrupt, date
+and time sources with WASM. The integer and long converters use separate
+CS-relative alphabets. Verify each CODE public and the corresponding
+loader fixup at +36 even though both alphabets have the same bytes.
+Only the converter instructions contribute to linked code coverage.
 The pattern fills
 use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
 with Lot7P's shorter block loop. The four-dword string comparison follows
