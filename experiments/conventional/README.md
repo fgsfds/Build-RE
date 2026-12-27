@@ -1,21 +1,23 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds two independent DOS/4G subsystems. WCC386
-produces relocatable OMF objects. WLINK places them from ordered response
-files and emits the LE fixups. Neither target reads game binaries or uses
-Python, placement inventories or post-link changes during the build.
-The [complete executable build](../../docs/INDEPENDENT-BUILD.md) remains
+The [makefile](makefile) builds four independent DOS/4G subsystems.
+WCC386 and WASM produce relocatable OMF objects. WLINK uses ordered
+response files to place them and emit the LE fixups. The build uses
+only source, the historical tools and the vendor runtime for the
+isolated tests. The [complete executable build](../../docs/INDEPENDENT-BUILD.md) remains
 the default for all three releases.
 
 | Target | Verified instructions per release | Native LE records in those instructions |
 | --- | ---: | ---: |
 | [Numeric routines](numbers.lnk) | 975 | 29 |
 | [Cache and group files](cache.lnk) | 1,951 | 134 |
-| Total | 2,926 | 163 |
+| [Recording and saves](replay.lnk) | 1,716 | 101 |
+| [RGB lookup](color.lnk) | 821 | 17 |
+| Total | 5,463 | 281 |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
-reports warnings 1014 and 1023. Only `cache.exe` has a real startup module,
-stack and [unit test entry](ctest.c). Neither file is the game.
+reports warnings 1014 and 1023. The remaining targets have a real
+startup module, a stack and an isolated test entry. No target runs the game.
 
 ## Build inside DOS
 
@@ -28,9 +30,12 @@ files listed in [tools.json](tools.json) by basename, except for
 | --- | --- | --- |
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `crc.c`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
+| `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
+| `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), [rgbstore.asm](rgbstore.asm), `BINB\wasm.exe`, `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the cache target. Mount the isolated directory as drive
+as `clib3r.lib` for the three runnable targets. Copy their Watcom 10.0 GA
+headers and assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
 
@@ -40,6 +45,8 @@ set WATCOM=C:\
 set PATH=C:\;Z:\
 wmake -h numerics.exe
 wmake -h cache.exe
+wmake -h replay.exe
+wmake -h color.exe
 ```
 
 ## Check from the host
@@ -52,10 +59,13 @@ WMAKE command and validate the map, objects and output after WLINK exits.
 $fresh = [guid]::NewGuid().ToString('N')
 python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom --dosbox $dosbox
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 ```
 
-Omit `--run-test` to skip the allocator test. With it, the checker starts a
-new windowless process only after the compiler exits. It runs the verified
+Omit `--run-test` for build and comparison only. With it, the
+[test runner](../../tools/wlink_program.py) starts a new windowless process
+only after the compiler exits. It runs the verified
 test image with the pinned DOS extender in a separate directory and checks
 the return code and completion message. It stages no game or assets.
 
@@ -76,19 +86,41 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The cache test links Watcom's `clib3r.lib` conventionally. The CRT supplies
-`_cstart_` and a 4 KiB stack. Of its 12,243 CODE bytes, 1,951 come from the
-restored cache, 245 from the test and 10,047 from the vendor runtime and
-its layout. The last two contributions earn no C or WLINK credit. The
-[full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
+The [recording checker](../../tools/check_replay_link.py) covers all five
+recording and three save functions, 67 calls and 101 data references.
+It checks the ten initialized bytes and 16,394 bytes of recording storage.
+The test writes and replays a 16,421-byte sample stream across the 16 KiB
+buffer boundary, checks the last partial buffer and loads a synthetic world.
+An independent file model checks the six-byte OBOL header, the stream and
+both 220,012-byte save slots, down to the last sprite's extra field.
+
+The [color checker](../../tools/check_color_link.py) verifies all six entries,
+four calls, 17 data references and [the RGBI palette](../../docs/EGA-PALETTE-DATA.md).
+It excludes six alignment bytes from the 827-byte object. With a single
+265,232-byte BSS section, WASM 10.0 emitted a 16-bit PUBDEF record and
+truncated the EGA table offset from 262,144 to zero. The storage declaration
+uses two adjacent uninitialized sections. WLINK places them and resolves
+all five public labels. The checker compares their relative locations with
+the debug records and tests signed color differences. The assembler supplies
+no executable code.
+
+The three standalone tests link Watcom's `clib3r.lib` conventionally.
+The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
+in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
+
+| Image | CODE bytes | Restored object bytes | Test driver | Runtime and layout |
+| --- | ---: | ---: | ---: | ---: |
+| `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
+| `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
+| `color.exe` | 7,331 | 827 | 447 | 6,057 |
 
 The [shared verifier](../../tools/wlink_verification.py) compares OMF
 contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. Both experiments use two LE objects.
+original field widths and addresses. All four targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -98,3 +130,5 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 19,984 | `ff3571be7edb8e4268e50cb7155982726e95ee866ff68370a8989a8d521d564f` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
+| `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
+| `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |

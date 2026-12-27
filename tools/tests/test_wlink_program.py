@@ -1,0 +1,91 @@
+"""Negative tests for full-width RGB labels, standalone images and DOS file contents."""
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from struct import pack
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from check_color_link import verify_tables
+from check_replay_link import expected_recording, expected_save, verify_outputs
+from omf_fixups import Fixup
+from wlink_program import run_test
+from wlink_verification import compare_operands, contributions, verify_layout
+
+
+class SubsystemTests(unittest.TestCase):
+    def test_rgb_offsets_are_not_truncated_to_16_bits(self):
+        text = ("rgbstore.asm RGB_CUBE BSS 0002:000006a4 ! 00040000\n"
+                "             RGB_TABLES BSS 0002:000406a4 ! 00000c10\n")
+        storage = contributions(text, "rgbstore.asm", required={"RGB_CUBE", "RGB_TABLES"})
+        offsets = {"_RGB_Lookup": 0, "_RGB_EGATable": 262144, "_WeightBlue": 262160,
+                   "_WeightGreen": 263184, "_WeightRed": 264208}
+        debug = SimpleNamespace(symbol=lambda source, name, obj: 0x200000 + offsets[name])
+        symbols = {name: (2, 0x6a4 + pos) for name, pos in offsets.items()}
+        verify_tables(debug, symbols, storage)
+        for name in offsets:
+            bad = dict(symbols)
+            bad[name] = (2, symbols[name][1] ^ 0x40000)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "layout"):
+                verify_tables(debug, bad, storage)
+        with self.assertRaisesRegex(ValueError, "Noncontiguous"):
+            verify_tables(debug, symbols, dict(storage, RGB_TABLES=(2, 0x406a8, 3088)))
+
+    def test_recording_state_must_match_release_and_linker(self):
+        offsets = {"_mode": 0, "_limit": 2, "_index": 6}
+        fields = (("_mode", 2), ("_limit", 4), ("_index", 4))
+        debug = SimpleNamespace(symbol=lambda source, name, obj: 42 + offsets[name])
+        symbols = {name: (2, 100 + pos) for name, pos in offsets.items()}
+        verify_layout(debug, symbols, "record.c", (2, 100, 10), fields)
+        for part in ((1, 100, 10), (2, 100, 12), (2, 104, 10)):
+            with self.assertRaises(ValueError):
+                verify_layout(debug, symbols, "record.c", part, fields)
+        offsets["_limit"] += 2
+        with self.assertRaisesRegex(ValueError, "layout"):
+            verify_layout(debug, symbols, "record.c", (2, 100, 10), fields)
+
+    def test_native_target_width_at_64k(self):
+        raw = b"\xa1" + bytes(4)
+        fix = Fixup(1, 1, 4, 9, False, (5, 0), (2, 1), 0)
+        for target, width in ((65535, 0), (65536, 16)):
+            image = SimpleNamespace(payload=b"\xa1" + pack("<I", target))
+            args = (image, {"_field": (2, target)}, {"_TEXT": (1, 0, 5)}, raw, raw,
+                    [fix], [None, "_field"], {1: "_TEXT"})
+            image.fixup_pages = [[(7, width, 1, 2)]]
+            self.assertEqual(compare_operands(*args), (0, 1))
+            image.fixup_pages = [[(7, width ^ 16, 1, 2)]]
+            with self.assertRaisesRegex(ValueError, "widths"):
+                compare_operands(*args)
+
+    def test_replay_files_include_all_bytes_and_both_slots(self):
+        recording = expected_recording()
+        save = expected_save()
+        self.assertEqual((len(recording), len(save)), (16427, 220012))
+        self.assertEqual(recording[:6], b"OBOL\x03\x00")
+        self.assertEqual(save[18:22], pack("<i", 8192))
+        with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+            root = Path(folder)
+            files = {"test.rec": recording, "save0.gam": save, "save1.gam": save}
+            for name, data in files.items():
+                (root / name).write_bytes(data)
+            verify_outputs(root)
+            for name, data in files.items():
+                for bad in (data[:-1], data + b"\0", data[:16384] + b"\xff" + data[16385:]):
+                    (root / name).write_bytes(bad)
+                    with self.subTest(name=name), self.assertRaisesRegex(ValueError, name):
+                        verify_outputs(root)
+                (root / name).write_bytes(data)
+
+    def test_reject_unverified_program_before_starting_dosbox(self):
+        with TemporaryDirectory() as folder, patch("wlink_program.run_dosbox_batch") as run:
+            root = Path(folder)
+            with self.assertRaises(KeyError):
+                run_test(root, None, "numerics")
+            (root / "color.exe").write_bytes(b"unverified")
+            with self.assertRaisesRegex(ValueError, "Unexpected color.exe"):
+                run_test(root, None, "color")
+            run.assert_not_called()

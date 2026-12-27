@@ -8,22 +8,21 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 51,684 | 380,821 | 14,378 |
-| Exhumed EU retail | 451,137 | 51,474 | 385,285 | 14,378 |
-| September 24 modified | 441,724 | 48,266 | 379,080 | 14,378 |
-| **Total** | **1,339,744** | **151,424** | **1,145,186** | **43,134** |
+| PowerSlave US retail | 446,883 | 52,663 | 379,842 | 14,378 |
+| Exhumed EU retail | 451,137 | 52,453 | 384,306 | 14,378 |
+| September 24 modified | 441,724 | 49,245 | 378,101 | 14,378 |
+| **Total** | **1,339,744** | **154,361** | **1,142,249** | **43,134** |
 
-**88.698% remains in assembly** including inline code. Each release includes
+**88.478% remains in assembly** including inline code. Each release includes
 82 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [numeric and cache
-subsystems](../experiments/conventional/README.md) link 2,926 matching
-instruction bytes and 163 native relocations per release. The 8,778
-verified bytes also count toward C. The cache test uses a historical CRT.
-Its runtime and test entry receive no credit. The three complete builds
-still use the assembly versions.
+WMAKE / WLINK covers a separate, overlapping share. The [four independent
+targets](../experiments/conventional/README.md) link 5,463 matching
+instruction bytes and 281 native relocations per release. All 16,389
+bytes also count toward C. The test drivers and historical runtime
+receive no credit. The complete builds still use the assembly versions.
 
 ### What counts
 
@@ -50,18 +49,18 @@ still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Thirteen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Fifteen
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 52,394 | 445,051 | 51,684 |
-| Exhumed EU retail | 52,184 | 449,309 | 51,474 |
-| September 24 modified | 48,976 | 439,915 | 48,266 |
+| PowerSlave US retail | 53,375 | 445,051 | 52,663 |
+| Exhumed EU retail | 53,165 | 449,309 | 52,453 |
+| September 24 modified | 49,957 | 439,915 | 49,245 |
 
 The verifier counts the union of the matched spans. In each release
-628 bytes are tables or alignment and 82 are inline assembly. The README
+630 bytes are tables or alignment and 82 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit

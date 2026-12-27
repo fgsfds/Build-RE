@@ -3,6 +3,7 @@ cflags = /s /bt=dos
 numflags = $(cflags) /5r /ox
 crcflags = $(cflags) /5r /otexan
 engineflags = $(cflags) /4r /or
+gameflags = $(cflags) /4r /ox /i=.
 
 all: numerics.exe .symbolic
 
@@ -38,3 +39,27 @@ ctest.obj: ctest.c cache1d.h makefile
 
 cache.exe: grpslot.obj cache1d.obj ctest.obj cache.lnk clib3r.lib
     wlink @cache.lnk
+
+record.obj: record.c record.h save.h stdio.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+save.obj: save.c save.h build95.h stdio.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+rtest.obj: rtest.c record.h save.h build95.h stdio.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+replay.exe: record.obj save.obj rtest.obj replay.lnk clib3r.lib
+    wlink @replay.lnk
+
+rgb.obj: rgb.c rgb.h conio.h stddef.h makefile
+    $(cc) $*.c $(crcflags) /i=. /fo=$@
+
+rgbstore.obj: rgbstore.asm makefile
+    wasm /zq /fo=$@ $*.asm
+
+coltest.obj: coltest.c rgb.h stdio.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+color.exe: rgb.obj rgbstore.obj coltest.obj color.lnk clib3r.lib
+    wlink @color.lnk

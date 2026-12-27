@@ -40,3 +40,22 @@ original origin and bindings, and no fixups. Tests check all three GNU spans,
 DAC levels and representative colors, rejected field/tail/classification changes,
 and generation with only the model and standard validation helper present.
 These 52 bytes receive data coverage only.
+
+## Color lookup storage
+
+The [C object](../src/c/rgb.c) contributes the same 52 initialized bytes.
+All six public functions match. Its 827 CODE bytes include six alignment
+bytes. WLINK adds another five zero bytes in the original 832-byte range.
+The [typed view](../src/c/rgb.h) covers the 64 cubed color lookup, 16 EGA
+indices and three 256-entry weight arrays in blue, green, red order.
+The search uses signed component differences. A difference of -1 on red
+reads the last green weight. On blue it reads the last four EGA indices.
+The color components supplied by the table builder lie in the 0 to 255
+range. The shared unsigned word array keeps the DOS reads within storage
+and preserves the 32-bit sum before its signed comparison.
+
+The [native test](../experiments/conventional/coltest.c) checks those reads
+with synthetic palette entries before and after populating the EGA indices.
+It exercises the table builder for weights and the color search without
+calling the VGA input routines. See the [Watcom build](../experiments/conventional/README.md#what-matches)
+for the measured assembler limit and storage layout.

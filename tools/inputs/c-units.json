@@ -99,16 +99,12 @@
     {
       "name": "record",
       "source": "record.c",
-      "flags": "/4r /s /or /bt=dos",
+      "flags": "/4r /s /ox /bt=dos",
       "span": {
         "powerslave-us-retail": "record.s",
         "exhumed-eu-retail": "record_eu.s",
         "powerslave-1996-09-24-modified": "record_early.s"
-      },
-      "functions": [
-        "GetRecord_",
-        "PutRecord_"
-      ]
+      }
     },
     {
       "name": "trigdat",
@@ -1750,13 +1746,7 @@
       "name": "rgb",
       "source": "rgb.c",
       "span": "rgb.s",
-      "flags": "/5r /s /otexan /bt=dos",
-      "functions": [
-        "RGB_MakeWeightTable_",
-        "RGB_GetPalette_",
-        "RGB_GetBestColor_",
-        "RGB_FindEGAColors_"
-      ]
+      "flags": "/5r /s /otexan /bt=dos"
     },
     {
       "name": "abs",

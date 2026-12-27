@@ -1,0 +1,93 @@
+"""Run the opt-in, pinned DOS/4G subsystem tests in fresh staging directories."""
+import argparse
+import json
+from pathlib import Path
+import re
+import shutil
+from struct import unpack_from
+
+from c_restoration import (
+    DEFAULT_DOSBOX, DEFAULT_WATCOM, compiler_slot, digest, load_manifest,
+    run_dosbox_batch, verify_toolchain,
+)
+from check_conventional import PLAN, stage_build
+from le import read_image
+from wlink_verification import map_publics, require
+
+
+CRT = {
+    "LIB386/DOS/clib3r.lib": "6f250d0e791ba05c6857d57de1ac5e65b6a5db7cb390a7e8f48035e5a4bd4363",
+}
+STDIO = {
+    "H/stdio.h": "de275400f58feb96f19a1cd313f6906d7a3c849b9c2cfcba0fd7d619c341d6d1",
+}
+# Target, test log stem and return marker are fixed here. No arbitrary DOS command.
+TESTS = {
+    "cache": ("ctest", "Cache wrap and locks passed",
+              "b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed"),
+    "replay": ("rtest", "Recording and save round trip passed",
+               "be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7"),
+    "color": ("coltest", "RGB lookup and weights passed",
+              "195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383"),
+}
+
+
+def read_test_image(stage, name):
+    data = (stage / f"{name}.exe").read_bytes()
+    start = unpack_from("<I", data, 60)[0]
+    image = read_image(data, data[:start], object_count=2)
+    text = (stage / f"{name}.map").read_text()
+    symbols = map_publics(text)
+    require("Module: clib3r.lib(cstrt386)" in text, "Missing Watcom startup")
+    entry, ip, stack, sp = unpack_from("<IIII", data, start + 24)
+    require((entry, ip) == symbols["_cstart_"] and entry == 1, "Wrong startup entry")
+    require(stack == 2 and sp == image.objects[1][0], "Wrong stack pointer")
+    stacks = re.findall(r"^STACK\s+STACK\s+DGROUP\s+0002:([0-9a-f]+)\s+([0-9a-f]+)\s*$", text, re.M)
+    require(len(stacks) == 1 and int(stacks[0][1], 16) == 4096
+            and int(stacks[0][0], 16) + 4096 == sp, "Wrong stack allocation")
+    return image, text, symbols
+
+
+def run_test(stage, dosbox, name):
+    """Only run the checked test program and extender inside a new directory."""
+    log, expected, program = TESTS[name]
+    run = stage / "test"
+    run.mkdir()
+    extender = json.loads((PLAN / "tools.json").read_bytes())["BIN/dos4gw.exe"]
+    for file, pin in ((f"{name}.exe", program), ("dos4gw.exe", extender)):
+        shutil.copyfile(stage / file, run / file)
+        require(digest(run / file) == pin, f"Unexpected {file}")
+    (run / "compile.bat").write_text(
+        f"@echo off\necho {log.upper()}>active.txt\n{name}.exe >{log}.log\nif errorlevel 1 goto failed\n"
+        "echo PASS>done.txt\ngoto done\n:failed\necho FAIL>done.txt\n:done\n",
+        encoding="ascii", newline="\r\n",
+    )
+    with compiler_slot():
+        run_dosbox_batch(dosbox, run)
+    require((run / f"{log}.log").read_text().strip() == expected, f"Missing {name} completion message")
+    print(expected)
+    return run
+
+
+def check_program(name, description, sources, check, *, extra_files=(), pins=None, outputs=None):
+    log_name, _, image_pin = TESTS[name]
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--watcom", type=Path, default=DEFAULT_WATCOM)
+    parser.add_argument("--dosbox", type=Path, default=DEFAULT_DOSBOX)
+    parser.add_argument("--run-test", action="store_true", help=f"Run the isolated {name} test")
+    args = parser.parse_args()
+    stage = args.build.resolve()
+    plan = (f"{log_name}.c", f"{name}.lnk", *extra_files)
+    log = stage_build(stage, args.watcom, args.dosbox, name, sources, plan, {**CRT, **(pins or {})})
+    count = 1 + sum(file.endswith(".c") for file in sources)
+    require(log.count("0 warnings, 0 errors") == count and "WATCOM Linker Version 10.0" in log
+            and "Warning(" not in log, f"Expected {count} clean compiles and a clean Watcom 10.0 link")
+    check(stage)
+    require(digest(stage / f"{name}.exe") == image_pin, f"Unexpected complete {name} test image")
+    print(f"{name} test SHA-256 {image_pin}")
+    if args.run_test:
+        _, _, runner = verify_toolchain(args.watcom, args.dosbox, load_manifest())
+        run = run_test(stage, runner, name)
+        if outputs is not None:
+            outputs(run)

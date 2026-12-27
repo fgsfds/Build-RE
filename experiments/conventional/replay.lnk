@@ -1,0 +1,6 @@
+system dos4g
+name replay.exe
+option map=replay.map,verbose
+option nodefaultlibs
+file record.obj,save.obj,rtest.obj
+library clib3r.lib

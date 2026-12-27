@@ -22,8 +22,8 @@ def map_publics(text):
     return symbols
 
 
-def contributions(text, source):
-    """Read the contiguous verbose map rows for a single WCC source."""
+def contributions(text, source, *, required=frozenset({"_TEXT", "CONST", "CONST2", "_DATA"})):
+    """Read the contiguous verbose map rows for a single WCC or WASM source."""
     pattern = re.compile(r"^(\S*)\s+(\w+)\s+\w+\s+([0-9a-f]{4}):([0-9a-f]{8})\s+!\s+([0-9a-f]{8})\s*$", re.I)
     rows = {}
     active = False
@@ -34,12 +34,26 @@ def contributions(text, source):
             continue
         owner, section, obj, offset, size = match.groups()
         if owner:
-            active = owner.lower() == "c:\\" + source.lower()
+            # WCC records a full DOS path. WASM stores the input basename.
+            expected = source if source.endswith(".asm") else "c:\\" + source
+            active = owner.lower() == expected.lower()
         if active:
             require(section not in rows, f"Duplicate section {source} {section}")
             rows[section] = int(obj, 16), int(offset, 16), int(size, 16)
-    require({"_TEXT", "CONST", "CONST2", "_DATA"} <= rows.keys(), f"Missing {source} sections")
+    require(required <= rows.keys(), f"Missing {source} sections")
     return rows
+
+
+def verify_layout(debug, symbols, source, part, fields):
+    """Match each public and its size within the same complete release data group."""
+    obj, start, size = part
+    require(obj == 2 and size == sum(width for _, width in fields), "Data group extent differs")
+    origin = debug.symbol(source, fields[0][0], 3)
+    offset = 0
+    for label, width in fields:
+        require(width > 0 and debug.symbol(source, label, 3) == origin + offset
+                and symbols.get(label) == (obj, start + offset), f"Wrong {source} layout at {label}")
+        offset += width
 
 
 def verify_object(image, symbols, parts, blob):
@@ -53,7 +67,7 @@ def verify_object(image, symbols, parts, blob):
         require(size == len(section["data"]) and at + size <= image.objects[obj - 1][0],
                 f"Wrong extent of {name}")
         start = image.object_offset(obj) + at
-        if name == "_BSS":
+        if name == "_BSS" or section.get("cls") == "BSS":
             require(start >= len(image.payload), "BSS overlaps initialized data")
         elif name != "_TEXT":
             require(image.payload[start:start + size] == section["data"], f"Wrong {name} contents")

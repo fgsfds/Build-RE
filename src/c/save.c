@@ -1,19 +1,16 @@
-extern int sprintf(char *buf, const char *fmt, ...);
+#include <stdio.h>
+#include "build95.h"
+#include "save.h"
+
 extern int open(const char *path, int oflag, ...);
 extern int write(int fd, const void *buf, unsigned int n);
 extern int read(int fd, void *buf, unsigned int n);
 extern int close(int fd);
 
-typedef struct { char raw[37]; } sectortype;
-typedef struct { char raw[32]; } walltype;
-typedef struct { char raw[43]; } spritetype;
-
 extern short numsectors, numwalls, pskybits, inita, initsect, levelnum, brightness;
 extern unsigned char parallaxtype;
 extern long parallaxyoffs, visibility, initx, inity, initz;
 extern long lPlayerXVel, lPlayerYVel, nPlayerDAng;
-extern sectortype sector[];
-extern walltype wall[];
 extern spritetype sprite[4096];
 extern short headspritesect[1025], prevspritesect[4096], nextspritesect[4096];
 extern short headspritestat[1025], prevspritestat[4096], nextspritestat[4096];

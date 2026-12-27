@@ -110,7 +110,7 @@ checks the saved evidence without requiring Capstone or plugin imports.
 ## Historical linking
 
 Keep the [source-only build](INDEPENDENT-BUILD.md) independent and exact.
-Start from the [numeric and cache subsystems](../experiments/conventional/README.md).
+Start from the [independent Watcom targets](../experiments/conventional/README.md).
 For WMAKE / WLINK trials build source objects in isolation and let the
 historical linker place them. Do not feed original bytes, expected addresses
 or placement inventories to the linker. Compare the resulting map, bytes,
@@ -151,8 +151,9 @@ or verification commands for serial diagnosis. DOSBox stays serialized.
 
 Run the [native build checks](../experiments/conventional/README.md#check-from-the-host)
 when changing their inputs. Use separate fresh directories to test
-reproducibility. Only the isolated cache target has a test entry. Keep
-the numeric image and game executables out of runtime tests.
+reproducibility. The cache, recording and RGB targets
+have isolated test entries. Check their complete digests before each test.
+Keep the numeric image and game executables out of runtime tests.
 
 Stop on any failed command. Require all three complete size, CRC32 and SHA-256
 pins. Reconcile the inline audit and [instruction counts](C-RESTORATION-PROGRESS.md#measured-coverage).
