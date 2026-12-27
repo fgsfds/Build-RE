@@ -75,6 +75,7 @@
           "InitBubbles_",
           "DestroyBubble_",
           "GetBubbleSprite_",
+          "BuildBubble_",
           "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
@@ -83,18 +84,21 @@
           "InitBubbles_",
           "DestroyBubble_",
           "GetBubbleSprite_",
+          "BuildBubble_",
           "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
         ],
         "powerslave-1996-09-24-modified": [
           "InitBubbles_",
+          "DestroyBubble_",
           "GetBubbleSprite_",
           "DoBubbleMachines_",
           "BuildBubbleMachine_",
           "DoBubbles_"
         ]
-      }
+      },
+      "per_release": true
     },
     {
       "name": "record",
@@ -1060,8 +1064,10 @@
       "functions": [
         "InitGrenades_",
         "GrabGrenade_",
+        "DestroyGrenade_",
         "BounceGrenade_"
-      ]
+      ],
+      "per_release": true
     },
     {
       "name": "roach",
@@ -1403,34 +1409,16 @@
         "_hmiNETBIOSAddName",
         "_hmiNETBIOSDeleteName",
         "_hmiNETBIOSGetAdapterStatus",
-        "_hmiNETBIOSCancelAll"
+        "_hmiNETBIOSCancelAll",
+        "_hmiNETBIOSSendPacket",
+        "_hmiNETBIOSListenForPacket"
       ]
     },
     {
       "name": "ipx",
       "source": "ipx.c",
       "flags": "/4r /s /od /d2 /bt=dos",
-      "span": "ipx.s",
-      "functions": [
-        "_hmiIPXInitSystem",
-        "_hmiIPXUnInitSystem",
-        "_hmiIPXGetActiveNodes",
-        "_hmiIPXGetConsoleNode",
-        "_hmiIPXSortNodes",
-        "_hmiIPXGetNetworkAddr",
-        "_hmiIPXAddNode",
-        "_hmiIPXGetData",
-        "_hmiIPXGetHeader",
-        "_hmiIPXSendData",
-        "_hmiIPXPostListen",
-        "_hmiIPXInstalled",
-        "_hmiIPXOpenSocket",
-        "_hmiIPXCloseSocket",
-        "_hmiIPXRelinquishControl",
-        "_hmiIPXGetListenData",
-        "_hmiIPXGetInternetworkAddr",
-        "_hmiIPXGetLocalTarget"
-      ]
+      "span": "ipx.s"
     },
     {
       "name": "profile",

@@ -77,7 +77,12 @@ extern void mydeletesprite(short nSprite);
 extern int FreeRun(short nRun);
 extern short HeadRun(void);
 extern short AddRunRec(short nRun, int nVal);
+#ifdef RELEASE_SEPT
+/* The earlier calls pass the promoted result of signed lotag - 1. */
+extern void DoSubRunRec(int nRun);
+#else
 extern void DoSubRunRec(short nRun);
+#endif
 extern void SubRunRec(short nRun);
 extern void MoveSequence(short nSprite, short nSeq, short nFrame);
 extern void PlotSequence(short nSprite, short nSeq, short nFrame, short nFlags);

@@ -9,11 +9,17 @@ loop has the correct 141-byte size, and the channel processor matches
 through its last local pop. Resolve the sharing decision in the complete
 translation unit before giving these three functions credit.
 
-## `mono.c`, `bubbles.c`, `mathutil.c`
+## Network and display code
 
-- `mono.c` (`/5r /s /or /bt=dos`): `MonoInUse_` (`3/3`), `MonoClose_` (`29/29`),
-  and `MonoQuery_` (`6/6`) match 0 diffs; `MonoClear_`/`CACopy_`/`CAFill_` match
-  structure; `MonoOut_` is `480/534` (`work/c-probe/batch2_b/`).
-- `bubbles.c` still differs in `BuildBubble_` and `FuncBubble_`. Resolve their
-  assertion text and argument order before tuning register allocation.
+- [NetBIOS](../src/c/netbios.c) `hmiNETBIOSSendData` matches the
+  384-byte extent. Four bytes differ where the 78-byte element index
+  and the array address occupy opposite registers. Check the local
+  and type records in the [Watcom catalog](../tools/inputs/debug-demand.json).
+- [MonoOut](../src/c/mono.c) reuses the format parameter for the text
+  cursor. In the original ESC path it reads signed bytes one through
+  three after advancing the cursor. Confirm switch layout and the
+  shared `MonoOpen` / `MonoInUse` entry before counting the whole unit.
+- [Bubbles](../src/c/bubbles.c) still needs the September constructor
+  register order and the sector-above load before the sprite tag check
+  in all three message handlers. Both assertion strings now resolve.
 - `mathutil.c` uses `#pragma aux` `FixedMul`/`FixedDiv` inline instructions.

@@ -1,5 +1,31 @@
+/*
+Copyright (C) 2010-2019 EDuke32 developers and contributors
+Copyright (C) 2019 sirlemonhead, Nuke.YKT
 
+This file is part of PCExhumed.
+
+PCExhumed is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 2
+as published by the Free Software Foundation.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+*/
+
+/* Bubble effects adapted from PCExhumed bubbles.cpp (NBlood 6f382f3).
+ * The DOS game uses a packed run ID and two release-specific diagnostic
+ * paths. See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#ifdef RELEASE_SEPT
+#include <stdio.h>
+#endif
 
 typedef struct {
     short nFrame;
@@ -15,13 +41,15 @@ typedef struct {
 } MachineRec;
 
 extern void WheresMyMouth(short nSprite, long *x, long *y, long *z, short *sect);
-extern short BubbleCount;
-extern short nMachineCount;
-extern short nFreeCount;
-extern unsigned char nBubblesFree[200];
-extern Bubble BubbleList[200];
-extern MachineRec Machine[125];
-extern short SectAbove[];
+
+short BubbleCount = 0;
+Bubble BubbleList[200];
+unsigned char nBubblesFree[200];
+MachineRec Machine[125];
+short nFreeCount;
+short nMachineCount;
+
+extern int SectAbove[1024];
 extern short inita;
 extern short levelnew;
 
@@ -37,7 +65,7 @@ void InitBubbles(void) {
 
 void DestroyBubble(short nBubble) {
     short nSprite = BubbleList[nBubble].nSprite;
-    DoSubRunRec(sprite[nSprite].lotag - 1);
+    DoSubRunRec((short)sprite[nSprite].lotag - 1);
     DoSubRunRec(sprite[nSprite].owner);
     SubRunRec(BubbleList[nBubble].nRunRec);
     mydeletesprite(nSprite);
@@ -49,11 +77,14 @@ short GetBubbleSprite(short nBubble) {
     return BubbleList[nBubble].nSprite;
 }
 
-int BuildBubble(long x, long y, long z, short nSect) {
-    short nSize = RandomSize(3);
-    int nBubble;
-    short nSprite;
-    if (nSize > 4) {
+int BuildBubble(int x, int y, int z, int nSect) {
+    short nSize;
+    short nBubble;
+    short spr;
+    int run;
+
+    nSize = RandomSize(3);
+    if ((int)nSize > 4) {
         nSize -= 4;
     }
     if (nFreeCount <= 0) {
@@ -61,44 +92,45 @@ int BuildBubble(long x, long y, long z, short nSect) {
     }
     nFreeCount--;
     nBubble = nBubblesFree[nFreeCount];
-    nSprite = insertsprite(nSect, 402);
-#line 118 "bubbles.c"
-    assert(nSprite >= 0 && nSprite < 4096);
-    sprite[nSprite].x = x;
-    sprite[nSprite].y = y;
-    sprite[nSprite].z = z;
-    sprite[nSprite].cstat = 0;
-    sprite[nSprite].shade = -32;
-    sprite[nSprite].pal = 0;
-    sprite[nSprite].clipdist = 5;
-    sprite[nSprite].xrepeat = 40;
-    sprite[nSprite].yrepeat = 40;
-    sprite[nSprite].xoffset = 0;
-    sprite[nSprite].yoffset = 0;
-    sprite[nSprite].picnum = 1;
-    sprite[nSprite].ang = inita;
-    sprite[nSprite].xvel = 0;
-    sprite[nSprite].yvel = 0;
-    sprite[nSprite].zvel = -1200;
-    sprite[nSprite].extra = -1;
-    sprite[nSprite].lotag = (unsigned short)(HeadRun() + 1);
-    sprite[nSprite].hitag = -1;
+    spr = insertsprite(nSect, 402);
+    if (!(spr >= 0 && (int)spr < 4096)) {
+        __assert(0, "spr>=0 && spr<MAXSPRITES", "bubbles.c", 118);
+    }
+    sprite[spr].x = x;
+    sprite[spr].y = y;
+    sprite[spr].z = z;
+    sprite[spr].cstat = 0;
+    sprite[spr].shade = -32;
+    sprite[spr].pal = 0;
+    sprite[spr].clipdist = 5;
+    sprite[spr].xrepeat = 40;
+    sprite[spr].yrepeat = 40;
+    sprite[spr].xoffset = 0;
+    sprite[spr].yoffset = 0;
+    sprite[spr].picnum = 1;
+    sprite[spr].ang = inita;
+    sprite[spr].xvel = 0;
+    sprite[spr].yvel = 0;
+    sprite[spr].zvel = -1200;
+    sprite[spr].lotag = (unsigned short)(HeadRun() + 1);
+    sprite[spr].hitag = -1;
+    sprite[spr].extra = -1;
     GrabTimeSlot(3);
-    BubbleList[nBubble].nSprite = nSprite;
+    BubbleList[nBubble].nSprite = spr;
     BubbleList[nBubble].nFrame = 0;
     BubbleList[nBubble].nSeq = (short)(SeqOffsets[15] + nSize);
-    nBubble |= 0x140000;
-    sprite[nSprite].owner = (short)AddRunRec(sprite[nSprite].lotag - 1, nBubble);
-    BubbleList[nBubble & 0xffff].nRunRec = (short)AddRunRec(NewRun, nBubble);
-    return nBubble;
+    run = nBubble | 0x140000;
+    sprite[spr].owner = (short)AddRunRec((short)(sprite[spr].lotag - 1), run);
+    BubbleList[nBubble].nRunRec = (short)AddRunRec(NewRun, run);
+    return run;
 }
 
-void FuncBubble(int nMessage, int a, int b, short nRun) {
-    short nBubble = RunData[nRun].nVal;
-    short nSprite;
-    short nSeq;
-#line 172 "bubbles.c"
-    assert(nBubble >= 0 && nBubble < 200);
+void FuncBubble(int nMessage, int damage, int nRun) {
+    short nBubble = RunData[(short)nRun].nVal;
+    short nSeq, nSprite;
+    if (!(nBubble >= 0 && (int)nBubble < 200)) {
+        __assert(0, "Bubble>=0 && Bubble<MAX_BUBBLES", "bubbles.c", 172);
+    }
     nSprite = BubbleList[nBubble].nSprite;
     nSeq = BubbleList[nBubble].nSeq;
     switch (nMessage & 0x7f0000) {
@@ -108,30 +140,35 @@ void FuncBubble(int nMessage, int a, int b, short nRun) {
         if (BubbleList[nBubble].nFrame >= SeqSize[nSeq]) {
             BubbleList[nBubble].nFrame = 0;
         }
-        sprite[nSprite].z += sprite[nSprite].zvel;
+        sprite[nSprite].z += (unsigned long)sprite[nSprite].zvel;
         {
-            short nSect = sprite[nSprite].sectnum;
+            int nSect = sprite[nSprite].sectnum;
             if (sprite[nSprite].z > sector[nSect].ceilingz) {
                 return;
             }
             {
                 short nAbove = SectAbove[nSect];
-                if (sprite[nSprite].hitag > -1 && nAbove != -1) {
-                    BuildAnim(-1, 70, 0, sprite[nSprite].x, sprite[nSprite].y, sector[nAbove].floorz, nAbove, 64, 0);
+                if ((int)sprite[nSprite].hitag > -1 && (int)nAbove != -1) {
+                    BuildAnim(-1, 70, 0, sprite[nSprite].x, sprite[nSprite].y,
+                              sector[nAbove].floorz, nAbove, 64, 0);
                 }
                 DestroyBubble(nBubble);
             }
         }
         break;
     case 0x90000:
-        PlotSequence(nSeq, nSeq, BubbleList[nBubble].nFrame, 1);
-        tsprite[(unsigned short)nSeq].owner = -1;
+        PlotSequence((short)nMessage, nSeq, BubbleList[nBubble].nFrame, 1);
+        tsprite[nMessage & 0xffff].owner = -1;
         break;
     case 0x80000:
     case 0xa0000:
         break;
     default:
-        DebugOut("Unknown message %x\n", nMessage & 0x7f0000);
+#ifdef RELEASE_SEPT
+        printf("unknown msg %d for Bubble\n", nMessage & 0x7f0000);
+#else
+        DebugOut("unknown msg %d for Bubble\n", nMessage & 0x7f0000);
+#endif
         break;
     }
 }

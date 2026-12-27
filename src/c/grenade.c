@@ -40,7 +40,7 @@ short GrabGrenade(void) {
 void DestroyGrenade(short nGrenade) {
     DoSubRunRec(GrenadeList[nGrenade].f6);
     SubRunRec(GrenadeList[nGrenade].f8);
-    DoSubRunRec(sprite[GrenadeList[nGrenade].nSprite].extra - 1);
+    DoSubRunRec((short)sprite[GrenadeList[nGrenade].nSprite].lotag - 1);
     mydeletesprite(GrenadeList[nGrenade].nSprite);
     GrenadeFree[nGrenadesFree++] = nGrenade;
 }

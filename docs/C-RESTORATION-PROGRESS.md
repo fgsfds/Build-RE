@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 52,663 | 379,842 | 14,378 |
-| Exhumed EU retail | 451,137 | 52,453 | 384,306 | 14,378 |
-| September 24 modified | 441,724 | 49,245 | 378,101 | 14,378 |
-| **Total** | **1,339,744** | **154,361** | **1,142,249** | **43,134** |
+| PowerSlave US retail | 446,883 | 54,352 | 378,153 | 14,378 |
+| Exhumed EU retail | 451,137 | 54,142 | 382,617 | 14,378 |
+| September 24 modified | 441,724 | 50,608 | 376,738 | 14,378 |
+| **Total** | **1,339,744** | **159,102** | **1,137,508** | **43,134** |
 
-**88.478% remains in assembly** including inline code. Each release includes
+**88.124% remains in assembly** including inline code. Each release includes
 82 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -49,15 +49,15 @@ receive no credit. The complete builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Fifteen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Sixteen
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 53,375 | 445,051 | 52,663 |
-| Exhumed EU retail | 53,165 | 449,309 | 52,453 |
-| September 24 modified | 49,957 | 439,915 | 49,245 |
+| PowerSlave US retail | 55,064 | 445,051 | 54,352 |
+| Exhumed EU retail | 54,854 | 449,309 | 54,142 |
+| September 24 modified | 51,320 | 439,915 | 50,608 |
 
 The verifier counts the union of the matched spans. In each release
 630 bytes are tables or alignment and 82 are inline assembly. The README
@@ -128,6 +128,32 @@ The complete [scheduler](../src/c/aistuff.c) uses separate counters for
 phase selection and reservation under Watcom 10.0 `/4r /s /ox`. The
 September build rotates a 16-tick window using the local clock. Both
 retail executables still clear the table but return -1 from `GrabTimeSlot`.
+
+The [bubble](../src/c/bubbles.c) and [grenade](../src/c/grenade.c)
+cleanup paths use the sprite's signed low tag minus one. The September
+caller promotes the result to an integer. The C89 definition narrows it
+on entry to `DoSubRunRec`. Retail uses the short prototype. Both forms
+match the same 66-byte callee apart from release-specific operands.
+The bubble constructor matches both retail releases. Its sprite setup
+and the message handler draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
+under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## HMI network drivers
+
+The complete [IPX driver](../src/c/ipx.c) matches all 20 entry points
+and 4,241 bytes in each release. The [NetBIOS driver](../src/c/netbios.c)
+matches 17 of 18 entries, covering 3,892 bytes. Both use Watcom 10.0
+`/4r /s /od /d2 /bt=dos`. Each packet buffer starts after a 48-byte IPX
+event control block or 64-byte NetBIOS control block. The IPX payload
+also follows a 30-byte header. Keeping the offset within its 16-bit
+real-mode segment reproduces the original register choice for each store.
+
+The [shared register declaration](../src/c/hmiregs.h) adapts the real-mode
+layout from [Lot7P-RE](https://github.com/fgsfds/Lot7P-RE/blob/f10552e41bd7454b67f3635aeadd7c63b2788648/src/c/dosregs.h).
+Each driver clears its own 52-byte slot for the 50-byte DPMI register image.
+The release symbols place the send sequence immediately after each slot.
+The network routines are verified statically. No packet or interrupt test
+is part of acceptance.
 
 ## Game angles
 

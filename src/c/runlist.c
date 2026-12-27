@@ -181,7 +181,15 @@ short AddRunRec(short head, int val) {
     return nRun;
 }
 
+#ifdef RELEASE_SEPT
+/* C89 promotes the parameter at the call site. The callee still uses
+ * the low word for the range check and both subsequent calls. */
+void DoSubRunRec(RunPtr)
+short RunPtr;
+{
+#else
 void DoSubRunRec(short RunPtr) {
+#endif
     if (RunPtr < 0 || (int)RunPtr >= 25600) {
         __assert(0, "RunPtr>=0 && RunPtr<MAXRUN", "runlist.c", RUN_LINE(279, 286));
     }
