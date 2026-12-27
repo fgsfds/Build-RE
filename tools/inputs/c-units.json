@@ -509,7 +509,12 @@
         "BuildNear_",
         "MoveThings_",
         "Gravity_",
-        "UpdateEnemy_"
+        "UpdateEnemy_",
+        "GrabBodyGunSprite_",
+        "GrabBody_",
+        "GrabChunkSprite_",
+        "BuildCreatureChunk_",
+        "GetAngleToSprite_"
       ],
       "per_release": true
     },

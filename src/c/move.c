@@ -19,10 +19,11 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-/* Adapted MoveThings, Gravity and UpdateEnemy from PCExhumed move.cpp
+/* Movement and sprite pools adapted from PCExhumed move.cpp
  * (NBlood 6f382f3) for the DOS sprite layout, ABI and September release.
  * See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#include "anims.h"
 #include "trigdat.h"
 
 extern short nFreeze;
@@ -62,6 +63,8 @@ extern void DoFinale(void);
 extern void BendAmbientSound(void);
 extern int movesprite(short nSprite, int dx, int dy, int dz, int flordist, int cliptype, int clipmask);
 extern int ksqrt(int n);
+extern void MonoOut(const char *fmt, ...);
+extern void mychangespritesect(int nSprite, int nSector);
 extern short NearSector[];
 extern short NearCount;
 extern int clipinsidebox(int x, int y, short wallnum, int walldist);
@@ -226,7 +229,21 @@ int Gravity(short nSprite) {
 }
 
 int MoveCreature(short nSprite) {
-    return movesprite(nSprite, sprite[nSprite].xvel << 8, sprite[nSprite].yvel << 8, sprite[nSprite].zvel, 15360, -5120, 0);
+    return movesprite(nSprite, sprite[nSprite].xvel * 256, sprite[nSprite].yvel * 256,
+                      sprite[nSprite].zvel, 15360, -5120, 0);
+}
+
+short GetAngleToSprite(short nSprite1, short nSprite2) {
+    spritetype *pSprite1, *pSprite2;
+    int dx, dy;
+
+    if (nSprite1 < 0 || nSprite2 < 0)
+        return -1;
+    pSprite1 = &sprite[nSprite1];
+    pSprite2 = &sprite[nSprite2];
+    dx = pSprite2->x - pSprite1->x;
+    dy = pSprite2->y - pSprite1->y;
+    return GetMyAngle(dx, dy);
 }
 
 void InitPushBlocks(void) {
@@ -240,15 +257,133 @@ short GrabPushBlock(void) {
     return nPushBlocks++;
 }
 
+enum { BODY_SLOTS = 50, CHUNK_SLOTS = 75 };
+
 void InitChunks(void) {
     nCurChunkNum = 0;
-    memset(nChunkSprite, 0xff, 0x96);
-    memset(nBodyGunSprite, 0xff, 0x64);
-    memset(nBodySprite, 0xff, 0x64);
+    memset(nChunkSprite, 0xff, CHUNK_SLOTS * sizeof(short));
+    memset(nBodyGunSprite, 0xff, BODY_SLOTS * sizeof(short));
+    memset(nBodySprite, 0xff, BODY_SLOTS * sizeof(short));
     nCurBodyNum = 0;
     nCurBodyGunNum = 0;
     nBodyTotal = 0;
     nChunkTotal = 0;
+}
+
+/* September repeatedly uses slot zero. Retail also retires the animation
+ * on reuse. Its lotag sentinel is signed like owner, unlike a run number. */
+short GrabBodyGunSprite(void) {
+    short nSprite = nBodyGunSprite[nCurBodyGunNum];
+
+    if (nSprite == -1) {
+        nSprite = nBodyGunSprite[nCurBodyGunNum] = insertsprite(0, 899);
+#ifndef RELEASE_SEPT
+        *(short *)&sprite[nSprite].lotag = -1;
+        sprite[nSprite].owner = -1;
+    } else {
+        if ((int)sprite[nSprite].owner != -1)
+            DestroyAnim(sprite[nSprite].owner);
+        sprite[nSprite].owner = -1;
+        *(short *)&sprite[nSprite].lotag = -1;
+#endif
+    }
+#ifdef RELEASE_SEPT
+    if ((int)++nCurBodyGunNum >= 1)
+#else
+    if ((int)++nCurBodyGunNum >= BODY_SLOTS)
+#endif
+        nCurBodyGunNum = 0;
+    sprite[nSprite].cstat = 0;
+    return nSprite;
+}
+
+short GrabBody(void) {
+    short nSprite;
+
+    do {
+        nSprite = nBodySprite[nCurBodyNum];
+        if (nSprite == -1) {
+            nSprite = nBodySprite[nCurBodyNum] = insertsprite(0, 899);
+            sprite[nSprite].cstat = -32768;
+        }
+        if ((int)++nCurBodyNum >= BODY_SLOTS)
+            nCurBodyNum = 0;
+    } while ((int)(short)(sprite[nSprite].cstat & 0x101));
+
+    if ((int)nBodyTotal < BODY_SLOTS)
+        ++nBodyTotal;
+    sprite[nSprite].cstat = 0;
+    return nSprite;
+}
+
+short GrabChunkSprite(void) {
+    short nSprite = nChunkSprite[nCurChunkNum];
+
+    if (nSprite == -1) {
+        nSprite = nChunkSprite[nCurChunkNum] = insertsprite(0, 899);
+    } else if (sprite[nSprite].statnum) {
+        MonoOut("too many chunks being used at once!\n");
+        return -1;
+    }
+
+    changespritestat(nSprite, 899);
+    if ((int)++nCurChunkNum >= CHUNK_SLOTS)
+        nCurChunkNum = 0;
+    if ((int)nChunkTotal < CHUNK_SLOTS)
+        ++nChunkTotal;
+    sprite[nSprite].cstat = 0x80;
+    return nSprite;
+}
+
+int BuildCreatureChunk(short nSource, short nPic) {
+    /* Declaration order selects which short Watcom keeps on the stack. */
+#ifdef RELEASE_SEPT
+    short nSprite, fast;
+#else
+    short fast, nSprite;
+#endif
+    spritetype *chunk;
+    spritetype *source;
+
+    nSprite = GrabChunkSprite();
+    if (nSprite == -1)
+        return -1;
+    chunk = &sprite[nSprite];
+    /* Bit 14 requests the faster trajectory. */
+    if ((int)(short)(nSource & 0x4000)) {
+        nSource &= 0x3fff;
+        fast = 1;
+    } else {
+        fast = 0;
+    }
+    source = &sprite[nSource];
+    chunk->x = source->x;
+    chunk->y = source->y;
+    chunk->z = source->z;
+    mychangespritesect(nSprite, source->sectnum);
+    chunk->cstat = 0x80;
+    chunk->shade = -12;
+    chunk->pal = 0;
+    chunk->xvel = (RandomSize(5) - 16) * 128;
+    chunk->yvel = (RandomSize(5) - 16) * 128;
+    chunk->zvel = -(RandomSize(8) + 512) * 8;
+    if (fast) {
+        chunk->xvel *= 4;
+        chunk->yvel *= 4;
+        chunk->zvel *= 2;
+    }
+    chunk->xrepeat = 64;
+    chunk->yrepeat = 64;
+    chunk->xoffset = 0;
+    chunk->yoffset = 0;
+    chunk->picnum = nPic;
+    chunk->lotag = HeadRun() + 1;
+    chunk->clipdist = 40;
+    GrabTimeSlot(3);
+    chunk->extra = -1;
+    chunk->owner = AddRunRec(chunk->lotag - 1, nSprite | 0xd0000);
+    chunk->hitag = AddRunRec(NewRun, nSprite | 0xd0000);
+    return nSprite | 0xd0000;
 }
 
 int PlotCourseToXY(short nSprite, int x, int y) {
@@ -261,7 +396,7 @@ int PlotCourseToXY(short nSprite, int x, int y) {
     dx = x - pSprite->x;
     dy = y - pSprite->y;
     pSprite->ang = (short)GetMyAngle(dx, dy);
-    return ksqrt(dx * dx + dy * dy);
+    return ksqrt((unsigned)dx * dx + (unsigned)dy * dy);
 }
 
 int PlotCourseToSprite(short nSprite1, short nSprite2) {
@@ -275,7 +410,7 @@ int PlotCourseToSprite(short nSprite1, short nSprite2) {
     dx = pSprite2->x - pSprite1->x;
     dy = pSprite2->y - pSprite1->y;
     pSprite1->ang = (short)GetMyAngle(dx, dy);
-    return ksqrt(dx * dx + dy * dy);
+    return ksqrt((unsigned)dx * dx + (unsigned)dy * dy);
 }
 
 short GetWallNormal(short nWall) {

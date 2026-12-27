@@ -1,5 +1,15 @@
 # Unresolved C restoration attempts
 
+## Movement returns
+
+In [move.c](../src/c/move.c), recover the intervening functions before
+retrying shared returns. All three executables end `SetQuake` with a jump
+to the last six bytes of `FindPlayer`. The first 171 bytes can match even
+when Watcom emits a separate return. `WheresMyMouth` jumps to the last six
+bytes of `movespritez`. Retail `FuncCreatureChunk` shares its final eight
+bytes of cleanup with `FindSectorCenter`. September lacks that entry and
+returns locally.
+
 ## Run-list returns
 
 In [runlist.c](../src/c/runlist.c), the original cleanup and explosion

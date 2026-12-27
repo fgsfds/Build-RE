@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 71,083 | 361,250 | 14,550 |
-| Exhumed EU retail | 451,137 | 76,154 | 360,433 | 14,550 |
-| September 24 modified | 441,724 | 68,607 | 358,567 | 14,550 |
-| **Total** | **1,339,744** | **215,844** | **1,080,250** | **43,650** |
+| PowerSlave US retail | 446,883 | 72,015 | 360,318 | 14,550 |
+| Exhumed EU retail | 451,137 | 77,086 | 359,501 | 14,550 |
+| September 24 modified | 441,724 | 69,463 | 357,711 | 14,550 |
+| **Total** | **1,339,744** | **218,564** | **1,077,530** | **43,650** |
 
-**83.889% remains in assembly** including inline code. Each release includes
+**83.686% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -62,9 +62,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 71,992 | 445,051 | 71,083 |
-| Exhumed EU retail | 77,063 | 449,309 | 76,154 |
-| September 24 modified | 69,516 | 439,915 | 68,607 |
+| PowerSlave US retail | 72,924 | 445,051 | 72,015 |
+| Exhumed EU retail | 77,995 | 449,309 | 77,086 |
+| September 24 modified | 70,372 | 439,915 | 69,463 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -405,10 +405,19 @@ bytes before linker alignment.
 
 ## Movement
 
-[move.c](../src/c/move.c) adapts the game tick, underwater gravity
-and target validation from [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/move.cpp)
+[move.c](../src/c/move.c) adapts the game tick, underwater gravity,
+target validation and sprite pools from [PCExhumed](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/move.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt). Both retail builds run
 the level 20 finale check. The September tick returns after regeneration.
+
+All 18 verified movement entries total 2,426 instruction bytes in each
+retail release and 2,285 in September. The angle between two sprites,
+three pool routines and creature chunk creation account for 932 of those
+bytes and 42 relocations per retail release, or 856 bytes and 37
+relocations in September. Both versions initialize 50 weapon sprite
+slots. September reuses slot zero. Retail cycles through all 50 and
+destroys any previous animation before reuse. The chunk pool holds 75
+sprites. An occupied slot produces a diagnostic and a failed allocation.
 
 ## Inline assembly
 
