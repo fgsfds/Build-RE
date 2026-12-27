@@ -225,15 +225,19 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   slots and changed register allocation in several switch cases. The
   complete 3,915-byte body now matches without guards. Check all seven
   inline Build copies in the raw object. `work/dec25/gtest486/`.
-- **Menu helpers/dispatcher**: promote shade/palette/tile arguments; narrow
-  angle only. Volatile keys/clock restore input/reset order. Keep per-case
-  locals rather than one shared tile/angle slot. Dispatcher keeps 303 guarded
-  instruction bytes plus separately verified tables. `work/menu-helper-probe/`,
-  `work/menus-probe/`.
-- **Menu animation**: DX identities must wrap both raw RNG and full expressions
-  to stop byte narrowing. Preserve clock lifetimes; trigger helper actually
-  returns ambient sound result, not a key predicate. Two setup/store guards
-  remain. `work/menu-main-probe/`.
+- **Menu dispatcher**. The caller consumes the signed low word of the
+  integer returned by probe. Keep volume at function scope and the second
+  stage choice local to menu 115. Preserve the order of the two stage
+  resets (stage then clear, on then stage). Promoting the brightness
+  argument and sharing the player and user records recover the original
+  loads and all four switch tables. Watcom still chooses ECX where the
+  multiplayer check before the clock reset uses EDI (nine bytes).
+- **Cursor and menu animation**. Compute both clip bounds for the first
+  full-size marker together. Reload them after drawing it. This recovers
+  the complete cursor routine. Keep the shared 40-byte actor, volatile
+  clock and separate angle and vertical position locals. The animation
+  still loads the scale and vertical position constants in reverse order
+  around a push (12 bytes). `work/dec25/gtest717/`.
 - **Script loading/parser**: preserve warning/error polling's opposite polarity,
   diagnostic source lines, RRRA copy tests, no-op opcode 122 and 147-keyword/
   34-startup-setting selection. The translator returns a full int even though
@@ -245,8 +249,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   handlers. Volatile pointer aliases can disable conditional-helper inlining;
   /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Keep the sector in 90 at function scope. All four corner probes
-  share one address. In 51 keep the Z test in EDX and constrain only the
-  actor's Y read in ECX. In 75 compare the script operand first for
+  share one address. Keep the space key volatile. In 51 compare the
+  actor's adjusted Z in EDX against the player's Z in that order, and
+  keep the actor's Y read in ECX. In 75 compare the script operand first for
   steroids, holoduke and first aid. Keep separate corrections on either
   side of the return before 23. The tag and wall temporaries in 115 still
   have different stack offsets. Hoisting the shorts regresses.

@@ -174,7 +174,7 @@ int setsprite(short,long,long,long);
 #pragma aux setsprite modify exact [eax ebx ecx edx]
 void updatesector(long,long,short *);
 #pragma aux updatesector modify exact [eax ebx edx]
-extern unsigned char space_pressed;
+extern volatile unsigned char space_pressed;
 #define KB_ClearKeyDown(x) (space_pressed=0)
 #define sc_Space 57
 extern long cameradist,cameraclock;
@@ -1429,7 +1429,7 @@ char parse(void)
                        j = 1;
                 else if( (l&4) && s >= 8 && sync[g_p].bits&(1<<5) )
                        j = 1;
-                else if( (l&64) && players[g_p].posz < (actor_in_edx(g_sp)->z-(48<<8)) )
+                else if( (l&64) && (actor_in_edx(g_sp)->z-(48<<8)) > players[g_p].posz )
                        j = 1;
                 else if( (l&128) && s <= -8 && !(sync[g_p].bits&(1<<5)) )
                        j = 1;

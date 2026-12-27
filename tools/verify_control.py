@@ -13672,13 +13672,13 @@ C_SYMBOL_BINDINGS = {
     },
 
     "menus": {
-        '_controller': (3, 786552),
+        '_controller_type': (3, 786552),
         '_mouse_present': (3, 2224896),
         '_buttonstat': (3, 804288),
         '_onbar': (3, 804282),
         'mouse_buttons_': (1, 329364),
         '_myconnectindex': (3, 849502),
-        '_players': (3, 573684),
+        '_players': (3, 572944),
         '_walock_menu': (3, 1617765),
         '_numplayers': (3, 849500),
         'get_packets_': (1, 8112),
@@ -13697,7 +13697,7 @@ C_SYMBOL_BINDINGS = {
         'cmenu_': (1, 87896),
         '_gametype': (3, 37794),
         '_connecthead': (3, 849496),
-        '_actor': (3, 39328),
+        '_menu_actor': (3, 39328),
         'flush_keyboard_': (1, 306636),
         '_text_2c30': (3, 11312),
         'menu_text_': (1, 89644),
@@ -13713,20 +13713,13 @@ C_SYMBOL_BINDINGS = {
         '_lastclock': (3, 38184),
         '_clockstep': (3, 38180),
         '_walock_cursor': (3, 1617767),
-        '_level': (3, 786411),
         '_text_2c78': (3, 11384),
         '_text_2c88': (3, 11400),
         '_text_2c90': (3, 11408),
         '_text_2c9c': (3, 11420),
         '_text_2cac': (3, 11436),
         '_text_2cbc': (3, 11452),
-        '_selection': (3, 39304),
-        '_setting_1': (3, 786363),
-        '_setting_2': (3, 786351),
-        '_setting_3': (3, 786375),
-        '_setting_4': (3, 786359),
-        '_setting_5': (3, 786367),
-        '_setting_6': (3, 786391),
+        '_probey': (3, 39304),
         '_previous_menu': (3, 39368),
         '_text_2ccc': (3, 11468),
         '_text_2cdc': (3, 11484),
@@ -13744,9 +13737,8 @@ C_SYMBOL_BINDINGS = {
         '_text_2d54': (3, 11604),
         '_text_2d60': (3, 11616),
         '_text_2d6c': (3, 11628),
-        '_brightness_level': (3, 786355),
         'bar_': (1, 90376),
-        'brightness_': (1, 240170),
+        'setbrightness_': (1, 240170),
         'music_volume_': (1, 311296),
         '_text_2d78': (3, 11640),
         'set_music_volume_': (1, 311308),
@@ -13777,7 +13769,7 @@ C_SYMBOL_BINDINGS = {
     'draw_menu_options': {
         'random_ambient_call_': (1, 269160),
         '_menu_actor': (3, 39328),
-        '_clock': (3, 2191228),
+        '_totalclock': (3, 2191228),
         'game_random_': (1, 266208),
         '_screen_height': (3, 2191236),
         '_screen_width': (3, 2191240),
@@ -18033,6 +18025,7 @@ MOTION_HEADERS = (("motion.h", "MOTION.H"),) + WEAPON_HEADERS
 SPAWN_HEADER = (("spawn.h", "SPAWN.H"),)
 PACKET_HEADER = (("packet.h", "PACKET.H"),)
 USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
+MENU_HEADER = (("menu.h", "MENU.H"),)
 INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS + USER_HEADER
 WALL_HEADERS = (("wall.h", "WALL.H"),)
 INTERPOL_HEADERS = (("interpol.h", "INTERPOL.H"),)
@@ -18080,8 +18073,11 @@ C_COMPILE_INCLUDE_FILES = {
     "move_actors": MOTION_HEADERS + USER_HEADER,
     "move_players": MOTION_HEADERS + USER_HEADER,
     "operate_respawns": WEAPON_HEADERS + USER_HEADER,
+    "menus": USER_HEADER + PLAYER_HEADERS + MENU_HEADER,
+    "probe": MENU_HEADER,
+    "draw_menu_options": MENU_HEADER,
     **{name: USER_HEADER for name in (
-        "menus", "new_game",
+        "new_game",
         "config_defaults", "show_front_screens", "resize_view", "furthest_can_see_point",
     )},
     "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
@@ -20202,7 +20198,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b1d000000008a10"), bytes.fromhex("8b15000000008a18"), {2: 2}),
         (bytes.fromhex("885312"), bytes.fromhex("885a12")),
         (bytes.fromhex("0f85cc240000"), bytes.fromhex("0f85c4240000")),
-        (bytes.fromhex("b8983a0000881d00000000"), bytes.fromhex("881d00000000b8983a0000"), {7: 2}),
         (bytes.fromhex("e9fe040000"), bytes.fromhex("e9f8040000")),
         (bytes.fromhex("8b150000000089982700000089d8894204"), bytes.fromhex("899827000000a10000000089da895004"), {2: 7, 8: 2}),
         (bytes.fromhex("8b15feffffffc1fa1069d2230600008d989a020000a1feffffff"), bytes.fromhex("8d989a020000a1feffffff"), {2: 7}, {22: 2}),
@@ -20223,8 +20218,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f859e1a0000"), bytes.fromhex("0f859d1a0000")),
         (bytes.fromhex("0f85301a0000"), bytes.fromhex("0f852f1a0000")),
         (bytes.fromhex("69d023060000668b0166898220050000"), bytes.fromhex("69c023060000668b1166899020050000"), {12: 12}),
-        (bytes.fromhex("8b35feffffffc1fe1069f623060000"), bytes.fromhex("a1feffffffc1f81069c023060000"), {2: 1}),
-        (bytes.fromhex("8b42082d003000003b861c020000"), bytes.fromhex("8b520881ea003000003b901c020000"), {10: 11}),
         (bytes.fromhex("743ca1feffffffc1f81069c0230600008b90f6020000"), bytes.fromhex("743d8b15feffffffc1fa1069d2230600008b92f6020000"), {3: 4, 18: 19}),
         (bytes.fromhex("e9dc000000"), bytes.fromhex("e9db000000")),
         (bytes.fromhex("0f84d0000000"), bytes.fromhex("0f84cf000000")),
@@ -20242,87 +20235,15 @@ C_CODE_PATCHES = {
         (bytes.fromhex("a1000000008d5804891d000000008b5dc801da8a008d4b01888278050000894dc883f903"), bytes.fromhex("8b5dc8a10000000001d38a108893780500008b55c883c00442a3000000008955c883fa03"), {1: 4, 10: 26, 26: 14}),
     ),
 
-    # Menu dispatcher: table placement, equivalent register/frame scheduling,
-    # and branch encodings after those narrowly guarded changes.
+    # Multiplayer count in EDI, compared before the clock reset.
     "menus": (
-        (bytes.fromhex("b2020000140300005d030000c30300000a0400004f040000cd050000cd050000600500007b05000098050000b50500004c0700005d070000690700007a070000c90a0000d50a0000e10a0000ed0a0000f90a0000"),
-         bytes.fromhex("b2020000140300005d030000c30300000a0400004f040000cd050000cd050000600500007b05000098050000b50500004c0700005d070000690700007a070000ca0a0000d60a0000e20a0000ee0a0000fa0a0000"), {0: 0, 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 28: 28, 32: 32, 36: 36, 40: 40, 44: 44, 48: 48, 52: 52, 56: 56, 60: 60, 64: 64, 68: 68, 72: 72, 76: 76, 80: 80}),
-        (bytes.fromhex("e9cf100000"),
-         bytes.fromhex("e9d0100000")),
-        (bytes.fromhex("0f8491100000"),
-         bytes.fromhex("0f8492100000")),
-        (bytes.fromhex("0f8621090000"),
-         bytes.fromhex("0f8622090000")),
-        (bytes.fromhex("0f868c0d00003df40100000f82dc0f00000f86310e00003df50100000f842b0f0000e9c60f00003dc80000000f82bb0f00000f868a0a00003d2c0100000f84490c0000e9a50f0000"),
-         bytes.fromhex("0f868d0d00003df40100000f82dd0f00000f86320e00003df50100000f842c0f0000e9c70f00003dc80000000f82bc0f00000f868b0a00003d2c0100000f844a0c0000e9a60f0000")),
-        (bytes.fromhex("0f82910f0000"),
-         bytes.fromhex("0f82920f0000")),
-        (bytes.fromhex("0f8413070000e97d0f000085c00f85750f0000"),
-         bytes.fromhex("0f8414070000e97e0f000085c00f85760f0000")),
-        (bytes.fromhex("31ffb873000000"),
-         bytes.fromhex("b87300000031ff")),
-        (bytes.fromhex("31c8890d18000000"),
-         bytes.fromhex("890d1800000031c8"), {4: 2}),
-        (bytes.fromhex("31c1a318000000"),
-         bytes.fromhex("a31800000031c1"), {3: 1}),
-        (bytes.fromhex("e9540c0000"),
-         bytes.fromhex("e9550c0000")),
-        (bytes.fromhex("8b0d730a0000"),
-         bytes.fromhex("8b3d730a0000"), {2: 2}),
-        (bytes.fromhex("83f902"),
-         bytes.fromhex("83ff02")),
-        (bytes.fromhex("e9c50a0000"),
-         bytes.fromhex("e9c60a0000")),
-        (bytes.fromhex("e9540a0000"),
-         bytes.fromhex("e9550a0000")),
-        (bytes.fromhex("66895de0"),
-         bytes.fromhex("66895de8")),
-        (bytes.fromhex("89c389d08b15000000004a528b15000000004a52"),
-         bytes.fromhex("8b1d000000004b538b1d000000004b53"), {6: 2, 14: 10}),
-        (bytes.fromhex("0fbff86a02b80000f00089f953ba00003800bb00600000"),
-         bytes.fromhex("0fbffa6a02ba0000380089f950bb00600000b80000f000")),
-        (bytes.fromhex("8b45de"),
-         bytes.fromhex("8b45e6")),
-        (bytes.fromhex("7c4c98a30000000031c0a300000000a300000000a300000000a300000000a300000000b801000000b96e000000"),
-         bytes.fromhex("7c51b96e0000009831dba300000000891d00000000891d00000000891d00000000891d00000000b801000000891d00000000"), {4: 11, 11: 17, 16: 23, 21: 29, 26: 35, 31: 46}),
-        (bytes.fromhex("8b75de"),
-         bytes.fromhex("8b75e6")),
-        (bytes.fromhex("668955e4"),
-         bytes.fromhex("668955e0")),
-        (bytes.fromhex("8b45e2"),
-         bytes.fromhex("8b45de")),
-        (bytes.fromhex("890d00000000893500000000"),
-         bytes.fromhex("83c004890d00000000893500000000"), {2: 5, 8: 11}),
-        (bytes.fromhex("83c004890d730a0000"),
-         bytes.fromhex("890d730a0000"), {5: 2}),
-        (bytes.fromhex("8b75e2"),
-         bytes.fromhex("8b75de")),
-        (bytes.fromhex("668945e8"),
-         bytes.fromhex("668945e4")),
-        (bytes.fromhex("8d5de8"),
-         bytes.fromhex("8d5de4")),
-        (bytes.fromhex("8b45e6c1f810"),
-         bytes.fromhex("8b45e2c1f810")),
+        (bytes.fromhex("8b0d730a0000"), bytes.fromhex("8b3d730a0000"), {2: 2}),
+        (bytes.fromhex("83f902"), bytes.fromhex("83ff02")),
     ),
 
-    # Menu animation: independent draw arguments and decrement/clock store.
+    # The independent scale and vertical position constants load in opposite order.
     "draw_menu_options": (
-        (bytes.fromhex("6a006a0abb008000006a00baf0000000a1100000006a00c1f8108b0d0e00000050a10c000000c1f9108b350800000029c329f2"),
-         bytes.fromhex("bb008000006a00baf00000008b0d0e0000006a0a8b3508000000a1100000006a00c1f8106a00c1f91050a10c00000029f229c3"), {17: 27, 28: 14, 34: 43, 43: 22}),
-        (bytes.fromhex("a31400000083e902"),
-         bytes.fromhex("83e902a314000000"), {1: 4}),
-    ),
-
-    # Menu navigation: paired clip-register renaming and independent call setup.
-    "probe": (
-        (bytes.fromhex("8b1500000000a1000000004a48"),
-         bytes.fromhex("a1000000008b1500000000484a"), {2: 1, 7: 7}),
-        (bytes.fromhex("5052a1feffffff6a00c1f8106a008b15000000006a0ac1fa036a00"),
-         bytes.fromhex("52506a00a1feffffff6a00c1f8106a0a8b15000000006a00c1fa03"), {3: 5, 16: 18}),
-        (bytes.fromhex("eb535052"),
-         bytes.fromhex("eb535250")),
-        (bytes.fromhex("b9100000006a00"),
-         bytes.fromhex("6a00b910000000")),
+        (bytes.fromhex("baf00000006a00bb00800000"), bytes.fromhex("bb008000006a00baf0000000")),
     ),
 
     # Tile memory total. Reload the width before shifting the signed height.
@@ -22872,7 +22793,16 @@ def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, pu
 
 
 # size, local case destinations, (dispatch operand, table base, CS jump)
-HUNT_SWITCHES = {
+GAME_SWITCHES = {
+    "menus": (
+        4541, (690, 788, 861, 963, 1034, 1103, 1485, 1485, 1376, 1403, 1432, 1461,
+               1868, 1885, 1897, 1914, 2762, 2774, 2786, 2798, 2810),
+        ((686, 0, "2eff2485"), (1372, 24, "2eff2485"), (1864, 48, "2eff2485"),
+         (2758, 64, "2eff2485")),
+    ),
+    "draw_menu_options": (
+        928, (116, 306, 476, 735), ((112, 0, "2eff2485"),),
+    ),
     "hit_range_target": (
         587, (348, 351, 356, 361, 366, 414, 417, 432, 422, 429),
         ((344, 0, "2eff2485"), (410, 20, "2eff2485")),
@@ -22884,9 +22814,9 @@ HUNT_SWITCHES = {
 }
 
 
-def verify_hunt_switches(name, code, fixups, publics):
+def verify_game_switches(name, code, fixups, publics):
     """Verify local FLAT operands before relocation into the game's CODE."""
-    size, cases, dispatches = HUNT_SWITCHES[name]
+    size, cases, dispatches = GAME_SWITCHES[name]
     entry = 4 * len(cases)
     if len(code) != size or publics != [(1, entry, name + "_")]:
         raise ValueError(f"Unexpected {name} entry")
@@ -22911,8 +22841,8 @@ def linked_c_payload(name, address, fixups, compiled):
     code, omf_fixups, externals, sections, publics = compiled
     if name == "mc_exceptions":
         memcheck_layout.check_object(name, compiled)
-    if name in HUNT_SWITCHES:
-        verify_hunt_switches(name, code, omf_fixups, publics)
+    if name in GAME_SWITCHES:
+        verify_game_switches(name, code, omf_fixups, publics)
     if name == "script_execute":
         code, omf_fixups = split_script_interpreter_context(
             code, omf_fixups, externals, sections, publics)

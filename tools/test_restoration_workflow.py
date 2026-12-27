@@ -146,13 +146,63 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual((sum(len(p[1]) for p in control.C_CODE_PATCHES[name]),
                           control.GAME_GUARD_OVERLAPS[name]), (949, (0, 107)))
 
+    def test_menu_units_use_the_same_state(self):
+        bindings = control.C_SYMBOL_BINDINGS
+        menu = bindings["menus"]
+        self.assertNotIn("probe", control.C_CODE_PATCHES)
+        for alias in ("_level", "_brightness_level", "_selection", "_actor", "_controller"):
+            self.assertNotIn(alias, menu)
+        self.assertFalse(any(name.startswith("_setting_") for name in menu))
+        for unit in ("menus", "draw_menu_options", "probe"):
+            self.assertIn(("menu.h", "MENU.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+            for name in ("_totalclock", "_screen_width", "_screen_height", "rotate_sprite_"):
+                self.assertEqual(menu[name], bindings[unit][name])
+        for name in ("_controller_type", "_mouse_present", "_buttonstat", "_probey", "_onbar", "_sh"):
+            self.assertEqual(menu[name], bindings["probe"][name])
+        self.assertEqual(menu["_menu_actor"], bindings["draw_menu_options"]["_menu_actor"])
+        for name in ("_players", "_ud"):
+            self.assertEqual(menu[name], bindings["script_execute"][name])
+
+    def test_menu_tables_and_switch_operands(self):
+        from dataclasses import replace
+        import struct
+
+        check = control.verify_game_switches
+        for unit, prefix, bases in (("menus", 84, (0, 24, 48, 64)),
+                                    ("draw_menu_options", 16, (0,))):
+            with self.subTest(unit=unit):
+                size, cases, dispatches = control.GAME_SWITCHES[unit]
+                self.assertEqual(len(cases) * 4, prefix)
+                self.assertEqual(tuple(base for _, base, _ in dispatches), bases)
+                code = bytearray(size)
+                struct.pack_into(f"<{len(cases)}I", code, 0, *cases)
+                sites = list(range(0, prefix, 4))
+                for site, base, _ in dispatches:
+                    code[site - 4:site] = bytes.fromhex("2eff2485")
+                    struct.pack_into("<I", code, site, base)
+                    sites.append(site)
+                fields = [Fixup(1, at, 4, 9, False, (1, 2), (0, 1), 0) for at in sites]
+                entry = [(1, prefix, unit + "_")]
+                check(unit, code, fields, entry)
+                with self.assertRaisesRegex(ValueError, "entry"):
+                    check(unit, code, fields, [(1, 0, unit + "_")])
+                with self.assertRaisesRegex(ValueError, "relocations"):
+                    check(unit, code, fields[:-1], entry)
+                with self.assertRaisesRegex(ValueError, "relocations"):
+                    check(unit, code, [replace(fields[0], frame=(1, 1)), *fields[1:]], entry)
+                for start in [*sites, *(site - 4 for site, _, _ in dispatches)]:
+                    damaged = code.copy()
+                    damaged[start] ^= 1
+                    with self.assertRaisesRegex(ValueError, "case|dispatch"):
+                        check(unit, damaged, fields, entry)
+
     def test_range_target_tables_share_one_entry(self):
         from dataclasses import replace
         import struct
         from omf_fixups import Fixup
 
         def check(code, fixups, publics):
-            control.verify_hunt_switches("hit_range_target", code, fixups, publics)
+            control.verify_game_switches("hit_range_target", code, fixups, publics)
 
         self.assertNotIn("hit_range_target", control.C_CODE_PATCHES)
         code = bytearray(587)
@@ -189,7 +239,7 @@ class RestorationTests(unittest.TestCase):
         fields = [Fixup(1, at, 4, 9, False, (1, 2), (0, 1), 0)
                   for at in (*range(0, 36, 4), 356)]
         entry = [(1, 36, name + "_")]
-        check = control.verify_hunt_switches
+        check = control.verify_game_switches
         check(name, code, fields, entry)
         with self.assertRaisesRegex(ValueError, "entry"):
             check(name, code, fields, [(1, 0, name + "_")])
