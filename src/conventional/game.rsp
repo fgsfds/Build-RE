@@ -197,6 +197,16 @@ file game\cdstop.obj
 file game\cdstart.obj
 file game\cdstub1.obj
 file game\cdstub2.obj
+file game\cdint.obj
+file game\cdalloc.obj
+file game\cdfree.obj
+file game\cddetect.obj
+file game\cddrive.obj
+file game\cdenum.obj
+file game\cdfind.obj
+file game\cdcheck.obj
+file game\cdtext.obj
+file game\cddef.obj
 file game\netdone.obj
 file game\logon.obj
 file game\outsize.obj

@@ -17,7 +17,7 @@
 void cd_free_dos(void)
 {
     union registers r;
-    fill_bytes(&r, 0, sizeof(r));
+    memset(&r, 0, sizeof(r));
     r.x.eax = 0x101;
     r.x.edx = cd_dos_selector;
     int386(0x31, &r, &r);

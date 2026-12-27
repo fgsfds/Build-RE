@@ -18,8 +18,8 @@ void cd_real_interrupt(short irq, struct real_request *req)
 {
     union registers r;
     struct segments seg;
-    fill_bytes(&r, 0, sizeof(r));
-    read_segments(&seg);
+    memset(&r, 0, sizeof(r));
+    segread(&seg);
     r.x.eax = 0x300;
     r.x.ebx = irq;
     r.x.ecx = 0;

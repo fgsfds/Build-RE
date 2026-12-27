@@ -24,16 +24,16 @@ int check_game_cd(void)
     enumerate_cd_drives();
     found = find_cd_file(cd_name);
     if (!found) {
-        while (key_available())
-            read_key();
-        print_cd_text(cd_prompt1);
-        print_cd_text(cd_prompt2);
-        print_cd_text(cd_prompt3);
-        print_cd_text(cd_prompt4);
-        flush_keys();
-        while (!key_available()) {
+        while (kbhit())
+            getch();
+        printf(cd_prompt1);
+        printf(cd_prompt2);
+        printf(cd_prompt3);
+        printf(cd_prompt4);
+        flushall();
+        while (!kbhit()) {
         }
-        print_cd_text(cd_prompt_end);
+        printf(cd_prompt_end);
     }
     return found;
 }

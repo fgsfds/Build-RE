@@ -18,7 +18,7 @@ int is_cd_drive(unsigned short drive)
 {
     void __far *buffer = cd_allocate_dos(2048);
     if (buffer) {
-        fill_bytes(&cd_request, 0, sizeof(cd_request));
+        memset(&cd_request, 0, sizeof(cd_request));
         cd_request.ecx = drive;
         cd_request.es = cd_dos_segment;
         cd_request.eax = 0x1505;

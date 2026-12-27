@@ -23,6 +23,8 @@ class GameLinkTests(TestCase):
         flags = recipe.split("CFLAGS = ", 1)[1].splitlines()[0].split()
         interpolation_flags = recipe.split("INTERFLAGS = ", 1)[1].splitlines()[0].split()
         self.assertIn("dointer.obj : dointer.c\n    wcc386 dointer.c $(INTERFLAGS) /fo=$@", recipe)
+        interrupt_flags = recipe.split("CDINTFLAGS = ", 1)[1].splitlines()[0].split()
+        self.assertIn("cdint.obj : cdint.c cdrom.h dpmireg.h\n    wcc386 cdint.c $(CDINTFLAGS) /fo=$@", recipe)
         targets = recipe.split("all : ", 1)[1].split(".SYMBOLIC")[0].split()
         lines = src["TRIAL.RSP"].splitlines()
         self.assertCountEqual(targets, [n.lower() + ".obj" for n in game.SOURCES])
@@ -30,7 +32,7 @@ class GameLinkTests(TestCase):
         for tag, stem in game.SOURCES.items():
             path = "GAME/" + tag + ".C"
             self.assertEqual(src[path], (control.ROOT / "src" / (stem + ".c")).read_text())
-            expected = {"DOINTER": interpolation_flags}.get(tag, flags)
+            expected = {"DOINTER": interpolation_flags, "CDINT": interrupt_flags}.get(tag, flags)
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
                 self.assertEqual(src["GAME/" + alias], (control.ROOT / "src" / name).read_text())
@@ -53,6 +55,48 @@ class GameLinkTests(TestCase):
         code_only = {name: b"" for name in game.UNITS.values()}
         with self.assertRaisesRegex(ValueError, "complete set"):
             verify_relocations.generate_sections(None, None, None, None, None, game_objects=code_only)
+
+    def test_cd_calls_and_real_mode_storage(self):
+        positions = game.placements()
+        tags = ("CDINT", "CDALLOC", "CDFREE", "CDDETECT", "CDDRIVE", "CDENUM", "CDFIND", "CDCHECK")
+        self.assertEqual(tuple(game.UNITS[tag] for tag in tags), control.CD_UNITS[1:])
+        self.assertEqual(sum(positions[tag][1] for tag in tags), 972)
+        for stem in (*control.CD_UNITS[1:], "cd_text", "cd_defaults", "game_bss"):
+            self.assertIn(("cdrom.h", "CDROM.H"), control.C_COMPILE_INCLUDE_FILES[stem])
+            self.assertIn(("dpmireg.h", "DPMIREG.H"), control.C_COMPILE_INCLUDE_FILES[stem])
+        self.assertEqual(control.GAME_BSS["_cd_drives"], (0x21EA48, 26))
+        self.assertEqual(control.GAME_BSS["_cd_request"], (0x21EA64, 50))
+        for i, suffix in enumerate(("offset", "selector", "segment")):
+            self.assertEqual(control.GAME_BSS["_cd_dos_" + suffix], (0x21EA96 + 2 * i, 2))
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("is_cd_drive", {"_cd_dos_segment": (3, 0x21EA98)})
+        base = control.OBJECTS[0].base
+        # At the original addresses every fill goes through MemCheck.
+        fill = next(start for name, start, _, _ in control.CODE if name == "mc_fill")
+        for stem in ("cd_real_interrupt", "cd_free_dos", "detect_cdrom", "is_cd_drive",
+                     "enumerate_cd_drives"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem]["memset_"], (1, fill - base))
+        self.assertEqual(game.PROVIDERS[r"crt\set386.obj"], ("memset_",))
+        caller = control.C_SYMBOL_BINDINGS["check_game_cd"]
+        self.assertEqual(caller["flushall_"], (1, 0x61EAD - base))
+        self.assertEqual(caller["printf_"], (1, 0x5AC04 - base))
+        self.assertEqual(caller["find_cd_file_"], (1, positions["CDFIND"][0] - base))
+        with patch.dict(caller, {"find_cd_file_": caller["detect_cdrom_"]}), self.assertRaisesRegex(
+                ValueError, "Wrong CODE target"):
+            game.check_code_imports(positions)
+
+    def test_cd_messages_and_availability_have_separate_owners(self):
+        labels = [(4, pos, symbol) for pos, symbol in zip(
+            (0, 16, 32, 88, 124, 148), game.PROVIDERS[r"game\cdtext.obj"])]
+        part = dict(name="_DATA", cls="DATA", data=bytes(152), initialized=b"\1" * 152)
+        compiled = b"", (), (), [None] * 4 + [part], labels
+        self.assertEqual(control.game_state_span("cd_text", compiled)[:2], ("cd_text", 0xA52A0))
+        self.assertEqual(control.GAME_STATE_LAYOUTS["cd_defaults"], (0xAABB8, 4, 1))
+        for stem in ("detect_cdrom", "enumerate_cd_drives"):
+            self.assertEqual(control.C_SYMBOL_BINDINGS[stem]["_cd_available"], (3, 0xABB8))
+        labels[1] = (4, 12, "_cd_prompt1")
+        with self.assertRaisesRegex(ValueError, "symbols or references"):
+            control.game_state_span("cd_text", compiled)
 
     def test_scanner_uses_shared_types_and_real_providers(self):
         for unit in ("is_alt_token", "is_special", "get_label", "keyword",
@@ -121,13 +165,13 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 452868
+        size = 452952
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
             (5, 0, "_lastsendtime"), (5, 64, "_myminlag"), (5, 128, "_syncvalhead"), (5, 192, "_spriteq"),
-            (5, 2240, "_crctable"), (5, 3264, "_msy"), (5, 11456, "_msx"), (5, 19648, "_frags"),
-            (5, 20160, "_actor_type"), (5, 29376, "_myzbak"), (5, 30400, "_myxbak"), (5, 31424, "_myybak"),
+            (5, 2240, "_actor_type"), (5, 11456, "_crctable"), (5, 12480, "_msy"), (5, 20672, "_msx"),
+            (5, 28864, "_frags"), (5, 29376, "_myzbak"), (5, 30400, "_myxbak"), (5, 31424, "_myybak"),
             (5, 32448, "_myangbak"), (5, 32960, "_myhorizbak"), (5, 33984, "_move_fifo_end"),
             (5, 34048, "_token_buffer"), (5, 36096, "_animatesect"), (5, 36224, "_owners"),
             (5, 48224, "_interpolation_saved"), (5, 56416, "_animateptr"), (5, 56672, "_animatevel"),
@@ -135,28 +179,30 @@ class GameLinkTests(TestCase):
             (5, 65376, "_interpolation_targets"), (5, 73568, "_hittype"), (5, 364384, "_input_fifo"),
             (5, 405344, "_sync"), (5, 405504, "_connectpoint2"), (5, 405536, "_players"),
             (5, 430672, "_water_sprites"), (5, 442960, "_avgbits"), (5, 442964, "_other_min_lag"),
-            (5, 442968, "_syncvaltail"), (5, 442972, "_mymaxlag"), (5, 442976, "_ototalclock"),
-            (5, 442980, "_avghorz"), (5, 442984, "_syncvaltottail"), (5, 442988, "_lockclock"),
-            (5, 442992, "_g_t"), (5, 442996, "_max_armour_amount"), (5, 443000, "_avgsvel"),
-            (5, 443004, "_avgfvel"), (5, 443008, "_avgavel"), (5, 443012, "_tempwallptr"),
-            (5, 443016, "_gravity"), (5, 443020, "_mouse_yaw"), (5, 443024, "_myzvel"),
-            (5, 443028, "_myyvel"), (5, 443032, "_myxvel"), (5, 443036, "_myz"), (5, 443040, "_myy"),
-            (5, 443044, "_omyz"), (5, 443048, "_omyy"), (5, 443052, "_labels"), (5, 443056, "_myx"),
+            (5, 442968, "_syncvaltail"), (5, 442972, "_mymaxlag"), (5, 442976, "_max_armour_amount"),
+            (5, 442980, "_ototalclock"), (5, 442984, "_avgsvel"), (5, 442988, "_avgfvel"),
+            (5, 442992, "_avgavel"), (5, 442996, "_avghorz"), (5, 443000, "_tempwallptr"),
+            (5, 443004, "_syncvaltottail"), (5, 443008, "_lockclock"), (5, 443012, "_g_t"),
+            (5, 443016, "_gravity"), (5, 443020, "_mouse_yaw"), (5, 443024, "_myzvel"), (5, 443028, "_myyvel"),
+            (5, 443032, "_myxvel"), (5, 443036, "_myz"), (5, 443040, "_myy"), (5, 443044, "_omyz"),
+            (5, 443048, "_omyy"), (5, 443052, "_labels"), (5, 443056, "_myx"),
             (5, 443060, "_move_fifo_send_plc"), (5, 443064, "_label_count"), (5, 443068, "_text_cursor"),
             (5, 443072, "_fake_move_fifo_plc"), (5, 443076, "_omyx"), (5, 443080, "_move_fifo_plc"),
             (5, 443084, "_sound_flags"), (5, 443584, "_sounds"), (5, 450084, "_horiz"),
             (5, 450088, "_animatecnt"), (5, 450092, "_angvel"), (5, 450096, "_svel"), (5, 450100, "_vel"),
-            (5, 450104, "_loc"), (5, 450114, "_camsprite"), (5, 450116, "_buttonstat"),
-            (5, 450118, "_ufospawn"), (5, 450120, "_ufocnt"), (5, 450122, "_numcyclers"),
-            (5, 450124, "_numanimwalls"), (5, 450126, "_view_player"), (5, 450128, "_hulkspawn"),
-            (5, 450130, "_spriteqloc"), (5, 450132, "_myhoriz"), (5, 450134, "_omyhoriz"),
-            (5, 450136, "_myhorizoff"), (5, 450138, "_mycursectnum"), (5, 450140, "_myjumpingcounter"),
-            (5, 450142, "_myang"), (5, 450144, "_omyang"), (5, 450146, "_omyhorizoff"),
-            (5, 450148, "_line_number"), (5, 450150, "_connecthead"), (5, 450152, "_numplayers"),
-            (5, 450154, "_myconnectindex"), (5, 450156, "_ud"), (5, 452859, "_syncstat"),
-            (5, 452860, "_ready2send"), (5, 452861, "_redraw_page"), (5, 452862, "_redraw_status"),
-            (5, 452863, "_earthquaketime"), (5, 452864, "_myreturntocenter"), (5, 452865, "_myhardlanding"),
-            (5, 452866, "_myjumpingtoggle"), (5, 452867, "_myonground"),
+            (5, 450104, "_cd_request"), (5, 450154, "_cd_drives"), (5, 450180, "_loc"),
+            (5, 450190, "_camsprite"), (5, 450192, "_ufospawn"), (5, 450194, "_ufocnt"),
+            (5, 450196, "_hulkspawn"), (5, 450198, "_buttonstat"), (5, 450200, "_numcyclers"),
+            (5, 450202, "_numanimwalls"), (5, 450204, "_view_player"), (5, 450206, "_spriteqloc"),
+            (5, 450208, "_cd_dos_offset"), (5, 450210, "_cd_dos_segment"), (5, 450212, "_cd_dos_selector"),
+            (5, 450214, "_myhoriz"), (5, 450216, "_omyhoriz"), (5, 450218, "_myhorizoff"),
+            (5, 450220, "_mycursectnum"), (5, 450222, "_myjumpingcounter"), (5, 450224, "_myang"),
+            (5, 450226, "_omyang"), (5, 450228, "_omyhorizoff"), (5, 450230, "_line_number"),
+            (5, 450232, "_connecthead"), (5, 450234, "_numplayers"), (5, 450236, "_myconnectindex"),
+            (5, 450240, "_ud"), (5, 452943, "_syncstat"), (5, 452944, "_redraw_page"),
+            (5, 452945, "_redraw_status"), (5, 452946, "_ready2send"), (5, 452947, "_earthquaketime"),
+            (5, 452948, "_myreturntocenter"), (5, 452949, "_myhardlanding"), (5, 452950, "_myjumpingtoggle"),
+            (5, 452951, "_myonground"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -165,6 +211,10 @@ class GameLinkTests(TestCase):
 
         self.assertEqual(extent(), size)
         self.assertEqual(extent(list(reversed(labels))), size)
+        # Reject a packed settings block and extra alignment beyond four bytes.
+        for wrong in (450238, 450242):
+            with self.assertRaisesRegex(ValueError, "game_bss offset for _ud"):
+                extent([(s, wrong if name == "_ud" else pos, name) for s, pos, name in labels])
         for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),
                        dict(initialized=bytes(size - 1)), dict(initialized=bytes(size - 1) + b"\1")):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):

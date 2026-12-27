@@ -17,16 +17,16 @@
 int find_cd_file(const char *path)
 {
     int i, old = 0, total = 0, found = 0, handle;
-    get_drive(&old);
+    _dos_getdrive(&old);
     for (i = 0; i < 26; i++)
         if (cd_drives[i] != 0 && is_cd_drive((unsigned short)i)) {
-            set_drive(i + 1, &total);
-            handle = open_cd_file(path, 0);
+            _dos_setdrive(i + 1, &total);
+            handle = open(path, 0);
             if (handle >= 0) {
-                close_cd_file(handle);
+                close(handle);
                 found = 1;
             }
         }
-    set_drive(old, &total);
+    _dos_setdrive(old, &total);
     return found;
 }

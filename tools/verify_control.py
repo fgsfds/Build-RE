@@ -11363,9 +11363,9 @@ C_SYMBOL_BINDINGS = {
         'cd_error_handler_': (1, 303856),
     },
     'cd_real_interrupt': {
-        'fill_bytes_': (1, 334101),
+        'memset_': (1, 334101),
         'int386x_': (1, 332408),
-        'read_segments_': (1, 334175),
+        'segread_': (1, 334175),
     },
     'cd_allocate_dos': {
         '_cd_dos_offset': (3, 2222742),
@@ -11376,14 +11376,14 @@ C_SYMBOL_BINDINGS = {
         '_cd_dos_offset': (3, 2222742),
         '_cd_dos_segment': (3, 2222746),
         '_cd_dos_selector': (3, 2222744),
-        'fill_bytes_': (1, 334101),
+        'memset_': (1, 334101),
         'int386_': (1, 332379),
     },
     'detect_cdrom': {
         '_cd_available': (3, 43960),
         '_cd_request': (3, 2222692),
         'cd_real_interrupt_': (1, 303904),
-        'fill_bytes_': (1, 334101),
+        'memset_': (1, 334101),
     },
     'is_cd_drive': {
         '_cd_dos_offset': (3, 2222742),
@@ -11392,22 +11392,22 @@ C_SYMBOL_BINDINGS = {
         'cd_allocate_dos_': (1, 304020),
         'cd_free_dos_': (1, 304120),
         'cd_real_interrupt_': (1, 303904),
-        'fill_bytes_': (1, 334101),
+        'memset_': (1, 334101),
     },
     'enumerate_cd_drives': {
         '_cd_available': (3, 43960),
         '_cd_drives': (3, 2222664),
         '_cd_request': (3, 2222692),
         'cd_real_interrupt_': (1, 303904),
-        'fill_bytes_': (1, 334101),
+        'memset_': (1, 334101),
     },
     'find_cd_file': {
         '_cd_drives': (3, 2222664),
-        '_open_cd_file': (1, 332608),
-        'close_cd_file_': (1, 333485),
-        'get_drive_': (1, 335772),
+        'open_': (1, 332608),
+        'close_': (1, 333485),
+        '_dos_getdrive_': (1, 335772),
         'is_cd_drive_': (1, 304368),
-        'set_drive_': (1, 335792),
+        '_dos_setdrive_': (1, 335792),
     },
     'check_game_cd': {
         '_cd_name': (3, 21152),
@@ -11416,13 +11416,13 @@ C_SYMBOL_BINDINGS = {
         '_cd_prompt3': (3, 21240),
         '_cd_prompt4': (3, 21276),
         '_cd_prompt_end': (3, 21300),
-        '_print_cd_text': (1, 306180),
+        'printf_': (1, 306180),
         'detect_cdrom_': (1, 304216),
         'enumerate_cd_drives_': (1, 304536),
         'find_cd_file_': (1, 304640),
-        'flush_keys_': (1, 335533),
-        'key_available_': (1, 335812),
-        'read_key_': (1, 335835),
+        'flushall_': (1, 335533),
+        'kbhit_': (1, 335812),
+        'getch_': (1, 335835),
     },
     'mc_checked_strcpy': {
         'MC_ENTER': (1, 336224),
@@ -16959,6 +16959,8 @@ C_COMPILE_OPTIONS = {
     "select_random": ("/of+", "/5r", "/otexan", "/zp1"),
     "game_configuration_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "game_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
+    "cd_text": ("/of+", "/5r", "/otexan", "/zp1"),
+    "cd_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "input_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "packet_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
@@ -18007,6 +18009,7 @@ SCOPE_UNITS = ("initialize_hunt_scope", "prepare_hunt_scope", "draw_hunt_scope",
 FEEDBACK_HEADERS = (("feedback.h", "FEEDBACK.H"),) + WEAPON_HEADERS
 
 
+CD_HEADERS = (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H"))
 CD_UNITS = (
     "initialize_cd_handler", "cd_real_interrupt", "cd_allocate_dos",
     "cd_free_dos", "detect_cdrom", "is_cd_drive",
@@ -18091,7 +18094,7 @@ C_COMPILE_INCLUDE_FILES = {
     "mc_lookup_allocation": (("mc_check_guards.c", "MCLOOK.C"), ("mcblock.h", "MCBLOCK.H")),
     "get_packets": RECEIVER_INCLUDES,
     "game_input_timer": TIMER_INCLUDES,
-    **{name: (("cdrom.h", "CDROM.H"), ("dpmireg.h", "DPMIREG.H")) for name in CD_UNITS},
+    **{name: CD_HEADERS for name in (*CD_UNITS, "cd_text", "cd_defaults")},
     **{name: (("dpmimem.h", "DPMIMEM.H"), ("dpmireg.h", "DPMIREG.H")) for name in DPMI_UNITS},
     **{name: PLAYER_HEADERS for name in (
         "reset_weapons", "made_noise", "wake_up", "myos", "set_player_palette",
@@ -18125,7 +18128,7 @@ C_COMPILE_INCLUDE_FILES = {
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": (INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS
-                 + LEXER_HEADER + PREDICT_HEADER),
+                 + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS),
     **{name: PACKET_HEADER for name in ("do_move_things", "playback")},
     "predict_movement": WEAPON_HEADERS + PACKET_HEADER + USER_HEADER + PREDICT_HEADER,
     "correct_predicted_movement": WEAPON_HEADERS + PREDICT_HEADER,
@@ -20716,6 +20719,7 @@ CONFIG_DEFAULT_ALIASES = {
 
 # Unit -> original address, size and number of independently bound data symbols.
 GAME_STATE_LAYOUTS = {
+    "cd_text": (0xA52A0, 152, 6),
     "game_defaults": (0xA9370, 92, 22),
     "game_configuration_defaults": (0xA94A0, 656, 23),
     "input_defaults": (0xA99D4, 16, 4),
@@ -20724,6 +20728,7 @@ GAME_STATE_LAYOUTS = {
     "score_state": (0xAA300, 144, 14),
     "scope_state": (0xAA394, 40, 9),
     "hunt_state": (0xAAAB0, 260, 34),
+    "cd_defaults": (0xAABB8, 4, 1),
 }
 # Each BSS symbol has a separate location in Deer's third LE object.
 # Watcom is free to arrange the objects differently in the WLINK trial.
@@ -20828,6 +20833,11 @@ GAME_BSS = {
     "_numplayers": (0xCF65C, 2),
     "_myconnectindex": (0xCF65E, 2),
     "_water_sprites": (0x218280, 4096 * 3),
+    "_cd_drives": (0x21EA48, 26),
+    "_cd_request": (0x21EA64, 50),
+    "_cd_dos_offset": (0x21EA96, 2),
+    "_cd_dos_selector": (0x21EA98, 2),
+    "_cd_dos_segment": (0x21EA9A, 2),
 }
 C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss", "script_keywords")
 
@@ -20839,8 +20849,8 @@ def game_bss_size(compiled):
     if code or fixups or len(loaded) != 1:
         raise ValueError("Unexpected code, relocation or extent in game_bss")
     number, part = loaded[0]
-    size = sum(length for _, length in GAME_BSS.values())
-    if (part["name"] != "_BSS" or part["cls"] != "BSS" or len(part["data"]) != size
+    size = len(part["data"])
+    if (part["name"] != "_BSS" or part["cls"] != "BSS"
             or len(part["initialized"]) != size or any(part["initialized"])):
         raise ValueError("Unexpected game_bss storage")
 
@@ -20856,9 +20866,14 @@ def game_bss_size(compiled):
         raise ValueError("Unexpected game_bss symbols")
     offset = 0
     for segment, position, name in sorted(publics, key=lambda entry: entry[1]):
+        # Watcom aligns the user settings on a dword after the short globals.
+        if name == "_ud":
+            offset = (offset + 3) & ~3
         if segment != number or position != offset:
             raise ValueError(f"Unexpected game_bss offset for {name}")
         offset += GAME_BSS[name][1]
+    if offset != size:
+        raise ValueError("Unexpected game_bss storage length")
     return size
 
 
@@ -21449,12 +21464,6 @@ def static_data_spans():
         b'nosightings mumble',
         b'GHEXCEPTION',
         b'There was an error running deer huntin. Please check log file.',
-        b'\\redneck.dlm',
-        b'\nCD Not found.\n',
-        b"Please insert the Redneck Deer Huntin' (tm) CD in your\n",
-        b'CD-ROM drive before you begin.\n\n',
-        b'Press any key to quit.\n',
-        b'\n',
     )
     hunt_status_strings = b"".join(message + bytes(4 - len(message) % 4)
                                    for message in hunt_status_messages)
@@ -21464,7 +21473,7 @@ def static_data_spans():
     messages = library_messages()
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
             ("network_delimiters", 0x2FDF0, b"\\-/\0", {}),
-            ("memcheck_startup_flags", 0xAABB4, struct.pack("<II", 256, 0), {}),
+            ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
             *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
             ("action_strings", 0xA0004, strings, {}),

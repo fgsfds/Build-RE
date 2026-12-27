@@ -17,12 +17,12 @@
 int detect_cdrom(void)
 {
     cd_available = 0;
-    fill_bytes(&cd_request, 0, sizeof(cd_request));
+    memset(&cd_request, 0, sizeof(cd_request));
     cd_request.eax = 0x1500;
     cd_request.ebx = 0;
     cd_real_interrupt(0x2f, &cd_request);
     if (cd_request.eax != 0) {
-        fill_bytes(&cd_request, 0, sizeof(cd_request));
+        memset(&cd_request, 0, sizeof(cd_request));
         cd_request.eax = 0x150c;
         cd_real_interrupt(0x2f, &cd_request);
         if (((unsigned char)(cd_request.ebx >> 8)) >= 2) {

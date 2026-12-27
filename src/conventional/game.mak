@@ -33,6 +33,8 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       cyclers.obj preweap.obj moveweap.obj playemp.obj bikein.obj &
       boatin.obj inczero.obj invzero.obj incempty.obj haskey.obj &
       cachegd.obj cdstop.obj cdstart.obj cdstub1.obj cdstub2.obj &
+      cdint.obj cdalloc.obj cdfree.obj cddetect.obj cddrive.obj cdenum.obj &
+      cdfind.obj cdcheck.obj cdtext.obj cddef.obj &
       netdone.obj logon.obj outsize.obj socket.obj flushpkt.obj &
       gamedef.obj cfgstate.obj inputdef.obj pktdef.obj huntdef.obj &
       huntdata.obj scordata.obj scopdata.obj gamevars.obj .SYMBOLIC
@@ -41,6 +43,11 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
 INTERFLAGS = /4r /s /or /of+ /ol /ot /zp1 /bt=dos
 dointer.obj : dointer.c
     wcc386 dointer.c $(INTERFLAGS) /fo=$@
+
+# The DPMI call frame passes its data selector to int386x.
+CDINTFLAGS = /4r /s /or /of+ /5r /otexan /zp1 /zgp /bt=dos
+cdint.obj : cdint.c cdrom.h dpmireg.h
+    wcc386 cdint.c $(CDINTFLAGS) /fo=$@
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

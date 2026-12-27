@@ -20,7 +20,7 @@ int enumerate_cd_drives(void)
     if (!cd_available)
         return 0;
     for (i = 0; i < 26; i++) {
-        fill_bytes(&cd_request, 0, sizeof(cd_request));
+        memset(&cd_request, 0, sizeof(cd_request));
         cd_request.ecx = i;
         cd_request.eax = 0x150b;
         cd_real_interrupt(0x2f, &cd_request);

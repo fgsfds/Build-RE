@@ -223,16 +223,26 @@ The [chase camera](../src/view.c) calls the game's sector lookup in
 `SECTORZ.OBJ` and Build's `hitscan_` and `getangle_`. Its distance and
 clock are initialized in `CFGSTATE.OBJ`. The original empty game entries
 and constant returns each keep their public name and compiler-generated
-body. For example, the four CD audio entries at `0x2fdd0` through
-`0x2fde8` are separate from the drive detection code. The real-mode
-dispatcher calls MemCheck's `mc_fill_` at `0x61915`, which in turn calls
-`memset_` at `0x73370`. The scanner and other clients of `memset_`
-bind to the MemCheck wrapper in the exact image. The conventional
-trial currently links those calls directly to `SET386.OBJ`. The
-verifier resolves each call independently at the two layouts.
+body. The four CD audio entries at `0x2fdd0` through `0x2fde8` are separate
+from the drive check.
+
+The [CD check](../src/check_game_cd.c) uses eight game objects, from
+[the real-mode dispatcher](../src/cd_real_interrupt.c) through [the file
+search](../src/find_cd_file.c) and the missing-disc prompt. Build `CDINT.OBJ`
+with `/zgp` for the far pointer passed to `int386x`. The file search saves
+and restores the current DOS drive. The prompt calls `printf` and
+`flushall` before polling the keyboard. Verify the [six strings](../src/cd_text.c)
+at `0xa52a0` and the [availability flag](../src/cd_defaults.c) at `0xaabb8`.
+Only MemCheck's first four startup bytes occupy `0xaabb4` through `0xaabb7`.
+
+In the exact image, the drive routines and scanner call MemCheck's
+`mc_fill_` at `0x61915`, which in turn calls `memset_` at `0x73370`. The
+conventional trial currently links those calls directly to `SET386.OBJ`.
+The verifier resolves each call independently in both layouts.
 
 The game makefile builds `GAMEDEF.OBJ`, `CFGSTATE.OBJ`, `HUNTDEF.OBJ`, `HUNTDATA.OBJ`,
-`SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ` and `PKTDEF.OBJ`.
+`SCORDATA.OBJ`, `SCOPDATA.OBJ`, `INPUTDEF.OBJ`, `PKTDEF.OBJ`, `CDTEXT.OBJ`
+and `CDDEF.OBJ`.
 Following [Fate's driver state checks](https://github.com/fgsfds/Fate-RE/blob/2499e73d2d71d3b9fc4f7c61bce28455a5ae4306/experiments/conventional/check_hmi.py)
 and [menu data checks](https://github.com/fgsfds/Fate-RE/blob/656abfdbc7f8d4ea95ef4e5d22fe1bfd0b867908/experiments/conventional/check_menus.py),
 verify each block at its WLINK location and in the

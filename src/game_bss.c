@@ -5,6 +5,7 @@
 #include "SOUNDTBL.H"
 #include "LEXER.H"
 #include "PREDICT.H"
+#include "CDROM.H"
 
 struct player_record players[16];
 char actor_type[9216];
@@ -67,3 +68,8 @@ short myangbak[256];
 char *text_cursor, *labels, token_buffer[2048];
 int label_count;
 short line_number;
+
+/* MSCDEX drive list and the DPMI real-mode call frame. */
+unsigned char cd_drives[26];
+struct real_request cd_request;
+unsigned short cd_dos_offset, cd_dos_selector, cd_dos_segment;

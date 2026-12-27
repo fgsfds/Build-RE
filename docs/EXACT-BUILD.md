@@ -123,7 +123,18 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 452,868 bytes in 100 public variables.
+[game_bss.c](../src/game_bss.c) reserves 452,950 bytes in 105 public variables.
+The WMAKE object has two additional uninitialized bytes before the
+dword-aligned settings record. Check that alignment separately from
+the original addresses.
+
+The [CD drive list](../src/cdrom.h) starts at object three offset
+`0x21ea48` and has one byte per drive letter. The 50-byte [real-mode
+request](../src/dpmireg.h) starts at `0x21ea64`. Its last word is the stack
+segment. The separate DOS buffer offset, selector and real-mode segment
+follow at `0x21ea96`, `0x21ea98` and `0x21ea9a`. Drive queries use the segment.
+Freeing the DOS allocation uses the selector.
+
 The [prediction state](../src/predict.h) includes 256 backups of X, Y, Z,
 view angle and horizon. Each angle takes two bytes. The other four values
 take four bytes each. The five arrays occupy 4,608 bytes starting at

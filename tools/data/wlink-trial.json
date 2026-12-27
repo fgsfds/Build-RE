@@ -915,6 +915,54 @@
       "sites": 0,
       "wmake": true
     },
+    "CDINT": {
+      "start": "0x5a320",
+      "bytes": 113,
+      "sites": 0,
+      "wmake": true
+    },
+    "CDALLOC": {
+      "start": "0x5a394",
+      "bytes": 99,
+      "sites": 2,
+      "wmake": true
+    },
+    "CDFREE": {
+      "start": "0x5a3f8",
+      "bytes": 94,
+      "sites": 4,
+      "wmake": true
+    },
+    "CDDETECT": {
+      "start": "0x5a458",
+      "bytes": 151,
+      "sites": 11,
+      "wmake": true
+    },
+    "CDDRIVE": {
+      "start": "0x5a4f0",
+      "bytes": 165,
+      "sites": 11,
+      "wmake": true
+    },
+    "CDENUM": {
+      "start": "0x5a598",
+      "bytes": 101,
+      "sites": 6,
+      "wmake": true
+    },
+    "CDFIND": {
+      "start": "0x5a600",
+      "bytes": 119,
+      "sites": 1,
+      "wmake": true
+    },
+    "CDCHECK": {
+      "start": "0x5a678",
+      "bytes": 130,
+      "sites": 6,
+      "wmake": true
+    },
     "NETDONE": {
       "start": "0x30034",
       "bytes": 7,
@@ -2300,6 +2348,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "3644ec7b6a7dd4ec1e9ee93c196130fc5e86d6f71085c20f990950e10b5a5271",
-  "trial_sha256": "27ea3a04d0e7ab24e11433a4f2c73540928c316cbdb551e657332106657de1e9"
+  "sources_sha256": "1e28cbd75dd906643eb2afb380c19164f5fa7e748e3b0a1effe2285224c4b4e1",
+  "trial_sha256": "4da8f3463efb13224ca4fdfacd329d43d2abe91778a42ec3e790746d8fd8a0ee"
 }
