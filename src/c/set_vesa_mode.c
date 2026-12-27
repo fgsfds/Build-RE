@@ -5,15 +5,6 @@
 
 #include "vectors.h"
 
-/* Packed DPMI 0300h register image. The BIOS writes its result into
-   this block, distinct from the protected-mode registers on the stack. */
-#pragma pack(1)
-struct real_regs {
-    unsigned edi, esi, ebp, reserved, ebx, edx, ecx, eax;
-    unsigned short flags, es, ds, fs, gs, ip, cs, sp, ss;
-};
-#pragma pack()
-typedef char real_mode_size[sizeof(struct real_regs) == 50 ? 1 : -1];
 extern struct real_regs lot7p_real_mode_registers;
 extern unsigned char lot7p_vesa_bank_shift;
 

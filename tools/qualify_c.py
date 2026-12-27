@@ -7412,6 +7412,48 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "prepare_serial_buffers": (0x5cd9, 177, (
+        (20, "no_conventional_memory", 0), (39, "receive_buffer", 0), (50, "send_buffer", 0),
+        (56, "receive_head", 0), (64, "receive_tail", 0), (72, "send_head", 0), (80, "send_tail", 0),
+        (88, "uart", 0), (96, "fifo_depth", 0), (104, "serial_status", 0), (112, "control_byte", 0),
+        (120, "last_receive", 0), (128, "serial_tick", 0), (134, "tick", 0), (142, "serial_tick", 0),
+        (147, "last_receive", 0), (158, "serial_template", 0))),
+    "dos_memory_and_interrupt": (0x5416, 267, (
+        (78, "network_regs", 0), (112, "network_regs", 28), (118, "network_regs", 16),
+        (124, "network_regs", 24), (133, "network_regs", 20), (138, "dos_buffer", 0), (150, "network_regs", 4),
+        (162, "network_regs", 0), (168, "buffer_segment", 0), (174, "network_regs", 36),
+        (180, "network_regs", 34), (214, "network_regs", 0), (227, "network_regs", 0),
+        (255, "network_regs", 28))),
+    "control_packets": (0x5d8a, 373, (
+        (48, "network_mode", 0), (82, "local_node", 0), (89, "local_slot", 0), (96, "first_node", 0),
+        (103, "network_ready", 0), (123, "first_node", 0), (138, "local_node", 0), (156, "node_head", 0),
+        (176, "slot_to_node", 0), (183, "local_node", 0), (200, "slot_to_node", 0), (211, "next_slot", 0),
+        (235, "network_mode", 0), (252, "local_node", 0), (259, "local_slot", 0), (268, "first_node", 0))),
+    "serial_init_and_ipx_shutdown": (0x489f, 579, (
+        (6, "com", 0), (39, "serial_irq", 0), (49, "receive_head", 0), (59, "receive_tail", 0),
+        (69, "send_head", 0), (79, "send_tail", 0), (89, "com", 0), (103, "uart", 0), (121, "baud", 0),
+        (143, "uart", 0), (171, "baud", 0), (186, "uart", 0), (198, "uart", 0), (210, "uart", 0),
+        (227, "uart", 0), (244, "uart", 0), (268, "fifo_depth", 0), (278, "fifo_depth", 0), (286, "uart", 0),
+        (301, "fifo_depth", 0), (314, "uart", 0), (337, "uart", 0), (352, "uart", 0), (369, "uart", 0),
+        (382, "serial_irq", 0), (422, "uart", 0), (434, "uart", 0), (446, "uart", 0), (455, "uart", 0),
+        (467, "uart", 0), (490, "serial_status", 0), (501, "serial_state", 0), (507, "receive_state", 0),
+        (550, "ipx_timer", 4), (556, "ipx_timer", 0))),
+    "ipx_nodes": (0x5143, 723, (
+        (10, "node_head", 0), (27, "slot_to_node", 0), (46, "next_slot", 0), (58, "slot_to_node", 0),
+        (86, "node_to_slot", 0), (99, "slot_to_node", 0), (115, "network_ready", 0), (122, "network_ready", 0),
+        (140, "node_to_slot", 0), (156, "node_head", 0), (165, "node_to_slot", 0), (173, "next_slot", 0),
+        (194, "node_to_slot", 0), (202, "next_slot", 0), (211, "node_head", 0), (219, "slot_to_node", 0),
+        (225, "first_node", 0), (230, "node_request", 0), (238, "node_request", 0), (247, "node_request", 0),
+        (256, "node_request", 0), (267, "node_reply", 0), (275, "node_reply", 0), (285, "node_reply", 0),
+        (292, "node_request", 0), (320, "node_reply", 0), (331, "node_names", 0), (346, "node_request", 0),
+        (354, "node_request", 0), (363, "node_request", 0), (372, "node_request", 0), (383, "node_reply", 0),
+        (391, "node_reply", 0), (401, "node_reply", 0), (408, "node_request", 0), (436, "node_reply", 0),
+        (454, "network_addresses", 0), (476, "network_addresses", 10), (482, "network_addresses", 11),
+        (487, "node_request", 0), (505, "node_reply", 0), (511, "node_request", 0), (539, "node_reply", 0),
+        (553, "node_addresses", 0), (586, "node_to_slot", 0), (607, "node_to_slot", 0),
+        (621, "slot_to_node", 0), (629, "node_head", 0), (636, "network_ready", 0), (648, "next_slot", 0),
+        (654, "node_head", 0), (671, "next_slot", 0), (687, "next_slot", 0), (694, "next_slot", 0),
+        (711, "next_slot", 0))),
     "load_map_file": (-0x5bc5, 428, (
         (48, "map_version", 0), (66, "map_version", 0), (82, "map_version", 0), (105, "sprite_visibility", 0),
         (119, "wall_visibility", 0), (212, "sector_count", 0), (229, "wall_count", 0), (270, "sectors", 0),
@@ -7545,6 +7587,41 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "no_conventional_memory": ("ALLOCATION_ERROR", 0, 37, 2, "shared_data", 4008, 274, b"Can't allocate conventional memory.\n\0"),
+    "serial_template": ("SERIAL_TEMPLATE", 0, 384, 2, "engine_data", 976, 545, b""),
+    "receive_buffer": ("MAP_VERSION", -0x674, 4, 4, "receive_game_packet", 1032, 90, b"\x8b\x1d"),
+    "send_buffer": ("MAP_VERSION", -0x678, 4, 4, "receive_game_packet", 1032, 318, b"\xa1"),
+    "receive_head": ("MAP_VERSION", -0x67c, 4, 4, "receive_game_packet", 1032, 63, b"\xa1"),
+    "receive_tail": ("MAP_VERSION", -0x65c, 4, 4, "receive_game_packet", 1032, 69, b"\x8b\x15"),
+    "send_head": ("MAP_VERSION", -0x680, 4, 4, "receive_game_packet", 1032, 310, b"\xa1"),
+    "send_tail": ("MAP_VERSION", -0x660, 4, 4, "send_game_packet", 412, 60, b"\xa1"),
+    "uart": ("MAP_VERSION", -0x650, 4, 4, "receive_game_packet", 1032, 287, b"\xa1"),
+    "fifo_depth": ("MAP_VERSION", -0x68c, 4, 4, "communications_interrupts", 604, 543, b"\xa1"),
+    "serial_status": ("MAP_VERSION", -0x690, 4, 4, "receive_game_packet", 1032, 447, b"\xa1"),
+    "control_byte": ("MAP_VERSION", -0x688, 4, 4, "receive_game_packet", 1032, 492, b"\xa1"),
+    "last_receive": ("MAP_VERSION", 0x14, 4, 4, "communications_interrupts", 604, 519, b"\x8b\x15"),
+    "serial_tick": ("MAP_VERSION", 0x18, 4, 4, "communications_interrupts", 604, 513, b"\xa1"),
+    "tick": ("MAP_VERSION", 0x44, 4, 4, "communications_interrupts", 604, 22, b"\x8b\x15"),
+    "dos_buffer": ("MAP_VERSION", -0x6a8, 4, 4, "ipx_init", 968, 55, b"\xa3"),
+    "buffer_segment": ("MAP_VERSION", -0x6ac, 4, 4, "ipx_init", 968, 85, b"\xa3"),
+    "network_regs": ("MAP_VERSION", 0x1116, 50, 4, "dos_memory_and_interrupt", 267, 78, b"\xb8"),
+    "com": ("MAP_VERSION", -0x654, 4, 4, "engine_display_init", 1386, 838, b"\xa3"),
+    "baud": ("MAP_VERSION", -0x694, 4, 4, "engine_display_init", 1386, 915, b"\xc7\x05"),
+    "serial_state": ("MAP_VERSION", -0x698, 4, 4, "receive_game_packet", 1032, 128, b"\xff\x05"),
+    "receive_state": ("MAP_VERSION", -0x668, 4, 4, "receive_game_packet", 1032, 442, b"\x89\x1d"),
+    "ipx_timer": ("MAP_VERSION", 0x60, 6, 4, "ipx_init", 968, 415, b"\xa3"),
+    "local_slot": ("MAP_VERSION", 0x10e6, 2, 4, "ipx_init", 968, 580, b"\x66\xa3"),
+    "local_node": ("MAP_VERSION", 0x10ec, 2, 4, "ipx_init", 968, 463, b"\x66\xa3"),
+    "first_node": ("MAP_VERSION", 0x10ee, 2, 4, "ipx_nodes", 723, 225, b"\x66\xa3"),
+    "node_head": ("MAP_VERSION", 0x10ea, 2, 4, "engine_display_init", 1386, 789, b"\x66\x89\x15"),
+    "slot_to_node": ("MAP_VERSION", -0x689f4, 34, 4, "engine_display_init", 1386, 796, b"\x66\x89\x15"),
+    "next_slot": ("MAP_VERSION", -0x68e14, 32, 4, "engine_display_init", 1386, 803, b"\x66\x89\x1d"),
+    "node_to_slot": ("MAP_VERSION", -0x68edc, 200, 4, "engine_display_init", 1386, 740, b"\x66\x89\x1c\x4d"),
+    "node_request": ("MAP_VERSION", -0x6b0, 4, 4, "ipx_init", 968, 176, b"\xa3"),
+    "node_reply": ("MAP_VERSION", -0x6b4, 4, 4, "ipx_init", 968, 191, b"\xa3"),
+    "node_addresses": ("MAP_VERSION", -0xe256c, 96, 2, "ipx_and_serial_send", 758, 343, b"\x81\xc2"),
+    "network_addresses": ("MAP_VERSION", -0xe250c, 192, 2, "ipx_and_serial_send", 758, 106, b"\xba"),
+    "node_names": ("MAP_VERSION", -0xe288c, 800, 2, "ipx_and_serial_send", 758, 343, b"\x81\xc2"),
     "map_version": ("MAP_VERSION", 0, 4, 4, "load_map", 490, 37, b"\xc7\x05"),
     "wall_count": ("MAP_VERSION", 0x10f4, 2, 4, "load_map", 490, 400, b"\x0f\xbf\x05"),
     "sprite_visibility": ("MAP_VERSION", -0x68df4, 512, 4, "load_map", 490, 87, b"\xb8"),
@@ -7639,6 +7716,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "network_regs": (214, b"\xb8"),
     "real_mode_registers": (106, b"\x89\x1d"),
     "tables_ready": (245, b"\xc6\x05"),
     "total_tile_bytes": (514, b"\x01\x2d"), "archive_number": (102, b"\x66\xa1"),
@@ -7647,6 +7725,8 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "first_node": ("control_packets", 373, 123, b"\x0f\xbf\x15"),
+    "serial_irq": ("install_serial_vectors", 255, 15, b"\x8b\x15"),
     "sectors": ("save_map_file", 408, 252, b"\xba"),
     "walls": ("save_map_file", 408, 292, b"\xba"),
     "status_heads": ("sprite_lists", 1183, 119, b"\x66\x89\x1c\x45"),
@@ -7776,6 +7856,41 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "prepare_serial_buffers": (
+        (9, b"\xe8", "allocate_dos_memory", "ALLOCATE_DOS_MEMORY", "dos_memory_and_interrupt", 267, 0),
+        (25, b"\xe8", "print_formatted", "PRINT_ERROR", "print_formatted", 36, 0),
+        (168, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
+        (173, b"\xe9", "return_serial", "RETURN_SAVED", "animation_register", 153, 38)),
+    "dos_memory_and_interrupt": (
+        (32, b"\xe8", "dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", 30, 0),
+        (90, b"\xe8", "fill_bytes", "FILL_BYTES", "fill_bytes", 30, 0),
+        (106, b"\xe8", "fill_bytes", "FILL_BYTES", "fill_bytes", 30, 0),
+        (245, b"\xe8", "dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", 29, 0)),
+    "control_packets": (
+        (73, b"\xe8", "send_game_packet", "SEND_GAME_PACKET", "send_game_packet", 412, 0),
+        (131, b"\xe8", "register_node", "REGISTER_NODE", "ipx_nodes", 723, 0),
+        (227, b"\xe8", "send_game_packet", "SEND_GAME_PACKET", "send_game_packet", 412, 0),
+        (283, b"\xe8", "register_node", "REGISTER_NODE", "ipx_nodes", 723, 0),
+        (301, b"\xe8", "register_node", "REGISTER_NODE", "ipx_nodes", 723, 0),
+        (319, b"\xe8", "unregister_node", "UNREGISTER_NODE", "ipx_nodes", 723, 577),
+        (352, b"\xe8", "send_game_packet", "SEND_GAME_PACKET", "send_game_packet", 412, 0)),
+    "serial_init_and_ipx_shutdown": (
+        (44, b"\xe8", "install_serial_vectors", "INSTALL_SERIAL", "install_serial_vectors", 255, 0),
+        (138, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
+        (512, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688),
+        (543, b"\xe8", "disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", 721, 641),
+        (566, b"\xe8", "runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", 721, 643),
+        (571, b"\xe8", "enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", 721, 688)),
+    "ipx_nodes": (
+        (39, b"\xe9", "return_node", "RETURN_SAVED", "initialize_art", 743, 734),
+        (314, b"\xe8", "call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", 267, 64),
+        (341, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
+        (430, b"\xe8", "call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", 267, 64),
+        (468, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
+        (499, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
+        (533, b"\xe8", "call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", 267, 64),
+        (563, b"\xe8", "copy_bytes", "COPY_BYTES", "copy_bytes", 37, 0),
+        (573, b"\xe9", "return_node", "RETURN_SAVED", "initialize_art", 743, 734)),
     "load_map_file": (
         (27, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
         (76, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
@@ -8010,6 +8125,52 @@ def display_edges(blob, pages, data_at, position, key, stem, start):
         fixed(position("serial_init_and_ipx_shutdown", 579) + 523, b"\x53\x51\x52\x31\xc0")
 
 
+SERIAL_TEMPLATE_SHA256 = "81b5cb9940f252e85e0fa767eba8fcebc66a3a2b9d4aac5dc07b9dcebbaf5f45"
+NETWORK_CALLERS = {
+    "prepare_serial_buffers": (("ipx_init", 968, 39, 0), ("install_serial_vectors", 255, 129, 0)),
+    "dos_memory_and_interrupt": (
+        ("ipx_init", 968, 49, 0), ("prepare_serial_buffers", 177, 8, 0),
+        ("ipx_init", 968, 956, 64), ("ipx_and_serial_send", 758, 606, 64),
+        ("ipx_nodes", 723, 313, 64), ("ipx_nodes", 723, 429, 64), ("ipx_nodes", 723, 532, 64)),
+    "serial_init_and_ipx_shutdown": (("engine_display_init", 1386, 935, 0), ("engine_shutdown", 253, 43, 523)),
+    "control_packets": (("receive_game_packet", 1032, 732, 0),),
+    "ipx_nodes": (("ipx_init", 968, 558, 0), ("control_packets", 373, 130, 0),
+                  ("control_packets", 373, 282, 0), ("control_packets", 373, 300, 0),
+                  ("control_packets", 373, 318, 577)),
+}
+
+
+def network_edges(blob, pages, data_at, position, key, stem, start):
+    def fixed(site, expected):
+        if blob[data_at+site:data_at+site+len(expected)] != expected:
+            raise ValueError("Unexpected network setup or return sequence")
+        require_no_intersecting_fixups(pages, site, len(expected))
+
+    for owner, size, site, entry in NETWORK_CALLERS[stem]:
+        direct_transfer(blob, pages, data_at, position(owner, size) + site, b"\xe8", start + entry)
+    if stem == "prepare_serial_buffers":
+        fixed(position("animation_register", 153) + 38, bytes.fromhex("89c85a595bc3"))
+    elif stem == "dos_memory_and_interrupt":
+        fixed(start + 249, bytes.fromhex("fc8cd88ec0"))
+        fixed(start + 259, bytes.fromhex("83c42c5f5ec20c00"))
+    elif stem == "serial_init_and_ipx_shutdown":
+        data_reference(blob, pages, data_at, position("ipx_init", 968) + 410,
+                       b"\x66\x89\x15", MAP_LOAD_LAYOUT[key][6] + 0x64, 4)
+        runtime = position("runtime_entry", 721)
+        fixed(runtime + 641, b"\xfa\xc3")
+        fixed(runtime + 688, b"\xfb\xc3")
+    elif stem == "ipx_nodes":
+        tail = shared_engine_exit(blob, pages, data_at, position, True)
+        fixed(tail - 3, bytes.fromhex("83c404"))
+    elif stem == "control_packets":
+        # Both exported broadcast helpers survive without direct callers.
+        # The leave helper jumps back into the join helper's send sequence.
+        fixed(start + 330, bytes.fromhex("535283ec04c60424fd"))
+        fixed(start + 362, bytes.fromhex("535283ec04c60424ffebde"))
+        if start + 373 != position("vertical_bounds", 1225):
+            raise ValueError("Wrong end of network controls")
+
+
 # Archive calls in both games, plus the campaign's standalone file commands.
 MAP_CALLERS = dict(zip(DOS_ORDER, (
     ("campaign_game_logic", 53068, 328, 279, 40721),
@@ -8044,7 +8205,9 @@ def map_edges(blob, pages, data_at, position, key, stem, start):
 
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
-    if stem in ("load_map", "load_map_file", "save_map_file"):
+    if stem in NETWORK_CALLERS:
+        network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem in ("load_map", "load_map_file", "save_map_file"):
         map_edges(blob, pages, data_at, position, key, stem, start)
     elif stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
         display_edges(blob, pages, data_at, position, key, stem, start)
@@ -8196,6 +8359,16 @@ def engine_layout(key, stem):
     mapping = MAP_LOAD_LAYOUT[key]
     anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+    if stem == "prepare_serial_buffers":
+        delta = ENGINE_SPANS[stem][0]
+        error, printer = IPX_INIT_LAYOUT[key][:2]
+        anchors.update(ALLOCATION_ERROR=error + 0x29, PRINT_ERROR=printer + 0x44d7 - delta,
+                       SERIAL_TEMPLATE=ENGINE_DATA_LAYOUT[key][0] + 0x221,
+                       COPY_BYTES=COMMUNICATIONS_COPY_OFFSETS[key] + 0x4bf1 - delta)
+    if stem == "ipx_nodes":
+        anchors["COPY_BYTES"] = COMMUNICATIONS_COPY_OFFSETS[key] + 0x4bf1 - ENGINE_SPANS[stem][0]
+    if stem == "serial_init_and_ipx_shutdown":
+        anchors["INTERRUPT_GUARD"] = IPX_INIT_LAYOUT[key][3] - 2 + 0x44d7 - ENGINE_SPANS[stem][0]
     if stem == "load_map":
         resources = dict(zip(RESOURCE_SYMBOLS, MAIN_RESOURCES[key], strict=True))
         anchors.update(SEEK_STREAM=mapping[1], RESET_SPRITES=mapping[3],
@@ -8204,7 +8377,7 @@ def engine_layout(key, stem):
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] + ENGINE_SPANS["load_tile"][0] - ENGINE_SPANS[stem][0]
     if stem == "setup_copy_display":
         anchors["VIDEO_MODE_ERROR"] = MATH_ANCHORS[key][1] - 4008 + 311
-    if stem in ("engine_shutdown", "set_vesa_mode"):
+    if stem in ("engine_shutdown", "set_vesa_mode", "dos_memory_and_interrupt"):
         delta = ENGINE_SPANS[stem][0]
         anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key][1] + ENGINE_SPANS["initialize_art"][0] - delta
         if stem == "engine_shutdown":
@@ -8230,7 +8403,7 @@ def engine_layout(key, stem):
     if stem == "initialize_art":
         anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key] - 280
         anchors["NORMALIZE_PATH"], anchors["ALLOCATE_BYTES"] = ART_RUNTIME_OFFSETS[key]
-    if stem in ("install_serial_vectors", "restore_serial_vectors", "set_vesa_mode"):
+    if stem in ("install_serial_vectors", "restore_serial_vectors", "set_vesa_mode", "dos_memory_and_interrupt"):
         # The DOS wrapper follows get_vector by 0x12d. Both interrupt
         # wrappers have moved together in the two executable revisions.
         anchors["DPMI_REGISTERS"] = IPX_INIT_LAYOUT[key][2] + 0x12d + 0x44d7 - ENGINE_SPANS[stem][0]
@@ -8343,20 +8516,37 @@ def qualify_engine(reference, assembly, fragment):
             if relative:
                 expected = Mixed32Binding("abs32", **vars(expected))
             base = anchors[anchor] + rel
-            alignment = 1 if owner == "shared_data" or variable == "translucency" else min(length & -length, 4)
+            packed = owner in ("shared_data", "engine_data") or variable == "translucency"
+            alignment = 1 if packed else min(length & -length, 4)
             if (binding != expected or base + length > layout.data_size
-                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE", "VIDEO_MODE_ERROR"))
+                    or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE",
+                                                          "VIDEO_MODE_ERROR", "ALLOCATION_ERROR", "SERIAL_TEMPLATE"))
                     or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
                 raise ValueError("Invalid engine array or disallowed LE width")
             witness = complete_placement(image, manifest, source, owner_size) - data_at
-            if owner == "shared_data":
+            if variable == "serial_template":
+                # A 21-byte state prefix, hand-written real-mode ISR and padding.
+                text = witness + other
+                block = blob[data_at+text:data_at+text+length]
+                if (text != layout.code_pages * 4096 + base or base + length > stored
+                        or hashlib.sha256(block).hexdigest() != SERIAL_TEMPLATE_SHA256):
+                    raise ValueError("Wrong serial interrupt image")
+                require_no_intersecting_fixups(pages, text, length)
+            elif owner == "shared_data":
                 text = witness + other
                 if (text != layout.code_pages * 4096 + base or base + length > stored
                         or blob[data_at+text:data_at+text+length] != opcode):
                     raise ValueError("Invalid engine resource filename")
                 require_no_intersecting_fixups(pages, text, length)
+            elif variable == "node_names":
+                # Only the node registrar writes the 16 names. Check the
+                # 50-byte stride, copy length and adjacent IPX address table.
+                if (blob[at+site-4:at+site] != bytes.fromhex("6bc63205")
+                        or blob[at+site+4:at+site+9] != bytes.fromhex("bb30000000")):
+                    raise ValueError("Wrong IPX node name stride or length")
+                data_reference(blob, pages, data_at, witness + other, opcode, base + length, width)
             else:
                 data_reference(blob, pages, data_at, witness + other, opcode, base, width)
             fixups[site] = (2, base + addend, width)

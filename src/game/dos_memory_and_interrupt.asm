@@ -3,8 +3,8 @@ bits 32
 %define RM_REGISTERS (MAP_VERSION + 0x1116)
 %define RM_EAX (MAP_VERSION + 0x1132)
 %define RM_EBX (MAP_VERSION + 0x1126)
-%define RM_EDX (MAP_VERSION + 0x112e)
-%define RM_ECX (MAP_VERSION + 0x112a)
+%define RM_ECX (MAP_VERSION + 0x112e)
+%define RM_EDX (MAP_VERSION + 0x112a)
 %define DOS_BUFFER (MAP_VERSION - 0x6a8)
 %define RM_ESI (MAP_VERSION + 0x111a)
 %define DOS_SEGMENT (MAP_VERSION - 0x6ac)
@@ -58,9 +58,9 @@ call_real_mode_interrupt:
     call FILL_BYTES
     mov [RM_EAX], esi
     mov [RM_EBX], edi
-    mov [RM_EDX], ecx
+    mov [RM_ECX], ecx
     mov eax, [esp + 0x38]
-    mov [RM_ECX], eax
+    mov [RM_EDX], eax
     mov eax, [DOS_BUFFER]
     mov edx, [esp + 0x3c]
     sub edx, eax

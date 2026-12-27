@@ -2737,6 +2737,41 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_no_conventional_memory": ("ALLOCATION_ERROR", 0, "shared_data"),
+    "_lot7p_serial_template": ("SERIAL_TEMPLATE", 0, "engine_data"),
+    "_lot7p_receive_buffer": ("MAP_VERSION", -0x674, "receive_game_packet"),
+    "_lot7p_send_buffer": ("MAP_VERSION", -0x678, "receive_game_packet"),
+    "_lot7p_receive_head": ("MAP_VERSION", -0x67c, "receive_game_packet"),
+    "_lot7p_receive_tail": ("MAP_VERSION", -0x65c, "receive_game_packet"),
+    "_lot7p_send_head": ("MAP_VERSION", -0x680, "receive_game_packet"),
+    "_lot7p_send_tail": ("MAP_VERSION", -0x660, "send_game_packet"),
+    "_lot7p_uart": ("MAP_VERSION", -0x650, "receive_game_packet"),
+    "_lot7p_fifo_depth": ("MAP_VERSION", -0x68c, "communications_interrupts"),
+    "_lot7p_serial_status": ("MAP_VERSION", -0x690, "receive_game_packet"),
+    "_lot7p_control_byte": ("MAP_VERSION", -0x688, "receive_game_packet"),
+    "_lot7p_last_receive": ("MAP_VERSION", 0x14, "communications_interrupts"),
+    "_lot7p_serial_tick": ("MAP_VERSION", 0x18, "communications_interrupts"),
+    "_lot7p_tick": ("MAP_VERSION", 0x44, "communications_interrupts"),
+    "_lot7p_dos_buffer": ("MAP_VERSION", -0x6a8, "ipx_init"),
+    "_lot7p_buffer_segment": ("MAP_VERSION", -0x6ac, "ipx_init"),
+    "_lot7p_network_regs": ("MAP_VERSION", 0x1116, "dos_memory_and_interrupt"),
+    "_lot7p_com": ("MAP_VERSION", -0x654, "engine_display_init"),
+    "_lot7p_baud": ("MAP_VERSION", -0x694, "engine_display_init"),
+    "_lot7p_serial_state": ("MAP_VERSION", -0x698, "receive_game_packet"),
+    "_lot7p_receive_state": ("MAP_VERSION", -0x668, "receive_game_packet"),
+    "_lot7p_ipx_timer": ("MAP_VERSION", 0x60, "ipx_init"),
+    "_lot7p_local_slot": ("MAP_VERSION", 0x10e6, "ipx_init"),
+    "_lot7p_local_node": ("MAP_VERSION", 0x10ec, "ipx_init"),
+    "_lot7p_first_node": ("MAP_VERSION", 0x10ee, "ipx_nodes"),
+    "_lot7p_node_head": ("MAP_VERSION", 0x10ea, "engine_display_init"),
+    "_lot7p_slot_to_node": ("MAP_VERSION", -0x689f4, "engine_display_init"),
+    "_lot7p_next_slot": ("MAP_VERSION", -0x68e14, "engine_display_init"),
+    "_lot7p_node_to_slot": ("MAP_VERSION", -0x68edc, "engine_display_init"),
+    "_lot7p_node_request": ("MAP_VERSION", -0x6b0, "ipx_init"),
+    "_lot7p_node_reply": ("MAP_VERSION", -0x6b4, "ipx_init"),
+    "_lot7p_node_addresses": ("MAP_VERSION", -0xe256c, "ipx_and_serial_send"),
+    "_lot7p_network_addresses": ("MAP_VERSION", -0xe250c, "ipx_and_serial_send"),
+    "_lot7p_node_names": ("MAP_VERSION", -0xe288c, "ipx_and_serial_send"),
     "_lot7p_map_version": ("MAP_VERSION", 0, "load_map"),
     "_lot7p_wall_count": ("MAP_VERSION", 0x10f4, "load_map"),
     "_lot7p_sprite_visibility": ("MAP_VERSION", -0x68df4, "load_map"),
@@ -2850,7 +2885,8 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"load_map_file": -2875, "save_map_file": -3303,
+ENGINE_EXITS = {"ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
+                "load_map_file": -2875, "save_map_file": -3303,
                 "set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
                 "load_palette": 0xb3dc, "remap_palette": -0x10dc0,
                 "init_packet_checksum": 0x194, "animation_advance": 0x61f9, "sprite_lists": 0x5c59,
@@ -2858,6 +2894,7 @@ ENGINE_EXITS = {"load_map_file": -2875, "save_map_file": -3303,
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "PRINT_ERROR": ("PRINT_ERROR", 0), "COPY_BYTES": ("COPY_BYTES", 0),
     "WRITE_FILE": ("OPEN_FILE", 0x36c),
     "SEEK_STREAM": ("SEEK_STREAM", 0), "READ_ITEMS": ("SEEK_STREAM", 385),
     "FILL_PATTERN": ("SEEK_STREAM", 847),
@@ -2875,6 +2912,11 @@ ENGINE_RUNTIME_CALLS = {
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "prepare_serial_buffers": {"MAP_VERSION", "ALLOCATION_ERROR", "PRINT_ERROR", "SERIAL_TEMPLATE", "COPY_BYTES"},
+    "dos_memory_and_interrupt": {"MAP_VERSION", "DPMI_REGISTERS", "FILL_BYTES"},
+    "serial_init_and_ipx_shutdown": {"MAP_VERSION", "SET_INTERRUPT_VECTOR"},
+    "control_packets": {"MAP_VERSION"},
+    "ipx_nodes": {"MAP_VERSION", "COPY_BYTES"},
     "load_map_file": MAP_FILE_ARGUMENTS | {"READ_FILE", "INITIALIZE_SPRITE_LISTS", "INSERT_SPRITE",
                                            "SPRITE_VISIBILITY", "WALL_VISIBILITY", "SPRITE_STATUS", "SPRITE_SECTOR"},
     "save_map_file": MAP_FILE_ARGUMENTS | {"WRITE_FILE", "STATUS_SPRITE_HEADS", "NEXT_STATUS_SPRITE"},
@@ -2913,6 +2955,11 @@ ENGINE_ARGUMENTS = {
 SERIAL_HANDLER = Mixed32Binding("abs32", 153, "lot7p_serial_handler_", "SERIAL_HANDLER",
                                 "src/game/communications_interrupts.asm")
 ENGINE_CALLS = {
+    "prepare_serial_buffers": {"ALLOCATE_DOS_MEMORY": -0x8c3},
+    "dos_memory_and_interrupt": {},
+    "ipx_nodes": {"CALL_REAL_MODE_INTERRUPT": 0x313},
+    "control_packets": {"SEND_GAME_PACKET": -0x869, "REGISTER_NODE": -0xc47, "UNREGISTER_NODE": -0xa06},
+    "serial_init_and_ipx_shutdown": {"INSTALL_SERIAL": 0x12c1},
     "load_map": {},
     "load_map_file": {"INITIALIZE_SPRITE_LISTS": 0x5bc5, "INSERT_SPRITE": 0x5c9d},
     "setup_copy_display": {"SET_VESA_MODE": -272},
@@ -2979,6 +3026,111 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "prepare_serial_buffers": (
+        bytes.fromhex("535152b880210000e80000000089c185c0750d6800000000e80000000083c4048d8180010000a3000000"
+                      "008d8180110000a300000000890d000000008d4102a3000000008d4104a3000000008d4106a300000000"
+                      "8d4108a3000000008d410aa3000000008d410ba3000000008d410ca3000000008d410da3000000008d41"
+                      "11a3000000008b150000000089108b1500000000a1000000008b12891089c8ba00000000bb80010000e8"
+                      "00000000e900000000"),
+        engine_calls({
+            "no_conventional_memory": (20,), "receive_buffer": (39,), "send_buffer": (50,),
+            "receive_head": (56,), "receive_tail": (64,), "send_head": (72,), "send_tail": (80,), "uart": (88,),
+            "fifo_depth": (96,), "serial_status": (104,), "control_byte": (112,), "last_receive": (120, 147),
+            "serial_tick": (128, 142), "tick": (134,), "serial_template": (158,)},
+            ("allocate_dos_memory", "ALLOCATE_DOS_MEMORY", "dos_memory_and_interrupt", (9,)),
+            ("print_formatted", "PRINT_ERROR", "print_formatted", (25,)),
+            ("copy_bytes", "COPY_BYTES", "copy_bytes", (168,)),
+            ("return_serial", "RETURN_SAVED", "animation_register", (173,)))),
+    "dos_memory_and_interrupt": (
+        bytes.fromhex("535283ec1cc704240001000083c00fc1f80489442404b83100000089e289e3e800000000837c24180074"
+                      "0431c0eb0b8b042425ffff0000c1e00483c41c5a5bc3565783ec2c8844242889d689dfb80000000031d2"
+                      "bb32000000e8000000008d44241c31d2bb0c000000e80000000089351c000000893d10000000890d1800"
+                      "00008b442438a314000000a1000000008b54243c29c28915040000008b54244029c289150000000066a1"
+                      "0000000066a32400000066a32200000066c7042400038a4424288844240430e48864240531db66895c24"
+                      "088cdab800000000668954241cc744241400000000b83100000089e289e38d4c241ce800000000fc8cd8"
+                      "8ec0a11c00000083c42c5f5ec20c00"),
+        engine_calls({
+            "network_regs": (78, 112, 118, 124, 133, 150, 162, 174, 180, 214, 227, 255), "dos_buffer": (138,),
+            "buffer_segment": (168,)},
+            ("dos_interrupt", "DPMI_REGISTERS", "dos_interrupt", (32,)),
+            ("fill_bytes", "FILL_BYTES", "fill_bytes", (90, 106)),
+            ("dos_interrupt_segments", "SIMULATE_INTERRUPT", "dos_interrupt_segments", (245,)))),
+    "control_packets": (
+        bytes.fromhex("51565783ec0489c789d6891c248a023cfe72130f86d00000003cff0f841a010000e91d0100003cfd0f85"
+                      "150100008a350000000080fe057339c606feb8ffffffff89f2bb01000000e80000000031ff66893d0000"
+                      "000066893d0000000066893d0000000066c705000000000200e9d10000000f82cb0000000fbf15000000"
+                      "000fbfc3e8000000000fbf050000000039c20f85ad000000c606fe0fbf1500000000bb0100000083faff"
+                      "742f8d0412668bb800000000663b3d000000007412663b3c24740c89df438a80000000008804370fbf14"
+                      "5500000000ebcc0fbfdb0fbf042489f2e800000000eb5a8a250000000080fc057321ba01000000668915"
+                      "000000006689150000000031c966890d00000000e94fffffff722c0fbfc3e800000000ba01000000eb0c"
+                      "8a043230e498e800000000420fbfc739c27cedeb080fbfc3e80000000083c4045f5e59c3535283ec04c6"
+                      "0424fdb8ffffffff89e2bb01000000e80000000083c4045a5bc3535283ec04c60424ffebde"),
+        engine_calls({
+            "network_mode": (48, 235), "local_node": (82, 138, 183, 252), "local_slot": (89, 259),
+            "first_node": (96, 123, 268), "network_ready": (103,), "node_head": (156,),
+            "slot_to_node": (176, 200), "next_slot": (211,)},
+            ("send_game_packet", "SEND_GAME_PACKET", "send_game_packet", (73, 227, 352)),
+            ("register_node", "REGISTER_NODE", "ipx_nodes", (131, 283, 301)),
+            ("unregister_node", "UNREGISTER_NODE", "ipx_nodes", (319,)))),
+    "serial_init_and_ipx_shutdown": (
+        bytes.fromhex("515257558b150000000083fa017c0583fa047e0ab8ffffffff5d5f5a59c389d083e00183c00ba3000000"
+                      "00e800000000a10000000066c7000000a10000000066c7000000a10000000066c7000000a10000000066"
+                      "c7000000a1000000004801c005000400008b1500000000668b0066890266833a00749d8b0d0000000085"
+                      "c97e9381f900c201007f8be800000000a1000000000fbf1083c203b880000000eeb800c2010089c2c1fa"
+                      "1f8b3d00000000f7ff89c125ff0000008b15000000000fbf12eec1f908a1000000000fbf104289c8eea1"
+                      "000000000fbf1083c203b803000000eea1000000000fbf1083c202b887000000eea1000000000fbf1083"
+                      "c202ec25f80000003dc0000000750aa100000000c60010eb16a100000000c60001a1000000000fbf1083"
+                      "c20231c0ee8b0d000000008a0981e1ff000000a1000000000fbf1083c205ec83e00185c07e1385c97e0f"
+                      "a100000000668b000fbfd0ec49ebdaa1000000000fbf1083c204b80b000000eea1000000000fbf104231"
+                      "c0ee8b0d0000000083e107b801000000d3e089c1b8ff00000029c889c1ba21000000ec21c8ba21000000"
+                      "eea1000000000fbf1083c206eca1000000000fbf1083c205eca1000000000fbf10eca1000000000fbf10"
+                      "83c202eca1000000000fbf1042b803000000eeba2000000089d0eea100000000c6000031ed892d000000"
+                      "00892d00000000e80000000031c05d5f5a59c353515231c0bb0100000031c9ba49490000cd7ae8000000"
+                      "00668b0d040000008b1d00000000b81c000000e800000000e8000000005a595bc3"),
+        engine_calls({
+            "com": (6, 89), "serial_irq": (39, 382), "receive_head": (49,), "receive_tail": (59,),
+            "send_head": (69,), "send_tail": (79,),
+            "uart": (103, 143, 186, 198, 210, 227, 244, 286, 314, 337, 352, 369, 422, 434, 446, 455, 467),
+            "baud": (121, 171), "fifo_depth": (268, 278, 301), "serial_status": (490,), "serial_state": (501,),
+            "receive_state": (507,), "ipx_timer": (550, 556)},
+            ("install_serial_vectors", "INSTALL_SERIAL", "install_serial_vectors", (44,)),
+            ("disable_interrupts", "DISABLE_INTERRUPTS", "runtime_entry", (138, 543)),
+            ("enable_interrupts", "ENABLE_INTERRUPTS", "runtime_entry", (512, 571)),
+            ("runtime_set_interrupt_vector", "SET_INTERRUPT_VECTOR", "runtime_entry", (566,)),
+            witnesses={
+                "serial_irq": "install_serial_vectors"})),
+    "ipx_nodes": (
+        bytes.fromhex("535152565755500fbf05000000008b142483f8ff741e01c0663b9000000000750ab8ffffffffe9000000"
+                      "000fbf8000000000ebdd31f666833c7500000000007c0883fe107d0346ebed83fe107dd30fbf04246689"
+                      "34450000000089f08b1424668914750000000031f031dbbdffffffff66ff05000000000fbf1500000000"
+                      "8d4c2d0039d37d398d1400668bba000000006685ff7c1f85db750966893d00000000eb0f0fbf89000000"
+                      "0066893c4d0000000089c5434083f8647cbde962ffffff0fbf810000000066c7044500000000ffff0fbf"
+                      "0500000000668b04450000000066a300000000a100000000c60002a100000000c6400100a100000000c6"
+                      "400216a1000000008a1424885003a100000000c6003fa100000000c64001008b1500000000528b1d0000"
+                      "0000536a00b821000000ba00e3000031db31c9e8000000008b150000000083c2086bc6320500000000bb"
+                      "30000000e800000000a100000000c60002a100000000c6400100a100000000c6400213a1000000008a14"
+                      "24885003a100000000c6000ca100000000c64001008b0d00000000518b3d00000000576a00b821000000"
+                      "ba00e3000031db31c9e8000000008b150000000083c20289f1c1e10229f1c1e102bd0000000001cd89e8"
+                      "bb0a000000e800000000b44988a10a00000088a10b000000a10000000089eabb0c000000e8000000008b"
+                      "2d0000000055a100000000506a00b87a00000031d2bb0200000031c9e8000000008b150000000089f0c1"
+                      "e00229f001c00500000000bb06000000e800000000b801000000e9000000005352579801c0668b900000"
+                      "00006685d27d09b8ffffffff5f5a5bc366c78000000000ffff0fbfda01db66c78300000000ffff66a100"
+                      "00000066ff0d000000006639d0750f668b830000000066a300000000eb2c9883f8ff742601c0668bb800"
+                      "0000006639fa75140fbfdf668b1c5d0000000066899800000000eb0489f8ebd40fbfc266c70445000000"
+                      "00ffff31c05f5a5bc3"),
+        engine_calls({
+            "network_ready": (115, 122, 636), "next_slot": (46, 173, 202, 648, 671, 687, 694, 711),
+            "node_head": (10, 156, 211, 629, 654), "slot_to_node": (27, 58, 99, 219, 621),
+            "node_to_slot": (86, 140, 165, 194, 586, 607),
+            "node_reply": (267, 275, 285, 320, 383, 391, 401, 436, 505, 539),
+            "node_request": (230, 238, 247, 256, 292, 346, 354, 363, 372, 408, 487, 511),
+            "node_addresses": (553,), "network_addresses": (454, 476, 482), "first_node": (225,),
+            "node_names": (331,)},
+            ("return_node", "RETURN_SAVED", "initialize_art", (39, 573)),
+            ("call_real_mode_interrupt", "CALL_REAL_MODE_INTERRUPT", "dos_memory_and_interrupt", (314, 430, 533)),
+            ("copy_bytes", "COPY_BYTES", "copy_bytes", (341, 468, 499, 563)),
+            witnesses={
+                "first_node": "control_packets"})),
     "load_map_file": (
         bytes.fromhex("56575583ec1089d5891c24894c24046800010000680202000050e80000000083c40c8944240c0fbff083"
                       "feff7511c705000000000400000089f0e96501000089f0ba00000000bb04000000e800000000833d0000"
@@ -3450,6 +3602,12 @@ ENGINE_MODULES = {
         engine_operands((44, "packet_checksum_table"))),
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["ipx_nodes"] = {"lot7p_register_node_": 0, "lot7p_unregister_node_": 577}
+ENGINE_EXPORTS["dos_memory_and_interrupt"] = {
+    "lot7p_allocate_dos_memory_": 0, "lot7p_call_real_mode_interrupt_": 64}
+ENGINE_EXPORTS["serial_init_and_ipx_shutdown"] = {"lot7p_initialize_serial_": 0, "lot7p_shutdown_ipx_": 523}
+ENGINE_EXPORTS["control_packets"] = {
+    "lot7p_handle_control_packet_": 0, "lot7p_send_join_": 330, "lot7p_send_leave_": 362}
 ENGINE_EXPORTS["angle_and_sqrt"] = {"lot7p_vector_angle_": 0, "lot7p_table_sqrt_": 230,
                                     "lot7p_iterative_sqrt_": 290}
 ENGINE_EXPORTS["animation_register"] = {"lot7p_find_animation_": 0, "lot7p_set_animation_": 44}
@@ -3639,6 +3797,10 @@ def engine_anchors(stem, defines):
             return table_anchors(stem, values)
         if stem in ("load_palette", "remap_palette", "setup_effect_palette"):
             return palette_anchors(stem, values)
+        if stem == "dos_memory_and_interrupt":
+            values["ALLOCATE_BYTES"] = values.pop("FILL_BYTES") - 0x6b
+        if stem == "serial_init_and_ipx_shutdown":
+            values["INTERRUPT_GUARD"] = values.pop("SET_INTERRUPT_VECTOR") - 2
         if stem == "restore_serial_vectors":
             registers = values.pop("INTERRUPT_REGISTERS")
             if values.pop("SIMULATE_INTERRUPT") != registers + 30:
@@ -3744,6 +3906,10 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "control_packets": ("netnodes.h",), "ipx_nodes": ("netnodes.h",),
+    "prepare_serial_buffers": ("serial.h",),
+    "serial_init_and_ipx_shutdown": ("serial.h",),
+    "dos_memory_and_interrupt": ("vectors.h", "dosregs.h"),
     "load_map_file": ("maptypes.h", "sprlist.h", "artio.h", "mapio.h"),
     "save_map_file": ("maptypes.h", "sprlist.h", "artio.h", "mapio.h"),
     "load_map": ("maptypes.h", "sprlist.h", "stream.h", "mapio.h"),
@@ -3763,7 +3929,10 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"load_map_file": (172, 344), "save_map_file": (175, 347), "load_map": (108, 281, 458),
+ENGINE_RECORD_CUTS = {"prepare_serial_buffers": (84,), "dos_memory_and_interrupt": (172,),
+                      "control_packets": (173, 346), "serial_init_and_ipx_shutdown": (142, 318, 494),
+                      "ipx_nodes": (177, 350, 523, 698),
+                      "load_map_file": (172, 344), "save_map_file": (175, 347), "load_map": (108, 281, 458),
                       "set_vesa_mode": (172,), "engine_shutdown": (95, 238), "setup_copy_display": (174,),
                       "angle_and_sqrt": (174, 347), "initialize_engine_tables": (130,),
                       "draw_translucent_pass": (172,), "load_palette": (130, 303), "setup_effect_palette": (173,),

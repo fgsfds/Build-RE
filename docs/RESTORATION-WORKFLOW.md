@@ -335,6 +335,17 @@ both public records. The first record precedes the final CODE block.
 The two previous-index arrays are private to this module. Check their
 reset writes against insertion and their insertion writes against reset.
 
+A DOS interrupt uses the packed register image at `MAP_VERSION + 0x1116`,
+immediately before the VESA block. Check ECX at +24 and EDX at +20.
+Verify the 384-byte serial template in `engine_data`, including the
+21-byte field prefix. The real-mode ISR stays in assembly. Check the
+queue pointers against the packet and interrupt handlers.
+
+The IPX registrar shares the ART frame cleanup at +734. Check the two-byte
+LE targets for the adjacent name, local address and network address tables.
+Control replies contain one byte per peer. Preserve both broadcast helpers
+and the leave helper's short jump into the join path.
+
 The map archive uses 34 offsets. Check its stream and index against
 `main_resources` and retain the two-byte LE targets. The archive calls the
 byte-count entry of `fill_pattern` with 128 despite the `CLEAR_DWORDS` name.

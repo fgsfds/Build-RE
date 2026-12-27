@@ -144,6 +144,11 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "dos_memory_and_interrupt":
+        entry["inline_ranges"] = [[211, 2], [249, 5]]
+    if stem == "serial_init_and_ipx_shutdown":
+        ports = (158, 193, 208, 225, 242, 254, 298, 324, 347, 367, 379, 412, 420, 432, 444, 453, 465, 480, 488)
+        entry["inline_ranges"] = [[site, 1] for site in ports] + [[540, 2]]
     if stem == "load_map_file":
         entry["inline_ranges"] = [[116, 2], [130, 2], [420, 3]]
     if stem == "save_map_file":
@@ -4904,6 +4909,11 @@ REPLACEMENTS = {
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
+    "src/game/prepare_serial_buffers.asm": engine_entry("prepare_serial_buffers"),
+    "src/game/dos_memory_and_interrupt.asm": engine_entry("dos_memory_and_interrupt"),
+    "src/game/control_packets.asm": engine_entry("control_packets"),
+    "src/game/ipx_nodes.asm": engine_entry("ipx_nodes"),
+    "src/game/serial_init_and_ipx_shutdown.asm": engine_entry("serial_init_and_ipx_shutdown"),
     "src/game/load_map_file.asm": engine_entry("load_map_file"),
     "src/game/save_map_file.asm": engine_entry("save_map_file"),
     "src/game/load_map.asm": engine_entry("load_map"),
@@ -5162,6 +5172,17 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '    "mov eax, lot7p_sqrt_table[eax*4]" "shr cl, 1" "shl eax, cl" '
     '    "shr eax, 10" "done:" parm [eax] value [eax] modify exact [eax ebx ecx edx]',
 ])
+_form = engine_entry("dos_memory_and_interrupt")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux data_selector = 0x8c 0xda value [edx] modify exact [edx]',
+    '#pragma aux restore_flat_es = "cld" 0x8c 0xd8 "mov es,ax" modify exact [eax]',
+])
+_form = engine_entry("serial_init_and_ipx_shutdown")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux serial_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    '#pragma aux close_socket = "int 7ah" parm [eax] [ebx] [ecx] [edx] modify exact [eax ebx ecx edx]',
+])
 _form = engine_entry("load_map_file")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux clear_visibility = "rep stosd" parm [edi] [ecx] [eax] modify exact [edi ecx eax]',
@@ -5275,6 +5296,8 @@ def validate_inline_assembly(entry,source,headers=()):
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
     tail_calls = {
+        "src/c/ipx_nodes.c": "#pragma aux lot7p_return_node aborts parm [eax] modify exact []",
+        "src/c/prepare_serial_buffers.c": "#pragma aux lot7p_return_serial aborts parm [ecx] modify exact []",
         "src/c/load_map_file.c": "#pragma aux lot7p_return_map aborts parm [eax] modify exact []",
         "src/c/save_map_file.c": "#pragma aux lot7p_return_map aborts parm [eax] modify exact []",
         "src/c/drag_point.c": "#pragma aux lot7p_return_wall aborts parm [ebx] modify exact []",

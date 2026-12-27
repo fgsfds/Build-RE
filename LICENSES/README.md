@@ -203,6 +203,16 @@ with Lot7P's per-archive ranges and tile lengths. The frame release in
 It accounts for four inline bytes before the external jump. The serial
 installer uses another two bytes for its code segment selector.
 
+The multiplayer modules were checked against Fate's Build-derived
+[interrupt bridge](https://github.com/fgsfds/Fate-RE/blob/2d32c8b06ab23e5c8edf1a5d2196b37668d518a5/src/network/simulateint.c),
+[peer controls](https://github.com/fgsfds/Fate-RE/blob/2d32c8b06ab23e5c8edf1a5d2196b37668d518a5/src/network/netctrl.c)
+and [connection setup](https://github.com/fgsfds/Fate-RE/blob/2d32c8b06ab23e5c8edf1a5d2196b37668d518a5/src/network/netinitconnection.c).
+`src/c/dos_memory_and_interrupt.c` uses Lot7P's own DPMI calling convention.
+`src/c/control_packets.c` and `src/c/ipx_nodes.c` use one-byte peer IDs
+and a node-to-slot table. `src/c/prepare_serial_buffers.c` and
+`src/c/serial_init_and_ipx_shutdown.c` restore the DOS buffer offsets,
+UART setup and IPX timer handling from Lot7P.
+
 The bank calculation in `src/c/set_vesa_mode.c` was checked against
 [Fate's VBE mode selector](https://github.com/fgsfds/Fate-RE/blob/06b24f05cb0b7defd6be09833893031b1ee6765a/src/runtime/graphics_extended_mode.c).
 Lot7P queries the BIOS through its own DPMI block and computes the shift

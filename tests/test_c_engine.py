@@ -30,6 +30,7 @@ class EngineModules(unittest.TestCase):
                           "setup_effect_palette": 7, "angle_and_sqrt": 71, "engine_shutdown": 3,
                           "setup_copy_display": 27, "set_vesa_mode": 8,
                           "load_map_file": 7, "save_map_file": 3,
+                          "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -270,6 +271,76 @@ class EngineModules(unittest.TestCase):
                 else:
                     expected = b"\x66\xef" if size == 2 else bytes.fromhex("09c07902f7d8")
                     self.assertEqual(omf.ENGINE_MODULES[stem][0][pos:pos+size], expected)
+
+    def test_dos_register_order_and_serial_hardware_coverage(self):
+        modules = omf.ENGINE_MODULES
+        data, fields = modules["dos_memory_and_interrupt"]
+        offsets = {field.offset: int.from_bytes(data[field.offset:field.offset+4], "little")
+                   for field in fields if field.symbol == "_lot7p_network_regs"}
+        # ECX at +24 is the last register argument. EDX at +20 comes first on the stack.
+        self.assertEqual(offsets, {78: 0, 112: 28, 118: 16, 124: 24, 133: 20, 150: 4, 162: 0,
+                                   174: 36, 180: 34, 214: 0, 227: 0, 255: 28})
+        ports = ["ee"] * 5 + ["ec", "ee", "ec", "ec", "ee", "ee", "ec", "ee"] + ["ec"] * 4 + ["ee", "ee"]
+        for stem, expected, edits in (
+                ("dos_memory_and_interrupt", ["8cda", "fc8cd88ec0"], (b"0xda", b"cld", b"mov es,ax")),
+                ("serial_init_and_ipx_shutdown", ports + ["cd7a"], (b"in al,dx", b"out dx,al", b"int 7ah"))):
+            entry = build_c.engine_entry(stem)
+            code = modules[stem][0]
+            self.assertEqual([code[i:i+n].hex() for i, n in entry["inline_ranges"]], expected)
+            src = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, src)
+            for op in edits:
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, src.replace(op, b"nop"))
+
+    def test_network_callers_broadcasts_and_returns(self):
+        positions = {"ipx_init": 0, "install_serial_vectors": 1000, "prepare_serial_buffers": 1300,
+                     "animation_register": 1500, "ipx_and_serial_send": 1700, "ipx_nodes": 2500,
+                     "dos_memory_and_interrupt": 3300, "receive_game_packet": 3600,
+                     "control_packets": 4700, "vertical_bounds": 5073, "initialize_art": 6300}
+        blob = bytearray(7200)
+
+        def call(site, target, op=0xe8):
+            blob[site:site+5] = bytes([op]) + (target - site - 5).to_bytes(4, "little", signed=True)
+
+        def check(stem):
+            qc.network_edges(blob, [[], []], 0, lambda s, n: positions[s], qc.DOS_ORDER[0], stem, positions[stem])
+
+        blob[1538:1544] = bytes.fromhex("89c85a595bc3")
+        blob[1249:1255] = bytes.fromhex("5f5e5a595bc3")
+        blob[7034:7038] = bytes.fromhex("83c4045d")
+        call(7038, 1249, 0xe9)
+        for stem, sites in (
+                ("dos_memory_and_interrupt", (3550, 3565)),
+                ("prepare_serial_buffers", (1539,)),
+                ("control_packets", (5038, 5070, 5072)),
+                ("ipx_nodes", (7036, 7040, 1254))):
+            base = positions[stem]
+            if stem in ("dos_memory_and_interrupt", "control_packets"):
+                code = omf.ENGINE_MODULES[stem][0]
+                blob[base:base+len(code)] = code
+            callers = qc.NETWORK_CALLERS[stem]
+            for name, size, site, entry in callers:
+                call(positions[name] + site, base + entry)
+            check(stem)
+            for pos in (*sites, *(positions[name] + site + 1 for name, _, site, _ in callers)):
+                blob[pos] ^= 1
+                with self.assertRaises(ValueError, msg=(stem, pos)):
+                    check(stem)
+                blob[pos] ^= 1
+
+    def test_queue_and_slot_bindings_keep_their_direction(self):
+        for stem, pairs in (
+                ("prepare_serial_buffers", (("receive_head", "send_tail"), ("last_receive", "serial_tick"))),
+                ("ipx_nodes", (("node_to_slot", "slot_to_node"), ("node_request", "node_reply")))):
+            entry = build_c.engine_entry(stem)
+            for a, b in pairs:
+                bad = deepcopy(entry)
+                operands = bad["mixed32"]
+                left, right = [next(x for x in operands if x["symbol"] == "_lot7p_" + name) for name in (a, b)]
+                left["symbol"], right["symbol"] = right["symbol"], left["symbol"]
+                with self.assertRaises(ValueError):
+                    build_c.extract_compiled(module(omf.engine_record_shape(entry["symbol"])), bad)
 
     def test_map_header_and_visibility_paths(self):
         archive, _ = omf.ENGINE_MODULES["load_map"]

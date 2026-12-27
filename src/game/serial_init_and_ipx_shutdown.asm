@@ -2,10 +2,10 @@ bits 32
 
 %define COM_NUMBER (MAP_VERSION - 0x654)
 %define SERIAL_IRQ (MAP_VERSION - 0x69c)
-%define SEND_QUEUE_TAIL (MAP_VERSION - 0x67c)
+%define RECEIVE_QUEUE_HEAD (MAP_VERSION - 0x67c)
 %define RECEIVE_QUEUE_TAIL (MAP_VERSION - 0x65c)
 %define SEND_QUEUE_HEAD (MAP_VERSION - 0x680)
-%define RECEIVE_QUEUE_HEAD (MAP_VERSION - 0x660)
+%define SEND_QUEUE_TAIL (MAP_VERSION - 0x660)
 %define UART_BASE_PTR (MAP_VERSION - 0x650)
 %define SERIAL_BAUD (MAP_VERSION - 0x694)
 %define FIFO_DEPTH_PTR (MAP_VERSION - 0x68c)
@@ -45,13 +45,13 @@ initialize_serial:
     add eax, 0xb
     mov [SERIAL_IRQ], eax
     call INITIALIZE_SERIAL_STATE
-    mov eax, [SEND_QUEUE_TAIL]
+    mov eax, [RECEIVE_QUEUE_HEAD]
     mov word [eax], 0x0
     mov eax, [RECEIVE_QUEUE_TAIL]
     mov word [eax], 0x0
     mov eax, [SEND_QUEUE_HEAD]
     mov word [eax], 0x0
-    mov eax, [RECEIVE_QUEUE_HEAD]
+    mov eax, [SEND_QUEUE_TAIL]
     mov word [eax], 0x0
 
     ; Look up the selected COM port in the BIOS data area.
