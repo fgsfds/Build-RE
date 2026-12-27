@@ -40,6 +40,21 @@ class RuntimeSupport(unittest.TestCase):
                             with self.assertRaises(ValueError):
                                 build_c.extract_compiled(obj, bad)
 
+    def test_formatter_writer_calls_and_external_ordinals(self):
+        stem = "shared_library_2ddae"
+        code, refs = omf.SUPPORT_UNITS[stem]
+        self.assertEqual([(r.offset, r.symbol) for r in refs],
+                         [(32, "lot7p_format_parse_specifier_"), (207, "lot7p_format_value_")])
+        records = omf.support_records(stem)
+        self.assertEqual([int.from_bytes(d[2:6], "little") for tag, d in records if tag == 0xa1],
+                         [0, 172, 344])
+        self.assertEqual([d for tag, d in records if tag == 0x9d],
+                         [bytes.fromhex("a4205601"), bytes.fromhex("a4235602")])
+        self.assertEqual([i for i in range(len(code)) if code[i:i+2] == b"\xff\xd1"],
+                         [131, 244, 281, 303, 336, 376, 401, 424, 471])
+        entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
+        self.assertEqual(build_c.c_byte_kinds(entry), b"\1" * 485)
+
     def test_private_x87_callbacks_and_reset(self):
         stem = "check_8087"
         code, bindings = omf.SUPPORT_UNITS[stem]

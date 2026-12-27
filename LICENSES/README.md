@@ -309,6 +309,13 @@ DX:EAX, accepts both D and E exponents and uses its own range tests.
 It temporarily changes buffering on unbuffered streams. Its math error
 setters share one store.
 
+Fate's [format_engine.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/format_engine.c)
+showed how to declare the writer's register contract on its function type.
+Lot7P's `format_output.c` keeps the writer in ECX, advances a separate
+argument cursor in ESI and reads conversion data through ES. The buffer
+and stream writers share a 28-byte state. The conversion helper at
+`shared_library_2e250` supplies the length and prefix.
+
 Two original Watcom assembly members explain the boundaries inside the
 former mixed groups. [AMODF386](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/amodf386.asm) supplies the fraction
 split and digit accumulator with their shared normalizer. [I64TS386](https://github.com/fgsfds/Deer-RE/blob/f9653d8e9308a5c0dc60f4708b9ba196b8c7fbb4/src/runtime/i64ts386.asm)

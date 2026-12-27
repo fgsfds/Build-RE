@@ -41,7 +41,12 @@ def save(path, value):
 def matches(unit, manifest):
     key = Path(unit).stem
     sources = {row["source"] for row in manifest["assemblies"]}
-    found = {source for source in sources if Path(source).stem == key or unit == source}
+    # One C translation unit can supply distinct campaign and prologue spans.
+    # Honor an explicit manifest path before searching shared C aliases.
+    path = Path(unit).as_posix()
+    if path in sources:
+        return path
+    found = {source for source in sources if Path(source).stem == key}
     for source, entry in build_c.REPLACEMENTS.items():
         if key in (Path(entry["source"]).stem, entry["symbol"]):
             found.add(source)

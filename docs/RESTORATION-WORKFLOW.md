@@ -224,6 +224,15 @@ branch into the initializer. Check the control word and flags against the
 initialized DATA owners. Count both private callback returns as C.
 See [the runtime sources](../LICENSES/README.md#watcom-startup-interrupts-strings-and-heap).
 
+For formatted output, apply the Watcom register convention to the writer
+function type before compiling the indirect calls. Both callbacks preserve
+ECX. Check all nine CALL ECX sites and the two external calls. The second
+OMF record starts at 172 and uses external ordinal 2 at local offset 35.
+The 28-byte state, four-byte near pointer slots and eight-byte far pointer
+slots must agree in both games. Use the exact path
+`src/game/buffer_emit_byte.asm` to focus the prologue callback. Its C
+source is also compiled for `campaign_buffer_emit_byte`.
+
 Watcom's decimal members each join two adjacent source spans. Verify the
 normalizer from both callers. The integer converter recovers its power
 table address from the stack and compares the high dword first. Keep the

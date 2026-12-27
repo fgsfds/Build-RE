@@ -106,7 +106,11 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem == "string_copy":
+    if stem == "shared_library_2ddae":
+        entry.update(source="src/c/format_output.c", profile="watcom-9.01",
+                     headers=["src/c/formatcb.h", "src/c/fmtstate.h"],
+                     rel32=declared_external_operands(bindings))
+    elif stem == "string_copy":
         entry.update(profile="watcom-9.01", inline_ranges=[[1, 30]])
     elif stem in ("runtime_strings", "string_tail"):
         entry["profile"] = "watcom-9.01"
@@ -4673,7 +4677,7 @@ REPLACEMENTS = {
     },
     "src/game/buffer_emit_byte.asm": {
         "source": "src/c/buffer_emit_byte.c",
-        "headers": ["src/c/formatcb.h"],
+        "headers": ["src/c/formatcb.h", "src/c/fmtstate.h"],
         "symbol": "lot7p_buffer_emit_byte_",
         "profile": "watcom-9.01",
         "size": 14,
@@ -4681,7 +4685,7 @@ REPLACEMENTS = {
     },
     "src/game/campaign_buffer_emit_byte.asm": {
         "source": "src/c/buffer_emit_byte.c",
-        "headers": ["src/c/formatcb.h"],
+        "headers": ["src/c/formatcb.h", "src/c/fmtstate.h"],
         "symbol": "lot7p_buffer_emit_byte_",
         "profile": "watcom-9.01",
         "size": 14,
@@ -5054,6 +5058,7 @@ REPLACEMENTS = {
     "src/game/point_in_sector.asm": engine_entry("point_in_sector"),
     "src/game/tile_animation_offset.asm": engine_entry("tile_animation_offset"),
     "src/game/packet_checksum.asm": engine_entry("packet_checksum"),
+    "src/game/shared_library_2ddae.asm": support_entry("shared_library_2ddae"),
     "src/game/runtime_break.asm": support_entry("runtime_break"),
     "src/game/allocate_dpmi_region.asm": support_entry("allocate_dpmi_region"),
     "src/game/heap_retry_allocation.asm": support_entry("heap_retry_allocation"),

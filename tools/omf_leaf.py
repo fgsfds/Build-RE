@@ -1313,8 +1313,10 @@ def heap_operands(*groups):
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
-SUPPORT_CUTS = {"runtime_break": (171,), "heap_retry_allocation": (177, 351)}
+SUPPORT_CUTS = {"runtime_break": (171,), "heap_retry_allocation": (177, 351),
+                "shared_library_2ddae": (172, 344)}
 SUPPORT_EXPORTS = {
+    "shared_library_2ddae": {"lot7p_format_output_": 0},
     "runtime_break": {"lot7p_allocate_runtime_region_": 0, "lot7p_adjust_program_break_": 150},
     "heap_retry_allocation": {"lot7p_grow_heap_": 0},
     "allocate_dpmi_region": {"lot7p_allocate_dpmi_region_": 0},
@@ -1331,6 +1333,23 @@ SUPPORT_EXPORTS = {
 }
 SUPPORT_PUBLICS = {next(iter(exports)): stem for stem, exports in SUPPORT_EXPORTS.items()}
 SUPPORT_UNITS = {
+    "shared_library_2ddae": (
+        bytes.fromhex("5657065589e583ec4c89de8945dc31c089d78845f08945eceb4f8d5ddc89f2e80000000089c78a004788"
+                      "45f184c00f84a70100003c6e0f858a000000f645f0207445f645f08074108306088b06c450f88b45ec26"
+                      "8902eb11f645f0408306048b068b50fc8b45ec8902803f000f84690100008d4701803f2574a031d28a17"
+                      "89c78d45dcffd1ebe2f645f010742df645f08074128306088b06c450f8668b45ec66268902ebc4f645f0"
+                      "408306048b068b50fc668b45ec668902ebaff645f0807588f645f040eb968d45b48d5ddc89f2e8000000"
+                      "008ec289c3f645f008751b807df2207515ff4de0837de0007c0c31d28d45dc8a55f2ffd1ebeb8d45f389"
+                      "45fc8b45fc80380074178b55fc31c08a028945f88d45dc8b55f8ff45fcffd1ebe18b45e8ff4de885c074"
+                      "0c8d45dcba30000000ffd1ebeaf645f008751b807df2207415ff4de0837de0007c0c31d28d45dc8a55f2"
+                      "ffd1ebeb807df1737406807df1537536f645f02074198b45e4ff4de485c0743d31d28d45dc268a13ffd1"
+                      "83c302ebe78b45e4ff4de485c0742431d28d45dc268a13ffd143ebe98b45e4ff4de485c0740d31d28d45"
+                      "dc268a13ffd143ebe9f645f0080f84b2feffff837de0000f8ea8feffff8b45e0ff4de085c00f849afeff"
+                      "ff8d45dcba20000000ffd1ebe68b45ec89ec5d075f5ec3"),
+        (Rel32Binding(32, "lot7p_format_parse_specifier_", "FUNCTION_2DF93",
+                      "src/game/shared_library_2df93.asm"),
+         Rel32Binding(207, "lot7p_format_value_", "FUNCTION_2E250",
+                      "src/game/shared_library_2e250.asm"))),
     "runtime_break": (
         bytes.fromhex("5351525657803d0000000001740d803d00000000090f856a00000085c07e5405ff0f0000662500f0803d"
                       "0000000001752289c2c1fa106689c16689d3b405b001cd3119c0f7d075096689d8c1e0106689c8eb0f89"

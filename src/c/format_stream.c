@@ -4,7 +4,7 @@
 
 extern void lot7p_allocate_stream_buffer(struct stream *);
 extern int lot7p_flush_stream(struct stream *);
-int lot7p_format_stream(struct stream *stream, const char *format, void *arguments)
+int lot7p_format_stream(struct stream *stream, const char *format, char **arguments)
 {
     unsigned long saved = stream->flags & 0x30;
     int unbuffered;
@@ -17,7 +17,7 @@ int lot7p_format_stream(struct stream *stream, const char *format, void *argumen
         unbuffered = 1;
         ((unsigned char *)&stream->flags)[1] |= 1;
     }
-    result = lot7p_format_output(stream, format, arguments, (lot7p_format_callback)lot7p_format_emit_byte);
+    result = lot7p_format_output(stream, format, arguments, lot7p_format_emit_byte);
     if (unbuffered) {
         ((unsigned char *)&stream->flags)[1] &= 0xfe;
         ((unsigned char *)&stream->flags)[1] |= 4;

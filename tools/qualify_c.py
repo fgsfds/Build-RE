@@ -1987,7 +1987,6 @@ MIXED_ASSEMBLY_TARGETS = {
     "src/game/allocate_stream_buffer.asm": "lot7p_allocate_stream_buffer_",
     "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
     "src/game/scan_formatted_input.asm": "lot7p_scan_formatted_input_",
-    "src/game/shared_library_2ddae.asm": "lot7p_format_output_",
 }
 
 
@@ -9454,6 +9453,7 @@ def qualify_math(reference, assembly, fragment):
 
 
 SUPPORT_STARTS = {
+    "shared_library_2ddae": (0x2ddae, 0x25fa0, 0x2dc7f, 0x25f80),
     "runtime_break": (0x2ee8c, 0x2716c, 0x2ed5c, 0x2714c),
     "allocate_dpmi_region": (0x2620d, 0x1e4e5, 0x260d1, 0x1e4c9),
     "heap_retry_allocation": (0x262ad, 0x1e585, 0x26171, 0x1e569),
@@ -9610,7 +9610,12 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem in ("runtime_strings", "string_copy", "string_tail"):
+        if stem == "shared_library_2ddae":
+            buffer = "format_buffer_variadic" if index % 2 else "campaign_format_buffer_variadic"
+            for caller, length, site in ((buffer, 51, 32), ("format_stream", 115, 63)):
+                address = position(f"src/game/{caller}.asm", length)
+                direct_transfer(blob, pages, data_at, address + site, b"\xe8", start)
+        elif stem in ("runtime_strings", "string_copy", "string_tail"):
             string_block(blob, manifest, image, layout, pages, data_at)
             delta = int(version != "retail-1.00")
             caller = position("src/game/main_options.asm", 426 - delta - 10*(index % 2))
@@ -9675,7 +9680,8 @@ def qualify_support(reference, assembly, fragment):
                                      target_object=obj, target_offset=target,
                                      symbol_addend=b.symbol_addend, record_width=width))
             else:
-                length, entry = {"__MemAllocator": (171, 0), "__MemFree": (272, 5),
+                length, entry = {"lot7p_format_parse_specifier_": (250, 0), "lot7p_format_value_": (998, 0),
+                                 "__MemAllocator": (171, 0), "__MemFree": (272, 5),
                                  "lot7p_heap_tail_size_": (38, 0), "lot7p_release_memory_": (36, 0),
                                  "lot7p_allocate_dpmi_region_": (160, 0), "lot7p_errno_address_": (6, 0),
                                  "lot7p_adjust_program_break_": (321, 150),

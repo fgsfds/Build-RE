@@ -125,6 +125,16 @@ class ProgressTests(unittest.TestCase):
 
 
 class BatchTests(unittest.TestCase):
+    def test_manifest_path_resolves_shared_buffer_callback(self):
+        with self.assertRaises(ValueError):
+            restore.context("buffer_emit_byte")
+        for stem in ("buffer_emit_byte", "campaign_buffer_emit_byte"):
+            path = f"src/game/{stem}.asm"
+            ctx = restore.context(path)
+            self.assertEqual(ctx["assembly"], path)
+            self.assertEqual(ctx["replacement"]["source"], "src/c/buffer_emit_byte.c")
+            self.assertEqual([p["size"] for p in ctx["placements"]], [14, 14])
+
     def test_context_reports_real_four_edition_bindings(self):
         ctx = restore.context("available_stack_bytes")
         self.assertEqual(ctx["replacement"]["symbol"], "lot7p_available_stack_bytes_")

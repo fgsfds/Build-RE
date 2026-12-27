@@ -217,18 +217,6 @@ instead of after GP saves. None preserves original SUB ESP,0/epilogue. Next:
 period prologue/frame policy, not synthetic stack effects.
 Evidence: `work/driver-wrapper-research/EVIDENCE.JSON`.
 
-## Formatted-output engine — 485 bytes (`shared_library_2ddae`)
-
-9.01 clean trials emit 496/506/508. External ABI is correct; internally callback
-ESI/arguments ECX replace original callback ECX/arguments ESI, with segment saves
-and extra locals. Typedef aux annotation changes nothing. A mixed CALL ECX
-primitive emits 512, recovering ES lifetime but adding ECX save/copies and a
-format spill; its nine calls would retain 18 inline-ASM bytes. Next: period
-indirect-call/register lifetime evidence. A future C engine also needs a full
-28-byte state and compatible stream/buffer callback types; neither was integrated.
-Evidence: `work/format-engine-research/{EVIDENCE,MIXED-EVIDENCE}.JSON`,
-`work/format-callback-abi-research/EVIDENCE.md`.
-
 ## Music channel stop — 152 bytes (`music_operation_3338c`)
 
 The IRQ callback supplies indices 0–31 into 32 packed 33-byte records.

@@ -1,18 +1,13 @@
 #include "formatcb.h"
+#include "fmtstate.h"
 
-/* Formatter buffer fields observed in the callback and its assembly callers. */
-struct lot7p_output_buffer {
-    unsigned char *cursor;
-    unsigned char reserved[12];
-    unsigned long count;
-};
+/* Keep the byte in BL while EDX takes the old cursor. No instruction body. */
+extern unsigned char output_byte(unsigned char);
+#pragma aux output_byte = parm [bl] value [bl] modify exact []
 
-typedef char lot7p_output_buffer_widths[
-    (sizeof(void *) == 4 && sizeof(unsigned long) == 4 &&
-     sizeof(struct lot7p_output_buffer) == 20) ? 1 : -1];
-
-void lot7p_buffer_emit_byte(struct lot7p_output_buffer *state, unsigned char value)
+void lot7p_buffer_emit_byte(struct lot7p_output_state *state, int value)
 {
-    *state->cursor++ = value;
+    unsigned char ch = output_byte((unsigned char)value);
+    *state->output.cursor++ = ch;
     ++state->count;
 }
