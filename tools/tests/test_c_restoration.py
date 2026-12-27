@@ -363,6 +363,16 @@ class CRestorationTests(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertTrue(c_inline.has_inline_asm(change))
 
+    def test_joystick_contract_has_no_inline_instructions(self):
+        decl = "#pragma aux JoyStick_Vals modify exact [eax ebx ecx edx esi edi];"
+        self.assertFalse(c_inline.has_inline_asm(decl))
+        for changed in (decl.replace("modify", '= "in al,dx" modify'),
+                        decl.replace("modify", "= 0xec modify"),
+                        decl.replace("esi edi", "esi ebp"),
+                        decl.replace(";", ' "nop";'), decl + "\n__asm nop"):
+            with self.subTest(changed=changed):
+                self.assertTrue(c_inline.has_inline_asm(changed))
+
     def test_nonreturning_declaration_has_no_inline_instructions(self):
         self.assertFalse(c_inline.has_inline_asm("#pragma aux __exit aborts;"))
         for directive in ('= "int 21h" aborts;', '= 0xcc aborts;', 'aborts = "nop";',

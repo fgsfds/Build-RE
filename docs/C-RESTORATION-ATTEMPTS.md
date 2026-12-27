@@ -1,5 +1,15 @@
 # Unresolved C restoration attempts
 
+## Device buttons
+
+In `CONTROL_GetDeviceButtons`, Watcom inlines the mouse read. The original
+jumps over both the CH clear and the read when the mouse is disabled.
+The joystick path then replaces CH only if the joystick is enabled. With
+both devices disabled the next loop therefore sees the incoming high byte
+of ECX. An unconditional zero initializer changes the branch sequence.
+Establish the caller and clock callback contract before representing that
+path in C. Keep the routine outside the verified set until then.
+
 ## Keyboard interrupt
 
 The private `KB_Isr` in [keyboard.c](../src/c/keyboard.c) has the original

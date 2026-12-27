@@ -1,4 +1,6 @@
 # Watcom can retain source line endings in string alignment bytes.
+/src/c/control.[ch] text eol=lf
+/src/c/ctstate.c text eol=lf
 /src/c/zone.[ch] text eol=lf
 /src/c/wad.[ch] text eol=lf
 /src/c/crc.[ch] text eol=lf

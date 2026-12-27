@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 81,758 | 350,428 | 14,697 |
-| Exhumed EU retail | 451,137 | 87,745 | 348,695 | 14,697 |
-| September 24 modified | 441,724 | 79,206 | 347,821 | 14,697 |
-| **Total** | **1,339,744** | **248,709** | **1,046,944** | **44,091** |
+| PowerSlave US retail | 446,883 | 83,850 | 348,336 | 14,697 |
+| Exhumed EU retail | 451,137 | 89,837 | 346,603 | 14,697 |
+| September 24 modified | 441,724 | 81,298 | 345,729 | 14,697 |
+| **Total** | **1,339,744** | **254,985** | **1,040,668** | **44,091** |
 
-**81.436% remains in assembly** including inline code. Each release includes
+**80.968% remains in assembly** including inline code. Each release includes
 401 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 82,907 | 445,051 | 81,758 |
-| Exhumed EU retail | 88,894 | 449,309 | 87,745 |
-| September 24 modified | 80,355 | 439,915 | 79,206 |
+| PowerSlave US retail | 85,050 | 445,051 | 83,850 |
+| Exhumed EU retail | 91,037 | 449,309 | 89,837 |
+| September 24 modified | 82,498 | 439,915 | 81,298 |
 
 The verifier counts the union of the matched spans. In each release
-748 bytes are tables or alignment and 401 are inline assembly. The README
+799 bytes are tables or alignment and 401 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -87,10 +87,10 @@ residue after strings is outside this measure.
 
 The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
-The [storage check](../tools/c_storage.py) also covers the complete
-initialized and zero-filled contributions of `random`, `trigdat`, `save`,
-`aistuff`, `anims`, `items`, `rgb`, `switch`, `rand`, `strerror`,
-`gmtime`, `localtim`, `timeutil` and `exit` in each release.
+The [storage check](../tools/c_storage.py) also covers complete
+initialized and zero-filled contributions. The [unit manifest](../tools/inputs/c-units.json)
+identifies these modules with `verify_storage`, including `control` and
+the MACT file, archive, script and allocation modules.
 It compares every public data offset and checks initializers against the source catalog.
 The [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
@@ -216,6 +216,27 @@ The two empty exit hooks share a return instruction. The [storage check](../tool
 distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
+
+## MACT controls
+
+The [control module](../src/c/control.c) matches 31 of 32 entries in each
+release, covering 3,467 instruction bytes and 131 distinct LE sites.
+Exhumed has one extra record for a page crossing. The complete storage
+check covers four strings, the four initialized options and 700 bytes
+of BSS. The [numerical target](../src/c/ctstate.c) uses the same
+[option definitions](../src/c/control.h) without linking the input code.
+The [device button reader](C-RESTORATION-ATTEMPTS.md#device-buttons)
+remains in assembly.
+
+The input sequence and joystick calling convention adapt
+[Deer-RE's controller](https://github.com/fgsfds/Deer-RE/blob/7ac622963753e856c93d38034a12d5ec0905941d/src/mact/control.c)
+and [3D Realms' public interface](https://github.com/fgsfds/Deer-RE/blob/7ac622963753e856c93d38034a12d5ec0905941d/src/mact/control.h).
+PowerSlave uses two 16-bit calibration sets, six motion axes, 16 device
+buttons and 64 one-byte flags. The [hardware loop](../src/joystick.s)
+preserves EBP and the flags. Its clobber declaration and the AX identity
+for a low-side joystick sample emit no instructions. Keeping both signed
+mouse deltas as local words also preserves Watcom's out-of-line mouse
+movement call.
 
 ## MACT WAD archive reader
 

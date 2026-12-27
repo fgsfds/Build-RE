@@ -16,7 +16,7 @@ abs.obj: abs.c makefile
 crc.obj: crc.c crc.h makefile
     $(cc) $*.c $(crcflags) /fo=$@
 
-ctstate.obj: ctstate.c makefile
+ctstate.obj: ctstate.c control.h makefile
     $(cc) $*.c $(numflags) /fo=$@
 
 crc16.obj: crc16.c makefile
