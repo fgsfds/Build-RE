@@ -58,6 +58,30 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check()
 
+    def test_const_alignment_must_be_an_entire_pinned_zero_field(self):
+        del self.spans["angle_table.asm"]
+        self.sections[2].update(name="CONST", data=b"t\0")
+        self.field["sha256"] = sha256(b"t\0").hexdigest()
+        pad = dict(self.field, offset=102, source="padding.s", sha256=sha256(bytes(2)).hexdigest(),
+                   data_ranges=[dict(kind="zero_alignment", offset=0, size=2, boundary=4)])
+        self.spans["extra_object_sources"] = [self.field, pad]
+        self.check()
+        for change in (dict(offset=103), dict(size=1), dict(relocations=[1]), dict(data_ranges=[]),
+                       dict(sha256=sha256(b"x\0").hexdigest()),
+                       dict(data_ranges=[dict(pad["data_ranges"][0], boundary=8)])):
+            self.spans["extra_object_sources"][1] = pad | change
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.check()
+        self.spans["extra_object_sources"][1] = pad
+        self.sections[2]["name"] = "_DATA"
+        with self.assertRaises(ValueError):
+            self.check()
+        self.sections[2]["name"] = "CONST"
+        self.pubs[1] = (2, 2, "_d")
+        self.debug.globals[0] = (102, 3, 5, 2, b"_d")
+        with self.assertRaises(ValueError):
+            self.check()
+
     def test_reject_ambiguous_incomplete_or_relocated_data(self):
         for change in (dict(offset=99), dict(size=3), dict(relocations=[1])):
             self.spans["extra_object_sources"][0] = self.field | change

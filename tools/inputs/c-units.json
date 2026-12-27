@@ -455,19 +455,8 @@
         "exhumed-eu-retail": "switch_eu.s",
         "powerslave-1996-09-24-modified": "switch_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "InitLink_",
-          "InitSwitch_"
-        ],
-        "exhumed-eu-retail": [
-          "InitLink_",
-          "InitSwitch_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "InitLink_"
-        ]
-      }
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "move",

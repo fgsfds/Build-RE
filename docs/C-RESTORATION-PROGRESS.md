@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 63,786 | 368,547 | 14,550 |
-| Exhumed EU retail | 451,137 | 63,576 | 373,011 | 14,550 |
-| September 24 modified | 441,724 | 61,150 | 366,024 | 14,550 |
-| **Total** | **1,339,744** | **188,512** | **1,107,582** | **43,650** |
+| PowerSlave US retail | 446,883 | 66,632 | 365,701 | 14,550 |
+| Exhumed EU retail | 451,137 | 66,422 | 370,165 | 14,550 |
+| September 24 modified | 441,724 | 63,849 | 363,325 | 14,550 |
+| **Total** | **1,339,744** | **196,903** | **1,099,191** | **43,650** |
 
-**85.929% remains in assembly** including inline code. Each release includes
+**85.303% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -52,15 +52,15 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Nineteen
+The [C verifier](../tools/c_restoration.py) checks 74 units. Twenty
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 64,695 | 445,051 | 63,786 |
-| Exhumed EU retail | 64,485 | 449,309 | 63,576 |
-| September 24 modified | 62,059 | 439,915 | 61,150 |
+| PowerSlave US retail | 67,541 | 445,051 | 66,632 |
+| Exhumed EU retail | 67,331 | 449,309 | 66,422 |
+| September 24 modified | 64,758 | 439,915 | 63,849 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -83,9 +83,9 @@ The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
 The [storage check](../tools/c_storage.py) also covers the complete
 initialized and zero-filled contributions of `random`, `trigdat`, `save`,
-`aistuff`, `anims`, `items` and `rgb` in each release. It compares every public
-data offset and checks initializers against the source catalog. The
-[numeric link](../experiments/conventional/README.md#what-matches)
+`aistuff`, `anims`, `items`, `rgb` and `switch` in each release. It compares
+every public data offset and checks initializers against the source catalog.
+The [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
 Data carries no instruction credit. Unregistered functions in other
 modules can still contain provisional code and data.
@@ -190,6 +190,24 @@ in September and eight in retail. The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
 draw on [PCExhumed bubbles.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/bubbles.cpp)
 under [GPL version 2](../licenses/GPL-2.0.txt).
+
+## Switches
+
+All 15 functions in [switch.c](../src/c/switch.c) match together. The
+module uses the same [eight-byte channel record](../src/c/channel.h) as
+the run list. The link table maps eight states per link. The two pools
+start at their high end and reserve 40,960 bytes in total. Their counters
+start at `-1`. The storage check verifies the four initialized bytes,
+the two arrays and the complete strings. The separate zero alignment
+after the strings is one byte in retail and three in September.
+
+The retail code clears the switches at startup, reuses active pause
+switches and removes the timer record on expiry. September omits these
+steps and uses a different door-key message. Together the handlers and
+constructors account for 2,890 bytes and 178 absolute sites in each retail
+release, and 2,709 bytes and 167 sites in September. The implementation
+adapts [PCExhumed switch.cpp](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/switch.cpp)
+under [GPL v2](../licenses/GPL-2.0.txt).
 
 ## Inventory and status
 

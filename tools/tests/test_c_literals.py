@@ -84,6 +84,19 @@ class LiteralTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     literals.resolve_literal(release, debug, origin, dict(name="CONST", data=wrong), 0)
 
+    def test_door_key_message_belongs_to_the_right_switch_module(self):
+        retail = b"YOU NEED THE KEY FOR THIS DOOR\0"
+        early = b"You do not have the key for this door\0"
+        for release in RELEASE_DEFINES:
+            with self.subTest(release=release):
+                debug = restored_debug(release)
+                origin = debug.symbol("switch.c", "FuncSwPressSector_", 1)
+                expected, wrong = (early, retail) if "1996-09-24" in release else (retail, early)
+                site = literals.resolve_literal(release, debug, origin, dict(name="CONST", data=expected), 0)
+                self.assertIn(site, literals.literal_index(release)[expected])
+                with self.assertRaises(ValueError):
+                    literals.resolve_literal(release, debug, origin, dict(name="CONST", data=wrong), 0)
+
     def test_manifest_has_no_manual_string_or_seed_placements(self):
         for unit in load_manifest()["units"]:
             self.assertFalse({"const_offsets", "bss_base", "bss_order"} & unit.keys())

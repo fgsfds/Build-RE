@@ -35,6 +35,26 @@ def check_initializers(spans, base, data):
         raise ValueError("Incomplete initializer coverage")
 
 
+def const_alignment(spans, base, size, section):
+    """A Watcom CONST block can end before a catalogued linker alignment field."""
+    end = base + len(section["data"])
+    gap = base + size - end
+    if (section["name"] != "CONST" or section["cls"] != "DATA"
+            or not 0 < gap < 4 or (end + gap) % 4):
+        return False
+    rows = [field for field in data_fields(spans)
+            if field["offset"] < end + gap and end < field["offset"] + field["size"]]
+    if len(rows) != 1:
+        return False
+    field = rows[0]
+    ranges = field.get("data_ranges", [])
+    return (field["offset"] == end and field["size"] == gap and not field["relocations"]
+            and field["sha256"] == sha256(bytes(gap)).hexdigest()
+            and len(ranges) == 1 and ranges[0].get("kind") == "zero_alignment"
+            and ranges[0].get("boundary") == 4 and ranges[0].get("offset") == 0
+            and ranges[0].get("size") == gap)
+
+
 def verify_storage(debug, spans, code_start, sections, publics, fixups):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
@@ -59,7 +79,8 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups):
         raise ValueError("Public outside a data contribution")
     for (base, size), (index, section) in zip(groups, actual, strict=True):
         data = section["data"]
-        if len(data) != size or base + size > extent:
+        if base + size > extent or (
+                len(data) != size and not const_alignment(spans, base, size, section)):
             raise ValueError(f"Data extent differs in {section['name']}")
         if base >= stored:
             if section["cls"] != "BSS" or any(data):
@@ -70,7 +91,7 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups):
             check_initializers(spans, base, data)
         for seg, off, name in publics:
             if seg == index:
-                if not 0 <= off < size:
+                if not 0 <= off < len(data):
                     raise ValueError(f"Invalid public offset for {name}")
                 locations.append((base + off, name))
     expected = [(address, name.decode("ascii")) for address, obj, module, _, name in debug.globals
