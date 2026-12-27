@@ -1,5 +1,6 @@
-/* Watcom DOS runtime adapted from Deer-RE 3ce42f6. See docs/C-RESTORATION-PROGRESS.md. */
+/* Watcom DOS runtime adapted from Deer-RE 0562f2d. See docs/C-RESTORATION-PROGRESS.md. */
 #include <stdarg.h>
+#define RUNTIME_MEMORY_OUTPUT
 #include "rtput.h"
 
 int vsprintf(char *buffer, const char *format, va_list args)

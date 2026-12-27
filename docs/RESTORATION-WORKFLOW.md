@@ -104,7 +104,11 @@ python -B tools/c_inline.py --scripts $scripts --watcom $watcom --dosbox $dosbox
 Review the changed ranges. Omit `--write` and use a fresh `--build` directory
 to reproduce them. The audit compiles separate diagnostic copies and checks
 ordinary instructions, public entries, local branch targets and ordered
-OMF fixups. The engine uses two complete diagnostic copies. Marking
+OMF fixups. The [inline audit](../tools/c_inline.py) recognizes two
+register-only runtime declarations. One binds an empty identity to the
+same input and output register without clobbers. The other declares
+the floating formatter's segmented return. Any instruction body still
+requires measurement. The engine uses two complete diagnostic copies. Marking
 all VGA helpers together changes a short branch in `qsetmode640350`.
 Each copy must match the same unmodified object. Their inline ranges
 must be disjoint. Never link or run a marked object. The normal C verifier

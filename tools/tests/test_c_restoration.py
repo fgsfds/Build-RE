@@ -262,6 +262,23 @@ class CRestorationTests(unittest.TestCase):
         self.assertEqual(c_inline.diagnostic_sources("other.c", first, instrument),
                          [first.replace("aux ", "marked ")])
 
+    def test_inline_audit_distinguishes_register_contracts_from_code(self):
+        identity = '#pragma aux flag = "" parm nomemory [ch] value [ch] modify exact [];'
+        far_call = ("#pragma aux convert parm [eax] [edx] [ebx] value [dx eax] "
+                    "modify exact [eax edx ebx ecx];")
+        self.assertFalse(c_inline.has_inline_asm(identity + "\n" + far_call))
+        self.assertFalse(c_inline.has_inline_asm(identity.replace("exact", "exact nomemory")))
+        for change in (identity.replace("value [ch]", "value [cl]"),
+                       identity.replace("= ", '= "nop" '),
+                       identity.replace("= ", "= 0x90 "),
+                       identity.replace("= ", "= \\\n  "),
+                       identity.replace("exact []", "exact [eax]"),
+                       far_call.replace("parm", '= "mov eax,edx" parm'),
+                       identity + '\n#pragma aux more = "nop";',
+                       far_call + "\nvoid f(void) { _asm nop }"):
+            with self.subTest(change=change):
+                self.assertTrue(c_inline.has_inline_asm(change))
+
     def test_inline_audit_includes_local_headers(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "module.c"

@@ -30,9 +30,20 @@ def expanded_source(path, parents=()):
     return LOCAL.sub(lambda m: expanded_source(path.with_name(m[1]), parents + (path,)), text)
 
 
+# The runtime also uses Watcom register contracts without an instruction
+# payload. Recognize just the complete, single-line forms in those modules.
+# Any other aux directive still needs a measured object.
+REGISTER_ONLY = re.compile(
+    r"^[ \t]*#pragma aux \w+ (?:"
+    r"= \"\" parm nomemory \[(e?[abcd]x|[abcd][lh]|esi|edi)\] value \[\1\] modify exact (?:nomemory )?\[\]"
+    r"|parm \[eax\] \[edx\] \[ebx\] value \[dx eax\] modify exact \[eax edx ebx ecx\]"
+    r");[ \t]*$", re.M,
+)
+
+
 def has_inline_asm(source):
     clean = COMMENTS.sub("", source)
-    return bool(RAW.search(clean) or AUX.search(clean))
+    return bool(RAW.search(clean) or AUX.search(REGISTER_ONLY.sub("", clean)))
 
 
 def code_layout(blob):

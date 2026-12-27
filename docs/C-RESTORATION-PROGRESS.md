@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 70,188 | 362,145 | 14,550 |
-| Exhumed EU retail | 451,137 | 69,972 | 366,615 | 14,550 |
-| September 24 modified | 441,724 | 67,712 | 359,462 | 14,550 |
-| **Total** | **1,339,744** | **207,872** | **1,088,222** | **43,650** |
+| PowerSlave US retail | 446,883 | 71,083 | 361,250 | 14,550 |
+| Exhumed EU retail | 451,137 | 76,154 | 360,433 | 14,550 |
+| September 24 modified | 441,724 | 68,607 | 358,567 | 14,550 |
+| **Total** | **1,339,744** | **215,844** | **1,080,250** | **43,650** |
 
-**84.484% remains in assembly** including inline code. Each release includes
+**83.889% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -54,15 +54,16 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 88 units. Thirty-four
+The [C verifier](../tools/c_restoration.py) checks 96 units. Thirty-seven
 match as whole modules in every release. The retail input modules also match in full.
+Exhumed additionally matches the complete `prtf`, `sprintf` and `efgfmt` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 71,097 | 445,051 | 70,188 |
-| Exhumed EU retail | 70,881 | 449,309 | 69,972 |
-| September 24 modified | 68,621 | 439,915 | 67,712 |
+| PowerSlave US retail | 71,992 | 445,051 | 71,083 |
+| Exhumed EU retail | 77,063 | 449,309 | 76,154 |
+| September 24 modified | 69,516 | 439,915 | 68,607 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -117,6 +118,31 @@ compiler version remains uncertain.
 - [Bounded string copy](../src/c/strncpy.c), [integer minimum](../src/c/min.c),
   [binary exponent extraction](../src/c/frexp.c), [decimal input](../src/c/cnvs2d.c)
   and [floating-point handler setup](../src/c/setefg.c) complete this group.
+
+### Formatted output and scanning
+
+Eight more runtime modules adapt [Deer-RE's formatter](https://github.com/fgsfds/Deer-RE/tree/0562f2d1766b54ad86fb8bebcc0ced35c2c14602/src/runtime)
+and [scanner](https://github.com/fgsfds/Deer-RE/tree/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime).
+The [runtime notes](https://github.com/fgsfds/Deer-RE/blob/a705c9563efcd638741960ae2799c5fa76dfcb5e/src/runtime/README.md)
+trace the earlier Fate-RE and Open Watcom references. The counts below
+exclude the existing 40-byte `vsprintf` match.
+
+| Verified C | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| [printf](../src/c/printf.c), [fprintf](../src/c/fprintf.c) and [stream writer](../src/c/fprtf.c) | 217 | 211 |
+| [String writer](../src/c/sprintf.c) | 19 | 67 |
+| [Formatting engine](../src/c/prtf.c) and [floating output](../src/c/efgfmt.c) | 413 | 3,201 |
+| [Scanner](../src/c/scnf.c) and [string input](../src/c/sscanf.c) | 246 | 2,703 |
+| **Instruction bytes** | **895** | **6,182** |
+| Verified code relocation records | 3 | 21 |
+
+All three releases use a 28-byte [output state](../src/c/rtput.h) and
+a 20-byte [input state](../src/c/rtscan.h). EU promotes byte comparisons
+and calls private input helpers. The PowerSlave variants use direct
+callbacks. The scanner's eight-byte character mask passes the full
+storage check. Both memory writers have a private `mem_putc` at offset
+zero in their own modules. Empty register constraints and the segmented
+return declaration emit no inline instruction bytes.
 
 ## Build geometry
 

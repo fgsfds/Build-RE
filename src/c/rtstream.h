@@ -20,4 +20,7 @@ struct RuntimeStream {
 /* The DOS __iob table uses one-byte packing. */
 typedef char stream_size_must_be_26[sizeof(RuntimeStream) == 26 ? 1 : -1];
 
+extern RuntimeStream __iob[20];
+extern int __fprtf(RuntimeStream *, const char *, char **);
+
 #endif

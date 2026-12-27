@@ -9,6 +9,19 @@ loop has the correct 141-byte size, and the channel processor matches
 through its last local pop. Resolve the sharing decision in the complete
 translation unit before giving these three functions credit.
 
+## Watcom format engines
+
+- The US and September [output engine](../src/c/prtf.c) is 641 bytes
+  through its first function. The call to `formstring` prepares the buffer,
+  state and empty-string addresses in the opposite order. Both padding
+  calls load their character first. The EU driver matches in full.
+- [String scanning](../src/c/sscanf.c) initializes the input flags.
+  Removing that store reproduces the 39-byte `vsscanf`, but the scanner
+  reads those flags on entry. In [integer scanning](../src/c/scnf.c),
+  moving the sign test before the digit-count check would reproduce EU's
+  496-byte body while reading an unset sign on early EOF. Keep the flag
+  initialization and the guarded sign read. Neither routine receives credit.
+
 ## Sound loader
 
 In [sound.c](../src/c/sound.c) the original `LoadSound` passes the same

@@ -1816,6 +1816,156 @@
       "source": "setenvp.c",
       "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
       "span": "setenvp.s"
+    },
+    {
+      "name": "printf",
+      "source": "printf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "printf.s",
+        "exhumed-eu-retail": "printf_eu.s",
+        "powerslave-1996-09-24-modified": "printf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fprintf",
+      "source": "fprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fprintf.s",
+        "exhumed-eu-retail": "fprintf_eu.s",
+        "powerslave-1996-09-24-modified": "fprintf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "sprintf",
+      "source": "sprintf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sprintf.s",
+        "exhumed-eu-retail": "sprintf_eu.s",
+        "powerslave-1996-09-24-modified": "sprintf_early.s"
+      },
+      "functions": {
+        "powerslave-us-retail": [
+          "mem_putc_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "mem_putc_"
+        ]
+      }
+    },
+    {
+      "name": "fprtf",
+      "source": "fprtf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fprtf.s",
+        "exhumed-eu-retail": "fprtf_eu.s",
+        "powerslave-1996-09-24-modified": "fprtf.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "prtf",
+      "source": "prtf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /ol",
+      "span": {
+        "powerslave-us-retail": "prtf.s",
+        "exhumed-eu-retail": "prtf_eu.s",
+        "powerslave-1996-09-24-modified": "prtf.s"
+      },
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "evalflags_",
+          "FixedPoint_Format_",
+          "float_format_",
+          "zupstr_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "evalflags_",
+          "FixedPoint_Format_",
+          "float_format_",
+          "zupstr_"
+        ]
+      }
+    },
+    {
+      "name": "efgfmt",
+      "source": "efgfmt.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol /zl",
+      "span": {
+        "powerslave-us-retail": "efgfmt.s",
+        "exhumed-eu-retail": "efgfmt_eu.s",
+        "powerslave-1996-09-24-modified": "efgfmt.s"
+      },
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "forcedecpt_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "forcedecpt_"
+        ]
+      }
+    },
+    {
+      "name": "sscanf",
+      "source": "sscanf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "sscanf.s",
+        "exhumed-eu-retail": "sscanf_eu.s",
+        "powerslave-1996-09-24-modified": "sscanf.s"
+      },
+      "per_release": true,
+      "functions": [
+        "cget_string_",
+        "uncget_string_",
+        "sscanf_"
+      ]
+    },
+    {
+      "name": "scnf",
+      "span": {
+        "powerslave-us-retail": "scnf.legacy.asm",
+        "exhumed-eu-retail": "scnf_eu.legacy.asm",
+        "powerslave-1996-09-24-modified": "scnf.legacy.asm"
+      },
+      "source": "scnf.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos /fpc /ol /zl",
+      "verify_storage": true,
+      "per_release": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "report_scan_",
+          "radix_value_",
+          "cgetw_"
+        ],
+        "exhumed-eu-retail": [
+          "cget_",
+          "uncget_",
+          "__scnf_",
+          "get_opt_",
+          "scan_white_",
+          "scan_char_",
+          "scan_string_",
+          "report_scan_",
+          "makelist_",
+          "scan_arb_",
+          "scan_float_",
+          "radix_value_",
+          "cgetw_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "report_scan_",
+          "radix_value_",
+          "cgetw_"
+        ]
+      }
     }
   ]
 }
