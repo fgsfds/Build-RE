@@ -250,3 +250,27 @@ settings.exe: config.obj $(cfgmods) cfgtest.obj settings.lnk $(cfglibs)
 
 setsept.exe: cfgsep.obj $(cfgmods) cfgtes_s.obj setsept.lnk $(cfglibs)
     wlink @setsept.lnk
+
+# Three independent MSCDEX profiles share source and Watcom headers.
+cdhdr = dos.h i86.h stdio.h string.h makefile
+
+cdus.obj: cdaudio.c $(cdhdr)
+    $(cc) cdaudio.c $(gameflags) /dRELEASE_US /fo=$@
+
+cdeu.obj: cdaudio.c $(cdhdr)
+    $(cc) cdaudio.c $(gameflags) /dRELEASE_EU /fo=$@
+
+cdsept.obj: cdaudio.c $(cdhdr)
+    $(cc) cdaudio.c $(gameflags) /dRELEASE_SEPT /fo=$@
+
+cdtest.obj: cdtest.c stdio.h string.h makefile
+    $(cc) cdtest.c $(gameflags) /fo=$@
+
+cdtest_s.obj: cdtest.c stdio.h string.h makefile
+    $(cc) cdtest.c $(gameflags) /dRELEASE_SEPT /fo=$@
+
+cdus.exe: cdus.obj cdtest.obj cdus.lnk clib3r.lib
+cdeu.exe: cdeu.obj cdtest.obj cdeu.lnk clib3r.lib
+cdsept.exe: cdsept.obj cdtest_s.obj cdsept.lnk clib3r.lib
+cdus.exe cdeu.exe cdsept.exe:
+    wlink @$*.lnk

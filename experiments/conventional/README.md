@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds sixteen DOS/4G targets.
+The [makefile](makefile) builds nineteen DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -26,9 +26,12 @@ the default for all three releases.
 | [MACT keyboard and controls](controls.lnk) | 4,446 | 210 |
 | [Retail settings](settings.lnk), excluding shared modules | 2,728 | 136 |
 | [September settings](setsept.lnk), excluding shared modules | 2,623 | 129 |
-| **US retail** | **56,533** | **2,099** |
-| **Exhumed retail** | **56,623** | **2,099** |
-| **September release** | **54,730** | **1,989** |
+| [US CD audio](cdus.lnk) | 3,881 | 185 |
+| [Exhumed CD audio](cdeu.lnk) | 3,906 | 186 |
+| [September CD audio](cdsept.lnk) | 3,884 | 185 |
+| **US retail** | **60,414** | **2,284** |
+| **Exhumed retail** | **60,529** | **2,285** |
+| **September release** | **58,614** | **2,174** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -50,6 +53,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
 | `controls.exe` | `keyboard.c`, `keyboard.h`, `control.c`, `control.h` | [controls.lnk](controls.lnk), [ktest.c](ktest.c), `H\dos.h`, `H\i86.h`, `H\conio.h`, `clib3r.lib` |
+| `cdus.exe`, `cdeu.exe`, `cdsept.exe` | `cdaudio.c` | [cdus.lnk](cdus.lnk), [cdeu.lnk](cdeu.lnk), [cdsept.lnk](cdsept.lnk), [cdtest.c](cdtest.c), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `H\string.h`, `clib3r.lib` |
 | `settings.exe`, `setsept.exe` | `config.c`, `config.h`, `keyboard.c`, `keyboard.h`, `control.c`, `control.h`, `util_lib.c`, `file_lib.c`, `file_lib.h`, `scriplib.c`, `scriplib.h` | [settings.lnk](settings.lnk), [setsept.lnk](setsept.lnk), [cfgtest.c](cfgtest.c), `clib3r.lib`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\time.h`, `H\stdio.h`, `H\stdarg.h`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `scripts.exe` | `zone.c`, `wad.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c`, `crc.c`, `crc16.c` and matching headers except for `util_lib` and `crc16` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\malloc.h`, `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
@@ -58,7 +62,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the fifteen runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the eighteen runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -78,6 +82,9 @@ wmake -h scripts.exe
 wmake -h controls.exe
 wmake -h settings.exe
 wmake -h setsept.exe
+wmake -h cdus.exe
+wmake -h cdeu.exe
+wmake -h cdsept.exe
 wmake -h streams.exe
 wmake -h streame.exe
 wmake -h replay.exe
@@ -109,6 +116,9 @@ python -B tools/check_controls_link.py --build "work/controls-$fresh" --watcom $
 python -B tools/check_frames_link.py --build "work/frames-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_settings_link.py --build "work/settings-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_settings_link.py --target setsept --build "work/setsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_cdaudio_link.py --build "work/cdus-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_cdaudio_link.py --target cdeu --build "work/cdeu-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_cdaudio_link.py --target cdsept --build "work/cdsept-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_streams_link.py --build "work/streams-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_streams_link.py --target streame --build "work/streame-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
@@ -277,6 +287,20 @@ name aliases, held and toggled buttons, menu key suppression, axis limits
 and two joystick calibrations. It never installs the keyboard interrupt.
 Use the LF endings in the checkout for both modules and the driver.
 
+### CD audio
+
+The [CD checker](../../tools/check_cdaudio_link.py) checks one complete
+[MSCDEX module](../../src/c/cdaudio.c) per profile. Each object contains
+28 entries, 30 initialized bytes and 496 bytes of BSS. WLINK resolves
+54 calls for US and September, and 56 for Exhumed. Each program links
+its own CD object first. The retail tests share a driver object.
+September uses the earlier symbol names and offline result.
+
+The [driver](cdtest.c) checks lead-in subtraction, frame conversion, the
+reused text buffer, no-driver returns and out-of-range requests. These
+paths stop before any device request, video interrupt or playback.
+`GetVolSize` receives [static checks only](../../docs/C-RESTORATION-PROGRESS.md#cd-audio).
+
 ### DOS settings
 
 [Retail](settings.lnk) and [September](setsept.lnk) link the complete
@@ -340,7 +364,7 @@ They are test dependencies only.
 
 ## Runtime and layout
 
-The fifteen standalone tests link Watcom's `clib3r.lib` conventionally.
+The eighteen standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -354,6 +378,9 @@ consume no precompiled code.
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
 | `controls.exe` | 16,468 | 4,540 | 1,411 | 10,517 |
+| `cdus.exe` | 14,646 | 3,881 | 531 | 10,234 |
+| `cdeu.exe` | 14,860 | 3,906 | 531 | 10,423 |
+| `cdsept.exe` | 14,662 | 3,884 | 532 | 10,246 |
 | `settings.exe` | 50,046 | 14,563 | 1,116 | 34,367 |
 | `setsept.exe` | 49,934 | 14,458 | 1,106 | 34,370 |
 | `scripts.exe` | 48,686 | 11,475 | 2,379 | 34,832 |
@@ -368,7 +395,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All sixteen targets use two LE objects.
+original field widths and addresses. All nineteen targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -384,6 +411,9 @@ timestamps and record checksums can vary.
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
 | `controls.exe` | 37,950 | `94e3ef4c7f6c179eef71331a10b6f277878ced22ed25b4269f316da023e51d37` |
+| `cdus.exe` | 31,458 | `6a02f864d84aebe72d09425f5da5b566f0a494fedd2b35e650a5bc1b088b7811` |
+| `cdeu.exe` | 31,490 | `efd2188d7715725d2bbb90ce1174acf41625feab35aea88eb3c35475ee7a8da4` |
+| `cdsept.exe` | 31,458 | `83895892d2029cf6a6b0d789bf84dac672a9a5bbb615129b94230a9a87d6f885` |
 | `settings.exe` | 84,022 | `2fa216f0c72387ec330b1e77cc2a5707bdba4dd525f4f3df6b757ffd6adb23f9` |
 | `setsept.exe` | 83,482 | `12af9e15d1c7a3e0245d52d51d6878e6e1b207488fd8fda6fcbb19e148cbcc94` |
 | `scripts.exe` | 77,748 | `4c9f9de65769a0e25bd023a89d1d01a8f87f97ed3f933e0769bf25636b627da4` |

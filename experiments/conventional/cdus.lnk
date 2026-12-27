@@ -1,0 +1,6 @@
+system dos4g
+name cdus.exe
+option map=cdus.map,verbose
+option nodefaultlibs
+file cdus.obj,cdtest.obj
+library clib3r.lib

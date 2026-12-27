@@ -12,7 +12,7 @@ the instruction bytes in that executable. The columns cover the US retail
 | Restored C | 91,892 | 98,112 | 89,834 |
 | ASM to reconstruct | 339,999 | 338,031 | 336,898 |
 | ASM to keep | 14,992 | 14,994 | 14,992 |
-| WMAKE / WLINK | 56,533 | 56,623 | 54,730 |
+| WMAKE / WLINK | 60,414 | 60,529 | 58,614 |
 | Precompiled code | 0 | 0 | 0 |
 
 Across all 1,339,744 instruction bytes, **79.113% remains in assembly**
@@ -21,15 +21,17 @@ each PowerSlave release and 698 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [sixteen
+WMAKE / WLINK measures the overlapping share verified by the [nineteen
 native targets](../experiments/conventional/README.md).
-Each retail release has 2,099 native relocation records. September has
-1,989. The event and stream programs each cover two release profiles.
+The native relocation counts are 2,284 for US retail, 2,285 for Exhumed
+and 2,174 for September. [CD audio](#cd-audio) has a separate program
+for each release. The event and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 167,886 bytes across the releases, 165,738 also count toward C.
-The 2,148 remaining bytes comprise 639 bytes of HMI interrupt helpers,
-1,503 inline Build bytes and six bytes from Watcom stack allocations.
+Of the 179,557 bytes across the releases, 177,407 also count toward C.
+The 2,150 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+1,503 inline Build bytes, six bytes from Watcom stack allocations and
+the two-byte Exhumed video interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
 
@@ -597,6 +599,11 @@ volume callback.
 packet. Its two local result reads have no prior write. No direct call
 or jump to this routine was found in the three CODE images. Treat its
 match as static evidence only.
+
+The [three native programs](../experiments/conventional/README.md#cd-audio)
+verify every instruction, call and relocation in each CD object. The
+isolated driver tests the track limits and offline paths without accessing
+a CD drive.
 
 ## Input and packet handling
 
