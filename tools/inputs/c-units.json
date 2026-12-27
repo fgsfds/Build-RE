@@ -1678,6 +1678,110 @@
       "source": "abs.c",
       "flags": "/4r /s /or /bt=dos",
       "span": "abs.s"
+    },
+    {
+      "name": "chktty",
+      "source": "chktty.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "chktty.s"
+    },
+    {
+      "name": "frexp",
+      "source": "frexp.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "frexp.s"
+    },
+    {
+      "name": "strerror",
+      "source": "strerror.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "strerror.s",
+        "exhumed-eu-retail": "strerror_eu.s",
+        "powerslave-1996-09-24-modified": "strerror_early.s"
+      },
+      "verify_storage": true
+    },
+    {
+      "name": "strncpy",
+      "source": "strncpy.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "strncpy.s"
+    },
+    {
+      "name": "nmsize",
+      "source": "nmsize.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "nmsize.s"
+    },
+    {
+      "name": "setefg",
+      "source": "setefg.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "setefg.s"
+    },
+    {
+      "name": "cnvs2d",
+      "source": "cnvs2d.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "cnvs2d.s",
+        "exhumed-eu-retail": "cnvs2d_eu.s",
+        "powerslave-1996-09-24-modified": "cnvs2d.s"
+      }
+    },
+    {
+      "name": "tolower",
+      "source": "tolower.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "tolower.s"
+    },
+    {
+      "name": "toupper",
+      "source": "toupper.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "toupper.s"
+    },
+    {
+      "name": "seterrno",
+      "source": "seterrno.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "seterrno.s",
+        "exhumed-eu-retail": "seterrno_eu.s",
+        "powerslave-1996-09-24-modified": "seterrno.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "min",
+      "source": "min.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "min.s",
+        "exhumed-eu-retail": "min_eu.s",
+        "powerslave-1996-09-24-modified": "min.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "rand",
+      "source": "rand.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "rand.s",
+      "verify_storage": true
+    },
+    {
+      "name": "vsprintf",
+      "source": "vsprintf.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "vsprintf.s"
+    },
+    {
+      "name": "setenvp",
+      "source": "setenvp.c",
+      "flags": "/5r /s /ox /ms /r /zp1 /bt=dos",
+      "span": "setenvp.s"
     }
   ]
 }

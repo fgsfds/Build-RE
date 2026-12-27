@@ -133,10 +133,14 @@ each selected absolute OMF target. For strings, require a unique
 [content and module match](../tools/c_literals.py). If a module repeats a
 string, verify the full text block and each OMF reference. If a field is missing,
 recover it from the source catalogs and check its owner. Keep manual address
-maps out of the manifest. Set `verify_storage` for units with complete
-pointer-free data. The [storage check](../tools/c_storage.py) uses the
-code owner to match initialized fields, BSS extents and public names
-and offsets in every release. Reject fabricated clobbers, undefined C, patched
+maps out of the manifest. Use `verify_storage` for complete pointer-free data
+and supported tables of pointers into the same module's CONST. The
+[storage check](../tools/c_storage.py) verifies initialized fields, BSS
+extents, names and offsets in every release. Pointer fields require the
+original LE records as well as the OMF targets and complete field digest.
+Keep private definitions local. The verifier resolves LEXTDEF indices
+against LPUBDEF in the owning module, including private callbacks that
+share a name across modules. Reject fabricated clobbers, undefined C, patched
 instructions, unverified prefixes and behavior-only matches.
 
 ```powershell

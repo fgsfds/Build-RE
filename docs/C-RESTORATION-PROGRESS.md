@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 66,632 | 365,701 | 14,550 |
-| Exhumed EU retail | 451,137 | 66,422 | 370,165 | 14,550 |
-| September 24 modified | 441,724 | 63,849 | 363,325 | 14,550 |
-| **Total** | **1,339,744** | **196,903** | **1,099,191** | **43,650** |
+| PowerSlave US retail | 446,883 | 67,306 | 365,027 | 14,550 |
+| Exhumed EU retail | 451,137 | 67,090 | 369,497 | 14,550 |
+| September 24 modified | 441,724 | 64,523 | 362,651 | 14,550 |
+| **Total** | **1,339,744** | **198,919** | **1,097,175** | **43,650** |
 
-**85.303% remains in assembly** including inline code. Each release includes
+**85.152% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -54,15 +54,15 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 74 units. Twenty
+The [C verifier](../tools/c_restoration.py) checks 88 units. Thirty-four
 match as whole modules in every release. The rest use selected public
 functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 67,541 | 445,051 | 66,632 |
-| Exhumed EU retail | 67,331 | 449,309 | 66,422 |
-| September 24 modified | 64,758 | 439,915 | 63,849 |
+| PowerSlave US retail | 68,215 | 445,051 | 67,306 |
+| Exhumed EU retail | 67,999 | 449,309 | 67,090 |
+| September 24 modified | 65,432 | 439,915 | 64,523 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -85,12 +85,38 @@ The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
 The [storage check](../tools/c_storage.py) also covers the complete
 initialized and zero-filled contributions of `random`, `trigdat`, `save`,
-`aistuff`, `anims`, `items`, `rgb` and `switch` in each release. It compares
-every public data offset and checks initializers against the source catalog.
+`aistuff`, `anims`, `items`, `rgb`, `switch`, `rand` and `strerror` in each release.
+It compares every public data offset and checks initializers against the source catalog.
 The [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
 Data carries no instruction credit. Unregistered functions in other
 modules can still contain provisional code and data.
+
+## Watcom runtime
+
+Fourteen complete modules adapt [Deer-RE's runtime](https://github.com/fgsfds/Deer-RE/tree/3ce42f6a4709e7e8ca955755d93114509812e6b9/src/runtime)
+and its [earlier source references](https://github.com/fgsfds/Deer-RE/blob/3ce42f6a4709e7e8ca955755d93114509812e6b9/src/runtime/README.md).
+Watcom 10.0 GA with `/5r /s /ox /ms /r /zp1 /bt=dos` reproduces 674
+instruction bytes in US retail and September, and 668 in Exhumed. This
+profile identifies a way to reproduce the objects. The original runtime
+compiler version remains uncertain.
+
+- [Stream flags](../src/c/chktty.c), [string formatting](../src/c/vsprintf.c)
+  and [environment setup](../src/c/setenvp.c) retain the one-byte packing
+  and the DOS calling conventions. The private formatter callback is
+  distinct from the routine of the same name in `sprintf`.
+- [Error messages](../src/c/strerror.c) include 317 bytes of strings and a
+  68-byte table. The verifier checks the inclusive last error number and
+  all 16 pointers against both OMF fixups and the LE loader. [Error
+  setters](../src/c/seterrno.c) include a floating-point exception callback
+  only in the two PowerSlave releases.
+- [The random generator](../src/c/rand.c) keeps the seed and its accessor
+  private. [Allocation size](../src/c/nmsize.c) and both case conversions
+  ([lower](../src/c/tolower.c), [upper](../src/c/toupper.c)) share entry
+  addresses with their forwarding names. Each pair counts once.
+- [Bounded string copy](../src/c/strncpy.c), [integer minimum](../src/c/min.c),
+  [binary exponent extraction](../src/c/frexp.c), [decimal input](../src/c/cnvs2d.c)
+  and [floating-point handler setup](../src/c/setefg.c) complete this group.
 
 ## Build geometry
 

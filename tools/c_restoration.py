@@ -25,7 +25,7 @@ if str(TOOLS) not in sys.path:
 from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
-from c_literals import resolve_literal
+from c_literals import module_at, resolve_literal
 from c_storage import verify_storage
 import hmi_debug
 from le import PAGE
@@ -313,19 +313,73 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
     }
 
 
+def storage_records(release, loader):
+    """Report LE sites and pages relative to DGROUP, as in the field catalog."""
+    if loader is None:
+        return None
+
+    def records(base, size):
+        start = restored_layout(release).image.object_offset(3)
+        return [[off, kind, flags, obj, target, page - start // PAGE]
+                for off, kind, flags, obj, target, page in module_records(loader, start + base, size)]
+
+    return records
+
+
+def local_targets(debug, owner, sections, code_idx, definitions, externals, indices, demand):
+    """Resolve OMF local indices only against this object's own static definitions."""
+    targets = {}
+    for segment, off, name in definitions:
+        if (not 0 < segment < len(sections) or not sections[segment]
+                or not 0 <= off < len(sections[segment]["data"]) or name in targets):
+            raise ValueError(f"Invalid local definition {name}")
+        # Watcom global types 5 and 3 denote module-local code and data.
+        selector, kind = (1, 5) if segment == code_idx else (3, 3)
+        key = owner, selector, kind, name.encode("ascii")
+        found = [addr for addr, obj, module, flags, symbol in debug.globals
+                 if (module, obj, flags, symbol) == key]
+        if selector == 3 and name in demand:
+            if found and found != [demand[name]]:
+                raise ValueError(f"Conflicting private storage for {name}")
+            found = [demand[name]]
+        if len(found) != 1:
+            raise ValueError(f"Missing or ambiguous module-local symbol {name}")
+        targets[name] = selector, found[0]
+    resolved = {}
+    for index, name in enumerate(externals):
+        if index in indices:
+            if name not in targets:
+                raise ValueError(f"Missing LPUBDEF for {name}")
+            resolved[index] = targets[name]
+        elif name in targets:
+            raise ValueError(f"Global reference to private definition {name}")
+    return resolved
+
+
 def _object_tables(blob, unit, release, target_info, release_spans, debug):
     local_publics = []
     secs, pubs = read_object(blob, local_publics=local_publics)
     code_idx = next(i for i, s in enumerate(secs) if s and s["cls"] == "CODE")
+    pubs += local_publics
     tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
     if unit.get("verify_storage"):
-        verify_storage(debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob))
+        verify_storage(debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob),
+                       records=storage_records(release, target_info.get("loader")))
+    demand = {}
     if "/d2" in unit.get("flags", "").split():
-        private = hmi_debug.verify_object(
+        demand = hmi_debug.verify_object(
             release, debug, tables["offset"], tables["expected_size"],
             blob, secs, code_idx, local_publics,
         )
-        tables["bindings"] = tables["bindings"] | private
+    indices = set()
+    externals = read_externals(blob, local_indices=indices)
+    tables["externals"] = externals
+    tables["locals"] = {}
+    if indices or local_publics:
+        owner = module_at(debug, 1, tables["offset"], 1)
+        tables["locals"] = local_targets(
+            debug, owner, secs, code_idx, local_publics, externals, indices, demand,
+        )
     return secs, pubs, code_idx, tables
 
 
@@ -365,6 +419,15 @@ def _apply_code_fixup(code, fixup, code_idx, secs, offset, tables, exts, unit_na
         return
     if method != 2:
         raise ValueError(f"{unit_name}: unsupported OMF target method {method} at {fixup.offset:#x}")
+    if idx in tables["locals"]:
+        selector, address = tables["locals"][idx]
+        if fixup.relative:
+            if selector != 1:
+                raise ValueError(f"{unit_name}: relative fixup to local data")
+            pack_into("<i", code, fixup.offset, address + addend - pc)
+        else:
+            absolute(address + addend, selector)
+        return
     raw_sym = exts[idx]
     sym = tables["symbol_map"].get(raw_sym, raw_sym)
     if sym in tables["pub_map"]:
@@ -451,7 +514,7 @@ def link_code_functions(obj_bytes, unit, release, target_info, release_spans, de
     """Link and verify a subset of functions in a unit against the assembled reference."""
     secs, pubs, code_idx, tables = _object_tables(obj_bytes, unit, release, target_info, release_spans, debug)
     code = bytearray(secs[code_idx]["data"])
-    exts = read_externals(obj_bytes)
+    exts = tables["externals"]
 
     offset = tables["offset"]
     expected_size = tables["expected_size"]
@@ -543,7 +606,7 @@ def link_code_section(obj_bytes, unit, release, target_info, release_spans, debu
 
     secs, pubs, code_idx, tables = _object_tables(obj_bytes, unit, release, target_info, release_spans, debug)
     code = bytearray(secs[code_idx]["data"])
-    exts = read_externals(obj_bytes)
+    exts = tables["externals"]
 
     offset = tables["offset"]
     expected_size = tables["expected_size"]

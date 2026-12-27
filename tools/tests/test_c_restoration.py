@@ -27,7 +27,7 @@ def omf_name(text):
     return bytes([len(raw)]) + raw
 
 
-def build_synthetic_obj(code_bytes, externals=(), fixups=(), publics=()):
+def build_synthetic_obj(code_bytes, externals=(), fixups=(), publics=(), *, local=False):
     lnames = omf_record(0x96, b"".join(omf_name(n) for n in ("_TEXT", "CODE")))
     segdef = omf_record(0x99, bytes([0x48]) + pack("<I", len(code_bytes)) + bytes([1, 2]))
     pubdef = b""
@@ -37,8 +37,9 @@ def build_synthetic_obj(code_bytes, externals=(), fixups=(), publics=()):
             pub_payload.extend(omf_name(name))
             pub_payload.extend(pack("<I", off))
             pub_payload.append(0)
-        pubdef = omf_record(0x91, bytes(pub_payload))
-    extdef = omf_record(0x8C, b"".join(omf_name(e) + b"\x00" for e in externals)) if externals else b""
+        pubdef = omf_record(0xB7 if local else 0x91, bytes(pub_payload))
+    names = b"".join(omf_name(e) + b"\x00" for e in externals)
+    extdef = omf_record(0xB4 if local else 0x8C, names) if externals else b""
     ledata = omf_record(0xA1, bytes([1]) + pack("<I", 0) + code_bytes)
     fixupp = b""
     if fixups:
@@ -91,6 +92,35 @@ class CRestorationTests(unittest.TestCase):
         )
         self.assertEqual(linked, expected)
         self.assertEqual(size, 6)
+
+    def test_local_code_references_follow_the_owning_module(self):
+        # One callback, one absolute pointer and one relative call into it.
+        raw = b"\xc3\xb8\0\0\0\0\xe8\0\0\0\0\xc3"
+        obj = build_synthetic_obj(raw, externals=("emit_",), publics=(("emit_", 0),),
+                                  fixups=((2, 1, False), (7, 1, True)), local=True)
+        debug = FakeDebug([(0x100, 1, 7, 5, b"emit_"), (0x200, 1, 8, 5, b"emit_")])
+        debug.segments = [(base, 1, None, [(len(raw), owner)])
+                          for base, owner in ((0x100, 7), (0x200, 8))]
+        for base in (0x100, 0x200):
+            expected = b"\xc3\xb8" + pack("<I", base) + b"\xe8" + pack("<i", -11) + b"\xc3"
+            span = dict(source="writer.s", offset=base, size=len(raw),
+                        sha256=sha256(expected).hexdigest(), bindings={"emit_": 0x777})
+            loader = [(base + 2, 7, 0, 1, base, 0)]
+            args = (obj, dict(name="writer", span="writer.s"), "test",
+                    {"loader": loader}, {"extra_sources": [span]}, debug)
+            self.assertEqual(c_restoration.link_code_section(*args), (expected, len(raw)))
+        debug.globals.pop()
+        with self.assertRaisesRegex(ValueError, "module-local"):
+            c_restoration.link_code_section(*args)
+
+    def test_private_references_reject_invalid_scope_and_offsets(self):
+        debug = FakeDebug([(100, 1, 7, 5, b"callback_")])
+        sections = [None, {"data": b"\xc3"}]
+        public = (1, 0, "callback_")
+        for defs, indices in (([], {1}), ([public], set()), ([public, public], {1}),
+                              ([(1, 1, "callback_")], {1})):
+            with self.subTest(defs=defs, indices=indices), self.assertRaises(ValueError):
+                c_restoration.local_targets(debug, 7, sections, 1, defs, [None, "callback_"], indices, {})
 
     def test_whole_module_excludes_only_declared_terminal_alignment(self):
         code = b"\x31\xc0\xc3"

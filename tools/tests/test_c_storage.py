@@ -1,5 +1,7 @@
 """Check whole-module initialized and zero-filled OMF contributions."""
+from dataclasses import replace
 from hashlib import sha256
+from struct import pack
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -7,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from c_storage import verify_storage
+from omf_fixups import Fixup
 
 
 class StorageTests(unittest.TestCase):
@@ -57,6 +60,40 @@ class StorageTests(unittest.TestCase):
         self.spans["other_object_stored_sizes"]["3"] -= 1
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_initializer_pointer_needs_the_matching_const_addend_and_loader(self):
+        self.debug.segments[1] = (100, 3, None, [(4, 5), (8, 5)])
+        self.debug.globals[0] = (104, 3, 5, 2, b"_d")
+        self.sections[2].update(name="CONST", data=b"a\0b\0")
+        self.sections[3] = dict(name="_DATA", cls="DATA", data=pack("<II", 1, 2))
+        self.pubs[1] = (3, 0, "_d")
+        record = [4, 7, 0, 3, 102, 0]
+        del self.spans["angle_table.asm"]
+        self.spans["other_object_stored_sizes"]["3"] = 112
+        self.spans["extra_object_sources"] = [
+            dict(self.field, size=4, sha256=sha256(b"a\0b\0").hexdigest()),
+            dict(self.field, offset=104, size=8, relocations=[record],
+                 sha256=sha256(pack("<II", 1, 102)).hexdigest()),
+        ]
+        ptr = Fixup(3, 4, 4, 9, False, (1, 1), (0, 2), 0)
+
+        def check(fixups, records):
+            verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups,
+                           records=lambda base, size: records if (base, size) == (104, 8) else [])
+
+        check([ptr], [record])
+        for change in (dict(segment=2), dict(offset=3), dict(relative=True), dict(location=1),
+                       dict(width=2), dict(target=(2, 2)), dict(target=(0, 3)),
+                       dict(displacement=-1), dict(displacement=2)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check([replace(ptr, **change)], [record])
+        for fixups, records in (([], [record]), ([ptr, ptr], [record]), ([ptr], []),
+                                ([ptr], [[4, 7, 0, 3, 100, 0]])):
+            with self.subTest(fixups=fixups, records=records), self.assertRaises(ValueError):
+                check(fixups, records)
+        self.sections[3]["data"] = pack("<II", 2, 2)
+        with self.assertRaises(ValueError):
+            check([ptr], [record])
 
     def test_const_alignment_must_be_an_entire_pinned_zero_field(self):
         del self.spans["angle_table.asm"]
