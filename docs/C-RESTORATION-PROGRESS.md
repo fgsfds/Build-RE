@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 72,015 | 360,318 | 14,550 |
-| Exhumed EU retail | 451,137 | 77,086 | 359,501 | 14,550 |
-| September 24 modified | 441,724 | 69,463 | 357,711 | 14,550 |
-| **Total** | **1,339,744** | **218,564** | **1,077,530** | **43,650** |
+| PowerSlave US retail | 446,883 | 73,049 | 359,284 | 14,550 |
+| Exhumed EU retail | 451,137 | 78,926 | 357,661 | 14,550 |
+| September 24 modified | 441,724 | 70,497 | 356,677 | 14,550 |
+| **Total** | **1,339,744** | **222,472** | **1,073,622** | **43,650** |
 
-**83.686% remains in assembly** including inline code. Each release includes
+**83.394% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -55,16 +55,17 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 96 units. Thirty-seven
+The [C verifier](../tools/c_restoration.py) checks 100 units. Thirty-nine
 match as whole modules in every release. The retail input modules also match in full.
-Exhumed additionally matches the complete `prtf`, `sprintf` and `efgfmt` units.
+Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
+`localtim` and `timeutil` units.
 Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 72,924 | 445,051 | 72,015 |
-| Exhumed EU retail | 77,995 | 449,309 | 77,086 |
-| September 24 modified | 70,372 | 439,915 | 69,463 |
+| PowerSlave US retail | 73,958 | 445,051 | 73,049 |
+| Exhumed EU retail | 79,835 | 449,309 | 78,926 |
+| September 24 modified | 71,406 | 439,915 | 70,497 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -87,7 +88,8 @@ The C sources now supply the save names, network options, diagnostics
 and driver strings previously masked by 323 manual offset entries.
 The [storage check](../tools/c_storage.py) also covers the complete
 initialized and zero-filled contributions of `random`, `trigdat`, `save`,
-`aistuff`, `anims`, `items`, `rgb`, `switch`, `rand` and `strerror` in each release.
+`aistuff`, `anims`, `items`, `rgb`, `switch`, `rand`, `strerror`,
+`gmtime`, `localtim` and `timeutil` in each release.
 It compares every public data offset and checks initializers against the source catalog.
 The [numeric link](../experiments/conventional/README.md#what-matches)
 now includes the initial random seeds and the full 8 KiB Q16 sine table.
@@ -144,6 +146,28 @@ callbacks. The scanner's eight-byte character mask passes the full
 storage check. Both memory writers have a private `mem_putc` at offset
 zero in their own modules. Empty register constraints and the segmented
 return declaration emit no inline instruction bytes.
+
+### Calendar and time
+
+The [calendar routines](../src/c/rttime.h) adapt [Deer-RE's Watcom runtime](https://github.com/fgsfds/Deer-RE/tree/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime).
+All three releases use a 36-byte calendar record. The [UTC conversion](../src/c/gmtime.c)
+and [calendar formatter](../src/c/asctime.c) match in full. The formatter
+indexes a fixed 57-byte table of month and weekday initials. The table
+check excludes three alignment bytes and does not count the private
+result buffer as verified storage.
+
+| Verified C | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| Calendar formatter | 327 | 331 |
+| UTC conversion | 318 | 320 |
+| [Local time](../src/c/localtim.c) | 13 | 94 |
+| [Calendar rules](../src/c/timeutil.c) | 376 | 1,095 |
+| **Instruction bytes** | **1,034** | **1,840** |
+| Verified code relocation records | 15 | 31 |
+
+The PowerSlave builds compare the day numbers of both daylight saving
+boundaries. Exhumed compares their months first. Only Exhumed currently
+matches the full daylight saving calculation and local time conversion.
 
 ## Build geometry
 

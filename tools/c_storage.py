@@ -54,7 +54,8 @@ def verified_alignment(spans, base, size, section, has_pointers):
     """CONST and pointer tables can end before a pinned linker alignment field."""
     end = base + len(section["data"])
     gap = base + size - end
-    if (section["name"] != ("_DATA" if has_pointers else "CONST") or section["cls"] != "DATA"
+    names = ("_DATA",) if has_pointers else ("CONST", "CONST2")
+    if (section["name"] not in names or section["cls"] != "DATA"
             or not 0 < gap < 4 or (end + gap) % 4):
         return False
     rows = [field for field in data_fields(spans)
@@ -68,6 +69,38 @@ def verified_alignment(spans, base, size, section, has_pointers):
             and len(ranges) == 1 and ranges[0].get("kind") == "zero_alignment"
             and ranges[0].get("boundary") == 4 and ranges[0].get("offset") == 0
             and ranges[0].get("size") == gap)
+
+
+def verify_table(debug, spans, code_start, sections, fixups, records):
+    """Bind a private, pointer-free CONST2 by its complete field and module."""
+    indices = [i for i, s in enumerate(sections)
+               if s and s["name"] == "CONST2" and s["data"]]
+    if len(indices) != 1:
+        raise ValueError("Expected a single nonempty CONST2")
+    index, = indices
+    section = sections[index]
+    if section["cls"] != "DATA" or any(f.segment == index for f in fixups):
+        raise ValueError("Expected fixed CONST2 bytes")
+    owner = module_at(debug, 1, code_start, 1)
+    data = section["data"]
+    digest = sha256(data).hexdigest()
+    starts = {f["offset"] for f in data_fields(spans)
+              if f["size"] == len(data) and f["sha256"] == digest and not f["relocations"]}
+    matches = []
+    for _, (module, obj, base, size) in address_ranges(debug.segments):
+        if module != owner or obj != 3 or base not in starts:
+            continue
+        if base + size > spans["other_object_stored_sizes"]["3"]:
+            continue
+        if size == len(data) or verified_alignment(spans, base, size, section, False):
+            matches.append((base, size))
+    if len(matches) != 1:
+        raise ValueError("Expected one matching CONST2 contribution")
+    base, size = matches[0]
+    check_initializers(spans, base, data, (), {}, records)
+    if records is not None and records(base, size):
+        raise ValueError("Unexpected relocation in CONST2")
+    return {index: base}
 
 
 def check_pointer_field(field, data, fixups, constants):

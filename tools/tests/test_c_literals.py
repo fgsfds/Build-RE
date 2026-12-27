@@ -28,6 +28,13 @@ class LiteralTests(unittest.TestCase):
         self.assertEqual(self.resolve(b"x\0ABYES\0", 4), 8)
         self.assertEqual(self.resolve(b"ok\0YES\0", 3), 8)
 
+    def test_verified_fixed_table_needs_owner_and_in_range_offset(self):
+        segment = dict(name="CONST2", data=b"JANFEB")
+        self.assertEqual(literals.resolve_literal("sample", self.debug, 1, segment, 3, verified_base=8), 11)
+        for site, base, offset in ((1, None, 0), (21, 8, 0), (1, 8, -1), (1, 8, 6)):
+            with self.subTest(site=site, base=base, offset=offset), self.assertRaises(ValueError):
+                literals.resolve_literal("sample", self.debug, site, segment, offset, verified_base=base)
+
     def test_verified_block_preserves_duplicate_positions_and_owner(self):
         segment = dict(name="CONST", data=b"YES\0YES\0")
 

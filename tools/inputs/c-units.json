@@ -1971,6 +1971,75 @@
           "cgetw_"
         ]
       }
+    },
+    {
+      "name": "asctime",
+      "source": "asctime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "asctime.s",
+        "exhumed-eu-retail": "asctime_eu.s",
+        "powerslave-1996-09-24-modified": "asctime_early.s"
+      },
+      "per_release": true,
+      "verify_const2": true
+    },
+    {
+      "name": "gmtime",
+      "source": "gmtime.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "gmtime.s",
+        "exhumed-eu-retail": "gmtime_eu.s",
+        "powerslave-1996-09-24-modified": "gmtime.s"
+      },
+      "per_release": true,
+      "verify_storage": true
+    },
+    {
+      "name": "localtim",
+      "source": "localtim.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "localtim.s",
+        "exhumed-eu-retail": "localtim_eu.s",
+        "powerslave-1996-09-24-modified": "localtim.s"
+      },
+      "verify_storage": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "localtime_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "localtime_"
+        ]
+      }
+    },
+    {
+      "name": "timeutil",
+      "source": "timeutil.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "timeutil.s",
+        "exhumed-eu-retail": "timeutil_eu.s",
+        "powerslave-1996-09-24-modified": "timeutil.s"
+      },
+      "per_release": true,
+      "verify_storage": true,
+      "functions": {
+        "powerslave-us-retail": [
+          "__leapyear_",
+          "calc_yday_",
+          "check_order_",
+          "time_less_"
+        ],
+        "powerslave-1996-09-24-modified": [
+          "__leapyear_",
+          "calc_yday_",
+          "check_order_",
+          "time_less_"
+        ]
+      }
     }
   ]
 }

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from c_storage import verify_storage
+from c_storage import verify_storage, verify_table
 from omf_fixups import Fixup
 
 
@@ -34,6 +34,42 @@ class StorageTests(unittest.TestCase):
 
     def check(self, fixups=()):
         verify_storage(self.debug, self.spans, 0, self.sections, self.pubs, fixups)
+
+    def test_private_table_requires_complete_unique_module_field(self):
+        table = dict(name="CONST2", cls="DATA", data=b"ABC")
+        target = dict(self.field, size=3, sha256=sha256(b"ABC").hexdigest())
+        pad = dict(self.field, offset=103, size=1, sha256=sha256(bytes(1)).hexdigest(),
+                   data_ranges=[dict(kind="zero_alignment", boundary=4, offset=0, size=1)])
+        self.spans["extra_object_sources"] = [target, pad]
+        del self.spans["angle_table.asm"]
+
+        def check(section=table, fixups=(), records=None):
+            sections = self.sections[:2] + [section]
+            return verify_table(self.debug, self.spans, 0, sections, fixups, records)
+
+        self.assertEqual(check(), {2: 100})
+        for section in (dict(table, data=b"AXC"), dict(table, data=b"AB"),
+                        dict(table, name="CONST"), dict(table, cls="BSS")):
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                check(section)
+        with self.assertRaises(ValueError):
+            check(fixups=[SimpleNamespace(segment=2)])
+        with self.assertRaises(ValueError):
+            check(records=lambda base, length: [[3]] if length == 4 else [])
+        with self.assertRaises(ValueError):
+            check(records=lambda base, length: [[1]] if length == 3 else [])
+        pad["data_ranges"][0]["kind"] = "bytes"
+        with self.assertRaises(ValueError):
+            check()
+        pad["data_ranges"][0]["kind"] = "zero_alignment"
+        self.debug.segments[1] = (100, 3, None, [(4, 8)])
+        with self.assertRaises(ValueError):
+            check()
+        self.debug.segments[1] = (100, 3, None, [(4, 5), (3, 5)])
+        self.spans["other_object_stored_sizes"]["3"] = 107
+        self.spans["extra_object_sources"].append(dict(target, offset=104))
+        with self.assertRaises(ValueError):
+            check()
 
     def test_fragmented_initializers_and_module_scoped_publics(self):
         self.check([SimpleNamespace(segment=1)])

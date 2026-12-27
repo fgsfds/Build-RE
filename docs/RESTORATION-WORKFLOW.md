@@ -146,6 +146,10 @@ Use `verify_initializers` when the object supplies every initialized
 contribution and all BSS is external. This check rejects BSS definitions.
 Both checks verify each scalar and pointer field separately, including
 both LE records when a pointer crosses a page.
+Use `verify_const2` for a single private fixed-width table. It requires
+an entire pointer-free OMF contribution, its unique field digest in the
+owning module, and separate evidence for any trailing alignment. Check
+each addend against the table length. This mode verifies only that table.
 Keep private definitions local. The verifier resolves LEXTDEF indices
 against LPUBDEF in the owning module, including private callbacks that
 share a name across modules. Reject fabricated clobbers, undefined C, patched

@@ -26,7 +26,7 @@ from build_powerslave import TARGETS, assemble, assemble_spans, select_nasm
 import c_inline
 from c_inline import has_inline_asm
 from c_literals import module_at, resolve_literal
-from c_storage import verify_storage
+from c_storage import verify_storage, verify_table
 import hmi_debug
 from le import PAGE
 from le_metadata import STUB_SIZE, restored_layout
@@ -367,6 +367,13 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
             debug, release_spans, tables["offset"], secs, pubs, read_fixups(blob),
             records=storage_records(release, target_info.get("loader")),
             initialized_only=not unit.get("verify_storage"),
+        )
+    if unit.get("verify_const2"):
+        if "verified_const" in tables:
+            raise ValueError("Use one storage verification mode")
+        tables["verified_const"] = verify_table(
+            debug, release_spans, tables["offset"], secs, read_fixups(blob),
+            storage_records(release, target_info.get("loader")),
         )
     demand = {}
     if "/d2" in unit.get("flags", "").split():

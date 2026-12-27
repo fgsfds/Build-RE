@@ -1,4 +1,4 @@
-"""Resolve OMF string references by content and Watcom module, for verification only."""
+"""Resolve OMF strings and fixed tables by content and Watcom module for verification."""
 from collections import defaultdict
 from functools import lru_cache
 
@@ -55,8 +55,15 @@ def module_at(debug, selector, site, size):
 
 
 def resolve_literal(release, debug, code_site, segment, addend, *, verified_base=None):
-    """Require a complete OMF literal, with a unique match in the calling module."""
+    """Require a complete literal or a verified table in the calling module."""
     data = segment["data"]
+    if segment["name"] == "CONST2":
+        # Fixed-width character tables can have no terminators. Only allow
+        # offsets inside a separately verified contribution, never its pad.
+        if (verified_base is None or not 0 <= addend < len(data)
+                or module_at(debug, 3, verified_base, len(data)) != module_at(debug, 1, code_site, 1)):
+            raise ValueError("Unverified CONST2 reference")
+        return verified_base + addend
     # Watcom may leave up to three nonzero buffer bytes after a NUL when
     # aligning the next string. Never include this residue in the string.
     if (segment["name"] != "CONST" or not 0 <= addend < len(data)
