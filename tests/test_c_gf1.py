@@ -54,7 +54,7 @@ class GravisModules(unittest.TestCase):
             source = (build_c.ROOT / entry["source"]).read_bytes()
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
-            inline = public in (omf.GF1_ADDRESS, omf.GF1_PAN)
+            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ())
             self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - (5 if inline else 0))
             if inline:
                 self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], [b"\x66\x9c\xfa", b"\x66\x9d"])
@@ -78,7 +78,17 @@ class GravisModules(unittest.TestCase):
             for stem, sites in (("voice_operation_2f990", {23: data + 64, 44: data + 66, 59: data + 70}),
                                 ("voice_support_35af8", {45: data + 64, 62: data + 66, 77: data + 68,
                                                         95: data + 66, 114: data + 68}),
-                                ("write_voice_addresses", {24: depth - 0x23c8})):
+                                ("write_voice_addresses", {24: depth - 0x23c8}),
+                                ("voice_operation_2fc24", {18: depth - 0x23c8}),
+                                ("voice_operation_2fd44", {18: depth - 0x23c8}),
+                                ("voice_operation_2fbc4", {21: depth - 0x23c8}),
+                                ("voice_operation_30038", {17: depth - 0x23c8, 108: depth - 0x826}),
+                                ("voice_operation_2fc68", {16: depth - 0x23c8, 24: depth - 4, 58: depth - 4,
+                                                         32: data + 132, 68: data + 132, 99: data + 64,
+                                                         119: data + 66, 137: data + 68, 159: data + 64,
+                                                         180: data + 66, 195: data + 68}),
+                                ("update_voice_control", {19: depth - 0x23c8, 31: data + 64, 203: data + 64,
+                                                          112: data + 66, 282: data + 66, 320: data + 70})):
                 public = omf.GF1_PUBLICS[stem]
                 fragment = omf.extract_gf1(module(omf.gf1_record_shape(public)), public, omf.GF1_MODULES[public][1])
                 source = f"src/game/{stem}.asm"
@@ -94,6 +104,37 @@ class GravisModules(unittest.TestCase):
                         delta = int.from_bytes(original[site:site+4], "little", signed=True)
                         self.assertEqual(caller + site + 4 + delta, base + qc.GF1_LAYOUT["voice_support_35af8"][0])
                 qc.require_voice_editions(next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == stem))
+
+    def test_frequency_and_control_external_ordinals_cross_code_records(self):
+        for public, chunks, target, sites in (
+                (omf.GF1_CONTROL, [0, 173, 345], "lot7p_voice_io_delay_", [84, 167, 252, 310]),
+                (omf.GF1_FREQUENCY, [0, 141], "lot7p_write_port_word_", [142, 200])):
+            shape = omf.gf1_record_shape(public)
+            self.assertEqual([int.from_bytes(d[1:5], "little") for t, d in shape if t == 0xa1], chunks)
+            entry = build_c.gf1_entry(public)
+            fragment = build_c.extract_compiled(module(shape), entry)
+            self.assertEqual([b.offset for b in fragment.bindings if b.symbol == target], sites)
+            for site in sites:
+                self.assertEqual(fragment.data[site-1:site+4], b"\xe8" + bytes(4))
+            i = max(i for i, (tag, _) in enumerate(shape) if tag == 0x9d)
+            changed = bytearray(shape[i][1])
+            changed[4] = 1
+            self.assertNotEqual(changed, shape[i][1])
+            shape[i] = 0x9d, bytes(changed)
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(shape), entry)
+
+    def test_control_and_rate_do_not_admit_redirected_voice_fields(self):
+        for public, first, second in (
+                (omf.GF1_FREQUENCY, 58, 68), (omf.GF1_CONTROL, 203, 224),
+                (omf.GF1_RESUME, 17, 108)):
+            entry = build_c.gf1_entry(public)
+            by_site = {b["offset"]: b for b in entry["mixed32"]}
+            a, b = by_site[first], by_site[second]
+            for field in ("symbol", "define", "target_source"):
+                a[field], b[field] = b[field], a[field]
+            with self.assertRaises(ValueError):
+                build_c.extract_compiled(module(omf.gf1_record_shape(public)), entry)
 
     def test_card_detection_checks_both_native_port_pairs(self):
         profile = build_native.UNITS["w105-gf1"][0]

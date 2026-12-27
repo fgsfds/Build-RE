@@ -60,8 +60,10 @@ The card detector in `src/c/gf1_detect_card.c` adapts
 [its GF1ADDR routines](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1addr.c).
 These are reconstructions of the Gravis members of Deer's `AUDIO_WF.LIB`.
 Lot7P uses its own port functions, interrupt guards and voice state.
-The panning and paired-address writers follow Lot7P's own instructions.
-The two writers that disable interrupts retain five inline bytes each.
+The voice settings, channel pairing, frequency calculation and repeated
+register writes follow Lot7P's instructions. The packed records in
+`src/c/gfvoice.h` preserve the 221-byte stride and the 15 buffer slots
+used by the driver. Each interrupt guard contributes five inline bytes.
 
 ## Build engine
 

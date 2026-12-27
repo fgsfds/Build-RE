@@ -796,6 +796,12 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_operation_2fc24": (-3532, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3296)),
+    "voice_operation_2fd44": (-3244, 68, ("audio_backend_dispatch_29ebd", -27443, 3683, 3156)),
+    "voice_operation_2fbc4": (-3628, 96, ("audio_backend_dispatch_29ebd", -27443, 3683, 3323)),
+    "voice_operation_30038": (-2488, 140, ("voice_operation_30150", -2208, 760, 732)),
+    "update_voice_control": (-4676, 340, ("voice_operation_2f900", -4336, 144, 110)),
+    "voice_operation_2fc68": (-3464, 220, ("voice_operation_2fd44", -3244, 68, 47)),
     "runtime_platform_37680": (27792, 95, ("music_operation_3429c", 14508, 236, 53)),
     "voice_support_35a9c": (20652, 92, ()),
     "voice_support_35af8": (20744, 137, ("write_voice_addresses", -4760, 84, 28, 72)),
@@ -806,7 +812,7 @@ GF1_LAYOUT = {
 
 def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from build_c import gf1_entry
-    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR
+    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL
 
     key = version, name
     base = VOICE_BASE[key]
@@ -841,7 +847,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
     helpers = {**VOICE_HELPERS, "write_port_byte": (out8 - base, 14),
                "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
-               "voice_support_35af8": GF1_LAYOUT["voice_support_35af8"][:2]}
+               "voice_support_35b89": (20889, 20), "voice_operation_2f9e8": (-4104, 476),
+               "voice_operation_2ff04": (-2796, 308)}
+    helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
     for b in bindings:
         if getattr(b, "kind", "rel32") != "rel32":
@@ -862,7 +870,38 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         for site in sites:
             expected[site] = (2, target, width)
 
-    if public in (GF1_PAN, GF1_ADDRESS):
+    used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
+    if "VOICE_RECORDS" in used:
+        # The active-count word immediately follows 32 packed records.
+        context, _ = voice_critical_context(blob, manifest, version, name)
+        records = context["VOICE_CRITICAL_DEPTH"] - 0x23c8
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        if not stored <= records <= layout.data_size - 32 * 221 - 2:
+            raise ValueError("Packed GF1 voice records outside uninitialized data")
+        init = placed("initialize_voice_runtime", -4976, 216)
+        control = placed("update_voice_control", -4676, 340)
+        data_reference(blob, pages, data_at, init + 31, b"\xb8", records, 4)
+        data_reference(blob, pages, data_at, init + 173, b"\x66\x89\x1d", records + 32 * 221, 4)
+        if public == GF1_CONTROL:
+            writer = placed("voice_operation_2f900", -4336, 144)
+            data_reference(blob, pages, data_at, writer + 18, b"\x69\xf0\xdd\0\0\0\x81\xc6", records, 4)
+        else:
+            data_reference(blob, pages, data_at, control + 19, b"\x69\xd8\xdd\0\0\0\x81\xc3", records, 4)
+        state("VOICE_RECORDS", records, 4)
+        if "VOICE_RUNTIME_FLAG_0" in used:
+            flag = records + 32 * 221 + 2
+            stop = placed("voice_operation_2fd88", -3176, 200)
+            data_reference(blob, pages, data_at, init + 26, b"\x88\x15", flag, 4)
+            data_reference(blob, pages, data_at, stop + 53, b"\x80\x3d", flag, 4)
+            state("VOICE_RUNTIME_FLAG_0", flag, 4)
+        if "VOICE_COUNT" in used:
+            count = context["VOICE_CRITICAL_DEPTH"] - 4
+            timer = placed("voice_timer_callback", -1212, 240)
+            data_reference(blob, pages, data_at, init + 157, b"\x66\x3b\x0d", count, 4)
+            data_reference(blob, pages, data_at, timer + 81, b"\x66\x8b\x1d", count, 4)
+            state("VOICE_COUNT", count, 4)
+
+    if "VOICE_SELECT_PORT" in used:
         data, extent, digest = VOICE_INIT_DATA_ANCHORS[key]
         parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", extent)
         stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
@@ -874,29 +913,29 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         require_no_intersecting_fixups(pages, page + data + 64, 8)
         control = placed("update_voice_control", -4676, 340)
         reader = placed("voice_support_36370", 22912, 124)
-        data_reference(blob, pages, data_at, control + 31, b"\x66\x8b\x0d", data + 64, 2)
+        if public == GF1_CONTROL:
+            pan = placed("voice_operation_2f990", -4192, 88)
+            data_reference(blob, pages, data_at, pan + 23, b"\x66\xa1", data + 64, 2)
+        else:
+            data_reference(blob, pages, data_at, control + 31, b"\x66\x8b\x0d", data + 64, 2)
         data_reference(blob, pages, data_at, reader + 24, b"\x66\xa1", data + 66, 2)
+        if "STATE_3328" in used:
+            rate = data + 132
+            table = bytes(28) + b"".join((617400 // n).to_bytes(2, "little") for n in range(14, 33))
+            if blob[parent+132:parent+198] != table:
+                raise ValueError("Invalid GF1 sample rate table")
+            require_no_intersecting_fixups(pages, page + rate, len(table))
+            setup = placed("runtime_platform_37010", 26144, 334)
+            data_reference(blob, pages, data_at, setup + 278, b"\x66\x8b\x04\x45", rate, 2)
+            state("STATE_3328", rate, 2)
         state("VOICE_SELECT_PORT", data + 64, 2)
         state("VOICE_REGISTER_PORT", data + 66, 2)
-        if public == GF1_ADDRESS:
+        if "STATE_32E8" in used:
             data_reference(blob, pages, data_at, reader + 39, b"\x66\xa1", data + 68, 2)
             state("STATE_32E8", data + 68, 2)
         else:
             data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
             state("VOICE_DATA_PORT", data + 70, 2)
-    elif public == GF1_PAIR:
-        # The active-count word immediately follows 32 packed records.
-        context, _ = voice_critical_context(blob, manifest, version, name)
-        records = context["VOICE_CRITICAL_DEPTH"] - 0x23c8
-        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
-        if not stored <= records <= layout.data_size - 32 * 221 - 2:
-            raise ValueError("Packed GF1 voice records outside uninitialized data")
-        init = placed("initialize_voice_runtime", -4976, 216)
-        control = placed("update_voice_control", -4676, 340)
-        data_reference(blob, pages, data_at, init + 31, b"\xb8", records, 4)
-        data_reference(blob, pages, data_at, init + 173, b"\x66\x89\x1d", records + 32 * 221, 4)
-        data_reference(blob, pages, data_at, control + 19, b"\x69\xd8\xdd\0\0\0\x81\xc3", records, 4)
-        state("VOICE_RECORDS", records, 4)
     if row["fields"] != fields or edition["values"] != values:
         raise ValueError("Wrong GF1 record, port or target width")
     defines.update(values)

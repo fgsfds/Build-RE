@@ -1764,7 +1764,19 @@ GF1_ADDRESS = "lot7p_gf1_set_address_"
 GF1_PHYSICAL = "lot7p_make_physical_address_"
 GF1_PAN = "lot7p_gf1_set_pan_"
 GF1_PAIR = "lot7p_write_voice_addresses_"
+GF1_VOICE_PAN = "lot7p_pan_voice_"
+GF1_VOICE_RATE = "lot7p_set_voice_frequency_"
+GF1_VOICE_VOLUME = "lot7p_set_voice_volume_"
+GF1_RESUME = "lot7p_resume_voice_"
+GF1_CONTROL = "lot7p_update_voice_control_"
+GF1_FREQUENCY = "lot7p_update_frequency_"
 GF1_PUBLICS = {
+    "voice_operation_2fc24": GF1_VOICE_PAN,
+    "voice_operation_2fd44": GF1_VOICE_RATE,
+    "voice_operation_2fbc4": GF1_VOICE_VOLUME,
+    "voice_operation_30038": GF1_RESUME,
+    "update_voice_control": GF1_CONTROL,
+    "voice_operation_2fc68": GF1_FREQUENCY,
     "runtime_platform_37680": GF1_DETECT,
     "voice_support_35af8": GF1_ADDRESS,
     "voice_support_35a9c": GF1_PHYSICAL,
@@ -1772,6 +1784,13 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_PAIR: ("gfvoice.h",),
+    GF1_VOICE_PAN: ("voiceirq.h", "gfvoice.h"),
+    GF1_VOICE_RATE: ("voiceirq.h", "gfvoice.h"),
+    GF1_VOICE_VOLUME: ("voiceirq.h", "gfvoice.h"),
+    GF1_RESUME: ("voiceirq.h", "gfvoice.h"),
+    GF1_CONTROL: ("voiceio.h", "gfvoice.h"),
+    GF1_FREQUENCY: ("voiceio.h", "voiceirq.h", "gfvoice.h"),
     GF1_DETECT: ("voiceio.h",),
     GF1_ADDRESS: ("voiceio.h", "voiceirq.h"),
     GF1_PAN: ("voiceio.h", "voiceirq.h"),
@@ -1789,7 +1808,97 @@ def gf1_out(site, word=False):
                           f"src/game/{name}.asm")
 
 
+def gf1_voice_operands(*groups):
+    """Offsets are local to the whole object, including split CODE records."""
+    bindings = []
+    for define, sites in groups:
+        kind, name, owner = GF1_OPERANDS[define]
+        symbol = f"_lot7p_{name}" if kind == "abs32" else f"lot7p_{name}_"
+        for site in sites:
+            bindings.append(Mixed32Binding(kind, site, symbol, define, f"src/game/{owner}.asm"))
+    return tuple(sorted(bindings, key=lambda b: b.offset))
+
+
+GF1_OPERANDS = {
+    "VOICE_RECORDS": ("abs32", "voice_records", "initialize_voice_runtime"),
+    "VOICE_RUNTIME_FLAG_0": ("abs32", "voice_runtime_flag_0", "initialize_voice_runtime"),
+    "VOICE_COUNT": ("abs32", "voice_count", "initialize_voice_runtime"),
+    "STATE_3328": ("abs32", "gf1_rates", "runtime_voice_music_fpu_data"),
+    "VOICE_SELECT_PORT": ("abs32", "voice_page_port", "runtime_voice_music_fpu_data"),
+    "VOICE_REGISTER_PORT": ("abs32", "voice_select_port", "runtime_voice_music_fpu_data"),
+    "VOICE_DATA_PORT": ("abs32", "voice_data_port", "runtime_voice_music_fpu_data"),
+    "STATE_32E8": ("abs32", "voice_address_port", "runtime_voice_music_fpu_data"),
+    "VOICE_ENTER_CRITICAL": ("rel32", "increment_voice_critical_depth", "voice_support_35bfb"),
+    "VOICE_LEAVE_CRITICAL": ("rel32", "leave_voice_critical", "voice_support_35c22"),
+    "WRITE_PORT_BYTE": ("rel32", "write_port_byte", "write_port_byte"),
+    "FUNCTION_25F7E": ("rel32", "write_port_word", "write_port_word"),
+    "VOICE_IO_DELAY": ("rel32", "voice_io_delay", "voice_support_35b89"),
+    "VOICE_OPERATION_2F990": ("rel32", "gf1_set_pan", "voice_operation_2f990"),
+    "VOICE_OPERATION_2F9E8": ("rel32", "apply_volume", "voice_operation_2f9e8"),
+    "VOICE_OPERATION_2FC68": ("rel32", "update_frequency", "voice_operation_2fc68"),
+    "VOICE_OPERATION_2FF04": ("rel32", "advance_voice", "voice_operation_2ff04"),
+}
+
+
 GF1_MODULES = {
+    GF1_VOICE_PAN: (
+        bytes.fromhex("5589e5535131db6689c369cbdd00000081c100000000669cfae800000000f601037413f6410208750d81"
+                      "e2ffff000089d8e800000000e800000000669d8d65f8595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (18,)), ("VOICE_ENTER_CRITICAL", (26,)),
+            ("VOICE_OPERATION_2F990", (50,)), ("VOICE_LEAVE_CRITICAL", (55,))), None),
+    GF1_VOICE_RATE: (
+        bytes.fromhex("5589e5535131db6689c369cbdd00000081c100000000669cfae800000000f6010374116689510881e2ff"
+                      "ff000089d8e800000000e800000000669d8d65f8595b5dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (18,)), ("VOICE_ENTER_CRITICAL", (26,)),
+            ("VOICE_OPERATION_2FC68", (48,)), ("VOICE_LEAVE_CRITICAL", (53,))), "lot7p_set_voice_frequency_end_"),
+    GF1_VOICE_VOLUME: (
+        bytes.fromhex("5589e553515689d631d26689c269cadd00000081c100000000669cfae800000000f6010374286689712c"
+                      "81e6ffff000089c889f3e800000000f6410208740f89f331d289c8668b5141e800000000e80000000066"
+                      "9d8d65f45e595b5dc38d4000"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (21,)), ("VOICE_ENTER_CRITICAL", (29,)),
+            ("VOICE_OPERATION_2F9E8", (53, 74)), ("VOICE_LEAVE_CRITICAL", (79,))), "lot7p_set_voice_volume_end_"),
+    GF1_RESUME: (
+        bytes.fromhex("5589e55351525689c669c8dd00000081c100000000669cfae8000000008a61028a1180e4fd80ca048861"
+                      "02881131d289f0668b510831dbe80000000089c831d2668b592c6689f2e800000000f6410208741389c8"
+                      "31db31d2668b592c668b5141e800000000f601087409803d0000000000750789f0e800000000e8000000"
+                      "00669d8d65f05e5a595b5dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (17,)), ("VOICE_ENTER_CRITICAL", (25,)),
+            ("VOICE_OPERATION_2FC68", (56,)), ("VOICE_OPERATION_2F9E8", (72, 97)),
+            ("VOICE_RUNTIME_FLAG_0", (108,)), ("VOICE_OPERATION_2FF04", (118,)),
+            ("VOICE_LEAVE_CRITICAL", (123,))), "lot7p_resume_voice_end_"),
+    GF1_CONTROL: (
+        bytes.fromhex("5589e553515683ec0489d669d8dd00000081c30000000031c98a533e668b0d000000008855f089c289c8"
+                      "e80000000031c0ba0d00000066a100000000e80000000031c031d266a1000000008a533fe800000000e8"
+                      "0000000031c031d266a1000000008a533fe80000000031c031d266a100000000e80000000085f674158a"
+                      "45f031c90c2088c131c089ca66a100000000eb0f31c931c08a4df066a10000000089cae800000000e800"
+                      "00000031c089ca66a100000000e800000000f64302080f848500000031c08b533f66a100000000c1fa10"
+                      "e80000000031c0ba0d00000066a100000000e80000000031c031d266a1000000008a533fe800000000e8"
+                      "0000000031c031d266a1000000008a533fe80000000031c031d231db66a1000000008a5df0e800000000"
+                      "31c089da66a100000000e800000000e80000000031c089da66a100000000e8000000008d65f45e595b5d"
+                      "c38d4000"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (19,)), ("VOICE_SELECT_PORT", (31, 203)),
+            ("VOICE_REGISTER_PORT", (56, 112, 224, 282)),
+            ("VOICE_DATA_PORT", (71, 94, 140, 155, 177, 239, 262, 300, 320)),
+            ("WRITE_PORT_BYTE", (43, 61, 79, 102, 117, 162, 182, 211, 229, 247, 270, 290, 305, 325)),
+            ("VOICE_IO_DELAY", (84, 167, 252, 310))), "lot7p_update_voice_control_end_"),
+    GF1_FREQUENCY: (
+        bytes.fromhex("5589e553515689c369c8dd00000081c10000000031c066a100000000668b04450000000089c681e6ffff"
+                      "000089d0d1fec1e00931d201f0668b150000000031f6668b34550000000031d2f7f625ffff000001c089"
+                      "c6669cfae80000000031c089da66a10000000031dbe80000000031c0ba0100000066a1000000006689f3"
+                      "e80000000031c089da66a100000000e800000000f6410208743431c08b513f66a100000000c1fa10e800"
+                      "00000031c0ba0100000066a100000000e80000000031c089da66a100000000e800000000e80000000066"
+                      "9d8d65f45e595b5dc390"),
+        gf1_voice_operands(
+            ("VOICE_RECORDS", (16,)), ("VOICE_COUNT", (24, 58)), ("STATE_3328", (32, 68)),
+            ("VOICE_ENTER_CRITICAL", (89,)), ("VOICE_SELECT_PORT", (99, 159)),
+            ("VOICE_REGISTER_PORT", (119, 180)), ("STATE_32E8", (137, 195)),
+            ("WRITE_PORT_BYTE", (106, 127, 167, 185)), ("FUNCTION_25F7E", (142, 200)),
+            ("VOICE_LEAVE_CRITICAL", (205,))), "lot7p_update_frequency_end_"),
     GF1_DETECT: (
         bytes.fromhex("5589e553515289c389c183c30883c10a81e3ffff0000baaa00000089d8e80000000081e1ffff000089c8"
                       "e8000000003daa000000751fba5500000089d8e80000000089c8e80000000083f8557507b801000000eb"
@@ -1838,8 +1947,8 @@ def gf1_sources(symbol):
 
 def gf1_record_shape(symbol):
     code, bindings, tail = GF1_MODULES[symbol]
-    records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol),
-                                      (128,) if symbol == GF1_ADDRESS else ())
+    cuts = {GF1_ADDRESS: (128,), GF1_FREQUENCY: (141,), GF1_CONTROL: (173, 345)}
+    records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()))
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
     records[index:index+2] = [(0x96, records[index][1] + records[index+1][1])]

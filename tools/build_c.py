@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 
 from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
+                      GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -182,6 +183,13 @@ def voice_entry(symbol):
     return result
 
 
+GF1_GUARDS = {
+    GF1_ADDRESS: (10, 128), GF1_PAN: (9, 76),
+    GF1_VOICE_PAN: (22, 59), GF1_VOICE_RATE: (22, 57), GF1_VOICE_VOLUME: (25, 83),
+    GF1_RESUME: (21, 127), GF1_FREQUENCY: (85, 209),
+}
+
+
 def gf1_entry(public):
     code, bindings, _ = GF1_MODULES[public]
     name = public[len("lot7p_"):-1]
@@ -191,14 +199,19 @@ def gf1_entry(public):
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
     if bindings:
         entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
-    if public == GF1_ADDRESS:
-        entry["inline_ranges"] = [[10, 3], [128, 2]]
-    elif public == GF1_PAN:
-        entry["inline_ranges"] = [[9, 3], [76, 2]]
+    if public in GF1_GUARDS:
+        enter, leave = GF1_GUARDS[public]
+        entry["inline_ranges"] = [[enter, 3], [leave, 2]]
     return entry
 
 
 REPLACEMENTS = {
+    "src/game/voice_operation_2fc24.asm": gf1_entry(GF1_VOICE_PAN),
+    "src/game/voice_operation_2fd44.asm": gf1_entry(GF1_VOICE_RATE),
+    "src/game/voice_operation_2fbc4.asm": gf1_entry(GF1_VOICE_VOLUME),
+    "src/game/voice_operation_30038.asm": gf1_entry(GF1_RESUME),
+    "src/game/update_voice_control.asm": gf1_entry(GF1_CONTROL),
+    "src/game/voice_operation_2fc68.asm": gf1_entry(GF1_FREQUENCY),
     "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
     "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),
     "src/game/voice_support_35a9c.asm": gf1_entry(GF1_PHYSICAL),
@@ -4884,7 +4897,7 @@ INLINE_ASSEMBLY_FORMS.update({
 def voice_inline_forms():
     forms = {}
     for public in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC, VOICE_PORT_READ, VOICE_PORT_WRITE,
-                   VOICE_RELEASE, VOICE_PRIORITY, GF1_ADDRESS, GF1_PAN):
+                   VOICE_RELEASE, VOICE_PRIORITY, *GF1_GUARDS):
         form = gf1_entry(public) if public in GF1_MODULES else voice_entry(public)
         form["directives"] = [
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
