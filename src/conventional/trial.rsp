@@ -197,6 +197,7 @@ file crt\tell.obj
 file crt\time.obj
 file crt\tolower.obj
 file crt\toupper.obj
+file crt\tzset.obj
 file crt\umaskval.obj
 file crt\unlnk.obj
 file crt\vprintf.obj

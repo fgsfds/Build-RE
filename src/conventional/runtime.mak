@@ -28,7 +28,7 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
       sscanf.obj stack386.obj strcat.obj strchr.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
-      time.obj tolower.obj toupper.obj unlnk.obj vprintf.obj &
+      time.obj tolower.obj toupper.obj tzset.obj unlnk.obj vprintf.obj &
       vsprintf.obj write.obj .SYMBOLIC
 
 !ifdef WASM
@@ -107,6 +107,9 @@ atoi.obj : atoi.c rtparse.h
 
 atol.obj : atol.c rtparse.h
     wcc386 atol.c $(CFLAGS) /ol /fo=$@
+
+tzset.obj : tzset.c rttime.h
+    wcc386 tzset.c $(CFLAGS) /ol /fo=$@
 
 .c.obj:
     wcc386 $< $(CFLAGS) /fo=$@

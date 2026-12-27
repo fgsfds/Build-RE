@@ -159,9 +159,11 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   in EAX and the tick difference in EBX before loading ECX for the
   background color. The cache display shares Build's 12-byte record,
   including the handle pointer before the length.
-  Chase-camera int/long/local-order/register probes
-  failed to remove 15 frame-slot differences. `work/bridge-probe/`,
-  `work/display-probe/`, `work/view-probe/`.
+  In the chase camera, declare Build's getangle with its full integer
+  return type and assign the result to a local short. The narrowing
+  changes Watcom's temporary allocation and restores all 15 stack
+  operands. The complete routine uses the shared player, sprite and
+  wall declarations.
 - **EGS/spawn/animation**: EGS caller is int insert_sprite(int,int), modify
   EAX/ECX/EDX. Spawn's local short j=source declared last fixes stack slots;
   SI/self-ABI hints regress. Animation needs separate short daang, cstat's sign

@@ -26,6 +26,15 @@ class RestorationTests(unittest.TestCase):
                 self.assertNotIn(name, control.C_CODE_PATCHES)
                 self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
 
+    def test_chase_camera_uses_shared_layouts_without_stack_corrections(self):
+        name = "view"
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertEqual(control.C_COMPILE_INCLUDE_FILES[name],
+                         control.WEAPON_HEADERS + control.WALL_HEADERS)
+        self.assertEqual(control.C_SYMBOL_BINDINGS[name]["get_angle_"],
+                         control.C_SYMBOL_BINDINGS["animate_sprites"]["get_angle_"])
+
     def test_mirror_camera_and_shade_slots_swap_together(self):
         name = "render_hunt_mirrors"
         before = bytes.fromhex("8945d4 8955d8 8b7dd4 8b7dd8 8b55d8 8b45d4 8b55d8 8b45d4 "
@@ -668,7 +677,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (280219, 308, 303976, 336, 13469, 24141))
+        self.assertEqual(coverage.conventional_counts(), (281195, 309, 304952, 337, 13500, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

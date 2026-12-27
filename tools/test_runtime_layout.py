@@ -228,6 +228,7 @@ class RuntimeTests(unittest.TestCase):
                 ("gtctm", 195, [(0, "__getctime_")]),
                 ("gmtime", 320, [(0, "__brktime_"), (277, "_gmtime_"), (307, "gmtime_")]),
                 ("mktime", 340, [(0, "mktime_")]),
+                ("tzset", 976, [(0, "__CacheOSTZ_"), (108, "tzset_"), (122, "__parse_tz_")]),
                 ("asctime", 331, [(51, "_asctime_"), (288, "_ctime_"),
                                   (313, "ctime_"), (318, "asctime_")])):
             with self.subTest(name=name):
@@ -241,6 +242,20 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(b"".join(map(bytes, days)), b"SunMonTueWedThuFriSat")
         self.assertEqual([(offset, len(code)) for offset, code in runtime.inline_sites("gtctm")],
                          [(9, 17), (109, 17), (58, 10)])
+
+    def test_timezone_defaults_and_name_pointers(self):
+        obj = self.objects["tzset"]
+        self.assertEqual(link_libraries.read_section(obj, 2)[0], b"TZ\0")
+        data, fields, labels, _ = link_libraries.read_section(obj, 4)
+        self.assertEqual(len(data), 158)
+        self.assertEqual(labels, [(0, "___start_dst"), (36, "___end_dst"), (72, "_timezone"),
+                                  (76, "___dst_adjust"), (80, "_daylight"), (146, "_tzname")])
+        self.assertEqual(struct.unpack_from("<9i", data), (0, 0, 2, 1, 3, 0, 0, 0, 0))
+        self.assertEqual(struct.unpack_from("<9i", data, 36), (0, 0, 1, 5, 9, 0, 0, 0, 0))
+        self.assertEqual(struct.unpack_from("<3i", data, 72), (18000, 3600, 1))
+        self.assertEqual(data[84:146], struct.pack("<31s31s", b"EST", b"EDT"))
+        self.assertEqual(fields, [(146, False, "_stzone", 0), (150, False, "_dtzone", 0)])
+        self.assertEqual(struct.unpack_from("<I", data, 154), (1,))
 
     def test_runtime_exit_callbacks_and_capacity(self):
         state, fields, names, _ = link_libraries.read_section(self.objects["exit"], 4)

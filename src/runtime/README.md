@@ -279,6 +279,13 @@ time request to catch a midnight rollover. Each date call accounts for
 rounds to the nearest second before [mktime](mktime.c) normalizes the
 calendar and applies the time zone.
 
+[Time-zone setup](tzset.c) reads the TZ variable and parses offsets,
+zone names and daylight transitions. The two 31-byte name buffers and
+the pointers in tzname belong to the same initialized segment. The
+DOS cache routine toggles bit zero and writes the truth value of its
+argument to bit one. Its low-byte and dword updates share the same
+four bytes. The register constraints generate no inline instructions.
+
 [UTC conversion](gmtime.c) and local time share the same broken-down
 time calculation and have separate result buffers. [asctime](asctime.c)
 also supplies both ctime entries. Its transposed abbreviation tables

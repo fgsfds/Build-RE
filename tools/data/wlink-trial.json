@@ -1895,6 +1895,12 @@
       "sites": 3,
       "wmake": true
     },
+    "TZSET": {
+      "start": "0x8b8e5",
+      "bytes": 976,
+      "sites": 31,
+      "wmake": true
+    },
     "LOG87E": {
       "start": "0x8bcb5",
       "bytes": 60,
@@ -2030,6 +2036,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "7712cde9790fcb25a8e579e8fe1b454fdfce0466f089748bdfba62580f571025",
-  "trial_sha256": "0e0eac24a884eb6f3d99ca9ccda8eb498ddcfe5ae3d342f7baa144a7c12be69c"
+  "sources_sha256": "3ef6e97fa207233786f5640484d4fa72f2b49ee6afd3edbfc3c76d8008ae6369",
+  "trial_sha256": "87378a9414ae620f576af27ab12a9196835002a3387506c78c149b176c60a99f"
 }

@@ -18181,6 +18181,7 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     "draw_hunt_map": HUNT_HEADERS + WALL_HEADERS,
     "draw_overhead_map": WEAPON_HEADERS + WALL_HEADERS,
+    "view": WEAPON_HEADERS + WALL_HEADERS,
     "animate_sprites": MOTION_HEADERS + USER_HEADER,
     "get_player_input": INPUT_HEADERS,
     "reset_time_vars": INPUT_HEADERS,
@@ -20259,26 +20260,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("e08945c8"), bytes.fromhex("e08945c4")),
         (bytes.fromhex("008b45c8"), bytes.fromhex("008b45c4")),
     ),
-
-    # Retain the original chase-camera stack-slot permutation.
-    "view": (
-        (bytes.fromhex("8955dc"), bytes.fromhex("8955d0")),
-        (bytes.fromhex("894dd8"), bytes.fromhex("894ddc")),
-        (bytes.fromhex("81ea003200008955d0"), bytes.fromhex("81ea003200008955d4")),
-        (bytes.fromhex("8955d46689420c"), bytes.fromhex("8955d86689420c")),
-        (bytes.fromhex("8b45dc8b19"), bytes.fromhex("8b45d08b19")),
-        (bytes.fromhex("8b55d0"), bytes.fromhex("8b55d4")),
-        (bytes.fromhex("8b5dd850"), bytes.fromhex("8b5ddc50")),
-        (bytes.fromhex("8b45dc56"), bytes.fromhex("8b45d056")),
-        (bytes.fromhex("8b55dc8b45c8"), bytes.fromhex("8b55d08b45c8")),
-        (bytes.fromhex("8b55dc"), bytes.fromhex("8b55d0")),
-        (bytes.fromhex("01c68b45d0"), bytes.fromhex("01c68b45d4")),
-        (bytes.fromhex("8b55d8"), bytes.fromhex("8b55dc")),
-        (bytes.fromhex("8b5dd8"), bytes.fromhex("8b5ddc")),
-        (bytes.fromhex("8b45dc"), bytes.fromhex("8b45d0")),
-        (bytes.fromhex("8b55d48b45f4"), bytes.fromhex("8b55d88b45f4")),
-    ),
-
 }
 
 
