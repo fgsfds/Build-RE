@@ -5,7 +5,7 @@ Use historical source for algorithms/types/compiler idioms, then verify EPB's co
 ## Build engine
 
 [gamesrc-ver-recreation/build](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b)
-reproduces three EPB modules from different revisions. Use the per-module
+reproduces three EPB C modules from different revisions. Use the per-module
 `LIBVER_BUILDREV` below with Watcom 10.5, `/4r /s /or /bt=dos` and the original
 headers. These are matching source profiles, not proven dates of EPB's build.
 
@@ -20,7 +20,7 @@ externals, typed fixups and both releases' linked bytes and ordered LE records.
 The [network](../src/build/mmulti.c) and [cache](../src/build/cache1d.c)
 modules adapt those revisions and their `PRAGMAS.H` primitives under the
 [Build license](../BUILDLIC.TXT).
-Both releases take CODE from `mmulti.c-35ad545dcfd3.obj`. The similarly named
+Both releases replace the CODE in `mmulti.c-35ad545dcfd3.obj`. The similarly named
 `MMULTI.OBJ-de0761db5789.obj` supplies only 17 bytes of initialized data.
 The four leading bytes in network CODE are a delimiter initializer.
 In CACHE1D, `initgroupfile` returns through the epilogue of `suckcache`.
@@ -36,6 +36,29 @@ its own EPB object. It writes `inputs.json` and `comparison.json` in a fresh
 ```text
 python tools/qualify_shared_engine.py --build-revisions --sources work/build-source --headers <Watcom-10.5-H-directory>
 ```
+
+### Writable rasterizer
+
+The [NASM source](../src/build/raster.asm) adapts
+[A_MASM/A.ASM](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/A_MASM/A.ASM)
+with both the March 19 and April 19, 1996 paths enabled. The
+[Deer port](https://github.com/fgsfds/Deer-RE/blob/7923e4acf54de6a0ea4d12aff8dae40e0c8fa4e8/src/enginera/raster.asm)
+provides the NASM import conventions. EPB needs the earlier 44-entry interface
+and a writable paragraph-aligned `CODE` segment. Setup functions modify the
+loop operands by label. Changing operand widths can break those stores.
+
+The `rr` macro selects the register-destination encoding of register pairs.
+Five shortened forward jumps leave three bytes of padding each. Keep the
+wait before `ffree` and the short carry branch inside `tvlineasm2_`.
+Turbo Assembler 3.1 in its default single pass produced 5,957 bytes from the
+same upstream revision. This trial does not establish the original assembler.
+
+NASM resolves 45 local branches at assembly time. The remaining 402 symbolic
+operands must match their original sites, symbols and addends. The
+[binding check](../tools/build_raster.py) compares the full 6,037-byte
+section and LE records at both placements. Inspect them with
+`python tools/restore.py context raster --details`. The production link takes
+the new OMF payload. The old library member supplies verification evidence.
 
 ### Independent engine reconstruction
 

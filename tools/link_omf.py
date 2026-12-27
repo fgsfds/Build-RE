@@ -65,16 +65,16 @@ def link_inputs(manifest, objects, target, compiled=None):
     for row in manifest["targets"][target]:
         digest = row["sha256"]
         entry = manifest["inputs"][digest]
-        if digest not in modules:
-            modules[digest] = load_module(INPUTS / "omf" / entry["file"], digest)
         replacement = (compiled or {}).get(omf_key(row))
         if replacement is None:
+            if digest not in modules:
+                modules[digest] = load_module(INPUTS / "omf" / entry["file"], digest)
             payload, linked = link_section(row, modules[digest], objects)
             records = tuple((site - row['address'], *record) for site, record in linked.items())
         else:
             payload, records = replacement
             if len(payload) != row['size']:
-                raise ValueError('Historical C replacement size differs')
+                raise ValueError('Historical section replacement size differs')
         address = row["address"]
         end = address + len(payload)
         size, base, _, first, count, _ = objects[row["object"] - 1]

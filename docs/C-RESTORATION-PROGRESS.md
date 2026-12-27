@@ -9,17 +9,18 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 
 | Measure | Retail 1.0 | Update |
 | --- | ---: | ---: |
-| Measured CODE bytes | 647,204 | 636,326 |
-| Restored C instructions | 38,994 (6.025%) | 38,991 (6.128%) |
-| Standalone ASM | 317,058 (48.989%) | 306,181 (48.117%) |
+| Measured CODE bytes | 646,703 | 635,825 |
+| Restored C instructions | 38,994 (6.030%) | 38,991 (6.132%) |
+| Standalone ASM | 322,594 (49.883%) | 311,717 (49.026%) |
 | Audited inline ASM | 1,256 (0.194%) | 1,258 (0.198%) |
 | Unaudited mixed sections charged to ASM | 0 (0.000%) | 0 (0.000%) |
-| Total ASM | 318,314 (49.183%) | 307,439 (48.315%) |
-| ASM to reconstruct | 318,104 (49.150%) | 307,229 (48.282%) |
-| ASM to keep | 210 (0.032%) | 210 (0.033%) |
-| Precompiled CODE | 289,896 (44.792%) | 289,896 (45.558%) |
-| ASM as a share of source-owned instructions | 89.087% | 88.745% |
-| Excluded table and padding bytes in audited sections | 5,522 | 5,357 |
+| Total ASM | 323,850 (50.077%) | 312,975 (49.223%) |
+| ASM to reconstruct | 317,844 (49.148%) | 306,969 (48.279%) |
+| ASM to keep | 6,006 (0.929%) | 6,006 (0.945%) |
+| Of which retained inline ASM | 260 (0.040%) | 260 (0.041%) |
+| Precompiled CODE | 283,859 (43.893%) | 283,859 (44.644%) |
+| ASM as a share of source-owned instructions | 89.253% | 88.922% |
+| Excluded table and padding bytes in audited sections | 6,023 | 5,858 |
 | Active placements | 146 | 147 |
 | Replaced historical sections | 112 | 113 |
 | Placements with audited inline ASM | 44 | 45 |
@@ -28,7 +29,7 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 | Precompiled input | Retail CODE bytes | Update CODE bytes |
 | --- | ---: | ---: |
 | `Redneck-Rampage-RE/AUDIO_WF.LIB` | 99,251 | 99,251 |
-| `Redneck-Rampage-RE/BUILD.LIB` | 125,808 | 125,808 |
+| `Redneck-Rampage-RE/BUILD.LIB` | 119,771 | 119,771 |
 | `Redneck-Rampage-RE/mact/MACT386.LIB` | 33,351 | 33,351 |
 | `watcom-startup.obj` | 743 | 743 |
 | `watcom105-full/lib386/DOS/CLIB3R.LIB` | 14,770 | 14,770 |
@@ -40,8 +41,9 @@ builds on `main`. The [README](../README.md#restoration) shows progress bars.
 
 Measured CODE combines source-owned instructions and opaque historical CODE.
 Known tables, padding, zero fill, DATA and the DOS/4G stub are outside this
-denominator. Opaque sections count in full until a complete
-[registered replacement](../tools/data/restoration-units.json) is active.
+denominator. Opaque sections count in full until the build uses a complete
+[registered C replacement](../tools/data/restoration-units.json) or
+[verified assembly module](BUILD-SOURCE-REFERENCES.md#writable-rasterizer).
 The [OMF inventory](../tools/inputs/omf/layout.json) identifies individual
 members by source and hash. The separate Watcom startup object includes the
 null-code span.

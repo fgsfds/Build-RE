@@ -89,10 +89,15 @@ Manually map every authored declaration/site and distinguish compiler routing fr
 Coverage separates compiler C, standalone assembly, authored inline assembly, unaudited mixed risk, data/padding and opaque historical CODE. `c_from_omf` is already included in `c`. Neither original object provenance nor a partial research ledger grants C credit.
 
 Keep assembly when historical source or an instruction-level machine contract
-supports it. Difficult C matching alone is insufficient. The current keep set is
-the emitted instructions in [hardware.asm](../src/hardware.asm). Timer routines
+supports it. Difficult C matching alone is insufficient. In
+[hardware.asm](../src/hardware.asm), timer routines
 save EAX and EDX across RDTSC, x87 control words set precision, and the gameport loop
 depends on interrupt state and I/O timing. Exclude the two alignment gaps.
+Keep those instructions and the historical [Build rasterizer](BUILD-SOURCE-REFERENCES.md#writable-rasterizer).
+Its repeated XCHG and NOP alignment sequences and skipped jump padding are
+excluded. The single NOP in the horizontal loop executes. Include only
+validated sites of the named Build helpers in `RETAINED_INLINE` for the
+cache and network modules. They remain inline assembly in the source counts.
 Charge every other standalone and inline byte to reconstruction pending review.
 Precompiled CODE stays out of both assembly rows and C.
 

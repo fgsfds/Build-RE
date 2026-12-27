@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import build_epb
+import build_raster
 from c_restoration import registrations, select_section, select_omf_section, instruction_count
 from link_omf import omf_key
 from omf_sections import read_object
@@ -19,7 +20,17 @@ from inline_audit import has_inline, validate_inline_audit
 DATA = {'db','dw','dd','dq','dt','do','dy','dz','incbin','resb','resw','resd','resq'}
 
 
-def listing_counts(text, size):
+# Matched hand-written helpers in the historical Build headers and MMULTI.
+# Count only sites that passed the complete source, code and operand audit.
+RETAINED_INLINE = {
+    'src/build/mmulti.c:longcall', 'src/build/mmulti.c:copybuf',
+    'src/build/cache1d.c:copybuf', 'src/build/cache1d.c:copybufbyte',
+    'src/build/cache1d.c:clearbuf', 'src/build/cache1d.c:mulscale32',
+    'src/build/cache1d.c:setvmode',
+}
+
+
+def listing_counts(text, size, *, raster=False):
     rows = []
     for line in text.splitlines():
         match = re.match(r'^\s*\d+ ([0-9A-F]{8}) ', line)
@@ -43,6 +54,13 @@ def listing_counts(text, size):
         instruction_db = opcode == 'db' and re.match(
             r'^(?:mov|lea|cmp|test|add|sub|xor|and|or|jmp|call|push|pop|nop|f[a-z]+)\b', comment.strip(), re.I)
         category = 'assembly' if opcode not in DATA or instruction_db else 'data_or_padding'
+        if raster:
+            # NASM lists the expanded rr macro as one register instruction.
+            # All TIMES forms in this module are alignment or jump padding.
+            if opcode == 'db' and code.startswith('db (op_%1)') and end-address == 2:
+                category = 'assembly'
+            elif opcode == 'times' and code.endswith((' nop', ' xchg ebx, ebx')):
+                category = 'data_or_padding'
         counts[category] += end-address
     if sum(counts.values()) != size:
         raise ValueError('NASM listing does not account for complete section')
@@ -90,6 +108,17 @@ def runtime_c_counts(row, placement, parts, build, inline):
     return result
 
 
+def raster_audit(nasm, scratch, manifest, versions):
+    module, listing = build_raster.assemble(nasm, scratch)
+    parts = listing_counts(listing.read_text(), len(module[0][1]['data']), raster=True)
+    keys = {}
+    for target, version in versions.items():
+        replacements = {}
+        build_raster.bind(module, manifest, target, version['objects'], replacements)
+        keys[target], = replacements
+    return keys, parts
+
+
 def audit(build=None):
     build = Path(build) if build is not None else ROOT/'work/restoration-build'
     runtime=json.loads((TOOLS/'inputs/runtime-layout.json').read_text())
@@ -100,9 +129,11 @@ def audit(build=None):
     staged=staged_sources(load_units())
     with TemporaryDirectory(prefix='epb-attribution-') as directory:
         scratch=Path(directory)
+        raster_keys, raster = raster_audit(nasm, scratch, manifest, versions)
         for target,version in versions.items():
             counts=Counter(); replacements={}; omf_replacements={}; omf_c_bytes=0
             precompiled=Counter()
+            retained_inline = Counter()
             for row in rows:
                 placement=row['targets'].get(target)
                 if placement:
@@ -132,6 +163,11 @@ def audit(build=None):
             for row in manifest['targets'][target]:
                 if row['object'] not in (1,2):
                     continue
+                if omf_key(row) == raster_keys[target]:
+                    if omf_key(row) in omf_replacements:
+                        raise ValueError('Duplicate rasterizer replacement')
+                    counts.update(raster)
+                    continue
                 entry=manifest['inputs'][row['sha256']]
                 path=TOOLS/'inputs/omf'/entry['file']
                 if path not in modules:
@@ -148,6 +184,10 @@ def audit(build=None):
                             blob=(build/(unit['name']+'.obj')).read_bytes()
                             compiled=(*read_object(blob,include_locals=True), read_externals(blob), read_fixups(blob))
                             audited=validate_inline_audit(unit,placement,compiled,row['size'])
+                            for span in placement['inline_assembly']['ranges']:
+                                name = span['declaration']
+                                if name in RETAINED_INLINE:
+                                    retained_inline[name] += len(bytes.fromhex(span['bytes']))
                         attributed=omf_counts(placement,row['size'],inline,audited)
                         counts.update(attributed)
                         omf_c_bytes+=attributed['c']
@@ -158,7 +198,9 @@ def audit(build=None):
             # The startup is an opaque historical object, not restored source C.
             precompiled['watcom-startup.obj']=sum(len(s.payload) for s in build_epb.link_startup(version))
             counts['opaque_code']=sum(precompiled.values())
-            breakdown[target] = {'hardware': dict(hardware), 'precompiled': dict(sorted(precompiled.items()))}
+            breakdown[target] = {'hardware': dict(hardware), 'raster': dict(raster),
+                                 'retained_inline': dict(sorted(retained_inline.items())),
+                                 'precompiled': dict(sorted(precompiled.items()))}
             assembly=counts['assembly']+counts['inline_or_mixed_upper_bound']+counts['authored_inline_assembly']
             source_code=assembly+counts['c']
             total=source_code+counts['opaque_code']

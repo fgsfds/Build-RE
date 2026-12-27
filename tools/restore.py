@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import build_epb
+import build_raster
 from c_restoration import registrations, bind_payload, select_section, omf_original
 from link_omf import link_section
 from restoration_build import ROOT, TOOLS, compile_units, digest, write_json, load_units, assert_fresh
@@ -29,6 +30,10 @@ def context(name, details=False):
         matches = [dict(section, source_path='src/' + section['source'] + '.asm')
                    for section in sections if name == section['source']]
         omf_matches = []
+        if name in ('raster', 'build/raster', 'a.asm', build_raster.SOURCE):
+            row = build_raster.placement(manifest, target)
+            omf_matches.append(dict(row, source_path=build_raster.SOURCE,
+                                    input=manifest['inputs'][row['sha256']]))
         for unit in result['units']:
             placement = unit['targets'].get(target, {})
             if 'omf' in placement:
@@ -45,7 +50,7 @@ def context(name, details=False):
                 section['bindings'] = dict(list(bindings.items())[:8])
                 section['relocations'] = relocations[:8]
         result['targets'][target] = matches
-    if not result['units'] and not any(result['targets'].values()):
+    if not result['units'] and not result.get('omf_targets') and not any(result['targets'].values()):
         raise ValueError(f'Unknown runtime source or C unit: {name}')
     result['details'] = details
     print(json.dumps(result, indent=2))

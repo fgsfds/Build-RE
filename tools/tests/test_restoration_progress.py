@@ -42,6 +42,17 @@ class ProgressTests(unittest.TestCase):
         self.assertIn('**36.000%**', table.splitlines()[2])
         self.assertIn('**44.000%**', table.splitlines()[-1])
 
+    def test_keep_requires_separate_standalone_and_inline_budgets(self):
+        data = report()
+        counts = data['targets']['update']
+        detail = data['breakdown']['update']
+        detail.update(raster={'assembly': 10, 'data_or_padding': 2}, retained_inline={'test': 2})
+        self.assertEqual(list(progress.measures(counts, detail).values()), [45, 8, 17, 0, 55])
+        for standalone, inline in [(16, 0), (0, 4), (-1, 1), (1, -1)]:
+            detail.update(raster={'assembly': standalone}, retained_inline={'test': inline})
+            with self.assertRaisesRegex(ValueError, 'Inconsistent'):
+                progress.measures(counts, detail)
+
     def test_invalid_partitions_and_missing_release_fail(self):
         for key, value in [('assembly', 4), ('c', -1), ('opaque_code', 54), ('code_and_opaque_bytes', 0)]:
             data = report()

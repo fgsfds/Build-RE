@@ -18,6 +18,8 @@ The production build combines NASM and Watcom C sources under [src/](../src)
 with historical objects. The Python linker and manifests live in [tools/](../tools).
 The [unit registry](../tools/data/restoration-units.json) selects complete C
 replacements independently for each release.
+The [rasterizer](BUILD-SOURCE-REFERENCES.md#writable-rasterizer) builds
+directly with NASM in OMF mode and uses the existing section bindings.
 
 - [versions.json](../tools/inputs/versions.json) pins executable hashes, object layouts,
   entry points, and startup bindings.
