@@ -346,6 +346,44 @@ class CRestorationTests(unittest.TestCase):
         self.assertEqual(c_inline.diagnostic_sources("other.c", first, instrument),
                          [first.replace("aux ", "marked ")])
 
+        engine = first.replace("koutpw", "readpixel") + c_inline.WORD_OUT + "\n" + second + body
+        left, right, probe = c_inline.diagnostic_sources("engine.c", engine, instrument)
+        self.assertEqual(left, engine.replace("aux readpixel", "marked readpixel"))
+        self.assertEqual(right, engine.replace("aux setvmode", "marked setvmode"))
+        self.assertEqual(probe, engine.replace(c_inline.WORD_OUT, c_inline.WORD_PROBE))
+        for duplicate in (c_inline.WORD_OUT, c_inline.WORD_PROBE):
+            with self.assertRaisesRegex(ValueError, "Ambiguous"):
+                c_inline.diagnostic_sources("engine.c", engine + duplicate, instrument)
+
+    def test_word_ports_require_whole_instructions_and_identical_layout(self):
+        # One word OUT, a MOV whose immediate contains the same bytes, then
+        # a word OUT from another helper and a relative external call.
+        code = b"\x66\xef\xb8\x66\xef\0\0\x66\xef\xe8\0\0\0\0"
+        probe = code.replace(b"\x66\xef", b"\x66\xed", 1)
+        boundaries = [(0, 2), (2, 5), (7, 2), (9, 5)]
+
+        def obj(data, **changes):
+            args = dict(externals=["print_"], fixups=[(10, 1, True)], publics=[("mode_", 0)])
+            return build_synthetic_obj(data, **dict(args, **changes))
+
+        def sites(other, layout=boundaries):
+            return c_inline.word_port_sites(obj(code), other, lambda data, base: layout)
+
+        self.assertEqual(sites(obj(probe)), [[0, 2]])
+        for bad in (obj(probe + b"\x90"), obj(probe, fixups=[(10, 1, False)]),
+                    obj(probe, externals=["other_"]), obj(probe, publics=[("mode_", 2)]),
+                    obj(probe, local=True)):
+            with self.assertRaisesRegex(ValueError, "layout or fixups"):
+                sites(bad)
+        for bad in (probe[:4] + b"\xed" + probe[5:], b"\x66\xee" + probe[2:]):
+            with self.assertRaisesRegex(ValueError, "another instruction"):
+                sites(obj(bad))
+        for bad in (boundaries[:-1], boundaries[1:], [(0, 0)]):
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                sites(obj(probe), bad)
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            sites(obj(code))
+
     def test_inline_audit_distinguishes_register_contracts_from_code(self):
         identity = '#pragma aux flag = "" parm nomemory [ch] value [ch] modify exact [];'
         far_call = ("#pragma aux convert parm [eax] [edx] [ebx] value [dx eax] "

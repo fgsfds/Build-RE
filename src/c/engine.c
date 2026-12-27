@@ -21,7 +21,7 @@ extern int outp(unsigned port, int val);
 extern int inp(unsigned port);
 
 extern long numframes;
-extern long totalclock;
+extern volatile long totalclock;
 extern long totalclocklock;
 extern short clipnum;
 extern long clipx1[];
@@ -781,4 +781,204 @@ void setview(long x1, long y1, long x2, long y2) {
         startdmost[i] = 0;
     }
     viewoffset = windowy1 * xdim + windowx1;
+}
+
+/* Timing, square root and Mode X adapted from gamesrc-ver-recreation/build
+ * (88ffca1b), ENGINE.C and BUILD.H. The timer can advance between reads. */
+extern int printf(const char *fmt, ...);
+
+void showengineinfo(void) {
+    if (totalclock != 0) {
+        long rate = (numframes * 12000L) / totalclock;
+        printf("%d.%1d%1d frames per second\n", (short)(rate / 100),
+               (short)((rate / 10) % 10), (short)(rate % 10));
+    }
+}
+
+extern unsigned short sqrtable[2048];
+extern int ksqrtasm(int value);
+#pragma aux ksqrtasm = \
+    "test eax, eax" \
+    "jns skipnegate" \
+    "neg eax" \
+    "skipnegate: bsr ecx, eax" \
+    "cmp cl, 11" \
+    "jge short over2048" \
+    "movzx eax, word ptr sqrtable[eax*2]" \
+    "jmp short end" \
+    "over2048: sub cl, 9" \
+    "and cl, 0xfe" \
+    "sar eax, cl" \
+    "movzx eax, word ptr sqrtable[eax*2]" \
+    "sar cl, 1" \
+    "shl eax, cl" \
+    "end: sar eax, 10" \
+    parm nomemory [eax] \
+    modify exact [eax ebx ecx edx]
+
+int ksqrt(int value) {
+    return ksqrtasm(value);
+}
+
+/* VGA timing sequences use the global dimensions selected by setgamemode.
+ * The two parameters are retained for the historical interface.
+ * The caller must have selected one of the eleven supported heights. */
+int setxmode(long width, long height) {
+    long vlinum;
+
+    koutp(0x3d4, 0x11);
+    koutp(0x3d5, kinp(0x3d5) & 0x7f);
+    koutpw(0x03d4, 0x0014);
+    koutpw(0x03d4, 0xe317);
+    koutpw(0x03c4, 0x0604);
+
+    switch (xdim) {
+        case 256:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, kinp(0x03cc) & 0xf3);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x5f00);
+            koutpw(0x03d4, 0x8203);
+            koutpw(0x03d4, 0x4e04);
+            koutpw(0x03d4, 0x9605);
+            break;
+        case 320:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, kinp(0x03cc) & 0xf3);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x5f00);
+            koutpw(0x03d4, 0x8203);
+            koutpw(0x03d4, 0x5404);
+            koutpw(0x03d4, 0x8005);
+            break;
+        case 360:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0xf3) | 0x04);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x6b00);
+            koutpw(0x03d4, 0x8e03);
+            koutpw(0x03d4, 0x5e04);
+            koutpw(0x03d4, 0x8a05);
+            break;
+        case 400:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0xf3) | 0x04);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x7400);
+            koutpw(0x03d4, 0x9203);
+            koutpw(0x03d4, 0x6504);
+            koutpw(0x03d4, 0x6c04);
+            koutpw(0x03d4, 0x8105);
+            break;
+        default:
+            return -1;
+    }
+    koutpw(0x03d4, (((xdim >> 2) - 1) << 8) + 0x01);
+    koutpw(0x03d4, ((xdim >> 2) << 8) + 0x02);
+    koutpw(0x03d4, ((xdim >> 3) << 8) + 0x13);
+
+    switch (ydim) {
+        case 300:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x80);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x4606);
+            koutpw(0x03d4, 0x1f07);
+            koutpw(0x03d4, 0x4009);
+            koutpw(0x03d4, 0x3110);
+            koutpw(0x03d4, 0x8011);
+            koutpw(0x03d4, 0x2b12);
+            koutpw(0x03d4, 0x2f15);
+            koutpw(0x03d4, 0x4416);
+            break;
+        case 350:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x80);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x7c06);
+            koutpw(0x03d4, 0x1f07);
+            koutpw(0x03d4, 0x4009);
+            koutpw(0x03d4, 0x6210);
+            koutpw(0x03d4, 0x8011);
+            koutpw(0x03d4, 0x5d12);
+            koutpw(0x03d4, 0x5d15);
+            koutpw(0x03d4, 0x7a16);
+            break;
+        case 360:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x40);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0xbf06);
+            koutpw(0x03d4, 0x1f07);
+            koutpw(0x03d4, 0x4009);
+            koutpw(0x03d4, 0x8810);
+            koutpw(0x03d4, 0x8511);
+            koutpw(0x03d4, 0x6712);
+            koutpw(0x03d4, 0x6d15);
+            koutpw(0x03d4, 0xba16);
+            break;
+        case 400: case 200:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0x40);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0xbf06);
+            koutpw(0x03d4, 0x1f07);
+            koutpw(0x03d4, 0x4009);
+            koutpw(0x03d4, 0x9c10);
+            koutpw(0x03d4, 0x8e11);
+            koutpw(0x03d4, 0x8f12);
+            koutpw(0x03d4, 0x9615);
+            koutpw(0x03d4, 0xb916);
+            break;
+        case 480: case 240:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x0d06);
+            koutpw(0x03d4, 0x3e07);
+            koutpw(0x03d4, 0x4009);
+            koutpw(0x03d4, 0xea10);
+            koutpw(0x03d4, 0xac11);
+            koutpw(0x03d4, 0xdf12);
+            koutpw(0x03d4, 0xe715);
+            koutpw(0x03d4, 0x0616);
+            break;
+        case 512: case 256:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x2306);
+            koutpw(0x03d4, 0xb207);
+            koutpw(0x03d4, 0x6009);
+            koutpw(0x03d4, 0x0a10);
+            koutpw(0x03d4, 0xac11);
+            koutpw(0x03d4, 0xff12);
+            koutpw(0x03d4, 0x0715);
+            koutpw(0x03d4, 0x1a16);
+            break;
+        case 540: case 270:
+            koutpw(0x03c4, 0x0100);
+            koutp(0x03c2, (kinp(0x03cc) & 0x3f) | 0xc0);
+            koutpw(0x03c4, 0x0300);
+            koutpw(0x03d4, 0x3006);
+            koutpw(0x03d4, 0xf007);
+            koutpw(0x03d4, 0x6009);
+            koutpw(0x03d4, 0x2010);
+            koutpw(0x03d4, 0xa911);
+            koutpw(0x03d4, 0x1b12);
+            koutpw(0x03d4, 0x1f15);
+            koutpw(0x03d4, 0x2f16);
+            break;
+    }
+    switch (ydim) {
+        case 200: case 240: case 256: case 270:
+            vlinum = 1;
+            break;
+        case 300: case 350: case 360: case 400: case 480: case 512: case 540:
+            vlinum = 0;
+            break;
+    }
+    koutp(0x3d4, 0x09);
+    koutp(0x3d5, (kinp(0x3d5) & 0xe0) | (vlinum & 0x1f));
+    return 0;
 }

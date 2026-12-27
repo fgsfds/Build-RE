@@ -14,9 +14,9 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
-| [Build routines](engine.lnk), excluding cache | 5,069 | 182 |
+| [Build routines](engine.lnk), excluding cache | 6,773 | 194 |
 | [Sequence renderer](frames.lnk), excluding angle routines | 1,770 | 112 |
-| Shared subtotal | 28,088 | 989 |
+| Shared subtotal | 29,792 | 1,001 |
 | [Retail events](events.lnk) | 4,586 | 283 |
 | [Retail input and network](packets.lnk), excluding recording | 1,552 | 95 |
 | [September events](evsept.lnk) | 4,440 | 275 |
@@ -26,9 +26,9 @@ the default for all three releases.
 | [MACT keyboard and controls](controls.lnk) | 4,446 | 210 |
 | [Retail settings](settings.lnk), excluding shared modules | 2,728 | 136 |
 | [September settings](setsept.lnk), excluding shared modules | 2,623 | 129 |
-| **US retail** | **53,916** | **2,066** |
-| **Exhumed retail** | **54,006** | **2,066** |
-| **September release** | **52,113** | **1,956** |
+| **US retail** | **55,620** | **2,078** |
+| **Exhumed retail** | **55,710** | **2,078** |
+| **September release** | **53,817** | **1,968** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -141,12 +141,13 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 35
+The [engine checker](../../tools/check_engine_link.py) verifies all 38
 entries in the current [engine object](../../src/c/engine.c), including
-39 calls and 182 absolute references. WLINK links the complete object
+40 calls and 194 absolute references. WLINK links the complete object
 with the actual cache and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
-test arrays, a sprite slot, tile loads and a timer. It checks connected
+test arrays, a sprite slot, tile loads and a timer. It checks square roots
+with two table entries and three signed inputs. It also checks connected
 sectors, permanent tiles, cache invalidation, transparency, clipping and
 both font widths in a linear buffer. The viewport test checks the bounds
 of every column and observes the angle-table and aspect requests. VGA
@@ -340,7 +341,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 19,587 | 7,020 | 2,464 | 10,103 |
+| `engine.exe` | 21,379 | 8,724 | 2,549 | 10,106 |
 | `events.exe` | 14,380 | 5,125 | 3,024 | 6,231 |
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
@@ -370,7 +371,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 37,550 | `424c42a3416b8f70fb78b3950dbba0a7fbdb260623c64346f8a5a718017f230a` |
+| `engine.exe` | 41,678 | `242d605d9b8ad49bd9a21d7352afe8e1227ebb86a9142b7baa432bc164ebfd87` |
 | `events.exe` | 35,038 | `3cd0d38c7c801a435e4562cc4b3d7cbe9938a1b97132f54805233360e08f907e` |
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |

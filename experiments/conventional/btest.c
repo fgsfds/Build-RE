@@ -5,6 +5,7 @@
 
 extern int puts(const char *);
 extern void exit(int);
+extern int ksqrt(int value);
 extern void resettiming(void);
 extern unsigned long krand(void);
 extern long animateoffs(short, short);
@@ -34,7 +35,9 @@ spritetype sprite[4096];
 short numsectors, numwalls, clipnum, clipobjectval[1];
 long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
 short bunchfirst[2], bunchlast[2], p2[2], radarang[320];
-long xb1[2], xb2[2], numframes, totalclock, totalclocklock;
+long xb1[2], xb2[2], numframes, totalclocklock;
+volatile long totalclock;
+unsigned short sqrtable[2048];
 unsigned long randomseed;
 unsigned char moustat;
 short tilesizx[8], tilesizy[8];
@@ -193,6 +196,10 @@ int main(void) {
     numframes = totalclock = totalclocklock = 11;
     resettiming();
     if (numframes || totalclock || totalclocklock) return 31;
+    /* Only these entries are read. Exercise both table paths and negation. */
+    sqrtable[9] = 3 << 10;
+    sqrtable[1024] = 32U << 10;
+    if (ksqrt(9) != 3 || ksqrt(-9) != 3 || ksqrt(4096) != 64) return 35;
     randomseed = 7;
     if (krand() != 148 || krand() != 3109) return 32;
     totalclocklock = 5;

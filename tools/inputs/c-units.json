@@ -968,7 +968,10 @@
         "qsetmode640350_",
         "qsetmode640480_",
         "clear2dscreen_",
-        "setview_"
+        "setview_",
+        "showengineinfo_",
+        "ksqrt_",
+        "setxmode_"
       ]
     },
     {

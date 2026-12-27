@@ -69,6 +69,30 @@ not every file in each repository. The
 the [SlaveDriver README](https://github.com/Lobotomy-Software/SlaveDriver-Engine/blob/a8986591557b6e680550d3c23970284d3b38ff8f/README.md)
 identifies the Saturn engine. These are separate lineages.
 
+## Build version comparison
+
+A separate check used [gamesrc-ver-recreation/build at 88ffca1b](https://github.com/gamesrc-ver-recreation/build/tree/88ffca1bdb8d93c731f6d02e62ae5119393bc73b).
+Its [target list](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/README.md)
+covers other games and editors. The revision labels identify the snapshots
+compared here. They do not establish PowerSlave's engine date.
+
+For each release, pair same-named functions in the engine debug records
+and the upstream OMF symbol table. Compare the extent up to the next
+symbol or the end of CODE. For equal lengths, set aside only the bytes
+occupied by the upstream OMF fixups. All three releases give the same counts.
+
+| Upstream ENGINE.OBJ | Equal length | Equal bytes outside fixups |
+| --- | ---: | ---: |
+| 19960320 | 23 | 18 |
+| 19961006 | 15 | 12 |
+| 19961012 | 15 | 12 |
+
+The March snapshot shares 109 names with PowerSlave. It has 126,145
+CODE bytes against PowerSlave's 105,565. Only a [fresh compile from C](C-RESTORATION-PROGRESS.md#timing-square-root-and-mode-x)
+with a full byte, symbol and relocation check earns credit. No upstream
+object enters the build. The [cache module](C-RESTORATION-PROGRESS.md#cache-and-group-files)
+already matches in full.
+
 ## Findings at the remaining gaps
 
 | Candidate | Evidence checked | Result |

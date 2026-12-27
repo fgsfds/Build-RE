@@ -111,9 +111,13 @@ OMF fixups. The [inline audit](../tools/c_inline.py) recognizes
 register contracts for an empty identity using the same argument and result
 register without clobbers, the floating formatter's segmented return and
 the six registers changed by the [joystick reader](../src/joystick.s).
-Any instruction body still
-requires measurement. The engine uses two complete diagnostic copies. Marking
-all VGA helpers together changes a short branch in `qsetmode640350`.
+Any instruction body still requires measurement. The engine uses three
+complete diagnostic copies. The first two mark disjoint sets of helpers
+to preserve a short branch in `qsetmode640350`. Markers around word port
+writes also change the branch layout of `setxmode`. The third copy
+changes only the `koutpw` pragma from `out dx,ax` to the equal-width
+`in ax,dx`. Require identical sections outside CODE, symbols, ordered
+fixups and instruction bytes except for complete decoded word writes.
 The WAD audit expands the pinned DOS `malloc.h` and uses four-byte
 marker pairs to preserve the next function's alignment. The three-byte
 markers changed the padding after `WAD_AddFile`. Never run marked objects.
