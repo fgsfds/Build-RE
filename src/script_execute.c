@@ -228,6 +228,11 @@ extern const char source_name[],integer_format[];
 void hunt_sprite_sound(unsigned short,short);
 #pragma aux hunt_sprite_sound modify exact [eax edx]
 
+/* Keep the random turn in EAX in both arms of opcode 133. This register
+ * constraint emits no instructions. */
+extern int turn_in_eax(int);
+#pragma aux turn_in_eax = parm nomemory [eax] value [eax] modify exact nomemory [];
+
 /* Opcode 51 uses EDX for the height test and ECX for the Y coordinate
  * of the single-player angle. These register constraints emit no code. */
 extern struct sprite_record *actor_in_ecx(struct sprite_record *);
@@ -393,21 +398,28 @@ char parse(void)
             switch (TRAND&1)
             {
             case 0:
-                g_sp->ang = (g_sp->ang+512+(TRAND&511))&2047;
+                g_sp->ang = (g_sp->ang + 512 + (turn_in_eax(TRAND) & 511)) & 2047;
                 break;
             case 1:
-                g_sp->ang = (g_sp->ang-512-(TRAND&511))&2047;
+                g_sp->ang = (g_sp->ang - 512 - (turn_in_eax(TRAND) & 511)) & 2047;
                 break;
             }
             insptr++;
             break;
         case 136:
+            /* Deer only spawns on the second step of this four-step event. */
             word_119BD8++;
-            switch(word_119BD8) {
-                case 1:spawn(g_i,5120);break;
-                case 2:spawn(g_i,5120);break;
-                case 3:spawn(g_i,5120);break;
-                case 4:operateactivators(666,players[g_p].i);break;
+            switch(word_119BD8)
+            {
+                case 1:
+                case 3:
+                    break;
+                case 2:
+                    spawn(g_i, MINION);
+                    break;
+                case 4:
+                    operateactivators(666, players[g_p].i);
+                    break;
             }
             insptr++;
             break;

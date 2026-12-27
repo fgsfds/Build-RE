@@ -94,7 +94,9 @@ class MemCheckRuntimeTests(unittest.TestCase):
         for target in ("mc_enter_preserved", "mc_leave_preserved", "mc_slow_active"):
             self.assertEqual(bindings["mc_copy"][target + "_"], (1, spans[target][0] - 0x10000))
         self.assertEqual(spans["mc_is_checking"], (0x620e8, 55))
+        self.assertEqual(spans["mc_slow_active"], (0x6211f, 37))
         self.assertNotIn("mc_is_checking", control.C_CODE_PATCHES)
+        self.assertNotIn("mc_slow_active", control.C_CODE_PATCHES)
 
     def test_final_callback_and_reporting(self):
         spans = {n: (a, size) for n, a, size, _ in control.CODE}
@@ -180,6 +182,8 @@ class MemCheckRuntimeTests(unittest.TestCase):
 
     def test_shared_return_and_conversion(self):
         contexts = (
+            ("mc_is_checking", 92, ((62, b"\x74", 52), (71, b"\x75", 52),
+                                    (88, b"\x74", 52), (90, b"\xeb", 18))),
             ("mc_has_environment", 504, ((67, b"\x75", 59), (76, b"\x74", 59),
                                          (470, b"\x0f\x84", 59))),
             ("mc_stack_failed", 158, ((21, b"\x74", 13), (117, b"\x77", 13))),

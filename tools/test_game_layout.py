@@ -613,6 +613,24 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
         self.assertEqual(game.PROVIDERS[r"crt\ltoa.obj"], ("ltoa_",))
         self.assertEqual(exports["ltoa_"], [1, 32])
 
+    def test_interpreter_preserves_compiler_dispatch_entries(self):
+        # A case at either end of a resized instruction sequence must still
+        # reach the same boundary. Separate cases may share a destination.
+        start = control.SCRIPT_DISPATCH.size
+        targets = [start, start + 2, start + 2, start + 4, start + 6] + [start + 8] * 174
+        code = control.SCRIPT_DISPATCH.pack(*targets) + b"abcdefghij"
+        changes = ((b"ab", b"x"), (b"ef", b"xyz"))
+        with patch.dict(control.C_CODE_PATCHES, script_execute=changes):
+            adjusted, _ = control.apply_c_code_patches("script_execute", code, [])
+        self.assertEqual(adjusted[start:], b"xcdxyzghij")
+        placed = control.SCRIPT_DISPATCH.unpack_from(adjusted)
+        self.assertEqual([t - start for t in placed], [0, 1, 1, 3, 6] + [8] * 174)
+
+        for old in (code[:start], b"bcd"):
+            with patch.dict(control.C_CODE_PATCHES, script_execute=((old, b"x"),)):
+                with self.assertRaisesRegex(ValueError, "dispatch data or a case entry"):
+                    control.apply_c_code_patches("script_execute", code, [])
+
     def test_game_public_offsets_and_dispatch_data(self):
         game.check_entry("TEXTPAIR", [(0, "draw_text_"), (312, "draw_text_with_apostrophe_")], [])
         with self.assertRaisesRegex(ValueError, "entries"):

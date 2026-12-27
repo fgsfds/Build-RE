@@ -251,11 +251,15 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   34-startup-setting selection. The translator returns a full int even though
   the dispatcher uses only its low byte. Keep the shared declaration in
   [lexer.h](../src/lexer.h) to reproduce the startup loop.
-- **Runtime interpreter**: frozen 56-byte helper precedes six tables; extraction
-  rebases 185 internal operands (179 cases, six table bases). Keep guards
-  within opcode handlers; do not balance missing loads against unrelated
-  handlers. Volatile pointer aliases can disable conditional-helper inlining;
-  /oe=100 does not restore it. Explicit identity-checked copies recover CSE'd
+- **Runtime interpreter**. A 56-byte helper precedes six tables. Extraction
+  rebases 185 internal operands (179 cases and six table bases). The linker
+  adjusts the compiler's case destinations as handlers change size. Keep
+  corrections inside handlers and check every destination against the LE
+  records. In opcode 136 only step 2 spawns a minion. Steps 1 and 3 go to
+  the shared exit and step 4 activates tag 666. Keeping both random turns
+  in EAX in opcode 133 also reproduces the inventory store in opcode 48.
+  Volatile pointer aliases can disable conditional-helper inlining.
+  `/oe=100` does not restore it. Explicit identity-checked copies recover CSE'd
   loads. Keep the sector in 90 at function scope. All four corner probes
   share one address. Keep the space key volatile. In 51 compare the
   actor's adjusted Z in EDX against the player's Z in that order, and
@@ -269,7 +273,7 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   sector argument for `changespritesect`. A short prototype changes
   allocation in 17 handlers. With the 56-byte helper removed the body
   has its original size, so branches to the shared exit need fewer
-  corrections. `work/dec25/gtest650/v1.c`.
+  corrections.
 - **Actor movement**. Keep `hitag` signed through its -1 test in `move_actor`.
   The projected x coordinate lives in EBX across the second division by 768.
   Constrain the final classification test in DI, leave the AX return from
@@ -510,11 +514,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   normal exits reach `0x737dd` and its low-stack path falls through to the
   separately callable dispatcher at `0x73847`. The settings logger needs
   `/ol`, independent loop indices and the checked formatter's EAX clobber.
-- **MemCheck shared entries**. The 55 bytes of `mc_is_checking` match in
-  isolation and before `mc_slow_active`. The latter retains 23 compiler
-  bytes and 14 guarded bytes. Writing out the suppression test in both
-  functions duplicated the tail. Preserve the branches to the common false
-  return at `0x6211c` and suppression check at `0x620fa`. The log indent and detail entries share a call
+- **MemCheck shared entries**. Compile both [checking entries](../src/mc_is_checking.c)
+  with two static helpers under `/os`. Watcom folds the calls into jumps to
+  the common false return at `0x6211c` and suppression check at `0x620fa`.
+  Writing out the test twice duplicates 35 bytes. Keep the successful path
+  last in the slow entry so all three failures reach the same zero return.
+  The log indent and detail entries share a call
   at `0x81745`. Compile printf, write and flush together with `/of /os /zp1`.
   The two local calls target `0x81e58` and the fast exits reuse the return
   at `0x81e04`. The tree read and pointer pairs share short jumps to their

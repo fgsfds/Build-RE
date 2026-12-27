@@ -13,7 +13,7 @@ import standalone_alignment
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
 from verify_control import (ALIGNMENTS, CODE, COPYBUFBYTE, C_CODE_PATCHES,
-                            C_CODE_PATCH_ASSEMBLY_BYTES, C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
+                            C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GAME_INLINE_KERNELS,
                             PREMAP_INCLUDES, PREMAP_SOURCES, PREMAP_UNITS)
 
@@ -772,17 +772,11 @@ def report(executable):
             # 145 opcode entries and five smaller switches are compiler data.
             start = image.file_offset(address)
             table = blob[start:start + 716]
-            patch = C_CODE_PATCHES[name][0]
-            raw = b"".join((int.from_bytes(table[offset:offset + 4], "little")
-                            - (address - 0x10000)).to_bytes(4, "little")
-                           for offset in range(0, 716, 4))
             targets = [int.from_bytes(table[offset:offset + 4], "little")
                        for offset in range(0, 716, 4)]
             if (sha256(table).hexdigest()
                     != "8732f8646d8910ad2e3d9586a238c1f31c0eaafc7b944637c918e350de8d8995"
-                    or any(not 0xe3e8 <= target < 0x13b2a for target in targets)
-                    or len(patch[0]) != 716 or patch[1] != raw
-                    or patch[2] != {offset: offset for offset in range(0, 716, 4)}):
+                    or any(not 0xe3e8 <= target < 0x13b2a for target in targets)):
                 raise ValueError("Runtime interpreter dispatch data no longer matches")
             embedded_data = len(table)
             data += embedded_data
@@ -875,20 +869,9 @@ def report(executable):
             data += embedded_data
         code_size = size - padding - embedded_data
         patches = C_CODE_PATCHES.get(name, ())
-        byte_counts = C_CODE_PATCH_ASSEMBLY_BYTES.get(name)
-        if byte_counts is None:
-            replacement_bytes = sum(len(patch[1]) for patch in patches)
-        else:
-            if (len(byte_counts) != len(patches)
-                    or any(count < 0 or count > len(patch[1])
-                           for count, patch in zip(byte_counts, patches))):
-                raise ValueError(f"Invalid C patch byte attribution for {name}")
-            replacement_bytes = sum(byte_counts)
+        replacement_bytes = sum(len(patch[1]) for patch in patches)
         replacement_bytes += sum(len(old) * count
                                  for old, _, count in C_FRAME_SLOT_PATCHES.get(name, ()))
-        if name == "script_execute":
-            # The separately verified first guard adjusts data, not instructions.
-            replacement_bytes -= embedded_data
         # Count each written byte once. Checked inline kernels retain ownership.
         replacement_bytes -= sum(GAME_GUARD_OVERLAPS.get(name, ()))
         # Remaining replacements include conservative encoding-only changes.

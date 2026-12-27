@@ -19969,17 +19969,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89d08b048500000000e800000000ebe3"), {3: 5, 8: 10}, {}, {}),
     ),
 
-
-    # mc_slow_active: retain its C gate and guardedly enter the shared checking tail.
-    'mc_slow_active': (
-        (bytes.fromhex("803d00000000007415"),
-         bytes.fromhex("803d000000000074f4"), {2: 2}, {}, {}),
-        (bytes.fromhex("803d0000000001750c"),
-         bytes.fromhex("803d000000000175eb"), {2: 2}, {}, {}),
-        (bytes.fromhex("7503b001c330c0c3"),
-         bytes.fromhex("0f94c00fb6c085c074daebb6"), {}, {}, {}),
-    ),
-
     # The room renderer schedules frame addresses and the two clock reads separately.
     'render_hunt_mirrors': (
         (bytes.fromhex("0f868b020000"), bytes.fromhex("0f868f020000")),
@@ -20016,9 +20005,8 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b15000000008b5216c1fa108d04950000000001d066813cc5180000004104"), bytes.fromhex("a1000000008b5016c1fa108d04950000000001d066813cc5180000004104"), {2: 1, 25: 24}),
     ),
 
-    # Runtime interpreter: dispatch placement, register choices and common loads.
+    # Runtime interpreter register choices, branches and common loads.
     "script_execute": (
-        (bytes.fromhex("7621000005030000e0020000ca0700003e090000060b0000500b0000160c0000a40c0000ef0c0000e0020000025a00009b5100001f1900007b1a0000aa2f0000e0020000fb590000fb590000213100005e2300007a230000820a00002a2e00000d0a0000a1090000ec130000d02f00005b21000057300000e82f00009e3000008c310000f73100006232000089320000eb540000fb5900006a340000e43400004f350000f43b0000693e000073030000133f0000eb3f000009400000540700002043000051430000063400007d3f0000fb590000fb590000c5470000fb5900003348000069480000fb590000b4490000854a00002b4b0000944b0000064c0000604c0000154e000077240000c7240000044f0000634f00007a5000000a510000724e000095520000fb590000d94e000003520000fb59000069570000a8570000065800008358000051190000ff580000572200000a170000142300005517000065560000460500008f17000032230000231000001b1200004a130000f0120000fb590000ec140000b80c00002e34000080220000ec220000a3120000a8220000db120000fb590000fb5900006d59000054060000f91900008619000023250000172c0000ee270000c6270000d12600004e27000043180000b1180000ed480000fb590000531a0000ec1700009c1600005b160000201500009e1500004c3b0000e33a0000653c0000053e00001a0d0000ce3c0000363d00008a0d0000270e00005b0e0000960e00009434000014180000bb340000cb0e0000f40f00009e3d0000f30d0000ab0d0000ab0d0000ab0d0000bf0d00002640000066400000d140000011410000524100000d430000924100005d4200000d4300009e420000df420000b5410000df4100000942000033420000be520000e45200000e530000375300005d5300009c54000086530000315400009c5400005354000075540000a9530000ca530000eb5300000c540000"), bytes.fromhex("7321000005030000e0020000ca0700003d090000060b0000500b0000160c0000a40c0000ef0c0000e0020000025a00009b5100001a190000761a0000b22f0000e0020000fb590000fb590000293100005a23000077230000810a0000312e00000c0a0000a0090000ec130000d82f0000582100005f300000f02f0000a630000094310000ff310000653200008c320000eb540000fb59000072340000ec34000057350000f63b00006b3e000073030000143f0000ec3f00000a4000005407000021430000524300000e3400007e3f0000fb590000fb590000c6470000fb590000344800006a480000fb590000b5490000864a00002c4b0000954b0000064c0000604c0000154e00007b240000cb240000044f0000634f00007a5000000a510000724e000095520000fb590000d94e000003520000fb59000069570000a857000006580000835800004c190000ff5800005322000005170000102300005017000065560000460500008a1700002e230000231000001b1200004a130000f0120000fb590000e7140000b80c0000363400007c220000e8220000a3120000a4220000db120000fb590000fb5900006d59000054060000f419000081190000272500001e2c0000f5270000cd270000d8260000552700003e180000ac180000ee480000fb5900004e1a0000e717000097160000561600001b150000991500004e3b0000e53a0000673c0000073e00001a0d0000d03c0000383d00008a0d0000270e00005b0e0000960e00009c3400000f180000c3340000cb0e0000f40f0000a03d0000f30d0000e00d0000ab0d0000e00d0000bf0d00002740000067400000d240000012410000534100000e430000934100005e4200000e4300009f420000e0420000b6410000e04100000a42000034420000be520000e45200000e530000375300005d5300009c54000086530000315400009c5400005354000075540000a9530000ca530000eb5300000c540000"), {0: 0, 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 28: 28, 32: 32, 36: 36, 40: 40, 44: 44, 48: 48, 52: 52, 56: 56, 60: 60, 64: 64, 68: 68, 72: 72, 76: 76, 80: 80, 84: 84, 88: 88, 92: 92, 96: 96, 100: 100, 104: 104, 108: 108, 112: 112, 116: 116, 120: 120, 124: 124, 128: 128, 132: 132, 136: 136, 140: 140, 144: 144, 148: 148, 152: 152, 156: 156, 160: 160, 164: 164, 168: 168, 172: 172, 176: 176, 180: 180, 184: 184, 188: 188, 192: 192, 196: 196, 200: 200, 204: 204, 208: 208, 212: 212, 216: 216, 220: 220, 224: 224, 228: 228, 232: 232, 236: 236, 240: 240, 244: 244, 248: 248, 252: 252, 256: 256, 260: 260, 264: 264, 268: 268, 272: 272, 276: 276, 280: 280, 284: 284, 288: 288, 292: 292, 296: 296, 300: 300, 304: 304, 308: 308, 312: 312, 316: 316, 320: 320, 324: 324, 328: 328, 332: 332, 336: 336, 340: 340, 344: 344, 348: 348, 352: 352, 356: 356, 360: 360, 364: 364, 368: 368, 372: 372, 376: 376, 380: 380, 384: 384, 388: 388, 392: 392, 396: 396, 400: 400, 404: 404, 408: 408, 412: 412, 416: 416, 420: 420, 424: 424, 428: 428, 432: 432, 436: 436, 440: 440, 444: 444, 448: 448, 452: 452, 456: 456, 460: 460, 464: 464, 468: 468, 472: 472, 476: 476, 480: 480, 484: 484, 488: 488, 492: 492, 496: 496, 500: 500, 504: 504, 508: 508, 512: 512, 516: 516, 520: 520, 524: 524, 528: 528, 532: 532, 536: 536, 540: 540, 544: 544, 548: 548, 552: 552, 556: 556, 560: 560, 564: 564, 568: 568, 572: 572, 576: 576, 580: 580, 584: 584, 588: 588, 592: 592, 596: 596, 600: 600, 604: 604, 608: 608, 612: 612, 616: 616, 620: 620, 624: 624, 628: 628, 632: 632, 636: 636, 640: 640, 644: 644, 648: 648, 652: 652, 656: 656, 660: 660, 664: 664, 668: 668, 672: 672, 676: 676, 680: 680, 684: 684, 688: 688, 692: 692, 696: 696, 700: 700, 704: 704, 708: 708, 712: 712}),
         (bytes.fromhex("0f8c87000000"), bytes.fromhex("0f8c86000000")),
         (bytes.fromhex("8b35feffffffe800000000"), bytes.fromhex("a1feffffffc1f81069f023060000e800000000"), {2: 1, 7: 15}),
         (bytes.fromhex("c1fe1069f6230600008b8640020000"), bytes.fromhex("8b8640020000"), {11: 2}),
@@ -20111,7 +20099,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("0f85081b0000"), bytes.fromhex("0f85071b0000")),
         (bytes.fromhex("0f859e1a0000"), bytes.fromhex("0f859d1a0000")),
         (bytes.fromhex("0f85301a0000"), bytes.fromhex("0f852f1a0000")),
-        (bytes.fromhex("69d023060000668b0166898220050000"), bytes.fromhex("69c023060000668b1166899020050000"), {12: 12}),
         (bytes.fromhex("743ca1feffffffc1f81069c0230600008b90f6020000"), bytes.fromhex("743d8b15feffffffc1fa1069d2230600008b92f6020000"), {3: 4, 18: 19}),
         (bytes.fromhex("e9dc000000"), bytes.fromhex("e9db000000")),
         (bytes.fromhex("0f84d0000000"), bytes.fromhex("0f84cf000000")),
@@ -21819,11 +21806,6 @@ COPYBUFBYTE = bytes.fromhex(
 )
 
 
-C_CODE_PATCH_ASSEMBLY_BYTES = {
-    "mc_slow_active": (1, 1, 12),
-}
-
-
 # Guard writes can intersect each other and verified inline math. Reproduce
 # the two counts on the compiled object before crediting any additional C.
 # The first column is overwritten coverage, the second is covered inline.
@@ -21855,6 +21837,10 @@ def verify_guard_coverage(name, code, covered):
         raise ValueError(f"Guard coverage differs in {name}")
 
 
+# The six switches precede parse_. Each entry is a local OMF target.
+SCRIPT_DISPATCH = struct.Struct("<179I")
+
+
 def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
     """Adjust compiler-equivalent instruction choices to the original encoding.
 
@@ -21864,6 +21850,7 @@ def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
     Only absolute external operands with unchanged encoded addends may be copied.
     """
     code = bytes(code)
+    dispatch = SCRIPT_DISPATCH.unpack_from(code) if name == "script_execute" else None
     for patch in C_CODE_PATCHES.get(name, ()):
         old, new = patch[:2]
         relocation_offsets = dict(patch[2]) if len(patch) > 2 else {}
@@ -21877,6 +21864,12 @@ def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
             raise ValueError(f"Expected one C code patch site in {name}")
         end = offset + len(old)
         delta = len(new) - len(old)
+        if dispatch is not None:
+            # Keep Watcom's choice of handler. Only its placement may change.
+            if offset < SCRIPT_DISPATCH.size or any(offset < t < end for t in dispatch):
+                raise ValueError("Script correction overlaps dispatch data or a case entry")
+            if delta:
+                dispatch = tuple(t + delta if t >= end else t for t in dispatch)
         adjusted = []
         seen_duplicates = set()
         for fix in omf_fixups:
@@ -21920,6 +21913,8 @@ def apply_c_code_patches(name, code, omf_fixups, *, covered=None):
         code = code[:offset] + new + code[end:]
         if covered is not None:
             covered[offset:end] = bytes([1]) * len(new)
+    if dispatch is not None:
+        code = SCRIPT_DISPATCH.pack(*dispatch) + code[SCRIPT_DISPATCH.size:]
     return code, omf_fixups
 
 
@@ -21952,9 +21947,9 @@ def split_script_interpreter_context(code, omf_fixups, externals, sections, publ
             continue
         if fix.target[0] == 0:
             target = struct.unpack_from("<I", code, fix.offset)[0]
-            table_operand = fix.offset < prefix + 716
+            table_operand = fix.offset < prefix + SCRIPT_DISPATCH.size
             if (fix.target != (0, segment) or fix.relative
-                    or (table_operand and not prefix + 716 <= target < len(code))
+                    or (table_operand and not prefix + SCRIPT_DISPATCH.size <= target < len(code))
                     or (not table_operand and target - prefix not in (0, 580, 596, 640, 656, 700))):
                 raise ValueError("Unexpected internal script interpreter target")
             struct.pack_into("<I", body, fix.offset - prefix, target - prefix)
@@ -21963,7 +21958,7 @@ def split_script_interpreter_context(code, omf_fixups, externals, sections, publ
             raise ValueError("Unexpected script interpreter target kind")
         adjusted.append(replace(fix, offset=fix.offset - prefix))
     if (actual != expected or len(internal) != 185
-            or internal[:179] != list(range(prefix, prefix + 716, 4))):
+            or internal[:179] != list(range(prefix, prefix + SCRIPT_DISPATCH.size, 4))):
         raise ValueError("Script interpreter context relocation set no longer matches")
     return bytes(body), adjusted
 
@@ -22182,6 +22177,8 @@ def split_read_setup_data(code, omf_fixups, externals, sections, publics):
 # Adjacent procedures in each original Watcom unit share calls or a return.
 # Keep the individual RDH entries addressable for focused checks.
 SHARED_C_GROUPS = (
+    (("mc_is_checking", "mc_is_checking_", 0),
+     ("mc_slow_active", "mc_slow_active_", 55)),
     (("mc_has_environment", "mc_has_environment_", 0),
      ("mc_initialize_runtime", "mc_initialize_runtime_", 60)),
     (("mc_logging_enabled", "mc_logging_enabled_", 0),
@@ -22254,6 +22251,10 @@ SHARED_C_GROUPS = (
      ("flag_hunt_feedback", "flag_hunt_feedback_", 548)),
 )
 SHARED_C_REFS = {
+    "mc_is_checking": ((2, "_mc_enabled", False), (11, "_mc_depth", False),
+                       (20, "_mc_flags1", False), (29, "_mc_suppressed", False)),
+    "mc_slow_active": ((57, "_mc_enabled", False), (66, "_mc_depth", False),
+                       (75, "_mc_flags0", False)),
     "mc_has_environment": ((1, "_mc_environment", False), (6, "mc_get_environment_", True),
                            (15, "_mc_s_811c", False), (20, "mc_get_environment_", True),
                            (39, "_mc_environment_tries", False),
@@ -22552,6 +22553,8 @@ SHARED_C_REFS = {
 # Intra-object transfers are resolved by Watcom and carry no OMF fixup.
 # Offsets in each row are measured from the group's first entry.
 SHARED_C_TRANSFERS = {
+    # Three slow-path failures and the tail call into checking_allowed.
+    "mc_is_checking": ((62, 0x74, 52), (71, 0x75, 52), (88, 0x74, 52), (90, 0xeb, 18)),
     "mc_has_environment": ((67, 0x75, 59), (76, 0x74, 59), (470, 0xf84, 59)),
     "mc_logging_enabled": ((29, 0xeb, 7),),
     "mc_stack_failed": ((21, 0x74, 13), (117, 0x77, 13)),
@@ -22641,47 +22644,6 @@ def split_shared_c_context(name, code, omf_fixups, externals, sections, publics)
     return bytes(code[start:stop]), adjusted
 
 
-def split_mc_slow_shared_context(name, code, omf_fixups, externals, sections, publics):
-    """Select one entry from the shared mc_is_checking/slow-active C unit."""
-    segment = next(index for index, section in enumerate(sections)
-                   if section and section["cls"] == "CODE")
-    entries = [(offset, public) for seg, offset, public in publics
-               if seg == segment]
-    if (len(code) != 88 or entries != [(0, "mc_is_checking_"),
-                                      (55, "mc_slow_active_")]):
-        raise ValueError("Unexpected MemCheck slow-active shared context")
-    bounds = {"mc_is_checking": (0, 55), "mc_slow_active": (55, 88)}
-    expected = {
-        "mc_is_checking": [(2, "_mc_enabled", False),
-                           (11, "_mc_depth", False),
-                           (20, "_mc_flags1", False),
-                           (29, "_mc_suppressed", False)],
-        "mc_slow_active": [(57, "_mc_enabled", False),
-                           (66, "_mc_depth", False),
-                           (75, "_mc_flags0", False)],
-    }
-    if name not in bounds:
-        raise ValueError(f"Unknown MemCheck slow-active entry {name}")
-    start, stop = bounds[name]
-    actual = []
-    adjusted = []
-    for fix in omf_fixups:
-        if fix.segment != segment or fix.width != 4 or fix.location != 9:
-            raise ValueError(f"Unexpected MemCheck slow-active relocation in {name}")
-        if start <= fix.offset < stop:
-            if fix.target[0] != 2 or fix.target[1] >= len(externals):
-                raise ValueError(f"Unexpected MemCheck slow-active target in {name}")
-            actual.append((fix.offset, externals[fix.target[1]], fix.relative))
-            adjusted.append(replace(fix, offset=fix.offset - start))
-        elif fix.offset < start and fix.offset + fix.width > start:
-            raise ValueError(f"MemCheck slow-active relocation crosses into {name}")
-        elif fix.offset < stop and fix.offset + fix.width > stop:
-            raise ValueError(f"MemCheck slow-active relocation crosses out of {name}")
-    if actual != expected[name]:
-        raise ValueError(f"Unexpected MemCheck slow-active relocation layout in {name}: {actual}")
-    return bytes(code[start:stop]), adjusted
-
-
 # size, local case destinations, (dispatch operand, table base, CS jump)
 GAME_SWITCHES = {
     "menus": (
@@ -22747,9 +22709,6 @@ def linked_c_payload(name, address, fixups, compiled):
             code, omf_fixups, externals, sections, publics)
     if name in SHARED_C_REFS:
         code, omf_fixups = split_shared_c_context(
-            name, code, omf_fixups, externals, sections, publics)
-    if name == "mc_slow_active":
-        code, omf_fixups = split_mc_slow_shared_context(
             name, code, omf_fixups, externals, sections, publics)
     code, omf_fixups, padding = split_c_padding(
         name, code, omf_fixups, sections, publics)
