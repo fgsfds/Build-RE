@@ -314,17 +314,26 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
         with self.assertRaisesRegex(ValueError, "diagnostic"):
             conventional.parse_map("Warning! W1027: redefinition of _nmsize_ ignored")
 
-    def test_startup_uses_the_same_instructions_with_or_without_wasm(self):
+    def test_shared_runtime_instructions_with_or_without_wasm(self):
         base = conventional.sources(mact=False)
         full = conventional.sources()
-        self.assertEqual(base["CRT/CRTENTRY.INC"], full["CRT/CRTENTRY.INC"])
-        self.assertIn('%include "crtentry.inc"', base["CRT/CSTRT386.ASM"])
-        self.assertIn("include crtentry.inc", full["CRT/CSTRT386.ASM"])
-        self.assertIn("cstrt386.obj : cstrt386.asm crtentry.inc", full["CRT/MAKEFILE"])
-        self.assertIn(runtime_layout.STARTUP, conventional.host_assembly(False))
-        self.assertNotIn(runtime_layout.STARTUP, conventional.host_assembly(True))
-        row = conventional.expected_scope(mact=False)["modules"]["CSTRT386"]
-        self.assertEqual(row, dict(conventional.expected_scope()["modules"]["CSTRT386"], wmake=False))
+        self.assertNotIn("CRT/RTSEG.INC", base)
+        self.assertIn("CRT/RTSEG.INC", full)
+        host = conventional.expected_scope(mact=False)["modules"]
+        native = conventional.expected_scope()["modules"]
+        for member, body in (("cstrt386", "crtentry.inc"), ("memalloc", "memalloc.inc"),
+                             ("inirt386", "inirt.inc"), ("stk386", "stk.inc")):
+            file = "CRT/" + member.upper() + ".ASM"
+            shared = "CRT/" + body.upper()
+            self.assertEqual(base[shared], full[shared])
+            self.assertIn(f'%include "{body}"', base[file])
+            self.assertIn(f"include {body}", full[file])
+            deps = body + (" rtseg.inc" if member in ("inirt386", "stk386") else "")
+            self.assertIn(f"{member}.obj : {member}.asm {deps}", full["CRT/MAKEFILE"])
+            self.assertIn(member, conventional.host_assembly(False))
+            self.assertNotIn(member, conventional.host_assembly(True))
+            self.assertTrue(native[member.upper()]["wmake"])
+            self.assertEqual(host[member.upper()], dict(native[member.upper()], wmake=False))
 
     def test_host_assembled_dos_services_are_linked_without_wmake_credit(self):
         sources = conventional.sources()
@@ -333,7 +342,7 @@ Module: crt\cstrt386.obj(CSTRT386.ASM)
             name = member.upper()
             self.assertIn("CRT/" + name + ".ASM", sources)
             self.assertNotIn("CRT/" + name + ".C", sources)
-            self.assertEqual(native[name]["wmake"], member == runtime_layout.STARTUP)
+            self.assertEqual(native[name]["wmake"], member in conventional.WASM_RUNTIME)
         self.assertTrue(native["DOSRET"]["wmake"])
         self.assertEqual(native["I64TS386"], {"start": "0x890f0", "wmake": False,
                                                "bytes": 278, "data_bytes": 176, "sites": 0})

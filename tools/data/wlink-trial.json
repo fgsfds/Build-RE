@@ -1620,7 +1620,7 @@
       "start": "0x6d9d8",
       "bytes": 154,
       "sites": 4,
-      "wmake": false
+      "wmake": true
     },
     "CRWD386": {
       "start": "0x6da72",
@@ -1710,7 +1710,7 @@
       "start": "0x735ea",
       "bytes": 72,
       "sites": 4,
-      "wmake": false
+      "wmake": true
     },
     "MEMCPY": {
       "start": "0x73632",
@@ -1866,7 +1866,7 @@
       "start": "0x80fda",
       "bytes": 435,
       "sites": 0,
-      "wmake": false
+      "wmake": true
     },
     "GROWNEAR": {
       "start": "0x8118d",
@@ -2300,6 +2300,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "f5dde20d5c67543ad3fc89d193f1c72bb045f69903da29c4debddfe4c9b6cb8e",
-  "trial_sha256": "f621b94e379d53f9074e5c905677973fff54b1e5787e1cca625f1f186a71bf5a"
+  "sources_sha256": "3644ec7b6a7dd4ec1e9ee93c196130fc5e86d6f71085c20f990950e10b5a5271",
+  "trial_sha256": "27ea3a04d0e7ab24e11433a4f2c73540928c316cbdb551e657332106657de1e9"
 }

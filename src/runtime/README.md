@@ -271,6 +271,16 @@ The Deer allocator reads the allocated block count at region offset 24
 when choosing between the free list and a forward scan. That load belongs
 to the same assembly member in Deer.
 
+The shared [allocator](memalloc.inc) and [dispatcher](inirt.inc) use
+[Fate's heap source](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/src/runtime/memalloc.inc)
+and [dispatcher](https://github.com/fgsfds/Fate-RE/blob/59df3ddd31325e1bf59b1d59d17e5768def93d81/experiments/conventional/inirt386.asm).
+NASM and WASM choose opposite register fields for the same exchange, so
+each allocator wrapper supplies its own operand order. The [stack
+checker](stk.inc) saves a 16-bit selector. WASM emits the diagnostic and
+selector before the initializer in the object file. NASM lists the
+callback segments in reverse order in its group directive to match
+the original DGROUP record.
+
 [Hardware detection](chk8087.c) probes the default control word, delegates
 the model test to [ini87386](ini87386.asm) and installs save and restore
 callbacks on hardware. Its three hardware helpers account for 18 inline

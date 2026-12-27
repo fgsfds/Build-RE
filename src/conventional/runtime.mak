@@ -3,12 +3,12 @@ CFLAGS = /4r /s /or /ms /r /zp1 /5r /bt=dos
 MATHFLAGS = $(CFLAGS) /fpi87 /zl
 
 !ifdef WASM
-STARTUP = cstrt386.obj
+WASMOBJS = cstrt386.obj memalloc.obj inirt386.obj stk386.obj
 !else
-STARTUP =
+WASMOBJS =
 !endif
 
-all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
+all : $(WASMOBJS) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bits.obj chdir.obj &
       ___argc.obj cinit.obj close.obj errno.obj gtpid.obj heapmod.obj &
       ljmphdl.obj minreal.obj nmemneed.obj remove.obj save8087.obj &
       chktty.obj cmain386.obj d_getvec.obj d_setvec.obj exit.obj fprtf.obj intd386.obj &
@@ -36,6 +36,15 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
 !ifdef WASM
 cstrt386.obj : cstrt386.asm crtentry.inc
     $(WASM) -zq -3r -fo=$@ cstrt386.asm
+
+memalloc.obj : memalloc.asm memalloc.inc
+    $(WASM) -zq -3r -fo=$@ memalloc.asm
+
+inirt386.obj : inirt386.asm inirt.inc rtseg.inc
+    $(WASM) -zq -3r -fo=$@ inirt386.asm
+
+stk386.obj : stk386.asm stk.inc rtseg.inc
+    $(WASM) -zq -3r -fo=$@ stk386.asm
 !endif
 
 cinit.obj : cinit.c rtregion.h

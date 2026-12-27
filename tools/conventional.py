@@ -43,6 +43,8 @@ RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
 RUNTIME_SUPPORT = tuple(n.upper() for n in runtime_layout.LINK_ONLY)
 RUNTIME_INPUTS = RUNTIME + RUNTIME_DATA + RUNTIME_SUPPORT
+WASM_RUNTIME = {runtime_layout.STARTUP: "crtentry.inc", "memalloc": "memalloc.inc",
+                "inirt386": "inirt.inc", "stk386": "stk.inc"}
 BASE_MODULES = BUILD + AUDIO + RUNTIME
 BASE_INPUTS = BASE_MODULES + RUNTIME_DATA + RUNTIME_SUPPORT
 TRIAL_MODULES = BASE_MODULES + mact_layout.MODULES + tuple(game_layout.UNITS)
@@ -60,15 +62,16 @@ def sources(*, mact=True):
     src.update({"AUDIO/" + p: (SOUND / p.lower()).read_text(encoding="ascii") for p in AUDIO_FILES})
     for name in runtime_layout.SOURCES:
         path = runtime_layout.source_path(name)
-        if mact and name == runtime_layout.STARTUP:
+        if mact and name in WASM_RUNTIME:
             path = RECIPES / path.name
         src["CRT/" + path.name.upper()] = path.read_text(encoding="ascii")
-    for include in ("crtentry.inc", "rtinit.inc"):
+    for include in ("rtinit.inc", *WASM_RUNTIME.values()):
         src["CRT/" + include.upper()] = (runtime_layout.SOURCE / include).read_text(encoding="ascii")
     for name, path in runtime_layout.HEADERS.items():
         src["CRT/" + name.upper()] = path.read_text(encoding="ascii")
     src["RASTER.ASM"] = (ROOT / "src/enginera/raster.asm").read_text(encoding="ascii")
     if mact:
+        src["CRT/RTSEG.INC"] = (RECIPES / "rtseg.inc").read_text(encoding="ascii")
         src.update(game_layout.sources())
         src["TRIAL.RSP"] = src["TRIAL.RSP"].replace(
             "file host.obj", "file host.obj\n" + src["GAME.RSP"].rstrip())
@@ -95,9 +98,9 @@ def kit_files(watcom, audio, mact=None):
 
 
 def host_assembly(mact):
-    """Only the MACT kit includes the DOS assembler for startup."""
+    """Assemble on the host unless the MACT kit can build the member with WASM."""
     return tuple(name for name in runtime_layout.ASSEMBLY_SOURCES
-                 if not mact or name != runtime_layout.STARTUP)
+                 if not mact or name not in WASM_RUNTIME)
 
 
 def prepare(work, src, kit):
@@ -508,8 +511,8 @@ def original_modules(objects):
         blob = members[key]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected runtime member: {key}")
-        if key == runtime_layout.STARTUP and set(objects) == set(TRIAL_INPUTS) and objects[name] != blob:
-            raise ValueError("WASM startup differs from the complete CLIB3R member")
+        if key in WASM_RUNTIME and set(objects) == set(TRIAL_INPUTS) and objects[name] != blob:
+            raise ValueError(f"WASM {key} differs from the complete CLIB3R member")
         runtime_layout.qualify(key, blob, objects[name])
         bindings = row.get("bindings", {}) if name in data else row["bindings"]
         symbols = {s: [num, int(off, 16)] for s, (num, off) in bindings.items()}

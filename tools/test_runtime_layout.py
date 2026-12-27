@@ -729,6 +729,14 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual((len(code), labels), (size, entries))
             self.assertEqual(fields, [(64, False, "___longjmp_handler", 0)] if name == "stjmp386" else [])
 
+    def test_runtime_callback_groups_preserve_segment_order(self):
+        for name in ("inirt386", "stk386"):
+            blob = self.objects[name]
+            # Swap the first two DGROUP components. All code and fixups stay intact.
+            swapped = change_record(blob, 0x9a, lambda d: d[:1] + d[3:5] + d[1:3] + d[5:])
+            with self.assertRaisesRegex(ValueError, "Runtime groups"):
+                runtime.qualify(name, blob, swapped)
+
     def test_stack_selector_priority_and_segment_relocations(self):
         blob = self.objects["stk386"]
         row = next(r for r in self.rows if r["member"] == "stk386")

@@ -63,12 +63,17 @@ the priority-3 XI record. Its [checked division routines](../src/runtime/chipd32
 use seven references to `DATA32`. WLINK resolves all 64 pointers back
 into `_TEXT`. Only the code ranges count toward the progress bars.
 
-With the MACT kit, WMAKE uses its Watcom 10.5 WASM for
-[startup](../src/conventional/cstrt386.asm). The verifier requires the entire
-object to match the original CLIB3R member byte for byte. Without this kit,
-[NASM](../src/runtime/cstrt386.asm) assembles the same
-[instructions](../src/runtime/crtentry.inc) on the host. Both paths count
-the two code segments toward WLINK. Only the WASM path earns WMAKE credit.
+With the MACT kit, WMAKE uses Watcom 10.5 WASM to rebuild four complete
+CLIB3R objects. Compare every byte of each object, including its record order.
+Without this kit, NASM assembles the same instruction bodies on the host.
+Both paths earn WLINK credit. WMAKE credit requires the WASM build.
+
+| Member | Shared instructions | WASM source |
+| --- | --- | --- |
+| DOS startup | [crtentry.inc](../src/runtime/crtentry.inc) | [cstrt386.asm](../src/conventional/cstrt386.asm) |
+| Heap allocation and coalescing | [memalloc.inc](../src/runtime/memalloc.inc) | [memalloc.asm](../src/conventional/memalloc.asm) |
+| Initialization and shutdown | [inirt.inc](../src/runtime/inirt.inc) | [inirt386.asm](../src/conventional/inirt386.asm) |
+| Stack checks | [stk.inc](../src/runtime/stk.inc) | [stk386.asm](../src/conventional/stk386.asm) |
 
 The trial checks that WLINK starts the image at `_cstart_`, verifies
 the 16-byte `BEGTEXT` segment separately and counts the three-byte trap with

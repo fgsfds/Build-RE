@@ -254,7 +254,7 @@ def qualify(name, original, candidate):
         return candidate
     if name in emu387.MEMBERS:
         return emu387.qualify(name, original, candidate)
-    if name in DATA_ASSEMBLY or name in ("clockxib", "crwd386", "seg386"):
+    if name in DATA_ASSEMBLY or name in ("clockxib", "crwd386", "seg386", "inirt386", "stk386", "memalloc"):
         before, after = [], []
         omf_contributions.read_object(original, groups=before)
         omf_contributions.read_object(candidate, groups=after)
