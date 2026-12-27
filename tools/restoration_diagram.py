@@ -47,6 +47,7 @@ LINKED = (
     ('Process, environment and DOS paths', 2329, 25),
     ('Startup callbacks, DOS searches and heap blocks', 719, 6),
     ('GRAPH lines, clipping, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251 + 713 + 559, 17 + 73 + 39 + 35 + 9 + 16 + 17 + 25),
+    ('Runtime state and initialization', 38, 3),
 )
 ARCHIVED = ()
 
@@ -143,6 +144,8 @@ def trial_details(total):
         'movement routine. The trial distinguishes',
         'the identical abs and labs bodies by their call targets. Temporary callbacks',
         'for boards 3 and 4 are excluded.',
+        'The startup link uses 37 source-built CRT members. The 22 in the state',
+        'library supply 200 CODE bytes. The other trials already cover 162 of them.',
         'The stream trial links 78 entries, the DOS error table, descriptor defaults',
         'and near-heap state. WLINK resolves allocation, release, the descriptor',
         'pointer and both references to the interrupt vector table. The total',

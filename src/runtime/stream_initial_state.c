@@ -1,25 +1,18 @@
-/* Initial runtime stream slots and workspace. */
-#pragma pack(push, 1)
-typedef struct {
-    unsigned char reserved_prefix[12];
-    unsigned long flags, descriptor;
-    unsigned char reserved_suffix[6];
-} StreamSlot;
+#include "rtstream.h"
 
-typedef struct {
-    StreamSlot streams[5];
-    unsigned char workspace[390];
-    unsigned char marker;
-} StreamInitialState;
-#pragma pack(pop)
+extern StreamLink *__OpenStreams;
 
-StreamInitialState runtime_stream_initial_state = {
-    {
-        { { 0 }, 1, 0, { 0 } },
-        { { 0 }, 2, 1, { 0 } },
-        { { 0 }, 2, 2, { 0 } },
-        { { 0 }, 3, 3, { 0 } },
-        { { 0 }, 2, 4, { 0 } }
-    },
-    { 0 }, 'a'
+/* The five standard handles are stdin, stdout, stderr, AUX and PRN. */
+RuntimeStream __iob[20] = {
+    {0, 0, 0, {1}, 0},
+    {0, 0, 0, {2}, 1},
+    {0, 0, 0, {2}, 2},
+    {0, 0, 0, {3}, 3},
+    {0, 0, 0, {2}, 4}
 };
+char __tmpfnext = 'a';
+unsigned _fmode = 0x100; /* text */
+
+/* Keep the startup list provider linked with the static stream table. */
+static StreamLink **force = &__OpenStreams;
+StreamLink *__ClosedStreams;

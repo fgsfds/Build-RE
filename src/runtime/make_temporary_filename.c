@@ -1,5 +1,5 @@
-extern unsigned long get_psp_selector(void);
-#pragma aux get_psp_selector modify exact [eax];
+extern unsigned getpid(void);
+#pragma aux getpid modify exact [eax];
 extern int hex_digit(int);
 #pragma aux hex_digit modify exact [eax];
 
@@ -44,7 +44,7 @@ void __MkTmpFile(char *name, unsigned suffix)
 
     save_temp_name(name);
     save_temp_suffix(suffix);
-    pid = get_psp_selector();
+    pid = getpid();
     cursor_offset = offset_in_edx(4);
     pid = pid_in_ebx(pid);
     base = base_in_esi(temp_name());

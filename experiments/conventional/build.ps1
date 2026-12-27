@@ -591,7 +591,7 @@ if ($Target -eq 'streams') {
                     'nearmal', 'rtmemst', 'rtopen', 'rtlseek', 'rtread', 'dosfree', 'clthunk', 'rtwrite',
                     'asciiup', 'rtfill', 'stdwrap', 'rtgetch', 'segread', 'dosint', 'rtfmove', 'dosacc', 'rtflen',
                     'asciilow', 'errno', 'alstream', 'rtrecycl', 'rtfseek', 'strmbuf', 'rawread', 'rtfgetc',
-                    'pspsel', 'rtflush', 'cldesc', 'rtfputc', 'isatty', 'doserrno', 'iomode', 'rtstack',
+                    'pspsel', 'rtflush', 'cldesc', 'remove', 'rtfputc', 'isatty', 'doserrno', 'iomode', 'rtstack',
                     'dosframe', 'erraddr', 'rttell', 'conread', 'dwrite', 'dosunlnk', 'dosio', 'dossstat',
                     'iohost', 'errvals', 'dosdesc', 'heapvars'
     $sources = @{
@@ -629,6 +629,7 @@ if ($Target -eq 'streams') {
         'src/runtime/file_length.c' = 'rtflen.c'
         'src/runtime/read_descriptor_raw.c' = 'rawread.c'
         'src/runtime/close_descriptor.c' = 'cldesc.c'
+        'src/runtime/remove.c' = 'remove.c'
         'src/runtime/detect_dos_device.c' = 'isatty.c'
         'src/runtime/dos_descriptor_mode.c' = 'iomode.c'
         'src/runtime/read_console_character.c' = 'conread.c'
@@ -869,6 +870,33 @@ if ($Target -in 'gamecore', 'startup') {
         $sources['experiments/conventional/startup.rsp'] = 'startup.rsp'
         $sources['experiments/conventional/rtproc.lst'] = 'rtproc.lst'
         $sources['experiments/conventional/rtbase.lst'] = 'rtbase.lst'
+        $sources['src/runtime/labs.c'] = 'labs.c'
+        $sources['src/runtime/random.c'] = 'rand.c'
+        $sources['experiments/conventional/argcv386.asm'] = 'argcv386.asm'
+        $sources['experiments/conventional/_8087386.asm'] = '_8087386.asm'
+        $sources['src/runtime/stream_initial_state.c'] = 'iob.c'
+        $sources['experiments/conventional/seg386.asm'] = 'seg386.asm'
+        $sources['experiments/conventional/crwd386.asm'] = 'crwd386.asm'
+        $sources['experiments/conventional/stinit.asm'] = 'stinit.asm'
+        $sources['src/runtime/stack_available.c'] = 'stack386.c'
+        $sources['src/runtime/common_init.c'] = 'cinit.c'
+        $sources['src/runtime/saved_arguments.c'] = '___argc.c'
+        $sources['experiments/conventional/environ.asm'] = 'environ.asm'
+        $sources['experiments/conventional/stk386w.asm'] = 'stk386.asm'
+        $sources['src/runtime/error_addresses.c'] = 'errno.c'
+        $sources['src/runtime/fpu_control_word.c'] = '8087cw.c'
+        $sources['src/runtime/heap_growth_size.c'] = 'amblksiz.c'
+        $sources['src/runtime/heap_failure.c'] = 'nmemneed.c'
+        $sources['src/runtime/heap_clean_flags.c'] = 'heapmod.c'
+        $sources['src/runtime/minimum_real_memory.c'] = 'minreal.c'
+        $sources['src/runtime/dos_runtime_state.c'] = 'heapen.c'
+        $sources['src/runtime/get_psp_selector.c'] = 'gtpid.c'
+        $sources['src/runtime/remove.c'] = 'remove.c'
+        $sources['experiments/conventional/rtstate.mak'] = 'rtstate.mak'
+        $sources['experiments/conventional/rtstate.lst'] = 'rtstate.lst'
+        $sources['experiments/conventional/rtseg.inc'] = 'rtseg.inc'
+        $sources['experiments/conventional/stk.inc'] = 'stk.inc'
+        $sources['src/runtime/rtstream.h'] = 'rtstream.h'
         $sources['experiments/conventional/inirt386.asm'] = 'inirt386.asm'
         $sources['experiments/conventional/find386.asm'] = 'find386.asm'
         $sources['experiments/conventional/memalloc.asm'] = 'memalloc.asm'
@@ -1117,7 +1145,13 @@ function Assert-UnitInputs([string]$Name, [string[]]$Expected) {
     }
 }
 if ($isolated) {
-    $rules = (Get-Content -LiteralPath (Join-Path $stage 'makefile') -Raw) -replace '&\r?\n', ' '
+    $rules = Get-Content -LiteralPath (Join-Path $stage 'makefile') -Raw
+    if ($Target -eq 'startup') {
+        # Startup has a separate WASM stack module and C error storage.
+        $stateRules = Get-Content -LiteralPath (Join-Path $stage 'rtstate.mak') -Raw
+        $rules = $rules.Replace('!include rtstate.mak', $stateRules)
+    }
+    $rules = $rules -replace '&\r?\n', ' '
     if ($Target -eq 'palette') {
         foreach ($object in 'palfade', 'vgapal', 'presinp', 'mouse', 'palhost') {
             Assert-UnitInputs $object (Get-UnitInputs "$object.c")
@@ -1213,7 +1247,7 @@ if ($isolated) {
         }
         if ($Target -eq 'startup') {
             $members += 'ksqrt', 'sprdefs', 'gchost'
-            foreach ($archive in 'rtproc', 'rtbase') {
+            foreach ($archive in 'rtproc', 'rtbase', 'rtstate') {
                 $order = @(Read-ArchiveMembers $archive)
                 $members += $order
                 $objects += $inputsInOrder
@@ -1239,9 +1273,8 @@ if ($isolated) {
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
                 'cstrt386' { 'cstrt386.asm' }
-                'inirt386' { 'inirt386.asm' }
-                'find386'  { 'find386.asm' }
-                'memalloc' { 'memalloc.asm' }
+                { $_ -in 'inirt386', 'find386', 'memalloc', 'argcv386', '_8087386',
+                         'seg386', 'crwd386', 'stinit', 'environ' } { "$object.asm" }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1396,7 +1429,7 @@ $required = switch ($Target) {
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib', 'rtprint.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
-    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
+    'startup' { 'startup.exe', 'startup.map', 'control/startup.exe', 'control/startup.map', 'gamecore.lib', 'rtproc.lib', 'rtbase.lib', 'rtstate.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }
     'render' { 'render.exe', 'render.map', 'render.lib', 'cacheunt.obj', 'raster.obj', 'rot100.obj', 'clipfour.obj', 'map100.obj', 'rndhost.obj', 'returns.obj', 'render.obj',
                'exitcb.obj', 'exitreg.obj', 'vidmsgs.obj', 'sectwall.obj', 'align.obj',

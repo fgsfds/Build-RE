@@ -3,6 +3,7 @@ from hashlib import sha256
 import re
 
 from check_library import LEGACY, check_sections
+from check_runtime_state import NAMES as STATE
 from verify import DEMO, report, require
 
 
@@ -96,7 +97,7 @@ def placements(stage, rekit, file, digest, *, demo):
 
 
 def providers(link_map):
-    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc|rtbase)\.lib\(([^)]+)\)',
+    return re.findall(r'^Module: .*?(clib3r|math387r|emu387|noemu387|rtproc|rtbase|rtstate)\.lib\(([^)]+)\)',
                       link_map.read_text('ascii'), re.I | re.M)
 
 
@@ -109,9 +110,10 @@ def check_control(stage, rekit, runtime, digest):
     require([m for lib, m in restored if lib == 'rtproc'] == ORDER
             and [m for lib, m in vendor if lib == 'clib3r' and m in omitted] == omitted
             and [m for lib, m in restored if lib == 'rtbase'] == ['inirt386', 'find386', 'memalloc']
-            and all(lib not in ('rtproc', 'rtbase') for lib, _ in vendor)
+            and tuple(m for lib, m in restored if lib == 'rtstate') == STATE
+            and all(lib not in ('rtproc', 'rtbase', 'rtstate') for lib, _ in vendor)
             and [(lib, m) for lib, m in vendor if not (lib == 'clib3r' and m in omitted)] ==
-            [('clib3r' if lib in ('rtproc', 'rtbase') else lib, m) for lib, m in restored],
+            [('clib3r' if lib in ('rtproc', 'rtbase', 'rtstate') else lib, m) for lib, m in restored],
             'Changed runtime member selection or order')
     diff = report(rekit, 'le-summary', stage / 'startup.exe', '--compare', control / 'startup.exe')['comparison']
     require(not diff['control_issues'] and diff['control_sha256'] == (digest if legacy else CONTROL105),

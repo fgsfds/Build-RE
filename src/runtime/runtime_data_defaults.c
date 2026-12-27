@@ -3,10 +3,8 @@
 typedef struct {
     /* The exact DATA image includes the gap after the two hook flags.
        WLINK supplies this alignment in the conventional build. */
-    unsigned short control_alignment, control_word;
+    unsigned short control_alignment;
     unsigned short heap_hook;
-    unsigned long heap_growth_enabled, minimum_heap_growth;
-    unsigned long file_mode, random_seed;
     unsigned short initial_stack_selector;
     char stack_overflow_message[18];
 } RuntimeDefaults;
@@ -14,8 +12,8 @@ typedef struct {
 
 #pragma data_seg("_DATA", "DATA")
 RuntimeDefaults runtime_defaults = {
-    0, 0x127f, 0, 1, 16, 0x100, 1,
+    0, 0,
     0, "Stack Overflow!\r\n"
 };
 #pragma data_seg()
-typedef char runtime_defaults_size_check[sizeof(RuntimeDefaults) == 42 ? 1 : -1];
+typedef char runtime_defaults_size_check[sizeof(RuntimeDefaults) == 24 ? 1 : -1];

@@ -28,7 +28,7 @@ def check(memory, program, path, statuses, attempts, result, errors=()):
     cpu.mem_write(STACK,pack('<I',STOP))
     called, translated = [], []
     pending = iter(statuses)
-    stubs = {FUNCTION_ADDRESSES[name+'_']:name for name in ('spawnve','getenv','get_errno_address','set_errno','set_runtime_error','check_stack')}
+    stubs = {FUNCTION_ADDRESSES[name+'_']:name for name in ('spawnve','getenv','__get_errno_ptr','set_errno','set_runtime_error','check_stack')}
     for address,name in stubs.items():
         cpu.mem_write(address,b'\xc2\x04\0' if name == 'check_stack' else b'\xc3')
 
@@ -46,7 +46,7 @@ def check(memory, program, path, statuses, attempts, result, errors=()):
             pointer = cpu.reg_read(UC_X86_REG_EAX)
             assert cpu.mem_read(pointer,5)==b'PATH\0'
             cpu.reg_write(UC_X86_REG_EAX,ENV if path is not None else 0)
-        elif name == 'get_errno_address':
+        elif name == '__get_errno_ptr':
             cpu.reg_write(UC_X86_REG_EAX,ERRNO)
         elif name in ('set_errno','set_runtime_error'):
             translated.append((name,cpu.reg_read(UC_X86_REG_EAX)))

@@ -1,6 +1,7 @@
-extern unsigned long psp_selector;
+/* DOS uses the program segment prefix as the process identifier. */
+extern unsigned _psp;
 
-unsigned long get_psp_selector(void)
+unsigned getpid(void)
 {
-    return psp_selector;
+    return _psp;
 }

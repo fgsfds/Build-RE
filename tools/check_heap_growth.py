@@ -17,13 +17,13 @@ ENTRY = FUNCTION_ADDRESSES['__CreateNewNHeap_']
 SIZE = 175
 HEAD = DS + DATA_OFFSETS['_near_heap_head']
 ROVER = DS + DATA_OFFSETS['_near_heap_rover']
-RUNTIME_HOOK = DS + DATA_OFFSETS['_runtime_hook']
+HEAP_ENABLED = DS + DATA_OFFSETS['___heap_enabled']
 MEMORY_LIMIT = DS + DATA_OFFSETS['_memory_limit']
 EXTENDER_TYPE = DS + DATA_OFFSETS['_dos_extender_type']
 STACK, STOP = 0x3ff000, 0x3fff00
 BLOCK, PAYLOAD = 0x350000, 0x35002c
 SAVED = (UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_EDI)
-CASES = ('no_hook', 'at_limit', 'round_zero', 'dpmi', 'dos', 'small_block')
+CASES = ('disabled', 'at_limit', 'round_zero', 'dpmi', 'dos', 'small_block')
 
 
 def exercise(memory, entry, body, case):
@@ -88,7 +88,7 @@ def exercise(memory, entry, body, case):
 
     cpu.hook_add(UC_HOOK_INTR, dos)
 
-    put(RUNTIME_HOOK, 0 if case == 'no_hook' else 1)
+    put(HEAP_ENABLED, 0 if case == 'disabled' else 1)
     put(MEMORY_LIMIT, 0xfffffffe if case == 'at_limit' else 0x100000)
     put(EXTENDER_TYPE, 1 if case == 'dpmi' else 0)
     put(HEAD, 0)

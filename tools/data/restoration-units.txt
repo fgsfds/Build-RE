@@ -63,16 +63,17 @@ fate/vesa_bios vesabios
 fate/reset_vesa_state vesares
 fate/sprite_collision_move mvspr
 fate/float_sprite_update floupd /4r /s /or /bt=dos /dFATE_DOS_SHORT_NAMES
+runtime/labs labs /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=labs
 runtime/library_helpers rtleaf
 runtime/tell_descriptor rttell
-runtime/random randcrt
+runtime/random randcrt /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=rand
 runtime/crt_argument_noop crtnop
 runtime/timer_vector_noop tvnoop
 runtime/discard_stack_check_argument discstk
 runtime/graphics_planar_steps gfxstep
 runtime/graphics_byte_steps gfxbyte
-runtime/dos_runtime_state dosstate
-runtime/get_psp_selector pspsel
+runtime/dos_runtime_state dosstate /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=heapen
+runtime/get_psp_selector pspsel /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=gtpid
 runtime/integer_abs intabs
 runtime/fpu_address_absolute absaddr /4r /s /or /bt=dos
 runtime/cosine_extended cosine /4r /s /or /os /bt=dos
@@ -85,11 +86,12 @@ runtime/strncpy rtncpy /4r /ms /r /s /or /fpc /zl /zld /nm=strncpy /bt=dos
 runtime/strncmp rtncmp /4r /ms /r /s /or /fpc /zl /zld /nm=strncmp /bt=dos
 runtime/strcat_segmented catseg /4r /s /or /ot /ms /r /bt=dos
 runtime/formatted_output printfmt /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=vsprintf
-runtime/common_init rtcommon
+runtime/common_init rtcommon /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=cinit
 runtime/float_fallback noefgfmt /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=noefgfmt
 runtime/dos_interrupt_helpers rtirq
 runtime/dos_exit exitwrap
 runtime/dos_descriptor_mode iomode
+runtime/remove remove /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=remove
 runtime/close_descriptor cldesc
 runtime/remove_dos_file dosunlnk
 runtime/detect_dos_device isatty
@@ -150,7 +152,7 @@ runtime/notify_debugger enterdb /4r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /or /nm
 runtime/environment_lookup getenv /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=getenv
 runtime/spawn_defaults save8087 /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=save8087
 runtime/seek_dos_descriptor rtlseek /4r /s /bt=dos
-runtime/stack_available rtstack /4r /s /bt=dos
+runtime/stack_available rtstack /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=stack386
 runtime/c_runtime_main rtcmain
 runtime/format_sprintf fmtsp /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=sprintf
 runtime/itoa rtitoa /4r /ms /r /s /or /fpc /zl /zld /nm=itoa /bt=dos
@@ -181,6 +183,7 @@ runtime/get_driver_tables gdt
 runtime/query_driver_info qwin
 runtime/set_driver_callback sdc
 runtime/release_dos_selector rds
+runtime/heap_failure nmemneed /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=nmemneed
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
 runtime/set_text_video_mode txtvmode
 runtime/graphics_mono_detection monodet /4r /s /or /os /bt=dos
@@ -196,7 +199,7 @@ runtime/dos_runtime_transfers rtthunk
 runtime/dos_interrupt_vectors d_getvec /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=d_getvec
 runtime/set_interrupt_vector d_setvec /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=d_setvec
 runtime/errno errno
-runtime/error_addresses erraddr
+runtime/error_addresses erraddr /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=errno
 runtime/graphics_state gfxstate
 runtime/graphics_device gfxdev
 runtime/viewport_bitmap_size vpbits /4r /s /or /os /bt=dos
@@ -1007,7 +1010,7 @@ runtime/double_to_float dblflt
 runtime/dos_errno_values errvals
 runtime/x87_initial_state x87state
 runtime/crt_init_records crtinitr
-runtime/stream_initial_state strmdefs
+runtime/stream_initial_state strmdefs /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=iob
 runtime/classify_x87 x87class
 runtime/round_single_model rndmodel
 runtime/pack_integer_model pkint /4r /s /or /bt=dos
@@ -1074,6 +1077,8 @@ engine/presentation_plane_mask plnmask
 runtime/extended_bit_fields expbits /4r /s /or /os /bt=dos
 runtime/fp_word_constants fpwords /4r /s /or /os /bt=dos
 runtime/fp_constants fpconst /4r /s /or /os /bt=dos
+runtime/fpu_control_word 8087cw /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=8087cw
+runtime/heap_growth_size amblksiz /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=amblksiz
 runtime/runtime_data_defaults rtdefs /4r /s /or /os /bt=dos
 runtime/dos_descriptor_defaults dosdesc /4r /s /or /os /bt=dos
 fate/keyboard_ascii_tables keyascii /4r /s /or /os /bt=dos

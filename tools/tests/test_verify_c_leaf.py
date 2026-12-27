@@ -93,6 +93,32 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))
         self.assertEqual(LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'], {})
 
+    def test_runtime_state_members_keep_their_original_boundaries(self):
+        from verify_c_leaf import RUNTIME_OBJECTS, check_runtime_member
+        from verify_c_suite import GROUPS, OBJECT_NAMES
+        modules = ['labs', 'randcrt', 'rtstack', 'rtcommon', 'erraddr', 'nmemneed',
+                   'dosstate', 'pspsel', 'remove']
+        seen = set()
+        for unit in modules:
+            size, symbols = GROUPS[unit]
+            digest = RUNTIME_OBJECTS[symbols[0]]
+            self.assertNotIn(digest, seen)
+            seen.add(digest)
+            start = address = LEAVES[symbols[0]][0]
+            for name in symbols:
+                self.assertEqual(OBJECT_NAMES[name], unit)
+                self.assertEqual(LEAVES[name][0], address)
+                self.assertEqual(RUNTIME_OBJECTS[name], digest)
+                address += LEAVES[name][1]
+                with self.assertRaisesRegex(ValueError, 'runtime object'):
+                    check_runtime_member(fixture(bytes.fromhex('e4 00 16 01 01')), name)
+            self.assertEqual(address - start, size)
+
+    def test_stream_table_rejects_a_code_member_with_unrelated_fixups(self):
+        from verify_runtime_tables import sections
+        with self.assertRaisesRegex(ValueError, 'static stream member'):
+            sections('strmdefs', fixture(bytes.fromhex('e4 00 16 01 01')))
+
     def test_printf_member_has_complete_consecutive_code_and_a_single_callback(self):
         from verify_c_leaf import DATA_OFFSETS, PRTF_LAYOUT, RUNTIME_OBJECTS, check_runtime_member
         address = 0x635bb

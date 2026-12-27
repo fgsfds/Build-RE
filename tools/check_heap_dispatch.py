@@ -14,13 +14,13 @@ ENTRY, SEPARATE, RETURN, FALLTHROUGH = 0x6553b, 0x65486, 0x65670, 0x6557c
 STACK = 0x1f0000
 
 
-def replay(code, extender, subtype, hook, limit):
+def replay(code, extender, subtype, enabled, limit):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x200000)
     cpu.mem_write(ENTRY, bytes(code))
     cpu.mem_write(SEPARATE, b'\xc3')
     cpu.mem_write(DATA_OFFSETS['_dos_extender_type'], bytes((extender, subtype)))
-    cpu.mem_write(DATA_OFFSETS['_runtime_hook'], struct.pack('<I', hook))
+    cpu.mem_write(DATA_OFFSETS['___heap_enabled'], struct.pack('<I', enabled))
     cpu.mem_write(DATA_OFFSETS['_memory_limit'], struct.pack('<I', limit))
     cpu.mem_write(STACK, struct.pack('<I', 0x1234))
     cpu.reg_write(r.UC_X86_REG_ESP, STACK)
@@ -62,15 +62,15 @@ def main():
     cases = 0
     for extender in (0, 1, 9, 10):
         for subtype in (0, 1):
-            for hook in (0, 1):
+            for enabled in (0, 1):
                 for limit in (0x10000, 0xfffffffe):
-                    case = extender, subtype, hook, limit
+                    case = extender, subtype, enabled, limit
                     observed = replay(original, *case)
                     if observed != replay(candidate, *case):
                         raise AssertionError(f'Heap dispatch differs for {case}')
                     calls, (entry, result, stack, _flags), saved = observed
                     separate = (extender == 1 and subtype == 0) or extender == 9
-                    expected_entry = RETURN if separate or not hook or limit == 0xfffffffe else FALLTHROUGH
+                    expected_entry = RETURN if separate or not enabled or limit == 0xfffffffe else FALLTHROUGH
                     if (entry != expected_entry or stack != STACK or saved != struct.pack('<I', 0x1234)
                             or calls != ([0x1234] if separate else [])
                             or (entry == RETURN and result != (0x76543210 if separate else 0))):

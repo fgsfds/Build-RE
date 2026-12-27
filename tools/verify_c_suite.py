@@ -105,7 +105,7 @@ TEXT_ARCHIVE = ('open_text_archive_', 'close_text_archive_', 'select_item_')
 CONFIG_REMOVERS = ('remove_configuration_key_', 'remove_configuration_section_')
 VESA_BIOS = ('free_video_dos_memory_', 'get_vesa_mode_info_', 'query_vesa_mode_', 'map_video_memory_')
 VESA_PAGE = ('set_vesa_dac_width_', 'select_vesa_draw_page_')
-RUNTIME_HELPERS = ('graphics_stack_limit_', 'labs_', 'min_')
+RUNTIME_HELPERS = ('graphics_stack_limit_', 'min_')
 RANDOM_NUMBER = ('initrandnext_', 'rand_', 'srand_')
 ERROR_SETTERS = ('set_permission_denied_', 'set_errno_', 'set_bad_address_',
                  'bad_file_descriptor_', 'set_runtime_error_', 'call_stream_hook_')
@@ -291,6 +291,7 @@ OBJECT_NAMES['move_sprite_'] = 'mvspr'
 OBJECT_NAMES['update_float_sprites_'] = 'floupd'
 OBJECT_NAMES.update({symbol: 'vesabios' for symbol in VESA_BIOS})
 OBJECT_NAMES.update({symbol: 'vesapage' for symbol in VESA_PAGE})
+OBJECT_NAMES['labs_'] = 'labs'
 OBJECT_NAMES.update({symbol: 'rtleaf' for symbol in RUNTIME_HELPERS})
 OBJECT_NAMES['tell_'] = 'rttell'
 OBJECT_NAMES.update({symbol: 'randcrt' for symbol in RANDOM_NUMBER})
@@ -364,7 +365,7 @@ GRAPHICS_AVAILABILITY = ('graphics_available_', 'check_graphics_and_hide_cursor_
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_AVAILABILITY, 'gfxavail'))
 OBJECT_NAMES['viewport_bitmap_size_'] = 'vpbits'
 
-OBJECT_NAMES.update({'get_errno_address_': 'erraddr', 'get_dos_error_address_': 'erraddr'})
+OBJECT_NAMES.update({'__get_errno_ptr_': 'erraddr', '__get_doserrno_ptr_': 'erraddr'})
 
 
 OBJECT_NAMES.update(dict.fromkeys(('bitmap_row_bytes_', 'bitmap_rectangle_size_'), 'bitrow'))
@@ -508,8 +509,8 @@ OBJECT_NAMES['install_keyboard_interrupt_'] = 'gamekeys'
 OBJECT_NAMES['restore_keyboard_interrupt_'] = 'gamekeys'
 OBJECT_NAMES['keyboard_interrupt_'] = 'gamekeys'
 
-OBJECT_NAMES['exchange_runtime_hook_'] = 'dosstate'
-OBJECT_NAMES['get_psp_selector_'] = 'pspsel'
+OBJECT_NAMES['_heapenable_'] = 'dosstate'
+OBJECT_NAMES['getpid_'] = 'pspsel'
 
 OBJECT_NAMES.update({'abs_': 'intabs',
                      '__null_int23_exit_': 'rtirq', '_disable_': 'rtirq', '_enable_': 'rtirq'})
@@ -594,7 +595,8 @@ OBJECT_NAMES.update(dict.fromkeys(GET_DRIVER_TABLES, 'gdt'))
 OBJECT_NAMES.update(dict.fromkeys(WINDOWS_DRIVER_INTERRUPT, 'windi'))
 OBJECT_NAMES.update(dict.fromkeys(AUDIO_COMMAND_WRAPPERS, 'audiocmd'))
 OBJECT_NAMES.update(dict.fromkeys(TIMER_IRQ_MASK, 'timerirq'))
-HEAP_REQUEST_ROUTINES = ('round_heap_request_', 'request_more_heap_')
+HEAP_REQUEST_ROUTINES = ('round_heap_request_',)
+OBJECT_NAMES['__nmemneed_'] = 'nmemneed'
 OBJECT_NAMES.update(dict.fromkeys(HEAP_REQUEST_ROUTINES, 'heaprnd'))
 OBJECT_NAMES.update({'__CommonInit_': 'rtcommon', '_no_support_loaded_': 'noefgfmt'})
 
@@ -661,7 +663,8 @@ OBJECT_NAMES.update(SPRITE_PATH_OBJECTS)
 
 DESCRIPTOR_UNITS = {
     'iomode': (106, ('get_io_mode_', 'set_io_mode_')),
-    'cldesc': (55, ('close_descriptor_', 'remove_')),
+    'cldesc': (50, ('close_descriptor_',)),
+    'remove': (5, ('remove_',)),
     'dosunlnk': (31, ('remove_file_dos_',)),
     'isatty': (30, ('isatty_',)),
     'rawread': (31, ('read_descriptor_raw_',)),
@@ -3883,7 +3886,8 @@ GROUPS = {
     'qwin': (72, QUERY_DRIVER_INFO),
     'sdc': (54, SET_DRIVER_CALLBACK),
     'rds': (46, RELEASE_DOS_SELECTOR),
-    'heaprnd': (122, HEAP_REQUEST_ROUTINES),
+    'heaprnd': (119, HEAP_REQUEST_ROUTINES),
+    'nmemneed': (3, ('__nmemneed_',)),
     'rtncpy': (37, ('strncpy_',)),
     'rtncmp': (41, ('strncmp_',)),
     'catseg': (51, STRCAT_INTRINSIC),
@@ -3902,8 +3906,8 @@ GROUPS = {
     'expstr': (80, ('extend_single_store_',)),
     'rndsst': (24, ('round_single_store_', 'round_double_overflow_mask_')),
     'rtirq': (5, ('__null_int23_exit_', '_disable_', '_enable_')),
-    'dosstate': (16, ('exchange_runtime_hook_',)),
-    'pspsel': (6, ('get_psp_selector_',)),
+    'dosstate': (16, ('_heapenable_',)),
+    'pspsel': (6, ('getpid_',)),
     'gamekeys': (1078, ('rotate_network_lead_player_', 'install_keyboard_interrupt_',
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
@@ -3942,7 +3946,7 @@ GROUPS = {
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'palrepl': (608, PALETTE_REPLACEMENT),
-    'erraddr': (12, ('get_errno_address_', 'get_dos_error_address_')),
+    'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
     'gfxavail': (72, GRAPHICS_AVAILABILITY),
     'vpbits': (64, ('viewport_bitmap_size_',)),
     'palfade': (1605, PALETTE_FADE),
@@ -4040,7 +4044,8 @@ GROUPS = {
     'vesabios': (751, VESA_BIOS),
     'mvspr': (311, ('move_sprite_',)),
     'floupd': (433, ('update_float_sprites_', 'spawn_float_sprite_')),
-    'rtleaf': (20, RUNTIME_HELPERS),
+    'rtleaf': (13, RUNTIME_HELPERS),
+    'labs': (7, ('labs_',)),
     'rttell': (17, ('tell_',)),
     'randcrt': (58, RANDOM_NUMBER),
     'errno': (59, ERROR_SETTERS),
@@ -4205,6 +4210,19 @@ def verify_compiler_groups(exe, directory, names=None):
         if name == 'keyunit':
             from verify_key_bindings import sections
             sections((directory/'keyunit.obj').read_bytes(), layout=layout)
+            continue
+        if name == 'erraddr':
+            # The two exported error slots belong to BSS, outside stored DATA.
+            from match_objects import read_code_object
+            from verify_c_leaf import check_runtime_member
+            blob = (directory / 'erraddr.obj').read_bytes()
+            check_runtime_member(blob, '__get_errno_ptr_')
+            parts, actual = read_code_object(blob)
+            expected = [(1, off, sym) for sym, off in layout] + [(5, 0, '__doserrno'), (5, 4, '_errno')]
+            if (actual != expected or len(parts[1]['data']) != size
+                    or parts[5]['cls'] != 'BSS' or len(parts[5]['data']) != 8
+                    or DATA_OFFSETS['_errno'] != DATA_OFFSETS['__doserrno'] + 4):
+                raise ValueError('Unexpected runtime error slots')
             continue
         if name in runtime_units:
             runtime_sections(name, (directory / (name + '.obj')).read_bytes(), layout=layout)

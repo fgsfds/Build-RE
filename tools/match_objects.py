@@ -92,6 +92,7 @@ def read_code_object(blob):
         b'fprtf': ('file_putc_',),
         b'noefgfmt': ('_no_support_loaded_',),
         b'save8087': ('_do_nothing_',),
+        b'rand': ('initrandnext_',),
         b'cenvarg': ('stpcpy_',),
         b'spve': ('file_exists_', 'x_dospawn_'),
         b'split2': ('pcopy_',),

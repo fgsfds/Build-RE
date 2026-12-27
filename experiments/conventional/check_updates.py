@@ -55,9 +55,9 @@ DIRECT = {
 # DOS stub length, LE pages, fixups, cross-page pairs, host size, return block, image.
 IMAGES = {
     CLIB105: (11392, 26, 6383, 3, 333, 0x23e20,
-              '484c33d15c62ebbc9ef92373664836ea8a6592cbf669ea5f0addcdb809c4783e'),
+              '1336f9e1e39024238ffb82f06eca367aa412f5ecec4a7b9dcd238d09c154c937'),
     LEGACY: (10832, 26, 6387, 3, 339, 0x23e24,
-             '1e56cdaa6ce6875633dfb59a2f5cdf98ac9b1d06ed5cc5b213e25b734bfdffa3'),
+             '0a9b8ed6918838ba41de81ccbbd1e430fbcd6b26b66d8e8283318204c9ef1d6e'),
 }
 PROVIDERS = {
     CLIB105: """
@@ -79,16 +79,16 @@ PROVIDERS = {
         minreal heapen sbrk386 enterdb
     """,
 }
-CODE_SIGNATURE = 'ff0116d9248dcd33cfe720a383930aaacbf6aaf45f440af0c84b1e9664d54e2f'
+CODE_SIGNATURE = 'f1a7922133a064bdd75a101779c3c5a9d5944c2840a54bd7cfceddef40395f0e'
 DATA_SIGNATURE = 'bb5e15df6e14b0e4fbcdadd1090ea06dc084077804cbc41798b5ae4cc6bccc49'
 ALIAS_SIGNATURE = '082a97c6ff5b98328ba55dfef2f3234d37eb0c118b847e64700c78e21acee80a'
 MESSAGE_SIGNATURE = '9d2acaec648d5e182066ab243bca34ac6557848950828bbc157800a707d094e0'
 MESSAGES = {'vidmsgs': (696, 4, 0x1944)}
 # Segment size, WLINK object 2 offset, demo object 2 offset.
 DATA = {
-    'animdefs': (13, 0x310, 0x12d84), 'framedat': (1076, 0x320, 0x127f4),
-    'actstate': (2431, 0x754, 0x225d), 'svtext': (63, 0x10d4, 0x5dc),
-    'sprdefs': (4112, 0x1114, 0x2bdc), 'cfgdata': (280, 0x2124, 0x3bec),
+    'animdefs': (13, 0x314, 0x12d84), 'framedat': (1076, 0x324, 0x127f4),
+    'actstate': (2431, 0x758, 0x225d), 'svtext': (63, 0x10d8, 0x5dc),
+    'sprdefs': (4112, 0x1118, 0x2bdc), 'cfgdata': (280, 0x2128, 0x3bec),
 }
 
 
@@ -235,7 +235,7 @@ def verify(stage, rekit, reference=None, controls=None, *, crt=None, control=Non
     require(len(aliases) == 79 and signature(aliases) == ALIAS_SIGNATURE, 'Unexpected response aliases')
     support = {'uphost.obj': (host, 0x23cd0), 'sprret.obj': (10, restore)}
     trial = Archive('updates', UNITS, tuple(PROVIDERS[runtime].split()),
-                    support, (39, 100, 510), direct=DIRECT, aliases=aliases)
+                    support, (39, 99, 508), direct=DIRECT, aliases=aliases)
     scopes = batch_scopes(rekit, stage / 'updates.lib', UNITS, controls, direct=DIRECT)
     require(signature(list(scopes.values())) == CODE_SIGNATURE, 'Changed board update objects')
     storage = data_scopes(stage, rekit, controls, DATA, DATA_SIGNATURE)
@@ -245,7 +245,7 @@ def verify(stage, rekit, reference=None, controls=None, *, crt=None, control=Non
 
     def compare(info):
         require(info['equal'] and info['control_sha256'] == expected and
-                (info['external_names'], info['providers']) == (508, 439),
+                (info['external_names'], info['providers']) == (506, 437),
                 'Provider grouping or target object changed')
 
     def inspect(executable, demo):

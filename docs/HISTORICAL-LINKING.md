@@ -129,19 +129,25 @@ targets. Both reproduce their own output from clean stages. The links
 still depend on a test host for 33 callbacks and provisional storage.
 Replace those providers before treating the startup path as runnable.
 
-WLINK also selects twelve restored process and path members from
-`rtproc.lib` and three WASM modules from `rtbase.lib` before searching
-CLIB3R. A companion link omits both source libraries.
+WLINK selects twelve process and path members from `rtproc.lib`, three
+WASM modules from `rtbase.lib` and 22 state and startup members from
+`rtstate.lib`. It still takes 49 members from CLIB3R and one from MATH387R.
+A control link omits all three source libraries.
 Under 10.0a the two outputs are identical, including all 524 LE records.
 With 10.5, selecting the restored members removes eleven additional
 runtime dependencies and reduces the record count from 596 to 525. The
 [process check](../experiments/conventional/check_runtime_process.py)
 verifies both maps and every initialized section of the source archive.
-The restored libraries use WCC386 and WASM 10.5 in both profiles.
+Both profiles use WCC386 10.5 for the process library and WASM 10.5 for
+assembly. The [state check](../experiments/conventional/check_runtime_state.py)
+compares all 22 members. WCC386 10.0a and 10.5 produced identical objects
+for all fifteen C units with the chosen flags. This test does not identify
+the original compiler version.
 The [assembly check](../experiments/conventional/check_runtime_base.py)
 verifies seven public names, four XI/YI bounds, two extender references
-and two DOS status calls. Both links retain the hashes measured before
-moving the last three vendor members to source.
+and two DOS status calls. The state library preserves the 10.0a control
+hash. With 10.5, both fresh links agree on the new hash, the same 525 LE
+records and the eight relocated pointers in the state library.
 
 ### Wall counter binding
 

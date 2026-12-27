@@ -1,15 +1,13 @@
-extern unsigned long random_seed;
-unsigned long *initrandnext(void)
-{
-    return &random_seed;
-}
+static unsigned long next = 1;
 
-extern unsigned long *get_random_seed(void);
-#pragma aux get_random_seed "initrandnext_" modify exact [eax];
+static unsigned long *initrandnext(void)
+{
+    return &next;
+}
 
 int rand(void)
 {
-    unsigned long *seed = get_random_seed();
+    unsigned long *seed = initrandnext();
     if (seed)
         return ((*seed = *seed * 0x41c64e6dUL + 0x3039) >> 16) & 0x7fff;
     return 0;
@@ -17,7 +15,7 @@ int rand(void)
 
 void srand(unsigned seed_value)
 {
-    unsigned long *seed = get_random_seed();
+    unsigned long *seed = initrandnext();
     if (seed)
         *seed = seed_value;
 }

@@ -14,6 +14,7 @@ import check_runtime_entry
 import check_runtime_io
 import check_runtime_format
 import check_runtime_process
+import check_runtime_state
 import check_runtime_graphics
 import check_runtime_heap
 import check_runtime_startup
@@ -106,6 +107,8 @@ def trials():
     yield check_runtime_process.RANGES
     yield check_runtime_base.RANGES
     yield check_runtime_graphics.RANGES
+    # The stream, update and menu trials already own 162 of these 200 bytes.
+    yield check_runtime_state.RANGES
 
 
 def verify(image):

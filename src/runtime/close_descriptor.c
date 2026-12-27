@@ -23,11 +23,3 @@ int close_descriptor(int descriptor)
     set_errno(4);
     return -1;
 }
-
-/* Preserve the standalone tail entry used by the C runtime. */
-extern int dos_remove_transfer(const char *);
-#pragma aux dos_remove_transfer "remove_file_dos_" aborts modify exact [eax];
-int remove(const char *filename)
-{
-    return dos_remove_transfer(filename);
-}

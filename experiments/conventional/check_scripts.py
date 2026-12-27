@@ -24,8 +24,8 @@ CRT = tuple('''
     remove minreal heapen sbrk386 __stos tell unlnk
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 1523, 'a8d3674b05970c0eac2d7be5fedef69eac144409d51c0ffdd2405d025484c452'),
-    LEGACY: (10832, 1522, '6a1e2d1f293c7d0bab71c45fc21017b709b3fe99a8068d2f968f4022b6c96155'),
+    CLIB105: (11392, 1523, '4f2278e91b9dfe33d2ac9fa323cea89b99fe5ca8065b7780da7a840374cd3f2c'),
+    LEGACY: (10832, 1522, '3e7b279907a27ac83c3af683b07fcf3c96e2b857ccbd12486ade539931d4bb89'),
 }
 OBJECTS = ('lvlstub', 'boards', 'brdsp')
 # Demo position, segment length, absolute fields, calls and public offsets.
@@ -68,7 +68,7 @@ SUPPORT = {
 CODE = GAME | ENGINE | SUPPORT
 STATE = '604033e38a7250fd009122318cbbe454be09acffad7e1c5371f7c43b7a5064a9'
 # Initialized size, public count and trial and demo offsets in LE object two.
-STORAGE = {'actstate': (2431, 13, 0x58, 0x225d), 'termdata': (3864, 11, 0x9d8, 0x3e04)}
+STORAGE = {'actstate': (2431, 13, 0x5c, 0x225d), 'termdata': (3864, 11, 0x9dc, 0x3e04)}
 # Only two adjacent hooks precede the puzzle and encounter in the demo.
 RANGES = [(0x1dae8, 2, 0), (0x1e41d, 815, 55), (dispatch.BASE, dispatch.SIZE, 34)]
 RANGES.extend(row[:3] for row in GAME.values())
@@ -135,7 +135,7 @@ def check_loading(stage, rekit, path, args, demo, start):
                    *([] if demo else [stage / 'scrhost.obj']), *args, '--all-code', '--min-literal-bytes', '7',
                    *(arg for unit in STORAGE for arg in ('--with-data', '2', stage / (unit + '.obj'))))
     if not demo:
-        check_map(proof, (29, 95, 219))
+        check_map(proof, (29, 94, 217))
     objects = proof['inputs'][:-len(STORAGE)]
     entries = {}
     for obj, (unit, (size, count, trial, original)) in zip(
@@ -169,7 +169,8 @@ def check_loading(stage, rekit, path, args, demo, start):
                 match['segment']['size'] == size and (demo or pos['wlink']['supported']),
                 f'Changed {unit} placement')
         require({p['name']: p['offset'] for p in match['publics']} == names and
-                all(not p['local'] for p in match['publics']), f'Unexpected {unit} entries')
+                all(p['local'] == (unit == 'randcrt' and p['name'] == 'initrandnext_')
+                    for p in match['publics']), f'Unexpected {unit} entries')
         for name, offset in names.items():
             entries[name] = pos['address'] + offset
         fields = pos['bindings']

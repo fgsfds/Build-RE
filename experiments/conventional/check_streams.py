@@ -23,7 +23,7 @@ CODE = tuple('''
     nearmal rtmemst rtopen rtlseek rtread dosfree clthunk rtwrite
     asciiup rtfill stdwrap rtgetch segread dosint rtfmove dosacc rtflen
     asciilow errno alstream rtrecycl rtfseek strmbuf rawread rtfgetc
-    pspsel rtflush cldesc rtfputc isatty doserrno iomode rtstack
+    pspsel rtflush cldesc remove rtfputc isatty doserrno iomode rtstack
     dosframe erraddr rttell conread dwrite dosunlnk dosio dossstat
 '''.split())
 # Single publics outside the grouped unit table.
@@ -38,13 +38,13 @@ STORAGE = {'errvals': ('_dos_errno_values', 20, 0x34), 'dosdesc': ('_descriptor_
 HEAP_FIELDS = {'_near_heap_head': 0, '_near_heap_rover': 4, '_largest_prior_free_block': 8}
 DATA_SIGNATURE = 'd7a75c387055dd177e1ea644ce4f83eec0c020f5c6bbc7f29abd6a915ee6b830'
 CRT = tuple('''
-    stk386 crwd386 umaskval iob heapmod grownear nmemneed memalloc cstrt386
+    stk386 umaskval iob heapmod grownear nmemneed memalloc crwd386 cstrt386
     xmsg stinit minreal heapen sbrk386 amblksiz cmain386 inirt386 seg386 enterdb
-    initfile ioexit errno cinit ___argc exit allocfp seterrno
+    initfile ioexit cinit ___argc exit allocfp seterrno
 '''.split())
 IMAGES = {
-    CLIB105: (11392, 184, 184, 0, 'af0f351a84746fdea2c7304352728be04964ab374e9e24438be7d2e3e10de9db'),
-    LEGACY: (10832, 185, 185, 0, '9dc68d4cfb2e7a8dd5c152f02d43f564c2e4050a9902adc305faf36eb9b518bc'),
+    CLIB105: (11392, 182, 182, 0, '4ef6f9cbce302e81ec841fa8acfe23c404cbe652c53cb6bcefac3e2fef2116cd'),
+    LEGACY: (10832, 183, 183, 0, 'fb7ff487738e04a668c97889922d21c75913271fa1100d6048988fc8a7d33558'),
 }
 
 # Post-link controls only. Select complete members by physical ordinal.
@@ -174,7 +174,7 @@ def check_runtime_io(stage, rekit, image, inputs, data, library):
             'Changed runtime comparison scope')
 
 
-def check_aliases(stage, rekit, image, options, library, link):
+def check_aliases(stage, rekit, image, options, library, link, thunks):
     # Some ALIAS consumers live in the library, not our C translation units.
     proof = report(rekit, 'omf-candidates', image, stage / 'lib386/dos/clib3r.lib',
                    '--all-code', '--min-literal-bytes', '1', '--require-all-members',
@@ -184,18 +184,18 @@ def check_aliases(stage, rekit, image, options, library, link):
             not archive['unsupported_inputs'] and not archive['diagnostics'], 'Missing heap providers')
     modules = {row['alias']: row['target']['module'].split('(')[-1].rstrip(')')
                for row in link['aliases'] if '.lib(' in row['target']['module'].lower()}
-    require(modules == {'report_stack_overflow_': 'stk386', '_stack_bottom': 'crwd386',
+    require(modules == {'report_stack_overflow_': 'stk386',
                         '_file_creation_mask': 'umaskval', '_default_file_mode': 'iob',
                         '_near_heap_clean': 'heapmod', 'expand_dgroup_': 'grownear',
                         'request_more_heap_': 'nmemneed'},
             'Wrong archive alias providers')
     required = {row['alias'] for row in link['aliases']}
-    verified = {row['alias'] for view in (link, archive) for row in view['aliases'] if row['verified']}
+    verified = {row['alias'] for view in (link, thunks, archive) for row in view['aliases'] if row['verified']}
     require(verified == required, 'Unverified WLINK aliases')
     aliases = {row['alias']: (row['target']['symbol'], row['target']['object'])
                for row in link['aliases']}
     require(aliases == {
-        'report_stack_overflow_': ('__STKOVERFLOW_', 1), '_stack_bottom': ('__STACKLOW', 2),
+        'report_stack_overflow_': ('__STKOVERFLOW_', 1), 'unlink_': ('remove_file_dos_', 1),
         'dispatch_interrupt_registers_': ('__int386x_', 1),
         '_file_creation_mask': ('___umaskval', 2), '_default_file_mode': ('__fmode', 2),
         'malloc_': ('near_allocate_', 1), '_nmalloc_': ('near_allocate_', 1), '_nfree_': ('free_', 1),
@@ -223,9 +223,9 @@ def layout(unit):
 
 
 def candidates(stage, rekit, image, demo, library):
-    # The tiny close thunk has many placements, some intersecting unrelated
-    # functions. Keep it out of the independent witnesses for zeroed DATA.
-    units = [u for u in CODE if u != 'clthunk']
+    # Both one-jump wrappers match unrelated call sites. Keep their
+    # candidates out of the independent witnesses for zeroed heap DATA.
+    units = [u for u in CODE if u not in ('clthunk', 'remove')]
     options = []
     if not demo:
         units.append('iohost')
@@ -240,16 +240,21 @@ def candidates(stage, rekit, image, demo, library):
             Counter(a['public'] for a in anchors) == {
                 '_near_heap_head': 4, '_near_heap_rover': 3, '_largest_prior_free_block': 6},
             'Insufficient evidence for heap DATA')
-    window = ['--target-range', '0x52100', '0x100'] if demo else options
-    group = report(rekit, 'omf-candidates', image, stage / 'clthunk.obj', '--min-literal-bytes', '1', *window)
-    inputs['clthunk'], = group['inputs']
+    window = (['--target-range', '0x52100', '0x100', '--target-range', '0x54c00', '0x100']
+              if demo else options)
+    group = report(rekit, 'omf-candidates', image, stage / 'clthunk.obj', stage / 'remove.obj',
+                   '--min-literal-bytes', '1', *window)
+    inputs['clthunk'], inputs['remove'] = group['inputs']
     if not demo:
         link = proof['wlink_map']
         require(not link['unsupported_inputs'] and not link['diagnostics'] and
                 (link['supported_placements'], link['public_names'], link['referenced_names']) ==
-                (52, 83, 73), 'Incomplete stream map')
-        require(group['wlink_map']['supported_placements'] == 1, 'Incorrect descriptor close thunk')
-        check_aliases(stage, rekit, image, options, library, link)
+                (52, 82, 72), 'Incomplete stream map')
+        thunks = group['wlink_map']
+        require(not thunks['unsupported_inputs'] and not thunks['diagnostics'] and
+                (thunks['supported_placements'], thunks['public_names'], thunks['referenced_names']) == (2, 2, 2),
+                'Incorrect close or remove thunk')
+        check_aliases(stage, rekit, image, options, library, link, thunks)
     return inputs
 
 
@@ -309,7 +314,7 @@ def check_image(stage, rekit, image, *, library=None, demo=False):
             require(not pos['bindings'], f'Unexpected {unit} fixups')
 
     # Calls from the stream layer and the runtime share this single public.
-    destinations = dict(entries, malloc_=entries['near_allocate_'],
+    destinations = dict(entries, malloc_=entries['near_allocate_'], unlink_=entries['remove_file_dos_'],
                         dispatch_interrupt_registers_=entries['__int386x_'])
     uses, fields = Counter(), defaultdict(list)
     code_sites = 0

@@ -1,11 +1,14 @@
-extern int errno_value, dos_error_value;
+/* Watcom allocates the DOS error before errno in this module. */
+#pragma aux last_dos_error "__doserrno";
+int errno;
+unsigned last_dos_error;
 
-int *get_errno_address(void)
+int *__get_errno_ptr(void)
 {
-    return &errno_value;
+    return &errno;
 }
 
-int *get_dos_error_address(void)
+unsigned *__get_doserrno_ptr(void)
 {
-    return &dos_error_value;
+    return &last_dos_error;
 }

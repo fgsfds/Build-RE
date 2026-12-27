@@ -27,7 +27,7 @@ long smoothratio, spritesortcnt;
 unsigned long picanm[4096], processed_frame_count;
 /* Playback shares the keyboard, input history, timer and viewer with the
  * game loop. cfgdata supplies the initialized state for all consumers. */
-unsigned long input_frame, random_seed;
+unsigned long input_frame;
 Input input_history[256][16], frame_recorded_input[2 * 16384];
 long playback_frame_count, totalclocklock;
 short status_minimum_width;

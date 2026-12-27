@@ -67,7 +67,7 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
     observe = ('_splitpath2_', '_makepath_', 'x_dospawn_', '__ccmdline_',
                '__Slash_C_', 'spawnl_', 'spawnve_')
     names = (*return_sizes, *observe, 'malloc_', 'free_', 'set_errno_', 'stackavail_',
-             'get_errno_address_', 'file_exists_', 'getenv_', 'dos_exec_')
+             '__get_errno_ptr_', 'file_exists_', 'getenv_', 'dos_exec_')
     hooks = {FUNCTION_ADDRESSES[name]: name for name in names} | {SAVE: 'save', RESTORE: 'restore'}
 
     def dos_switch(engine, number, _data):
@@ -99,7 +99,7 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
             engine.reg_write(UC_X86_REG_EAX, 0x1000)
         elif name == 'set_errno_':
             put(ERRNO, eax)
-        elif name == 'get_errno_address_':
+        elif name == '__get_errno_ptr_':
             engine.reg_write(UC_X86_REG_EAX, ERRNO)
         elif name == '_splitpath2_':
             assert eax == PROGRAM
@@ -176,7 +176,7 @@ def exercise(memory, mode, environment_ok, heap_path, expected, *,
         for _ in attempts:
             sequence.extend((('set_errno_', 0), 'x_dospawn_', '__ccmdline_', 'dos_exec_'))
             if not suffix:
-                sequence.append('get_errno_address_')
+                sequence.append('__get_errno_ptr_')
         if probe is not None:
             if not suffix:
                 sequence.append(('set_errno_', 0))

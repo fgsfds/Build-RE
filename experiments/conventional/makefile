@@ -114,7 +114,9 @@ rtproc.lib : cenvarg.obj spl.obj splp.obj spve.obj spvp.obj spvpe.obj &
              system.obj makepath.obj split2.obj enterdb.obj save8087.obj getenv.obj rtproc.lst
     $(AR) $@ /n /b @rtproc.lst
 
-inirt386.obj : inirt386.asm
+!include rtstate.mak
+
+inirt386.obj : inirt386.asm rtseg.inc
     $(AS) -3r -fo=$@ inirt386.asm
 
 find386.obj : find386.asm
@@ -126,9 +128,9 @@ memalloc.obj : memalloc.asm memalloc.inc
 rtbase.lib : inirt386.obj find386.obj memalloc.obj rtbase.lst
     $(AR) $@ /n /b @rtbase.lst
 
-startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib startup.rsp
+startup.exe : gamecore.lib ksqrt.obj sprdefs.obj gchost.obj rtproc.lib rtbase.lib rtstate.lib startup.rsp
     $(LD) @startup.rsp name control\startup.exe option map=control\startup.map
-    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib
+    $(LD) @startup.rsp name startup.exe option map=startup.map library rtproc.lib,rtbase.lib,rtstate.lib
 
 !else
 startup.exe : .SYMBOLIC
@@ -261,7 +263,7 @@ clthunk.obj : clthunk.c
 rtwrite.obj : rtwrite.c dosmode.h
     $(CC) rtwrite.c $(STREAMFLAGS) /fo=$@
 rtstack.obj : rtstack.c
-    $(CC) rtstack.c /4r /s /bt=dos /fo=$@
+    $(CC) rtstack.c $(RT3FLAGS) /nm=stack386 /fo=$@
 asciiup.obj : asciiup.c
 stdwrap.obj : stdwrap.c rtstream.h
 asciilow.obj : asciilow.c
@@ -274,10 +276,12 @@ strmbuf.obj : strmbuf.c rtstream.h
 rtfgetc.obj : rtfgetc.c rtfillb.c rtstream.h
     $(CC) rtfgetc.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
 pspsel.obj : pspsel.c
+    $(CC) pspsel.c $(RT3FLAGS) /nm=gtpid /fo=$@
 rtflush.obj : rtflush.c rtstream.h
 rtfputc.obj : rtfputc.c rtstream.h
 doserrno.obj : doserrno.c
 erraddr.obj : erraddr.c
+    $(CC) erraddr.c $(RT3FLAGS) /nm=errno /fo=$@
 rttell.obj : rttell.c
 dwrite.obj : dwrite.c
     $(CC) dwrite.c $(STREAMFLAGS) /fo=$@
@@ -290,6 +294,8 @@ rtflen.obj : rtflen.c
 rawread.obj : rawread.c
     $(CC) rawread.c $(STREAMFLAGS) /fo=$@
 cldesc.obj : cldesc.c dosmode.h
+remove.obj : remove.c
+    $(CC) remove.c $(RT3FLAGS) /nm=remove /fo=$@
 isatty.obj : isatty.c
 iomode.obj : iomode.c dosmode.h
 conread.obj : conread.c doskey.h
@@ -312,7 +318,7 @@ streams.exe : openflag.obj rtdoopen.obj rtclose.obj rtfread.obj rtfclose.obj rtt
               nearmal.obj rtmemst.obj rtopen.obj rtlseek.obj rtread.obj dosfree.obj clthunk.obj rtwrite.obj &
               asciiup.obj rtfill.obj stdwrap.obj rtgetch.obj segread.obj dosint.obj rtfmove.obj dosacc.obj rtflen.obj &
               asciilow.obj errno.obj alstream.obj rtrecycl.obj rtfseek.obj strmbuf.obj rawread.obj rtfgetc.obj &
-              pspsel.obj rtflush.obj cldesc.obj rtfputc.obj isatty.obj doserrno.obj iomode.obj rtstack.obj &
+              pspsel.obj rtflush.obj cldesc.obj remove.obj rtfputc.obj isatty.obj doserrno.obj iomode.obj rtstack.obj &
               dosframe.obj erraddr.obj rttell.obj conread.obj dwrite.obj dosunlnk.obj dosio.obj dossstat.obj &
               iohost.obj errvals.obj dosdesc.obj heapvars.obj streams.rsp
     $(LD) @streams.rsp
@@ -400,6 +406,7 @@ ripflow.obj : ripflow.c
 cfgdata.obj : cfgdata.c
 frmtime.obj : frmtime.c
 randcrt.obj : randcrt.c
+    $(CC) randcrt.c $(RT3FLAGS) /nm=rand /fo=$@
 sprlists.obj : sprlists.c initspr.c insert.c sprchang.c bsprite.h
 krecip.obj : krecip.c
 actstate.obj : actstate.c actstate.h acttempl.h

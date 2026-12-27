@@ -69,9 +69,3 @@ check_extender:
     return result_from_al(rounded != 0) & 0xff;
 
 }
-
-/* The optional near-heap expansion hook reports failure. */
-int request_more_heap(void)
-{
-    return 0;
-}

@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.058%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.409%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.236%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **85.617%** | `████████████████████▌░░░` |
+| WMAKE / WLINK | **85.626%** | `████████████████████▌░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -48,7 +48,7 @@ Both profiles build every matched byte from source.
 The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.
 
 **Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)
-supply 91,502 and 4,023 bytes respectively. GRAPH.LIB supplies
+supply 91,506 and 4,019 bytes respectively. GRAPH.LIB supplies
 9,406 bytes of font data outside CODE. The DOS/4G stub is also a separate binary input.
 
 **[Mixed (10.5 + 10.0a)](docs/EXACT-BUILD.md#optional-watcom-100a-modules)**
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 355,002 distinct CODE bytes (85.617%).
-WLINK placed 355,002 of those bytes (85.617% of demo CODE)
+WMAKE built 355,040 distinct CODE bytes (85.626%).
+WLINK placed 355,040 of those bytes (85.626% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,458 of 22,549 unique LE relocation
-sites in demo CODE (86.292%)**. This measures the
+The linked ranges contain **19,461 of 22,549 unique LE relocation
+sites in demo CODE (86.305%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -113,6 +113,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Process, environment and DOS paths | WLINK | 2,329 | 25 |
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH lines, clipping, spans, text output, rows and Super VGA | WLINK | 6,708 | 231 |
+| Runtime state and initialization | WLINK | 38 | 3 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -145,6 +146,8 @@ The dispatcher calls seven complete patrols. All seven call the same
 movement routine. The trial distinguishes
 the identical abs and labs bodies by their call targets. Temporary callbacks
 for boards 3 and 4 are excluded.
+The startup link uses 37 source-built CRT members. The 22 in the state
+library supply 200 CODE bytes. The other trials already cover 162 of them.
 The stream trial links 78 entries, the DOS error table, descriptor defaults
 and near-heap state. WLINK resolves allocation, release, the descriptor
 pointer and both references to the interrupt vector table. The total

@@ -1,9 +1,9 @@
-typedef void (*RuntimeHook)(void);
-extern RuntimeHook runtime_hook;
+/* _heapenable returns the previous setting, including non-boolean values. */
+int __heap_enabled = 1;
 
-RuntimeHook exchange_runtime_hook(RuntimeHook replacement)
+int _heapenable(int enable)
 {
-    RuntimeHook previous = runtime_hook;
-    runtime_hook = replacement;
+    int previous = __heap_enabled;
+    __heap_enabled = enable;
     return previous;
 }

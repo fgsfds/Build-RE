@@ -9,6 +9,7 @@ import re
 from check_library import CLIB105, LEGACY, batch_scopes, compare_archive
 import check_runtime_base
 import check_runtime_process
+import check_runtime_state
 from check_runtime_text import check_runtime_text
 from check_storage import check_data, data_scopes
 from verify import DEMO, report, require
@@ -22,8 +23,8 @@ DATA_SIGNATURE = '1e6c12ed391a6ce8932ccbcb1cabdd2d403418fe0e614e23a1b38cfd9e5db8
 START, SIZE, ABSOLUTE = 0x10010, 4497, 274
 # Pinned CLIB3R -> linked image, native LE records and selected runtime members.
 IMAGES = {
-    CLIB105: ('c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e', 525, 72, 0xb0),
-    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 72, 0xb0),
+    CLIB105: ('1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c', 525, 50, 0xb0),
+    LEGACY: ('393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db', 524, 50, 0xb0),
 }
 
 
@@ -112,7 +113,7 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     require(le['sha256'] == digest and not le['issues'] and
             le['records'] == le['unique_sites'] == records, 'Changed DOS/4G executable or LE records')
     runtime = [(lib, member) for lib, member in check_runtime_process.providers(link_map)
-               if lib not in ('rtproc', 'rtbase')]
+               if lib not in ('rtproc', 'rtbase', 'rtstate')]
     require(len(runtime) == count and ('clib3r', 'cstrt386') in runtime and
             [(lib, member) for lib, member in runtime if lib != 'clib3r'] == [('math387r', 'fchop')],
             'Unexpected CRT or math providers')
@@ -148,6 +149,7 @@ def check_startup(stage, rekit, layouts, demo_layout, comparison, reference, dem
     return dict(sha256=digest, records=records, runtime_members=count, aliases=len(aliases),
                 vendor_prefix=check_trap(rekit, clib, image, demo, link_map),
                 base=check_runtime_base.verify(stage, rekit, demo, digest, crt),
+                state=check_runtime_state.verify(stage, rekit, demo, controls, digest, crt),
                 process=check_runtime_process.verify(stage, rekit, demo, controls, library, digest, crt),
                 vendor_control_text=check_runtime_text(rekit, clib, library, stage / 'control/startup.exe',
                                                        demo, stage / 'control/startup.map'),
@@ -195,7 +197,7 @@ if __name__ == '__main__':
     parser.add_argument('rekit', type=Path)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--startup', action='store_true', help='Verify the complete startup link against --reference')
-    parser.add_argument('--compare-crt', type=Path, help='Check restored process members against CLIB3R 10.0a')
+    parser.add_argument('--compare-crt', type=Path, help='Check restored startup members against CLIB3R 10.0a')
     parser.add_argument('--controls', type=Path, help='Optional exact-build directory of loose objects')
     parser.add_argument('--repeat', type=Path, help='A second fresh stage made with the same compiler')
     args = parser.parse_args()
@@ -208,7 +210,8 @@ if __name__ == '__main__':
         units = UNITS
         if args.startup:
             units += ('ksqrt', 'sprdefs', 'gchost') + tuple(x[0] for x in check_runtime_process.MEMBERS)
-            units += check_runtime_base.NAMES
+            units += check_runtime_base.NAMES + check_runtime_state.NAMES
+            summary['state_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstate.lib')
             summary['base_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtbase.lib')
             summary['process_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtproc.lib')
         for unit in units:

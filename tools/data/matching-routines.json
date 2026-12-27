@@ -59943,8 +59943,8 @@
     },
     {
       "symbol": "labs_",
-      "object": "rtleaf.obj",
-      "object_sha256": "4fc1ea39cbea880970d09ee4cfe66626498adeb08e1d1c2b9da036afd359108e",
+      "object": "labs.obj",
+      "object_sha256": "9ea3ba97b4a219b6f8a31fbca1606172d44fca7891dbd0578dd8f8140635742e",
       "sha256": "64ff6e3457e66ec82aabbfe015aa2e6166907a0acd3c382470201d975765e1eb",
       "raw_offset": "0x858c3",
       "loaded_address": "0x602c3",
@@ -61304,7 +61304,7 @@
     {
       "symbol": "min_",
       "object": "rtleaf.obj",
-      "object_sha256": "4fc1ea39cbea880970d09ee4cfe66626498adeb08e1d1c2b9da036afd359108e",
+      "object_sha256": "13ca897f32aa44599963d3ff7651992788e4904131bf9a45636cdf89e8157f21",
       "sha256": "c96db0b9fb055cf9525879513f6fd0c35cc8a92fca07f3bb0cfc30fbdda12411",
       "raw_offset": "0x88801",
       "loaded_address": "0x63201",
@@ -61932,9 +61932,9 @@
       "le_pointers": 0
     },
     {
-      "symbol": "get_psp_selector_",
+      "symbol": "getpid_",
       "object": "pspsel.obj",
-      "object_sha256": "0b4413aae737a4c851b6fbfc8ec92d3a3cce0640319db1482e023c3ba5d946dd",
+      "object_sha256": "a69c338bca252afde8ebaa68174747a7ea4993720157e555503a49e3665ba599",
       "sha256": "ffe147725192b861e210beb4f9aa112479d26fad65177d21b1d8d57d18aa84ca",
       "raw_offset": "0x8a12b",
       "loaded_address": "0x64b2b",
@@ -61964,7 +61964,7 @@
     {
       "symbol": "close_descriptor_",
       "object": "cldesc.obj",
-      "object_sha256": "f19b788d038c3260f693c5904286ef8b216cce463186c1a158cc20600c5e2b49",
+      "object_sha256": "d30c571d5ce2782b296ed44cbeb27ff2440b2685ec76110ab410b7cd250c6895",
       "sha256": "f3ecc65771fdb95c7816295374ab949acac21b7bc4a0e8efa09534a9ec4c737e",
       "raw_offset": "0x8a220",
       "loaded_address": "0x64c20",
@@ -61973,8 +61973,8 @@
     },
     {
       "symbol": "remove_",
-      "object": "cldesc.obj",
-      "object_sha256": "f19b788d038c3260f693c5904286ef8b216cce463186c1a158cc20600c5e2b49",
+      "object": "remove.obj",
+      "object_sha256": "9eb4ebf4b06804627603f2a5036cc762137a5ef1bab0594dac74a414672e8e34",
       "sha256": "ab159e0fa2201b5ffbd281b21152f7ffd80a545c7469f730e974ffb02798194f",
       "raw_offset": "0x8a252",
       "loaded_address": "0x64c52",
@@ -62772,9 +62772,9 @@
       "le_pointers": 4
     },
     {
-      "symbol": "request_more_heap_",
-      "object": "heaprnd.obj",
-      "object_sha256": "dc12bc193e281ebd41290bd70087a74d3250be036792a3168fe2b81f171e4519",
+      "symbol": "__nmemneed_",
+      "object": "nmemneed.obj",
+      "object_sha256": "8eff06e5a998000a139ba6b7083c19a89f8c649a1c65675264ffe339b2bad3d1",
       "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
       "raw_offset": "0x8acf0",
       "loaded_address": "0x656f0",
@@ -63572,9 +63572,9 @@
       "le_pointers": 0
     },
     {
-      "symbol": "get_errno_address_",
+      "symbol": "__get_errno_ptr_",
       "object": "erraddr.obj",
-      "object_sha256": "89080e86a199e595e8157f3ef145c67a276b04d6506d2582325f9964e9980b7d",
+      "object_sha256": "496fdc54bc9615a7cf8248f15e000fbaf0206fbe05bf4aad070adaf4fa9ca0df",
       "sha256": "acf7e144018b4b7837351d971c3b6b5782971eadf1ae51572320d0930f66fcc9",
       "raw_offset": "0x8d009",
       "loaded_address": "0x67a09",
@@ -63582,9 +63582,9 @@
       "le_pointers": 1
     },
     {
-      "symbol": "get_dos_error_address_",
+      "symbol": "__get_doserrno_ptr_",
       "object": "erraddr.obj",
-      "object_sha256": "89080e86a199e595e8157f3ef145c67a276b04d6506d2582325f9964e9980b7d",
+      "object_sha256": "496fdc54bc9615a7cf8248f15e000fbaf0206fbe05bf4aad070adaf4fa9ca0df",
       "sha256": "a8dc00569c68b0d558f45986e4fce5f2f8eecdab4a09a75d564be099709fc3ca",
       "raw_offset": "0x8d00f",
       "loaded_address": "0x67a0f",
@@ -69222,9 +69222,9 @@
       "le_pointers": 0
     },
     {
-      "symbol": "exchange_runtime_hook_",
+      "symbol": "_heapenable_",
       "object": "dosstate.obj",
-      "object_sha256": "ae7bb4df562abf882201d17cd869e7a62de668c983ce7605eb412ce9340c4ad3",
+      "object_sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a",
       "sha256": "851a22ac9d8f3bc21eb76693526b612f7161d61747a99269a4a4c07dfbb6201f",
       "raw_offset": "0x90559",
       "loaded_address": "0x6af59",
@@ -72824,7 +72824,7 @@
     {
       "symbol": "graphics_stack_limit_",
       "object": "rtleaf.obj",
-      "object_sha256": "4fc1ea39cbea880970d09ee4cfe66626498adeb08e1d1c2b9da036afd359108e",
+      "object_sha256": "13ca897f32aa44599963d3ff7651992788e4904131bf9a45636cdf89e8157f21",
       "sha256": "c45c237734891792439e0b7a314793f75f7fa06212d57b5932034a9b446869d4",
       "raw_offset": "0x97186",
       "loaded_address": "0x71b86",

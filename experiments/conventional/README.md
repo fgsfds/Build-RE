@@ -518,7 +518,7 @@ counted effect, melee, blast, events, record lookups and template creation.
 It ends before the mouse-held sprite update, which still uses several
 compiler contexts. The result is an independently buildable WLIB archive.
 The `startup` target links that archive with Build's `ksqrt`, the initialized
-sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib` and Watcom startup.
+sprite templates, a link-only host, `rtproc.lib`, `rtbase.lib`, `rtstate.lib` and Watcom startup.
 A second link in `control/` uses the toolchain libraries directly.
 
 ```powershell
@@ -577,11 +577,11 @@ of 20,480-byte libraries differed only in twelve WLIB timestamps.
 
 ### Native startup link
 
-Use matching-decomp 2.5.242 or newer. Run the following in the repository
+Use matching-decomp 2.5.243 or newer. Run the following in the repository
 root after preparing the pinned Watcom kit. Add `-Watcom100a work/historical-kit`
 to both build lines for the historical game compiler and linker. Both
-profiles use WCC386 10.5 for the process library and WASM 10.5 for the three
-runtime assembly members. The staging script sets
+profiles use WCC386 10.5 for the process library and WASM 10.5 for the ten
+assembly members. The state library uses the selected game compiler. The staging script sets
 `RTPROC=1` to keep DOS WMAKE within its capacity. In the stage, use
 `wmake startup RTPROC=1` and add `CC105=bin105\wcc386` for the older kit.
 Add `--compare-crt work/historical-kit/lib386/dos/clib3r.lib` to the
@@ -628,6 +628,32 @@ same order in both maps. Their 719 CODE bytes add six LE sites and two
 relative calls. The four boundary pointers agree with the two registration
 tables in each map. The first table has five six-byte initializers and
 the second has one finalizer. The demo has six and two, respectively.
+
+The [state library](rtstate.mak) builds fifteen C and seven WASM modules.
+The [member list](rtstate.lst) reverses WLIB insertion order. The startup
+records, BSS state and assembler declarations adapt
+[Deer-RE](https://github.com/fgsfds/Deer-RE/tree/e177404b98490115674a202c9e4e655f25ebc022/src/runtime)
+and its [WASM segment declarations](https://github.com/fgsfds/Deer-RE/tree/e177404b98490115674a202c9e4e655f25ebc022/src/conventional).
+The [state check](check_runtime_state.py) verifies every physical member
+against the loose object, allowing one WLIB timestamp. Twelve C objects
+also match the exact build. All fifteen C objects are identical across
+the two WCC386 versions with `RT3FLAGS` and individual module names.
+
+With `--compare-crt`, all seven WASM objects match complete historical
+members byte for byte. For the C members the comparison joins adjacent
+LNAMES records. The old `cinit` and `amblksiz` also declare an empty
+`_BSS` in DGROUP. The verifier checks that exact extra declaration.
+All payloads, names and ordered fixups must match. This comparison runs
+after linking and never supplies input to WLIB or WLINK.
+
+The archive covers 200 CODE bytes with 12 LE sites and four relative
+calls. Only `labs`, the one-byte null FPE callback, `cinit`, `nmemneed`
+and `heapen` add new ranges, totaling 38 bytes and three sites. The
+stream, menu and board-update trials already covered the other 162.
+WLINK also resolves eight pointers in 682 initialized bytes. They cover
+five startup callbacks, one finalizer, the stream list and the FPE
+handler. `omf-storage` verifies six BSS reservations totaling 30 bytes
+and the absolute `__DOSseg__` value. These contribute no stored bytes.
 
 The [CRT text check](check_runtime_text.py) uses the unchanged
 `control/startup.exe` and its map. It runs `omf-candidates --members` on
@@ -677,21 +703,21 @@ counts for each profile.
 
 | Game WCC386 / WLINK | Vendor + restored members | EXE bytes | All LE records | SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| 10.5 / 10.5 | 72 + 15 | 42,042 | 525 | `c21c7ff193bbae6da327c798376c0993b194212ed110eeb7894f6efea7f5b31e` |
+| 10.5 / 10.5 | 50 + 37 | 42,042 | 525 | `1d541f274034d1f5749d05341f28c1de03c9eb8038117e4e26e4859d44d5620c` |
 | 10.5 / 10.5 control | 98 + 0 | 47,012 | 596 | `179e276a47c22c0dbbaf5bceb248c9c4c267dc87b0a185af0c997295d4b2cd2c` |
-| 10.0a / 10.0 | 72 + 15 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
+| 10.0a / 10.0 | 50 + 37 | 41,018 | 524 | `393df5c78499cb0cd3ef1eef00e912f6232a0b9b39dbabb3d3fdd4e979b4e7db` |
 
 Both profiles reproduced their own executable in two fresh stages.
 The 10.0a control has the same hash and uses 87 vendor members. The 10.5
 control also pulls in `mbncnt`, `mbscat`, `mbconv`, `isdbcs`, `mbtype`,
 `mbsinc`, `strncat`, `strncpy`, `intr`, `inirmsel` and `intxa386`.
-Replacing the process library drops those eleven dependencies, changing
+Using the source libraries drops those eleven dependencies, changing
 record pages 0 through 7. Against that control, 208 bindings appear, 279
 disappear and 301 change targets.
 The blast object's `/fpi87` requests `lib386/noemu387.lib`. Both kits
 contain the same file pinned in [build.ps1](build.ps1). Omitting it
 produced WLINK warning 1008 with an otherwise identical 10.5 executable.
-Both restored maps select `fchop` from MATH387R and 71 members from
+Both restored maps select `fchop` from MATH387R and 49 members from
 CLIB3R, including `cstrt386`. No emulation library member enters this trial.
 
 **Do not run this image.** [gchost.c](gchost.c) supplies provisional
@@ -870,6 +896,9 @@ images. WLINK resolves playback calls to the input snapshot, board entry, frame
 timer reset and keyboard restoration. The two slot procedures use the crusher
 transfers. Teleportation uses the engine sector lookup and sprite list update.
 The ripple loop calls the restored CRT random number generator twice.
+The same `rand` module owns its initial seed and private helper in this
+target, the script link and the startup archive. Its four initialized
+bytes move the following DATA objects forward by four bytes.
 The CRT library supplies the port writer and `__GETDS`.
 The palette and viewport callbacks still use stand-ins.
 
@@ -877,7 +906,7 @@ The [checker](check_updates.py) compares 81,088 CODE bytes, 6,179 absolute
 and 669 relative fields. Seven initialized objects supply 8,671 bytes and
 107 public symbols. The checker follows 246 references to these objects,
 including the keyboard settings, timing fields and frame rate format.
-It verifies 508 external names and 439 distinct providers against the demo.
+It verifies 506 external names and 437 distinct providers against the demo.
 The sprite switch accounts for 53 destinations and two table references.
 Eighteen calls from the archive reach linked game or engine functions.
 
@@ -902,8 +931,8 @@ affect two LE record pages.
 
 | Runtime | LE records | Unique sites | SHA-256 |
 | --- | ---: | ---: | --- |
-| 10.5 | 6,383 | 6,380 | `484c33d15c62ebbc9ef92373664836ea8a6592cbf669ea5f0addcdb809c4783e` |
-| 10.0a | 6,387 | 6,384 | `1e56cdaa6ce6875633dfb59a2f5cdf98ac9b1d06ed5cc5b213e25b734bfdffa3` |
+| 10.5 | 6,383 | 6,380 | `1336f9e1e39024238ffb82f06eca367aa412f5ecec4a7b9dcd238d09c154c937` |
+| 10.0a | 6,387 | 6,384 | `0a9b8ed6918838ba41de81ccbbd1e430fbcd6b26b66d8e8283318204c9ef1d6e` |
 
 ## Linked level scripts
 
@@ -1035,7 +1064,7 @@ shared bytes, leaving 1,255 distinct bytes and all ten new sites.
 
 ## Linked stream and DOS file services
 
-`streams` links 49 restored CODE objects in [demo order](streams.rsp).
+`streams` links 50 restored CODE objects in [demo order](streams.rsp).
 The [stream input objects](../../docs/EXACT-BUILD.md#stream-input)
 call the same descriptor and buffer services as the other entries.
 The first eight objects reproduce 1,824 consecutive bytes starting at
@@ -1048,7 +1077,9 @@ The [link harness](iohost.c) supplies an empty main and temporary
 runtime state. Of 129 calls and tail jumps, 124 resolve inside the
 restored objects. The five external calls allocate or release a block,
 grow DGROUP, request more memory or report stack overflow. Both linkers
-select the same 27 CLIB3R members.
+select the same 26 CLIB3R members. The error accessors now provide the
+two BSS slots directly, removing the extra `errno` member and its two LE
+sites. The process ID comes from the real `__psp` global.
 
 The [near-heap wrappers](../../docs/EXACT-BUILD.md#near-heap-and-memory-fill)
 replace the `nmalloc`, `nfree` and `set386` members. The call from `memset`
@@ -1058,14 +1089,14 @@ These 163 bytes replace the `__stos` library member. `initfile` and
 The verifier checks all 13 aliases against the consumers in both source
 objects and archive members. Thirteen independent DATA references from
 allocation and release locate the [three zeroed heap variables](../../src/runtime/near_heap_defaults.c).
-The five-byte close thunk is checked separately because its candidate
-placements overlap other functions.
+The five-byte `close` and `remove` jumps are checked separately because
+their candidate placements overlap other functions.
 
 The complete [writer](../../src/runtime/write_descriptor.c) and
 [stack size query](../../src/runtime/stack_available.c) replace the
 `write` and `stack386` library members. The response file maps the
-overflow call to `__STKOVERFLOW_` from `stk386` and the stack limit to
-`__STACKLOW` from `crwd386`. Both aliases are checked against both maps.
+overflow call to `__STKOVERFLOW_` from `stk386`. The stack query imports
+`__STACKLOW` directly from `crwd386`. Both link maps confirm these providers.
 The original `stk386` entry at offset 57 from `0x67010` also gives the
 demo call target at `0x67049`.
 
@@ -1116,8 +1147,8 @@ python experiments/conventional/check_streams.py $a $rekit --repeat $b --referen
 
 Add `-Watcom100a $kit` to both builds to compare historical links.
 Both trials keep WCC386 and WASM 10.5 fixed. Fresh stages reproduced
-all 53 objects and each executable. WLINK 10.5 emits 184 LE records
-and WLINK 10.0 emits 185. No field crosses a page boundary in either
+all 54 objects and each executable. WLINK 10.5 emits 182 LE records
+and WLINK 10.0 emits 183. No field crosses a page boundary in either
 link. The [post-link checks](check_streams.py) verify 7,331 CODE bytes,
 78 public entries, 54 absolute references in CODE and one pointer in
 120 bytes of initialized DATA. The linkers add 19 alignment bytes

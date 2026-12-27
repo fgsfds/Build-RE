@@ -537,6 +537,42 @@
       "object_content_sha256": "3fad691169ae50a49e7150bec96cd161be3dd47f939aa78b6b3b2587745c125d"
     },
     {
+      "kind": "runtime random seed",
+      "object": "randcrt.obj",
+      "bytes": 4,
+      "object_sha256": "882885d229820d7883145ae697a37f1aee585bcea4dbec33db032b7f5b12d621",
+      "payload_sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "raw_offset": "0xaf7a4",
+      "ds_offset": "0x141a4",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "882885d229820d7883145ae697a37f1aee585bcea4dbec33db032b7f5b12d621"
+    },
+    {
+      "kind": "runtime heap enable flag",
+      "object": "dosstate.obj",
+      "bytes": 4,
+      "object_sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a",
+      "payload_sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "raw_offset": "0xb2a94",
+      "ds_offset": "0x17494",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a"
+    },
+    {
+      "kind": "runtime static streams, file mode and list pointer",
+      "object": "strmdefs.obj",
+      "bytes": 529,
+      "object_sha256": "07aa483233c42c66cfd7f98eccb87b7a0424ea04f0141c197fe4eb1b16d58eea",
+      "payload_sha256": "de08b5f4f729c4097c7d9fcb553cca27e9040b1c1e836051fd140009965d0465",
+      "raw_offset": "0xaf854",
+      "ds_offset": "0x14254",
+      "le_targets": 1,
+      "object_segment": "_DATA",
+      "object_content_sha256": "07aa483233c42c66cfd7f98eccb87b7a0424ea04f0141c197fe4eb1b16d58eea"
+    },
+    {
       "kind": "runtime shell names",
       "object": "system.obj",
       "bytes": 40,
@@ -714,13 +750,22 @@
       "object_content_sha256": "25f7784236a8fde4c0d687223806d7f2aeb2fcaa2f6baa71df042e1e5c96489e"
     },
     {
-      "kind": "runtime static stream defaults",
-      "object": "strmdefs.obj",
-      "object_sha256": "e5c5acc920ff884c37cb1e806145fa125035211dad49884c1526c4af7042ce6a",
-      "bytes": 521,
-      "raw_offset": "0xaf854",
-      "ds_offset": "0x14254",
-      "object_content_sha256": "03932bc0b1c5a2b44c9843b3f227d2775d080105ac7ac0ce4f4070abcf737581"
+      "kind": "runtime initial x87 control word",
+      "object": "8087cw.obj",
+      "object_sha256": "046abd5231c554bb65d778c5cc3b214c6e621975d6b267a9973b22947f29d450",
+      "bytes": 2,
+      "raw_offset": "0xb2a90",
+      "ds_offset": "0x17490",
+      "object_content_sha256": "046abd5231c554bb65d778c5cc3b214c6e621975d6b267a9973b22947f29d450"
+    },
+    {
+      "kind": "runtime heap growth size",
+      "object": "amblksiz.obj",
+      "object_sha256": "1ffe20575a7a79b87f80abf99be341ae104c917412a4e64517671e92f8622bb9",
+      "bytes": 4,
+      "raw_offset": "0xb2a98",
+      "ds_offset": "0x17498",
+      "object_content_sha256": "1ffe20575a7a79b87f80abf99be341ae104c917412a4e64517671e92f8622bb9"
     },
     {
       "kind": "runtime near-heap defaults",
@@ -795,59 +840,37 @@
       "object_content_sha256": "31f197924a93754a6409b2cd873454d58c518d16994f0913ae97386a6ae83921"
     },
     {
-      "kind": "runtime initial x87 control word and alignment",
+      "kind": "runtime control alignment",
       "object": "rtdefs.obj",
-      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
+      "object_sha256": "581d14a2d93942e1cd270e43042305303557bc1d5afc10d4339fe321c4b9a7e9",
       "object_data_offset": 0,
-      "bytes": 4,
+      "bytes": 2,
       "raw_offset": "0xb2a8e",
       "ds_offset": "0x1748e",
-      "payload_sha256": "d95f2019f06d7fb5469adfeb2e6973cb8b2cab4b48899bb90833c1920c75b8fc",
-      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
+      "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "object_content_sha256": "0ff7da4da03539c104b0d3d035868e50ef89317025f32dcf7a869c848e9727ba"
     },
     {
-      "kind": "runtime heap defaults",
+      "kind": "runtime heap hook flag",
       "object": "rtdefs.obj",
-      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
-      "object_data_offset": 4,
-      "bytes": 10,
+      "object_sha256": "581d14a2d93942e1cd270e43042305303557bc1d5afc10d4339fe321c4b9a7e9",
+      "object_data_offset": 2,
+      "bytes": 2,
       "raw_offset": "0xb2a92",
       "ds_offset": "0x17492",
-      "payload_sha256": "4eada413225fc6b30e4c6c391337bb002fd3e26d457db3bf34f65569223b70c4",
-      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
-    },
-    {
-      "kind": "runtime file translation default",
-      "object": "rtdefs.obj",
-      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
-      "object_data_offset": 14,
-      "bytes": 4,
-      "raw_offset": "0xafa5d",
-      "ds_offset": "0x1445d",
-      "payload_sha256": "bf5e8ffa51a9e748985800c1d3d7f1a2a6ae7435136593ca8d9637e3f87c699c",
-      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
-    },
-    {
-      "kind": "runtime random seed",
-      "object": "rtdefs.obj",
-      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
-      "object_data_offset": 18,
-      "bytes": 4,
-      "raw_offset": "0xaf7a4",
-      "ds_offset": "0x141a4",
-      "payload_sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
-      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
+      "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "object_content_sha256": "0ff7da4da03539c104b0d3d035868e50ef89317025f32dcf7a869c848e9727ba"
     },
     {
       "kind": "runtime stack selector and overflow message",
       "object": "rtdefs.obj",
-      "object_sha256": "1fa39b3bef382fc8d277d9fb034e91cab7e6921f8d8d6b509cd292208e30ae4d",
-      "object_data_offset": 22,
+      "object_sha256": "581d14a2d93942e1cd270e43042305303557bc1d5afc10d4339fe321c4b9a7e9",
+      "object_data_offset": 4,
       "bytes": 20,
       "raw_offset": "0xb2250",
       "ds_offset": "0x16c50",
       "payload_sha256": "e7922b806af440bb9e16aae436c1d573aea2ee7366c1c7446fd075e2d440fe1a",
-      "object_content_sha256": "694c8a5869973f99913c56d6130921e0d86424d3e77d0a364be2669f1862cb29"
+      "object_content_sha256": "0ff7da4da03539c104b0d3d035868e50ef89317025f32dcf7a869c848e9727ba"
     },
     {
       "kind": "level modification and status strings",
@@ -1045,11 +1068,11 @@
     {
       "kind": "crt startup defaults",
       "binary": "crt_startup_defaults.bin",
-      "bytes": 151,
-      "payload_sha256": "92a151bce2443010095732cd775088ed18e282ac3538a4a1532ac7df51374bd3",
-      "raw_offset": "0xafa61",
-      "ds_offset": "0x14461",
-      "le_targets": 2
+      "bytes": 147,
+      "payload_sha256": "6f74e3b308eeb81e9395226dfe18159923811661ebc8bbe170357501a34c4a1f",
+      "raw_offset": "0xafa65",
+      "ds_offset": "0x14465",
+      "le_targets": 1
     },
     {
       "kind": "runtime DOS descriptor defaults",

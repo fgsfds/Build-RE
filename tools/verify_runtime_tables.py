@@ -1,4 +1,4 @@
-"""Check complete string runtime objects and the packed video mode map."""
+"""Check initialized data and pointers in complete runtime members."""
 from bind_initialized_data import LOCAL_STRINGS, bind_data_fields, bind_initialized_data, verify_data_span
 from graphics_device_data import TABLES
 from match_objects import read_code_object, read_object
@@ -16,10 +16,40 @@ PROCESS_STRINGS = {
     'spve': ('spawnve_', 'runtime spawn extensions and shell names'),
     'spvpe': ('spawnvpe_', 'runtime PATH variable name'),
 }
-UNITS = (*STRINGS, *PROCESS_STRINGS, 'gfxmode', 'hook387', 'noefgfmt', 'svgainfo', 'save8087', 'enterdb')
+STATE = {
+    'randcrt': ('initrandnext_', '_next', 'runtime random seed'),
+    'dosstate': ('_heapenable_', '___heap_enabled', 'runtime heap enable flag'),
+}
+UNITS = (*STRINGS, *STATE, 'strmdefs', *PROCESS_STRINGS, 'gfxmode', 'hook387',
+         'noefgfmt', 'svgainfo', 'save8087', 'enterdb')
 
 
 def sections(name, blob, *, layout=None):
+    if name == 'strmdefs':
+        from omf_identity import content_digest
+        segments, symbols = read_object(blob)
+        if (content_digest(blob) != '07aa483233c42c66cfd7f98eccb87b7a0424ea04f0141c197fe4eb1b16d58eea'
+                or symbols != [(4, 0, '___iob'), (4, 520, '___tmpfnext'), (4, 521, '__fmode'),
+                               (5, 0, '___ClosedStreams')]
+                or layout or len(segments[5]['data']) != 4):
+            raise ValueError('Unexpected static stream member')
+        first = DATA_OFFSETS['_static_streams']
+        head = DATA_OFFSETS['_open_streams']
+        payload, targets = bind_data_fields(4, segments[4]['data'], read_externals(blob),
+                                            read_fixups(blob, allow_unfixed_lidata=True),
+                                            {'___OpenStreams': head}, frame=(5, None))
+        if len(payload) != 529 or first + 521 != DATA_OFFSETS['_default_file_mode'] or targets != {525: head}:
+            raise ValueError('Unexpected static stream layout or list pointer')
+        return {'_DATA': ('runtime static streams, file mode and list pointer', first, payload, targets, set())}
+    if name in STATE:
+        first, anchor, kind = STATE[name]
+        check_runtime_member(blob, first)
+        segments, symbols = read_code_object(blob)
+        entries = [(sym, offset) for section, offset, sym in symbols if section == 1]
+        if ((layout is not None and layout != entries) or len(segments[4]['data']) != 4
+                or any(fix.segment != 1 for fix in read_fixups(blob))):
+            raise ValueError(f'Unexpected {name} state layout')
+        return {'_DATA': (kind, DATA_OFFSETS[anchor], bytes(segments[4]['data']), {}, set())}
     if name in PROCESS_STRINGS or name == 'enterdb':
         entries, _ = PROCESS_MEMBERS[name]
         check_runtime_member(blob, entries[0])

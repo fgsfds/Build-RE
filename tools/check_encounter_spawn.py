@@ -352,7 +352,7 @@ def check_random(exe, build, body):
     for site in (0x1e086, 0x1e0e7, 0x1e100, 0x1e109, 0x1e112):
         i = site - ENTRY
         assert body[i] == 0xe8 and site + 5 + struct.unpack_from('<i', body, i+1)[0] == entry
-    seed = DS + v.DATA_OFFSETS['_random_seed']
+    seed = DS + v.DATA_OFFSETS['_next']
     stop = 0x3fff00
     seeds = (0, 1, 0xffffffff, 0x7fffffff, 0x80000000, 0x45abcdef)
     for value in seeds:

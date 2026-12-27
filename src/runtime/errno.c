@@ -1,7 +1,7 @@
-extern int *get_errno_address(void);
-#pragma aux get_errno_address modify exact [eax];
-extern int *get_dos_error_address(void);
-#pragma aux get_dos_error_address modify exact [eax];
+extern int *__get_errno_ptr(void);
+#pragma aux __get_errno_ptr modify exact [eax];
+extern unsigned *__get_doserrno_ptr(void);
+#pragma aux __get_doserrno_ptr modify exact [eax];
 extern void set_errno(int);
 #pragma aux set_errno modify exact [eax];
 /* Keep these entries around set_errno so Watcom shares its body. */
@@ -12,7 +12,7 @@ void set_permission_denied(void)
 
 void set_errno(int value)
 {
-    *get_errno_address() = value;
+    *__get_errno_ptr() = value;
 }
 
 void set_bad_address(void)
@@ -28,7 +28,7 @@ int bad_file_descriptor(void)
 
 void set_runtime_error(int value)
 {
-    *get_dos_error_address() = value;
+    *__get_doserrno_ptr() = value;
 }
 
 extern int (*stream_hook)(void);

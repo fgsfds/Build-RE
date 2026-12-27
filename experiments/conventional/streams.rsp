@@ -6,12 +6,12 @@ file openflag.obj,rtdoopen.obj,rtclose.obj,rtfread.obj,rtfclose.obj,rttmp.obj,rt
 file nearmal.obj,rtmemst.obj,rtopen.obj,rtlseek.obj,rtread.obj,dosfree.obj,clthunk.obj,rtwrite.obj
 file asciiup.obj,rtfill.obj,stdwrap.obj,rtgetch.obj,segread.obj,dosint.obj,rtfmove.obj,dosacc.obj,rtflen.obj
 file asciilow.obj,errno.obj,alstream.obj,rtrecycl.obj,rtfseek.obj,strmbuf.obj,rawread.obj,rtfgetc.obj
-file pspsel.obj,rtflush.obj,cldesc.obj,rtfputc.obj,isatty.obj,doserrno.obj,iomode.obj,rtstack.obj
+file pspsel.obj,rtflush.obj,cldesc.obj,remove.obj,rtfputc.obj,isatty.obj,doserrno.obj,iomode.obj,rtstack.obj
 file dosframe.obj,erraddr.obj,rttell.obj,conread.obj,dwrite.obj,dosunlnk.obj,dosio.obj,dossstat.obj
 file iohost.obj,errvals.obj,dosdesc.obj,heapvars.obj
 alias dispatch_interrupt_registers_=__int386x_
 alias report_stack_overflow_=__STKOVERFLOW_
-alias _stack_bottom=__STACKLOW
+alias unlink_=remove_file_dos_
 alias _file_creation_mask=___umaskval
 alias _default_file_mode=__fmode
 alias malloc_=near_allocate_

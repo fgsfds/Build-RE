@@ -224,9 +224,9 @@ def verify(exe, directory, binaries):
         rows.append(dict(kind=kind, binary=binary, bytes=size,
                          payload_sha256=hashlib.sha256(payload).hexdigest(),
                          raw_offset=hex(raw), ds_offset=hex(ds), le_targets=len(targets)))
-    # Verify repeated pointer fields and retain the surrounding scalar fields.
+    # The private null FPE handler follows the CRT startup fields.
     for binary, ds, size, offsets, target_base in (
-        ('crt_startup_defaults.bin', 0x14461, 151, (0, 68), (0x80000, 0x10000)),
+        ('crt_startup_defaults.bin', 0x14465, 147, (64,), (0x10000,)),
     ):
         payload = (binaries/binary).read_bytes()
         address = 0x80000 + ds

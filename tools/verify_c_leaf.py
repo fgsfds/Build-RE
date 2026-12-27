@@ -1387,7 +1387,7 @@ LEAVES.update({
     'link_and_initialize_heap_': (0x8a8f1, 116),
     'round_heap_request_': (0x8ac79, 119),
     '__Slash_C_': (0x8960f, 38),
-    'request_more_heap_': (0x8acf0, 3),
+    '__nmemneed_': (0x8acf0, 3),
     'vsprintf_': (0x884ca, 21),
     '__null_int23_exit_': (0x85952, 1),
     '__hook387': (0x9026a, 202),
@@ -1403,8 +1403,8 @@ LEAVES.update({
     'restore_keyboard_interrupt_': (0x54858, 38),
     'install_keyboard_interrupt_': (0x547fe, 90),
     'keyboard_interrupt_': (0x5487e, 336),
-    'exchange_runtime_hook_': (0x90559, 16),
-    'get_psp_selector_': (0x8a12b, 6),
+    '_heapenable_': (0x90559, 16),
+    'getpid_': (0x8a12b, 6),
     'disabled_positioned_sound_': (0x5a571, 8),
     'set_cursor_enabled_': (0x94bbd, 18),
     'fill_graphics_rectangle_': (0x97082, 73),
@@ -1477,8 +1477,8 @@ LEAVES.update({
     '__fatal_runtime_error_': (0x93c9c, 29),
     '__EnterWVIDEO_': (0x93ed2, 38),
     'scale_mouse_': (0x5ff6d, 61),
-    'get_errno_address_': (0x8d009, 6),
-    'get_dos_error_address_': (0x8d00f, 6),
+    '__get_errno_ptr_': (0x8d009, 6),
+    '__get_doserrno_ptr_': (0x8d00f, 6),
     'graphics_available_': (0x955e6, 36),
     'check_graphics_and_hide_cursor_': (0x9560a, 36),
     'viewport_bitmap_size_': (0x970cb, 64),
@@ -1689,12 +1689,13 @@ DATA_OFFSETS.update({
     '_ready_player_count': 0x13ce0,
     '_frame_state_12cd4': 0x12cd4,
     '_frame_state_12cd8': 0x12cd8,
-    '_runtime_hook': 0x17494,
+    '___heap_enabled': 0x17494,
     '_descriptor_defaults': 0x16ab4,
     '_open_streams': 0x2891e0,
     '_environment_vector': 0x173d8,
     '_environment_flags': 0x173dc,
     '_dos_environment_offset': 0x1449d,
+    '__STACKLOW': 0x1447c,
     '_stack_bottom': 0x1447c,
     '_argument_workspace_size': 0x14484,
     '_argument_workspace_end': 0x14488,
@@ -1712,7 +1713,7 @@ DATA_OFFSETS.update({
     '_default_file_mode': 0x1445d,
     '_recycled_streams': 0x2891dc,
     '_stream_hook': 0x144a5,
-    '_psp_selector': 0x14478,
+    '__psp': 0x14478,
     '_previous_keyboard_vector': 0x7abb4,
     '_software_framebuffer': 0x13ff0,
     '_video_backend': 0x2891db,
@@ -1859,7 +1860,7 @@ DATA_OFFSETS.update({
     '_sound_archive_open_error': 0x761,
     '_sound_archive_handle': 0x1714e0,
     '_graphics_stack_floor': 0x1447c,
-    '_random_seed': 0x141a4,
+    '_next': 0x141a4,
     '_stdout_stream': 0x1426e,
     '_graphics_word_a7': 0x16ca7,
     '_graphics_word_a9': 0x16ca9,
@@ -1937,7 +1938,6 @@ DATA_OFFSETS.update({
     '_weapon_bob_scale': 0x12d88,
     '_weapon_bob_limit': 0x12d8c,
     '_weapon_idle': 0x12d90,
-    '_common_init_value': 0x17498,
     '_float_support_message': 0x1e8c,
     '_fill_pattern': 0x16c84,
     '_default_fill_pattern': 0x16c8c,
@@ -2012,8 +2012,8 @@ DATA_OFFSETS.update({
     '_pixel_second_max': 0x28921c,
     '_second_extent': 0x2891fe,
     '_second_extent_scale': 0x2892e8,
-    '_errno_value': 0x289258,
-    '_dos_error_value': 0x289254,
+    '_errno': 0x289258,
+    '__doserrno': 0x289254,
     '_graphics_active': 0x16c65,
     '_text_attribute': 0x16c71,
     '_viewport_origin_x': 0x16c6c,
@@ -2522,8 +2522,8 @@ FUNCTION_ADDRESSES.update({
     'set_graphics_word_ab_': 0x71674,
     'set_graphics_pair_ad_': 0x7167b,
     '__CHP': 0x60304,
-    'get_errno_address_': 0x67a09,
-    'get_dos_error_address_': 0x67a0f,
+    '__get_errno_ptr_': 0x67a09,
+    '__get_doserrno_ptr_': 0x67a0f,
     'set_errno_': 0x6468e,
     'write_stream_format_': 0x6317c,
     'pickup_': 0x6792c,
@@ -2660,7 +2660,7 @@ FUNCTION_ADDRESSES.update({
     '__doclose_': 0x608bb,
     'ftell_': 0x64bf0,
     '__MkTmpFile_': 0x60852,
-    'get_psp_selector_': 0x64b2b,
+    'getpid_': 0x64b2b,
     'hex_digit_': 0x60846,
     'remove_': 0x64c52,
     '__shutdown_stream_': 0x60831,
@@ -2675,6 +2675,7 @@ FUNCTION_ADDRESSES.update({
     'close_descriptor_': 0x64c20,
     'set_io_mode_': 0x657d8,
     'remove_file_dos_': 0x6af3a,
+    'unlink_': 0x6af3a,
     'set_dos_errno_': 0x6571d,
     'set_runtime_error_': 0x646b1,
     'flush_stream_': 0x64b31,
@@ -3347,6 +3348,25 @@ PROCESS_MEMBERS = {
 
 RUNTIME_MEMBERS = (
     *PROCESS_MEMBERS.values(),
+    # Source-built small-model CRT members shared with rtstate.lib.
+    (('labs_',),
+     '9ea3ba97b4a219b6f8a31fbca1606172d44fca7891dbd0578dd8f8140635742e'),
+    (('initrandnext_', 'rand_', 'srand_'),
+     '882885d229820d7883145ae697a37f1aee585bcea4dbec33db032b7f5b12d621'),
+    (('stackavail_',),
+     '2115bf11afe3b9b45944d92ac534bf14d1018e88b6938ca8939431cdb76048b7'),
+    (('__CommonInit_',),
+     '771a353514f466ce47e45d99a26ba08a16ca1374579a15ade4ad5488c36db8d4'),
+    (('__get_errno_ptr_', '__get_doserrno_ptr_'),
+     '496fdc54bc9615a7cf8248f15e000fbaf0206fbe05bf4aad070adaf4fa9ca0df'),
+    (('__nmemneed_',),
+     '8eff06e5a998000a139ba6b7083c19a89f8c649a1c65675264ffe339b2bad3d1'),
+    (('_heapenable_',),
+     'c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a'),
+    (('getpid_',),
+     'a69c338bca252afde8ebaa68174747a7ea4993720157e555503a49e3665ba599'),
+    (('remove_',),
+     '9eb4ebf4b06804627603f2a5036cc762137a5ef1bab0594dac74a414672e8e34'),
     (('sprintf_putc_', 'sprintf_'),
      'abe5f7d8f563b54346425cee1ecdca27d6180c5cbfbb89360e7ee510a3c75e3b'),
     (('vsprintf_putc_', 'vsprintf_'),
@@ -20057,7 +20077,7 @@ LEAF_CODE_SLICES.update({'listener_rank_player_count_exit': ('render_listener_fi
 LEAF_CONTEXT_SHA256['select_heap_free_cursor_'] = '40097ef3cab7a3d33f982c2790690c1629a7e42c44e9a4ce470f08c279ba1156'
 LEAF_CONTEXT_RECORD_SHA256.update({
     'select_heap_free_cursor_': '437a2980b34fdc26dc8b8676c1cae1482fbe1cfb76384b5fc9864ae59f57817e',
-    'close_descriptor_': '6e4a24ccd18b1f675f53a9c2a0084cc083f2fc0517848bbcc1cdadcfdbccbc44',
+    'close_descriptor_': '26e9199797d08e4a3e8ce01fd3aaf39dc10f645b14f8eed443d4e069e424ea95',
     'prepare_pattern_tail_': '0b86a058e619e19d29e810428817e3f74ad89e207ae5fa94392b236198c4a0d9',
     'draw_pattern_whole_': 'cb4289c3a1f5dfe305af7e963c8b3eaa4c869d2b67d14f64d4ada4c5b001fb69',
 })
@@ -21471,7 +21491,7 @@ LEAVES['move_text_copy_guard_'] = (0x94f69, 5)
 LEAF_CODE_SLICES['move_text_copy_guard_'] = ('move_text_rows_frame_', 0xa7, 0xac, 233)
 
 FUNCTION_ADDRESSES['expand_dgroup_'] = 0x65535
-FUNCTION_ADDRESSES['request_more_heap_'] = 0x656f0
+FUNCTION_ADDRESSES['__nmemneed_'] = FUNCTION_ADDRESSES['request_more_heap_'] = 0x656f0
 LEAVES['near_allocate_'] = (0x8686d, 227)
 # These runtime objects use target-framed near calls and DATA in DGROUP.
 # Require whole CODE, the complete public layout and ordered FIXUPP names.
@@ -21933,7 +21953,6 @@ FUNCTION_ADDRESSES.update({
 # The complete sbrk386 object owns both entries in the conventional link.
 FUNCTION_ADDRESSES['sbrk_'] = 0x6af69
 FUNCTION_ADDRESSES['__brk_'] = 0x6b028
-FUNCTION_ADDRESSES['__get_errno_ptr_'] = FUNCTION_ADDRESSES['get_errno_address_']
 DATA_OFFSETS['__STACKTOP'] = 0x14480
 LEAVES.update({
     'sbrk_prefix_': (0x90569, 69),
@@ -22783,7 +22802,6 @@ DATA_OFFSETS.update({
     '__X32VM': DATA_OFFSETS['_extender_flags'],
     '__curbrk': DATA_OFFSETS['_memory_limit'],
     '___minreal': DATA_OFFSETS['_dos_reserve_bytes'],
-    '___heap_enabled': DATA_OFFSETS['_runtime_hook'],
     '__ExtenderSubtype': DATA_OFFSETS['_extender_subtype'],
     '__amblksiz': DATA_OFFSETS['_minimum_heap_growth'],
 })

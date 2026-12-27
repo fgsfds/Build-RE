@@ -74,7 +74,6 @@ short defer_mode_change, alternate_fire_requested, rotate_player_input_word;
 long actor_x[ACTOR_SLOTS], actor_y[ACTOR_SLOTS];
 
 unsigned short sqrtable[4096];
-unsigned long random_seed;
 short difficulty_divisor;
 char invalid_difficulty_message[80];
 

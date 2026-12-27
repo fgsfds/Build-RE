@@ -3,6 +3,22 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### CRT storage and initialization
+
+The [stream table](../src/runtime/stream_initial_state.c) owns the twenty
+stream records, temporary filename character, file mode and pointer to
+the open-stream list. Moving that pointer into the original 529-byte
+unit adds four initialized C bytes without changing CODE coverage.
+The [random generator](../src/runtime/random.c) now owns its private
+seed, and the [error accessors](../src/runtime/error_addresses.c) own
+both uninitialized error slots. The [heap flag](../src/runtime/dos_runtime_state.c)
+is an integer. The [fixture](../tools/check_heap_and_errors.py) exercises
+five exchanges, including non-boolean values, and checks both error addresses.
+
+Twelve exact C objects also link directly in the [startup trial](../experiments/conventional/README.md#native-startup-link).
+Its new library replaces 22 vendor members. Of its 200 CODE bytes, 38
+extend native link coverage. Both exact builds still use zero precompiled CODE.
+
 ### Text cells and bitmap characters
 
 [Character output](../src/runtime/draw_text_character.c) now builds as a

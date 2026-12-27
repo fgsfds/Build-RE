@@ -65,7 +65,7 @@ def placements(stage, rekit, image, archive, digest, *, demo=False, legacy=False
             ('bytes_equal', 2, 0x1e8c if demo else 0x2bc, 36) and
             message['sha256'] == sha256(b'Floating-point support not loaded\r\n\0').hexdigest(),
             'Wrong floating-point diagnostic')
-    offset = 0x173d0 if demo else (0x2534 if legacy else 0x2520)
+    offset = 0x173d0 if demo else (0x2538 if legacy else 0x2524)
     require((table['status'], table['object'], table['offset'], table['segment']['size']) ==
             ('callback_table', 2, offset, 8)
             and [b['site'] for b in table['bindings']] == [0, 4]
