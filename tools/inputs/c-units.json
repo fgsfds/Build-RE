@@ -804,41 +804,8 @@
         "exhumed-eu-retail": "config_eu.s",
         "powerslave-1996-09-24-modified": "config_early.s"
       },
-      "functions": {
-        "powerslave-us-retail": [
-          "ShutDown_",
-          "CONFIG_FunctionNameToNum_",
-          "CONFIG_FunctionNumToName_",
-          "CONFIG_SetMouseDefaults_",
-          "CONFIG_SetJoystickDefaults_",
-          "CONFIG_SetDefaults_",
-          "GetTime_",
-          "SetupInput_",
-          "LoadConfig_",
-          "SetupGameButtons_"
-        ],
-        "exhumed-eu-retail": [
-          "ShutDown_",
-          "CONFIG_FunctionNameToNum_",
-          "CONFIG_FunctionNumToName_",
-          "CONFIG_SetMouseDefaults_",
-          "CONFIG_SetJoystickDefaults_",
-          "CONFIG_SetDefaults_",
-          "GetTime_",
-          "SetupInput_",
-          "LoadConfig_",
-          "SetupGameButtons_"
-        ],
-        "powerslave-1996-09-24-modified": [
-          "ShutDown_",
-          "CONFIG_FunctionNameToNum_",
-          "CONFIG_FunctionNumToName_",
-          "CONFIG_SetMouseDefaults_",
-          "CONFIG_SetJoystickDefaults_",
-          "GetTime_",
-          "SetupInput_"
-        ]
-      }
+      "per_release": true,
+      "verify_storage": true
     },
     {
       "name": "serial",

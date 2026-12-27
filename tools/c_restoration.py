@@ -39,7 +39,7 @@ from watcom_metadata import restored_debug
 DEFAULT_WATCOM = Path(r"E:\MyGames\RE\.build-scratch\duke-re-check\tool100")
 DEFAULT_DOSBOX = ROOT / "work" / "dosbox-staging" / "dosbox.exe"
 SYSTEM_HEADERS = ("i86.h", "dos.h", "conio.h", "stdarg.h", "stdlib.h", "stddef.h",
-                  "string.h", "stdio.h", "malloc.h")
+                  "string.h", "stdio.h", "time.h", "malloc.h")
 RELEASE_DEFINES = {
     "powerslave-us-retail": ("us", "RELEASE_US"),
     "exhumed-eu-retail": ("eu", "RELEASE_EU"),

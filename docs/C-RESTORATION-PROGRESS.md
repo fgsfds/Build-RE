@@ -9,13 +9,13 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 85,275 | 91,262 | 82,723 |
-| ASM to reconstruct | 346,911 | 345,178 | 344,304 |
+| Restored C | 87,131 | 93,118 | 85,070 |
+| ASM to reconstruct | 345,055 | 343,322 | 341,957 |
 | ASM to keep | 14,697 | 14,697 | 14,697 |
 | WMAKE / WLINK | 51,188 | 51,278 | 49,490 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **80.649% remains in assembly**
+Across all 1,339,744 instruction bytes, **80.196% remains in assembly**
 including inline code. The retained assembly total includes 401 bytes of
 inline instructions per release.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
@@ -58,7 +58,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-six
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-seven
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -66,9 +66,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 86,476 | 445,051 | 85,275 |
-| Exhumed EU retail | 92,463 | 449,309 | 91,262 |
-| September 24 modified | 83,924 | 439,915 | 82,723 |
+| PowerSlave US retail | 88,332 | 445,051 | 87,131 |
+| Exhumed EU retail | 94,319 | 449,309 | 93,118 |
+| September 24 modified | 86,271 | 439,915 | 85,070 |
 
 The verifier counts the union of the matched spans. In each release
 800 bytes are tables or alignment and 401 are inline assembly. The README
@@ -218,6 +218,23 @@ The two empty exit hooks share a return instruction. The [storage check](../tool
 distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
+
+## Setup and configuration
+
+All 15 [configuration routines](../src/c/config.c) match as a single unit.
+Each retail build has 2,728 instruction bytes and 136 LE sites. September
+has 2,623 bytes and 129 sites, with part of the setup reader placed after
+the button reader. The storage checks cover all 170 pointers in the
+[six default tables](POINTER-BANKS.md), the [128-byte filename](SETUP-ERRNO-DATA.md),
+the strings and the 48-byte uninitialized state. Retail also has an
+initialized sensitivity of 32, reset to 8 by the defaults routine.
+
+The file chooser and key reader adapt the [3D Realms configuration code](https://github.com/abedegno/duke3d-1.3d/blob/69037cb710a2017f55da983754fc72e225789cc0/src/game/config.c)
+under [GPL version 2 or later](../licenses/GPL-2.0.txt).
+The DOS menu assumes at most 20 configuration files. Use trusted original
+setup files. Both controller branches call the joystick defaults routine
+before applying overrides. September stores the port speed in a word and
+uses three extra weapon keys in place of the retail mouse options.
 
 ## MACT controls
 
