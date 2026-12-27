@@ -445,6 +445,10 @@ if ($Target -eq 'frontend') {
         'src/runtime/near_heap_growth.c' = 'grownear.c'
         'src/runtime/adjust_break.c' = 'sbrk386.c'
         'src/runtime/rtbreak.h' = 'rtbreak.h'
+        'src/runtime/graphics_extended_mode.c' = 'grsvga.c'
+        'src/runtime/graphics_adapter.c' = 'svgainfo.c'
+        'src/runtime/graphics_text_modes.c' = 'setrows.c'
+        'src/runtime/graphics_text_output.c' = 'outtext.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
     }
@@ -1163,6 +1167,7 @@ if ($isolated) {
         if ($Target -eq 'startup') { $members += 'ksqrt', 'sprdefs', 'gchost' }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
+            if ($legacyLink) { $members += 'svgainfo', 'grsvga', 'setrows', 'outtext' }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($runtimeStartup) {
@@ -1217,6 +1222,7 @@ if ($Target -eq 'menus') {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
+if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
 if ($legacyLink -and ($runtimeStartup -or $Target -eq 'updates')) {
     # Reproduce the verified small-model library objects with 10.5
     # while exercising the older compiler on the game units.
@@ -1327,7 +1333,7 @@ $required = switch ($Target) {
     'syncplay' { 'syncplay.exe', 'syncplay.map', 'netlink.lib'; $objects }
     'hmi' { 'hmi.exe', 'hmi.map', 'hmi.lib', 'pcm.lib', 'rtstart.lib'; $objects }
     'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib'; $objects }
-    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib'; $objects }
+    'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
     'startup' { 'startup.exe', 'startup.map', 'gamecore.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }
     'movement' { 'movement.lib', 'moveunit.obj' }

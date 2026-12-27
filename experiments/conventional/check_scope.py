@@ -10,6 +10,7 @@ import check_defaults
 import check_emulator
 import check_runtime_assembly
 import check_runtime_io
+import check_runtime_graphics
 import check_runtime_heap
 import check_runtime_startup
 import check_front
@@ -96,6 +97,7 @@ def trials():
     # The stream trial already covers both fill entries in __stos.
     yield check_runtime_assembly.RANGES
     yield check_runtime_heap.RANGES
+    yield check_runtime_graphics.RANGES
 
 
 def verify(image):

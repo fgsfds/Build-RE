@@ -418,6 +418,29 @@ pcm.exe : pcmhost.obj pcm.lib pcm.rsp
 # Consecutive interpolation, presentation, audio, configuration and video.
 frontend : front.exe .SYMBOLIC
 
+# GRAPH 10.5 imports _SetRows_ from its own setrowsr.
+!ifdef GRAPH100
+GRAPHDEP = rtgraph.lib
+GRAPHLIB = library rtgraph.lib
+!else
+GRAPHDEP =
+GRAPHLIB =
+!endif
+
+GRAPHFLAGS = /3r /s /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text
+
+svgainfo.obj : svgainfo.c
+    $(CC105) svgainfo.c $(GRAPHFLAGS) /orls /nm=svgainfor /fo=$@
+grsvga.obj : grsvga.c
+    $(CC105) grsvga.c $(GRAPHFLAGS) /orls /nm=grsvgar /fo=$@
+setrows.obj : setrows.c
+    $(CC105) setrows.c $(GRAPHFLAGS) /oars /nm=setrowsr /fo=$@
+outtext.obj : outtext.c
+    $(CC105) outtext.c $(GRAPHFLAGS) /ors /nm=outtextr /fo=$@
+
+rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj
+    $(AR) $@ /n /b -+outtext.obj -+setrows.obj -+grsvga.obj -+svgainfo.obj
+
 grownear.obj : grownear.c rtbreak.h
     $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@
 
@@ -466,8 +489,8 @@ front.lib : interp.obj intdraw.obj sttext.obj viewbdf.obj presgrp.obj &
     $(AR) front.lib /n /b @front.lst
 
 front.exe : setupdat.obj front.lib animdefs.obj ksqrt.obj getangle.obj mouse.obj &
-           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib front.rsp
-    $(LD) @front.rsp
+           vgapal.obj rtfmove.obj fronthst.obj rtstart.lib rtheap.lib $(GRAPHDEP) front.rsp
+    $(LD) $(GRAPHLIB) @front.rsp
 
 # Preserve the cross-function epilogues and switch table alignment.
 menus : menus.exe .SYMBOLIC

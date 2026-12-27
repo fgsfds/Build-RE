@@ -919,6 +919,29 @@ equal objects and executables. Only the WLIB member times and checksums
 changed in the heap archives. These results identify the matching heap
 members without establishing the compiler used for the game.
 
+## Source-built graphics
+
+The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
+uses four objects from C in place of GRAPH 10.0a members 50, 54, 104
+and 116. WLINK 10.0 selects text output, the Super VGA driver, text
+rows and adapter detection in that order. This reproduces the previous
+front-end executable, including all 2,189 LE records. The map and demo
+agree on 93 referenced symbols at 92 destinations. The Cirrus and Paradise
+page callbacks share one entry.
+
+The selected CODE totals 4,768 bytes with 164 absolute and 43 relative
+fields. The 607 initialized bytes include 112 callback pointers. Each
+object agrees with the historical member on all initialized segments and
+ordered fixups. The raw object streams differ in declaration record
+boundaries. This evidence identifies the linked code and leaves the
+original compiler version open.
+
+In the 10.5 trial the same archive provided only three members. The
+10.5 library requested its additional `_SetRows_` entry and supplied
+its own text-row member. That mixed image changed, so the bundled
+control retains the original graphics library. The exact build still
+uses source for all four modules in both profiles.
+
 ## x87 library and fixup order
 
 The [menu trial](../experiments/conventional/README.md#source-built-x87-emulator)

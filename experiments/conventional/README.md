@@ -1345,12 +1345,14 @@ The stream trial already counts these 98 bytes. Two more supply the
 [fronthst.c](fronthst.c) provides link-only storage and entry points.
 **Never run this image.**
 
-Use matching-decomp 2.5.223 or newer. Repeat both stages for the older
+Use matching-decomp 2.5.240 or newer. Repeat both stages for the older
 compiler, linker and CRT with `-Watcom100a work/historical-kit`. Include
 the kit's `LIB386/DOS/GRAPH.LIB` alongside `CLIB3R.LIB`. The
 [staging script](build.ps1) checks the graphics library hash for each kit.
 Only the verifier reads the demo and the exact build's 22 front-end,
 three [startup](#source-built-dos-startup) and two [heap](#source-built-heap) objects.
+With the older kit, the verifier also compares four [graphics](#source-built-graphics)
+objects against the exact build.
 
 ```powershell
 $a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target frontend
@@ -1366,7 +1368,7 @@ images. These comprise 116 calls, 44 CODE pointers, 120 table references
 and 80 string references. The timer, audio and game error names resolve to
 one function. Four animation names share storage with their respective
 providers. The 315 external names have 309 distinct providers in both
-layouts. Each map selects 73 CLIB3R members, 59 GRAPH members,
+layouts. Each map selects 73 CLIB3R members, 59 graphics modules,
 `initargv` from the startup archive and both heap members.
 
 WLINK places the 1,440 bytes of setup and CD strings together at DATA
@@ -1385,7 +1387,39 @@ clean builds reproduced the objects and executable. The WLIB members
 differ only in their timestamps. The historical image also reproduces the
 demo's 10,832-byte DOS prefix. Interpolation, input, palette, the weapon
 update and the four loose CODE objects were covered by other trials,
-leaving 12,888 distinct CODE bytes and 576 distinct LE sites here.
+leaving 12,888 distinct application and engine CODE bytes and 576 LE sites.
+The source-built runtime libraries have their own coverage rows.
+
+## Source-built graphics
+
+The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
+from four complete C objects compiled by the bundled WCC386. WLINK
+searches it before the original `GRAPH.LIB`, which supplies the other
+55 members. The bundled front end keeps all 59 providers from 10.5.
+That version calls `_SetRows_`, an extra entry absent from the matching
+10.0a text-row object. Keep the 10.5 image as a separate control.
+
+| WLIB order | 10.0a GRAPH ordinal | CODE | Absolute CODE fields | Relative fields | Initialized DATA |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [svgainfor](../../src/runtime/graphics_adapter.c) | 50 | 920 | 17 | 3 | 27 |
+| [grsvgar](../../src/runtime/graphics_extended_mode.c) | 54 | 1,779 | 73 | 12 | 580 |
+| [setrowsr](../../src/runtime/graphics_text_modes.c) | 104 | 1,383 | 39 | 11 | 0 |
+| [outtextr](../../src/runtime/graphics_text_output.c) | 116 | 686 | 35 | 17 | 0 |
+
+[The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
+It verifies both archives, the 27-byte constant pool and all 112 function
+pointers in the Super VGA device records. Only the second member has
+initialized `_DATA`. The verifier scans every member for CODE and pairs
+that segment with its own private CODE by physical member number. It
+requires both directions to agree and checks all 13 exported symbols
+against the map. The callback pointers belong to DATA, so only the 164
+absolute CODE fields count toward relocation coverage.
+
+To reproduce the control for `--compare-graph PATH/FRONT.EXE`, omit only
+`GRAPH100=1` from a separate 10.0a stage's WMAKE command. Keep `CC105`,
+both CRT archives and the original library search. The historical
+[link comparison](../../docs/HISTORICAL-LINKING.md#source-built-graphics)
+records the provider and executable checks.
 
 ## Linked menus and save slots
 

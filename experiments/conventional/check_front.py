@@ -5,6 +5,7 @@ import json
 from pathlib import Path, PureWindowsPath
 import re
 
+import check_runtime_graphics
 import check_runtime_heap
 import check_runtime_startup
 from check_library import Archive, CLIB105, LEGACY, batch_scopes, check_units, compare_archive
@@ -133,16 +134,21 @@ def internal_fields(info, demo, data_base):
                                         data=(2, data, 161), pool=(2, pool, 1440)))
 
 
-def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None, heap_control=None):
+def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=None, heap_control=None,
+           graph_control=None):
     require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown demo')
     image = stage / 'front.exe'
     key = sha256((stage / 'lib386/dos/clib3r.lib').read_bytes()).hexdigest()
     require(key in IMAGES, 'Unknown CLIB3R')
     header, records, digest, graph, data_base = IMAGES[key]
     require(sha256((stage / 'lib386/dos/graph.lib').read_bytes()).hexdigest() == graph, 'Unknown GRAPH')
-    selected = re.findall(r'^Module: .*?graph\.lib\(([^)]+)\)', (stage / 'front.map').read_text('ascii'),
-                          re.I | re.M)
-    require(tuple(selected) == GRAPH, 'Unexpected graphics providers')
+    selected = re.findall(r'^Module: (?:.*[\\/])?(rtgraph|graph)\.lib\(([^)]+)\)',
+                          (stage / 'front.map').read_text('ascii'), re.I | re.M)
+    require(tuple(name for _, name in selected) == GRAPH, 'Unexpected graphics providers')
+    source = tuple(name for lib, name in selected if lib.lower() == 'rtgraph')
+    require(source == (check_runtime_graphics.PROVIDERS if key == LEGACY else ()),
+            'Wrong source-built graphics providers')
+    require(not graph_control or key == LEGACY, '--compare-graph needs a 10.0a stage')
     le = report(rekit, 'le-summary', image)
     require(not le['issues'] and le['sha256'] == digest and
             (le['header_offset'], le['objects'], le['pages'], le['records'], le['unique_sites'],
@@ -182,11 +188,14 @@ def verify(stage, rekit, reference, controls=None, *, crt=None, startup_control=
                                            crt=crt, control=startup_control)
     heap = check_runtime_heap.verify(stage, rekit, reference, controls, key, digest,
                                      crt=crt, control=heap_control)
+    graphics = None
+    if key == LEGACY:
+        graphics = check_runtime_graphics.verify(stage, rekit, reference, controls, digest, control=graph_control)
     return dict(sha256=digest, records=records, unique_sites=records - 2, signature=signature,
                 code=sum(x[0] for x in UNITS.values()), publics=sum(x[1] for x in UNITS.values()),
                 absolute=sum(x[2] for x in UNITS.values()), relative=sum(x[3] for x in UNITS.values()),
                 runtime_members=len(CRT), startup=startup, heap=heap,
-                graphics_members=len(GRAPH), internal=len(fields),
+                graphics_members=len(GRAPH), graphics=graphics, internal=len(fields),
                 linked=linked, demo=original)
 
 
@@ -200,12 +209,16 @@ if __name__ == '__main__':
     parser.add_argument('--compare-crt', type=Path, help='Historical 10.0a CLIB3R control for rtstart.lib and rtheap.lib')
     parser.add_argument('--compare-startup', type=Path, help='Control EXE linked without rtstart.lib')
     parser.add_argument('--compare-heap', type=Path, help='Control EXE linked without rtheap.lib')
+    parser.add_argument('--compare-graph', type=Path, help='10.0a front-end EXE linked without rtgraph.lib')
     args = parser.parse_args()
     results = verify(args.stage, args.rekit, args.reference, args.controls,
-                     crt=args.compare_crt, startup_control=args.compare_startup, heap_control=args.compare_heap)
+                     crt=args.compare_crt, startup_control=args.compare_startup, heap_control=args.compare_heap,
+                     graph_control=args.compare_graph)
     if args.repeat:
         require(not args.stage.samefile(args.repeat), 'Choose a second stage')
         runtime = check_runtime_startup.MEMBERS + check_runtime_heap.MEMBERS
+        if results['graphics']:
+            runtime += check_runtime_graphics.MEMBERS
         for unit in (*UNITS, *DIRECT, *DATA, 'fronthst', *(name for name, _ in runtime)):
             name = unit + '.obj'
             require((args.stage / name).read_bytes() == (args.repeat / name).read_bytes(), f'{name} changed')
@@ -213,4 +226,6 @@ if __name__ == '__main__':
         results['repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'front.lib')
         results['startup_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtstart.lib')
         results['heap_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtheap.lib')
+        if results['graphics']:
+            results['graphics_repeat'] = compare_archive(args.rekit, args.stage, args.repeat, 'rtgraph.lib')
     print(json.dumps(results, indent=2))
