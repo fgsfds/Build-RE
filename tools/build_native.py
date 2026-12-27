@@ -47,7 +47,7 @@ UNITS = {
         "inside": "point_in_sector", "adjacent": "neighbor_height",
         "animreg": "animation_register", "animstep": "animation_advance",
         "crcinit": "init_packet_checksum", "sprites": "sprite_lists",
-        "drag": "drag_point", "engstate": "engine_state",
+        "drag": "drag_point", "sectinp": "sector_and_input", "engstate": "engine_state",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",

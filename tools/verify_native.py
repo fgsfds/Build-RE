@@ -25,6 +25,7 @@ STATE = {
     "_lot7p_animation_pointers": 512 * 4,
     "_lot7p_prev_status": 4096 * 2,
     "_lot7p_next_status": 4096 * 2,
+    "_lot7p_sine": 2048 * 2,
     "_lot7p_tile_flags": 4096 * 4,
     "_lot7p_prev_sector": 4096 * 2,
     "_lot7p_next_sector": 4096 * 2,
@@ -388,7 +389,8 @@ def verify(directory, compiled):
                 if symbols[name] != {k: start+v for k, v in ENGINE_EXPORTS[stem].items()}:
                     raise ValueError("Displaced engine public")
                 operands, writes = engine_targets(fresh, start, symbols["engstate"],
-                                                  symbols["restregs"] | symbols["wallret"], symbols[name])
+                                                  symbols["restregs"] | symbols["wallret"] | symbols["inside"],
+                                                  symbols[name])
                 fixups.extend(writes)
             elif stem in RUNTIME_LINKS:
                 if symbols[name] != {entry["symbol"]: start}:

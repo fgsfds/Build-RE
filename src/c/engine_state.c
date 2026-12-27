@@ -9,6 +9,7 @@ long lot7p_animation_tick;
 long lot7p_tile_flags[4096];
 unsigned long lot7p_packet_checksum_table[256];
 short lot7p_sector_count;
+short lot7p_sine[2048];
 struct sector lot7p_sectors[1024];
 struct wall lot7p_walls[4096];
 

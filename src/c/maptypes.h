@@ -25,6 +25,11 @@ extern struct sector lot7p_sectors[1024];
 extern struct wall lot7p_walls[4096];
 extern short lot7p_sector_count;
 
+/* Both the neighbor walk and vertical clip can read the record before
+   sector zero. Use a 32-bit flat address for a sector hint of -1. */
+#define LOT7P_SECTOR_PTR(s) \
+    ((struct sector *)((unsigned long)lot7p_sectors + (long)(s) * sizeof(struct sector)))
+
 typedef char lot7p_map_sizes[
     sizeof(short) == 2 && sizeof(long) == 4 &&
     sizeof(struct sector) == 32 && sizeof(struct wall) == 32 ? 1 : -1];

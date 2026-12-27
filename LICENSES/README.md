@@ -87,6 +87,20 @@ adapts `dragpoint.c` to the 4,096-wall walk and Lot7P's predecessor search.
 The adjacent movement entry follows Lot7P's own scaling, clipping and
 collision logic.
 
+`src/c/sector_and_input.c` adapts `updatesector.c`, `rotatepoint.c`,
+`getmousevalues.c` and `printscreeninterrupt.c` from
+[Fate's Build sources](https://github.com/fgsfds/Fate-RE/tree/eb4acfb19ebfb9188fc0f7f271eb41546409b935/src/engine).
+[Deer's sector search](https://github.com/fgsfds/Deer-RE/blob/15612f8f2ae1f37f75846cf75402ae90e4c0d12b/src/updatesector.c)
+also informed the comparison. Lot7P reads the hinted wall range even
+when the initial sector test fails and shifts each rotation product
+separately. The four fixed-point operations and the DOS and BIOS calls
+contribute 43 inline assembly bytes per image.
+
+[Deer's loadtile.c](https://github.com/fgsfds/Deer-RE/blob/15612f8f2ae1f37f75846cf75402ae90e4c0d12b/src/loadtile.c)
+informed `src/c/load_tile.c`. Lot7P keeps separate lengths and file
+offsets for 4,096 tiles. It uses a negative cache entry to request space
+and performs an absolute DOS seek before reading the tile.
+
 ## Watcom math runtime
 
 The error record and dispatchers in `src/c/matherr.h`,

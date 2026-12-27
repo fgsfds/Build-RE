@@ -26,7 +26,9 @@ class EngineModules(unittest.TestCase):
                 mixed = stem in qc.ENGINE_RETURNS or stem in qc.ENGINE_TRANSFERS
                 self.assertIs(type(fragment), omf.EngineExitFragment if mixed else omf.EngineFragment)
                 self.assertEqual(omf.template_bytes(fragment), omf.ENGINE_MODULES[stem][0])
-                self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment))
+                inline = 43 if stem == "sector_and_input" else 0
+                self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
+                self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
                 for index, (tag, data) in enumerate(shape):
                     if tag not in (0x91, 0x99, 0x8c, 0xa1, 0x9d):
                         continue
@@ -42,6 +44,22 @@ class EngineModules(unittest.TestCase):
                         build_c.extract_compiled(raw, wrong)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+
+    def test_sector_rotation_and_hardware_instruction_boundaries(self):
+        entry = build_c.engine_entry("sector_and_input")
+        code, _ = omf.ENGINE_MODULES["sector_and_input"]
+        self.assertEqual([code[o:o+n].hex() for o, n in entry["inline_ranges"]],
+                         ["f7eb0fadd0"] * 4 + ["66b80b00cd3366890e668917", "66b80500cd33668906", "cd05"])
+        source = (build_c.ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        for op in (b"imul ebx", b"int 33h", b"mov ax,5", b"int 5"):
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(op, b"nop"))
+        for i in range(len(entry["inline_ranges"])):
+            wrong = deepcopy(entry)
+            wrong["inline_ranges"][i][0] += 1
+            with self.assertRaises(ValueError):
+                build_c.c_byte_kinds(wrong)
 
     def test_tail_contract_does_not_allow_an_inline_jump(self):
         for stem, (offset, symbol, owner, _) in qc.ENGINE_RETURNS.items():
@@ -134,6 +152,8 @@ class EngineModules(unittest.TestCase):
                     bound = omf.bind_replacement(fragment, definitions)
                     anchors = {"MAP_VERSION": layout[6], "SECTOR_COUNT": layout[8],
                                "SECTORS": layout[-2], "SPRITES": layout[-1]}
+                    if stem == "load_tile":
+                        anchors["OPEN_FILE"] = qc.TILE_OPEN_OFFSETS[key]
                     self.assertEqual(fragment.bind(anchors), bound)
                     for off, symbol, field in sites:
                         anchor, bias = qc.ENGINE_STATE[symbol][:2]
@@ -145,6 +165,24 @@ class EngineModules(unittest.TestCase):
                         fragment.bind(definitions + definitions)
                     with self.assertRaises(ValueError):
                         fragment.bind(dict.fromkeys(anchors, -1))
+
+    def test_tile_loader_runtime_and_conditional_exits(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["load_tile"])
+        for key, distance in qc.TILE_OPEN_OFFSETS.items():
+            anchors = {"MAP_VERSION": qc.MAP_LOAD_LAYOUT[key][6], "OPEN_FILE": distance}
+            code = fragment.bind(anchors)
+            for site, opcode, target in (
+                    (24, b"\x0f\x8e", 0x9e35), (37, b"\x0f\x8d", 0x9e35),
+                    (95, b"\xe8", distance + 0x339), (204, b"\xe8", distance),
+                    (222, b"\xe8", -0x25d), (241, b"\xe8", distance + 0x5b3),
+                    (265, b"\xe8", distance + 0x269), (276, b"\xe9", 0x9e35)):
+                self.assertEqual(code[site-len(opcode):site], opcode)
+                self.assertEqual(site + 4 + int.from_bytes(code[site:site+4], "little", signed=True), target)
+            for bad in (None, True, 0, -1, 1 << 31, (1 << 31) - 1):
+                with self.assertRaises(ValueError):
+                    fragment.bind(dict(anchors, OPEN_FILE=bad))
+        with self.assertRaises(ValueError):
+            fragment.bind(["-DMAP_VERSION=963792"])
 
     def test_reject_inconsistent_geometry_labels_and_redirected_calls(self):
         manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())

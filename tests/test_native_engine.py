@@ -20,8 +20,9 @@ class NativeEngine(unittest.TestCase):
                     if stem in omf.ENGINE_MODULES for b in omf.ENGINE_MODULES[stem][1]
                     if getattr(b, "kind", "abs32") == "abs32"}
         self.assertEqual(set(expected), required)
-        self.assertEqual(expected["_lot7p_sectors"], 0x55c00)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x5ec0c)
+        self.assertEqual(expected["_lot7p_sine"], 0x2d400)
+        self.assertEqual(expected["_lot7p_sectors"], 0x56c00)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x5fc0c)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -30,6 +31,19 @@ class NativeEngine(unittest.TestCase):
                 changed[i] = tag, data[:-2] + bytes([data[-2] ^ 1, data[-1]])
                 with self.assertRaises(ValueError):
                     omf.check_legacy_flat_records(module(changed), records, native.STATE_HEADERS)
+
+    def test_sector_search_calls_the_linked_point_query(self):
+        fragment = omf.EngineExitFragment(*omf.ENGINE_MODULES["sector_and_input"])
+        state = native.state_symbols()
+        entry = {"lot7p_point_in_sector_": 0x481}
+        refs, writes = native.engine_targets(fragment, 0x900, state, entry)
+        self.assertEqual(len(writes), 9)
+        for site in (37, 108, 149):
+            self.assertIn((site, "lot7p_point_in_sector_", 0x481 - (0x904 + site)), refs)
+        for site in (223, 271, 316, 346):
+            self.assertIn((0x900 + site, state["_lot7p_sine"]), writes)
+        with self.assertRaises(ValueError):
+            native.engine_targets(fragment, 0x900, state, {}, entry)
 
     def test_bss_public_cannot_be_moved_to_code(self):
         heading = "Module: engstate.obj(C:\\LEAF.C)\n"
@@ -49,7 +63,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x35c08), writes)
+                self.assertIn((0x900 + 90, 0x36c08), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)

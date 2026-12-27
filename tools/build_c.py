@@ -122,6 +122,8 @@ def engine_entry(stem):
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(ENGINE_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.5b-default")
     entry["mixed32" if stem in ENGINE_MIXED else "abs32"] = declared_external_operands(bindings)
+    if stem == "sector_and_input":
+        entry["inline_ranges"] = [[241, 5], [296, 5], [331, 5], [360, 5], [392, 12], [406, 9], [420, 2]]
     if stem in ENGINE_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in ENGINE_HEADERS[stem]]
     return entry
@@ -4752,6 +4754,8 @@ REPLACEMENTS = {
     "src/game/runtime_math_error_callback.asm": math_entry("runtime_math_error_callback"),
     "src/game/math_error_stack_entry.asm": math_entry("math_error_stack_entry"),
     "src/game/power_error_dispatch.asm": math_entry("power_error_dispatch"),
+    "src/game/load_tile.asm": engine_entry("load_tile"),
+    "src/game/sector_and_input.asm": engine_entry("sector_and_input"),
     "src/game/drag_point.asm": engine_entry("drag_point"),
     "src/game/tile_copy.asm": engine_entry("tile_copy"),
     "src/game/sprite_movement.asm": engine_entry("sprite_movement"),
@@ -4954,6 +4958,13 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux allocate_dos = "int 21h" "sbb ebx,ebx" "not ebx" "and eax,ebx" parm [ebx] [eax] value [eax] '
     'modify exact [eax ebx]',
 ])
+_form = engine_entry("sector_and_input")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux mouse_motion = "mov ax,11" "int 33h" "mov [esi],cx" "mov [edi],dx" parm [esi] [edi] modify exact [eax ebx ecx edx]',
+    '#pragma aux mouse_buttons = "mov ax,5" "int 33h" "mov [esi],ax" parm [esi] modify exact [eax ebx ecx edx]',
+    '#pragma aux print_screen = "int 5" modify exact []',
+])
 for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
     _form = dos_entry(_stem)
     INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=_directives)
@@ -5022,7 +5033,8 @@ def validate_inline_assembly(entry,source,headers=()):
     handwritten=[]
     # These exact no-return declarations are external tail calls. Their
     # Relative jumps and target epilogues are qualified separately.
-    exits = {"src/c/sprite_lists.c": "lot7p_return_five",
+    exits = {"src/c/load_tile.c": "lot7p_return_five",
+             "src/c/sprite_lists.c": "lot7p_return_five",
              "src/c/init_packet_checksum.c": "lot7p_return_five",
              "src/c/animation_advance.c": "lot7p_return_six"}
     for line in re.findall(r'^'+directive+r'pragma\b[^\n]*',contents,re.M):

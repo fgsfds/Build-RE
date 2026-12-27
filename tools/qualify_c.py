@@ -12,7 +12,7 @@ from pathlib import Path
 from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32Fragment, Abs32Fragment, Mixed32Fragment
 from le import parse as parse_le
 from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
-from verify import ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
+from verify import TILE_OPEN_OFFSETS, ENGINE_HELPER_LAYOUTS, MAP_LOAD_LAYOUT, TARGETS, compare_fixups, COMMUNICATIONS_COPY_OFFSETS, RUNTIME_GLOBALS
 
 
 @lru_cache(maxsize=4)
@@ -6578,6 +6578,17 @@ def format_parser_module_context(blob,manifest,version,name):
 # Build CODE outside the Watcom runtime helper table. These anchor offsets
 # come from the original engine layout and separate users of each DATA array.
 ENGINE_SPANS = {
+    "load_tile": (-0x41dc, 280, (
+        (17, "tile_length", 0), (30, "tile_cache", 0), (43, "diagnostic_stage", 0),
+        (49, "diagnostic_stage", 0), (59, "tile_archive", 0), (71, "open_archive", 0),
+        (83, "archive_handle", 0), (101, "open_archive", 0), (124, "archive_name", 7),
+        (149, "archive_name", 6), (184, "archive_name", 5), (199, "archive_name", 0),
+        (212, "archive_handle", 0), (229, "tile_file_offset", 0), (234, "archive_handle", 0),
+        (248, "tile_cache", 0), (255, "tile_length", 0), (260, "archive_handle", 0),
+        (271, "diagnostic_stage", 0))),
+    "sector_and_input": (0x270d, 423, (
+        (24, "sector_count", 0), (59, "sectors", 0), (66, "sectors", 2), (91, "walls", 20),
+        (162, "sector_count", 0), (223, "sine", 0), (271, "sine", 0), (316, "sine", 0), (346, "sine", 0))),
     "drag_point": (0x164e, 234, (
         (15, "walls", 0), (21, "walls", 4), (41, "walls", 22), (68, "walls", 22),
         (90, "walls", 22), (102, "walls", 0), (108, "walls", 4), (136, "walls", 8),
@@ -6617,6 +6628,14 @@ ENGINE_SPANS = {
 
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "tile_length": ("MAP_VERSION", -0x8015c, 4096 * 4, 4, "initialize_art", 743, 504, b"\x89\x14\x85"),
+    "diagnostic_stage": ("MAP_VERSION", -0x5c4, 4, 4, "timer", 626, 296, b"\xa1"),
+    "tile_archive": ("MAP_VERSION", -0x6dedc, 4096, 4, "initialize_art", 743, 469, b"\x88\x82"),
+    "open_archive": ("MAP_VERSION", -0x5c0, 4, 4, "initialize_art", 743, 726, b"\x89\x35"),
+    "archive_handle": ("MAP_VERSION", -0x614, 4, 4, "initialize_art", 743, 720, b"\x89\x35"),
+    "archive_name": ("MAP_VERSION", -0x5d8, 20, 4, "initialize_art", 743, 207, b"\x68"),
+    "tile_file_offset": ("MAP_VERSION", -0x7715c, 4096 * 4, 4, "initialize_art", 743, 478, b"\x89\x0c\x95"),
+    "sine": ("SPRITES", -0x1100, 2048 * 2, 4, "draw_rooms", 939, 85, b"\x0f\xbf\x04\x45"),
     "tile_widths": ("MAP_VERSION", -0x609d4, 4096 * 2, 4, "initialize_art", 743, 59, b"\x66\x89\x0c\x55"),
     "tile_heights": ("MAP_VERSION", -0x5e9d4, 4096 * 2, 4, "initialize_art", 743, 67, b"\x66\x89\x0c\x55"),
     "tile_cache": ("MAP_VERSION", -0x6cedc, 4096 * 4, 4, "load_tile", 280, 30, b"\x83\xba"),
@@ -6642,6 +6661,7 @@ ENGINE_STATE = {
 
 # When qualifying an array's usual witness, require a different routine.
 ENGINE_OTHER_USER = {
+    "tile_cache": ("tile_cache", 685, 33, b"\x3b\x98"),
     "animation_count": ("animation_register", 153, 14, b"\x8b\x15"),
     "animation_pointers": ("animation_register", 153, 23, b"\x3b\x1c\x85"),
     "animation_goals": ("animation_register", 153, 114, b"\x89\x3c\x9d"),
@@ -6735,6 +6755,18 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "load_tile": (
+        (24, b"\x0f\x8e", "return_five", "RETURN_NONPOSITIVE", "install_serial_vectors", 255, 249),
+        (37, b"\x0f\x8d", "return_five", "RETURN_NONNEGATIVE", "install_serial_vectors", 255, 249),
+        (95, b"\xe8", "close_handle", "CLOSE_FILE", "close_handle", 51, 0),
+        (204, b"\xe8", "open_handle", "OPEN_FILE", "runtime_entry", 721, 690),
+        (222, b"\xe8", "allocate_tile", "ALLOCATE_TILE", "tile_cache", 685, 80),
+        (241, b"\xe8", "seek_handle", "SEEK_FILE", "seek_handle", 50, 0),
+        (265, b"\xe8", "read_handle", "READ_FILE", "read_handle", 208, 0),
+        (276, b"\xe9", "return_five", "RETURN_SAVED", "install_serial_vectors", 255, 249)),
+    "sector_and_input": tuple(
+        (site, b"\xe8", "point_in_sector", "POINT_IN_SECTOR", "point_in_sector", 224, 0)
+        for site in (37, 108, 149)),
     "drag_point": (
         (58, b"\xe8", "previous_wall", "LOCAL_PUBLIC", "drag_point", 234, 177),
         (78, b"\xe8", "previous_wall", "LOCAL_PUBLIC", "drag_point", 234, 177),
@@ -6761,6 +6793,26 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
         if blob[data_at+tail:data_at+tail+7] != bytes.fromhex("89d85e5a595bc3"):
             raise ValueError("Unexpected previous-wall return sequence")
         require_no_intersecting_fixups(pages, tail, 7)
+    elif stem == "load_tile":
+        for site in (121, 145):
+            direct_transfer(blob, pages, data_at, position("tile_copy", 318) + site, b"\xe8", start)
+        tail = position("install_serial_vectors", 255) + 249
+        if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5f5e5a595bc3"):
+            raise ValueError("Unexpected tile loader return sequence")
+        require_no_intersecting_fixups(pages, tail, 6)
+    elif stem == "sector_and_input":
+        direct_transfer(blob, pages, data_at, position("sprite_movement", 372) + 56, b"\xe8", start)
+        rotate = (15286, 2385, 15152, 2385)[DOS_ORDER.index(key)]
+        direct_transfer(blob, pages, data_at, position(caller, length) + rotate, b"\xe8", start + 182)
+        if caller == "campaign_game_logic":
+            mouse = position(caller, length) + (41280 if key[0] == "retail-1.00" else 41026)
+        else:
+            mouse = position("prologue_input", 1159) + 104
+        direct_transfer(blob, pages, data_at, mouse, b"\xe8", start + 382)
+        # The last public has no direct caller. The BIOS vector and return
+        # close the same CODE record as the mouse driver interface.
+        if blob[data_at+start+420:data_at+start+423] != b"\xcd\x05\xc3":
+            raise ValueError("Unexpected print screen vector")
     elif stem == "sprite_movement":
         direct_transfer(blob, pages, data_at, position(caller, length) + setter, b"\xe8", start)
         if mover is not None:
@@ -6856,6 +6908,8 @@ def qualify_engine(reference, assembly, fragment):
         start = mapping[0] + mapping[3] + delta
         anchors = {"MAP_VERSION": mapping[6], "SECTOR_COUNT": mapping[8],
                    "SECTORS": mapping[-2], "SPRITES": mapping[-1]}
+        if stem == "load_tile":
+            anchors["OPEN_FILE"] = TILE_OPEN_OFFSETS[key]
         at = complete_placement(image, manifest, assembly, size)
         if at != data_at + start or not 0 <= start <= layout.code_size - size:
             raise ValueError("Unexpected engine placement")

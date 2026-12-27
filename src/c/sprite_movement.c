@@ -8,7 +8,7 @@
 #include "tileart.h"
 
 extern void lot7p_update_sector(long x, long y, short *sector);
-#pragma aux lot7p_update_sector modify exact [eax]
+#pragma aux lot7p_update_sector modify exact [eax ebx edx]
 extern int lot7p_change_sector(short slot, short sector);
 #pragma aux lot7p_change_sector modify exact [eax edx]
 
@@ -32,11 +32,6 @@ extern int lot7p_clip_move(long *, long *, long *, short *, long, long,
                            long, long, long, unsigned char);
 #pragma aux lot7p_clip_move modify exact [eax edx ebx ecx]
 
-/* clip_move can leave sector -1. The original game still reads the
-   record before sector zero. Use a 32-bit flat address for that lookup. */
-#define SECTOR_AT(s) \
-    ((struct sector *)((unsigned long)lot7p_sectors + (long)(s) * sizeof(struct sector)))
-
 int lot7p_move_sprite(short slot, long dx, long dy, long dz, long distance,
                       long ceiling, long floor, unsigned char mode, long ticks)
 {
@@ -56,7 +51,7 @@ int lot7p_move_sprite(short slot, long dx, long dy, long dz, long distance,
         lot7p_change_sector(slot, current);
 
     z = (unsigned long)lot7p_sprites[slot].z + ((long)((unsigned long)dz * ticks) >> 3);
-    if (z > SECTOR_AT(current)->ceiling && z <= SECTOR_AT(current)->floor)
+    if (z > LOT7P_SECTOR_PTR(current)->ceiling && z <= LOT7P_SECTOR_PTR(current)->floor)
         lot7p_sprites[slot].z = z;
     else if (!result)
         return 0x4000 + current;
