@@ -1,4 +1,0 @@
-bits 32
-org 0x1ca8f
-
-db 0x90

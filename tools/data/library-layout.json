@@ -754,6 +754,22 @@
         "bindings": {}
       },
       {
+        "member": "disable",
+        "sha256": "8c31048206a475f8db6a87d6215e9a412bbd2bad1916d0bc4579615c1b6e53bc",
+        "section": 1,
+        "address": "0x61e37",
+        "size": 2,
+        "bindings": {}
+      },
+      {
+        "member": "enable",
+        "sha256": "9a81b7ac0dde45686c6daf4d1d7a11f8bfb676853dabacbc8946d7de2de60f33",
+        "section": 1,
+        "address": "0x61e39",
+        "size": 2,
+        "bindings": {}
+      },
+      {
         "member": "fprintf",
         "sha256": "11afa1dbc96160e5eb1b846262eb55bb70f7e55c1c8612fd00394dbf28ca726f",
         "section": 1,

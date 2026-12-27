@@ -120,7 +120,9 @@ file crt\int386.obj
 file crt\intd386.obj
 file crt\intx386.obj
 file crt\chint386.obj
+file crt\disable.obj
 file crt\drive386.obj
+file crt\enable.obj
 file crt\386inite.obj
 file crt\emu387.obj
 file crt\error386.obj

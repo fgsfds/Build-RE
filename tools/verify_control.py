@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 
 import memcheck_layout
+from standalone_alignment import Alignment, link_align, watcom_align
 from link_enginera import verify_span
 from omf_fixups import read_externals, read_fixups
 from omf_sections import read_object
@@ -61,7 +62,7 @@ UNINITVESA_FIXUPS = {
     0x333C5: (7, 0, 3, 41100),
 }
 SETDACBITS_FIXUPS = {0x32B10: (7, 16, 3, 0x168EF2)}
-CODE = (
+CODE_LAYOUT = (
     ("DPMI_int86", 0x31E79, 275, {
         0x31F15: (7, 16, 3, 2195398),
         0x31F1C: (7, 16, 3, 2195400),
@@ -347,7 +348,7 @@ CODE = (
         (0x10454, 0x8C36A), (0x1045A, 0xBFFCB), (0x10460, 0xBFB53), (0x10466, 0xBF9F4),
         (0x1046C, 0xBFB57),
     )}),
-    ("config_defaults_padding", 0x10479, 3, {}),
+    watcom_align("config_defaults_padding", 0x10479),
     ("read_keys", 0x1047C, 263, {
         0x1048B: (7, 0, 3, 0x430), 0x10490: (7, 16, 3, 0xC0050),
         0x104A7: (7, 0, 3, 0x430), 0x104AC: (7, 16, 3, 0xC0050),
@@ -355,7 +356,7 @@ CODE = (
         0x10508: (7, 0, 3, 0x430), 0x10510: (7, 16, 3, 0xC0050),
         0x1051D: (7, 0, 3, 0x430), 0x10523: (7, 16, 3, 0xC0050),
     }),
-    ("read_keys_padding", 0x10583, 1, {}),
+    watcom_align("read_keys_padding", 0x10583),
     ("setup_mouse", 0x10584, 709, {site: (7, 0, 3, target) for site, target in (
         (0x10597, 0x278), (0x105A7, 0x440), (0x105BA, 0x278), (0x105DF, 0x450),
         (0x10607, 0x278), (0x10617, 0x45C), (0x1062A, 0x278), (0x1064F, 0x450),
@@ -365,7 +366,7 @@ CODE = (
         (0x107DD, 0x278), (0x107ED, 0x4B8), (0x10804, 0x450), (0x10827, 0x4CC),
         (0x1082C, 0x450),
     )}),
-    ("setup_mouse_padding", 0x10849, 3, {}),
+    watcom_align("setup_mouse_padding", 0x10849),
     ("setup_gamepad", 0x1084C, 524, {site: (7, 0, 3, target) for site, target in (
         (0x1085F, 0x278), (0x1086F, 0x4E0), (0x10885, 0x278), (0x108A7, 0x450),
         (0x108CC, 0x278), (0x108DC, 0x4F4), (0x108F2, 0x278), (0x10914, 0x450),
@@ -383,13 +384,13 @@ CODE = (
         (0x10CF7, 0x450), (0x10D06, 0xB09C), (0x10D0B, 0x5B8), (0x10D10, 0x450),
         (0x10D15, 0xB0AC),
     )}),
-    ("setup_joystick_padding", 0x10D2A, 2, {}),
+    watcom_align("setup_joystick_padding", 0x10d2a),
     ("read_save_names", 0x10D2C, 193, {
         0x10D3A: (7, 0, 3, 0x5C8), 0x10D46: (7, 0, 3, 0x278),
         0x10D5A: (7, 0, 3, 0x5D4), 0x10D5F: (7, 0, 3, 0x5C8),
         0x10DB2: (7, 16, 3, 0xBF918), 0x10DBC: (7, 0, 3, 0x278),
     }),
-    ("read_save_names_padding", 0x10DED, 3, {}),
+    watcom_align("read_save_names_padding", 0x10ded),
     ("read_setup", 0x10E08, 1859, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x10e17, 1, 0x10), (0x10e1c, 3, 0x94a0), (0x10e30, 3, 0x94a0),
@@ -470,7 +471,7 @@ CODE = (
         (0x11506, 3, 0xc0050), (0x11510, 3, 0xc0050), (0x1151b, 3, 0x9520),
         (0x1152e, 3, 0xc0050), (0x11539, 3, 0x9520),
     )}),
-    ("read_setup_padding", 0x1154B, 1, {}),
+    watcom_align("read_setup_padding", 0x1154b),
     ("write_setup", 0x1154C, 805, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                    for site, obj, target in (
         (0x11556, 3, 0x9520), (0x11564, 3, 0x660), (0x11569, 3, 0x668),
@@ -507,51 +508,51 @@ CODE = (
         (0x1183f, 3, 0xc0050), (0x1184f, 3, 0x94a0), (0x11854, 3, 0xc0050),
         (0x1185e, 3, 0xc0050),
     )}),
-    ("write_setup_padding", 0x11871, 15, {}),
+    link_align("write_setup_padding", 0x11871, 16),
     ("next_counter", 0x11880, 18, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11884, 3, 0x216f7c), (0x1188a, 3, 0x216f7c),
     )}),
-    ("next_counter_padding", 0x11892, 2, {}),
+    watcom_align("next_counter_padding", 0x11892),
     ("start_game_timer", 0x11894, 46, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x118a5, 1, 0x1880), (0x118b1, 3, 0x9694),
     )}),
-    ("start_game_timer_padding", 0x118c2, 2, {}),
+    watcom_align("start_game_timer_padding", 0x118c2),
     ("stop_game_timer", 0x118c4, 42, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x118cb, 3, 0x9694), (0x118de, 3, 0x9694),
     )}),
-    ("stop_game_timer_padding", 0x118ee, 2, {}),
+    watcom_align("stop_game_timer_padding", 0x118ee),
     ("draw_text_pair", 0x118f0, 635, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11954, 3, 0x17cee6), (0x119b6, 3, 0x216f84), (0x119bd, 3, 0x216f88),
         (0x11a06, 3, 0x17cee6), (0x11a8c, 3, 0x17cee6), (0x11b04, 3, 0x216f84),
         (0x11b0b, 3, 0x216f88), (0x11b53, 3, 0x17cee6),
     )}),
-    ("draw_text_pair_padding", 0x11b6b, 1, {}),
+    watcom_align("draw_text_pair_padding", 0x11b6b),
     ("draw_text_fixed_digits", 0x11b6c, 277, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11bcc, 3, 0x17cee8), (0x11c13, 3, 0x216f84), (0x11c1a, 3, 0x216f88),
         (0x11c67, 3, 0x17cee6),
     )}),
-    ("draw_text_fixed_digits_padding", 0x11c81, 3, {}),
+    watcom_align("draw_text_fixed_digits_padding", 0x11c81),
     ("draw_text_through_selected_glyph", 0x11c84, 342, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11ce0, 3, 0x17cee8), (0x11d4b, 3, 0x216f88), (0x11d51, 3, 0x216f84),
         (0x11db6, 3, 0x17cee6),
     )}),
-    ("draw_text_through_selected_glyph_padding", 0x11dda, 2, {}),
+    watcom_align("draw_text_through_selected_glyph_padding", 0x11dda),
     ("draw_small_uppercase_text", 0x11ddc, 134, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11e11, 3, 0x216f84), (0x11e18, 3, 0x216f88),
     )}),
-    ("draw_small_uppercase_text_padding", 0x11e62, 2, {}),
+    watcom_align("draw_small_uppercase_text_padding", 0x11e62),
     ("draw_small_uppercase_text_with_flags", 0x11e64, 138, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x11e99, 3, 0x216f84), (0x11ea0, 3, 0x216f88),
     )}),
-    ("draw_small_uppercase_text_with_flags_padding", 0x11eee, 2, {}),
+    watcom_align("draw_small_uppercase_text_with_flags_padding", 0x11eee),
     ("draw_decimal_text", 0x11ef0, 52, {}),
     ('quit_wait', 0x11f24, 139, {
         0x11f32: (7, 16, 3, 786505),
@@ -565,7 +566,7 @@ CODE = (
         0x11f84: (7, 16, 3, 572032),
         0x11f94: (7, 16, 3, 849214),
     }),
-    ('quit_wait_layout', 0x11faf, 1, {}),
+    watcom_align("quit_wait_layout", 0x11faf),
     ('get_packets', 0x11fb0, 3915, {
         0x11fbe: (7, 16, 3, 849500),
         0x11fc6: (7, 16, 3, 572032),
@@ -783,7 +784,7 @@ CODE = (
         0x12ee3: (7, 16, 3, 521104),
         0x12eed: (7, 0, 3, 2252),
     }),
-    ('get_packets_layout', 0x12efb, 1, {}),
+    watcom_align("get_packets_layout", 0x12efb),
     ("game_input_timer", 0X12EFC, 3875, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x12f08, 3, 0xbd6f8), (0x12f11, 3, 0x216f7c), (0x12f1d, 3, 0xc0049),
@@ -880,14 +881,14 @@ CODE = (
         (0x13dfa, 3, 0xcf53e), (0x13e09, 3, 0xbf390), (0x13e0e, 3, 0x93a2),
         (0x13e16, 3, 0xbf390),
     )}),
-    ("game_input_timer_layout", 0x13e1f, 1, {}),
+    watcom_align("game_input_timer_layout", 0x13e1f),
     ("cache_display", 0X13E20, 158, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x13e3c, 3, 0xcf7ec), (0x13e46, 3, 0x860), (0x13e56, 3, 0xcf7ec),
         (0x13e65, 3, 0xcf7e8), (0x13e6c, 3, 0x8d0), (0x13e71, 3, 0xa6ab0),
         (0x13e8d, 3, 0xa6ab0), (0x13ea9, 3, 0x9e51),
     )}),
-    ("cache_display_padding", 0x13EBE, 2, {}),
+    watcom_align("cache_display_padding", 0x13ebe),
     ('check_sync', 0x13ec0, 2238, {
         0x13ecd: (7, 16, 3, 773308),
         0x13ed4: (7, 16, 3, 849496),
@@ -975,142 +976,142 @@ CODE = (
         0x14742: (7, 0, 3, 2856),
         0x14770: (7, 16, 3, 773308),
     }),
-    ('check_sync_layout', 0x1477e, 2, {}),
+    watcom_align("check_sync_layout", 0x1477e),
     ("check_fta_sounds", 0x14780, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14784, 3, 0xb38),
     )}),
-    ("check_fta_sounds_padding", 0x14791, 3, {}),
+    watcom_align("check_fta_sounds_padding", 0x14791),
     ("inventory", 0x14794, 66, {}),
-    ("inventory_padding", 0x147d6, 10, {}),
+    link_align("inventory_padding", 0x147d6, 16),
     ("actorfella", 0x147e0, 52, {}),
     ("badguy", 0x14814, 82, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1484b, 3, 0x68fd0),
     )}),
-    ("badguy_padding", 0x14866, 2, {}),
+    watcom_align("badguy_padding", 0x14866),
     ("badguypic", 0x14868, 67, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14895, 3, 0x68fd0),
     )}),
-    ("badguypic_padding", 0x148ab, 1, {}),
+    watcom_align("badguypic_padding", 0x148ab),
     ("show_motorcycle", 0x148ac, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x148b0, 3, 0xb58),
     )}),
-    ("show_motorcycle_padding", 0x148bf, 1, {}),
+    watcom_align("show_motorcycle_padding", 0x148bf),
     ("on_motorcycle", 0x148c0, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x148c4, 3, 0xb78),
     )}),
-    ("on_motorcycle_padding", 0x148d1, 3, {}),
+    watcom_align("on_motorcycle_padding", 0x148d1),
     ("off_motorcycle", 0x148d4, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x148d8, 3, 0xb94),
     )}),
-    ("off_motorcycle_padding", 0x148e5, 3, {}),
+    watcom_align("off_motorcycle_padding", 0x148e5),
     ("show_boat", 0x148e8, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x148ec, 3, 0xbb4),
     )}),
-    ("show_boat_padding", 0x148fb, 1, {}),
+    watcom_align("show_boat_padding", 0x148fb),
     ("on_boat", 0x148fc, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14900, 3, 0xbcc),
     )}),
-    ("on_boat_padding", 0x1490d, 3, {}),
+    watcom_align("on_boat_padding", 0x1490d),
     ("off_boat", 0x14910, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14914, 3, 0xbe4),
     )}),
-    ("off_boat_padding", 0x14921, 3, {}),
+    watcom_align("off_boat_padding", 0x14921),
     ("myos", 0x14924, 157, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14947, 3, 0xbf560), (0x14956, 3, 0x8c0a8), (0x14966, 3, 0x215c84),
         (0x1496d, 3, 0x215c8c), (0x14974, 3, 0x20a085), (0x1497b, 3, 0x215c88),
         (0x14984, 3, 0x215c90),
     )}),
-    ("myos_padding", 0x149c1, 3, {}),
+    watcom_align("myos_padding", 0x149c1),
     ("myospal", 0x149c4, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x149dc, 3, 0x215c84), (0x149e3, 3, 0x215c8c), (0x149ea, 3, 0x215c88),
         (0x149f4, 3, 0x215c90),
     )}),
-    ("myospal_padding", 0x14a2b, 1, {}),
+    watcom_align("myospal_padding", 0x14a2b),
     ("myospalsb", 0x14a2c, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14a44, 3, 0x215c84), (0x14a4b, 3, 0x215c8c), (0x14a52, 3, 0x215c88),
         (0x14a5c, 3, 0x215c90),
     )}),
-    ("myospalsb_padding", 0x14a93, 1, {}),
+    watcom_align("myospalsb_padding", 0x14a93),
     ("rdmyospal", 0x14a94, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14aac, 3, 0x215c84), (0x14ab3, 3, 0x215c8c), (0x14aba, 3, 0x215c88),
         (0x14ac4, 3, 0x215c90),
     )}),
-    ("rdmyospal_padding", 0x14afb, 1, {}),
+    watcom_align("rdmyospal_padding", 0x14afb),
     ("rd2myospal", 0x14afc, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14b14, 3, 0x215c84), (0x14b1b, 3, 0x215c8c), (0x14b22, 3, 0x215c88),
         (0x14b2c, 3, 0x215c90),
     )}),
-    ("rd2myospal_padding", 0x14b63, 1, {}),
+    watcom_align("rd2myospal_padding", 0x14b63),
     ("rd3myospal", 0x14b64, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14b7c, 3, 0x215c84), (0x14b83, 3, 0x215c8c), (0x14b8a, 3, 0x215c88),
         (0x14b94, 3, 0x215c90),
     )}),
-    ("rd3myospal_padding", 0x14bcb, 1, {}),
+    watcom_align("rd3myospal_padding", 0x14bcb),
     ("invennum", 0x14bcc, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14bd0, 3, 0xbfc),
     )}),
-    ("invennum_padding", 0x14bdf, 1, {}),
+    watcom_align("invennum_padding", 0x14bdf),
     ("weaponnum", 0x14be0, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14be4, 3, 0xc14),
     )}),
-    ("weaponnum_padding", 0x14bf3, 1, {}),
+    watcom_align("weaponnum_padding", 0x14bf3),
     ("weaponnum999", 0x14bf4, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14bf8, 3, 0xc30),
     )}),
-    ("weaponnum999_padding", 0x14c07, 1, {}),
+    watcom_align("weaponnum999_padding", 0x14c07),
     ("weapon_amounts", 0x14c08, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c0c, 3, 0xc4c),
     )}),
-    ("weapon_amounts_padding", 0x14c19, 3, {}),
+    watcom_align("weapon_amounts_padding", 0x14c19),
     ("digitalnumber", 0x14c1c, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c20, 3, 0xc6c),
     )}),
-    ("digitalnumber_padding", 0x14c2f, 1, {}),
+    watcom_align("digitalnumber_padding", 0x14c2f),
     ("displayinventory", 0x14c30, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c34, 3, 0xc8c),
     )}),
-    ("displayinventory_padding", 0x14c41, 3, {}),
+    watcom_align("displayinventory_padding", 0x14c41),
     ("displayfragbar", 0x14c44, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c48, 3, 0xcac),
     )}),
-    ("displayfragbar_padding", 0x14c55, 3, {}),
+    watcom_align("displayfragbar_padding", 0x14c55),
     ("weaponbar", 0x14c58, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c5c, 3, 0xccc),
     )}),
-    ("weaponbar_padding", 0x14c69, 3, {}),
+    watcom_align("weaponbar_padding", 0x14c69),
     ("coolgaugetext", 0x14c6c, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c70, 3, 0xce8),
     )}),
-    ("coolgaugetext_padding", 0x14c7d, 3, {}),
+    watcom_align("coolgaugetext_padding", 0x14c7d),
     ("gutmeter", 0x14c80, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14c84, 3, 0xd08),
     )}),
-    ("gutmeter_padding", 0x14c91, 3, {}),
+    watcom_align("gutmeter_padding", 0x14c91),
     ("tics", 0x14c94, 158, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14ca0, 3, 0x216f7c), (0x14ca5, 3, 0x9698), (0x14cac, 3, 0xc1040),
@@ -1119,12 +1120,12 @@ CODE = (
         (0x14d10, 3, 0x9698), (0x14d17, 3, 0xc1040), (0x14d1c, 3, 0x9698),
         (0x14d25, 3, 0x9698),
     )}),
-    ("tics_padding", 0x14d32, 2, {}),
+    watcom_align("tics_padding", 0x14d32),
     ("coords", 0x14d34, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14d38, 3, 0xd2c),
     )}),
-    ("coords_padding", 0x14d45, 3, {}),
+    watcom_align("coords_padding", 0x14d45),
     ("draw_quotes", 0x14d48, 287, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14d51, 3, 0xbf564), (0x14d5a, 3, 0xbfb4f), (0x14d74, 3, 0xbd9b0),
@@ -1134,22 +1135,22 @@ CODE = (
         (0x14df7, 3, 0xcf540), (0x14e30, 3, 0xbf560), (0x14e3f, 3, 0x8c0f4),
         (0x14e4d, 3, 0x92040),
     )}),
-    ("draw_quotes_padding", 0x14e67, 1, {}),
+    watcom_align("draw_quotes_padding", 0x14e67),
     ("set_player_quote", 0x14e68, 106, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14e70, 3, 0xbfb33), (0x14ec0, 3, 0xc003a), (0x14ec6, 3, 0xc003b),
     )}),
-    ("set_player_quote_padding", 0x14ed2, 2, {}),
+    watcom_align("set_player_quote_padding", 0x14ed2),
     ("showtwoscreens", 0x14ed4, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14ed8, 3, 0xd44),
     )}),
-    ("showtwoscreens_padding", 0x14ee5, 3, {}),
+    watcom_align("showtwoscreens_padding", 0x14ee5),
     ("binscreen", 0x14ee8, 61, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x14ef1, 3, 0xd64), (0x14ef7, 3, 0xc0043),
     )}),
-    ("binscreen_padding", 0x14f25, 3, {}),
+    watcom_align("binscreen_padding", 0x14f25),
     ('game_exit', 0x14f28, 370, {
         0x14f32: (7, 0, 3, 3440),
         0x14f46: (7, 16, 3, 849500),
@@ -1175,7 +1176,7 @@ CODE = (
         0x1506f: (7, 0, 3, 3360),
         0x1507e: (7, 0, 3, 3488),
     }),
-    ('game_exit_layout', 0x1509a, 2, {}),
+    watcom_align("game_exit_layout", 0x1509a),
     ('read_text_entry', 0x1509c, 357, {
         0x150e5: (7, 0, 3, 38556),
         0x150f4: (7, 0, 3, 38556),
@@ -1189,15 +1190,15 @@ CODE = (
         0x151b3: (7, 0, 3, 38556),
         0x151ef: (7, 16, 3, 2191228),
     }),
-    ('read_text_entry_layout', 0x15201, 15, {}),
+    link_align("read_text_entry_layout", 0x15201, 16),
     ('draw_typing_overlay', 0x15210, 17, {
         0x15214: (7, 0, 3, 3496),
     }),
-    ('draw_typing_overlay_layout', 0x15221, 3, {}),
+    watcom_align("draw_typing_overlay_layout", 0x15221),
     ('toggle_tics', 0x15224, 14, {
         0x15229: (7, 0, 3, 38560),
     }),
-    ('toggle_tics_layout', 0x15232, 2, {}),
+    watcom_align("toggle_tics_layout", 0x15232),
     ('draw_screen_overlays', 0x15234, 226, {
         0x1523d: (7, 0, 3, 38560),
         0x15254: (7, 16, 3, 783712),
@@ -1212,13 +1213,13 @@ CODE = (
         0x152f9: (7, 16, 3, 785215),
         0x15301: (7, 16, 3, 783712),
     }),
-    ('draw_screen_overlays_layout', 0x15316, 2, {}),
+    watcom_align("draw_screen_overlays_layout", 0x15316),
     ("update_sector_z", 0x15318, 341, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15376, 3, 0x217fce), (0x1538f, 3, 0x20a066), (0x15394, 3, 0x1be568),
         (0x1539e, 3, 0x20a068), (0x1540e, 3, 0x217fcc),
     )}),
-    ("update_sector_z_padding", 0x1546d, 3, {}),
+    watcom_align("update_sector_z_padding", 0x1546d),
     ("view", 0x15470, 771, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1549c, 3, 0x1bd566), (0x154ca, 3, 0x191368), (0x154e0, 3, 0x1bd566),
@@ -1230,24 +1231,24 @@ CODE = (
         (0x15728, 3, 0x216f7c), (0x1573b, 3, 0x9524), (0x15740, 3, 0x216f7c),
         (0x1574e, 3, 0x9528),
     )}),
-    ("view_padding", 0x15773, 1, {}),
+    watcom_align("view_padding", 0x15773),
     ("draw_background", 0x15774, 133, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15780, 3, 0xc0049), (0x15789, 3, 0xbffab), (0x15792, 3, 0xbfb4b),
         (0x1579b, 3, 0xbffe3), (0x157ad, 3, 0x216f84), (0x157b7, 3, 0xbffe3),
         (0x157c9, 3, 0x216f84), (0x157d3, 3, 0xbfb4f), (0x157e5, 3, 0x216f84),
     )}),
-    ("draw_background_padding", 0x157f9, 3, {}),
+    watcom_align("draw_background_padding", 0x157f9),
     ("sector_effect_150_draw", 0x157fc, 21, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15800, 3, 0xdcc),
     )}),
-    ("sector_effect_150_draw_padding", 0x15811, 3, {}),
+    watcom_align("sector_effect_150_draw_padding", 0x15811),
     ("sector_effect_150", 0x15814, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15818, 3, 0xde8),
     )}),
-    ("sector_effect_150_padding", 0x15827, 1, {}),
+    watcom_align("sector_effect_150_padding", 0x15827),
     ("display_rooms", 0x15828, 1074, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1583a, 3, 0xcf65c), (0x15841, 3, 0xe00), (0x15859, 3, 0x8be10),
@@ -1257,12 +1258,12 @@ CODE = (
         (0x15a99, 3, 0x191380), (0x15b15, 3, 0x2044f), (0x15b35, 3, 0x2044b),
         (0x15b62, 3, 0x191378),
     )}),
-    ("display_rooms_padding", 0x15c5a, 2, {}),
+    watcom_align("display_rooms_padding", 0x15c5a),
     ("locate_the_locator", 0x15c5c, 22, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15c60, 3, 0xe64),
     )}),
-    ("locate_the_locator_padding", 0x15c72, 2, {}),
+    watcom_align("locate_the_locator_padding", 0x15c72),
     ("egs", 0x15c74, 598, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15ca4, 3, 0xe84), (0x15cd1, 3, 0x2045b), (0x15cda, 3, 0x2045f),
@@ -1278,9 +1279,9 @@ CODE = (
         (0x15e4d, 3, 0x2046b), (0x15e79, 3, 0x19137e), (0x15e81, 3, 0x191380),
         (0x15e92, 3, 0x1694e8), (0x15eb0, 3, 0x172e68), (0x15eba, 3, 0x172e68),
     )}),
-    ("egs_padding", 0x15eca, 2, {}),
+    watcom_align("egs_padding", 0x15eca),
     ("wall_switch_check", 0x15ecc, 9, {}),
-    ("wall_switch_check_padding", 0x15ed5, 11, {}),
+    link_align("wall_switch_check_padding", 0x15ed5, 16),
     ("spawn", 0x15ee0, 2132, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x15f20, 3, 0x191370), (0x15f26, 3, 0x19136c), (0x15f2d, 3, 0x19137e),
@@ -1319,7 +1320,7 @@ CODE = (
         (0x1663f, 3, 0x1bd566), (0x16654, 3, 0x191368), (0x16666, 3, 0x1bd566),
         (0x1666f, 3, 0x19136c), (0x166e2, 3, 0xbfb4b), (0x166f0, 3, 0xbffe3),
     )}),
-    ("spawn_padding", 0x16734, 12, {}),
+    link_align("spawn_padding", 0x16734, 16),
     ("animate_sprites", 0x16740, 2164, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                        for site, obj, target in (
         (0x16740, 1, 0x6bba), (0x16744, 1, 0x6be6), (0x16748, 1, 0x6be6),
@@ -1347,17 +1348,17 @@ CODE = (
         (0x16f44, 3, 0x1fe570), (0x16f4b, 3, 0x1fe578), (0x16f51, 3, 0x216f78),
         (0x16f73, 3, 0x20447), (0x16f83, 3, 0x20a080), (0x16f9e, 3, 0x216f78),
     )}),
-    ("animate_sprites_padding", 0x16fb4, 12, {}),
+    link_align("animate_sprites_padding", 0x16fb4, 16),
     ('cheats', 0x16fc0, 17, {
         0x16fc4: (7, 0, 3, 3772),
     }),
-    ('cheats_padding', 0x16fd1, 3, {}),
+    watcom_align("cheats_padding", 0x16fd1),
     ('nonshared_keys', 0x16fd4, 7, {
     }),
-    ('nonshared_keys_padding', 0x16fdb, 5, {}),
+    link_align("nonshared_keys_padding", 0x16fdb, 16),
     ('game7_empty_entry', 0x16fe0, 7, {
     }),
-    ('game7_empty_entry_padding', 0x16fe7, 1, {}),
+    watcom_align("game7_empty_entry_padding", 0x16fe7),
     ('set_game_defaults', 0x16fe8, 81, {
         0x16ffd: (7, 16, 3, 785203),
         0x17003: (7, 16, 3, 783728),
@@ -1369,20 +1370,20 @@ CODE = (
         0x17027: (7, 16, 3, 786407),
         0x1702d: (7, 16, 3, 786391),
     }),
-    ('set_game_defaults_padding', 0x17039, 3, {}),
+    watcom_align("set_game_defaults_padding", 0x17039),
     ('write_text_screen', 0x1703c, 79, {
     }),
-    ('write_text_screen_padding', 0x1708b, 1, {}),
+    watcom_align("write_text_screen_padding", 0x1708b),
     ('logo', 0x1708c, 17, {
         0x17090: (7, 0, 3, 3796),
     }),
-    ('logo_padding', 0x1709d, 3, {}),
+    watcom_align("logo_padding", 0x1709d),
     ('startup_empty_entry', 0x170a0, 7, {
     }),
-    ('startup_empty_entry_padding', 0x170a7, 1, {}),
+    watcom_align("startup_empty_entry_padding", 0x170a7),
     ('shutdown', 0x170a8, 49, {
     }),
-    ('shutdown_padding', 0x170d9, 3, {}),
+    watcom_align("shutdown_padding", 0x170d9),
     ('init_game_pointers', 0x170dc, 107, {
         0x170e3: (7, 16, 3, 132152),
         0x170e8: (7, 16, 3, 2138216),
@@ -1397,7 +1398,7 @@ CODE = (
         0x17130: (7, 0, 3, 38200),
         0x17136: (7, 16, 3, 783244),
     }),
-    ('init_game_pointers_padding', 0x17147, 1, {}),
+    watcom_align("init_game_pointers_padding", 0x17147),
     ('startup', 0x17148, 297, {
         0x1715c: (7, 0, 3, 38192),
         0x17167: (7, 16, 3, 786520),
@@ -1423,10 +1424,10 @@ CODE = (
         0x1724a: (7, 0, 3, 3932),
         0x17259: (7, 0, 3, 3956),
     }),
-    ('startup_padding', 0x17271, 3, {}),
+    watcom_align("startup_padding", 0x17271),
     ('startup_empty_tail', 0x17274, 7, {
     }),
-    ('startup_empty_tail_padding', 0x1727b, 1, {}),
+    watcom_align("startup_empty_tail_padding", 0x1727b),
     ('get_names', 0x1727c, 427, {
         0x1728b: (7, 16, 3, 786431),
         0x17296: (7, 16, 3, 849500),
@@ -1464,7 +1465,7 @@ CODE = (
         0x173fd: (7, 16, 3, 572608),
         0x17410: (7, 16, 3, 849216),
     }),
-    ('get_names_padding', 0x17427, 9, {}),
+    link_align("get_names_padding", 0x17427, 16),
     ('do_intro', 0x17430, 586, {
         0x1743b: (7, 16, 3, 849502),
         0x17445: (7, 16, 3, 783714),
@@ -1497,7 +1498,7 @@ CODE = (
         0x17630: (7, 16, 3, 2191228),
         0x17636: (7, 16, 3, 775928),
     }),
-    ('do_intro_padding', 0x1767a, 2, {}),
+    watcom_align("do_intro_padding", 0x1767a),
     ('main', 0x1767c, 1711, {
         0x176a4: (7, 0, 3, 4032),
         0x176b3: (7, 0, 3, 38668),
@@ -1636,23 +1637,23 @@ CODE = (
         0x17d00: (7, 16, 3, 572944),
         0x17d19: (7, 0, 3, 5144),
     }),
-    ('main_padding', 0x17d2b, 1, {}),
+    watcom_align("main_padding", 0x17d2b),
     ('open_demo_read', 0x17d2c, 19, {
         0x17d30: (7, 0, 3, 5164),
     }),
-    ('open_demo_read_padding', 0x17d3f, 1, {}),
+    watcom_align("open_demo_read_padding", 0x17d3f),
     ('open_demo_write', 0x17d40, 17, {
         0x17d44: (7, 0, 3, 5192),
     }),
-    ('open_demo_write_padding', 0x17d51, 3, {}),
+    watcom_align("open_demo_write_padding", 0x17d51),
     ('record', 0x17d54, 17, {
         0x17d58: (7, 0, 3, 5224),
     }),
-    ('record_padding', 0x17d65, 3, {}),
+    watcom_align("record_padding", 0x17d65),
     ('close_demo_write', 0x17d68, 17, {
         0x17d6c: (7, 0, 3, 5248),
     }),
-    ('close_demo_write_padding', 0x17d79, 3, {}),
+    watcom_align("close_demo_write_padding", 0x17d79),
     ('playback', 0x17d7c, 1174, {
         0x17d89: (7, 16, 3, 786505),
         0x17d98: (7, 16, 3, 849500),
@@ -1727,7 +1728,7 @@ CODE = (
         0x181e9: (7, 16, 3, 849500),
         0x181f8: (7, 16, 3, 574284),
     }),
-    ('playback_padding', 0x18212, 2, {}),
+    watcom_align("playback_padding", 0x18212),
     ('move_loop', 0x18214, 196, {
         0x1821d: (7, 16, 3, 775948),
         0x18224: (7, 16, 3, 849500),
@@ -1785,7 +1786,7 @@ CODE = (
         0x18480: (7, 16, 3, 773440),
         0x18487: (7, 16, 3, 422968),
     }),
-    ('correct_predicted_movement_padding', 0x1849d, 3, {}),
+    watcom_align("correct_predicted_movement_padding", 0x1849d),
     ("predict_movement", 0x184a0, 4528, {
         0x184ad: (7, 16, 3, 773440),
         0x184bf: (7, 16, 3, 638640),
@@ -2173,46 +2174,46 @@ CODE = (
         0x19b9c: (7, 16, 3, 786411),
         0x19bb6: (7, 0, 3, 38702),
     }),
-    ('do_move_things_padding', 0x19bd3, 1, {}),
+    watcom_align("do_move_things_padding", 0x19bd3),
     ('do_orders', 0x19bd4, 17, {
         0x19bd8: (7, 0, 3, 5528),
     }),
-    ('do_orders_padding', 0x19be5, 3, {}),
+    watcom_align("do_orders_padding", 0x19be5),
     ('do_bonus_2', 0x19be8, 17, {
         0x19bec: (7, 0, 3, 5552),
     }),
-    ('do_bonus_2_padding', 0x19bf9, 3, {}),
+    watcom_align("do_bonus_2_padding", 0x19bf9),
     ('vglass', 0x19bfc, 19, {
         0x19c00: (7, 0, 3, 5576),
     }),
-    ('vglass_padding', 0x19c0f, 1, {}),
+    watcom_align("vglass_padding", 0x19c0f),
     ('lots_of_glass', 0x19c10, 17, {
         0x19c14: (7, 0, 3, 5600),
     }),
-    ('lots_of_glass_padding', 0x19c21, 3, {}),
+    watcom_align("lots_of_glass_padding", 0x19c21),
     ('lots_of_popcorn', 0x19c24, 17, {
         0x19c28: (7, 0, 3, 5628),
     }),
-    ('lots_of_popcorn_padding', 0x19c35, 3, {}),
+    watcom_align("lots_of_popcorn_padding", 0x19c35),
     ('sprite_glass', 0x19c38, 17, {
         0x19c3c: (7, 0, 3, 5660),
     }),
-    ('sprite_glass_padding', 0x19c49, 3, {}),
+    watcom_align("sprite_glass_padding", 0x19c49),
     ('ceiling_glass', 0x19c4c, 17, {
         0x19c50: (7, 0, 3, 5688),
     }),
-    ('ceiling_glass_padding', 0x19c5d, 3, {}),
+    watcom_align("ceiling_glass_padding", 0x19c5d),
     ('lots_of_colour_glass', 0x19c60, 17, {
         0x19c64: (7, 0, 3, 5716),
     }),
-    ('lots_of_colour_glass_padding', 0x19c71, 3, {}),
+    watcom_align("lots_of_colour_glass_padding", 0x19c71),
     ('setup_game_buttons', 0x19c74, 631, {
     }),
-    ('setup_game_buttons_padding', 0x19eeb, 1, {}),
+    watcom_align("setup_game_buttons_padding", 0x19eeb),
     ('do_bonus', 0x19eec, 17, {
         0x19ef0: (7, 0, 3, 5752),
     }),
-    ('do_bonus_padding', 0x19efd, 3, {}),
+    watcom_align("do_bonus_padding", 0x19efd),
     ('get_time', 0x19f00, 12, {
         0x19f04: (7, 16, 3, 2191228),
     }),
@@ -2220,32 +2221,32 @@ CODE = (
         0x19f13: (7, 0, 3, 5280),
         0x19f22: (7, 0, 3, 5776),
     }),
-    ('center_center_padding', 0x19f36, 2, {}),
+    watcom_align("center_center_padding", 0x19f36),
     ('upper_left', 0x19f38, 42, {
         0x19f3f: (7, 0, 3, 5280),
         0x19f4e: (7, 0, 3, 5816),
     }),
-    ('upper_left_padding', 0x19f62, 2, {}),
+    watcom_align("upper_left_padding", 0x19f62),
     ('lower_right', 0x19f64, 42, {
         0x19f6b: (7, 0, 3, 5280),
         0x19f7a: (7, 0, 3, 5872),
     }),
-    ('lower_right_padding', 0x19f8e, 2, {}),
+    watcom_align("lower_right_padding", 0x19f8e),
     ('center_throttle', 0x19f90, 42, {
         0x19f97: (7, 0, 3, 5280),
         0x19fa6: (7, 0, 3, 5928),
     }),
-    ('center_throttle_padding', 0x19fba, 2, {}),
+    watcom_align("center_throttle_padding", 0x19fba),
     ('center_rudder', 0x19fbc, 42, {
         0x19fc3: (7, 0, 3, 5280),
         0x19fd2: (7, 0, 3, 5976),
     }),
-    ('center_rudder_padding', 0x19fe6, 10, {}),
+    link_align("center_rudder_padding", 0x19fe6, 16),
     ("get_inc_angle", 0x19FF0, 84, {}),
     ("is_special", 0x1A044, 51, {0x1A04F: (7, 16, 3, 0xC3358), 0x1A059: (7, 16, 3, 0xC3358)}),
-    ("lexer_special_padding", 0x1A077, 1, {}),
+    watcom_align("lexer_special_padding", 0x1a077),
     ("is_alt_token", 0x1A078, 61, {0x1A086: (7, 0, 3, 0x9150)}),
-    ('script_lexer_prefix_padding', 0x1a0b5, 3, {}),
+    watcom_align("script_lexer_prefix_padding", 0x1a0b5),
     ('get_global_z', 0x1a0b8, 646, {
         0x1a0d7: (7, 16, 3, 1643368),
         0x1a139: (7, 16, 3, 132152),
@@ -2265,7 +2266,7 @@ CODE = (
         0x1a32a: (7, 16, 3, 2138224),
         0x1a330: (7, 16, 3, 132171),
     }),
-    ('get_global_z_padding', 0x1a33e, 2, {}),
+    watcom_align("get_global_z_padding", 0x1a33e),
     ('make_it_fall', 0x1a340, 530, {
         0x1a368: (7, 16, 3, 1643368),
         0x1a3a1: (7, 16, 3, 2138250),
@@ -2282,7 +2283,7 @@ CODE = (
         0x1a4db: (7, 16, 3, 2138250),
         0x1a52f: (7, 16, 3, 132171),
     }),
-    ('make_it_fall_padding', 0x1a552, 2, {}),
+    watcom_align("make_it_fall_padding", 0x1a552),
     ('get_label', 0x1a554, 160, {
         0x1a561: (7, 16, 3, 776644),
         0x1a568: (7, 16, 3, 799576),
@@ -2300,7 +2301,7 @@ CODE = (
         0x1a641: (7, 16, 3, 682672),
         0x1a647: (7, 0, 3, 38704),
     }),
-    ('keyword_padding', 0x1a677, 1, {}),
+    watcom_align("keyword_padding", 0x1a677),
     ('translate_word', 0x1a678, 586, {
         0x1a682: (7, 16, 3, 776644),
         0x1a697: (7, 16, 3, 776644),
@@ -2358,7 +2359,7 @@ CODE = (
         0x1a8a8: (7, 16, 3, 786502),
         0x1a8b5: (7, 16, 3, 786502),
     }),
-    ('translate_word_padding', 0x1a8c2, 2, {}),
+    watcom_align("translate_word_padding", 0x1a8c2),
     ('translate_number', 0x1a8c4, 502, {
         0x1a8cf: (7, 16, 3, 776644),
         0x1a8e4: (7, 16, 3, 776644),
@@ -2406,7 +2407,7 @@ CODE = (
         0x1aaa4: (7, 16, 3, 776644),
         0x1aaac: (7, 16, 3, 776640),
     }),
-    ('translate_number_padding', 0x1aaba, 2, {}),
+    watcom_align("translate_number_padding", 0x1aaba),
     ("script_parser", 0x1aabc, 8094, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1aabc, 1, 0xca4c), (0x1aac0, 1, 0xc284), (0x1aac4, 1, 0xbb89),
@@ -2652,12 +2653,12 @@ CODE = (
         (0x1c9fd, 3, 0xc0036), (0x1ca06, 3, 0xbf368), (0x1ca0f, 3, 0xbf36c),
         (0x1ca18, 3, 0xbf374), (0x1ca31, 3, 0xbd9c0), (0x1ca3c, 3, 0xbd9c0),
     )}),
-    ("script_parser_layout", 0x1ca5a, 2, {}),
+    watcom_align("script_parser_layout", 0x1ca5a),
     ("pass_one", 0x1ca5c, 51, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1ca6e, 3, 0xc0046), (0x1ca74, 3, 0xc0045), (0x1ca80, 3, 0x2678),
     )}),
-    ("pass_one_layout", 0x1ca8f, 1, {}),
+    watcom_align("pass_one_layout", 0x1ca8f),
     ("copy_default_scripts", 0x1ca90, 228, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x1caaa, 3, 0x997c), (0x1cab4, 3, 0x1e00), (0x1cac8, 3, 0x26a0),
@@ -2686,7 +2687,7 @@ CODE = (
         (0x1ce62, 3, 0x2880), (0x1ce8e, 3, 0x26f0), (0x1ce9b, 3, 0xc0043),
         (0x1cea9, 3, 0x289c), (0x1cebd, 3, 0xc3358), (0x1cec4, 3, 0xc3354),
     )}),
-    ("load_scripts_layout", 0x1ced1, 15, {}),
+    link_align("load_scripts_layout", 0x1ced1, 16),
     ('dodge', 0x1cee0, 52, {
         0x1cee8: (7, 0, 3, 10400),
     }),
@@ -2696,7 +2697,7 @@ CODE = (
         0x1cfbf: (7, 16, 3, 1824102),
         0x1cfcb: (7, 16, 3, 1824102),
     }),
-    ('furthest_angle_padding', 0x1d035, 3, {}),
+    watcom_align("furthest_angle_padding", 0x1d035),
     ('furthest_can_see_point', 0x1d038, 428, {
         0x1d05a: (7, 16, 3, 1643368),
         0x1d064: (7, 16, 3, 799584),
@@ -3444,7 +3445,7 @@ CODE = (
         (0x23ad4, 3, 0xbd768), (0x23aeb, 3, 0xbd768), (0x23af5, 3, 0xbd768),
         (0x23b02, 3, 0xbd768), (0x23b19, 3, 0xc0048),
     )}),
-    ("script_execute_layout", 0x23b2a, 2, {}),
+    watcom_align("script_execute_layout", 0x23b2a),
     ("execute_scripts", 0x23b2c, 580, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                        for site, obj, target in (
         (0x23b33, 3, 0xc3368), (0x23b3c, 3, 0xc3374), (0x23b4f, 3, 0xc3376),
@@ -3460,8 +3461,7 @@ CODE = (
     )}),
     ("update_interpolations", 0x23D70, 52, {146807: (7, 0, 3, 37808), 146825: (7, 16, 3, 102464), 146837: (7, 16, 3, 94212)}),
     ("set_interpolation", 0x23DA4, 83, {146860: (7, 0, 3, 37808), 146890: (7, 16, 3, 102464), 146907: (7, 16, 3, 102464), 146917: (7, 16, 3, 94204), 146923: (7, 0, 3, 37808)}),
-    ("set_interpolation_padding", 0x23df7, 1, {
-    }),
+    watcom_align("set_interpolation_padding", 0x23df7),
     ("stop_interpolation", 0x23df8, 131, {
         0x23e05: (7, 0, 3, 0x93b0),
         0x23e0e: (7, 0, 3, 0x93b4),
@@ -3475,7 +3475,7 @@ CODE = (
         0x23e5f: (7, 16, 3, 0x19040),
         0x23e6d: (7, 0, 3, 0x93b0),
     }),
-    ("actor_interpolation", 0x23E7B, 1, {}),
+    watcom_align("actor_interpolation", 0x23e7b),
     ("do_interpolations", 0x23E7C, 114, {
         0x23e8b: (7, 0, 3, 0x93b0),
         0x23ea2: (7, 16, 3, 0x19040),
@@ -3484,46 +3484,41 @@ CODE = (
         0x23ece: (7, 16, 3, 0x17000),
         0x23ed6: (7, 16, 3, 0x19040),
     }),
-    ("do_interpolations_padding", 0x23EEE, 2, {}),
+    watcom_align("do_interpolations_padding", 0x23eee),
     ("restore_interpolations", 0x23ef0, 54, {
         0x23ef8: (7, 0, 3, 0x93b0),
         0x23f0a: (7, 16, 3, 0x19040),
         0x23f10: (7, 16, 3, 0x15000),
     }),
-    ("restore_interpolations_padding", 0x23f26, 2, {
-    }),
+    watcom_align("restore_interpolations_padding", 0x23f26),
     ("ceiling_space", 0x23f28, 73, {
         0x23f3d: (7, 16, 3, 0x20a074),
         0x23f46: (7, 16, 3, 0x20a07d),
         0x23f50: (7, 16, 3, 0x20a078),
     }),
-    ("ceiling_space_padding", 0x23f71, 3, {
-    }),
+    watcom_align("ceiling_space_padding", 0x23f71),
     ("floor_space", 0x23f74, 73, {
         0x23f89: (7, 16, 3, 0x20a076),
         0x23f92: (7, 16, 3, 0x20a07d),
         0x23f9c: (7, 16, 3, 0x20a080),
     }),
-    ("floor_space_padding", 0x23fbd, 3, {
-    }),
+    watcom_align("floor_space_padding", 0x23fbd),
     ("add_ammo", 0x23fc0, 17, {147396: (7, 0, 3, 10464)}),
-    ("add_ammo_padding", 0x23fd1, 3, {}),
+    watcom_align("add_ammo_padding", 0x23fd1),
     ("add_weapon", 0x23fd4, 17, {147416: (7, 0, 3, 10488)}),
-    ("add_weapon_padding", 0x23fe5, 3, {}),
+    watcom_align("add_weapon_padding", 0x23fe5),
     ("check_available_inventory", 0x23fe8, 17, {
         0x23fec: (7, 0, 3, 10516)
     }),
-    ("actor_stub_padding", 0x23FF9, 3, {}),
+    watcom_align("actor_stub_padding", 0x23ff9),
     ("code_23ffc", 0x23FFC, 7, {}),
-    ("actor_empty_padding", 0x24003, 1, {}),
+    watcom_align("actor_empty_padding", 0x24003),
     ("code_24004", 0x24004, 9, {}),
-    ('actor_radius_notice_leading_layout', 0x2400d, 3, {
-    }),
+    watcom_align("actor_radius_notice_leading_layout", 0x2400d),
     ('actor_radius_notice', 0x24010, 19, {
         0x24014: (7, 0, 3, 10548),
     }),
-    ('actor_radius_notice_layout', 0x24023, 1, {
-    }),
+    watcom_align("actor_radius_notice_layout", 0x24023),
     ('move_sprite_engine', 0x24024, 985, {
         0x2404c: (7, 16, 3, 1643368),
         0x2405a: (7, 16, 3, 1643394),
@@ -3562,15 +3557,13 @@ CODE = (
         0x243ca: (7, 16, 3, 132171),
         0x243d2: (7, 16, 3, 1643376),
     }),
-    ('move_sprite_engine_layout', 0x243fd, 3, {
-    }),
+    watcom_align("move_sprite_engine_layout", 0x243fd),
     ('move_sprite_velocity', 0x24400, 126, {
         0x2441d: (7, 16, 3, 1643368),
         0x2442f: (7, 16, 3, 1824102),
         0x24455: (7, 16, 3, 1824102),
     }),
-    ('move_sprite_velocity_layout', 0x2447e, 2, {
-    }),
+    watcom_align("move_sprite_velocity_layout", 0x2447e),
     ('insert_sprite_queue', 0x24480, 153, {
         0x2448a: (7, 0, 3, 37744),
         0x24492: (7, 16, 3, 783720),
@@ -3584,23 +3577,19 @@ CODE = (
         0x24507: (7, 16, 3, 1643389),
         0x2450e: (7, 16, 3, 1643388),
     }),
-    ('insert_sprite_queue_layout', 0x24519, 3, {
-    }),
+    watcom_align("insert_sprite_queue_layout", 0x24519),
     ('spawn_money', 0x2451c, 125, {
         0x24587: (7, 16, 3, 1643380),
     }),
-    ('spawn_money_layout', 0x24599, 3, {
-    }),
+    watcom_align("spawn_money_layout", 0x24599),
     ('spawn_mail', 0x2459c, 125, {
         0x24607: (7, 16, 3, 1643380),
     }),
-    ('spawn_mail_layout', 0x24619, 3, {
-    }),
+    watcom_align("spawn_mail_layout", 0x24619),
     ('spawn_paper', 0x2461c, 125, {
         0x24687: (7, 16, 3, 1643380),
     }),
-    ('spawn_paper_layout', 0x24699, 3, {
-    }),
+    watcom_align("spawn_paper_layout", 0x24699),
     ('spawn_guts', 0x2469c, 400, {
         0x2476a: (7, 16, 3, 573702),
         0x24814: (7, 16, 3, 1643385),
@@ -3630,8 +3619,7 @@ CODE = (
         0x24a63: (7, 16, 3, 1828208),
         0x24a6e: (7, 16, 3, 1828200),
     }),
-    ('clear_sector_interpolation_layout', 0x24a89, 3, {
-    }),
+    watcom_align("clear_sector_interpolation_layout", 0x24a89),
     ('move_sector_walls', 0x24a8c, 317, {
         0x24aa9: (7, 16, 3, 1643368),
         0x24ac8: (7, 16, 3, 1824102),
@@ -3643,30 +3631,25 @@ CODE = (
         0x24b77: (7, 16, 3, 756880),
         0x24b81: (7, 16, 3, 765072),
     }),
-    ('move_sector_walls_layout', 0x24bc9, 3, {
-    }),
+    watcom_align("move_sector_walls_layout", 0x24bc9),
     ('move_cyclers', 0x24bcc, 7, {
     }),
-    ('move_cyclers_layout', 0x24bd3, 1, {
-    }),
+    watcom_align("move_cyclers_layout", 0x24bd3),
     ('find_actor_marker', 0x24bd4, 84, {
         0x24bde: (7, 16, 3, 2191254),
         0x24bf0: (7, 16, 3, 1643382),
         0x24c05: (7, 16, 3, 1643392),
         0x24c12: (7, 16, 3, 1625960),
     }),
-    ('find_actor_marker_layout', 0x24c28, 8, {
-    }),
+    link_align("find_actor_marker_layout", 0x24c28, 16),
     ('actor_hit_notice', 0x24c30, 19, {
         0x24c34: (7, 0, 3, 10576),
     }),
-    ('actor_hit_notice_layout', 0x24c43, 1, {
-    }),
+    watcom_align("actor_hit_notice_layout", 0x24c43),
     ('move_fx_notice', 0x24c44, 17, {
         0x24c48: (7, 0, 3, 10608),
     }),
-    ('move_fx_notice_layout', 0x24c55, 3, {
-    }),
+    watcom_align("move_fx_notice_layout", 0x24c55),
     ('move_dummy_players', 0x24c58, 461, {
         0x24c65: (7, 16, 3, 2191270),
         0x24c7c: (7, 16, 3, 1625960),
@@ -3705,8 +3688,7 @@ CODE = (
         0x24dfc: (7, 16, 3, 1643372),
         0x24e04: (7, 16, 3, 1643368),
     }),
-    ('move_dummy_players_layout', 0x24e25, 3, {
-    }),
+    watcom_align("move_dummy_players_layout", 0x24e25),
     ('move_players', 0x24e28, 924, {
         0x24e36: (7, 16, 3, 2191264),
         0x24e4d: (7, 16, 3, 1625960),
@@ -3741,8 +3723,7 @@ CODE = (
     ('move_standables_notice', 0x251c4, 17, {
         0x251c8: (7, 0, 3, 10636),
     }),
-    ('move_standables_notice_layout', 0x251d5, 3, {
-    }),
+    watcom_align("move_standables_notice_layout", 0x251d5),
     ('move_fallers', 0x251d8, 820, {
         0x251e5: (7, 16, 3, 2191268),
         0x25203: (7, 16, 3, 1625960),
@@ -3769,21 +3750,17 @@ CODE = (
     ('move_fta_notice', 0x2550c, 17, {
         0x25510: (7, 0, 3, 10660),
     }),
-    ('move_fta_notice_layout', 0x2551d, 3, {
-    }),
+    link_align("move_fta_notice_layout", 0x2551d, 16),
     ('empty_before_weapons', 0x25520, 7, {
     }),
-    ('empty_before_weapons_layout', 0x25527, 1, {
-    }),
+    watcom_align("empty_before_weapons_layout", 0x25527),
     ('move_weapons', 0x25528, 7, {
     }),
-    ('move_weapons_layout', 0x2552f, 1, {
-    }),
+    watcom_align("move_weapons_layout", 0x2552f),
     ('move_transports', 0x25530, 17, {
         0x25534: (7, 0, 3, 10692),
     }),
-    ('move_transports_layout', 0x25541, 15, {
-    }),
+    link_align("move_transports_layout", 0x25541, 16),
     ('move_actors', 0x25550, 296, {
         0x2555c: (7, 16, 3, 783712),
         0x2556c: (7, 16, 3, 574489),
@@ -3807,53 +3784,43 @@ CODE = (
     ('move_respawns_notice', 0x25678, 17, {
         0x2567c: (7, 0, 3, 10724),
     }),
-    ('move_respawns_notice_layout', 0x25689, 3, {
-    }),
+    watcom_align("move_respawns_notice_layout", 0x25689),
     ('find_player_notice', 0x2568c, 19, {
         0x25690: (7, 0, 3, 10752),
     }),
-    ('find_player_notice_layout', 0x2569f, 1, {
-    }),
+    watcom_align("find_player_notice_layout", 0x2569f),
     ('find_other_player_notice', 0x256a0, 19, {
         0x256a4: (7, 0, 3, 10788),
     }),
-    ('find_other_player_notice_layout', 0x256b3, 1, {
-    }),
+    watcom_align("find_other_player_notice_layout", 0x256b3),
     ('get_player_angle_notice', 0x256b4, 19, {
         0x256b8: (7, 0, 3, 10820),
     }),
-    ('get_player_angle_notice_layout', 0x256c7, 1, {
-    }),
+    watcom_align("get_player_angle_notice_layout", 0x256c7),
     ('check_hit_wall_notice', 0x256c8, 17, {
         0x256cc: (7, 0, 3, 10848),
     }),
-    ('check_hit_wall_notice_layout', 0x256d9, 3, {
-    }),
+    watcom_align("check_hit_wall_notice_layout", 0x256d9),
     ('check_hit_sprite_notice', 0x256dc, 17, {
         0x256e0: (7, 0, 3, 10876),
     }),
-    ('check_hit_sprite_notice_layout', 0x256ed, 3, {
-    }),
+    link_align("check_hit_sprite_notice_layout", 0x256ed, 16),
     ('move_explosions', 0x256f0, 17, {
         0x256f4: (7, 0, 3, 10908),
     }),
-    ('move_explosions_layout', 0x25701, 15, {
-    }),
+    link_align("move_explosions_layout", 0x25701, 16),
     ('move_effectors', 0x25710, 17, {
         0x25714: (7, 0, 3, 10940),
     }),
-    ('move_effectors_layout', 0x25721, 15, {
-    }),
+    link_align("move_effectors_layout", 0x25721, 16),
     ('dummy_func', 0x25730, 17, {
         0x25734: (7, 0, 3, 10972),
     }),
-    ('dummy_func_layout', 0x25741, 3, {
-    }),
+    watcom_align("dummy_func_layout", 0x25741),
     ('ten_text', 0x25744, 17, {
         0x25748: (7, 0, 3, 11000),
     }),
-    ('ten_text_layout', 0x25755, 3, {
-    }),
+    watcom_align("ten_text_layout", 0x25755),
     ('change_menu', 0x25758, 112, {
         0x25760: (7, 0, 3, 39304),
         0x25769: (7, 16, 3, 775956),
@@ -3866,36 +3833,30 @@ CODE = (
     ('save_temp', 0x257c8, 17, {
         0x257cc: (7, 0, 3, 11024),
     }),
-    ('save_temp_layout', 0x257d9, 3, {
-    }),
+    watcom_align("save_temp_layout", 0x257d9),
     ('get_angle_players', 0x257dc, 17, {
         0x257e0: (7, 0, 3, 11048),
     }),
-    ('get_angle_players_layout', 0x257ed, 3, {
-    }),
+    watcom_align("get_angle_players_layout", 0x257ed),
     ('load_player_header', 0x257f0, 21, {
         0x257f4: (7, 0, 3, 11080),
     }),
-    ('load_player_header_layout', 0x25805, 3, {
-    }),
+    watcom_align("load_player_header_layout", 0x25805),
     ('load_player', 0x25808, 19, {
         0x2580c: (7, 0, 3, 11108),
     }),
-    ('load_player_layout', 0x2581b, 1, {
-    }),
+    watcom_align("load_player_layout", 0x2581b),
     ('save_player', 0x2581c, 19, {
         0x25820: (7, 0, 3, 11136),
     }),
-    ('save_player_layout', 0x2582f, 1, {
-    }),
+    watcom_align("save_player_layout", 0x2582f),
     ('escape_key_released', 0x25830, 67, {
         0x25837: (7, 16, 3, 2223057),
         0x25847: (7, 0, 3, 39316),
         0x2584f: (7, 0, 3, 39316),
         0x2585f: (7, 0, 3, 39316),
     }),
-    ('escape_key_released_layout', 0x25873, 1, {
-    }),
+    watcom_align("escape_key_released_layout", 0x25873),
     ('probe', 0x25874, 1462, {
         0x2588a: (7, 16, 3, 786552),
         0x25893: (7, 16, 3, 2224896),
@@ -4005,22 +3966,22 @@ CODE = (
         0x25e04: (7, 0, 3, 39302),
         0x25e15: (7, 0, 3, 39302),
     }),
-    ('probe_layout', 0x25e2a, 2, {}),
+    watcom_align("probe_layout", 0x25e2a),
     ('menu_text', 0x25e2c, 681, {
         0x25f58: (7, 16, 3, 1560294),
         0x26071: (7, 16, 3, 2191236),
         0x26079: (7, 16, 3, 2191240),
         0x260b2: (7, 16, 3, 1560294),
     }),
-    ('menu_text_layout', 0x260d5, 3, {}),
+    watcom_align("menu_text_layout", 0x260d5),
     ('end_level_menu_text', 0x260d8, 21, {
         0x260dc: (7, 0, 3, 11164),
     }),
-    ('end_level_menu_text_layout', 0x260ed, 3, {}),
+    watcom_align("end_level_menu_text_layout", 0x260ed),
     ('menu_text_c', 0x260f0, 21, {
         0x260f4: (7, 0, 3, 11196),
     }),
-    ('menu_text_c_layout', 0x26105, 3, {}),
+    watcom_align("menu_text_c_layout", 0x26105),
     ('bar', 0x26108, 561, {
         0x26141: (7, 16, 3, 2223163),
         0x2614a: (7, 16, 3, 2223131),
@@ -4051,19 +4012,19 @@ CODE = (
         0x262bc: (7, 16, 3, 2191240),
         0x262c2: (7, 16, 3, 2191236),
     }),
-    ('bar_layout', 0x26339, 3, {}),
+    watcom_align("bar_layout", 0x26339),
     ('display_names', 0x2633c, 17, {
         0x26340: (7, 0, 3, 11224),
     }),
-    ('display_names_layout', 0x2634d, 3, {}),
+    watcom_align("display_names_layout", 0x2634d),
     ('get_filenames', 0x26350, 19, {
         0x26354: (7, 0, 3, 11252),
     }),
-    ('get_filenames_layout', 0x26363, 1, {}),
+    watcom_align("get_filenames_layout", 0x26363),
     ('sort_filenames', 0x26364, 17, {
         0x26368: (7, 0, 3, 11280),
     }),
-    ('sort_filenames_layout', 0x26375, 11, {}),
+    link_align("sort_filenames_layout", 0x26375, 16),
     ('reset_menu_state', 0x26380, 76, {
         0x26391: (7, 0, 3, 39328),
         0x26397: (7, 0, 3, 39332),
@@ -4159,7 +4120,7 @@ CODE = (
         0x26773: (7, 16, 3, 2191236),
         0x2677a: (7, 16, 3, 2191240),
     }),
-    ('draw_menu_background_layout', 0x267ad, 3, {}),
+    watcom_align("draw_menu_background_layout", 0x267ad),
     ('get_current_menu', 0x267b0, 12, {
         0x267b4: (7, 16, 3, 775956),
     }),
@@ -4424,7 +4385,7 @@ CODE = (
         0x27965: (7, 0, 3, 38184),
         0x2796b: (7, 0, 3, 38180),
     }),
-    ('menus_layout', 0x27979, 7, {}),
+    link_align("menus_layout", 0x27979, 16),
     ('palette_fade', 0x27980, 221, {
         0x2799f: (7, 16, 3, 849500),
         0x279b0: (7, 16, 3, 574333),
@@ -4432,8 +4393,7 @@ CODE = (
         0x27a30: (7, 16, 3, 2195540),
         0x27a45: (7, 16, 3, 786355),
     }),
-    ('palette_fade_layout', 0x27a5d, 3, {
-    }),
+    watcom_align("palette_fade_layout", 0x27a5d),
     ('draw_overhead_map', 0x27a60, 4191, {
         0x27a94: (7, 16, 3, 1824102),
         0x27aaf: (7, 16, 3, 1824102),
@@ -4557,80 +4517,65 @@ CODE = (
         0x28a8b: (7, 16, 3, 1643381),
         0x28aab: (7, 16, 3, 849216),
     }),
-    ('draw_overhead_map_layout', 0x28abf, 1, {
-    }),
+    watcom_align("draw_overhead_map_layout", 0x28abf),
     ('animation_sounds', 0x28ac0, 17, {
         0x28ac4: (7, 0, 3, 11788),
     }),
-    ('animation_sounds_layout', 0x28ad1, 3, {
-    }),
+    watcom_align("animation_sounds_layout", 0x28ad1),
     ('logo_animation_sounds', 0x28ad4, 17, {
         0x28ad8: (7, 0, 3, 11820),
     }),
-    ('logo_animation_sounds_layout', 0x28ae5, 3, {
-    }),
+    watcom_align("logo_animation_sounds_layout", 0x28ae5),
     ('play_animation', 0x28ae8, 19, {
         0x28aec: (7, 0, 3, 11852),
     }),
-    ('play_animation_layout', 0x28afb, 1, {
-    }),
+    watcom_align("play_animation_layout", 0x28afb),
     ('play_map_animation', 0x28afc, 17, {
         0x28b00: (7, 0, 3, 11876),
     }),
-    ('play_map_animation_layout', 0x28b0d, 3, {
-    }),
+    watcom_align("play_map_animation_layout", 0x28b0d),
     ('show_map_frame', 0x28b10, 17, {
         0x28b14: (7, 0, 3, 11904),
     }),
-    ('show_map_frame_layout', 0x28b21, 15, {
-    }),
+    link_align("show_map_frame_layout", 0x28b21, 16),
     ('call_sound_player_notice', 0x28b30, 19, {
         0x28b34: (7, 0, 3, 11932),
     }),
-    ('call_sound_player_notice_layout', 0x28b43, 1, {
-    }),
+    watcom_align("call_sound_player_notice_layout", 0x28b43),
     ('sector_call_sound_notice', 0x28b44, 19, {
         0x28b48: (7, 0, 3, 11960),
     }),
-    ('sector_call_sound_notice_layout', 0x28b57, 1, {
-    }),
+    watcom_align("sector_call_sound_notice_layout", 0x28b57),
     ('check_activator_motion_notice', 0x28b58, 19, {
         0x28b5c: (7, 0, 3, 11988),
     }),
-    ('check_activator_motion_notice_layout', 0x28b6b, 1, {
-    }),
+    watcom_align("check_activator_motion_notice_layout", 0x28b6b),
     ('check_door_tile_notice', 0x28b6c, 19, {
         0x28b70: (7, 0, 3, 12028),
     }),
-    ('check_door_tile_notice_layout', 0x28b7f, 1, {
-    }),
+    watcom_align("check_door_tile_notice_layout", 0x28b7f),
     ('is_block_door_notice', 0x28b80, 19, {
         0x28b84: (7, 0, 3, 12056),
     }),
-    ('is_block_door_notice_layout', 0x28b93, 1, {
-    }),
+    watcom_align("is_block_door_notice_layout", 0x28b93),
     ('is_under_operator_notice', 0x28b94, 19, {
         0x28b98: (7, 0, 3, 12084),
     }),
-    ('is_under_operator_notice_layout', 0x28ba7, 1, {
-    }),
+    watcom_align("is_under_operator_notice_layout", 0x28ba7),
     ('is_near_operator_notice', 0x28ba8, 19, {
         0x28bac: (7, 0, 3, 12120),
     }),
-    ('is_near_operator_notice_layout', 0x28bbb, 1, {
-    }),
+    watcom_align("is_near_operator_notice_layout", 0x28bbb),
     ('check_player_sector', 0x28bbc, 75, {
         0x28bc6: (7, 16, 3, 849496),
         0x28bda: (7, 16, 3, 573702),
         0x28be7: (7, 16, 3, 1643392),
         0x28bf1: (7, 16, 3, 849216),
     }),
-    ('check_player_sector_layout', 0x28c07, 1, {
-    }),
+    watcom_align("check_player_sector_layout", 0x28c07),
     ('sprite_distance_2d', 0x28c08, 42, {
     }),
-    ('sprite_distance_2d_layout', 0x28c32, 2, {
-    }),
+    watcom_align("sprite_distance_2d_layout", 0x28c32),
     ('sprite_distance_3d', 0x28c34, 52, {
     }),
     ('find_player_distance', 0x28c68, 306, {
@@ -4650,8 +4595,7 @@ CODE = (
         0x28d6c: (7, 16, 3, 1643410),
         0x28d80: (7, 16, 3, 849216),
     }),
-    ('find_player_distance_layout', 0x28d9a, 2, {
-    }),
+    watcom_align("find_player_distance_layout", 0x28d9a),
     ('find_other_player_distance', 0x28d9c, 209, {
         0x28db7: (7, 16, 3, 849496),
         0x28ddb: (7, 16, 3, 573702),
@@ -4664,8 +4608,7 @@ CODE = (
         0x28e2b: (7, 16, 3, 573484),
         0x28e4d: (7, 16, 3, 849216),
     }),
-    ('find_other_player_distance_layout', 0x28e6d, 3, {
-    }),
+    watcom_align("find_other_player_distance_layout", 0x28e6d),
     ('do_animations', 0x28e70, 705, {
         0x28e7d: (7, 16, 3, 773316),
         0x28e82: (7, 16, 3, 776032),
@@ -4720,14 +4663,12 @@ CODE = (
         0x290fc: (7, 16, 3, 773316),
         0x29123: (7, 16, 3, 773316),
     }),
-    ('do_animations_layout', 0x29131, 3, {
-    }),
+    watcom_align("do_animations_layout", 0x29131),
     ('get_animation_goal', 0x29134, 61, {
         0x2913e: (7, 16, 3, 776032),
         0x29155: (7, 16, 3, 131256),
     }),
-    ('get_animation_goal_layout', 0x29171, 3, {
-    }),
+    watcom_align("get_animation_goal_layout", 0x29171),
     ('set_animation', 0x29174, 164, {
         0x29189: (7, 16, 3, 776032),
         0x291af: (7, 16, 3, 131256),
@@ -4756,18 +4697,15 @@ CODE = (
     ('animate_walls_notice', 0x29300, 17, {
         0x29304: (7, 0, 3, 12152),
     }),
-    ('animate_walls_notice_layout', 0x29311, 3, {
-    }),
+    watcom_align("animate_walls_notice_layout", 0x29311),
     ('activate_warp_elevators_notice', 0x29314, 19, {
         0x29318: (7, 0, 3, 12180),
     }),
-    ('activate_warp_elevators_notice_layout', 0x29327, 1, {
-    }),
+    watcom_align("activate_warp_elevators_notice_layout", 0x29327),
     ('operate_sectors_notice', 0x29328, 17, {
         0x2932c: (7, 0, 3, 12220),
     }),
-    ('operate_sectors_notice_layout', 0x29339, 3, {
-    }),
+    watcom_align("operate_sectors_notice_layout", 0x29339),
     ('operate_respawns', 0x2933c, 202, {
         0x2934d: (7, 16, 3, 2191266),
         0x29366: (7, 16, 3, 1643406),
@@ -4779,103 +4717,83 @@ CODE = (
         0x293d6: (7, 16, 3, 1643410),
         0x293e0: (7, 16, 3, 786351),
     }),
-    ('operate_respawns_layout', 0x29406, 10, {
-    }),
+    link_align("operate_respawns_layout", 0x29406, 16),
     ('operate_activators_notice', 0x29410, 17, {
         0x29414: (7, 0, 3, 12252),
     }),
-    ('operate_activators_notice_layout', 0x29421, 3, {
-    }),
+    watcom_align("operate_activators_notice_layout", 0x29421),
     ('operate_master_switches_notice', 0x29424, 17, {
         0x29428: (7, 0, 3, 12288),
     }),
-    ('operate_master_switches_notice_layout', 0x29435, 3, {
-    }),
+    watcom_align("operate_master_switches_notice_layout", 0x29435),
     ('operate_forcefields_notice', 0x29438, 17, {
         0x2943c: (7, 0, 3, 12328),
     }),
-    ('operate_forcefields_notice_layout', 0x29449, 3, {
-    }),
+    watcom_align("operate_forcefields_notice_layout", 0x29449),
     ('check_hit_switch_notice', 0x2944c, 19, {
         0x29450: (7, 0, 3, 12364),
     }),
-    ('check_hit_switch_notice_layout', 0x2945f, 1, {
-    }),
+    watcom_align("check_hit_switch_notice_layout", 0x2945f),
     ('activate_by_sector_notice', 0x29460, 17, {
         0x29464: (7, 0, 3, 12396),
     }),
-    ('activate_by_sector_notice_layout', 0x29471, 3, {
-    }),
+    watcom_align("activate_by_sector_notice_layout", 0x29471),
     ('break_wall_notice', 0x29474, 17, {
         0x29478: (7, 0, 3, 12428),
     }),
-    ('break_wall_notice_layout', 0x29485, 3, {
-    }),
+    watcom_align("break_wall_notice_layout", 0x29485),
     ('check_hit_wall_notice2', 0x29488, 19, {
         0x2948c: (7, 0, 3, 12456),
     }),
-    ('check_hit_wall_notice2_layout', 0x2949b, 1, {
-    }),
+    watcom_align("check_hit_wall_notice2_layout", 0x2949b),
     ('check_player_hurt_notice', 0x2949c, 17, {
         0x294a0: (7, 0, 3, 12484),
     }),
-    ('check_player_hurt_notice_layout', 0x294ad, 3, {
-    }),
+    watcom_align("check_player_hurt_notice_layout", 0x294ad),
     ('check_hit_ceiling_notice', 0x294b0, 19, {
         0x294b4: (7, 0, 3, 12516),
     }),
-    ('check_hit_ceiling_notice_layout', 0x294c3, 13, {
-    }),
+    link_align("check_hit_ceiling_notice_layout", 0x294c3, 16),
     ('check_hit_sprite_notice2', 0x294d0, 17, {
         0x294d4: (7, 0, 3, 12548),
     }),
-    ('check_hit_sprite_notice2_layout', 0x294e1, 3, {
-    }),
+    watcom_align("check_hit_sprite_notice2_layout", 0x294e1),
     ('align_warp_elevators_notice', 0x294e4, 17, {
         0x294e8: (7, 0, 3, 12580),
     }),
-    ('align_warp_elevators_notice_layout', 0x294f5, 3, {
-    }),
+    watcom_align("align_warp_elevators_notice_layout", 0x294f5),
     ('cheat_keys_notice', 0x294f8, 17, {
         0x294fc: (7, 0, 3, 12616),
     }),
-    ('cheat_keys_notice_layout', 0x29509, 3, {
-    }),
+    watcom_align("cheat_keys_notice_layout", 0x29509),
     ('check_sectors_notice', 0x2950c, 17, {
         0x29510: (7, 0, 3, 12644),
     }),
-    ('check_sectors_notice_layout', 0x2951d, 3, {
-    }),
+    watcom_align("check_sectors_notice_layout", 0x2951d),
     ('do_furniture_notice', 0x29520, 17, {
         0x29524: (7, 0, 3, 12672),
     }),
-    ('do_furniture_notice_layout', 0x29531, 15, {
-    }),
+    link_align("do_furniture_notice_layout", 0x29531, 16),
     ('set_player_palette', 0x29540, 46, {
         0x29547: (7, 16, 3, 2137448),
         0x29557: (7, 16, 3, 790577),
         0x2955f: (7, 0, 3, 12700),
     }),
-    ('set_player_palette_layout', 0x2956e, 2, {
-    }),
+    watcom_align("set_player_palette_layout", 0x2956e),
     ('empty_player_entry', 0x29570, 7, {
     }),
-    ('empty_player_entry_layout', 0x29577, 1, {
-    }),
+    watcom_align("empty_player_entry_layout", 0x29577),
     ('quick_kill_notice', 0x29578, 17, {
         0x2957c: (7, 0, 3, 12732),
     }),
-    ('quick_kill_notice_layout', 0x29589, 3, {
-    }),
+    watcom_align("quick_kill_notice_layout", 0x29589),
     ('force_player_angle', 0x2958c, 69, {
     }),
-    ('force_player_angle_layout', 0x295d1, 3, {
-    }),
+    watcom_align("force_player_angle_layout", 0x295d1),
     ('player_tracers_notice', 0x295d4, 19, {
         0x295d8: (7, 0, 3, 12760),
     }),
-    ('player_tracers_notice_layout', 0x295e7, 1, {
-    }),
+    watcom_align("player_tracers_notice_layout", 0x295e7),
     ('scan_player_view', 0x295e8, 229, {
         0x29609: (7, 16, 3, 1643382),
         0x29652: (7, 16, 3, 1643396),
@@ -4889,8 +4807,7 @@ CODE = (
         0x296b1: (7, 16, 3, 1643372),
         0x296b7: (7, 16, 3, 1643368),
     }),
-    ('scan_player_view_layout', 0x296cd, 3, {
-    }),
+    watcom_align("scan_player_view_layout", 0x296cd),
     ('hit_sprite_distance', 0x296d0, 324, {
         0x296f7: (7, 16, 3, 1643368),
         0x29711: (7, 16, 3, 1643382),
@@ -4911,13 +4828,11 @@ CODE = (
         0x29846: (7, 16, 3, 1824102),
         0x2986e: (7, 16, 3, 1824102),
     }),
-    ('hit_player_wall_layout', 0x29897, 1, {
-    }),
+    watcom_align("hit_player_wall_layout", 0x29897),
     ('aim_notice', 0x29898, 19, {
         0x2989c: (7, 0, 3, 12784),
     }),
-    ('aim_notice_layout', 0x298ab, 1, {
-    }),
+    watcom_align("aim_notice_layout", 0x298ab),
     ('shoot_hunt_weapon', 0x298ac, 111, {
         0x298ac: (7, 16, 1, 104688),
         0x298b0: (7, 16, 1, 104697),
@@ -4928,13 +4843,11 @@ CODE = (
         0x298df: (7, 16, 3, 574511),
         0x298ec: (7, 16, 1, 104620),
     }),
-    ('shoot_hunt_weapon_layout', 0x2991b, 5, {
-    }),
+    link_align("shoot_hunt_weapon_layout", 0x2991b, 16),
     ('display_masks_notice', 0x29920, 17, {
         0x29924: (7, 0, 3, 12816),
     }),
-    ('display_masks_notice_layout', 0x29931, 3, {
-    }),
+    watcom_align("display_masks_notice_layout", 0x29931),
     ('display_hunt_weapon', 0x29934, 138, {
         0x29934: (7, 16, 1, 104832),
         0x29938: (7, 16, 1, 104843),
@@ -4946,8 +4859,7 @@ CODE = (
         0x2996f: (7, 16, 3, 574511),
         0x2997c: (7, 16, 1, 104756),
     }),
-    ('display_hunt_weapon_layout', 0x299be, 2, {
-    }),
+    link_align("display_hunt_weapon_layout", 0x299be, 16),
     ('get_player_input', 0x299c0, 1786, {
         0x299c8: (7, 0, 3, 39384),
         0x299ce: (7, 0, 3, 39388),
@@ -5096,28 +5008,22 @@ CODE = (
         0x2a09b: (7, 0, 3, 39380),
         0x2a0ac: (7, 0, 3, 39380),
     }),
-    ('get_player_input_layout', 0x2a0ba, 2, {
-    }),
+    watcom_align("get_player_input_layout", 0x2a0ba),
     ('get_motorcycle_input', 0x2a0bc, 7, {
     }),
-    ('get_motorcycle_input_layout', 0x2a0c3, 1, {
-    }),
+    watcom_align("get_motorcycle_input_layout", 0x2a0c3),
     ('get_boat_input', 0x2a0c4, 7, {
     }),
-    ('get_boat_input_layout', 0x2a0cb, 1, {
-    }),
+    watcom_align("get_boat_input_layout", 0x2a0cb),
     ('player_increment_zero', 0x2a0cc, 9, {
     }),
-    ('player_increment_zero_layout', 0x2a0d5, 3, {
-    }),
+    watcom_align("player_increment_zero_layout", 0x2a0d5),
     ('player_inventory_zero', 0x2a0d8, 9, {
     }),
-    ('player_inventory_zero_layout', 0x2a0e1, 3, {
-    }),
+    watcom_align("player_inventory_zero_layout", 0x2a0e1),
     ('player_increment_empty', 0x2a0e4, 7, {
     }),
-    ('player_increment_empty_layout', 0x2a0eb, 5, {
-    }),
+    link_align("player_increment_empty_layout", 0x2a0eb, 16),
     ('process_player_input', 0x2a0f0, 4907, {
         0x2a109: (7, 0, 3, 12876),
         0x2a114: (7, 16, 3, 572944),
@@ -5181,17 +5087,14 @@ CODE = (
         0x2b1a5: (7, 16, 3, 783735),
         0x2b37c: (7, 16, 3, 756718),
     }),
-    ('process_player_input_layout', 0x2b41b, 1, {
-    }),
+    watcom_align("process_player_input_layout", 0x2b41b),
     ('player_has_key', 0x2b41c, 9, {
     }),
-    ('player_has_key_layout', 0x2b425, 11, {
-    }),
+    link_align("player_has_key_layout", 0x2b425, 16),
     ('computer_input_notice', 0x2b430, 17, {
         0x2b434: (7, 0, 3, 13004),
     }),
-    ('computer_input_notice_layout', 0x2b441, 15, {
-    }),
+    link_align("computer_input_notice_layout", 0x2b441, 16),
     ("sound_startup", 0x2B450, 285, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2b45d, 3, 0xc00b8), (0x2b488, 3, 0xc0084), (0x2b4a5, 3, 0x952c),
@@ -5200,7 +5103,7 @@ CODE = (
         (0x2b4f5, 3, 0xc00b8), (0x2b505, 3, 0xc00a0), (0x2b510, 3, 0xc007c),
         (0x2b543, 1, 0x1c4ec),
     )}),
-    ("sound_startup_padding", 0x2B56D, 3, {}),
+    watcom_align("sound_startup_padding", 0x2b56d),
     ("sound_shutdown", 0x2B570, 44, {0x2B575: (7, 16, 3, 0xC00B8)}),
     ("music_startup", 0x2B59C, 163, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
@@ -5209,27 +5112,27 @@ CODE = (
         (0x2b5f5, 3, 0xc0084), (0x2b604, 3, 0xc0074), (0x2b609, 3, 0xc00b4),
         (0x2b617, 3, 0xc00a4), (0x2b623, 3, 0xb224),
     )}),
-    ("music_startup_padding", 0x2B63F, 1, {}),
+    watcom_align("music_startup_padding", 0x2b63f),
     ("music_shutdown", 0x2B640, 63, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2b645, 3, 0xc00b4), (0x2b64e, 3, 0x952c), (0x2b658, 3, 0xcf65c),
         (0x2b669, 3, 0xb224),
     )}),
-    ("music_shutdown_padding", 0x2B67F, 1, {}),
+    watcom_align("music_shutdown_padding", 0x2b67f),
     ("audio_get_memory", 0x2B680, 32, {}),
     ("audio_free_memory", 0x2B6A0, 14, {}),
-    ("audio_free_memory_padding", 0x2B6AE, 2, {}),
+    watcom_align("audio_free_memory_padding", 0x2b6ae),
     ("menu_sounds", 0x2B6B0, 7, {}),
-    ("menu_sounds_padding", 0x2B6B7, 1, {}),
+    watcom_align("menu_sounds_padding", 0x2b6b7),
     ("play_music_file", 0x2B6B8, 7, {}),
-    ("play_music_file_padding", 0x2B6BF, 1, {}),
+    watcom_align("play_music_file_padding", 0x2b6bf),
     ("load_sound", 0x2B6C0, 202, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2b6d0, 3, 0xc0058), (0x2b6e0, 3, 0xc00b8), (0x2b707, 3, 0xc0043),
         (0x2b70c, 3, 0x67478), (0x2b71d, 3, 0x32f0), (0x2b74c, 3, 0x1f350),
         (0x2b752, 3, 0xbd9cc), (0x2b758, 3, 0xbd9c8), (0x2b76e, 3, 0xbd9c8),
     )}),
-    ("load_sound_padding", 0x2B78A, 2, {}),
+    watcom_align("load_sound_padding", 0x2b78a),
     ("music_notice_stub", 0x2B78C, 24, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2b793, 3, 0x330c),
@@ -5264,12 +5167,12 @@ CODE = (
         (0x2bdee, 3, 0x7f3a2), (0x2bdf4, 3, 0xbd9d1), (0x2be0d, 3, 0xbd9cc),
         (0x2be13, 3, 0xbd9cc),
     )}),
-    ("xyz_sound_padding", 0x2BE22, 2, {}),
+    watcom_align("xyz_sound_padding", 0x2be22),
     ("sound_notice_stub", 0x2BE24, 23, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2be2c, 3, 0x3348),
     )}),
-    ("sound_notice_stub_padding", 0x2BE3B, 1, {}),
+    watcom_align("sound_notice_stub_padding", 0x2be3b),
     ("play_sound", 0x2BE3C, 600, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2be55, 3, 0xc0058), (0x2be63, 3, 0xc00b8), (0x2be78, 3, 0xc005c),
@@ -5315,7 +5218,7 @@ CODE = (
         (0x2c447, 3, 0x191376), (0x2c460, 3, 0xbd9c8), (0x2c47a, 3, 0xbcd5c),
         (0x2c4b0, 3, 0x7f3a2), (0x2c4cb, 3, 0xbd9d1),
     )}),
-    ("pan_3d_sound_padding", 0x2C4EB, 1, {}),
+    watcom_align("pan_3d_sound_padding", 0x2c4eb),
     ("sound_callback", 0x2C4EC, 355, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c51b, 3, 0xbd9d1), (0x2c52b, 3, 0xbcd5c), (0x2c556, 3, 0x7f39e),
@@ -5325,42 +5228,42 @@ CODE = (
         (0x2c60d, 3, 0xbd9d1), (0x2c622, 3, 0x7f3a0), (0x2c63b, 3, 0xbd9cc),
         (0x2c641, 3, 0xbd9cc),
     )}),
-    ("sound_callback_padding", 0x2C64F, 1, {}),
+    watcom_align("sound_callback_padding", 0x2c64f),
     ("clear_sound_locks", 0x2C650, 39, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c65a, 3, 0xbd9cc), (0x2c663, 3, 0xbd9cc),
     )}),
-    ("clear_sound_locks_padding", 0x2C677, 9, {}),
+    link_align("clear_sound_locks_padding", 0x2c677, 16),
     ("do_torch", 0x2C680, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c684, 3, 0x339c),
     )}),
-    ("do_torch_padding", 0x2C691, 3, {}),
+    watcom_align("do_torch_padding", 0x2c691),
     ("do_jail_door", 0x2C694, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c698, 3, 0x33b4),
     )}),
-    ("do_jail_door_padding", 0x2C6A5, 3, {}),
+    watcom_align("do_jail_door_padding", 0x2c6a5),
     ("move_mine_cart", 0x2C6A8, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c6ac, 3, 0x33d0),
     )}),
-    ("move_mine_cart_padding", 0x2C6B9, 7, {}),
+    link_align("move_mine_cart_padding", 0x2c6b9, 16),
     ("thunder", 0x2C6C0, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c6c4, 3, 0x33ec),
     )}),
-    ("thunder_padding", 0x2C6D1, 15, {}),
+    link_align("thunder_padding", 0x2c6d1, 16),
     ("user_get_memory", 0x2C6E0, 46, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c6ef, 3, 0x3404),
     )}),
-    ("user_get_memory_padding", 0x2C70E, 2, {}),
+    watcom_align("user_get_memory_padding", 0x2c70e),
     ("user_free_memory", 0x2C710, 40, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c726, 3, 0x3404),
     )}),
-    ("user_free_memory_padding", 0x2C738, 8, {}),
+    link_align("user_free_memory_padding", 0x2c738, 16),
     ("draw_mirror", 0x2C740, 209, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c74f, 3, 0x169e68), (0x2c763, 3, 0x17cee6), (0x2c76a, 3, 0x1816e6),
@@ -5369,7 +5272,7 @@ CODE = (
         (0x2c7d1, 3, 0x191382), (0x2c7d7, 3, 0x19136c), (0x2c7dd, 3, 0xc0044),
         (0x2c7e6, 3, 0x191368), (0x2c7f3, 3, 0xc0044),
     )}),
-    ("draw_mirror_padding", 0x2C811, 3, {}),
+    watcom_align("draw_mirror_padding", 0x2c811),
     ("resize_view", 0x2C814, 363, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c821, 3, 0xbfb4f), (0x2c82d, 3, 0xbfb4f), (0x2c83a, 3, 0xbfb4f),
@@ -5380,22 +5283,22 @@ CODE = (
         (0x2c922, 3, 0xbfb4f), (0x2c93e, 3, 0x216f84), (0x2c94a, 3, 0x216f84),
         (0x2c96b, 3, 0xc003a), (0x2c971, 3, 0xc003b),
     )}),
-    ("resize_view_padding", 0x2C97F, 1, {}),
+    watcom_align("resize_view_padding", 0x2c97f),
     ("pick_random_spot", 0x2C980, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c984, 3, 0x3410),
     )}),
-    ("pick_random_spot_padding", 0x2C991, 3, {}),
+    watcom_align("pick_random_spot_padding", 0x2c991),
     ("mark_tile", 0x2C994, 33, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c9aa, 3, 0x1699e8),
     )}),
-    ("mark_tile_padding", 0x2C9B5, 3, {}),
+    watcom_align("mark_tile_padding", 0x2c9b5),
     ("cache_needed_tiles", 0x2C9B8, 165, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2c9d3, 3, 0x1699e8), (0x2c9e4, 3, 0x169e68), (0x2ca10, 3, 0x1699e8),
     )}),
-    ("cache_needed_tiles_padding", 0x2CA5D, 3, {}),
+    watcom_align("cache_needed_tiles_padding", 0x2ca5d),
     ("reset_player_stats", 0x2ca60, 1348, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2ca73, 3, 0x8be10), (0x2cbed, 3, 0xbf575), (0x2cbf9, 3, 0xbf574),
@@ -5411,7 +5314,7 @@ CODE = (
                                   for site, obj, target in (
         (0x2cfb9, 3, 0x8be10),
     )}),
-    ("reset_weapons_padding", 0x2d095, 3, {}),
+    watcom_align("reset_weapons_padding", 0x2d095),
     ("reset_inventory", 0x2d098, 491, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2d0a7, 3, 0x8be10), (0x2d109, 3, 0xbf32c), (0x2d11f, 3, 0xbffe3),
@@ -5419,7 +5322,7 @@ CODE = (
         (0x2d243, 3, 0xbffd7), (0x2d24d, 3, 0xbf542), (0x2d253, 3, 0xbf546),
         (0x2d268, 3, 0xbf542), (0x2d26f, 3, 0xbf546), (0x2d276, 3, 0xbf540),
     )}),
-    ("reset_inventory_padding", 0x2d283, 1, {}),
+    watcom_align("reset_inventory_padding", 0x2d283),
     ("reset_pre_stats", 0x2d284, 917, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2d291, 3, 0x9370), (0x2d2a8, 3, 0xbf56a), (0x2d2b0, 3, 0x8be10),
@@ -5438,21 +5341,21 @@ CODE = (
         (0x2d5f7, 3, 0xbf540), (0x2d5fe, 3, 0xbf542), (0x2d605, 3, 0xbf546),
         (0x2d60c, 3, 0x9370),
     )}),
-    ("reset_pre_stats_padding", 0x2d619, 3, {}),
+    watcom_align("reset_pre_stats_padding", 0x2d619),
     ("setup_backdrop", 0x2d61c, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2d620, 3, 0x3430),
     )}),
-    ("setup_backdrop_padding", 0x2d62d, 3, {}),
+    watcom_align("setup_backdrop_padding", 0x2d62d),
     ("cache_sprite_tiles", 0x2d630, 257, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2d64b, 3, 0x191376), (0x2d688, 3, 0x169e68), (0x2d69d, 3, 0x1699e8),
         (0x2d6b9, 3, 0x169e68), (0x2d6ce, 3, 0x1699e8), (0x2d6e1, 3, 0x169e68),
         (0x2d6f6, 3, 0x1699e8), (0x2d709, 3, 0x169e68), (0x2d71e, 3, 0x1699e8),
     )}),
-    ("cache_sprite_tiles_padding", 0x2d731, 3, {}),
+    watcom_align("cache_sprite_tiles_padding", 0x2d731),
     ("cache_good_sprites", 0x2d734, 7, {}),
-    ("cache_good_sprites_padding", 0x2d73b, 1, {}),
+    watcom_align("cache_good_sprites_padding", 0x2d73b),
     ("player_level_setup", 0x2d73c, 1005, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2d74c, 3, 0xbf560), (0x2d762, 3, 0x8be10), (0x2d77a, 3, 0x1694e8),
@@ -5476,7 +5379,7 @@ CODE = (
         (0x2dae3, 3, 0xbf53e), (0x2daeb, 3, 0xbffb3), (0x2daf3, 3, 0x209d68),
         (0x2db08, 3, 0x215c9c), (0x2db10, 3, 0x1816e8), (0x2db16, 3, 0x17cee8),
     )}),
-    ("player_level_setup_padding", 0x2db29, 3, {}),
+    watcom_align("player_level_setup_padding", 0x2db29),
     ("new_game", 0x2db2c, 373, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2db3a, 3, 0xc0049), (0x2db45, 3, 0xbffc3), (0x2db4a, 3, 0x8be10),
@@ -5489,7 +5392,7 @@ CODE = (
         (0x2dc68, 3, 0xcf540), (0x2dc75, 3, 0xbffe3), (0x2dc7d, 3, 0xcf53e),
         (0x2dc8f, 3, 0xcf658), (0x2dc95, 3, 0xcf540),
     )}),
-    ("new_game_padding", 0x2dca1, 3, {}),
+    watcom_align("new_game_padding", 0x2dca1),
     ("reset_player_sprites", 0x2dca4, 1369, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2dcbc, 3, 0x8c0a2), (0x2dccc, 3, 0x8c02c), (0x2dcd2, 3, 0x8c028),
@@ -5523,19 +5426,19 @@ CODE = (
         (0x2e1b2, 3, 0x8c0a4), (0x2e1b9, 3, 0x8c0a6), (0x2e1bf, 3, 0x8be10),
         (0x2e1d9, 3, 0xcf540),
     )}),
-    ("reset_player_sprites_padding", 0x2e1fd, 3, {}),
+    watcom_align("reset_player_sprites_padding", 0x2e1fd),
     ("clear_frags", 0x2e200, 123, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e217, 3, 0x8c0d6), (0x2e21f, 3, 0x8c0d4), (0x2e22f, 3, 0x1c080),
     )}),
-    ("clear_frags_padding", 0x2e27b, 1, {}),
+    watcom_align("clear_frags_padding", 0x2e27b),
     ("reset_time_vars", 0x2e27c, 62, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e284, 3, 0xbd704), (0x2e28a, 3, 0xbd708), (0x2e290, 3, 0xbd6fc),
         (0x2e296, 3, 0xbd700), (0x2e29c, 3, 0x216f7c), (0x2e2a4, 3, 0xbd6f8),
         (0x2e2aa, 3, 0xbd764), (0x2e2b0, 3, 0xc0049),
     )}),
-    ("reset_time_vars_padding", 0x2e2ba, 2, {}),
+    watcom_align("reset_time_vars_padding", 0x2e2ba),
     ("generate_sprite_remaps", 0x2e2bc, 816, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e2cd, 3, 0x34a4), (0x2e2d3, 3, 0xc0043), (0x2e2f3, 3, 0x34b0),
@@ -5554,7 +5457,7 @@ CODE = (
         (0x2e681, 3, 0xcf65c), (0x2e68a, 3, 0x7f390), (0x2e690, 3, 0x7f390),
         (0x2e699, 3, 0xcf53e), (0x2e6ae, 3, 0x21ebd1),
     )}),
-    ("wait_for_everybody_padding", 0x2e6b7, 1, {}),
+    watcom_align("wait_for_everybody_padding", 0x2e6b7),
     ("network_checksum", 0x2e6b8, 202, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e6c6, 3, 0x216f7c), (0x2e6cc, 3, 0xa6ab0), (0x2e6d5, 3, 0xa6ab1),
@@ -5564,17 +5467,17 @@ CODE = (
         (0x2e749, 3, 0xbd6f4), (0x2e751, 3, 0x216f7c), (0x2e75e, 3, 0x216f7c),
         (0x2e767, 3, 0xbd6f4), (0x2e773, 3, 0xbd6f4),
     )}),
-    ("network_checksum_padding", 0x2e782, 2, {}),
+    watcom_align("network_checksum_padding", 0x2e782),
     ("get_sound", 0x2e784, 19, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e788, 3, 0x34d8),
     )}),
-    ("get_sound_padding", 0x2e797, 1, {}),
+    watcom_align("get_sound_padding", 0x2e797),
     ("precache_necessary_sounds", 0x2e798, 17, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e79c, 3, 0x34f0),
     )}),
-    ("precache_necessary_sounds_padding", 0x2e7a9, 3, {}),
+    watcom_align("precache_necessary_sounds_padding", 0x2e7a9),
     ("cache_level_tiles", 0x2e7ac, 426, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e7b7, 3, 0x217fcc), (0x2e7ce, 3, 0x1be576), (0x2e7da, 3, 0x169e68),
@@ -5588,7 +5491,7 @@ CODE = (
         (0x2e8fd, 3, 0x19137d), (0x2e906, 3, 0x191372), (0x2e914, 3, 0x191374),
         (0x2e91e, 3, 0x169e68), (0x2e933, 3, 0x18af68), (0x2e93e, 3, 0x217fce),
     )}),
-    ("cache_level_tiles_padding", 0x2e956, 2, {}),
+    watcom_align("cache_level_tiles_padding", 0x2e956),
     ("show_front_screens", 0x2e958, 447, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2e962, 3, 0xbffab), (0x2e96e, 3, 0xcf65c), (0x2e97c, 3, 0x209d68),
@@ -5600,7 +5503,7 @@ CODE = (
         (0x2eab0, 3, 0xbfb4f), (0x2eac6, 3, 0xcf65c), (0x2ead4, 3, 0x209d68),
         (0x2eade, 3, 0x8c37d), (0x2eaf1, 3, 0x3558),
     )}),
-    ("show_front_screens_padding", 0x2eb17, 1, {}),
+    watcom_align("show_front_screens_padding", 0x2eb17),
     ("clear_fifo", 0x2eb18, 461, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2eb25, 3, 0x19000), (0x2eb2f, 3, 0xbcca8), (0x2eb35, 3, 0xbccbc),
@@ -5612,7 +5515,7 @@ CODE = (
         (0x2eca6, 3, 0x67438), (0x2ecb4, 3, 0x1c040), (0x2ecbc, 3, 0xcf658),
         (0x2eccb, 3, 0x19000), (0x2ecd3, 3, 0xcf540),
     )}),
-    ("clear_fifo_padding", 0x2ece5, 3, {}),
+    watcom_align("clear_fifo_padding", 0x2ece5),
     ("enter_level", 0x2ece8, 1514, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2ecfb, 3, 0xbffc3), (0x2ed00, 3, 0xbffab), (0x2ed05, 3, 0xbffbb),
@@ -5663,7 +5566,7 @@ CODE = (
         (0x2f2aa, 3, 0xbd700), (0x2f2b0, 3, 0x216f7c), (0x2f2b8, 3, 0xbd6f8),
         (0x2f2be, 3, 0xbd764), (0x2f2c4, 3, 0xc0049),
     )}),
-    ("level_entry_padding", 0x2f2d2, 14, {}),
+    link_align("level_entry_padding", 0x2f2d2, 16),
     ("made_noise", 0x2f2e0, 60, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f2ec, 3, 0x8be10),
@@ -5673,7 +5576,7 @@ CODE = (
         (0x2f32d, 3, 0x8be10), (0x2f355, 3, 0x191379), (0x2f37b, 3, 0x191368),
         (0x2f399, 3, 0x19136c),
     )}),
-    ("wake_up_padding", 0x2f3be, 2, {}),
+    link_align("wake_up_padding", 0x2f3be, 16),
     ("set_fog", 0x2f3c0, 331, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f3d1, 3, 0x9df2), (0x2f3df, 3, 0x9df2), (0x2f3e6, 3, 0x190f68),
@@ -5689,82 +5592,82 @@ CODE = (
         (0x2f4e6, 3, 0x190fe0), (0x2f4ec, 3, 0x190fec), (0x2f4f2, 3, 0x190fc4),
         (0x2f4f8, 3, 0x191040), (0x2f4fe, 3, 0x190f88),
     )}),
-    ("set_fog_padding", 0x2f50b, 5, {}),
+    link_align("set_fog_padding", 0x2f50b, 16),
     ("check_anim_started", 0x2f510, 30, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f515, 3, 0x9df8), (0x2f51e, 3, 0x3a00),
     )}),
-    ("check_anim_started_padding", 0x2f52e, 2, {}),
+    watcom_align("check_anim_started_padding", 0x2f52e),
     ("find_page", 0x2f530, 95, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f53a, 3, 0x3a2c), (0x2f57c, 3, 0x9df4),
     )}),
-    ("find_page_padding", 0x2f58f, 1, {}),
+    watcom_align("find_page_padding", 0x2f58f),
     ("load_page", 0x2f590, 153, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f59c, 3, 0x3a38), (0x2f5a6, 3, 0x9df4), (0x2f5ce, 3, 0x3a44),
         (0x2f5f3, 3, 0x3a44), (0x2f5f8, 3, 0x9df4),
     )}),
-    ("load_page_padding", 0x2f629, 3, {}),
+    watcom_align("load_page_padding", 0x2f629),
     ("play_run_skip_dump", 0x2f62c, 132, {}),
     ("render_frame", 0x2f6b0, 158, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f6bc, 3, 0x3a50), (0x2f6c6, 3, 0x9df4), (0x2f6ee, 3, 0x9df4),
         (0x2f736, 3, 0x9df4),
     )}),
-    ("render_frame_padding", 0x2f74e, 2, {}),
+    watcom_align("render_frame_padding", 0x2f74e),
     ("draw_frame", 0x2f750, 78, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f758, 3, 0x3a5c), (0x2f763, 3, 0x9df4), (0x2f786, 3, 0x9df4),
     )}),
-    ("draw_frame_padding", 0x2f79e, 2, {}),
+    watcom_align("draw_frame_padding", 0x2f79e),
     ("anim_load", 0x2f7a0, 195, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f7ac, 3, 0x9df8), (0x2f7b5, 3, 0x9df8), (0x2f7c1, 3, 0x9df4),
         (0x2f7c6, 3, 0x3a44), (0x2f805, 3, 0x9df4), (0x2f83e, 3, 0x3a44),
     )}),
-    ("anim_load_padding", 0x2f863, 1, {}),
+    watcom_align("anim_load_padding", 0x2f863),
     ("anim_free", 0x2f864, 27, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f86a, 3, 0x9df8), (0x2f875, 3, 0x9df8),
     )}),
-    ("anim_free_padding", 0x2f87f, 1, {}),
+    watcom_align("anim_free_padding", 0x2f87f),
     ("anim_num_frames", 0x2f880, 25, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f884, 3, 0x3a68), (0x2f88e, 3, 0x9df4),
     )}),
-    ("anim_num_frames_padding", 0x2f899, 3, {}),
+    watcom_align("anim_num_frames_padding", 0x2f899),
     ("anim_draw_frame", 0x2f89c, 107, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f8a5, 3, 0x3a74), (0x2f8b0, 3, 0x9df4), (0x2f8f0, 3, 0x9df4),
     )}),
-    ("anim_draw_frame_padding", 0x2f907, 1, {}),
+    watcom_align("anim_draw_frame_padding", 0x2f907),
     ("anim_get_palette", 0x2f908, 27, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f90c, 3, 0x3a80), (0x2f916, 3, 0x9df4),
     )}),
-    ("anim_get_palette_padding", 0x2f923, 13, {}),
+    link_align("anim_get_palette_padding", 0x2f923, 16),
     ("dpmi_find_dos_memory", 0x2f930, 97, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f93c, 3, 0x3a8c),
     )}),
-    ("dpmi_find_dos_memory_padding", 0x2f991, 3, {}),
+    watcom_align("dpmi_find_dos_memory_padding", 0x2f991),
     ("dpmi_real_malloc", 0x2f994, 111, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2f9a5, 3, 0x3a8c),
     )}),
-    ("dpmi_real_malloc_padding", 0x2fa03, 1, {}),
+    watcom_align("dpmi_real_malloc_padding", 0x2fa03),
     ("dpmi_real_free", 0x2fa04, 77, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fa13, 3, 0x3a8c),
     )}),
-    ("dpmi_real_free_padding", 0x2fa51, 3, {}),
+    watcom_align("dpmi_real_free_padding", 0x2fa51),
     ("dpmi_real_interrupt", 0x2fa54, 157, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fa65, 3, 0x3a8c), (0x2fa7d, 3, 0x3a8c), (0x2fab1, 3, 0x9e00),
         (0x2faca, 3, 0x9e00),
     )}),
-    ("dpmi_real_interrupt_padding", 0x2faf1, 3, {}),
+    watcom_align("dpmi_real_interrupt_padding", 0x2faf1),
     ("dpmi_unlock_region", 0x2faf4, 128, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fb05, 3, 0x3a8c), (0x2fb10, 3, 0x9e08), (0x2fb20, 3, 0x9e08),
@@ -5773,7 +5676,7 @@ CODE = (
                                   for site, obj, target in (
         (0x2fb85, 3, 0x3a8c), (0x2fb90, 3, 0x9e08), (0x2fba3, 3, 0x9e08),
     )}),
-    ("dpmi_lock_region_padding", 0x2fbf7, 1, {}),
+    watcom_align("dpmi_lock_region_padding", 0x2fbf7),
     ("dpmi_init", 0x2fbf8, 372, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fc08, 3, 0x9e10), (0x2fc0d, 3, 0x9e20), (0x2fc1c, 3, 0x9e0c),
@@ -5792,15 +5695,15 @@ CODE = (
                                   for site, obj, target in (
         (0x2fda6, 3, 0x9e0c),
     )}),
-    ("dpmi_temp_buffer_padding", 0x2fdc9, 7, {}),
+    link_align("dpmi_temp_buffer_padding", 0x2fdc9, 16),
     ("shutdown_cdrom", 0x2fdd0, 7, {}),
-    ("shutdown_cdrom_padding", 0x2fdd7, 1, {}),
+    watcom_align("shutdown_cdrom_padding", 0x2fdd7),
     ("startup_cdrom", 0x2fdd8, 7, {}),
-    ("startup_cdrom_padding", 0x2fddf, 1, {}),
+    watcom_align("startup_cdrom_padding", 0x2fddf),
     ("cdrom_stub_2fde0", 0x2fde0, 7, {}),
-    ("cdrom_stub_2fde0_padding", 0x2fde7, 1, {}),
+    watcom_align("cdrom_stub_2fde0_padding", 0x2fde7),
     ("cdrom_stub_2fde8", 0x2fde8, 7, {}),
-    ("cdrom_stub_2fde8_padding", 0x2fdef, 5, {}),
+    link_align("cdrom_stub_2fde8_padding", 0x2fdef, 4),
     ("init_multiplayers", 0x2fdf4, 320, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2fe00, 3, 0xcf65c), (0x2fe05, 1, 0x1fdf0), (0x2fe26, 3, 0xcf55c),
@@ -5816,33 +5719,33 @@ CODE = (
                                   for site, obj, target in (
         (0x2ff83, 3, 0xceeb0),
     )}),
-    ("init_crc_padding", 0x2ff9b, 1, {}),
+    watcom_align("init_crc_padding", 0x2ff9b),
     ("set_packet_timeout", 0x2ff9c, 66, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x2ffa2, 3, 0x216f7c), (0x2ffa7, 3, 0x9e34), (0x2ffac, 3, 0xcf656),
         (0x2ffb5, 3, 0x9e38), (0x2ffc0, 3, 0xcf500), (0x2ffc7, 3, 0xcf53e),
         (0x2ffd4, 3, 0x216f7c),
     )}),
-    ("set_packet_timeout_padding", 0x2ffde, 2, {}),
+    watcom_align("set_packet_timeout_padding", 0x2ffde),
     ("get_crc", 0x2ffe0, 82, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x30018, 3, 0xceeb0),
     )}),
-    ("get_crc_padding", 0x30032, 2, {}),
+    watcom_align("get_crc_padding", 0x30032),
     ("uninit_multiplayers", 0x30034, 7, {}),
-    ("uninit_multiplayers_padding", 0x3003b, 1, {}),
+    watcom_align("uninit_multiplayers_padding", 0x3003b),
     ("send_logon", 0x3003c, 7, {}),
-    ("send_logon_padding", 0x30043, 1, {}),
+    watcom_align("send_logon_padding", 0x30043),
     ("send_logoff", 0x30044, 85, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x30051, 3, 0xcf656), (0x30059, 3, 0xcf65e), (0x30069, 3, 0xcf65c),
         (0x30086, 3, 0xcf53e),
     )}),
-    ("send_logoff_padding", 0x30099, 3, {}),
+    watcom_align("send_logoff_padding", 0x30099),
     ("get_output_circle_size", 0x3009c, 9, {}),
-    ("get_output_circle_size_padding", 0x300a5, 3, {}),
+    watcom_align("get_output_circle_size_padding", 0x300a5),
     ("set_socket", 0x300a8, 7, {}),
-    ("set_socket_padding", 0x300af, 1, {}),
+    watcom_align("set_socket_padding", 0x300af),
     ("send_packet", 0x300b0, 299, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x300c4, 3, 0xcf65c), (0x300d5, 3, 0xcf5f0), (0x300f1, 3, 0xc6e9e),
@@ -5852,7 +5755,7 @@ CODE = (
         (0x3019f, 3, 0x9e3c), (0x301ab, 3, 0x9e3c), (0x301b5, 3, 0xcf5f0),
         (0x301bb, 3, 0x216f7c), (0x301c3, 3, 0xcf500), (0x301ca, 3, 0xcf5f0),
     )}),
-    ("send_packet_padding", 0x301db, 1, {}),
+    watcom_align("send_packet_padding", 0x301db),
     ("do_send_packets", 0x301dc, 587, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x301ef, 3, 0xcf5b0), (0x301f5, 3, 0xcf5f0), (0x30212, 3, 0xcf64c),
@@ -5867,7 +5770,7 @@ CODE = (
         (0x303b5, 3, 0xcaea0), (0x303c6, 3, 0xcf5b0), (0x303cb, 3, 0xcf64c),
         (0x303df, 3, 0xcf64c), (0x3040b, 3, 0xcf630),
     )}),
-    ("do_send_packets_padding", 0x30427, 1, {}),
+    watcom_align("do_send_packets_padding", 0x30427),
     ("get_packet", 0x30428, 869, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x3043a, 3, 0xcf65c), (0x3044a, 3, 0xcf656), (0x3045a, 3, 0xcf65c),
@@ -5891,9 +5794,9 @@ CODE = (
         (0x3074e, 3, 0xcf64c), (0x30763, 3, 0xcf2b0), (0x30772, 3, 0xcf560),
         (0x3077e, 3, 0xcf560),
     )}),
-    ("get_packet_padding", 0x3078d, 3, {}),
+    watcom_align("get_packet_padding", 0x3078d),
     ("flush_packets", 0x30790, 7, {}),
-    ("flush_packets_padding", 0x30797, 1, {}),
+    watcom_align("flush_packets_padding", 0x30797),
     ("generic_multi_function", 0x30798, 103, {site: (7, 16 if target > 0xFFFF else 0, obj, target)
                                   for site, obj, target in (
         (0x307a0, 3, 0xcf65c), (0x307a9, 3, 0xcf64c), (0x307c2, 3, 0xcf64c),
@@ -5941,8 +5844,7 @@ CODE = (
         0x102ce: (7, 0, 3, 38048),
         0x102d3: (7, 0, 3, 976),
     }),
-    ('config_select_layout', 0x10325, 3, {
-    }),
+    watcom_align("config_select_layout", 0x10325),
     ('draw_player_debug', 0x5103c, 616, {
         0x51045: (7, 16, 3, 849500),
         0x51053: (7, 0, 3, 15796),
@@ -6008,68 +5910,68 @@ CODE = (
         0x512bc: (7, 0, 3, 15928),
         0x512c6: (7, 16, 3, 2195604),
     }),
-    ('open_log_padding', 0x512d2, 2, {}),
+    watcom_align("open_log_padding", 0x512d2),
     ('close_log', 0x512d4, 53, {
         0x512dc: (7, 16, 3, 2195604),
         0x512e4: (7, 0, 3, 15796),
         0x512f0: (7, 16, 3, 2195604),
         0x512fd: (7, 16, 3, 2195604),
     }),
-    ('close_log_padding', 0x51309, 3, {}),
+    watcom_align("close_log_padding", 0x51309),
     ('print_notice', 0x5130c, 65, {
         0x51317: (7, 16, 3, 2195604),
         0x5131f: (7, 0, 3, 15796),
         0x5132c: (7, 0, 3, 15940),
         0x51332: (7, 16, 3, 2195604),
     }),
-    ('print_notice_padding', 0x5134d, 3, {}),
+    watcom_align("print_notice_padding", 0x5134d),
     ('print_notice_pair', 0x51350, 63, {
         0x5135d: (7, 16, 3, 2195604),
         0x51365: (7, 0, 3, 15796),
         0x51373: (7, 0, 3, 15948),
         0x51379: (7, 16, 3, 2195604),
     }),
-    ('print_notice_pair_padding', 0x5138f, 1, {}),
+    watcom_align("print_notice_pair_padding", 0x5138f),
     ('change_sprite_stat', 0x51390, 39, {
         0x5139b: (7, 0, 3, 15956),
     }),
-    ('change_sprite_stat_padding', 0x513b7, 1, {}),
+    watcom_align("change_sprite_stat_padding", 0x513b7),
     ('trace_sprite_index', 0x513b8, 41, {
         0x513d2: (7, 0, 3, 15984),
     }),
-    ('trace_sprite_index_padding', 0x513e1, 3, {}),
+    watcom_align("trace_sprite_index_padding", 0x513e1),
     ('trace_sprite', 0x513e4, 33, {
         0x513f6: (7, 0, 3, 16012),
     }),
-    ('trace_sprite_padding', 0x51405, 3, {}),
+    watcom_align("trace_sprite_padding", 0x51405),
     ('trace_player_index', 0x51408, 66, {
         0x51412: (7, 16, 3, 849494),
         0x51427: (7, 16, 3, 849214),
         0x5143a: (7, 0, 3, 16040),
     }),
-    ('trace_player_index_padding', 0x5144a, 2, {}),
+    watcom_align("trace_player_index_padding", 0x5144a),
     ('trace_player', 0x5144c, 33, {
         0x5145e: (7, 0, 3, 16068),
     }),
-    ('trace_player_padding', 0x5146d, 3, {}),
+    watcom_align("trace_player_padding", 0x5146d),
     ('trace_wall_index', 0x51470, 43, {
         0x51480: (7, 16, 3, 2195404),
         0x5148c: (7, 0, 3, 16096),
     }),
-    ('trace_wall_index_padding', 0x5149b, 1, {}),
+    watcom_align("trace_wall_index_padding", 0x5149b),
     ('trace_wall', 0x5149c, 33, {
         0x514ae: (7, 0, 3, 16124),
     }),
-    ('trace_wall_padding', 0x514bd, 3, {}),
+    watcom_align("trace_wall_padding", 0x514bd),
     ('trace_sector_index', 0x514c0, 43, {
         0x514d0: (7, 16, 3, 2195406),
         0x514dc: (7, 0, 3, 16152),
     }),
-    ('trace_sector_index_padding', 0x514eb, 1, {}),
+    watcom_align("trace_sector_index_padding", 0x514eb),
     ('trace_sector', 0x514ec, 33, {
         0x514fe: (7, 0, 3, 16180),
     }),
-    ('trace_sector_padding', 0x5150d, 3, {}),
+    watcom_align("trace_sector_padding", 0x5150d),
     ('debug_abort', 0x51510, 12, {
     }),
     ('is_tree', 0x5151c, 108, {
@@ -6086,34 +5988,34 @@ CODE = (
         0x51651: (7, 16, 3, 1828204),
         0x51657: (7, 16, 3, 1828200),
     }),
-    ('wall_normal_padding', 0x51675, 3, {}),
+    watcom_align("wall_normal_padding", 0x51675),
     ('draw_trace_line', 0x51678, 9, {
     }),
-    ('draw_trace_line_padding', 0x51681, 3, {}),
+    watcom_align("draw_trace_line_padding", 0x51681),
     ('clear_sprites', 0x51684, 105, {
         0x5168a: (7, 16, 3, 1643368),
     }),
-    ('clear_sprites_padding', 0x516ed, 3, {}),
+    link_align("clear_sprites_padding", 0x516ed, 16),
     ('check_wall', 0x516f0, 109, {
         0x516f9: (7, 0, 3, 16244),
         0x51705: (7, 16, 3, 1828200),
         0x5170d: (7, 0, 3, 16276),
         0x5171b: (7, 16, 3, 1828216),
     }),
-    ('check_wall_padding', 0x5175d, 3, {}),
+    watcom_align("check_wall_padding", 0x5175d),
     ('check_sector', 0x51760, 73, {
         0x51769: (7, 0, 3, 16308),
         0x5177e: (7, 16, 3, 2138216),
         0x51786: (7, 0, 3, 16340),
         0x51794: (7, 16, 3, 2138252),
     }),
-    ('check_sector_padding', 0x517a9, 3, {}),
+    watcom_align("check_sector_padding", 0x517a9),
     ('random_spot', 0x517ac, 182, {
         0x517c1: (7, 16, 3, 2195406),
         0x51802: (7, 16, 3, 2195406),
         0x51841: (7, 16, 3, 2195406),
     }),
-    ('random_spot_padding', 0x51862, 2, {}),
+    watcom_align("random_spot_padding", 0x51862),
     ('find_new_spot', 0x51864, 353, {
         0x51885: (7, 0, 3, 16372),
         0x5189d: (7, 16, 3, 1643368),
@@ -6123,7 +6025,7 @@ CODE = (
         0x518f3: (7, 16, 3, 2138216),
         0x5190c: (7, 16, 3, 2138216),
     }),
-    ('find_new_spot_padding', 0x519c5, 11, {}),
+    link_align("find_new_spot_padding", 0x519c5, 16),
     ('ambient_loop_poll', 0x519d0, 127, {
         0x519d0: (7, 16, 1, 268845),
         0x519d4: (7, 16, 1, 268850),
@@ -6133,8 +6035,7 @@ CODE = (
         0x519e4: (7, 16, 1, 268850),
         0x51a29: (7, 16, 1, 268752),
     }),
-    ('ambient_loop_poll_layout', 0x51a4f, 1, {
-    }),
+    watcom_align("ambient_loop_poll_layout", 0x51a4f),
     ('ambient_loop', 0x51a50, 122, {
         0x51a56: (7, 16, 3, 783712),
         0x51a5b: (7, 0, 3, 16468),
@@ -6145,8 +6046,7 @@ CODE = (
         0x51aab: (7, 16, 3, 573704),
         0x51ab2: (7, 0, 3, 41564),
     }),
-    ('ambient_loop_layout', 0x51aca, 2, {
-    }),
+    watcom_align("ambient_loop_layout", 0x51aca),
     ('player_made_sound', 0x51acc, 155, {
         0x51ad6: (7, 16, 3, 783712),
         0x51adb: (7, 0, 3, 16532),
@@ -6157,16 +6057,14 @@ CODE = (
         0x51b50: (7, 0, 3, 41564),
         0x51b5a: (7, 0, 3, 41564),
     }),
-    ('player_made_sound_layout', 0x51b67, 1, {
-    }),
+    watcom_align("player_made_sound_layout", 0x51b67),
     ('random_ambient_call', 0x51b68, 99, {
         0x51b6e: (7, 16, 3, 2191228),
         0x51b74: (7, 0, 3, 41568),
         0x51b9a: (7, 16, 3, 2191228),
         0x51b9f: (7, 0, 3, 41568),
     }),
-    ('random_ambient_call_layout', 0x51bcb, 1, {
-    }),
+    watcom_align("random_ambient_call_layout", 0x51bcb),
     ('player_fired_gun_near', 0x51bcc, 139, {
         0x51bd6: (7, 0, 3, 16556),
         0x51be0: (7, 0, 3, 16580),
@@ -6175,20 +6073,17 @@ CODE = (
         0x51c30: (7, 16, 3, 777203),
         0x51c40: (7, 16, 3, 777216),
     }),
-    ('player_fired_gun_near_layout', 0x51c57, 1, {
-    }),
+    watcom_align("player_fired_gun_near_layout", 0x51c57),
     ('hunt_play_sound', 0x51c58, 13, {
     }),
-    ('hunt_play_sound_layout', 0x51c65, 3, {
-    }),
+    watcom_align("hunt_play_sound_layout", 0x51c65),
     ('hunt_sprite_sound', 0x51c68, 20, {
     }),
     ('hunt_player_sound', 0x51c7c, 45, {
         0x51c82: (7, 16, 3, 783712),
         0x51c92: (7, 16, 3, 573704),
     }),
-    ('hunt_player_sound_layout', 0x51ca9, 3, {
-    }),
+    watcom_align("hunt_player_sound_layout", 0x51ca9),
     ('footstep_sound', 0x51cac, 1324, {
         0x51cb8: (7, 0, 3, 16604),
         0x51cc5: (7, 0, 3, 16628),
@@ -6247,15 +6142,13 @@ CODE = (
         0x5224b: (7, 16, 3, 573476),
         0x5225e: (7, 16, 3, 573480),
     }),
-    ('player_touched_sprite_layout', 0x5228a, 2, {
-    }),
+    watcom_align("player_touched_sprite_layout", 0x5228a),
     ('is_footstep_sprite', 0x5228c, 42, {
     }),
-    ('is_footstep_sprite_layout', 0x522b6, 2, {
-    }),
+    watcom_align("is_footstep_sprite_layout", 0x522b6),
     ('is_rustle_sprite', 0x522b8, 30, {
     }),
-    ('is_rustle_sprite_layout', 0x522d6, 2, {}),
+    watcom_align("is_rustle_sprite_layout", 0x522d6),
     ('player_step_sound', 0x522d8, 953, {
         0x522d8: (7, 16, 1, 271406),
         0x522dc: (7, 16, 1, 271426),
@@ -6286,7 +6179,7 @@ CODE = (
         0x525fe: (7, 0, 3, 41572),
         0x52628: (7, 0, 3, 41572),
     }),
-    ('player_step_sound_layout', 0x52691, 3, {}),
+    watcom_align("player_step_sound_layout", 0x52691),
     ('animal_call_sound', 0x52694, 259, {
         0x52694: (7, 16, 1, 272165),
         0x52698: (7, 16, 1, 272191),
@@ -6309,7 +6202,7 @@ CODE = (
         0x52775: (7, 16, 3, 776969),
         0x5277f: (7, 16, 3, 573704),
     }),
-    ('animal_call_sound_layout', 0x52797, 1, {}),
+    watcom_align("animal_call_sound_layout", 0x52797),
     ('configure_hunt_level', 0x52798, 596, {
         0x52798: (7, 16, 1, 272344),
         0x5279c: (7, 16, 1, 272359),
@@ -6359,30 +6252,25 @@ CODE = (
         0x529d2: (7, 16, 3, 128228),
         0x529d7: (7, 0, 3, 16968),
     }),
-    ('configure_hunt_level_layout', 0x529ec, 4, {
-    }),
+    link_align("configure_hunt_level_layout", 0x529ec, 16),
     ('limit_sprite_count', 0x529f0, 198, {
         0x52a0f: (7, 16, 3, 1643382),
         0x52a44: (7, 0, 3, 16984),
         0x52a53: (7, 16, 3, 1643382),
         0x52a77: (7, 16, 3, 1643382),
     }),
-    ('limit_sprite_count_layout', 0x52ab6, 2, {
-    }),
+    watcom_align("limit_sprite_count_layout", 0x52ab6),
     ('random_percent_byte', 0x52ab8, 53, {
     }),
-    ('random_percent_byte_layout', 0x52aed, 3, {
-    }),
+    watcom_align("random_percent_byte_layout", 0x52aed),
     ('is_non_animal_sprite', 0x52af0, 101, {
         0x52b18: (7, 16, 3, 1643382),
     }),
-    ('is_non_animal_sprite_layout', 0x52b55, 3, {
-    }),
+    watcom_align("is_non_animal_sprite_layout", 0x52b55),
     ('is_hunt_prop', 0x52b58, 78, {
         0x52b77: (7, 16, 3, 1643382),
     }),
-    ('is_hunt_prop_layout', 0x52ba6, 2, {
-    }),
+    watcom_align("is_hunt_prop_layout", 0x52ba6),
     ('initialize_hunt_sprites', 0x52ba8, 1450, {
         0x52bb4: (7, 0, 3, 17008),
         0x52bc2: (7, 0, 3, 17012),
@@ -6472,15 +6360,14 @@ CODE = (
         0x5311c: (7, 16, 3, 786411),
         0x5313a: (7, 16, 3, 786411),
     }),
-    ('initialize_hunt_sprites_layout', 0x53152, 2, {
-    }),
+    watcom_align("initialize_hunt_sprites_layout", 0x53152),
     ('hunt_player_made_sound', 0x53154, 12, {
     }),
     ('set_hunt_request', 0x53160, 26, {
         0x5316a: (7, 0, 3, 41724),
         0x53170: (7, 0, 3, 41720),
     }),
-    ('set_hunt_request_layout', 0x5317a, 2, {}),
+    watcom_align("set_hunt_request_layout", 0x5317a),
     ('handle_hunt_keys', 0x5317c, 331, {
         0x5317c: (7, 16, 1, 274867),
         0x53180: (7, 16, 1, 274903),
@@ -6516,7 +6403,7 @@ CODE = (
         0x532ae: (7, 0, 3, 41712),
         0x532bb: (7, 0, 3, 41712),
     }),
-    ('handle_hunt_keys_layout', 0x532c7, 1, {}),
+    watcom_align("handle_hunt_keys_layout", 0x532c7),
     ('hunt_key_input', 0x532c8, 786, {
         0x532c8: (7, 16, 1, 275584),
         0x532cc: (7, 16, 1, 275591),
@@ -6589,18 +6476,15 @@ CODE = (
         0x535c3: (7, 16, 3, 2223087),
         0x535cd: (7, 16, 3, 2223087),
     }),
-    ('hunt_key_input_layout', 0x535da, 2, {
-    }),
+    watcom_align("hunt_key_input_layout", 0x535da),
     ('toggle_hunt_pause', 0x535dc, 14, {
         0x535e1: (7, 0, 3, 41716),
     }),
-    ('toggle_hunt_pause_layout', 0x535ea, 2, {
-    }),
+    watcom_align("toggle_hunt_pause_layout", 0x535ea),
     ('get_hunt_pause', 0x535ec, 12, {
         0x535f0: (7, 0, 3, 41716),
     }),
-    ('get_hunt_pause_layout', 0x535f8, 8, {
-    }),
+    link_align("get_hunt_pause_layout", 0x535f8, 16),
     ('save_best_scores', 0x53600, 212, {
         0x53611: (7, 0, 3, 17288),
         0x53625: (7, 0, 3, 17296),
@@ -6626,8 +6510,7 @@ CODE = (
         0x5370e: (7, 0, 3, 41744),
         0x5371f: (7, 0, 3, 17428),
     }),
-    ('load_best_scores_layout', 0x53737, 1, {
-    }),
+    watcom_align("load_best_scores_layout", 0x53737),
     ('has_trophy_hit', 0x53738, 112, {
         0x53744: (7, 0, 3, 17468),
         0x53761: (7, 0, 3, 17488),
@@ -6637,12 +6520,10 @@ CODE = (
     }),
     ('is_trophy_eligible', 0x537a8, 114, {
     }),
-    ('is_trophy_eligible_layout', 0x5381a, 2, {
-    }),
+    watcom_align("is_trophy_eligible_layout", 0x5381a),
     ('random_score_fraction', 0x5381c, 41, {
     }),
-    ('random_score_fraction_layout', 0x53845, 3, {
-    }),
+    watcom_align("random_score_fraction_layout", 0x53845),
     ('set_hunt_score', 0x53848, 12, {
         0x5384c: (7, 0, 3, 41852),
     }),
@@ -6708,8 +6589,7 @@ CODE = (
         0x53ba8: (7, 16, 3, 2195684),
         0x53bb8: (7, 0, 3, 41728),
     }),
-    ('record_trophy_hit_layout', 0x53bcf, 1, {
-    }),
+    watcom_align("record_trophy_hit_layout", 0x53bcf),
     ('copy_score_record', 0x53bd0, 52, {
         0x53bdd: (7, 0, 3, 17548),
     }),
@@ -6760,13 +6640,11 @@ CODE = (
         0x53df3: (7, 0, 3, 41805),
         0x53e00: (7, 0, 3, 41820),
     }),
-    ('insert_high_score_layout', 0x53e15, 3, {
-    }),
+    watcom_align("insert_high_score_layout", 0x53e15),
     ('check_high_score', 0x53e18, 31, {
         0x53e22: (7, 0, 3, 41856),
     }),
-    ('trophy_render_prefix_layout', 0x53e37, 1, {
-    }),
+    watcom_align("trophy_render_prefix_layout", 0x53e37),
     ('edit_score_initials', 0x53e38, 2145, {
         0x53e38: (7, 16, 1, 278547),
         0x53e3c: (7, 16, 1, 278582),
@@ -6958,8 +6836,7 @@ CODE = (
         0x54672: (7, 0, 3, 41856),
         0x5467a: (7, 0, 3, 17616),
     }),
-    ('edit_score_initials_layout', 0x54699, 3, {
-    }),
+    watcom_align("edit_score_initials_layout", 0x54699),
     ('show_hunt_summary', 0x5469c, 909, {
         0x546ba: (7, 16, 3, 2191236),
         0x546c2: (7, 16, 3, 2191240),
@@ -7011,8 +6888,7 @@ CODE = (
         0x549fb: (7, 0, 3, 41872),
         0x54a16: (7, 0, 3, 41872),
     }),
-    ('show_hunt_summary_layout', 0x54a29, 3, {
-    }),
+    watcom_align("show_hunt_summary_layout", 0x54a29),
     ('reset_trophy_scores', 0x54a2c, 197, {
         0x54a36: (7, 0, 3, 41728),
         0x54a57: (7, 0, 3, 41732),
@@ -7036,8 +6912,7 @@ CODE = (
         0x54ada: (7, 0, 3, 41866),
         0x54ae0: (7, 0, 3, 41868),
     }),
-    ('reset_trophy_scores_layout', 0x54af1, 3, {
-    }),
+    watcom_align("reset_trophy_scores_layout", 0x54af1),
     ('read_initial_key', 0x54af4, 657, {
         0x54af4: (7, 16, 1, 281794),
         0x54af8: (7, 16, 1, 281900),
@@ -7104,16 +6979,14 @@ CODE = (
         0x54d65: (7, 16, 3, 2223196),
         0x54d77: (7, 16, 3, 2223196),
     }),
-    ('read_initial_key_layout', 0x54d85, 11, {
-    }),
+    link_align("read_initial_key_layout", 0x54d85, 16),
     ('draw_scope_reticle', 0x54d90, 77, {
         0x54d99: (7, 16, 3, 2186372),
         0x54da0: (7, 16, 3, 2186380),
         0x54da7: (7, 16, 3, 2186376),
         0x54dae: (7, 16, 3, 2186384),
     }),
-    ('draw_scope_reticle_layout', 0x54ddd, 3, {
-    }),
+    watcom_align("draw_scope_reticle_layout", 0x54ddd),
     ('initialize_hunt_scope', 0x54de0, 73, {
         0x54de7: (7, 16, 3, 1574394),
         0x54df0: (7, 0, 3, 41896),
@@ -7123,8 +6996,7 @@ CODE = (
         0x54e13: (7, 0, 3, 41900),
         0x54e19: (7, 0, 3, 41896),
     }),
-    ('initialize_hunt_scope_layout', 0x54e29, 3, {
-    }),
+    watcom_align("initialize_hunt_scope_layout", 0x54e29),
     ('prepare_hunt_scope', 0x54e2c, 374, {
         0x54e36: (7, 0, 3, 41900),
         0x54e3c: (7, 0, 3, 41896),
@@ -7163,8 +7035,7 @@ CODE = (
         0x54f8e: (7, 0, 3, 41896),
         0x54f94: (7, 0, 3, 41900),
     }),
-    ('prepare_hunt_scope_layout', 0x54fa2, 2, {
-    }),
+    watcom_align("prepare_hunt_scope_layout", 0x54fa2),
     ('draw_hunt_scope', 0x54fa4, 329, {
         0x54fb6: (7, 0, 3, 41892),
         0x54fc4: (7, 16, 3, 1510544),
@@ -7188,8 +7059,7 @@ CODE = (
         0x550bd: (7, 16, 3, 2186376),
         0x550c4: (7, 16, 3, 2186384),
     }),
-    ('draw_hunt_scope_layout', 0x550ed, 3, {
-    }),
+    watcom_align("draw_hunt_scope_layout", 0x550ed),
     ('initialize_scope_sprites', 0x550f0, 146, {
         0x55102: (7, 0, 3, 41888),
         0x55109: (7, 16, 3, 2196096),
@@ -7204,8 +7074,7 @@ CODE = (
         0x5515d: (7, 0, 3, 41888),
         0x55174: (7, 0, 3, 41884),
     }),
-    ('initialize_scope_sprites_layout', 0x55182, 2, {
-    }),
+    watcom_align("initialize_scope_sprites_layout", 0x55182),
     ('initialize_water_sprites', 0x55184, 12, {
     }),
     ('animate_water_sprites', 0x55190, 178, {
@@ -7222,16 +7091,13 @@ CODE = (
         0x55227: (7, 0, 3, 41884),
         0x55234: (7, 0, 3, 41884),
     }),
-    ('animate_water_sprites_layout', 0x55242, 2, {
-    }),
+    watcom_align("animate_water_sprites_layout", 0x55242),
     ('water_action_noop1', 0x55244, 7, {
     }),
-    ('water_action_noop1_layout', 0x5524b, 1, {
-    }),
+    watcom_align("water_action_noop1_layout", 0x5524b),
     ('water_action_noop2', 0x5524c, 7, {
     }),
-    ('water_action_noop2_layout', 0x55253, 13, {
-    }),
+    link_align("water_action_noop2_layout", 0x55253, 16),
     ('set_shotgun_state', 0x55260, 235, {
         0x55260: (7, 16, 1, 283429),
         0x55264: (7, 16, 1, 283363),
@@ -7257,8 +7123,7 @@ CODE = (
         0x55335: (7, 0, 3, 41924),
         0x5533d: (7, 0, 3, 41916),
     }),
-    ('shotgun_fire_prefix_layout', 0x5534b, 1, {
-    }),
+    watcom_align("shotgun_fire_prefix_layout", 0x5534b),
     ('fire_hunt_shotgun', 0x5534c, 1412, {
         0x5534c: (7, 16, 1, 284393),
         0x55350: (7, 16, 1, 284323),
@@ -7317,15 +7182,13 @@ CODE = (
     ('toggle_shotgun', 0x558d0, 33, {
         0x558d5: (7, 0, 3, 41916),
     }),
-    ('toggle_shotgun_layout', 0x558f1, 3, {
-    }),
+    watcom_align("toggle_shotgun_layout", 0x558f1),
     ('initialize_shotgun', 0x558f4, 51, {
         0x5590a: (7, 0, 3, 41932),
         0x55915: (7, 0, 3, 41928),
         0x5591b: (7, 0, 3, 41920),
     }),
-    ('initialize_shotgun_layout', 0x55927, 1, {
-    }),
+    watcom_align("initialize_shotgun_layout", 0x55927),
     ('get_shotgun_ammo', 0x55928, 12, {
         0x5592c: (7, 0, 3, 41928),
     }),
@@ -7335,8 +7198,7 @@ CODE = (
         0x55961: (7, 0, 3, 41928),
         0x55972: (7, 0, 3, 41928),
     }),
-    ('switch_shotgun_ammo_layout', 0x55987, 1, {
-    }),
+    watcom_align("switch_shotgun_ammo_layout", 0x55987),
     ('reload_shotgun', 0x55988, 97, {
         0x55990: (7, 0, 3, 41916),
         0x5599f: (7, 0, 3, 41932),
@@ -7345,8 +7207,7 @@ CODE = (
         0x559c6: (7, 0, 3, 41932),
         0x559dd: (7, 0, 3, 42232),
     }),
-    ('reload_shotgun_layout', 0x559e9, 3, {
-    }),
+    watcom_align("reload_shotgun_layout", 0x559e9),
     ('display_shotgun', 0x559ec, 433, {
         0x559f8: (7, 0, 3, 41916),
         0x55a06: (7, 0, 3, 18208),
@@ -7384,8 +7245,7 @@ CODE = (
         0x55b7a: (7, 0, 3, 41916),
         0x55b8a: (7, 0, 3, 41952),
     }),
-    ('display_shotgun_layout', 0x55b9d, 3, {
-    }),
+    link_align("display_shotgun_layout", 0x55b9d, 16),
     ('set_rifle_state', 0x55ba0, 243, {
         0x55ba0: (7, 16, 1, 285805),
         0x55ba4: (7, 16, 1, 285739),
@@ -7413,8 +7273,7 @@ CODE = (
         0x55c7d: (7, 0, 3, 42316),
         0x55c85: (7, 0, 3, 42308),
     }),
-    ('set_rifle_state_layout', 0x55c93, 1, {
-    }),
+    watcom_align("set_rifle_state_layout", 0x55c93),
     ('fire_hunt_rifle', 0x55c94, 722, {
         0x55cb3: (7, 0, 3, 42312),
         0x55cc6: (7, 0, 3, 42308),
@@ -7443,20 +7302,17 @@ CODE = (
         0x55f1d: (7, 0, 3, 18468),
         0x55f32: (7, 0, 3, 42320),
     }),
-    ('fire_hunt_rifle_layout', 0x55f66, 2, {
-    }),
+    watcom_align("fire_hunt_rifle_layout", 0x55f66),
     ('toggle_rifle', 0x55f68, 33, {
         0x55f6d: (7, 0, 3, 42308),
     }),
-    ('toggle_rifle_layout', 0x55f89, 3, {
-    }),
+    watcom_align("toggle_rifle_layout", 0x55f89),
     ('initialize_rifle', 0x55f8c, 51, {
         0x55fa2: (7, 0, 3, 42324),
         0x55fad: (7, 0, 3, 42320),
         0x55fb3: (7, 0, 3, 42312),
     }),
-    ('initialize_rifle_layout', 0x55fbf, 1, {
-    }),
+    watcom_align("initialize_rifle_layout", 0x55fbf),
     ('get_rifle_ammo', 0x55fc0, 12, {
         0x55fc4: (7, 0, 3, 42320),
     }),
@@ -7466,8 +7322,7 @@ CODE = (
         0x55ff9: (7, 0, 3, 42320),
         0x5600a: (7, 0, 3, 42320),
     }),
-    ('switch_rifle_ammo_layout', 0x5601f, 1, {
-    }),
+    watcom_align("switch_rifle_ammo_layout", 0x5601f),
     ('reload_rifle', 0x56020, 97, {
         0x56028: (7, 0, 3, 42308),
         0x56037: (7, 0, 3, 42324),
@@ -7476,8 +7331,7 @@ CODE = (
         0x5605e: (7, 0, 3, 42324),
         0x56075: (7, 0, 3, 42664),
     }),
-    ('reload_rifle_layout', 0x56081, 3, {
-    }),
+    watcom_align("reload_rifle_layout", 0x56081),
     ('display_rifle', 0x56084, 598, {
         0x56095: (7, 0, 3, 42308),
         0x560a3: (7, 0, 3, 18504),
@@ -7526,8 +7380,7 @@ CODE = (
         0x562b8: (7, 0, 3, 42308),
         0x562c8: (7, 0, 3, 42344),
     }),
-    ('hunt_actions_prefix_layout', 0x562da, 6, {
-    }),
+    link_align("hunt_actions_prefix_layout", 0x562da, 16),
     ('set_pistol_state', 0x562e0, 229, {
         0x562ea: (7, 0, 3, 43080),
         0x56316: (7, 16, 3, 2191228),
@@ -7545,8 +7398,7 @@ CODE = (
         0x563af: (7, 0, 3, 43088),
         0x563b7: (7, 0, 3, 43080),
     }),
-    ('set_pistol_state_layout', 0x563c5, 3, {
-    }),
+    watcom_align("set_pistol_state_layout", 0x563c5),
     ('fire_hunt_pistol', 0x563c8, 800, {
         0x563e7: (7, 0, 3, 43084),
         0x563fa: (7, 0, 3, 43080),
@@ -7578,14 +7430,12 @@ CODE = (
     }),
     ('pistol_action_noop', 0x566e8, 7, {
     }),
-    ('pistol_action_noop_layout', 0x566ef, 1, {
-    }),
+    watcom_align("pistol_action_noop_layout", 0x566ef),
     ('initialize_pistol', 0x566f0, 38, {
         0x56705: (7, 0, 3, 43092),
         0x5670b: (7, 0, 3, 43084),
     }),
-    ('initialize_pistol_layout', 0x56716, 2, {
-    }),
+    watcom_align("initialize_pistol_layout", 0x56716),
     ('get_pistol_ammo', 0x56718, 12, {
         0x5671c: (7, 0, 3, 43092),
     }),
@@ -7596,14 +7446,12 @@ CODE = (
         0x56759: (7, 0, 3, 43092),
         0x5676a: (7, 0, 3, 43092),
     }),
-    ('switch_pistol_ammo_layout', 0x5677f, 1, {
-    }),
+    watcom_align("switch_pistol_ammo_layout", 0x5677f),
     ('reload_pistol', 0x56780, 35, {
         0x56785: (7, 0, 3, 43080),
         0x5678e: (7, 0, 3, 43084),
     }),
-    ('reload_pistol_layout', 0x567a3, 1, {
-    }),
+    watcom_align("reload_pistol_layout", 0x567a3),
     ('display_pistol', 0x567a4, 398, {
         0x567ae: (7, 0, 3, 43080),
         0x567bc: (7, 0, 3, 18852),
@@ -7639,8 +7487,7 @@ CODE = (
         0x5690f: (7, 0, 3, 43080),
         0x5691f: (7, 0, 3, 43112),
     }),
-    ('display_pistol_layout', 0x56932, 14, {
-    }),
+    link_align("display_pistol_layout", 0x56932, 16),
     ('set_bow_state', 0x56940, 218, {
         0x56953: (7, 0, 3, 18964),
         0x56967: (7, 0, 3, 43468),
@@ -7659,8 +7506,7 @@ CODE = (
         0x56a08: (7, 0, 3, 43476),
         0x56a0d: (7, 0, 3, 43468),
     }),
-    ('set_bow_state_layout', 0x56a1a, 2, {
-    }),
+    watcom_align("set_bow_state_layout", 0x56a1a),
     ('fire_hunt_bow', 0x56a1c, 148, {
         0x56a26: (7, 0, 3, 43472),
         0x56a2f: (7, 0, 3, 43468),
@@ -7672,14 +7518,12 @@ CODE = (
     }),
     ('bow_action_noop', 0x56ab0, 7, {
     }),
-    ('bow_action_noop_layout', 0x56ab7, 1, {
-    }),
+    watcom_align("bow_action_noop_layout", 0x56ab7),
     ('initialize_bow', 0x56ab8, 31, {
         0x56ac7: (7, 0, 3, 43480),
         0x56acd: (7, 0, 3, 43472),
     }),
-    ('initialize_bow_layout', 0x56ad7, 1, {
-    }),
+    watcom_align("initialize_bow_layout", 0x56ad7),
     ('get_bow_ammo', 0x56ad8, 12, {
         0x56adc: (7, 0, 3, 43480),
     }),
@@ -7694,8 +7538,7 @@ CODE = (
         0x56b41: (7, 0, 3, 43468),
         0x56b4a: (7, 0, 3, 43472),
     }),
-    ('reload_bow_layout', 0x56b5f, 1, {
-    }),
+    watcom_align("reload_bow_layout", 0x56b5f),
     ('display_bow', 0x56b60, 398, {
         0x56b6a: (7, 0, 3, 43468),
         0x56b78: (7, 0, 3, 19040),
@@ -7731,8 +7574,7 @@ CODE = (
         0x56ccb: (7, 0, 3, 43468),
         0x56cdb: (7, 0, 3, 43500),
     }),
-    ('hunt_weather_prefix_layout', 0x56cee, 2, {
-    }),
+    link_align("hunt_weather_prefix_layout", 0x56cee, 16),
     ('valid_hunt_sector', 0x56cf0, 36, {
         0x56cfa: (7, 16, 3, 2195404),
     }),
@@ -7753,19 +7595,16 @@ CODE = (
         0x56e55: (7, 16, 3, 2195406),
         0x56e84: (7, 0, 3, 19188),
     }),
-    ('move_hunt_snow_layout', 0x56ea5, 3, {
-    }),
+    watcom_align("move_hunt_snow_layout", 0x56ea5),
     ('update_hunt_weather', 0x56ea8, 12, {
     }),
-    ('update_hunt_weather_layout', 0x56eb4, 12, {
-    }),
+    link_align("update_hunt_weather_layout", 0x56eb4, 16),
     ('age_deer_tracks', 0x56ec0, 47, {
         0x56ec6: (7, 16, 3, 2192848),
         0x56ed6: (7, 16, 3, 1625960),
         0x56ee0: (7, 16, 3, 1643410),
     }),
-    ('age_deer_tracks_layout', 0x56eef, 1, {
-    }),
+    watcom_align("age_deer_tracks_layout", 0x56eef),
     ('oldest_deer_track', 0x56ef0, 110, {
         0x56eff: (7, 16, 3, 2192848),
         0x56f11: (7, 16, 3, 1625960),
@@ -7774,8 +7613,7 @@ CODE = (
         0x56f36: (7, 0, 3, 43704),
         0x56f42: (7, 0, 3, 19212),
     }),
-    ('oldest_deer_track_layout', 0x56f5e, 2, {
-    }),
+    watcom_align("oldest_deer_track_layout", 0x56f5e),
     ('leave_deer_track', 0x56f60, 480, {
         0x56f92: (7, 16, 3, 1643368),
         0x56f9b: (7, 0, 3, 43704),
@@ -7799,8 +7637,7 @@ CODE = (
         0x57156: (7, 16, 3, 1625960),
         0x57160: (7, 16, 3, 1643410),
     }),
-    ('age_boar_tracks_layout', 0x5716f, 1, {
-    }),
+    watcom_align("age_boar_tracks_layout", 0x5716f),
     ('oldest_boar_track', 0x57170, 110, {
         0x5717f: (7, 16, 3, 2192852),
         0x57191: (7, 16, 3, 1625960),
@@ -7809,8 +7646,7 @@ CODE = (
         0x571b6: (7, 0, 3, 43716),
         0x571c2: (7, 0, 3, 19396),
     }),
-    ('oldest_boar_track_layout', 0x571de, 2, {
-    }),
+    watcom_align("oldest_boar_track_layout", 0x571de),
     ('leave_boar_track', 0x571e0, 480, {
         0x57212: (7, 16, 3, 1643368),
         0x5721b: (7, 0, 3, 43716),
@@ -7840,13 +7676,11 @@ CODE = (
         0x57421: (7, 0, 3, 43716),
         0x5742f: (7, 0, 3, 43720),
     }),
-    ('initialize_hunt_tracks_layout', 0x5743a, 2, {
-    }),
+    watcom_align("initialize_hunt_tracks_layout", 0x5743a),
     ('get_hunt_wind_angle', 0x5743c, 13, {
         0x57441: (7, 0, 3, 43720),
     }),
-    ('get_hunt_wind_angle_layout', 0x57449, 3, {
-    }),
+    watcom_align("get_hunt_wind_angle_layout", 0x57449),
     ('is_upwind_of_player', 0x5744c, 166, {
         0x57457: (7, 0, 3, 19628),
         0x57471: (7, 16, 3, 1643368),
@@ -7856,8 +7690,7 @@ CODE = (
         0x574a2: (7, 0, 3, 19700),
         0x574c9: (7, 0, 3, 43718),
     }),
-    ('is_upwind_of_player_layout', 0x574f2, 2, {
-    }),
+    watcom_align("is_upwind_of_player_layout", 0x574f2),
     ('leave_hunt_tracks', 0x574f4, 208, {
         0x5750a: (7, 0, 3, 19724),
         0x57519: (7, 16, 3, 1643368),
@@ -7882,8 +7715,7 @@ CODE = (
         0x576e6: (7, 16, 3, 786411),
         0x57735: (7, 0, 3, 43700),
     }),
-    ('leave_deer_droppings_layout', 0x57743, 1, {
-    }),
+    watcom_align("leave_deer_droppings_layout", 0x57743),
     ('leave_boar_droppings', 0x57744, 382, {
         0x57757: (7, 0, 3, 43712),
         0x57785: (7, 16, 3, 1643368),
@@ -7895,8 +7727,7 @@ CODE = (
         0x578a3: (7, 0, 3, 43712),
         0x578b4: (7, 0, 3, 43712),
     }),
-    ('leave_boar_droppings_layout', 0x578c2, 2, {
-    }),
+    watcom_align("leave_boar_droppings_layout", 0x578c2),
     ('leave_hunt_droppings', 0x578c4, 208, {
         0x578da: (7, 0, 3, 19940),
         0x578e9: (7, 16, 3, 1643368),
@@ -7911,8 +7742,7 @@ CODE = (
         0x5796a: (7, 16, 3, 2138252),
         0x5797d: (7, 16, 3, 2138252),
     }),
-    ('leave_hunt_droppings_layout', 0x57994, 12, {
-    }),
+    link_align("leave_hunt_droppings_layout", 0x57994, 16),
     ('update_hunt_clock', 0x579a0, 158, {
         0x579aa: (7, 0, 3, 43728),
         0x579b0: (7, 0, 3, 43732),
@@ -7931,8 +7761,7 @@ CODE = (
         0x57a2a: (7, 0, 3, 43732),
         0x57a30: (7, 0, 3, 43728),
     }),
-    ('update_hunt_clock_layout', 0x57a3e, 2, {
-    }),
+    watcom_align("update_hunt_clock_layout", 0x57a3e),
     ('acquire_hunt_timer0', 0x57a40, 32, {
         0x57a45: (7, 0, 3, 43740),
         0x57a53: (7, 0, 3, 43740),
@@ -7956,13 +7785,11 @@ CODE = (
         0x57b09: (7, 16, 3, 1480040),
         0x57b16: (7, 0, 3, 43756),
     }),
-    ('toggle_hunt_map_layout', 0x57b23, 1, {
-    }),
+    watcom_align("toggle_hunt_map_layout", 0x57b23),
     ('reset_hunt_map', 0x57b24, 18, {
         0x57b2c: (7, 0, 3, 43756),
     }),
-    ('draw_hunt_map_prefix_layout', 0x57b36, 2, {
-    }),
+    watcom_align("draw_hunt_map_prefix_layout", 0x57b36),
     ('draw_hunt_map', 0x57b38, 1131, {
         0x57b48: (7, 0, 3, 43756),
         0x57b63: (7, 16, 3, 1824102),
@@ -7995,8 +7822,7 @@ CODE = (
         0x57f54: (7, 16, 3, 2186384),
         0x57f6a: (7, 16, 3, 573602),
     }),
-    ('draw_hunt_map_layout', 0x57fa3, 13, {
-    }),
+    link_align("draw_hunt_map_layout", 0x57fa3, 16),
     ('random_target_speed', 0x57fb0, 36, {
     }),
     ('update_range_clock', 0x57fd4, 243, {
@@ -8021,8 +7847,7 @@ CODE = (
         0x580aa: (7, 16, 3, 2191228),
         0x580af: (7, 0, 3, 43768),
     }),
-    ('update_range_clock_layout', 0x580c7, 1, {
-    }),
+    watcom_align("update_range_clock_layout", 0x580c7),
     ('draw_range_clock', 0x580c8, 290, {
         0x580d6: (7, 0, 3, 43760),
         0x580df: (7, 0, 3, 43760),
@@ -8037,8 +7862,7 @@ CODE = (
         0x581aa: (7, 16, 3, 2191236),
         0x581b1: (7, 16, 3, 2191240),
     }),
-    ('move_range_targets_prefix_layout', 0x581ea, 2, {
-    }),
+    watcom_align("move_range_targets_prefix_layout", 0x581ea),
     ('move_range_targets', 0x581ec, 376, {
         0x581fb: (7, 16, 3, 2192858),
         0x5821c: (7, 16, 3, 1625958),
@@ -8054,8 +7878,7 @@ CODE = (
         0x58377: (7, 0, 3, 43764),
         0x5837d: (7, 0, 3, 43772),
     }),
-    ('set_range_time_layout', 0x58387, 1, {
-    }),
+    watcom_align("set_range_time_layout", 0x58387),
     ('initialize_range_targets', 0x58388, 284, {
         0x58393: (7, 16, 3, 786411),
         0x58399: (7, 0, 3, 43768),
@@ -8092,8 +7915,7 @@ CODE = (
         0x5852a: (7, 16, 3, 1643388),
         0x58531: (7, 16, 3, 1643389),
     }),
-    ('hunt_projectiles_prefix_layout', 0x5853e, 2, {
-    }),
+    watcom_align("hunt_projectiles_prefix_layout", 0x5853e),
     ('hit_range_target', 0x58540, 587, {
         0x58540: (7, 16, 1, 296604),
         0x58544: (7, 16, 1, 296607),
@@ -8134,8 +7956,7 @@ CODE = (
         0x5876e: (7, 0, 3, 43776),
         0x58778: (7, 0, 3, 43776),
     }),
-    ('hit_range_target_layout', 0x5878b, 5, {
-    }),
+    link_align("hit_range_target_layout", 0x5878b, 16),
     ('move_hunt_arrows', 0x58790, 319, {
         0x5879d: (7, 16, 3, 2192860),
         0x587af: (7, 16, 3, 1625958),
@@ -8144,8 +7965,7 @@ CODE = (
         0x587e2: (7, 16, 3, 2195406),
         0x58896: (7, 16, 3, 786411),
     }),
-    ('move_hunt_arrows_layout', 0x588cf, 1, {
-    }),
+    watcom_align("move_hunt_arrows_layout", 0x588cf),
     ('spawn_hunt_arrow', 0x588d0, 351, {
         0x588e3: (7, 0, 3, 20228),
         0x588ee: (7, 16, 3, 572944),
@@ -8156,8 +7976,7 @@ CODE = (
         0x58999: (7, 16, 3, 1824102),
         0x589b4: (7, 16, 3, 1824102),
     }),
-    ('spawn_hunt_arrow_layout', 0x58a2f, 1, {
-    }),
+    link_align("spawn_hunt_arrow_layout", 0x58a2f, 16),
     ('add_range_score', 0x58a30, 44, {
         0x58a36: (7, 0, 3, 43788),
         0x58a48: (7, 0, 3, 43784),
@@ -8190,8 +8009,7 @@ CODE = (
         0x58d00: (7, 0, 3, 43784),
         0x58d07: (7, 0, 3, 43792),
     }),
-    ('register_kill_info_layout', 0x58d11, 3, {
-    }),
+    watcom_align("register_kill_info_layout", 0x58d11),
     ('draw_kill_info', 0x58d14, 554, {
         0x58d1f: (7, 0, 3, 43792),
         0x58d2c: (7, 0, 3, 43796),
@@ -8216,8 +8034,7 @@ CODE = (
         0x58eff: (7, 16, 3, 2191236),
         0x58f05: (7, 16, 3, 2191240),
     }),
-    ('draw_kill_info_layout', 0x58f3e, 2, {
-    }),
+    watcom_align("draw_kill_info_layout", 0x58f3e),
     ('draw_decoy_count', 0x58f40, 152, {
         0x58f92: (7, 16, 3, 2191236),
         0x58f99: (7, 16, 3, 2191240),
@@ -8236,8 +8053,7 @@ CODE = (
         0x59045: (7, 16, 3, 2191236),
         0x5904c: (7, 16, 3, 2191240),
     }),
-    ('draw_hunt_ammo_layout', 0x59083, 1, {
-    }),
+    watcom_align("draw_hunt_ammo_layout", 0x59083),
     ('render_hunt_status', 0x59084, 620, {
         0x59090: (7, 16, 3, 849500),
         0x59095: (7, 0, 3, 20468),
@@ -8276,21 +8092,18 @@ CODE = (
     ('redraw_hunt_status', 0x592f0, 17, {
         0x592f5: (7, 0, 3, 43784),
     }),
-    ('redraw_hunt_status_layout', 0x59301, 3, {
-    }),
+    watcom_align("redraw_hunt_status_layout", 0x59301),
     ('flag_hunt_status', 0x59304, 13, {
         0x59309: (7, 0, 3, 43784),
     }),
-    ('flag_hunt_status_layout', 0x59311, 3, {
-    }),
+    watcom_align("flag_hunt_status_layout", 0x59311),
     ('reset_hunt_status', 0x59314, 50, {
         0x59325: (7, 0, 3, 43788),
         0x5932b: (7, 0, 3, 43796),
         0x59333: (7, 0, 3, 43784),
         0x5933a: (7, 0, 3, 43792),
     }),
-    ('reset_hunt_status_layout', 0x59346, 10, {
-    }),
+    link_align("reset_hunt_status_layout", 0x59346, 16),
     ('is_upwind_of_sprite', 0x59350, 154, {
         0x5935c: (7, 0, 3, 20488),
         0x5936b: (7, 0, 3, 20512),
@@ -8299,8 +8112,7 @@ CODE = (
         0x593a6: (7, 16, 3, 1643368),
         0x593ae: (7, 16, 3, 1643368),
     }),
-    ('hunt_bait_world_prefix_layout', 0x593ea, 2, {
-    }),
+    watcom_align("hunt_bait_world_prefix_layout", 0x593ea),
     ('aim_at_nearest_bait', 0x593ec, 585, {
         0x59402: (7, 0, 3, 20536),
         0x5941f: (7, 0, 3, 20556),
@@ -8331,8 +8143,7 @@ CODE = (
         0x595ff: (7, 16, 3, 1643396),
         0x59627: (7, 16, 3, 1643396),
     }),
-    ('aim_at_nearest_bait_layout', 0x59635, 3, {
-    }),
+    watcom_align("aim_at_nearest_bait_layout", 0x59635),
     ('update_hunt_baits', 0x59638, 645, {
         0x59647: (7, 16, 3, 2192864),
         0x59669: (7, 0, 3, 20616),
@@ -8362,8 +8173,7 @@ CODE = (
         0x5989b: (7, 16, 3, 1643405),
         0x598a4: (7, 16, 3, 1643405),
     }),
-    ('update_hunt_baits_layout', 0x598bd, 3, {
-    }),
+    watcom_align("update_hunt_baits_layout", 0x598bd),
     ('throw_hunt_bait', 0x598c0, 641, {
         0x598ce: (7, 16, 3, 2191228),
         0x598d4: (7, 0, 3, 43808),
@@ -8386,8 +8196,7 @@ CODE = (
         0x59b2f: (7, 16, 3, 2191228),
         0x59b34: (7, 0, 3, 43808),
     }),
-    ('throw_hunt_bait_layout', 0x59b41, 3, {
-    }),
+    watcom_align("throw_hunt_bait_layout", 0x59b41),
     ('get_decoy_count', 0x59b44, 12, {
         0x59b48: (7, 0, 3, 43940),
     }),
@@ -8395,8 +8204,7 @@ CODE = (
         0x59b5e: (7, 0, 3, 43940),
         0x59b64: (7, 0, 3, 43808),
     }),
-    ('hunt_decoy_effects_prefix_layout', 0x59b6f, 1, {
-    }),
+    watcom_align("hunt_decoy_effects_prefix_layout", 0x59b6f),
     ('pickup_hunt_bait', 0x59b70, 169, {
         0x59b84: (7, 0, 3, 20876),
         0x59b89: (7, 16, 3, 572944),
@@ -8409,8 +8217,7 @@ CODE = (
         0x59bf0: (7, 0, 3, 43940),
         0x59bfc: (7, 0, 3, 43940),
     }),
-    ('pickup_hunt_bait_layout', 0x59c19, 7, {
-    }),
+    link_align("pickup_hunt_bait_layout", 0x59c19, 16),
     ('initialize_hunt_mirrors', 0x59c20, 159, {
         0x59c2b: (7, 16, 3, 2195406),
         0x59c38: (7, 16, 3, 1574414),
@@ -8424,8 +8231,7 @@ CODE = (
         0x59ca5: (7, 16, 3, 2195406),
         0x59cb1: (7, 16, 3, 2222616),
     }),
-    ('render_hunt_mirrors_prefix_layout', 0x59cbf, 1, {
-    }),
+    watcom_align("render_hunt_mirrors_prefix_layout", 0x59cbf),
     ('render_hunt_mirrors', 0x59cc0, 700, {
         0x59cd6: (7, 16, 3, 1482074),
         0x59ceb: (7, 16, 3, 2222614),
@@ -8458,8 +8264,7 @@ CODE = (
         0x59f31: (7, 16, 3, 2186380),
         0x59f6e: (7, 16, 3, 1482074),
     }),
-    ('render_hunt_mirrors_layout', 0x59f7c, 4, {
-    }),
+    link_align("render_hunt_mirrors_layout", 0x59f7c, 16),
     ('initialize_hunt_feedback', 0x59f80, 57, {
         0x59f89: (7, 16, 3, 2222624),
         0x59f8f: (7, 16, 3, 2191228),
@@ -8469,8 +8274,7 @@ CODE = (
         0x59fa8: (7, 16, 3, 2222628),
         0x59fae: (7, 0, 3, 43952),
     }),
-    ('initialize_hunt_feedback_layout', 0x59fb9, 3, {
-    }),
+    watcom_align("initialize_hunt_feedback_layout", 0x59fb9),
     ('phrase_hunt_feedback', 0x59fbc, 112, {
         0x59fd1: (7, 0, 3, 21000),
         0x59fdd: (7, 16, 3, 849500),
@@ -8522,8 +8326,7 @@ CODE = (
         0x5a2cf: (7, 0, 3, 43948),
         0x5a2d7: (7, 16, 3, 2222624),
     }),
-    ('hunt_cdrom_prefix_layout', 0x5a2e2, 14, {
-    }),
+    link_align("hunt_cdrom_prefix_layout", 0x5a2e2, 16),
     ('cd_error_handler', 0x5a2f0, 20, {
         0x5a2f1: (7, 0, 3, 21076),
         0x5a2fb: (7, 0, 3, 21088),
@@ -8531,26 +8334,22 @@ CODE = (
     ('initialize_cd_handler', 0x5a304, 24, {
         0x5a30b: (7, 16, 1, 303856),
     }),
-    ('initialize_cd_handler_layout', 0x5a31c, 4, {
-    }),
+    link_align("initialize_cd_handler_layout", 0x5a31c, 16),
     ('cd_real_interrupt', 0x5a320, 113, {
     }),
-    ('cd_real_interrupt_layout', 0x5a391, 3, {
-    }),
+    watcom_align("cd_real_interrupt_layout", 0x5a391),
     ('cd_allocate_dos', 0x5a394, 99, {
         0x5a3d5: (7, 16, 3, 2222746),
         0x5a3de: (7, 16, 3, 2222742),
     }),
-    ('cd_allocate_dos_layout', 0x5a3f7, 1, {
-    }),
+    watcom_align("cd_allocate_dos_layout", 0x5a3f7),
     ('cd_free_dos', 0x5a3f8, 94, {
         0x5a41b: (7, 16, 3, 2222744),
         0x5a43d: (7, 16, 3, 2222746),
         0x5a444: (7, 16, 3, 2222742),
         0x5a44b: (7, 16, 3, 2222744),
     }),
-    ('cd_free_dos_layout', 0x5a456, 2, {
-    }),
+    watcom_align("cd_free_dos_layout", 0x5a456),
     ('detect_cdrom', 0x5a458, 151, {
         0x5a465: (7, 16, 3, 2222692),
         0x5a46f: (7, 0, 3, 43960),
@@ -8564,8 +8363,7 @@ CODE = (
         0x5a4cd: (7, 16, 3, 2222708),
         0x5a4de: (7, 0, 3, 43960),
     }),
-    ('detect_cdrom_layout', 0x5a4ef, 1, {
-    }),
+    watcom_align("detect_cdrom_layout", 0x5a4ef),
     ('is_cd_drive', 0x5a4f0, 165, {
         0x5a515: (7, 16, 3, 2222692),
         0x5a52b: (7, 16, 3, 2222716),
@@ -8579,8 +8377,7 @@ CODE = (
         0x5a56d: (7, 16, 3, 2222724),
         0x5a576: (7, 16, 3, 2222720),
     }),
-    ('is_cd_drive_layout', 0x5a595, 3, {
-    }),
+    watcom_align("is_cd_drive_layout", 0x5a595),
     ('enumerate_cd_drives', 0x5a598, 101, {
         0x5a5a1: (7, 0, 3, 43960),
         0x5a5ad: (7, 16, 3, 2222692),
@@ -8589,13 +8386,11 @@ CODE = (
         0x5a5e0: (7, 16, 3, 2222720),
         0x5a5e6: (7, 16, 3, 2222663),
     }),
-    ('enumerate_cd_drives_layout', 0x5a5fd, 3, {
-    }),
+    watcom_align("enumerate_cd_drives_layout", 0x5a5fd),
     ('find_cd_file', 0x5a600, 119, {
         0x5a622: (7, 16, 3, 2222664),
     }),
-    ('find_cd_file_layout', 0x5a677, 1, {
-    }),
+    watcom_align("find_cd_file_layout", 0x5a677),
     ('check_game_cd', 0x5a678, 130, {
         0x5a686: (7, 0, 3, 21152),
         0x5a6a6: (7, 0, 3, 21168),
@@ -8607,8 +8402,7 @@ CODE = (
     ('mc_checked_strcpy', 0x5a6fa, 105, {
         0x5a720: (7, 0, 3, 46875),
     }),
-    ('mc_checked_strcpy_layout', 0x5a763, 13, {
-    }),
+    link_align("mc_checked_strcpy_layout", 0x5a763, 16),
     ("audio_init_flags", 0x79133, 13, {0x79135: (7, 16, 3, 0x149B8)}),
     ("select_random", 0x50FE0, 72, {
         0x50FE6: (7, 0, 3, 0xA258), 0x50FF0: (7, 16, 3, 0xCF65C),
@@ -8794,8 +8588,7 @@ CODE = (
         0x8abac: (7, 16, 3, 85316),
         0x8abd3: (7, 16, 3, 85316),
     }),
-    ('allocate_handle_node_block_layout', 0x8ac1b, 1, {
-    }),
+    link_align("allocate_handle_node_block_layout", 0x8ac1b, 4),
     ('mc_log_noop', 0x81735, 3, {
     }),
     ('mc_log_indent', 0x81738, 32, {
@@ -9887,7 +9680,7 @@ CODE = (
         (0x8C5D4, 3, 0x14DF8), (0x8C5DF, 3, 0x14D50), (0x8C5E6, 3, 0x14DF8),
         (0x8C606, 3, 0x14DF8), (0x8C616, 3, 0x14D50), (0x8C61D, 3, 0x14DF8),
     )}),
-    ("code_5ab31", 0x5AB31, 1, {}),
+    link_align("code_5ab31", 0x5ab31, 2),
     ("code_5ab32", 0x5AB32, 30, {}),
     ("mc_get_last_operation", 0x5AB50, 6, {0x5AB51: (7, 0, 3, 0xB871)}),
     ("code_5ab56", 0x5AB56, 6, {0x5AB57: (7, 0, 3, 0xB869)}),
@@ -9912,7 +9705,7 @@ CODE = (
     ("mc_rocket_mode", 0x5ABF5, 15, {0x5ABF7: (7, 0, 3, 0xB807)}),
     ("config_clock", 0x5AED8, 5, {}),
     ("code_5aedd", 0x5AEDD, 16, {}),
-    ("code_5aeed_layout", 0x5AEED, 3, {}),
+    link_align("code_5aeed_layout", 0x5aeed, 16),
     ("mc_checked_fill", 0x5BF59, 55, {}),
     ("mc_set_source", 0x5D849, 96,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
@@ -9936,7 +9729,6 @@ CODE = (
     ("code_616ad", 0x616AD, 5, {}),
     ("mc_fill", 0x61915, 74, {}),
     ("code_61a22", 0x61A22, 75, {}),
-    ("code_61e37", 0x61E37, 4, {}),
     ("mc_copy", 0x61E3B, 81, {}),
     ("mc_exceptions", memcheck_layout.EXCEPTION_BASE, 186,
         {site: (7, 16 if target > 0xFFFF else 0, 3, target)
@@ -9949,7 +9741,7 @@ CODE = (
             (0x61F72, 0xB889), (0x61F80, 0x68C4), (0x61F8E, 0x68F3),
             (0x61F95, 0x6920),
         )}),
-    ("code_61f9b", 0x61F9B, 1, {}),
+    link_align("code_61f9b", 0x61f9b, 4),
     ("mc_guard_pattern", memcheck_layout.PATTERN_BASE, 16, {}),
     ("mc_bootstrap_reset", 0x629C5, 136,
         {site: (7, 16 if target > 0xFFFF else 0, obj, target)
@@ -10052,6 +9844,9 @@ CODE = (
         0x8c0ee: (7, 0, 3, 46951),
     }),
 )
+
+ALIGNMENTS = {row.name: row for row in CODE_LAYOUT if isinstance(row, Alignment)}
+CODE = tuple(row.span() if isinstance(row, Alignment) else row for row in CODE_LAYOUT)
 
 # Watcom OMF external names mapped to the original LE object address.  The
 # linker still checks every relocation site against the per-span fixup table.
@@ -21930,6 +21725,7 @@ def static_data_spans():
                        for index, target in enumerate(dispatch)}
     messages = library_messages()
     return (*code_alignment(), *remaining_data(), *game_object_defaults(),
+            ("network_delimiters", 0x2FDF0, b"\\-/\0", {}),
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<II", 256, 0), {}),
             *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
@@ -23157,7 +22953,7 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
     selected = [row for row in CODE if not any(
         m.base <= row[1] < m.base + m.size for m in complete_modules)]
     c_sources = [ROOT / "src" / f"{name}.c" for name, _, _, _ in selected
-                 if (ROOT / "src" / f"{name}.c").exists()]
+                 if name not in ALIGNMENTS and (ROOT / "src" / f"{name}.c").exists()]
     c_sources.extend(ROOT / "src" / (name + ".c") for name in C_DATA_UNITS)
     # The full build can reuse the freshly verified WMAKE objects. Each
     # still goes through the normal RDH linker and its exact fixup checks.
@@ -23172,7 +22968,9 @@ def verify(image, nasm, output, generated_fixups=None, *, collect=None,
             raise ValueError(f"Relocation outside registered span {name}")
         source = ROOT / "src" / f"{name}.c"
         assembly = ROOT / "src" / f"{name}.asm"
-        if source.exists():
+        if name in ALIGNMENTS:
+            payload = ALIGNMENTS[name].generate(address, fixups, source, assembly)
+        elif source.exists():
             if assembly.exists():
                 raise ValueError(f"Ambiguous C and assembly sources for {name}")
             payload = linked_c_payload(name, address, fixups, c_payloads[name])

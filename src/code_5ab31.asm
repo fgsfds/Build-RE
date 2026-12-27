@@ -1,4 +1,0 @@
-bits 32
-org 0x5ab31
-
-    db 0x00

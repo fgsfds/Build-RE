@@ -56,6 +56,8 @@ def inputs():
 
 
 def flags(name):
+    if name in control.ALIGNMENTS:
+        return []
     if name == "mc_handlers":
         return list(control.memcheck_layout.ASM_FLAGS)
     return control.compiler_flags(name)
@@ -132,7 +134,9 @@ def context(selector, image):
         if ref_fields(image, address, size) != sites:
             raise ValueError(f"LE declarations differ for {name}")
         source = ROOT / "src" / (name + ".c")
-        if not source.exists():
+        if name in control.ALIGNMENTS:
+            source = ROOT / "tools/verify_control.py"
+        elif not source.exists():
             source = source.with_suffix(".asm")
         result = {"source": source.relative_to(ROOT).as_posix(),
                   "includes": control.C_COMPILE_INCLUDE_FILES.get(name, ()),
@@ -141,6 +145,9 @@ def context(selector, image):
                   "guards": len(control.C_CODE_PATCHES.get(name, ())),
                   "frame_slot_instructions": sum(
                       count for _, _, count in control.C_FRAME_SLOT_PATCHES.get(name, ()))}
+        if name in control.ALIGNMENTS:
+            align = control.ALIGNMENTS[name]
+            result.update(alignment=align.boundary, fill="Watcom NOP" if align.compiler else "zero")
     fields = ref_fields(image, address, size)
     notes = ROOT / "docs/C-REWRITE-ATTEMPTS.md"
     attempts = [i for i, line in enumerate(notes.read_text(encoding="utf-8").splitlines(), 1)

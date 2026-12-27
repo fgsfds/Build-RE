@@ -289,6 +289,12 @@ sources for NASM. Both dispatcher entries address the same 256 interrupt
 slots at offset 222. Each slot is three bytes. A NOP after INT3 keeps
 the next slot aligned with the vector index.
 
+The Build stereo renderer brackets its real-time clock changes with
+[`_disable_`](disable.asm) and [`_enable_`](enable.asm). Each two-byte
+routine comes from a separate CLIB3R member with byte-aligned code and
+three empty, DWORD-aligned data segments in DGROUP. Keep both public
+names so WLINK can resolve the driver's calls.
+
 The [chain](chint386.asm), [drive](drive386.asm), [file](file386.asm) and
 [status](error386.asm) helpers were reconstructed from the corresponding
 Deer CLIB3R members. File services pass carry directly to the status

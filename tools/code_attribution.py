@@ -9,10 +9,11 @@ import audio_layout
 import emu387
 import memcheck_layout
 import runtime_layout
+import standalone_alignment
 from link_enginera import MODULES, module_coverage
 from rdh import Image, OBJECTS, ROOT, TARGET
-from verify_control import (CODE, COPYBUFBYTE, C_CODE_PATCHES, C_CODE_PATCH_ASSEMBLY_BYTES,
-                            C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
+from verify_control import (ALIGNMENTS, CODE, COPYBUFBYTE, C_CODE_PATCHES,
+                            C_CODE_PATCH_ASSEMBLY_BYTES, C_FRAME_SLOT_PATCHES, C_COMPILE_INCLUDE_FILES,
                             C_PADDING_SYMBOLS, C_SYMBOL_BINDINGS, GAME_GUARD_OVERLAPS, GUARDED_KERNELS)
 
 
@@ -619,7 +620,7 @@ def report(executable):
     image = Image(blob)
     verified_inline = 0
     assembly = 0
-    asm_data = 0
+    asm_data = standalone_alignment.verify(image, ALIGNMENTS.values())
     memcheck_assembly = 0
     compiler = 0
     patched = 0
@@ -627,6 +628,8 @@ def report(executable):
     data = 0
     rows = []
     for name, address, size, _ in CODE:
+        if name in ALIGNMENTS:
+            continue
         source = ROOT / "src" / f"{name}.c"
         if not source.exists():
             excluded = 0
@@ -1396,7 +1399,7 @@ def report(executable):
     authored_upper = assembly + patched + inline_uncertain + verified_inline
     return {
         "executable_sha256": TARGET,
-        "scope": "Registered code-bearing spans, including alignment and undeclared embedded data",
+        "scope": "Registered code-bearing spans, excluding declared alignment and data",
         "declared_asm_data_bytes_excluded": asm_data,
         "declared_c_data_bytes_excluded": data,
         "standalone_code_bearing_bytes": standalone,

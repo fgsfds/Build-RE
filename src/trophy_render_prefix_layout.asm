@@ -1,4 +1,0 @@
-bits 32
-org 0x53e37
-
-db 0x90

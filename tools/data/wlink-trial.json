@@ -1176,6 +1176,18 @@
       "sites": 0,
       "wmake": true
     },
+    "DISABLE": {
+      "start": "0x61e37",
+      "bytes": 2,
+      "sites": 0,
+      "wmake": false
+    },
+    "ENABLE": {
+      "start": "0x61e39",
+      "bytes": 2,
+      "sites": 0,
+      "wmake": false
+    },
     "FPRINTF": {
       "start": "0x61e8c",
       "bytes": 33,
@@ -1962,6 +1974,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "79f278d4b09005c2b20e2bb5c658078acfe018a225bd53ccc2c6d6b4a13b2dc8",
-  "trial_sha256": "1e8b2835e9e306d3855f5732b317f28959b601078cb2ca0fa7126d498078d15d"
+  "sources_sha256": "927b65e0697acd8be1119d3d07a45b7b1e2773c7c8c89592842e1a568aa04a4c",
+  "trial_sha256": "f9ac84367fa30b6db3ab5af1deb352c359856ce306269d71f6d82ab47bbeea71"
 }

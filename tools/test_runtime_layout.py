@@ -43,6 +43,18 @@ class RuntimeTests(unittest.TestCase):
         cls.math = dict(link_libraries.members(math.read_bytes()))
         cls.math_rows = runtime.math_placements(layout["math"]["sections"])
 
+    def test_interrupt_control_from_clib(self):
+        entries = {"disable": (0x61e37, b"\xfa\xc3"), "enable": (0x61e39, b"\xfb\xc3")}
+        engine = json.loads((ROOT / "tools/data/enginera-bindings.json").read_bytes())["ENGINE"]
+        for name, (address, body) in entries.items():
+            self.assertIn(name, runtime.CLIB_ASSEMBLY)
+            row, = (r for r in self.rows if r["member"] == name)
+            self.assertEqual((row["address"], row["size"], row["bindings"]), (hex(address), 2, {}))
+            symbol = "_" + name + "_"
+            self.assertEqual(engine[symbol], [1, address - 0x10000])
+            self.assertEqual(link_libraries.read_section(self.objects[name], row["section"])[:3],
+                             (body, [], [(0, symbol)]))
+
     def test_complete_inventory_and_repeated_placement(self):
         sources = {p.stem for p in runtime.SOURCE.glob("*.c")}
         self.assertEqual(sources, set(runtime.C_SOURCES))

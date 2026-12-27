@@ -22,9 +22,9 @@ nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand re
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper unlnk vprintf vsprintf write xmsg
 """.split())
-CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "cmp386", "drive386", "error386",
-                 "fdfs386", "file386", "ini87386", "inirt386", "intxa386", "io386", "memalloc",
-                 "set386", "stjmp386", "stk386")
+CLIB_ASSEMBLY = ("__stos", "amodf386", "chint386", "cmp386", "disable", "drive386",
+                 "enable", "error386", "fdfs386", "file386", "ini87386", "inirt386",
+                 "intxa386", "io386", "memalloc", "set386", "stjmp386", "stk386")
 CLIB_MEMBERS = CLIB_C + CLIB_ASSEMBLY
 MATH_C = ("_matherr", "cnvs2d", "cvt", "floor", "frexp", "ftos", "leadzero", "log87e",
           "math2err", "matherr", "nan_inf", "scale", "strtod")

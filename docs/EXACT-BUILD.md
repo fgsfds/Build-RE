@@ -188,6 +188,17 @@ data operands and ten calls to C. They also check the seven calls into the
 ModR/M classifier. Three alignment bytes and the separate 16-byte pattern
 used by the guard writer and checker are excluded from instruction counts.
 
+## Standalone alignment
+
+The [alignment declarations](../tools/verify_control.py) keep each boundary
+under its original name. Generate Watcom's one-, two- or three-byte NOP
+for the next DWORD, or zero fill up to the specified linker boundary.
+The [coverage check](../tools/standalone_alignment.py) requires a preceding
+return or unconditional jump, the exact bytes, and no LE site or target in
+the gap. These are layout bytes and contribute to neither C nor assembly.
+The four-byte delimiter string at `0x2fdf0` follows one byte of alignment.
+The initialization of multiplayer arguments reads it at `0x2fe05`.
+
 ## Assembly attribution
 
 After exact acceptance of current sources, run:
@@ -225,7 +236,7 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
   fixed-point math and buffer operations, and runtime DOS, stack, port and
   selector operations selected in [the coverage tool](../tools/restoration_coverage.py).
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
-  still under review, their alignment, and any unclassified mixed code.
+  still under review and any unclassified mixed code.
   Inline workarounds for register or frame allocation stay here until
   reviewed. This includes the EBP handling in `fputc` and the ES saves in
   `mc_tree_insert`. Count only emitted instructions. A new helper needs
