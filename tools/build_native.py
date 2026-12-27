@@ -33,8 +33,15 @@ UNITS = {
         "strncpy": "copy_string_padded", "strget": "scan_string_read_byte",
         "strunget": "scan_string_unread_byte",
         "radix": "radix_value", "fmtupper": "format_uppercase",
+        "badarg": "invalid_argument_error", "strto": "string_to_integer", "intwrap": "integer_wrappers",
+        "atoi": "ascii_to_integer", "scanopt": "scan_parse_specifier",
+        "strmode": "initialize_stream_mode", "strbuf": "allocate_stream_buffer",
+        "mode": "parse_stream_mode", "strslot": "release_stream_slot",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
+        "scanskip": "scan_skip_whitespace", "matherr": "math_errno",
+        "readcon": "read_console_input", "conbyte": "read_console_byte",
+        "conavail": "console_input_available", "getvect": "get_interrupt_vector",
         "heaptail": "heap_tail_size", "dpmialoc": "allocate_dpmi_region",
         "rtbrk": "runtime_break", "malloc": "allocate_memory", "free": "release_memory",
         "copybyte": "copy_bytes", "nomem": "heap_expand",
@@ -84,7 +91,7 @@ UNITS = {
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
 HEADERS = ("heapreg.h", "dpmireg.h", "dosheap.h", "dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
+           "stream.h", "strglob.h", "sprlist.h", "tileart.h", "voiceio.h", "voiceirq.h", "gfslots.h", "gf1irq.h", "gf1xfer.h", "gf1card.h", "gfvoice.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
@@ -142,12 +149,14 @@ def stage(directory, config):
     stage_compiler(config["wcc386_95b"], LEGACY_TOOL_HASHES, directory / "w95")
     for header in HEADERS:
         (directory / header).write_bytes((ROOT / "src/c" / header).read_bytes())
-    for name in ("hpstate.asm", "gfstate.asm"):
+    for name in ("hpstate.asm", "gfstate.asm", "rtstate.asm"):
         (directory / name).write_bytes((ROOT / "src/conventional" / name).read_bytes())
     (directory / "gfdmatab.inc").write_bytes((ROOT / "src/game/gfdmatab.inc").read_bytes())
-    objects = ["hpstate.obj", "gfstate.obj"]
+    (directory / "ctype.inc").write_bytes((ROOT / "src/game/ctype.inc").read_bytes())
+    objects = ["hpstate.obj", "gfstate.obj", "rtstate.obj"]
     rules = ["hpstate.obj : hpstate.asm", "    wasm -q hpstate.asm",
-             "gfstate.obj : gfstate.asm gfdmatab.inc", "    wasm -q gfstate.asm"]
+             "gfstate.obj : gfstate.asm gfdmatab.inc", "    wasm -q gfstate.asm",
+             "rtstate.obj : rtstate.asm ctype.inc", "    wasm -q rtstate.asm"]
     for module, publics in ASSEMBLY.items():
         parts = [f"{part}.inc" for part in MODULE_INCLUDES.get(module, (module,))]
         for include in parts:

@@ -10,7 +10,8 @@ import native_gf1 as gf1
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
 from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
-                      GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS,
+                      GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
+                      INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
                       FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
@@ -84,11 +85,39 @@ HEAP_DATA = {
 HEAP_BSS = {"_lot7p_heap_clean": 0, "_lot7p_errno_value": 4}
 HEAP_INITIAL = pack("<17I", 256, 0, 0, 0, 0, 40, 0, 0xffffffff, 0, 0, 0, 40, 40, 0, 0, 0, 16)
 HEAP_LINKS = ((20, 40), (44, 40), (48, 40))
-# WLINK groups the two initialized segments before either module's BSS.
-BSS_START = len(HEAP_INITIAL) + gf1.GF_STORED
+
+
+def character_table():
+    """Derive all Watcom class bits from ASCII, including the EOF slot."""
+    result = bytearray(257)
+    for ch in range(128):
+        if ch < 32 or ch == 127:
+            bits = 3 if 9 <= ch <= 13 else 1
+        elif ch == 32:
+            bits = 0x0a
+        elif 48 <= ch <= 57:
+            bits = 0x38
+        elif 65 <= ch <= 90:
+            bits = 0x58 if ch <= 70 else 0x48
+        elif 97 <= ch <= 122:
+            bits = 0x98 if ch <= 102 else 0x88
+        else:
+            bits = 0x0c
+        result[ch+1] = bits
+    return bytes(result)
+
+
+RT_DATA = {"_lot7p_character_class": 0, "_lot7p_console_lookahead": 260, "_lot7p_default_stream_translation": 264}
+RT_BSS = {"_lot7p_stream_list": 0}
+RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100)
+# The three initialized blocks precede the heap, GF1 and stream BSS.
+RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
+BSS_START = RT_BASE + len(RT_INITIAL)
 HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
 GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
-ENGINE_BASE = BSS_START + 8 + gf1.GF_ZERO
+RT_ZERO = BSS_START + 8 + gf1.GF_ZERO
+RT_STATE = {**{k: RT_BASE + v for k, v in RT_DATA.items()}, "_lot7p_stream_list": RT_ZERO}
+ENGINE_BASE = RT_ZERO + 4
 HEAP_UNITS = {
     "erraddr": "errno_address", "heapinit": "initialize_heap_growth", "heaptail": "heap_tail_size",
     "dpmialoc": "allocate_dpmi_region", "rtbrk": "runtime_break", "growheap": "heap_retry_allocation",
@@ -267,7 +296,7 @@ def linked_symbols(text):
                 raise ValueError("Duplicate WLINK module")
             result[name] = {}
         elif public:
-            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate") else "0001"):
+            if not result or public[3] in names or public[1] != ("0002" if name in ("engstate", "hpstate", "gfstate", "rtstate") else "0001"):
                 raise ValueError("Unowned, misplaced or duplicate WLINK public")
             result[name][public[3]] = int(public[2], 16)
             names.add(public[3])
@@ -369,6 +398,7 @@ def check_interrupt_slots(code):
 # Complete direct calls or tail jumps to an already linked compiler module.
 # Bind by public and owner. The map address is independent of the original.
 RUNTIME_LINKS = {
+    "invalid_argument_error": ("erraddr", "lot7p_errno_address_", 1, 0xe8),
     "format_uppercase": ("upper", "lot7p_ascii_uppercase_", 13, 0xe8),
     "radix_value": ("lower", "lot7p_ascii_lowercase_", 25, 0xe8),
     "scan_decode_hex_digit": ("lower", "lot7p_ascii_lowercase_", 15, 0xe8),
@@ -388,6 +418,63 @@ def runtime_transfer(stem, fragment, start, symbols):
             or type(target) is not int or target < 7 or symbols[module] != {public: target}):
         raise ValueError("Unqualified native runtime transfer")
     return ((offset, public, target - (start + offset + 4)),)
+
+
+# Keep the compiler's public names, including the signed wrapper and
+# three math entries that share a single external errno call.
+INTEGER_WRAPPERS = {INTEGER_WRAPPER_PUBLIC: 0, INTEGER_WRAPPER_SIGNED_PUBLIC: INTEGER_WRAPPER_SIGNED_OFFSET}
+RUNTIME_OWNERS = {
+    "lot7p_runtime_platform_37530_": "radix", "lot7p_runtime_platform_373f0_": "strto",
+    "lot7p_errno_address_": "erraddr", "lot7p_ascii_lowercase_": "lower",
+    "lot7p_initialize_stream_mode_": "strmode", "lot7p_is_terminal_": "isatty",
+    "lot7p_allocate_memory_": "malloc", "lot7p_release_memory_": "free",
+}
+RUNTIME_STATE = {
+    "_lot7p_console_lookahead": ("sound_driver_data", RT_STATE["_lot7p_console_lookahead"]),
+    "_lot7p_character_class": ("shared_data", RT_STATE["_lot7p_character_class"]),
+    "_lot7p_default_stream_translation": ("runtime_initialized_state", RT_STATE["_lot7p_default_stream_translation"]),
+    "_lot7p_stream_list": ("runtime_initialized_state", RT_STATE["_lot7p_stream_list"]),
+    "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
+}
+RUNTIME_TYPES = {
+    "integer_wrappers": Rel32Fragment, "math_errno": MathFragment,
+    **dict.fromkeys(("string_to_integer", "ascii_to_integer", "scan_parse_specifier", "scan_skip_whitespace",
+                     "initialize_stream_mode", "parse_stream_mode", "allocate_stream_buffer",
+                     "release_stream_slot"), Mixed32Fragment),
+    **dict.fromkeys(("get_interrupt_vector", "read_console_input", "read_console_byte",
+                     "console_input_available"), Abs32Fragment),
+}
+
+
+def runtime_operands(stem, fragment, start, symbols):
+    """Resolve the already qualified OMF fields from this trial's public owners."""
+    if type(fragment) is not RUNTIME_TYPES[stem] or not fragment.bindings:
+        raise ValueError("Incorrect native runtime fragment")
+    operands, writes = [], []
+    for b in fragment.bindings:
+        pos, public = b.offset, b.symbol
+        kind = "rel32" if type(fragment) is Rel32Fragment else getattr(b, "kind", "abs32")
+        if (kind not in ("abs32", "rel32") or type(pos) is not int or pos < 1
+                or fragment.data[pos:pos+4] != bytes(4) or getattr(b, "symbol_addend", 0)):
+            raise ValueError("Unexpected runtime field or addend")
+        if kind == "rel32":
+            module = RUNTIME_OWNERS.get(public)
+            owner = symbols.get(module, {})
+            target = owner.get(public)
+            if (module is None or type(target) is not int or target < 7 or owner != {public: target}
+                    or REPLACEMENTS.get(b.target_source, {}).get("symbol") != public
+                    or fragment.data[pos-1:pos] != b"\xe8"):
+                raise ValueError("Incorrect native runtime call")
+            value = target - (start + pos + 4)
+        else:
+            source, value = RUNTIME_STATE.get(public, (None, None))
+            module = "hpstate" if public == "_lot7p_dos_extender_kind" else "rtstate"
+            if (source is None or b.target_source != f"src/game/{source}.asm"
+                    or symbols.get(module, {}).get(public) != value):
+                raise ValueError("Incorrect native runtime data reference")
+            writes.append((start + pos, value))
+        operands.append((pos, public, value))
+    return tuple(operands), writes
 
 
 def gf1_port_transfers(fragment, start, symbols):
@@ -411,7 +498,7 @@ def gf1_port_transfers(fragment, start, symbols):
     return tuple(result)
 
 
-RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment,
+RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment, MathFragment,
                VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment)
 
 
@@ -480,7 +567,7 @@ def engine_targets(fragment, start, state, exits, local=None):
 def verify(directory, compiled):
     symbols = linked_symbols((directory / "TRIAL.MAP").read_text(encoding="ascii"))
     modules = {name: stem for _, sources in UNITS.values() for name, stem in sources.items()}
-    if (list(symbols) != ["start", "hpstate", "gfstate", *ASSEMBLY_SPANS, *modules]
+    if (list(symbols) != ["start", "hpstate", "gfstate", "rtstate", *ASSEMBLY_SPANS, *modules]
             or symbols["start"] != {"trial_start": 0} or symbols["engstate"] != state_symbols(ENGINE_BASE)):
         raise ValueError("Unexpected WLINK module order, start or data ownership")
     check_legacy_flat_records((directory / "ENGSTATE.OBJ").read_bytes(), state_records(), STATE_HEADERS)
@@ -491,6 +578,10 @@ def verify(directory, compiled):
     check_legacy_flat_records(gf_object, gf_records, ())
     if symbols["gfstate"] != GF_STATE:
         raise ValueError("Incorrect GF1 data ownership or offset")
+    rt_object = (directory / "RTSTATE.OBJ").read_bytes()
+    check_legacy_flat_records(rt_object, data_state_records("rtstate", RT_DATA, RT_BSS, RT_INITIAL, 4), ())
+    if symbols["rtstate"] != RT_STATE:
+        raise ValueError("Incorrect runtime data ownership or offset")
     gf_targets = gf1.code_symbols(symbols)
     heap_targets = heap_symbols(symbols)
     state_size = (ENGINE_BASE + sum(STATE.values()) + 3) & ~3
@@ -586,6 +677,13 @@ def verify(directory, compiled):
             elif stem == "make_physical_address":
                 if symbols[name] != {entry["symbol"]: start, "lot7p_end_pack_": start + len(fresh)}:
                     raise ValueError("Displaced GF1 address companion")
+            elif stem in RUNTIME_TYPES:
+                exports = (INTEGER_WRAPPERS if stem == "integer_wrappers" else
+                           MATH_EXPORTS[stem] if stem == "math_errno" else {entry["symbol"]: 0})
+                if symbols[name] != {k: start+v for k, v in exports.items()}:
+                    raise ValueError("Displaced native runtime public")
+                operands, writes = runtime_operands(stem, fresh, start, symbols)
+                fixups.extend(writes)
             elif stem in RUNTIME_LINKS:
                 if symbols[name] != {entry["symbol"]: start}:
                     raise ValueError("Additional runtime public")
@@ -594,7 +692,7 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial, HEAP_LINKS)
+    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial + RT_INITIAL, HEAP_LINKS)
     if len(text) != max(occupied) + 1:
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):

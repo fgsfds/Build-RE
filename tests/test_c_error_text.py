@@ -60,7 +60,9 @@ class RuntimeErrorDataAnchorTests(unittest.TestCase):
     def setUpClass(cls):
         with TemporaryDirectory(prefix='lot7p-error-text-') as temporary:
             output=Path(temporary)/'shared.bin'
-            subprocess.run([NASM,'-f','bin',str(ROOT/'src/game/shared_data.asm'),'-o',str(output)],check=True,capture_output=True)
+            source = ROOT / 'src/game/shared_data.asm'
+            subprocess.run([NASM, '-f', 'bin', '-I', source.parent.as_posix() + '/',
+                            str(source), '-o', str(output)], check=True, capture_output=True)
             cls.shared=output.read_bytes()
         assert len(cls.shared)==4008
 

@@ -167,10 +167,22 @@ doubles as the critical-section state word. The two runtime flags follow
 the 32 packed records and their count at GF1 BSS offsets 7,074 and 7,075.
 The pending interrupt word is 2,084 bytes after the first flag in each
 game. The independent link packs the hardware count, pending word and
-critical depth together after both flags. The two BSS segments occupy
-8 and 7,540 bytes. Engine arrays follow at offset 8,556. Verify CODE
-padding separately from stored DATA and
-project loader writes relative to the start of each object.
+critical depth together after both flags.
+
+The third DATA block comes from [rtstate.asm](../src/conventional/rtstate.asm).
+NASM and WASM share the [character classes](../src/game/ctype.inc).
+Derive all 257 entries from ASCII rules, including the initial EOF slot
+and 128 unclassified high bytes. After three pad bytes, check the empty
+console lookahead and the default stream translation flag (0x100).
+Heap, GF1 and stream BSS occupy 8, 7,540 and 4 bytes in that order.
+Engine arrays follow at offset 8,828. Verify CODE padding separately
+from stored DATA and project loader writes relative to each object.
+
+Resolve the integer parser, scanner, stream and console fields by their
+owning modules in the link map. Only absolute data fields require loader
+writes. Check the two integer conversion entries and all three math
+error entries even when they share a single external call. The extra
+console byte and availability routines occur only in the patched games.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.

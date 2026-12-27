@@ -1,4 +1,6 @@
 """Qualification of shared decimal assembly and WLINK runtime calls."""
+from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from struct import pack
 import sys
@@ -8,9 +10,74 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_c
 import omf_leaf
 import verify_native as native
+from test_c_note_field import module
 
 
 class NativeRuntime(unittest.TestCase):
+    def test_stored_runtime_and_zero_fill(self):
+        self.assertEqual(sha256(native.RT_INITIAL[:257]).hexdigest(),
+                         "b82b50ac02333075690f9a8b85e8b817da47b71ca2b8dfb427e253dc9dc18523")
+        self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256))
+        self.assertEqual(native.RT_STATE, {
+            "_lot7p_character_class": 1008, "_lot7p_console_lookahead": 1268,
+            "_lot7p_default_stream_translation": 1272, "_lot7p_stream_list": 8824})
+        records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 4)
+        omf_leaf.check_legacy_flat_records(module(records), records, ())
+        for index in (3, 4, 6, 7, 9):
+            kind, data = records[index]
+            for i in range(len(data)):
+                damaged = records.copy()
+                damaged[index] = kind, data[:i] + bytes([data[i] ^ 1]) + data[i+1:]
+                with self.assertRaises(ValueError):
+                    omf_leaf.check_legacy_flat_records(module(damaged), records, ())
+
+    def test_mixed_calls_and_data_require_their_own_publics(self):
+        entry = build_c.REPLACEMENTS["src/game/runtime_platform_373f0.asm"]
+        fields = omf_leaf.mixed32_bindings(entry["mixed32"])
+        data = bytearray(entry["size"])
+        for field in fields[1:]:
+            data[field.offset-1] = 0xe8
+        fragment = omf_leaf.Mixed32Fragment(bytes(data), fields)
+        table = {"rtstate": native.RT_STATE, "erraddr": {"lot7p_errno_address_": 40},
+                 "radix": {"lot7p_runtime_platform_37530_": 2048}}
+
+        def resolve(f, owners=table):
+            return native.runtime_operands("string_to_integer", f, 500, owners)
+
+        operands, writes = resolve(fragment)
+        self.assertEqual(writes, [(534, 1008)])
+        self.assertEqual([v for _, _, v in operands], [1008, 40-618, 2048-674, 40-747])
+        for owner in table:
+            with self.assertRaises(ValueError):
+                resolve(fragment, {k: v for k, v in table.items() if k != owner})
+        for field in (replace(fields[0], kind="rel16"), replace(fields[0], symbol_addend=1),
+                      replace(fields[0], target_source="src/game/sound_driver_data.asm"),
+                      replace(fields[1], target_source=fields[2].target_source)):
+            with self.assertRaises(ValueError):
+                resolve(replace(fragment, bindings=(field,)))
+        for site in (34, 113, 173, 242):
+            bad = data.copy()
+            bad[site] ^= 1
+            with self.assertRaises(ValueError):
+                resolve(replace(fragment, data=bytes(bad)))
+
+    def test_lookahead_and_math_fields(self):
+        entry = build_c.REPLACEMENTS["src/game/read_console_byte.asm"]
+        fields = omf_leaf.abs32_bindings(entry["abs32"])
+        console = omf_leaf.Abs32Fragment(bytes(entry["size"]), fields)
+        table = {"rtstate": native.RT_STATE.copy()}
+        _, writes = native.runtime_operands("read_console_byte", console, 80, table)
+        self.assertEqual(writes, [(81, 1268), (87, 1268)])
+        table["rtstate"]["_lot7p_console_lookahead"] += 4
+        with self.assertRaises(ValueError):
+            native.runtime_operands("read_console_byte", console, 80, table)
+        math = omf_leaf.MathFragment(*omf_leaf.MATH_UNITS["math_errno"])
+        owners = {"erraddr": {"lot7p_errno_address_": 50}}
+        ops, writes = native.runtime_operands("math_errno", math, 300, owners)
+        self.assertEqual((ops, writes), (((16, "lot7p_errno_address_", -270),), []))
+        with self.assertRaises(ValueError):
+            native.runtime_operands("math_errno", console, 300, owners)
+
     def test_x87_control_word_and_generation_test(self):
         for name, size, symbol in (("chp", 31, "__CHP"), ("ini87386", 45, "__init_80x87")):
             self.assertEqual(native.ASSEMBLY_SPANS[name][1:], (size, {symbol: 0}))

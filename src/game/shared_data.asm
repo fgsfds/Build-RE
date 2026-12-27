@@ -204,25 +204,11 @@ floating_point_messages:
 
 ; Watcom character classification table.
 character_types:
-    db 0                         ; EOF
-    times 9 db 1                  ; NUL through HT - 1
-    times 5 db 3                  ; HT through CR
-    times 18 db 1                 ; SO through US
-    db 0x0a                       ; space
-    times 15 db 0x0c
-    times 10 db 0x38              ; 0 through 9
-    times 7 db 0x0c
-    times 6 db 0x58               ; A through F
-    times 20 db 0x48              ; G through Z
-    times 6 db 0x0c
-    times 6 db 0x98               ; a through f
-    times 20 db 0x88              ; g through z
-    times 4 db 0x0c
-    db 1                         ; DEL
-
-; Character classification for bytes 0x80 through 0xff.
-character_types_extended:
-    times 128 db 0
+%macro class_run 2
+    times %1 db %2
+%endmacro
+%include "ctype.inc"
+%unmacro class_run 2
 
 ; Alignment, bit masks, and positive infinity.
 runtime_data_tail:
