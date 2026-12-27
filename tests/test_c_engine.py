@@ -32,6 +32,7 @@ class EngineModules(unittest.TestCase):
                           "load_map_file": 7, "save_map_file": 3,
                           "dos_memory_and_interrupt": 7, "serial_init_and_ipx_shutdown": 21,
                           "ipx_init": 8, "serial_shutdown": 7, "send_game_packet": 1,
+                          "communications_interrupts": 6,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -518,6 +519,52 @@ class EngineModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_c.validate_inline_assembly(entry, source.replace(instruction, b"nop"))
 
+    def test_interrupt_vectors_and_timer_must_share_the_correct_frame(self):
+        stem = "communications_interrupts"
+        positions = {"ipx_init": 0, "install_serial_vectors": 1000, stem: 1400, "timer": 2100,
+                     "acknowledge_audio_interrupt": 1988, "audio_interrupt": 2760}
+        code = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem])
+        origin = positions[stem]
+        blob = bytearray(3000)
+        blob[origin:origin+604] = code.bind(qc.engine_layout(qc.DOS_ORDER[0], stem))
+        blob[431:436] = b"\xbb" + origin.to_bytes(4, "little")
+        blob[1152:1157] = b"\xbf" + (origin + 225).to_bytes(4, "little")
+        blob[2721:2726] = b"\xe9" + (origin + 596 - 2726).to_bytes(4, "little", signed=True)
+        blob[2920:2925] = b"\xe9" + (origin + 588 - 2925).to_bytes(4, "little", signed=True)
+        records = [(432, 1, origin, 4), (1153, 1, origin + 225, 4)]
+
+        def check(fixups):
+            qc.network_edges(blob, [fixups], 0, lambda s, n: positions[s], qc.DOS_ORDER[0], stem, origin)
+
+        check(records)
+        for site in (431, 432, 1152, 1153, origin + 595, origin + 596, origin + 603, 2722, 2921):
+            blob[site] ^= 1
+            with self.assertRaises(ValueError):
+                check(records)
+            blob[site] ^= 1
+        with self.assertRaises(ValueError):
+            check(records[1:])
+        for site in (11, 236):
+            self.assertEqual([b.symbol for b in code.bindings if b.offset == site], ["__GETDS"])
+
+    def test_profile_formats_labels_and_shared_return(self):
+        for variable, size, offsets in (("profile_labels", 200, (0, 19, 199)),
+                                        ("profile_format", 74, (0, 23, 39, 41, 43, 45, 73))):
+            expected = qc.ENGINE_STATE[variable][-1]
+            self.assertEqual(len(expected), size)
+            block = bytearray(8) + expected
+            qc.check_engine_text(block, [[]], 0, 8, 0, 8, len(block), size, expected)
+            for pos in offsets:
+                block[8+pos] ^= 1
+                with self.assertRaises(ValueError):
+                    qc.check_engine_text(block, [[]], 0, 8, 0, 8, len(block), size, expected)
+                block[8+pos] ^= 1
+        stem = "report_profile"
+        code = omf.EngineExitFragment(*omf.ENGINE_MODULES[stem]).bind(qc.engine_layout(qc.DOS_ORDER[0], stem))
+        for site, op in ((385, b"\x0f\x84"), (496, b"\xe9")):
+            self.assertEqual(code[site-len(op):site], op)
+            self.assertEqual(site + 4 + int.from_bytes(code[site:site+4], "little", signed=True), -6)
+
     def test_ipx_timer_entry_and_shared_interrupt_return(self):
         owner = 32
         start = owner + 604
@@ -558,6 +605,7 @@ class EngineModules(unittest.TestCase):
 
     def test_ipx_and_serial_hardware_ranges(self):
         for stem, expected in (
+                ("communications_interrupts", ["ec", "ee", "ee", "ee", "ec", "ee"]),
                 ("ipx_init", ["cd2f", "cd21", "cd7a", "cd7a"]),
                 ("serial_shutdown", ["ee"] * 3 + ["ec"] + ["ee"] * 3),
                 ("send_game_packet", ["ee"])):

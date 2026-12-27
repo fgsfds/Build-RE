@@ -144,6 +144,8 @@ def engine_entry(stem):
         entry["inline_ranges"] = [[115, 6], [125, 6], [233, 53], [334, 6]]
     if stem == "draw_translucent_pass":
         entry["inline_ranges"] = [[125, 2], [145, 2]]
+    if stem == "communications_interrupts":
+        entry["inline_ranges"] = [[site, 1] for site in (251, 340, 373, 436, 473, 595)]
     if stem == "ipx_init":
         entry["inline_ranges"] = [[site, 2] for site in (15, 457, 481, 497)]
     if stem == "serial_shutdown":
@@ -1031,7 +1033,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_355dc.asm": {
-        "source": "src/c/voice_support_355dc.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_355dc_",
         "profile": "watcom-9.5b-386-frame",
         "size": 56,
@@ -1072,7 +1074,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_35614.asm": {
-        "source": "src/c/voice_support_35614.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_35614_",
         "profile": "watcom-9.5b-386-frame",
         "size": 56,
@@ -1113,7 +1115,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_3564c.asm": {
-        "source": "src/c/voice_support_3564c.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_3564c_",
         "profile": "watcom-9.5b-386-frame",
         "size": 56,
@@ -1154,7 +1156,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_35684.asm": {
-        "source": "src/c/voice_support_35684.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_35684_",
         "profile": "watcom-9.5b-386-frame",
         "size": 68,
@@ -1196,7 +1198,7 @@ REPLACEMENTS = {
     },
 
     "src/game/voice_support_356c8.asm": {
-        "source": "src/c/voice_support_356c8.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_356c8_",
         "profile": "watcom-9.5b-386-frame",
         "size": 32,
@@ -1221,7 +1223,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_356e8.asm": {
-        "source": "src/c/voice_support_356e8.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_356e8_",
         "profile": "watcom-9.5b-386-frame",
         "size": 32,
@@ -1246,7 +1248,7 @@ REPLACEMENTS = {
         ]
     },
     "src/game/voice_support_35708.asm": {
-        "source": "src/c/voice_support_35708.c",
+        "source": "src/c/gf1_callbacks.c",
         "symbol": "lot7p_voice_support_35708_",
         "profile": "watcom-9.5b-386-frame",
         "size": 32,
@@ -4915,6 +4917,8 @@ REPLACEMENTS = {
     "src/game/load_palette.asm": engine_entry("load_palette"),
     "src/game/remap_palette.asm": engine_entry("remap_palette"),
     "src/game/setup_effect_palette.asm": engine_entry("setup_effect_palette"),
+    "src/game/communications_interrupts.asm": engine_entry("communications_interrupts"),
+    "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
     "src/game/serial_shutdown.asm": engine_entry("serial_shutdown"),
     "src/game/ipx_and_serial_send.asm": engine_entry("ipx_and_serial_send"),
@@ -5188,11 +5192,12 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux dos_call = "int 21h" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
     '#pragma aux ipx_socket = "int 7ah" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]',
 ])
-_form = engine_entry("serial_shutdown")
-INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
-    '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
-    '#pragma aux serial_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
-])
+for _stem in ("communications_interrupts", "serial_shutdown"):
+    _form = engine_entry(_stem)
+    INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+        '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+        '#pragma aux serial_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    ])
 _form = engine_entry("send_game_packet")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux serial_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
@@ -5242,7 +5247,7 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
 ])
 _form = engine_entry("install_serial_vectors")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
-    '#pragma aux code_selector = 0x8c 0xca value [edx] modify exact [edx]',
+    '#pragma aux code_selector = 0x8c 0xca value [edx] modify exact [eax edx]',
 ])
 _form = engine_entry("sector_and_input")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
@@ -5329,7 +5334,9 @@ def validate_inline_assembly(entry,source,headers=()):
         "src/c/set_vesa_mode.c": "#pragma aux lot7p_return_vesa aborts parm [eax] modify exact []",
         "src/c/setup_copy_display.c": "#pragma aux lot7p_report_mode_error aborts parm caller [] modify exact []",
     }
-    exits = {"src/c/initialize_art.c": "lot7p_return_five",
+    exits = {"src/c/communications_interrupts.c": "lot7p_interrupt_return",
+             "src/c/report_profile.c": "lot7p_return_six",
+             "src/c/initialize_art.c": "lot7p_return_five",
              "src/c/load_palette.c": "lot7p_return_five",
              "src/c/remap_palette.c": "lot7p_return_palette",
              "src/c/tile_cache.c": "lot7p_return_six",

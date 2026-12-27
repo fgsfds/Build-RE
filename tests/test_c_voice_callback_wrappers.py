@@ -6,18 +6,18 @@ import copy,hashlib,sys,unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 from build_c import REPLACEMENTS
 from omf_leaf import (VOICE_CALLBACK_WRAPPER_BINDINGS,VOICE_CALLBACK_WRAPPER_TEMPLATE,
-                     voice_callback_wrapper_record_shape,extract_mixed_leaf,mixed32_bindings)
+                     callback_slots_record_shape,extract_mixed_leaf,mixed32_bindings)
 from qualify_c import mixed_leaf_targets,voice_callback_setter_target
 from test_c_note_field import module
 ROLES=('356c8','356e8','35708')
 def decl(role):return REPLACEMENTS['src/game/voice_support_'+role+'.asm']['mixed32']
-def fragment(role):return extract_mixed_leaf(module(voice_callback_wrapper_record_shape(role)),'lot7p_voice_support_'+role+'_',decl(role))
+def fragment(role):return extract_mixed_leaf(module(callback_slots_record_shape()),'lot7p_voice_support_'+role+'_',decl(role))
 
 class CallbackWrapperObjectTests(unittest.TestCase):
     def test_all_complete_objects_and_physical_addends_once(self):
         for role,addend in zip(ROLES,(40,36,0)):
-            f=fragment(role);shape=voice_callback_wrapper_record_shape(role)
-            self.assertEqual(len(shape),27);self.assertEqual(f.data,VOICE_CALLBACK_WRAPPER_TEMPLATE)
+            f=fragment(role);shape=callback_slots_record_shape()
+            self.assertEqual(len(shape),31);self.assertEqual(f.data,VOICE_CALLBACK_WRAPPER_TEMPLATE)
             self.assertEqual(f.bindings[0].symbol_addend,addend)
             values={f.bindings[0].define:1000+addend,'SET_VOICE_CALLBACK_ALTERNATE':512}
             bound=f.bind(values);self.assertEqual(int.from_bytes(bound[7:11],'little'),1000+addend)
@@ -26,7 +26,7 @@ class CallbackWrapperObjectTests(unittest.TestCase):
 
     def test_every_fixed_module_byte_and_record_membership(self):
         for role in ROLES:
-            shape=voice_callback_wrapper_record_shape(role)
+            shape=callback_slots_record_shape()
             for i,(tag,data) in enumerate(shape):
                 for j in range(len(data)):
                     if i==4 and 2<=j<6:continue

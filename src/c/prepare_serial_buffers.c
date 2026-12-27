@@ -5,7 +5,7 @@
 
 #include "serial.h"
 
-extern unsigned long lot7p_tick;
+extern volatile unsigned long lot7p_tick;
 
 extern unsigned char *lot7p_allocate_dos_memory(long);
 #pragma aux lot7p_allocate_dos_memory modify exact [eax]

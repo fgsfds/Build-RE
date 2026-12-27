@@ -26,7 +26,7 @@ class ProgressTests(unittest.TestCase):
         asm = bytes([coverage.ASM]) * 7
 
         def check(pieces, data=blob, kinds=asm):
-            return coverage.wall_return_kinds(manifest, {"pieces": pieces}, alias, data, compiled, kinds)
+            return coverage.shared_return_kinds(manifest, {"pieces": pieces}, alias, data, compiled, kinds)
 
         for pieces in ([root, alias], [alias, root]):
             self.assertEqual(check(pieces), bytes([coverage.C]) * 7)
@@ -40,6 +40,32 @@ class ProgressTests(unittest.TestCase):
             check([root, alias], kinds=asm[:-1] + bytes([coverage.OTHER]))
         compiled.clear()
         self.assertEqual(check([alias]), asm)
+
+    def test_audio_interrupt_enters_before_serial_pic_acknowledgement(self):
+        from omf_leaf import ENGINE_MODULES, EngineExitFragment
+
+        source = "src/game/communications_interrupts.asm"
+        compiled = {source: EngineExitFragment(*ENGINE_MODULES["communications_interrupts"])}
+        manifest = {"assemblies": [{"source": source}, {"source": "src/game/acknowledge_audio_interrupt.asm"}]}
+        root = dict(assembly=0, start=0, offset=64, size=604)
+        alias = dict(assembly=1, start=0, offset=652, size=16)
+        blob = bytearray(64) + compiled[source].data
+        asm = bytes([coverage.ASM]) * 16
+
+        def check(pieces, tail=alias):
+            return coverage.shared_return_kinds(manifest, {"pieces": pieces}, tail, blob, compiled, asm)
+
+        expected = bytes([coverage.C] * 7 + [coverage.INLINE] + [coverage.C] * 8)
+        for pieces in ([root, alias], [alias, root]):
+            self.assertEqual(check(pieces), expected)
+        for wrong in (dict(alias, start=1), dict(alias, offset=660), dict(alias, size=8)):
+            with self.assertRaises(ValueError):
+                check([root, wrong], wrong)
+        for site in (652, 659, 660, 667):
+            blob[site] ^= 1
+            with self.assertRaises(ValueError):
+                check([root, alias])
+            blob[site] ^= 1
 
     def test_emitted_instructions_split_fields_and_constants(self):
         listing = """\

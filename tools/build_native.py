@@ -57,6 +57,7 @@ UNITS = {
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
+        "gfslots9": "gf1_callbacks", "gfflags": "voice_operation_30140",
         "gfrblock": "voice_read_block", "gfwblock": "voice_write_block", "gffree": "release_voice",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
@@ -68,10 +69,12 @@ UNITS = {
         "gfdma": "gf1_dma", "gfstop": "stop_voice_dma", "gfpic": "acknowledge_pic",
         "gfxsetup": "start_dram_transfer", "gfxnext": "voice_startup_callback",
         "gfclear": "clear_voice_interrupts", "gfctrl": "update_voice_control",
-        "gfmidi": "process_midi_interrupt", "gfpoll": "poll_voice_irq",
+        "gfmidi": "process_midi_interrupt", "gfpoll": "poll_voice_irq", "gftimers": "gf1_timers",
         "gfxfer": "transfer_voice_data", "gfaddr": "gf1_set_address", "gfaddrs": "write_voice_addresses",
         "gfstart": "start_voice", "gfsetpan": "gf1_set_pan", "gfpan": "pan_voice",
         "gfavol": "apply_volume", "gfvol": "set_voice_volume",
+        "gfwave": "gf1_update_waveform", "gffreq": "update_frequency",
+        "gfrate": "set_voice_frequency", "gfhalt": "stop_voice",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
         "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card",

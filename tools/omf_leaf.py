@@ -2737,6 +2737,14 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_receive_length": ("MAP_VERSION", -0x658, "engine_display_init"),
+    "_lot7p_uart_reason": ("MAP_VERSION", -0x664, "communications_interrupts"),
+    "_lot7p_receive_copy_index": ("MAP_VERSION", -0x6c0, "communications_interrupts"),
+    "_lot7p_transmit_budget": ("MAP_VERSION", -0x684, "communications_interrupts"),
+    "_lot7p_profile_counts": ("MAP_VERSION", -0xd7174, "timer"),
+    "_lot7p_frame_count": ("MAP_VERSION", 0x40, "present_frame"),
+    "_lot7p_profile_format": ("ROW_FORMAT", 0, "shared_data"),
+    "_lot7p_profile_labels": ("ENGINE_LABELS", 0, "engine_data"),
     "_lot7p_serial_stop": ("MAP_VERSION", -0x507b8, "serial_shutdown"),
     "_lot7p_ipx_allocation_error": ("ALLOC_FAILURE", 0, "shared_data"),
     "_lot7p_packet_sequence": ("MAP_VERSION", -0x64c, "engine_display_init"),
@@ -2896,7 +2904,8 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
+ENGINE_EXITS = {"communications_interrupts": 596, "report_profile": -6,
+                "ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
                 "load_map_file": -2875, "save_map_file": -3303,
                 "set_vesa_mode": -0x175e, "setup_copy_display": -0xbde8,
                 "load_palette": 0xb3dc, "remap_palette": -0x10dc0,
@@ -2905,6 +2914,7 @@ ENGINE_EXITS = {"ipx_nodes": -0x8f29, "prepare_serial_buffers": -0x5814,
 # Distances to the runtime vary by edition. Calls in a single family
 # move together relative to its base procedure.
 ENGINE_RUNTIME_CALLS = {
+    "RESTORE_DS": ("RESTORE_DS", 0), "PRINT_FORMATTED": ("PRINT_FORMATTED", 0),
     "GET_INTERRUPT_VECTOR": ("GET_INTERRUPT_VECTOR", 0), "READ_PORT": ("READ_PORT", 0),
     "PRINT_ERROR": ("PRINT_ERROR", 0), "COPY_BYTES": ("COPY_BYTES", 0),
     "WRITE_FILE": ("OPEN_FILE", 0x36c),
@@ -2924,6 +2934,8 @@ ENGINE_RUNTIME_CALLS = {
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "communications_interrupts": {"MAP_VERSION", "RESTORE_DS", "READ_PORT"},
+    "report_profile": {"MAP_VERSION", "ENGINE_LABELS", "PRINT_FORMATTED", "ROW_FORMAT"},
     "ipx_init": {"MAP_VERSION", "ALLOC_FAILURE", "PRINT_ERROR", "GET_INTERRUPT_VECTOR",
                  "SET_INTERRUPT_VECTOR", "TIMER_HANDLER"},
     "serial_shutdown": {"MAP_VERSION", "SET_INTERRUPT_VECTOR", "READ_PORT"},
@@ -3016,7 +3028,8 @@ def engine_calls(arrays, *transfers, witnesses=None, pointers=()):
         result.append(Mixed32Binding("abs32", b.offset, b.symbol, b.define, target))
     for name, define, owner, offsets in transfers:
         for site in offsets:
-            result.append(Mixed32Binding("rel32", site, f"lot7p_{name}_", define, f"src/game/{owner}.asm"))
+            symbol = name if name == "__GETDS" else f"lot7p_{name}_"
+            result.append(Mixed32Binding("rel32", site, symbol, define, f"src/game/{owner}.asm"))
     return tuple(sorted(result, key=lambda b: b.offset))
 
 
@@ -3050,6 +3063,56 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "communications_interrupts": (
+        bytes.fromhex("601e060fa00fa889e5fce800000000a1000000008b15000000008910a10000000031d28a50020fbfd2c1"
+                      "e2088a400330e49801c283ea1e8915000000008a1d000000008b15000000000fbf1281e2ff0f0000a100"
+                      "000000881c02a100000000c1f80825ff00000088c38b15000000000fbf124281e2ff0f0000a100000000"
+                      "881c0231d2891500000000eb2c8b150000000001c28b1d000000000fbf1b01c383c30281e3ff0f0000a1"
+                      "000000008a12881403ff0500000000a1000000003b05000000007cc7a100000000668b10660315000000"
+                      "0083c20280e60f668910e900000000601e060fa00fa889e5fce800000000a1000000000fbf1083c202ec"
+                      "83e007a30000000083f8020f85bc000000a1000000008a0025ff000000a3000000008b0d0000000085c9"
+                      "0f8e13010000a1000000008d71ff89350000000080380076448038027511a100000000668b000fbfd0b8"
+                      "81000000eea1000000008038017517a1000000008a18a100000000668b000fbfd031c088d8eea1000000"
+                      "008a10feca8810eb9ba1000000008b1500000000668b18663b1a0f84a50000000fbf10a10000000031db"
+                      "8a1c02a100000000668b000fbfd089d8eea100000000668b104280e60f668910e955ffffff83f8047571"
+                      "a100000000668b000fbfd0ec8b15000000000fbf128b1d0000000088041aa1000000000fbf008b150000"
+                      "0000803c027e750fa1000000008b15000000008b008902a100000000668b104280e60f668910a1000000"
+                      "008038107517a1000000000fbf0083c005e80000000083e00185c0778ff60500000000010f84a4feffff"
+                      "ba2000000089d0ee0fa90fa1071f61cf"),
+        engine_calls({
+            "tick": (22,), "serial_tick": (513,), "receive_length": (57, 63, 91, 190, 207),
+            "control_byte": (352,), "last_receive": (16, 519), "receive_payload": (141,),
+            "uart": (241, 325, 359, 424, 463, 553), "send_tail": (394,), "send_head": (388, 438),
+            "receive_tail": (69, 107, 149, 197, 476, 493, 528), "fifo_depth": (270, 543),
+            "receive_header": (29,), "receive_buffer": (83, 122, 168, 485, 502), "send_buffer": (414,),
+            "serial_status": (301, 342, 375), "uart_reason": (256, 577), "receive_copy_index": (133, 179, 184),
+            "transmit_budget": (282, 288, 310)},
+            ("__GETDS", "RESTORE_DS", "runtime_entry", (11, 236)),
+            ("interrupt_return", "RETURN_SAVED", "communications_interrupts", (221,)),
+            ("read_port_byte", "READ_PORT", "read_port_byte", (564,)),
+            witnesses={
+                "tick": "timing_and_box_test", "last_receive": "prepare_serial_buffers",
+                "serial_tick": "prepare_serial_buffers", "receive_payload": "ipx_init",
+                "receive_header": "ipx_init", "fifo_depth": "serial_init_and_ipx_shutdown"})),
+    "report_profile": (
+        bytes.fromhex("53515256575531ff31f60fbfc6033c8500000000466683fe0a7cef85ff0f8455010000833d0000000000"
+                      "0f844801000031f60fbfce8b048d0000000089c2c1e20201c2c1e20329c2c1e20401c2c1e20489d0c1fa"
+                      "1ff7ff89c389c8c1e00201c8c1e002050000000050bd0a00000089d889dac1fa1ff7fd0fbfc25089d889"
+                      "dac1fa1ff7fd89c2c1fa1ff7fd0fbfc250bd6400000089d889dac1fa1ff7fd9850516800000000e80000"
+                      "000083c418b90c000000a1000000008b1500000000c1fa1ff7f989da0fafd089d0c1fa1f8b0d00000000"
+                      "f7f989c1bd0a00000089c2c1fa1ff7fd31c06689d05089c889cac1fa1ff7fd89c2c1fa1ff7fd31c06689"
+                      "d050bd6400000089c889cac1fa1ff7fd25ffff0000506817000000e80000000083c4108d533289d0c1fa"
+                      "1ff7fd89c131dbeb0e6827000000e80000000083c404430fbfc1d1f80fbfd339c27ce630ed80e1016685"
+                      "c97e0d6829000000e80000000083c404682b000000e80000000083c404466683fe0a0f8cbafeffff833d"
+                      "00000000000f84000000008b150000000089d0c1e00229d0c1e00429d0c1e00329d0c1e00589c2c1fa1f"
+                      "8b3d00000000f7ff89c3b90a00000089c2c1fa1ff7f90fbfc25089d889dac1fa1ff7f989c2c1fa1ff7f9"
+                      "0fbfc250b96400000089d889dac1fa1ff7f99850682d000000e80000000083c410e900000000"),
+        engine_calls({
+            "profile_counts": (16, 56), "tick": (179, 185, 378, 422), "frame_count": (37, 206, 391),
+            "profile_format": (161, 275, 304, 340, 353, 483), "profile_labels": (100,)},
+            ("print_formatted", "PRINT_FORMATTED", "print_formatted", (166, 280, 309, 345, 358, 488)),
+            ("return_six", "RETURN_EQUAL", "initialize_art", (385,)),
+            ("return_six", "RETURN_SAVED", "initialize_art", (496,)))),
     "ipx_init": (
         bytes.fromhex("53515257b8007a000031db31c931d2cd2f25ff0000003dff000000740ab8ffffffff5f5a595bc3e80000"
                       "0000b8a0050000e800000000a30000000085c0750d6800000000e80000000083c404a100000000c1f804"
@@ -3748,6 +3811,7 @@ ENGINE_MODULES = {
         engine_operands((44, "packet_checksum_table"))),
 }
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
+ENGINE_EXPORTS["communications_interrupts"] = {"lot7p_ipx_receive_interrupt_": 0, "lot7p_serial_handler_": 225}
 ENGINE_EXPORTS["ipx_init"] = {"lot7p_initialize_ipx_": 0}
 ENGINE_EXPORTS["serial_shutdown"] = {"lot7p_shutdown_serial_": 0}
 ENGINE_EXPORTS["ipx_and_serial_send"] = {"lot7p_send_ipx_": 0, "lot7p_queue_serial_byte_": 617}
@@ -4057,6 +4121,7 @@ def engine_type(stem):
 
 
 ENGINE_HEADERS = {
+    "communications_interrupts": ("serial.h", "ipxbuf.h"),
     "ipx_init": ("serial.h", "ipxbuf.h", "netnodes.h"),
     "serial_shutdown": ("serial.h",),
     "ipx_and_serial_send": ("serial.h", "ipxbuf.h", "netnodes.h"),
@@ -4084,7 +4149,8 @@ ENGINE_HEADERS = {
     "sprite_lists": ("sprlist.h",), "sprite_movement": ("maptypes.h", "sprlist.h", "tileart.h"),
     "tile_copy": ("tileart.h",),
 }
-ENGINE_RECORD_CUTS = {"ipx_init": (107, 281, 453, 626, 798), "serial_shutdown": (173,),
+ENGINE_RECORD_CUTS = {"communications_interrupts": (172, 346, 523), "report_profile": (173, 349),
+                      "ipx_init": (107, 281, 453, 626, 798), "serial_shutdown": (173,),
                       "ipx_and_serial_send": (175, 347, 521, 693), "send_game_packet": (173, 347),
                       "prepare_serial_buffers": (84,), "dos_memory_and_interrupt": (172,),
                       "control_packets": (173, 346), "serial_init_and_ipx_shutdown": (142, 318, 494),
@@ -5804,20 +5870,6 @@ VOICE_INSTALLER_BINDINGS={
     '35684':(Mixed32Binding(**{'kind': 'abs32', 'offset': 9, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_3318', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 28}),Mixed32Binding(**{'kind': 'rel32', 'offset': 14, 'symbol': 'lot7p_set_voice_callback_alternate_', 'define': 'SET_VOICE_CALLBACK_ALTERNATE', 'target_source': 'src/game/set_voice_callback_alternate.asm', 'symbol_addend': 0}),Mixed32Binding(**{'kind': 'abs32', 'offset': 37, 'symbol': '_lot7p_voice_callback_words', 'define': 'STATE_331C', 'target_source': 'src/game/runtime_voice_music_fpu_data.asm', 'symbol_addend': 32}),Mixed32Binding(**{'kind': 'rel32', 'offset': 42, 'symbol': 'lot7p_set_voice_callback_alternate_', 'define': 'SET_VOICE_CALLBACK_ALTERNATE', 'target_source': 'src/game/set_voice_callback_alternate.asm', 'symbol_addend': 0})),
 }
 
-def voice_installer_record_shape(role):
-    bindings=VOICE_INSTALLER_BINDINGS[role];code=VOICE_INSTALLER_TEMPLATES[role]
-    shape=fade_record_shape('lot7p_voice_support_'+role+'_',bindings[0].symbol)
-    shape[8]=(0x99,b'i'+(len(code)+9).to_bytes(4,'little')+bytes.fromhex('070201'))
-    symbols=list(dict.fromkeys(b.symbol for b in bindings))
-    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
-    raw=bytearray(code)
-    for b in bindings:raw[b.offset:b.offset+4]=b.symbol_addend.to_bytes(4,'little')
-    shape[21]=(0xa1,b'\1'+bytes(4)+raw+VOICE_PAIR_END_CODE)
-    shape[22]=(0x9d,b''.join(bytes([0xe4 if b.kind=='abs32' else 0xa4,b.offset,0x16,2,symbols.index(b.symbol)+1]) for b in bindings))
-    name=('lot7p_voice_selector_end_' if role=='35684' else 'lot7p_voice_pair_installer_end_').encode('ascii')
-    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+len(code).to_bytes(4,'little')+b'\0')
-    return shape
-
 VOICE_CALLBACK_WRAPPER_TEMPLATE=bytes.fromhex('5589e55289c2b800000000e80000000085c07405b8080000008d65fc5a5dc390')
 VOICE_CALLBACK_WRAPPER_BINDINGS={
     '356c8':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_3324','src/game/runtime_voice_music_fpu_data.asm',40),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
@@ -5825,19 +5877,36 @@ VOICE_CALLBACK_WRAPPER_BINDINGS={
     '35708':(Mixed32Binding('abs32',7,'_lot7p_voice_callback_words','STATE_32FC','src/game/runtime_voice_music_fpu_data.asm',0),Mixed32Binding('rel32',12,'lot7p_set_voice_callback_alternate_','SET_VOICE_CALLBACK_ALTERNATE','src/game/set_voice_callback_alternate.asm',0)),
 }
 
-def voice_callback_wrapper_record_shape(role):
-    bindings=VOICE_CALLBACK_WRAPPER_BINDINGS[role]
-    public='lot7p_voice_support_'+role+'_'
-    shape=fade_record_shape(public,bindings[0].symbol)
-    shape[8]=(0x99,bytes.fromhex('6929000000070201'))
-    symbols=[b.symbol for b in bindings]
-    shape[20]=(0x8c,b''.join(bytes([len(x)])+x.encode('ascii')+b'\0' for x in symbols))
-    raw=bytearray(VOICE_CALLBACK_WRAPPER_TEMPLATE);raw[7:11]=bindings[0].symbol_addend.to_bytes(4,'little')
-    shape[21]=(0xa1,b'\1'+bytes(4)+raw+VOICE_PAIR_END_CODE)
-    shape[22]=(0x9d,bytes.fromhex('e407160201a40c160202'))
-    name=b'lot7p_voice_callback_wrapper_end_'
-    shape[23]=(0x91,shape[23][1]+bytes([len(name)])+name+(32).to_bytes(4,'little')+b'\0')
-    return shape
+VOICE_CALLBACK_OFFSETS = {
+    "355dc": 0, "35614": 56, "3564c": 112, "35684": 168,
+    "356c8": 236, "356e8": 268, "35708": 300,
+}
+VOICE_CALLBACK_EXPORTS = {f"lot7p_voice_support_{role}_": site for role, site in VOICE_CALLBACK_OFFSETS.items()}
+VOICE_CALLBACK_SLOTS = {**VOICE_INSTALLER_BINDINGS, **VOICE_CALLBACK_WRAPPER_BINDINGS}
+
+
+def callback_slots_record_shape():
+    """Watcom 9.5b emits seven adjacent callback entries and a final alignment companion."""
+    code, operands = bytearray(), []
+    for role, start in VOICE_CALLBACK_OFFSETS.items():
+        if len(code) != start:
+            raise ValueError("Incorrect callback installer boundary")
+        code.extend(VOICE_INSTALLER_TEMPLATES.get(role, VOICE_CALLBACK_WRAPPER_TEMPLATE))
+        for binding in VOICE_CALLBACK_SLOTS[role]:
+            site = start + binding.offset
+            operands.append(replace(binding, offset=site))
+            code[site:site+4] = binding.symbol_addend.to_bytes(4, "little")
+    first, *others = VOICE_CALLBACK_EXPORTS.items()
+    records = framed_external_records(first[0], bytes(code), operands, "lot7p_callback_slots_end_",
+                                      (b"C:\\LEAF.C",), (174,), exports=others)
+    # Six entries fit the first PUBDEF. Watcom flushes it before it
+    # assigns the alternate setter's external ordinal in the second block.
+    tag, publics = records[26]
+    cut = 2 + sum(len(name) + 6 for name in list(VOICE_CALLBACK_EXPORTS)[:6])
+    records[26] = (tag, publics[:2] + publics[cut:])
+    records.insert(23, (tag, publics[:cut]))
+    return records
+
 
 VOICE_INIT_PUBLIC='lot7p_initialize_voice_callbacks_'
 VOICE_INIT_TEMPLATE=bytes.fromhex('5589e55231d28915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008915000000008d65fc5a5dc38bc0')
@@ -6267,16 +6336,13 @@ def extract_mixed_leaf(blob, symbol, declarations):
         if symbol!=VOICE_STARTUP_PUBLIC:raise ValueError("Wrong voice startup public")
         check_legacy_flat_records(blob,voice_startup_record_shape())
         return Mixed32Fragment(VOICE_STARTUP_TEMPLATE,bindings)
-    for role,canonical in VOICE_INSTALLER_BINDINGS.items():
-        if bindings==canonical:
-            if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong voice installer public')
-            check_legacy_flat_records(blob,voice_installer_record_shape(role))
-            return Mixed32Fragment(VOICE_INSTALLER_TEMPLATES[role],bindings)
-    for role,canonical in VOICE_CALLBACK_WRAPPER_BINDINGS.items():
-        if bindings==canonical:
-            if symbol!='lot7p_voice_support_'+role+'_':raise ValueError('Wrong callback wrapper public')
-            check_legacy_flat_records(blob,voice_callback_wrapper_record_shape(role))
-            return Mixed32Fragment(VOICE_CALLBACK_WRAPPER_TEMPLATE,bindings)
+    for role, canonical in VOICE_CALLBACK_SLOTS.items():
+        if bindings == canonical:
+            if symbol != f"lot7p_voice_support_{role}_":
+                raise ValueError("Wrong callback installer public")
+            check_legacy_flat_records(blob, callback_slots_record_shape())
+            code = VOICE_INSTALLER_TEMPLATES.get(role, VOICE_CALLBACK_WRAPPER_TEMPLATE)
+            return Mixed32Fragment(code, bindings)
     if bindings==VOICE_INIT_BINDINGS:
         if symbol!=VOICE_INIT_PUBLIC:raise ValueError('Wrong voice initializer public')
         check_legacy_flat_records(blob,voice_init_record_shape())

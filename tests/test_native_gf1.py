@@ -20,6 +20,8 @@ def gf_map():
                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
                "outword": {"lot7p_write_port_word_": 0},
                "inword": {"lot7p_read_port_word_": 0, "lot7p_word_read_end_": 12},
+               "callback": {"lot7p_set_voice_callback_": 0, "lot7p_callback_store_end_": 40},
+               "altcb": {"lot7p_set_voice_callback_alternate_": 0, "lot7p_callback_other_end_": 40},
                "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28},
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
                "gfenter": native.ASSEMBLY_SPANS["gfenter"][2],
@@ -41,22 +43,44 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_dma_page_bytes"], 100)
         self.assertEqual(state["_lot7p_voice_interrupt_depth"], 892)
         self.assertEqual(state["_lot7p_voice_callback_words"], 896)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 940)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 944)
-        self.assertEqual(state["_lot7p_voice_records"], 948)
+        self.assertEqual(state["_lot7p_gf1_rates"], 940)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 1008)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 1012)
+        self.assertEqual(state["_lot7p_voice_records"], 1016)
+        self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
+        self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
+        self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
+        self.assertEqual(state["_lot7p_voice_runtime_flag_0"], state["_lot7p_voice_records"] + 32 * 221 + 2)
+        self.assertEqual(state["_lot7p_voice_runtime_flag_1"], state["_lot7p_voice_runtime_flag_0"] + 1)
+        self.assertLess(state["_lot7p_voice_runtime_flag_1"], state["_lot7p_voice_pending_flags"])
         self.assertEqual(state["_lot7p_voice_value_port"], 68 + 24)
         self.assertEqual(state["_lot7p_voice_pending_flags"], state["_lot7p_voice_count"] + 2)
-        self.assertEqual(state["_lot7p_voice_count"], state["_lot7p_voice_records"] + 32 * 221)
+        self.assertEqual(state["_lot7p_voice_count"], state["_lot7p_voice_runtime_flag_1"] + 1)
         self.assertEqual(state["_lot7p_voice_critical_depth"], state["_lot7p_voice_count"] + 4)
         self.assertEqual(state["_lot7p_active_voices"], state["_lot7p_voice_slots"] + 32 * 12)
         self.assertEqual(state["_lot7p_voice_dma_state"], state["_lot7p_voice_transfer"] + 16)
         self.assertEqual(state["_lot7p_voice_selector_first"], state["_lot7p_voice_dma"] + 34)
         self.assertEqual(state["_lot7p_midi_irq"], state["_lot7p_voice_selector_second"] + 1)
         self.assertEqual(state["_lot7p_gf1_irq"], state["_lot7p_midi_irq"] + 1)
-        self.assertEqual(native.ENGINE_BASE, state["_lot7p_voice_io_state"] + 4)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(872), 7532)
+        self.assertEqual(state["_lot7p_adlib_control"], state["_lot7p_voice_io_state"])
+        self.assertEqual(state["_lot7p_timer_mask"], state["_lot7p_voice_io_state"] + 4)
+        self.assertEqual(native.ENGINE_BASE, state["_lot7p_timer_mask"] + 4)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(940), 7540)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
+
+    def test_voice_count_table_and_alignment(self):
+        rates = (44100, 41160, 38587, 36317, 34300, 32494, 30870, 29400, 28063, 26843,
+                 25725, 24696, 23746, 22866, 22050, 21289, 20580, 19916, 19293)
+        table = bytearray(28) + pack("<19H", *rates) + bytes(2)
+        gf1.check_rates(table)
+        for i in range(len(table)):
+            table[i] ^= 1
+            with self.assertRaises(ValueError, msg=i):
+                gf1.check_rates(table)
+            table[i] ^= 1
+        with self.assertRaises(ValueError):
+            gf1.check_rates(table[:-2])
 
     def test_multientry_publics_and_exclusions(self):
         symbols = gf_map()
@@ -75,13 +99,16 @@ class NativeGF1(unittest.TestCase):
         word = targets["lot7p_word_read_end_"]
         code[word-3:word+3] = bytes.fromhex("8d400031c0c3")
         sites = [filler, word - 3, word]
-        for public in ("gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
+        for public in ("callback_store_end", "callback_other_end", "voice_flag_end", "callback_slots_end",
+                       "update_frequency_end", "set_voice_frequency_end", "stop_voice_end",
+                       "gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
                        "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",
                        "voice_idle_end", "voice_init_end", "pan_end", "apply_volume_end", "set_voice_volume_end",
                        "read_voice_tail", "write_voice_tail", "voice_write_tail", "release_voice_tail",
                        "transfer_voice_data_end", "ramp_down_voices_end", "wait_voice_dma_end"):
             start = targets["lot7p_" + public + "_"]
-            body = bytes.fromhex("5589e531c089ec5dc3" if public == "voice_init_end" else "5589e589ec5dc3")
+            zero = public in ("voice_init_end", "voice_flag_end", "callback_store_end", "callback_other_end")
+            body = bytes.fromhex("5589e531c089ec5dc3" if zero else "5589e589ec5dc3")
             code[start:start+len(body)] = body
             sites.extend((start, start + len(body) - 1))
         gf1.check_companions(code, targets)
@@ -124,6 +151,27 @@ class NativeGF1(unittest.TestCase):
             self.assertFalse(span.covers(None, altered, original))
             code[fields[0][0]] ^= 1
             self.assertFalse(replace(span, code=bytes(code)).covers(None, defines, original))
+
+    def test_callback_group_addresses_each_slot_exactly_once(self):
+        targets = gf1.code_symbols(gf_map())
+        slots = []
+        for role, bindings in omf.VOICE_CALLBACK_SLOTS.items():
+            start = targets[f"lot7p_voice_support_{role}_"]
+            code = omf.VOICE_INSTALLER_TEMPLATES.get(role, omf.VOICE_CALLBACK_WRAPPER_TEMPLATE)
+            fragment = omf.Mixed32Fragment(code, bindings)
+            operands, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+            for b, (site, symbol, value) in zip(bindings, operands, strict=True):
+                self.assertEqual((b.offset, b.symbol), (site, symbol))
+                if b.kind == "abs32":
+                    self.assertIn((start + site, value), writes)
+                    slots.append(value - native.GF_STATE["_lot7p_voice_callback_words"])
+                    bad = bytearray(code)
+                    bad[site] = 4
+                    with self.assertRaises(ValueError):
+                        gf1.operands(replace(fragment, data=bytes(bad)), start, native.GF_STATE, targets)
+                else:
+                    self.assertEqual(start + site + 4 + value, targets[symbol])
+        self.assertEqual(slots, [4, 8, 12, 16, 20, 24, 28, 32, 40, 36, 0])
 
     def test_normalized_initializer_writes_each_callback_slot_once(self):
         targets = gf1.code_symbols(gf_map())

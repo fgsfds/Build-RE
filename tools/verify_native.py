@@ -9,7 +9,8 @@ import native_gf1 as gf1
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS,
+from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment,
+                      GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS,
                       check_decimal_returns, check_heap_module, check_x87_member,
                       FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
@@ -411,7 +412,7 @@ def gf1_port_transfers(fragment, start, symbols):
 
 
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment, Abs32Fragment, Mixed32Fragment,
-               VoiceResetFragment, VoiceIncrementFragment)
+               VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragment)
 
 
 @dataclass(frozen=True)

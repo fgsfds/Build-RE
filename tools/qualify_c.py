@@ -13,7 +13,7 @@ from build_c import REPLACEMENTS, compile_replacements, bind_replacement, Rel32F
 from le import parse as parse_le
 from omf_leaf import Abs32Binding, Mixed32Binding, FADE_TICK_TEMPLATE, FORMAT_PARSER_MODULE_TEMPLATE
 from verify import (ART_RUNTIME_OFFSETS, COMMUNICATIONS_COPY_OFFSETS, ENGINE_DATA_LAYOUT,
-                    ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT,
+                    ENGINE_HELPER_LAYOUTS, IPX_INIT_LAYOUT, RESTORE_DS_OFFSETS,
                     MAIN_RESOURCES, MAP_LOAD_LAYOUT, RESOURCE_SYMBOLS, RUNTIME_GLOBALS, TARGETS,
                     TILE_OPEN_OFFSETS, compare_fixups)
 
@@ -1523,6 +1523,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         state("VOICE_RECORDS", records, 4)
         if "VOICE_RUNTIME_FLAG_0" in used:
             flag = records + 32 * 221 + 2
+            if context["VOICE_PENDING_FLAGS"] - flag != 2084:
+                raise ValueError("Wrong GF1 runtime flag or pending word")
             stop = placed("voice_operation_2fd88", -3176, 200)
             data_reference(blob, pages, data_at, init + 26, b"\x88\x15", flag, 4)
             data_reference(blob, pages, data_at, stop + 53, b"\x80\x3d", flag, 4)
@@ -1543,6 +1545,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             raise ValueError("Invalid GF1 sample rate table")
         require_no_intersecting_fixups(pages, page + rate, len(table))
         if public == GF1_WAVE:
+            if context["STATE_332C"] != rate + 4:
+                raise ValueError("Wrong GF1 state word in unused rate slots")
             count = context["VOICE_CRITICAL_DEPTH"] - 4
             frequency = placed("voice_operation_2fc68", -3464, 220)
             data_reference(blob, pages, data_at, frequency + 24, b"\x66\xa1", count, 4)
@@ -7412,6 +7416,26 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "communications_interrupts": (0x4ee7, 604, (
+        (16, "last_receive", 0), (22, "tick", 0), (29, "receive_header", 0), (57, "receive_length", 0),
+        (63, "receive_length", 0), (69, "receive_tail", 0), (83, "receive_buffer", 0),
+        (91, "receive_length", 0), (107, "receive_tail", 0), (122, "receive_buffer", 0),
+        (133, "receive_copy_index", 0), (141, "receive_payload", 0), (149, "receive_tail", 0),
+        (168, "receive_buffer", 0), (179, "receive_copy_index", 0), (184, "receive_copy_index", 0),
+        (190, "receive_length", 0), (197, "receive_tail", 0), (207, "receive_length", 0), (241, "uart", 0),
+        (256, "uart_reason", 0), (270, "fifo_depth", 0), (282, "transmit_budget", 0),
+        (288, "transmit_budget", 0), (301, "serial_status", 0), (310, "transmit_budget", 0), (325, "uart", 0),
+        (342, "serial_status", 0), (352, "control_byte", 0), (359, "uart", 0), (375, "serial_status", 0),
+        (388, "send_head", 0), (394, "send_tail", 0), (414, "send_buffer", 0), (424, "uart", 0),
+        (438, "send_head", 0), (463, "uart", 0), (476, "receive_tail", 0), (485, "receive_buffer", 0),
+        (493, "receive_tail", 0), (502, "receive_buffer", 0), (513, "serial_tick", 0), (519, "last_receive", 0),
+        (528, "receive_tail", 0), (543, "fifo_depth", 0), (553, "uart", 0), (577, "uart_reason", 0))),
+    "report_profile": (-0x3ddd, 500, (
+        (16, "profile_counts", 0), (37, "frame_count", 0), (56, "profile_counts", 0),
+        (100, "profile_labels", 0), (161, "profile_format", 0), (179, "tick", 0), (185, "tick", 0),
+        (206, "frame_count", 0), (275, "profile_format", 23), (304, "profile_format", 39),
+        (340, "profile_format", 41), (353, "profile_format", 43), (378, "tick", 0), (391, "frame_count", 0),
+        (422, "tick", 0), (483, "profile_format", 45))),
     "ipx_init": (0x44d7, 968, (
         (55, "dos_buffer", 0), (64, "ipx_allocation_error", 0), (77, "dos_buffer", 0),
         (85, "buffer_segment", 0), (90, "dos_buffer", 0), (95, "receive_descriptor", 0),
@@ -7649,8 +7673,20 @@ ENGINE_SPANS = {
         (120, "walls", 4), (127, "walls", 8), (136, "walls", 4))),
 }
 
+ENGINE_PROFILE_LABELS = b"".join(name.ljust(19, b" ") + b"\0" for name in (
+    b"Game code", b"Room calculations", b"Sorting", b"Hline calculations", b"Vline calculations",
+    b"Hline drawing", b"Vline drawing", b"Mask calc/draw", b"Screen copying", b"Disk access"))
+
 # Anchor, displacement, byte length, LE target width, independent instruction.
 ENGINE_STATE = {
+    "receive_length": ("MAP_VERSION", -0x658, 4, 4, "engine_display_init", 1386, 1001, b"\xa3"),
+    "uart_reason": ("MAP_VERSION", -0x664, 4, 4, "communications_interrupts", 604, 256, b"\xa3"),
+    "receive_copy_index": ("MAP_VERSION", -0x6c0, 4, 4, "communications_interrupts", 604, 133, b"\x89\x15"),
+    "transmit_budget": ("MAP_VERSION", -0x684, 4, 4, "communications_interrupts", 604, 282, b"\xa3"),
+    "profile_counts": ("MAP_VERSION", -0xd7174, 40, 4, "timer", 626, 303, b"\xff\x04\x85"),
+    "frame_count": ("MAP_VERSION", 0x40, 4, 4, "present_frame", 682, 673, b"\xff\x05"),
+    "profile_format": ("ROW_FORMAT", 0, 74, 2, "shared_data", 4008, 83, b"%d - %2d.%1d%1d%% - %s\0(%3d.%1d%1dms) \0\xdb\0\xdd\0\n\0%d.%1d%1d frames per second\n\0"),
+    "profile_labels": ("ENGINE_LABELS", 0, 200, 2, "engine_data", 976, 0, ENGINE_PROFILE_LABELS),
     "serial_stop": ("MAP_VERSION", -0x507b8, 1, 4, "serial_shutdown", 271, 28, b"\x80\x3d"),
     "ipx_allocation_error": ("ALLOC_FAILURE", 0, 31, 2, "shared_data", 4008, 233, b"Can't allocate memory for IPX\n\0"),
     "packet_sequence": ("MAP_VERSION", -0x64c, 4, 4, "engine_display_init", 1386, 695, b"\x89\x2d"),
@@ -7791,6 +7827,8 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "uart_reason": (577, b"\xf6\x05"), "receive_copy_index": (179, b"\xff\x05"),
+    "transmit_budget": (288, b"\x8b\x0d"),
     "receive_descriptor": (514, b"\xa1"), "timer_stub": (214, b"\xa1"),
     "network_regs": (214, b"\xb8"),
     "real_mode_registers": (106, b"\x89\x1d"),
@@ -7801,6 +7839,12 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "tick": ("timing_and_box_test", 365, 26, b"\x89\x1d"),
+    "last_receive": ("prepare_serial_buffers", 177, 120, b"\xa3"),
+    "serial_tick": ("prepare_serial_buffers", 177, 128, b"\xa3"),
+    "receive_payload": ("ipx_init", 968, 146, b"\xa3"),
+    "receive_header": ("ipx_init", 968, 116, b"\xa3"),
+    "fifo_depth": ("serial_init_and_ipx_shutdown", 579, 268, b"\xa1"),
     "ipx_timer": ("serial_init_and_ipx_shutdown", 579, 556, b"\x8b\x1d"),
     "dos_buffer": ("dos_memory_and_interrupt", 267, 138, b"\xa1"),
     "buffer_segment": ("dos_memory_and_interrupt", 267, 168, b"\x66\xa1"),
@@ -7945,6 +7989,20 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "communications_interrupts": (
+        (11, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 721, 608),
+        (221, b"\xe9", "interrupt_return", "RETURN_SAVED", "communications_interrupts", 604, 596),
+        (236, b"\xe8", "__GETDS", "RESTORE_DS", "runtime_entry", 721, 608),
+        (564, b"\xe8", "read_port_byte", "READ_PORT", "read_port_byte", 8, 0)),
+    "report_profile": (
+        (166, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (280, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (309, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (345, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (358, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (385, b"\x0f\x84", "return_six", "RETURN_EQUAL", "initialize_art", 743, 737),
+        (488, b"\xe8", "print_formatted", "PRINT_FORMATTED", "print_formatted", 36, 0),
+        (496, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737)),
     "ipx_init": (
         (40, b"\xe8", "prepare_serial_buffers", "INITIALIZE_NETWORK_STATE", "prepare_serial_buffers", 177, 0),
         (50, b"\xe8", "allocate_dos_memory", "ALLOCATE_DOS_MEMORY", "dos_memory_and_interrupt", 267, 0),
@@ -8251,6 +8309,7 @@ SERIAL_STOP_USERS = dict(zip(DOS_ORDER, (
 ), strict=True))
 
 NETWORK_CALLERS = {
+    "communications_interrupts": (),  # The two entries are installed by address.
     "ipx_init": (("engine_display_init", 1386, 1101, 0),),
     "serial_shutdown": (("engine_shutdown", 253, 29, 0),),
     "ipx_and_serial_send": (("send_game_packet", 412, 387, 0), ("send_game_packet", 412, 102, 617),
@@ -8279,7 +8338,18 @@ def network_edges(blob, pages, data_at, position, key, stem, start):
 
     for owner, size, site, entry in NETWORK_CALLERS[stem]:
         direct_transfer(blob, pages, data_at, position(owner, size) + site, b"\xe8", start + entry)
-    if stem == "ipx_init":
+    if stem == "communications_interrupts":
+        for caller, size in (("ipx_init", 968), ("install_serial_vectors", 255)):
+            site, _, _, entry, opcode = NETWORK_HANDLERS[caller]
+            operand = position(caller, size) + site
+            check_handler_address(blob, pages, data_at, operand, opcode, start + entry)
+        # The audio IRQ also acknowledges the PIC. The timer joins after the OUT.
+        if position("acknowledge_audio_interrupt", 16) != start + 588:
+            raise ValueError("Wrong PIC acknowledgement placement")
+        fixed(start + 588, bytes.fromhex("ba2000000089d0ee0fa90fa1071f61cf"))
+        direct_transfer(blob, pages, data_at, position("audio_interrupt", 165) + 160, b"\xe9", start + 588)
+        direct_transfer(blob, pages, data_at, position("timer", 626) + 621, b"\xe9", start + 596)
+    elif stem == "ipx_init":
         # The shutdown path supplies the saved selector as well as the offset.
         data_reference(blob, pages, data_at, position("serial_init_and_ipx_shutdown", 579) + 550,
                        b"\x66\x8b\x0d", MAP_LOAD_LAYOUT[key][6] + 0x64, 4)
@@ -8347,6 +8417,11 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "report_profile":
+        # No surviving call. Both exits go back to the preceding ART loader.
+        if (shared_engine_exit(blob, pages, data_at, position, True) != start - 6
+                or position("timing_and_box_test", 365) != start + 500):
+            raise ValueError("Wrong profiling routine boundaries")
     elif stem in ("load_map", "load_map_file", "save_map_file"):
         map_edges(blob, pages, data_at, position, key, stem, start)
     elif stem in ("set_vesa_mode", "setup_copy_display", "engine_shutdown"):
@@ -8435,7 +8510,8 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     operands = {b.offset: b for b in fragment.bindings if b.kind == "rel32"}
     calls = []
     for site, opcode, name, define, owner, size, entry in ENGINE_TRANSFERS[stem]:
-        symbol, source = f"lot7p_{name}_", f"src/game/{owner}.asm"
+        symbol = name if name == "__GETDS" else f"lot7p_{name}_"
+        source = f"src/game/{owner}.asm"
         if operands.pop(site, None) != Mixed32Binding("rel32", site, symbol, define, source):
             raise ValueError("Unexpected engine control transfer")
         target = position(owner, size) + entry
@@ -8509,7 +8585,12 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
-    if stem in ("serial_shutdown", "send_game_packet"):
+    if stem == "report_profile":
+        anchors.update(ENGINE_LABELS=ENGINE_DATA_LAYOUT[key][0], ROW_FORMAT=IPX_INIT_LAYOUT[key][0] - 0x96,
+                       PRINT_FORMATTED=ART_RUNTIME_OFFSETS[key][1] + 0x366 - 0x2e7)
+    if stem == "communications_interrupts":
+        anchors["RESTORE_DS"] = RESTORE_DS_OFFSETS[key] + 0x5fb - ENGINE_SPANS[stem][0]
+    if stem in ("serial_shutdown", "send_game_packet", "communications_interrupts"):
         anchors["READ_PORT"] = IPX_INIT_LAYOUT[key][1] - 0x979 + 0x4ae2 - ENGINE_SPANS[stem][0]
     if stem in ("ipx_nodes", "ipx_and_serial_send"):
         anchors["COPY_BYTES"] = COMMUNICATIONS_COPY_OFFSETS[key] + 0x4bf1 - ENGINE_SPANS[stem][0]
@@ -8564,6 +8645,12 @@ NETWORK_HANDLERS = {
 }
 
 
+def check_handler_address(blob, pages, data_at, operand, opcode, target):
+    if blob[data_at+operand-1:data_at+operand+4] != opcode + target.to_bytes(4, "little"):
+        raise ValueError("Invalid communications handler address")
+    require_canonical_page_fixups(pages, operand, 4, {0: (1, target, 4)})
+
+
 def network_handler_target(blob, pages, data_at, manifest, image, stem, start, binding, target):
     source = "src/game/communications_interrupts.asm"
     site, anchor, symbol, entry, opcode = NETWORK_HANDLERS[stem]
@@ -8572,15 +8659,21 @@ def network_handler_target(blob, pages, data_at, manifest, image, stem, start, b
     handler = blob[data_at+owner+entry:data_at+owner+604]
     if (binding != expected or target != owner + entry
             or not handler.startswith(bytes.fromhex("601e060fa00fa889e5fc"))
-            or not handler.endswith(bytes.fromhex("0fa90fa1071f61cf"))
-            or blob[data_at+start+site-1:data_at+start+site+4] != opcode + target.to_bytes(4, "little")):
+            or not handler.endswith(bytes.fromhex("0fa90fa1071f61cf"))):
         raise ValueError("Invalid communications interrupt entry or handler reference")
     if stem == "ipx_init":
         # Both ISRs share the restore sequence and IRETD.
         direct_transfer(blob, pages, data_at, owner + 220, b"\xe9", owner + 596)
-    require_canonical_page_fixups(pages, start + site, 4, {0: (1, target, 4)})
+    check_handler_address(blob, pages, data_at, start + site, opcode, target)
     return dict(offset=site, symbol=binding.symbol, target_source=source, target_object=1,
                 target_offset=target, symbol_addend=0, record_width=4)
+
+
+def check_engine_text(blob, pages, data_at, text, data, base, stored, length, expected):
+    if (text != data + base or base + length > stored
+            or blob[data_at+text:data_at+text+length] != expected):
+        raise ValueError("Invalid engine string data")
+    require_no_intersecting_fixups(pages, text, length)
 
 
 def qualify_engine(reference, assembly, fragment):
@@ -8683,7 +8776,7 @@ def qualify_engine(reference, assembly, fragment):
             if (binding != expected or base + length > layout.data_size
                     or (base < stored and anchor not in ("CACHE_BASE", "PALETTE_FILENAME", "TABLES_FILE",
                                                           "VIDEO_MODE_ERROR", "ALLOCATION_ERROR", "SERIAL_TEMPLATE",
-                                                          "ALLOC_FAILURE"))
+                                                          "ALLOC_FAILURE", "ROW_FORMAT", "ENGINE_LABELS"))
                     or base % alignment or not 0 <= addend < length
                     or base + addend >= 1 << (width * 8)
                     or fragment.data[site:site+4] != addend.to_bytes(4, "little")):
@@ -8697,12 +8790,9 @@ def qualify_engine(reference, assembly, fragment):
                         or hashlib.sha256(block).hexdigest() != SERIAL_TEMPLATE_SHA256):
                     raise ValueError("Wrong serial interrupt image")
                 require_no_intersecting_fixups(pages, text, length)
-            elif owner == "shared_data":
-                text = witness + other
-                if (text != layout.code_pages * 4096 + base or base + length > stored
-                        or blob[data_at+text:data_at+text+length] != opcode):
-                    raise ValueError("Invalid engine resource filename")
-                require_no_intersecting_fixups(pages, text, length)
+            elif owner == "shared_data" or variable == "profile_labels":
+                check_engine_text(blob, pages, data_at, witness + other, layout.code_pages * 4096,
+                                  base, stored, length, opcode)
             elif variable == "node_names":
                 # Only the node registrar writes the 16 names. Check the
                 # 50-byte stride, copy length and adjacent IPX address table.

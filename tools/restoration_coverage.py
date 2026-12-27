@@ -110,24 +110,31 @@ def instruction_map(listing, size):
     return labels
 
 
-def wall_return_kinds(manifest, image, piece, blob, compiled, kinds):
-    """The wall routine jumps into the last seven bytes of the Newton iteration."""
-    owner = "src/game/angle_and_sqrt.asm"
+# Independently assembled entries into the end of a compiled routine.
+# Require the entire suffix and carry through its per-byte inline accounting.
+SHARED_RETURNS = {
+    "src/game/wall_vertex_return.asm": ("src/game/angle_and_sqrt.asm", 345, bytes.fromhex("89d85e5a595bc3")),
+    "src/game/acknowledge_audio_interrupt.asm": (
+        "src/game/communications_interrupts.asm", 588, bytes.fromhex("ba2000000089d0ee0fa90fa1071f61cf")),
+}
+
+
+def shared_return_kinds(manifest, image, piece, blob, compiled, kinds):
+    alias = manifest["assemblies"][piece["assembly"]]["source"]
+    owner, site, tail = SHARED_RETURNS[alias]
     if owner not in compiled:
         return kinds
-    alias = "src/game/wall_vertex_return.asm"
     pieces = {name: [p for p in image["pieces"] if manifest["assemblies"][p["assembly"]]["source"] == name]
               for name in (owner, alias)}
     if len(pieces[owner]) != 1 or pieces[alias] != [piece]:
-        raise ValueError("Missing or duplicate shared wall return")
+        raise ValueError(f"Missing or duplicate shared return for {alias}")
     root = pieces[owner][0]
-    start = root["offset"] + 345
-    tail = bytes.fromhex("89d85e5a595bc3")
-    if (root["start"] or root["size"] != 352 or piece["start"] or piece["size"] != len(tail)
+    start = root["offset"] + site
+    if (root["start"] or root["size"] != site + len(tail) or piece["start"] or piece["size"] != len(tail)
             or piece["offset"] != start or kinds != bytes([ASM]) * len(tail)
-            or compiled[owner].data[345:] != tail or blob[start:start+len(tail)] != tail):
-        raise ValueError("Invalid shared wall return")
-    return c_byte_kinds(REPLACEMENTS[owner])[345:]
+            or compiled[owner].data[site:] != tail or blob[start:start+len(tail)] != tail):
+        raise ValueError(f"Invalid shared return for {alias}")
+    return c_byte_kinds(REPLACEMENTS[owner])[site:]
 
 
 def measure(manifest, compiled, audit, images, native=None):
@@ -162,8 +169,8 @@ def measure(manifest, compiled, audit, images, native=None):
             kinds = cache[index][start:start + count]
             if len(kinds) != count or offset < 0 or offset + count > len(labels):
                 raise ValueError(f"Invalid coverage slice for {source}")
-            if source == "src/game/wall_vertex_return.asm":
-                kinds = wall_return_kinds(manifest, image, piece, blob, compiled, kinds)
+            if source in SHARED_RETURNS:
+                kinds = shared_return_kinds(manifest, image, piece, blob, compiled, kinds)
             if source in native:
                 if start or not native[source].covers(compiled.get(source), entry["defines"],
                                                       blob[offset:offset+count]):

@@ -25,7 +25,7 @@ extern void lot7p_runtime_set_interrupt_vector(unsigned, vector_address);
 #pragma aux lot7p_runtime_set_interrupt_vector parm [eax] [ebx ecx] modify exact [eax ecx]
 extern void lot7p_disable_interrupts(void);
 extern void lot7p_enable_interrupts(void);
-extern void lot7p_ipx_receive_interrupt(void);
+extern void __interrupt lot7p_ipx_receive_interrupt(void);
 
 extern unsigned multiplex(unsigned, unsigned, unsigned, unsigned);
 #pragma aux multiplex = "int 2fh" parm [eax] [ebx] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx]

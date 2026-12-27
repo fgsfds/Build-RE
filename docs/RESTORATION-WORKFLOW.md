@@ -157,11 +157,20 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 872 bytes
-from [gfstate.asm](../src/conventional/gfstate.asm). The last 48 bytes
-hold the interrupt depth and 11 callback words. The two BSS segments
-occupy 8 and 7,532 bytes. Engine arrays follow at offset 8,480. Verify CODE padding separately from stored
-DATA and project loader writes relative to the start of each object.
+40-byte record. WLINK places 68 bytes of heap DATA before the 940 bytes
+from [gfstate.asm](../src/conventional/gfstate.asm). The interrupt depth
+and 11 callback dwords occupy offsets 824 through 871 within GF1 DATA.
+The next 68 bytes hold 14 zero words, the integer rates `617400 / n`
+for 14 through 32 voices and a zero alignment word. Check the table
+against both frequency routines and the waveform update. Rate index 2
+doubles as the critical-section state word. The two runtime flags follow
+the 32 packed records and their count at GF1 BSS offsets 7,074 and 7,075.
+The pending interrupt word is 2,084 bytes after the first flag in each
+game. The independent link packs the hardware count, pending word and
+critical depth together after both flags. The two BSS segments occupy
+8 and 7,540 bytes. Engine arrays follow at offset 8,556. Verify CODE
+padding separately from stored DATA and
+project loader writes relative to the start of each object.
 
 The GF1 DMA page ports and adjacent lookup tables share
 [gfdmatab.inc](../src/game/gfdmatab.inc) across all four games and WASM.
@@ -170,9 +179,15 @@ the port routines, interrupt clearing, card reset and the interrupt
 guard against the new link map. The status and page selectors occupy
 offsets 2 and 16 of the 13-word port block. Exclude the alignment byte
 before the GF1 semaphore increment and the alignment companions listed
-in `native_gf1.py`. The callback initializer stores each slot with its
-offset in the binding. Both interrupt dispatchers keep that offset in the
-object instruction. Apply it once in either case.
+in `native_gf1.py`. The AdLib control byte shares the low byte of the
+voice I/O state. Both GF1 timers use the selector at offset 168 in
+[gf1_callbacks.c](../src/c/gf1_callbacks.c).
+
+The seven callback installers compile together with 9.5b. Verify the
+two CODE records split at 174, the six entries in the first PUBDEF and
+the last installer and alignment function in the second. The initializer
+and installers retain slot offsets in the bindings. The interrupt
+dispatchers keep the offsets in the instructions. Apply each once.
 
 The interrupt release in [gfleave.inc](../src/game/gfleave.inc) stays in
 assembly. Check its pending flag, the call to `lot7p_process_interrupt_`
@@ -348,12 +363,20 @@ and the leave helper's short jump into the join path.
 
 Check both object-1 interrupt pointers into `communications_interrupts`.
 IPX installs the entry at +0, which jumps to the shared interrupt return
-at +596. The UART enters at +225. The IPX initializer also writes a
+at +596. The UART enters at +225. Require both Watcom `__GETDS` calls,
+the timer's jump to +596 and the common eight-byte restore through
+IRETD. Count the six inline port instructions in the interrupt handlers
+as assembly. The IPX initializer also writes a
 17-byte service routine into DOS memory at runtime. Only the compiler's
 stores exist in the file. Count the four direct interrupt instructions
 and all UART port instructions as assembly. Check the four serial queue
 calls and the separate IPX call against the two exports in
 `ipx_and_serial_send`.
+
+The profiling report exits twice through the ART loader's six-register
+return. Verify the ten 20-byte padded names in `engine_data` and the
+74-byte format block in `shared_data`, including both bar glyphs.
+Keep the timer volatile. Watcom reads it again after the zero check.
 
 The map archive uses 34 offsets. Check its stream and index against
 `main_resources` and retain the two-byte LE targets. The archive calls the
@@ -546,5 +569,10 @@ agree on this address and sequence. Count the return once under its
 compiler owner. The independent WASM copy still proves the linked target
 for `drag_point`. The absolute-value operations and the table lookup
 inside `angle_and_sqrt` remain inline assembly.
+
+The last 16 bytes of `communications_interrupts` also appear as
+`acknowledge_audio_interrupt`. Verify the audio jump to +588 and timer
+jump to +596. Count the PIC output at +595 once as inline assembly and
+the other 15 bytes once as compiler instructions.
 
 Follow the [documentation rules](../AGENTS.md#documentation-rules) for tracked prose.

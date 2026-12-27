@@ -4,18 +4,18 @@ from unittest.mock import patch
 import copy,hashlib,sys,unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 from build_c import REPLACEMENTS
-from omf_leaf import VOICE_INSTALLER_BINDINGS,VOICE_INSTALLER_TEMPLATES,voice_installer_record_shape,extract_mixed_leaf,mixed32_bindings
+from omf_leaf import VOICE_INSTALLER_BINDINGS,VOICE_INSTALLER_TEMPLATES,callback_slots_record_shape,extract_mixed_leaf,mixed32_bindings
 from qualify_c import mixed_leaf_targets,voice_callback_setter_target
 from test_c_note_field import module
 from test_c_voice_callback_wrappers import fixture
 ROLES=('355dc','35614','3564c','35684')
 def decl(role):return REPLACEMENTS['src/game/voice_support_'+role+'.asm']['mixed32']
-def fragment(role):return extract_mixed_leaf(module(voice_installer_record_shape(role)),'lot7p_voice_support_'+role+'_',decl(role))
+def fragment(role):return extract_mixed_leaf(module(callback_slots_record_shape()),'lot7p_voice_support_'+role+'_',decl(role))
 class VoiceInstallerTests(unittest.TestCase):
     def test_full_modules_and_physical_addends_bound_once(self):
         for role,addends in zip(ROLES,((4,8),(12,16),(20,24),(28,32))):
-            f=fragment(role);shape=voice_installer_record_shape(role)
-            self.assertEqual(len(shape),27);self.assertEqual(len(f),68 if role=='35684' else 56)
+            f=fragment(role);shape=callback_slots_record_shape()
+            self.assertEqual(len(shape),31);self.assertEqual(len(f),68 if role=='35684' else 56)
             self.assertEqual(f.data,VOICE_INSTALLER_TEMPLATES[role]);self.assertEqual([b.symbol_addend for b in f.bindings if b.kind=='abs32'],list(addends))
             values={b.define:1000+b.symbol_addend if b.kind=='abs32' else 512 for b in f.bindings};raw=f.bind(values)
             for b in f.bindings:
@@ -23,7 +23,7 @@ class VoiceInstallerTests(unittest.TestCase):
             with self.assertRaises(ValueError):extract_mixed_leaf(module(shape),'other_',decl(role))
     def test_every_fixed_record_byte_missing_duplicate_and_trailing(self):
         for role in ROLES:
-            shape=voice_installer_record_shape(role)
+            shape=callback_slots_record_shape()
             for i,(tag,data) in enumerate(shape):
                 for j in range(len(data)):
                     if i==4 and 2<=j<6:continue

@@ -3,33 +3,42 @@
 from hashlib import sha256
 from struct import pack
 
-from omf_leaf import (GF1_SHARED, VOICE_INIT_BINDINGS, Mixed32Binding, Mixed32Fragment, Rel32Fragment,
+from omf_leaf import (GF1_SHARED, VOICE_CALLBACK_EXPORTS, VOICE_CALLBACK_SLOTS, VOICE_INIT_BINDINGS,
+                      Mixed32Binding, Mixed32Fragment, Rel32Fragment,
                       named_record, read_legacy_flat_records)
 
 
 # Initialized state is emitted before either module's BSS. The DMA table
 # shares its parent with the saved vectors and MIDI tables in both builds.
 GF_DATA = {
-    "_lot7p_voice_ports": 0, "_lot7p_voice_status_port": 2,
+    "_lot7p_voice_ports": 0, "_lot7p_voice_status_port": 2, "_lot7p_timer_control": 4, "_lot7p_timer_data": 6,
     "_lot7p_midi_status_port": 12, "_lot7p_midi_data_port": 14, "_lot7p_voice_page_port": 16,
     "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20, "_lot7p_voice_data_port": 22,
-    "_lot7p_voice_value_port": 24, "_lot7p_voice_state": 26, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
-    "_lot7p_voice_init_data": 820, "_lot7p_voice_interrupt_depth": 824, "_lot7p_voice_callback_words": 828,
+    "_lot7p_voice_value_port": 24, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
+    "_lot7p_voice_init_data": 820, "_lot7p_timer_init_data": 821, "_lot7p_voice_interrupt_depth": 824,
+    "_lot7p_voice_callback_words": 828, "_lot7p_gf1_rates": 872, "_lot7p_voice_state": 876,
 }
 GF_BSS = {
-    "_lot7p_voice_records": 0, "_lot7p_voice_count": 7072,
-    "_lot7p_voice_pending_flags": 7074, "_lot7p_voice_critical_depth": 7076,
-    "_lot7p_voice_transfer": 7080, "_lot7p_voice_dma_state": 7096, "_lot7p_voice_slots": 7100,
-    "_lot7p_active_voices": 7484, "_lot7p_voice_dma": 7488, "_lot7p_voice_selector_first": 7522,
-    "_lot7p_voice_selector_second": 7523, "_lot7p_midi_irq": 7524, "_lot7p_gf1_irq": 7525,
-    "_lot7p_voice_io_state": 7528,
+    "_lot7p_voice_records": 0, "_lot7p_voice_runtime_flag_0": 7074, "_lot7p_voice_runtime_flag_1": 7075,
+    "_lot7p_voice_count": 7076, "_lot7p_voice_pending_flags": 7078, "_lot7p_voice_critical_depth": 7080,
+    "_lot7p_voice_transfer": 7084, "_lot7p_voice_dma_state": 7100, "_lot7p_voice_slots": 7104,
+    "_lot7p_active_voices": 7488, "_lot7p_voice_dma": 7492, "_lot7p_voice_selector_first": 7526,
+    "_lot7p_voice_selector_second": 7527, "_lot7p_midi_irq": 7528, "_lot7p_gf1_irq": 7529,
+    "_lot7p_voice_io_state": 7532, "_lot7p_adlib_control": 7532, "_lot7p_timer_mask": 7536,
 }
-GF_STORED, GF_ZERO = 872, 7532
+GF_STORED, GF_ZERO = 940, 7540
 TABLE_SHA256 = "904efa13f318574af13730498c834dddfff916cdd46d4e2a4a01bba8ab1f78af"
 
 
 def state_symbols(data, bss):
     return {**{k: data + v for k, v in GF_DATA.items()}, **{k: bss + v for k, v in GF_BSS.items()}}
+
+
+def check_rates(data):
+    # The two alignment bytes belong to DATA, outside the 33 indexed words.
+    expected = pack("<28x19H2x", *(617400 // n for n in range(14, 33)))
+    if data != expected:
+        raise ValueError("Incorrect GF1 rate table or alignment")
 
 
 def initial_state(blob):
@@ -38,9 +47,10 @@ def initial_state(blob):
         raise ValueError("Incomplete GF1 DATA")
     data = records[9][1][3:]
     ports = (544, 550, 552, 553, 555, 559, 800, 801, 802, 803, 804, 805, 807)
-    if (data[:32] != pack("<14HI", *ports, 0, 1) or data[820:] != bytes(GF_STORED - 820)
+    if (data[:32] != pack("<14HI", *ports, 0, 1) or data[820:872] != bytes(52)
             or sha256(data[32:820]).hexdigest() != TABLE_SHA256):
         raise ValueError("Incorrect GF1 initial ports, flags or lookup tables")
+    check_rates(data[872:])
     return data
 
 
@@ -123,6 +133,13 @@ def assembly_records(module):
 
 
 C_MODULES = {
+    "gfslots9": {**VOICE_CALLBACK_EXPORTS, "lot7p_callback_slots_end_": 332},
+    "gftimers": GF1_SHARED["gf1_timers"][0],
+    "gfflags": {"lot7p_set_voice_runtime_flag_1_": 0, "lot7p_voice_flag_end_": 16},
+    "gfwave": {"lot7p_gf1_update_waveform_": 0},
+    "gffreq": {"lot7p_update_frequency_": 0, "lot7p_update_frequency_end_": 220},
+    "gfrate": {"lot7p_set_voice_frequency_": 0, "lot7p_set_voice_frequency_end_": 68},
+    "gfhalt": {"lot7p_stop_voice_": 0, "lot7p_stop_voice_end_": 200},
     "gfdsp": {"lot7p_process_interrupt_": 0},
     "gfwait": {"lot7p_wait_voice_dma_": 0, "lot7p_wait_voice_dma_end_": 124},
     "gfup": {"lot7p_upload_voice_data_": 0},
@@ -164,6 +181,8 @@ def code_symbols(symbols):
                 "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
                 "outword": {"lot7p_write_port_word_": 0},
                 "inword": {"lot7p_read_port_word_": 0, "lot7p_word_read_end_": 12},
+                "callback": {"lot7p_set_voice_callback_": 0, "lot7p_callback_store_end_": 40},
+                "altcb": {"lot7p_set_voice_callback_alternate_": 0, "lot7p_callback_other_end_": 40},
                 "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28}}
     expected.update({m: {s: v for s, (_, v) in entries.items()} for m, entries in ASM_MODULES.items()})
     targets = {}
@@ -179,16 +198,17 @@ def code_symbols(symbols):
 def check_companions(code, targets):
     # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
-    # Companion offsets come from the checked public map. The initializer
-    # returns zero, while the other frame companions just restore EBP.
-    tails = [targets[public] for module, exports in C_MODULES.items() if module != "gfinit"
+    # The older installer and callback companions return zero. The others only restore EBP.
+    tails = [targets[public] for module, exports in C_MODULES.items() if module not in ("gfinit", "gfflags")
              for public in exports if public.endswith(("_end_", "_tail_"))]
     word = targets["lot7p_word_read_end_"]
     if code[word-3:word+3] != bytes.fromhex("8d400031c0c3"):
         raise ValueError("Incorrect GF1 word read alignment or companion")
-    zero = targets["lot7p_voice_init_end_"]
-    if code[zero:zero+9] != bytes.fromhex("5589e531c089ec5dc3"):
-        raise ValueError("Incorrect GF1 callback initializer companion")
+    for symbol in ("lot7p_voice_init_end_", "lot7p_voice_flag_end_",
+                   "lot7p_callback_store_end_", "lot7p_callback_other_end_"):
+        zero = targets[symbol]
+        if code[zero:zero+9] != bytes.fromhex("5589e531c089ec5dc3"):
+            raise ValueError("Incorrect GF1 zero-return companion")
     if code[filler:filler+1] != b"\x90" or any(code[p:p+7] != bytes.fromhex("5589e589ec5dc3") for p in tails):
         raise ValueError("Incorrect GF1 alignment or companion")
 
@@ -206,12 +226,16 @@ def operands(fragment, start, state, targets):
             members = {"_lot7p_voice_slots": (0, 4), "_lot7p_voice_dma_state": (0, 1),
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4)}
-            # The older initializer normalizes the OMF addend into the
-            # binding. The interrupt dispatchers keep it in the instruction.
+            # The 9.5b initializer and installers normalize OMF addends into
+            # bindings. The 10.5 interrupt dispatcher keeps them in the code.
             if name == "_lot7p_voice_callback_words" and fragment.bindings == VOICE_INIT_BINDINGS:
                 if addend or site not in range(8, 69, 6):
                     raise ValueError("Unexpected callback initializer operand")
                 addend = 4 * ((site - 8) // 6)
+            elif name == "_lot7p_voice_callback_words" and fragment.bindings in VOICE_CALLBACK_SLOTS.values():
+                if addend:
+                    raise ValueError("Duplicate callback slot addend")
+                addend = binding.symbol_addend
             if (name not in state or addend not in members.get(name, (0,))
                     or addend != getattr(binding, "symbol_addend", 0)):
                 raise ValueError("Invalid GF1 data operand")

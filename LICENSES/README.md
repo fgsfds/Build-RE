@@ -224,6 +224,12 @@ Lot7P uses a 4 KiB transmit ring, escape bytes 81h and 7Eh, a 64-entry
 history and fixed IPX socket 4949h. Its address tables, receive callback
 and real-mode service routine follow the Lot7P executables.
 
+The UART loop in `src/c/communications_interrupts.c` uses
+[Fate's Build-derived serial handler](https://github.com/fgsfds/Fate-RE/blob/d5d6f04884e0dfd6411483cb752708fd9acbf770/src/network/comhandler.c)
+as a reference. The 4 KiB receive ring, IPX header length and common
+interrupt return follow Lot7P. The adjacent ART and clock routines
+locate `src/c/report_profile.c` and its ten counters in Lot7P.
+
 The bank calculation in `src/c/set_vesa_mode.c` was checked against
 [Fate's VBE mode selector](https://github.com/fgsfds/Fate-RE/blob/06b24f05cb0b7defd6be09833893031b1ee6765a/src/runtime/graphics_extended_mode.c).
 Lot7P queries the BIOS through its own DPMI block and computes the shift

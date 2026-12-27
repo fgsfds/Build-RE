@@ -1,13 +1,15 @@
 #include "vectors.h"
 
-extern void lot7p_serial_handler(void);
+extern unsigned handler_offset(unsigned);
+#pragma aux handler_offset = parm [edi] value [edi] modify exact []
+extern void __interrupt lot7p_serial_handler(void);
 extern long lot7p_prepare_serial_buffers(void);
 #pragma aux lot7p_prepare_serial_buffers modify exact [eax]
 
-/* MOV EDX,CS. The segment extraction keeps the handler offset in EAX
-   and uses only DX for DS in the DOS register block. */
+/* MOV EDX,CS. Keep the handler offset in EDI until the selector is
+   available, then pass DX and EAX to the DOS register block. */
 extern unsigned code_selector(void);
-#pragma aux code_selector = 0x8c 0xca value [edx] modify exact [edx]
+#pragma aux code_selector = 0x8c 0xca value [edx] modify exact [eax edx]
 
 extern unsigned short pointer_segment(unsigned, unsigned);
 #pragma aux pointer_segment = parm [edx] [eax] value [dx] modify exact []
@@ -17,6 +19,7 @@ void lot7p_install_serial_vectors(void)
     union registers r;
     struct lot7p_segments sr;
     long buffer;
+    unsigned handler;
 
     /* Save the DOS vector and the real mode vector reported by DPMI. */
     r.x.eax = 0x3500U + lot7p_serial_irq;
@@ -34,8 +37,9 @@ void lot7p_install_serial_vectors(void)
     /* The real mode handler starts 21 bytes into the DOS buffer. */
     buffer = lot7p_prepare_serial_buffers();
     r.x.eax = 0x2500U + lot7p_serial_irq;
-    r.x.edx = (unsigned)lot7p_serial_handler;
-    sr.ds = pointer_segment(code_selector(), (unsigned)lot7p_serial_handler);
+    handler = handler_offset((unsigned)lot7p_serial_handler);
+    r.x.edx = handler;
+    sr.ds = pointer_segment(code_selector(), handler);
     sr.es = 0;
     lot7p_dos_interrupt_segments(0x21, &r, &r, &sr);
     r.x.eax = 0x201;
