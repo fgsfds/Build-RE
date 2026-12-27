@@ -31,18 +31,26 @@ class NativeGF1(unittest.TestCase):
         state = native.GF_STATE
         self.assertEqual(state["_lot7p_voice_ports"], 68)
         self.assertEqual(state["_lot7p_voice_status_port"], 68 + 2)
+        self.assertEqual(state["_lot7p_midi_status_port"], 68 + 12)
+        self.assertEqual(state["_lot7p_midi_data_port"], 68 + 14)
         self.assertEqual(state["_lot7p_voice_page_port"], 68 + 16)
         self.assertEqual(state["_lot7p_voice_select_port"], 68 + 18)
         self.assertEqual(state["_lot7p_voice_data_port"], 68 + 22)
         self.assertEqual(state["_lot7p_dma_page_bytes"], 100)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 892)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 896)
-        self.assertEqual(state["_lot7p_voice_count"], 900)
+        self.assertEqual(state["_lot7p_voice_interrupt_depth"], 892)
+        self.assertEqual(state["_lot7p_voice_callback_words"], 896)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 940)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 944)
+        self.assertEqual(state["_lot7p_voice_records"], 948)
+        self.assertEqual(state["_lot7p_voice_count"], state["_lot7p_voice_records"] + 32 * 221)
+        self.assertEqual(state["_lot7p_voice_critical_depth"], state["_lot7p_voice_count"] + 4)
         self.assertEqual(state["_lot7p_active_voices"], state["_lot7p_voice_slots"] + 32 * 12)
         self.assertEqual(state["_lot7p_voice_dma_state"], state["_lot7p_voice_transfer"] + 16)
         self.assertEqual(state["_lot7p_voice_selector_first"], state["_lot7p_voice_dma"] + 34)
-        self.assertEqual(native.ENGINE_BASE, state["_lot7p_voice_selector_second"] + 1)
-        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(824), 448)
+        self.assertEqual(state["_lot7p_midi_irq"], state["_lot7p_voice_selector_second"] + 1)
+        self.assertEqual(state["_lot7p_gf1_irq"], state["_lot7p_midi_irq"] + 1)
+        self.assertEqual(native.ENGINE_BASE, state["_lot7p_voice_io_state"] + 4)
+        bad = native.data_state_records("gfstate", gf1.GF_DATA, gf1.GF_BSS, bytes(872), 7532)
         with self.assertRaises(ValueError):
             gf1.initial_state(module(bad))
 
@@ -58,15 +66,17 @@ class NativeGF1(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     gf1.code_symbols(other)
         filler = targets["lot7p_reset_voice_critical_state_"] + 19
-        tail = targets["lot7p_gf1_voice_init_end_"]
-        dma = targets["lot7p_voice_dma_remaining_end_"]
-        setup = targets["lot7p_start_dram_transfer_end_"]
-        clear = targets["lot7p_clear_voice_interrupts_end_"]
-        code = bytearray(max(targets.values()) + 8)
+        code = bytearray(max(targets.values()) + 9)
         code[filler] = 0x90
-        code[clear:clear+7] = code[setup:setup+7] = code[dma:dma+7] = code[tail:tail+7] = bytes.fromhex("5589e589ec5dc3")
+        sites = [filler]
+        for public in ("gf1_voice_init", "voice_dma_remaining", "start_dram_transfer", "clear_voice_interrupts",
+                       "update_voice_control", "poll_voice_irq", "voice_idle", "voice_init"):
+            start = targets["lot7p_" + public + "_end_"]
+            body = bytes.fromhex("5589e531c089ec5dc3" if public == "voice_init" else "5589e589ec5dc3")
+            code[start:start+len(body)] = body
+            sites.extend((start, start + len(body) - 1))
         gf1.check_companions(code, targets)
-        for site in (filler, tail, tail + 6, dma, dma + 6, setup, setup + 6, clear, clear + 6):
+        for site in sites:
             code[site] ^= 1
             with self.assertRaises(ValueError):
                 gf1.check_companions(code, targets)
@@ -105,12 +115,27 @@ class NativeGF1(unittest.TestCase):
             code[fields[0][0]] ^= 1
             self.assertFalse(replace(span, code=bytes(code)).covers(None, defines, original))
 
+    def test_normalized_initializer_writes_each_callback_slot_once(self):
+        targets = gf1.code_symbols(gf_map())
+        fragment = omf.Mixed32Fragment(omf.VOICE_INIT_TEMPLATE, omf.VOICE_INIT_BINDINGS)
+        state = native.GF_STATE
+        _, writes = gf1.operands(fragment, 0x800, state, targets)
+        self.assertEqual(writes[:11], [(0x808 + i*6, state["_lot7p_voice_callback_words"] + i*4)
+                                      for i in range(11)])
+        for i in range(11):
+            code = bytearray(fragment.data)
+            code[8+i*6] = 4
+            with self.assertRaises(ValueError):
+                gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
+
     def test_member_offsets_applied_once(self):
         targets = gf1.code_symbols(gf_map())
         for sym, site, name, field in ((omf.GF1_DMA_STOP, 32, "_lot7p_voice_dma_state", 1),
                                        (omf.GF1_VOICE_INIT, 52, "_lot7p_voice_slots", 4),
                                        (omf.GF1_XFER_SETUP, 15, "_lot7p_voice_transfer", 2),
-                                       (omf.GF1_XFER_NEXT, 32, "_lot7p_voice_transfer", 12)):
+                                       (omf.GF1_XFER_NEXT, 32, "_lot7p_voice_transfer", 12),
+                                       (omf.GF1_MIDI, 67, "_lot7p_voice_callback_words", 36),
+                                       (omf.GF1_MIDI, 104, "_lot7p_voice_callback_words", 40)):
             code, bindings, _ = omf.GF1_MODULES[sym]
             fragment = omf.Mixed32Fragment(code, bindings)
             operands, writes = gf1.operands(fragment, 0x800, native.GF_STATE, targets)

@@ -160,16 +160,22 @@ before another register/layout trial. Reference: Duke `task_man.c`/`.h` in
 [historical sources](RECONSTRUCTION.md#historical-sources).
 Evidence: `work/create-task-candidates/`, `work/create-task-probe{1,2}/`.
 
-## Gravis interrupt pair — 250 bytes (`runtime_platform_37580` and `runtime_platform_375fc`)
+## Gravis voice interrupt handler — 124 bytes (`runtime_platform_37580`)
 
 [Deer’s GF1WISR](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1wisr.c)
-with `watcom-10.5-gf1` puts the second entry at +124. Both handlers have
-the right size. The first uses CX instead of BX for the pending flag at
-+44, +50 and +54. Forcing BX changes the later word AND to a load, mask
-and store. Varying the volatile qualifiers alone did not fix the
-allocation. Compare the pending-flag dispatch in `wait_voice_dma.c`.
-Keep the saved DS to ES transfer in the inline count. Evidence:
-`work/move26/probe189/c005`, `work/move26/probe181/c000` and `work/move26/probe215`.
+with `watcom-10.5-gf1` gives the correct frame. The pending flag uses
+CX instead of BX at +44, +50 and +54. Forcing BX changes the word AND to
+a load, mask and store. The MIDI entry matches independently. Preserve
+its compiler-provided `__GETDS` call and inline DS to ES transfer.
+Evidence in `work/move26/probe279/c040` and `work/move26/probe286`.
+
+## GF1 interrupt dispatcher — 661 bytes (`voice_support_357e0`)
+
+The bottom-tested profile and a byte mask on the IRQ source read
+produce 659 bytes. Watcom omits `mov al,ch` at +477, immediately after
+`mov ch,al`. Forcing the byte through CH spills it across the callbacks.
+Keep the two active-low event masks independent and count the CLI inside
+the loop. See `work/move26/probe287/c066` and `work/move26/probe288`.
 
 ## Patch pitch interpolation — 120 bytes (`music_operation_32384`)
 

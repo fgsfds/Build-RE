@@ -1784,6 +1784,10 @@ GF1_DMA_CONFIG = "lot7p_configure_voice_channel_"
 GF1_DMA_PROGRAM = "lot7p_program_voice_dma_"
 GF1_DMA_MASK = "lot7p_mask_voice_dma_"
 GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
+GF1_MIDI = "lot7p_process_midi_interrupt_"
+GF1_POLL = "lot7p_poll_voice_irq_"
+GF1_MIDI_SERVICE = "lot7p_midi_irq_service_"
+GF1_MIDI_ENTRIES = (GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE)
 GF1_CLEAR = "lot7p_clear_voice_interrupts_"
 GF1_VECTORS = "lot7p_install_voice_vectors_"
 GF1_INIT = "lot7p_initialize_voice_card_"
@@ -1823,6 +1827,9 @@ GF1_SHARED = {
 GF1_SHARED_TAIL = {"gf1_dma": "lot7p_voice_dma_remaining_end_", "gf1_irq": "lot7p_voice_irq_end_"}
 GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "voice_support_35728": GF1_MIDI,
+    "voice_support_357a4": GF1_POLL,
+    "runtime_platform_375fc": GF1_MIDI_SERVICE,
     "music_operation_33f20": GF1_CLEAR,
     "music_operation_34020": GF1_VECTORS,
     "music_operation_34050": GF1_INIT,
@@ -1874,6 +1881,7 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_MIDI: ("voiceio.h", "gf1irq.h"), GF1_POLL: ("voiceio.h",),
     GF1_CONFIG: ("gf1cfg.h",),
     GF1_CLEAR: ("voiceio.h", "gf1card.h"),
     GF1_INIT: ("gf1os.h", "gf1drv.h", "gf1card.h"),
@@ -1928,15 +1936,27 @@ def gf1_voice_operands(*groups):
         kind, name, owner = GF1_OPERANDS[define]
         variable = kind == "abs32" and not define.startswith("CODE_")
         symbol = f"_lot7p_{name}" if variable else f"lot7p_{name}_"
+        if define == "FUNCTION_25848":
+            symbol = name  # Watcom emits the runtime's undecorated __GETDS.
         for site in sites:
             bindings.append(Mixed32Binding(kind, site, symbol, define, f"src/game/{owner}.asm",
                                            GF1_ADDENDS.get(define, 0)))
     return tuple(sorted(bindings, key=lambda b: b.offset))
 
 
-GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
+GF1_ADDENDS = {"STATE_3320": 36, "STATE_3324": 40,
+               "STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
                "STATE_F5DCE": 2, "STATE_F5DD0": 4, "STATE_F5DD4": 8, "STATE_F5DD8": 12}
 GF1_OPERANDS = {
+    "STATE_32F8": ("abs32", "voice_interrupt_depth", "runtime_voice_music_fpu_data"),
+    "STATE_32E0": ("abs32", "midi_status_port", "runtime_voice_music_fpu_data"),
+    "STATE_32E2": ("abs32", "midi_data_port", "runtime_voice_music_fpu_data"),
+    "STATE_3320": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "STATE_3324": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "STATE_36E8": ("abs32", "midi_service_depth", "runtime_voice_music_fpu_data"),
+    "FUNCTION_35728": ("rel32", "process_midi_interrupt", "voice_support_35728"),
+    "FUNCTION_36F28": ("rel32", "acknowledge_pic", "acknowledge_pic"),
+    "FUNCTION_25848": ("rel32", "__GETDS", "runtime_entry"),
     "CODE_37580": ("abs32", "gf1_irq_service", "runtime_platform_37580"),
     "CODE_375FC": ("abs32", "midi_irq_service", "runtime_platform_375fc"),
     "FUNCTION_33F20": ("rel32", "clear_voice_interrupts", "music_operation_33f20"),
@@ -2057,6 +2077,28 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_MIDI: (
+        bytes.fromhex("5589e5535152669cfaff050000000031c066a100000000e80000000089c289c1a803744831c066a10000"
+                      "0000e80000000089c3f6c201740f833d24000000007406ff1524000000f6c102742031c066a100000000"
+                      "e800000000833d2800000000740a89c289d8ff1528000000ff0d00000000669d8d65f45a595b5dc3"),
+        gf1_voice_operands(
+            ("STATE_32F8", (11, 110)), ("STATE_32D6", (19,)), ("STATE_32E0", (40,)),
+            ("STATE_3320", (58, 67)), ("STATE_32E2", (80,)), ("STATE_3324", (91, 104)),
+            ("FUNCTION_23650", (24, 45, 85))), None),
+    GF1_POLL: (
+        bytes.fromhex("5589e5535231c0fa66a100000000e80000000089c28a1d000000003a1d00000000740424fc89c2f6c203"
+                      "7405e80000000089d08d65f85a5b5dc38bc0"),
+        gf1_voice_operands(
+            ("STATE_32D6", (10,)), ("STATE_F5DAB", (23,)), ("STATE_F5DAC", (29,)),
+            ("FUNCTION_23650", (15,)), ("FUNCTION_35728", (45,))), "lot7p_poll_voice_irq_end_"),
+    GF1_MIDI_SERVICE: (
+        bytes.fromhex("601e060fa00fa889e5fce80000000030e4a00000000025ffff0000e800000000833d0000000000741366"
+                      "8b150000000080ca0866891500000000eb3aa100000000ff05000000001e07668b1d0000000080e3f766"
+                      "891d00000000e800000000668b0d00000000f6c10875dea100000000ff0d000000000fa90fa1071f61cf"),
+        gf1_voice_operands(
+            ("STATE_F5DAB", (18,)), ("STATE_36E8", (34, 61, 67, 108, 114)),
+            ("STATE_F5DA2", (44, 54, 76, 86, 98)), ("FUNCTION_25848", (11,)), ("FUNCTION_36F28", (28,)),
+            ("FUNCTION_35728", (91,))), None),
     GF1_CLEAR: (
         bytes.fromhex("5589e55231c0ba4100000066a100000000e80000000031c031d266a100000000e80000000031c0ba4500"
                       "000066a100000000e80000000031c031d266a100000000e80000000031c0ba4900000066a100000000e8"
@@ -2556,9 +2598,9 @@ def gf1_record_shape(symbol):
                                           bss_attributes=0x69 if symbol in GF1_IRQ else 0xa9)
     else:
         code, bindings, tail = GF1_MODULES[symbol]
-        # PIC acknowledgement only calls outp. Watcom omits _BSS altogether.
+        # Watcom omits _BSS for the PIC and interrupt service entries.
         records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol), cuts.get(symbol, ()),
-                                          bss_size=None if symbol == GF1_PIC else 0,
+                                          bss_size=None if symbol in (GF1_PIC, GF1_MIDI_SERVICE) else 0,
                                           bss_attributes=0x69 if symbol == GF1_VECTORS else 0xa9)
     # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
     index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)

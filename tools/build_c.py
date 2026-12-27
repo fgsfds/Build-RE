@@ -13,6 +13,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
+                      GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE,
                       GF1_CLEAR, GF1_VECTORS, GF1_INIT, GF1_DOWN, GF1_LOAD, GF1_UNLOAD,
                       GF1_INTERFACE, GF1_RESET,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
@@ -201,6 +202,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_MIDI: (6, 114),
     GF1_INIT: (16, 32, 65, 99, 162),
     GF1_DOWN: (5, 402),
     GF1_LOAD: (44, 62, 148, 189),
@@ -235,6 +237,10 @@ def gf1_entry(public):
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
     if bindings:
         entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
+    if public == GF1_POLL:
+        entry["inline_ranges"] = [[7, 1]]  # CLI before reading the status port
+    if public == GF1_MIDI_SERVICE:
+        entry["inline_ranges"] = [[71, 2]]  # push ds / pop es
     if public in GF1_GUARDS:
         # A shared source can declare IRQ guards even for functions
         # that never expand them. Count each actual exit separately.
@@ -262,6 +268,9 @@ REPLACEMENTS = {
     "src/game/runtime_platform_37248.asm": gf1_entry(GF1_TIMER_ON1),
     "src/game/runtime_platform_3730c.asm": gf1_entry(GF1_TIMER_OFF1),
     "src/game/runtime_platform_37378.asm": gf1_entry(GF1_TIMER_OFF2),
+    "src/game/voice_support_35728.asm": gf1_entry(GF1_MIDI),
+    "src/game/voice_support_357a4.asm": gf1_entry(GF1_POLL),
+    "src/game/runtime_platform_375fc.asm": gf1_entry(GF1_MIDI_SERVICE),
     "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
     "src/game/music_operation_33f20.asm": gf1_entry(GF1_CLEAR),
     "src/game/music_operation_34020.asm": gf1_entry(GF1_VECTORS),
@@ -5015,6 +5024,11 @@ def voice_inline_forms():
 
 
 INLINE_ASSEMBLY_FORMS.update(voice_inline_forms())
+for _symbol, _directive in (
+        (GF1_POLL, '#pragma aux disable_voice_irq = "cli" modify exact []'),
+        (GF1_MIDI_SERVICE, '#pragma aux interrupt_es = "push ds" "pop es" modify exact []')):
+    _form = gf1_entry(_symbol)
+    INLINE_ASSEMBLY_FORMS[inline_form_key(_form)] = dict(_form, directives=[_directive])
 
 
 # Pin each literal DOS instruction sequence separately from register-only contracts.

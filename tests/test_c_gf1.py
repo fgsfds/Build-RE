@@ -65,6 +65,13 @@ class GravisModules(unittest.TestCase):
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2, omf.GF1_XFER_START):
                 instructions.append(b"\x66\x9d")
+            if public in (omf.GF1_POLL, omf.GF1_MIDI_SERVICE):
+                poll = public == omf.GF1_POLL
+                instructions = [b"\xfa"] if poll else [b"\x1e\x07"]
+                self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], instructions)
+                for inst in ((b"cli",) if poll else (b"push ds", b"pop es")):
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source.replace(inst, b"nop"), headers)
             if public == omf.GF1_INIT:
                 instructions.extend([b"\x66\x9d"] * 3)
             if public in (omf.GF1_MEM_ALLOC, omf.GF1_LOAD):
@@ -126,6 +133,11 @@ class GravisModules(unittest.TestCase):
                                                          124: data + 68, 177: data + 72}),
                                 ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
                                                          65: depth - 2, 77: depth - 2, 95: data + 200}),
+                                ("voice_support_35728", {11: data + 84, 19: data + 50, 40: data + 60,
+                                                         58: data + 124, 80: data + 62, 104: data + 128}),
+                                ("voice_support_357a4", {10: data + 50, 23: depth + 7, 29: depth + 8}),
+                                ("runtime_platform_375fc", {18: depth + 7, 34: end - 244, 54: depth - 2,
+                                                            114: end - 244}),
                                 ("music_operation_33f20", {13: data + 66, 28: data + 70, 107: data + 50}),
                                 ("music_operation_34020", {9: base + 27536, 25: base + 27660}),
                                 ("music_operation_34050", {58: data + 8, 82: depth + 8, 117: depth + 7,
@@ -354,6 +366,28 @@ class GravisModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(public)
             pages[start//4096].pop()
+
+    def test_interrupt_service_requires_startup_selector_and_code_fixup(self):
+        entry = 0x200
+        layout = SimpleNamespace(entry=entry)
+        target = entry + 608
+        code = bytearray(4096)
+        code[target:target+8] = b"\x2e\x8e\x1d" + (entry+116).to_bytes(4, "little") + b"\xc3"
+        binding = next(b for b in omf.GF1_MODULES[omf.GF1_MIDI_SERVICE][1] if b.offset == 11)
+        correct = (target + 3, 1, entry + 116, 4)
+        with patch.object(qc, "complete_placement", return_value=entry):
+            self.assertEqual(qc.gf1_getds(code, [[correct]], 0, layout, {}, {}, binding), target)
+            for records in ([], [correct, correct], [(target+3, 2, entry+116, 4)],
+                            [(target+3, 1, entry+116, 2)], [(target+3, 1, entry+114, 4)]):
+                with self.assertRaises(ValueError):
+                    qc.gf1_getds(code, [records], 0, layout, {}, {}, binding)
+            for i in range(8):
+                code[target+i] ^= 1
+                with self.assertRaises(ValueError):
+                    qc.gf1_getds(code, [[correct]], 0, layout, {}, {}, binding)
+                code[target+i] ^= 1
+        with patch.object(qc, "complete_placement", return_value=entry + 1), self.assertRaises(ValueError):
+            qc.gf1_getds(code, [[correct]], 0, layout, {}, {}, binding)
 
     def test_vector_pair_requires_code_fixups_with_cs(self):
         # Place the first offset across two pages to exercise both projections.

@@ -791,6 +791,9 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
+    "voice_support_357a4": (19892, 60, ("voice_support_357e0", 19952, 661, 28, 626)),
+    "runtime_platform_375fc": (27660, 126, ()),
     "music_operation_33f20": (13616, 224, ("music_operation_34580", 15248, 797, 178, 680, 736)),
     "music_operation_34020": (13872, 48, ("music_operation_34050", 13920, 176, 150)),
     "music_operation_34050": (13920, 176, ("music_operation_3429c", 14508, 236, 137)),
@@ -1172,6 +1175,57 @@ def gf1_driver_fields(blob, pages, layout, data_at, key, manifest, placed, used,
             state(name, data + offset, 2)
 
 
+def gf1_getds(blob, pages, data_at, layout, image, manifest, binding):
+    """Watcom's interrupt prologue reloads DS using the CODE copy saved at startup."""
+    entry = layout.entry
+    if (binding.offset != 11 or binding.symbol != "__GETDS" or binding.define != "FUNCTION_25848"
+            or binding.target_source != "src/game/runtime_entry.asm"
+            or complete_placement(image, manifest, binding.target_source, 721) != data_at + entry):
+        raise ValueError("Unexpected interrupt DS helper or owner")
+    at = entry + 608
+    if blob[data_at+at:data_at+at+8] != b"\x2e\x8e\x1d" + (entry+116).to_bytes(4, "little") + b"\xc3":
+        raise ValueError("Incorrect interrupt data selector load")
+    require_canonical_page_fixups(pages, at, 8, {3: (1, entry+116, 4)})
+    return at
+
+
+def gf1_dispatch_fields(blob, pages, layout, data_at, key, manifest, placed, used, state):
+    """Recover callback words from their initializer and check the IRQ-specific selectors."""
+    data, extent, _ = VOICE_INIT_DATA_ANCHORS[key]
+    # The MIDI counter is 244 bytes from the end in both game layouts.
+    midi_depth = extent - 244
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    pos = layout.code_pages * 4096 + data
+    base = data_at + pos
+    if (midi_depth < 132 or data < 0 or data + extent > min(stored, layout.data_size, 65536) or
+            blob[base+60:base+64] != b"\x20\x03\x21\x03" or
+            blob[base+84:base+132] != bytes(48) or blob[base+midi_depth:base+midi_depth+4] != bytes(4)):
+        raise ValueError("Invalid GF1 serial ports, callback slots or nesting counters")
+    for offset, length in ((60, 4), (84, 48), (midi_depth, 4)):
+        require_no_intersecting_fixups(pages, pos+offset, length)
+    context, _ = voice_critical_context(blob, manifest, *key)
+    init = placed("initialize_voice_callbacks", 19264, 92)
+    for name, index, setter, delta in (("STATE_3320", 9, "voice_support_356e8", 19704),
+                                      ("STATE_3324", 10, "voice_support_356c8", 19672)):
+        if name in used:
+            word = data + 88 + 4*index
+            data_reference(blob, pages, data_at, init + 8 + 6*index, b"\x89\x15", word, 2)
+            data_reference(blob, pages, data_at, placed(setter, delta, 32) + 7, b"\xb8", word, 2)
+            state(name, word, 2)
+    if "STATE_32D6" in used:
+        state("STATE_32D6", gf1_status_port(blob, pages, layout, data_at, key, placed), 2)
+    for name, offset in (("STATE_32F8", 84), ("STATE_32E0", 60), ("STATE_32E2", 62), ("STATE_36E8", midi_depth)):
+        if name in used:
+            if name == "STATE_32F8":
+                data_reference(blob, pages, data_at, init + 80, b"\x89\x15", data + offset, 2)
+            state(name, data + offset, 2)
+    if "STATE_F5DA2" in used:
+        state("STATE_F5DA2", context["VOICE_PENDING_FLAGS"], 4)
+    if used & {"STATE_F5DAB", "STATE_F5DAC"}:
+        gf1_driver_fields(blob, pages, layout, data_at, key, manifest, placed,
+                          used & {"STATE_F5DAB", "STATE_F5DAC"}, state)
+
+
 def gf1_wait_fields(blob, pages, layout, data_at, key, manifest, placed, state):
     context, _ = voice_critical_context(blob, manifest, *key)
     pending = context["VOICE_PENDING_FLAGS"]
@@ -1276,7 +1330,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
-                          GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS)
+                          GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS,
+                          GF1_MIDI_ENTRIES, GF1_MIDI_SERVICE, GF1_MIDI)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1307,6 +1362,11 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     elif public in GF1_IRQ:
         first = placed("runtime_platform_36e0c", 25628, 152)
         gf1_group_entries(blob, pages, data_at, placed, GF1_IRQ, first, "IRQ")
+    elif public == GF1_MIDI_SERVICE:
+        install = placed("music_operation_34020", 13872, 48)
+        entries = {name: address for name, _, address in gf1_vector_fields(blob, pages, data_at, placed, install)}
+        if entries["CODE_375FC"] != start:
+            raise ValueError("MIDI handler does not own the installed vector")
     elif public == GF1_VOICE_INIT:
         startup_callback(blob, pages, layout, data_at, image, manifest, 14, 0, start)
     elif caller:
@@ -1318,6 +1378,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_MIDI:
+        direct_transfer(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126) + 90, b"\xe8", start)
     if public == GF1_CLEAR:
         direct_transfer(blob, pages, data_at, placed("music_operation_34388", 14744, 100) + 47, b"\xe8", start)
     if public == GF1_XFER_START:
@@ -1354,7 +1416,10 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         if getattr(b, "kind", "rel32") != "rel32":
             continue
         owner = Path(b.target_source).stem
-        target = placed(owner, *helpers[owner])
+        if owner == "runtime_entry" and public == GF1_MIDI_SERVICE:
+            target = gf1_getds(blob, pages, data_at, layout, image, manifest, b)
+        else:
+            target = placed(owner, *helpers[owner])
         if public == GF1_CONFIG and owner == "runtime_platform_3751e":
             target += INTEGER_WRAPPER_SIGNED_OFFSET
         direct_transfer(blob, pages, data_at, start + b.offset - 1, b"\xe8", target)
@@ -1398,6 +1463,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             defines[symbol] = target
             expected[site] = (1, target, 4)
             fields.append(dict(symbol=symbol, target=1, width=4, delta=target-start, sites=[site]))
+    if public in GF1_MIDI_ENTRIES:
+        gf1_dispatch_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public in GF1_CARD:
         gf1_reset_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public in GF1_DRIVER:
@@ -1491,7 +1558,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
-    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER):
+    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_MIDI_ENTRIES):
         # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
     if row["fields"] != fields or edition["values"] != values:
@@ -8620,6 +8687,13 @@ def qualify(reference, replacements):
                     if row['source']=='scan_floating_argument':
                         manifest=json.loads(Path(__file__).with_name('game_build_manifest.json').read_text())
                         relative_targets.append(scan_float_relative_target(fragment,binding,row,defines,start,blob,manifest,version,name))
+                        continue
+                    if row["source"] == "runtime_platform_375fc" and binding.symbol == "__GETDS":
+                        # gf1_targets checks the internal startup entry and its selector fixup.
+                        target = start + defines[binding.define]
+                        direct_transfer(blob, pages, data_at, start + binding.offset - 1, b"\xe8", target)
+                        relative_targets.append(dict(offset=binding.offset, symbol=binding.symbol,
+                                                     target_source=binding.target_source, code_offset=target))
                         continue
                     targets = [item for item in ENGINE_HELPER_LAYOUTS
                                if item["source"] == Path(binding.target_source).stem]

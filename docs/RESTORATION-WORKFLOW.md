@@ -157,10 +157,10 @@ The native heap uses [hpstate.asm](../src/conventional/hpstate.asm).
 The head and anchor name one pointer. The sentinel's previous pointer
 also names the last free block. Verify that all three initial links target
 the sentinel and that its previous and next links stay inside the
-40-byte record. WLINK places 68 bytes of heap DATA before the 824 bytes
-from [gfstate.asm](../src/conventional/gfstate.asm). The last five bytes
-are zero-filled. The two BSS segments occupy 8 and 448 bytes. Engine
-arrays follow at offset 1348. Verify CODE padding separately from stored
+40-byte record. WLINK places 68 bytes of heap DATA before the 872 bytes
+from [gfstate.asm](../src/conventional/gfstate.asm). The last 48 bytes
+hold the interrupt depth and 11 callback words. The two BSS segments
+occupy 8 and 7,532 bytes. Engine arrays follow at offset 8,480. Verify CODE padding separately from stored
 DATA and project loader writes relative to the start of each object.
 
 The GF1 DMA page ports and adjacent lookup tables share
@@ -169,8 +169,10 @@ Check all four controller entries, the DRAM setup and page callback,
 the port routines, interrupt clearing, card reset and the interrupt
 guard against the new link map. The status and page selectors occupy
 offsets 2 and 16 of the 13-word port block. Exclude the alignment byte
-before the GF1 semaphore increment and the empty functions after the DMA
-reader, DRAM setup, interrupt clearing and voice initializer.
+before the GF1 semaphore increment and the alignment companions listed
+in `native_gf1.py`. The callback initializer stores each slot with its
+offset in the binding. The MIDI handler keeps that offset in the object
+instruction. Apply it once in either case.
 The original interrupt release stays in assembly. Its call to the shared
 interrupt service routine remains outside the current link. Only linked
 instruction spans count toward WMAKE / WLINK coverage.
@@ -267,6 +269,13 @@ the active count against both the ramp-down and card reset loops. The
 reset visits all 32 voices before restoring the requested count clamped
 to 14–32. Count every POPF, including the three error exits in card setup
 and both error exits in the loader.
+
+Check the MIDI handler against the second vector in `music_operation_34020`.
+The compiler's `__GETDS` call targets the runtime entry at +608. Its
+selector comes from +116 in CODE. The MIDI counter sits 244 bytes from
+the end of `runtime_voice_music_fpu_data`, whose size varies between games.
+Check callback words 9 and 10 against their setters. Count the explicit
+DS to ES transfer and the poller's CLI as assembly.
 
 All four DMA functions share `gf1_dma.c`. Check all 583 bytes of CODE,
 including the seven-byte companion after `runtime_platform_36cf8`.
