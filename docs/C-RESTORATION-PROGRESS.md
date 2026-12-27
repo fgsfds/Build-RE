@@ -9,27 +9,27 @@ the instruction bytes in that executable. The columns cover the US retail
 | Measure | PowerSlave US | Exhumed EU | PowerSlave Sep 24 |
 | --- | ---: | ---: | ---: |
 | Instruction bytes | 446,883 | 451,137 | 441,724 |
-| Restored C | 88,576 | 94,563 | 86,515 |
-| ASM to reconstruct | 343,351 | 341,618 | 340,253 |
-| ASM to keep | 14,956 | 14,956 | 14,956 |
-| WMAKE / WLINK | 55,620 | 55,710 | 53,817 |
+| Restored C | 89,453 | 95,440 | 87,392 |
+| ASM to reconstruct | 342,438 | 340,705 | 339,340 |
+| ASM to keep | 14,992 | 14,992 | 14,992 |
+| WMAKE / WLINK | 56,533 | 56,623 | 54,730 |
 | Precompiled code | 0 | 0 | 0 |
 
-Across all 1,339,744 instruction bytes, **79.873% remains in assembly**
-including inline code. The retained assembly total includes 660 bytes of
+Across all 1,339,744 instruction bytes, **79.676% remains in assembly**
+including inline code. The retained assembly total includes 696 bytes of
 inline instructions per release.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK measures the overlapping share verified by the [sixteen
 native targets](../experiments/conventional/README.md).
-Each retail release has 2,078 native relocation records. September has
-1,968. The event and stream programs each cover two release profiles.
+Each retail release has 2,099 native relocation records. September has
+1,989. The event and stream programs each cover two release profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 165,147 bytes across the releases, 163,107 also count toward C.
-The 2,040 remaining bytes comprise 639 bytes of HMI interrupt helpers,
-1,395 inline Build bytes and six bytes from Watcom stack allocations.
+Of the 167,886 bytes across the releases, 165,738 also count toward C.
+The 2,148 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+1,503 inline Build bytes and six bytes from Watcom stack allocations.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
 
@@ -50,7 +50,7 @@ builds still use the assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured inline helpers](#inline-assembly) (660). Treat the remaining
+  [measured inline helpers](#inline-assembly) (696). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -66,12 +66,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 90,036 | 445,051 | 88,576 |
-| Exhumed EU retail | 96,023 | 449,309 | 94,563 |
-| September 24 modified | 87,975 | 439,915 | 86,515 |
+| PowerSlave US retail | 90,949 | 445,051 | 89,453 |
+| Exhumed EU retail | 96,936 | 449,309 | 95,440 |
+| September 24 modified | 88,888 | 439,915 | 87,392 |
 
 The verifier counts the union of the matched spans. In each release
-800 bytes are tables or alignment and 660 are inline assembly. The README
+800 bytes are tables or alignment and 696 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -465,6 +465,23 @@ checks both lookup paths and negative input.
 | `ksqrt` | 7 | 47 | Build's register helper selects and scales an unsigned word from the square-root table. |
 | `setxmode` | 1,316 | 212 | The global dimensions select four width sequences and eleven supported heights. The VGA instructions receive static checks only. |
 
+### Clipping, stereo and table loading
+
+Three more adaptations from [ENGINE.C](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/ENGINE.C)
+and [PRAGMAS.H](https://github.com/gamesrc-ver-recreation/build/blob/88ffca1bdb8d93c731f6d02e62ae5119393bc73b/PRAGMAS.H)
+match 913 bytes and 21 LE records in each release. PowerSlave's engine
+differs from the March version in all three routines.
+
+- `raytrace` reads four parallel arrays of clip coordinates. It moves
+  the endpoint back inside a blocking line, allowing for integer rounding.
+  The two scale operations and four absolute values account for 32 inline
+  bytes out of 520.
+- `stereoblit` calls the runtime `outp` and shares the last of two
+  inline copy sites. Four of the 177 bytes are assembly.
+- `loadtables` builds 1,024 reciprocals, skips 4 KiB after the sine
+  table, reads 320 angle values and writes the final angle separately.
+  Its 216 bytes come entirely from C.
+
 ## Cache and group files
 
 [cache1d.c](../src/c/cache1d.c) matches as a complete Watcom object with
@@ -716,7 +733,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA mode and plane selection, pixel access, fills, fixed-point division and square root | 465 |
+| [engine.c](../src/c/engine.c) | Six absolute values, DOS mouse calls, print screen, VGA mode and plane selection, pixel access, fills, scaling, stereo copies, fixed-point division and square root | 501 |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 | [mathutil.c](../src/c/mathutil.c) | Four rounded fixed-point multiplies, one division and a square root | 145 |

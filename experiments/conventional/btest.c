@@ -5,6 +5,12 @@
 
 extern int puts(const char *);
 extern void exit(int);
+extern int open(const char *, int, ...);
+extern int write(int, const void *, unsigned);
+extern int close(int);
+extern int remove(const char *);
+extern long raytrace(long, long, long *, long *);
+extern void loadtables(void);
 extern int ksqrt(int value);
 extern void resettiming(void);
 extern unsigned long krand(void);
@@ -34,10 +40,16 @@ walltype wall[8];
 spritetype sprite[4096];
 short numsectors, numwalls, clipnum, clipobjectval[1];
 long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
-short bunchfirst[2], bunchlast[2], p2[2], radarang[320];
+short bunchfirst[2], bunchlast[2], p2[2], radarang[321];
 long xb1[2], xb2[2], numframes, totalclocklock;
 volatile long totalclock;
 unsigned short sqrtable[2048];
+long stereopixelwidth, page, reciptable[1024];
+short sintable[2048];
+unsigned char tablesloaded, britable[16][64];
+static int sqrtCalls;
+
+void initksqrt(void) { sqrtCalls++; }
 unsigned long randomseed;
 unsigned char moustat;
 short tilesizx[8], tilesizy[8];
@@ -190,6 +202,46 @@ static int display(void) {
     return 0;
 }
 
+static int trace(void) {
+    long x = 5, y = -5;
+    clipnum = 0;
+    if (raytrace(5, 5, &x, &y) != -1 || x != 5 || y != -5) return 36;
+    addclipline(0, 0, 10, 0, 0);
+    if (raytrace(5, 5, &x, &y) != 0 || x != 5 || y != 1) return 37;
+    y = 5;
+    if (raytrace(5, -5, &x, &y) != -1 || x != 5 || y != 5) return 38;
+    return 0;
+}
+
+static int tables(void) {
+    static unsigned char samples[4096 + 4096 + 640 + 3 * 1024];
+    int file;
+
+    /* Initialize the cache file slots, then exercise the loose file path.
+     * O_WRONLY | O_CREAT | O_BINARY | O_EXCL preserves any existing file. */
+    if (initgroupfile("absent.grp") != -1) return 39;
+    file = open("tables.dat", 0x621, 0x180);
+    if (file < 0) return 40;
+    samples[0] = 17;
+    samples[4096] = 42;
+    samples[8192] = 23;
+    samples[8192 + 638] = 31;
+    samples[8832] = 5;
+    samples[9856] = 7;
+    samples[sizeof(samples) - 1] = 9;
+    if (write(file, samples, sizeof(samples)) != sizeof(samples) || close(file)) return 41;
+    loadtables();
+    if (remove("tables.dat") || !tablesloaded || sqrtCalls != 1) return 42;
+    if (reciptable[0] != 0x7fffffff || reciptable[1] != 0x40000000 ||
+        reciptable[1023] != 0x40000000 / 1023) return 43;
+    if (sintable[0] != 17 || radarang[0] != 23 || radarang[319] != 31 ||
+        radarang[320] != 16384) return 44;
+    if (textfont[0] != 5 || smalltextfont[0] != 7 || britable[15][63] != 9) return 45;
+    loadtables();
+    if (sqrtCalls != 1) return 46;
+    return 0;
+}
+
 int main(void) {
     short dx = 1, dy = 2, buttons = 3;
     int result;
@@ -210,6 +262,8 @@ int main(void) {
     if ((result = geometry()) != 0) return result;
     if ((result = tiles()) != 0) return result;
     if ((result = display()) != 0) return result;
+    if ((result = trace()) != 0) return result;
+    if ((result = tables()) != 0) return result;
     puts("Build geometry, tiles and display passed");
     return 0;
 }

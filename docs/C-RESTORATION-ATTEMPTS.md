@@ -10,6 +10,16 @@ of ECX. An unconditional zero initializer changes the branch sequence.
 Establish the caller and clock callback contract before representing that
 path in C. Keep the routine outside the verified set until then.
 
+## Build returns
+
+The March [Build comparison](HISTORICAL-PORT-REVIEW.md#build-version-comparison)
+identifies four same-size routines with shared returns. In PowerSlave
+`initksqrt` and `initspritelists` jump to the last six bytes of
+`transmaskvline`. `squarerotatetile` uses its last ten bytes for both
+exits. `rotatepoint` shares the last nine bytes of `clipinsideboxline`.
+Recover the intervening engine code before expecting matching branch
+distances. Use the 43-byte sprite stride in [build95.h](../src/c/build95.h).
+
 ## Movement returns
 
 In [move.c](../src/c/move.c), recover the intervening functions before

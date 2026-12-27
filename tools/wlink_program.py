@@ -47,7 +47,7 @@ TESTS = {
     "evsept": ("evtest", "Switches and run lists passed",
                "b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0"),
     "engine": ("btest", "Build geometry, tiles and display passed",
-               "242d605d9b8ad49bd9a21d7352afe8e1227ebb86a9142b7baa432bc164ebfd87"),
+               "851b83aaf6985b23e8663cab0953270fd72c96a7756cb535b572213dcf5f8434"),
     "hmi": ("hmitest", "HMI configuration passed",
             "f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b"),
     "cache": ("ctest", "Cache wrap and locks passed",

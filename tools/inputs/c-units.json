@@ -971,7 +971,10 @@
         "setview_",
         "showengineinfo_",
         "ksqrt_",
-        "setxmode_"
+        "setxmode_",
+        "raytrace_",
+        "stereoblit_",
+        "loadtables_"
       ]
     },
     {

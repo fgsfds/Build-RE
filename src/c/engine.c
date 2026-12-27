@@ -783,8 +783,8 @@ void setview(long x1, long y1, long x2, long y2) {
     viewoffset = windowy1 * xdim + windowx1;
 }
 
-/* Timing, square root and Mode X adapted from gamesrc-ver-recreation/build
- * (88ffca1b), ENGINE.C and BUILD.H. The timer can advance between reads. */
+/* The routines below adapt ENGINE.C, BUILD.H and PRAGMAS.H from
+ * gamesrc-ver-recreation/build (88ffca1b). The timer can advance between reads. */
 extern int printf(const char *fmt, ...);
 
 void showengineinfo(void) {
@@ -981,4 +981,114 @@ int setxmode(long width, long height) {
     koutp(0x3d4, 0x09);
     koutp(0x3d5, (kinp(0x3d5) & 0xe0) | (vlinum & 0x1f));
     return 0;
+}
+
+extern long scale(long value, long mul, long div);
+#pragma aux scale = \
+    "imul ebx" \
+    "idiv ecx" \
+    parm nomemory [eax][ebx][ecx] \
+    modify exact [eax edx]
+
+/* Move the requested endpoint just inside the closest blocking line.
+ * This revision stores the four coordinates in separate arrays. */
+long raytrace(long x3, long y3, long *x4, long *y4) {
+    long x1, y1, x2, y2, bot, topu, nintx, ninty, cnt, z, hitwall;
+    long x21, y21, x43, y43;
+
+    hitwall = -1;
+    for (z = clipnum - 1; z >= 0; z--) {
+        x1 = clipx1[z];
+        x2 = clipx2[z];
+        x21 = x2 - x1;
+        y1 = clipy1[z];
+        y2 = clipy2[z];
+        y21 = y2 - y1;
+
+        topu = x21 * (y3 - y1) - (x3 - x1) * y21;
+        if (topu <= 0) continue;
+        if (x21 * (*y4 - y1) > (*x4 - x1) * y21) continue;
+        x43 = *x4 - x3;
+        y43 = *y4 - y3;
+        if (x43 * (y1 - y3) > (x1 - x3) * y43) continue;
+        if (x43 * (y2 - y3) <= (x2 - x3) * y43) continue;
+        bot = x43 * y21 - x21 * y43;
+        if (bot == 0) continue;
+
+        /* Back off until rounding puts the point on the original side. */
+        cnt = 256;
+        do {
+            cnt--;
+            if (cnt < 0) {
+                *x4 = x3;
+                *y4 = y3;
+                return z;
+            }
+            nintx = x3 + scale(x43, topu, bot);
+            ninty = y3 + scale(y43, topu, bot);
+            topu--;
+        } while (x21 * (ninty - y1) <= (nintx - x1) * y21);
+
+        if (klabs(x3 - nintx) + klabs(y3 - ninty) < klabs(x3 - *x4) + klabs(y3 - *y4)) {
+            *x4 = nintx;
+            *y4 = ninty;
+            hitwall = z;
+        }
+    }
+    return hitwall;
+}
+
+extern long stereopixelwidth, page;
+extern void copybuf(const void *from, void *to, long words);
+#pragma aux copybuf = \
+    "rep movsd" \
+    parm [esi][edi][ecx] \
+    modify exact [ecx esi edi]
+
+/* The second eye straddles the VGA bank boundary. */
+void stereoblit(long eye, char *buffer) {
+    if (stereopixelwidth >= 0) {
+        if (eye == 0) {
+            outp(0x3d4, 0x35);
+            outp(0x3d5, page);
+            copybuf(buffer + stereopixelwidth, (void *)0xa0000, 64000 >> 2);
+        } else {
+            outp(0x3d4, 0x35);
+            outp(0x3d5, page + 1);
+            copybuf(buffer, (void *)0xa4000, 49152 >> 2);
+            outp(0x3d4, 0x35);
+            outp(0x3d5, page + 2);
+            copybuf(buffer + 49152, (void *)0xa0000, 14848 >> 2);
+        }
+    }
+}
+
+extern unsigned char tablesloaded;
+extern long reciptable[1024];
+extern short sintable[2048];
+extern unsigned char britable[16][64];
+extern void initksqrt(void);
+
+void loadtables(void) {
+    long i, fil;
+
+    if (!tablesloaded) {
+        initksqrt();
+        reciptable[0] = 0x7fffffff;
+        for (i = 1; i < 1024; i++) {
+            reciptable[i] = (1L << 30) / i;
+        }
+        if ((fil = kopen4load("tables.dat", 0)) != -1) {
+            kread(fil, sintable, 4096);
+            /* Skip the legacy table before the 320 angle samples. */
+            klseek(fil, 4096, 1);
+            kread(fil, radarang, 640);
+            radarang[320] = 16384;
+            kread(fil, textfont, 1024);
+            kread(fil, smalltextfont, 1024);
+            kread(fil, britable, 1024);
+            kclose(fil);
+        }
+        tablesloaded = 1;
+    }
 }
