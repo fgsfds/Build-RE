@@ -20,7 +20,7 @@ class NativeRuntime(unittest.TestCase):
         self.assertEqual(native.RT_INITIAL[257:], bytes(7) + pack("<I", 256))
         self.assertEqual(native.RT_STATE, {
             "_lot7p_character_class": 1008, "_lot7p_console_lookahead": 1268,
-            "_lot7p_default_stream_translation": 1272, "_lot7p_stream_list": 8824})
+            "_lot7p_default_stream_translation": 1272, "_lot7p_stream_list": 8828})
         records = native.data_state_records("rtstate", native.RT_DATA, native.RT_BSS, native.RT_INITIAL, 4)
         omf_leaf.check_legacy_flat_records(module(records), records, ())
         for index in (3, 4, 6, 7, 9):

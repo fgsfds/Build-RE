@@ -106,7 +106,9 @@ def support_entry(stem):
     code, bindings = SUPPORT_UNITS[stem]
     entry = dict(source=f"src/c/{stem}.c", symbol=next(iter(SUPPORT_EXPORTS[stem])), size=len(code),
                  sha256=hashlib.sha256(code).hexdigest(), profile="watcom-9.01-386")
-    if stem in ("runtime_strings", "string_tail"):
+    if stem == "string_copy":
+        entry.update(profile="watcom-9.01", inline_ranges=[[1, 30]])
+    elif stem in ("runtime_strings", "string_tail"):
         entry["profile"] = "watcom-9.01"
     elif stem in ("dos_interrupt", "dos_interrupt_segments"):
         entry.update(headers=["src/c/dosregs.h"], rel32=declared_external_operands(bindings))
@@ -5059,6 +5061,7 @@ REPLACEMENTS = {
     "src/game/release_memory.asm": support_entry("release_memory"),
     "src/game/heap_expand.asm": support_entry("heap_expand"),
     "src/game/runtime_strings.asm": support_entry("runtime_strings"),
+    "src/game/string_copy.asm": support_entry("string_copy"),
     "src/game/string_tail.asm": support_entry("string_tail"),
     "src/game/copy_bytes.asm": support_entry("copy_bytes"),
     "src/game/dos_interrupt.asm": support_entry("dos_interrupt"),
@@ -5431,6 +5434,13 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux mouse_motion = "mov ax,11" "int 33h" "mov [esi],cx" "mov [edi],dx" parm [esi] [edi] modify exact [eax ebx ecx edx]',
     '#pragma aux mouse_buttons = "mov ax,5" "int 33h" "mov [esi],ax" parm [esi] modify exact [eax ebx ecx edx]',
     '#pragma aux print_screen = "int 5" modify exact []',
+])
+_form = support_entry("string_copy")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux copy_pairs =     "push eax"     "copy_next:"     "mov cl,[edx]"     "mov [eax],cl"'
+    '     "cmp cl,0"     "je short copy_done"     "mov cl,[edx+1]"     "add edx,2"     "mov [eax+1],cl"'
+    '     "add eax,2"     "cmp cl,0"     "jne short copy_next"     "copy_done:"     "pop eax"'
+    '     parm [eax] [edx] value [eax] modify exact [ecx edx];',
 ])
 for _stem, _directives in DOS_INLINE_DIRECTIVES.items():
     _form = dos_entry(_stem)

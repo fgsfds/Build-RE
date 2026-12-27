@@ -138,12 +138,17 @@ The pattern fills
 use the [Fate-RE shared-source approach](https://github.com/fgsfds/Fate-RE/blob/b901f132e474767c48901887ea20558279d11e80/src/runtime/rtfill.inc)
 with Lot7P's shorter block loop. The four-dword string comparison follows
 the same scan as [Deer-RE](https://github.com/fgsfds/Deer-RE/blob/66896e14ee563ca918fa1462a6a1b4427944e995/src/runtime/cmp386.asm)
-with Lot7P's original register encodings. Two register frame loaders index
-`intslot.inc` by vector times three. Preserve the extra NOP after INT3.
+with Lot7P's original register encodings. WMAKE joins both interrupt
+dispatchers, their register loaders and `intslot.inc` in `int386xa.obj`.
+Check both calls into the loaders, the LEAs addressing the table at +216
+and all 256 three-byte slots. Preserve the extra NOP after INT3. Both
+loader addresses target CODE in the original games and the WLINK trial.
 
 Preserve the complete 204-byte string anchor for the environment and patch
-readers. It consists of two C entries, the paired assembly copy, then three
-more C entries. The heap allocator and release procedure share one object.
+readers. The middle function uses the 9.01 small-model register ABI with
+the paired copy from Deer. Check the full-width ADD EAX,2. Count only the
+ECX save, restore and return as C. The heap allocator and release procedure
+share one object.
 `__MemFree` starts five bytes past the release span's early return jump.
 The allocation loop calls `heap_retry_allocation` to grow the heap.
 The historical name `heap_expand` identifies the default failure hook.
@@ -178,12 +183,15 @@ Derive all 257 entries from ASCII rules, including the initial EOF slot
 and 128 unclassified high bytes. After three pad bytes, check the empty
 console lookahead and the default stream translation flag (0x100).
 Heap, GF1 and stream BSS occupy 8, 7,540 and 4 bytes in that order.
-Engine arrays follow at offset 8,828. Verify CODE padding separately
+The framed vector wrapper contributes an empty paragraph-aligned BSS
+segment. WLINK starts BSS at 1,280 after four alignment bytes. Engine
+arrays follow at 8,832. The timer wrapper uses the same instructions
+and calls a distinct GF1 public. Verify CODE padding separately
 from stored DATA and project loader writes relative to each object.
 
 Resolve the integer parser, scanner, stream and console fields by their
-owning modules in the link map. Only absolute data fields require loader
-writes. Check the two integer conversion entries and all three math
+owning modules in the link map. Absolute fields require loader writes.
+Check the destination object for both CODE and DATA. Check the two integer conversion entries and all three math
 error entries even when they share a single external call. The extra
 console byte and availability routines occur only in the patched games.
 

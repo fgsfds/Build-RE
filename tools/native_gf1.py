@@ -135,6 +135,7 @@ def assembly_records(module):
 C_MODULES = {
     "gfslots9": {**VOICE_CALLBACK_EXPORTS, "lot7p_callback_slots_end_": 332},
     "gftimers": GF1_SHARED["gf1_timers"][0],
+    "tmroff": {"lot7p_music_operation_320a8_": 0},
     "gfflags": {"lot7p_set_voice_runtime_flag_1_": 0, "lot7p_voice_flag_end_": 16},
     "gfwave": {"lot7p_gf1_update_waveform_": 0},
     "gffreq": {"lot7p_update_frequency_": 0, "lot7p_update_frequency_end_": 220},

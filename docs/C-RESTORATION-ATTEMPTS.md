@@ -7,16 +7,6 @@ be absent from a fresh checkout. Earlier prose is recoverable from Git history.
 New probes should explain the remaining mismatch rather than repeat closed
 source/flag permutations. Failed compilations and partial matches earn no credit.
 
-## Paired string copy — 33 bytes (`string_copy`)
-
-The 9.01 intrinsic emits the ES-based LODSW/STOSW copy. Lot7P reads two
-bytes per iteration with separate NUL checks, saves EAX after ECX and uses
-a full-width ADD EAX,2. A CL constraint on the byte temporary matches the
-register for each store, but the compiler keeps the initial pointer in
-ESI and uses TEST CL,CL. The [Fate probe](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8a5b050b540335a/docs/C-RESTORATION-ATTEMPTS.md)
-also found a live destination in a register. Revisit with evidence for the
-saved destination convention or another original library member.
-
 ## Sample-file loader — 73 bytes (`load_sample_file`)
 
 Preserve the three stack arguments to open, caller cleanup, and unconditional

@@ -26,7 +26,7 @@ UNITS = {
         "zero": "runtime_zero_result", "empty": "empty_callback", "forward": "runtime_zero_forward",
     }),
     "w901": ("-4r -ms -fpc -s -or", {
-        "strhead": "runtime_strings", "strtail": "string_tail",
+        "strhead": "runtime_strings", "strcpy": "string_copy", "strtail": "string_tail",
         "fillbyte": "fill_bytes", "fmtparse": "format_parse_specifier", "farlen": "far_string_length",
         "lower": "ascii_lowercase", "emit": "buffer_emit_byte",
         "stricmp": "compare_strings_ignore_case", "strnicmp": "compare_string_prefix_ignore_case",
@@ -39,6 +39,7 @@ UNITS = {
         "mode": "parse_stream_mode", "strslot": "release_stream_slot",
     }),
     "w901-386": ("-3r -ms -fpc -s -or", {
+        "int386": "dos_interrupt", "int386x": "dos_interrupt_segments",
         "scanskip": "scan_skip_whitespace", "matherr": "math_errno",
         "readcon": "read_console_input", "conbyte": "read_console_byte",
         "conavail": "console_input_available", "getvect": "get_interrupt_vector",
@@ -66,6 +67,7 @@ UNITS = {
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
+        "vecget": "runtime_vector_get", "tmroff": "music_operation_320a8",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
         "gfslots9": "gf1_callbacks", "gfflags": "voice_operation_30140",
         "gfrblock": "voice_read_block", "gfwblock": "voice_write_block", "gffree": "release_voice",
@@ -102,7 +104,8 @@ ASSEMBLY = {
     "intdec": ("lot7p_digit_count_", "lot7p_round_integer_", "lot7p_digits_string_", "lot7p_get_powers_"),
     "rtfill": ("fill_pattern", "fill_pattern_dwords"),
     "rtcmp": ("compare_strings_words",),
-    "intslot": ("interrupt_stubs", "interrupt_breakpoint"),
+    "int386xa": ("lot7p_execute_interrupt_", "lot7p_execute_extended_interrupt_",
+                 "interrupt_stubs", "interrupt_breakpoint"),
     "restregs": ("lot7p_return_six_", "lot7p_return_five_",
                  "lot7p_return_screen_text_", "lot7p_return_palette_", "lot7p_return_grid_"),
     "wallret": ("lot7p_return_wall_",),
@@ -111,6 +114,7 @@ ASSEMBLY = {
     "gfleave": ("lot7p_leave_voice_critical_",),
 }
 MODULE_INCLUDES = {
+    "int386xa": ("intcall", "intregs", "intrcall", "intrregs", "intslot"),
     "restregs": ("restregs", "textret", "palret", "gridret"),
     "memalloc": ("alloc386", "free386"),
     "gfports": ("gfdelay", "gfports"),
@@ -169,7 +173,7 @@ def stage(directory, config):
         includes = "\n".join("include " + part for part in parts)
         # WLINK can place these exits together. The exact game jumps from
         # the EBP restore at the end of initialize_art to the serial exit.
-        prefix = {"intslot": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
+        prefix = {"int386xa": VECTOR_MACRO, "restregs": "lot7p_return_six_:\n    pop ebp\n"}.get(module, "")
         floating = ".387\n" if module in ("chp", "ini87386") else ""
         declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",
                         "gfenter": "extrn _lot7p_voice_critical_depth:word\n"

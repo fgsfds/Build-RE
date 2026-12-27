@@ -340,7 +340,20 @@ The save, restore and detection instructions contribute 18 inline bytes per imag
 The [Deer string and memory sources](https://github.com/fgsfds/Deer-RE/tree/a460e199377549d06688a05ea40e061aefd4a826/src/runtime)
 informed `strchr`, `strncmp` and the `strlen`, `strcat` and `memcpy` intrinsics.
 Lot7P compares the complete character argument and uses the Watcom 9.01
-intrinsic spellings. The 33-byte paired copy is still in its own assembly file.
+intrinsic spellings. The [Deer pair copy](https://github.com/fgsfds/Deer-RE/blob/3ce42f6a4709e7e8ca955755d93114509812e6b9/src/runtime/strcpy.c)
+also matches all four Lot7P placements when compiled with 9.01. Its full-width
+ADD EAX,2 makes the helper 30 inline bytes long. The outer save, restore
+and return contribute three compiler bytes.
+
+The four register-frame routines and the interrupt table match the original
+handwritten `int386xa` member of the same 9.01 library identified below.
+[Deer's dispatcher](https://github.com/fgsfds/Deer-RE/blob/3ce42f6a4709e7e8ca955755d93114509812e6b9/src/runtime/intxa386.asm)
+and [Fate's frame layout](https://github.com/fgsfds/Fate-RE/blob/3fbf4f011dc93407d7a122b2197420eb130be065/src/runtime/dosframe.inc)
+helped identify the common module. Lot7P retains its own register encodings
+and both unprefixed LEAs. The 984 bytes use two table references at
++60 and +175. With the relocatable fields zeroed as in the library,
+the member's CODE SHA-256 is
+`bacde55193ac528058126f7c7887dd82296f1b3f6da4a64b8edd48d8bd8d6799`.
 
 [Deer memalloc](https://github.com/fgsfds/Deer-RE/blob/a460e199377549d06688a05ea40e061aefd4a826/src/runtime/memalloc.asm)
 and [Fate memallocator](https://github.com/fgsfds/Fate-RE/blob/58b153fbc338bfddf0701803d8a5b050b540335a/src/runtime/memallocator.asm)

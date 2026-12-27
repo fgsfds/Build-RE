@@ -9461,6 +9461,7 @@ SUPPORT_STARTS = {
     "release_memory": (0x23a08, 0x1bd08, 0x23898, 0x1bcb8),
     "heap_expand": (0x26498, 0x1e770, 0x2635c, 0x1e754),
     "runtime_strings": (0x251b8, 0x1d4f8, 0x25048, 0x1d4a8),
+    "string_copy": (0x251fc, 0x1d53c, 0x2508c, 0x1d4ec),
     "string_tail": (0x2521d, 0x1d55d, 0x250ad, 0x1d50d),
     "copy_bytes": (0x255c1, 0x1d89a, 0x2546c, 0x1d865),
     "dos_interrupt": (0x25f43, 0x1e21b, 0x25def, 0x1e1e7),
@@ -9565,6 +9566,21 @@ def growth_targets(blob, manifest, image, layout, pages, data_at, position):
             "_lot7p_heap": head+8, "_lot7p_heap_grow_size": growth}
 
 
+def check_interrupt_dispatcher(blob, pages, data_at, position):
+    from omf_leaf import INTERRUPT_LEAS, INTERRUPT_PARTS, check_interrupt_module
+
+    start = position("src/game/execute_dos_interrupt.asm", 55)
+    for stem, offset, size in INTERRUPT_PARTS:
+        if position(f"src/game/{stem}.asm", size) != start + offset:
+            raise ValueError("Displaced Watcom interrupt entry")
+    table = start + 216
+    at = data_at + start
+    check_interrupt_module(blob[at:at+984], table)
+    for site, entry in ((5, 55), (99, 165)):
+        direct_transfer(blob, pages, data_at, start + site, b"\xe8", start + entry)
+    require_canonical_page_fixups(pages, start, 984, {site: (1, table, 4) for site in INTERRUPT_LEAS})
+
+
 def qualify_support(reference, assembly, fragment):
     from build_c import support_entry
     from omf_leaf import SUPPORT_UNITS, check_heap_module, template_bytes
@@ -9594,11 +9610,19 @@ def qualify_support(reference, assembly, fragment):
         if start != SUPPORT_STARTS[stem][index]:
             raise ValueError("Wrong runtime support placement")
         data = {}
-        if stem in ("runtime_strings", "string_tail"):
+        if stem in ("runtime_strings", "string_copy", "string_tail"):
             string_block(blob, manifest, image, layout, pages, data_at)
             delta = int(version != "retail-1.00")
             caller = position("src/game/main_options.asm", 426 - delta - 10*(index % 2))
-            for site, entry in ((35, 0), (50, 31)) if stem == "runtime_strings" else ((84, 0), (98, 23), (125, 48)):
+            calls = {
+                "runtime_strings": ((35, 0), (50, 31)),
+                "string_copy": ((69, 0), (209 - 10*(index % 2), 0)),
+                "string_tail": ((84, 0), (98, 23), (125, 48)),
+            }
+            if stem == "string_copy":
+                art = position("src/game/initialize_art.asm", 743)
+                direct_transfer(blob, pages, data_at, art + 43, b"\xe8", start)
+            for site, entry in calls[stem]:
                 direct_transfer(blob, pages, data_at, caller + site - delta, b"\xe8", start + entry)
         elif stem == "copy_bytes":
             caller = position("src/game/ipx_and_serial_send.asm", 758)
@@ -9632,6 +9656,8 @@ def qualify_support(reference, assembly, fragment):
             data = fpu_startup_targets(blob, manifest, image, layout, pages, data_at, start)
         else:
             caller = position("src/game/dos_memory_and_interrupt.asm", 267)
+            if stem == "dos_interrupt_segments":
+                check_interrupt_dispatcher(blob, pages, data_at, position)
             site = 31 if stem == "dos_interrupt" else 244
             direct_transfer(blob, pages, data_at, caller + site, b"\xe8", start)
 

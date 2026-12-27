@@ -72,6 +72,18 @@ class RuntimeSupport(unittest.TestCase):
         with self.assertRaises(ValueError):
             omf.check_heap_module(bytes(443))
 
+    def test_pair_copy_only_counts_compiler_save_restore_and_return(self):
+        entry = build_c.REPLACEMENTS["src/game/string_copy.asm"]
+        source = (ROOT / entry["source"]).read_bytes()
+        build_c.validate_inline_assembly(entry, source)
+        self.assertEqual(build_c.c_byte_kinds(entry), b"\1" + b"\3" * 30 + b"\1\1")
+        code, bindings = omf.SUPPORT_UNITS["string_copy"]
+        self.assertEqual((code[:1], code[-2:], bindings), (b"\x51", b"\x59\xc3", ()))
+        with self.assertRaises(ValueError):
+            build_c.validate_inline_assembly(entry, source.replace(b"cmp cl,0", b"test cl,cl"))
+        with self.assertRaises(ValueError):
+            build_c.c_byte_kinds(dict(entry, inline_ranges=[[1, 28]]))
+
     def test_break_public_and_shared_restore(self):
         self.assertEqual(omf.SUPPORT_EXPORTS["runtime_break"],
                          {"lot7p_allocate_runtime_region_": 0, "lot7p_adjust_program_break_": 150})

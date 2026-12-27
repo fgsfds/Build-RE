@@ -44,9 +44,9 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(state["_lot7p_voice_interrupt_depth"], 892)
         self.assertEqual(state["_lot7p_voice_callback_words"], 896)
         self.assertEqual(state["_lot7p_gf1_rates"], 940)
-        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 1276)
-        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 1280)
-        self.assertEqual(state["_lot7p_voice_records"], 1284)
+        self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 1280)
+        self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 1284)
+        self.assertEqual(state["_lot7p_voice_records"], 1288)
         self.assertEqual(state["_lot7p_timer_control"], state["_lot7p_voice_ports"] + 4)
         self.assertEqual(state["_lot7p_timer_data"], state["_lot7p_voice_ports"] + 6)
         self.assertEqual(state["_lot7p_voice_state"], state["_lot7p_gf1_rates"] + 4)
@@ -141,7 +141,7 @@ class NativeGF1(unittest.TestCase):
             code = bytearray(fragment.data)
             for offset, _, value in fields:
                 code[offset:offset+4] = pack("<i", value)
-            span = native.AssembledSpan(start, bytes(code), fields, path)
+            span = native.AssembledSpan(start, bytes(code), fields, fragment)
             defines = {"VOICE_CRITICAL_DEPTH": 0xf5da4, "VOICE_DELAY_PORT": 0x32d4, "FUNCTION_35BFB": -8,
                        "VOICE_PENDING_FLAGS": 0xf5da2, "FUNCTION_357E0": -1090}
             original = fragment.bind(defines)

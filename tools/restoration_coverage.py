@@ -11,6 +11,9 @@ START, END = "<!-- code-attribution:start -->", "<!-- code-attribution:end -->"
 # Watcom hand assembly, indexed interrupt slots and Build's self-modifying loops and patchers.
 KEEP = {
     "src/game/fill_pattern.asm", "src/game/compare_strings_words.asm",
+    # Watcom 9.01 INT386XA includes the frame loaders and both dispatchers.
+    "src/game/execute_dos_interrupt.asm", "src/game/load_interrupt_registers.asm",
+    "src/game/execute_extended_interrupt.asm", "src/game/load_extended_interrupt_registers.asm",
     "src/game/interrupt_stubs.asm",
     # Gravis GF1INIT2 and GF1SEM. Preserve the incoming flags for LOOPNE
     # and the interrupt state across nested entries and pending callbacks.

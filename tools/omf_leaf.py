@@ -979,6 +979,29 @@ X87_ASSEMBLY = {
 }
 
 
+# Watcom 9.01 CLIB3R, INT386XA. Both register loaders push an address
+# into the same three-byte vector table. The member places its table
+# addends in FIXUPP. WASM places them in LEDATA instead.
+INTERRUPT_PARTS = (
+    ("execute_dos_interrupt", 0, 55),
+    ("load_interrupt_registers", 55, 36),
+    ("execute_extended_interrupt", 91, 74),
+    ("load_extended_interrupt_registers", 165, 51),
+    ("interrupt_stubs", 216, 768),
+)
+INTERRUPT_LEAS = (60, 175)
+
+
+def check_interrupt_module(code, table):
+    if (len(code) != 984 or type(table) is not int or not 0 <= table <= (1 << 32) - 768
+            or any(code[site:site+4] != table.to_bytes(4, "little") for site in INTERRUPT_LEAS)):
+        raise ValueError("Invalid Watcom interrupt table address")
+    # Hash the original member representation after checking both operands.
+    digest = sha256(code[:60] + bytes(4) + code[64:175] + bytes(4) + code[179:])
+    if digest.hexdigest() != "bacde55193ac528058126f7c7887dd82296f1b3f6da4a64b8edd48d8bd8d6799":
+        raise ValueError("Changed Watcom interrupt frame or vector")
+
+
 def check_heap_module(code):
     # CLIB3R member 17. The first five bytes of the release span branch
     # to cleanup. __MemFree starts after this branch at +176.
@@ -1299,6 +1322,7 @@ SUPPORT_EXPORTS = {
     "release_memory": {"lot7p_release_memory_": 0},
     "heap_expand": {"lot7p_need_memory_": 0},
     "runtime_strings": {"lot7p_strupr_": 0, "lot7p_strncmp_": 31},
+    "string_copy": {"lot7p_string_copy_": 0},
     "string_tail": {"lot7p_strchr_": 0, "lot7p_strlen_": 23, "lot7p_strcat_": 48},
     "copy_bytes": {"lot7p_copy_bytes_": 0},
     "dos_interrupt": {"lot7p_dos_interrupt_": 0},
@@ -1376,6 +1400,7 @@ SUPPORT_UNITS = {
     "heap_expand": (bytes.fromhex("31c0c3"), ()),
     "runtime_strings": (bytes.fromhex("535289c38a1084d2741080ea6180fa19770580c241881040ebea89d85a5bc35185db750431c0eb1a8a08"
                       "3a0a740a0fb6000fb61229d0eb0a80380074e74b4240ebde59c3"), ()),
+    "string_copy": (bytes.fromhex("51508a0a880880f90074138a4a0183c202884801050200000080f90075e45859c3"), ()),
     "string_tail": (bytes.fromhex("5389d331d28a1039da740a89c240803a0075f031c05bc3515789c7068cd88ec029c94931c0f2aef7d149"
                       "0789c85f59c351565789c789d6068cd88ec05729c94931c0f2ae4f66ad84c0741366ab84e4740e66ad84"
                       "c0740766ab84e475e8a8aa5f0789f85f5e59c3"), ()),

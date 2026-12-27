@@ -13,6 +13,7 @@ from omf_leaf import (VoiceResetFragment, VoiceIncrementFragment, VoiceFlagFragm
                       GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, MATH_EXPORTS, MathFragment,
                       INTEGER_WRAPPER_PUBLIC, INTEGER_WRAPPER_SIGNED_PUBLIC, INTEGER_WRAPPER_SIGNED_OFFSET,
                       check_decimal_returns, check_heap_module, check_x87_member,
+                      check_interrupt_module, INTERRUPT_PARTS, INTERRUPT_LEAS, Abs32Binding,
                       FIELD_PUBLICS, Rel32Fragment, Abs32Fragment, Mixed32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
@@ -141,7 +142,9 @@ RT_BSS = {"_lot7p_stream_list": 0}
 RT_INITIAL = character_table() + bytes(3) + pack("<II", 0, 0x100)
 # The three initialized blocks precede the heap, GF1 and stream BSS.
 RT_BASE = len(HEAP_INITIAL) + gf1.GF_STORED
-BSS_START = RT_BASE + len(RT_INITIAL)
+# The vector wrapper contributes an empty paragraph-aligned _BSS
+# after the engine. WLINK aligns both the class base and that last piece.
+BSS_START = (RT_BASE + len(RT_INITIAL) + 15) & ~15
 HEAP_STATE = {**HEAP_DATA, **{k: BSS_START + v for k, v in HEAP_BSS.items()}}
 GF_STATE = gf1.state_symbols(len(HEAP_INITIAL), BSS_START + 8)
 RT_ZERO = BSS_START + 8 + gf1.GF_ZERO
@@ -219,22 +222,27 @@ def heap_operands(fragment, start, targets):
     return tuple(operands), writes
 
 
-def loader_records(fixups, code_size, state_size, stored=0, data_fixups=()):
-    """Keep CODE and DATA projections separate even when CODE has page padding."""
+def loader_records(fixups, code_size, state_size, stored=0, data_fixups=(), code_fixups=()):
+    """Validate the source and destination object independently for every LE write."""
     if not 0 <= stored <= state_size:
         raise ValueError("Native DATA exceeds its object")
     code_pages = (code_size + 4095) // 4096
     pages = [bytearray() for _ in range(code_pages + (stored + 4095) // 4096)]
-    for entries, limit, first in ((fixups, code_size, 0), (data_fixups, stored, code_pages)):
+    # Most CODE fields address DATA. The two interrupt table addresses
+    # and protected-mode callback addresses point back into CODE.
+    text = [(s, 2, t) for s, t in fixups] + [(s, 1, t) for s, t in code_fixups]
+    data = [(s, 2, t) for s, t in data_fixups]
+    for entries, limit, first in ((text, code_size, 0), (data, stored, code_pages)):
         last = -4
-        for site, target in sorted(entries):
-            if not last + 4 <= site <= limit - 4 or not 0 <= target < state_size:
+        for site, obj, target in sorted(entries):
+            extent = code_size if obj == 1 else state_size
+            if not last + 4 <= site <= limit - 4 or not 0 <= target < extent:
                 raise ValueError("Invalid or overlapping native fixup")
             last = site
             wide = target >= 0x10000
             for page in range(site // 4096, (site + 3) // 4096 + 1):
                 record = pages[first + page]
-                record.extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, 2))
+                record.extend(pack("<BBhB", 7, 16 if wide else 0, site - 4096 * page, obj))
                 record.extend(target.to_bytes(4 if wide else 2, "little"))
     offsets, data = bytearray(4), bytearray()
     for records in pages:
@@ -269,7 +277,7 @@ def check_loader_records(actual, expected, count):
             raise ValueError(f"Changed native loader write on page {page+1}")
 
 
-def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=()):
+def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=(), code_fixups=()):
     """Verify the WLINK code pages, zero-fill objects and every loader record."""
     if blob[:2] != b"MZ" or len(blob) < 64:
         raise ValueError("Missing native trial MZ header")
@@ -302,7 +310,7 @@ def trial_code(blob, fixups=(), state_size=0, initial=b"", data_fixups=()):
                    state_size, state_at, 0x2043, code_pages + 1, data_pages, 0,
                    4096, stack_at, 0x2043, count + 1, 0, 0)
     table, pages, records = [base + field(i) for i in (0x40, 0x48, 0x68)]
-    expected = loader_records(fixups, size, state_size, len(stored), data_fixups)
+    expected = loader_records(fixups, size, state_size, len(stored), data_fixups, code_fixups)
     imports = records + len(expected)
     if (blob[table:pages] != objects or not pages + count * 4 <= records < imports < at
             or blob[pages:pages+4*count] != b"".join(pack(">I", i << 8) for i in range(1, count+1))
@@ -343,7 +351,10 @@ ASSEMBLY_SPANS = {
                 "lot7p_digits_string_": 170, "lot7p_get_powers_": 284}),
     "rtfill": ("fill_pattern", 140, {"fill_pattern": 0, "fill_pattern_dwords": 49}),
     "rtcmp": ("compare_strings_words", 161, {"compare_strings_words": 0}),
-    "intslot": ("interrupt_stubs", 768, {"interrupt_stubs": 0, "interrupt_breakpoint": 9}),
+    "int386xa": ("execute_dos_interrupt", 984, {
+        "lot7p_execute_interrupt_": 0, "lot7p_execute_extended_interrupt_": 91,
+        "interrupt_stubs": 216, "interrupt_breakpoint": 225,
+    }),
     # Shared returns belong to the original callers' neighboring units.
     "restregs": (None, 25, {"lot7p_return_six_": 0, "lot7p_return_five_": 1,
                             "lot7p_return_screen_text_": 7, "lot7p_return_palette_": 13,
@@ -386,7 +397,7 @@ def check_decimal_module(module, code):
 
 
 def wasm_code(blob, module):
-    """Require a single complete CODE stream and its public offsets. No OMF fixups."""
+    """Require contiguous CODE and the complete WASM public and fixup tables."""
     def name(text):
         return bytes([len(text)]) + text.encode("ascii")
 
@@ -400,6 +411,8 @@ def wasm_code(blob, module):
         (0x90, b"\0\1" + b"".join(name(k) + v.to_bytes(2, "little") + b"\0" for k, v in exports.items())),
     ]
     code = bytearray()
+    data_start = None
+    fields = []
     while len(blob) >= 4:
         n = int.from_bytes(blob[1:3], "little") + 3
         if n < 4 or n > len(blob) or sum(blob[:n]) & 255:
@@ -409,8 +422,21 @@ def wasm_code(blob, module):
             if (tag, body) != header.pop(0):
                 raise ValueError("Unexpected WASM segment or public")
         elif tag == 0xa0 and body[:3] == b"\1" + len(code).to_bytes(2, "little") and len(body) > 3:
+            data_start = len(code)
             code.extend(body[3:])
+        elif tag == 0x9d and module == "int386xa":
+            # One 32-bit segment-relative fixup attached to each loader's
+            # LEDATA. The frame is FLAT and the target is _TEXT.
+            if (data_start is None or len(body) != 5 or body[0] != 0xe4 or body[2:] != b"\x14\1\1"
+                    or data_start + body[1] + 4 > len(code)):
+                raise ValueError("Unexpected WASM interrupt relocation")
+            fields.append(data_start + body[1])
+            data_start = None
         elif tag == 0x8a and body == b"\0" and not blob and len(code) == size:
+            if module == "int386xa":
+                if tuple(fields) != INTERRUPT_LEAS:
+                    raise ValueError("Missing or displaced WASM interrupt relocation")
+                check_interrupt_module(code, exports["interrupt_stubs"])
             return bytes(code)
         elif tag != 0x88:
             raise ValueError("Noncontiguous or relocatable WASM object")
@@ -429,6 +455,7 @@ def check_interrupt_slots(code):
 # Complete direct calls or tail jumps to an already linked compiler module.
 # Bind by public and owner. The map address is independent of the original.
 RUNTIME_LINKS = {
+    "runtime_vector_get": ("getvect", "lot7p_get_interrupt_vector_", 4, 0xe8),
     "invalid_argument_error": ("erraddr", "lot7p_errno_address_", 1, 0xe8),
     "format_uppercase": ("upper", "lot7p_ascii_uppercase_", 13, 0xe8),
     "radix_value": ("lower", "lot7p_ascii_lowercase_", 25, 0xe8),
@@ -455,6 +482,8 @@ def runtime_transfer(stem, fragment, start, symbols):
 # three math entries that share a single external errno call.
 INTEGER_WRAPPERS = {INTEGER_WRAPPER_PUBLIC: 0, INTEGER_WRAPPER_SIGNED_PUBLIC: INTEGER_WRAPPER_SIGNED_OFFSET}
 RUNTIME_OWNERS = {
+    "lot7p_save_segment_registers_": "segread", "lot7p_dos_interrupt_segments_": "int386x",
+    "lot7p_execute_interrupt_": "int386xa",
     "lot7p_runtime_platform_37530_": "radix", "lot7p_runtime_platform_373f0_": "strto",
     "lot7p_errno_address_": "erraddr", "lot7p_ascii_lowercase_": "lower",
     "lot7p_initialize_stream_mode_": "strmode", "lot7p_is_terminal_": "isatty",
@@ -468,6 +497,7 @@ RUNTIME_STATE = {
     "_lot7p_dos_extender_kind": ("sound_driver_data", HEAP_STATE["_lot7p_dos_extender_kind"]),
 }
 RUNTIME_TYPES = {
+    "dos_interrupt": Rel32Fragment, "dos_interrupt_segments": Rel32Fragment,
     "integer_wrappers": Rel32Fragment, "math_errno": MathFragment,
     **dict.fromkeys(("string_to_integer", "ascii_to_integer", "scan_parse_specifier", "scan_skip_whitespace",
                      "initialize_stream_mode", "parse_stream_mode", "allocate_stream_buffer",
@@ -492,10 +522,15 @@ def runtime_operands(stem, fragment, start, symbols):
             module = RUNTIME_OWNERS.get(public)
             owner = symbols.get(module, {})
             target = owner.get(public)
-            if (module is None or type(target) is not int or target < 7 or owner != {public: target}
-                    or REPLACEMENTS.get(b.target_source, {}).get("symbol") != public
-                    or fragment.data[pos-1:pos] != b"\xe8"):
+            if module is None or type(target) is not int or target < 7 or fragment.data[pos-1:pos] != b"\xe8":
                 raise ValueError("Incorrect native runtime call")
+            if module == "int386xa":
+                source, _, exports = ASSEMBLY_SPANS[module]
+                if (b.target_source != f"src/game/{source}.asm"
+                        or owner != {name: target + n for name, n in exports.items()}):
+                    raise ValueError("Incorrect native interrupt dispatcher")
+            elif owner != {public: target} or REPLACEMENTS.get(b.target_source, {}).get("symbol") != public:
+                raise ValueError("Incorrect native runtime owner")
             value = target - (start + pos + 4)
         else:
             source, value = RUNTIME_STATE.get(public, (None, None))
@@ -564,13 +599,11 @@ class LinkedSpan:
 
 @dataclass(frozen=True)
 class AssembledSpan(LinkedSpan):
-    source: str = ""
+    assembly: Abs32Fragment | Mixed32Fragment | None = None
 
     def covers(self, fragment, defines, original):
-        if fragment is not None or self.source not in gf1.ASSEMBLED:
-            return False
-        module = gf1.ASSEMBLED[self.source]
-        return self.agrees(module) and original == module.bind(defines)
+        return (fragment is None and self.agrees(self.assembly)
+                and original == self.assembly.bind(defines))
 
 
 def engine_callees(symbols):
@@ -628,10 +661,12 @@ def verify(directory, compiled):
         raise ValueError("Incorrect runtime data ownership or offset")
     gf_targets = gf1.code_symbols(symbols)
     heap_targets = heap_symbols(symbols)
-    state_size = (ENGINE_BASE + sum(STATE.values()) + 3) & ~3
+    state_size = (ENGINE_BASE + sum(STATE.values()) + 15) & ~15
     code = (directory / "TRIAL.EXE").read_bytes()
     # Only inspect instructions after the LE bounds, permissions and fixups pass.
     claims, fixups, occupied = {}, [], set()
+    code_fixups = []
+    assembled = dict(gf1.ASSEMBLED)
 
     def claim(source, start, expected, operands=()):
         addresses = range(start, start + len(expected))
@@ -659,8 +694,21 @@ def verify(directory, compiled):
         fresh = wasm_code(obj, module)
         if module in ("chp", "ini87386"):
             check_x87_member(module, fresh)
-        if module == "intslot":
-            check_interrupt_slots(fresh)
+        if module == "int386xa":
+            table = symbols[module]["interrupt_stubs"]
+            check_interrupt_slots(fresh[216:])
+            for name, offset, length in INTERRUPT_PARTS:
+                path = f"src/game/{name}.asm"
+                piece = fresh[offset:offset+length]
+                fields = tuple((site-offset, "interrupt_stubs", table)
+                               for site in INTERRUPT_LEAS if offset <= site < offset + length)
+                if fields:
+                    site, public, target = fields[0]
+                    binding = Abs32Binding(site, public, "INTERRUPT_STUBS", "src/game/interrupt_stubs.asm")
+                    assembled[path] = Abs32Fragment(piece, (binding,))
+                    code_fixups.append((begin + offset + site, target))
+                claim(path, begin+offset, piece, fields)
+            continue
         if module == "restregs" and fresh != bytes.fromhex("5d5f5e5a595bc3 5d5f5ec20800 5d5f5e595bc3 5d5f5ec20400"):
             raise ValueError("Unexpected native register restores")
         if module == "wallret" and fresh != bytes.fromhex("89d85e5a595bc3"):
@@ -695,7 +743,7 @@ def verify(directory, compiled):
                     raise ValueError("Incorrect heap object owner or type")
                 operands, writes = heap_operands(fresh, start, heap_targets)
                 fixups.extend(writes)
-            elif stem in ("runtime_strings", "string_tail", "copy_bytes", "heap_expand"):
+            elif stem in ("runtime_strings", "string_copy", "string_tail", "copy_bytes", "heap_expand"):
                 if symbols[name] != {k: start+v for k, v in SUPPORT_EXPORTS[stem].items()}:
                     raise ValueError("Displaced memory or string public")
             elif stem == "format_exponent":
@@ -735,7 +783,7 @@ def verify(directory, compiled):
                 raise ValueError(f"Unverified WLINK operands in {source}")
             claim(source, start, template_bytes(fresh), operands)
 
-    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial + RT_INITIAL, HEAP_LINKS)
+    text = trial_code(code, fixups, state_size, HEAP_INITIAL + gf_initial + RT_INITIAL, HEAP_LINKS, code_fixups)
     if len(text) != max(occupied) + 1:
         raise ValueError("Unexpected trailing native CODE outside the last heap entry")
     if text[:7] != bytes.fromhex("b8004c0000cd21"):
@@ -746,14 +794,14 @@ def verify(directory, compiled):
     spans = {}
     for source, (start, template, operands) in claims.items():
         actual = text[start:start+len(template)]
-        if source in gf1.ASSEMBLED:
-            span = AssembledSpan(start, actual, operands, source)
+        if source in assembled:
+            span = AssembledSpan(start, actual, operands, assembled[source])
         else:
             span = LinkedSpan(start, actual, operands)
         if operands:
             # WLINK chooses its own data and exit addresses. Check each
             # operand and every intervening instruction byte against its OMF.
-            fragment = gf1.ASSEMBLED[source] if source in gf1.ASSEMBLED else compiled[source]
+            fragment = assembled[source] if source in assembled else compiled[source]
             if not span.agrees(fragment):
                 raise ValueError(f"Changed WLINK instructions or operands for {source}")
         elif actual != template:
