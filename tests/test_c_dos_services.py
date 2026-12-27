@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import unittest
 from unittest.mock import patch
@@ -105,6 +106,11 @@ class DosServiceTests(unittest.TestCase):
 
     def test_inline_instructions_have_exact_boundaries(self):
         hardware = {
+            "open_shared_handle": ("b43dcd21d1d0d1c8 31c0b443cd21720ff6c302740af6c1017405b000b406f9d1d0d1c8 "
+                                   "b43ecd21d1d0d1c8 b43ecd21d1d0d1c8 b440cd21d1d0d1c8 b43ecd21d1d0d1c8 b43ccd21d1d0d1c8 "
+                                   "b43ecd21d1d0d1c8 b43dcd21d1d0d1c8"),
+            "set_handle_raw_mode": "b000b444cd21d1d2d1ca 30f6b001b444cd21d1d2d1ca",
+            "read_handle": "b43fcd21d1d0d1c8 b43fcd21d1d0d1c8",
             "save_segment_registers": "8cc8 8cd8 8cc0 8cd0 8ce0 8ce8",
             "is_terminal": "b000b444cd21d1d2d1ca",
             "read_console_input": "b401cd21",
@@ -141,6 +147,8 @@ class DosServiceTests(unittest.TestCase):
 
     def test_dos_record_boundaries_and_external_ordinals(self):
         for stem, sizes, last in (
+                ("open_shared_handle", [173, 172, 139], bytes.fromhex("a41d5605a4285601e46f5606a47e5607")),
+                ("read_handle", [171, 37], bytes.fromhex("a40f5601a41d5602a4375602a4695603")),
                 ("parse_command_arguments", [173, 45], None),
                 ("build_command_arguments", [171, 12], b"\xe4\x01\x56\x08"),
                 ("write_handle", [174, 172, 121], b"\xa4\x60\x56\x02")):
@@ -160,6 +168,28 @@ class DosServiceTests(unittest.TestCase):
                     self.assertEqual([d for t, d in parts if t == 0x9d][-1], last)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(module(parts[:i] + parts[i+1:]), entry)
+
+    def test_open_uses_mask_before_handle_count_and_stream_mode(self):
+        image = dict(version="retail-1.00", program="LAART000.DAT")
+        layout = SimpleNamespace(code_pages=1)
+        blob = bytearray(8192)
+        def resolve(pages):
+            return qc.open_handle_targets(image, {}, layout, pages, 0, blob)
+
+        with patch.object(qc, "runtime_handle_targets", return_value={"HANDLE_TABLE_COUNT": (28, 2)}), \
+             patch.object(qc, "runtime_stream_global_targets", return_value={"DEFAULT_STREAM_TRANSLATION": (37, 2)}), \
+             patch.object(qc, "complete_placement", return_value=4096) as locate:
+            self.assertEqual(resolve([[], []]), {"FILE_CREATE_MASK": 24, "DEFAULT_FILE_MODE": 37})
+            locate.assert_called_once_with(image, {}, "src/game/runtime_file_and_opl_data.asm", 2372)
+            with self.assertRaises(ValueError):
+                resolve([[], [(21, 2, 0, 2)]])
+            blob[4096+24] = 1
+            with self.assertRaises(ValueError):
+                resolve([[], []])
+            blob[4096+24] = 0
+            locate.return_value += 4
+            with self.assertRaises(ValueError):
+                resolve([[], []])
 
     def test_command_line_widths_and_shared_profile(self):
         row = next(r for r in ENGINE_HELPER_LAYOUTS if r["source"] == "build_command_arguments")

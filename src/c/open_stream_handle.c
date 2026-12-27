@@ -2,7 +2,7 @@
 extern unsigned long lot7p_parse_stream_mode(const unsigned char *);
 extern int lot7p_ascii_lowercase(int);
 extern int lot7p_open_shared_handle(const char *, unsigned int, unsigned int, unsigned int);
-/* Stack arguments, caller cleanup; the assembly callee preserves all GPRs except EAX. */
+/* The stack caller cleans up. The callee preserves all GPRs except EAX. */
 #pragma aux lot7p_open_shared_handle parm caller [] value [eax] modify exact [eax]
 extern int lot7p_seek_stream(struct stream *, unsigned long, int);
 extern void lot7p_release_stream_slot(struct stream *);

@@ -338,6 +338,18 @@ identify the Watcom assembly helpers for truncation and coprocessor
 detection. The latter also appears in [Deer](https://github.com/fgsfds/Deer-RE/blob/f0647b9be627640adf48db6c2e4feddf61051132/src/runtime/ini87386.asm).
 The shared Lot7P sources preserve extra waits and the near conditional jump.
 
+## Watcom file handles
+
+The descriptor functions in `open_shared_handle.c`, `set_handle_raw_mode.c`
+and `read_handle.c` draw on Fate's
+[open_file.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/open_file.c)
+and [read_descriptor.c](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/read_descriptor.c),
+and Deer's [open.c](https://github.com/fgsfds/Deer-RE/blob/0562f2d1766b54ad86fb8bebcc0ced35c2c14602/src/runtime/open.c)
+and [read.c](https://github.com/fgsfds/Deer-RE/blob/0562f2d1766b54ad86fb8bebcc0ced35c2c14602/src/runtime/read.c).
+Lot7P uses 16-bit DOS handles, checks attributes before truncation, retries
+creation on any failed open with CREATE and translates input in place.
+The inline DOS instructions follow Lot7P's own Watcom 9.01 library.
+
 ## Watcom startup, interrupts, strings and heap
 
 The 8087 startup code and DOS interrupt wrappers adapt Deer's

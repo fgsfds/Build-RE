@@ -499,6 +499,9 @@ def require_voice_editions(row):
 DOS_ORDER = (("retail-1.00", "LAART000.DAT"), ("retail-1.00", "LTART000.DAT"),
              ("patched-1994-11-04", "LAART000.DAT"), ("patched-1994-11-04", "LTART000.DAT"))
 DOS_STARTS = {
+    "open_shared_handle": (0x258b9, 0x1db91, 0x25765, 0x1db5d),
+    "set_handle_raw_mode": (0x25a9d, 0x1dd75, 0x25949, 0x1dd41),
+    "read_handle": (0x25b03, 0x1dddb, 0x259af, 0x1dda7),
     "parse_command_arguments": (0x2e86b, 0x26b4b, 0x2e73b, 0x26b2b),
     "build_command_arguments": (0x2e7b4, 0x26a94, 0x2e684, 0x26a74),
     "raw_write_handle": (0x2efcd, 0x272ad, 0x2ee9d, 0x2728d),
@@ -543,6 +546,19 @@ def require_dos_editions(row):
                 or e.get("fields", row["fields"]) != (fields if present else []) or e["types"]
                 or (not present and (e["calls"] or e["values"]))):
             raise ValueError("Unexpected DOS service variant or relocation field")
+
+
+def open_handle_targets(image, manifest, layout, pages, data_at, blob):
+    """Creation uses the mask before the handle count and the stream parser's mode."""
+    key = image["version"], image["program"]
+    count, _ = runtime_handle_targets(blob, manifest, *key)["HANDLE_TABLE_COUNT"]
+    mode, _ = runtime_stream_global_targets(blob, manifest, *key)["DEFAULT_STREAM_TRANSLATION"]
+    start = data_at + layout.code_pages * 4096
+    mask = complete_placement(image, manifest, "src/game/runtime_file_and_opl_data.asm", 2372) + 24
+    if mask != start + count - 4 or blob[mask:mask+4] != bytes(4):
+        raise ValueError("Incorrect file creation mask")
+    require_no_intersecting_fixups(pages, mask - data_at, 4)
+    return {"FILE_CREATE_MASK": count - 4, "DEFAULT_FILE_MODE": mode}
 
 
 def argument_state_targets(image, manifest, layout, pages, data_at, blob):
@@ -653,11 +669,12 @@ def dos_service_targets(fragment, row, edition, start, version, name, defines, b
             if edition["values"]:
                 raise ValueError("Unexpected absolute state in a DOS writer")
             return {}, []
-        locations = argument_state_targets(image, manifest, layout, pages, data_at, blob)
+        resolve = open_handle_targets if stem == "open_shared_handle" else argument_state_targets
+        locations = resolve(image, manifest, layout, pages, data_at, blob)
         operands = [b for b in bindings if b.kind == "abs32"]
         values = {b.define: locations[b.define] for b in operands}
         if edition["values"] != values:
-            raise ValueError("Wrong command-line target")
+            raise ValueError("Wrong DOS service data target")
         defines.update(values)
         fixups, evidence = {}, []
         for b in operands:

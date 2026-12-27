@@ -267,6 +267,8 @@ def dos_entry(stem):
         mode = ("mixed32" if isinstance(bindings[0], Mixed32Binding) else
                 "abs32" if isinstance(bindings[0], Abs32Binding) else "rel32")
         result[mode] = declared_external_operands(bindings)
+    if stem == "open_shared_handle":
+        result["headers"] = ["src/c/strglob.h", "src/c/stream.h"]
     if stem in ("raw_write_handle", "write_handle"):
         result["headers"] = ["src/c/doswrite.h"]
     if stem == "save_segment_registers":
@@ -5098,6 +5100,9 @@ REPLACEMENTS = {
     "src/game/parse_command_arguments.asm": dos_entry("parse_command_arguments"),
     "src/game/build_command_arguments.asm": dos_entry("build_command_arguments"),
     "src/game/raw_write_handle.asm": dos_entry("raw_write_handle"),
+    "src/game/open_shared_handle.asm": dos_entry("open_shared_handle"),
+    "src/game/set_handle_raw_mode.asm": dos_entry("set_handle_raw_mode"),
+    "src/game/read_handle.asm": dos_entry("read_handle"),
     "src/game/write_handle.asm": dos_entry("write_handle"),
     "src/game/has_command_line_option.asm": dos_entry("has_command_line_option"),
     "src/game/command_line_option_value.asm": dos_entry("command_line_option_value"),
@@ -5248,6 +5253,20 @@ DOS_INLINE_DIRECTIVES = {
         "#pragma aux read_vector = \"push es\" \"int 21h\" 0x8c 0xc2 \"pop es\"     parm [ax] [cl] value [dx ebx] modify exact [eax ebx ecx edx]"
     ]
 }
+DOS_INLINE_DIRECTIVES["open_shared_handle"] = [
+    '#pragma aux dos_open = "mov ah,3dh" "int 21h" "rcl eax,1" "ror eax,1"     parm [al] [edx] value [eax] modify exact [eax edx]',
+    *DOS_INLINE_DIRECTIVES["close_handle"],
+    '#pragma aux dos_access = "xor eax,eax" "mov ah,43h" "int 21h"     "jc short finish" "test bl,2" "jz short finish" "test cl,1" "jz short finish"     "mov al,0" "mov ah,6" "stc" "finish:" "rcl eax,1" "ror eax,1"     parm [edx] [bx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux dos_truncate = "mov ah,40h" "int 21h" "rcl eax,1" "ror eax,1"     parm [edx] [bx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux dos_create = "mov ah,3ch" "int 21h" "rcl eax,1" "ror eax,1"     parm [edx] [ecx] value [eax] modify exact [eax ecx edx]',
+]
+DOS_INLINE_DIRECTIVES["set_handle_raw_mode"] = [
+    *DOS_INLINE_DIRECTIVES["is_terminal"],
+    '#pragma aux device_raw = "xor dh,dh" "mov al,1" "mov ah,44h" "int 21h" "rcl edx,1" "ror edx,1"     parm [bx] [dl] value [edx] modify exact [eax ebx ecx edx]',
+]
+DOS_INLINE_DIRECTIVES["read_handle"] = [
+    '#pragma aux dos_read = "mov ah,3fh" "int 21h" "rcl eax,1" "ror eax,1"     parm [bx] [edx] [ecx] value [eax] modify exact [eax ebx edx ecx]',
+]
 DOS_INLINE_DIRECTIVES["raw_write_handle"] = [
     "#pragma aux dos_seek = \"mov ah,42h\" 0x8b 0xca \"shr ecx,16\" \"int 21h\" \"rcl dx,1\" \"ror dx,1\" \"shl edx,16\" 0x66 0x8b 0xd0     parm [bx] [edx] [al] value [edx] modify exact [eax ebx ecx edx]",
     "#pragma aux dos_write = \"mov ah,40h\" \"int 21h\" \"rcl eax,1\" \"ror eax,1\"     parm [bx] [edx] [ecx] value [eax] modify exact [eax ebx edx ecx]"

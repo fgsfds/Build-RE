@@ -316,6 +316,14 @@ Count each expansion of the DOS services in `doswrite.h` and the dynamic
 stack allocation as assembly. Check LEDATA offsets within each record and
 external ordinals across the complete object.
 
+For shared open, locate the creation mask four bytes before the handle
+count and resolve the default translation through the stream parser's
+mode word. The attribute query has a conditional carry path.
+Count its complete DOS block, each close, the zero-length truncate and
+both open calls. The text reader discards CR and ends the current chunk
+at Ctrl-Z. It performs no seek to undo read-ahead. The raw-mode helper
+changes the descriptor flags before either device IOCTL.
+
 For the [Gravis GF1 routines](../LICENSES/README.md#gravis-ultrasound),
 start with `watcom-10.5-gf1`. It produces four-byte function alignment and
 records `_TEXT` with `DGROUP` in the same LNAMES record. The page selector,

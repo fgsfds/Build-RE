@@ -806,7 +806,8 @@ def runtime_call(site, name):
     return Rel32Binding(site, f"lot7p_{name.lower()}_", name, f"src/game/{name.lower()}.asm")
 
 
-DOS_RECORD_CUTS = {"parse_command_arguments": (173,), "build_command_arguments": (171,), "write_handle": (174, 346)}
+DOS_RECORD_CUTS = {"read_handle": (171,), "open_shared_handle": (173, 345),
+                   "parse_command_arguments": (173,), "build_command_arguments": (171,), "write_handle": (174, 346)}
 
 
 OPTION_LOOKUPS = ("has_command_line_option", "command_line_option_value")
@@ -821,6 +822,55 @@ def option_operands(value):
 
 
 DOS_SERVICES = {
+    "open_shared_handle": (
+        bytes.fromhex("53515256575589e583ec0c8b751c803e20750346ebf88b452025830000008945f88a45f889f20a4524bf"
+                      "ffffffffb43dcd21d1d0d1c88945f485c07c040fb77df4f64520030f84ad00000083ffff0f84a4000000"
+                      "89f8e80000000085c00f859500000089f26631db31c0b443cd21720ff6c302740af6c1017405b000b406"
+                      "f9d1d0d1c88945f485c07d126689fbb43ecd21d1d0d1c8bfffffffffeb5cf645210474206689fbb43ecd"
+                      "21d1d0d1c8e800000000c70007000000b8ffffffffe91b010000f645204074308d55fc6689fb31c9b440"
+                      "cd21d1d0d1c88945f485c07d196689fbb43ecd21d1d0d1c80fb745f4e800000000e9e500000083ffff0f"
+                      "8572000000f645202074e38d452883c0048b40fc85c07505b88001000033050000000031c9a8807505b9"
+                      "0100000089f20fb6c9b43ccd21d1d0d1c88945f485c07cac0fb745f46689c3b43ecd21d1d0d1c88945f4"
+                      "85c07c968a45f889f20a4524b43dcd21d1d0d1c88945f485c00f8c7bffffff0fb77df489f8e800000000"
+                      "243c89c289f8e80000000085c0740380ce208065f87f837df802750380ca03837df800750380ca01837d"
+                      "f801750380ca02f6452010740380ca8089d00c40f64521037408f64521027410eb0c813d000000000002"
+                      "0000750289c289f8e80000000089f8c95f5e5a595bc3"),
+        (Mixed32Binding("rel32", 87, "lot7p_is_terminal_", "IS_TERMINAL",
+                        "src/game/is_terminal.asm"),
+         Mixed32Binding("rel32", 174, "lot7p_errno_address_", "ERRNO_ADDRESS",
+                        "src/game/errno_address.asm"),
+         Mixed32Binding("rel32", 239, "lot7p_set_dos_error_", "SET_DOS_ERROR",
+                        "src/game/set_dos_error.asm"),
+         Mixed32Binding("abs32", 283, "_lot7p_file_create_mask", "FILE_CREATE_MASK",
+                        "src/game/runtime_file_and_opl_data.asm"),
+         Mixed32Binding("rel32", 374, "lot7p_get_handle_flags_", "GET_HANDLE_FLAGS",
+                        "src/game/get_handle_flags.asm"),
+         Mixed32Binding("rel32", 385, "lot7p_is_terminal_", "IS_TERMINAL",
+                        "src/game/is_terminal.asm"),
+         Mixed32Binding("abs32", 456, "_lot7p_default_stream_translation", "DEFAULT_FILE_MODE",
+                        "src/game/runtime_initialized_state.asm"),
+         Mixed32Binding("rel32", 471, "lot7p_set_handle_flags_", "SET_HANDLE_FLAGS",
+                        "src/game/set_handle_flags.asm")),
+        ((46, 8), (104, 27), (141, 8), (165, 8), (208, 8), (226, 8), (303, 8), (325, 8), (348, 8))),
+    "set_handle_raw_mode": (
+        bytes.fromhex("535152565589e583ec0489c6e8000000000c4089c389f089dae800000000f6c720743b6689f3b000b444"
+                      "cd21d1d2d1ca8955fc85d27d0b0fb745fce800000000eb1e8a55fc6689f380ca2030f6b001b444cd21d1"
+                      "d2d1ca8955fc85d27cd931c0c95e5a595bc3"),
+        (Rel32Binding(13, "lot7p_get_handle_flags_", "GET_HANDLE_FLAGS", "src/game/get_handle_flags.asm"),
+         Rel32Binding(26, "lot7p_set_handle_flags_", "SET_HANDLE_FLAGS", "src/game/set_handle_flags.asm"),
+         dos_error_call(60)),
+        ((38, 10), (75, 12))),
+    "read_handle": (
+        bytes.fromhex("5156575589e583ec105089d789d9e80000000089c28945f485c07515e800000000c70004000000b8ffff"
+                      "ffffe99a000000f6c201750de800000000c70006000000ebe4f6c2407427668b5dec89fab43fcd21d1d0"
+                      "d1c88945f08945f885c00f8d640000000fb745f0e800000000eb5cc745f800000000895dfc668b5dec8b"
+                      "4dfc89fab43fcd21d1d0d1c889c68945f085c07cd1743389f889fa31db01feeb1180381a741080380d74"
+                      "068a0843880a424039f072eb015df8295dfc01dff645f5207506837dfc0075b18b45f8c95f5e59c3"),
+        (Rel32Binding(15, "lot7p_get_handle_flags_", "GET_HANDLE_FLAGS", "src/game/get_handle_flags.asm"),
+         Rel32Binding(29, "lot7p_errno_address_", "ERRNO_ADDRESS", "src/game/errno_address.asm"),
+         Rel32Binding(55, "lot7p_errno_address_", "ERRNO_ADDRESS", "src/game/errno_address.asm"),
+         dos_error_call(105)),
+        ((78, 8), (130, 8))),
     # Complete CODE, external operands, handwritten hardware instructions.
     "parse_command_arguments": (
         bytes.fromhex("5156575589e583ec0c89d6895df431c98038207405803809750340ebf38038000f84a800000080382275"
