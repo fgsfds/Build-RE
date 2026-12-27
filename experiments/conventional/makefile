@@ -94,3 +94,11 @@ hmiobjects = netasm.obj ipx.obj ipx_mono.obj vdata.obj vinit.obj profile.obj net
 
 hmi.exe: $(hmiobjects) hmitest.obj hmi.lnk clib3r.lib
     wlink @hmi.lnk
+
+engine.obj: engine.c build95.h buildaux.h cache1d.h makefile
+
+btest.obj: btest.c build95.h cache1d.h makefile
+    $(cc) $*.c $(gameflags) /fo=$@
+
+engine.exe: engine.obj grpslot.obj cache1d.obj btest.obj engine.lnk clib3r.lib
+    wlink @engine.lnk

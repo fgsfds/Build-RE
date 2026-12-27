@@ -7,7 +7,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from wlink_verification import compare_operands, contributions, verify_object
+from check_engine_link import in_object_order
+from wlink_verification import compare_object, compare_operands, contributions, verify_object
 from omf_fixups import Fixup
 
 
@@ -65,6 +66,47 @@ class CacheLinkTests(unittest.TestCase):
                 image.payload = data
                 with self.assertRaises(ValueError):
                     verify_object(image, symbols, parts, b"")
+
+    def test_engine_entries_are_complete_and_follow_object_order(self):
+        unit = {"functions": ["second_", "first_"]}
+        entries = [(1, 0, "first_"), (1, 10, "second_")]
+
+        def ordered(rows):
+            with patch("check_engine_link.read_object", return_value=([None, {"cls": "CODE"}], rows)):
+                return in_object_order(unit, b"")["functions"]
+
+        self.assertEqual(ordered(entries[::-1]), ["first_", "second_"])
+        self.assertEqual(unit["functions"], ["second_", "first_"])
+        for invalid in (entries[1:], entries + [(1, 20, "extra_")],
+                        [(1, 1, "first_"), entries[1]], [entries[0], (1, 0, "second_")]):
+            with self.assertRaisesRegex(ValueError, "entries"):
+                ordered(invalid)
+
+    def test_local_cache_limit_can_share_a_name_with_an_engine_public(self):
+        # Both index spaces use the same name, but only LEXTDEF binds LPUBDEF.
+        name = b"\x06_limit\x00"
+        external = b"\x8c\x09\x00" + name + b"\x00"
+        local = b"\xb4\x09\x00" + name + b"\x00"
+        raw = (b"\xa1" + bytes(4)) * 2
+        symbols = {"_limit": (2, 128)}
+        parts = {"_TEXT": (1, 0, 10), "_DATA": (2, 24, 8)}
+        code = b"\xa1" + pack("<I", 128) + b"\xa1" + pack("<I", 28)
+        image = SimpleNamespace(payload=code, fixup_pages=[[(7, 0, 1, 2), (7, 0, 6, 2)]])
+        fixups = [Fixup(1, off, 4, 9, False, (5, 0), (2, idx), 0) for off, idx in ((1, 1), (6, 2))]
+
+        def sections(blob, local_publics):
+            local_publics.append((2, 4, "_limit"))
+            return [None, dict(name="_TEXT", data=raw), dict(name="_DATA", data=bytes(8))], []
+
+        with patch("wlink_verification.read_object", side_effect=sections), \
+                patch("wlink_verification.read_fixups", return_value=fixups):
+            self.assertEqual(compare_object(image, symbols, parts, raw, external + local), (0, 2))
+            self.assertEqual(symbols["_limit"], (2, 128))
+            for blob in (external + external, local + external, local + local):
+                with self.assertRaisesRegex(ValueError, "absolute target"):
+                    compare_object(image, symbols, parts, raw, blob)
+            with self.assertRaisesRegex(ValueError, "scope"):
+                compare_object(image, symbols, parts, raw, external + local.replace(b"_limit", b"_other"))
 
     def test_native_relative_call_and_split_data_operand(self):
         placed = 4088

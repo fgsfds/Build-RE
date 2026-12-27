@@ -1,0 +1,191 @@
+/* Standalone Build tests. Only the engine and cache objects are production C.
+ * The arrays and callbacks below provide a small map and a linear display. */
+#include "build95.h"
+#include "cache1d.h"
+
+extern int puts(const char *);
+extern void exit(int);
+extern void resettiming(void);
+extern unsigned long krand(void);
+extern long animateoffs(short, short);
+extern int getangle(int, int);
+extern void getmousevalues(short *, short *, short *);
+extern int lastwall(short);
+extern int inside(long, long, short);
+extern int sectorofwall(short);
+extern int nextsectorneighborz(short, long, short, short);
+extern void dragpoint(short, long, long);
+extern int setsprite(short, long, long, long);
+extern int deletesprite(short);
+extern int clipinsidebox(long, long, short, long);
+extern void addclipline(long, long, long, long, short);
+extern long allocatepermanenttile(short, long, long);
+extern void copytilepiece(long, long, long, long, long, long, long, long);
+extern void precache(void);
+extern void clearview(unsigned long);
+extern void plotpixel(long, long, unsigned char);
+extern unsigned char getpixel(long, long);
+extern void printext256(long, long, short, short, const char *, unsigned char);
+
+sectortype sector[2];
+walltype wall[8];
+spritetype sprite[4096];
+short numsectors, numwalls, clipnum, clipobjectval[1];
+long clipx1[1], clipy1[1], clipx2[1], clipy2[1];
+short bunchfirst[2], bunchlast[2], p2[2], radarang[320];
+long xb1[2], xb2[2], numframes, totalclock, totalclocklock;
+unsigned long randomseed;
+unsigned char moustat;
+short tilesizx[8], tilesizy[8];
+long waloff[8], picanm[8], pic, cachesize;
+unsigned char picsiz[8], textfont[2048], smalltextfont[2048];
+long ylookup[8], chainplace, frameplace, chainnumpages;
+long xdim, ydim, screen, stereofps, qsetmode;
+
+static unsigned char arena[0x40010], pixels[16 * 8], loaded[8];
+static int timer, calls;
+
+/* One free sprite slot, shared by the sector and status callbacks. */
+int insertspritesect(int sectorNumber) {
+    if (sprite[0].sectnum != 1024) return -1;
+    sprite[0].sectnum = sectorNumber;
+    return 0;
+}
+
+int insertspritestat(int status) {
+    if (sprite[0].statnum != 1024) return -1;
+    sprite[0].statnum = status;
+    return 0;
+}
+
+int deletespritesect(int slot) {
+    if (slot || sprite[0].sectnum == 1024) return -1;
+    sprite[0].sectnum = 1024;
+    return 0;
+}
+
+int deletespritestat(int slot) {
+    if (slot || sprite[0].statnum == 1024) return -1;
+    sprite[0].statnum = 1024;
+    return 0;
+}
+
+void loadtile(short tile) {
+    if (tile < 0 || tile >= 8 || waloff[tile]) exit(51);
+    waloff[tile] = (long)&loaded[tile];
+    loaded[calls++] = (unsigned char)tile;
+}
+
+void faketimerhandler(void) { timer++; }
+
+/* Depth sorting and monitor programming are outside these tests. */
+long wallfront(long a, long b) { exit(52); return -1; }
+void setverts(int a, int b, int c, int d, int e, int f) { exit(53); }
+
+static int geometry(void) {
+    int i;
+    numsectors = 2;
+    numwalls = 8;
+    for (i = 0; i < numsectors; i++) {
+        sector[i].wallptr = i * 4;
+        sector[i].wallnum = 4;
+    }
+    for (i = 0; i < numwalls; i++) {
+        wall[i].x = ((i >> 2) + ((i & 3) == 1 || (i & 3) == 2)) * 128;
+        wall[i].y = (i & 2) ? 128 : 0;
+        wall[i].point2 = (i & 4) + ((i + 1) & 3);
+        wall[i].nextsector = wall[i].nextwall = -1;
+    }
+    wall[1].nextsector = 1;
+    wall[1].nextwall = 7;
+    wall[7].nextsector = 0;
+    wall[7].nextwall = 1;
+    sector[1].floorz = 4096;
+    if (inside(40, 50, 0) != 1 || inside(180, 50, 0) || inside(40, 50, -1) != -1) return 1;
+    if (sectorofwall(7) != 1 || lastwall(0) != 3 || nextsectorneighborz(0, 0, 1, 1) != 1) return 2;
+    addclipline(10, -11, 12, -13, 7);
+    if (clipnum != 1 || clipobjectval[0] != 7 || clipy2[0] != -13) return 3;
+    if (!clipinsidebox(127, 64, 1, 5) || clipinsidebox(30, 64, 1, 5)) return 4;
+    for (i = 0; i < 4096; i++) sprite[i].statnum = 1024;
+    sprite[0].sectnum = 1024;
+    if (insertsprite(0, 8) || changespritestat(0, 1) || sprite[0].statnum != 1) return 5;
+    if (setsprite(0, 160, 40, 123) || sprite[0].sectnum != 1 || sprite[0].z != 123) return 6;
+    if (setsprite(0, 300, 50, 0) != -1 || sprite[0].sectnum != 1) return 7;
+    dragpoint(1, 112, 4);
+    if (wall[4].x != 112 || wall[4].y != 4) return 8;
+    return 0;
+}
+
+static int tiles(void) {
+    unsigned char *src, *dst;
+    unsigned char lock = 0;
+    long block = 0;
+    pic = (long)arena;
+    cachesize = sizeof(arena);
+    picanm[1] = -1;
+    src = (unsigned char *)allocatepermanenttile(1, 2, 3);
+    if (src != arena + sizeof(arena) - 6 || picsiz[1] != 0x11 || picanm[1]) return 11;
+    allocache(&block, 32, &lock);
+    if (block != pic) return 12;
+    dst = (unsigned char *)allocatepermanenttile(2, 2, 2);
+    if (block || dst != src - 4 || cachesize != 0x40006) return 13;
+    if (allocatepermanenttile(3, 4, 4) != -1 || waloff[3] || cachesize != 0x40006) return 14;
+    src[0] = 11; src[1] = 12; src[2] = 13;
+    src[3] = 14; src[4] = 255; src[5] = 16;
+    copytilepiece(1, 1, 2, 2, 2, 2, 0, 0);
+    if (dst[0] != 16 || dst[1] != 14 || dst[2] != 13 || dst[3] != 11) return 15;
+    copytilepiece(1, 1, 1, 1, 1, 2, 0, 0);
+    if (dst[0] != 16) return 16;
+    copytilepiece(1, 0, 0, 2, 1, 2, -1, 0);
+    if (dst[0] != 14 || dst[2] != 13) return 17;
+    sector[0].ceilingpicnum = 3;
+    wall[1].picnum = 4;
+    sprite[0].picnum = 5;
+    precache();
+    precache();
+    if (calls != 4 || loaded[0] != 3 || loaded[1] || loaded[2] != 4 || loaded[3] != 5) return 18;
+    if (deletesprite(0) || sprite[0].statnum != 1024 || sprite[0].sectnum != 1024) return 19;
+    return 0;
+}
+
+static int display(void) {
+    int i;
+    frameplace = (long)pixels;
+    xdim = 16;
+    ydim = 8;
+    for (i = 0; i < 8; i++) ylookup[i] = i * 16;
+    clearview(3);
+    if (timer || pixels[0]) return 21;
+    qsetmode = 200;
+    clearview(7);
+    if (timer != 1 || pixels[0] != 7 || pixels[127] != 7) return 22;
+    plotpixel(9, 7, 253);
+    if (pixels[121] != 253 || getpixel(9, 7) != 253) return 23;
+    textfont[8 * 'A'] = 0x81;
+    printext256(0, 0, 13, -1, "A", 0);
+    if (pixels[0] != 13 || pixels[1] != 7 || pixels[7] != 13 || pixels[16] != 7) return 24;
+    smalltextfont[8 * 'B'] = 0x48;
+    printext256(9, 0, 21, 22, "B", 1);
+    if (pixels[8] != 21 || pixels[9] != 22 || pixels[11] != 21 || pixels[121] != 22) return 25;
+    return 0;
+}
+
+int main(void) {
+    short dx = 1, dy = 2, buttons = 3;
+    int result;
+    numframes = totalclock = totalclocklock = 11;
+    resettiming();
+    if (numframes || totalclock || totalclocklock) return 31;
+    randomseed = 7;
+    if (krand() != 148 || krand() != 3109) return 32;
+    totalclocklock = 5;
+    picanm[0] = 64 + 3;
+    if (animateoffs(0, 0) != 1 || getangle(1, -1) != 1792) return 33;
+    getmousevalues(&dx, &dy, &buttons);
+    if (dx || dy || buttons) return 34;
+    if ((result = geometry()) != 0) return result;
+    if ((result = tiles()) != 0) return result;
+    if ((result = display()) != 0) return result;
+    puts("Build geometry, tiles and display passed");
+    return 0;
+}

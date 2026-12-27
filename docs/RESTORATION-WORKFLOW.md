@@ -154,8 +154,8 @@ or verification commands for serial diagnosis. DOSBox stays serialized.
 
 Run the [native build checks](../experiments/conventional/README.md#check-from-the-host)
 when changing their inputs. Use separate fresh directories to test
-reproducibility. The cache, recording, RGB and HMI
-targets have isolated test entries. Check their complete digests before each test.
+reproducibility. All targets except the numeric image have isolated
+test entries. Check their complete digests before each test.
 Keep the numeric image and game executables out of runtime tests.
 
 Stop on any failed command. Require all three complete size, CRC32 and SHA-256

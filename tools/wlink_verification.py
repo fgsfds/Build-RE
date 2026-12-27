@@ -141,7 +141,8 @@ def local_symbols(symbols, parts, names, local_publics):
     return result
 
 
-def compare_operands(image, symbols, parts, reference, raw, fixups, externals, names):
+def compare_operands(image, symbols, parts, reference, raw, fixups, externals, names, *,
+                     local_indices=frozenset(), private=None):
     """Check relative calls and absolute LE references without changing either image."""
     _, placed, size = parts["_TEXT"]
     require(len(raw) == len(reference) == size, "Code extent differs")
@@ -156,7 +157,12 @@ def compare_operands(image, symbols, parts, reference, raw, fixups, externals, n
         require(reference[pos:off] == native[pos:off], "Linked instruction mismatch")
         method, idx = fixup.target
         if method == 2:
-            obj, base = symbols[externals[idx]]
+            # LPUBDEF and a public from another object can have the same
+            # spelling. Only LEXTDEF indices may use this object's local.
+            scope = private if idx in local_indices else symbols
+            require(0 < idx < len(externals) and scope is not None and externals[idx] in scope,
+                    "Unresolved external in its OMF scope")
+            obj, base = scope[externals[idx]]
         else:
             require(method == 0 and names.get(idx) in ("CONST", "_TEXT"), "Unexpected local reference")
             obj, base, length = parts[names[idx]]
@@ -182,7 +188,10 @@ def compare_object(image, symbols, parts, reference, blob):
     private = []
     sections, _ = read_object(blob, local_publics=private)
     names = object_parts(sections)
-    symbols = local_symbols(symbols, parts, names, private)
+    local = local_symbols({}, parts, names, private)
+    indices = set()
+    externals = read_externals(blob, local_indices=indices)
     raw, = (s["data"] for s in sections if s and s["name"] == "_TEXT")
     fixups = [f for f in read_fixups(blob) if names.get(f.segment) == "_TEXT"]
-    return compare_operands(image, symbols, parts, reference, raw, fixups, read_externals(blob), names)
+    return compare_operands(image, symbols, parts, reference, raw, fixups, externals, names,
+                            local_indices=indices, private=local)

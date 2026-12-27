@@ -20,7 +20,8 @@ extern long _lseek(int fd, long offset, int origin);
 #define CACHE_MASK 4095
 
 long cachestart = 0;
-long cachesize = 0;
+/* This is the cache manager limit. The engine owns another cachesize. */
+static long cachesize = 0;
 long cacheplc = 0;
 long cachelistplc = 0;
 long cachelistend = 0;

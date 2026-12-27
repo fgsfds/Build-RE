@@ -24,6 +24,8 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
+    "engine": ("btest", "Build geometry, tiles and display passed",
+               "b1c5730148dd863cc52a73b85503372725a47f7eabe936f4abdeba61134ed5c7"),
     "hmi": ("hmitest", "HMI configuration passed",
             "f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b"),
     "cache": ("ctest", "Cache wrap and locks passed",

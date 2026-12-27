@@ -6,7 +6,9 @@ from c_restoration import (
 )
 from remaining_state_data import DECLARATIONS, fields
 from wlink_program import check_program, read_test_image
-from wlink_verification import compare_object, contributions, require, verify_object
+from wlink_verification import (
+    compare_object, contributions, local_symbols, object_parts, require, verify_object,
+)
 
 
 def verify_state(release, debug, sections, symbols, slots, cache):
@@ -30,18 +32,27 @@ def verify_state(release, debug, sections, symbols, slots, cache):
 def check(stage):
     image, text, symbols = read_test_image(stage, "cache")
     verify_object(image, symbols, contributions(text, "ctest.c"), (stage / "ctest.obj").read_bytes())
+    check_cache(stage, image, text, symbols)
+
+
+def check_cache(stage, image, text, symbols):
+    """Use the same cache checks in the standalone and engine links."""
     slots = contributions(text, "grpslot.c")
     cache = contributions(text, "cache1d.c")
     blob = (stage / "cache1d.obj").read_bytes()
     verify_object(image, symbols, slots, (stage / "grpslot.obj").read_bytes())
     verify_object(image, symbols, cache, blob)
-    secs, _ = read_object(blob)
+    private = []
+    secs, _ = read_object(blob, local_publics=private)
+    local = local_symbols({}, cache, object_parts(secs), private)
+    require(set(local) == {"_cachesize"} and local["_cachesize"] != symbols.get("_cachesize"),
+            "Expected an independent cache limit")
     sections = {s["name"]: bytes(s["data"]) for s in secs if s}
     unit = next(u for u in load_manifest()["units"] if u["name"] == "cache1d")
     spans = json.loads((INPUTS / "source-spans.json").read_bytes())
     for release, *_ in TARGETS:
         debug = restored_debug(release)
-        verify_state(release, debug, sections, symbols, slots, cache)
+        verify_state(release, debug, sections, symbols | local, slots, cache)
         code, size = link_code_section(blob, unit, release, {"loader": loader_records(release)},
                                        spans[release], debug)
         calls, records = compare_object(image, symbols, cache, code, blob)

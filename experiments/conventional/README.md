@@ -1,6 +1,6 @@
 # Conventional Watcom build
 
-The [makefile](makefile) builds five independent DOS/4G subsystems.
+The [makefile](makefile) builds six DOS/4G targets.
 WCC386 and Turbo Assembler produce relocatable OMF objects. WLINK uses ordered
 response files to place them and emit the LE fixups. The build uses
 only source, the historical tools and the vendor runtime for the
@@ -14,7 +14,8 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
-| Total | 21,249 | 695 |
+| [Build routines](engine.lnk), excluding cache | 4,257 | 138 |
+| Total | 25,506 | 833 |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -31,12 +32,13 @@ files listed in [tools.json](tools.json) by basename, except for
 | --- | --- | --- |
 | `numerics.exe` | `random.c`, `trigdat.c`, `trigdat.h`, `ctstate.c`, `crc.c`, `abs.c`, `crc16.c` | [numbers.lnk](numbers.lnk) |
 | `cache.exe` | `grpslot.c`, `grpslot.h`, `cache1d.c`, `cache1d.h` | [cache.lnk](cache.lnk), [ctest.c](ctest.c), Watcom 10.0 GA `LIB386\DOS\clib3r.lib` |
+| `engine.exe` | Cache sources and headers above plus `engine.c`, `build95.h`, `buildaux.h` | [engine.lnk](engine.lnk), [btest.c](btest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
 | `hmi.exe` | `ipx.c`, `ipx_mono.c`, `vinit.c`, `vdata.c`, `profile.c`, `netbios.c`, `netnow.c`, `hmiini.h`, `hminet.h`, `hmiregs.h`, `hmisos.h` | [hmi.lnk](hmi.lnk), [hmitest.c](hmitest.c), [netasm.asm](netasm.asm), `H\dos.h`, `H\i86.h`, `H\stdio.h`, `clib3r.lib`, Turbo Assembler 3.1 `TASM.EXE` |
 
 Copy the [verified vendor library](../../docs/RUNTIME-CONST-ALIGNMENT.md#archived-declarations-and-complete-contents)
-as `clib3r.lib` for the four runnable targets. Copy their Watcom 10.0 GA
+as `clib3r.lib` for the five runnable targets. Copy their Watcom 10.0 GA
 headers and the HMI assembler by basename. Mount the isolated directory as drive
 C in [DOSBox Staging](../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
 Run the desired WMAKE command after setting the environment.
@@ -47,6 +49,7 @@ set WATCOM=C:\
 set PATH=C:\;Z:\
 wmake -h numerics.exe
 wmake -h cache.exe
+wmake -h engine.exe
 wmake -h replay.exe
 wmake -h color.exe
 wmake -h hmi.exe
@@ -67,6 +70,7 @@ WMAKE command and validate the map, objects and output after WLINK exits.
 $fresh = [guid]::NewGuid().ToString('N')
 python -B tools/check_conventional.py --build "work/num-$fresh" --watcom $watcom --dosbox $dosbox
 python -B tools/check_cache_link.py --build "work/cache-$fresh" --watcom $watcom --dosbox $dosbox --run-test
+python -B tools/check_engine_link.py --build "work/engine-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_replay_link.py --build "work/replay-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_color_link.py --build "work/color-$fresh" --watcom $watcom --dosbox $dosbox --run-test
 python -B tools/check_hmi_link.py --build "work/hmi-$fresh" --watcom $watcom --dosbox $dosbox --tasm $tasm --run-test
@@ -96,6 +100,22 @@ entries, 30 relative calls, 134 data references, the 262-byte string block,
 With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
+
+The [engine checker](../../tools/check_engine_link.py) verifies all 31
+entries in the current [engine object](../../src/c/engine.c), including
+37 calls and 138 absolute references. WLINK links the complete object
+with the actual cache and the [test driver](btest.c). Each routine also
+matches at its original offset in the larger DOS engine. The driver supplies
+test arrays, a sprite slot, tile loads and a timer. It checks connected
+sectors, permanent tiles, cache invalidation, transparency, clipping and
+both font widths in a linear buffer. It does not exercise hardware I/O.
+
+The engine and cache manager have separate `cachesize` variables. The
+driver defines the engine's public variable. Watcom emits the cache's
+private variable as LPUBDEF and references it with LEXTDEF. The checker
+uses each OMF external index to distinguish the two scopes even when
+the map contains a public of the same name. The cache instructions
+and relocations count once across both builds.
 
 The [recording checker](../../tools/check_replay_link.py) covers all five
 recording and three save functions, 67 calls and 101 data references.
@@ -131,7 +151,7 @@ reads synthetic network and audio settings, checks flags, numbers and
 device fields, and writes an INI section. It checks the entire 492-byte
 file. It calls no network or audio drivers.
 
-The four standalone tests link Watcom's `clib3r.lib` conventionally.
+The five standalone tests link Watcom's `clib3r.lib` conventionally.
 The CRT supplies `_cstart_` and a 4 KiB stack. Only the matching instructions
 in the first table receive credit. The [full builds](../../docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 consume no precompiled code.
@@ -139,6 +159,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
+| `engine.exe` | 18,499 | 6,208 | 2,197 | 10,094 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
 | `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
@@ -148,7 +169,7 @@ contributions with the map, checks symbolic call destinations and validates
 the LE sites, classes, widths, targets and signed addends. Compact DGROUP
 placements can shorten the stored target field to 16 bits. The relocated
 operand is still 32 bits. The C verifier independently checks each release's
-original field widths and addresses. All five targets use two LE objects.
+original field widths and addresses. All six targets use two LE objects.
 The full releases require three, including the real-mode handler.
 
 Independent fresh builds reproduced these complete files. OMF dependency
@@ -158,6 +179,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
+| `engine.exe` | 37,038 | `b1c5730148dd863cc52a73b85503372725a47f7eabe936f4abdeba61134ed5c7` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
 | `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |

@@ -18,13 +18,14 @@ its own bytes, including shared code. The percentages use the totals below.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK covers a separate, overlapping share. The [five independent
-targets](../experiments/conventional/README.md) link 21,249 matching
-instruction bytes and 695 native relocation records per release.
-Of those 63,747 bytes across the three releases, 63,108 also count toward
-C and 639 are the retained HMI interrupt helpers. The test drivers and
-historical runtime receive no credit. The complete builds still use the
-assembly versions.
+WMAKE / WLINK covers a separate, overlapping share. The [six
+targets](../experiments/conventional/README.md) link 25,506 distinct
+instruction bytes and 833 native relocation records per release.
+The cache appears in two targets and counts once. Of the 76,518 bytes
+across the releases, 75,699 also count toward C. The remaining 819 bytes
+comprise 639 bytes of HMI interrupt helpers and 180 inline Build bytes.
+The test drivers and historical runtime receive no credit. The complete
+builds still use the assembly versions.
 
 ### What counts
 
