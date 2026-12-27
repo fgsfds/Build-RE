@@ -366,6 +366,15 @@ already names the member. Bind each displacement once and check both
 editions separately. Count the two-byte BIOS interrupt in the screen
 sequence as inline assembly.
 
+The player setup unit has entries at 0, 232, 400 and 601. Verify the
+sector picker's frame and both outgoing calls even though no direct
+caller survives. The point test receives a promoted integer and uses
+the low word as its local sector. Check the 40-byte sprite members
+against the loader. The input path reads the active device word and
+copies 28 bytes between adjacent controller buffers. Confirm the ten
+volume levels, both wall indices and the two branches and final jump
+to the shared input return. Player setup rejoins five bytes later.
+
 For the Build engine, start with `watcom-9.5b-default`. Its byte-aligned
 CODE and default scheduling recover `animateoffs`, the packet checksum and
 both sector queries. Accept an empty Watcom register contract only when
@@ -386,6 +395,13 @@ index write when the row is expressed as five times Y shifted by seven.
 Use the byte address for horizontal and vertical spans. Only diagonals
 advance one bit at a time. Include both 36-byte pixel writers and the
 three-byte stack release in the 130 inline bytes.
+
+The keyboard timer updates three signed axes, then decays each towards
+zero. Check the scan codes against the 17-byte settings read, the live
+key table against the interrupt handler and the low bytes of the axes
+against the campaign and prologue consumers. Both timer calls enter the
+same routine. All four tail jumps restore EBP at the ART initializer and
+continue through the five-register return at the serial installer.
 
 The viewport builds a symmetric angle table, fills both initial clip
 arrays, then exposes a separate cache entry at +434. Verify the sector

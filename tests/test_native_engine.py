@@ -21,8 +21,8 @@ class NativeEngine(unittest.TestCase):
                     if getattr(b, "kind", "abs32") == "abs32"}
         self.assertEqual(set(expected), required)
         self.assertEqual(expected["_lot7p_sine"], 0x6500)
-        self.assertEqual(expected["_lot7p_sectors"], 0x7aac0)
-        self.assertEqual(expected["_lot7p_sector_count"], 0x83b0c)
+        self.assertEqual(expected["_lot7p_sectors"], 0x7abc0)
+        self.assertEqual(expected["_lot7p_sector_count"], 0x83c18)
         self.assertFalse(any(tag in (0xa1, 0x9d) for tag, _ in records))
         omf.check_legacy_flat_records(module(records), records, native.STATE_HEADERS)
         for i, (tag, data) in enumerate(records):
@@ -51,6 +51,7 @@ class NativeEngine(unittest.TestCase):
                 ("screen_text_and_projection", {479: 0x310, 499: 0x207}),
                 ("remap_palette", {18: 0x20d, 47: 0x500, 62: 0x600, 171: 0x20d}),
                 ("setup_effect_palette", {87: 0x800, 102: 0x800}),
+                ("keyboard_axes", dict.fromkeys((459, 473, 490, 503), 0x200)),
                 ("draw_map_grid", {680: 0x900, 714: 0x213}), ("draw_vga_line", {1456: 0x213}),
                 ("angle_and_sqrt", {}), ("vga_modes", {})):
             with self.subTest(stem=stem):
@@ -114,7 +115,7 @@ class NativeEngine(unittest.TestCase):
             refs, writes = native.engine_targets(fragment, 0x900, state, exits)
             self.assertEqual(len(writes), len(refs) - (name in omf.ENGINE_EXITS))
             if name == "point_in_sector":
-                self.assertIn((0x900 + 90, 0x5aac8), writes)
+                self.assertIn((0x900 + 90, 0x5abc8), writes)
             if name == "animation_advance":
                 self.assertEqual(refs[-1], (178, "lot7p_return_six_", 0x450 - (0x900 + 182)))
             linked = bytearray(fragment.data)

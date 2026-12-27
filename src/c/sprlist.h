@@ -7,11 +7,14 @@
 /* Early Build sprites have a 40-byte stride. List links live separately. */
 struct sprite {
     long x, y, z;
-    unsigned char attributes[3], y_repeat;
+    unsigned char flags;
+    signed char shade;
+    unsigned char x_repeat, y_repeat;
     short tile;
-    unsigned char reserved[10];
+    short angle, x_velocity, y_velocity, z_velocity, owner;
     short sector, status;
-    unsigned char trailing[8];
+    unsigned long tags;
+    unsigned char trailing[4];
 };
 
 extern struct sprite lot7p_sprites[MAX_SPRITES];

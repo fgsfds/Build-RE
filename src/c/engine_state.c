@@ -48,3 +48,7 @@ unsigned long lot7p_engine_seed;
 unsigned char lot7p_palette_loaded, lot7p_rgb_palette[768], lot7p_effect_remap[256];
 short lot7p_shade_count;
 unsigned long lot7p_shade_tables[16];
+
+unsigned char lot7p_setup_extra[17];
+volatile unsigned char lot7p_input_state[256];
+long lot7p_turn_axis, lot7p_strafe_axis, lot7p_forward_axis;

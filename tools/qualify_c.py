@@ -7417,6 +7417,20 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "keyboard_axes": (-0xaf59, 507, (
+        (9, "setup_extra", 5), (15, "input_state", 0), (25, "setup_extra", 2), (31, "input_state", 0),
+        (39, "turn_axis", 0), (47, "turn_axis", 0), (58, "turn_axis", 0), (69, "setup_extra", 3),
+        (75, "input_state", 0), (88, "turn_axis", 0), (97, "turn_axis", 0), (108, "turn_axis", 0),
+        (121, "setup_extra", 2), (127, "input_state", 0), (136, "strafe_axis", 0), (145, "strafe_axis", 0),
+        (156, "strafe_axis", 0), (167, "setup_extra", 3), (173, "input_state", 0), (182, "strafe_axis", 0),
+        (191, "strafe_axis", 0), (202, "strafe_axis", 0), (213, "setup_extra", 0), (219, "input_state", 0),
+        (228, "forward_axis", 0), (237, "forward_axis", 0), (248, "forward_axis", 0), (259, "setup_extra", 1),
+        (265, "input_state", 0), (274, "forward_axis", 0), (283, "forward_axis", 0), (294, "forward_axis", 0),
+        (304, "turn_axis", 0), (317, "turn_axis", 0), (329, "turn_axis", 0), (337, "turn_axis", 0),
+        (350, "turn_axis", 0), (362, "turn_axis", 0), (368, "strafe_axis", 0), (380, "strafe_axis", 0),
+        (392, "strafe_axis", 0), (400, "strafe_axis", 0), (413, "strafe_axis", 0), (425, "strafe_axis", 0),
+        (430, "forward_axis", 0), (443, "forward_axis", 0), (454, "forward_axis", 0), (465, "forward_axis", 0),
+        (482, "forward_axis", 0), (498, "forward_axis", 0))),
     "draw_vga_line": (0x28b4, 1460, (
         (69, "planar_height", 0), (154, "planar_height", 0), (200, "video_offset", 0), (383, "video_offset", 0),
         (857, "planar_height", 0), (922, "planar_height", 0), (1043, "planar_height", 0),
@@ -7746,6 +7760,10 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "input_state": ("MAP_VERSION", -0x507d4, 256, 4, "interrupts", 410, 393, b"\x88\x9c\x02"),
+    "turn_axis": ("MAP_VERSION", 0x34, 4, 4, "keyboard_axes", 507, 39, b"\xa1"),
+    "strafe_axis": ("MAP_VERSION", 0x38, 4, 4, "keyboard_axes", 507, 136, b"\x8b\x15"),
+    "forward_axis": ("MAP_VERSION", 0x3c, 4, 4, "keyboard_axes", 507, 228, b"\x8b\x2d"),
     "planar_height": ("MAP_VERSION", -0x5a4, 4, 4, "draw_automap", 3112, 825, b"\x8b\x15"),
     "mode_change": ("MODE_HEIGHT", -0x5, 4, 2, "engine_data", 976, 214, b"\x00\x00\x00\x00"),
     "view_angles": ("MAP_VERSION", -0x7315c, 640, 4, "draw_wall_group", 3664, 3288, b"\x0f\xbf\x14\x75"),
@@ -7922,6 +7940,7 @@ ENGINE_STATE = {
 # access in the same object. The ART header's reported count is read
 # once and never consumed. Check that request separately.
 ENGINE_PRIVATE_SITES = {
+    "turn_axis": (88, b"\x8b\x0d"), "strafe_axis": (182, b"\x8b\x35"), "forward_axis": (274, b"\x8b\x1d"),
     "engine_seed": (529, b"\xa3"),
     "uart_reason": (577, b"\xf6\x05"), "receive_copy_index": (179, b"\xff\x05"),
     "transmit_budget": (288, b"\x8b\x0d"),
@@ -7935,6 +7954,7 @@ ENGINE_PRIVATE_SITES = {
     "fifo_offset": (204, b"\x8b\x98"), "fifo_tile": (160, b"\x8b\x80"),
 }
 ENGINE_OTHER_USER = {
+    "setup_extra": ("initialize_engine_tables", 254, 212, b"\xba"),
     "font": ("screen_text_and_projection", 535, 211, b"\xc7\x44\x24\x10"),
     "small_font": ("screen_text_and_projection", 535, 193, b"\xc7\x44\x24\x10"),
     "tick": ("timing_and_box_test", 365, 26, b"\x89\x1d"),
@@ -8087,6 +8107,11 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "keyboard_axes": (
+        (459, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
+        (473, b"\x0f\x8e", "return_six", "RETURN_NONPOSITIVE", "initialize_art", 743, 737),
+        (490, b"\x0f\x8d", "return_six", "RETURN_NONNEGATIVE", "initialize_art", 743, 737),
+        (503, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),),
     "draw_vga_line": (
         (1456, b"\xe9", "return_grid", "RETURN_SAVED", "timing_and_box_test", 365, 359),),
     "view_window": (
@@ -8703,10 +8728,28 @@ def font_edges(blob, pages, data_at, position, key, stem, start):
         require_no_intersecting_fixups(pages, field+4, 4)
 
 
+def keyboard_edges(blob, pages, data_at, position, key, start):
+    timer = position("timer", 626)
+    if timer + 626 != start or shared_engine_exit(blob, pages, data_at, position, True) != start + 0x7176:
+        raise ValueError("Wrong keyboard tick boundaries")
+    for offset in (261, 524):
+        direct_transfer(blob, pages, data_at, timer + offset, b"\xe8", start)
+    # Both games read the low byte of the three signed 32-bit axes.
+    if key[1] == "LAART000.DAT":
+        caller, length = MOVEMENT_CALLERS[key][:2]
+        first = position(caller, length) + (41191 if key[0] == "retail-1.00" else 40937)
+    else:
+        first = position("prologue_input", 1159) + 15
+    for offset, axis in ((0, 0x3c), (11, 0x38), (22, 0x34)):
+        data_reference(blob, pages, data_at, first + offset, b"\xa0", MAP_LOAD_LAYOUT[key][6] + axis, 4)
+
+
 def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "keyboard_axes":
+        keyboard_edges(blob, pages, data_at, position, key, start)
     elif stem == "view_window":
         view_edges(blob, pages, data_at, position, key, start)
     elif stem in ("draw_vga_line", "draw_map_grid", "vga_modes"):
@@ -9595,6 +9638,21 @@ def qualify_support(reference, assembly, fragment):
 # initialized data independently. Each row gives both addresses and the
 # storage extent, including both slots of an interpolated player field.
 PROLOGUE_GLOBALS = {
+    "KEY_STATE": (635796, 644536, 256), "BASE_FORWARD": (965540, 974280, 4),
+    "BASE_STRAFE": (965536, 974276, 4), "BASE_TURN": (965532, 974272, 4),
+    "FORWARD_INPUT": (37181, 45923, 2), "STRAFE_INPUT": (37175, 45917, 2),
+    "TURN_INPUT": (37169, 45911, 2), "INPUT_DEVICE": (969818, 978558, 2),
+    "DEVICE_SAMPLE": (37566, 46308, 28), "PREVIOUS_SAMPLE": (37538, 46280, 28),
+    "INPUT_FLAGS": (37118, 45846, 4), "PREVIOUS_BUTTONS": (6058, 13304, 2),
+    "PLAYER_CONTROL_STATE": (36276, 44968, 8), "PANEL_RESOURCE_INDEX": (5618, 5374, 2),
+    "PANEL_WALL": (36200, 44900, 4), "WALL_PIC": (832676, 841416, 4096 * 32),
+    "PANEL_RESOURCES": (5572, 5328, 40), "SELECTOR_RESOURCE_INDEX": (5616, 5372, 2),
+    "SELECTOR_WALL": (36196, 44896, 4), "PACKED_RESOURCE_INDICES": (5851, 5609, 1),
+    "SAVED_CLOCK": (36440, 45180, 4), "VIEW_CYCLE": (969852, 978592, 1),
+    "PLAYER_SPRITE": (36272, 45012, 4), "VIEW_WIDTH": (36260, 44960, 4),
+    "SECTOR_COUNT": (969822, 978562, 2), "SECTORS": (799892, 808632, 1024 * 32),
+    "WALLS": (832660, 841400, 4096 * 32), "SPRITES": (636052, 644792, 4096 * 40),
+    "SPATIAL_SOUND_ENABLED": (5612, 5368, 2),
     "FIRST_PLAYER": (969810, 978550, 2), "NEXT_PLAYER": (535892, 544632, 4),
     "PLAYER_X": (20380, 29104, 8), "OLD_PLAYER_X": (20372, 29056, 8),
     "PLAYER_Y": (20396, 29112, 8), "OLD_PLAYER_Y": (20388, 29064, 8),
@@ -9613,10 +9671,23 @@ PROLOGUE_GLOBALS = {
     "TAG_81_COUNT": (6084, 13330, 2), "TAG_82_COUNT": (6086, 13332, 2),
 }
 PROLOGUE_INITIAL = {
+    "PREVIOUS_BUTTONS": (506, 7996), "PANEL_RESOURCE_INDEX": (66, 66),
+    "SELECTOR_RESOURCE_INDEX": (64, 64), "PACKED_RESOURCE_INDICES": (299, 301),
+    "PANEL_RESOURCES": (20, 20),
+    "SPATIAL_SOUND_ENABLED": (60, 60),
     "OVERLAY_STARTED": (488, 490), "INTERFACE_STATE": (303, 305), "INTERFACE_MODE": (305, 307),
     "LOCAL_PLAYER": (504, 7994), "TAG_81_COUNT": (532, 8022), "TAG_82_COUNT": (534, 8024),
 }
 PROLOGUE_CALLS = {
+    "READ_MOUSE": ("sector_and_input", 382), "READ_CONTROLLER": ("call_real_mode_driver", 0),
+    "COPY_BYTES": ("copy_bytes", 0), "ABS_VALUE": ("absolute_integer", 0),
+    "APPLY_PANEL_RESOURCE": ("fx_operation_03", 32), "APPLY_SELECTOR_RESOURCE": ("set_music_control", 0),
+    "INPUT_EPILOGUE": ("prologue_interface", 1756),
+    "RESTORE_REGISTERS": ("prologue_interface", 1761), "INSERT_SPRITE": ("sprite_lists", 216),
+    "PREPARE_DISPLAY": ("setup_display", 0), "SET_VIEWPORT": ("view_window", 191),
+    "DRAW_VIEW_BORDER": ("draw_clipped_tile", 0), "RANDOM_NUMBER": ("random_next", 0),
+    "POINT_IN_SECTOR": ("point_in_sector", 0), "VECTOR_ANGLE": ("angle_and_sqrt", 0),
+    "PLAY_SPATIAL_SOUND": ("early_video_interface", 1281),
     "SHOW_RESOURCE": ("early_video_interface", 336), "PLAY_SOUND": ("early_video_interface", 1281),
     "FINISH_SEQUENCE": ("setup_display", 0), "UPDATE_PLAYER": ("prologue_player", 0),
     "ADVANCE_ANIMATIONS": ("animation_advance", 0), "UPDATE_SECTORS": ("prologue_sector_tags", 0),
@@ -9630,6 +9701,10 @@ PROLOGUE_CALLS = {
 
 def prologue_sizes(edition):
     return {
+        "sector_and_input": 423, "call_real_mode_driver": 222, "copy_bytes": 37, "absolute_integer": 7,
+        "fx_operation_03": 100, "set_music_control": 32, "engine_display_init": 1386, "draw_wall_group": 3664,
+        "main_initialize": 63, "prologue_input": 1159, "prologue_spawn": 789, "sprite_lists": 1183, "view_window": 608,
+        "draw_clipped_tile": 1209, "random_next": 36, "point_in_sector": 224, "angle_and_sqrt": 352,
         "early_interface_controls": (3795, 3902)[edition], "early_video_interface": (2439, 2262)[edition],
         "game_initialized_state_tables": (556, 9500)[edition], "keyboard_axes": 507, "load_map_file": 428,
         "prologue_intro": (1683, 1641)[edition], "prologue_player": 5959, "prologue_interface": 2155,
@@ -9651,6 +9726,24 @@ def prologue_entries(blob, pages, data_at, pos, edition):
     for offset in (34, 579 - 13*edition):
         direct_transfer(blob, pages, data_at, controls + offset, b"\xe8", tick)
     direct_transfer(blob, pages, data_at, pos("prologue_sector_tags") + 892, b"\xe8", tick + 193)
+    spawn = pos("prologue_spawn")
+    if spawn != tick + 269 or spawn + 789 != pos("prologue_input"):
+        raise ValueError("Wrong prologue spawn boundaries")
+    for owner, site, entry in (("main_initialize", 32, 0), ("prologue_interface_controls", 877 + 71*edition, 232),
+                               ("prologue_player", 5600, 232), ("prologue_player", 5935, 601)):
+        direct_transfer(blob, pages, data_at, pos(owner) + site, b"\xe8", spawn + entry)
+    # The sector picker has no direct caller. Check its whole stack frame,
+    # the preceding RET and both calls between adjacent public functions.
+    if (blob[data_at+spawn+399:data_at+spawn+415] != bytes.fromhex("c35156575583ec04505253bd00010000")
+            or blob[data_at+spawn+593:data_at+spawn+601] != bytes.fromhex("83c4105d5f5e59c3")):
+        raise ValueError("Missing sector picker frame")
+    direct_transfer(blob, pages, data_at, spawn + 426, b"\xe8", pos("random_next"))
+    direct_transfer(blob, pages, data_at, spawn + 561, b"\xe8", pos("point_in_sector"))
+    direct_transfer(blob, pages, data_at, controls + 29, b"\xe8", pos("prologue_input"))
+    tail = pos("prologue_interface") + 1756
+    if blob[data_at+tail:data_at+tail+10] != bytes.fromhex("83c40c5d5f5e5a595bc3"):
+        raise ValueError("Unexpected shared input and player return")
+    require_no_intersecting_fixups(pages, tail, 10)
     for site in (2080, 2255, 2333, 2467):
         direct_transfer(blob, pages, data_at, pos("prologue_player") + site, b"\xe8", tick + 193)
 
@@ -9670,6 +9763,19 @@ PROLOGUE_INTERPOLATION = {
 def prologue_witnesses(edition):
     e = edition
     return {
+        "PLAYER_SPRITE": ("prologue_interface_controls", 741 + 71*e, "66c70455"),
+        "VIEW_WIDTH": ("prologue_interface_controls", 772 + 71*e, "66c70455"),
+        "SECTOR_COUNT": ("load_map_file", 212, "ba"), "SECTORS": ("load_map_file", 270, "ba"),
+        "WALLS": ("load_map_file", 313, "81c2"), "SPRITES": ("load_map_file", 360, "ba"),
+        "KEY_STATE": ("keyboard_axes", 127, "80b8"), "BASE_FORWARD": ("keyboard_axes", 228, "8b2d"),
+        "BASE_STRAFE": ("keyboard_axes", 136, "8b15"), "BASE_TURN": ("keyboard_axes", 39, "a1"),
+        "FORWARD_INPUT": ("prologue_player", 223, "80b8"), "STRAFE_INPUT": ("prologue_player", 167, "0fbe80"),
+        "TURN_INPUT": ("prologue_player", 549, "0fbe9b"), "INPUT_FLAGS": ("prologue_player", 1758, "668b90"),
+        "INPUT_DEVICE": ("engine_display_init", 424, "66c705"),
+        "PANEL_WALL": ("prologue_interface_controls", 3631 + 71*e, "a3"),
+        "SELECTOR_WALL": ("prologue_interface_controls", 3642 + 71*e, "a3"),
+        "WALL_PIC": ("load_map_file", 313, "81c2"), "SAVED_CLOCK": ("prologue_interface", 2120, "a1"),
+        "VIEW_CYCLE": ("draw_wall_group", 3033, "a0"), "PLAYER_CONTROL_STATE": ("prologue_input", 644, "833c95"),
         "INPUT_STATE": ("keyboard_axes", 127, "80b8"), "PLAYER_SECTOR": ("prologue_sector_tags", 37, "0fbf0445"),
         "TICK_STEP": ("prologue_sector_tags", 2809, "0fb615"),
         "PREVIOUS_TICK_STEP": ("early_interface_controls", 400 - 13*e, "0fb60d"),
@@ -9683,10 +9789,15 @@ def prologue_witnesses(edition):
 
 
 def prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field):
-    name = field.define
+    from omf_leaf import PROLOGUE_MEMBERS
+    name = "SPRITES" if field.define.startswith("SPRITE_") else field.define
     value, length = PROLOGUE_GLOBALS[name][edition], PROLOGUE_GLOBALS[name][2]
-    base = value - (20 if name == "FLOOR_Z" else 0)
-    width = 4 if name in ("FIRST_PLAYER", "NEXT_PLAYER", "INPUT_STATE", "FLOOR_Z") else 2
+    if name == "SPRITES":
+        value += PROLOGUE_MEMBERS[field.define]
+    base = value - PROLOGUE_MEMBERS.get(field.define, 0)
+    wide = ("FIRST_PLAYER", "NEXT_PLAYER", "INPUT_STATE", "FLOOR_Z", "SECTOR_COUNT", "SECTORS", "WALLS", "SPRITES",
+            "KEY_STATE", "BASE_FORWARD", "BASE_STRAFE", "BASE_TURN", "INPUT_DEVICE", "WALL_PIC", "VIEW_CYCLE")
+    width = 4 if name in wide else 2
     stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
     if (not 0 <= base <= layout.data_size - length or not 0 <= field.symbol_addend < length
             or name not in PROLOGUE_INITIAL and base < stored):
@@ -9694,7 +9805,12 @@ def prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field)
     if name in PROLOGUE_INITIAL:
         owner = "game_initialized_state_tables"
         site = pos(owner) + PROLOGUE_INITIAL[name][edition]
-        check_engine_text(blob, pages, data_at, site, layout.code_pages * 4096, base, stored, length, bytes(length))
+        expected = {
+            "PANEL_RESOURCE_INDEX": b"\x08\0", "SELECTOR_RESOURCE_INDEX": b"\x07\0",
+            "PACKED_RESOURCE_INDICES": b"\x88",
+            "PANEL_RESOURCES": struct.pack("<10i", 0, 28, 56, 84, 112, 140, 168, 196, 224, 255),
+        }.get(name, bytes(length))
+        check_engine_text(blob, pages, data_at, site, layout.code_pages * 4096, base, stored, length, expected)
     else:
         if name in PROLOGUE_INTERPOLATION:
             row = PROLOGUE_INTERPOLATION[name]
@@ -9702,13 +9818,31 @@ def prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field)
                 owner, (site, opcode) = "prologue_view", row[2:]
             else:
                 owner, (site, opcode) = "prologue_tick", row[:2]
+        elif name in ("DEVICE_SAMPLE", "PREVIOUS_SAMPLE"):
+            # The driver takes the current sample. A 28-byte copy transfers it
+            # to or from the preceding buffer according to the ready flag.
+            owner = "prologue_input"
+            if name == "DEVICE_SAMPLE":
+                site, opcode = (234, "b8") if field.offset == 215 else (215, "ba")
+            else:
+                site, opcode = (246, "b8") if field.offset == 239 else (239, "ba")
+            p = data_at + pos(owner)
+            if (PROLOGUE_GLOBALS["PREVIOUS_SAMPLE"][edition] + length != PROLOGUE_GLOBALS["DEVICE_SAMPLE"][edition]
+                    or blob[p+255:p+260] != bytes.fromhex("bb1c000000")):
+                raise ValueError("Unexpected controller sample layout")
         elif name == "OVERLAY_START":
             owner = "prologue_view"
             site, opcode = (507, "2b05") if field.offset == 459 else (459, "a3")
         else:
             owner, site, opcode = prologue_witnesses(edition)[name]
-        if name == "FLOOR_Z" and base != MAP_LOAD_LAYOUT[key][-2]:
-            raise ValueError("Unexpected prologue sector array")
+        mapping = MAP_LOAD_LAYOUT[key]
+        arrays = {"INPUT_STATE": mapping[6] - 0x507d4, "KEY_STATE": mapping[6] - 0x507d4,
+                  "BASE_TURN": mapping[6] + 52, "BASE_STRAFE": mapping[6] + 56, "BASE_FORWARD": mapping[6] + 60,
+                  "INPUT_DEVICE": mapping[6] + 0x10f2, "WALL_PIC": mapping[-2] + 0x8000,
+                  "FLOOR_Z": mapping[-2], "SECTORS": mapping[-2], "WALLS": mapping[-2] + 0x8000,
+                  "SECTOR_COUNT": mapping[8], "SPRITES": mapping[-1]}
+        if name in arrays and base != arrays[name]:
+            raise ValueError("Unexpected prologue map array")
         data_reference(blob, pages, data_at, pos(owner) + site, bytes.fromhex(opcode), base, width)
     if field.target_source != f"src/game/{owner}.asm":
         raise ValueError("Wrong prologue state owner")
@@ -9716,7 +9850,7 @@ def prologue_state(blob, pages, data_at, pos, layout, key, edition, stem, field)
 
 
 def qualify_prologue(reference, assembly, fragment):
-    from omf_leaf import PROLOGUE_UNITS, PrologueFragment
+    from omf_leaf import PROLOGUE_UNITS, PrologueFragment, prologue_opcode
     from build_c import prologue_entry
 
     stem = Path(assembly).stem
@@ -9755,7 +9889,8 @@ def qualify_prologue(reference, assembly, fragment):
                 if field.target_source != f"src/game/{owner}.asm" or not 0 <= entry < sizes[owner]:
                     raise ValueError("Wrong prologue callee")
                 target = pos(owner) + entry
-                direct_transfer(blob, pages, data_at, start + site - 1, b"\xe8", target)
+                opcode = prologue_opcode(field)
+                direct_transfer(blob, pages, data_at, start + site - len(opcode), opcode, target)
                 defines[field.define] = target - start
                 relative.append(dict(offset=site, symbol=field.symbol, target_source=field.target_source,
                                      code_offset=target, target_source_offset=entry))

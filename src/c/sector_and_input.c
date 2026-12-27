@@ -5,7 +5,7 @@
 
 #include "maptypes.h"
 
-extern int lot7p_point_in_sector(long, long, short);
+extern int lot7p_point_in_sector(long, long, int);
 #pragma aux lot7p_point_in_sector modify exact [eax ebx edx]
 
 void lot7p_update_sector(long x, long y, short *sector)

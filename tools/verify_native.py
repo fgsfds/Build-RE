@@ -29,6 +29,7 @@ STATE = {
     "_lot7p_effect_remap": 256,
     "_lot7p_projected_depth": 4096 * 4,
     "_lot7p_sine": 2048 * 2,
+    "_lot7p_input_state": 256,
     "_lot7p_projected_x": 4096 * 4,
     "_lot7p_small_font": 1024,
     "_lot7p_font": 1024,
@@ -55,8 +56,11 @@ STATE = {
     "_lot7p_animation_goals": 512 * 4,
     "_lot7p_walls": 4096 * 32,
     "_lot7p_sectors": 1024 * 32,
+    "_lot7p_forward_axis": 4,
     "_lot7p_engine_seed": 4,
     "_lot7p_view_center_y": 4,
+    "_lot7p_strafe_axis": 4,
+    "_lot7p_turn_axis": 4,
     "_lot7p_view_z": 4,
     "_lot7p_linear_framebuffer": 4,
     "_lot7p_video_page": 4,
@@ -76,6 +80,7 @@ STATE = {
     "_lot7p_sector_heads": 1025 * 2,
     "_lot7p_shade_count": 2,
     "_lot7p_sector_count": 2,
+    "_lot7p_setup_extra": 17,
     "_lot7p_palette_loaded": 1,
 }
 STATE_HEADERS = (b"C:\\palettes.h", b"C:\\engtabs.h", b"C:\\tileart.h", b"C:\\sprlist.h",
@@ -93,7 +98,7 @@ def state_symbols(offset=0):
 def state_records():
     definitions = [named_record(name) + pack("<IB", offset, 0) for name, offset in state_symbols().items()]
     # The compiler splits PUBDEFs by encoded name and record size.
-    cuts = (0, 8, 16, 24, 33, 41, 49, len(definitions))
+    cuts = (0, 8, 16, 24, 33, 41, 50, len(definitions))
     publics = [(0x91, b"\1\5" + b"".join(definitions[i:j])) for i, j in zip(cuts, cuts[1:])]
     return flat_records(0, 0x29, STATE_HEADERS, publics, bss_size=sum(STATE.values()))
 

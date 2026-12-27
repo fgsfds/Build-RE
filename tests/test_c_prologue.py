@@ -21,7 +21,8 @@ def fixture(stem):
     code = bytearray(original.size)
     for field in original.bindings:
         if field.kind == "rel32":
-            code[field.offset - 1] = 0xe8
+            opcode = omf.prologue_opcode(field)
+            code[field.offset-len(opcode):field.offset] = opcode
         code[field.offset:field.offset+4] = field.symbol_addend.to_bytes(4, "little")
     unit = replace(original, digest=hashlib.sha256(code).hexdigest())
     return unit, bytes(code)
@@ -78,13 +79,19 @@ class PrologueObjects(unittest.TestCase):
                             callee = sources[f"src/game/{owner}.asm"]["offset"] + entry_offset
                             self.assertEqual(source["offset"] + f.offset + 4 + actual, callee)
                         else:
-                            value = qc.PROLOGUE_GLOBALS[f.define][count]
+                            name = "SPRITES" if f.define.startswith("SPRITE_") else f.define
+                            value = qc.PROLOGUE_GLOBALS[name][count]
                             if f.define == "INPUT_STATE":
                                 self.assertIn(f.symbol_addend, (1, 57, 28, 156))
+                            if f.define in omf.PROLOGUE_MEMBERS:
+                                self.assertEqual(f.symbol_addend, omf.PROLOGUE_MEMBERS[f.define])
+                            if f.define not in omf.PROLOGUE_MEMBERS or name == "SPRITES":
                                 value += f.symbol_addend
-                            if f.define == "FLOOR_Z":
-                                self.assertEqual(f.symbol_addend, 20)
                             self.assertEqual(actual, value)
+                    if stem == "prologue_spawn":
+                        moved = ["-DSPRITE_Y=1" if d.startswith("-DSPRITE_Y=") else d for d in defines]
+                        with self.assertRaisesRegex(ValueError, "sprite fields"):
+                            fragment.bind(moved)
                     for args in (defines[1:], defines * 2, defines + ["-DUNUSED=0"]):
                         with self.assertRaises(ValueError):
                             fragment.bind(args)

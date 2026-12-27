@@ -2737,6 +2737,10 @@ def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attr
 # The engine's NASM units use layout anchors shared by multiple arrays.
 # Keep OMF symbols distinct. A field offset is supplied by the compiler.
 ENGINE_ARRAYS = {
+    "_lot7p_input_state": ("MAP_VERSION", -0x507d4, "interrupts"),
+    "_lot7p_turn_axis": ("MAP_VERSION", 0x34, "keyboard_axes"),
+    "_lot7p_strafe_axis": ("MAP_VERSION", 0x38, "keyboard_axes"),
+    "_lot7p_forward_axis": ("MAP_VERSION", 0x3c, "keyboard_axes"),
     "_lot7p_planar_height": ("MAP_VERSION", -0x5a4, "draw_automap"),
     "_lot7p_mode_change": ("MODE_HEIGHT", -0x5, "engine_data"),
     "_lot7p_view_angles": ("MAP_VERSION", -0x7315c, "draw_wall_group"),
@@ -2932,7 +2936,8 @@ def shared_exit(operands, offset, symbol, owner, witness):
 
 
 # Distance from the start of the calling routine to the shared restore sequence.
-ENGINE_EXITS = {"draw_vga_line": -0x6336, "draw_map_grid": -0x6b25, "view_window": -0xa1ab,
+ENGINE_EXITS = {"keyboard_axes": 0x7176,
+                "draw_vga_line": -0x6336, "draw_map_grid": -0x6b25, "view_window": -0xa1ab,
                 "draw_planar_text": -0xa699, "screen_text_and_projection": -0xa9c0,
                 "can_see": -0x3853, "draw_atlas_text": -0x875, "draw_number": -0xad7,
                 "screen_capture": 0x96d5, "communications_interrupts": 596, "report_profile": -6,
@@ -2966,6 +2971,8 @@ ENGINE_RUNTIME_CALLS = {
 MAP_FILE_ARGUMENTS = {"OPEN_FILE", "CLOSE_HANDLE", "RESTORE_MAP_REGISTERS", "CODE_BASE", "MAP_VERSION",
                       "SECTOR_COUNT", "WALL_COUNT", "SECTORS", "WALLS", "SPRITES"}
 ENGINE_ARGUMENTS = {
+    "keyboard_axes": {"INPUT_TICK_EPILOGUE", "STRAFE_MODIFIER_KEY", "KEY_STATE", "LEFT_KEY", "RIGHT_KEY",
+                      "FORWARD_KEY", "BACKWARD_KEY", "TURN_AXIS", "STRAFE_AXIS", "FORWARD_AXIS"},
     "view_window": {"MAP_VERSION", "SECTORS", "SPRITES", "SECTOR_COUNT"},
     "draw_vga_line": {"SCREEN_HEIGHT", "VIDEO_OFFSET"}, "draw_map_grid": {"SCREEN_HEIGHT"},
     "vga_modes": {"SCREEN_HEIGHT", "SAVED_MODE_HEIGHT"},
@@ -3111,6 +3118,30 @@ def sprite_operands():
 
 
 ENGINE_MODULES = {
+    "keyboard_axes": (
+        bytes.fromhex("53515256575531c0a00500000080b80000000000756031c0a00200000080b80000000000761ca1000000"
+                      "0083e810a30000000083f8807d0ac7050000000080ffffff31c0a00300000080b800000000000f867c00"
+                      "00008b0d0000000083c110890d0000000083f97f7e68c705000000007f000000eb5c31c0a00200000080"
+                      "b80000000000761e8b150000000083c20889150000000083fa7f7e0ac705000000007f00000031c0a003"
+                      "00000080b80000000000761e8b350000000083ee0889350000000083fe807d0ac7050000000080ffffff"
+                      "31c0a00000000080b80000000000761e8b2d0000000083c508892d0000000083fd7f7e0ac70500000000"
+                      "7f00000031c0a00100000080b80000000000761e8b1d0000000083eb08891d0000000083fb807d0ac705"
+                      "0000000080ffffff8b3d0000000085ff7d178d6f0c892d0000000085ed7e0a31ff893d00000000eb1f8b"
+                      "150000000085d27e158d5af4891d0000000085db7d0831f68935000000008b2d0000000085ed7d168d45"
+                      "02a30000000085c07e0a31ed892d00000000eb1f8b1d0000000085db7e158d4bfe890d0000000085c97d"
+                      "0831ff893d00000000a10000000085c07d198d500289150000000085d27e0c31c0a300000000e9000000"
+                      "008b0d0000000085c90f8e000000008d71fe89350000000085f60f8d0000000031ed892d00000000e900"
+                      "000000"),
+        engine_calls({
+            "setup_extra": (9, 25, 69, 121, 167, 213, 259), "input_state": (15, 31, 75, 127, 173, 219, 265),
+            "turn_axis": (39, 47, 58, 88, 97, 108, 304, 317, 329, 337, 350, 362),
+            "strafe_axis": (136, 145, 156, 182, 191, 202, 368, 380, 392, 400, 413, 425),
+            "forward_axis": (228, 237, 248, 274, 283, 294, 430, 443, 454, 465, 482, 498)},
+            ("return_six", "RETURN_SAVED", "initialize_art", (459, 503)),
+            ("return_six", "RETURN_NONPOSITIVE", "initialize_art", (473,)),
+            ("return_six", "RETURN_NONNEGATIVE", "initialize_art", (490,)),
+            witnesses={
+                "setup_extra": "initialize_engine_tables"})),
     "draw_vga_line": (
         bytes.fromhex("56575583ec145052535185c07d0885db0f8c96050000817c240c800200007c0e817c2404800200000f8d"
                       "7e050000837c2408007d0a833c24000f8c6d0500008b4424088b150000000039d07c093b14240f8e5605"
@@ -4116,6 +4147,7 @@ ENGINE_MODULES = {
 ENGINE_EXPORTS = {stem: {f"lot7p_{stem}_": 0} for stem in ENGINE_MODULES}
 ENGINE_EXPORTS["view_window"] = {
     "lot7p_build_view_angles_": 0, "lot7p_set_view_window_": 191, "lot7p_cache_map_tiles_": 434}
+ENGINE_EXPORTS["keyboard_axes"] = {"lot7p_update_keyboard_axes_": 0}
 ENGINE_EXPORTS["vga_modes"] = {
     "lot7p_set_vga_350_": 0, "lot7p_set_vga_480_split_": 181, "lot7p_clear_planar_screen_": 490}
 ENGINE_EXPORTS["draw_planar_text"] = {"lot7p_draw_planar_text_": 0, "lot7p_draw_status_message_": 722}
@@ -4313,6 +4345,16 @@ def engine_anchors(stem, defines):
     if stem in ENGINE_ARGUMENTS:
         if values.keys() != ENGINE_ARGUMENTS[stem]:
             raise ValueError("Missing or unexpected engine state or runtime target")
+        if stem == "keyboard_axes":
+            mv = values["TURN_AXIS"] - 0x34
+            keys = mv + 0x10f8
+            expected = {"INPUT_TICK_EPILOGUE": ENGINE_EXITS[stem], "KEY_STATE": mv - 0x507d4,
+                        "FORWARD_KEY": keys, "BACKWARD_KEY": keys + 1, "LEFT_KEY": keys + 2,
+                        "RIGHT_KEY": keys + 3, "STRAFE_MODIFIER_KEY": keys + 5,
+                        "TURN_AXIS": mv + 0x34, "STRAFE_AXIS": mv + 0x38, "FORWARD_AXIS": mv + 0x3c}
+            if values != expected:
+                raise ValueError("Wrong keyboard controls, axes or return")
+            return {"MAP_VERSION": mv}
         if stem == "view_window":
             mv = values["MAP_VERSION"]
             if (values["SECTORS"] != mv - 0x286d4 or values["SPRITES"] != mv - 0x506d4
@@ -4498,6 +4540,7 @@ ENGINE_HEADERS = {
     "tile_copy": ("tileart.h",),
 }
 ENGINE_RECORD_CUTS = {
+    "keyboard_axes": (178, 354),
     "draw_vga_line": (175, 349, 527, 700, 873, 1047, 1219, 1406),
     "view_window": (173, 310, 488), "draw_map_grid": (175, 362, 549), "vga_modes": (176, 348, 523),
     "draw_planar_text": (173, 346, 518, 691), "screen_text_and_projection": (172, 349, 522),
@@ -4532,10 +4575,40 @@ class PrologueUnit:
     bindings: tuple
 
 
+# NASM names some structure members individually. C uses the
+# enclosing array and carries these byte displacements in LEDATA.
+PROLOGUE_MEMBERS = {
+    "FLOOR_Z": 20, "WALL_PIC": 16,
+    "SPRITE_X": 0, "SPRITE_Y": 4, "SPRITE_Z": 8, "SPRITE_STATUS": 12,
+    "SPRITE_SHADE": 13, "SPRITE_X_REPEAT": 14, "SPRITE_Y_REPEAT": 15,
+    "SPRITE_TILE": 16, "SPRITE_ANGLE": 18, "SPRITE_X_VELOCITY": 20,
+    "SPRITE_Y_VELOCITY": 22, "SPRITE_Z_VELOCITY": 24, "SPRITE_OWNER": 26, "SPRITE_TAGS": 32,
+}
+
+
+PROLOGUE_SYMBOLS = {
+    "FLOOR_Z": "sectors", "VIEW_WIDTH": "player_view_width", "KEY_STATE": "input_state",
+    "BASE_FORWARD": "forward_axis", "BASE_STRAFE": "strafe_axis", "BASE_TURN": "turn_axis",
+    "WALL_PIC": "walls", "INPUT_DEVICE": "input_ready", "PANEL_RESOURCE_INDEX": "effects_level",
+    "SELECTOR_RESOURCE_INDEX": "music_level", "PANEL_WALL": "effects_wall", "SELECTOR_WALL": "music_wall",
+    "PANEL_RESOURCES": "volume_levels", "PACKED_RESOURCE_INDICES": "volume_settings",
+}
+
+
+def prologue_opcode(field):
+    if field.define == "RESTORE_REGISTERS":
+        return bytes.fromhex("0f84")
+    if field.define == "INPUT_EPILOGUE":
+        return bytes.fromhex("e9" if field.offset == 1155 else "0f86")
+    return bytes.fromhex("e8")
+
+
 def prologue_fields(arrays, calls):
     fields = []
     for define, owner, sites in arrays:
-        name = "sectors" if define == "FLOOR_Z" else define.lower()
+        name = PROLOGUE_SYMBOLS.get(define, define.lower())
+        if define.startswith("SPRITE_"):
+            name = "sprites"
         for site in sites:
             pos, addend = site if isinstance(site, tuple) else (site, 0)
             fields.append(Mixed32Binding("abs32", pos, f"_lot7p_{name}", define,
@@ -4547,6 +4620,92 @@ def prologue_fields(arrays, calls):
 
 
 PROLOGUE_UNITS = {
+    "prologue_spawn": PrologueUnit(
+        789, "2fb72bf542494274095ec5a3b799ca7e839828313b2c5bd53a24c37ee41e376c",
+        (('lot7p_initialize_player_sprites_', 0), ('lot7p_initialize_player_view_', 232), ('lot7p_choose_sector_position_', 400), ('lot7p_play_sprite_sound_', 601)),
+        ('maptypes.h', 'sprlist.h', 'proplay.h'), (156, 328, 501, 673),
+        prologue_fields(
+            (
+                ("FIRST_PLAYER", "prologue_tick", (7,)),
+                ("PLAYER_SECTOR", "prologue_sector_tags", (29,)),
+                ("PLAYER_SPRITE", "prologue_interface_controls", (44,)),
+                ("PLAYER_X", "prologue_tick", (61, 676, 714)),
+                ("PLAYER_Y", "prologue_tick", (75, 662, 731)),
+                ("PLAYER_Z", "prologue_tick", (89,)),
+                ("PLAYER_ANGLE", "prologue_tick", (152, 636)),
+                ("NEXT_PLAYER", "prologue_tick", (223,)),
+                ("LOCAL_PLAYER", "game_initialized_state_tables", (244, 349, 628, 707)),
+                ("VIEW_WIDTH", "prologue_interface_controls", (253, 280, 357)),
+                ("SECTOR_COUNT", "load_map_file", (436,)),
+                ("SECTORS", "load_map_file", ((454, 8), (460, 20), 469, (482, 2))),
+                ("WALLS", "load_map_file", (506, (512, 4))),
+                ("SPATIAL_SOUND_ENABLED", "game_initialized_state_tables", (614,)),
+                ("SPRITE_X", "load_map_file", (68, 669, 721)),
+                ("SPRITE_Y", "load_map_file", ((82, 4), (655, 4), (738, 4))),
+                ("SPRITE_Z", "load_map_file", ((102, 8),)),
+                ("SPRITE_STATUS", "load_map_file", ((109, 12),)),
+                ("SPRITE_TILE", "load_map_file", ((118, 16),)),
+                ("SPRITE_SHADE", "load_map_file", ((127, 13),)),
+                ("SPRITE_X_REPEAT", "load_map_file", ((135, 14),)),
+                ("SPRITE_Y_REPEAT", "load_map_file", ((143, 15),)),
+                ("SPRITE_ANGLE", "load_map_file", ((160, 18),)),
+                ("SPRITE_X_VELOCITY", "load_map_file", ((168, 20),)),
+                ("SPRITE_Y_VELOCITY", "load_map_file", ((178, 22),)),
+                ("SPRITE_Z_VELOCITY", "load_map_file", ((188, 24),)),
+                ("SPRITE_OWNER", "load_map_file", ((204, 26),)),
+                ("SPRITE_TAGS", "load_map_file", ((211, 32),)),
+            ), (
+                ("RESTORE_REGISTERS", "return_player", "prologue_interface", (19,)),
+                ("INSERT_SPRITE", "link_sprite", "sprite_lists", (36,)),
+                ("PREPARE_DISPLAY", "setup_display", "setup_display", (237,)),
+                ("SET_VIEWPORT", "set_view_window", "view_window", (342,)),
+                ("DRAW_VIEW_BORDER", "draw_clipped_tile", "draw_clipped_tile", (391,)),
+                ("RANDOM_NUMBER", "random_next", "random_next", (427,)),
+                ("POINT_IN_SECTOR", "point_in_sector", "point_in_sector", (562,)),
+                ("VECTOR_ANGLE", "vector_angle", "angle_and_sqrt", (685,)),
+                ("PLAY_SPATIAL_SOUND", "play_sound", "early_video_interface", (778,)),
+            ))),
+    "prologue_input": PrologueUnit(
+        1159, "3d937d1a444bc3d02f1b01db49ed1db04a82e7ff9f3100d65a33222b35dfd632",
+        (('lot7p_read_prologue_input_', 0),),
+        ('maptypes.h', 'proplay.h'), (173, 348, 522, 694, 869, 1045),
+        prologue_fields(
+            (
+                ("KEY_STATE", "keyboard_axes", ((590, 57), (702, 26), (783, 26), (790, 27), (871, 27), (878, 51), (959, 51), (966, 52), (1047, 52), (1075, 1), (1103, 1), (1110, 25), (1123, 25))),
+                ("BASE_FORWARD", "keyboard_axes", (15,)),
+                ("BASE_STRAFE", "keyboard_axes", (26,)),
+                ("BASE_TURN", "keyboard_axes", (37,)),
+                ("FORWARD_INPUT", "prologue_player", (21, 159, 200, 442, 508)),
+                ("STRAFE_INPUT", "prologue_player", (32, 467, 526)),
+                ("TURN_INPUT", "prologue_player", (43, 112, 152, 417, 490)),
+                ("INPUT_DEVICE", "engine_display_init", (49,)),
+                ("DEVICE_SAMPLE", "prologue_input", (215, (226, 4), 234, 251, (267, 8), (278, 16), (303, 18), (319, 14), (360, 10), (401, 18), (426, 14), (451, 10), (476, 18), (497, 14), (515, 10))),
+                ("PREVIOUS_SAMPLE", "prologue_input", (239, 246)),
+                ("INPUT_FLAGS", "prologue_player", (537, 573, 627)),
+                ("PREVIOUS_BUTTONS", "game_initialized_state_tables", (558, 616, 659)),
+                ("PLAYER_CONTROL_STATE", "prologue_input", (644,)),
+                ("GAME_CLOCK", "early_interface_controls", (671, 1083)),
+                ("ANIMATION_CLOCK", "prologue_interface_controls", (677,)),
+                ("TICK_STEP", "prologue_sector_tags", (696,)),
+                ("PANEL_RESOURCE_INDEX", "game_initialized_state_tables", (712, 719, 729, 743, 765, 800, 807, 817, 831, 853, 1062)),
+                ("PANEL_WALL", "prologue_interface_controls", (748, 836)),
+                ("WALL_PIC", "load_map_file", ((758, 16), (846, 16), (934, 16), (1022, 16))),
+                ("PANEL_RESOURCES", "game_initialized_state_tables", (772, 860, 948, 1036)),
+                ("SELECTOR_RESOURCE_INDEX", "game_initialized_state_tables", (888, 895, 905, 919, 941, 976, 983, 993, 1007, 1029, 1053)),
+                ("SELECTOR_WALL", "prologue_interface_controls", (924, 1012)),
+                ("PACKED_RESOURCE_INDICES", "game_initialized_state_tables", (1069,)),
+                ("SAVED_CLOCK", "prologue_interface", (1088,)),
+                ("INTERFACE_STATE", "game_initialized_state_tables", (1095,)),
+                ("VIEW_CYCLE", "draw_wall_group", (1130, 1136, 1149)),
+            ), (
+                ("READ_MOUSE", "read_mouse_motion", "sector_and_input", (105,)),
+                ("READ_CONTROLLER", "call_real_mode_driver", "call_real_mode_driver", (220,)),
+                ("COPY_BYTES", "copy_bytes", "copy_bytes", (261,)),
+                ("ABS_VALUE", "absolute", "absolute_integer", (283, 310, 326, 335, 351, 365)),
+                ("APPLY_PANEL_RESOURCE", "fx_operation_03", "fx_operation_03", (777, 865)),
+                ("APPLY_SELECTOR_RESOURCE", "set_music_control", "set_music_control", (953, 1041)),
+                ("INPUT_EPILOGUE", "return_input", "prologue_interface", (1117, 1143, 1155)),
+            ))),
     "prologue_sequence": PrologueUnit(
         125, "b069903cc1442575551780db410b07e44c1cb5c3b440aca3e8e17d01176776cf",
         (('lot7p_show_prologue_screens_', 0),),
@@ -4652,7 +4811,8 @@ def check_prologue_code(unit, code):
     for field in unit.bindings:
         p = field.offset
         if (code[p:p+4] != field.symbol_addend.to_bytes(4, "little")
-                or field.kind == "rel32" and code[p-1] != 0xe8):
+                or field.define in PROLOGUE_MEMBERS and field.symbol_addend != PROLOGUE_MEMBERS[field.define]
+                or field.kind == "rel32" and not code[:p].endswith(prologue_opcode(field))):
             raise ValueError("Unexpected prologue operand")
 
 
@@ -4672,6 +4832,9 @@ class PrologueFragment(Mixed32Fragment):
             defines = values
         if defines.keys() != {f.define for f in self.bindings} or any(type(v) is not int for v in defines.values()):
             raise ValueError("Unexpected prologue definitions")
+        if "SPRITE_X" in defines and any(defines[k] != defines["SPRITE_X"] + offset
+                                         for k, offset in PROLOGUE_MEMBERS.items() if k.startswith("SPRITE_")):
+            raise ValueError("Inconsistent prologue sprite fields")
         code = bytearray(self.data)
         for f in self.bindings:
             value = defines[f.define]
@@ -4681,9 +4844,7 @@ class PrologueFragment(Mixed32Fragment):
                 if not -(1 << 31) <= value < (1 << 31):
                     raise ValueError("Prologue call out of reach")
             else:
-                # NASM names the floor member directly. The compiler names
-                # sectors and supplies the 20-byte member displacement.
-                base = value - (20 if f.define == "FLOOR_Z" else 0)
+                base = value - PROLOGUE_MEMBERS.get(f.define, 0)
                 value = base + f.symbol_addend
                 if not 0 <= base <= value < 1 << 32:
                     raise ValueError("Invalid prologue data address")
@@ -4717,7 +4878,7 @@ def engine_record_shape(symbol):
     exports = tuple(ENGINE_EXPORTS[stem].items())
     records = framed_external_records(symbol, code, bindings, None, engine_sources(stem),
                                       ENGINE_RECORD_CUTS.get(stem, ()), attributes=0x29, exports=exports[1:],
-                                      bss_size=None if stem == "setup_copy_display" else 0)
+                                      bss_size=None if stem in ("setup_copy_display", "keyboard_axes") else 0)
     if stem == "sprite_lists":
         # 9.5b emits its first eight PUBDEFs before the last LEDATA / FIXUPP.
         pos = next(i for i, (tag, _) in enumerate(records) if tag == 0x91)

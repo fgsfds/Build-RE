@@ -15,7 +15,13 @@ long right_x(unsigned long);
 long product(unsigned long);
 #pragma aux product = parm [edi] value [edi] modify exact []
 
-int lot7p_point_in_sector(long x, long y, short sector)
+/* The incoming sector is a promoted int. The original entry tests BX
+   and narrows the local parameter before indexing the sector table. */
+int lot7p_point_in_sector(long, long, int);
+
+int lot7p_point_in_sector(x, y, sector)
+long x, y;
+short sector;
 {
     short i, end, inside, first;
     long x1, x2, y1, y2, tmp;

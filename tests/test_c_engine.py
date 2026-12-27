@@ -97,6 +97,37 @@ class EngineModules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_c.validate_inline_assembly(entry, source.replace(b"parm nomemory", extra))
 
+    def test_keyboard_consumers_timer_calls_and_shared_return(self):
+        for key in qc.DOS_ORDER:
+            start, timer, five = 626, 0, 0x8200
+            six = start + 0x7176
+            consumer = 0x9100
+            base = qc.MAP_LOAD_LAYOUT[key][6]
+            code, pages = bytearray(0x15000), [[] for _ in range(21)]
+            where = {"timer": timer, "initialize_art": six - 737, "install_serial_vectors": five - 249,
+                     "campaign_game_logic": consumer, "prologue_input": consumer}
+            code[five:five+6] = bytes.fromhex("5f5e5a595bc3")
+            code[six] = 0x5d
+            for site, opcode, dest in ((261, 0xe8, start), (524, 0xe8, start), (six+1, 0xe9, five)):
+                code[site] = opcode
+                code[site+1:site+5] = (dest - site - 5).to_bytes(4, "little", signed=True)
+            if key[1] == "LTART000.DAT":
+                first = consumer + 15
+            else:
+                first = consumer + (41191 if key[0] == "retail-1.00" else 40937)
+            for i in range(3):
+                site, target = first + 11*i, base + 60 - i*4
+                code[site-1] = 0xa0
+                code[site:site+4] = target.to_bytes(4, "little")
+                pages[site//4096].append((site % 4096, 2, target, 4))
+            args = (pages, 0, lambda name, size: where[name], key, start)
+            qc.keyboard_edges(code, *args)
+            for offset in (262, 525, five, six+2, first, first+11, first+22):
+                bad = code.copy()
+                bad[offset] ^= 1
+                with self.assertRaises(ValueError):
+                    qc.keyboard_edges(bad, *args)
+
     def test_view_tile_indices_and_callers(self):
         self.assertEqual([(site, name, field) for site, name, field in qc.ENGINE_SPANS["view_window"][2] if field],
                          [(447, "sectors", 12), (475, "sectors", 24), (519, "walls", 16),

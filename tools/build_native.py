@@ -61,7 +61,7 @@ UNITS = {
         "drag": "drag_point", "sectinp": "sector_and_input",
         "artcache": "tile_cache", "engstate": "engine_state",
         "angle": "angle_and_sqrt", "pltext": "draw_planar_text", "screen": "screen_text_and_projection",
-        "vgaline": "draw_vga_line", "mapgrid": "draw_map_grid",
+        "vgaline": "draw_vga_line", "mapgrid": "draw_map_grid", "keys": "keyboard_axes",
         "vgamodes": "vga_modes", "remap": "remap_palette", "effect": "setup_effect_palette",
     }),
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
