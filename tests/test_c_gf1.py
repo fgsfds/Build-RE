@@ -30,7 +30,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
                 loop = (public in (*omf.GF1_MEMORY, *omf.GF1_IRQ, omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT,
-                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET))
+                                   omf.GF1_PATCH_READ, omf.GF1_UPLOAD, omf.GF1_DOWN, omf.GF1_RESET, omf.GF1_DISPATCH))
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -76,6 +76,11 @@ class GravisModules(unittest.TestCase):
                 instructions.extend([b"\x66\x9d"] * 3)
             if public in (omf.GF1_MEM_ALLOC, omf.GF1_LOAD):
                 instructions.extend([b"\x66\x9d", b"\x66\x9d"])
+            if public == omf.GF1_DISPATCH:
+                instructions.insert(1, b"\xfa")
+                self.assertEqual(entry["inline_ranges"], [[8, 3], [443, 1], [649, 2]])
+                with self.assertRaises(ValueError):
+                    build_c.validate_inline_assembly(entry, source.replace(b"cli", b"nop"), headers)
             if public == omf.GF1_DMA_WAIT:
                 instructions[1:1] = [b"\xfa", b"\xfa"]
                 with self.assertRaises(ValueError):
@@ -97,6 +102,42 @@ class GravisModules(unittest.TestCase):
                 bad["inline_ranges"][1][0] -= 1
                 with self.assertRaises(ValueError):
                     build_c.c_byte_kinds(bad)
+
+    def test_interrupt_callbacks_need_both_the_clear_and_the_installer(self):
+        key = qc.DOS_ORDER[0]
+        base, _, _ = qc.VOICE_INIT_DATA_ANCHORS[key]
+        layout = SimpleNamespace(code_pages=8, data_pages=4, final_page_size=4096, data_size=0x20000)
+        blob = bytearray(12*4096)
+        pages = [[] for _ in range(12)]
+        blob[32768+base+60:32768+base+64] = b"\x20\x03\x21\x03"
+        installed = (0x4bf6, 0x4c04, 0x4c2e, 0x4c3c, 0x4c66, 0x4c74, 0x4c9d, 0x4cb9, 0x4cff, 0x4cdf)
+        names = [f"VOICE_CALLBACK_SLOT_{i}" for i in range(4)] + [
+            "STATE_3310", "STATE_3314", "STATE_3318", "STATE_331C", "STATE_3320", "STATE_3324"]
+        checks = []
+        for i, secondary in enumerate(installed, 1):
+            word = base + 88 + 4*i
+            for site, opcode in ((19264 + 8 + 6*i, b"\x89\x15"), (secondary, b"\xb8")):
+                blob[site-len(opcode):site+4] = opcode + word.to_bytes(4, "little")
+                pages[site//4096].append((site%4096, 2, word, 2))
+                checks.append(site)
+
+        def check():
+            fields = {}
+            with patch.object(qc, "voice_critical_context", return_value=({}, None)):
+                qc.gf1_dispatch_fields(blob, pages, layout, 0, key, {}, lambda name, delta, size: delta,
+                                       set(names), lambda name, word, width: fields.update({name: (word, width)}))
+            return fields
+
+        self.assertEqual(check(), {name: (base+92+4*i, 2) for i, name in enumerate(names)})
+        for site in checks:
+            blob[site] ^= 4
+            with self.assertRaises(ValueError):
+                check()
+            blob[site] ^= 4
+        page = pages[installed[-1]//4096]
+        page[-1] = (*page[-1][:3], 4)
+        with self.assertRaises(ValueError):
+            check()
 
     def test_voice_record_and_port_offsets_in_every_original_layout(self):
         manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())

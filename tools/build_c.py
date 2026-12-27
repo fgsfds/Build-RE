@@ -13,7 +13,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_VOICE_PAN, GF1_VOICE_RATE, GF1_VOICE_VOLUME, GF1_RESUME, GF1_CONTROL, GF1_FREQUENCY,
                       GF1_START, GF1_APPLY_VOLUME, GF1_STOP, GF1_WAVE, GF1_SHARED, GF1_SHARED_SOURCE, GF1_TIMER_INIT,
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
-                      GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE,
+                      GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE, GF1_DISPATCH,
                       GF1_CLEAR, GF1_VECTORS, GF1_INIT, GF1_DOWN, GF1_LOAD, GF1_UNLOAD,
                       GF1_INTERFACE, GF1_RESET,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
@@ -209,7 +209,7 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
-    GF1_MIDI: (6, 114),
+    GF1_MIDI: (6, 114), GF1_DISPATCH: (8, 649),
     GF1_INIT: (16, 32, 65, 99, 162),
     GF1_DOWN: (5, 402),
     GF1_LOAD: (44, 62, 148, 189),
@@ -238,7 +238,7 @@ def gf1_entry(public):
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
     if public in (*GF1_MEMORY, *GF1_IRQ, GF1_VOICE_INIT, GF1_DMA_WAIT, GF1_PATCH_READ, GF1_UPLOAD,
-                  GF1_DOWN, GF1_RESET):
+                  GF1_DOWN, GF1_RESET, GF1_DISPATCH):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -252,6 +252,8 @@ def gf1_entry(public):
         # A shared source can declare IRQ guards even for functions
         # that never expand them. Count each actual exit separately.
         entry["inline_ranges"] = [[site, 2 if i else 3] for i, site in enumerate(GF1_GUARDS[public])]
+        if public == GF1_DISPATCH:
+            entry["inline_ranges"].insert(1, [443, 1])  # CLI before selecting register 8Fh
         if public == GF1_DMA_WAIT:
             entry["inline_ranges"][1:1] = [[28, 1], [61, 1]]  # CLI before polling and after dispatch
         if public == GF1_STOP:
@@ -277,6 +279,7 @@ REPLACEMENTS = {
     "src/game/runtime_platform_37378.asm": gf1_entry(GF1_TIMER_OFF2),
     "src/game/voice_support_35728.asm": gf1_entry(GF1_MIDI),
     "src/game/voice_support_357a4.asm": gf1_entry(GF1_POLL),
+    "src/game/voice_support_357e0.asm": gf1_entry(GF1_DISPATCH),
     "src/game/runtime_platform_375fc.asm": gf1_entry(GF1_MIDI_SERVICE),
     "src/game/music_operation_33e20.asm": gf1_entry(GF1_CONFIG),
     "src/game/music_operation_33f20.asm": gf1_entry(GF1_CLEAR),
@@ -5022,7 +5025,7 @@ def voice_inline_forms():
             form["directives"] = [s.replace("modify exact", "modify") for s in form["directives"]]
         if "gf1irq.h" in GF1_HEADERS.get(public, ()):
             form["directives"][0] = '#pragma aux lot7p_irq_off = "pushf" "cli" modify []'
-        if public == GF1_DMA_WAIT:
+        if public in (GF1_DMA_WAIT, GF1_DISPATCH):
             form["directives"].insert(0, '#pragma aux disable_voice_irq = "cli" modify exact []')
         if public == GF1_STOP:
             form["directives"][:0] = [

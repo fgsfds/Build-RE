@@ -169,14 +169,6 @@ a load, mask and store. The MIDI entry matches independently. Preserve
 its compiler-provided `__GETDS` call and inline DS to ES transfer.
 Evidence in `work/move26/probe279/c040` and `work/move26/probe286`.
 
-## GF1 interrupt dispatcher — 661 bytes (`voice_support_357e0`)
-
-The bottom-tested profile and a byte mask on the IRQ source read
-produce 659 bytes. Watcom omits `mov al,ch` at +477, immediately after
-`mov ch,al`. Forcing the byte through CH spills it across the callbacks.
-Keep the two active-low event masks independent and count the CLI inside
-the loop. See `work/move26/probe287/c066` and `work/move26/probe288`.
-
 ## Patch pitch interpolation — 120 bytes (`music_operation_32384`)
 
 Packed samples have stride 73, word inputs at `+0x18`/`+0x1c`. The lookup spans

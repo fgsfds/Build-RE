@@ -3,7 +3,7 @@
 from hashlib import sha256
 from struct import pack
 
-from omf_leaf import (GF1_SHARED, VOICE_INIT_BINDINGS, Mixed32Binding, Mixed32Fragment,
+from omf_leaf import (GF1_SHARED, VOICE_INIT_BINDINGS, Mixed32Binding, Mixed32Fragment, Rel32Fragment,
                       named_record, read_legacy_flat_records)
 
 
@@ -13,11 +13,12 @@ GF_DATA = {
     "_lot7p_voice_ports": 0, "_lot7p_voice_status_port": 2,
     "_lot7p_midi_status_port": 12, "_lot7p_midi_data_port": 14, "_lot7p_voice_page_port": 16,
     "_lot7p_voice_select_port": 18, "_lot7p_voice_address_port": 20, "_lot7p_voice_data_port": 22,
-    "_lot7p_voice_state": 26, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
+    "_lot7p_voice_value_port": 24, "_lot7p_voice_state": 26, "_lot7p_voice_busy": 28, "_lot7p_dma_page_bytes": 32,
     "_lot7p_voice_init_data": 820, "_lot7p_voice_interrupt_depth": 824, "_lot7p_voice_callback_words": 828,
 }
 GF_BSS = {
-    "_lot7p_voice_records": 0, "_lot7p_voice_count": 7072, "_lot7p_voice_critical_depth": 7076,
+    "_lot7p_voice_records": 0, "_lot7p_voice_count": 7072,
+    "_lot7p_voice_pending_flags": 7074, "_lot7p_voice_critical_depth": 7076,
     "_lot7p_voice_transfer": 7080, "_lot7p_voice_dma_state": 7096, "_lot7p_voice_slots": 7100,
     "_lot7p_active_voices": 7484, "_lot7p_voice_dma": 7488, "_lot7p_voice_selector_first": 7522,
     "_lot7p_voice_selector_second": 7523, "_lot7p_midi_irq": 7524, "_lot7p_gf1_irq": 7525,
@@ -57,6 +58,19 @@ ASSEMBLED = {
         bytes.fromhex("5351563d100200007237909090903d60020000772c909090900fb71d000000002bc3741690909090"
                       "be00000000b90d00000066010683c602e2f833c0eb08909090b8010000005e595bc3"),
         (port_field(28), port_field(41))),
+    "src/game/voice_support_35c22.asm": Mixed32Fragment(
+        bytes.fromhex("669cfa66ff0d0000000066833d0000000000751f90909090f6050000000006741290909090"
+                      "802500000000fde800000000ebe5669dc3"),
+        (Mixed32Binding("abs32", 6, "_lot7p_voice_critical_depth", "VOICE_CRITICAL_DEPTH",
+                        "src/game/voice_support_35bfb.asm"),
+         Mixed32Binding("abs32", 13, "_lot7p_voice_critical_depth", "VOICE_CRITICAL_DEPTH",
+                        "src/game/voice_support_35bfb.asm"),
+         Mixed32Binding("abs32", 26, "_lot7p_voice_pending_flags", "VOICE_PENDING_FLAGS",
+                        "src/game/voice_support_35c22.asm"),
+         Mixed32Binding("abs32", 39, "_lot7p_voice_pending_flags", "VOICE_PENDING_FLAGS",
+                        "src/game/voice_support_35c22.asm"),
+         Mixed32Binding("rel32", 45, "lot7p_process_interrupt_", "FUNCTION_357E0",
+                        "src/game/voice_support_357e0.asm"))),
     "src/game/voice_support_35c03.asm": Mixed32Fragment(
         bytes.fromhex("669cfa66833d0000000000750ce800000000b801000000eb0233c0669dc3"),
         (Mixed32Binding("abs32", 6, "_lot7p_voice_critical_depth", "VOICE_CRITICAL_DEPTH",
@@ -68,14 +82,18 @@ ASM_MODULES = {
     "gfports": {"lot7p_voice_io_delay_": ("voice_support_35b89", 0),
                 "lot7p_rebase_voice_ports_": ("voice_support_35b9d", 20)},
     "gfenter": {"lot7p_try_enter_voice_": ("voice_support_35c03", 0)},
+    "gfleave": {"lot7p_leave_voice_critical_": ("voice_support_35c22", 0)},
 }
 
 
 def assembly_records(module):
     pieces = ASM_MODULES[module]
     code = b"".join(ASSEMBLED[f"src/game/{stem}.asm"].data for stem, _ in pieces.values())
-    external = (("_lot7p_voice_ports",) if module == "gfports"
-                else ("_lot7p_voice_critical_depth", "lot7p_increment_voice_critical_depth_"))
+    external = {
+        "gfports": ("_lot7p_voice_ports",),
+        "gfenter": ("_lot7p_voice_critical_depth", "lot7p_increment_voice_critical_depth_"),
+        "gfleave": ("_lot7p_voice_critical_depth", "_lot7p_voice_pending_flags", "lot7p_process_interrupt_"),
+    }[module]
     records = [
         (0x80, named_record(module + ".asm")),
         (0x96, b"\0\4FLAT\4CODE\5_TEXT\4DATA\5_DATA"),
@@ -88,19 +106,41 @@ def assembly_records(module):
     ]
     # WASM closes the current LEDATA after each explicitly encoded SUB
     # or XOR. The relocation positions restart at the next piece.
-    groups = (((54, "e40a160101e430160101"), (80, "e4075601"), (94, "")) if module == "gfports"
-              else ((27, "e406160101a40e5602"), (30, "")))
+    groups = {
+        "gfports": ((54, "e40a160101e430160101"), (80, "e4075601"), (94, "")),
+        "gfenter": ((27, "e406160101a40e5602"), (30, "")),
+        "gfleave": ((54, "e406160101e40d160101e41a160102e427160102a42d5603"),),
+    }[module]
     previous = 0
     for stop, fields in groups:
         records.append((0xa0, pack("<BH", 1, previous) + code[previous:stop]))
         if fields:
             records.append((0x9d, bytes.fromhex(fields)))
+        if stop < len(code):
             records.append((0x88, b"\x80\xfds\1" + pack("<HH", stop - 2, stop)))
         previous = stop
     return records + [(0x8a, b"\0")]
 
 
 C_MODULES = {
+    "gfdsp": {"lot7p_process_interrupt_": 0},
+    "gfwait": {"lot7p_wait_voice_dma_": 0, "lot7p_wait_voice_dma_end_": 124},
+    "gfup": {"lot7p_upload_voice_data_": 0},
+    "gfrdown": {"lot7p_ramp_down_voices_": 0, "lot7p_ramp_down_voices_end_": 412},
+    "gfxfer": {"lot7p_transfer_voice_data_": 0, "lot7p_transfer_voice_data_end_": 280},
+    "gfaddr": {"lot7p_gf1_set_address_": 0},
+    "gfaddrs": {"lot7p_write_voice_addresses_": 0},
+    "gfstart": {"lot7p_start_voice_": 0},
+    "gfsetpan": {"lot7p_gf1_set_pan_": 0, "lot7p_pan_end_": 88},
+    "gfpan": {"lot7p_pan_voice_": 0},
+    "gfavol": {"lot7p_apply_volume_": 0, "lot7p_apply_volume_end_": 476},
+    "gfvol": {"lot7p_set_voice_volume_": 0, "lot7p_set_voice_volume_end_": 96},
+    "gfread": {"lot7p_voice_read_": 0},
+    "gfwrite": {"lot7p_voice_write_": 0, "lot7p_voice_write_tail_": 128},
+    "gfprio": {"lot7p_add_voice_priority_": 0},
+    "gfrblock": {"lot7p_voice_read_block_": 0, "lot7p_read_voice_tail_": 56},
+    "gfwblock": {"lot7p_voice_write_block_": 0, "lot7p_write_voice_tail_": 60},
+    "gffree": {"lot7p_release_voice_": 0, "lot7p_release_voice_tail_": 56},
     "gfdma": {**GF1_SHARED["gf1_dma"][0], "lot7p_voice_dma_remaining_end_": 576},
     "gfstop": {"lot7p_stop_voice_dma_": 0},
     "gfxsetup": {"lot7p_start_dram_transfer_": 0, "lot7p_start_dram_transfer_end_": 180},
@@ -123,6 +163,7 @@ def code_symbols(symbols):
     expected = {**C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
                 "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
                 "outword": {"lot7p_write_port_word_": 0},
+                "inword": {"lot7p_read_port_word_": 0, "lot7p_word_read_end_": 12},
                 "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28}}
     expected.update({m: {s: v for s, (_, v) in entries.items()} for m, entries in ASM_MODULES.items()})
     targets = {}
@@ -138,10 +179,13 @@ def code_symbols(symbols):
 def check_companions(code, targets):
     # Check padding and trailing helpers before excluding them from coverage.
     filler = targets["lot7p_reset_voice_critical_state_"] + 19
-    tails = (targets["lot7p_gf1_voice_init_end_"], targets["lot7p_voice_dma_remaining_end_"],
-             targets["lot7p_start_dram_transfer_end_"], targets["lot7p_clear_voice_interrupts_end_"],
-             targets["lot7p_update_voice_control_end_"], targets["lot7p_poll_voice_irq_end_"],
-             targets["lot7p_voice_idle_end_"])
+    # Companion offsets come from the checked public map. The initializer
+    # returns zero, while the other frame companions just restore EBP.
+    tails = [targets[public] for module, exports in C_MODULES.items() if module != "gfinit"
+             for public in exports if public.endswith(("_end_", "_tail_"))]
+    word = targets["lot7p_word_read_end_"]
+    if code[word-3:word+3] != bytes.fromhex("8d400031c0c3"):
+        raise ValueError("Incorrect GF1 word read alignment or companion")
     zero = targets["lot7p_voice_init_end_"]
     if code[zero:zero+9] != bytes.fromhex("5589e531c089ec5dc3"):
         raise ValueError("Incorrect GF1 callback initializer companion")
@@ -154,7 +198,7 @@ def operands(fragment, start, state, targets):
     for binding in fragment.bindings:
         site, name = binding.offset, binding.symbol
         addend = int.from_bytes(fragment.data[site:site+4], "little")
-        if getattr(binding, "kind", "abs32") == "rel32":
+        if type(fragment) is Rel32Fragment or getattr(binding, "kind", "abs32") == "rel32":
             if name not in targets or addend or fragment.data[site-1] != 0xe8:
                 raise ValueError("Invalid GF1 call target")
             value = targets[name] - (start + site + 4)
@@ -163,7 +207,7 @@ def operands(fragment, start, state, targets):
                        "_lot7p_voice_transfer": (0, 2, 4, 8, 12),
                        "_lot7p_voice_callback_words": range(0, 44, 4)}
             # The older initializer normalizes the OMF addend into the
-            # binding. The MIDI dispatcher keeps it in the instruction.
+            # binding. The interrupt dispatchers keep it in the instruction.
             if name == "_lot7p_voice_callback_words" and fragment.bindings == VOICE_INIT_BINDINGS:
                 if addend or site not in range(8, 69, 6):
                     raise ValueError("Unexpected callback initializer operand")

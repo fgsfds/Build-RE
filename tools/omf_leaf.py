@@ -1787,7 +1787,8 @@ GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
 GF1_MIDI = "lot7p_process_midi_interrupt_"
 GF1_POLL = "lot7p_poll_voice_irq_"
 GF1_MIDI_SERVICE = "lot7p_midi_irq_service_"
-GF1_MIDI_ENTRIES = (GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE)
+GF1_DISPATCH = "lot7p_process_interrupt_"
+GF1_INTERRUPT_ENTRIES = (GF1_MIDI, GF1_POLL, GF1_MIDI_SERVICE, GF1_DISPATCH)
 GF1_CLEAR = "lot7p_clear_voice_interrupts_"
 GF1_VECTORS = "lot7p_install_voice_vectors_"
 GF1_INIT = "lot7p_initialize_voice_card_"
@@ -1827,6 +1828,7 @@ GF1_SHARED = {
 GF1_SHARED_TAIL = {"gf1_dma": "lot7p_voice_dma_remaining_end_", "gf1_irq": "lot7p_voice_irq_end_"}
 GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "voice_support_357e0": GF1_DISPATCH,
     "voice_support_35728": GF1_MIDI,
     "voice_support_357a4": GF1_POLL,
     "runtime_platform_375fc": GF1_MIDI_SERVICE,
@@ -1881,6 +1883,7 @@ GF1_PUBLICS = {
     "write_voice_addresses": GF1_PAIR,
 }
 GF1_HEADERS = {
+    GF1_DISPATCH: ("voiceio.h", "gf1irq.h"),
     GF1_MIDI: ("voiceio.h", "gf1irq.h"), GF1_POLL: ("voiceio.h",),
     GF1_CONFIG: ("gf1cfg.h",),
     GF1_CLEAR: ("voiceio.h", "gf1card.h"),
@@ -1944,10 +1947,24 @@ def gf1_voice_operands(*groups):
     return tuple(sorted(bindings, key=lambda b: b.offset))
 
 
-GF1_ADDENDS = {"STATE_3320": 36, "STATE_3324": 40,
+GF1_ADDENDS = {"VOICE_CALLBACK_SLOT_0": 4, "VOICE_CALLBACK_SLOT_1": 8,
+               "VOICE_CALLBACK_SLOT_2": 12, "VOICE_CALLBACK_SLOT_3": 16,
+               "STATE_3310": 20, "STATE_3314": 24, "STATE_3318": 28, "STATE_331C": 32,
+               "STATE_3320": 36, "STATE_3324": 40,
                "STATE_F5DF0": 4, "STATE_F5DDD": 1, "STATE_33E8": 6, "STATE_33E4": 2,
                "STATE_F5DCE": 2, "STATE_F5DD0": 4, "STATE_F5DD4": 8, "STATE_F5DD8": 12}
 GF1_OPERANDS = {
+    "VOICE_CRITICAL_DEPTH": ("abs32", "voice_critical_depth", "voice_support_35bfb"),
+    "VOICE_CALLBACK_SLOT_0": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "VOICE_CALLBACK_SLOT_1": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "VOICE_CALLBACK_SLOT_2": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "VOICE_CALLBACK_SLOT_3": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "VOICE_RUNTIME_STATUS": ("abs32", "voice_io_state", "initialize_voice_callbacks"),
+    "STATE_3310": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "STATE_3314": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "STATE_3318": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "STATE_331C": ("abs32", "voice_callback_words", "runtime_voice_music_fpu_data"),
+    "FUNCTION_357A4": ("rel32", "poll_voice_irq", "voice_support_357a4"),
     "STATE_32F8": ("abs32", "voice_interrupt_depth", "runtime_voice_music_fpu_data"),
     "STATE_32E0": ("abs32", "midi_status_port", "runtime_voice_music_fpu_data"),
     "STATE_32E2": ("abs32", "midi_data_port", "runtime_voice_music_fpu_data"),
@@ -2077,6 +2094,36 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_DISPATCH: (
+        bytes.fromhex("5589e55351525657669cfa66a10000000066ff050000000031ff31f6e80000000089c385c07510668b0d"
+                      "00000000f6c1040f8445020000f6c380750e66a100000000a8040f84b300000031c0ba4100000066a100"
+                      "000000e80000000031c066a100000000e800000000a840750c668b1500000000f6c204743d668b0d0000"
+                      "000080e1fb66890d00000000833d04000000007423b801000000ff150400000085c07514833d08000000"
+                      "00740bb801000000ff150800000031c0ba4900000066a100000000e80000000031c066a100000000e800"
+                      "000000a8407424833d0400000000741b31c0ff150400000085c0750f833d08000000007406ff15080000"
+                      "00f6c304745531c0ba4500000066a100000000e80000000031c08b150000000066a10000000080e2fbe8"
+                      "0000000031c08b150000000066a100000000e800000000833d1c000000007411ff151c00000085c07407"
+                      "31c0a31c000000f6c308745631c0ba4500000066a100000000e80000000031c08b150000000066a10000"
+                      "000080e2f7e80000000031c08b150000000066a100000000e800000000833d20000000007412ff152000"
+                      "000085c0740831c9890d20000000f6c3600f8461fefffffa31c0ba8f00000066a100000000e800000000"
+                      "31c066a100000000e80000000088c588e824c03cc00f8433feffff88e8bb01000000241f31d288c188c2"
+                      "d3e3f6c580753885df740889d8f7d021c7eb2c833d0c00000000740c89d0ff150c00000085c07515833d"
+                      "1000000000740e89d0ff151000000085c0740209dff6c540753685de7406f7d321deeb2c833d14000000"
+                      "00740c89d0ff151400000085c07515833d1800000000740e89d0ff151800000085c0740209dee8000000"
+                      "00e93fffffff66a10000000066ff0d00000000669d8d65ec5f5e5a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_CRITICAL_DEPTH", (13, 20, 638, 645)),
+            ("VOICE_PENDING_FLAGS", (42, 62, 112, 124, 134)),
+            ("VOICE_REGISTER_PORT", (83, 191, 267, 357, 453)),
+            ("VOICE_DATA_PORT", (96, 204, 286, 308, 376, 398, 466)),
+            ("VOICE_CALLBACK_SLOT_0", (140, 154, 219, 230)),
+            ("VOICE_CALLBACK_SLOT_1", (164, 178, 240, 249)),
+            ("VOICE_RUNTIME_STATUS", (280, 302, 370, 392)), ("STATE_3318", (319, 328, 339)),
+            ("STATE_331C", (409, 418, 430)), ("VOICE_CALLBACK_SLOT_2", (525, 536)),
+            ("VOICE_CALLBACK_SLOT_3", (546, 557)), ("STATE_3310", (584, 595)), ("STATE_3314", (605, 616)),
+            ("FUNCTION_357A4", (29, 627)),
+            ("WRITE_PORT_BYTE", (88, 196, 272, 294, 313, 362, 384, 403, 458)),
+            ("FUNCTION_23650", (101, 209, 471))), None),
     GF1_MIDI: (
         bytes.fromhex("5589e5535152669cfaff050000000031c066a100000000e80000000089c289c1a803744831c066a10000"
                       "0000e80000000089c3f6c201740f833d24000000007406ff1524000000f6c102742031c066a100000000"
@@ -2582,7 +2629,7 @@ def gf1_record_shape(symbol):
             GF1_APPLY_VOLUME: (140, 314), GF1_STOP: (172,), GF1_WAVE: (174,),
             GF1_CONFIG: (172,), GF1_UPLOAD: (173,), GF1_CLEAR: (173,), GF1_INIT: (137,),
             GF1_DOWN: (139, 314), GF1_LOAD: (173,), GF1_INTERFACE: (128, 301),
-            GF1_RESET: (173, 349, 525, 699),
+            GF1_RESET: (173, 349, 525, 699), GF1_DISPATCH: (145, 317, 489),
             GF1_XFER_SETUP: (131,), GF1_XFER_START: (173,), GF1_XFER_NEXT: (173,)}
     if symbol in GF1_SHARED_SOURCE:
         # Require all publics and external ordinals, including those in

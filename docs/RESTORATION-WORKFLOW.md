@@ -171,11 +171,14 @@ guard against the new link map. The status and page selectors occupy
 offsets 2 and 16 of the 13-word port block. Exclude the alignment byte
 before the GF1 semaphore increment and the alignment companions listed
 in `native_gf1.py`. The callback initializer stores each slot with its
-offset in the binding. The MIDI handler keeps that offset in the object
-instruction. Apply it once in either case.
-The original interrupt release stays in assembly. Its call to the shared
-interrupt service routine remains outside the current link. Only linked
-instruction spans count toward WMAKE / WLINK coverage.
+offset in the binding. Both interrupt dispatchers keep that offset in the
+object instruction. Apply it once in either case.
+
+The interrupt release in [gfleave.inc](../src/game/gfleave.inc) stays in
+assembly. Check its pending flag, the call to `lot7p_process_interrupt_`
+and both four-NOP gaps in the WASM object. Both block transfers have
+three relative calls and no data fixups. Check the word-read alignment
+and all trailing helpers before excluding them from coverage.
 
 For `check_8087`, verify the priority-2 detection entry, both initial no-op
 callbacks, two private CODE addresses with addends 0 and 5, and the reset
@@ -274,8 +277,12 @@ Check the MIDI handler against the second vector in `music_operation_34020`.
 The compiler's `__GETDS` call targets the runtime entry at +608. Its
 selector comes from +116 in CODE. The MIDI counter sits 244 bytes from
 the end of `runtime_voice_music_fpu_data`, whose size varies between games.
-Check callback words 9 and 10 against their setters. Count the explicit
-DS to ES transfer and the poller's CLI as assembly.
+Verify callback words 1–8 in the voice dispatcher and 9–10 in the MIDI
+dispatcher against both the initializer and each setter. Count the
+explicit DS to ES transfer and the poller's CLI as assembly. In the
+voice dispatcher count the IRQ guards and the CLI before selecting
+register 8Fh. Its byte result must survive both active-low callback
+tests, with independent repeat masks for waveform and volume.
 
 All four DMA functions share `gf1_dma.c`. Check all 583 bytes of CODE,
 including the seven-byte companion after `runtime_platform_36cf8`.

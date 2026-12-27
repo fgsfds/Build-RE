@@ -6,7 +6,7 @@
 public _lot7p_voice_ports, _lot7p_voice_status_port
 public _lot7p_midi_status_port, _lot7p_midi_data_port
 public _lot7p_voice_page_port, _lot7p_voice_select_port
-public _lot7p_voice_address_port, _lot7p_voice_data_port
+public _lot7p_voice_address_port, _lot7p_voice_data_port, _lot7p_voice_value_port
 public _lot7p_voice_state, _lot7p_voice_busy, _lot7p_dma_page_bytes, _lot7p_voice_init_data
 _lot7p_voice_ports dw 544
 _lot7p_voice_status_port dw 550
@@ -17,7 +17,7 @@ _lot7p_voice_page_port dw 802
 _lot7p_voice_select_port dw 803
 _lot7p_voice_address_port dw 804
 _lot7p_voice_data_port dw 805
-    dw 807
+_lot7p_voice_value_port dw 807
 _lot7p_voice_state dw 0
 _lot7p_voice_busy dd 1
 _lot7p_dma_page_bytes label byte
@@ -29,14 +29,15 @@ _lot7p_voice_interrupt_depth dd 0
 _lot7p_voice_callback_words dd 11 dup (0)
 
 .data?
-public _lot7p_voice_records, _lot7p_voice_count, _lot7p_voice_critical_depth
+public _lot7p_voice_records, _lot7p_voice_count
+public _lot7p_voice_pending_flags, _lot7p_voice_critical_depth
 public _lot7p_voice_transfer, _lot7p_voice_dma_state
 public _lot7p_voice_slots, _lot7p_active_voices, _lot7p_voice_dma
 public _lot7p_voice_selector_first, _lot7p_voice_selector_second
 public _lot7p_midi_irq, _lot7p_gf1_irq, _lot7p_voice_io_state
 _lot7p_voice_records db 32 * 221 dup (?)
 _lot7p_voice_count dw ?
-    dw ?
+_lot7p_voice_pending_flags dw ?
 _lot7p_voice_critical_depth dw ?
     dw ?
 ; Two words and three dwords precede the command byte and direction.

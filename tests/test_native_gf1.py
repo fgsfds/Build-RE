@@ -19,9 +19,11 @@ def gf_map():
     exports = {**gf1.C_MODULES, "outbyte": {"lot7p_write_port_byte_": 0},
                "inbyte": {"lot7p_read_port_byte_": 0, "lot7p_port_read_end_": 8},
                "outword": {"lot7p_write_port_word_": 0},
+               "inword": {"lot7p_read_port_word_": 0, "lot7p_word_read_end_": 12},
                "half": {"lot7p_voice_support_35a80_": 0, "lot7p_voice_address_half_end_": 28},
                "gfports": native.ASSEMBLY_SPANS["gfports"][2],
-               "gfenter": native.ASSEMBLY_SPANS["gfenter"][2]}
+               "gfenter": native.ASSEMBLY_SPANS["gfenter"][2],
+               "gfleave": native.ASSEMBLY_SPANS["gfleave"][2]}
     return {owner: {name: 0x400 * n + offset for name, offset in members.items()}
             for n, (owner, members) in enumerate(exports.items(), 1)}
 
@@ -42,6 +44,8 @@ class NativeGF1(unittest.TestCase):
         self.assertEqual(native.HEAP_STATE["_lot7p_heap_clean"], 940)
         self.assertEqual(native.HEAP_STATE["_lot7p_errno_value"], 944)
         self.assertEqual(state["_lot7p_voice_records"], 948)
+        self.assertEqual(state["_lot7p_voice_value_port"], 68 + 24)
+        self.assertEqual(state["_lot7p_voice_pending_flags"], state["_lot7p_voice_count"] + 2)
         self.assertEqual(state["_lot7p_voice_count"], state["_lot7p_voice_records"] + 32 * 221)
         self.assertEqual(state["_lot7p_voice_critical_depth"], state["_lot7p_voice_count"] + 4)
         self.assertEqual(state["_lot7p_active_voices"], state["_lot7p_voice_slots"] + 32 * 12)
@@ -68,11 +72,16 @@ class NativeGF1(unittest.TestCase):
         filler = targets["lot7p_reset_voice_critical_state_"] + 19
         code = bytearray(max(targets.values()) + 9)
         code[filler] = 0x90
-        sites = [filler]
-        for public in ("gf1_voice_init", "voice_dma_remaining", "start_dram_transfer", "clear_voice_interrupts",
-                       "update_voice_control", "poll_voice_irq", "voice_idle", "voice_init"):
-            start = targets["lot7p_" + public + "_end_"]
-            body = bytes.fromhex("5589e531c089ec5dc3" if public == "voice_init" else "5589e589ec5dc3")
+        word = targets["lot7p_word_read_end_"]
+        code[word-3:word+3] = bytes.fromhex("8d400031c0c3")
+        sites = [filler, word - 3, word]
+        for public in ("gf1_voice_init_end", "voice_dma_remaining_end", "start_dram_transfer_end",
+                       "clear_voice_interrupts_end", "update_voice_control_end", "poll_voice_irq_end",
+                       "voice_idle_end", "voice_init_end", "pan_end", "apply_volume_end", "set_voice_volume_end",
+                       "read_voice_tail", "write_voice_tail", "voice_write_tail", "release_voice_tail",
+                       "transfer_voice_data_end", "ramp_down_voices_end", "wait_voice_dma_end"):
+            start = targets["lot7p_" + public + "_"]
+            body = bytes.fromhex("5589e531c089ec5dc3" if public == "voice_init_end" else "5589e589ec5dc3")
             code[start:start+len(body)] = body
             sites.extend((start, start + len(body) - 1))
         gf1.check_companions(code, targets)
@@ -83,7 +92,7 @@ class NativeGF1(unittest.TestCase):
             code[site] ^= 1
 
     def test_exact_wasm_code_and_fixup_records(self):
-        for name in ("gfports", "gfenter"):
+        for name in ("gfports", "gfenter", "gfleave"):
             records = gf1.assembly_records(name)
             omf.check_legacy_flat_records(module(records), records, ())
             for i, (tag, data) in enumerate(records):
@@ -105,7 +114,8 @@ class NativeGF1(unittest.TestCase):
             for offset, _, value in fields:
                 code[offset:offset+4] = pack("<i", value)
             span = native.AssembledSpan(start, bytes(code), fields, path)
-            defines = {"VOICE_CRITICAL_DEPTH": 0xf5da4, "VOICE_DELAY_PORT": 0x32d4, "FUNCTION_35BFB": -8}
+            defines = {"VOICE_CRITICAL_DEPTH": 0xf5da4, "VOICE_DELAY_PORT": 0x32d4, "FUNCTION_35BFB": -8,
+                       "VOICE_PENDING_FLAGS": 0xf5da2, "FUNCTION_357E0": -1090}
             original = fragment.bind(defines)
             self.assertNotEqual(original, code)
             self.assertTrue(span.covers(None, defines, original))
@@ -128,12 +138,31 @@ class NativeGF1(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gf1.operands(replace(fragment, data=bytes(code)), 0x800, state, targets)
 
+    def test_block_transfer_calls_have_no_data_writes(self):
+        targets = gf1.code_symbols(gf_map())
+        for public in (omf.VOICE_READ_PUBLIC, omf.VOICE_WRITE_PUBLIC):
+            code, bindings, _ = omf.VOICE_MEMORY_MODULES[public]
+            fragment = omf.Rel32Fragment(code, bindings)
+            start = 0xf000
+            calls, writes = gf1.operands(fragment, start, native.GF_STATE, targets)
+            self.assertEqual(writes, [])
+            self.assertEqual(len(calls), 3)
+            for site, name, value in calls:
+                self.assertEqual(start + site + 4 + value, targets[name])
+                wrong = code[:site] + b"\1" + code[site+1:]
+                with self.assertRaises(ValueError):
+                    gf1.operands(replace(fragment, data=wrong), start, native.GF_STATE, targets)
+
     def test_member_offsets_applied_once(self):
         targets = gf1.code_symbols(gf_map())
         for sym, site, name, field in ((omf.GF1_DMA_STOP, 32, "_lot7p_voice_dma_state", 1),
                                        (omf.GF1_VOICE_INIT, 52, "_lot7p_voice_slots", 4),
                                        (omf.GF1_XFER_SETUP, 15, "_lot7p_voice_transfer", 2),
                                        (omf.GF1_XFER_NEXT, 32, "_lot7p_voice_transfer", 12),
+                                       (omf.GF1_DISPATCH, 140, "_lot7p_voice_callback_words", 4),
+                                       (omf.GF1_DISPATCH, 525, "_lot7p_voice_callback_words", 12),
+                                       (omf.GF1_DISPATCH, 584, "_lot7p_voice_callback_words", 20),
+                                       (omf.GF1_DISPATCH, 430, "_lot7p_voice_callback_words", 32),
                                        (omf.GF1_MIDI, 67, "_lot7p_voice_callback_words", 36),
                                        (omf.GF1_MIDI, 104, "_lot7p_voice_callback_words", 40)):
             code, bindings, _ = omf.GF1_MODULES[sym]

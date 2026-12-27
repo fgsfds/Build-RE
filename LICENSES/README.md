@@ -118,6 +118,12 @@ Lot7P keeps the nesting counter in its shared initialized data and
 dispatches through callback words 9 and 10. Watcom generates the
 interrupt frame and the call to `__GETDS`.
 
+The callback types in `src/c/process_interrupt.c` were compared with
+[Deer's Gravis interface](https://github.com/fgsfds/Deer-RE/blob/c26725f0ff416c89e51a3a41d1f30256384d301d/src/audio/gf1drv.h).
+Lot7P's dispatcher uses its own DMA and timer controls and independent
+wave and volume request masks. The shared critical exit in
+`src/game/gfleave.inc` retains the original hand assembly.
+
 [Deer's GF1INIT2](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1init2.asm)
 and [GF1SEM](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1sem.asm)
 identify the original assembly port delay, 13-word relocation loop and

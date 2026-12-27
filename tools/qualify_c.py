@@ -791,6 +791,7 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_support_357e0": (19952, 661, ("voice_support_35c22", 21042, 54, 44)),
     "voice_support_35728": (19768, 124, ("voice_support_357a4", 19892, 60, 44)),
     "voice_support_357a4": (19892, 60, ("voice_support_357e0", 19952, 661, 28, 626)),
     "runtime_platform_375fc": (27660, 126, ()),
@@ -1205,13 +1206,36 @@ def gf1_dispatch_fields(blob, pages, layout, data_at, key, manifest, placed, use
         require_no_intersecting_fixups(pages, pos+offset, length)
     context, _ = voice_critical_context(blob, manifest, *key)
     init = placed("initialize_voice_callbacks", 19264, 92)
-    for name, index, setter, delta in (("STATE_3320", 9, "voice_support_356e8", 19704),
-                                      ("STATE_3324", 10, "voice_support_356c8", 19672)):
+    # Slot zero is reserved. Match every consumed address against
+    # both the clear sequence and the corresponding installer.
+    callback_slots = (
+        ("VOICE_CALLBACK_SLOT_0", "355dc", 0x4bec, 56, 10),
+        ("VOICE_CALLBACK_SLOT_1", "355dc", 0x4bec, 56, 24),
+        ("VOICE_CALLBACK_SLOT_2", "35614", 0x4c24, 56, 10),
+        ("VOICE_CALLBACK_SLOT_3", "35614", 0x4c24, 56, 24),
+        ("STATE_3310", "3564c", 0x4c5c, 56, 10),
+        ("STATE_3314", "3564c", 0x4c5c, 56, 24),
+        ("STATE_3318", "35684", 0x4c94, 68, 9),
+        ("STATE_331C", "35684", 0x4c94, 68, 37),
+        ("STATE_3320", "356e8", 0x4cf8, 32, 7),
+        ("STATE_3324", "356c8", 0x4cd8, 32, 7),
+    )
+    for index, (name, suffix, delta, size, site) in enumerate(callback_slots, 1):
         if name in used:
             word = data + 88 + 4*index
             data_reference(blob, pages, data_at, init + 8 + 6*index, b"\x89\x15", word, 2)
-            data_reference(blob, pages, data_at, placed(setter, delta, 32) + 7, b"\xb8", word, 2)
+            setter = placed("voice_support_" + suffix, delta, size)
+            data_reference(blob, pages, data_at, setter + site, b"\xb8", word, 2)
             state(name, word, 2)
+    if "VOICE_RUNTIME_STATUS" in used:
+        control = context["VOICE_CRITICAL_DEPTH"] + 24
+        data_reference(blob, pages, data_at, init + 74, b"\x89\x15", control, 4)
+        data_reference(blob, pages, data_at, placed("runtime_platform_37160", 26480, 36) + 26,
+                       b"\x88\x15", control, 4)
+        state("VOICE_RUNTIME_STATUS", control, 4)
+    for name in ("VOICE_CRITICAL_DEPTH", "VOICE_PENDING_FLAGS"):
+        if name in used:
+            state(name, context[name], 4)
     if "STATE_32D6" in used:
         state("STATE_32D6", gf1_status_port(blob, pages, layout, data_at, key, placed), 2)
     for name, offset in (("STATE_32F8", 84), ("STATE_32E0", 60), ("STATE_32E2", 62), ("STATE_36E8", midi_depth)):
@@ -1331,7 +1355,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
                           GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY, GF1_IRQ, GF1_PATCH_READ,
                           GF1_TRANSFERS, GF1_XFER_START, GF1_CLEAR, GF1_CARD, GF1_DRIVER, GF1_VECTORS,
-                          GF1_MIDI_ENTRIES, GF1_MIDI_SERVICE, GF1_MIDI)
+                          GF1_INTERRUPT_ENTRIES, GF1_MIDI_SERVICE, GF1_MIDI, GF1_DISPATCH)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1378,6 +1402,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
         # between the other two GF1ADDR entries in all four images.
         placed("voice_support_35a80", delta - 28, 28)
         placed("voice_support_35af8", delta + size, 137)
+    if public == GF1_DISPATCH:
+        direct_transfer(blob, pages, data_at, placed("runtime_platform_37580", 27536, 124) + 84, b"\xe8", start)
+        direct_transfer(blob, pages, data_at, placed("voice_support_36010", 22048, 124) + 56, b"\xe8", start)
     if public == GF1_MIDI:
         direct_transfer(blob, pages, data_at, placed("runtime_platform_375fc", 27660, 126) + 90, b"\xe8", start)
     if public == GF1_CLEAR:
@@ -1404,7 +1431,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_35b9d": (20909, 74), "voice_support_35be8": (20984, 19),
                "initialize_voice_callbacks": (19264, 92), "runtime_platform_376e0": (27888, 107),
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
-               "voice_operation_2ff04": (-2796, 308), "voice_support_357e0": (19952, 661),
+               "voice_operation_2ff04": (-2796, 308),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
     helpers["voice_support_36544"] = (23380, 426)
     helpers.update({"runtime_vector_set": (25604, 12), "runtime_vector_get": (25616, 12),
@@ -1463,7 +1490,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             defines[symbol] = target
             expected[site] = (1, target, 4)
             fields.append(dict(symbol=symbol, target=1, width=4, delta=target-start, sites=[site]))
-    if public in GF1_MIDI_ENTRIES:
+    if public in GF1_INTERRUPT_ENTRIES:
         gf1_dispatch_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public in GF1_CARD:
         gf1_reset_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
@@ -1558,7 +1585,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             require_no_intersecting_fixups(pages, page + data + 72, 2)
             data_reference(blob, pages, data_at, reader + 97, b"\x66\xa1", data + 72, 2)
             state("STATE_32EC", data + 72, 2)
-    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_MIDI_ENTRIES):
+    if public in (*GF1_TRANSFERS, *GF1_CARD, *GF1_DRIVER, *GF1_INTERRUPT_ENTRIES):
         # Driver globals and ports are interleaved in first-use order.
         fields.sort(key=lambda f: f["sites"][0])
     if row["fields"] != fields or edition["values"] != values:

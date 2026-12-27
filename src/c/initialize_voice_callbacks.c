@@ -1,5 +1,5 @@
 extern volatile unsigned lot7p_voice_callback_words[11];
-extern volatile unsigned lot7p_voice_io_state;
+extern unsigned lot7p_voice_io_state;
 extern volatile unsigned lot7p_voice_interrupt_depth;
 typedef char voice_init_model[(sizeof(unsigned)==4 && sizeof(void *)==4) ? 1 : -1];
 /* Register-only identity; no handwritten instructions. */

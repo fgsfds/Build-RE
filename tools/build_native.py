@@ -57,7 +57,11 @@ UNITS = {
     "w95-frame": ("-3r -mf -s -ot -or -of+", {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "gfinit": "initialize_voice_callbacks", "gfidle": "voice_is_idle",
+        "gfrblock": "voice_read_block", "gfwblock": "voice_write_block", "gffree": "release_voice",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
+    }),
+    "w95-frame4": ("-4r -mf -s -ot -or -of+", {
+        "gfread": "voice_read", "gfwrite": "voice_write", "gfprio": "add_voice_priority",
     }),
     "w105-gf1": ("-5r -mf -s -of+ -otexan", {
         "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
@@ -65,9 +69,14 @@ UNITS = {
         "gfxsetup": "start_dram_transfer", "gfxnext": "voice_startup_callback",
         "gfclear": "clear_voice_interrupts", "gfctrl": "update_voice_control",
         "gfmidi": "process_midi_interrupt", "gfpoll": "poll_voice_irq",
+        "gfxfer": "transfer_voice_data", "gfaddr": "gf1_set_address", "gfaddrs": "write_voice_addresses",
+        "gfstart": "start_voice", "gfsetpan": "gf1_set_pan", "gfpan": "pan_voice",
+        "gfavol": "apply_volume", "gfvol": "set_voice_volume",
     }),
     "w105-gf1-loop": ("-5r -mf -s -of+ -ot -or", {
         "gfslots": "gf1_voice_init", "gfreset": "reset_voice_card",
+        "gfdsp": "process_interrupt", "gfwait": "wait_voice_dma", "gfup": "upload_voice_data",
+        "gfrdown": "ramp_down_voices",
     }),
     "w901-loop": ("-4r -ms -fpc -s -or -ol", {"growheap": "heap_retry_allocation"}),
 }
@@ -85,6 +94,7 @@ ASSEMBLY = {
     "wallret": ("lot7p_return_wall_",),
     "gfports": ("lot7p_voice_io_delay_", "lot7p_rebase_voice_ports_"),
     "gfenter": ("lot7p_try_enter_voice_",),
+    "gfleave": ("lot7p_leave_voice_critical_",),
 }
 MODULE_INCLUDES = {
     "memalloc": ("alloc386", "free386"),
@@ -146,7 +156,10 @@ def stage(directory, config):
         floating = ".387\n" if module in ("chp", "ini87386") else ""
         declarations = {"gfports": "extrn _lot7p_voice_ports:word\n",
                         "gfenter": "extrn _lot7p_voice_critical_depth:word\n"
-                                   "extrn lot7p_increment_voice_critical_depth_:near\n"}.get(module, "")
+                                   "extrn lot7p_increment_voice_critical_depth_:near\n",
+                        "gfleave": "extrn _lot7p_voice_critical_depth:word\n"
+                                   "extrn _lot7p_voice_pending_flags:word\n"
+                                   "extrn lot7p_process_interrupt_:near\n"}.get(module, "")
         text(directory / f"{module}.asm", f""".386
 {floating}.model flat
 {declarations}_TEXT segment para public use32 'CODE'

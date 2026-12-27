@@ -290,6 +290,7 @@ ASSEMBLY_SPANS = {
     "wallret": ("wall_vertex_return", 7, {"lot7p_return_wall_": 0}),
     "gfports": ("voice_support_35b89", 94, {"lot7p_voice_io_delay_": 0, "lot7p_rebase_voice_ports_": 20}),
     "gfenter": ("voice_support_35c03", 30, {"lot7p_try_enter_voice_": 0}),
+    "gfleave": ("voice_support_35c22", 54, {"lot7p_leave_voice_critical_": 0}),
 }
 
 
