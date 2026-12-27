@@ -165,6 +165,14 @@ class CompilerGroups(unittest.TestCase):
                          (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
         self.assertNotIn('draw_clipped_graphics_span_', GROUPS['gfxclip'][1])
 
+    def test_character_output_and_row_mover_have_separate_owners(self):
+        self.assertEqual(GROUPS['txtchr'], (559, ('_PutChar_',)))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'], (('_PutChar_', 0),))
+        self.assertEqual(GROUPS['txframe'], (233, ('move_text_rows_prefix_', 'move_text_copy_guard_')))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['txframe'], (('move_text_rows_frame_', 0),))
+        self.assertNotIn('txtout', GROUPS)
+        self.assertNotIn('txtrows', GROUPS)
+
     def test_line_and_block_clipping_are_one_member_with_two_private_helpers(self):
         names = ('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_')
         self.assertEqual(GROUPS['gclrect'], (713, names))

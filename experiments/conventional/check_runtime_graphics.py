@@ -10,11 +10,13 @@ MEMBERS = (('svgainfo', (('graph_text', 920, 20), ('CONST', 27, 0))),
            ('outtext', (('graph_text', 686, 52),)),
            ('gclipwr', (('graph_text', 417, 16),)),
            ('gspan', (('graph_text', 251, 17),)),
-           ('gclrect', (('graph_text', 713, 27),)))
+           ('gclrect', (('graph_text', 713, 27),)),
+           ('txtchr', (('graph_text', 559, 30),)))
 RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39),
-          (0x6e912, 686, 35), (0x71c23, 417, 9), (0x735c4, 251, 16), (0x736bf, 713, 17))
-MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr'}
-PROVIDERS = ('outtextr', 'grsvgar', 'setrowsr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
+          (0x6e912, 686, 35), (0x71c23, 417, 9), (0x735c4, 251, 16), (0x736bf, 713, 17),
+          (0x6f9a9, 559, 25))
+MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr', 'txtchr': 'putcharr'}
+PROVIDERS = ('outtextr', 'putcharr', 'grsvgar', 'setrowsr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
 
 
 def check_device(code, data, demo):
@@ -49,7 +51,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     link = stage / 'front.map'
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
-    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124, 71, 130))
+    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124, 71, 130, 111))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -103,6 +105,11 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 require(private == [('_L0Line_', 236)] and
                         calls == [(site, '_L0Line_', True, 1, 236) for site in (59, 217)],
                         'Both line wrappers must call their own private dispatcher')
+            elif module == 'putcharr':
+                calls = [(b['site'], b['target']['external']) for b in pos['bindings'] if b['relative']]
+                require(calls == [(277, '_setplotaction_'), (313, '_GrClear_'), (318, '_StartDevice_'),
+                                  (520, '_ResetDevice_'), (549, '_setplotaction_')],
+                        'Changed graphics text device calls')
             elif module == 'l1fillr':
                 calls = [(b['site'], b['target']['external'], b['object'], b['offset'])
                          for b in pos['bindings'] if b['relative']]
@@ -120,13 +127,13 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (106, 105) and
+                    (info['external_names'], info['providers']) == (115, 114) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (20, 106, 8),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (21, 115, 9),
                     'Incomplete graphics map')
         return addresses
 

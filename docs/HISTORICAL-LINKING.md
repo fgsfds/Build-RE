@@ -981,18 +981,18 @@ keep the source-built formatter in both kits.
 ## Source-built graphics
 
 The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
-uses seven C objects in place of GRAPH 10.0a members 50, 54, 104, 116,
-124, 71 and 130 in WLIB order. WLINK 10.0 selects text output, the Super
-VGA driver, text rows, line drawing, adapter detection, span drawing
-and clipping. Both fresh links reproduce the previous front-end
+uses eight C objects in place of GRAPH 10.0a members 50, 54, 104, 116,
+124, 71, 130 and 111 in WLIB order. WLINK 10.0 selects text output,
+character rendering, the Super VGA driver, text rows, line drawing,
+adapter detection, span drawing and clipping. Both fresh links reproduce the previous front-end
 executable, including all 2,189 LE records. The map and demo agree on
-106 referenced symbols at 105 destinations. The Cirrus and Paradise page
+115 referenced symbols at 114 destinations. The Cirrus and Paradise page
 callbacks share one entry. Both line wrappers call the private dispatcher
 at member offset 236. The clipped span calls its own fill entry. The
 clipper calls the outcode function six times and uses both private
 intersection helpers. The compiler shares the final return directly.
 
-The selected CODE totals 6,149 bytes with 206 absolute and 61 relative
+The selected CODE totals 6,708 bytes with 231 absolute and 66 relative
 fields. The 607 initialized bytes include 112 callback pointers. Each
 object agrees with the historical member on all initialized segments and
 ordered fixups. The raw object streams differ in declaration record
@@ -1003,7 +1003,7 @@ In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
-uses source for all seven modules in both profiles.
+uses source for all eight modules in both profiles.
 
 ## x87 library and fixup order
 

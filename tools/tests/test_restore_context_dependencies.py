@@ -42,6 +42,8 @@ class RestoreContextDependencies(unittest.TestCase):
         self.assertTrue(context['assembly'])
         self.assertTrue(all('_retained_' in row['symbol'] for row in context['assembly']))
         self.assertIn('txtscrl.obj', {unit['object'] for unit in context['units']})
+        self.assertIn('txframe.obj', {unit['object'] for unit in context['units']})
+        self.assertIn('move_text_rows_prefix_', {row['symbol'] for row in context['routines']})
         self.assertIn('prepare_text_row_addresses_', {row['symbol'] for row in context['routines']})
 
 

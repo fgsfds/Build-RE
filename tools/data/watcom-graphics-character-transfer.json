@@ -1,0 +1,158 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "7c0a892ffb1d80ff0e636d4960e09018b76bdcbf72a6c7e6f649e15da34b293a",
+  "before_source_sha256": "f24e496239ce5834dd7b73bf842803db27a5d03b7d76e5e8afcb1a98d56b5121",
+  "objects": {
+    "txtchr.obj": {
+      "object_sha256": "29479dc4ef3b2e9077047d1b9285885dccc19f93970425202dbae17dc6bf7ce0",
+      "marker_object_sha256": "29479dc4ef3b2e9077047d1b9285885dccc19f93970425202dbae17dc6bf7ce0",
+      "baseline_sha256": "2cbb83787525aeb63b25c96ce4b09a4e0b5c243e0f516e1600379c4ff4c3b1c9",
+      "baseline_marker_sha256": "c4f2dbcac87d8219b6738c957fdd5a861fddd19729005fe12ccf5ab11acf60f1"
+    }
+  },
+  "baseline_inventory_sha256": "51c6c87feb04a7b0dcadff6f897eb56bcb31615a95740f20c2cd26e4caaf209e",
+  "inventory_sha256": "43bb7b2015f4a3cce1bf0b1d2663b8060b9af207c54dbb01d1f762a17d24f47f",
+  "previous_standalone_bytes": 192,
+  "previous_inline_transferred": 0,
+  "net_compiler_bytes": 192,
+  "member_sha256": "214d3df73d0551094ba3a7bcefe4d124f6d4d3a56c8ed35df30ed06b8d4b8d97",
+  "member_code_bytes": 559,
+  "member_code_sha256": "04a1d8fd0812ca980959a2d4bcf4672dbbf6542bf31eaa6d1eca190ed0c34d13",
+  "member_fixups": 30,
+  "transfers": [
+    {
+      "symbol": "_PutChar_",
+      "object": "txtchr.obj",
+      "raw_offset": 610217,
+      "bytes": 559,
+      "compiler_bytes": 559,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_PutChar_",
+      "compiler_public_bytes": 559,
+      "compiler_slice": [
+        0,
+        559
+      ],
+      "previous_standalone_ranges": [
+        [
+          20,
+          22
+        ],
+        [
+          58,
+          100
+        ],
+        [
+          103,
+          120
+        ],
+        [
+          123,
+          132
+        ],
+        [
+          151,
+          152
+        ],
+        [
+          160,
+          162
+        ],
+        [
+          182,
+          184
+        ],
+        [
+          233,
+          235
+        ],
+        [
+          236,
+          237
+        ],
+        [
+          251,
+          271
+        ],
+        [
+          286,
+          292
+        ],
+        [
+          296,
+          297
+        ],
+        [
+          334,
+          348
+        ],
+        [
+          359,
+          361
+        ],
+        [
+          372,
+          383
+        ],
+        [
+          390,
+          399
+        ],
+        [
+          423,
+          439
+        ],
+        [
+          446,
+          461
+        ],
+        [
+          489,
+          499
+        ],
+        [
+          506,
+          516
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ],
+  "scrolling": {
+    "object": "txframe.obj",
+    "object_sha256": "308c3938a6cc1fc846cd7f071966b16602a126139089e850dedcb5bfe759366d",
+    "baseline_sha256": "308c3938a6cc1fc846cd7f071966b16602a126139089e850dedcb5bfe759366d",
+    "retired_objects": [
+      "txtout.obj",
+      "txtrows.obj"
+    ],
+    "retained_bytes": [
+      {
+        "raw_offset": 609991,
+        "bytes": 73,
+        "before": [
+          "move_text_rows_frame_save_",
+          "select_text_row_buffer_",
+          "move_text_bios_access_",
+          "move_text_rows_frame_page_"
+        ],
+        "after": [
+          "move_text_rows_prefix_"
+        ]
+      },
+      {
+        "raw_offset": 610153,
+        "bytes": 5,
+        "before": [
+          "move_text_copy_guard_"
+        ],
+        "after": [
+          "move_text_copy_guard_"
+        ]
+      }
+    ]
+  }
+}

@@ -127,8 +127,18 @@ class CompiledLeaf(unittest.TestCase):
             self.assertEqual(FUNCTION_ADDRESSES[symbol], address)
             self.assertEqual(LEAVES[symbol], (address + 0x25600, size))
             self.assertNotIn(symbol, LEAF_CODE_SLICES)
-        for name in ('graphics_local_load_95144_', 'graphics_local_load_95186_'):
-            self.assertEqual(LEAF_CODE_SLICES[name], ('_L1Fill_', 0x41, 0x45, 182))
+
+    def test_character_renderer_owns_its_entire_glyph_loop(self):
+        self.assertEqual(FUNCTION_ADDRESSES['_PutChar_'], 0x6f9a9)
+        self.assertEqual(LEAVES['_PutChar_'], (0x94fa9, 559))
+        self.assertNotIn('_PutChar_', LEAF_CODE_SLICES)
+        for name in ('graphics_local_load_95144_', 'graphics_local_load_95186_', 'glyph_height_comparison_'):
+            self.assertNotIn(name, LEAF_CODE_SLICES)
+
+    def test_row_mover_prefix_contains_both_page_selections(self):
+        self.assertEqual(LEAVES['move_text_rows_prefix_'], (0x94ec7, 73))
+        self.assertEqual(LEAF_CODE_SLICES['move_text_rows_prefix_'], ('move_text_rows_frame_', 0, 73, 233))
+        self.assertEqual(LEAF_CODE_SLICES['move_text_copy_guard_'], ('move_text_rows_frame_', 167, 172, 233))
 
     def test_device_line_dispatcher_is_a_complete_private_function(self):
         symbol = '_L0Line_'

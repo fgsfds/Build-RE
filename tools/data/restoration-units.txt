@@ -935,8 +935,6 @@ fate/board_actor_indices aidx4 /3r /s /bt=dos /dTILE_OFFSET
 fate/board_actor_direct actdir /3r /s /bt=dos
 fate/board_slot numslot /3r /s /or /bt=dos
 runtime/txtscrl txtscrl
-runtime/txtout txtout
-runtime/move_text_rows txtrows /4r /s /or /os /ms /r /bt=dos
 runtime/move_text_rows_frame txframe /4r /s /or /os /ms /r /bt=dos
 runtime/near_malloc nearmal /4r /s /or /ms /r /bt=dos
 runtime/near_heap_defaults heapvars
@@ -945,7 +943,7 @@ runtime/graphics_span gspan /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=g
 runtime/graphics_lines gclipwr /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1liner
 runtime/graphics_move_rows growmov /4r /s /or /os /ms /r /bt=dos
 runtime/bitmap_select bmsel /4r /s /or /os /bt=dos
-runtime/draw_text_character txtchr /4r /s /or /os /ms /r /bt=dos
+runtime/draw_text_character txtchr /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=putcharr
 
 runtime/graphics_action_state gactst /4r /s /or /os /bt=dos
 runtime/graphics_bank_shift_state bnkstate /4r /s /or /os /bt=dos

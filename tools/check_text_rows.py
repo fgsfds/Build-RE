@@ -11,13 +11,12 @@ from compare_exe import TARGET_SHA256
 import verify_c_leaf as verify
 
 STACK, STOP, BASE, GDT = 0x500800, 0x3ff000, 0x100000, 0x400000
-CONTEXT = '3d134f0f9a259f612288dc9aaf4abd36efce8bc796b88d7f4d4be7e64525a08a'
 
 
-def bind_object(blob, *, frame=False):
+def bind_object(blob):
     segments, publics, names, _, fixups = verify.parsed_leaf_object(blob)
-    public = 'move_text_rows_frame_' if frame else 'move_text_rows_'
-    expected = verify.LEAF_CONTEXT_SHA256['move_text_rows_frame_'] if frame else CONTEXT
+    public = 'move_text_rows_frame_'
+    expected = verify.LEAF_CONTEXT_SHA256[public]
     if publics != ((1, 0, public),):
         raise ValueError('Unexpected text-row public layout')
     code = bytearray(segments[1]['data'])
@@ -80,16 +79,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reference', type=Path)
     parser.add_argument('object', type=Path)
-    parser.add_argument('--frame', action='store_true', help='Check the alternate entry-frame draft')
-    parser.add_argument('--frame-object', type=Path, help='Also check an alternate entry-frame object')
     args = parser.parse_args()
     image = args.reference.read_bytes()
     if hashlib.sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Unknown reference executable')
-    code = bind_object(args.object.read_bytes(), frame=args.frame)
-    candidates = [code]
-    if args.frame_object:
-        candidates.append(bind_object(args.frame_object.read_bytes(), frame=True))
+    code = bind_object(args.object.read_bytes())
     cases = [(mode, page, columns, source, destination, step, count, first, last)
              for mode, page, columns in ((7, 0, 80), (3, 1, 80), (3, 2, 40))
              for source, destination, step, count in ((2, 3, 1, 3), (6, 5, -1, 3),
@@ -97,9 +91,8 @@ def main():
              for first, last in ((0, 0), (1, 7), (0, columns-1))]
     for case in cases:
         expected = run(image, code, 0x6f8c7, case)
-        for candidate in candidates:
-            assert expected == run(image, candidate, BASE, case), case
-    print(f'PASS: {len(cases)} segmented text-row cases, {len(candidates)} drafts')
+        assert expected == run(image, code, BASE, case), case
+    print(f'PASS: {len(cases)} segmented text-row cases')
 
 
 if __name__ == '__main__':

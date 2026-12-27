@@ -5012,17 +5012,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'] = (
     ('scroll_clear_text_top_', 316), ('scroll_clear_text_bottom_', 354), ('prepare_text_row_addresses_', 385), ('prepare_text_row_copy_', 436), ('scale_text_row_stride_', 460), ('load_text_row_copy_', 474), ('advance_text_row_copy_', 486), ('scroll_text_window_', 500))
 
 
-OBJECT_NAMES['select_text_cell_buffer_'] = 'txtout'
-OBJECT_NAMES['select_text_row_buffer_'] = 'txtout'
-OBJECT_NAMES.update(dict.fromkeys(('select_small_bitmap_glyph_', 'select_tall_bitmap_glyph_', 'load_bitmap_pixel_height_', 'load_bitmap_text_rows_', 'divide_bitmap_text_height_'), 'txtout'))
-OBJECT_NAMES.update(dict.fromkeys(('prepare_bitmap_glyph_coordinates_', 'center_bitmap_glyph_coordinates_'), 'txtout'))
-GROUPS['txtout'] = (206, ())
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtout'] = (
-    ('select_text_cell_buffer_', 0), ('select_text_row_buffer_', 36),
-    ('select_bitmap_glyph_', 72), ('measure_bitmap_text_height_', 129),
-    ('prepare_bitmap_glyph_position_', 152),
-)
-
 OBJECT_NAMES['sopen_default_mode_'] = 'openflag'
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['catseg'] = (('runtime_strcat_segmented_', 0),)
@@ -5051,10 +5040,7 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
 )
 
 
-GROUPS['txtrows'] = (227, ('move_text_bios_access_', 'move_text_copy_guard_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtrows'][1], 'txtrows'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtrows'] = (('move_text_rows_', 0),)
-GROUPS['txframe'] = (233, ('move_text_rows_frame_save_', 'move_text_rows_frame_page_'))
+GROUPS['txframe'] = (233, ('move_text_rows_prefix_', 'move_text_copy_guard_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txframe'][1], 'txframe'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['txframe'] = (('move_text_rows_frame_', 0),)
 OBJECT_NAMES['_fmemmove_'] = 'rtfmove'
@@ -5097,9 +5083,9 @@ GROUPS['bmsel'] = (84, ('bitmap_select_replace_mask_', 'bitmap_select_replace_ru
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['bmsel'][1], 'bmsel'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['bmsel'] = (('select_bitmap_replace_', 0), ('select_bitmap_and_', 21), ('select_bitmap_or_', 42), ('select_bitmap_xor_', 63))
 
-GROUPS['txtchr'] = (558, ('text_character_span_4_', 'text_character_span_a_', 'text_character_span_84_', 'text_character_span_b8_', 'text_character_span_10f_', 'text_character_span_119_', 'text_character_span_129_', 'text_character_span_134_', 'text_character_span_15c_', 'text_character_span_181_', 'text_character_span_18f_', 'text_character_span_19f_', 'text_character_span_1b9_', 'text_character_span_1cd_', 'text_character_span_1e1_', 'text_character_span_1f5_', 'text_character_span_204_', 'text_character_span_22a_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtchr'][1], 'txtchr'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'] = (('draw_text_character_', 0),)
+GROUPS['txtchr'] = (559, ('_PutChar_',))
+OBJECT_NAMES['_PutChar_'] = 'txtchr'
+COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'] = (('_PutChar_', 0),)
 
 GROUPS['svgainfo'] = (920, ('_SuperVGAType_',))
 OBJECT_NAMES['_SuperVGAType_'] = 'svgainfo'

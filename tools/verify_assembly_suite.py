@@ -536,11 +536,6 @@ ROUTINES = [
      {21: 0x30920a, 29: 0x96d05, 36: 0x96cf9, 43: 0x96d09, 50: 0x96cfb, 56: 0x96d01, 62: 0x96cf7,
       76: 0x96c78, 91: 0x309200, 131: 0x309200}),
     ('move_text_rows_suffix', 'runtime/graphics_move_rows.asm', 'graphics_move_rows.bin', 0x6f999, 16, {}),
-    ('draw_text_character', 'runtime/graphics_text_character.asm', 'graphics_text_character.bin', 0x6f9a9, 559,
-     {15: 0x96c65, 25: 0x30920a, 33: 0x96d05, 40: 0x96cf9, 47: 0x96d09, 54: 0x96cfb, 60: 0x96d01,
-      66: 0x96cf7, 83: 0x96c78, 94: 0x309200, 112: 0x96c71, 140: 0x3091fe, 147: 0x309202, 166: 0x97ec4,
-      191: 0x98b5c, 253: 0x96c71, 263: 0x309204, 324: 0x309212, 336: 0x309204, 344: 0x96c71, 395: 0x3091ec,
-      451: 0x3091ec, 512: 0x3091ec, 526: 0x96c71, 536: 0x309204}),
     ('double_to_float', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73cca, 76, {}),
     ('float_subtract', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d16, 10, {}),
     ('float_add', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d20, 173, {}),
@@ -800,7 +795,6 @@ GROUP_SLICES = {
     'move_graphics_rows': (0, 531),
     'move_text_rows_prefix': (305, 531),
     'move_text_rows_suffix': (515, 531),
-    'draw_text_character': (0, 593),
     'draw_banked_span': (0, 315),
     'draw_patterned_banked_span': (49, 315),
     'blit_banked_pixels': (105, 315),
@@ -1137,8 +1131,6 @@ DATA_POINTER_SITES = {
     'move_graphics_rows': (63, 103, 131, 184, 191, 204, 245, 251, 260),
     'move_text_rows_prefix': (21, 29, 36, 43, 50, 56, 62, 76, 91, 131),
     'move_text_rows_suffix': (),
-    'draw_text_character': (15, 25, 33, 40, 47, 54, 60, 66, 83, 94, 112, 140, 147, 166,
-                            191, 253, 263, 324, 336, 344, 395, 451, 512, 526, 536),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
@@ -1699,10 +1691,6 @@ _split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
 _split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), (0x6a, 0x71), (0x71, 0x78), (0x85, 0x9d), (0x9d, 0xa7), (0xa7, 0xbe), (0xbe, 0xdd), (0xdd, 0xee), (0xee, 0x106)), 'update')
 _split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
 
-_split_assembly_c_slices('draw_text_character', ((0x16, 0x3a),), 'text_buffer',
-                          {0x19: 0x30920a, 0x21: 0x96d05, 0x28: 0x96cf9,
-                           0x2f: 0x96d09, 0x36: 0x96cfb})
-
 _split_assembly_c_slices('move_text_rows_prefix', ((0x12, 0x36),), 'text_buffer',
     {0x15: 0x30920a, 0x1d: 0x96d05, 0x24: 0x96cf9,
      0x2b: 0x96d09, 0x32: 0x96cfb})
@@ -1732,17 +1720,6 @@ _split_assembly_c_slices(
 _split_assembly_c_slices('scroll_text_retained_0', ((0, 4),), 'save_registers')
 _split_assembly_c_slices('scroll_text_retained_1c1', ((1, 6),), 'restore_registers')
 
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix',
-    ((0x68, 0x7c), (0x84, 0x92)), 'bitmap_font',
-    {0x6c: 0x97ec4, 0x85: 0x98b5c})
-
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_0',
-    ((0x4f, 0x56), (0x56, 0x5d), (0x5e, 0x62)), 'text_height',
-    {0x52: 0x3091fe, 0x59: 0x309202})
-
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_suffix',
-    ((0, 0x1d), (0x21, 0x2f)), 'glyph_position')
-
 # Transfer the exact banked mode setup and publication instructions.
 _split_assembly_c_slices('move_text_rows_prefix_text_buffer_retained_0',
                          ((0, 18),), 'entry_frame')
@@ -1763,16 +1740,6 @@ _split_assembly_c_slices('select_bitmap_and', ((1, 11), (12, 22), (22, 23)), 'bm
 _split_assembly_c_slices('select_bitmap_or', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474021, 14: 629168, 18: 474027})
 _split_assembly_c_slices('select_bitmap_xor', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474043, 14: 629168, 18: 474049})
 
-
-# Preserve existing character slices while replacing additional compiler spans.
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_0',
-    ((4, 10), (10, 20)), "txtchr", {15: 617573})
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_0_text_height_retained_0',
-    ((74, 79),), "txtchr", {})
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_1',
-    ((2, 8),), "txtchr", {})
-_split_assembly_c_slices('draw_text_character_text_buffer_retained_suffix_bitmap_font_retained_suffix_glyph_position_retained_suffix',
-    ((20, 30), (30, 35), (46, 51), (57, 83), (97, 108), (134, 139), (148, 160), (164, 172), (190, 195), (210, 226), (230, 238), (250, 255), (265, 303), (303, 308)), "txtchr", {73: 3183122, 275: 617585, 285: 3183108})
 
 _split_assembly_c_slices('scroll_text_retained_0_save_registers_retained_suffix',
     ((6, 8), (8, 15)), 'entry_test', {10: 0x96c65})

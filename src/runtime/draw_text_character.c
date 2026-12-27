@@ -1,110 +1,131 @@
+/* Draw a text cell or render a glyph with the active GRAPH device. */
+typedef unsigned char Byte;
+typedef Byte __far *VideoPtr;
+typedef void Setup(int, int, int);
+typedef void Fill(VideoPtr, int, int, int, int);
+#pragma aux Fill parm reverse [edx] [ecx] [ebx] [eax] [es edi] modify exact [es edi eax ebx ecx edx];
 
-extern unsigned char graphics_active, text_attribute;
-extern short video_mode, active_text_page, pixel_height, text_columns, text_rows, palette_size;
-extern unsigned short bios_data_selector, mono_text_selector, color_text_selector;
-extern unsigned long bios_data_offset, mono_text_offset, color_text_offset;
-extern unsigned char font_8_rows[], font_14_rows[];
-extern void __far *pixel_address;
-extern struct GlyphDevice *video_device;
-extern void clear_graphics_region(int, int, int, int);
-#pragma aux clear_graphics_region parm [eax] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx];
-extern short set_drawing_action(short);
-#pragma aux set_drawing_action modify exact [eax];
-extern void begin_graphics_device(void);
-#pragma aux begin_graphics_device modify exact [eax];
-extern void end_graphics_device(void);
-#pragma aux end_graphics_device modify exact [eax];
-typedef void Locate(int, int, int);
-#pragma aux Locate parm [eax] [edx] [ebx] modify exact [eax edx ebx];
-typedef void Draw(int, int, int, int, unsigned long);
-#pragma aux Draw parm [eax] [edx] [ecx] [ebx] [edi] modify exact [eax edx ecx ebx edi];
-typedef struct GlyphDevice {
-    unsigned reserved0[4];
-    Locate *locate;
-    unsigned reserved1[10];
-    Draw *draw;
-} GlyphDevice;
-extern unsigned long load_screen(void);
-#pragma aux load_screen = "les edi,[pixel_address]" value [edi] modify exact [es edi];
-typedef struct Frame {
-    int page_size;
-    Draw *draw;
-    unsigned char *glyph;
-    int height, column, row_count, spacing, x, y, color, action;
-} Frame;
-/* Draw a text cell or an 8- or 14-row bitmap glyph through the active device. */
-void draw_text_character(int row, int column, int character);
-#pragma aux draw_text_character parm [eax] [edx] [ebx] modify exact [eax edx ebx];
-void draw_text_character(int row, int column, int character)
+typedef struct {
+    unsigned reserved[4];
+    Setup *setup;
+    unsigned drawing[10];
+    Fill *fill;
+} Device;
+typedef struct {
+    short width, height, columns, rows, colors;
+    short bits, pages, mode, adapter, monitor, memory;
+    Device *device;
+} Configuration;
+
+extern Configuration _ConfigBuffer;
+extern Byte _GrMode, _CharAttr;
+extern unsigned _MonoOff, _CgaOff, _BiosOff;
+extern unsigned short _MonoSeg, _CgaSeg, _BiosSeg;
+extern short _CurrActivePage;
+extern Byte _8x8BitMap[], _HercFont[][14];
+extern struct { VideoPtr mem; short color, mask, shift; } _Screen;
+/* Only AX of the register return is kept in saved. */
+extern int _setplotaction(short);
+extern void _GrClear(short, short, short, short);
+extern void _StartDevice(void), _ResetDevice(void);
+
+#define VIDEO_PTR(seg, off) ((VideoPtr)((__segment)(seg) :> (Byte *)(off)))
+
+/* These declarations keep the GRAPH register assignments without
+   emitting instructions. Only the low word of the column is consumed. */
+extern short row_in_di(short);
+#pragma aux row_in_di = parm nomemory [di] value [di] modify exact nomemory [];
+extern VideoPtr text_page(VideoPtr);
+#pragma aux text_page = parm nomemory [dx eax] value [dx eax] modify exact nomemory [];
+
+extern int page_in_ecx(int);
+#pragma aux page_in_ecx = parm nomemory [ecx] value [ecx] modify exact nomemory [esi];
+extern int columns_in_esi(int);
+#pragma aux columns_in_esi = parm nomemory [esi] value [esi] modify exact nomemory [];
+extern int row_in_ecx(int);
+#pragma aux row_in_ecx = parm [ecx] value [ecx] modify exact [];
+extern unsigned column_in_edx(short);
+#pragma aux column_in_edx = parm nomemory [dx] value [edx] modify exact nomemory [];
+
+void _PutChar(short row, short column, short character)
 {
-    volatile Frame f;
-    GlyphDevice *device;
-    unsigned long offset;
-    unsigned short selector, cell;
-    unsigned short __far *bios;
-    short height;
+    VideoPtr page;
+    short __far *cell;
+    Device *dev;
+    short color, saved;
+    int columns, offset, bits;
+    short space, x, y, cell_height;
+    /* Watcom spills this group together across device calls. */
+    struct {
+        int page_size;
+        Fill *paint;
+        Byte *glyph;
+        int rows;
+        unsigned column;
+        int line;
+    } cell_info;
 
-    f.column = column;
-    if (!graphics_active) {
-        if (video_mode == 7) {
-            offset = mono_text_offset;
-            selector = mono_text_selector;
-        } else {
-            offset = color_text_offset;
-            selector = color_text_selector;
-        }
-        /* The BIOS supplies the text page size in bytes. */
-        bios = (unsigned short __far *)((__segment)bios_data_selector
-            :> (void *)(bios_data_offset + 0x4c));
-        f.page_size = *bios;
-        offset += active_text_page * f.page_size;
-        cell = (unsigned short)(character + (text_attribute << 8));
-        *((unsigned short __far *)((__segment)selector
-            :> (void *)(offset + 2 * (row * text_columns + (short)column)))) = cell;
+    row = row_in_di(row);
+    cell_info.column = column_in_edx(column);
+    if (!_GrMode) {
+        if (_ConfigBuffer.mode == 7)
+            page = VIDEO_PTR(_MonoSeg, _MonoOff);
+        else
+            page = VIDEO_PTR(_CgaSeg, _CgaOff);
+        /* The BIOS supplies the active page size in bytes. */
+        cell_info.page_size = *(short __far *)VIDEO_PTR(_BiosSeg,
+            page_in_ecx(_BiosOff) + 0x4c);
+        offset = page_in_ecx(page_in_ecx(_CurrActivePage) * cell_info.page_size);
+        columns = columns_in_esi(_ConfigBuffer.columns);
+        page += offset;
+        cell = (short __far *)text_page(page);
+        columns *= row_in_ecx(row);
+        cell += columns + (short)cell_info.column;
+        *cell = (_CharAttr << 8) + character;
         return;
     }
 
-    height = pixel_height / text_rows;
-    if ((short)height < 14) {
-        f.height = 8;
-        f.glyph = font_8_rows + (short)character * 8;
+    cell_height = _ConfigBuffer.height / _ConfigBuffer.rows;
+    if (cell_height < 14) {
+        cell_info.rows = 8;
+        cell_info.glyph = _8x8BitMap + character * 8;
     } else {
-        f.height = 14;
-        f.glyph = font_14_rows + (short)character * 14;
+        cell_info.rows = 14;
+        cell_info.glyph = _HercFont[character];
     }
-    f.x = column * 8;
-    f.spacing = height - f.height;
-    f.y = row * height;
-    if ((short)f.spacing > 0)
-        f.y += (short)f.spacing / 2;
+    x = cell_info.column * 8;
+    y = row * cell_height;
+    space = cell_height - cell_info.rows;
+    if (space > 0)
+        y += space / 2;
 
-    if ((text_attribute & 0x80) && palette_size != 0x100)
-        f.action = set_drawing_action(4);
+    if ((_CharAttr & 0x80) && _ConfigBuffer.colors != 256)
+        saved = _setplotaction(4);
     else
-        clear_graphics_region((short)f.x, (short)f.y,
-            (short)(f.x + 7), (short)(f.y + height - 1));
+        _GrClear(x, y, x + 7, y + cell_height - 1);
 
-    begin_graphics_device();
-    device = video_device;
-    f.draw = device->draw;
-    f.color = text_attribute & (palette_size - 1);
-
-    /* A two-row gap repeats the first and last glyph rows. */
-    if ((short)f.spacing == 2) {
-        device->locate((short)f.x, (short)(f.y - 1), (short)f.color);
-        f.draw((short)f.color, 0, 8, *f.glyph, load_screen());
+    _StartDevice();
+    dev = _ConfigBuffer.device;
+    cell_info.paint = dev->fill;
+    color = _CharAttr & (_ConfigBuffer.colors - 1);
+    /* Repeat the outside glyph rows in ten- and sixteen-line cells. */
+    if (space == 2) {
+        dev->setup(x, y - 1, color);
+        bits = *cell_info.glyph;
+        cell_info.paint(_Screen.mem, color, bits, 8, 0);
     }
-    for (f.row_count = 0; (short)f.row_count < (short)f.height; ++f.row_count) {
-        device->locate((short)f.x, (short)f.y, (short)f.color);
-        ++f.y;
-        f.draw((short)f.color, 0, 8, *f.glyph, load_screen());
-        ++f.glyph;
+    for (cell_info.line = 0; (short)cell_info.line < (short)cell_info.rows; ) {
+        ++cell_info.line;
+        dev->setup(x, y++, color);
+        bits = *cell_info.glyph++;
+        cell_info.paint(_Screen.mem, color, bits, 8, 0);
     }
-    if ((short)f.spacing == 2) {
-        device->locate((short)f.x, (short)f.y, (short)f.color);
-        f.draw((short)f.color, 0, 8, f.glyph[-1], load_screen());
+    if (space == 2) {
+        dev->setup(x, y, color);
+        bits = cell_info.glyph[-1];
+        cell_info.paint(_Screen.mem, color, bits, 8, 0);
     }
-    end_graphics_device();
-    if ((text_attribute & 0x80) && palette_size != 0x100)
-        set_drawing_action((short)f.action);
+    _ResetDevice();
+    if ((_CharAttr & 0x80) && _ConfigBuffer.colors != 256)
+        _setplotaction(saved);
 }

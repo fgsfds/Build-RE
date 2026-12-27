@@ -1449,6 +1449,7 @@ LEAVES.update({
     '_L1Line_': (0x97264, 171),
     '_L0Line_': (0x9730f, 181),
     'toggle_graphics_cursor_line_': (0x9554b, 155),
+    '_PutChar_': (0x94fa9, 559),
     '_L1Fill_': (0x98bc4, 182),
     '_L1ClipFill_': (0x98c7a, 69),
     '_L1OutCode_': (0x98cbf, 68),
@@ -3357,6 +3358,8 @@ RUNTIME_MEMBERS = (
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
     (('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_'),
      '34b51b8a2939216f6c4d6a69a312ffc78355092abe821180aea12c84fcd29d44'),
+    (('_PutChar_',),
+     '29479dc4ef3b2e9077047d1b9285885dccc19f93970425202dbae17dc6bf7ce0'),
     (('_L1Fill_', '_L1ClipFill_'),
      'd64230eaa197a2a582f6476724a96bda6a4a4ecbff0e23054c45eeecdc892823'),
     (('_L1SLine_', '_L1Line_', '_L0Line_'),
@@ -21331,29 +21334,6 @@ FUNCTION_ADDRESSES.update({
     '_setvideomoderows_': 0x71387,
 })
 
-# Text-mode character output selects the BIOS text buffer and selector together.
-LEAVES['select_text_cell_buffer_'] = (0x94fbf, 36)
-LEAF_CODE_SLICES['select_text_cell_buffer_'] = ('select_text_cell_buffer_', 0, 36, 36)
-SMALL_MODEL_DATA_REFERENCES['select_text_cell_buffer_'] = {
-    3: ('_video_mode', bytes.fromhex('66833d')),
-    11: ('_mono_text_offset', bytes.fromhex('a1')),
-    18: ('_mono_text_selector', bytes.fromhex('668b15')),
-    25: ('_color_text_offset', bytes.fromhex('a1')),
-    32: ('_color_text_selector', bytes.fromhex('668b15')),
-}
-LEAF_CONTEXT_SHA256['select_text_cell_buffer_'] = '21c4884cc8ac2fa43f4bc4c7f4ee2361081e40b8366fa4ad110ffb121cfd2ae5'
-
-LEAVES['select_text_row_buffer_'] = (0x94ed9, 36)
-LEAF_CODE_SLICES['select_text_row_buffer_'] = ('select_text_row_buffer_', 0, 36, 36)
-SMALL_MODEL_DATA_REFERENCES['select_text_row_buffer_'] = {
-    3: ('_video_mode', bytes.fromhex('66833d')),
-    11: ('_mono_text_offset', bytes.fromhex('a1')),
-    18: ('_mono_text_selector', bytes.fromhex('668b0d')),
-    25: ('_color_text_offset', bytes.fromhex('a1')),
-    32: ('_color_text_selector', bytes.fromhex('668b0d')),
-}
-LEAF_CONTEXT_SHA256['select_text_row_buffer_'] = '05a6e04f89a0608cf542323d050087bb178469c1ea378ede502469d80adc59fc'
-
 LEAVES['prepare_text_row_addresses_'] = (0x94f10, 51)
 LEAF_CODE_SLICES['prepare_text_row_addresses_'] = ('prepare_text_row_addresses_', 0, 51, 51)
 SMALL_MODEL_DATA_REFERENCES['prepare_text_row_addresses_'] = {
@@ -21383,27 +21363,6 @@ LEAF_CONTEXT_SHA256['advance_text_row_copy_'] = '36564162100153d59f8f37effb11ea3
 
 # Font bitmap operands resolve to the LE DATA object.
 DATA_OFFSETS.update({'_font_8_rows': 0x17ec4, '_font_14_rows': 0x18b5c})
-LEAF_CONTEXT_SHA256['select_bitmap_glyph_'] = '4b99b0c5108334ff8eade3ae80b52964edee29ba9373c1146b3d922e9dd701c1'
-for _symbol, _raw, _start, _end in (
-        ('select_small_bitmap_glyph_', 0x9504b, 9, 29),
-        ('select_tall_bitmap_glyph_', 0x95067, 43, 57)):
-    LEAVES[_symbol] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('select_bitmap_glyph_', _start, _end, 57)
-
-LEAF_CONTEXT_SHA256['measure_bitmap_text_height_'] = '890980ac361e6a1033a27ecc39cf8dd1b53964357518fb7541bfc79898f448bd'
-for _symbol, _raw, _start, _end in (
-        ('load_bitmap_pixel_height_', 0x95032, 0, 7),
-        ('load_bitmap_text_rows_', 0x95039, 9, 16),
-        ('divide_bitmap_text_height_', 0x95041, 19, 23)):
-    LEAVES[_symbol] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('measure_bitmap_text_height_', _start, _end, 23)
-
-LEAF_CONTEXT_SHA256['prepare_bitmap_glyph_position_'] = 'b33543f6083308501134147b2a6a7d19dbe41d7d7ddf0bbcd8a9abdc0143f52d'
-for _symbol, _raw, _start, _end in (
-        ('prepare_bitmap_glyph_coordinates_', 0x95075, 0, 29),
-        ('center_bitmap_glyph_coordinates_', 0x95096, 0x27, 0x35)):
-    LEAVES[_symbol] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_symbol] = ('prepare_bitmap_glyph_position_', _start, _end, 54)
 
 # Only the register saves and restores currently match the linked scroll code.
 LEAF_CONTEXT_SHA256['scroll_text_window_'] = 'dfb18a59595d04b371b36adb88ef93e71832ad1b40569c377fae9d70de0ddd99'
@@ -21492,27 +21451,7 @@ FUNCTION_ADDRESSES.update({
 
 DATA_OFFSETS['_current_graphics_bank'] = 0x289249
 
-# Text-row mover draft, with separately verified BIOS access and loop guard.
-LEAF_CONTEXT_SHA256['move_text_rows_'] = '3d134f0f9a259f612288dc9aaf4abd36efce8bc796b88d7f4d4be7e64525a08a'
-SMALL_MODEL_DATA_REFERENCES['move_text_rows_'] = {
-    0x13: ('_video_mode', bytes.fromhex('66833d')),
-    0x1d: ('_mono_text_selector', bytes.fromhex('668b1d')),
-    0x22: ('_mono_text_offset', bytes.fromhex('a1')),
-    0x2b: ('_color_text_selector', bytes.fromhex('668b1d')),
-    0x30: ('_color_text_offset', bytes.fromhex('a1')),
-    0x39: ('_bios_data_offset', bytes.fromhex('8b1d')),
-    0x3f: ('_bios_data_selector', bytes.fromhex('8e05')),
-    0x47: ('_text_columns', bytes.fromhex('660faf15')),
-    0x59: ('_active_text_page', bytes.fromhex('0fbf1d')),
-    0x6d: ('_text_columns', bytes.fromhex('0fbf15')),
-}
-for _name, _target, _start, _size in (
-        ('move_text_bios_access_', 0x36, 0x37, 12),
-        ('move_text_copy_guard_', 0xa2, 0x9f, 5)):
-    LEAVES[_name] = (0x94ec7 + _target, _size)
-    LEAF_CODE_SLICES[_name] = ('move_text_rows_', _start, _start + _size, 227)
-
-# Alternate parameter widths reproduce the text mover entry frame.
+# One frame supplies the entry, both text selectors, BIOS page and loop guard.
 LEAF_CONTEXT_SHA256['move_text_rows_frame_'] = '09e6176e6259b55fe99d17f6676cb665013a3f93e4109a9c981f93838b34639e'
 SMALL_MODEL_DATA_REFERENCES['move_text_rows_frame_'] = {
     21: ('_video_mode', bytes.fromhex('66833d')),
@@ -21526,10 +21465,10 @@ SMALL_MODEL_DATA_REFERENCES['move_text_rows_frame_'] = {
     91: ('_text_columns', bytes.fromhex('0fbf15')),
     131: ('_text_columns', bytes.fromhex('660faf05')),
 }
-LEAVES['move_text_rows_frame_save_'] = (0x94ec7, 18)
-LEAF_CODE_SLICES['move_text_rows_frame_save_'] = ('move_text_rows_frame_', 0, 18, 233)
-LEAVES['move_text_rows_frame_page_'] = (0x94f09, 7)
-LEAF_CODE_SLICES['move_text_rows_frame_page_'] = ('move_text_rows_frame_', 0x42, 0x49, 233)
+LEAVES['move_text_rows_prefix_'] = (0x94ec7, 73)
+LEAF_CODE_SLICES['move_text_rows_prefix_'] = ('move_text_rows_frame_', 0, 73, 233)
+LEAVES['move_text_copy_guard_'] = (0x94f69, 5)
+LEAF_CODE_SLICES['move_text_copy_guard_'] = ('move_text_rows_frame_', 0xa7, 0xac, 233)
 
 FUNCTION_ADDRESSES['expand_dgroup_'] = 0x65535
 FUNCTION_ADDRESSES['request_more_heap_'] = 0x656f0
@@ -21730,71 +21669,20 @@ LEAVES['bitmap_select_xor_return_'] = (0x9922c, 1)
 LEAF_CODE_SLICES['bitmap_select_xor_return_'] = ('select_bitmap_xor_', 20, 21, 21)
 CODE_OFFSETS.update({'replace_masked_byte_': 473952, 'replace_byte_run_': 473967, 'and_masked_byte_': 473993, 'and_byte_run_': 474005, 'or_masked_byte_': 474021, 'or_byte_run_': 474027, 'xor_masked_byte_': 474043, 'xor_byte_run_': 474049})
 
-# Text and bitmap character rendering, with original C owners retained.
-LEAF_CONTEXT_SHA256["draw_text_character_"] = '4688e55129dd0bca59fbae165c246eb424d2a91c0d08a67449c92a2c967f8f1b'
-SMALL_MODEL_DATA_REFERENCES['draw_text_character_'] = {
-    19: ('_graphics_active', bytes.fromhex('803d')),
-    29: ('_video_mode', bytes.fromhex('66833d')),
-    38: ('_mono_text_offset', bytes.fromhex('8b35')),
-    44: ('_mono_text_selector', bytes.fromhex('8e05')),
-    52: ('_color_text_offset', bytes.fromhex('8b35')),
-    58: ('_color_text_selector', bytes.fromhex('8e05')),
-    63: ('_bios_data_offset', bytes.fromhex('a1')),
-    69: ('_bios_data_selector', bytes.fromhex('8e25')),
-    86: ('_active_text_page', bytes.fromhex('0fbf05')),
-    100: ('_text_attribute', bytes.fromhex('660fb605')),
-    112: ('_text_columns', bytes.fromhex('0fbf05')),
-    137: ('_pixel_height', bytes.fromhex('0fbf05')),
-    144: ('_text_rows', bytes.fromhex('0fbf35')),
-    170: ('_font_8_rows', bytes.fromhex('ba')),
-    193: ('_font_14_rows', bytes.fromhex('ba')),
-    246: ('_text_attribute', bytes.fromhex('f605')),
-    256: ('_palette_size', bytes.fromhex('66813d')),
-    318: ('_video_device', bytes.fromhex('8b35')),
-    331: ('_palette_size', bytes.fromhex('0fbf05')),
-    338: ('_text_attribute', bytes.fromhex('0fb615')),
-    375: ('_pixel_address', bytes.fromhex('c43d')),
-    428: ('_pixel_address', bytes.fromhex('c43d')),
-    491: ('_pixel_address', bytes.fromhex('c43d')),
-    523: ('_text_attribute', bytes.fromhex('f605')),
-    533: ('_palette_size', bytes.fromhex('66813d')),
-}
-LEAVES['text_character_span_4_'] = (0x94fad, 6)
-LEAF_CODE_SLICES['text_character_span_4_'] = ('draw_text_character_', 6, 12, 558)
-LEAVES['text_character_span_a_'] = (0x94fb3, 10)
-LEAF_CODE_SLICES['text_character_span_a_'] = ('draw_text_character_', 14, 24, 558)
-LEAVES['text_character_span_84_'] = (0x9502d, 5)
-LEAF_CODE_SLICES['text_character_span_84_'] = ('draw_text_character_', 129, 134, 558)
-LEAVES['text_character_span_b8_'] = (0x95061, 6)
-LEAF_CODE_SLICES['text_character_span_b8_'] = ('draw_text_character_', 186, 192, 558)
-LEAVES['text_character_span_10f_'] = (0x950b8, 10)
-LEAF_CODE_SLICES['text_character_span_10f_'] = ('draw_text_character_', 264, 274, 558)
-LEAVES['text_character_span_119_'] = (0x950c2, 5)
-LEAF_CODE_SLICES['text_character_span_119_'] = ('draw_text_character_', 275, 280, 558)
-LEAVES['text_character_span_129_'] = (0x950d2, 5)
-LEAF_CODE_SLICES['text_character_span_129_'] = ('draw_text_character_', 290, 295, 558)
-LEAVES['text_character_span_134_'] = (0x950dd, 26)
-LEAF_CODE_SLICES['text_character_span_134_'] = ('draw_text_character_', 302, 328, 558)
-LEAVES['text_character_span_15c_'] = (0x95105, 11)
-LEAF_CODE_SLICES['text_character_span_15c_'] = ('draw_text_character_', 342, 353, 558)
-LEAVES['text_character_span_181_'] = (0x9512a, 5)
-LEAF_CODE_SLICES['text_character_span_181_'] = ('draw_text_character_', 389, 394, 558)
-LEAVES['text_character_span_18f_'] = (0x95138, 12)
-LEAF_CODE_SLICES['text_character_span_18f_'] = ('draw_text_character_', 396, 408, 558)
-LEAVES['text_character_span_19f_'] = (0x95148, 8)
-LEAF_CODE_SLICES['text_character_span_19f_'] = ('draw_text_character_', 298, 306, 558)
-LEAVES['text_character_span_1b9_'] = (0x95162, 5)
-LEAF_CODE_SLICES['text_character_span_1b9_'] = ('draw_text_character_', 389, 394, 558)
-LEAVES['text_character_span_1cd_'] = (0x95176, 16)
-LEAF_CODE_SLICES['text_character_span_1cd_'] = ('draw_text_character_', 458, 474, 558)
-LEAVES['text_character_span_1e1_'] = (0x9518a, 8)
-LEAF_CODE_SLICES['text_character_span_1e1_'] = ('draw_text_character_', 298, 306, 558)
-LEAVES['text_character_span_1f5_'] = (0x9519e, 5)
-LEAF_CODE_SLICES['text_character_span_1f5_'] = ('draw_text_character_', 389, 394, 558)
-LEAVES['text_character_span_204_'] = (0x951ad, 38)
-LEAF_CODE_SLICES['text_character_span_204_'] = ('draw_text_character_', 513, 551, 558)
-LEAVES['text_character_span_22a_'] = (0x951d3, 5)
-LEAF_CODE_SLICES['text_character_span_22a_'] = ('draw_text_character_', 553, 558, 558)
+# BIOS text pages and GRAPH bitmap fonts are separate DATA providers.
+DATA_OFFSETS.update({
+    '__MonoOff': DATA_OFFSETS['_mono_text_offset'],
+    '__MonoSeg': DATA_OFFSETS['_mono_text_selector'],
+    '__CgaOff': DATA_OFFSETS['_color_text_offset'],
+    '__CgaSeg': DATA_OFFSETS['_color_text_selector'],
+    '__CharAttr': DATA_OFFSETS['_text_attribute'],
+    '__8x8BitMap': DATA_OFFSETS['_font_8_rows'],
+    '__HercFont': DATA_OFFSETS['_font_14_rows'],
+})
+FUNCTION_ADDRESSES.update({
+    '_setplotaction_': FUNCTION_ADDRESSES['set_drawing_action_'],
+    '_GrClear_': FUNCTION_ADDRESSES['clear_graphics_region_'],
+})
 
 # The extended-mode selector and the existing banked device callbacks
 # share GRAPH's granularity byte.
@@ -22400,8 +22288,6 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['formstring_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('graphics_local_load_95144_', 0x95144, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
-    ('graphics_local_load_95186_', 0x95186, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
     ('scroll_frame_setup_', 0x94bd3, '_L0Line_', 2, 8, 181, 'gclipwr'),
     ('scroll_text_count_test_', 0x94bf7, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
     ('scroll_graphics_count_test_', 0x94d13, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
@@ -22410,18 +22296,13 @@ RENDER_NATIVE_SLICES = (
     ('row_device_load_94e36_', 0x94e36, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
     ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
     ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
-    ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
     ('line_byte_load_a_', 626619, '_L0LineClip_', 333, 338, 349, 'gclrect'),
     ('line_byte_load_b_', 626626, '_L0BlockClip_', 115, 120, 130, 'gclrect'),
     ('line_byte_load_c_', 626729, '_L0LineClip_', 334, 338, 349, 'gclrect'),
     ('line_byte_load_d_', 626802, '_L0BlockClip_', 39, 43, 130, 'gclrect'),
     ('line_signed_argument_load_', 0x9911a, '_L0Line_', 156, 160, 181, 'gclipwr'),
-    ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
-    ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),
     ('scroll_text_direction_', 0x94c59, 'scroll_clear_bounds_', 0, 4, 51, 'txtscrl'),
     ('graphics_reuse_94e81_', 0x94e81, '_L1Line_', 130, 134, 171, 'gclipwr'),
-    ('graphics_reuse_950cd_', 0x950cd, '_L1Line_', 142, 146, 171, 'gclipwr'),
-    ('graphics_reuse_95119_', 0x95119, '_L1Line_', 142, 146, 171, 'gclipwr'),
     ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
     ('native_graphics_frame_98f8b_', 0x98f8b, 'move_graphics_rows_', 3, 7, 303, 'growmov'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
@@ -22431,8 +22312,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_9822f_', 0x9822f, 'zx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98fdd_', 0x98fdd, 'sx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
 
-    ('native_register_95116_', 0x95116, 'sx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_950da_', 0x950da, 'sx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9818d_', 0x9818d, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981bf_', 0x981bf, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981f7_', 0x981f7, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
@@ -22448,18 +22327,12 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd3a_', 0x8dd3a, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8dd0f_', 0x8dd0f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
-    ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_register_99001_', 0x99001, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
     ('graphics_register_94dab_', 0x94dab, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_register_94e3c_', 0x94e3c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_94e5c_', 0x94e5c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_94e79_', 0x94e79, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_95094_', 0x95094, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_950d7_', 0x950d7, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_95128_', 0x95128, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_95160_', 0x95160, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_9519c_', 0x9519c, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
     ('graphics_byte_op_98099_', 0x98099, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980b2_', 0x980b2, 'inc_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980ca_', 0x980ca, 'dec_al_', 0, 2, 3, "gfxbytes"),
@@ -22505,7 +22378,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_offset_97725_', 0x97725, 'advance_packed_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990b8_', 0x990b8, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990dd_', 0x990dd, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_95021_', 0x95021, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_94e95_', 0x94e95, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cdc_', 0x97cdc, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),

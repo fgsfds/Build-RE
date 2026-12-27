@@ -180,6 +180,7 @@ def routine_context(selector):
     mixed = mixed_routine(selector_stem if by_assembly else selector)
     assembly_scope = None
     split_bounds = None
+    registered = registrations()
     if by_assembly:
         # A planner source can own scattered remnants, including several different
         # routines. Use the final physical inventory after C overlaps are removed.
@@ -224,13 +225,15 @@ def routine_context(selector):
         except ValueError:
             if not assembly:
                 raise
-            if split_bounds:
-                related = {row['object'] for row in registrations().values()
-                           if split_bounds[0] <= row['raw_offset']
-                           and row['raw_offset'] + row['bytes'] <= split_bounds[1]}
-                units = select_units(load_units(), sorted(related)) if related else []
-            else:
-                units = []
+            units = []
+        if assembly and split_bounds:
+            # A new C public can share the selector of an older split owner.
+            # Keep both the direct match and the other contributors to its range.
+            related = {row['object'] for row in registered.values()
+                       if split_bounds[0] <= row['raw_offset']
+                       and row['raw_offset'] + row['bytes'] <= split_bounds[1]}
+            if related:
+                units = select_units(load_units(), sorted(related | {unit.name for unit in units}))
     names = {unit.name for unit in units}
     historical = historical_choices(selector, names)
     if mixed:
@@ -239,7 +242,6 @@ def routine_context(selector):
         lo = int(mixed['loaded_address'], 16) + 0x25600
         split_bounds = lo, lo + mixed['bytes']
         historical = [m for m in historical if m.raw < split_bounds[1] and lo < m.end]
-    registered = registrations()
     entries = [(symbol, row) for symbol, row in registered.items() if row['object'] in names
                and (not split_bounds or split_bounds[0] <= row['raw_offset']
                     and row['raw_offset'] + row['bytes'] <= split_bounds[1])]

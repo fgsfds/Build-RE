@@ -9,6 +9,23 @@ param(
 )
 # Stage an isolated DOS filesystem. WMAKE owns compilation, archiving and linking.
 $ErrorActionPreference = 'Stop'
+
+# WLIB prepends each member. Its response file must mirror the declared prerequisites.
+function Read-ArchiveMembers([string]$archive) {
+    $order = @(Get-Content -LiteralPath (Join-Path $stage "$archive.lst") | ForEach-Object {
+        if ($_ -notmatch '^\-\+([a-z0-9_]{1,8})\.obj$') { throw "Invalid $archive input $_" }
+        $Matches[1]
+    })
+    [array]::Reverse($order)
+    $inputsInOrder = @($order | ForEach-Object { "$_.obj" })
+    if ($rules -notmatch "(?mi)^$archive\.lib\s*:\s*([^\r\n]+)" -or
+        ($order | Sort-Object -Unique).Count -ne $order.Count -or
+        ($inputsInOrder + "$archive.lst") -join ' ' -ne (($Matches[1].Trim() -split '\s+') -join ' ')) {
+        throw "WLIB order differs from the $archive.lib prerequisites"
+    }
+    return $order
+}
+
 $unit = switch ($Target) {
     'native' { 'engunit' }
     'walls'  { 'wallunit' }
@@ -458,8 +475,10 @@ if ($Target -eq 'frontend') {
         'src/runtime/graphics_lines.c' = 'gclipwr.c'
         'src/runtime/graphics_span.c' = 'gspan.c'
         'src/runtime/graphics_clipping.c' = 'gclrect.c'
+        'src/runtime/draw_text_character.c' = 'txtchr.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
+        'experiments/conventional/rtgraph.lst' = 'rtgraph.lst'
     }
 }
 if ($Target -eq 'native') {
@@ -1195,17 +1214,7 @@ if ($isolated) {
         if ($Target -eq 'startup') {
             $members += 'ksqrt', 'sprdefs', 'gchost'
             foreach ($archive in 'rtproc', 'rtbase') {
-                $order = @(Get-Content -LiteralPath (Join-Path $stage "$archive.lst") | ForEach-Object {
-                    if ($_ -notmatch '^\-\+([a-z0-9_]{1,8})\.obj$') { throw "Invalid $archive input $_" }
-                    $Matches[1]
-                })
-                [array]::Reverse($order)
-                $inputsInOrder = @($order | ForEach-Object { "$_.obj" })
-                if ($rules -notmatch "(?mi)^$archive\.lib\s*:\s*([^\r\n]+)" -or
-                    ($order | Sort-Object -Unique).Count -ne $order.Count -or
-                    ($inputsInOrder + "$archive.lst") -join ' ' -ne (($Matches[1].Trim() -split '\s+') -join ' ')) {
-                    throw "WLIB order differs from the $archive.lib prerequisites"
-                }
+                $order = @(Read-ArchiveMembers $archive)
                 $members += $order
                 $objects += $inputsInOrder
             }
@@ -1213,7 +1222,7 @@ if ($isolated) {
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
             $members += 'fmtsp', 'printfmt', 'prtf'
-            if ($legacyLink) { $members += 'svgainfo', 'grsvga', 'setrows', 'outtext', 'gclipwr', 'gspan', 'gclrect' }
+            if ($legacyLink) { $members += @(Read-ArchiveMembers 'rtgraph') }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($runtimeStartup) {
