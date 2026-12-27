@@ -18,7 +18,7 @@ _clse accss allocfp asctime atexit atoi atol bits chdir chipbug chk8087 chktty c
 efgfmt enterdb exit fclose fgetc fgets filelen flush flushall fmemcmp fmemcpy fmemset fopen fprintf fprtf fputc
 fputs fread fseek fstrcpy fstrlen ftell fwrite getch getenv gmtime grownear gtche gtctm hook387 initargv initfile inp inpw int386 intd386
 intx386 ioalloc iobaddr ioexit iomode isatt itoa kbhit localtim lseek ltoa memcpy min mktime nexpand nfree nheapwal
-nmalloc nmsize noefgfmt nrealloc open outp outpw printf puts qread qwrit rand read rewind sbrk386 segread
+nmalloc nmsize noefgfmt nrealloc open outp outpw printf prtf puts qread qwrit rand read rewind sbrk386 segread
 setefg setenvp seterrno sprintf sscanf stack386 strcat strchr strcpy strerror stricmp strlen strncmp strncpy
 strnicmp strstr strtok strtol tell time tolower toupper tzset unlnk vprintf vsprintf write xmsg
 """.split())
@@ -119,8 +119,8 @@ def assemble(nasm, source, output):
 def compile_sources(compiler, runner, dosbox, nasm):
     sources = [source_path(name) for name in C_SOURCES if name in BUNDLED_SOURCES]
     flags = {path.stem: ("/ms", "/r", "/zp1", "/5r") for path in sources}
-    for name in ("atexit", "atoi", "atol", "ftos", "grownear", "nexpand", "sbrk386",
-                 "strtod", "strtol", "tzset"):
+    for name in ("atexit", "atoi", "atol", "ftos", "grownear", "nexpand", "prtf",
+                 "sbrk386", "strtod", "strtol", "tzset"):
         flags[name] += ("/ol",)
     for name in ("initargv", "setenvp"):
         flags[name] += ("/ola",)

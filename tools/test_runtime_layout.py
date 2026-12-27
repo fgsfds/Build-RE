@@ -7,6 +7,7 @@ import unittest
 
 import emu387
 import link_libraries
+import omf_contributions
 import runtime_layout as runtime
 from rdh import ROOT
 from verify_ci_build import INPUTS
@@ -547,6 +548,31 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sections"):
                 runtime.qualify(name, original, changed)
 
+    def test_printf_engine_and_callbacks(self):
+        obj = self.objects["prtf"]
+        code, fields, labels, _ = link_libraries.read_section(obj, 1)
+        self.assertEqual(labels, [(0, "__prtf_")])
+        self.assertEqual((len(code), len(fields)), (2841, 20))
+        self.assertEqual([row for row in fields if not row[1]],
+                         [(1555, False, "___EFG_printf", 0)])
+        private = omf_contributions.read_object(obj, include_static=True)[1][1:]
+        self.assertEqual(private, [
+            (1, 730, "getprintspecs_"), (1, 1048, "evalflags_"),
+            (1, 1143, "far_strlen_"), (1, 1179, "far_other_strlen_"),
+            (1, 1214, "fmt4hex_"), (1, 1308, "FixedPoint_Format_"),
+            (1, 1553, "float_format_"), (1, 1560, "formstring_"), (1, 2817, "zupstr_"),
+        ])
+        self.assertTrue({name for _, _, name in private} <= {row[2] for row in fields})
+        # A signed short branches back to the long conversion. The following
+        # plain int calls itoa, even though both paths return the same text.
+        self.assertEqual(code[0x83f], 0xeb)
+        short_call = 0x841 + struct.unpack_from("<b", code, 0x840)[0]
+        self.assertIn((short_call + 1, True, "ltoa_", 0), fields)
+        self.assertIn((2126, True, "itoa_", 0), fields)
+        for name, offset in (("fprtf", 87), ("sprintf", 48), ("vsprintf", 29)):
+            calls = link_libraries.read_section(self.objects[name], 1)[1]
+            self.assertIn((offset, True, "__prtf_", 0), calls)
+
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
         self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
@@ -742,7 +768,8 @@ class RuntimeTests(unittest.TestCase):
                 runtime.qualify("iob", original, change_record(original, kind, mutate))
 
     def test_local_helpers_remain_private_and_at_their_original_offsets(self):
-        for name in ("sprintf", "vsprintf", "sscanf", "fseek", "fopen", "fclose", "ioexit", "iob"):
+        for name in ("prtf", "fprtf", "sprintf", "vsprintf", "sscanf", "fseek",
+                     "fopen", "fclose", "ioexit", "iob"):
             original = self.objects[name]
             moved = change_record(original, 0xb7, lambda data: data[:-5] + bytes([1]) + bytes(4))
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "local labels"):

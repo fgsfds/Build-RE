@@ -281,6 +281,22 @@ reserves 32 pointers and the count in BSS. The dispatcher sets the count
 to 32 before invoking handlers in reverse order. This prevents a callback
 from registering another handler while the list is unwinding.
 
+[The printf engine](prtf.c) restores the 2,841-byte CLIB3R member at
+`0x73eeb`. [Fate-RE's engine](https://github.com/fgsfds/Fate-RE/blob/2575053d16bfab6265ff0f3b6b3d4debca40ec25/src/runtime/format_engine.c)
+provided the state layout, conversion paths and floating-point callback
+convention. Compare [Open Watcom's formatter](https://github.com/open-watcom/open-watcom-v2/blob/9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8/bld/clib/streamio/c/prtf.c)
+for the related parser and formatting rules. Deer uses a 40-byte
+conversion buffer and the 28-byte [shared state](rtput.h). The caller
+supplies an empty byte for null strings. Both string writers and the
+stream writer increment the count at offset 16.
+
+Use `/ol` with explicit integer promotion for the character comparisons.
+Keep the format cursor local. The three unsigned conversions share
+digit measurement with signed decimal. The signed short path branches
+back to `ltoa` after sign extension. The unmodified decimal path calls
+`itoa`. Watcom emits the `strlen` intrinsic when padding hexadecimal
+pointer components. The register constraints emit no instructions.
+
 [The file formatter](fprtf.c) saves EOF and error flags, temporarily
 buffers unbuffered output and restores the flags after checking for a new
 error. The private character callback increments the count at offset 16.

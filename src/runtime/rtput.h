@@ -1,22 +1,36 @@
 #ifndef RDH_RTPUT_H
 #define RDH_RTPUT_H
 
-/* The two string formatters each own a private copy of this callback.
- * Only the destination and byte count are accessed here. */
+/* The parser sets length to the precision. Conversion then sets it to
+ * the number of characters for the output loop. Both writers advance
+ * count at offset 16. The prefix starts at offset 23. */
 typedef struct {
-    char *next;
-    unsigned state[3];
+    char *destination;
+    int width, length, precision_zeros;
     int count;
-} Output;
+    unsigned char flags, conversion, pad;
+    char prefix[5];
+} FormatState;
 
-typedef char output_count_at_16[sizeof(Output) == 20 ? 1 : -1];
+typedef char output_size_check[sizeof(FormatState) == 28 ? 1 : -1];
+#define OUTPUT_OFFSET(field) ((unsigned)&((FormatState *)0)->field)
+typedef char output_count_at_16[OUTPUT_OFFSET(count) == 16 ? 1 : -1];
+typedef char output_prefix_at_23[OUTPUT_OFFSET(prefix) == 23 ? 1 : -1];
+#undef OUTPUT_OFFSET
 
-static void mem_putc(Output *out, char c)
+typedef void FormatWriter(FormatState *, int);
+typedef FormatWriter *PutCharacter;
+
+extern int __prtf(void *, const char *, char **, PutCharacter);
+
+#ifdef RDH_MEMORY_OUTPUT
+/* sprintf and vsprintf each own a private copy. */
+static void mem_putc(FormatState *out, int c)
 {
-    *out->next++ = (char)c;
+    int byte = (char)c;
+    *out->destination++ = byte;
     ++out->count;
 }
-
-extern int __prtf(char *, const char *, void *, void (*)(Output *, char));
+#endif
 
 #endif

@@ -1,20 +1,10 @@
 #include "rtcvt.h"
-
-typedef struct {
-    void *dest;
-    int width;
-    int precision;
-    int precision_zeros;
-    int count;
-    unsigned char flags;
-    unsigned char conversion;
-    unsigned char pad;
-} Format;
+#include "rtput.h"
 
 extern int __HasLeadingZero(const double *);
-static void forcedecpt(char *, Format *);
+static void forcedecpt(char *, FormatState *);
 
-char __far *_EFG_Format(char *buffer, char **args, Format *format)
+char __far *_EFG_Format(char *buffer, char **args, FormatState *format)
 {
     char __far *result = buffer;
     unsigned char letter;
@@ -27,8 +17,8 @@ char __far *_EFG_Format(char *buffer, char **args, Format *format)
     switch (letter) {
     case 'g':
     case 'G':
-        if (format->precision == 0)
-            format->precision = 1;
+        if (format->length == 0)
+            format->length = 1;
         letter -= 'g' - 'e';
         /* fall through */
     case 'e':
@@ -40,12 +30,12 @@ char __far *_EFG_Format(char *buffer, char **args, Format *format)
         /* The variadic cursor points at a packed DOS stack argument. */
         *args += sizeof(double);
         value = ((double *)*args)[-1];
-        if (format->precision > 1 && __HasLeadingZero(&value) &&
+        if (format->length > 1 && __HasLeadingZero(&value) &&
                 ((int)format->conversion == 'g' || (int)format->conversion == 'G'))
-            --format->precision;
-        else if (format->precision == -1)
-            format->precision = 6;
-        _FtoS(buffer, &value, format->precision, 0, 39, scientific, 3,
+            --format->length;
+        else if (format->length == -1)
+            format->length = 6;
+        _FtoS(buffer, &value, format->length, 0, 39, scientific, 3,
               letter, format->conversion & 0x5f);
         if ((int)*buffer == '*')
             format->pad = '*';
@@ -54,12 +44,12 @@ char __far *_EFG_Format(char *buffer, char **args, Format *format)
             ++buffer;
         forcedecpt(buffer, format);
         result = buffer;
-        format->precision = -1;
+        format->length = -1;
     }
     return result;
 }
 
-static void forcedecpt(char *p, Format *fmt)
+static void forcedecpt(char *p, FormatState *fmt)
 {
     char *suffix;
 

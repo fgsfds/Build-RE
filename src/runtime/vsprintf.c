@@ -1,3 +1,4 @@
+#define RDH_MEMORY_OUTPUT
 #include "rtput.h"
 
 int vsprintf(char *buffer, const char *format, void *args)

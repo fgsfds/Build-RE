@@ -1,19 +1,13 @@
 #include "rtstream.h"
-
-typedef struct {
-    RuntimeStream *stream;
-    unsigned state[3];
-    int count;
-} Output;
+#include "rtput.h"
 
 extern int fputc(int, RuntimeStream *);
 extern void __ioalloc(RuntimeStream *);
 extern int __flush(RuntimeStream *);
-extern int __prtf(RuntimeStream *, const char *, void *, void (*)(Output *, int));
 
-static void file_putc(Output *out, int c)
+static void file_putc(FormatState *out, int c)
 {
-    fputc(c, out->stream);
+    fputc(c, (RuntimeStream *)out->destination);
     ++out->count;
 }
 

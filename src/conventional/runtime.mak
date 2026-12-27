@@ -24,7 +24,7 @@ all : $(STARTUP) _clse.obj accss.obj allocfp.obj atexit.obj atoi.obj atol.obj bi
       ioalloc.obj iob.obj iobaddr.obj ioexit.obj iomode.obj &
       enterdb.obj grownear.obj kbhit.obj memcpy.obj min.obj sbrk386.obj &
       nexpand.obj nfree.obj nheapwal.obj nmalloc.obj nmsize.obj nrealloc.obj &
-      open.obj outp.obj outpw.obj printf.obj puts.obj &
+      open.obj outp.obj outpw.obj printf.obj prtf.obj puts.obj &
       qread.obj qwrit.obj rand.obj read.obj rewind.obj setefg.obj seterrno.obj sprintf.obj &
       sscanf.obj stack386.obj strcat.obj strchr.obj strcpy.obj stricmp.obj strlen.obj &
       strncmp.obj strncpy.obj strnicmp.obj strstr.obj strtok.obj tell.obj &
@@ -39,7 +39,19 @@ cstrt386.obj : cstrt386.asm crtentry.inc
 chipbug.obj : chipbug.c
     wcc386 chipbug.c $(MATHFLAGS) /of /fo=$@
 
-efgfmt.obj : efgfmt.c rtcvt.h
+prtf.obj : prtf.c rtput.h
+    wcc386 prtf.c $(CFLAGS) /ol /fo=$@
+
+fprtf.obj : fprtf.c rtstream.h rtput.h
+    wcc386 fprtf.c $(CFLAGS) /fo=$@
+
+sprintf.obj : sprintf.c rtargs.h rtput.h
+    wcc386 sprintf.c $(CFLAGS) /fo=$@
+
+vsprintf.obj : vsprintf.c rtput.h
+    wcc386 vsprintf.c $(CFLAGS) /fo=$@
+
+efgfmt.obj : efgfmt.c rtcvt.h rtput.h
     wcc386 efgfmt.c $(CFLAGS) /fpc /ol /zl /fo=$@
 
 strtod.obj : strtod.c rtcvt.h

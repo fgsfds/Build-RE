@@ -1,4 +1,5 @@
 #include "rtargs.h"
+#define RDH_MEMORY_OUTPUT
 #include "rtput.h"
 
 int sprintf(char *buffer, const char *format, ...)

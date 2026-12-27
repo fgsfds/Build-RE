@@ -120,7 +120,11 @@ in the full image.
 The two access names share the same entry. [The response file](../src/conventional/trial.rsp)
 binds `_access_` to `access_`. The local callback for [file output](../src/runtime/fprtf.c)
 and both private helpers in [strtol](../src/runtime/strtol.c) must resolve
-within their own objects. Check the 140-byte radix limit array and the
+within their own objects. The [printf engine](../src/runtime/prtf.c)
+exports only `__prtf_`. Keep all nine private routines at their original
+offsets. Of its 20 fixups, only the floating-point dispatch slot uses
+an absolute address. The file writer and both string writers call the
+same engine. Check the 140-byte radix limit array and the
 16 error-message pointers in the respective DATA sections.
 
 [The memory fill wrapper](../src/runtime/set386.asm) has one relative call
