@@ -12,7 +12,7 @@ from c_restoration import (
 )
 from check_conventional import PLAN, stage_build
 from le import read_image
-from wlink_verification import contributions, map_publics, require, verify_object
+from wlink_verification import contributions, map_publics, native_records, require, verify_object
 
 
 CRT = {
@@ -24,8 +24,8 @@ STDIO = {
 TASM_PIN = "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
 # Target, test log stem and return marker are fixed here. No arbitrary DOS command.
 TESTS = {
-    "scripts": ("sctest", "MACT script and file checks passed",
-                "df764ee4c69d49713e3281c6f51c5cf5e7f32523027f59ed41afc58196a6e3c4"),
+    "scripts": ("sctest", "MACT zone, random, script and file checks passed",
+                "2ab1911954adfaf939c03e0b8c1f12480d475f24cb6d459f79b5c762b2442106"),
     "streams": ("iotest", "Stream opening, closing and slot reuse passed",
                 "42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8"),
     "streame": ("iotest", "Stream opening, closing and slot reuse passed",
@@ -67,17 +67,33 @@ def read_test_image(stage, name):
     return image, text, symbols
 
 
-def ordered_modules(stage, image, text, symbols, names):
-    """Verify each C contribution and require consecutive CODE in link order."""
+def check_alignment(image, previous, following, alignment):
+    """Only the shortest zero-filled gap may separate the two CODE contributions."""
+    obj, start, size = previous["_TEXT"]
+    end = start + size
+    other, at, _ = following["_TEXT"]
+    require(alignment in (1, 16), "Unsupported CODE alignment")
+    padding = -end % alignment
+    require(obj == other == 1 and at == end + padding, "Wrong CODE order or alignment")
+    if padding:
+        require(image.payload[end:at] == bytes(padding) and not native_records(image, end, padding),
+                "Nonzero CODE padding or unexpected relocation")
+
+
+def ordered_modules(stage, image, text, symbols, names, *, alignment=1):
+    """Verify each complete C contribution and its placement in link order."""
     modules = {}
-    end = None
+    previous = None
     for name in names:
         blob = (stage / f"{name}.obj").read_bytes()
         parts = contributions(text, name + ".c")
         verify_object(image, symbols, parts, blob)
-        obj, start, size = parts["_TEXT"]
-        require(obj == 1 and (end is None or start == end), f"Wrong CODE order at {name}")
-        end = start + size
+        obj, start, _ = parts["_TEXT"]
+        require(obj == 1 and alignment in (1, 16) and start % alignment == 0,
+                f"Wrong CODE placement at {name}")
+        if previous is not None:
+            check_alignment(image, previous, parts, alignment)
+        previous = parts
         modules[name] = blob, parts
     return modules
 

@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
 #include <dos.h>
 #include <_rt_rand.h>
+#include "mactrand.h"
 
 static unsigned long rndindex;
 static unsigned long sndindex = 0;

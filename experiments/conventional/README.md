@@ -22,10 +22,10 @@ the default for all three releases.
 | [September events](evsept.lnk) | 4,440 | 275 |
 | [PowerSlave streams](streams.lnk), US and September | 1,285 | 22 |
 | [Exhumed streams](streame.lnk) | 1,375 | 22 |
-| [MACT scripts and files](scripts.lnk) | 6,120 | 180 |
-| **US retail** | **41,631** | **1,569** |
-| **Exhumed retail** | **41,721** | **1,569** |
-| **September release** | **39,933** | **1,466** |
+| [MACT services](scripts.lnk) | 9,370 | 263 |
+| **US retail** | **44,881** | **1,652** |
+| **Exhumed retail** | **44,971** | **1,652** |
+| **September release** | **43,183** | **1,549** |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -46,7 +46,7 @@ files listed in [tools.json](tools.json) by basename, except for
 | `events.exe` and `evsept.exe` | `runlist.c`, `runlist.h`, `channel.h`, `switch.c`, `switch.h`, `sound.h`, `build95.h`, `player.h`, `status.h` | [events.lnk](events.lnk), [evsept.lnk](evsept.lnk), [evtest.c](evtest.c), `H\stdarg.h`, `clib3r.lib` |
 | `packets.exe` | `input.c`, `net.c`, `record.c`, `input.h`, `net.h`, `player.h`, `status.h`, `record.h`, `save.h`, `build95.h` | [packets.lnk](packets.lnk), [pkttest.c](pkttest.c), `H\string.h`, `H\stdio.h`, `clib3r.lib` |
 | `frames.exe` | `sequence.c`, `trigdat.c`, `sequence.h`, `trigdat.h`, `sound.h`, `build95.h` | [frames.lnk](frames.lnk), [sqtest.c](sqtest.c), `clib3r.lib` |
-| `scripts.exe` | `scriplib.c`, `file_lib.c`, `scriplib.h`, `file_lib.h` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
+| `scripts.exe` | `zone.c`, `util_lib.c`, `scriplib.c`, `mactrand.c`, `file_lib.c` and matching headers except for `util_lib` | [scripts.lnk](scripts.lnk), [sctest.c](sctest.c), [Apogee table](../../tools/inputs/apogee-random/_rt_rand.h), `H\dos.h`, `H\i86.h`, `H\conio.h`, `H\string.h`, `H\stdarg.h`, `clib3r.lib`, `LIB386\math387r.lib`, `LIB386\DOS\emu387.lib` |
 | `streams.exe`, `streame.exe` | `fopen.c`, `fclose.c`, `ioexit.c`, `flushall.c`, `allocfp.c`, `rtstream.h` | [streams.lnk](streams.lnk), [streame.lnk](streame.lnk), [iotest.c](iotest.c), `clib3r.lib` |
 | `replay.exe` | `record.c`, `record.h`, `save.c`, `save.h`, `build95.h` | [replay.lnk](replay.lnk), [rtest.c](rtest.c), `H\stdio.h`, `clib3r.lib` |
 | `color.exe` | `rgb.c`, `rgb.h` | [color.lnk](color.lnk), [coltest.c](coltest.c), `H\conio.h`, `H\stddef.h`, `H\stdio.h`, `clib3r.lib` |
@@ -239,20 +239,33 @@ file. It calls no network or audio drivers.
 
 ### MACT scripts and files
 
-The [script checker](../../tools/check_scripts_link.py) verifies 59 MACT
-functions. The test places `scriplib` immediately before `file_lib`.
-The original programs have five intervening modules totaling 2,704 bytes.
-WLINK inserts ten zero bytes after `file_lib` to reach the next paragraph
-and emits 180 native LE records for the two libraries.
-The checker verifies the gap, 136 relative calls, the tail jump to
-`filelength` and every initialized field. The test driver writes a configuration file,
-reads its typed values, parses a separate token stream and appends to an
-error log. All three files must match byte for byte, including CR/LF.
+The [script checker](../../tools/check_scripts_link.py) verifies 103 functions
+across five complete MACT modules. The response file keeps their original
+relative order. The release layouts include other modules between some of
+these objects. In the test image WLINK inserts the minimum paragraph fill
+after each one and generates all 263 native LE records. The checker
+verifies the padding, 222 calls, the tail jump to `filelength` and the
+initialized bytes. Private DATA and BSS references must stay in their
+own contributions.
 
-Use the checkout's LF endings for the two MACT source and header pairs
-and the test driver. With CR/LF, 40 alignment bytes between strings in
-the test image change under Watcom 10.0. The [checkout rules](../../.gitattributes)
-keep the build reproducible. These bytes receive no instruction credit.
+| Module | Instruction bytes | Native records | Calls | Following zero bytes |
+| --- | ---: | ---: | ---: | ---: |
+| `zone` | 1,966 | 34 | 64 | 10 |
+| `util_lib` | 1,064 | 39 | 19 | 7 |
+| `scriplib` | 4,584 | 153 | 92 | 0 |
+| `mactrand` | 220 | 10 | 3 | 13 |
+| `file_lib` | 1,536 | 27 | 44 | 10 |
+
+The driver checks zone splitting, owner invalidation, coalescing, purging,
+slot reuse and independent random streams across a table wrap. It also
+writes a configuration file, reads typed values, parses a separate token
+stream and appends to an error log. The checker compares all three files
+byte for byte, including CR/LF. Only the game shutdown hook needs a stub.
+
+Use the [checkout's LF endings](../../.gitattributes) for these MACT
+sources, their headers and the driver. Keep the published `_rt_rand.h`
+unchanged. Watcom 10.0 can retain line endings in alignment bytes between
+strings. These bytes receive no instruction credit.
 
 This target also uses Watcom 10.0 GA `math387r.lib` for `strtod` and
 `emu387.lib` for floating-point support. The checker pins both archives.
@@ -273,7 +286,7 @@ consume no precompiled code.
 | `evsept.exe` | 14,227 | 4,979 | 3,019 | 6,229 |
 | `packets.exe` | 14,239 | 2,189 | 2,403 | 9,647 |
 | `frames.exe` | 13,603 | 2,288 | 2,205 | 9,110 |
-| `scripts.exe` | 39,313 | 6,198 | 1,260 | 31,855 |
+| `scripts.exe` | 45,410 | 9,512 | 1,966 | 33,932 |
 | `streams.exe` | 8,559 | 1,285 | 564 | 6,710 |
 | `streame.exe` | 8,687 | 1,375 | 594 | 6,718 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
@@ -300,7 +313,7 @@ timestamps and record checksums can vary.
 | `evsept.exe` | 35,070 | `b9da87d01430a5f832907ca014ae191ff1527060ed01d9771e36d8ce77bc54f0` |
 | `packets.exe` | 33,462 | `fec3abc16a0b334c9aed6d9bfce080f11a7f69cb52f47ca280b1057ecec6efce` |
 | `frames.exe` | 45,194 | `fed42f24b9db19aef1018cd007f3818fc6754d738cd905abe343293a01d7f8a3` |
-| `scripts.exe` | 62,850 | `df764ee4c69d49713e3281c6f51c5cf5e7f32523027f59ed41afc58196a6e3c4` |
+| `scripts.exe` | 75,748 | `2ab1911954adfaf939c03e0b8c1f12480d475f24cb6d459f79b5c762b2442106` |
 | `streams.exe` | 25,472 | `42c1cc9a5c6a2acf0159d531cc9340ee1368386c8aa1e0bcb94828f75dac96e8` |
 | `streame.exe` | 25,472 | `2746b213fbbc83c6727de818f1298b2629c239a6f482604185bd007c59a0f60e` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |

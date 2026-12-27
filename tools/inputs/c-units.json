@@ -1264,27 +1264,14 @@
     {
       "name": "zone",
       "source": "zone.c",
-      "flags": "/5r /s /otexan /bt=dos",
+      "flags": "/5r /s /otexan /bt=dos /oe=25",
       "span": {
         "powerslave-us-retail": "zone.s",
         "exhumed-eu-retail": "zone_eu.s",
         "powerslave-1996-09-24-modified": "zone_early.s"
       },
-      "functions": [
-        "Z_Init_",
-        "Z_ShutDownZone_",
-        "Z_ShutDown_",
-        "Z_AvailHeap_",
-        "Z_GetZonePtr_",
-        "Z_SetZonePtr_",
-        "Z_GetFreeZone_",
-        "Z_FreeTags_",
-        "Z_ZoneSize_",
-        "Z_Free_",
-        "Z_GetSize_",
-        "Z_ChangeTag_",
-        "Z_CheckHeap_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "wad",

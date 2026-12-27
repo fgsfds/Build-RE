@@ -12,10 +12,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from check_color_link import verify_tables
 from check_replay_link import expected_recording, expected_save, verify_outputs
-from check_scripts_link import check_alignment
 from check_streams_link import check_archive, check_output
 from omf_fixups import Fixup
-from wlink_program import run_test
+from wlink_program import check_alignment, run_test
 from wlink_verification import compare_operands, contributions, verify_layout
 
 
@@ -24,17 +23,17 @@ class SubsystemTests(unittest.TestCase):
         library = {"_TEXT": (1, 16, 22)}
         driver = {"_TEXT": (1, 48, 12)}
         image = SimpleNamespace(payload=bytes(64), fixup_pages=[[]])
-        check_alignment(image, library, driver)
+        check_alignment(image, library, driver, 16)
         for obj, start in ((2, 48), (1, 47), (1, 64)):
             with self.subTest(obj=obj, start=start), self.assertRaises(ValueError):
-                check_alignment(image, library, {"_TEXT": (obj, start, 12)})
+                check_alignment(image, library, {"_TEXT": (obj, start, 12)}, 16)
         image.payload = bytes(47) + b"\x90" + bytes(16)
         with self.assertRaises(ValueError):
-            check_alignment(image, library, driver)
+            check_alignment(image, library, driver, 16)
         image.payload = bytes(64)
         image.fixup_pages = [[(7, 0, 41, 2)]]
         with self.assertRaises(ValueError):
-            check_alignment(image, library, driver)
+            check_alignment(image, library, driver, 16)
 
     def test_stream_archive_requires_each_restored_member_in_link_order(self):
         rows = [f"Module: rtio.lib(C:\\{name}.c)" for name in
@@ -119,6 +118,37 @@ class SubsystemTests(unittest.TestCase):
         offsets["_limit"] += 2
         with self.assertRaisesRegex(ValueError, "layout"):
             verify_layout(debug, symbols, "record.c", (2, 100, 10), fields)
+
+    def test_native_module_gaps_use_the_requested_alignment(self):
+        image = SimpleNamespace(payload=bytes(96), fixup_pages=[[]])
+        for gap in (0, 7, 10, 13):
+            before = {"_TEXT": (1, 16, 32 - gap)}
+            following = {"_TEXT": (1, 48, 8)}
+            check_alignment(image, before, following, 16)
+            if gap:
+                with self.assertRaises(ValueError):
+                    check_alignment(image, before, following, 1)
+            with self.assertRaises(ValueError):
+                check_alignment(image, before, {"_TEXT": (1, 64, 8)}, 16)
+        with self.assertRaises(ValueError):
+            check_alignment(image, before, following, 0)
+
+    def test_private_data_targets_stay_inside_their_own_contribution(self):
+        for section in ("_DATA", "_BSS"):
+            def check(addend=4, obj=2, target=104, relative=False):
+                raw = b"\xa1" + pack("<i", addend)
+                image = SimpleNamespace(payload=b"\xa1" + pack("<I", target),
+                                        fixup_pages=[[(7, 0, 1, 2)]])
+                fix = Fixup(1, 1, 4, 9, relative, (5, 0), (0, 2), 0)
+                parts = {"_TEXT": (1, 0, 5), section: (obj, 100, 8)}
+                return compare_operands(image, {}, parts, raw, raw, [fix], [None],
+                                        {1: "_TEXT", 2: section})
+
+            self.assertEqual(check(), (0, 1))
+            for change in (dict(addend=-1, target=99), dict(addend=8, target=108),
+                           dict(obj=1), dict(target=103), dict(relative=True)):
+                with self.subTest(section=section, change=change), self.assertRaises(ValueError):
+                    check(**change)
 
     def test_native_target_width_at_64k(self):
         raw = b"\xa1" + bytes(4)

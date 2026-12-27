@@ -1,39 +1,43 @@
-"""Verify the complete MACT parser and file library in a standalone DOS program."""
+"""Verify five complete MACT modules in one standalone DOS program."""
 import json
 
+from audio_random_data import SOURCES as RANDOM_SOURCES, SOURCE_PINS as RANDOM_PINS
 from c_restoration import INPUTS, RELEASE_DEFINES, load_manifest, loader_context, restored_debug
 from wlink_coverage import verify_module
-from wlink_program import check_program, ordered_modules, read_test_image
-from wlink_verification import contributions, native_records, require, verify_object
+from wlink_program import check_alignment, check_program, ordered_modules, read_test_image
+from wlink_verification import contributions, require, verify_object
 
 
-SOURCES = ("scriplib.c", "file_lib.c", "scriplib.h", "file_lib.h")
+SOURCES = ("zone.c", "util_lib.c", "scriplib.c", "mactrand.c", "file_lib.c",
+           "zone.h", "scriplib.h", "mactrand.h", "file_lib.h")
 PINS = {
+    RANDOM_SOURCES / "_rt_rand.h": RANDOM_PINS["_rt_rand.h"],
+    "H/dos.h": "ba2f96187f557305d52f260b6f1e50d60ce87c32e8742e68a959427aa0275ee0",
+    "H/i86.h": "14f0a3daed5226486cb9f35febd5823aee9bc5c6b53794afee8486400decb2bc",
+    "H/conio.h": "f94365acafcc36c4fb1237f5ba25c9aa2723f7d1a9e9fb8214de1ec4230b7948",
     "H/string.h": "7b5e9dfad7588bea54e19c87a72de5e72fcb3ff062b0b4b2f6d9652d40ef3eeb",
     "H/stdarg.h": "ddc782c553543ad86ac7bdca6d4270f34ccb989871cd7c6832d8bab87df817fc",
     "LIB386/math387r.lib": "ccc96d4aa29c2c798da9c57a085e02614e88739b46cd1c47609fd39c5c8647c9",
     "LIB386/DOS/emu387.lib": "5b150d1cdca625eb27747b7ac182e36f5a66571e4441ccc19caccc6fbf773b5c",
 }
-EXPECTED = {"scriplib": (4584, 153, 92, 153), "file_lib": (1536, 27, 44, 27)}
-
-
-def check_alignment(image, library, driver):
-    # The file library ends ten bytes before the next paragraph in all three releases.
-    _, start, size = library["_TEXT"]
-    end = start + size
-    obj, following, _ = driver["_TEXT"]
-    require(obj == 1 and following == end + 10 and following % 16 == 0 and
-            image.payload[end:following] == bytes(10) and not native_records(image, end, 10),
-            "Wrong paragraph alignment after file_lib")
+# Matched instructions, credited native LE records, calls, all native LE records.
+EXPECTED = {
+    "zone": (1966, 34, 64, 34),
+    "util_lib": (1064, 39, 19, 39),
+    "scriplib": (4584, 153, 92, 153),
+    "mactrand": (220, 10, 3, 10),
+    "file_lib": (1536, 27, 44, 27),
+}
 
 
 def check(stage):
     image, text, symbols = read_test_image(stage, "scripts")
-    modules = ordered_modules(stage, image, text, symbols, EXPECTED)
+    modules = ordered_modules(stage, image, text, symbols, EXPECTED, alignment=16)
     driver = contributions(text, "sctest.c")
     verify_object(image, symbols, driver, (stage / "sctest.obj").read_bytes())
-    check_alignment(image, modules["file_lib"][1], driver)
+    check_alignment(image, modules["file_lib"][1], driver, 16)
     units = {u["name"]: u for u in load_manifest()["units"]}
+    units["mactrand"] = units["mact_random"]
     spans = json.loads((INPUTS / "source-spans.json").read_bytes())
     for release in RELEASE_DEFINES:
         debug = restored_debug(release)

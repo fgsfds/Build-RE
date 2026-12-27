@@ -8,24 +8,24 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 79,519 | 352,669 | 14,695 |
-| Exhumed EU retail | 451,137 | 85,506 | 350,936 | 14,695 |
-| September 24 modified | 441,724 | 76,967 | 350,062 | 14,695 |
-| **Total** | **1,339,744** | **241,992** | **1,053,667** | **44,085** |
+| PowerSlave US retail | 446,883 | 80,631 | 351,557 | 14,695 |
+| Exhumed EU retail | 451,137 | 86,618 | 349,824 | 14,695 |
+| September 24 modified | 441,724 | 78,079 | 348,950 | 14,695 |
+| **Total** | **1,339,744** | **245,328** | **1,050,331** | **44,085** |
 
-**81.937% remains in assembly** including inline code. Each release includes
-254 bytes of original inline instructions in the retained assembly total.
+**81.688% remains in assembly** including inline code. Each release includes
+399 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
 WMAKE / WLINK covers a separate, overlapping share. The [thirteen
-targets](../experiments/conventional/README.md) link 41,631 verified
-instruction bytes in US retail, 41,721 in Exhumed and 39,933 in September.
-Both retail releases have 1,569 native relocation records each. September
-has 1,466. The event and stream programs each cover two release profiles.
+targets](../experiments/conventional/README.md) link 44,881 verified
+instruction bytes in US retail, 44,971 in Exhumed and 43,183 in September.
+Both retail releases have 1,652 native relocation records each. September
+has 1,549. The event and stream programs each cover two release profiles.
 The cache, recording and angle modules count once per release even when
 linked into multiple programs.
-Of the 123,285 bytes across the releases, 122,028 also count toward C.
+Of the 133,035 bytes across the releases, 131,778 also count toward C.
 The remaining 1,257 bytes comprise 639 bytes of HMI interrupt helpers
 and 618 inline Build bytes.
 The test drivers and precompiled runtime receive no credit. The complete
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-three
+The [C verifier](../tools/c_restoration.py) checks 110 units. Fifty-four
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 80,651 | 445,051 | 79,519 |
-| Exhumed EU retail | 86,638 | 449,309 | 85,506 |
-| September 24 modified | 78,099 | 439,915 | 76,967 |
+| PowerSlave US retail | 81,767 | 445,051 | 80,631 |
+| Exhumed EU retail | 87,754 | 449,309 | 86,618 |
+| September 24 modified | 79,215 | 439,915 | 78,079 |
 
 The verifier counts the union of the matched spans. In each release
-733 bytes are tables or alignment and 399 are inline assembly. The README
+737 bytes are tables or alignment and 399 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -217,6 +217,31 @@ distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
 
+## MACT zone allocator
+
+All 21 [zone routines](../src/c/zone.c) match as one object in every release.
+The 1,990 CODE bytes contain 1,966 instruction bytes and 34 relocation
+sites. The ten bytes to the next paragraph belong to the linker.
+The verifier checks all 29 diagnostic strings in the 1,207-byte CONST
+contribution, the eight near pointers in DATA and the 52-byte DPMI
+buffer in BSS. The [separate archive evidence](ARCHIVED-CONST-ALIGNMENT.md)
+identifies the final byte of CONST alignment.
+
+The allocation, owner tracking and diagnostics adapt
+[Deer-RE's MACT zone code](https://github.com/fgsfds/Deer-RE/blob/eb00facfdbf96faa5565f9b8fade221dfecd4078/src/mact/zone.c)
+under the [Apogee terms](../licenses/GPL-2.0.txt). PowerSlave uses one
+circular list, a rover, 24-byte blocks and a 32-byte zone header.
+The allocator splits when more than 64 bytes remain. It can discard a
+block tagged 100 or higher and clear its owner's pointer. `Z_ZoneFree`
+returns the size of the largest available block, including the header.
+
+Adding `/oe=25` to the MACT profile expands `Z_ClearZone` inside `Z_AllocateZone`
+and `Z_FreeZone` while retaining its public entry. A threshold of 20 left
+two calls. The matching threshold is a build choice, with no claim about
+the original command line. `Z_Realloc` preserves the DOS copy length,
+which includes the header and can exceed the payload. The standalone
+driver avoids that path.
+
 ## MACT keyboard and random numbers
 
 The [keyboard module](../src/c/keyboard.c) matches 12 public routines,
@@ -305,8 +330,9 @@ Path routines and handle tracking adapt [Deer-RE's MACT implementation](https://
 The source retains the Apogee notice and [GPL terms](../GPL-2.0.TXT).
 
 The [standalone script test](../experiments/conventional/README.md#mact-scripts-and-files)
-links these two complete modules in release order. WLINK supplies the ten
-trailing zeros and all 180 native relocation records.
+links all five complete MACT modules in their relative release order.
+WLINK supplies the paragraph alignment and all 263 native relocation records.
+The test uses the restored allocation and error services from the utilities.
 
 ## Build geometry
 

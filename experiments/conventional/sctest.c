@@ -1,28 +1,68 @@
-/* Synthetic MACT script and file tests. The game is never launched. */
+/* Synthetic MACT tests. The game is never launched. */
 #include <string.h>
 #include "scriplib.h"
 #include "file_lib.h"
+#include "zone.h"
+#include "mactrand.h"
 
-extern void *malloc(unsigned size);
-extern void free(void *p);
-extern void exit(int status);
+extern void Error(const char *fmt, ...);
 extern int puts(const char *s);
 
-void Error(const char *message, ...) {
-    puts(message);
-    exit(1);
+/* No game state to shut down in this standalone test. */
+void ShutDown(void) {
 }
 
-void *SafeMalloc(long length) {
-    void *p = malloc(length);
-    if (!p) {
-        Error("Allocation failed");
-    }
-    return p;
+static void test_zones(void) {
+    void *a = 0, *b = 0, *c = 0;
+    int z = Z_Init(4096);
+    int other = Z_Init(1024);
+    int initial = Z_ZoneFree(z);
+
+    if (z != 0 || other != 1 || initial != 4096 - 32 || Z_ZoneSize(other) != 1024)
+        Error("Zone initialization failed");
+    c = Z_Malloc(128, 1, z, &a);
+    if (c != a)
+        Error("Zone owner failed");
+    Z_Malloc(256, 2, z, &b);
+    Z_Malloc(64, 3, z, &c);
+    if (Z_GetSize(b) != 256 || Z_ZoneUsed(z) != 128 + 256 + 64 + 3 * 24 ||
+        Z_ZoneFree(z) != initial - Z_ZoneUsed(z) || Z_ZoneUsed(other))
+        Error("Zone accounting failed");
+    Z_CheckHeap();
+    Z_ChangeTag(c, 2);
+    Z_FreeTags(z, 2, 2);
+    if (!a || b || c || Z_ZoneUsed(z) != 128 + 24)
+        Error("Zone tags failed");
+    Z_Free(a);
+    if (a || Z_ZoneFree(z) != initial || Z_ZoneUsed(z))
+        Error("Zone merge failed");
+    /* Fill one zone with a purgeable owner. A new allocation must evict it. */
+    Z_Malloc(initial - 24, 100, z, &a);
+    if (!a || Z_ZoneFree(z))
+        Error("Zone fill failed");
+    Z_Malloc(128, 1, z, &b);
+    if (a || !b || Z_GetSize(b) != 128)
+        Error("Zone purge failed");
+    Z_Free(b);
+    Z_CheckHeap();
+    Z_Malloc(64, 5, other, &b);
+    Z_FreeZone(other);
+    if (b || Z_ZoneUsed(other) || Z_ZoneFree(other) != 1024 - 32)
+        Error("Zone reset failed");
+    Z_ShutDownZone(z);
+    if (Z_GetFreeZone() != z)
+        Error("Zone slot reuse failed");
+    Z_ShutDown();
+    if (Z_GetFreeZone() != 0)
+        Error("Zone shutdown failed");
 }
 
-void SafeFree(void *p) {
-    free(p);
+static void test_random(void) {
+    SetRandomNumberIndex(2047);
+    if (GameRandom() != 107 || GetRandomNumberIndex() != 0 ||
+        Random() != 65 || GameRandom() != 65 || GetRandomNumberIndex() != 1 ||
+        Random() != 179 || GetRandomNumberIndex() != 1)
+        Error("MACT stream separation or wrap failed");
 }
 
 static void test_settings(void) {
@@ -123,9 +163,11 @@ static void test_files(void) {
 }
 
 int main(void) {
+    test_zones();
+    test_random();
     test_settings();
     test_tokens();
     test_files();
-    puts("MACT script and file checks passed");
+    puts("MACT zone, random, script and file checks passed");
     return 0;
 }
