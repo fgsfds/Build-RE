@@ -941,7 +941,12 @@
         "getmousevalues_",
         "printscreeninterrupt_",
         "plotpixel_",
-        "getpixel_"
+        "getpixel_",
+        "allocatepermanenttile_",
+        "copytilepiece_",
+        "precache_",
+        "printext256_",
+        "clearview_"
       ]
     },
     {

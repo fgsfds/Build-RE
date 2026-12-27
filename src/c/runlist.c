@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  * (NBlood 6f382f3). The DOS versions pack the message into one dword
  * and keep 16-bit links. See licenses/GPL-2.0.txt. */
 #include "build95.h"
+#include "player.h"
 
 #ifdef RELEASE_SEPT
 #define RUN_LINE(early, retail) (early)
@@ -33,11 +34,6 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 typedef struct {
     short run, next, value, flags;
 } RunChannel;
-
-typedef struct {
-    short reserved[31];
-    short nRun;
-} PlayerRun;
 
 typedef struct {
     short depth, signaling;
@@ -53,7 +49,6 @@ extern short RunChain;
 extern int sRunStack[200];
 extern short RunFree[25600];
 extern RunChannel channel[4096];
-extern PlayerRun PlayerList[];
 extern int totalmoves;
 
 #ifdef RELEASE_SEPT

@@ -8,13 +8,13 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 57,408 | 375,079 | 14,396 |
-| Exhumed EU retail | 451,137 | 57,198 | 379,543 | 14,396 |
-| September 24 modified | 441,724 | 54,513 | 372,815 | 14,396 |
-| **Total** | **1,339,744** | **169,119** | **1,127,437** | **43,188** |
+| PowerSlave US retail | 446,883 | 58,655 | 373,824 | 14,404 |
+| Exhumed EU retail | 451,137 | 58,445 | 378,288 | 14,404 |
+| September 24 modified | 441,724 | 55,760 | 371,560 | 14,404 |
+| **Total** | **1,339,744** | **172,860** | **1,123,672** | **43,212** |
 
-**87.377% remains in assembly** including inline code. Each release includes
-100 bytes of original inline instructions in the retained assembly total.
+**87.098% remains in assembly** including inline code. Each release includes
+108 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
@@ -43,7 +43,7 @@ assembly versions.
   `ailssa`, `bimo`, `joystick`, `netasm`, 13,541 primary-object instruction
   bytes), the real-mode `bimo` handler (140), Watcom `cstrt386` and BEGTEXT
   (607), the DOS BEGTEXT and DOSSEG markers (8), and the
-  [measured Build helpers](#inline-assembly) (100). Treat the remaining
+  [measured Build helpers](#inline-assembly) (108). Treat the remaining
   assembly as candidates until evidence supports keeping another range.
 - Count [conventional linking](RESTORATION-WORKFLOW.md#historical-linking)
   only for placements verified from a real WLINK output. The optional library
@@ -57,12 +57,12 @@ functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 58,138 | 445,051 | 57,408 |
-| Exhumed EU retail | 57,928 | 449,309 | 57,198 |
-| September 24 modified | 55,243 | 439,915 | 54,513 |
+| PowerSlave US retail | 59,393 | 445,051 | 58,655 |
+| Exhumed EU retail | 59,183 | 449,309 | 58,445 |
+| September 24 modified | 56,498 | 439,915 | 55,760 |
 
 The verifier counts the union of the matched spans. In each release
-630 bytes are tables or alignment and 100 are inline assembly. The README
+630 bytes are tables or alignment and 108 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -103,6 +103,26 @@ and [Deer's engine](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d36
 under [BUILDLIC.TXT](../BUILDLIC.TXT). Lot7P uses a different ray crossing
 test. [PowerSlaveEX](https://github.com/svkaiser/PowerslaveEX) implements
 the console game with its own collision system.
+
+### Tile storage and display
+
+Five more [engine routines](../src/c/engine.c) account for 1,255 CODE
+bytes and 49 LE records per release. Of those bytes, 1,247 come from C.
+The [inline audit](#inline-assembly) identifies two port writes, one pixel
+store and a repeated dword fill totaling eight bytes.
+
+- `allocatepermanenttile` preserves 256 KiB for the normal cache and
+  reserves space at the top. It adapts [Lot7P's tile cache](https://github.com/fgsfds/Lot7P-RE/blob/91864cf5f17b7d96b3b86407b5037f476a3382a4/src/c/tile_cache.c).
+  `copytilepiece` follows [Deer's column-major loop](https://github.com/fgsfds/Deer-RE/blob/7258d93ae6fc1aadf2d365bdbf64a8419ff59380/src/build/engine.c),
+  including clipping, source wrapping and color 255 transparency.
+- `precache`, `AddFlow` and `MoveBullet` all read the wall texture at
+  offset 14. The masked wall renderer uses offset 16 for the overlay
+  texture and 20 for the flags. These fields now share the same
+  [32-byte wall declaration](../src/c/build95.h).
+- `printext256` uses [Lot7P's glyph traversal](https://github.com/fgsfds/Lot7P-RE/blob/1683d09e81af0bcb4c5d3c81875bfacf2e979336/src/c/screen_text_and_projection.c)
+  with PowerSlave's narrow-font offset and frame addressing. `clearview`
+  chooses the stereo, planar or linear buffer before calling the timer.
+  These routines follow the [Build license](../BUILDLIC.TXT).
 
 ## Cache and group files
 
@@ -148,6 +168,14 @@ under [GPL version 2](../licenses/GPL-2.0.txt).
 For sprite cleanup September passes the promoted result of signed
 `lotag - 1` to `FreeRun` and `DoSubRunRec`. Their C89 definitions
 narrow the index on entry. Retail callers narrow it before the call.
+Eight modules now use [one player record](../src/c/player.h). The input
+and item code also share a 32-byte input record. The weapon, grenade
+and network accesses agree with the 64-byte player stride. The weapon
+request and weapon state occupy offsets 56 and 58, respectively.
+[PCExhumed's player definitions](https://github.com/NBlood/NBlood/blob/6f382f31050dcfe5b8337f70a1c4095468e0034b/source/exhumed/src/player.h)
+help identify these fields. The DOS build excludes the port's extra
+camera and interpolation state.
+
 The [weapon initializer](../src/c/gun.c) clears 16 short grenade slots
 in September and eight in retail. The [bubble constructor](../src/c/bubbles.c)
 now matches all three releases. Its sprite setup and the message handler
@@ -223,7 +251,7 @@ range into the verified function. It counts shared instructions once.
 
 | Module | Measured instructions per release | Bytes |
 | --- | --- | ---: |
-| [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA plane and pixel access | 52 |
+| [engine.c](../src/c/engine.c) | Two absolute values, DOS mouse calls, print screen, VGA plane selection, pixel access and dword fill | 60 |
 | [light.c](../src/c/light.c) | Five absolute values in `TintPalette` | 30 |
 | [fish.c](../src/c/fish.c) | Three absolute values in `FishBitesEnemy` | 18 |
 

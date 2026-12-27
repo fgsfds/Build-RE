@@ -1,18 +1,5 @@
 #include "build95.h"
-
-typedef struct {
-    char pad0[32];
-    short nAmmo[7];
-    short field_2e;
-    short nNewWeapon;
-    short nCurrentWeapon;
-    short nWeaponFrame;
-    short bIsFiring;
-    short nWeaponState;
-    short field_3a;
-    short nLastWeapon;
-    short nRun;
-} PlayerGun;
+#include "player.h"
 
 typedef struct {
     short nSeq;
@@ -35,7 +22,6 @@ typedef struct {
     short field_e;
 } RaStruct;
 
-extern PlayerGun PlayerList[];
 extern Weapon WeaponInfo[];
 extern RaStruct Ra[];
 #ifdef RELEASE_SEPT
@@ -61,9 +47,9 @@ void InitWeapons(void) {
 void SetNewWeaponImmediate(short nPlayer, int nWeapon) {
     SetNewWeapon(nPlayer, nWeapon);
     PlayerList[nPlayer].nCurrentWeapon = (short)nWeapon;
-    PlayerList[nPlayer].nWeaponState = -1;
+    PlayerList[nPlayer].nNewWeapon = -1;
     PlayerList[nPlayer].nWeaponFrame = 0;
-    PlayerList[nPlayer].field_3a = 0;
+    PlayerList[nPlayer].nWeaponState = 0;
 }
 
 void SetNewWeaponIfBetter(short nPlayer, int nWeapon) {

@@ -10,6 +10,7 @@
  */
 #include "build95.h"
 #include "buildaux.h"
+#include "cache1d.h"
 
 extern int insertspritesect(int sectnum);
 extern int insertspritestat(int statnum);
@@ -486,4 +487,183 @@ unsigned char getpixel(long x, long y) {
         return readpixel(ylookup[y] + (x >> 2) + chainplace);
     }
     return readpixel(ylookup[y] + x + frameplace);
+}
+
+/* The 1995 tile cache reserves permanent tiles at its upper end.
+ * See Lot7P-RE tile_cache.c (91864cf) and Deer-RE engine.c (7258d93). */
+extern short tilesizx[], tilesizy[];
+extern long waloff[];
+extern unsigned char picsiz[];
+extern long pic, cachesize;
+extern void loadtile(short tile);
+
+long allocatepermanenttile(short tile, long width, long height) {
+    long size, shift;
+    if (width <= 0 || height <= 0 || (tile & ~4095) != 0) {
+        return -1;
+    }
+    size = (unsigned long)width * height;
+    if ((long)((unsigned long)cachesize - size) < 0x40000) {
+        return -1;
+    }
+    cachesize = (unsigned long)cachesize - size;
+    waloff[tile] = (unsigned long)pic + cachesize;
+    tilesizx[tile] = width;
+    tilesizy[tile] = height;
+    picanm[tile] = 0;
+
+    shift = 15;
+    while (shift > 0 && (1L << shift) > width) {
+        --shift;
+    }
+    picsiz[tile] = (unsigned char)shift;
+    shift = 15;
+    while (shift > 0 && (1L << shift) > height) {
+        --shift;
+    }
+    picsiz[tile] += (unsigned char)(shift << 4);
+    initcache(pic, cachesize);
+    return waloff[tile];
+}
+
+/* Column-major tiles wrap at the source edges. Clip the destination
+ * and preserve the original copy order when the two tiles overlap. */
+void copytilepiece(long src, long sx, long sy, long width, long height,
+                   long dst, long dx, long dy) {
+    unsigned char *from, *to, color;
+    long sw, sh, dw, dh, i, j, x1, y1, x2, y2;
+
+    sw = tilesizx[src];
+    sh = tilesizy[src];
+    dw = tilesizx[dst];
+    dh = tilesizy[dst];
+    if (sw > 0 && sh > 0 && dw > 0 && dh > 0) {
+        if (!waloff[src]) {
+            loadtile(src);
+        }
+        if (!waloff[dst]) {
+            loadtile(dst);
+        }
+        x1 = sx;
+        for (i = 0; i < width; i++) {
+            y1 = sy;
+            for (j = 0; j < height; j++) {
+                x2 = (unsigned long)dx + i;
+                y2 = (unsigned long)dy + j;
+                if (x2 >= 0 && y2 >= 0 && x2 < dw && y2 < dh) {
+                    from = (unsigned char *)(waloff[src] + x1 * sh + y1);
+                    to = (unsigned char *)(waloff[dst] + x2 * dh + y2);
+                    color = *from;
+                    if ((int)color != 255) {
+                        *to = color;
+                    }
+                }
+                if (++y1 >= sh) {
+                    y1 = 0;
+                }
+            }
+            if (++x1 >= sw) {
+                x1 = 0;
+            }
+        }
+    }
+}
+
+void precache(void) {
+    long i;
+    short tile;
+    for (i = 0; i < numsectors; i++) {
+        tile = sector[i].ceilingpicnum;
+        if (!waloff[tile]) {
+            loadtile(tile);
+        }
+        tile = sector[i].floorpicnum;
+        if (!waloff[tile]) {
+            loadtile(tile);
+        }
+    }
+    for (i = 0; i < numwalls; i++) {
+        tile = wall[i].picnum;
+        if (!waloff[tile]) {
+            loadtile(tile);
+        }
+    }
+    for (i = 0; i < 4096; i++) {
+        if ((int)sprite[i].statnum < 1024) {
+            tile = sprite[i].picnum;
+            if (!waloff[tile]) {
+                loadtile(tile);
+            }
+        }
+    }
+}
+
+/* Glyph walk adapted from Lot7P-RE screen_text_and_projection.c
+ * (1683d09). Here the narrow font starts one bit and one pixel in. */
+extern unsigned char textfont[], smalltextfont[];
+extern unsigned strlen(const char *s);
+
+void printext256(long xpos, long ypos, short fg, short bg, const char *msg, unsigned char small) {
+    unsigned char *font;
+    long cursor, i, row, col, width, x, y, offset;
+    short ch, color;
+
+    cursor = xpos;
+    if ((int)small == 1) {
+        font = smalltextfont;
+        width = 4;
+        offset = 1;
+    } else {
+        font = textfont;
+        width = 8;
+        offset = 0;
+    }
+    for (i = 0; (unsigned)i < strlen(msg); i++) {
+        ch = (unsigned char)msg[i];
+        for (row = 0; row < 8; row++) {
+            for (col = 0; col < width; col++) {
+                if (((1 << (7 - offset - col)) & font[(ch << 3) + row]) > 0) {
+                    color = fg;
+                } else if (bg >= 0) {
+                    color = bg;
+                } else {
+                    color = -1;
+                }
+                if (color >= 0) {
+                    y = (unsigned long)row + ypos;
+                    x = (unsigned long)cursor + col - offset;
+                    if (chainnumpages >= 2) {
+                        koutpw(0x3c4, 2 + (256 << (x & 3)));
+                        drawpixel(ylookup[y] + (x >> 2) + chainplace, color);
+                    } else {
+                        drawpixel(ylookup[y] + x + frameplace, color);
+                    }
+                }
+            }
+        }
+        cursor = (unsigned long)cursor + width;
+    }
+}
+
+extern long xdim, ydim, screen, stereofps, qsetmode;
+extern void faketimerhandler(void);
+extern void clearbuf(long dest, long count, unsigned long value);
+#pragma aux clearbuf = "rep stosd" parm [edi][ecx][eax] modify exact [edi ecx]
+
+/* Build PRAGMAS.H uses the same dword fill for all three display modes. */
+void clearview(unsigned long color) {
+    if (qsetmode != 200) {
+        return;
+    }
+    color += color << 8;
+    color += color << 16;
+    if (stereofps) {
+        clearbuf(screen, 32000, color);
+    } else if (chainnumpages >= 2) {
+        koutpw(0x3c4, 0xf02);
+        clearbuf(chainplace, (xdim * ydim) >> 4, color);
+    } else {
+        clearbuf(frameplace, (xdim * ydim) >> 2, color);
+    }
+    faketimerhandler();
 }

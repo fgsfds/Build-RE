@@ -1,5 +1,6 @@
 #include <stdarg.h>
 #include "build95.h"
+#include "player.h"
 
 extern void *memset(void *dst, int c, unsigned int n);
 
@@ -10,15 +11,6 @@ typedef struct {
     signed char nPrevAnim;
     signed char nNextAnim;
 } StatusAnimEntry;
-
-typedef struct {
-    short nHealth;
-    short field_02[9];
-    unsigned short keys;
-    short nMagic;
-    signed char items[6];
-    char pad[34];
-} PlayerStatus;
 
 extern short nAnimsFree;
 extern short nFirstAnim;
@@ -50,7 +42,6 @@ extern short startdmost[];
 extern short statusmask[];
 extern short nItemMagic[];
 extern short nPlayerItem[];
-extern PlayerStatus PlayerList[];
 extern int nLocalPlayer;
 extern short message_timer;
 extern char message_text[];
@@ -186,7 +177,7 @@ void SetHealthFrame(short nVal) {
 }
 
 void SetAirFrame(void) {
-    airframe = (short)(PlayerList[nLocalPlayer].field_02[6] / airperline);
+    airframe = (short)(PlayerList[nLocalPlayer].nAir / airperline);
 
     if (airframe >= nAirFrames) {
         airframe = (short)(nAirFrames - 1);

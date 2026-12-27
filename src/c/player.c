@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "player.h"
 
 typedef struct {
     int x;
@@ -8,35 +9,7 @@ typedef struct {
     short nAngle;
 } PlayerSave;
 
-typedef struct {
-    short nHealth;
-    short nSeq;
-    short nAction;
-    short nSprite;
-    short bMummified;
-    short someNetVal;
-    short invincibility;
-    short nAir;
-    short nSeqSize;
-    short nMaskAmount;
-    unsigned short keys;
-    short nMagic;
-    signed char items[6];
-    short pad1e;
-    short nAmmo[7];
-    short field_2e;
-    short nNewWeapon;
-    short nCurrentWeapon;
-    short nWeaponFrame;
-    short bIsFiring;
-    short nWeaponState;
-    short field_3a;
-    short nLastWeapon;
-    short nRun;
-} Player;
-
 extern PlayerSave sPlayerSave[];
-extern Player PlayerList[];
 extern short PlayerCount;
 extern int nLocalPlayer;
 extern short nCounterBullet;
@@ -115,19 +88,19 @@ void SetPlayerMummified(short nPlayer, short bMummified) {
 
     if (bMummified) {
         PlayerList[nPlayer].nAction = 13;
-        PlayerList[nPlayer].nSeqSize = 10;
+        PlayerList[nPlayer].nSeq = 10;
     } else {
         PlayerList[nPlayer].nAction = 0;
-        PlayerList[nPlayer].nSeqSize = 25;
+        PlayerList[nPlayer].nSeq = 25;
     }
 
-    PlayerList[nPlayer].nSeq = 0;
+    PlayerList[nPlayer].nFrame = 0;
 }
 
 void ShootStaff(short nPlayer) {
     PlayerList[nPlayer].nAction = 15;
-    PlayerList[nPlayer].nSeq = 0;
-    PlayerList[nPlayer].nSeqSize = 25;
+    PlayerList[nPlayer].nFrame = 0;
+    PlayerList[nPlayer].nSeq = 25;
 }
 
 void PlayAlert(const char *str) {

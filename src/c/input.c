@@ -1,26 +1,6 @@
 #include <string.h>
-
-typedef struct {
-    short nHealth;
-    short field_02;
-    short field_04;
-    short nSprite;
-    short field_08;
-    short someNetVal;
-    char pad[52];
-} Player;
-
-typedef struct {
-    short cstat_pad[6];
-    short cstat;
-    char pad[29];
-} SpriteCstat;
-
-typedef struct {
-    char pad0[10];
-    unsigned char buttons;
-    char pad1[21];
-} PlayerInput;
+#include "build95.h"
+#include "player.h"
 
 typedef struct {
     short level;
@@ -33,9 +13,7 @@ extern short nInputStack;
 extern short nTypeStack[];
 extern char sInputStack[];
 extern void *pStackPtr;
-extern PlayerInput sPlayerInput[];
 extern PlayerInput sLastInput;
-extern Player PlayerList[];
 extern int nLocalPlayer;
 extern int CONTROL_ButtonState1;
 extern int CONTROL_ButtonState2;
@@ -49,7 +27,6 @@ extern short nTotalPlayers;
 extern short bStatus[];
 extern short nDoppleSprite[];
 extern short nPlayerFloorSprite[];
-extern SpriteCstat sprite[];
 extern int nNetPlayerCount;
 extern short moveframes;
 extern short nNetMoveFrames;

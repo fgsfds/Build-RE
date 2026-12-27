@@ -1,4 +1,5 @@
 #include "build95.h"
+#include "player.h"
 #include "anims.h"
 
 typedef struct {
@@ -8,14 +9,6 @@ typedef struct {
     short f14;
     char pad[10];
 } SnakeRec;
-
-typedef struct {
-    short f0;
-    short f2;
-    short f4;
-    short nSprite;
-    char pad[56];
-} PlayerSnake;
 
 extern void *memset(void *dst, int c, unsigned int n);
 extern void RefreshStatus(void);
@@ -32,7 +25,6 @@ extern short nSnakeCam;
 extern short bFullScreen;
 extern short nPlayerDouble[];
 extern short BulletInfo[];
-extern PlayerSnake PlayerList[];
 
 void InitSnakes(void) {
     short i;

@@ -23,12 +23,14 @@ typedef struct {
 
 typedef struct {
     long x, y;
-    short point2, nextsector, nextwall, cstat;
+    short point2, nextsector, nextwall;
     short picnum, overpicnum;
     signed char shade;
-    unsigned char pal, xrepeat, yrepeat, xpanning, ypanning;
+    unsigned char pal;
+    short cstat;
+    unsigned char xrepeat, yrepeat, xpanning, ypanning;
     short lotag, hitag, extra;
-} walltype; /* 32 bytes */
+} walltype; /* 32 bytes, picnum at 14 and cstat at 20 */
 
 typedef struct {
     long x, y, z;
@@ -54,7 +56,10 @@ typedef struct {
     };
     short next, prev;
 } RunRec;
-typedef char RunRecSize[sizeof(RunRec) == 8 ? 1 : -1];
+typedef char BuildRecordSizes[
+    sizeof(sectortype) == 37 && sizeof(walltype) == 32 &&
+    sizeof(spritetype) == 43 && sizeof(RunRec) == 8 ? 1 : -1
+];
 
 #pragma pack()
 

@@ -1,28 +1,6 @@
 #include "build95.h"
+#include "player.h"
 #include "anims.h"
-
-typedef struct {
-    short nHealth;
-    short field_02;
-    short field_04;
-    short nSprite;
-    short field_08;
-    short field_0a;
-    short invincibility;
-    short nAir;
-    short field_10;
-    short nMaskAmount;
-    short field_14;
-    short nMagic;
-    signed char items[6];
-    char pad[34];
-} Player;
-
-typedef struct {
-    char pad0[15];
-    signed char nItem;
-    char pad1[16];
-} PlayerInput;
 
 typedef struct {
     short a;
@@ -31,8 +9,6 @@ typedef struct {
 
 extern AnimInfo nItemAnimInfo[];
 extern short nItemMagic[];
-extern Player PlayerList[];
-extern PlayerInput sPlayerInput[];
 extern int nLocalPlayer;
 extern int lFinaleStart;
 extern short levelnum;

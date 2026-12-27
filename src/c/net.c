@@ -1,3 +1,5 @@
+#include "player.h"
+
 extern void *memset(void *dst, int c, unsigned int n);
 extern void SendToNode(int node, int cmd, void *data, int len);
 extern void UpdateInputs(void);
@@ -10,13 +12,8 @@ extern int __cdecl hmiNETNOWGetBlock(void *hdr, void *buf, unsigned short len);
 extern int __cdecl hmiNETNOWPostListen(void);
 extern int __cdecl hmiNETNOWUnInitSystem(void);
 
-typedef struct {
-    unsigned char raw[64];
-} Player64;
-
 extern short bSendBye;
 extern int nLocalPlayer;
-extern Player64 PlayerList[];
 extern short nTotalPlayers;
 extern int nNetPlayerCount;
 extern short bSerialPlay;
@@ -42,9 +39,9 @@ void SendGoodbye(void) {
 void AbortNetworkPlay(void) {
     int i;
     for (i = 0; i < nTotalPlayers; i++) {
-        if (i != nLocalPlayer && *(short *)&PlayerList[i].raw[10] == -4) {
+        if (i != nLocalPlayer && PlayerList[i].someNetVal == -4) {
             LogoffPlayer((short)i);
-            *(short *)&PlayerList[i].raw[10] = -1;
+            PlayerList[i].someNetVal = -1;
         }
     }
     nNetPlayerCount = 0;
