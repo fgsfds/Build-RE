@@ -11,12 +11,15 @@ MEMBERS = (('svgainfo', (('graph_text', 920, 20), ('CONST', 27, 0))),
            ('gclipwr', (('graph_text', 417, 16),)),
            ('gspan', (('graph_text', 251, 17),)),
            ('gclrect', (('graph_text', 713, 27),)),
-           ('txtchr', (('graph_text', 559, 30),)))
+           ('txtchr', (('graph_text', 559, 30),)),
+           ('txtscrl', (('graph_text', 986, 54),)))
 RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39),
           (0x6e912, 686, 35), (0x71c23, 417, 9), (0x735c4, 251, 16), (0x736bf, 713, 17),
-          (0x6f9a9, 559, 25))
-MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr', 'txtchr': 'putcharr'}
-PROVIDERS = ('outtextr', 'putcharr', 'grsvgar', 'setrowsr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
+          (0x6f9a9, 559, 25), (0x6f5cf, 986, 44))
+MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr',
+                'txtchr': 'putcharr', 'txtscrl': 'scrollwr'}
+PROVIDERS = ('outtextr', 'scrollwr', 'putcharr', 'grsvgar', 'setrowsr',
+             'l1liner', 'svgainfor', 'l1fillr', 'l1clipr')
 
 
 def check_device(code, data, demo):
@@ -51,7 +54,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     link = stage / 'front.map'
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
-    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124, 71, 130, 111))
+    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124, 71, 130, 111, 107))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -105,6 +108,18 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 require(private == [('_L0Line_', 236)] and
                         calls == [(site, '_L0Line_', True, 1, 236) for site in (59, 217)],
                         'Both line wrappers must call their own private dispatcher')
+            elif module == 'scrollwr':
+                private = [(p['name'], p['offset']) for p in match['publics'] if p['local']]
+                calls = [(b['site'], b['target']['external'], b['target']['local'], b['object'],
+                          b['offset'] - pos['offset'] if b['target']['local'] else None)
+                         for b in pos['bindings'] if b['relative']]
+                require(private == [('GrShift_', 455), ('TxtShift_', 760)] and
+                        calls == [(134, 'TxtShift_', True, 1, 760), (178, '_TxtClear_', False, 1, None),
+                                  (394, 'GrShift_', True, 1, 455), (445, '_GrClear_', False, 1, None),
+                                  (478, '_RowLen_', False, 1, None), (496, '_GetStackLow_', False, 1, None),
+                                  (545, '_setplotaction_', False, 1, None), (553, '_StartDevice_', False, 1, None),
+                                  (740, '_ResetDevice_', False, 1, None), (749, '_setplotaction_', False, 1, None)],
+                        'Changed scroll helpers, row measurement or device calls')
             elif module == 'putcharr':
                 calls = [(b['site'], b['target']['external']) for b in pos['bindings'] if b['relative']]
                 require(calls == [(277, '_setplotaction_'), (313, '_GrClear_'), (318, '_StartDevice_'),
@@ -127,13 +142,13 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (115, 114) and
+                    (info['external_names'], info['providers']) == (118, 117) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (21, 115, 9),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (22, 118, 10),
                     'Incomplete graphics map')
         return addresses
 

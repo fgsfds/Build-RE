@@ -476,6 +476,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/graphics_span.c' = 'gspan.c'
         'src/runtime/graphics_clipping.c' = 'gclrect.c'
         'src/runtime/draw_text_character.c' = 'txtchr.c'
+        'src/runtime/txtscrl.c' = 'txtscrl.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
         'experiments/conventional/rtgraph.lst' = 'rtgraph.lst'

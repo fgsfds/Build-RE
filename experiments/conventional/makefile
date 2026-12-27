@@ -519,7 +519,10 @@ gclrect.obj : gclrect.c
 txtchr.obj : txtchr.c
     $(CC105) txtchr.c $(GRAPHFLAGS) /orls /nm=putcharr /fo=$@
 
-rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj rtgraph.lst
+txtscrl.obj : txtscrl.c
+    $(CC105) txtscrl.c $(GRAPHFLAGS) /ors /nm=scrollwr /fo=$@
+
+rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 
 grownear.obj : grownear.c rtbreak.h

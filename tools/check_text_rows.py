@@ -4,44 +4,28 @@ import hashlib
 from pathlib import Path
 import struct
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_MEM_WRITE
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE
 from unicorn import x86_const as r
 
 from compare_exe import TARGET_SHA256
-import verify_c_leaf as verify
+from verify_c_leaf import DATA_OFFSETS, bind_scroll_module
 
 STACK, STOP, BASE, GDT = 0x500800, 0x3ff000, 0x100000, 0x400000
+ORIGINAL, SIZE, TEXT, EPILOGUE = 0x6f5cf, 986, 760, 753
 
 
-def bind_object(blob):
-    segments, publics, names, _, fixups = verify.parsed_leaf_object(blob)
-    public = 'move_text_rows_frame_'
-    expected = verify.LEAF_CONTEXT_SHA256[public]
-    if publics != ((1, 0, public),):
-        raise ValueError('Unexpected text-row public layout')
-    code = bytearray(segments[1]['data'])
-    if hashlib.sha256(code).hexdigest() != expected:
-        raise ValueError('Text-row compiler context differs')
-    for fix in fixups:
-        if fix.segment != 1 or fix.target[0] != 2 or fix.relative:
-            raise ValueError('Unexpected text-row relocation')
-        code[fix.offset:fix.offset+4] = struct.pack('<I', verify.DATA_OFFSETS[names[fix.target[1]]])
-    return bytes(code)
-
-
-def run(image, code, start, case):
+def run(code, base, case):
     mode, page, columns, source, destination, step, count, first, last = case
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x600000)
-    cpu.mem_write(0, image[0x25600:0x25600+0x80000])
-    cpu.mem_write(BASE, code)
+    cpu.mem_write(base, bytes(code))
     cpu.mem_write(GDT+16, bytes.fromhex('ffff00000093cf00'))
     cpu.reg_write(r.UC_X86_REG_GDTR, (0, GDT, 0x1f, 0))
     for reg in (r.UC_X86_REG_DS, r.UC_X86_REG_ES, r.UC_X86_REG_SS):
         cpu.reg_write(reg, 0x10)
 
     def put(name, fmt, value):
-        cpu.mem_write(verify.DATA_OFFSETS[name], struct.pack(fmt, value))
+        cpu.mem_write(DATA_OFFSETS[name], struct.pack(fmt, value))
 
     for name, value in (('_video_mode', mode), ('_active_text_page', page), ('_text_columns', columns)):
         put(name, '<H', value)
@@ -50,10 +34,11 @@ def run(image, code, start, case):
     for name, value in (('_mono_text_offset', 0x300000), ('_color_text_offset', 0x310000),
                         ('_bios_data_offset', 0x320000)):
         put(name, '<I', value)
-    cpu.mem_write(0x32004c, struct.pack('<H', columns * 25 * 2))
     cpu.mem_write(0x300000, bytes(range(256)) * 1024)
     cpu.mem_write(0x340000, bytes(reversed(range(256))) * 1024)
-    cpu.mem_write(STACK, struct.pack('<III', STOP, first, last))
+    # Seed the BIOS page size after the surrounding memory pattern.
+    cpu.mem_write(0x32004c, struct.pack('<H', columns * 25 * 2))
+    cpu.mem_write(STACK, struct.pack('<IIII', STOP, first, last, 0xfeedabcd))
     registers = ((r.UC_X86_REG_EAX, source), (r.UC_X86_REG_EDX, destination),
                  (r.UC_X86_REG_EBX, step), (r.UC_X86_REG_ECX, count),
                  (r.UC_X86_REG_ESI, 0x12345678), (r.UC_X86_REG_EDI, 0x76543210),
@@ -62,12 +47,21 @@ def run(image, code, start, case):
         cpu.reg_write(reg, value & 0xffffffff)
 
     def check_write(_cpu, _access, address, size, _value, _user):
-        if not (0x300000 <= address and address + size <= 0x320000
+        if not (count and 0x300000 <= address and address + size <= 0x320000
                 or STACK - 0x1000 <= address and address + size <= STACK + 12):
             raise ValueError(f'Unexpected text-row write at {address:#x}')
 
+    # TxtShift branches back into the end of GrShift for its callee-cleaned return.
+    visits = []
+
+    def observe(_cpu, address, _size, _user):
+        visits.append(address)
+
+    cpu.hook_add(UC_HOOK_CODE, observe, begin=base + EPILOGUE, end=base + EPILOGUE)
     cpu.hook_add(UC_HOOK_MEM_WRITE, check_write)
-    cpu.emu_start(start, STOP, count=100000)
+    cpu.emu_start(base + TEXT, STOP, count=100000)
+    assert visits == [base + EPILOGUE]
+    assert cpu.mem_read(STACK + 12, 4) == struct.pack('<I', 0xfeedabcd)
     assert cpu.reg_read(r.UC_X86_REG_EIP) == STOP
     assert cpu.reg_read(r.UC_X86_REG_ESP) == STACK + 12
     assert [cpu.reg_read(reg) for reg, _ in registers[4:7]] == [value for _, value in registers[4:7]]
@@ -83,15 +77,17 @@ def main():
     image = args.reference.read_bytes()
     if hashlib.sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Unknown reference executable')
-    code = bind_object(args.object.read_bytes())
+    raw = ORIGINAL + 0x25600
+    original = image[raw:raw + SIZE]
+    candidate = bind_scroll_module(args.object.read_bytes(), BASE)
     cases = [(mode, page, columns, source, destination, step, count, first, last)
              for mode, page, columns in ((7, 0, 80), (3, 1, 80), (3, 2, 40))
              for source, destination, step, count in ((2, 3, 1, 3), (6, 5, -1, 3),
                                                        (0, 1, 1, 0), (5, 2, 2, 2))
              for first, last in ((0, 0), (1, 7), (0, columns-1))]
     for case in cases:
-        expected = run(image, code, 0x6f8c7, case)
-        assert expected == run(image, code, BASE, case), case
+        expected = run(original, ORIGINAL, case)
+        assert expected == run(candidate, BASE, case), case
     print(f'PASS: {len(cases)} segmented text-row cases')
 
 

@@ -3,6 +3,23 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### Scrolling text and graphics windows
+
+[Window scrolling](../src/runtime/txtscrl.c) builds as one 986-byte GRAPH
+member with two private row helpers. The [byte audit](../tools/data/watcom-graphics-scroll-transfer.json)
+credits 139 new compiler bytes. The previous build already generated 842.
+The new object needs five inline bytes to reserve a raster row on the
+stack and save its address. Four slices still supply 16 compiler bytes
+to the separate line renderer.
+
+The [dispatch test](../tools/check_scroll_window.py) checks 54 paths.
+The [text test](../tools/check_text_rows.py) covers 36 segmented copies,
+including the shared return. The [graphics test](../tools/check_graphics_move_rows.py)
+checks 225 traces against both the reference and a separate raster model.
+It exercises overlapping rows and the stack-space cutoff. The historical
+front end links the same object, including 44 absolute CODE fields and
+ten relative calls.
+
 ### CRT storage and initialization
 
 The [stream table](../src/runtime/stream_initial_state.c) owns the twenty
@@ -27,10 +44,8 @@ renders an 8- or 14-row glyph through the active graphics device.
 The [transfer](../tools/data/watcom-graphics-character-transfer.json)
 counts 192 new compiler bytes. The other 367 bytes already came from C.
 One public now replaces 42 separately verified C spans and 20 assembly
-fragments. The [text row mover](../src/runtime/move_text_rows_frame.c) supplies
-its entry, buffer selection and BIOS page setup in one 73-byte prefix.
-It also supplies the five-byte copy guard. This removes two separate
-compilations and keeps all 36 segmented movement checks.
+fragments. The [renderer comparisons](../tools/check_draw_text_character.py)
+exercise 120 combinations of video mode, cell height, character and attribute.
 
 The [character fixture](../tools/check_graphics_character.py) checks six
 text writes and seven bitmap traces, including repeated edge rows and
@@ -1426,7 +1441,7 @@ their companion tables supply another 179 DATA bytes.
 
 [Extended exponent assignments](../src/runtime/extended_bit_fields.c) replace eight bytes in binary64 expansion.
 
-[Graphics row copying](../src/runtime/graphics_move_rows.c) now uses three Watcom-generated register-save prologue bytes.
+[Graphics row copying](../src/runtime/txtscrl.c) now uses three Watcom-generated register-save prologue bytes.
 
 The [binary32 packing model](../src/runtime/pack_single_model.c) supplies the five-byte exponent comparison in the extended square-root special-value path.
 
@@ -1457,7 +1472,7 @@ updates first recovered separately. Its single object also owns the ROM strings.
 
 [Presentation plane masks](../src/engine/presentation_plane_mask.c) supply 20 bytes. The former six-byte capture control now runs only in the PCX replay.
 
-[Text scroll count](../src/runtime/graphics_text_scroll_count.c) supplies 15 assembly bytes, including both window bounds.
+[Text scroll count](../src/runtime/txtscrl.c) supplies 15 assembly bytes, including both window bounds.
 
 [Packed-pixel alignment](../src/runtime/graphics_pixel_alignment.c) supplies four assembly bytes.
 
@@ -1517,9 +1532,9 @@ The [graphics line setup](../src/runtime/graphics_lines.c) now supplies the fram
 
 The [scroll implementation](../src/runtime/txtscrl.c) now supplies the count tests in the text and graphics paths. Six bytes moved from standalone assembly to C.
 
-The [row mover](../src/runtime/graphics_move_rows.c) now supplies the destination device and width loads. Six bytes moved from standalone assembly to C.
+The [row mover](../src/runtime/txtscrl.c) now supplies the destination device and width loads. Six bytes moved from standalone assembly to C.
 
-The [row mover](../src/runtime/graphics_move_rows.c) now supplies the device load and saved width around the capture callback. Nine bytes moved from standalone assembly to C.
+The [row mover](../src/runtime/txtscrl.c) now supplies the device load and saved width around the capture callback. Nine bytes moved from standalone assembly to C.
 
 The [clipped line wrapper](../src/runtime/graphics_lines.c) now supplies the four coordinate addresses passed to the clipping routine. Twelve bytes moved from standalone assembly to C.
 
@@ -1553,13 +1568,13 @@ The [line argument setup](../src/runtime/graphics_lines.c) supplies two addition
 
 The [line opcode emitter](../src/runtime/graphics_line_emit.c) now supplies three byte stores and pointer increments. Twelve bytes moved from standalone assembly to C. The exact executable and all 505 fixtures pass.
 
-The [graphics row mover](../src/runtime/graphics_move_rows.c) supplies the identical frame allocation instruction in the line renderer. Four additional bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
+The [graphics row mover](../src/runtime/txtscrl.c) supplies the identical frame allocation instruction in the line renderer. Four additional bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
 
-The [text-row frame](../src/runtime/move_text_rows_frame.c) now supplies the BIOS page address adjustment and signed load. Seven bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
+The [text-row frame](../src/runtime/txtscrl.c) now supplies the BIOS page address adjustment and signed load. Seven bytes moved from standalone assembly to C. All 505 fixtures and the exact executable pass.
 
-The [text-row frame](../src/runtime/move_text_rows_frame.c) now supplies the saved step and count as well as the entry frame. The complete executable remains byte-identical.
+The [text-row frame](../src/runtime/txtscrl.c) now supplies the saved step and count as well as the entry frame. The complete executable remains byte-identical.
 
-The [graphics row mover](../src/runtime/graphics_move_rows.c) now uses the full EAX result of the row measurement call. This restores five additional compiler-generated bytes.
+The [graphics row mover](../src/runtime/txtscrl.c) now uses the full EAX result of the row measurement call. This restores five additional compiler-generated bytes.
 
 The graphics row mover now uses three additional compiler-generated register loads, replacing ten assembly bytes. The full executable remains byte-identical.
 
@@ -1594,7 +1609,7 @@ The graphics controller bank selector now shares the CRTC selector's compiled
 bank-state comparison and store. Eleven bytes moved out of standalone assembly.
 
 The graphics line buffer now reuses the compiler-generated row alignment from
-[graphics row movement](../src/runtime/graphics_move_rows.c). The adapter probe
+[graphics row movement](../src/runtime/txtscrl.c). The adapter probe
 also reuses two register clears, removing nine standalone bytes in total.
 
 The video adapter probe now reuses verified C-generated register clearing and
@@ -1829,7 +1844,7 @@ The [text character renderer](../src/runtime/draw_text_character.c) adds 186 com
 
 The [bitmap selectors](../src/runtime/bitmap_select.c) supply 84 compiler-generated bytes. Eight original SS prefixes remain in assembly. The [selector check](../tools/check_bitmap_select.py) verifies writes with distinct DS and SS bases.
 
-The [graphics row mover](../src/runtime/graphics_move_rows.c) supplies 175 verified bytes, including two inline bytes. Its [117 comparisons](../tools/check_graphics_move_rows.py) cover modeled callbacks and stack limits.
+The [graphics row mover](../src/runtime/txtscrl.c) supplies 175 verified bytes, including two inline bytes. Its [graphics comparisons](../tools/check_graphics_move_rows.py) cover modeled callbacks and stack limits.
 
 The 741,347-byte executable remains byte-identical to the pinned image, including LE relocations. SHA-256: `61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f`.
 
@@ -1910,15 +1925,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 377,562 | 91.058% |
+| Compiler-generated instructions | 377,701 | 91.092% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,152 | 3.413% |
-| Standalone assembly, tables and alignment | 17,546 | 4.232% |
+| Inline assembly in C objects | 14,103 | 3.401% |
+| Standalone assembly, tables and alignment | 17,456 | 4.210% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,698 bytes (7.645% of CODE).**
+**Remaining assembly is 31,559 bytes (7.611% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -1948,7 +1963,7 @@ the text renderer. All 272 direct and clipped cases pass.
 
 The [CGA two-bit address draft](../src/runtime/graphics_cga_two_bit.c) passes 264 bounded cases and contributes 74 exact bytes, including seven inline rotation bytes.
 
-The alternate [text-row mover frame](../src/runtime/move_text_rows_frame.c) passes 36 segmented-memory cases and contributes the exact 12-byte entry frame. The complete linked executable remains byte-identical.
+The alternate [text-row mover frame](../src/runtime/txtscrl.c) passes 36 segmented-memory cases and contributes the exact 12-byte entry frame. The complete linked executable remains byte-identical.
 
 The heap free-list insertion decision matches 38 bytes, including 24 inline bytes. The full executable and relocation inventory remain exact.
 
@@ -2570,7 +2585,7 @@ Text scroll cell scaling, bounds and row dispatch supply 385 exact bytes: 331 co
 
 [Translated newline handling](../src/runtime/graphics_text_output.c) supplies 53 compiler-generated bytes, six LE references and the scroll call.
 
-The [text-row mover draft](../src/runtime/move_text_rows_frame.c) adds 12 bytes of BIOS selector and offset access and five bytes of the loop guard. The [segmented fixture](../tools/check_text_rows.py) passes 36 cases covering both directions, overlap, zero counts and different row widths. It uses flat protected-mode descriptors and checks preserved segments and write bounds. Other matching spans retain their existing C owners.
+The [text-row mover draft](../src/runtime/txtscrl.c) adds 12 bytes of BIOS selector and offset access and five bytes of the loop guard. The [segmented fixture](../tools/check_text_rows.py) passes 36 cases covering both directions, overlap, zero counts and different row widths. It uses flat protected-mode descriptors and checks preserved segments and write bounds. Other matching spans retain their existing C owners.
 
 The near-heap growth limit calculation now supplies 19 compiler-generated bytes from [C](../src/runtime/near_heap_growth.c), including the unsigned overflow check and saturated request. Its memory-limit relocation is bound to the original target.
 
@@ -2662,7 +2677,7 @@ The legacy font draft matched 50 bytes and passed eight bounded comparisons. The
 
 The [counted-text C draft](../src/runtime/graphics_text_output.c) passes 56 bounded comparisons of cursor state, draw and scroll calls, BIOS arguments and preserved registers. Nine matching register-save, pointer-load and return bytes are credited. The full compiled body still differs from the target. The [check](../tools/check_text_window.py) uses the pinned object code.
 
-The [scroll-window C draft](../src/runtime/txtscrl.c) passes 54 bounded comparisons of row-mover arguments and preserved registers. Only the nine matching register-save and restore bytes are credited. The full compiled body still differs from the target.
+The [scroll-window C draft](../src/runtime/txtscrl.c) passes 54 bounded comparisons of row-mover arguments and preserved registers. That draft matched nine register-save and restore bytes. The [complete member](#scrolling-text-and-graphics-windows) now covers the full body.
 
 Run `python tools/check_scroll_window.py <reference-exe> <compiled-txtscrl-obj>` with Unicorn installed to repeat the bounded comparison.
 
@@ -2691,11 +2706,11 @@ The [scroll-window draft](../src/runtime/txtscrl.c) now supplies the
 two-byte direction register transfer and seven-byte graphics-mode test.
 The latter resolves the original graphics-active byte. The
 [scroll comparison](../tools/check_scroll_window.py) passes 54 bounded cases.
-Four additional [graphics row-mover](../src/runtime/graphics_move_rows.c)
+Four additional [graphics row-mover](../src/runtime/txtscrl.c)
 placements reuse 25 compiler-generated bytes that load the pixel address
 and bit offset. All four data references resolve to their original targets.
 The [row-mover comparison](../tools/check_graphics_move_rows.py) passes
-117 graphics cases.
+225 graphics cases.
 The [complete adapter detector](../src/runtime/graphics_adapter.c) includes
 the former 14-byte override and 31-byte legacy BIOS slices. The
 [adapter tests](../tools/check_graphics_adapter_override.py) cover 21

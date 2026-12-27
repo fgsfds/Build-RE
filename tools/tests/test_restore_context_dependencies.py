@@ -27,24 +27,32 @@ class RestoreContextDependencies(unittest.TestCase):
                          'vlineasm1_')
 
 
-    def test_split_assembly_owner_includes_related_compiler_units(self):
+    def context(self, routine):
         try:
             import capstone
         except ImportError:
             self.skipTest('full validation supplies the pinned Capstone dependency')
         env = dict(os.environ, PYTHONPATH=str(Path(capstone.__file__).resolve().parent.parent))
         result = subprocess.run(
-            [sys.executable, str(ROOT / 'tools' / 'restore.py'), 'context',
-             'move_text_rows_prefix'],
+            [sys.executable, str(ROOT / 'tools' / 'restore.py'), 'context', routine],
             cwd=ROOT, env=env, capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        context = json.loads(result.stdout)
+        return json.loads(result.stdout)
+
+    def test_split_assembly_owner_includes_related_compiler_units(self):
+        context = self.context('partial_remainder')
         self.assertTrue(context['assembly'])
         self.assertTrue(all('_retained_' in row['symbol'] for row in context['assembly']))
-        self.assertIn('txtscrl.obj', {unit['object'] for unit in context['units']})
-        self.assertIn('txframe.obj', {unit['object'] for unit in context['units']})
-        self.assertIn('move_text_rows_prefix_', {row['symbol'] for row in context['routines']})
-        self.assertIn('prepare_text_row_addresses_', {row['symbol'] for row in context['routines']})
+        self.assertTrue({'expstr.obj', 'extfld.obj'} <= {unit['object'] for unit in context['units']})
+        self.assertIn('partial_remainder_store_', {row['symbol'] for row in context['routines']})
+        self.assertIn('extended_low_eax_at_8f855_', {row['symbol'] for row in context['routines']})
+
+    def test_private_text_shift_needs_only_the_scroll_unit(self):
+        context = self.context('TxtShift')
+        self.assertFalse(context['assembly'])
+        self.assertEqual([unit['object'] for unit in context['units']], ['txtscrl.obj'])
+        self.assertTrue({'_ScrollWindow_', 'GrShift_', 'TxtShift_'} <=
+                        {row['symbol'] for row in context['routines']})
 
 
 if __name__ == '__main__':

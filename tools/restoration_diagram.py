@@ -46,7 +46,7 @@ LINKED = (
     ('String writers and printf engine', 67 + 40 + 2554, 3),
     ('Process, environment and DOS paths', 2329, 25),
     ('Startup callbacks, DOS searches and heap blocks', 719, 6),
-    ('GRAPH lines, clipping, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251 + 713 + 559, 17 + 73 + 39 + 35 + 9 + 16 + 17 + 25),
+    ('GRAPH lines, clipping, spans, text, scrolling, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251 + 713 + 559 + 986, 17 + 73 + 39 + 35 + 9 + 16 + 17 + 25 + 44),
     ('Runtime state and initialization', 38, 3),
 )
 ARCHIVED = ()
@@ -161,8 +161,8 @@ def trial_details(total):
         'The front end links both near-heap members from a source-built archive.',
         'Both calls to the break handler resolve to the same entry. WLINK',
         'emits all 45 heap sites without using the exact builder.',
-        'The 10.0a front end also links eight source-built GRAPH members with',
-        '231 CODE sites. Their 112 device callbacks reside in DATA and are',
+        'The 10.0a front end also links nine source-built GRAPH members with',
+        '275 CODE sites. Their 112 device callbacks reside in DATA and are',
         'excluded from the CODE totals.',
         'The network trial includes',
         'the two engine heap wrappers and all 15 packet exits. The multiplayer',

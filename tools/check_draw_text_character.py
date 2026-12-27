@@ -12,13 +12,9 @@ parser.add_argument('object',type=Path)
 args=parser.parse_args()
 image=args.executable.read_bytes()
 assert hashlib.sha256(image).hexdigest()==TARGET_SHA256
-s,p,n,_,fix=v.parsed_leaf_object(args.object.read_bytes())
-code=bytearray(s[1]['data']); CODE=0x100000
-assert len(code)==558 and hashlib.sha256(code).hexdigest()=='4688e55129dd0bca59fbae165c246eb424d2a91c0d08a67449c92a2c967f8f1b'
-for f in fix:
- name=n[f.target[1]]; target=(v.FUNCTION_ADDRESSES if f.relative else v.DATA_OFFSETS)[name]
- val=(target-(CODE+f.offset+4)) & 0xffffffff if f.relative else target
- code[f.offset:f.offset+4]=struct.pack('<I',val)
+CODE = 0x100000
+code, _ = v.bind_leaf_details(args.object.read_bytes(), '_PutChar_', v.DATA_OFFSETS,
+                              address=CODE, functions=v.FUNCTION_ADDRESSES)
 STACK,STOP,GDT,DEV=0x600800,0x3ff000,0x500000,0x220000
 LOC,DRAW=0x120000,0x120100
 VIDEO,BIOS,TEXT=0x400000,0x410000,0x420000

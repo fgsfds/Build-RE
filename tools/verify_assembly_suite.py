@@ -524,18 +524,6 @@ ROUTINES = [
      {38: 0x309249, 46: 0x3091e8}),
     ('address_cga_two_bit_pixel', 'runtime/graphics_cga_pixels.asm', 'graphics_cga_pixels.bin', 0x7015e, 109,
      {44: 0x309226, 56: 0x3091f6, 63: 0x3091f0, 69: 0x3091f6, 75: 0x309228, 82: 0x3091ec}),
-    ('scroll_text_window', 'runtime/graphics_text_scroll.asm', 'graphics_text_scroll.bin', 0x6f5cf, 455,
-     {14: 0x96c65, 28: 0x309240, 35: 0x309244, 54: 0x30923e, 64: 0x309240, 72: 0x309242, 98: 0x30923e,
-      111: 0x309242, 125: 0x309244, 146: 0x309244, 155: 0x30923e, 163: 0x309242, 173: 0x309244, 190: 0x30923e,
-      196: 0x309240, 204: 0x309240, 213: 0x309242, 223: 0x3091fe, 230: 0x309202, 242: 0x3091fc, 249: 0x309200,
-      262: 0x309244, 275: 0x309240, 291: 0x309242, 304: 0x30923e}),
-    ('move_graphics_rows', 'runtime/graphics_move_rows.asm', 'graphics_move_rows.bin', 0x6f796, 305,
-     {63: 0x96c66, 103: 0x309212, 131: 0x309206, 184: 0x3091f6, 191: 0x3091f0, 204: 0x3091ec, 245: 0x3091f6,
-      251: 0x3091f0, 260: 0x3091ec}),
-    ('move_text_rows_prefix', 'runtime/graphics_move_rows.asm', 'graphics_move_rows.bin', 0x6f8c7, 185,
-     {21: 0x30920a, 29: 0x96d05, 36: 0x96cf9, 43: 0x96d09, 50: 0x96cfb, 56: 0x96d01, 62: 0x96cf7,
-      76: 0x96c78, 91: 0x309200, 131: 0x309200}),
-    ('move_text_rows_suffix', 'runtime/graphics_move_rows.asm', 'graphics_move_rows.bin', 0x6f999, 16, {}),
     ('double_to_float', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73cca, 76, {}),
     ('float_subtract', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d16, 10, {}),
     ('float_add', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d20, 173, {}),
@@ -791,10 +779,6 @@ GROUP_SLICES = {
     'raster_alignment_752a4': (28, 49),
     'raster_alignment_75307': (40, 49),
     'retrace_alignment': (0, 24),
-    'scroll_text_window': (291, 746),
-    'move_graphics_rows': (0, 531),
-    'move_text_rows_prefix': (305, 531),
-    'move_text_rows_suffix': (515, 531),
     'draw_banked_span': (0, 315),
     'draw_patterned_banked_span': (49, 315),
     'blit_banked_pixels': (105, 315),
@@ -1126,11 +1110,6 @@ DATA_POINTER_SITES = {
 
 
     'load_video_settings': (18, 44, 83, 95, 125, 143, 148, 153, 158, 163, 168, 174,),
-    'scroll_text_window': (14, 28, 35, 54, 64, 72, 98, 111, 125, 146, 155, 163, 173, 190, 196,
-                           204, 213, 223, 230, 242, 249, 262, 275, 291, 304),
-    'move_graphics_rows': (63, 103, 131, 184, 191, 204, 245, 251, 260),
-    'move_text_rows_prefix': (21, 29, 36, 43, 50, 56, 62, 76, 91, 131),
-    'move_text_rows_suffix': (),
     'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
@@ -1331,27 +1310,6 @@ def verify(exe, directory, c_inventory):
                 format='NASM flat binaries', final_linked_placement_verified=False,
                 c_inventory_used_only_for_overlap_check=True, spans=rows)
 
-
-# The graphics scroll cell dimensions use the same signed divisions in C.
-_original = next(row for row in ROUTINES if row[0] == 'scroll_text_window')
-ROUTINES.remove(_original)
-_name, _source, _file, _base, _size, _fields = _original
-_offset, _group = GROUP_SLICES.pop(_name, (0, _size))
-_data = DATA_POINTER_SITES.pop(_name, ())
-if (_base != 0x6f5cf or _size != 455
-        or {site for site in _fields if 0x90 <= site < 0xb6} != {146, 155, 163, 173}
-        or {site for site in _fields if 0xbb <= site < 0xda} != {190, 196, 204, 213}
-        or {site for site in _fields if 0x2d <= site < 0x8a} != {54, 64, 72, 98, 111, 125}
-        or {site for site in _fields if 0xdc <= site < 0x143} != {223, 230, 242, 249, 262, 275, 291, 304}
-        or any(0x149 <= site < 0x1c1 for site in _fields)
-        or any(site < bound < site + 4 for site in _fields for bound in (0x2d, 0x8a, 0x90, 0xb6, 0xbb, 0xda, 0xdc, 0x143, 0x149, 0x1c1))):
-    raise ValueError('Unexpected graphics scroll scaling partition')
-for _a, _b in ((0, 0x2d), (0x8a, 0x90), (0xb6, 0xbb), (0xda, 0xdc), (0x143, 0x149), (0x1c1, _size)):
-    _symbol = 'scroll_text_retained_' + format(_a, 'x')
-    _pointers = {site - _a: target for site, target in _fields.items() if _a <= site < _b}
-    ROUTINES.append((_symbol, _source, _file, _base + _a, _b - _a, _pointers))
-    GROUP_SLICES[_symbol] = (_offset + _a, _group)
-    DATA_POINTER_SITES[_symbol] = tuple(site - _a for site in _data if _a <= site < _b)
 
 _original=next(row for row in ROUTINES if row[0]=='spritevline_')
 ROUTINES.remove(_original)
@@ -1691,71 +1649,17 @@ _split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
 _split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), (0x6a, 0x71), (0x71, 0x78), (0x85, 0x9d), (0x9d, 0xa7), (0xa7, 0xbe), (0xbe, 0xdd), (0xdd, 0xee), (0xee, 0x106)), 'update')
 _split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
 
-_split_assembly_c_slices('move_text_rows_prefix', ((0x12, 0x36),), 'text_buffer',
-    {0x15: 0x30920a, 0x1d: 0x96d05, 0x24: 0x96cf9,
-     0x2b: 0x96d09, 0x32: 0x96cfb})
-
-_split_assembly_c_slices('move_text_rows_prefix_text_buffer_retained_suffix',
-    ((0x13, 0x46),), 'row_addresses', {0x16: 0x96c78, 0x25: 0x309200})
-
-_split_assembly_c_slices('move_text_rows_prefix_text_buffer_retained_suffix_row_addresses_retained_suffix',
-    ((0xe, 0x26),), 'row_copy_setup')
-
-_split_assembly_c_slices(
-    'move_text_rows_prefix_text_buffer_retained_suffix_row_addresses_retained_suffix_row_copy_setup_retained_0',
-    ((0, 14),), 'row_stride', {7: 0x309200})
-
-_split_assembly_c_slices(
-    'move_text_rows_prefix_text_buffer_retained_suffix_row_addresses_retained_suffix_row_copy_setup_retained_suffix',
-    ((0xb, 0x17),), 'load_row_copy')
-_split_assembly_c_slices('move_text_rows_suffix', ((0, 14),), 'advance_row_copy')
-
-_split_assembly_c_slices(
-    'move_text_rows_prefix_text_buffer_retained_suffix_row_addresses_retained_0',
-    ((0, 12),), 'bios_access', {2: 0x96d01, 8: 0x96cf7})
-_split_assembly_c_slices(
-    'move_text_rows_prefix_text_buffer_retained_suffix_row_addresses_retained_suffix_row_copy_setup_retained_suffix_load_row_copy_retained_0',
-    ((0, 5),), 'copy_guard')
-
-_split_assembly_c_slices('scroll_text_retained_0', ((0, 4),), 'save_registers')
-_split_assembly_c_slices('scroll_text_retained_1c1', ((1, 6),), 'restore_registers')
-
 # Transfer the exact banked mode setup and publication instructions.
-_split_assembly_c_slices('move_text_rows_prefix_text_buffer_retained_0',
-                         ((0, 18),), 'entry_frame')
 _split_assembly_c_slices('address_cga_two_bit_pixel_cga_retained_suffix',
     ((0, 14), (17, 26), (31, 38), (38, 51), (51, 57),
      (57, 70), (70, 77), (77, 82)), 'cga_address',
     {22: 0x309226, 34: 0x3091f6, 41: 0x3091f0, 47: 0x3091f6, 53: 0x309228, 60: 0x3091ec})
-
-from verify_c_leaf import GRAPHICS_MOVE_ROWS_SPANS
-_split_assembly_c_slices('move_graphics_rows',
-    tuple((target, target + length) for target, _, length in GRAPHICS_MOVE_ROWS_SPANS),
-    'growmov', {0x3f: 0x96c66, 0x67: 0x309212, 0x83: 0x309206})
-
 
 # Keep the original SS prefixes around the compiled selector stores.
 _split_assembly_c_slices('select_bitmap_replace', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 473952, 14: 629168, 18: 473967})
 _split_assembly_c_slices('select_bitmap_and', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 473993, 14: 629168, 18: 474005})
 _split_assembly_c_slices('select_bitmap_or', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474021, 14: 629168, 18: 474027})
 _split_assembly_c_slices('select_bitmap_xor', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 474043, 14: 629168, 18: 474049})
-
-
-_split_assembly_c_slices('scroll_text_retained_0_save_registers_retained_suffix',
-    ((6, 8), (8, 15)), 'entry_test', {10: 0x96c65})
-
-from verify_c_leaf import GRAPHICS_MOVE_LOAD_SPANS as _move_load_spans, DATA_OFFSETS as _move_data
-_move_load_splits = {}
-for _target, _start, _size, _data_name in _move_load_spans:
-    _row = next(row for row in ROUTINES if row[1] == 'runtime/graphics_move_rows.asm'
-                and row[3] <= _target and _target + _size <= row[3] + row[4])
-    _relative = _target - _row[3]
-    _spans, _fields = _move_load_splits.setdefault(_row[0], ([], {}))
-    _spans.append((_relative, _relative + _size))
-    _site = _relative + (_size - 4)
-    _fields[_site] = _move_data[_data_name] + 0x80000
-for _owner, (_spans, _fields) in _move_load_splits.items():
-    _split_assembly_c_slices(_owner, tuple(sorted(_spans)), 'pixel_load', _fields)
 
 # The complete packed blit wrappers are supplied by C.
 for _symbol in ('blit_two_bit_', 'blit_two_bit_with_action_'):
@@ -2130,12 +2034,6 @@ for _symbol, _raw, _public, _lo, _hi, _size, _object in RENDER_NATIVE_SLICES:
     _split_assembly_c_slices(_row[0], ((_address - _row[3], _address + _hi - _lo - _row[3]),),
                              f'render_native_{_raw:x}', _relocations)
 
-# The text-row frame supplies the BIOS page address adjustment and load.
-_address = 0x94f09 - 0x25600
-_row = next(row for row in ROUTINES if row[3] <= _address and _address + 7 <= row[3] + row[4])
-_split_assembly_c_slices(_row[0], ((_address - _row[3], _address + 7 - _row[3]),),
-                         'text_page_address')
-
 # The line renderer's opcode writes are emitted by the C helper.
 _address = 0x99017 - 0x25600
 _row = next(row for row in ROUTINES if row[3] <= _address and _address + 12 <= row[3] + row[4])
@@ -2171,13 +2069,6 @@ _row = next(row for row in ROUTINES if row[3] <= 0x976eb - 0x25600 < row[3] + ro
 _start = 0x976eb - 0x25600 - _row[3]
 SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
 _split_assembly_c_slices(_row[0], ((_start, _start + 3), (_start + 5, _start + 6)), 'pixel_alignment')
-
-# Inclusive text window height.
-_row = next(row for row in ROUTINES if row[3] <= 0x94be8 - 0x25600 < row[3] + row[4])
-_start = 0x94be8 - 0x25600 - _row[3]
-SPLIT_ENTRY_POINTS.setdefault(_row[0], _row[3])
-_split_assembly_c_slices(_row[0], ((_start, _start + 15),), 'text_scroll_count',
-                         {_start + 3: 0x309240, _start + 10: 0x309244})
 
 # Reuse the allocator's C field accessors in the free-list path.
 for _raw in (0x8a6be,):

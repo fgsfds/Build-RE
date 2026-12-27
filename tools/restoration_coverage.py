@@ -218,10 +218,37 @@ def check_retired_render_source(public, rows, replacements, spans):
                               {name: matches[0]})
 
 
+def check_consolidated_placements(prior, owner):
+    """Project a measured helper's compiler-only slices into a complete routine."""
+    old = owner['consolidates']
+    size = owner['bytes']
+    if (not old['compiler_placements'] or owner.get('compiler_slice') != [0, size]
+            or owner.get('compiler_public_bytes') != size
+            or prior.get('symbol') != old['symbol'] or prior.get('bytes') != old['bytes']
+            or not prior.get('ordinary_object_sha256')
+            or prior['ordinary_object_sha256'] != old['ordinary_object_sha256']
+            or prior['source_sha256'] != old['source_sha256']
+            or prior['before_source_sha256'] != owner['retired_sources'][old['source']]):
+        raise ValueError('Invalid retired helper measurement')
+    excluded = public_sites(prior['inline_offsets'], old['bytes'])
+    changed = (public_sites(owner['previous_standalone_ranges'], size)
+               | public_sites(owner['previous_inline_ranges'], size)
+               | public_sites(owner['inline_offsets'], size))
+    end = 0
+    for target, start, length in old['compiler_placements']:
+        if (not end <= target < target + length <= size or not 0 <= start < start + length <= old['bytes']
+                or excluded.intersection(range(start, start + length))
+                or changed.intersection(range(target, target + length))):
+            raise ValueError('Invalid retired compiler placement')
+        end = target + length
+
+
 def check_consolidated_public(changes, row):
     """Keep a retired one-public C unit's measurement chain attached to its new owner."""
     prior = next((item for item in reversed(changes) if item.get('kind') != 'header_revision'), {})
     old = row['consolidates']
+    if 'compiler_placements' in old:
+        return check_consolidated_placements(prior, row)
     if 'fragments' in old:
         return check_consolidated_fragments(prior, row)
     expected = (old['symbol'], row['raw_offset'], row['bytes'])

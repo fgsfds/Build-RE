@@ -247,6 +247,23 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(owners=owners), self.assertRaises(ValueError):
                 check(evidence, rows, [('a', first), ('b', dict(retired, prior_render_owners=owners))], spans)
 
+    def test_row_helper_placements_exclude_inline_and_standalone_sites(self):
+        from copy import deepcopy
+        import json
+        data = restoration_coverage.ROOT / 'tools' / 'data'
+        prior = json.loads((data / 'watcom-row-stack-transfer.json').read_bytes())
+        transfer = json.loads((data / 'watcom-graphics-scroll-transfer.json').read_bytes())
+        row = next(item for item in transfer['transfers'] if item['symbol'] == 'GrShift_')
+        check = restoration_coverage.check_consolidated_public
+        check([prior], row)
+        for placement in ([0, 74, 1], [79, 0, 1], [27, 0, 1], [0, 303, 1], [0, 0, 0], [0, 0, 24]):
+            changed = deepcopy(row)
+            changed['consolidates']['compiler_placements'][0] = placement
+            with self.subTest(placement=placement), self.assertRaisesRegex(ValueError, 'placement'):
+                check([prior], changed)
+        with self.assertRaisesRegex(ValueError, 'measurement'):
+            check([dict(prior, ordinary_object_sha256='different')], row)
+
     def test_consolidation_preserves_one_whole_compiler_public(self):
         public = dict(symbol='a_', raw_offset=10, offset=0, bytes=18)
         prior = dict(target_sha256=TARGET_SHA256, object='old.obj', source_sha256='abc',
@@ -564,7 +581,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += 412 + 30 + 22 + 886 + 14 + 305 + 105 + 221 + 205 + 38 + 1 + 90
         runtime += (0x7326a - 0x72ed2) + (0x70e37 - 0x70744)
         runtime += (0x7139e - 0x70e37) + (0x6ebc0 - 0x6e912) + (0x71dc4 - 0x71c23) + (0x73988 - 0x735c4)
-        runtime += 0x6fbd8 - 0x6f9a9
+        runtime += 0x6fbd8 - 0x6f5cf
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
                          collision - 823 +
@@ -574,10 +591,10 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('85.626%).\nWLINK placed', details)
-        self.assertIn('85.626% of demo CODE', details)
+        self.assertIn('85.864%).\nWLINK placed', details)
+        self.assertIn('85.864% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
-        self.assertIn('| GRAPH lines, clipping, spans, text output, rows and Super VGA | WLINK | 6,708 | 231 |', details)
+        self.assertIn('| GRAPH lines, clipping, spans, text, scrolling, rows and Super VGA | WLINK | 7,694 | 275 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -601,8 +618,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,461 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (86.305%)', details)
+        self.assertIn('19,505 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (86.501%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

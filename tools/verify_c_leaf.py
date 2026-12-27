@@ -1194,7 +1194,6 @@ LEAVES.update({
     # Reuse the exact BIOS setup sequence emitted inside the adjacent EGA
     # font routine. The target's other-font path has the same three calls.
     # The row mover uses the same compiler-emitted far-copy kernel.
-    'move_text_rows_far_copy_': (0x94f80, 25),
     # Reuse the DPMI allocation core inside the C heap allocator.
     'sbrk_dpmi_allocation_slice_': (0x905ae, 29),
     'get_background_color_': (0x947b9, 6),
@@ -1449,6 +1448,9 @@ LEAVES.update({
     '_L1Line_': (0x97264, 171),
     '_L0Line_': (0x9730f, 181),
     'toggle_graphics_cursor_line_': (0x9554b, 155),
+    '_ScrollWindow_': (0x94bcf, 455),
+    'GrShift_': (0x94d96, 305),
+    'TxtShift_': (0x94ec7, 226),
     '_PutChar_': (0x94fa9, 559),
     '_L1Fill_': (0x98bc4, 182),
     '_L1ClipFill_': (0x98c7a, 69),
@@ -3117,7 +3119,6 @@ LEAF_CONTEXT_SUFFIXES['round_single_store'] = b'\xC3'
 LEAF_CONTEXT_SUFFIXES['round_double_overflow_mask'] = b'\xC3'
 
 LEAF_CODE_SLICES = {
-    'move_text_rows_far_copy_': ('_fmemcpy_', 10, 35, 40),
     'sbrk_dpmi_allocation_slice_': ('allocate_dpmi_heap_', 20, 49, 49),
     # Only compare the setup of the independent typed route control.
     'sprite_route_setup_control_': ('route_actor_toward_target_', 0, 1032, 1787),
@@ -3378,6 +3379,8 @@ RUNTIME_MEMBERS = (
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
     (('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_'),
      '34b51b8a2939216f6c4d6a69a312ffc78355092abe821180aea12c84fcd29d44'),
+    (('_ScrollWindow_', 'GrShift_', 'TxtShift_'),
+     '7519bfc64db9f91a64daf2f072285468e35e7dd26536f4815abe7982c3284acf'),
     (('_PutChar_',),
      '29479dc4ef3b2e9077047d1b9285885dccc19f93970425202dbae17dc6bf7ce0'),
     (('_L1Fill_', '_L1ClipFill_'),
@@ -21214,53 +21217,6 @@ if __name__ == '__main__':
 
 FUNCTION_ADDRESSES.update({'video_setview_': 0x56f0a, 'video_prepare_': 0x5d0aa, 'video_setbrightness_': 0x59bee})
 
-for _symbol, _raw, _size, _fixups in (
-        ('scroll_height_size_', 0x94cab, 19, {3: ('_pixel_height', False), 10: ('_text_rows', False)}),
-        ('scroll_width_size_', 0x94cbe, 17, {3: ('_pixel_width', False), 10: ('_text_columns', False)}),
-        ('scroll_scale_count_', 0x94ccf, 3, {})):
-    LEAVES[_symbol] = (_raw, _size)
-    LEAF_CODE_SLICES[_symbol] = (_symbol, 0, _size, _size)
-    LEAF_CONTEXT_FIXUPS[_symbol] = _fixups
-
-for _symbol, _raw, _size, _fixups in (
-        ('scroll_graphics_y_bounds_', 0x94cd2, 29, {3: ('_text_window_top', False), 16: ('_text_window_bottom', False)}),
-        ('scroll_graphics_x_bounds_', 0x94cef, 35, {3: ('_text_window_left', False), 16: ('_text_window_right', False)})):
-    LEAVES[_symbol] = (_raw, _size)
-    LEAF_CODE_SLICES[_symbol] = (_symbol, 0, _size, _size)
-    LEAF_CONTEXT_FIXUPS[_symbol] = _fixups
-
-LEAVES['scroll_clear_bounds_'] = (0x94d5d, 51)
-LEAF_CODE_SLICES['scroll_clear_bounds_'] = ('scroll_clear_bounds_', 0, 51, 51)
-LEAF_CONTEXT_FIXUPS['scroll_clear_bounds_'] = {47: ('clear_graphics_region_', True)}
-
-FUNCTION_ADDRESSES['move_graphics_rows_'] = 0x6f796
-
-LEAVES['scroll_move_bounds_'] = (0x94d18, 69)
-LEAF_CODE_SLICES['scroll_move_bounds_'] = ('scroll_move_bounds_', 0, 69, 69)
-LEAF_CONTEXT_FIXUPS['scroll_move_bounds_'] = {65: ('move_graphics_rows_', True)}
-FUNCTION_ADDRESSES['move_text_rows_'] = 0x6f8c7
-
-LEAVES['scroll_text_move_bounds_'] = (0x94bfc, 93)
-LEAF_CODE_SLICES['scroll_text_move_bounds_'] = ('scroll_text_move_bounds_', 0, 93, 93)
-LEAF_CONTEXT_FIXUPS['scroll_text_move_bounds_'] = {
-    9: ('_text_window_right', False), 19: ('_text_window_bottom', False),
-    27: ('_text_window_left', False), 53: ('_text_window_right', False),
-    66: ('_text_window_left', False), 80: ('_text_window_top', False),
-    89: ('move_text_rows_', True)}
-
-LEAVES['scroll_clear_text_top_'] = (0x94c5f, 38)
-LEAF_CODE_SLICES['scroll_clear_text_top_'] = ('scroll_clear_text_top_', 0, 38, 38)
-LEAF_CONTEXT_FIXUPS['scroll_clear_text_top_'] = {
-    2: ('_text_window_top', False), 11: ('_text_window_right', False),
-    19: ('_text_window_left', False), 29: ('_text_window_top', False),
-    34: ('clear_text_region_', True)}
-LEAVES['scroll_clear_text_bottom_'] = (0x94c8a, 31)
-LEAF_CODE_SLICES['scroll_clear_text_bottom_'] = ('scroll_clear_text_bottom_', 0, 31, 31)
-LEAF_CONTEXT_FIXUPS['scroll_clear_text_bottom_'] = {
-    3: ('_text_window_right', False), 9: ('_text_window_bottom', False),
-    17: ('_text_window_bottom', False), 26: ('_text_window_left', False)}
-
-
 LEAVES['strcat_prologue_'] = (0x85823, 7)
 LEAF_CODE_SLICES['strcat_prologue_'] = ('runtime_strcat_segmented_', 0, 7, 51)
 LEAVES['strcat_scan_copy_'] = (0x8582d, 15)
@@ -21354,50 +21310,8 @@ FUNCTION_ADDRESSES.update({
     '_setvideomoderows_': 0x71387,
 })
 
-LEAVES['prepare_text_row_addresses_'] = (0x94f10, 51)
-LEAF_CODE_SLICES['prepare_text_row_addresses_'] = ('prepare_text_row_addresses_', 0, 51, 51)
-SMALL_MODEL_DATA_REFERENCES['prepare_text_row_addresses_'] = {
-    3: ('_active_text_page', bytes.fromhex('0fbf1d')),
-    18: ('_text_columns', bytes.fromhex('0fbf15')),
-}
-LEAF_CONTEXT_SHA256['prepare_text_row_addresses_'] = 'b36bddf1da289365d2ad34cfaf2612cd26b3729cea8578876dbf2dba47181d39'
-
-LEAVES['prepare_text_row_copy_'] = (0x94f51, 24)
-LEAF_CODE_SLICES['prepare_text_row_copy_'] = ('prepare_text_row_copy_', 0, 24, 24)
-LEAF_CONTEXT_SHA256['prepare_text_row_copy_'] = '0c87960bff6e08676327f33bc06982387e09b3463dde695cdbc499a174ef0ca2'
-
-LEAVES['scale_text_row_stride_'] = (0x94f43, 14)
-LEAF_CODE_SLICES['scale_text_row_stride_'] = ('scale_text_row_stride_', 0, 14, 14)
-SMALL_MODEL_DATA_REFERENCES['scale_text_row_stride_'] = {
-    7: ('_text_columns', bytes.fromhex('660faf05')),
-}
-LEAF_CONTEXT_SHA256['scale_text_row_stride_'] = '8113e2dd0f39756bd338b00ce53c03d30be492cabf6348990830c8b1d3d14ebd'
-
-LEAVES['load_text_row_copy_'] = (0x94f74, 12)
-LEAF_CODE_SLICES['load_text_row_copy_'] = ('load_text_row_copy_', 0, 12, 12)
-LEAF_CONTEXT_SHA256['load_text_row_copy_'] = '6522bac25505b63ae78be7bf3eb4bc30252bbf1b111d58324e56ad4cbd0458dc'
-
-LEAVES['advance_text_row_copy_'] = (0x94f99, 14)
-LEAF_CODE_SLICES['advance_text_row_copy_'] = ('advance_text_row_copy_', 0, 14, 14)
-LEAF_CONTEXT_SHA256['advance_text_row_copy_'] = '36564162100153d59f8f37effb11ea3a0fcca048537dc7b6e3c9220010f3e861'
-
 # Font bitmap operands resolve to the LE DATA object.
 DATA_OFFSETS.update({'_font_8_rows': 0x17ec4, '_font_14_rows': 0x18b5c})
-
-# Only the register saves and restores currently match the linked scroll code.
-LEAF_CONTEXT_SHA256['scroll_text_window_'] = 'dfb18a59595d04b371b36adb88ef93e71832ad1b40569c377fae9d70de0ddd99'
-for _name, _raw, _start, _end in (
-        ('scroll_window_save_registers_', 0x94bcf, 0, 4),
-        ('scroll_window_restore_registers_', 0x94d91, 0x1a0, 0x1a5)):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('scroll_text_window_', _start, _end, 421)
-
-# Reuse the scroll entry direction and graphics-mode test.
-for _name, _raw, _start, _end in (
-        ('scroll_window_direction_', 0x94bd9, 8, 10),
-        ('scroll_window_graphics_test_', 0x94bdb, 0x1d, 0x24)):
-    LEAVES[_name] = (_raw, _end - _start)
-    LEAF_CODE_SLICES[_name] = ('scroll_text_window_', _start, _end, 421)
 
 # The counted text draft currently matches only these instruction spans.
 from x87_top_placements import TOP_TABLE_OFFSETS, CLEAR_TABLE_OFFSETS, EMPTY_TABLE_OFFSETS
@@ -21470,25 +21384,6 @@ FUNCTION_ADDRESSES.update({
 })
 
 DATA_OFFSETS['_current_graphics_bank'] = 0x289249
-
-# One frame supplies the entry, both text selectors, BIOS page and loop guard.
-LEAF_CONTEXT_SHA256['move_text_rows_frame_'] = '09e6176e6259b55fe99d17f6676cb665013a3f93e4109a9c981f93838b34639e'
-SMALL_MODEL_DATA_REFERENCES['move_text_rows_frame_'] = {
-    21: ('_video_mode', bytes.fromhex('66833d')),
-    29: ('_mono_text_offset', bytes.fromhex('a1')),
-    36: ('_mono_text_selector', bytes.fromhex('668b0d')),
-    43: ('_color_text_offset', bytes.fromhex('a1')),
-    50: ('_color_text_selector', bytes.fromhex('668b0d')),
-    56: ('_bios_data_offset', bytes.fromhex('8b1d')),
-    62: ('_bios_data_selector', bytes.fromhex('8e05')),
-    76: ('_active_text_page', bytes.fromhex('0fbf1d')),
-    91: ('_text_columns', bytes.fromhex('0fbf15')),
-    131: ('_text_columns', bytes.fromhex('660faf05')),
-}
-LEAVES['move_text_rows_prefix_'] = (0x94ec7, 73)
-LEAF_CODE_SLICES['move_text_rows_prefix_'] = ('move_text_rows_frame_', 0, 73, 233)
-LEAVES['move_text_copy_guard_'] = (0x94f69, 5)
-LEAF_CODE_SLICES['move_text_copy_guard_'] = ('move_text_rows_frame_', 0xa7, 0xac, 233)
 
 FUNCTION_ADDRESSES['expand_dgroup_'] = 0x65535
 FUNCTION_ADDRESSES['__nmemneed_'] = FUNCTION_ADDRESSES['request_more_heap_'] = 0x656f0
@@ -21618,6 +21513,11 @@ def bind_printf_member(blob, address, float_slot):
     return code
 
 
+def bind_scroll_module(blob, address):
+    layout = (('_ScrollWindow_', 0), ('GrShift_', 455), ('TxtShift_', 760))
+    return _bind_runtime_member(blob, address, layout)[0]
+
+
 def bind_graphics_lines(blob, address):
     return _bind_runtime_member(blob, address, (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
 
@@ -21637,26 +21537,19 @@ def bind_graphics_span(blob, address):
 
 
 # Graphics row mover, with the device callbacks cached in the original frame.
-FUNCTION_ADDRESSES['graphics_stack_limit_'] = 0x71b86
+FUNCTION_ADDRESSES.update({
+    'move_graphics_rows_': 0x6f796,
+    'move_text_rows_': 0x6f8c7,
+    'graphics_stack_limit_': 0x71b86,
+})
+FUNCTION_ADDRESSES.update({
+    'GrShift_': FUNCTION_ADDRESSES['move_graphics_rows_'],
+    'TxtShift_': FUNCTION_ADDRESSES['move_text_rows_'],
+    '_TxtClear_': FUNCTION_ADDRESSES['clear_text_region_'],
+    '_RowLen_': FUNCTION_ADDRESSES['bitmap_row_bytes_'],
+    '_GetStackLow_': FUNCTION_ADDRESSES['graphics_stack_limit_'],
+})
 DATA_OFFSETS.update(_graphics_colors=0x289206, _video_device=0x289212)
-GRAPHICS_MOVE_ROWS_SPANS = ((0, 0, 21), (22, 22, 5), (32, 30, 42), (74, 27, 5), (84, 81, 10), (94, 92, 16), (110, 111, 36), (152, 172, 4), (171, 180, 7), (178, 195, 3), (211, 215, 7), (239, 259, 3), (264, 262, 15), (289, 287, 16))
-SMALL_MODEL_DATA_REFERENCES['move_graphics_rows_'] = {
-    61: ('_graphics_error', bytes.fromhex('66c705')),
-    101: ('_video_device', bytes.fromhex('a1')),
-    132: ('_graphics_colors', bytes.fromhex('0fbf1d')),
-    204: ('_pixel_bit_offset', bytes.fromhex('0fbf15')),
-    209: ('_pixel_address', bytes.fromhex('a1')),
-    234: ('_pixel_selector', bytes.fromhex('66a1')),
-    242: ('_pixel_address', bytes.fromhex('8b3d')),
-    252: ('_pixel_bit_offset', bytes.fromhex('0fbf15')),
-}
-LEAF_CONTEXT_SHA256['move_graphics_rows_'] = '9bcbf3b36646b62d3499a9219d834ae59354e4d35a48b26edd28dc55be0e4705'
-for _target, _compiler, _length in GRAPHICS_MOVE_ROWS_SPANS:
-    _symbol = f'graphics_move_rows_span_{_target:x}_'
-    LEAVES[_symbol] = (0x94d96 + _target, _length)
-    LEAF_CODE_SLICES[_symbol] = ('move_graphics_rows_', _compiler,
-                                 _compiler + _length, 303)
-
 # Symbolic bitmap operation selectors. The original SS prefixes remain in NASM.
 DATA_OFFSETS.update(_masked_byte_op=0x199ac, _byte_run_op=0x199b0)
 LEAF_CONTEXT_SHA256['select_bitmap_replace_'] = '73b08a981f10a0698922913218e4e76df785aa72be68ee248bbdb80dedb5f26c'
@@ -21708,18 +21601,6 @@ FUNCTION_ADDRESSES.update({
 # share GRAPH's granularity byte.
 DATA_OFFSETS['_graphics_bank_shift'] = 0x289248
 DATA_OFFSETS['__VGAGran'] = DATA_OFFSETS['_graphics_bank_shift']
-
-# Reuse the row mover's pixel-state loads at their other exact placements.
-GRAPHICS_MOVE_LOAD_SPANS = (
-    (0x6f84b, 0xc9, 7, '_pixel_bit_offset'),
-    (0x6f861, 0xd0, 5, '_pixel_address'),
-    (0x6f888, 0xc9, 7, '_pixel_bit_offset'),
-    (0x6f898, 0xf0, 6, '_pixel_address'),
-)
-for _index, (_target, _start, _size, _data_name) in enumerate(GRAPHICS_MOVE_LOAD_SPANS):
-    _symbol = f'graphics_move_load_{_index}_'
-    LEAVES[_symbol] = (_target + 0x25600, _size)
-    LEAF_CODE_SLICES[_symbol] = ('move_graphics_rows_', _start, _start + _size, 303)
 
 # Complete GRAPH small-model member, including its four ROM signatures.
 LEAVES['_SuperVGAType_'] = (0x984d2, 920)
@@ -22307,23 +22188,13 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['formstring_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('scroll_frame_setup_', 0x94bd3, '_L0Line_', 2, 8, 181, 'gclipwr'),
-    ('scroll_text_count_test_', 0x94bf7, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
-    ('scroll_graphics_count_test_', 0x94d13, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
-    ('row_destination_device_94e73_', 0x94e73, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
-    ('row_destination_width_94e7b_', 0x94e7b, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
-    ('row_device_load_94e36_', 0x94e36, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
-    ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
-    ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
     ('line_byte_load_a_', 626619, '_L0LineClip_', 333, 338, 349, 'gclrect'),
     ('line_byte_load_b_', 626626, '_L0BlockClip_', 115, 120, 130, 'gclrect'),
     ('line_byte_load_c_', 626729, '_L0LineClip_', 334, 338, 349, 'gclrect'),
     ('line_byte_load_d_', 626802, '_L0BlockClip_', 39, 43, 130, 'gclrect'),
     ('line_signed_argument_load_', 0x9911a, '_L0Line_', 156, 160, 181, 'gclipwr'),
-    ('scroll_text_direction_', 0x94c59, 'scroll_clear_bounds_', 0, 4, 51, 'txtscrl'),
-    ('graphics_reuse_94e81_', 0x94e81, '_L1Line_', 130, 134, 171, 'gclipwr'),
-    ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
-    ('native_graphics_frame_98f8b_', 0x98f8b, 'move_graphics_rows_', 3, 7, 303, 'growmov'),
+    ('graphics_reuse_99141_', 0x99141, 'GrShift_', 298, 302, 305, 'txtscrl'),
+    ('native_graphics_frame_98f8b_', 0x98f8b, 'GrShift_', 3, 7, 305, 'txtscrl'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981b4_', 0x981b4, 'zx_di_to_esi_', 0, 3, 4, 'gfxregs'),
@@ -22348,10 +22219,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_register_99001_', 0x99001, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_94dab_', 0x94dab, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
-    ('graphics_register_94e3c_', 0x94e3c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_94e5c_', 0x94e5c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_94e79_', 0x94e79, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_byte_op_98099_', 0x98099, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980b2_', 0x980b2, 'inc_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980ca_', 0x980ca, 'dec_al_', 0, 2, 3, "gfxbytes"),
@@ -22397,7 +22264,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_offset_97725_', 0x97725, 'advance_packed_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990b8_', 0x990b8, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990dd_', 0x990dd, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_94e95_', 0x94e95, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cdc_', 0x97cdc, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cee_', 0x97cee, 'advance_plane_source_', 0, 3, 4, "spanoffs"),
@@ -22465,7 +22331,7 @@ RENDER_NATIVE_SLICES = (
     ('bank_state_98057_', 0x98057, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
     ('controller_bank_compare_', 0x97f13, 'select_crtc_bank_', 2, 8, 58, 'crtcsel'),
     ('controller_bank_store_', 0x97f1c, 'select_crtc_bank_', 20, 25, 58, 'crtcsel'),
-    ('graphics_registers_98ff8_', 0x98ff8, 'move_graphics_rows_', 27, 32, 303, 'growmov'),
+    ('graphics_registers_98ff8_', 0x98ff8, 'GrShift_', 74, 79, 305, 'txtscrl'),
     ('mono_pattern_count_', 0x97547, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_pattern_count_', 0x97584, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('two_bit_scan_count_', 0x9763f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
@@ -22620,10 +22486,6 @@ LEAF_CODE_SLICES['pixel_alignment_previous_'] = ('align_pixel_', 7, 8, 8)
 
 
 
-LEAF_CONTEXT_FIXUPS['scroll_count_'] = {3: ('_text_window_bottom', False), 10: ('_text_window_top', False)}
-LEAVES['text_scroll_count_'] = (0x94be8, 15)
-LEAF_CODE_SLICES['text_scroll_count_'] = ('scroll_count_', 0, 15, 15)
-
 
 
 for _n, _raw in ((1, 0x70cb4), (2, 0x70d14), (4, 0x70d75), (8, 0x70dd8)):
@@ -22637,7 +22499,7 @@ LEAF_CONTEXT_FIXUPS['capture_byte_value_'] = {}
 
 # Watcom saves the row-copy registers and ES in the generated prologue.
 LEAVES['graphics_row_register_saves_'] = (0x98f88, 3)
-LEAF_CODE_SLICES['graphics_row_register_saves_'] = ('move_graphics_rows_', 0, 3, 303)
+LEAF_CODE_SLICES['graphics_row_register_saves_'] = ('GrShift_', 0, 3, 305)
 
 # The binary64 expansion sets these exponent words while retaining ECX's upper word.
 for _public, _raw, _hash in (

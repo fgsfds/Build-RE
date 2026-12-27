@@ -168,8 +168,11 @@ class CompilerGroups(unittest.TestCase):
     def test_character_output_and_row_mover_have_separate_owners(self):
         self.assertEqual(GROUPS['txtchr'], (559, ('_PutChar_',)))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['txtchr'], (('_PutChar_', 0),))
-        self.assertEqual(GROUPS['txframe'], (233, ('move_text_rows_prefix_', 'move_text_copy_guard_')))
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['txframe'], (('move_text_rows_frame_', 0),))
+        names = ('_ScrollWindow_', 'GrShift_', 'TxtShift_')
+        self.assertEqual(GROUPS['txtscrl'], (986, names))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'], tuple(zip(names, (0, 455, 760))))
+        for unit in ('txframe', 'growmov', 'txtscnt'):
+            self.assertNotIn(unit, GROUPS)
         self.assertNotIn('txtout', GROUPS)
         self.assertNotIn('txtrows', GROUPS)
 

@@ -400,7 +400,6 @@ STANDARD_TEXT_ROWS = (
     'detect_legacy_display_adapters_', 'program_hercules_graphics_', 'clear_text_region_',
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
-OBJECT_NAMES['move_text_rows_far_copy_'] = 'rtfmemcp'
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
 OBJECT_NAMES['unmap_coordinate_pair_'] = 'coordun'
 PALETTE_REPLACEMENT = (
@@ -5015,21 +5014,6 @@ for _symbol, _unit, *_ in _activation.placements():
     OBJECT_NAMES[_symbol] = _unit
 
 
-OBJECT_NAMES.update(dict.fromkeys(('scroll_height_size_', 'scroll_width_size_', 'scroll_scale_count_', 'scroll_graphics_y_bounds_', 'scroll_graphics_x_bounds_', 'scroll_clear_bounds_', 'scroll_move_bounds_', 'scroll_text_move_bounds_', 'scroll_clear_text_top_', 'scroll_clear_text_bottom_'), 'txtscrl'))
-OBJECT_NAMES['prepare_text_row_addresses_'] = 'txtscrl'
-OBJECT_NAMES['prepare_text_row_copy_'] = 'txtscrl'
-OBJECT_NAMES['scale_text_row_stride_'] = 'txtscrl'
-OBJECT_NAMES.update(dict.fromkeys(('load_text_row_copy_', 'advance_text_row_copy_'), 'txtscrl'))
-OBJECT_NAMES.update(dict.fromkeys(('scroll_window_save_registers_', 'scroll_window_restore_registers_'), 'txtscrl'))
-OBJECT_NAMES.update(dict.fromkeys(('scroll_window_direction_', 'scroll_window_graphics_test_'), 'txtscrl'))
-GROUPS['txtscrl'] = (921, ())
-COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'] = (
-    ('scroll_height_size_', 0), ('scroll_width_size_', 19), ('scroll_scale_count_', 36),
-    ('scroll_graphics_y_bounds_', 39), ('scroll_graphics_x_bounds_', 68),
-    ('scroll_clear_bounds_', 103), ('scroll_move_bounds_', 154), ('scroll_text_move_bounds_', 223),
-    ('scroll_clear_text_top_', 316), ('scroll_clear_text_bottom_', 354), ('prepare_text_row_addresses_', 385), ('prepare_text_row_copy_', 436), ('scale_text_row_stride_', 460), ('load_text_row_copy_', 474), ('advance_text_row_copy_', 486), ('scroll_text_window_', 500))
-
-
 OBJECT_NAMES['sopen_default_mode_'] = 'openflag'
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['catseg'] = (('runtime_strcat_segmented_', 0),)
@@ -5058,9 +5042,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
 )
 
 
-GROUPS['txframe'] = (233, ('move_text_rows_prefix_', 'move_text_copy_guard_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['txframe'][1], 'txframe'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['txframe'] = (('move_text_rows_frame_', 0),)
 OBJECT_NAMES['_fmemmove_'] = 'rtfmove'
 GROUPS['nearmal'] = (227, ('near_allocate_',))
 OBJECT_NAMES['near_allocate_'] = 'nearmal'
@@ -5092,14 +5073,13 @@ GROUPS['gclipwr'] = (417, ('_L1SLine_', '_L1Line_', '_L0Line_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236))
 
-GROUPS['growmov'] = (303, ('graphics_move_rows_span_0_', 'graphics_move_rows_span_16_', 'graphics_move_rows_span_20_', 'graphics_move_rows_span_4a_', 'graphics_move_rows_span_54_', 'graphics_move_rows_span_5e_', 'graphics_move_rows_span_6e_', 'graphics_move_rows_span_98_', 'graphics_move_rows_span_ab_', 'graphics_move_rows_span_b2_', 'graphics_move_rows_span_d3_', 'graphics_move_rows_span_ef_', 'graphics_move_rows_span_108_', 'graphics_move_rows_span_121_'))
-GROUPS['growmov'] = (303, GROUPS['growmov'][1] + tuple(f'graphics_move_load_{i}_' for i in range(4)))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['growmov'][1], 'growmov'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['growmov'] = (('move_graphics_rows_', 0),)
-
 GROUPS['bmsel'] = (84, ('bitmap_select_replace_mask_', 'bitmap_select_replace_run_', 'bitmap_select_replace_return_', 'bitmap_select_and_mask_', 'bitmap_select_and_run_', 'bitmap_select_and_return_', 'bitmap_select_or_mask_', 'bitmap_select_or_run_', 'bitmap_select_or_return_', 'bitmap_select_xor_mask_', 'bitmap_select_xor_run_', 'bitmap_select_xor_return_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['bmsel'][1], 'bmsel'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['bmsel'] = (('select_bitmap_replace_', 0), ('select_bitmap_and_', 21), ('select_bitmap_or_', 42), ('select_bitmap_xor_', 63))
+
+GROUPS['txtscrl'] = (986, ('_ScrollWindow_', 'GrShift_', 'TxtShift_'))
+OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtscrl'][1], 'txtscrl'))
+COMPILER_GROUP_PUBLIC_LAYOUTS['txtscrl'] = (('_ScrollWindow_', 0), ('GrShift_', 455), ('TxtShift_', 760))
 
 GROUPS['txtchr'] = (559, ('_PutChar_',))
 OBJECT_NAMES['_PutChar_'] = 'txtchr'
@@ -5397,7 +5377,6 @@ for _i in range(5):
 OBJECT_NAMES['pixel_alignment_mask_'] = 'pixalign'
 OBJECT_NAMES['pixel_alignment_previous_'] = 'pixalign'
 
-OBJECT_NAMES['text_scroll_count_'] = 'txtscnt'
 
 for _n in (1, 2, 4, 8):
     OBJECT_NAMES[f'presentation_plane_mask_{_n}_'] = 'plnmask'
@@ -5409,7 +5388,7 @@ OBJECT_NAMES['load_interrupt_register_block_'] = 'regsav'
 OBJECT_NAMES['sqrt_special_exponent_compare_'] = 'pksngl'
 
 
-OBJECT_NAMES['graphics_row_register_saves_'] = 'growmov'
+OBJECT_NAMES['graphics_row_register_saves_'] = 'txtscrl'
 
 
 OBJECT_NAMES.update(dict.fromkeys(('extended_special_exponent_', 'extended_denormal_exponent_'), 'expbits'))
