@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 75,013 | 357,320 | 14,550 |
-| Exhumed EU retail | 451,137 | 81,000 | 355,587 | 14,550 |
-| September 24 modified | 441,724 | 72,461 | 354,713 | 14,550 |
-| **Total** | **1,339,744** | **228,474** | **1,067,620** | **43,650** |
+| PowerSlave US retail | 446,883 | 77,429 | 354,904 | 14,550 |
+| Exhumed EU retail | 451,137 | 83,416 | 353,171 | 14,550 |
+| September 24 modified | 441,724 | 74,877 | 352,297 | 14,550 |
+| **Total** | **1,339,744** | **235,722** | **1,060,372** | **43,650** |
 
-**82.946% remains in assembly** including inline code. Each release includes
+**82.405% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 109 units. Forty-eight
+The [C verifier](../tools/c_restoration.py) checks 109 units. Forty-nine
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 75,922 | 445,051 | 75,013 |
-| Exhumed EU retail | 81,909 | 449,309 | 81,000 |
-| September 24 modified | 73,370 | 439,915 | 72,461 |
+| PowerSlave US retail | 78,367 | 445,051 | 77,429 |
+| Exhumed EU retail | 84,354 | 449,309 | 83,416 |
+| September 24 modified | 75,815 | 439,915 | 74,877 |
 
 The verifier counts the union of the matched spans. In each release
-655 bytes are tables or alignment and 254 are inline assembly. The README
+684 bytes are tables or alignment and 254 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -80,8 +80,8 @@ flags in the [manifest](../tools/inputs/c-units.json).
 The [literal resolver](../tools/c_literals.py) uses the actual OMF
 `CONST` bytes including each terminating NUL. It resolves strings within the
 calling module's DGROUP contributions. For repeated diagnostics within
-one module, the complete ordered text block must match before the OMF
-addend can distinguish the two copies. It also preserves the September
+one module, the verifier checks the complete ordered set of strings and
+every referenced offset before distinguishing the copies. It also preserves the September
 disc filename and the single-byte DOS indentation character. Alignment
 residue after strings is outside this measure.
 
@@ -216,6 +216,28 @@ The two empty exit hooks share a return instruction. The [storage check](../tool
 distinguishes them by OMF scope, owner and symbolic destination. It checks all
 three initialized pointers per release against the [typed fields](../tools/watcom_library_data.py),
 the LE records and the complete field digest.
+
+## MACT script library
+
+All 40 functions in [scriplib.c](../src/c/scriplib.c) match as one
+translation unit in all three releases. Each contributes 4,584 instruction
+bytes and 153 code relocation sites. The other 56 bytes of the 4,640-byte
+CODE contribution align functions.
+
+The [script API](../src/c/scriplib.h) adapts the [script](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/scriplib.c)
+and [token](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/tokenlib.c)
+routines from Deer-RE and its [upstream sources](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/README.md#c-source-origin-and-notices).
+The files retain the 3D Realms notice and [GPL terms](../GPL-2.0.TXT).
+PowerSlave uses one loaded buffer. Section names and entries point into
+it, and the quoted-string readers replace closing quotes with NULs.
+The line reader expects DOS CR/LF endings.
+
+The [storage verifier](../tools/c_storage.py) checks 12 initialized bytes,
+284 BSS bytes, and 21 string references across the 842-byte CONST block.
+Three diagnostics each have two distinct addresses. Only seven bytes of
+[independently identified compiler residue](COMPILER-BUFFER-MODEL.md)
+can differ between literals. They receive no credit and remain exact in
+the independent builds.
 
 ## Build geometry
 

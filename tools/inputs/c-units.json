@@ -1352,32 +1352,8 @@
         "exhumed-eu-retail": "scriplib_eu.s",
         "powerslave-1996-09-24-modified": "scriplib_early.s"
       },
-      "functions": [
-        "ResetScript_",
-        "CloseSaveScript_",
-        "SafeWriteString_",
-        "GetSpecificToken_",
-        "GetInteger_",
-        "GetDouble_",
-        "InitScript_",
-        "UnGetToken_",
-        "CheckParseOverflow_",
-        "SectionExists_",
-        "EntryExists_",
-        "OpenSaveScript_",
-        "AddScriptSection_",
-        "AddScriptEntry_",
-        "NumberOfScriptSections_",
-        "ScriptSection_",
-        "NumberOfScriptEntries_",
-        "ScriptEntry_",
-        "WriteScript_",
-        "WriteScriptRaw_",
-        "WriteScriptString_",
-        "WriteScriptNumber_",
-        "CountLinesInFile_",
-        "WriteScriptDoubleString_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "netbios",

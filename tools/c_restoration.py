@@ -236,7 +236,7 @@ def resolve_functions_for_release(unit, release):
     return fns
 
 
-def loader_records(release):
+def loader_context(release):
     """Read both copies of crossing fixups from independently pinned LE metadata."""
     layout = restored_layout(release)
     layout.loader(bytes(STUB_SIZE))  # Checks the ordered loader fingerprint.
@@ -245,7 +245,11 @@ def loader_records(release):
         for kind, flags, displacement, obj in rows:
             site = page * PAGE + displacement
             records.append((site, kind, flags, obj, layout.operands[site][1], page))
-    return sorted(records)
+    return {"loader": sorted(records), "data_start": layout.image.object_offset(3)}
+
+
+def loader_records(release):
+    return loader_context(release)["loader"]
 
 
 def module_records(records, offset, size):
@@ -313,13 +317,14 @@ def _resolve_span_and_tables(unit, release, target_info, release_spans, debug, s
     }
 
 
-def storage_records(release, loader):
+def storage_records(release, loader, start=None):
     """Report LE sites and pages relative to DGROUP, as in the field catalog."""
     if loader is None:
         return None
+    if start is None:
+        start = restored_layout(release).image.object_offset(3)
 
     def records(base, size):
-        start = restored_layout(release).image.object_offset(3)
         return [[off, kind, flags, obj, target, page - start // PAGE]
                 for off, kind, flags, obj, target, page in module_records(loader, start + base, size)]
 
@@ -364,6 +369,8 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
     tables = _resolve_span_and_tables(unit, release, target_info, release_spans, debug, secs, code_idx, pubs)
     indices = set()
     externals = read_externals(blob, local_indices=indices)
+    if unit.get("verify_aligned_strings") and not unit.get("verify_storage"):
+        raise ValueError("Aligned strings require full storage verification")
     if unit.get("verify_storage") or unit.get("verify_initializers"):
         fixups = read_fixups(blob)
         callbacks = None
@@ -372,15 +379,16 @@ def _object_tables(blob, unit, release, target_info, release_spans, debug):
                                          code_idx, pubs, local_publics, externals, indices, fixups)
         tables["verified_const"] = verify_storage(
             debug, release_spans, tables["offset"], secs, pubs, fixups, callbacks=callbacks,
-            records=storage_records(release, target_info.get("loader")),
+            records=storage_records(release, target_info.get("loader"), target_info.get("data_start")),
             initialized_only=not unit.get("verify_storage"),
+            string_release=release if unit.get("verify_aligned_strings") else None,
         )
     if unit.get("verify_const2"):
         if "verified_const" in tables:
             raise ValueError("Use one storage verification mode")
         tables["verified_const"] = verify_table(
             debug, release_spans, tables["offset"], secs, read_fixups(blob),
-            storage_records(release, target_info.get("loader")),
+            storage_records(release, target_info.get("loader"), target_info.get("data_start")),
         )
     demand = {}
     if "/d2" in unit.get("flags", "").split():
@@ -721,7 +729,7 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
         scratch = Path(tmp_dir)
         for release, *_ in TARGETS:
             target_info = {
-                "loader": loader_records(release),
+                **loader_context(release),
                 "references": assemble_references(units, release, spans[release], nasm, scratch, jobs),
             }
             debug = restored_debug(release)

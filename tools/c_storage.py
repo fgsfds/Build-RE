@@ -3,7 +3,8 @@ from dataclasses import replace
 from hashlib import sha256
 from struct import pack, unpack_from
 
-from c_literals import module_at
+from c_literals import literal_index, module_at
+from compiler_buffer_residue import residue_fields, verify_fields as verify_residue
 from watcom_demand import address_ranges
 from watcom_library_data import callback_sites
 
@@ -46,7 +47,40 @@ def callback_targets(debug, base, size, code, publics, private, externals, local
     return targets
 
 
-def check_initializers(spans, base, data, fixups, constants, records, callbacks=None):
+def aligned_strings(release, base, data, sections, fixups, index):
+    """Check each ASCIIZ literal and every CODE addend in a DWORD-aligned block."""
+    fields = sorted((at, text) for text, sites in literal_index(release).items()
+                    for at in sites if base <= at < base + len(data))
+    starts, gaps = set(), set()
+    cursor = base
+    for at, text in fields:
+        if at != ((cursor + 3) & ~3) or data[at - base:at - base + len(text)] != text:
+            raise ValueError("String alignment, contents or order differ")
+        if at != cursor:
+            gaps.add((cursor, at - cursor))
+        starts.add(at - base)
+        cursor = at + len(text)
+    if not starts or base % 4 or cursor != base + len(data):
+        raise ValueError("Incomplete aligned string block")
+    used = set()
+    for fixup in fixups:
+        if fixup.target != (0, index):
+            continue
+        source = sections[fixup.segment]
+        if (source["cls"] != "CODE" or fixup.relative or (fixup.location, fixup.width) != (9, 4)
+                or not 0 <= fixup.offset <= len(source["data"]) - 4):
+            raise ValueError("Expected a CODE reference to a string")
+        addend = unpack_from("<i", source["data"], fixup.offset)[0] + fixup.displacement
+        if addend not in starts:
+            raise ValueError("Reference outside a string start")
+        used.add(addend)
+    if used != starts:
+        raise ValueError("Unreferenced aligned strings")
+    return gaps
+
+
+def check_initializers(spans, base, data, fixups, constants, records, callbacks=None, *,
+                       release=None, gaps=()):
     """Require contiguous pinned fields, checking pointers relative to each field."""
     limit = base + len(data)
     fields = (row for row in data_fields(spans)
@@ -70,6 +104,16 @@ def check_initializers(spans, base, data, fixups, constants, records, callbacks=
             if records is None or not local or not row["relocations"]:
                 raise ValueError("Initializer needs matching OMF and LE relocations")
             check_pointer_field(row, body, local, constants, callbacks)
+        elif (begin, len(body)) in gaps and row["source"] == "compiler_buffer_residue.s":
+            # This non-string gap can vary with Watcom's compiler buffer.
+            # Its exact historical contents remain part of the assembly build.
+            ranges = row.get("data_ranges", [])
+            if len(ranges) != 1 or ranges[0].get("release") != release:
+                raise ValueError("Missing compiler residue provenance")
+            verify_residue(row, ranges[0])
+            original = residue_fields(release)[ranges[0]["field"]]
+            if original.origin != begin or sha256(original.body).hexdigest() != row["sha256"]:
+                raise ValueError("Invalid compiler residue digest or origin")
         elif sha256(body).hexdigest() != row["sha256"]:
             raise ValueError(f"Initializer mismatch in {row['source']} at {begin:#x}")
         cursor = end
@@ -172,7 +216,7 @@ def check_pointer_field(field, data, fixups, constants, callbacks=None):
 
 
 def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
-                   records=None, initialized_only=False, callbacks=None):
+                   records=None, initialized_only=False, callbacks=None, string_release=None):
     """Use CODE ownership to disambiguate duplicate basenames and public names."""
     owner = module_at(debug, 1, code_start, 1)
     stored = spans["other_object_stored_sizes"]["3"]
@@ -193,6 +237,8 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         raise ValueError("Unexpected storage section")
     constants = {i: (base, s["data"]) for (base, _), (i, s) in zip(groups, actual, strict=True)
                  if s["name"] == "CONST" and s["cls"] == "DATA"}
+    if string_release is not None and (len(constants) != 1 or records is None):
+        raise ValueError("Expected one aligned string block with loader evidence")
     pointers = {}
     for fixup in fixups:
         if fixup.segment in code:
@@ -218,7 +264,11 @@ def verify_storage(debug, spans, code_start, sections, publics, fixups, *,
         else:
             if section["cls"] != "DATA" or base + size > stored:
                 raise ValueError("Expected initialized data")
-            check_initializers(spans, base, data, pointers.get(index, ()), constants, records, callbacks)
+            gaps = ()
+            if string_release is not None and index in constants:
+                gaps = aligned_strings(string_release, base, data, sections, fixups, index)
+            check_initializers(spans, base, data, pointers.get(index, ()), constants, records,
+                               callbacks, release=string_release, gaps=gaps)
         for seg, off, name in publics:
             if seg == index:
                 if not 0 <= off < len(data):

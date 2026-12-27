@@ -64,6 +64,18 @@ class FakeDebug:
 
 
 class CRestorationTests(unittest.TestCase):
+    def test_storage_queries_reuse_one_verified_release_layout(self):
+        release = "powerslave-us-retail"
+        with patch.object(c_restoration, "restored_layout", wraps=c_restoration.restored_layout) as read:
+            context = c_restoration.loader_context(release)
+            query = c_restoration.storage_records(release, context["loader"], context["data_start"])
+            rows = query(0, 65536)
+            self.assertTrue(rows)
+            self.assertEqual(query(0, 65536), rows)
+            self.assertEqual(read.call_count, 1)
+        standalone = c_restoration.storage_records(release, context["loader"])
+        self.assertEqual(standalone(0, 65536), rows)
+
     def test_manifest_loads(self):
         manifest = c_restoration.load_manifest()
         self.assertIn("compiler", manifest)

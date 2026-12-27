@@ -149,6 +149,10 @@ both LE records when a pointer crosses a page.
 Check initialized function pointers only against complete code modules.
 Require the named public or private entry, its owner and scope, a zero
 addend and the corresponding typed field, even if two entries alias.
+Use `verify_aligned_strings` with `verify_storage` for a complete DWORD-aligned
+set of ASCIIZ strings. Check every string start, the full ordered set of
+literals and all other initialized fields. Permit differences only in
+independently pinned compiler residue between the strings.
 Use `verify_const2` for a single private fixed-width table. It requires
 an entire pointer-free OMF contribution, its unique field digest in the
 owning module, and separate evidence for any trailing alignment. Check

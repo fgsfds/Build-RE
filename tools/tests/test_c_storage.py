@@ -6,9 +6,11 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from c_storage import callback_targets, check_initializers, verify_storage, verify_table
+from c_storage import aligned_strings, callback_targets, check_initializers, verify_storage, verify_table
+from compiler_buffer_residue import residue_fields
 from omf_fixups import Fixup
 
 
@@ -96,6 +98,47 @@ class StorageTests(unittest.TestCase):
         self.spans["other_object_stored_sizes"]["3"] -= 1
         with self.assertRaises(ValueError):
             self.check()
+
+    def test_repeated_aligned_strings_require_all_entries_and_exact_starts(self):
+        block = b"x\0ABfoo\0x\0"
+        texts = {b"x\0": (100, 108), b"foo\0": (104,)}
+        references = [Fixup(1, site, 4, 9, False, (5, None), (0, 2), 0) for site in (0, 4, 8)]
+
+        def check(data=block, positions=(0, 4, 8), fixups=references, catalog=texts):
+            sections = [None, dict(cls="CODE", data=pack("<3I", *positions))]
+            with patch("c_storage.literal_index", return_value=catalog):
+                return aligned_strings("test", 100, data, sections, fixups, 2)
+
+        self.assertEqual(check(), {(102, 2)})
+        for changes in (dict(data=block[:-1]), dict(data=block + b"\0"),
+                        dict(data=block.replace(b"foo", b"bar")), dict(positions=(0, 4, 0)),
+                        dict(positions=(2, 4, 8)), dict(positions=(0, 5, 8)),
+                        dict(fixups=references[1:]), dict(catalog={b"x\0": (100, 108)}),
+                        dict(fixups=[replace(references[0], relative=True), *references[1:]])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)
+
+    def test_only_pinned_compiler_residue_can_vary_between_literals(self):
+        release = "powerslave-us-retail"
+        model = residue_fields(release)[6]
+        size = len(model.body)
+        row = dict(source="compiler_buffer_residue.s", object=3, offset=model.origin,
+                   size=size, sha256=sha256(model.body).hexdigest(), relocations=[],
+                   bindings=model.bindings,
+                   data_ranges=[dict(kind="compiler_buffer_residue", offset=0, size=size,
+                                     release=release, field=model.selector)])
+        gap = (model.origin, size)
+
+        def check(field=row, gaps=(gap,), loader=()):
+            check_initializers({"extra_object_sources": [field]}, model.origin, bytes(size),
+                               [], {}, lambda base, length: list(loader), release=release, gaps=gaps)
+
+        check()
+        for changes in (dict(gaps=()), dict(gaps=[(model.origin, size - 1)]),
+                        dict(field=dict(row, data_ranges=[])), dict(field=dict(row, bindings={})),
+                        dict(field=dict(row, sha256="0" * 64)), dict(loader=[[0, 7, 0, 3, 0, 4]])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check(**changes)
 
     def test_callbacks_require_the_original_omf_and_debug_scope(self):
         local = (1, 0, "local_")
