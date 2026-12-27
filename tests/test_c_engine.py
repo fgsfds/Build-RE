@@ -35,6 +35,7 @@ class EngineModules(unittest.TestCase):
                           "communications_interrupts": 6, "can_see": 3, "draw_number": 3,
                           "screen_capture": 18, "draw_atlas_text": 25,
                           "draw_planar_text": 71, "screen_text_and_projection": 24,
+                          "draw_map_grid": 138, "vga_modes": 132, "view_window": 27,
                           "draw_translucent_pass": 4}.get(stem, 0)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(fragment) - inline)
                 self.assertEqual(build_c.c_byte_kinds(entry).count(3), inline)
@@ -53,6 +54,78 @@ class EngineModules(unittest.TestCase):
                         build_c.extract_compiled(raw, wrong)
                 with self.assertRaises(ValueError):
                     build_c.extract_compiled(raw, dict(entry, symbol="unknown_"))
+
+    def test_planar_vga_and_viewport_inline_ranges(self):
+        scale = "f7eb0fadd0"
+        color = "66bace0366c1e00866ef"
+        span = ("8a0789c8c1e90288078847508887a00000008887f000000081c740010000e2e7"
+                "89c183e1037407880783c750e2f9")
+        clear = color + "66b808ff66efc1e90581c700000a00f3ab"
+        grid = [scale, scale, color, "ee", scale, scale, "ee", span, "ee", span, scale, scale, "83c420"]
+        crtc = ["ee"] * 3 + ["ec", "ee", "ee", "ec", "ee"]
+        modes = ["cd10"] + ["ee"] * 6 + [clear, "cd10"] + crtc + ["ee"] * 6 + [clear] * 3
+        view = ["83c408"] + ["89c2c1fa1f0fa5c2d3e0f7fb"] * 2
+        for stem, exports, instructions, change in (
+                ("draw_map_grid", [0], grid, b"loop group4"),
+                ("vga_modes", [0, 181, 490], modes, b"rep stosd"),
+                ("view_window", [0, 191, 434], view, b"idiv ebx")):
+            entry = build_c.engine_entry(stem)
+            code, _ = omf.ENGINE_MODULES[stem]
+            self.assertEqual(list(omf.ENGINE_EXPORTS[stem].values()), exports)
+            self.assertEqual([code[o:o+n].hex() for o, n in entry["inline_ranges"]], instructions)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            build_c.validate_inline_assembly(entry, source)
+            with self.assertRaises(ValueError):
+                build_c.validate_inline_assembly(entry, source.replace(change, b"nop"))
+
+    def test_view_tile_indices_and_callers(self):
+        self.assertEqual([(site, name, field) for site, name, field in qc.ENGINE_SPANS["view_window"][2] if field],
+                         [(447, "sectors", 12), (475, "sectors", 24), (519, "walls", 16),
+                          (566, "sprites", 30), (577, "sprites", 16)])
+        key = qc.DOS_ORDER[0]
+        positions = {"initialize_engine_tables": 0, "campaign_game_logic": 8000,
+                     "early_interface_controls": 1200, "initialize_art": 62000, "install_serial_vectors": 63000}
+        data = bytearray(65536)
+        data[62737] = 0x5d
+        data[63249:63255] = bytes.fromhex("5f5e5a595bc3")
+        for site, dest in ((238, 500), (2269, 691), (8353, 934), (62738, 63249)):
+            data[site] = 0xe9 if site == 62738 else 0xe8
+            data[site+1:site+5] = (dest - site - 5).to_bytes(4, "little", signed=True)
+        args = ([[] for _ in range(16)], 0, lambda name, size: positions[name], key, 500)
+        qc.view_edges(data, *args)
+        for pos in (239, 2270, 8354, 62737, 62739, 63254):
+            wrong = data.copy()
+            wrong[pos] ^= 1
+            with self.assertRaises(ValueError):
+                qc.view_edges(wrong, *args)
+
+    def test_planar_map_callers_heights_and_return(self):
+        key = qc.DOS_ORDER[0]
+        data = bytearray(65536)
+        positions = {"draw_vga_line": 0, "vga_modes": 1460, "draw_map_grid": 2031, "draw_automap": 2749,
+                     "timing_and_box_test": 6200, "campaign_game_logic": 7000}
+        pages = [[] for _ in range(16)]
+        height = qc.MAP_LOAD_LAYOUT[key][6] - 0x5a4
+        for site, rows in ((1516, 350), (1927, 336)):
+            data[site-2:site+8] = b"\xc7\x05" + height.to_bytes(4, "little") + rows.to_bytes(4, "little")
+            pages[0].append((site, 2, height, 4))
+        data[6559:6565] = bytes.fromhex("5d5f5ec20400")
+        targets = {1455: 6559, 2744: 6559, 2710: 0, 2785: 1950, 2807: 2031, 42169: 1641}
+        for site in (614, 649, 683, 717, 741, 2859, 3039, 3069, 3099):
+            targets[2749 + site] = 0
+        for site, target in targets.items():
+            data[site] = 0xe9 if target == 6559 else 0xe8
+            data[site+1:site+5] = (target - site - 5).to_bytes(4, "little", signed=True)
+        args = (pages, 0, lambda name, size: positions[name], key)
+        qc.grid_edges(data, *args)
+        for pos in (1516, 1520, 1927, 1931, 6563, *(site+1 for site in targets)):
+            wrong = data.copy()
+            wrong[pos] ^= 1
+            with self.assertRaises(ValueError, msg=pos):
+                qc.grid_edges(wrong, *args)
+        pages[1].append((6559 - 4096, 2, height, 4))
+        with self.assertRaises(ValueError):
+            qc.grid_edges(data, *args)
 
     def test_font_inline_instructions_and_entries(self):
         latch = ["31c08a07", "8807"]

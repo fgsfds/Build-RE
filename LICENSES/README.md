@@ -140,6 +140,12 @@ uses the later two-argument ABI. Lot7P takes one signed tile index and uses
 its own state declarations. The [Build source license](../BUILDLIC.TXT)
 accompanies the code.
 
+`src/c/draw_map_grid.c` follows [Fate's Build grid](https://github.com/fgsfds/Fate-RE/blob/2cac815ce213741c28f7068cbb56d2aef6d94343/src/engine/draw2dgrid.c).
+Compare [Deer's latch and column writes](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/src/draw2dgrid.c).
+Lot7P computes each mask by shifting and uses the variable-count
+fixed-point multiply. The viewport and planar mode setters follow the
+Lot7P code and early map layout.
+
 `src/c/draw_planar_text.c` adapts [Fate's printext16](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/print_text_16.c)
 to the early shift-based mask, VGA aperture and message wrapper. Compare
 [its screen text](https://github.com/fgsfds/Fate-RE/blob/6b66d83f7f4e376914aa8a94d35ba25a63e02d86/src/engine/draw_screen_text.c)

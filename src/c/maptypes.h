@@ -7,15 +7,19 @@ struct sector {
     short first_wall, wall_count;
     unsigned char prefix[4];
     long ceiling;
-    unsigned char middle[8];
+    short ceiling_tile;
+    unsigned char middle[6];
     long floor;
-    unsigned char end[8];
+    short floor_tile;
+    unsigned char end[6];
 };
 
 struct wall {
     long x, y;
     short point2;
-    unsigned char reserved[10];
+    unsigned char reserved[6];
+    short tile;
+    unsigned char padding[2];
     short adjacent;
     short opposite;
     unsigned char end[8];

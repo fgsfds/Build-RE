@@ -162,6 +162,17 @@ def engine_entry(stem):
             [627, 2], [644, 1], [647, 4], [658, 2], [696, 1], [702, 1], [713, 1], [714, 3]]
     if stem == "screen_text_and_projection":
         entry["inline_ranges"] = [[28, 12], [148, 5], [361, 1], [379, 1], [441, 2], [495, 3]]
+    if stem == "view_window":
+        entry["inline_ranges"] = [[183, 3], [244, 12], [277, 12]]
+    if stem == "draw_map_grid":
+        entry["inline_ranges"] = [
+            [37, 5], [72, 5], [130, 10], [150, 1], [209, 5], [252, 5], [312, 1], [339, 46], [493, 1],
+            [504, 46], [567, 5], [593, 5], [710, 3]]
+    if stem == "vga_modes":
+        entry["inline_ranges"] = [
+            [44, 2], [74, 1], [88, 1], [96, 1], [107, 1], [118, 1], [129, 1], [139, 27], [225, 2],
+            [237, 1], [248, 1], [259, 1], [265, 1], [278, 1], [289, 1], [295, 1], [306, 1], [328, 1],
+            [342, 1], [350, 1], [361, 1], [372, 1], [383, 1], [393, 27], [432, 27], [540, 27]]
     if stem == "can_see":
         entry["inline_ranges"] = [[372, 3]]
     if stem == "communications_interrupts":
@@ -4943,6 +4954,9 @@ REPLACEMENTS = {
     "src/game/draw_atlas_text.asm": engine_entry("draw_atlas_text"),
     "src/game/draw_planar_text.asm": engine_entry("draw_planar_text"),
     "src/game/screen_text_and_projection.asm": engine_entry("screen_text_and_projection"),
+    "src/game/view_window.asm": engine_entry("view_window"),
+    "src/game/draw_map_grid.asm": engine_entry("draw_map_grid"),
+    "src/game/vga_modes.asm": engine_entry("vga_modes"),
     "src/game/can_see.asm": engine_entry("can_see"),
     "src/game/report_profile.asm": engine_entry("report_profile"),
     "src/game/ipx_init.asm": engine_entry("ipx_init"),
@@ -5247,6 +5261,26 @@ INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux write_pixel = "mov [edi],al" parm [edi] [eax] modify exact []',
     '#pragma aux release_text = "add esp,36" modify exact []',
 ])
+_form = engine_entry("view_window")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux divscale = "mov edx,eax" "sar edx,31" "shld edx,eax,cl" "shl eax,cl" "idiv ebx" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux release_view = "add esp,8" modify exact []',
+])
+_form = engine_entry("draw_map_grid")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux mulscale = "imul ebx" "shrd eax,edx,cl" parm [eax] [ebx] [ecx] value [eax] modify exact [eax ebx ecx edx]',
+    '#pragma aux setcolor16 = "mov dx,0x3ce" "shl ax,8" "out dx,ax" parm [eax] modify exact [eax edx]',
+    '#pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux vlin16first =     "mov al,[edi]"     "mov eax,ecx"     "shr ecx,2"     "group4: mov [edi],al"     "mov [edi+80],al"     "mov [edi+160],al"     "mov [edi+240],al"     "add edi,320"     "loop group4"     "mov ecx,eax"     "and ecx,3"     "jz done"     "tail: mov [edi],al"     "add edi,80"     "loop tail"     "done:"     parm [edi] [ecx] modify exact [eax ecx esi edi]',
+    '#pragma aux release_grid = "add esp,32" modify exact []',
+])
+_form = engine_entry("vga_modes")
+INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
+    '#pragma aux video_mode = "int 10h" parm [eax] modify exact [eax]',
+    '#pragma aux vga_out = "out dx,al" parm [edx] [eax] modify exact [eax edx]',
+    '#pragma aux vga_in = "in al,dx" parm [edx] value [eax] modify exact [eax edx]',
+    '#pragma aux clear_planes = "mov dx,0x3ce" "shl ax,8" "out dx,ax" "mov ax,0xff08"     "out dx,ax" "shr ecx,5" "add edi,0xa0000" "rep stosd"     parm [edi] [eax] [ecx] modify exact [eax ecx edx edi]',
+])
 _form = engine_entry("can_see")
 INLINE_ASSEMBLY_FORMS[_form["source"]] = dict(_form, directives=[
     '#pragma aux release_visibility = "add esp,40" parm [eax] value [eax] modify exact []',
@@ -5402,6 +5436,8 @@ def validate_inline_assembly(entry,source,headers=()):
     }
     exits = {"src/c/draw_planar_text.c": "lot7p_return_screen_text",
              "src/c/screen_text_and_projection.c": "lot7p_return_screen_text",
+             "src/c/view_window.c": "lot7p_return_six",
+             "src/c/draw_map_grid.c": "lot7p_return_grid",
              "src/c/draw_atlas_text.c": "lot7p_return_text",
              "src/c/draw_number.c": "lot7p_return_text",
              "src/c/communications_interrupts.c": "lot7p_interrupt_return",

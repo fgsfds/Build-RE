@@ -356,6 +356,17 @@ anchor. Check array offsets and LE widths against another original user,
 including the checksum initializer and the ART loader. Retain the
 [Build license and attribution](../LICENSES/README.md#build-engine).
 
+Check the 350-line mode and the 336-row map area of the split 480-line
+display. The saved mode height and change flag have two-byte LE targets.
+The planar row count and display offset have four-byte targets. Follow
+the map's grid and line calls through the shared RET 4. Count the latch
+read, grouped column writes and clear loops in the inline ranges.
+
+The viewport builds a symmetric angle table, fills both initial clip
+arrays, then exposes a separate cache entry at +434. Verify the sector
+tile numbers at +12 and +24, the wall and sprite tiles at +16 and the
+sprite status at +30. Both map structures retain their 32-byte stride.
+
 Each font renderer checks the other's 1,024-byte font references.
 The planar entry reads the VGA latches before eight separate store sites.
 Keep the default promotions on `koutp` and `drawpixel`. Both renderers

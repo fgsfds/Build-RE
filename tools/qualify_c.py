@@ -7417,6 +7417,24 @@ CACHE_SITES = tuple(sorted((site, name, 0) for name, group in CACHE_FIELDS for s
 
 
 ENGINE_SPANS = {
+    "view_window": (0x63c8, 608, (
+        (135, "view_angles", 0), (155, "view_angles", 0), (165, "view_angles", 0), (201, "view_left", 0),
+        (207, "view_top", 0), (213, "view_right", 0), (219, "view_bottom", 0), (228, "view_width", 0),
+        (257, "width_ratio", 0), (263, "view_width", 0), (290, "inverse_width_ratio", 0),
+        (296, "view_left_copy", 0), (301, "view_width", 0), (333, "initial_upper", 0),
+        (342, "initial_lower", 0), (349, "view_width", 0), (357, "initial_upper", 0),
+        (378, "view_frame_offset", 0), (384, "view_width", 0), (408, "initial_upper", 0),
+        (417, "initial_lower", 0), (447, "sectors", 12), (455, "tile_cache", 0), (475, "sectors", 24),
+        (483, "tile_cache", 0), (499, "sector_count", 0), (519, "walls", 16), (527, "tile_cache", 0),
+        (543, "wall_count", 0), (566, "sprites", 30), (577, "sprites", 16), (585, "tile_cache", 0))),
+    "draw_map_grid": (0x30a3, 718, (
+        (86, "planar_height", 0), (99, "planar_height", 0), (163, "video_offset", 0))),
+    "vga_modes": (0x2e68, 571, (
+        (6, "mode_height", 0), (22, "mode_change", 0), (31, "mode_change", 0), (50, "video_offset", 0),
+        (56, "planar_height", 0), (76, "video_offset", 0), (168, "mode_height", 0), (187, "mode_height", 0),
+        (203, "mode_change", 0), (212, "mode_change", 0), (314, "video_offset", 0), (330, "video_offset", 0),
+        (461, "video_offset", 0), (467, "planar_height", 0), (477, "mode_height", 0), (495, "video_offset", 0),
+        (504, "mode_height", 0))),
     "draw_planar_text": (0x3f99, 807, (
         (66, "small_font", 0), (84, "font", 0))),
     "screen_text_and_projection": (0x42c0, 535, (
@@ -7724,6 +7742,18 @@ PLANAR_PALETTE = bytes(21 if color == 6 and bit == 2 else
 
 # Anchor, displacement, byte length, LE target width, independent instruction or stored data.
 ENGINE_STATE = {
+    "planar_height": ("MAP_VERSION", -0x5a4, 4, 4, "draw_automap", 3112, 825, b"\x8b\x15"),
+    "mode_change": ("MODE_HEIGHT", -0x5, 4, 2, "engine_data", 976, 214, b"\x00\x00\x00\x00"),
+    "view_angles": ("MAP_VERSION", -0x7315c, 640, 4, "draw_wall_group", 3664, 3288, b"\x0f\xbf\x14\x75"),
+    "view_left": ("MAP_VERSION", -0x520, 4, 4, "engine_display_init", 1386, 65, b"\x89\x15"),
+    "view_top": ("MAP_VERSION", -0x50c, 4, 4, "engine_display_init", 1386, 71, b"\x89\x15"),
+    "view_right": ("MAP_VERSION", -0x51c, 4, 4, "engine_display_init", 1386, 77, b"\xc7\x05"),
+    "view_bottom": ("MAP_VERSION", -0x508, 4, 4, "engine_display_init", 1386, 87, b"\xc7\x05"),
+    "width_ratio": ("MAP_VERSION", -0x510, 4, 4, "draw_wall_group", 3664, 277, b"\x8b\x1d"),
+    "inverse_width_ratio": ("MAP_VERSION", -0x514, 4, 4, "draw_wall_group", 3664, 3101, b"\x8b\x1d"),
+    "view_left_copy": ("MAP_VERSION", -0x524, 4, 4, "engine_display_init", 1386, 124, b"\x89\x15"),
+    "initial_upper": ("MAP_VERSION", -0x51cd4, 1280, 4, "draw_rooms", 939, 463, b"\xbe"),
+    "initial_lower": ("MAP_VERSION", -0x521d4, 1280, 4, "draw_rooms", 939, 481, b"\xbe"),
     "projected_depth": ("MAP_VERSION", -0xbeedc, 16384, 4, "wall_visibility", 1481, 558, b"\x89\x2c\x85"),
     "projected_x": ("MAP_VERSION", -0xc2edc, 16384, 4, "wall_visibility", 1481, 551, b"\x89\x14\x85"),
     "projected_sprite": ("MAP_VERSION", -0x571d4, 8192, 4, "wall_visibility", 1481, 593, b"\x66\x89\x34\x45"),
@@ -8053,6 +8083,16 @@ MOVEMENT_CALLERS = {
 
 # Operand site, opcode, public, binding, complete target placement and entry.
 ENGINE_TRANSFERS = {
+    "view_window": (
+        (187, b"\xe9", "return_six", "RETURN_SAVED", "initialize_art", 743, 737),
+        (306, b"\xe8", "build_view_angles", "LOCAL_PUBLIC", "view_window", 608, 0),
+        (463, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
+        (491, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
+        (535, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0),
+        (593, b"\xe8", "load_tile", "LOAD_TILE", "load_tile", 280, 0)),
+    "draw_map_grid": (
+        (680, b"\xe8", "draw_vga_line", "DRAW_VGA_LINE", "draw_vga_line", 1460, 0),
+        (714, b"\xe9", "return_grid", "RETURN_SAVED", "timing_and_box_test", 365, 359)),
     "draw_planar_text": (
         (718, b"\xe9", "return_screen_text", "RETURN_SAVED", "draw_wall_columns", 2801, 2795),
         (796, b"\xe8", "draw_planar_text", "LOCAL_PUBLIC", "draw_planar_text", 807, 0)),
@@ -8548,10 +8588,15 @@ def atlas_edges(blob, pages, data_at, position, key, stem, start):
         caller = position("early_video_interface", length)
         for site in sites:
             direct_transfer(blob, pages, data_at, caller + site, b"\xe8", atlas)
+    planar_return(blob, pages, data_at, position)
+
+
+def planar_return(blob, pages, data_at, position):
     tail = position("timing_and_box_test", 365) + 359
     if blob[data_at+tail:data_at+tail+6] != bytes.fromhex("5d5f5ec20400"):
-        raise ValueError("Incorrect text argument cleanup")
+        raise ValueError("Incorrect planar argument cleanup")
     require_no_intersecting_fixups(pages, tail, 6)
+    return tail
 
 
 def capture_edges(blob, pages, data_at, position, key, start):
@@ -8578,6 +8623,55 @@ ENGINE_SEED_WRITES = dict(zip(DOS_ORDER, (
     ("campaign_game_logic", 52849, 219), ("prologue_interface_controls", 4406, 509),
 ), strict=True))
 SCREEN_STRLEN = dict(zip(DOS_ORDER, (0x6989, 0x69c8, 0x6976, 0x69b2), strict=True))
+
+
+# The setup UI and the map load path call different entries in this object.
+VIEW_CALLERS = dict(zip(DOS_ORDER, (
+    (("early_interface_controls", 5163, 1069), ("campaign_game_logic", 53068, 353)),
+    (("prologue_interface_controls", 4335, 4322), ("prologue_interface_controls", 4335, 575)),
+    (("early_interface_controls", 5283, 1189), ("campaign_game_logic", 52849, 355)),
+    (("prologue_interface_controls", 4406, 4393), ("prologue_interface_controls", 4406, 646)),
+), strict=True))
+
+
+def view_edges(blob, pages, data_at, position, key, start):
+    direct_transfer(blob, pages, data_at, position("initialize_engine_tables", 254) + 238, b"\xe8", start)
+    for (owner, size, site), entry in zip(VIEW_CALLERS[key], (191, 434), strict=True):
+        direct_transfer(blob, pages, data_at, position(owner, size) + site, b"\xe8", start + entry)
+    shared_engine_exit(blob, pages, data_at, position, True)
+
+
+SPLIT_MODE_CALLERS = dict(zip(DOS_ORDER, (
+    ("campaign_game_logic", 53068, 35169), ("prologue_player", 5959, 5577),
+    ("campaign_game_logic", 52849, 34916), ("prologue_player", 5959, 5577),
+), strict=True))
+
+
+def grid_edges(blob, pages, data_at, position, key):
+    line = position("draw_vga_line", 1460)
+    modes = position("vga_modes", 571)
+    grid = position("draw_map_grid", 718)
+    automap = position("draw_automap", 3112)
+    if line + 1460 != modes or modes + 571 != grid or grid + 718 != automap:
+        raise ValueError("Unexpected planar display boundaries")
+    direct_transfer(blob, pages, data_at, automap + 58, b"\xe8", grid)
+    direct_transfer(blob, pages, data_at, grid + 679, b"\xe8", line)
+    for site in (614, 649, 683, 717, 741, 2859, 3039, 3069, 3099):
+        direct_transfer(blob, pages, data_at, automap + site, b"\xe8", line)
+    direct_transfer(blob, pages, data_at, automap + 36, b"\xe8", modes + 490)
+    owner, size, call = SPLIT_MODE_CALLERS[key]
+    direct_transfer(blob, pages, data_at, position(owner, size) + call, b"\xe8", modes + 181)
+    # Both entries discard a single stacked argument in the box test tail.
+    tail = planar_return(blob, pages, data_at, position)
+    direct_transfer(blob, pages, data_at, line + 1455, b"\xe9", tail)
+    direct_transfer(blob, pages, data_at, grid + 713, b"\xe9", tail)
+    height = MAP_LOAD_LAYOUT[key][6] - 0x5a4
+    for field, rows in ((56, 350), (467, 336)):
+        data_reference(blob, pages, data_at, modes + field, b"\xc7\x05", height, 4)
+        initial = data_at + modes + field + 4
+        if blob[initial:initial+4] != rows.to_bytes(4, "little"):
+            raise ValueError("Incorrect planar mode height")
+        require_no_intersecting_fixups(pages, modes + field + 4, 4)
 
 
 def font_edges(blob, pages, data_at, position, key, stem, start):
@@ -8607,6 +8701,10 @@ def movement_edges(blob, pages, data_at, position, key, stem, start, fragment):
     caller, length, setter, mover, drag, previous = MOVEMENT_CALLERS[key]
     if stem in NETWORK_CALLERS:
         network_edges(blob, pages, data_at, position, key, stem, start)
+    elif stem == "view_window":
+        view_edges(blob, pages, data_at, position, key, start)
+    elif stem in ("draw_map_grid", "vga_modes"):
+        grid_edges(blob, pages, data_at, position, key)
     elif stem in ("draw_planar_text", "screen_text_and_projection"):
         font_edges(blob, pages, data_at, position, key, stem, start)
     elif stem in ("draw_number", "draw_atlas_text"):
@@ -8783,6 +8881,8 @@ def engine_layout(key, stem):
         error, printer, get_vector, _, timer = IPX_INIT_LAYOUT[key]
         anchors.update(ALLOC_FAILURE=error, PRINT_ERROR=printer, GET_INTERRUPT_VECTOR=get_vector,
                        TIMER_HANDLER=timer)
+    if stem == "vga_modes":
+        anchors["MODE_HEIGHT"] = ENGINE_DATA_LAYOUT[key][0] + 219
     if stem == "screen_text_and_projection":
         anchors["STRING_LENGTH"] = SCREEN_STRLEN[key]
     if stem == "screen_capture":
