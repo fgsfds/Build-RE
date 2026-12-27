@@ -791,6 +791,11 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
 # Each caller tuple gives source, displacement from VOICE_BASE, size and
 # the offsets of the CALL opcodes within the caller.
 GF1_LAYOUT = {
+    "voice_operation_30a64": (116, 172, ()),
+    "voice_operation_30b10": (288, 308, ("load_patch_file", 2040, 1132, 660)),
+    "voice_operation_30c44": (596, 228, ("music_operation_31654", 3172, 112, 46)),
+    "voice_operation_30d28": (824, 100, ("audio_backend_query_2d180", -14448, 2213, 1910, 2119)),
+    "voice_operation_30d8c": (924, 116, ()),
     "runtime_platform_36b20": (24880, 140, ("voice_support_35c70", 21120, 36, 21)),
     "runtime_platform_36bac": (25020, 292, ("voice_support_35ee4", 21748, 300, 161, 209)),
     "runtime_platform_36cd0": (25312, 40, ("voice_support_360a4", 22196, 149, 50)),
@@ -840,22 +845,69 @@ def startup_callback(blob, pages, layout, data_at, image, manifest, index, prior
     require_canonical_page_fixups(pages, record, 6, {2: (1, target, 4)})
 
 
+def gf1_group_entries(blob, pages, data_at, placed, group, first, label):
+    from omf_leaf import GF1_PUBLICS
+
+    for name, public in GF1_PUBLICS.items():
+        if public not in group:
+            continue
+        delta, size, caller = GF1_LAYOUT[name]
+        target = first + group[public]
+        if placed(name, delta, size) != target:
+            raise ValueError(f"Displaced GF1 {label} public")
+        if caller:
+            incoming = placed(*caller[:3])
+            for site in caller[3:]:
+                direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", target)
+
+
+def gf1_memory_entries(blob, pages, layout, data_at, image, manifest, placed):
+    from omf_leaf import GF1_MEMORY
+
+    first = placed("voice_operation_30a64", 116, 172)
+    startup_callback(blob, pages, layout, data_at, image, manifest, 11, 0, first)
+    gf1_group_entries(blob, pages, data_at, placed, GF1_MEMORY, first, "memory")
+    direct_transfer(blob, pages, data_at, placed("audio_backend_dispatch_2ad20", -23760, 1198) + 967,
+                    b"\xe8", placed("voice_operation_30b10", 288, 308))
+    # The largest-block query has no surviving caller. Bound its far end
+    # with the next module as well as its position after the total query.
+    if placed("runtime_callback_thunks", 1040, 16) != first + 924:
+        raise ValueError("Wrong end of GF1 memory module")
+
+
+def gf1_memory_fields(blob, pages, layout, data_at, key, manifest, placed, used, state):
+    context, _ = voice_critical_context(blob, manifest, *key)
+    banks = context["VOICE_CRITICAL_DEPTH"] - 2072
+    flag = VOICE_INIT_DATA_ANCHORS[key][0] + 208
+    stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+    data = layout.code_pages * 4096
+    if banks % 2 or not stored <= banks <= layout.data_size - 2:
+        raise ValueError("GF1 bank mask outside BSS")
+    if not 0 <= flag < stored or blob[data_at+data+flag:data_at+data+flag+1] != b"\0":
+        raise ValueError("Wrong GF1 memory initialization flag")
+    require_no_intersecting_fixups(pages, data + banks, 2)
+    require_no_intersecting_fixups(pages, data + flag, 1)
+    init = placed("voice_operation_30a64", 116, 172)
+    data_reference(blob, pages, data_at, init + 13, b"\xc6\x05", flag, 2)
+    data_reference(blob, pages, data_at, init + 25, b"\x66\x89\x15", banks, 4)
+    for stem, site in (("voice_operation_30b10", 51), ("voice_operation_30d28", 34),
+                       ("voice_operation_30d8c", 34)):
+        start = placed(stem, *GF1_LAYOUT[stem][:2])
+        data_reference(blob, pages, data_at, start + site, b"\x66\x8b\x15", banks, 4)
+    if "STATE_3374" in used:
+        state("STATE_3374", flag, 2)
+    if "STATE_F558C" in used:
+        state("STATE_F558C", banks, 4)
+
+
 def gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed):
-    from omf_leaf import GF1_TIMERS, GF1_PUBLICS
+    from omf_leaf import GF1_TIMERS
 
     # Timer 1 has no live caller. Require the complete five-public sequence,
     # the startup record and both Timer 2 edges around those two functions.
     first = placed("runtime_platform_37160", 26480, 36)
     startup_callback(blob, pages, layout, data_at, image, manifest, 15, 0, first)
-    for name, public in GF1_PUBLICS.items():
-        if public not in GF1_TIMERS:
-            continue
-        delta, size, caller = GF1_LAYOUT[name]
-        target = first + GF1_TIMERS[public]
-        if placed(name, delta, size) != target:
-            raise ValueError("Displaced GF1 timer public")
-        if caller:
-            direct_transfer(blob, pages, data_at, placed(*caller[:3]) + caller[3], b"\xe8", target)
+    gf1_group_entries(blob, pages, data_at, placed, GF1_TIMERS, first, "timer")
 
 
 def gf1_timer_fields(blob, pages, layout, data_at, key, manifest, placed, public, state):
@@ -992,19 +1044,10 @@ def gf1_dma_fields(blob, pages, layout, data_at, key, manifest, placed, state):
 
 def gf1_dma_entries(blob, pages, data_at, placed):
     """Two selectors feed configuration. Both transfer paths share one programmer."""
-    from omf_leaf import GF1_DMA, GF1_PUBLICS
+    from omf_leaf import GF1_DMA
 
     base = placed("runtime_platform_36b20", 24880, 140)
-    for stem, public in GF1_PUBLICS.items():
-        if public not in GF1_DMA:
-            continue
-        delta, size, caller = GF1_LAYOUT[stem]
-        start = placed(stem, delta, size)
-        if start != base + GF1_DMA[public]:
-            raise ValueError("Displaced GF1 DMA public")
-        incoming = placed(*caller[:3])
-        for site in caller[3:]:
-            direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
+    gf1_group_entries(blob, pages, data_at, placed, GF1_DMA, base, "DMA")
     direct_transfer(blob, pages, data_at, placed("voice_support_35c94", 21156, 40) + 24, b"\xe8", base)
 
 
@@ -1048,7 +1091,7 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     from omf_leaf import (GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_CONTROL, GF1_STOP,
                           GF1_APPLY_VOLUME, GF1_TIMERS, GF1_WAVE, GF1_VOICE_INIT,
                           GF1_PIC, GF1_CONFIG, GF1_DMA_STOP, INTEGER_WRAPPER_SIGNED_OFFSET,
-                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT)
+                          GF1_DMA, GF1_DMA_CONFIG, GF1_DMA_WAIT, GF1_MEMORY)
 
     key = version, name
     base = VOICE_BASE[key]
@@ -1070,7 +1113,9 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
     if (start != placed(stem, delta, size) or REPLACEMENTS[f"src/game/{stem}.asm"] != gf1_entry(public)
             or fragment != (cls(template, bindings) if bindings else template)):
         raise ValueError("Incorrect GF1 code or relocation declaration")
-    if public in GF1_TIMERS:
+    if public in GF1_MEMORY:
+        gf1_memory_entries(blob, pages, layout, data_at, image, manifest, placed)
+    elif public in GF1_TIMERS:
         gf1_timer_entries(blob, pages, layout, data_at, image, manifest, placed)
     elif public in GF1_DMA:
         gf1_dma_entries(blob, pages, data_at, placed)
@@ -1105,6 +1150,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
                "voice_support_362fc": (22796, 56), "voice_support_35684": (19604, 68),
                "voice_operation_2ff04": (-2796, 308), "voice_support_357e0": (19952, 661),
                "find_environment_value": (-5677, 81), "runtime_platform_3751e": (27438, 18)}
+    helpers["voice_support_36544"] = (23380, 426)
+    helpers.update({key: value[:2] for key, value in VOICE_MEMORY.items()})
     helpers.update({key: value[:2] for key, value in GF1_LAYOUT.items()})
     calls = {}
     for b in bindings:
@@ -1129,6 +1176,8 @@ def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
             expected[site] = (2, target, width)
 
     used = {b.define for b in bindings if getattr(b, "kind", "rel32") == "abs32"}
+    if public in GF1_MEMORY:
+        gf1_memory_fields(blob, pages, layout, data_at, key, manifest, placed, used, state)
     if public == GF1_CONFIG:
         gf1_config_fields(blob, pages, layout, data_at, key, manifest, image, state)
     if public == GF1_VOICE_INIT:

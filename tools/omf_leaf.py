@@ -1785,12 +1785,25 @@ GF1_DMA_PROGRAM = "lot7p_program_voice_dma_"
 GF1_DMA_MASK = "lot7p_mask_voice_dma_"
 GF1_DMA_WAIT = "lot7p_wait_voice_dma_"
 GF1_DMA = {GF1_DMA_CONFIG: 0, GF1_DMA_PROGRAM: 140, GF1_DMA_MASK: 432}
+GF1_MEM_INIT = "lot7p_initialize_voice_memory_"
+GF1_MEM_ALLOC = "lot7p_allocate_voice_memory_"
+GF1_MEM_FREE = "lot7p_free_voice_memory_"
+GF1_MEM_AVAIL = "lot7p_voice_memory_available_"
+GF1_MEM_LARGEST = "lot7p_voice_memory_largest_"
+GF1_MEMORY = {GF1_MEM_INIT: 0, GF1_MEM_ALLOC: 172, GF1_MEM_FREE: 480,
+              GF1_MEM_AVAIL: 708, GF1_MEM_LARGEST: 808}
 GF1_SHARED = {
+    "gf1_memory": (GF1_MEMORY, (172, 345, 517, 690, 862)),
     "gf1_timers": (GF1_TIMERS, (101, 274, 447, 624)),
     "gf1_dma": (GF1_DMA, (172, 345)),
 }
 GF1_SHARED_SOURCE = {public: name for name, (group, _) in GF1_SHARED.items() for public in group}
 GF1_PUBLICS = {
+    "voice_operation_30a64": GF1_MEM_INIT,
+    "voice_operation_30b10": GF1_MEM_ALLOC,
+    "voice_operation_30c44": GF1_MEM_FREE,
+    "voice_operation_30d28": GF1_MEM_AVAIL,
+    "voice_operation_30d8c": GF1_MEM_LARGEST,
     "runtime_platform_36b20": GF1_DMA_CONFIG,
     "runtime_platform_36bac": GF1_DMA_PROGRAM,
     "runtime_platform_36cd0": GF1_DMA_MASK,
@@ -1824,7 +1837,8 @@ GF1_HEADERS = {
     GF1_PIC: ("voiceio.h",),
     GF1_VOICE_INIT: ("gfslots.h",),
     GF1_DMA_STOP: ("voiceio.h", "voiceirq.h"),
-    **dict.fromkeys(GF1_SHARED_SOURCE, ("voiceio.h", "voiceirq.h")),
+    **dict.fromkeys((*GF1_TIMERS, *GF1_DMA), ("voiceio.h", "voiceirq.h")),
+    **dict.fromkeys(GF1_MEMORY, ("gf1irq.h",)),
     GF1_DMA_WAIT: ("voiceio.h", "voiceirq.h"),
     GF1_WAVE: ("voiceirq.h",),
     GF1_START: ("voiceirq.h", "gfvoice.h"),
@@ -1868,6 +1882,12 @@ def gf1_voice_operands(*groups):
 
 GF1_ADDENDS = {"STATE_F5DF0": 4, "STATE_F5DDD": 1}
 GF1_OPERANDS = {
+    "STATE_3374": ("abs32", "voice_memory_initialized", "runtime_voice_music_fpu_data"),
+    "STATE_F558C": ("abs32", "voice_banks", "voice_operation_30a64"),
+    "VOICE_HELPER_36544": ("rel32", "test_voice_memory", "voice_support_36544"),
+    "VOICE_HELPER_363EC": ("rel32", "voice_write", "voice_support_363ec"),
+    "VOICE_OPERATION_309F0": ("rel32", "voice_write_block", "voice_operation_309f0"),
+    "VOICE_OPERATION_30A2C": ("rel32", "voice_read_block", "voice_operation_30a2c"),
     "STATE_F5F7C": ("abs32", "voice_dma", "runtime_platform_36b20"),
     "STATE_33D0": ("abs32", "dma_page_bytes", "runtime_voice_music_fpu_data"),
     "STATE_32D6": ("abs32", "voice_status_port", "runtime_voice_music_fpu_data"),
@@ -1935,6 +1955,51 @@ GF1_DISABLE_OPERANDS = gf1_voice_operands(
 
 
 GF1_MODULES = {
+    GF1_MEM_INIT: (
+        bytes.fromhex("5589e5535152565783ec10c605000000000131d231db6689150000000089dec1e61289f0e80000000084"
+                      "c07443b801000000ba0000040088d98955dcd3e030d2668b0d000000008855ea09c18d55dc66890d0000"
+                      "0000b9ffffffff89f089cf894de031cf894de466897de8e8000000004383fb047ca766833d0000000000"
+                      "7507b806000000eb1ab81e00000031d2e800000000b81f00000031d2e80000000031c08d65ec5f5e5a59"
+                      "5b5dc390"),
+        gf1_voice_operands(
+            ("STATE_3374", (13,)), ("STATE_F558C", (25, 67, 82, 121)), ("VOICE_HELPER_36544", (37,)),
+            ("VOICE_OPERATION_309F0", (108,)), ("VOICE_HELPER_363EC", (143, 155))), None),
+    GF1_MEM_ALLOC: (
+        bytes.fromhex("5589e5535152565783ec2489c68d701f669cfae80000000031d281e6e0ffff008955e883c6208a4de831"
+                      "d2b801000000668b1500000000d3e085c20f84cd0000008b5de8c1e31283fbff0f84be0000008d55c889"
+                      "d8e8000000008a65d6f6c4010f85a00000008b4dc839ce0f879500000088e280ca018855d689ca29f283"
+                      "fa4073198d55c889d8e800000000e800000000669d8d4320e98c0000008b45cc895de08955d831d28945"
+                      "dc668955e48d043330f68945cc8875e689d88d55c88975c8e8000000008d55d88b45cce8000000008b75"
+                      "dc83feff741a8d55d889f0e8000000008b45cc8d55d88945e089f0e800000000e800000000669d8d4320"
+                      "8d65ec5f5e5a595b5dc38b5dcce939ffffff8b7de847897de883ff040f8c08ffffffe800000000669d31"
+                      "c08d65ec5f5e5a595b5dc38d4000"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (20,)), ("STATE_F558C", (51,)), ("VOICE_OPERATION_30A2C", (86, 222)),
+            ("VOICE_OPERATION_309F0", (136, 193, 204, 238)), ("VOICE_LEAVE_CRITICAL", (141, 243, 287))), None),
+    GF1_MEM_FREE: (
+        bytes.fromhex("5589e55351525783ec3089c38d58e08d55e0669cfae80000000089d8e800000000837de8ff74548d55c0"
+                      "8b45e8e800000000f645ce0175438b45e08b4dc08b5de801c18b45e4894dc08945c483f8ff74168d55d0"
+                      "e8000000008d55d08b45c4895dd8e8000000008d55c089d8e8000000008d55e089d8e8000000008b7de4"
+                      "83ffff743c8d55d089f8e800000000f645de01752c8b45d08b55e001c28b45d48955e08945e483f8ff74"
+                      "168d55d0e8000000008d55d08b45e4895dd8e8000000008a75ee80e6fe89d88875ee8d55e0e800000000"
+                      "e800000000669d8d65f05f5a595b5dc38bc0"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (22,)), ("VOICE_OPERATION_30A2C", (29, 46, 85, 119, 137, 173)),
+            ("VOICE_OPERATION_309F0", (99, 109, 187, 206)), ("VOICE_LEAVE_CRITICAL", (211,))), None),
+    GF1_MEM_AVAIL: (
+        bytes.fromhex("5589e55351525683ec10669cfae80000000031f631dbb80100000031d288d9668b1500000000d3e085c2"
+                      "742089d8c1e01283f8ff74168d55e0e800000000f645ee0175030375e08b45e4ebe54383fb047cc4e800"
+                      "000000669d89f08d65f05e5a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (14,)), ("STATE_F558C", (34,)), ("VOICE_OPERATION_30A2C", (58,)),
+            ("VOICE_LEAVE_CRITICAL", (83,))), None),
+    GF1_MEM_LARGEST: (
+        bytes.fromhex("5589e55351525683ec10669cfae80000000031f631dbb80100000031d288d9668b1500000000d3e085c2"
+                      "742689d8c1e01283f8ff741c8d55e0e800000000f645ee0175098b55e039d6730289d68b45e4ebdf4383"
+                      "fb047cbee800000000669d83fe2076058d46e0eb0231c08d65f05e5a595b5dc3"),
+        gf1_voice_operands(
+            ("VOICE_ENTER_CRITICAL", (14,)), ("STATE_F558C", (34,)), ("VOICE_OPERATION_30A2C", (58,)),
+            ("VOICE_LEAVE_CRITICAL", (89,))), None),
     GF1_DMA_CONFIG: (
         bytes.fromhex("5589e553515689c3c1e00401d805000000006689500f89d330f780e30383fa037f2366c740090a0066c7"
                       "400b0b0066c7400d0c0089d901d966894805668b480580c901eb2666c74009d40066c7400bd60066c740"

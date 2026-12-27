@@ -15,6 +15,7 @@ from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_AD
                       GF1_TIMER_ON1, GF1_TIMER_ON2, GF1_TIMER_OFF1, GF1_TIMER_OFF2,
                       GF1_CONFIG, GF1_PIC, GF1_VOICE_INIT, GF1_DMA_STOP,
                       GF1_DMA_CONFIG, GF1_DMA_PROGRAM, GF1_DMA_MASK, GF1_DMA_WAIT,
+                      GF1_MEMORY, GF1_MEM_INIT, GF1_MEM_ALLOC, GF1_MEM_FREE, GF1_MEM_AVAIL, GF1_MEM_LARGEST,
                       SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
@@ -191,6 +192,8 @@ def voice_entry(symbol):
 
 
 GF1_GUARDS = {
+    GF1_MEM_INIT: (), GF1_MEM_ALLOC: (16, 145, 247, 291), GF1_MEM_FREE: (18, 215),
+    GF1_MEM_AVAIL: (10, 87), GF1_MEM_LARGEST: (10, 93),
     GF1_DMA_CONFIG: (), GF1_DMA_PROGRAM: (127, 279), GF1_DMA_MASK: (), GF1_DMA_WAIT: (6, 91),
     GF1_DMA_STOP: (5, 140),
     GF1_WAVE: (8, 322), GF1_TIMER_INIT: (),
@@ -208,7 +211,7 @@ def gf1_entry(public):
     name = GF1_SHARED_SOURCE.get(public, public[len("lot7p_"):-1])
     entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
                  size=len(code), sha256=hashlib.sha256(code).hexdigest())
-    if public in (GF1_VOICE_INIT, GF1_DMA_WAIT):
+    if public in GF1_MEMORY or public in (GF1_VOICE_INIT, GF1_DMA_WAIT):
         entry["profile"] = "watcom-10.5-gf1-loop"
     if public in GF1_HEADERS:
         entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
@@ -4818,6 +4821,11 @@ REPLACEMENTS = {
     "src/game/voice_support_363ec.asm": voice_entry(VOICE_PORT_WRITE),
     "src/game/voice_support_362fc.asm": voice_entry(VOICE_RELEASE),
     "src/game/voice_support_36334.asm": voice_entry(VOICE_PRIORITY),
+    "src/game/voice_operation_30a64.asm": gf1_entry(GF1_MEM_INIT),
+    "src/game/voice_operation_30b10.asm": gf1_entry(GF1_MEM_ALLOC),
+    "src/game/voice_operation_30c44.asm": gf1_entry(GF1_MEM_FREE),
+    "src/game/voice_operation_30d28.asm": gf1_entry(GF1_MEM_AVAIL),
+    "src/game/voice_operation_30d8c.asm": gf1_entry(GF1_MEM_LARGEST),
     "src/game/runtime_platform_36b20.asm": gf1_entry(GF1_DMA_CONFIG),
     "src/game/runtime_platform_36bac.asm": gf1_entry(GF1_DMA_PROGRAM),
     "src/game/runtime_platform_36cd0.asm": gf1_entry(GF1_DMA_MASK),
@@ -4954,6 +4962,8 @@ def voice_inline_forms():
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
         ]
+        if public in GF1_MEMORY:
+            form["directives"][0] = '#pragma aux lot7p_irq_off = "pushf" "cli" modify []'
         if public == GF1_DMA_WAIT:
             form["directives"].insert(0, '#pragma aux disable_voice_irq = "cli" modify exact []')
         if public == GF1_STOP:

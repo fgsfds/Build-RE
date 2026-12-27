@@ -80,6 +80,14 @@ and [configuration record](https://github.com/fgsfds/Deer-RE/blob/4bebeaf091367e
 Lot7P's voice initializer and priority adjustment share the 12-byte slot
 declaration in `src/c/gfslots.h`.
 
+`src/c/gf1_memory.c` adapts the allocator and bank queries from
+[Deer's GF1MEM](https://github.com/fgsfds/Deer-RE/blob/4342727af8999085d08d9c581131383410490bab/src/audio/gf1mem.c).
+The interrupt declarations in `src/c/gf1irq.h` follow its
+[driver interface](https://github.com/fgsfds/Deer-RE/blob/4342727af8999085d08d9c581131383410490bab/src/audio/gf1drv.h).
+Lot7P uses its own block transfer routines, loop tests and register
+constraints. All four allocation, release and query paths preserve
+the original interrupt guards, including three exits from allocation.
+
 [Deer's GF1INIT2](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1init2.asm)
 and [GF1SEM](https://github.com/fgsfds/Deer-RE/blob/02bc147e1edaac866eafc38a15d29cb322387655/src/audio/gf1sem.asm)
 identify the original assembly port delay, 13-word relocation loop and

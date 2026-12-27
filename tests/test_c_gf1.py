@@ -29,7 +29,7 @@ class GravisModules(unittest.TestCase):
                 self.assertEqual(omf.template_bytes(fragment), code)
                 self.assertEqual(getattr(fragment, "bindings", ()), bindings)
                 self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
-                loop = public in (omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT)
+                loop = public in omf.GF1_MEMORY or public in (omf.GF1_VOICE_INIT, omf.GF1_DMA_WAIT)
                 profile = "watcom-10.5-gf1-loop" if loop else "watcom-10.5-gf1"
                 self.assertEqual(entry["profile"], profile)
                 if tail:
@@ -58,11 +58,14 @@ class GravisModules(unittest.TestCase):
             source = (build_c.ROOT / entry["source"]).read_bytes()
             headers = [h for _, _, h in build_c.header_inputs(entry)]
             build_c.validate_inline_assembly(entry, source, headers)
-            shared_only = (omf.GF1_TIMER_INIT, omf.GF1_DMA_CONFIG, omf.GF1_DMA_MASK)
-            inline = "voiceirq.h" in omf.GF1_HEADERS.get(public, ()) and public not in shared_only
+            shared_only = (omf.GF1_TIMER_INIT, omf.GF1_DMA_CONFIG, omf.GF1_DMA_MASK, omf.GF1_MEM_INIT)
+            irq = {"voiceirq.h", "gf1irq.h"}.intersection(omf.GF1_HEADERS.get(public, ()))
+            inline = irq and public not in shared_only
             instructions = [b"\x66\x9c\xfa", b"\x66\x9d"] if inline else []
             if public in (omf.GF1_TIMER_ON1, omf.GF1_TIMER_ON2):
                 instructions.append(b"\x66\x9d")
+            if public == omf.GF1_MEM_ALLOC:
+                instructions.extend([b"\x66\x9d", b"\x66\x9d"])
             if public == omf.GF1_DMA_WAIT:
                 instructions[1:1] = [b"\xfa", b"\xfa"]
                 with self.assertRaises(ValueError):
@@ -94,7 +97,12 @@ class GravisModules(unittest.TestCase):
             depth = next(e["values"]["VOICE_CRITICAL_DEPTH"] for e in row["editions"]
                          if (e["version"], e["name"]) == key)
             end = data + qc.VOICE_INIT_DATA_ANCHORS[key][1]
-            for stem, sites in (("runtime_platform_36b20", {14: depth + 472, 122: end - 1036}),
+            for stem, sites in (("voice_operation_30a64", {13: data + 208, 25: depth - 2072, 67: depth - 2072,
+                                                            82: depth - 2072, 121: depth - 2072}),
+                                ("voice_operation_30b10", {51: depth - 2072}),
+                                ("voice_operation_30d28", {34: depth - 2072}),
+                                ("voice_operation_30d8c", {34: depth - 2072}),
+                                ("runtime_platform_36b20", {14: depth + 472, 122: end - 1036}),
                                 ("runtime_platform_36bac", {22: depth + 472}),
                                 ("runtime_platform_36cd0", {12: depth + 472}),
                                 ("voice_support_36010", {16: data + 200, 31: data + 50, 47: depth - 2,
@@ -236,6 +244,7 @@ class GravisModules(unittest.TestCase):
 
     def test_shared_object_requires_all_publics_and_every_code_record(self):
         for group, starts, chunks, size, inline in (
+                (omf.GF1_MEMORY, [0, 172, 480, 708, 808], [0, 172, 345, 517, 690, 862], 924, [0, 9, 5, 5, 5]),
                 (omf.GF1_TIMERS, [0, 36, 232, 428, 536], [0, 101, 274, 447, 624], 642, [0, 7, 7, 5, 5]),
                 (omf.GF1_DMA, [0, 140, 432], [0, 172, 345], 472, [0, 5, 0])):
             first = next(iter(group))
@@ -261,6 +270,62 @@ class GravisModules(unittest.TestCase):
             shape[i] = 0xa1, body[:-1] + bytes([body[-1] ^ 1])
             with self.assertRaises(ValueError):
                 build_c.extract_compiled(module(shape), build_c.gf1_entry(first))
+
+    def test_memory_callers_and_end_bound_both_queries(self):
+        blob = bytearray(31000)
+        base = 24000
+        for caller, site, target in ((2040, 660, 288), (-23760, 967, 288), (3172, 46, 596),
+                                     (-14448, 1910, 824), (-14448, 2119, 824)):
+            at = base + caller + site
+            blob[at:at+5] = b"\xe8" + (base + target - at - 5).to_bytes(4, "little", signed=True)
+
+        def check(displaced=""):
+            def placed(name, delta, size):
+                return base + delta + (4 if displaced == name else 0)
+
+            qc.gf1_memory_entries(blob, [], None, 0, {}, {}, placed)
+
+        with patch.object(qc, "startup_callback") as startup:
+            check()
+            self.assertEqual(startup.call_args.args[-3:], (11, 0, base + 116))
+            for name in ("voice_operation_30d8c", "runtime_callback_thunks", "audio_backend_dispatch_2ad20",
+                         "load_patch_file", "music_operation_31654", "audio_backend_query_2d180"):
+                with self.assertRaises(ValueError):
+                    check(name)
+            blob[base - 14448 + 2119 + 1] ^= 4
+            with self.assertRaises(ValueError):
+                check()
+
+    def test_memory_flag_and_mask_require_distinct_widths_and_consistent_readers(self):
+        key = qc.DOS_ORDER[0]
+        flag, mask = qc.VOICE_INIT_DATA_ANCHORS[key][0] + 208, 0x9000
+        layout = SimpleNamespace(code_pages=1, data_pages=4, final_page_size=3100, data_size=0xa000)
+        blob = bytearray(5 * 4096)
+        pages = [[] for _ in range(5)]
+        for site, op in ((129, b"\xc6\x05"), (141, b"\x66\x89\x15"), (339, b"\x66\x8b\x15"),
+                         (858, b"\x66\x8b\x15"), (958, b"\x66\x8b\x15")):
+            value, width = (flag, 2) if site == 129 else (mask, 4)
+            blob[site-len(op):site+4] = op + value.to_bytes(4, "little")
+            pages[0].append((site, 2, value, width))
+
+        def check():
+            fields = []
+            qc.gf1_memory_fields(blob, pages, layout, 0, key, {}, lambda name, delta, size: delta,
+                                 {"STATE_3374", "STATE_F558C"}, lambda *args: fields.append(args))
+            self.assertEqual(fields, [("STATE_3374", flag, 2), ("STATE_F558C", mask, 4)])
+
+        with patch.object(qc, "voice_critical_context", return_value=({"VOICE_CRITICAL_DEPTH": mask + 2072}, {})):
+            check()
+            for i, record in enumerate(pages[0]):
+                site, obj, value, width = record
+                for bad in ((site, obj, value, 6-width), (site, obj, value+2, width), (site, 1, value, width)):
+                    pages[0][i] = bad
+                    with self.assertRaises(ValueError):
+                        check()
+                pages[0][i] = record
+            blob[4096 + flag] = 1
+            with self.assertRaises(ValueError):
+                check()
 
     def test_dma_public_positions_are_checked_even_when_the_calls_agree(self):
         # Retarget both calls along with the programmed transfer entry.
