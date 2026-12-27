@@ -85,7 +85,7 @@ def assembly_plan(data):
     mact = data["mact_modules"]
     # Only the part of A.ASM still selected after applying the C replacements.
     native = data["module_assembly_bytes_upper_bound"]
-    native += sum(audio[key]["assembly"] for key in ("MVREVERB", "MV_MIX", "MV_MIX16"))
+    native += sum(row["assembly"] for row in audio.values())
     native += mact["JOYSTICK"]["assembly"]
 
     # The engine profile already removed the bundled engine and cache overlays.
@@ -150,7 +150,7 @@ def measurement_details(data, rows, trial):
     remaining = {k: sum(row["size"] for row in entry["sections"]) for k, entry in libraries.items()}
     audio = data["audio_modules"]
     sources = sum(row["bytes"] for row in audio.values())
-    remaining["audio"] -= sources
+    remaining["audio"] -= sources + sum(row["data_bytes"] for row in audio.values())
     runtime = data["runtime_sections"].values()
     runtime_bytes = sum(row["bytes"] for row in runtime)
     runtime_members = len({row["member"] for row in runtime})

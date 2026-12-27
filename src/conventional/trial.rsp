@@ -44,6 +44,13 @@ file audio\pitch.obj
 file audio\mvreverb.obj
 file audio\mv_mix.obj
 file audio\mv_mix16.obj
+file audio\gf1addr.obj
+file audio\gf1detct.obj
+file audio\gf1error.obj
+file audio\gf1wisr.obj
+file audio\gf1init2.obj
+file audio\gf1sem.obj
+file audio\gf1ainit.obj
 file crt\__stos.obj
 file crt\8087cw.obj
 file crt\_clse.obj

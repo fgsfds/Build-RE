@@ -34,10 +34,10 @@ AUDIO_KIT = ("WCC386.EXE", "W32RUN.EXE", "TASM.EXE") + tuple(
     "CONIO CTYPE DOS FCNTL I86 IO STDARG STDDEF STDIO STDLIB STRING SYS/STAT SYS/TYPES TIME".split())
 AUDIO_SHA = "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d"
 AUDIO_FILES = tuple(n + ".C" for n in AUDIO_C) + tuple(n + ".ASM" for n in AUDIO_ASM) + tuple(
-    n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GUSMIDI "
+    n + ".H" for n in ("AL_MIDI AWE32 AWEABI BLASTER DEBUGIO DMA DPMI FX_MAN GF1ABI GF1DRV GUSMIDI "
                       "GUSWAVE INTERRUP IRQ LL_MAN MEMCHECK MIDI MPU401 MULTIVOC MUSIC PAS16 "
                       "PITCH SNDCARDS SNDSCAPE SNDSRC STANDARD TASK_MAN USER USRHOOKS _AL_MIDI "
-                      "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split())
+                      "_BLASTER _GUSWAVE _MIDI _MULTIVC _PAS16 _SNDSCAP").split()) + ("GFPORTS.INC",)
 BUILD = ("CACHE1D", "ENGINE", "RASTER")
 RUNTIME = tuple(n.upper() for n in runtime_layout.MEMBERS)
 RUNTIME_DATA = tuple(n.upper() for n in runtime_layout.DATA_MEMBERS)
@@ -396,7 +396,7 @@ def scope(sites, *, mact=True):
     for name, (start, size) in spans.items():
         # Check all sites, including jump tables, but count only code in the bars.
         data_size = game_layout.PREFIX_DATA.get(name, 0) + runtime_layout.PREFIX_DATA.get(name, 0)
-        data_size += runtime_layout.EMBEDDED_DATA.get(name, 0)
+        data_size += runtime_layout.EMBEDDED_DATA.get(name, 0) + audio_layout.PREFIX_DATA.get(name, 0)
         row = {"start": hex(start), "bytes": size - data_size, "sites": counts[name],
                "wmake": name != "RASTER" and name.lower() not in runtime_layout.ASSEMBLY_MEMBERS}
         if data_size:
@@ -620,13 +620,17 @@ def read_measurements(measurements=None, src=None):
         blob = members[row["member"]]
         if sha256(blob).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected audio object: {name}")
-        code, fields, _, _ = link.read_section(blob, 1)
+        code, fields, publics, _ = link.read_section(blob, 1)
         if len(code) != row["size"]:
             raise ValueError(f"Unexpected Apogee CODE size: {name}")
         sites = measurements["modules"].get(name, [])
         inline = inline_total(code, fields, sites, patterns)
-        assembly = len(code) if name in AUDIO_ASM else 0
-        totals[name] = {"bytes": len(code), "compiler": len(code) - assembly - inline,
+        data = audio_layout.prefix_size(name, code, fields, publics)
+        if any(at < data for at, _ in sites):
+            raise ValueError(f"Audio helper overlaps data in {name}")
+        size = len(code) - data
+        assembly = size if name in AUDIO_ASM else 0
+        totals[name] = {"bytes": size, "compiler": size - assembly - inline, "data_bytes": data,
                         "assembly": assembly, "inline": inline, "expansions": len(sites)}
     return totals
 

@@ -1,7 +1,8 @@
 # WMAKE, WLINK and the extended source build
 
 The extended profile compiles [Deer game units](#game-code), both full
-Build C modules, 24 Apogee modules, all twelve [MACT modules](../src/mact/README.md)
+Build C modules, 24 Apogee modules, seven [Gravis modules](../src/audio/README.md#gravis-ultrasound),
+all twelve [MACT modules](../src/mact/README.md)
 and the [restored Watcom runtime](../src/runtime/README.md).
 NASM assembles the Build rasterizer, the DOS services and the x87 emulator.
 WLINK places all these objects in an isolated DOS/4G executable. The full Deer build then
@@ -48,7 +49,9 @@ runtime C sources in a separate directory. The host adds the DOS assembly
 members to that directory before WMAKE starts. The [response file](../src/conventional/trial.rsp)
 names each object explicitly. These hand-written members contribute only to
 the WLINK total. The MACT recipe selects either 10.0 GA or
-10.5 per module. Apogee uses 10.0b and Build uses 11.0. The complete checkout reuses the verified runtime
+10.5 per module. Apogee uses 10.0b, the Gravis C sources use 10.5 and Build uses
+11.0. TASM assembles the mixer and GF1 modules under WMAKE. The complete
+checkout reuses the verified runtime
 objects for the full link. The bundled build compiles them directly.
 
 The argument and environment setup members use `/ola`. The [stack
@@ -337,6 +340,10 @@ Use all three kits with `--write` to refresh the joint WLINK report.
    the declarations. Historical Watcom data padding between string literals
    and five pairs of fields is specified separately. Only DATA gaps are
    eligible. No instructions or relocated fields are filled this way.
+   Three GF1 members differ only in the empty segment declarations after
+   `_DATA`. The verifier checks the exact declarations and rejects any
+   storage, labels or fixups involving those segments. The GF1 initialization
+   list uses separate, referenced segments that must match in full.
    The exact build verifies the entire final payload, including padding.
 5. The inline audit first compiles every assembly helper in isolation.
    Two marker builds locate the actual expansions in optimized code and

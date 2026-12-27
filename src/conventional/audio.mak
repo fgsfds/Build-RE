@@ -5,11 +5,14 @@ COMMON = /zq /w4 /d1
 DEFAULT = $(COMMON) /omaxnet /zp4 /5r
 AUDIO = $(COMMON) /omaxne /zp4 /5r /zu
 GUS = /zq /w4 /d2
+GF1 = C:\CRT\WCC386.EXE /zq /5r /s /of+ /otexan /zl /bt=dos /d1
 
 all : fx_man.obj music.obj blaster.obj pas16.obj sndscape.obj guswave.obj &
       sndsrc.obj multivoc.obj user.obj ll_man.obj awe32.obj gus.obj &
       midi.obj al_midi.obj mpu401.obj gusmidi.obj dma.obj dpmi.obj &
-      irq.obj debugio.obj pitch.obj mvreverb.obj mv_mix.obj mv_mix16.obj .SYMBOLIC
+      irq.obj debugio.obj pitch.obj mvreverb.obj mv_mix.obj mv_mix16.obj &
+      gf1addr.obj gf1detct.obj gf1error.obj gf1wisr.obj &
+      gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
 
 .c.obj:
     wcc386 $(DEFAULT) $< $(REV) /fo=$@
@@ -34,3 +37,24 @@ gus.obj : gus.c
 
 gusmidi.obj : gusmidi.c
     wcc386 $(GUS) gusmidi.c $(REV) /fo=$@
+
+gf1addr.obj : gf1addr.c gf1drv.h
+    $(GF1) gf1addr.c /fo=$@
+
+gf1detct.obj : gf1detct.c gf1drv.h
+    $(GF1) gf1detct.c /fo=$@
+
+gf1error.obj : gf1error.c gf1abi.h
+    $(GF1) gf1error.c /fo=$@
+
+gf1wisr.obj : gf1wisr.c
+    $(GF1) gf1wisr.c /fo=$@
+
+gf1init2.obj : gf1init2.asm gfports.inc
+    tasm /t /ml gf1init2.asm,$@
+
+gf1sem.obj : gf1sem.asm gfports.inc
+    tasm /t /ml gf1sem.asm,$@
+
+gf1ainit.obj : gf1ainit.asm
+    tasm /t /ml gf1ainit.asm,$@

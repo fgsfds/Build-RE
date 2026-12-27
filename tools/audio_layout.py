@@ -1,14 +1,20 @@
-"""Qualify Apogee 1.1 link contributions independently of debug and source locations."""
+"""Qualify AUDIO_WF members independently of debug and source locations."""
 import link_enginera as link
 import omf_contributions
 
 
+GF1_C = ("GF1ADDR", "GF1DETCT", "GF1ERROR", "GF1WISR")
+GF1_ASM = ("GF1INIT2", "GF1SEM", "GF1AINIT")
 AUDIO_C = tuple(("FX_MAN MUSIC BLASTER PAS16 SNDSCAPE GUSWAVE SNDSRC MULTIVOC USER LL_MAN "
-                 "AWE32 GUS MIDI AL_MIDI MPU401 GUSMIDI DMA DPMI IRQ DEBUGIO PITCH").split())
-AUDIO_ASM = ("MVREVERB", "MV_MIX", "MV_MIX16")
+                 "AWE32 GUS MIDI AL_MIDI MPU401 GUSMIDI DMA DPMI IRQ DEBUGIO PITCH").split()) + GF1_C
+AUDIO_ASM = ("MVREVERB", "MV_MIX", "MV_MIX16") + GF1_ASM
 AUDIO = AUDIO_C + AUDIO_ASM
 
-# Residue left by Watcom 10.0b between four-byte-aligned string literals.
+# The error switch has one entry per result from -1 to 17. GF1INIT2
+# reserves five zero bytes before gf1_delay_. Both remain part of the link.
+PREFIX_DATA = {"GF1ERROR": 19 * 4, "GF1INIT2": 5}
+
+# Residue left by Watcom between four-byte-aligned string literals.
 # Values describe bytes following the terminating NUL, never string content.
 STRINGS = {
     "FX_MAN": {7: "8a", 102: "80eb", 129: "fb2d75", 154: "138a"},
@@ -19,6 +25,9 @@ STRINGS = {
     "SNDSRC": {17: "5d206d", 51: "0a", 102: "2c20", 137: "68222c"},
     "AWE32": {10: "4014", 125: "1c8b31"},
     "DMA": {73: "416464"},
+    "GF1ERROR": {3: "74", 29: "5f7265", 77: "626c65", 105: "636b29", 126: "7469",
+                 157: "6e7420", 233: "666f75", 293: "6b294f", 322: "6e6c", 369: "000000",
+                 405: "202863", 435: "72", 463: "6f", 494: "7264", 506: "006e", 523: "6d"},
 }
 
 # A field, its size, the following field and the alignment between the two.
@@ -60,7 +69,31 @@ def data_section(blob, index, name):
     return payload, fixes, publics, sections
 
 
+def prefix_size(name, code, fields, publics):
+    """Prove the non-instruction prefix before excluding it from coverage."""
+    size = PREFIX_DATA.get(name, 0)
+    if not size:
+        return 0
+    refs = [field for field in fields if field[0] < size]
+    if name == "GF1ERROR":
+        cases = (106, 97, *range(115, 260, 9))
+        expected = [(4 * i, False, "@segment:_TEXT", target) for i, target in enumerate(cases)]
+        if refs != expected or publics != [(size, "gf1_error_str_")]:
+            raise ValueError("Unexpected GF1 error dispatch")
+    elif refs or code[:size] != bytes(size) or publics[0] != (size, "gf1_delay_"):
+        raise ValueError("Unexpected GF1 delay prefix")
+    return size
+
+
 def qualify(name, original, candidate):
     if name not in AUDIO:
         raise ValueError(f"Unexpected Apogee module {name}")
-    return omf_contributions.qualify(name, original, candidate, data_section=data_section)
+    suffix = None
+    if name in ("GF1ADDR", "GF1DETCT", "GF1WISR"):
+        # The GF1 SDK left two unused segment declarations after _DATA.
+        # Watcom emits an empty _BSS or nothing here with the local headers.
+        sdk = (("_BSS", "BSS", 0x69), (name.lower() + "11_DATA", "FAR_DATA", 0x61))
+        local = () if name == "GF1WISR" else (("_BSS", "BSS", 0xa9),)
+        suffix = (5, (sdk, local))
+    return omf_contributions.qualify(name, original, candidate, data_section=data_section,
+                                     empty_suffix=suffix)

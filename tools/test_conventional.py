@@ -1,5 +1,6 @@
 """Regression checks for the 1.1 audio objects and isolated DOS/4G link."""
 from contextlib import redirect_stderr
+from dataclasses import replace
 from io import StringIO
 import json
 from pathlib import Path, PureWindowsPath
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 import audio_layout
 import conventional
+import omf_contributions
 import game_layout
 import link_libraries
 from rdh import Image, LinkedImage
@@ -64,21 +66,56 @@ class AudioTrialTests(TestCase):
         with self.assertRaisesRegex(ValueError, "complete Apogee"):
             link_libraries.verify(None, {}, {}, None, audio_objects={"IRQ": b""})
 
+    def test_gf1_empty_segments_cannot_hide_storage_or_references(self):
+        row = conventional.audio_layout_rows()["GF1ADDR"]
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        original = dict(link_libraries.members(archive.read_bytes()))[row["member"]]
+        sections, labels = omf_contributions.read_object(original, include_static=True)
+        field = omf_contributions.read_fixups(original)[0]
+        suffix = (("_BSS", "BSS", 0x69), ("gf1addr11_DATA", "FAR_DATA", 0x61))
+
+        def check(storage, names, refs):
+            return omf_contributions.check_empty_suffix("GF1ADDR", storage, names, refs, 5, (suffix,))
+
+        self.assertEqual(check(sections, labels, [field]), range(5, 7))
+        for change in ({"data": b"0"}, {"cls": "DATA"}, {"attributes": 0x69}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(sections[:-1] + [sections[-1] | change], labels, [field])
+        with self.assertRaises(ValueError):
+            check(sections, [*labels, (5, 0, "_used")], [field])
+        for change in ({"segment": 6}, {"frame": (0, 5)}, {"target": (0, 6)}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check(sections, labels, [replace(field, **change)])
+
+    def test_gf1_data_in_code(self):
+        archive = conventional.INPUTS / "rides-again/AUDIO_WF.LIB"
+        objects = dict(link_libraries.members(archive.read_bytes()))
+        rows = conventional.audio_layout_rows()
+        for name, size in (("GF1ERROR", 76), ("GF1INIT2", 5)):
+            blob = objects[rows[name]["member"]]
+            code, fields, publics, _ = audio_layout.link.read_section(blob, 1)
+            self.assertEqual(audio_layout.prefix_size(name, code, fields, publics), size)
+            with self.assertRaises(ValueError):
+                audio_layout.prefix_size(name, code, [(0, True, "bogus", 0), *fields], publics)
+            with self.assertRaises(ValueError):
+                audio_layout.prefix_size(name, code, fields, [(0, "moved")])
+
     def test_marker_ledger_and_disjoint_coverage(self):
         ledger = json.loads(conventional.LEDGER.read_bytes())
         result = conventional.read_measurements(ledger)
-        self.assertEqual(sum(r["expansions"] for r in result.values()), 121)
+        self.assertEqual(sum(r["expansions"] for r in result.values()), 125)
+        self.assertEqual(sum(r["data_bytes"] for r in result.values()), 81)
         old = {key: 0 for _, key in restoration_coverage.LABELS}
         scale = {"0x82aa4": {"member": "scale", "bytes": 350, "data_bytes": 0,
                             "compiler": 350, "inline": 0, "assembly": 0}}
-        old.update(whole_code_bearing_bytes=68360, standalone_code_bearing_bytes=0,
-                   pinned_object_code_bytes_unattributed=68360, runtime_sections={},
+        old.update(whole_code_bearing_bytes=69476, standalone_code_bearing_bytes=0,
+                   pinned_object_code_bytes_unattributed=69476, runtime_sections={},
                    watcom100b_runtime_sections=scale)
         new = conventional.coverage(old, result)
-        self.assertEqual(restoration_coverage.counts(new), (65762, 0, 572, 2023, 0, 3))
+        self.assertEqual(restoration_coverage.counts(new), (66556, 0, 581, 2336, 0, 3))
         self.assertEqual(new["runtime_sections"], scale)
         self.assertNotIn("watcom100b_runtime_sections", new)
-        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 68360)
+        self.assertEqual(old["pinned_object_code_bytes_unattributed"], 69476)
         self.assertEqual(old["runtime_sections"], {})
         for invalid in ({"watcom100b_runtime_sections": {}}, {"runtime_sections": scale}):
             with self.assertRaisesRegex(ValueError, "Watcom 10.0b"):

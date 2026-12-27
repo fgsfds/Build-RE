@@ -206,7 +206,8 @@ the WLINK result, including the rasterizer, DOS services and x87 emulator assemb
 The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separately.
 
 - **ASM to keep** covers the selected A.ASM rasterizer bytes, DOS runtime
-  assembly, the x87 emulator and startup jumps, the Apogee mixer and reverb assembly, MACT joystick polling and the measured helpers
+  assembly, the x87 emulator and startup jumps, the Apogee mixer and reverb,
+  the original GF1 assembly modules, MACT joystick polling and the measured helpers
   in those source builds. It also includes reviewed game helpers such as
   fixed-point math and buffer operations, and runtime DOS, stack, port and
   selector operations selected in [the coverage tool](../tools/restoration_coverage.py).

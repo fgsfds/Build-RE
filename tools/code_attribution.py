@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+import audio_layout
 import emu387
 import runtime_layout
 from link_enginera import MODULES, module_coverage
@@ -1351,6 +1352,15 @@ def report(executable):
     external = sum(module.size for module in MODULES) - restored_pinned
     external += sum(section["size"] for library in manifest.values()
                     for section in library["sections"])
+    asm_data = 0
+    # These embedded data remain in the bundled archive as well. Keep
+    # one code denominator across the pinned and source-built profiles.
+    for name, size in audio_layout.PREFIX_DATA.items():
+        external -= size
+        if name in audio_layout.AUDIO_C:
+            data += size
+        else:
+            asm_data += size
     runtime = runtime_layout.measure(image, manifest["watcom"]["sections"], manifest["math"]["sections"])
     # The bundled producer uses the original member for these addresses.
     # Only the conventional build has Watcom 10.0b to reproduce them.
@@ -1360,7 +1370,7 @@ def report(executable):
     for row in emu387.placements(manifest["emu"]):
         runtime[row["address"]] = emu387.measure(image, row)
     data += sum(row["data_bytes"] for row in runtime.values() if not row["assembly"])
-    asm_data = sum(row["data_bytes"] for row in runtime.values() if row["assembly"])
+    asm_data += sum(row["data_bytes"] for row in runtime.values() if row["assembly"])
     assembly += sum(row["assembly"] for row in runtime.values())
     compiler += sum(row["compiler"] for row in runtime.values())
     verified_inline += sum(row["inline"] for row in runtime.values())

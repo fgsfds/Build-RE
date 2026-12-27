@@ -13,9 +13,26 @@ def symbolic(fields, externals):
     return [replace(f, frame=resolve(f.frame), target=resolve(f.target)) for f in fields]
 
 
-def contributions(name, blob, *, data_section=None, aliases=()):
+def check_empty_suffix(name, sections, labels, fields, first, allowed):
+    """Allow a known compiler-only tail if it contributes no storage or symbols."""
+    ids = range(first, len(sections))
+    suffix = tuple((s["name"], s["cls"], s["attributes"]) for s in sections[first:])
+    if (first > len(sections) or suffix not in allowed
+            or any(sections[i]["data"] for i in ids)
+            or any(i in ids for i, _, _ in labels)
+            or any(f.segment in ids or any(method == 0 and index in ids
+                                           for method, index in (f.frame, f.target))
+                   for f in fields)):
+        raise ValueError(f"Unexpected or referenced empty segment in {name}")
+    return ids
+
+
+def contributions(name, blob, *, data_section=None, aliases=(), empty_suffix=None):
     sections, labels = read_object(blob, include_static=True)
     real = {i for i, seg in enumerate(sections) if i and seg["cls"] not in ("DEBSYM", "DEBTYP")}
+    fixups = read_fixups(blob)
+    if empty_suffix:
+        real.difference_update(check_empty_suffix(name, sections, labels, fixups, *empty_suffix))
     if sections[1]["cls"] != "CODE" or any(sections[i]["cls"] not in ("DATA", "BSS")
                                             for i in real - {1}):
         raise ValueError(f"Unexpected loaded segment in {name}")
@@ -37,14 +54,16 @@ def contributions(name, blob, *, data_section=None, aliases=()):
             table.insert(table.index(anchor) + 1, entry)
         tails[target] = entry
     externals = read_externals(blob)
-    fields = [f for f in read_fixups(blob) if f.segment in real]
+    fields = [f for f in fixups if f.segment in real]
     return ([sections[i] for i in sorted(real)], [row for row in labels if row[0] in real],
             publics, Counter(externals), symbolic(fields, externals))
 
 
-def qualify(name, original, candidate, *, data_section=None, aliases=(), group_by_segment=False):
-    before = contributions(name, original)
-    after = contributions(name, candidate, data_section=data_section, aliases=aliases)
+def qualify(name, original, candidate, *, data_section=None, aliases=(), group_by_segment=False,
+            empty_suffix=None):
+    before = contributions(name, original, empty_suffix=empty_suffix)
+    after = contributions(name, candidate, data_section=data_section, aliases=aliases,
+                          empty_suffix=empty_suffix)
     if group_by_segment:
         # LEDATA blocks in separate segments may be emitted in either order.
         # Preserve the entire sequence of symbolic fields within each segment.

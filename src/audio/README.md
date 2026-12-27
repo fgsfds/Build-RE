@@ -1,9 +1,10 @@
-# Apogee Sound System 1.1
+# Apogee Sound System 1.1 and Gravis UltraSound
 
-These 21 C modules and three assembler modules supply the Apogee driver,
+The 21 Apogee C modules and three assembler modules supply the Apogee driver,
 sound manager, MIDI interface, software mixer and reverb used in Deer 1.06.
-The two separate vendor libraries for the Gravis and Creative devices
-remain precompiled. This directory contains no sound banks or game assets.
+Seven Gravis modules also build from source. The other Gravis and Creative
+modules still come from the library. This directory contains no sound banks
+or game assets.
 
 ## Sources and notices
 
@@ -29,11 +30,25 @@ MIDI driver passes a 16-bit DMA buffer size. The 42-byte AWE packet precedes
 a four-byte aligned bank-size array. The vendor implementations own the
 opaque fields.
 
+## Gravis UltraSound
+
+The GF1 sources were reconstructed from the Gravis members of the pinned
+`AUDIO_WF.LIB`. Watcom 10.5 builds banked sample addressing, card detection,
+error messages and the IRQ handlers. TASM 3.1 with `/ml` assembles the port
+relocation, semaphore and startup routines. The initialization list has
+six-byte records between `Gf1InitStart` and `Gf1InitEnd`. Its boundary
+segments must survive even though they contain no storage.
+
+The error switch has a 76-byte dispatch table and the delay module starts
+with five zero bytes. Both regions participate in the binary checks and
+are excluded from instruction counts. Saving flags, disabling interrupts
+and setting ES in the C sources count as inline assembly.
+
 ## Verification
 
 The [makefile](../conventional/audio.mak) follows the per-file options
 in [AUDIO.MAK](https://github.com/gamesrc-ver-recreation/audiolib/blob/c363124d376d373441a21b3304eb44d32c0a69f7/AUDIO.MAK).
-Watcom 10.0b builds the C modules and TASM 3.1 assembles the three mixers.
+Watcom 10.0b builds the Apogee C modules and TASM 3.1 assembles the three mixers.
 The [build guide](../../docs/CONVENTIONAL.md) describes the compiler inputs,
 inline audit and independent WLINK trial. The original library remains the
-reference for all 24 modules and the provider for its other linked members.
+reference for all 31 modules and the provider for its other linked members.
