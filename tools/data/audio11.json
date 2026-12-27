@@ -1,5 +1,5 @@
 {
-  "sources_sha256": "cecb209bfb1362cd3fb38f959899b9215e9848288b5a2c08fd9e9e2aa327b925",
+  "sources_sha256": "2a274920722300d8587b59f40dbef7f2c160132a014f1a50ed3bcbce4eebfabe",
   "kit_sha256": "0de3a3b469c6eb1a2aca8c30ba98b7c33925253d5180c2c5bd6becd350fcba5d",
   "patterns": {
     "SetES": "31c0668cc0668cdb8ec3",
@@ -9,6 +9,7 @@
     "DPMI_GetDOSMemory": "b80001000083c30fc1eb04cd31720c0fb7c0c1e0048906891729c0",
     "DPMI_FreeDOSMemory": "b801010000cd31720229c0",
     "TextMode": "66b80300cd10",
+    "disable_interrupts": "fa",
     "save_flags": "669cfa",
     "restore_flags": "669d",
     "set_es": "1e07",
@@ -756,6 +757,52 @@
       ],
       [
         1021,
+        "restore_flags"
+      ]
+    ],
+    "GF1DMA": [
+      [
+        366,
+        "save_flags"
+      ],
+      [
+        388,
+        "restore_flags"
+      ],
+      [
+        607,
+        "restore_flags"
+      ],
+      [
+        721,
+        "save_flags"
+      ],
+      [
+        878,
+        "restore_flags"
+      ],
+      [
+        931,
+        "save_flags"
+      ],
+      [
+        948,
+        "disable_interrupts"
+      ],
+      [
+        981,
+        "disable_interrupts"
+      ],
+      [
+        1018,
+        "restore_flags"
+      ],
+      [
+        1081,
+        "save_flags"
+      ],
+      [
+        1216,
         "restore_flags"
       ]
     ]

@@ -56,6 +56,7 @@ file audio\gf1dram.obj
 file audio\gf1mem.obj
 file audio\gf1midi.obj
 file audio\os.obj
+file audio\gf1dma.obj
 file audio\gf1init2.obj
 file audio\gf1sem.obj
 file audio\gf1ainit.obj

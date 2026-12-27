@@ -14,7 +14,8 @@ all : fx_man.obj music.obj blaster.obj pas16.obj sndscape.obj guswave.obj &
       irq.obj debugio.obj pitch.obj mvreverb.obj mv_mix.obj mv_mix16.obj &
       gf1addr.obj gf1detct.obj gf1error.obj gf1wisr.obj &
       gf1voice.obj gf1utils.obj gf1wave.obj timer.obj gf1dram.obj gf1mem.obj &
-      gf1midi.obj os.obj gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
+      gf1midi.obj os.obj gf1dma.obj &
+      gf1init2.obj gf1sem.obj gf1ainit.obj .SYMBOLIC
 
 .c.obj:
     wcc386 $(DEFAULT) $< $(REV) /fo=$@
@@ -77,6 +78,9 @@ gf1midi.obj : gf1midi.c gf1abi.h
 # Keep the vector access wrappers as calls in the IRQ routines.
 os.obj : os.c gf1drv.h
     $(GF1CC) /otxan os.c /fo=$@
+
+gf1dma.obj : gf1dma.c gf1drv.h gf1abi.h
+    $(GF1CC) /otxan gf1dma.c /fo=$@
 
 gf1init2.obj : gf1init2.asm gfports.inc
     tasm /t /ml gf1init2.asm,$@

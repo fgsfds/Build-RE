@@ -1,14 +1,9 @@
 /* Recovered from the Gravis GF1WISR member of Deer 1.06 AUDIO_WF.LIB. */
 #include "gf1drv.h"
 
-extern volatile unsigned char gf1_irq, midi_irq;
-extern volatile unsigned short gf1_semaphore, gf1_flags;
-
 static volatile int midi_semaphore = 0;
 
 void os_eoi(unsigned short);
-void process_interrupt(void);
-void process_midi_interrupt(void);
 
 /* Call the dispatchers with ES set to the interrupt prologue's DS. */
 void set_es(void);

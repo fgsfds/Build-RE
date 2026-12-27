@@ -965,6 +965,12 @@
       "sites": 8,
       "wmake": true
     },
+    "GF1DMA": {
+      "start": "0x873f0",
+      "bytes": 1225,
+      "sites": 64,
+      "wmake": true
+    },
     "GF1VOICE": {
       "start": "0x878c0",
       "bytes": 525,
@@ -1998,6 +2004,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "5cdfedd88021ed4d5f8d98c5016930a0c3467579c5fe37433d53a2c1fff1e28d",
-  "trial_sha256": "1193ba40887326792ddbe3245cbf3281bc0e65fe3e2c60f5bb2a9738962ccd9c"
+  "sources_sha256": "be5646e78bae49164d6c2bd95ee13e28dd497eac0556d5a571608081abbe9da7",
+  "trial_sha256": "e408bd5f7de9709f10e78430af3bbc1bd069d2490e69bf8f48090dd124e7f438"
 }
