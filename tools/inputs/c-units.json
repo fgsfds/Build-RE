@@ -2040,6 +2040,56 @@
           "time_less_"
         ]
       }
+    },
+    {
+      "name": "fopen",
+      "source": "fopen.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fopen.s",
+        "exhumed-eu-retail": "fopen_eu.s",
+        "powerslave-1996-09-24-modified": "fopen.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "fclose",
+      "source": "fclose.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "fclose.s",
+        "exhumed-eu-retail": "fclose_eu.s",
+        "powerslave-1996-09-24-modified": "fclose.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "flushall",
+      "source": "flushall.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": "flushall.s"
+    },
+    {
+      "name": "ioexit",
+      "source": "ioexit.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "ioexit.s",
+        "exhumed-eu-retail": "ioexit_eu.s",
+        "powerslave-1996-09-24-modified": "ioexit.s"
+      },
+      "per_release": true
+    },
+    {
+      "name": "allocfp",
+      "source": "allocfp.c",
+      "flags": "/5r /s /or /ms /r /zp1 /bt=dos",
+      "span": {
+        "powerslave-us-retail": "allocfp.s",
+        "exhumed-eu-retail": "allocfp_eu.s",
+        "powerslave-1996-09-24-modified": "allocfp.s"
+      },
+      "per_release": true
     }
   ]
 }

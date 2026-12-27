@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 73,049 | 359,284 | 14,550 |
-| Exhumed EU retail | 451,137 | 78,926 | 357,661 | 14,550 |
-| September 24 modified | 441,724 | 70,497 | 356,677 | 14,550 |
-| **Total** | **1,339,744** | **222,472** | **1,073,622** | **43,650** |
+| PowerSlave US retail | 446,883 | 74,334 | 357,999 | 14,550 |
+| Exhumed EU retail | 451,137 | 80,301 | 356,286 | 14,550 |
+| September 24 modified | 441,724 | 71,782 | 355,392 | 14,550 |
+| **Total** | **1,339,744** | **226,417** | **1,069,677** | **43,650** |
 
-**83.394% remains in assembly** including inline code. Each release includes
+**83.100% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -55,7 +55,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 100 units. Thirty-nine
+The [C verifier](../tools/c_restoration.py) checks 105 units. Forty-four
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -63,9 +63,9 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 73,958 | 445,051 | 73,049 |
-| Exhumed EU retail | 79,835 | 449,309 | 78,926 |
-| September 24 modified | 71,406 | 439,915 | 70,497 |
+| PowerSlave US retail | 75,243 | 445,051 | 74,334 |
+| Exhumed EU retail | 81,210 | 449,309 | 80,301 |
+| September 24 modified | 72,691 | 439,915 | 71,782 |
 
 The verifier counts the union of the matched spans. In each release
 655 bytes are tables or alignment and 254 are inline assembly. The README
@@ -168,6 +168,30 @@ result buffer as verified storage.
 The PowerSlave builds compare the day numbers of both daylight saving
 boundaries. Exhumed compares their months first. Only Exhumed currently
 matches the full daylight saving calculation and local time conversion.
+
+### File streams
+
+Five complete modules adapt [Deer-RE's stream code](https://github.com/fgsfds/Deer-RE/tree/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime)
+and its [Fate-RE references](https://github.com/fgsfds/Deer-RE/blob/15ef119a379932381b372a26255f04e2b3c2586d/src/runtime/README.md).
+The [stream table](../src/c/rtstream.h) holds 20 packed, 26-byte entries,
+including five standard streams. Closed streams can be reused. Once the
+table fills, the allocator places the stream after its eight-byte list node.
+
+| Verified C | US and September, each | Exhumed EU |
+| --- | ---: | ---: |
+| [Open and reopen](../src/c/fopen.c) | 557 | 642 |
+| [Close and remove temporary files](../src/c/fclose.c) | 322 | 323 |
+| [Flush open streams](../src/c/flushall.c) | 52 | 52 |
+| [Shutdown](../src/c/ioexit.c) | 99 | 105 |
+| [Allocate and recycle](../src/c/allocfp.c) | 255 | 253 |
+| **Instruction bytes** | **1,285** | **1,375** |
+| Verified code relocation records | 22 | 22 |
+
+Exhumed validates the mode before allocating or closing a stream and
+passes the flags to a five-argument open helper. PowerSlave parses the
+mode inside the four-argument helper. Exhumed also closes temporary
+files in the standard slots on shutdown. The counts exclude the linker
+padding after the close module in each release.
 
 ## Build geometry
 
