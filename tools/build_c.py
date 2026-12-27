@@ -9,7 +9,8 @@ import re
 from pathlib import Path
 import subprocess
 
-from omf_leaf import (SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
+from omf_leaf import (GF1_MODULES, GF1_HEADERS, GF1_PHYSICAL, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR,
+                      SUPPORT_UNITS, SUPPORT_EXPORTS, NUMERIC_LEAVES, MATH_UNITS, MATH_EXPORTS, ENGINE_MODULES, ENGINE_HEADERS, ENGINE_EXPORTS, ENGINE_MIXED,
                       DOS_SERVICES, OPTION_LOOKUPS, Abs32Binding, Mixed32Binding, VOICE_MEMORY_MODULES, VOICE_WRITE_PUBLIC, VOICE_READ_PUBLIC, VOICE_IDLE_PUBLIC,
                       VOICE_PORT_MODULES, VOICE_PORT_READ, VOICE_PORT_WRITE, VOICE_MIXED_MODULES,
                       VOICE_RELEASE, VOICE_PRIORITY, VOICE_DMA_MASK, declared_external_operands, rel32_bindings,
@@ -55,7 +56,11 @@ RUNTIME_PROFILES = {
     "watcom-9.01-386-native-math": RUNTIME_NATIVE_386_FLAGS + ("-ol", "-om"),
     "watcom-9.01-386-native": RUNTIME_NATIVE_386_FLAGS, "watcom-9.01-loops": RUNTIME_LOOP_FLAGS,
 }
-PROFILE_FLAGS = {"watcom-10.5": FLAGS, **LEGACY_PROFILES, **RUNTIME_PROFILES}
+WATCOM_105_PROFILES = {
+    "watcom-10.5": FLAGS,
+    "watcom-10.5-gf1": ("-5r", "-mf", "-s", "-of+", "-otexan"),
+}
+PROFILE_FLAGS = {**WATCOM_105_PROFILES, **LEGACY_PROFILES, **RUNTIME_PROFILES}
 
 
 def support_entry(stem):
@@ -177,7 +182,28 @@ def voice_entry(symbol):
     return result
 
 
+def gf1_entry(public):
+    code, bindings, _ = GF1_MODULES[public]
+    name = public[len("lot7p_"):-1]
+    entry = dict(source=f"src/c/{name}.c", symbol=public, profile="watcom-10.5-gf1",
+                 size=len(code), sha256=hashlib.sha256(code).hexdigest())
+    if public in GF1_HEADERS:
+        entry["headers"] = [f"src/c/{h}" for h in GF1_HEADERS[public]]
+    if bindings:
+        entry["rel32" if public == GF1_DETECT else "mixed32"] = declared_external_operands(bindings)
+    if public == GF1_ADDRESS:
+        entry["inline_ranges"] = [[10, 3], [128, 2]]
+    elif public == GF1_PAN:
+        entry["inline_ranges"] = [[9, 3], [76, 2]]
+    return entry
+
+
 REPLACEMENTS = {
+    "src/game/runtime_platform_37680.asm": gf1_entry(GF1_DETECT),
+    "src/game/voice_support_35af8.asm": gf1_entry(GF1_ADDRESS),
+    "src/game/voice_support_35a9c.asm": gf1_entry(GF1_PHYSICAL),
+    "src/game/voice_operation_2f990.asm": gf1_entry(GF1_PAN),
+    "src/game/write_voice_addresses.asm": gf1_entry(GF1_PAIR),
     "src/game/midi_channel_payload_lengths.asm": {
         "source": "src/c/midi_payload_lengths.c",
         "symbol": "_lot7p_midi_payload_lengths",
@@ -4858,8 +4884,8 @@ INLINE_ASSEMBLY_FORMS.update({
 def voice_inline_forms():
     forms = {}
     for public in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC, VOICE_PORT_READ, VOICE_PORT_WRITE,
-                   VOICE_RELEASE, VOICE_PRIORITY):
-        form = voice_entry(public)
+                   VOICE_RELEASE, VOICE_PRIORITY, GF1_ADDRESS, GF1_PAN):
+        form = gf1_entry(public) if public in GF1_MODULES else voice_entry(public)
         form["directives"] = [
             '#pragma aux lot7p_irq_off = "pushf" "cli" modify exact []',
             '#pragma aux lot7p_irq_restore = "popf" modify exact []',
@@ -5139,8 +5165,8 @@ def c_attribution(manifest, compiled):
 
 def compiler_profile(profile, wcc386, wcc386_95b=None, wcc386_901=None):
     """Resolve only the compiler and companion tools qualified for this entry."""
-    if profile == "watcom-10.5":
-        compiler, flags = Path(wcc386), FLAGS
+    if profile in WATCOM_105_PROFILES:
+        compiler, flags = Path(wcc386), WATCOM_105_PROFILES[profile]
         hashes = {name: TOOL_HASHES[name] for name in ("wcc386.exe", "w32run.exe")}
     elif profile in LEGACY_PROFILES:
         if wcc386_95b is None:

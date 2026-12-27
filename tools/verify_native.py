@@ -7,7 +7,7 @@ from struct import pack, unpack_from
 
 from build_c import REPLACEMENTS, extract_compiled, template_bytes
 from build_native import UNITS
-from omf_leaf import (SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
+from omf_leaf import (GF1_DETECT, GF1_MODULES, SUPPORT_EXPORTS, check_decimal_returns, check_heap_module, check_x87_member,
                       FIELD_PUBLICS, Rel32Fragment, ENGINE_EXPORTS, engine_opcode, EngineFragment, EngineExitFragment,
                       check_legacy_flat_records, flat_records, named_record)
 
@@ -280,6 +280,27 @@ def runtime_transfer(stem, fragment, start, symbols):
     return ((offset, public, target - (start + offset + 4)),)
 
 
+def gf1_port_transfers(fragment, start, symbols):
+    """Both test bytes must use the linked OUT and IN entry points."""
+    if type(fragment) is not Rel32Fragment or (fragment.data, fragment.bindings) != GF1_MODULES[GF1_DETECT][:2]:
+        raise ValueError("Unexpected GF1 card detection object")
+    result = []
+    for b in fragment.bindings:
+        module = "inbyte" if b.symbol == "lot7p_read_port_byte_" else "outbyte"
+        table = symbols.get(module, {})
+        target = table.get(b.symbol)
+        if type(target) is not int or target < 7:
+            raise ValueError("Missing GF1 byte port helper")
+        expected = {b.symbol: target}
+        if module == "inbyte":
+            expected["lot7p_port_read_end_"] = target + 8
+        if (table != expected or REPLACEMENTS[b.target_source]["symbol"] != b.symbol
+                or fragment.data[b.offset-1:b.offset+4] != b"\xe8" + bytes(4)):
+            raise ValueError("Invalid GF1 byte port call or helper")
+        result.append((b.offset, b.symbol, target - (start + b.offset + 4)))
+    return tuple(result)
+
+
 RELOCATABLE = (EngineFragment, EngineExitFragment, Rel32Fragment)
 
 
@@ -406,6 +427,13 @@ def verify(directory, compiled):
                                                   symbols["restregs"] | symbols["wallret"] | symbols["inside"],
                                                   symbols[name])
                 fixups.extend(writes)
+            elif stem == "gf1_detect_card":
+                if symbols[name] != {GF1_DETECT: start}:
+                    raise ValueError("Unexpected GF1 detector public")
+                operands = gf1_port_transfers(fresh, start, symbols)
+            elif stem == "make_physical_address":
+                if symbols[name] != {entry["symbol"]: start, "lot7p_end_pack_": start + len(fresh)}:
+                    raise ValueError("Displaced GF1 address companion")
             elif stem in RUNTIME_LINKS:
                 if symbols[name] != {entry["symbol"]: start}:
                     raise ValueError("Additional runtime public")

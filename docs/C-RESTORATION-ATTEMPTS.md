@@ -160,12 +160,15 @@ before another register/layout trial. Reference: Duke `task_man.c`/`.h` in
 [historical sources](RECONSTRUCTION.md#historical-sources).
 Evidence: `work/create-task-candidates/`, `work/create-task-probe{1,2}/`.
 
-## Voice address packer — 92 bytes (`voice_support_35a9c`)
+## Gravis interrupt pair — 250 bytes (`runtime_platform_37580` and `runtime_platform_375fc`)
 
-9.5b-386-frame emits 84/88/92-byte entries with extra stack storage at `+4`, MOVZX,
-changed mode-byte lifetime or scheduling. Full-width masks and ECX/EDX identities
-recover CH/DH masks but not allocation. Next: original mask/zero-extension and
-mode lifetime policy. Evidence: `work/voice-address-pack-research/`.
+[Deer’s GF1WISR](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1wisr.c)
+with `watcom-10.5-gf1` puts the second entry at +124. Both handlers have
+the right size. The first uses CX instead of BX for the pending flag at
++44, +50 and +54. Forcing BX changes the later word AND to a load, mask
+and store. Check which signals are volatile across the two dispatchers.
+Keep the saved DS to ES transfer in the inline count. Evidence:
+`work/move26/probe189/c005` and `work/move26/probe181/c000`.
 
 ## Patch pitch interpolation — 120 bytes (`music_operation_32384`)
 

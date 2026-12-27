@@ -1,0 +1,121 @@
+"""GF1 banked addresses, packed voices and port calls from Watcom 10.5."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import build_c
+import build_native
+import omf_leaf as omf
+import qualify_c as qc
+import verify_native as native
+from test_c_note_field import module
+
+
+class GravisModules(unittest.TestCase):
+    def test_card_driver_omf_symbols_and_companions(self):
+        self.assertEqual(qc.GF1_LAYOUT.keys(), omf.GF1_PUBLICS.keys())
+        for stem, public in omf.GF1_PUBLICS.items():
+            with self.subTest(public=public):
+                entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
+                shape = omf.gf1_record_shape(public)
+                fragment = build_c.extract_compiled(module(shape), entry)
+                code, bindings, tail = omf.GF1_MODULES[public]
+                self.assertEqual(omf.template_bytes(fragment), code)
+                self.assertEqual(getattr(fragment, "bindings", ()), bindings)
+                self.assertEqual(len(fragment), qc.GF1_LAYOUT[stem][1])
+                self.assertEqual(entry["profile"], "watcom-10.5-gf1")
+                if tail:
+                    self.assertNotIn(tail, omf.GF1_MODULES)
+                    self.assertTrue(shape[-4][1].endswith(omf.named_record(tail) +
+                                                         len(code).to_bytes(4, "little") + b"\0"))
+                for i, (tag, body) in enumerate(shape):
+                    if tag not in (0x91, 0x96, 0x99, 0x8c, 0xa1, 0x9d):
+                        continue
+                    changed = shape.copy()
+                    changed[i] = (tag, body[:-1] + bytes([body[-1] ^ 1]))
+                    with self.assertRaises(ValueError):
+                        build_c.extract_compiled(module(changed), entry)
+                for k in ("mixed32", "rel32"):
+                    for i in range(len(entry.get(k, []))):
+                        for field, bad in (("symbol", "_other"), ("target_source", "other.asm"),
+                                           ("define", "NOT_A_PORT"), ("offset", 0.25)):
+                            changed = deepcopy(entry)
+                            changed[k][i][field] = bad
+                            with self.assertRaises(ValueError):
+                                build_c.extract_compiled(module(shape), changed)
+
+    def test_irq_exclusion_and_only_the_placed_bytes_count(self):
+        for public, (code, _, _) in omf.GF1_MODULES.items():
+            entry = build_c.gf1_entry(public)
+            source = (build_c.ROOT / entry["source"]).read_bytes()
+            headers = [h for _, _, h in build_c.header_inputs(entry)]
+            build_c.validate_inline_assembly(entry, source, headers)
+            inline = public in (omf.GF1_ADDRESS, omf.GF1_PAN)
+            self.assertEqual(build_c.c_byte_kinds(entry).count(1), len(code) - (5 if inline else 0))
+            if inline:
+                self.assertEqual([code[i:i+n] for i, n in entry["inline_ranges"]], [b"\x66\x9c\xfa", b"\x66\x9d"])
+                for inst in (b"pushf", b"cli", b"popf"):
+                    with self.assertRaises(ValueError):
+                        build_c.validate_inline_assembly(entry, source, [h.replace(inst, b"nop") for h in headers])
+                bad = deepcopy(entry)
+                bad["inline_ranges"][1][0] -= 1
+                with self.assertRaises(ValueError):
+                    build_c.c_byte_kinds(bad)
+
+    def test_voice_record_and_port_offsets_in_every_original_layout(self):
+        manifest = json.loads((build_c.ROOT / "tools/game_build_manifest.json").read_bytes())
+        for key in qc.DOS_ORDER:
+            image, = [im for im in manifest["images"] if (im["version"], im["program"]) == key]
+            base = qc.VOICE_BASE[key]
+            data = qc.VOICE_INIT_DATA_ANCHORS[key][0]
+            row = next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == "voice_support_35bfb")
+            depth = next(e["values"]["VOICE_CRITICAL_DEPTH"] for e in row["editions"]
+                         if (e["version"], e["name"]) == key)
+            for stem, sites in (("voice_operation_2f990", {23: data + 64, 44: data + 66, 59: data + 70}),
+                                ("voice_support_35af8", {45: data + 64, 62: data + 66, 77: data + 68,
+                                                        95: data + 66, 114: data + 68}),
+                                ("write_voice_addresses", {24: depth - 0x23c8})):
+                public = omf.GF1_PUBLICS[stem]
+                fragment = omf.extract_gf1(module(omf.gf1_record_shape(public)), public, omf.GF1_MODULES[public][1])
+                source = f"src/game/{stem}.asm"
+                assembly, = [manifest["assemblies"][p["assembly"]] for p in image["pieces"]
+                             if manifest["assemblies"][p["assembly"]]["source"] == source]
+                original = fragment.bind(assembly["defines"])
+                for offset, target in sites.items():
+                    self.assertEqual(original[offset:offset+4], target.to_bytes(4, "little"))
+                if stem == "write_voice_addresses":
+                    self.assertEqual(original[16:22], bytes.fromhex("69f0dd000000"))
+                    caller = base + qc.GF1_LAYOUT[stem][0]
+                    for site in (29, 73):
+                        delta = int.from_bytes(original[site:site+4], "little", signed=True)
+                        self.assertEqual(caller + site + 4 + delta, base + qc.GF1_LAYOUT["voice_support_35af8"][0])
+                qc.require_voice_editions(next(r for r in qc.ENGINE_HELPER_LAYOUTS if r["source"] == stem))
+
+    def test_card_detection_checks_both_native_port_pairs(self):
+        profile = build_native.UNITS["w105-gf1"][0]
+        self.assertEqual(tuple(profile.split()), build_c.PROFILE_FLAGS["watcom-10.5-gf1"])
+        table = {"outbyte": {"lot7p_write_port_byte_": 2304},
+                 "inbyte": {"lot7p_read_port_byte_": 2288, "lot7p_port_read_end_": 2296}}
+        fragment = omf.Rel32Fragment(*omf.GF1_MODULES[omf.GF1_DETECT][:2])
+        calls = native.gf1_port_transfers(fragment, 4096, table)
+        code = fragment.bind({"WRITE_PORT_BYTE": 2304 - 4096, "READ_PORT_BYTE": 2288 - 4096})
+        self.assertTrue(native.LinkedSpan(4096, code, calls).agrees(fragment))
+        for offset in (30, 43, 62, 69):
+            changed = bytearray(code)
+            changed[offset] ^= 16
+            self.assertFalse(native.LinkedSpan(4096, bytes(changed), calls).agrees(fragment))
+        for name in ("inbyte", "outbyte"):
+            with self.assertRaises(ValueError):
+                native.gf1_port_transfers(fragment, 4096, dict(table, **{name: {}}))
+        invalid = deepcopy(table)
+        invalid["inbyte"]["lot7p_port_read_end_"] += 1
+        with self.assertRaises(ValueError):
+            native.gf1_port_transfers(fragment, 4096, invalid)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -43,6 +43,17 @@ class CompilerProfileTests(unittest.TestCase):
             "wcc386.exe": digest(self.runtime),
             "386wcgl.exe": digest(self.runtime.with_name("386wcgl.exe"))}))
 
+    def test_gf1_uses_the_pinned_105_compiler_and_frame_profile(self):
+        profile = "watcom-10.5-gf1"
+        compiler, flags, tools = compiler_profile(profile, self.default, self.legacy)
+        self.assertEqual(compiler, self.default)
+        self.assertEqual(flags, ("-5r", "-mf", "-s", "-of+", "-otexan"))
+        self.assertEqual(set(tools), {"wcc386.exe", "w32run.exe"})
+        self.assertEqual(compiler_profile("watcom-10.5", self.default)[1], FLAGS)
+        self.default.with_name("w32run.exe").write_bytes(b"wrong runtime")
+        with self.assertRaises(ValueError):
+            compiler_profile(profile, self.default)
+
     def test_profiles_do_not_inherit_each_others_flags_or_runtime(self):
         compiler, flags, tools = compiler_profile("watcom-10.5", self.default, self.legacy)
         self.assertEqual(compiler, self.default)

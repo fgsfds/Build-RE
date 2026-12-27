@@ -1,6 +1,8 @@
 #ifndef LOT7P_VOICE_IO_H
 #define LOT7P_VOICE_IO_H
 
+/* Page, register selection, data low and data high, in port order. */
+extern unsigned short lot7p_voice_page_port;
 extern unsigned short lot7p_voice_select_port;
 extern unsigned short lot7p_voice_address_port;
 extern unsigned short lot7p_voice_data_port;

@@ -442,7 +442,7 @@ VOICE_HELPERS = {
 
 
 def require_voice_editions(row):
-    _, size, _ = VOICE_MEMORY[row["source"]]
+    _, size, _ = (GF1_LAYOUT if row["source"] in GF1_LAYOUT else VOICE_MEMORY)[row["source"]]
     editions = row["editions"]
     if (len(editions) != len(VOICE_BASE) or {(e["version"], e["name"]) for e in editions} != set(VOICE_BASE)
             or row["size"] != size or any(e.get("size", size) != size or e.get("defines") or e.get("types")
@@ -788,6 +788,123 @@ def voice_memory_targets(fragment, row, edition, start, version, name, defines, 
             expected[b.offset] = (2, values[b.define], 2)
             absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
                                  target_object=2, target_offset=values[b.define], record_width=2))
+    return expected, absolute
+
+
+# The GF1 modules move with the 15-byte voice block writer. Keep the
+# incoming calls independent of both the NASM defines and the OMF symbols.
+# Each caller tuple gives source, displacement from VOICE_BASE, size and
+# the offsets of the CALL opcodes within the caller.
+GF1_LAYOUT = {
+    "runtime_platform_37680": (27792, 95, ("music_operation_3429c", 14508, 236, 53)),
+    "voice_support_35a9c": (20652, 92, ()),
+    "voice_support_35af8": (20744, 137, ("write_voice_addresses", -4760, 84, 28, 72)),
+    "voice_operation_2f990": (-4192, 88, ("voice_operation_2fc24", -3532, 68, 49)),
+    "write_voice_addresses": (-4760, 84, ("voice_operation_2f900", -4336, 144, 89)),
+}
+
+
+def gf1_targets(fragment, row, edition, start, version, name, defines, blob):
+    from build_c import gf1_entry
+    from omf_leaf import GF1_PUBLICS, GF1_MODULES, GF1_DETECT, GF1_ADDRESS, GF1_PAN, GF1_PAIR
+
+    key = version, name
+    base = VOICE_BASE[key]
+    manifest, image = pinned_image(blob, key)
+    layout, pages, data_at = parse(blob)
+
+    def placed(stem, delta, size):
+        pos = base + delta
+        if (pos < 0 or pos + size > layout.code_size or
+                complete_placement(image, manifest, f"src/game/{stem}.asm", size) != data_at + pos):
+            raise ValueError(f"Wrong GF1 placement for {stem}")
+        return pos
+
+    stem = row["source"]
+    delta, size, caller = GF1_LAYOUT[stem]
+    public = GF1_PUBLICS[stem]
+    template, bindings, _ = GF1_MODULES[public]
+    cls = Rel32Fragment if public == GF1_DETECT else Mixed32Fragment
+    if (start != placed(stem, delta, size) or REPLACEMENTS[f"src/game/{stem}.asm"] != gf1_entry(public)
+            or fragment != (cls(template, bindings) if bindings else template)):
+        raise ValueError("Incorrect GF1 code or relocation declaration")
+    if caller:
+        incoming = placed(*caller[:3])
+        for site in caller[3:]:
+            direct_transfer(blob, pages, data_at, incoming + site, b"\xe8", start)
+    else:
+        # No direct caller survives for make_physical_address. It sits
+        # between the other two GF1ADDR entries in all four images.
+        placed("voice_support_35a80", delta - 28, 28)
+        placed("voice_support_35af8", delta + size, 137)
+
+    out8, out16 = RUNTIME_HELPER_STARTS[key][3:]
+    helpers = {**VOICE_HELPERS, "write_port_byte": (out8 - base, 14),
+               "read_port_byte": (out8 + 14 - base, 8), "write_port_word": (out16 - base, 11),
+               "voice_support_35af8": GF1_LAYOUT["voice_support_35af8"][:2]}
+    calls = {}
+    for b in bindings:
+        if getattr(b, "kind", "rel32") != "rel32":
+            continue
+        owner = Path(b.target_source).stem
+        target = placed(owner, *helpers[owner])
+        direct_transfer(blob, pages, data_at, start + b.offset - 1, b"\xe8", target)
+        calls[b.define] = target - start
+    if edition["calls"] != calls:
+        raise ValueError("Wrong GF1 port or service call")
+
+    values, fields, expected, absolute = {}, [], {}, []
+
+    def state(symbol, target, width):
+        sites = [b.offset for b in bindings if b.define == symbol]
+        values[symbol] = target
+        fields.append(dict(symbol=symbol, target=2, width=width, delta=None, sites=sites))
+        for site in sites:
+            expected[site] = (2, target, width)
+
+    if public in (GF1_PAN, GF1_ADDRESS):
+        data, extent, digest = VOICE_INIT_DATA_ANCHORS[key]
+        parent = complete_placement(image, manifest, "src/game/runtime_voice_music_fpu_data.asm", extent)
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        page = layout.code_pages * 4096
+        if (parent != data_at + page + data or data + extent > min(stored, layout.data_size)
+                or hashlib.sha256(blob[parent:parent+extent]).hexdigest() != digest
+                or blob[parent+64:parent+72] != bytes.fromhex("2203230324032503")):
+            raise ValueError("Unexpected GF1 port table")
+        require_no_intersecting_fixups(pages, page + data + 64, 8)
+        control = placed("update_voice_control", -4676, 340)
+        reader = placed("voice_support_36370", 22912, 124)
+        data_reference(blob, pages, data_at, control + 31, b"\x66\x8b\x0d", data + 64, 2)
+        data_reference(blob, pages, data_at, reader + 24, b"\x66\xa1", data + 66, 2)
+        state("VOICE_SELECT_PORT", data + 64, 2)
+        state("VOICE_REGISTER_PORT", data + 66, 2)
+        if public == GF1_ADDRESS:
+            data_reference(blob, pages, data_at, reader + 39, b"\x66\xa1", data + 68, 2)
+            state("STATE_32E8", data + 68, 2)
+        else:
+            data_reference(blob, pages, data_at, reader + 84, b"\x66\xa1", data + 70, 2)
+            state("VOICE_DATA_PORT", data + 70, 2)
+    elif public == GF1_PAIR:
+        # The active-count word immediately follows 32 packed records.
+        context, _ = voice_critical_context(blob, manifest, version, name)
+        records = context["VOICE_CRITICAL_DEPTH"] - 0x23c8
+        stored = (layout.data_pages - 1) * 4096 + layout.final_page_size
+        if not stored <= records <= layout.data_size - 32 * 221 - 2:
+            raise ValueError("Packed GF1 voice records outside uninitialized data")
+        init = placed("initialize_voice_runtime", -4976, 216)
+        control = placed("update_voice_control", -4676, 340)
+        data_reference(blob, pages, data_at, init + 31, b"\xb8", records, 4)
+        data_reference(blob, pages, data_at, init + 173, b"\x66\x89\x1d", records + 32 * 221, 4)
+        data_reference(blob, pages, data_at, control + 19, b"\x69\xd8\xdd\0\0\0\x81\xc3", records, 4)
+        state("VOICE_RECORDS", records, 4)
+    if row["fields"] != fields or edition["values"] != values:
+        raise ValueError("Wrong GF1 record, port or target width")
+    defines.update(values)
+    for b in bindings:
+        if b.offset in expected:
+            obj, target, width = expected[b.offset]
+            absolute.append(dict(offset=b.offset, symbol=b.symbol, target_source=b.target_source,
+                                 target_object=obj, target_offset=target, record_width=width))
     return expected, absolute
 
 
@@ -7652,7 +7769,7 @@ def qualify(reference, replacements):
         dos_service = row["source"] in DOS_STARTS
         if dos_service:
             require_dos_editions(row)
-        voice_memory = row["source"] in VOICE_MEMORY
+        voice_memory = row["source"] in VOICE_MEMORY or row["source"] in GF1_LAYOUT
         if voice_memory:
             require_voice_editions(row)
         if runtime_helper:
@@ -7698,8 +7815,8 @@ def qualify(reference, replacements):
                 expected_fixups, absolute_targets = dos_service_targets(
                     fragment, row, edition, start, version, name, defines, blob)
             elif voice_memory:
-                expected_fixups, absolute_targets = voice_memory_targets(
-                    fragment, row, edition, start, version, name, defines, blob)
+                check = gf1_targets if row["source"] in GF1_LAYOUT else voice_memory_targets
+                expected_fixups, absolute_targets = check(fragment, row, edition, start, version, name, defines, blob)
             elif runtime_helper:
                 expected_fixups, absolute_targets = runtime_helper_targets(
                     fragment, row, edition, start, version, name, defines, blob)

@@ -52,6 +52,17 @@ and volatile cached error state, while preserving the recursive switch. Its
 compiler-generated jump table remains CODE data; its interior entry, internal
 relocations, padding and unplaced companion are qualified separately.
 
+## Gravis UltraSound
+
+The card detector in `src/c/gf1_detect_card.c` adapts
+[Deer’s GF1DETCT reconstruction](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1detct.c).
+`src/c/make_physical_address.c` and `src/c/gf1_set_address.c` adapt
+[its GF1ADDR routines](https://github.com/fgsfds/Deer-RE/blob/687504c1d26d68109ce58077b62b498d2ba7c6f7/src/audio/gf1addr.c).
+These are reconstructions of the Gravis members of Deer's `AUDIO_WF.LIB`.
+Lot7P uses its own port functions, interrupt guards and voice state.
+The panning and paired-address writers follow Lot7P's own instructions.
+The two writers that disable interrupts retain five inline bytes each.
+
 ## Build engine
 
 `src/c/tile_animation_offset.c` adapts Ken Silverman's `animateoffs` from

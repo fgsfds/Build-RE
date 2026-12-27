@@ -1459,6 +1459,8 @@ def extract_leaf(blob, symbol):
     if symbol==LIST_INSERT_PUBLIC:
         check_legacy_flat_records(blob,list_insert_record_shape())
         return LIST_INSERT_TEMPLATE
+    if symbol == GF1_PHYSICAL:
+        return extract_gf1(blob, symbol, ())
     if symbol == VOICE_ADDRESS_HALF_PUBLIC:
         check_legacy_flat_records(blob,voice_address_half_record_shape())
         return VOICE_ADDRESS_HALF_TEMPLATE
@@ -1754,6 +1756,106 @@ VOICE_MIXED_MODULES = {**VOICE_PORT_MODULES, **VOICE_STATE_MODULES}
 VOICE_MEMORY_MODULES.update(VOICE_MIXED_MODULES)
 
 
+# Gravis GF1 routines. The 10.5 compiler records the C file before its
+# headers. The 5r model uses four-byte function alignment. Both empty
+# companions are outside the placements.
+GF1_DETECT = "lot7p_gf1_detect_card_"
+GF1_ADDRESS = "lot7p_gf1_set_address_"
+GF1_PHYSICAL = "lot7p_make_physical_address_"
+GF1_PAN = "lot7p_gf1_set_pan_"
+GF1_PAIR = "lot7p_write_voice_addresses_"
+GF1_PUBLICS = {
+    "runtime_platform_37680": GF1_DETECT,
+    "voice_support_35af8": GF1_ADDRESS,
+    "voice_support_35a9c": GF1_PHYSICAL,
+    "voice_operation_2f990": GF1_PAN,
+    "write_voice_addresses": GF1_PAIR,
+}
+GF1_HEADERS = {
+    GF1_DETECT: ("voiceio.h",),
+    GF1_ADDRESS: ("voiceio.h", "voiceirq.h"),
+    GF1_PAN: ("voiceio.h", "voiceirq.h"),
+}
+
+
+def gf1_port(site, name, define):
+    return Mixed32Binding("abs32", site, f"_lot7p_voice_{name}_port", define,
+                          "src/game/runtime_voice_music_fpu_data.asm")
+
+
+def gf1_out(site, word=False):
+    name = "write_port_word" if word else "write_port_byte"
+    return Mixed32Binding("rel32", site, f"lot7p_{name}_", "FUNCTION_25F7E" if word else "WRITE_PORT_BYTE",
+                          f"src/game/{name}.asm")
+
+
+GF1_MODULES = {
+    GF1_DETECT: (
+        bytes.fromhex("5589e553515289c389c183c30883c10a81e3ffff0000baaa00000089d8e80000000081e1ffff000089c8"
+                      "e8000000003daa000000751fba5500000089d8e80000000089c8e80000000083f8557507b801000000eb"
+                      "0231c08d65f45a595b5dc3"),
+        tuple(Rel32Binding(site, f"lot7p_{f}_", f.upper(), f"src/game/{f}.asm")
+              for site, f in ((30, "write_port_byte"), (43, "read_port_byte"),
+                              (62, "write_port_byte"), (69, "read_port_byte"))), None),
+    GF1_ADDRESS: (
+        bytes.fromhex("5589e5565783ec0489c6669cfae80000000089d0c1e80730f625ff1f000080e27f89c7c1e20931c08955"
+                      "f466a10000000089f2e80000000031c089ca66a100000000e80000000031c031d266a1000000006689fa"
+                      "e80000000031c089da66a100000000e80000000031d231c0668b55f466a100000000e800000000e80000"
+                      "0000669d8d65f85f5e5dc3"),
+        (voice_enter(14), gf1_port(45, "page", "VOICE_SELECT_PORT"), gf1_out(52),
+         gf1_port(62, "select", "VOICE_REGISTER_PORT"), gf1_out(67),
+         gf1_port(77, "address", "STATE_32E8"), gf1_out(85, True),
+         gf1_port(95, "select", "VOICE_REGISTER_PORT"), gf1_out(100),
+         gf1_port(114, "address", "STATE_32E8"), gf1_out(119, True), voice_leave(124)), None),
+    GF1_PHYSICAL: (
+        bytes.fromhex("5589e55189d180e51f81e1ffff000080e601c1f90981e2ffff0000c1e20725ffff0000c1f80983e07f09"
+                      "d089c231c06689c889c131c0c1e1106689d001c8f6c301741189c201c081e200000c0025ffff030009d0"
+                      "8d65fc595dc38bc0"), (), "lot7p_end_pack_"),
+    GF1_PAN: (
+        bytes.fromhex("5589e5535189c189d3669cfae80000000031c031d266a1000000006689cae80000000031c0ba0c000000"
+                      "66a100000000e80000000031c031d266a1000000006689dae800000000e800000000669d8d65f8595b5d"
+                      "c38d4000"),
+        (Mixed32Binding("rel32", 13, "lot7p_increment_voice_critical_depth_", "VOICE_ENTER_CRITICAL",
+                        "src/game/voice_support_35bfb.asm"),
+         gf1_port(23, "page", "VOICE_SELECT_PORT"), gf1_out(31),
+         gf1_port(44, "select", "VOICE_REGISTER_PORT"), gf1_out(49),
+         gf1_port(59, "data", "VOICE_DATA_PORT"), gf1_out(67),
+         Mixed32Binding("rel32", 72, "lot7p_leave_voice_critical_", "VOICE_LEAVE_CRITICAL",
+                        "src/game/voice_support_35c22.asm")), "lot7p_pan_end_"),
+    GF1_PAIR: (
+        bytes.fromhex("5589e5565783ec088955f089df894df469f0dd00000081c600000000e8000000008a6602f6c4087424f6"
+                      "c40174058b463aeb058b463ad1e88b55f08b4df401c28b463f89fbc1f810e8000000008d65f85f5e5dc3"),
+        (Mixed32Binding("abs32", 24, "_lot7p_voice_records", "VOICE_RECORDS",
+                        "src/game/initialize_voice_runtime.asm"),
+         *(Mixed32Binding("rel32", site, GF1_ADDRESS, "WRITE_VOICE_ADDRESS",
+                          "src/game/voice_support_35af8.asm") for site in (29, 73))), None),
+}
+
+
+def gf1_sources(symbol):
+    return (b"C:\\LEAF.C", *(b"C:\\" + h.encode("ascii") for h in GF1_HEADERS.get(symbol, ())))
+
+
+def gf1_record_shape(symbol):
+    code, bindings, tail = GF1_MODULES[symbol]
+    records = framed_external_records(symbol, code, bindings, tail, gf1_sources(symbol),
+                                      (128,) if symbol == GF1_ADDRESS else ())
+    # Watcom 10.5 puts _TEXT in the same LNAMES record as DGROUP.
+    index = next(i for i, (tag, _) in enumerate(records) if tag == 0x96)
+    records[index:index+2] = [(0x96, records[index][1] + records[index+1][1])]
+    return records
+
+
+def extract_gf1(blob, symbol, bindings):
+    if symbol not in GF1_MODULES or bindings != GF1_MODULES[symbol][1]:
+        raise ValueError("Invalid GF1 operands or public")
+    check_legacy_flat_records(blob, gf1_record_shape(symbol), timestamp_sources=gf1_sources(symbol))
+    code = GF1_MODULES[symbol][0]
+    if not bindings:
+        return code
+    return (Rel32Fragment if symbol == GF1_DETECT else Mixed32Fragment)(code, bindings)
+
+
 def declared_external_operands(bindings):
     return [{k: v for k, v in vars(b).items() if k != "symbol_addend" or v} for b in bindings]
 
@@ -1769,7 +1871,7 @@ def pinned_mixed_bindings(records):
         bindings = ENGINE_MODULES[stem][1]
         if declared_external_operands(bindings) == records:
             return bindings
-    for _, bindings, _ in (*VOICE_MIXED_MODULES.values(), *DOS_SERVICES.values()):
+    for _, bindings, _ in (*VOICE_MIXED_MODULES.values(), *DOS_SERVICES.values(), *GF1_MODULES.values()):
         if not bindings or not isinstance(bindings[0], Mixed32Binding):
             continue
         if len(bindings) == len(records) and records == declared_external_operands(bindings):
@@ -1788,7 +1890,7 @@ def voice_sources(symbol):
 
 
 def framed_external_records(symbol, code, bindings, tail, sources, cuts, *, attributes=0x69, exports=()):
-    """9.5b flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
+    """Watcom flat CODE. Require the exact LEDATA partition and file-wide external ordinals."""
     module = code + (bytes.fromhex("5589e589ec5dc3") if tail else b"")
     publics = b"\2\1" + named_record(symbol) + bytes(5)
     for name, position in exports:
@@ -2458,6 +2560,8 @@ def extract_relocatable_leaf(blob, symbol, declarations):
         return extract_support(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)
+    if symbol == GF1_DETECT or bindings == GF1_MODULES[GF1_DETECT][1]:
+        return extract_gf1(blob, symbol, bindings)
     if symbol in (VOICE_READ_PUBLIC, VOICE_WRITE_PUBLIC) or bindings in (voice_block_calls(True), voice_block_calls(False)):
         return extract_voice_memory(blob, symbol, bindings)
     if symbol==VECTOR_GET_PUBLIC or bindings==(VECTOR_GET_BINDING,):
@@ -2897,7 +3001,7 @@ def named_record(value):
 
 
 def flat_records(code_size, attributes, sources, body, *, bss_size=0):
-    """Watcom 9.5b flat memory model with one CODE segment and DGROUP."""
+    """Watcom 9.5b and 10.5 flat memory model with one CODE segment and DGROUP."""
     return [(0x80, bytes.fromhex("09433a5c4c4541462e43")),
             (0x88, bytes.fromhex("80aa4f53323230")),
             (0x88, bytes.fromhex("809b33664f70")),
@@ -2944,21 +3048,21 @@ def check_legacy_flat_records(blob, expected, timestamp_sources=(b'C:\\LEAF.C',)
     actual, cursor = [], 0
     while cursor < len(blob):
         if cursor+3 > len(blob):
-            raise ValueError("Truncated fade OMF record")
+            raise ValueError("Truncated flat OMF record")
         tag = blob[cursor]
         size = int.from_bytes(blob[cursor+1:cursor+3], "little")
         end = cursor+3+size
         if size < 1 or end > len(blob) or sum(blob[cursor:end]) & 255:
-            raise ValueError("Invalid fade OMF record length/checksum")
+            raise ValueError("Invalid flat OMF record length/checksum")
         data = blob[cursor+3:end-1]
         if tag == 0x88 and data[:2] == b"\x80\xe9" and len(data) > 2:
             if data[6:] not in tuple(bytes([len(name)])+name for name in timestamp_sources):
-                raise ValueError("Invalid fade source timestamp record")
+                raise ValueError("Invalid flat OMF source timestamp")
             data = data[:2]+bytes(4)+data[6:]
         actual.append((tag, data))
         cursor = end
     if actual != expected:
-        raise ValueError("Unexpected fade predicate module shape")
+        raise ValueError("Unexpected flat OMF module shape")
 
 
 CANCEL_FADE_TEMPLATE = bytes.fromhex("53528b150000000085d2740f89d031dbe800000000891d000000005a5bc3")
@@ -4451,6 +4555,8 @@ def extract_mixed_leaf(blob, symbol, declarations):
         return extract_engine_module(blob, symbol, bindings)
     if symbol in DOS_PUBLICS or bindings in DOS_OPERANDS:
         return extract_dos_service(blob, symbol, bindings)
+    if symbol in GF1_MODULES or any(bindings == b for _, b, _ in GF1_MODULES.values()):
+        return extract_gf1(blob, symbol, bindings)
     if symbol in VOICE_MIXED_MODULES or any(bindings == b for _, b, _ in VOICE_MIXED_MODULES.values()):
         return extract_voice_memory(blob, symbol, bindings)
     if symbol in VOICE_CONFIG_PUBLICS or bindings in (VOICE_CONFIG_FIRST_BINDINGS,VOICE_CONFIG_SECOND_BINDINGS):

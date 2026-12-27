@@ -221,6 +221,14 @@ Count each expansion of the DOS services in `doswrite.h` and the dynamic
 stack allocation as assembly. Check LEDATA offsets within each record and
 external ordinals across the complete object.
 
+For the [Gravis GF1 routines](../LICENSES/README.md#gravis-ultrasound),
+use `watcom-10.5-gf1`. It produces four-byte function alignment and
+records `_TEXT` with `DGROUP` in the same LNAMES record. The page selector,
+register selector and low and high data ports are consecutive words.
+Check the packed voice array against the initializer and control path.
+Each of the 32 records is 221 bytes. The active count immediately follows
+the array. The data object has different trailing padding across releases.
+
 For the Build engine, start with `watcom-9.5b-default`. Its byte-aligned
 CODE and default scheduling recover `animateoffs`, the packet checksum and
 both sector queries. Accept an empty Watcom register contract only when
@@ -299,6 +307,7 @@ These profiles qualify existing replacements, not the game's original compiler i
 | Profile | Flags |
 | --- | --- |
 | `watcom-10.5` | `-3r -mf -s -os` |
+| `watcom-10.5-gf1` | `-5r -mf -s -of+ -otexan` |
 | `watcom-9.01` | `-4r -ms -fpc -s -or` |
 | `watcom-9.01-386` | `-3r -ms -fpc -s -or` |
 | `watcom-9.01-386-native` | `-3r -ms -fpi -s -or` |

@@ -54,9 +54,12 @@ UNITS = {
         "half": "voice_support_35a80", "midi": "music_operation_316c4",
         "callback": "set_voice_callback", "altcb": "set_voice_callback_alternate",
     }),
+    "w105-gf1": ("-5r -mf -s -of+ -otexan", {
+        "gf1detct": "gf1_detect_card", "gf1pack": "make_physical_address",
+    }),
 }
 HEADERS = ("dosregs.h", "floatfmt.h", "fmtstate.h", "formatcb.h", "scanctx.h", "maptypes.h", "animlist.h",
-           "sprlist.h", "tileart.h")
+           "sprlist.h", "tileart.h", "voiceio.h")
 ASSEMBLY = {
     "memalloc": ("__MemAllocator", "__MemFree"),
     "chp": ("__CHP",), "ini87386": ("__init_80x87",),
