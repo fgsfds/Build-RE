@@ -950,8 +950,7 @@ runtime/move_text_rows_frame txframe /4r /s /or /os /ms /r /bt=dos
 runtime/near_malloc nearmal /4r /s /or /ms /r /bt=dos
 runtime/near_heap_defaults heapvars
 runtime/graphics_cga_two_bit cgatwo /4r /s /or /os /bt=dos
-runtime/graphics_span gspan /4r /s /or /os /ms /r /bt=dos
-
+runtime/graphics_span gspan /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1fillr
 runtime/graphics_lines gclipwr /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1liner
 runtime/graphics_move_rows growmov /4r /s /or /os /ms /r /bt=dos
 runtime/bitmap_select bmsel /4r /s /or /os /bt=dos

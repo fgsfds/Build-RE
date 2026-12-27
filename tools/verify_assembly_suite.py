@@ -390,8 +390,6 @@ ROUTINES = [
     ('check_stack_space', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x6702b, 30,
      {0xa: 0x9447c, 0x17: 0x96c50}),
     ('report_stack_overflow', 'runtime/stack_checks.asm', 'stack_checks.bin', 0x67049, 15, {1: 0x96c52}),
-    ('draw_graphics_span', 'runtime/graphics_span.asm', 'graphics_span.bin', 0x735c4, 182,
-     {20: 0x309212, 27: 0x96c80, 46: 0x96c94, 56: 0x3091f6, 80: 0x96c97, 100: 0x96c99, 142: 0x3091f6, 149: 0x96c84, 163: 0x96c80, 169: 0x3091ec}),
     ('clip_graphics_line', 'runtime/graphics_line_clip.asm', 'graphics_line_clip.bin', 0x7376b, 349,
      {92: 0x30921a, 120: 0x30921c, 138: 0x309218, 166: 0x309216, 215: 0x30921a, 245: 0x30921c, 264: 0x309218, 294: 0x309216}),
     ('execute_graphics_line_kernel', 'runtime/graphics_line_kernel.asm', 'graphics_line_kernel.bin', 0x73988, 448,
@@ -906,7 +904,6 @@ GROUP_SLICES = {
     'select_bitmap_xor': (206, 386),
     'blit_bitmap_bits': (229, 386),
     'clip_graphics_line': (104, 645),
-    'draw_graphics_span': (0, 182),
     'double_to_float': (0, 506),
     'float_subtract': (76, 506),
     'float_add': (86, 506),
@@ -1189,7 +1186,6 @@ DATA_POINTER_SITES = {
     'select_bitmap_xor': (3, 14),
     'blit_bitmap_bits': (68, 89, 111, 140),
     'clip_graphics_line': (92, 120, 138, 166, 215, 245, 264, 294),
-    'draw_graphics_span': (20, 27, 46, 56, 80, 100, 142, 149, 163, 169),
     'service_audio_driver': tuple(site for site, target in AUDIO_SERVICE_POINTERS.items() if target >= 0x80000),
     'start_real_mode_audio_service': (13, 58, 67),
     'stop_real_mode_audio_service': (13, 58),
@@ -1766,11 +1762,6 @@ _split_assembly_c_slices('address_cga_two_bit_pixel_cga_retained_suffix',
     ((0, 14), (17, 26), (31, 38), (38, 51), (51, 57),
      (57, 70), (70, 77), (77, 82)), 'cga_address',
     {22: 0x309226, 34: 0x3091f6, 41: 0x3091f0, 47: 0x3091f6, 53: 0x309228, 60: 0x3091ec})
-_split_assembly_c_slices('draw_graphics_span',
-    ((0, 12), (0x12, 0x1f), (0x29, 0x33), (0x35, 0x41), (0x45, 0x4b),
-     (0x4d, 0x56), (0x56, 0x5f), (0x61, 0x68), (0x75, 0x7a), (0x8b, 0x92), (0xa0, 0xa7), (0xa7, 0xad), (0xad, 0xb6)),
-    'span', {20: 0x309212, 27: 0x96c80, 46: 0x96c94, 56: 0x3091f6,
-             80: 0x96c97, 100: 0x96c99, 142: 0x3091f6, 163: 0x96c80, 169: 0x3091ec})
 
 from verify_c_leaf import GRAPHICS_MOVE_ROWS_SPANS
 _split_assembly_c_slices('move_graphics_rows',

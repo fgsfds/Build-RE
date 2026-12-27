@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 376,887 instruction bytes (90.895% of CODE).
+- **Restored C** accounts for 376,939 instruction bytes (90.908% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,678 routines
-  and tables totaling 396,812 bytes (95.70% of CODE).
-  These mixed C/inline-assembly objects include 14,546 inline bytes
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,658 routines
+  and tables totaling 396,858 bytes (95.71% of CODE).
+  These mixed C/inline-assembly objects include 14,540 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 17,827 bytes (4.299% of CODE)
+  The default build uses 17,781 bytes (4.288% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -164,8 +164,8 @@ clipping, then rotates it by the maximum displacement of the first endpoint.
 The distance comparison uses signed 16-bit values, including wraparound.
 
 The [transfer record](../tools/data/watcom-graphics-lines-transfer.json)
-tracks the wrappers' 35 former assembly bytes and the other 13 functions that
-remain in `gfxclip.obj`. Their 1,348 bytes and 88 OMF fixups agree in
+tracks the wrappers' 35 former assembly bytes and the 13 functions left in
+`gfxclip.obj` at that step. Their 1,348 bytes and 88 OMF fixups agree in
 ordinary and marker builds after accounting for the solid entry's symbol
 name. The three-byte `rol ax,cl` at file offset `0x972da` matches the
 library, the compiler's inline markers and the 386 version of
@@ -186,6 +186,28 @@ object and the reference independently. Accepted lines must call their
 own private dispatcher once. Rejected lines skip it. The checks cover
 dash phase, plot and step selection, signed deltas, register preservation
 and stack cleanup. Execution stops at the line kernel.
+
+## Horizontal spans
+
+[graphics_span.c](../src/runtime/graphics_span.c) builds the unclipped
+and clipped entries of GRAPH 10.0a member 71 (`l1fillr`). The 251 bytes
+and all 17 OMF fixups match, including the call from the clipper back to
+the fill entry. The caller clips both endpoints against inclusive bounds.
+A width of zero or less after 16-bit narrowing suppresses drawing.
+
+The patterned path measures both coordinates from the mask origin. BH
+selects the column and BL supplies the eight pattern bits. Saving the
+width in ESI once the vertical distance is known lets WCC386 issue the
+screen-pointer load in C. The [transfer record](../tools/data/watcom-graphics-span-transfer.json)
+covers the 46 standalone and six inline bytes this replaces. The 12
+remaining clipping helpers retain their 1,279 bytes and 81 fixups after
+accounting for the updated span symbol. The marker build keeps the
+same 81 fixups and all 1,285 marked bytes.
+
+The [fixture](../tools/check_graphics_span.py) executes 240 direct and
+32 clipped calls, including signed width overflow and device state
+changes. The later [Open Watcom implementation](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/l1fill.c)
+helped identify the mask convention. It is outside the build.
 
 ## Text modes and BIOS fonts
 

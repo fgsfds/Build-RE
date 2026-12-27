@@ -869,8 +869,11 @@ Twelve Watcom 10.5 trials varied coordinate evaluation, absolute-value order
 and pattern expression grouping. The compiled bodies ranged from 165 to 173
 bytes against the 182-byte target. No new unowned instruction run of at least
 three bytes matched after binding DATA references and excluding control flow.
-The existing 12 verified slices remain unchanged. The next useful experiment
-is to isolate the coordinate register lifetimes around the device callback.
+The [complete span object](RECONSTRUCTION.md#horizontal-spans) later
+matched by keeping both coordinates live across the position callback.
+The masked path can reuse ESI for the width after computing the
+vertical distance. Storing this width separately until the fill call
+lets the compiler load it before masking AL.
 
 ## Packet reader and network driver
 

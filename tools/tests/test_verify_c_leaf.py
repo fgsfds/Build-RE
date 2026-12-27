@@ -93,6 +93,14 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))
         self.assertEqual(LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'], {})
 
+    def test_span_entry_and_clipper_are_complete_functions(self):
+        for symbol, address, size in (('_L1Fill_', 0x735c4, 182), ('_L1ClipFill_', 0x7367a, 69)):
+            self.assertEqual(FUNCTION_ADDRESSES[symbol], address)
+            self.assertEqual(LEAVES[symbol], (address + 0x25600, size))
+            self.assertNotIn(symbol, LEAF_CODE_SLICES)
+        for name in ('graphics_local_load_95144_', 'graphics_local_load_95186_'):
+            self.assertEqual(LEAF_CODE_SLICES[name], ('_L1Fill_', 0x41, 0x45, 182))
+
     def test_device_line_dispatcher_is_a_complete_private_function(self):
         symbol = '_L0Line_'
         self.assertEqual(FUNCTION_ADDRESSES[symbol], 0x71d0f)

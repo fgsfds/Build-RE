@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "56422783a99e5e39008049055bce844bf899eaf109c6bda657edde4b4080df36",
-  "report_sha256": "aceae51c75ebbe065477ae547ccbdcb6d2a428ab97d68d87a610049a27aec037",
+  "build_inventory_sha256": "958be9a05be6d7f1a39c0f51d0661f5b219f8da9336e40d071fb9052caab5705",
+  "report_sha256": "cb1752c2749f2c31ead9d56c05ee65c9b20442a59f12bf70293eea13a212de1d",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 376887,
+  "compiler_instructions": 376939,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 14546,
-  "standalone_assembly": 17827,
+  "inline_assembly": 14540,
+  "standalone_assembly": 17781,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 29716,
   "unattributed": 0,
-  "measured_routines": 7678,
+  "measured_routines": 7658,
   "unresolved_routines": 0,
   "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
   "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
@@ -1489,6 +1489,11 @@
       "source": "src/runtime/graphics_extended_mode.c",
       "evidence": "tools/data/watcom-graphics-extended-mode-transfer.json",
       "sha256": "334281665ee2f7d5bafaaecae285e1798d1ce94d29d93af356189a91ded567d2"
+    },
+    {
+      "source": "src/runtime/graphics_span.c",
+      "evidence": "tools/data/watcom-graphics-span-transfer.json",
+      "sha256": "8f99f52eb7a2a4c96de78e370b01fe68beade5f0d1151ee05ffdb2d99d9f057e"
     }
   ],
   "text_start_transfer_sha256": "3dc510d969ab9b6e9e4303a270862301002fa7dd39d5b6267b7cce1f2876978f",

@@ -1,0 +1,156 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "659e037be69f00ced1168b360515be5c928f819b11f59107f890bd21a942da8c",
+  "before_source_sha256": "6fc725de86cf416f872dbe7d8ba4ec327b447d2d8be43641def10f57d662c0f0",
+  "objects": {
+    "gspan.obj": {
+      "object_sha256": "d64230eaa197a2a582f6476724a96bda6a4a4ecbff0e23054c45eeecdc892823",
+      "marker_object_sha256": "d64230eaa197a2a582f6476724a96bda6a4a4ecbff0e23054c45eeecdc892823",
+      "baseline_sha256": "16127a6002665afe3d3f379d3592674bebf0c2f74e2138f3abb7602185314759",
+      "baseline_marker_sha256": "9a42b92f9e59fdbf7be8a1670a97a7ad803dd4887d73fd5477caf79553b218e8"
+    }
+  },
+  "baseline_inventory_sha256": "56422783a99e5e39008049055bce844bf899eaf109c6bda657edde4b4080df36",
+  "inventory_sha256": "958be9a05be6d7f1a39c0f51d0661f5b219f8da9336e40d071fb9052caab5705",
+  "previous_standalone_bytes": 46,
+  "previous_inline_transferred": 6,
+  "net_compiler_bytes": 52,
+  "member_sha256": "7bc4525c9fdcaa5b103848c1d975249f86d05b6b09733bef7b9bce9aac8d130f",
+  "member_code_bytes": 251,
+  "member_code_sha256": "072a75df27f261089f6d4b45d8f5491fc881f78fecea7d3157cb8976d07c0d0f",
+  "member_fixups": 17,
+  "retained_sources": {
+    "src/runtime/graphics_clip_helpers.c": {
+      "object": "gfxclip.obj",
+      "before_source_sha256": "65b040ff06fd3f9080fde61c976cc1b0d1390e0d039f31ec5afb8f43983d579d",
+      "source_sha256": "35ead242df8ee86899ba2696c15ace6f9d192c5141aad98ce051dc669f6cb2da",
+      "retained": [
+        "set_cursor_enabled_",
+        "graphics_point_outcode_",
+        "clamp_point_edge_",
+        "fill_graphics_rectangle_",
+        "show_graphics_cursor_",
+        "clear_graphics_region_",
+        "set_drawing_action_",
+        "set_graphics_clipping_",
+        "toggle_graphics_cursor_line_",
+        "clip_axis_aligned_line_",
+        "intersect_clip_edge_",
+        "reconstruct_graphics_line_clip_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "30af658882d6b19d15ae063586caddba1444ca69896c5bc720fc056738b8bb81",
+        "object_sha256": "f0480aa76c24b51bd802587a5f126c5c4968e4ef91878ec584058abc06721cf1",
+        "baseline_content_sha256": "8e58d33b381171bc87ed7063cf84cd32456b460733c262cf1e83f7fb5a3dfe57",
+        "content_sha256": "8e58d33b381171bc87ed7063cf84cd32456b460733c262cf1e83f7fb5a3dfe57",
+        "code_bytes": 1279,
+        "fixups": 81,
+        "prior_object_sha256": "30af658882d6b19d15ae063586caddba1444ca69896c5bc720fc056738b8bb81"
+      },
+      "marker": {
+        "baseline_sha256": "8d4741b7e6fa0c87ca9c4b3cec77f0fa9086255fdecbd539db30db876ec66498",
+        "object_sha256": "e5233560a32ccc9d3554c748e89c352f859cf168cc0f177cfa977b09d5a42eb6",
+        "baseline_content_sha256": "ad27b24a4351bf06b14b96c236cd4244ae576e767379217023e4a9ad6c394992",
+        "content_sha256": "ad27b24a4351bf06b14b96c236cd4244ae576e767379217023e4a9ad6c394992",
+        "code_bytes": 1285,
+        "fixups": 81,
+        "prior_object_sha256": "8d4741b7e6fa0c87ca9c4b3cec77f0fa9086255fdecbd539db30db876ec66498"
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "_L1Fill_",
+      "object": "gspan.obj",
+      "raw_offset": 625604,
+      "bytes": 182,
+      "compiler_bytes": 182,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_L1Fill_",
+      "compiler_public_bytes": 182,
+      "compiler_slice": [
+        0,
+        182
+      ],
+      "previous_standalone_ranges": [
+        [
+          12,
+          18
+        ],
+        [
+          37,
+          41
+        ],
+        [
+          51,
+          53
+        ],
+        [
+          75,
+          77
+        ],
+        [
+          95,
+          97
+        ],
+        [
+          104,
+          109
+        ],
+        [
+          112,
+          114
+        ],
+        [
+          122,
+          131
+        ],
+        [
+          133,
+          136
+        ],
+        [
+          146,
+          153
+        ],
+        [
+          156,
+          160
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          167,
+          173
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          167,
+          173
+        ]
+      ]
+    },
+    {
+      "symbol": "_L1ClipFill_",
+      "object": "gspan.obj",
+      "raw_offset": 625786,
+      "bytes": 69,
+      "compiler_bytes": 69,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_L1ClipFill_",
+      "compiler_public_bytes": 69,
+      "compiler_slice": [
+        0,
+        69
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ]
+}

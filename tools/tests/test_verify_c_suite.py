@@ -159,6 +159,13 @@ class CompilerGroups(unittest.TestCase):
             position += LEAVES[symbol][1]
         self.assertEqual(position, 4727)
 
+    def test_clipped_and_unclipped_spans_form_one_member(self):
+        self.assertEqual(GROUPS['gspan'], (251, ('_L1Fill_', '_L1ClipFill_')))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'],
+                         (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
+        self.assertNotIn('draw_clipped_graphics_span_', GROUPS['gfxclip'][1])
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('reconstruct_graphics_line_clip_', 946))
+
     def test_line_member_includes_both_wrappers_and_private_dispatcher(self):
         self.assertEqual(GROUPS['gclipwr'], (417, ('_L1SLine_', '_L1Line_', '_L0Line_')))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'],

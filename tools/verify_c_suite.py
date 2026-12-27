@@ -505,7 +505,7 @@ OBJECT_NAMES['round_single_store_'] = 'rndsst'
 OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
 GRAPHICS_CLIP_HELPERS = (
-    'set_cursor_enabled_', 'draw_clipped_graphics_span_', 'graphics_point_outcode_', 'clamp_point_edge_',
+    'set_cursor_enabled_', 'graphics_point_outcode_', 'clamp_point_edge_',
     'fill_graphics_rectangle_', 'show_graphics_cursor_', 'clear_graphics_region_',
     'set_drawing_action_', 'set_graphics_clipping_', 'toggle_graphics_cursor_line_',
     'clip_axis_aligned_line_', 'intersect_clip_edge_',
@@ -5081,11 +5081,11 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
 )
 
 from verify_c_leaf import GRAPHICS_CLIP_LINE_SPANS
-GROUPS['gfxclip'] = (1348, GRAPHICS_CLIP_HELPERS)
+GROUPS['gfxclip'] = (1279, GRAPHICS_CLIP_HELPERS)
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(
     (symbol, sum(LEAVES[s][1] for s in GRAPHICS_CLIP_HELPERS[:i]))
     for i, symbol in enumerate(GRAPHICS_CLIP_HELPERS)
-) + (('reconstruct_graphics_line_clip_', 1015),)
+) + (('reconstruct_graphics_line_clip_', 946),)
 for _target, _compiler, _length in GRAPHICS_CLIP_LINE_SPANS:
     OBJECT_NAMES[f'clip_line_span_{_target:x}_'] = 'gfxclip'
 
@@ -5106,12 +5106,9 @@ GROUPS['cgatwo'] = (132, ('cga_two_bit_row_shift_', 'cga_two_bit_selector_',
                         'cga_two_bit_mask_rotate_', 'cga_two_bit_mask_pack_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['cgatwo'][1], 'cgatwo'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['cgatwo'] = (('address_cga_two_bit_pixel_', 0),)
-GROUPS['gspan'] = (171, ('graphics_span_entry_', 'graphics_span_device_', 'graphics_span_locate_',
-                         'graphics_span_solid_setup_', 'graphics_span_solid_action_', 'graphics_span_origin_x_',
-                         'graphics_span_abs_x_', 'graphics_span_origin_y_', 'graphics_span_abs_y_', 'graphics_span_pattern_action_', 'graphics_span_color_', 'graphics_span_load_screen_',
-                         'graphics_span_draw_return_'))
+GROUPS['gspan'] = (251, ('_L1Fill_', '_L1ClipFill_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gspan'][1], 'gspan'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('draw_graphics_span_', 0),)
+COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('_L1Fill_', 0), ('_L1ClipFill_', 182))
 
 GROUPS['gclipwr'] = (417, ('_L1SLine_', '_L1Line_', '_L0Line_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))

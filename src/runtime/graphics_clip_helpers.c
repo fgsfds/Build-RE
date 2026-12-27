@@ -1,5 +1,3 @@
-extern void draw_graphics_span(short, short, short);
-#pragma aux draw_graphics_span modify exact [eax edx ebx];
 extern short clip_left, clip_right, clip_top, clip_bottom, graphics_error;
 extern short cursor_enabled;
 
@@ -9,19 +7,6 @@ short set_cursor_enabled(short enable)
     cursor_enabled = enable;
     return previous;
 }
-
-void draw_clipped_graphics_span(short left, short right, short row)
-{
-    short draw_y = row;
-    if (row < clip_top || row > clip_bottom)
-        return;
-    if (left < clip_left)
-        left = clip_left;
-    if (right > clip_right)
-        right = clip_right;
-    draw_graphics_span(left, draw_y, right - left + 1);
-}
-
 
 unsigned char graphics_point_outcode(short x, short y)
 {
@@ -56,7 +41,7 @@ extern void begin_graphics_device(void);
 extern void end_graphics_device(void);
 #pragma aux end_graphics_device modify exact [eax];
 /* Keep y in EDX when calling the existing span routine from the row loop. */
-#pragma aux draw_span_y_first "draw_graphics_span_" parm [edx] [eax] [ebx] modify exact [eax edx ebx];
+#pragma aux draw_span_y_first "_L1Fill_" parm [edx] [eax] [ebx] modify exact [eax edx ebx];
 extern void draw_span_y_first(short y, short x, short width);
 
 void fill_graphics_rectangle(short x1, short y1, short x2, short y2)

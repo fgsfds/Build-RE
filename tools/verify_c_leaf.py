@@ -1449,7 +1449,8 @@ LEAVES.update({
     '_L1Line_': (0x97264, 171),
     '_L0Line_': (0x9730f, 181),
     'toggle_graphics_cursor_line_': (0x9554b, 155),
-    'draw_clipped_graphics_span_': (0x98c7a, 69),
+    '_L1Fill_': (0x98bc4, 182),
+    '_L1ClipFill_': (0x98c7a, 69),
     'graphics_point_outcode_': (0x98cbf, 68),
     'clamp_point_edge_': (0x98ec8, 62),
     'clip_axis_aligned_line_': (0x98f06, 130),
@@ -2327,7 +2328,8 @@ FUNCTION_ADDRESSES.update({
     'initialize_color_lookup_': 0x59582,
     'setpalookupaddress_': 0x740e0,
     'fixtransluscence_': 0x743a0,
-    'draw_graphics_span_': 0x735c4,
+    '_L1Fill_': 0x735c4,
+    '_L1ClipFill_': 0x7367a,
     'clip_graphics_line_': 0x7376b,
     'dispatch_device_line_': 0x71d0f,
     'begin_graphics_device_': 0x70052,
@@ -3309,6 +3311,8 @@ RUNTIME_MEMBERS = (
     (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
       'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
+    (('_L1Fill_', '_L1ClipFill_'),
+     'd64230eaa197a2a582f6476724a96bda6a4a4ecbff0e23054c45eeecdc892823'),
     (('_L1SLine_', '_L1Line_', '_L0Line_'),
      'c1b8a08a5c34bc9a55231771b32f2ef2a5f977b105d87a3a9fa39730d978bdcc'),
     (('OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_'),
@@ -21587,37 +21591,13 @@ for _name, _target, _start, _size in (
     LEAVES[_name] = (0x9575e + _target, _size)
     LEAF_CODE_SLICES[_name] = ('address_cga_two_bit_pixel_', _start, _start + _size, 132)
 
-# Graphics span dispatch and its far screen-pointer load.
-DATA_OFFSETS['_screen_address'] = 0x2891ec
-LEAF_CONTEXT_SHA256['draw_graphics_span_'] = '7328f8f18f5d25c1893b548836d9a238e2117abbb8a7f20a791660130a51a192'
-SMALL_MODEL_DATA_REFERENCES['draw_graphics_span_'] = {
-    0x14: ('_graphics_device', bytes.fromhex('8b0d')),
-    0x1b: ('_drawing_color', bytes.fromhex('0fbf1d')),
-    0x2e: ('_fill_pattern_enabled', bytes.fromhex('803d')),
-    0x38: ('_pixel_bit_offset', bytes.fromhex('0fbf15')),
-    0x4c: ('_pattern_origin_x', bytes.fromhex('0fbf05')),
-    0x55: ('_pattern_origin_y', bytes.fromhex('0fbf05')),
-    0x7b: ('_fill_pattern', bytes.fromhex('0fb682')),
-    0x82: ('_pixel_bit_offset', bytes.fromhex('0fbf15')),
-    0x93: ('_screen_address', bytes.fromhex('c43d')),
-    0x9e: ('_drawing_color', bytes.fromhex('0fbf05')),
-}
-for _name, _target, _start, _size in (
-        ('graphics_span_entry_', 0, 0, 12),
-        ('graphics_span_device_', 0x12, 0x12, 13),
-        ('graphics_span_locate_', 0x29, 0x29, 10),
-        ('graphics_span_solid_setup_', 0x35, 0x35, 12),
-        ('graphics_span_solid_action_', 0x45, 0x41, 6),
-        ('graphics_span_origin_x_', 0x4d, 0x49, 9),
-        ('graphics_span_abs_x_', 0x56, 0x64, 9),
-        ('graphics_span_origin_y_', 0x61, 0x52, 7),
-        ('graphics_span_abs_y_', 0x75, 0x5d, 5),
-        ('graphics_span_pattern_action_', 0x8b, 0x7f, 7),
-        ('graphics_span_color_', 0xa0, 0x9b, 7),
-        ('graphics_span_load_screen_', 0xa7, 0x91, 6),
-        ('graphics_span_draw_return_', 0xad, 0xa2, 9)):
-    LEAVES[_name] = (0x98bc4 + _target, _size)
-    LEAF_CODE_SLICES[_name] = ('draw_graphics_span_', _start, _start + _size, 171)
+# GRAPH span dispatch uses the same pixel structure as the line kernel.
+DATA_OFFSETS.update({
+    '__HaveMask': DATA_OFFSETS['_fill_pattern_enabled'],
+    '__FillMask': DATA_OFFSETS['_fill_pattern'],
+    '__PaRf_x': DATA_OFFSETS['_pattern_origin_x'],
+    '__PaRf_y': DATA_OFFSETS['_pattern_origin_y'],
+})
 
 # GRAPH line wrappers call the same clipper and device dispatcher.
 DATA_OFFSETS.update({
@@ -21635,18 +21615,27 @@ FUNCTION_ADDRESSES.update({
 })
 
 
-def bind_graphics_lines(blob, address):
-    """Bind the complete line member at one base, including both calls to its private dispatcher."""
+def _bind_graphics_member(blob, address, layout):
+    # The fixture relocates the whole member. Internal calls must stay inside it.
     result = bytearray()
     bindings = {}
-    functions = dict(FUNCTION_ADDRESSES, _L0Line_=address + 236)
-    for name, offset in (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)):
+    functions = dict(FUNCTION_ADDRESSES)
+    functions.update((name, address + offset) for name, offset in layout)
+    for name, offset in layout:
         code, sites = bind_leaf_details(blob, name, DATA_OFFSETS, address=address + offset, functions=functions)
         if len(result) != offset or len(code) != LEAVES[name][1]:
-            raise ValueError(f'Unexpected graphics line layout for {name}')
+            raise ValueError(f'Unexpected graphics member layout for {name}')
         result.extend(code)
         bindings.update((offset + pos, target) for pos, target in sites.items())
     return bytes(result), bindings
+
+
+def bind_graphics_lines(blob, address):
+    return _bind_graphics_member(blob, address, (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
+
+
+def bind_graphics_span(blob, address):
+    return _bind_graphics_member(blob, address, (('_L1Fill_', 0), ('_L1ClipFill_', 182)))
 
 
 # Graphics row mover, with the device callbacks cached in the original frame.
@@ -22373,8 +22362,8 @@ LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
-    ('graphics_local_load_95144_', 0x95144, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
-    ('graphics_local_load_95186_', 0x95186, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
+    ('graphics_local_load_95144_', 0x95144, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
+    ('graphics_local_load_95186_', 0x95186, '_L1Fill_', 0x41, 0x45, 182, 'gspan'),
     ('scroll_frame_setup_', 0x94bd3, '_L0Line_', 2, 8, 181, 'gclipwr'),
     ('scroll_text_count_test_', 0x94bf7, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
     ('scroll_graphics_count_test_', 0x94d13, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
@@ -22383,7 +22372,6 @@ RENDER_NATIVE_SLICES = (
     ('row_device_load_94e36_', 0x94e36, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
     ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
     ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
-    ('solid_span_width_98c05_', 0x98c05, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
     ('line_byte_load_a_', 626619, 'reconstruct_graphics_line_clip_', 322, 327, 333, 'gfxclip'),
     ('line_byte_load_b_', 626626, 'clip_axis_aligned_line_', 115, 120, 130, 'gfxclip'),
@@ -22401,15 +22389,12 @@ RENDER_NATIVE_SLICES = (
     ('native_graphics_frame_98f8b_', 0x98f8b, 'move_graphics_rows_', 3, 7, 303, 'growmov'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_98be3_', 0x98be3, 'sx_ax_to_edi_', 0, 3, 4, 'gfxregs'),
-    ('native_register_98be6_', 0x98be6, 'sx_dx_to_esi_', 0, 3, 4, 'gfxregs'),
     ('native_register_981b4_', 0x981b4, 'zx_di_to_esi_', 0, 3, 4, 'gfxregs'),
     ('native_register_98224_', 0x98224, 'zx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9822f_', 0x9822f, 'zx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_98fdd_', 0x98fdd, 'sx_dx_to_eax_', 0, 3, 4, 'gfxregs'),
 
     ('native_register_95116_', 0x95116, 'sx_dx_to_ecx_', 0, 3, 4, 'gfxregs'),
-    ('native_register_98c4c_', 0x98c4c, 'sx_ax_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_950da_', 0x950da, 'sx_ax_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_9818d_', 0x9818d, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981bf_', 0x981bf, 'zx_di_to_ecx_', 0, 3, 4, 'gfxregs'),
@@ -22433,8 +22418,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_register_94e3c_', 0x94e3c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_94e5c_', 0x94e5c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_94e79_', 0x94e79, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_98c31_', 0x98c31, 'sign_extend_word_ebx_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_98c36_', 0x98c36, 'shift_left_8_ebx_', 0, 3, 4, "gfxregs"),
     ('graphics_register_95094_', 0x95094, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_register_950d7_', 0x950d7, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
     ('graphics_register_95128_', 0x95128, 'clear_register_edx_', 0, 2, 3, "gfxregs"),
@@ -22479,14 +22462,12 @@ RENDER_NATIVE_SLICES = (
     ('graphics_byte_op_97ce4_', 0x97ce4, 'mask_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_97d56_', 0x97d56, 'invert_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_979d0_', 0x979d0, 'invert_ch_', 0, 2, 3, "gfxbytes"),
-    ('graphics_byte_op_98c47_', 0x98c47, 'clear_ah_', 0, 2, 3, "gfxbytes"),
     ('graphics_offset_99250_', 0x99250, 'rewind_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_99255_', 0x99255, 'advance_bitmap_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_9771e_', 0x9771e, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97725_', 0x97725, 'advance_packed_source_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990b8_', 0x990b8, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_990dd_', 0x990dd, 'advance_packed_position_', 0, 3, 4, "spanoffs"),
-    ('graphics_offset_98c5d_', 0x98c5d, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_95021_', 0x95021, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_94e95_', 0x94e95, 'scale_graphics_byte_', 0, 3, 4, "spanoffs"),
     ('graphics_offset_97cc9_', 0x97cc9, 'rewind_plane_source_', 0, 3, 4, "spanoffs"),

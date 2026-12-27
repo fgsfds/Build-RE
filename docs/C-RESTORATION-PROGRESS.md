@@ -1818,15 +1818,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 376,887 | 90.895% |
+| Compiler-generated instructions | 376,939 | 90.908% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,546 | 3.508% |
-| Standalone assembly, tables and alignment | 17,827 | 4.299% |
+| Inline assembly in C objects | 14,540 | 3.507% |
+| Standalone assembly, tables and alignment | 17,781 | 4.288% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 32,373 bytes (7.808% of CODE).**
+**Remaining assembly is 32,321 bytes (7.795% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -1846,7 +1846,10 @@ all 16 fixups. [792 cases](../tools/check_graphics_clip_wrapper.py)
 compare both implementations through device dispatch, including color
 changes during clipping.
 
-The [graphics span draft](../src/runtime/graphics_span.c) passes 240 bounded device-callback cases and contributes 112 exact bytes, including six inline bytes for the screen pointer.
+The [horizontal span routines](RECONSTRUCTION.md#horizontal-spans)
+now form a 251-byte C object. It replaces 46 standalone and six inline
+bytes while retaining the clipping logic and the two loads reused by
+the text renderer. All 272 direct and clipped cases pass.
 
 The [CGA two-bit address draft](../src/runtime/graphics_cga_two_bit.c) passes 264 bounded cases and contributes 74 exact bytes, including seven inline rotation bytes.
 

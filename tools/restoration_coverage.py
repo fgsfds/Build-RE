@@ -295,6 +295,25 @@ def retained_source_pin(prior, update):
     return update['source_sha256']
 
 
+def retained_source_chain(prior, revisions):
+    """Check successive moves out of one object in the recorded order."""
+    digest = prior['source_sha256']
+    previous = None
+    for revision in revisions:
+        digest = retained_source_pin(prior, revision)
+        if previous:
+            if not set(revision['retained']) < set(previous['retained']):
+                raise ValueError('Retained public set must shrink')
+            for kind in ('ordinary', 'marker'):
+                if revision[kind]['baseline_sha256'] != previous[kind]['object_sha256']:
+                    raise ValueError('Retained object baseline differs')
+        prior = dict(source_sha256=digest, object=revision['object'],
+                     ordinary_object_sha256=revision['ordinary']['object_sha256'],
+                     marker_object_sha256=revision['marker']['object_sha256'])
+        previous = revision
+    return digest
+
+
 def read_attribution_audit():
     audit = json.loads((ROOT / 'tools/data/watcom-attribution-audit.json').read_text(encoding='utf-8'))
     inventory = json.loads((ROOT / 'tools/data/matching-routines.json').read_bytes())
@@ -317,9 +336,7 @@ def read_attribution_audit():
                        for path, pin in transfer.get('source_headers', {}).items())):
             raise ValueError('Invalid standalone transfer evidence')
         for source, revision in transfer.get('retained_sources', {}).items():
-            if source in retained:
-                raise ValueError('Ambiguous retained source revision')
-            retained[source] = revision
+            retained.setdefault(source, []).append(revision)
         replacements.append((entry['source'], transfer))
         rows = transfer.get('transfers', [transfer])
         if not rows:
@@ -386,8 +403,9 @@ def read_attribution_audit():
     retained_publics = {}
     for source in source_heads:
         prior = source_transfers[source][-1]
-        update = retained.pop(source, None)
-        if update:
+        revisions = retained.pop(source, [])
+        if revisions:
+            update = revisions[0]
             # Older transfer records identify an entry by symbol only.
             # Bind it to its unique current object before accepting the revision.
             if 'object' not in prior:
@@ -396,8 +414,8 @@ def read_attribution_audit():
                 if matches != {update['object']}:
                     raise ValueError('Retained public object differs')
                 prior = dict(prior, object=update['object'])
-            retained_publics[source] = update
-        digest = retained_source_pin(prior, update)
+            retained_publics[source] = revisions
+        digest = retained_source_chain(prior, revisions)
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
         elif not text_sha_matches((ROOT / source).read_bytes(), digest):
@@ -490,8 +508,8 @@ def read_attribution_audit():
         transfer = json.loads(evidence)
         previous = json.loads((ROOT / 'tools/data/watcom-text-start-transfer.json').read_bytes())
         shared = transfer['shared_mode_map']
-        mode_pin = retained_source_pin(dict(shared, object='vidmode.obj'),
-                                       retained.pop('src/runtime/set_video_mode.c', None))
+        mode_pin = retained_source_chain(dict(shared, object='vidmode.obj'),
+                                         retained.pop('src/runtime/set_video_mode.c', []))
         start, end = transfer['transferred']
         expected = []
         for lo, hi in previous['inline_offsets']:
@@ -528,10 +546,10 @@ def read_attribution_audit():
                 continue
             # Source files are stored with LF endings in Git.
             source = (ROOT / public['source']).read_bytes().replace(b'\r\n', b'\n')
-            update = retained_publics.get(public['source'])
-            if update and public['source_sha256'] == update['before_source_sha256']:
-                if (symbol not in update['retained']
-                        or not text_sha_matches(source, update['source_sha256'])):
+            revisions = retained_publics.get(public['source'], [])
+            if any(public['source_sha256'] == rev['before_source_sha256'] for rev in revisions):
+                if (symbol not in revisions[-1]['retained']
+                        or not text_sha_matches(source, revisions[-1]['source_sha256'])):
                     raise ValueError('Retained rendering public differs')
                 continue
             if sha256(source).hexdigest() != public['source_sha256']:
