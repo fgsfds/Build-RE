@@ -1434,13 +1434,14 @@ objects with `/4r /s /or /bt=dos`. WLIB takes the eight members in
 text selection and configuration. It then links the [tile preload and
 startup](../../src/fate/initialize_game_subsystems.c), [shutdown, level
 selection and main loop](../../src/fate/frame_prefix.c) and the audio
-settings shared with the front end. Each map selects 69 CLIB3R members,
+settings shared with the front end. Each map selects 68 CLIB3R members,
 five [source-built x87 members](#source-built-x87-emulator),
-[the x87 probe](#source-built-dos-startup) and three
-[runtime assembly members](#source-built-runtime-assembly). The [harness](menuhost.c)
+[the x87 probe](#source-built-dos-startup), three
+[runtime assembly members](#source-built-runtime-assembly) and the
+[DOS entry](#source-built-dos-entry). The [harness](menuhost.c)
 supplies storage and external callbacks. **Never run this image.**
 
-Use matching-decomp 2.5.234 or newer and a Python environment with
+Use matching-decomp 2.5.241 or newer and a Python environment with
 Capstone for verification. Include `binnt/wmake.exe` in the 10.5 kit.
 Add `-Watcom100a work/historical-kit` to both builds for the older compiler,
 linker and CRT. Only the verifier uses the demo and the loose exact-build
@@ -1506,6 +1507,33 @@ One field crosses a page boundary in each link. Each pair of clean
 stages gave identical objects and executable bytes. Only WLIB timestamps
 and their checksums can differ in the menu, hook and startup libraries. The older link
 matches the first 10,832 demo bytes.
+
+### Source-built DOS entry
+
+DOS WMAKE uses WASM 10.5 and WLIB to build `rtentry.lib`. The
+[entry wrapper](cstrt386.asm) adapts the relocatable declarations from
+[Deer-RE at 5cba31cb](https://github.com/fgsfds/Deer-RE/blob/5cba31cb65b3833418f3b5232dfbcb17e5623c56/src/runtime/cstrt386.asm),
+which builds on Fate-RE at `d5d6f048`. The [entry instructions](../../src/runtime/crtentry.inc)
+are shared with the [flat NASM wrapper](../../src/runtime/cstart.asm).
+The 10.0a variant uses a 1994 banner and word-aligned `TIB`, `TI` and
+`TIE` segments. The 10.5 control uses 1995 and byte alignment.
+
+| CLIB3R | Member | Source-built OBJ SHA-256 before WLIB |
+| --- | ---: | --- |
+| 10.0a | 20 | `f00811639bd62bf6b99c4cb9e39fc4583338ce53b619524728b807c11873efb9` |
+| 10.5 | 179 | `9ca09fa62ddd3ecaa4975e24bd529020f970ed84312692061c95edc9afec4ffb` |
+
+Both 1,867-byte objects match their entire vendor member. The
+[verifier](check_runtime_entry.py) checks the trap, main code, null area,
+extender globals, entry point, BSS and stack. It requires both CODE
+segments from `rtentry.lib` and checks five CODE publics and 19 external
+names. The optional `--compare-entry old/menus.exe` compares the full
+image directly against a build using the corresponding vendor startup.
+The earlier release matches the demo at `0x10000` and `0x5ff08`.
+Its 16-byte trap and 727-byte body add 743 distinct bytes and 31 sites.
+The [historical notes](../../docs/HISTORICAL-LINKING.md#entry-object-and-le-record-order)
+explain why preserving the OMF blocks matters. Only the WLIB member
+timestamp and checksum varied between repeat archives.
 
 ### Source-built runtime assembly
 

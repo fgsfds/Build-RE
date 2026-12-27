@@ -58,7 +58,7 @@ foreach ($path in $external.Keys) {
     if ($Target -eq 'menus' -and $path -eq 'lib386/math387r.lib') { continue }
     if ($Target -eq 'strings' -and $path -like '*.lib') { continue }
     if (($archiveOnly -or $legacyLink) -and $path -notin 'binw/wmake.exe', 'binw/wlib.exe' -and
-        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings' -and $path -eq 'binw/wasm.exe')) { continue }
+        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'menus' -and $path -eq 'binw/wasm.exe')) { continue }
     Copy-PinnedInput (Join-Path $Watcom $path) $path $external[$path]
 }
 
@@ -342,6 +342,8 @@ if ($Target -eq 'menus') {
         'experiments/conventional/emu387.asm' = 'emu387.asm'
         'src/runtime/chp.asm' = 'fchop.asm'
         'src/runtime/ini87386.asm' = 'ini87386.asm'
+        'src/runtime/crtentry.inc' = 'crtentry.inc'
+        'experiments/conventional/cstrt386.asm' = 'cstrt386.asm'
         'experiments/conventional/__stos.asm' = '__stos.asm'
         'src/runtime/rtfill.inc' = 'rtfill.inc'
         'experiments/conventional/stk386.asm' = 'stk386.asm'
@@ -1163,7 +1165,7 @@ if ($isolated) {
         if ($Target -eq 'menus') {
             $members += 'itemsel', 'gamecfg', 'animdefs', 'arcdefs', 'menudefs', 'capmain', 'cfgmenu',
                         'dlgstate', 'gameinit', 'shutstat', 'frameprf', 'lvldefs', 'audset', 'menuhost',
-                        '386inite', 'emu387', 'fchop', 'dosinite', 'hook387', 'stk386', '__stos', 'ini87386'
+                        '386inite', 'emu387', 'fchop', 'dosinite', 'hook387', 'stk386', '__stos', 'ini87386', 'cstrt386'
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($Target -eq 'startup') { $members += 'ksqrt', 'sprdefs', 'gchost' }
@@ -1185,6 +1187,7 @@ if ($isolated) {
                 '__stos'   { '__stos.asm' }
                 'stk386'   { 'stk386.asm' }
                 'ini87386' { 'ini87386.asm' }
+                'cstrt386' { 'cstrt386.asm' }
                 '386inite' { '386inite.asm' }
                 'fchop'    { 'fchop.asm' }
                 'dosinite' { 'dosinite.asm' }
@@ -1224,6 +1227,7 @@ if ($Target -eq 'menus') {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
+if ($legacyLink -and $Target -eq 'menus') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }
 if ($legacyLink -and ($runtimeStartup -or $Target -eq 'updates')) {
     # Reproduce the verified small-model library objects with 10.5
@@ -1334,7 +1338,7 @@ $required = switch ($Target) {
     'netlink' { 'netlink.exe', 'netlink.map', 'netlink.lib'; $objects }
     'syncplay' { 'syncplay.exe', 'syncplay.map', 'netlink.lib'; $objects }
     'hmi' { 'hmi.exe', 'hmi.map', 'hmi.lib', 'pcm.lib', 'rtstart.lib'; $objects }
-    'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib'; $objects }
+    'menus' { 'menus.exe', 'menus.map', 'menus.lib', 'hooks.lib', 'lib386/dos/emu387.lib', 'lib386/math387r.lib', 'rtstart.lib', 'rtasm.lib', 'rtentry.lib'; $objects }
     'frontend' { 'front.exe', 'front.map', 'front.lib', 'rtstart.lib', 'rtheap.lib'; if ($legacyLink) { 'rtgraph.lib' }; $objects }
     'gamecore' { 'gamecore.lib'; $objects }
     'startup' { 'startup.exe', 'startup.map', 'gamecore.lib', 'ksqrt.obj', 'sprdefs.obj', 'gchost.obj'; $objects }

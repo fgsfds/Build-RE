@@ -18,6 +18,12 @@ in the stack and fill routines keep their existing C owners.
 
 ### DOS startup and x87 detection
 
+The flat build and [relocatable startup](../experiments/conventional/cstrt386.asm)
+share the [716-byte entry and exit code](../src/runtime/crtentry.inc).
+WASM reproduces both complete historical startup objects. This adds
+743 bytes of retained assembly to the conventional trials, with no change
+to the C or precompiled library shares.
+
 The [argument parser](../src/runtime/initialize_arguments.c),
 [environment setup](../src/runtime/environment_copy.c) and
 [FPU probe](../src/runtime/spawn_fpu_callbacks.c) now compile as three

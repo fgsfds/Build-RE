@@ -41,6 +41,7 @@ LINKED = (
     ('DOS vectors and stream formatting', 52 + 43 + 150 + 18 + 34, 4),
     ('Arguments, environment and x87 detection', 422 + 212 + 132, 32),
     ('Stack checks and x87 setup', 72 + 39, 4),
+    ('DOS extender entry, trap and selector', 727 + 16, 31),
     ('Near-heap growth and program break', 1439 + 385, 33 + 12),
     ('GRAPH lines, spans, text output, rows and Super VGA', 920 + 1779 + 1383 + 686 + 417 + 251, 17 + 73 + 39 + 35 + 9 + 16),
 )
@@ -148,6 +149,9 @@ def trial_details(total):
         'The menu trial also links the x87 emulator and its two startup callbacks',
         'from a source-built library. The exact build keeps its existing C for',
         'these ranges. This link adds no restored C credit.',
+        'WASM also rebuilds the DOS extender startup from source. Both versions',
+        'match their entire CLIB3R member, including the three code records',
+        'that determine startup fixup order in WLINK 10.0.',
         'The front end links both near-heap members from a source-built archive.',
         'Both calls to the break handler resolve to the same entry. WLINK',
         'emits all 45 heap sites without using the exact builder.',

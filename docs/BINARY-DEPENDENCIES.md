@@ -205,6 +205,11 @@ The two exact profiles keep all 102 bytes already compiled from C in the
 fill and stack members. Of the other 1,121 bytes, 1,113 are standalone
 instructions and eight are alignment. The [menu trial](../experiments/conventional/README.md#source-built-runtime-assembly)
 also verifies the stack selector's initializer in DATA.
+The [DOS entry trial](../experiments/conventional/README.md#source-built-dos-entry)
+builds both complete `cstrt386` variants from source. Its object hashes
+match CLIB3R members 20 and 179 before WLIB adds a timestamp. WLINK
+selects `rtentry.lib` ahead of CLIB3R. The historical members supply
+comparison evidence only for this part of the menu link.
 
 To repeat all checks offline, use Open Watcom v2 revisions
 `9b2d603c019abc38fd23e43c9f3d9d3a2c3c52f8` for the first 13 members

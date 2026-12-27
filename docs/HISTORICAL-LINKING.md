@@ -401,6 +401,29 @@ It leaves the compiler for each Fate unit, complete runtime configuration,
 original object order and full link unresolved. In particular the client
 object flags include 0x40, absent from Fate, and the data base differs.
 
+### Entry object and LE record order
+
+The [menu trial](../experiments/conventional/README.md#source-built-dos-entry)
+replaces the entire startup module with source. The 10.0a object has
+three `_TEXT` LEDATA blocks of 120, 371 and 236 bytes. They contain one,
+18 and 12 absolute fields respectively, plus three relative calls in
+the last block. Both WLINK 10.0 and the demo reverse absolute fields
+within each block. In the demo they span pages 79 and 80, split 8 and 23.
+WLINK 10.5 preserves input order.
+
+A NASM 3.02 control with the same initialized bytes and all 34 OMF
+bindings emitted a single 727-byte block. WLINK 10.0 moved all 31
+absolute records within page 4 of the menu image. Only 196 bytes
+changed, confined to the fixup records. WLINK 10.5 reproduced its old
+image even with a single block. Comparing resolved sites alone misses
+this distinction.
+
+WASM 10.5 emits the original record boundaries from the banner, alignment,
+startup instructions and explicit ES prefix. Both links now reproduce
+their respective vendor controls including LE order. These observations
+are specific to this member. Other members and the complete runtime
+order still require independent evidence.
+
 ### Projectile compiler control
 
 With the [scripts trial](../experiments/conventional/README.md#linked-level-scripts)

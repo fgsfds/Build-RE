@@ -551,6 +551,16 @@ __stos.obj : __stos.asm rtfill.inc
 ini87386.obj : ini87386.asm
     $(NASM) -o $@ ini87386.asm
 
+# WASM preserves the CRT data-in-code boundaries used by WLINK 10.0.
+!ifndef CRT100
+ENTRYFLAGS = -dCRT105
+!endif
+cstrt386.obj : cstrt386.asm crtentry.inc
+    $(AS) -3r $(ENTRYFLAGS) -fo=$@ cstrt386.asm
+
+rtentry.lib : cstrt386.obj
+    $(AR) $@ /n /b -+cstrt386.obj
+
 rtasm.lib : stk386.obj __stos.obj ini87386.obj
     $(AR) $@ /n /b -+ini87386.obj -+__stos.obj -+stk386.obj
 
@@ -584,7 +594,7 @@ menus.lib : menuunit.obj keyunit.obj demomenu.obj helpmenu.obj mouseui.obj diffm
 menus.exe : itemsel.obj gamecfg.obj animdefs.obj arcdefs.obj menudefs.obj &
             capmain.obj menus.lib cfgmenu.obj dlgstate.obj gameinit.obj shutstat.obj &
             frameprf.obj lvldefs.obj audset.obj menuhost.obj &
-            lib386\dos\emu387.lib lib386\math387r.lib hooks.lib rtstart.lib rtasm.lib menus.rsp
+            lib386\dos\emu387.lib lib386\math387r.lib hooks.lib rtstart.lib rtasm.lib rtentry.lib menus.rsp
     $(LD) @menus.rsp
 
 # The 11 complete HMI C modules retain the unoptimized 386 calling convention.

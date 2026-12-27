@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **90.908%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.628%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.167%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **83.754%** | `████████████████████▏░░░` |
+| WMAKE / WLINK | **83.933%** | `████████████████████▏░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 347,278 distinct CODE bytes (83.754%).
-WLINK placed 347,278 of those bytes (83.754% of demo CODE)
+WMAKE built 348,021 distinct CODE bytes (83.933%).
+WLINK placed 348,021 of those bytes (83.933% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,351 of 22,549 unique LE relocation
-sites in demo CODE (85.818%)**. This measures the
+The linked ranges contain **19,382 of 22,549 unique LE relocation
+sites in demo CODE (85.955%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -107,6 +107,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | DOS vectors and stream formatting | WLINK | 297 | 4 |
 | Arguments, environment and x87 detection | WLINK | 766 | 32 |
 | Stack checks and x87 setup | WLINK | 111 | 4 |
+| DOS extender entry, trap and selector | WLINK | 743 | 31 |
 | Near-heap growth and program break | WLINK | 1,824 | 45 |
 | GRAPH lines, spans, text output, rows and Super VGA | WLINK | 5,436 | 189 |
 
@@ -150,6 +151,9 @@ shares 299 bytes with the stream trial, including both assembly fills.
 The menu trial also links the x87 emulator and its two startup callbacks
 from a source-built library. The exact build keeps its existing C for
 these ranges. This link adds no restored C credit.
+WASM also rebuilds the DOS extender startup from source. Both versions
+match their entire CLIB3R member, including the three code records
+that determine startup fixup order in WLINK 10.0.
 The front end links both near-heap members from a source-built archive.
 Both calls to the break handler resolve to the same entry. WLINK
 emits all 45 heap sites without using the exact builder.

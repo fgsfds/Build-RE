@@ -9,6 +9,7 @@ from check_collide import COLLIDE
 import check_defaults
 import check_emulator
 import check_runtime_assembly
+import check_runtime_entry
 import check_runtime_io
 import check_runtime_graphics
 import check_runtime_heap
@@ -96,6 +97,7 @@ def trials():
     yield check_runtime_startup.RANGES
     # The stream trial already covers both fill entries in __stos.
     yield check_runtime_assembly.RANGES
+    yield check_runtime_entry.RANGES
     yield check_runtime_heap.RANGES
     yield check_runtime_graphics.RANGES
 
