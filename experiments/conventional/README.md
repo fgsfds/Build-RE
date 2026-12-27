@@ -14,8 +14,8 @@ the default for all three releases.
 | [Recording and saves](replay.lnk) | 1,716 | 101 |
 | [RGB lookup](color.lnk) | 821 | 17 |
 | [HMI drivers and configuration](hmi.lnk) | 15,786 | 414 |
-| [Build routines](engine.lnk), excluding cache | 4,257 | 138 |
-| Total | 25,506 | 833 |
+| [Build routines](engine.lnk), excluding cache | 5,069 | 182 |
+| Total | 26,318 | 877 |
 
 **Do not run `numerics.exe`.** It has no startup module or stack. WLINK 10.0
 reports warnings 1014 and 1023. The remaining targets have a real
@@ -101,14 +101,16 @@ With all arrays in one unit, Watcom 10 placed `cachelock` before
 `filehandle` despite reordering the declarations. Linking [the file slots](../../src/c/grpslot.c)
 first restores the original public offsets within the cache storage.
 
-The [engine checker](../../tools/check_engine_link.py) verifies all 31
+The [engine checker](../../tools/check_engine_link.py) verifies all 35
 entries in the current [engine object](../../src/c/engine.c), including
-37 calls and 138 absolute references. WLINK links the complete object
+39 calls and 182 absolute references. WLINK links the complete object
 with the actual cache and the [test driver](btest.c). Each routine also
 matches at its original offset in the larger DOS engine. The driver supplies
 test arrays, a sprite slot, tile loads and a timer. It checks connected
 sectors, permanent tiles, cache invalidation, transparency, clipping and
-both font widths in a linear buffer. It does not exercise hardware I/O.
+both font widths in a linear buffer. The viewport test checks the bounds
+of every column and observes the angle-table and aspect requests. VGA
+register writes and BIOS calls receive static verification only.
 
 The engine and cache manager have separate `cachesize` variables. The
 driver defines the engine's public variable. Watcom emits the cache's
@@ -159,7 +161,7 @@ consume no precompiled code.
 | Image | CODE bytes | Source object bytes | Test driver | Runtime and layout |
 | --- | ---: | ---: | ---: | ---: |
 | `cache.exe` | 12,243 | 1,951 | 245 | 10,047 |
-| `engine.exe` | 18,499 | 6,208 | 2,197 | 10,094 |
+| `engine.exe` | 19,587 | 7,020 | 2,464 | 10,103 |
 | `replay.exe` | 14,965 | 1,716 | 555 | 12,694 |
 | `color.exe` | 7,331 | 827 | 447 | 6,057 |
 | `hmi.exe` | 28,835 | 16,189 | 624 | 12,022 |
@@ -179,7 +181,7 @@ timestamps and record checksums can vary.
 | --- | ---: | --- |
 | `numerics.exe` | 28,188 | `8b79fc38eb2adb4a63b58b53a7717709ee3780379320db20dcf5cccf228e3c5d` |
 | `cache.exe` | 26,778 | `b3af743c577992975cc0732267dc7205eceafa4898b7b86f0117a4bf72c161ed` |
-| `engine.exe` | 37,038 | `b1c5730148dd863cc52a73b85503372725a47f7eabe936f4abdeba61134ed5c7` |
+| `engine.exe` | 37,550 | `424c42a3416b8f70fb78b3950dbba0a7fbdb260623c64346f8a5a718017f230a` |
 | `replay.exe` | 30,664 | `be2f1e0109ef135084e9db30eea49d6630e3a4c5d8f01ce1d7d9a442e368e8f7` |
 | `color.exe` | 21,890 | `195db4438dae4f707856a26ff693ce3d70d643618d2d540b4cd8fde6a375e383` |
 | `hmi.exe` | 50,794 | `f425a7dc0316829859a9ec8aa813bfd69fbcd306e62ab942789553d3ce36701b` |

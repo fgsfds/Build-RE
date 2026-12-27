@@ -76,6 +76,25 @@ def measured_sites(source, blob, proof, selection, matched):
     return sites
 
 
+def diagnostic_sources(name, source, instrument):
+    """Mark each helper once, keeping every copy a complete translation unit."""
+    marked, count = instrument(source, unique_ends=True)
+    if not count:
+        raise ValueError(f"No measurable inline helpers in {name}")
+    if name != "engine.c":
+        return [marked]
+
+    # Instrumenting the port writes and screen fills together widens the
+    # short JE in qsetmode640350. Keep its exact encoding in both checks.
+    left, sep, rest = source.partition("#pragma aux setvmode ")
+    right = sep + rest
+    first, a = instrument(left, unique_ends=True)
+    second, b = instrument(right, unique_ends=True)
+    if not a or not b or a + b != count:
+        raise ValueError("Incomplete engine helper partition")
+    return [first + right, left + second]
+
+
 def refresh(cr, scripts, build_dir, watcom, dosbox):
     """Compile matched/marked pairs together. Never execute a marked object."""
     sys.path.insert(0, str(scripts.resolve()))
@@ -95,28 +114,38 @@ def refresh(cr, scripts, build_dir, watcom, dosbox):
                 continue
             if RAW.search(COMMENTS.sub("", source)):
                 raise ValueError(f"Unmeasured raw inline assembly in {path.name}")
-            marked, count = instrument(source, unique_ends=True)
-            if not count:
-                raise ValueError(f"No measurable inline helpers in {path.name}")
-            name = f"m{len(pairs):05d}"
-            shadow = dict(unit, name=name, source=name + ".c")
             shutil.copyfile(path, scratch / path.name)
-            (scratch / shadow["source"]).write_text(marked, encoding="ascii")
-            units.extend((unit, shadow))
-            pairs.append((unit, shadow, source))
+            units.append(unit)
+            shadows = []
+            for marked in diagnostic_sources(path.name, source, instrument):
+                name = f"m{len(units):05d}"
+                shadow = dict(unit, name=name, source=name + ".c")
+                (scratch / shadow["source"]).write_text(marked, encoding="ascii")
+                units.append(shadow)
+                shadows.append(name)
+            pairs.append((unit, shadows, source))
         objects = cr.compile_units(units, build_dir, watcom, dosbox, manifest, source_dir=scratch)
     result = {}
-    for unit, shadow, source in pairs:
+    for unit, shadows, source in pairs:
         for release, stem, _ in cr.compile_targets_for_unit(unit):
             ordinary = objects[unit["name"], release].read_bytes()
-            marked = objects[shadow["name"], release].read_bytes()
-            review = review_branches(ordinary, marked, unique_ends=True, show_inline=True)
-            if review["mismatches"] or review["inline"]["split_prefixes"]:
-                raise ValueError(f"{stem}: incomplete inline proof")
-            inline = review["inline"]
-            result[stem] = certificate(source, ordinary, inline["ranges"])
-            print(f"{stem}: {inline['bytes']} inline bytes, "
-                  f"{review['checked_local_branches']} local branches checked")
+            ranges = []
+            checks = set()
+            for name in shadows:
+                marked = objects[name, release].read_bytes()
+                review = review_branches(ordinary, marked, unique_ends=True, show_inline=True)
+                if review["mismatches"] or review["inline"]["split_prefixes"]:
+                    raise ValueError(f"{stem}: incomplete inline proof")
+                ranges.extend(review["inline"]["ranges"])
+                checks.add(review["checked_local_branches"])
+            if len(checks) != 1:
+                raise ValueError(f"{stem}: inconsistent branch coverage")
+            # All offsets refer to the same ordinary object. The certificate
+            # rejects overlaps, including duplicates from different copies.
+            result[stem] = certificate(source, ordinary, sorted(ranges))
+            size = sum(hi - lo for lo, hi in ranges)
+            print(f"{stem}: {size} inline bytes, {checks.pop()} local branches checked "
+                  f"in each of {len(shadows)} diagnostic builds")
     return result
 
 

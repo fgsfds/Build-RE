@@ -23,6 +23,7 @@ extern long allocatepermanenttile(short, long, long);
 extern void copytilepiece(long, long, long, long, long, long, long, long);
 extern void precache(void);
 extern void clearview(unsigned long);
+extern void setview(long, long, long, long);
 extern void plotpixel(long, long, unsigned char);
 extern unsigned char getpixel(long, long);
 extern void printext256(long, long, short, short, const char *, unsigned char);
@@ -40,10 +41,17 @@ short tilesizx[8], tilesizy[8];
 long waloff[8], picanm[8], pic, cachesize;
 unsigned char picsiz[8], textfont[2048], smalltextfont[2048];
 long ylookup[8], chainplace, frameplace, chainnumpages;
-long xdim, ydim, screen, stereofps, qsetmode;
+long xdim, ydim, screen, stereofps, qsetmode, pageoffset, ydim16;
+long windowx1, windowx2, windowy1, windowy2, wx1, wx2, wy1, wy2;
+long xdimen, ydimen, halfxdimen, viewoffset;
+short startumost[16], startdmost[16];
 
 static unsigned char arena[0x40010], pixels[16 * 8], loaded[8];
 static int timer, calls;
+static long angleWidth, aspectRatio;
+
+void makeradarang(long width) { angleWidth = width; }
+void setaspect(long aspect) { aspectRatio = aspect; }
 
 /* One free sprite slot, shared by the sector and status callbacks. */
 int insertspritesect(int sectorNumber) {
@@ -154,6 +162,15 @@ static int display(void) {
     xdim = 16;
     ydim = 8;
     for (i = 0; i < 8; i++) ylookup[i] = i * 16;
+    setview(2, 1, 13, 7);
+    if (angleWidth != 12 || aspectRatio != 52428 || viewoffset != 18) return 41;
+    if (xdimen != 12 || halfxdimen != 6 || ydimen != 7 || wx2 != (14L << 12)) return 42;
+    for (i = 0; i < 16; i++) {
+        if (startumost[i] != 1 || startdmost[i] != (i < 2 || i > 13 ? 0 : 8)) return 43;
+    }
+    angleWidth = 0;
+    setview(1, 0, 12, 6);
+    if (angleWidth || startumost[1] || startdmost[12] != 7 || startdmost[13]) return 44;
     clearview(3);
     if (timer || pixels[0]) return 21;
     qsetmode = 200;

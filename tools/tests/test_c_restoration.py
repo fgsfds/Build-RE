@@ -214,6 +214,24 @@ class CRestorationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c_inline.certificate("original", obj, ranges)
 
+    def test_diagnostic_partition_preserves_c_and_marks_each_helper_once(self):
+        first = '#pragma aux koutpw = "out dx,ax"\n'
+        second = '#pragma aux setvmode = "int 10h"\n'
+        body = 'void example(void) { setvmode(0x10); }\n'
+
+        def instrument(source, *, unique_ends):
+            self.assertTrue(unique_ends)
+            return source.replace("aux ", "marked "), source.count("aux ")
+
+        sources = c_inline.diagnostic_sources("engine.c", first + second + body, instrument)
+        self.assertEqual(sources, [first.replace("aux ", "marked ") + second + body,
+                                   first + second.replace("aux ", "marked ") + body])
+        for partial in (first, second):
+            with self.assertRaisesRegex(ValueError, "partition"):
+                c_inline.diagnostic_sources("engine.c", partial, instrument)
+        self.assertEqual(c_inline.diagnostic_sources("other.c", first, instrument),
+                         [first.replace("aux ", "marked ")])
+
     def test_inline_audit_includes_local_headers(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "module.c"

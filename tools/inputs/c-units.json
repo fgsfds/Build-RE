@@ -960,7 +960,11 @@
         "copytilepiece_",
         "precache_",
         "printext256_",
-        "clearview_"
+        "clearview_",
+        "qsetmode640350_",
+        "qsetmode640480_",
+        "clear2dscreen_",
+        "setview_"
       ]
     },
     {

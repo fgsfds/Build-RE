@@ -104,7 +104,10 @@ python -B tools/c_inline.py --scripts $scripts --watcom $watcom --dosbox $dosbox
 Review the changed ranges. Omit `--write` and use a fresh `--build` directory
 to reproduce them. The audit compiles separate diagnostic copies and checks
 ordinary instructions, public entries, local branch targets and ordered
-OMF fixups. Never link or run a marked object. The normal C verifier
+OMF fixups. The engine uses two complete diagnostic copies. Marking
+all VGA helpers together changes a short branch in `qsetmode640350`.
+Each copy must match the same unmodified object. Their inline ranges
+must be disjoint. Never link or run a marked object. The normal C verifier
 checks the saved evidence without requiring Capstone or plugin imports.
 
 ## Historical linking

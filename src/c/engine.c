@@ -667,3 +667,118 @@ void clearview(unsigned long color) {
     }
     faketimerhandler();
 }
+
+/* Planar modes adapted from Lot7P-RE vga_modes.c (ef02e74) and
+ * Deer-RE engine.c and pragmas.h (0d0c5f4). These DOS builds use
+ * paired word outputs for the start address and plane selection. */
+extern long pageoffset, ydim16;
+extern void setvmode(unsigned);
+#pragma aux setvmode = "int 10h" parm [eax]
+extern void koutp(unsigned, unsigned);
+#pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact
+extern unsigned kinp(unsigned);
+#pragma aux kinp = "in al,dx" parm nomemory [edx] value [eax] modify exact [eax]
+extern void fillscreen16(long, long, long);
+#pragma aux fillscreen16 = "mov dx,0x3ce" "shl ax,8" "out dx,ax" "mov ax,0xff08" \
+    "out dx,ax" "shr ecx,5" "add edi,0xa0000" "rep stosd" \
+    parm [edi] [eax] [ecx] modify exact [eax ecx edx edi]
+
+void qsetmode640350(void) {
+    if (qsetmode != 350) {
+        if (stereofps) {
+            stereofps = 1;
+        }
+        setvmode(0x10);
+        pageoffset = 0;
+        ydim16 = 350;
+        koutpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
+        koutpw(0x3ce, 0x0f00);
+        koutpw(0x3ce, 0x0f01);
+        fillscreen16(0, 0, 640 * 350);
+    }
+    qsetmode = 350;
+}
+
+/* Split the 480-line display after row 335. The low 144 rows occupy
+   the start of VGA memory. The map page follows them. */
+void qsetmode640480(void) {
+    if (qsetmode != 480) {
+        if (stereofps) {
+            stereofps = 1;
+        }
+        setvmode(0x12);
+        koutpw(0x3d4, 24 + (79 << 8));
+        koutp(0x3d4, 7);
+        koutp(0x3d5, (kinp(0x3d5) & 0xef) | 0x10);
+        koutp(0x3d4, 9);
+        koutp(0x3d5, kinp(0x3d5) & 0xbf);
+        pageoffset = 640 * 144;
+        koutpw(0x3d4, 12 + ((pageoffset >> 11) << 8));
+        koutpw(0x3ce, 0x0f00);
+        koutpw(0x3ce, 0x0f01);
+        fillscreen16(0, 8, 640 * 144);
+        fillscreen16(80 * 144, 0, 640 * 336);
+        pageoffset = 640 * 144;
+        ydim16 = 336;
+    }
+    qsetmode = 480;
+}
+
+void clear2dscreen(void) {
+    long address = pageoffset >> 3;
+    if (qsetmode == 350) {
+        fillscreen16(address, 0, 640 * 350);
+    } else if (qsetmode == 480) {
+        if (ydim16 <= 336) {
+            fillscreen16(address, 0, 640 * 336);
+        } else {
+            fillscreen16(address, 0, 640 * 480);
+        }
+    }
+}
+
+/* Deer-RE's viewport clipping with the earlier aspect interface.
+ * PowerSlave rebuilds the angle table only when the width changes. */
+extern long windowx1, windowx2, windowy1, windowy2;
+extern long wx1, wx2, wy1, wy2;
+extern long xdimen, ydimen, halfxdimen, viewoffset;
+extern short startumost[], startdmost[];
+extern void makeradarang(long width);
+extern void setaspect(long aspect);
+extern long divscale16(long x, long y);
+#pragma aux divscale16 = "mov edx,eax" "sar edx,31" "shld edx,eax,16" "shl eax,16" "idiv ebx" \
+    parm nomemory [eax] [ebx] value [eax] modify exact [eax edx]
+
+void setview(long x1, long y1, long x2, long y2) {
+    long i, previous;
+
+    windowx1 = x1;
+    wx1 = (unsigned long)x1 << 12;
+    windowy1 = y1;
+    wy1 = (unsigned long)y1 << 12;
+    windowx2 = x2;
+    wx2 = (x2 + 1UL) << 12;
+    windowy2 = y2;
+    wy2 = (y2 + 1UL) << 12;
+    previous = xdimen;
+    xdimen = x2 - x1 + 1;
+    halfxdimen = xdimen >> 1;
+    ydimen = y2 - y1 + 1;
+    if (xdimen != previous) {
+        makeradarang(xdimen);
+    }
+    setaspect(divscale16(ydim * 320, xdim * 200));
+    for (i = 0; i < windowx1; i++) {
+        startumost[i] = 1;
+        startdmost[i] = 0;
+    }
+    for (i = windowx1; i <= windowx2; i++) {
+        startumost[i] = windowy1;
+        startdmost[i] = windowy2 + 1;
+    }
+    for (i = windowx2 + 1; i < xdim; i++) {
+        startumost[i] = 1;
+        startdmost[i] = 0;
+    }
+    viewoffset = windowy1 * xdim + windowx1;
+}
