@@ -93,25 +93,17 @@ class CompiledLeaf(unittest.TestCase):
         self.assertEqual(LEAVES['allocate_dos_buffer_'], (0x8bb4a, 54))
         self.assertEqual(LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'], {})
 
-    def test_dispatch_device_line_setup_prefix_is_registered_at_original_span(self):
-        symbol = 'dispatch_device_line_prefix_'
+    def test_device_line_dispatcher_is_a_complete_private_function(self):
+        symbol = '_L0Line_'
         self.assertEqual(FUNCTION_ADDRESSES[symbol], 0x71d0f)
-        self.assertEqual(FUNCTION_ADDRESSES['execute_graphics_line_kernel_'], 0x73988)
-        self.assertEqual(FUNCTION_ADDRESSES['end_graphics_device_'], 0x7005b)
+        self.assertEqual(FUNCTION_ADDRESSES['_StartDevice_'], 0x70052)
+        self.assertEqual(FUNCTION_ADDRESSES['_L0DrawLine_'], 0x73988)
+        self.assertEqual(FUNCTION_ADDRESSES['_ResetDevice_'], 0x7005b)
         self.assertEqual(CODE_OFFSETS[symbol], 0x9730f)
-        self.assertEqual(LEAVES[symbol], (0x9730f, 62))
-        self.assertEqual(LEAF_CODE_SLICES[symbol], (symbol, 0, 62, 184))
-        self.assertEqual(LEAF_CONTEXT_FIXUPS[symbol], {
-            0x12: ('begin_graphics_device_', True),
-            0x1c: ('_graphics_device', False),
-            0x23: ('_drawing_action', False),
-            0x90: ('_pixel_mask', False),
-            0x97: ('_pixel_color', False),
-            0x9f: ('_pixel_selector', False),
-            0xa4: ('_pixel_address', False),
-            0xa9: ('execute_graphics_line_kernel_', True),
-            0xae: ('end_graphics_device_', True),
-        })
+        self.assertEqual(LEAVES[symbol], (0x9730f, 181))
+        self.assertNotIn(symbol, LEAF_CODE_SLICES)
+        self.assertEqual(LEAF_CODE_SLICES['scroll_frame_setup_'], (symbol, 2, 8, 181))
+        self.assertEqual(LEAF_CODE_SLICES['line_signed_argument_load_'], (symbol, 156, 160, 181))
 
     def test_slope_setup_is_c_at_original_span_with_typed_fixups(self):
         symbol = 'setupslopevlin_'

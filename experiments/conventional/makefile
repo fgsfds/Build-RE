@@ -438,8 +438,11 @@ setrows.obj : setrows.c
 outtext.obj : outtext.c
     $(CC105) outtext.c $(GRAPHFLAGS) /ors /nm=outtextr /fo=$@
 
-rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj
-    $(AR) $@ /n /b -+outtext.obj -+setrows.obj -+grsvga.obj -+svgainfo.obj
+gclipwr.obj : gclipwr.c
+    $(CC105) gclipwr.c $(GRAPHFLAGS) /orls /nm=l1liner /fo=$@
+
+rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj
+    $(AR) $@ /n /b -+gclipwr.obj -+outtext.obj -+setrows.obj -+grsvga.obj -+svgainfo.obj
 
 grownear.obj : grownear.c rtbreak.h
     $(CC105) grownear.c $(RTFLAGS) /nm=grownear /ol /fo=$@

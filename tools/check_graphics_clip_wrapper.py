@@ -15,31 +15,20 @@ CODE, ORIGINAL, CLIP = 0x100000, 0x71c23, 0x7376b
 STACK, STOP = 0x500800, 0x3ff000
 START, POSITION, KERNEL, RESET = 0x70052, 0x380000, 0x73988, 0x7005b
 DEVICE, STEPS = 0x400000, 0x410000
-PATTERN, DISPATCH = 65, 236
-DRAW = ORIGINAL + DISPATCH
+PATTERN, DISPATCH, SIZE = 65, 236, 417
 ARGUMENTS = (r.UC_X86_REG_EAX, r.UC_X86_REG_EDX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX)
 SAVED = (r.UC_X86_REG_ESI, r.UC_X86_REG_EDI, r.UC_X86_REG_EBP)
 SAVED_VALUES = (0x12345678, 0x87654321, 0x11223344)
 
 
-def bind_object(blob):
-    result = bytearray()
-    for name, offset in (('_L1SLine_', 0), ('_L1Line_', PATTERN)):
-        code, _ = verify.bind_leaf_details(blob, name, verify.DATA_OFFSETS,
-                                           address=CODE + offset, functions=verify.FUNCTION_ADDRESSES)
-        if len(result) != offset or len(code) != verify.LEAVES[name][1]:
-            raise ValueError(f'Unexpected line layout for {name}')
-        result.extend(code)
-    return bytes(result)
-
-
-def runner(image, base, code):
+def runner(base, code):
+    if len(code) != SIZE:
+        raise ValueError('Expected both line wrappers and their complete private dispatcher')
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, 0x600000)
-    cpu.mem_write(base, code)
-    # Use the same private dispatcher for both sets of callers. The rebased
-    # run has no reference wrapper available to take an accidental shortcut.
-    cpu.mem_write(DRAW, image[0x9730f:0x973c4])
+    cpu.mem_write(base, bytes(code))
+    dispatchers = (ORIGINAL + DISPATCH, CODE + DISPATCH)
+    visits = []
     saved = cpu.context_save()
     pattern = color = reject = mutate = clipped = None
     calls = []
@@ -69,7 +58,8 @@ def runner(image, base, code):
             for reg in ARGUMENTS[1:]:
                 machine.reg_write(reg, 0x12345678)
             machine.reg_write(ARGUMENTS[0], int(reject))
-        elif address == DRAW:
+        elif address in dispatchers:
+            visits.append(address)
             calls.append(('draw', args, read(sp+4, '<I'), read(sp+8, '<I')))
             return
         elif address == START:
@@ -97,7 +87,7 @@ def runner(image, base, code):
         if not STACK-0x100 <= address < address+size <= STACK+4:
             raise ValueError(f'Unexpected clipping wrapper write at {address:#x}')
 
-    for target in (CLIP, DRAW, START, POSITION, KERNEL, RESET):
+    for target in (CLIP, *dispatchers, START, POSITION, KERNEL, RESET):
         cpu.hook_add(UC_HOOK_CODE, callback, begin=target, end=target)
     cpu.hook_add(UC_HOOK_MEM_WRITE, check_write)
 
@@ -105,6 +95,7 @@ def runner(image, base, code):
         nonlocal pattern, color, reject, mutate, clipped
         points, clipped, pattern, color, reject, mutate = case
         calls.clear()
+        visits.clear()
         cpu.context_restore(saved)
         cpu.mem_write(STACK - 0x100, bytes(0x100))
         cpu.mem_write(screen, bytes(10))
@@ -122,6 +113,7 @@ def runner(image, base, code):
             cpu.reg_write(reg, value)
         cpu.reg_write(r.UC_X86_REG_ESP, STACK)
         cpu.emu_start(base if solid else base + PATTERN, STOP, count=2000)
+        assert visits == ([] if reject else [base + DISPATCH]), (base, case, solid, visits)
         assert cpu.reg_read(r.UC_X86_REG_EIP) == STOP
         assert cpu.reg_read(r.UC_X86_REG_ESP) == STACK + 4
         assert tuple(cpu.reg_read(reg) for reg in SAVED) == SAVED_VALUES
@@ -175,9 +167,9 @@ def main():
     image = args.reference.read_bytes()
     if hashlib.sha256(image).hexdigest() != TARGET_SHA256:
         raise ValueError('Unknown reference executable')
-    code = bind_object(args.object.read_bytes())
-    original = runner(image, ORIGINAL, image[0x97223:0x9730f])
-    compiled = runner(image, CODE, code)
+    code, _ = verify.bind_graphics_lines(args.object.read_bytes(), CODE)
+    original = runner(ORIGINAL, image[0x97223:0x973c4])
+    compiled = runner(CODE, code)
     cases = []
     for pattern in (0, 1, 0x8000, 0xaaaa, 0xffff, 0x1234):
         for points, clipped in (((0, 0, 10, 10), (0, 0, 10, 10)),

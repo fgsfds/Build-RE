@@ -159,10 +159,11 @@ class CompilerGroups(unittest.TestCase):
             position += LEAVES[symbol][1]
         self.assertEqual(position, 4727)
 
-    def test_line_prefix_slice_checks_the_full_compiler_public_extent(self):
-        self.assertEqual(GROUPS['gfxlpre'], (184, ('dispatch_device_line_prefix_',)))
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxlpre'],
-                         (('dispatch_device_line_prefix_', 0),))
+    def test_line_member_includes_both_wrappers_and_private_dispatcher(self):
+        self.assertEqual(GROUPS['gclipwr'], (417, ('_L1SLine_', '_L1Line_', '_L0Line_')))
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'],
+                         (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)))
+        self.assertNotIn('gfxlpre', GROUPS)
 
     def test_slope_setup_c_public_has_exact_compiler_extent(self):
         self.assertEqual(GROUPS['slpcfg'], (140, ('setupslopevlin_', 'setupslopevlin2_')))

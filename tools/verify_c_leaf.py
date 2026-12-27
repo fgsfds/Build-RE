@@ -1447,6 +1447,7 @@ LEAVES.update({
     'clear_graphics_display_': (0x94963, 201),
     '_L1SLine_': (0x97223, 65),
     '_L1Line_': (0x97264, 171),
+    '_L0Line_': (0x9730f, 181),
     'toggle_graphics_cursor_line_': (0x9554b, 155),
     'draw_clipped_graphics_span_': (0x98c7a, 69),
     'graphics_point_outcode_': (0x98cbf, 68),
@@ -3308,8 +3309,8 @@ RUNTIME_MEMBERS = (
     (('_settextrows_', 'TextModeRows_', 'GrModeRows_', 'Load_25_', 'Load_VGA_',
       'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_'),
      'e79ba30f3f3eea959a14837a479f97f813368768adc66c98979c8fa8070130ba'),
-    (('_L1SLine_', '_L1Line_'),
-     '7fe8f58a2cdfe914a420c596805f4b0a797870dc44e66aea63f4b479d88652f4'),
+    (('_L1SLine_', '_L1Line_', '_L0Line_'),
+     'c1b8a08a5c34bc9a55231771b32f2ef2a5f977b105d87a3a9fa39730d978bdcc'),
     (('OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_'),
      '474b72edcdb0f55af682f68b6a19e108a95d62a9f550747773db94242ef31d6d'),
     (('_SuperVGAType_',),
@@ -20453,31 +20454,7 @@ LEAF_CONTEXT_FIXUPS['allocate_dos_buffer_'] = {}
 
 FUNCTION_ADDRESSES['execute_graphics_line_kernel_'] = 0x73988
 FUNCTION_ADDRESSES['end_graphics_device_'] = 0x7005b
-FUNCTION_ADDRESSES['dispatch_device_line_prefix_'] = 0x71d0f
-CODE_OFFSETS['dispatch_device_line_prefix_'] = 0x9730f
-LEAVES['dispatch_device_line_prefix_'] = (0x9730f, 62)
-LEAF_CODE_SLICES['dispatch_device_line_prefix_'] = ('dispatch_device_line_prefix_', 0, 62, 184)
-LEAF_CONTEXT_FIXUPS['dispatch_device_line_prefix_'] = {
-    0x12: ('begin_graphics_device_', True),
-    0x1c: ('_graphics_device', False),
-    0x23: ('_drawing_action', False),
-    0x90: ('_pixel_mask', False),
-    0x97: ('_pixel_color', False),
-    0x9f: ('_pixel_selector', False),
-    0xa4: ('_pixel_address', False),
-    0xa9: ('execute_graphics_line_kernel_', True),
-    0xae: ('end_graphics_device_', True),
-}
-FUNCTION_ADDRESSES['dispatch_device_line_pixel_shift_'] = 0x71d9c
-CODE_OFFSETS['dispatch_device_line_pixel_shift_'] = 0x9739c
-LEAVES['dispatch_device_line_pixel_shift_'] = (0x9739c, 7)
-LEAF_CODE_SLICES['dispatch_device_line_pixel_shift_'] = (
-    'dispatch_device_line_prefix_', 0x8d, 0x94, 184)
-FUNCTION_ADDRESSES['dispatch_device_line_c_branch_'] = 0x71d52
-CODE_OFFSETS['dispatch_device_line_c_branch_'] = 0x97352
-LEAVES['dispatch_device_line_c_branch_'] = (0x97352, 5)
-LEAF_CODE_SLICES['dispatch_device_line_c_branch_'] = (
-    'dispatch_device_line_prefix_', 0x43, 0x48, 184)
+CODE_OFFSETS['_L0Line_'] = 0x9730f
 
 # Slope raster setup writes the six following instruction operands in CODE.
 CODE_OFFSETS.update({
@@ -21646,11 +21623,30 @@ for _name, _target, _start, _size in (
 DATA_OFFSETS.update({
     '__CurrColor': DATA_OFFSETS['_drawing_color'],
     '__LineStyle': DATA_OFFSETS['_line_pattern'],
+    '__PlotAct': DATA_OFFSETS['_drawing_action'],
+    '__Screen': DATA_OFFSETS['_pixel_address'],
 })
 FUNCTION_ADDRESSES.update({
     '_L0LineClip_': FUNCTION_ADDRESSES['clip_graphics_line_'],
     '_L0Line_': FUNCTION_ADDRESSES['dispatch_device_line_'],
+    '_StartDevice_': FUNCTION_ADDRESSES['begin_graphics_device_'],
+    '_ResetDevice_': FUNCTION_ADDRESSES['end_graphics_device_'],
+    '_L0DrawLine_': FUNCTION_ADDRESSES['execute_graphics_line_kernel_'],
 })
+
+
+def bind_graphics_lines(blob, address):
+    """Bind the complete line member at one base, including both calls to its private dispatcher."""
+    result = bytearray()
+    bindings = {}
+    functions = dict(FUNCTION_ADDRESSES, _L0Line_=address + 236)
+    for name, offset in (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236)):
+        code, sites = bind_leaf_details(blob, name, DATA_OFFSETS, address=address + offset, functions=functions)
+        if len(result) != offset or len(code) != LEAVES[name][1]:
+            raise ValueError(f'Unexpected graphics line layout for {name}')
+        result.extend(code)
+        bindings.update((offset + pos, target) for pos, target in sites.items())
+    return bytes(result), bindings
 
 
 # Graphics row mover, with the device callbacks cached in the original frame.
@@ -22059,7 +22055,6 @@ LEAF_CONTEXT_FIXUPS['report_stack_overflow_'] = {
 
 # Additional exact spans found in the existing graphics and text compiler contexts.
 for _symbol, _raw, _public, _lo, _hi, _size in (
-    ('line_kernel_finish_', 0x973af, 'dispatch_device_line_prefix_', 0xa3, 0xb8, 184),
 ):
     LEAVES[_symbol] = (_raw, _hi - _lo)
     LEAF_CODE_SLICES[_symbol] = (_public, _lo, _hi, _size)
@@ -22374,14 +22369,13 @@ LEAF_CONTEXT_SHA256['presentation_extent_ebx_'] = '0bd13a6cbca03e4c41a425c195d40
 # Reuse signed comparison results and pixel-to-byte shifts from verified C.
 LEAF_CONTEXT_SHA256['clip_axis_aligned_line_'] = '6f292820eeb1f4db4d55286d37b1f39a31e1f6d8e230017531ec7218faf92f86'
 LEAF_CONTEXT_SHA256['set_drawing_action_'] = 'ae18bf4ac47ff5d387d0b2108363740382db72073eca5c4084276ee0e7587df9'
-LEAF_CONTEXT_SHA256['dispatch_device_line_prefix_'] = '955cf730ced91f4e792b38ffcfab09b8d9b56b9645d745aec436167acc3e3fdb'
 LEAF_CONTEXT_SHA256['read_graphics_mode_state_'] = '6987e4aff3aea69e548ce33031ca070a064ab4659f5554a34985a0f248c4d273'
 LEAF_CONTEXT_SHA256['memmove_'] = '3725edec0db1d7807d076d27d421058d4699debc47236322554def96a3b8bbca'
 LEAF_CONTEXT_SHA256['convert_format_value_'] = '0528090544fab00f53bfc5652cbc51609cf2be16b9cb449412f623736a08b7ab'
 RENDER_NATIVE_SLICES = (
     ('graphics_local_load_95144_', 0x95144, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
     ('graphics_local_load_95186_', 0x95186, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
-    ('scroll_frame_setup_', 0x94bd3, 'dispatch_device_line_prefix_', 0x2, 0x8, 184, 'gfxlpre'),
+    ('scroll_frame_setup_', 0x94bd3, '_L0Line_', 2, 8, 181, 'gclipwr'),
     ('scroll_text_count_test_', 0x94bf7, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
     ('scroll_graphics_count_test_', 0x94d13, 'scroll_text_window_', 0x96, 0x99, 421, 'txtscrl'),
     ('row_destination_device_94e73_', 0x94e73, 'move_graphics_rows_', 0xa9, 0xac, 303, 'growmov'),
@@ -22390,17 +22384,13 @@ RENDER_NATIVE_SLICES = (
     ('row_width_save_94e59_', 0x94e59, 'move_graphics_rows_', 0xbb, 0xbe, 303, 'growmov'),
     ('row_width_load_94e5e_', 0x94e5e, 'move_graphics_rows_', 0xc6, 0xc9, 303, 'growmov'),
     ('solid_span_width_98c05_', 0x98c05, 'draw_graphics_span_', 0x97, 0x9b, 171, 'gspan'),
-    ('line_step_left_9734f_', 0x9734f, 'dispatch_device_line_prefix_', 0x3e, 0x41, 184, 'gfxlpre'),
-    ('line_step_up_97364_', 0x97364, 'dispatch_device_line_prefix_', 0x57, 0x5a, 184, 'gfxlpre'),
-    ('line_step_down_97369_', 0x97369, 'dispatch_device_line_prefix_', 0x5c, 0x5f, 184, 'gfxlpre'),
-    ('line_signed_argument_load_973ab_', 0x973ab, 'dispatch_device_line_prefix_', 0x88, 0x8c, 184, 'gfxlpre'),
     ('text_glyph_saved_registers_', 0x94fa9, 'Load_EGA_', 0, 4, 149, 'setrows'),
     ('line_byte_load_a_', 626619, 'reconstruct_graphics_line_clip_', 322, 327, 333, 'gfxclip'),
     ('line_byte_load_b_', 626626, 'clip_axis_aligned_line_', 115, 120, 130, 'gfxclip'),
     ('line_byte_load_c_', 626729, 'reconstruct_graphics_line_clip_', 50, 54, 333, 'gfxclip'),
     ('line_byte_load_d_', 626802, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
     ('clip_second_outcode_load_', 626075, 'clip_axis_aligned_line_', 39, 43, 130, 'gfxclip'),
-    ('line_signed_argument_load_', 626970, 'dispatch_device_line_prefix_', 136, 140, 184, 'gfxlpre'),
+    ('line_signed_argument_load_', 0x9911a, '_L0Line_', 156, 160, 181, 'gclipwr'),
     ('glyph_height_comparison_', 0x95045, 'draw_text_character_', 153, 157, 558, 'txtchr'),
     ('glyph_position_load_', 0x95112, 'draw_text_character_', 302, 306, 558, 'txtchr'),
     ('scroll_text_direction_', 0x94c59, 'scroll_clear_bounds_', 0, 4, 51, 'txtscrl'),
@@ -22408,8 +22398,6 @@ RENDER_NATIVE_SLICES = (
     ('graphics_reuse_950cd_', 0x950cd, '_L1Line_', 142, 146, 171, 'gclipwr'),
     ('graphics_reuse_95119_', 0x95119, '_L1Line_', 142, 146, 171, 'gclipwr'),
     ('graphics_reuse_99141_', 0x99141, 'move_graphics_rows_', 296, 300, 303, 'growmov'),
-    ('line_argument_97382_', 0x97382, '_L1Line_', 146, 151, 171, 'gclipwr'),
-    ('line_argument_9738b_', 0x9738b, '_L1Line_', 146, 151, 171, 'gclipwr'),
     ('native_graphics_frame_98f8b_', 0x98f8b, 'move_graphics_rows_', 3, 7, 303, 'growmov'),
     ('native_register_98182_', 0x98182, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
     ('native_register_981ec_', 0x981ec, 'zx_di_to_ebx_', 0, 3, 4, 'gfxregs'),
@@ -22438,12 +22426,8 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd3a_', 0x8dd3a, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8dd0f_', 0x8dd0f, 'get_fill_pattern_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
-    ('native_register_9737f_', 0x9737f, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
-    ('native_register_97391_', 0x97391, 'clear_graphics_region_', 66, 69, 94, 'gfxclip'),
     ('native_register_9500d_', 0x9500d, 'toggle_graphics_cursor_line_', 108, 111, 155, 'gfxclip'),
     ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
-    ('graphics_register_9734d_', 0x9734d, 'negate_register_edx_', 0, 2, 3, "gfxregs"),
-    ('graphics_register_97362_', 0x97362, 'negate_register_ebx_', 0, 2, 3, "gfxregs"),
     ('graphics_register_99001_', 0x99001, 'sign_extend_word_ecx_', 0, 3, 4, "gfxregs"),
     ('graphics_register_94dab_', 0x94dab, 'sign_extend_word_eax_', 0, 1, 2, "gfxregs"),
     ('graphics_register_94e3c_', 0x94e3c, 'clear_register_ebx_', 0, 2, 3, "gfxregs"),

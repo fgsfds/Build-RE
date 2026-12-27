@@ -511,9 +511,6 @@ GRAPHICS_CLIP_HELPERS = (
     'clip_axis_aligned_line_', 'intersect_clip_edge_',
 )
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_CLIP_HELPERS, 'gfxclip'))
-OBJECT_NAMES['dispatch_device_line_prefix_'] = 'gfxlpre'
-OBJECT_NAMES['dispatch_device_line_pixel_shift_'] = 'gfxlpre'
-OBJECT_NAMES['dispatch_device_line_c_branch_'] = 'gfxlpre'
 OBJECT_NAMES['setupslopevlin_'] = 'slpcfg'
 OBJECT_NAMES['setupslopevlin2_'] = 'slpcfg'
 
@@ -3812,7 +3809,6 @@ COMPILER_GROUP_PUBLIC_LAYOUTS = {
 }
 COMPILER_GROUP_PUBLIC_LAYOUTS['editor16'] = _editor.GROUP
 COMPILER_GROUP_PUBLIC_LAYOUTS['edpixels'] = _editor.PRIMITIVES
-COMPILER_GROUP_PUBLIC_LAYOUTS['gfxlpre'] = (('dispatch_device_line_prefix_', 0),)
 COMPILER_GROUP_PUBLIC_LAYOUTS['slpcfg'] = (('setupslopevlin_', 0), ('setupslopevlin2_', 69))
 
 GROUPS = {
@@ -3934,7 +3930,6 @@ GROUPS = {
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
     'gfxclip': (1015, GRAPHICS_CLIP_HELPERS),
-    'gfxlpre': (184, ('dispatch_device_line_prefix_',)),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'coordpr': (126, COORDINATE_PAIRS),
@@ -5118,9 +5113,9 @@ GROUPS['gspan'] = (171, ('graphics_span_entry_', 'graphics_span_device_', 'graph
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gspan'][1], 'gspan'))
 COMPILER_GROUP_PUBLIC_LAYOUTS['gspan'] = (('draw_graphics_span_', 0),)
 
-GROUPS['gclipwr'] = (236, ('_L1SLine_', '_L1Line_'))
+GROUPS['gclipwr'] = (417, ('_L1SLine_', '_L1Line_', '_L0Line_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['gclipwr'][1], 'gclipwr'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65))
+COMPILER_GROUP_PUBLIC_LAYOUTS['gclipwr'] = (('_L1SLine_', 0), ('_L1Line_', 65), ('_L0Line_', 236))
 
 GROUPS['growmov'] = (303, ('graphics_move_rows_span_0_', 'graphics_move_rows_span_16_', 'graphics_move_rows_span_20_', 'graphics_move_rows_span_4a_', 'graphics_move_rows_span_54_', 'graphics_move_rows_span_5e_', 'graphics_move_rows_span_6e_', 'graphics_move_rows_span_98_', 'graphics_move_rows_span_ab_', 'graphics_move_rows_span_b2_', 'graphics_move_rows_span_d3_', 'graphics_move_rows_span_ef_', 'graphics_move_rows_span_108_', 'graphics_move_rows_span_121_'))
 GROUPS['growmov'] = (303, GROUPS['growmov'][1] + tuple(f'graphics_move_load_{i}_' for i in range(4)))
@@ -5232,7 +5227,6 @@ OBJECT_NAMES['stack_overflow_report_'] = 'ovrflow'
 COMPILER_GROUP_PUBLIC_LAYOUTS['ovrflow'] = (('report_stack_overflow_', 0),)
 
 
-OBJECT_NAMES['line_kernel_finish_'] = 'gfxlpre'
 
 
 # The narrowing helper contributes independently verified native instructions.

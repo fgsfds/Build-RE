@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "source_sha256": "327da9a5fae0d26eb6bb56c948d0dcfe51133d193903e096d82cfc120834d8bf",
+  "source_sha256": "3ef21862d978791c9d8f6c3ae64ec0fcd517f31291240162833fe917d291b819",
   "objects": {
     "gclipwr.obj": {
-      "object_sha256": "7fe8f58a2cdfe914a420c596805f4b0a797870dc44e66aea63f4b479d88652f4",
-      "marker_object_sha256": "608ff85dc317a8524c2fdb1289f7a5343a0c0377f51393633d2af0b60eb041bf"
+      "object_sha256": "c1b8a08a5c34bc9a55231771b32f2ef2a5f977b105d87a3a9fa39730d978bdcc",
+      "marker_object_sha256": "42e1064d5d1b98b11fdd17e018f8ffa8582470d298875387a893d1e334f7ba7c"
     }
   },
   "baseline_inventory_sha256": "ed814b93c16b1fe13991714df992b36c8a0f3ae32d39c2dffc162ba4210a5658",
-  "inventory_sha256": "62f82708ff13c9a3d028de577b66e3f16ec77b0860966d0997112fac24001eef",
-  "previous_standalone_bytes": 35,
+  "inventory_sha256": "56422783a99e5e39008049055bce844bf899eaf109c6bda657edde4b4080df36",
+  "previous_standalone_bytes": 88,
   "previous_inline_transferred": 0,
-  "net_compiler_bytes": 32,
+  "net_compiler_bytes": 85,
   "member_sha256": "0de00cad7521003d4a86a99ce7d418dfa125a03ddd609ddb9ad19110578ccc54",
   "rotate_header_sha256": "80b0a1939d10b40ca446430fc6851f568632051af601c75b7fed1f87c37b35d1",
   "retained_sources": {
@@ -140,6 +140,60 @@
         "graphics_immediate_960fa_": "SuperVGASetMode_",
         "native_register_95da2_": "SuperVGASetMode_"
       }
+    },
+    {
+      "symbol": "_L0Line_",
+      "object": "gclipwr.obj",
+      "raw_offset": 619279,
+      "bytes": 181,
+      "compiler_bytes": 181,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_L0Line_",
+      "compiler_public_bytes": 181,
+      "compiler_slice": [
+        0,
+        181
+      ],
+      "previous_standalone_ranges": [
+        [
+          72,
+          83
+        ],
+        [
+          88,
+          90
+        ],
+        [
+          93,
+          112
+        ],
+        [
+          120,
+          124
+        ],
+        [
+          129,
+          130
+        ],
+        [
+          133,
+          141
+        ],
+        [
+          148,
+          156
+        ]
+      ],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [],
+      "retired_sources": {
+        "src/runtime/graphics_line_setup.c": "e4fe58a296b1b2d72b68d7284c0cbf60013eebdf5531c4e227a6560c751e2cec"
+      }
     }
-  ]
+  ],
+  "member_code_bytes": 417,
+  "member_code_sha256": "c476bff8dc12bc5a1451b50929da534ff86fc234246b1e1ba1339cd8ea212452",
+  "member_fixups": 16
 }

@@ -1,4 +1,4 @@
-"""Check the four source-built GRAPH members and the Super VGA device callbacks."""
+"""Check source-built GRAPH members, private line calls and device callbacks."""
 from check_library import check_sections
 from verify import DEMO, report, require
 
@@ -7,9 +7,11 @@ from verify import DEMO, report, require
 MEMBERS = (('svgainfo', (('graph_text', 920, 20), ('CONST', 27, 0))),
            ('grsvga', (('graph_text', 1779, 85), ('_DATA', 580, 112))),
            ('setrows', (('graph_text', 1383, 50),)),
-           ('outtext', (('graph_text', 686, 52),)))
-RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39), (0x6e912, 686, 35))
-PROVIDERS = ('outtextr', 'grsvgar', 'setrowsr', 'svgainfor')
+           ('outtext', (('graph_text', 686, 52),)),
+           ('gclipwr', (('graph_text', 417, 16),)))
+RANGES = ((0x72ed2, 920, 17), (0x70744, 1779, 73), (0x70e37, 1383, 39),
+          (0x6e912, 686, 35), (0x71c23, 417, 9))
+PROVIDERS = ('outtextr', 'grsvgar', 'setrowsr', 'l1liner', 'svgainfor')
 
 
 def check_device(code, data, demo):
@@ -44,7 +46,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     link = stage / 'front.map'
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
-    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116))
+    check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS, (50, 54, 104, 116, 124))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -62,9 +64,9 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         require(proof['image_sha256'] == (DEMO if demo else digest) and not proof['correlations']['conflicts']
                 and code['sha256'] == data['sha256'] and data['selected_members'] == [2],
                 'Changed graphics inputs or conflicting claims')
-        for source, n in ((code, 4), (data, 1)):
+        for source, n in ((code, len(MEMBERS)), (data, 1)):
             counts = source['counts']
-            require(not source['skipped'] and counts['archive_members'] == 4 and
+            require(not source['skipped'] and counts['archive_members'] == len(MEMBERS) and
                     counts['modules'] == counts['compared'] == counts['placements'] == n,
                     'Incomplete GRAPH coverage')
         addresses = {}
@@ -73,7 +75,8 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
             address, size, sites = span
             fields = sections[0][2]
             pos, = match['placements']
-            require((match['member']['ordinal'], match['member']['name']) == (index, name + 'r')
+            module = 'l1liner' if name == 'gclipwr' else name + 'r'
+            require((match['member']['ordinal'], match['member']['name']) == (index, module)
                     and (match['segment']['name'], match['segment']['size']) == ('graph_text', size)
                     and match['literal_bytes'] == size - 4 * fields and len(pos['bindings']) == fields
                     and sum(not b['relative'] for b in pos['bindings']) == sites,
@@ -90,16 +93,23 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 check_device(match, device, demo)
             else:
                 require(not pos['companions'], f'Unexpected companion for {name}')
+            if module == 'l1liner':
+                private = [(p['name'], p['offset']) for p in match['publics'] if p['local']]
+                calls = [(b['site'], b['target']['external'], b['relative'], b['object'], b['offset'] - pos['offset'])
+                         for b in pos['bindings'] if b['target'].get('local')]
+                require(private == [('_L0Line_', 236)] and
+                        calls == [(site, '_L0Line_', True, 1, 236) for site in (59, 217)],
+                        'Both line wrappers must call their own private dispatcher')
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (93, 92) and
+                    (info['external_names'], info['providers']) == (100, 99) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (13, 93, 5),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (15, 100, 6),
                     'Incomplete graphics map')
         return addresses
 

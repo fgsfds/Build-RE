@@ -412,11 +412,6 @@ ROUTINES = [
      {3: 0x999ac, 7: 0x73bbb, 14: 0x999b0, 18: 0x73bc1}),
     ('blit_bitmap_bits', 'runtime/graphics_bitmap_bits.asm', 'graphics_bitmap_bits.bin', 0x73c2d, 157,
      {7: 0x73b48, 61: 0x73b4f, 68: 0x999ac, 89: 0x999ac, 111: 0x999b0, 125: 0x73b4f, 140: 0x999ac}),
-    ('dispatch_device_line_tail', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin', 0x71d4d, 5, {}),
-    ('dispatch_device_line_tail_after_c_branch', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin',
-     0x71d57, 69, {64: 0x3091f2}),
-    ('dispatch_device_line_tail_after_pixel_shift', 'runtime/graphics_draw_line.asm', 'graphics_draw_line.bin',
-     0x71da3, 33, {3: 0x3091f0, 13: 0x3091ec}),
     ('plot_xor', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dc4, 5, {}),
     ('plot_and', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dc9, 9, {}),
     ('plot_replace', 'runtime/graphics_packed_pixels.asm', 'graphics_packed_pixels.bin', 0x71dd2, 12, {}),
@@ -899,9 +894,6 @@ GROUP_SLICES = {
     'bitmap_action_table': (199, 247),
     'select_bitmap_action': (215, 247),
     'pixel_action_table': (231, 247),
-    'dispatch_device_line_tail': (62, 181),
-    'dispatch_device_line_tail_after_c_branch': (72, 181),
-    'dispatch_device_line_tail_after_pixel_shift': (148, 181),
     'replace_masked_byte': (24, 386),
     'replace_byte_run': (39, 386),
     'and_masked_byte': (65, 386),
@@ -1190,9 +1182,6 @@ DATA_POINTER_SITES = {
     'draw_patterned_mono_span': (6, 29, 93),
     'draw_patterned_two_bit_span': (47, 76, 143),
     'select_bitmap_action': (4,),
-    'dispatch_device_line_tail': (),
-    'dispatch_device_line_tail_after_c_branch': (64,),
-    'dispatch_device_line_tail_after_pixel_shift': (3, 13),
     'execute_graphics_line_kernel': (101,),
     'select_bitmap_replace': (3, 14),
     'select_bitmap_and': (3, 14),
@@ -1891,16 +1880,6 @@ _split_assembly_c_slices(_row[0], ((6, 14), (0x14, 0x1b)), 'stack_bounds',
                          {0xa: 0x9447c, 0x17: 0x96c50})
 
 _split_assembly_c_slices('report_stack_overflow', ((0, 15),), 'overflow_report', {1: 0x96c52})
-
-for _start, _end, _source in (
-    (0x71daf, 0x71dc4, 'runtime/graphics_draw_line.asm'),
-):
-    _row = next(row for row in ROUTINES if row[1] == _source
-                and row[3] <= _start and _end <= row[3] + row[4])
-    _refs = {site: target for site, target in _row[5].items()
-             if _start <= _row[3] + site and _row[3] + site + 4 <= _end}
-    _split_assembly_c_slices(_row[0], ((_start - _row[3], _end - _row[3]),),
-                             'additional_context', _refs)
 
 # Native C implements these individual operations in double_to_float.
 _split_assembly_c_slices('double_to_float',

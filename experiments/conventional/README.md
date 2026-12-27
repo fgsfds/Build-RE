@@ -1351,7 +1351,7 @@ the kit's `LIB386/DOS/GRAPH.LIB` alongside `CLIB3R.LIB`. The
 [staging script](build.ps1) checks the graphics library hash for each kit.
 Only the verifier reads the demo and the exact build's 22 front-end,
 three [startup](#source-built-dos-startup) and two [heap](#source-built-heap) objects.
-With the older kit, the verifier also compares four [graphics](#source-built-graphics)
+With the older kit, the verifier also compares five [graphics](#source-built-graphics)
 objects against the exact build.
 
 ```powershell
@@ -1393,9 +1393,9 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from four complete C objects compiled by the bundled WCC386. WLINK
+from five complete C objects compiled by the bundled WCC386. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
-55 members. The bundled front end keeps all 59 providers from 10.5.
+54 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1405,15 +1405,17 @@ That version calls `_SetRows_`, an extra entry absent from the matching
 | [grsvgar](../../src/runtime/graphics_extended_mode.c) | 54 | 1,779 | 73 | 12 | 580 |
 | [setrowsr](../../src/runtime/graphics_text_modes.c) | 104 | 1,383 | 39 | 11 | 0 |
 | [outtextr](../../src/runtime/graphics_text_output.c) | 116 | 686 | 35 | 17 | 0 |
+| [l1liner](../../src/runtime/graphics_lines.c) | 124 | 417 | 9 | 7 | 0 |
 
 [The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
 It verifies both archives, the 27-byte constant pool and all 112 function
 pointers in the Super VGA device records. Only the second member has
 initialized `_DATA`. The verifier scans every member for CODE and pairs
 that segment with its own private CODE by physical member number. It
-requires both directions to agree and checks all 13 exported symbols
-against the map. The callback pointers belong to DATA, so only the 164
-absolute CODE fields count toward relocation coverage.
+requires both directions to agree and checks all 15 exported symbols
+against the map. Both private line calls must land at the local entry
+inside the same member. The callback pointers belong to DATA, so only
+the 173 absolute CODE fields count toward relocation coverage.
 
 To reproduce the control for `--compare-graph PATH/FRONT.EXE`, omit only
 `GRAPH100=1` from a separate 10.0a stage's WMAKE command. Keep `CC105`,

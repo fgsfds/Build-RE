@@ -449,6 +449,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/graphics_adapter.c' = 'svgainfo.c'
         'src/runtime/graphics_text_modes.c' = 'setrows.c'
         'src/runtime/graphics_text_output.c' = 'outtext.c'
+        'src/runtime/graphics_lines.c' = 'gclipwr.c'
         'experiments/conventional/front.rsp' = 'front.rsp'
         'experiments/conventional/front.lst' = 'front.lst'
     }
@@ -1167,7 +1168,7 @@ if ($isolated) {
         if ($Target -eq 'startup') { $members += 'ksqrt', 'sprdefs', 'gchost' }
         if ($Target -eq 'frontend') {
             $members += 'setupdat', 'animdefs', 'ksqrt', 'getangle', 'mouse', 'vgapal', 'rtfmove', 'fronthst', 'grownear', 'sbrk386'
-            if ($legacyLink) { $members += 'svgainfo', 'grsvga', 'setrows', 'outtext' }
+            if ($legacyLink) { $members += 'svgainfo', 'grsvga', 'setrows', 'outtext', 'gclipwr' }
             $objects = @($members | ForEach-Object { "$_.obj" })
         }
         if ($runtimeStartup) {

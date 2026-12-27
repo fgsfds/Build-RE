@@ -80,6 +80,7 @@ def read_code_object(blob):
         b'grownear': grownear_locals,
         b'grsvgar': svga_locals,
         b'outtextr': ('OutputString_',),
+        b'l1liner': ('_L0Line_',),
         b'setrowsr': ('TextModeRows_', 'GrModeRows_', 'Load_25_',
                       'Load_VGA_', 'Load_EGA_', 'Load_MCGA_'),
         b'fprtf': ('file_putc_',),
