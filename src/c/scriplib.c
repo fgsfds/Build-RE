@@ -30,20 +30,17 @@ Prepared for public release: 03/21/2003 - Charlie Wiederhold, 3D Realms
 #include <string.h>
 #include <stdarg.h>
 #include "scriplib.h"
+#include "file_lib.h"
 #pragma intrinsic(strlen, strcpy, strcat, memcpy)
 
-extern void SafeClose(int handle);
-extern void SafeWrite(int handle, void *buffer, long count);
 extern int atoi(const char *s);
 extern double strtod(const char *s, char **endptr);
 extern int vsprintf(char *buf, const char *fmt, va_list ap);
 
 extern void Error(const char *fmt, ...);
-extern int SafeOpenWrite(const char *filename, int filetype);
 extern void SafeFree(void *ptr);
 extern int sscanf(const char *str, const char *fmt, ...);
 
-extern long LoadFile(const char *, void **);
 extern void *_nmalloc(unsigned int size);
 extern void *SafeMalloc(long size);
 extern char *_ltoa(long value, char *buf, int radix);
@@ -459,7 +456,7 @@ void OpenSaveScript(char *filename) {
         Error("OpenSaveScript called while another script is still open\n");
     }
     scriptsaveactive = 1;
-    scripthandle = SafeOpenWrite(filename, 1);
+    scripthandle = SafeOpenWrite(filename, MACT_TEXT);
 }
 
 void CloseSaveScript(void) {

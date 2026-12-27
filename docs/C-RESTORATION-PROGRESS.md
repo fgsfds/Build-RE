@@ -8,12 +8,12 @@ its own bytes, including shared code. The percentages use the totals below.
 
 | Release | Instruction bytes | C | ASM to reconstruct | ASM to keep |
 | --- | ---: | ---: | ---: | ---: |
-| PowerSlave US retail | 446,883 | 77,429 | 354,904 | 14,550 |
-| Exhumed EU retail | 451,137 | 83,416 | 353,171 | 14,550 |
-| September 24 modified | 441,724 | 74,877 | 352,297 | 14,550 |
-| **Total** | **1,339,744** | **235,722** | **1,060,372** | **43,650** |
+| PowerSlave US retail | 446,883 | 78,201 | 354,132 | 14,550 |
+| Exhumed EU retail | 451,137 | 84,188 | 352,399 | 14,550 |
+| September 24 modified | 441,724 | 75,649 | 351,525 | 14,550 |
+| **Total** | **1,339,744** | **238,038** | **1,058,056** | **43,650** |
 
-**82.405% remains in assembly** including inline code. Each release includes
+**82.233% remains in assembly** including inline code. Each release includes
 254 bytes of original inline instructions in the retained assembly total.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
@@ -56,7 +56,7 @@ builds still use the assembly versions.
 
 ### Comparing the C verifier
 
-The [C verifier](../tools/c_restoration.py) checks 109 units. Forty-nine
+The [C verifier](../tools/c_restoration.py) checks 109 units. Fifty
 match as whole modules in every release. The retail input modules also match in full.
 Exhumed additionally matches the complete `prtf`, `sprintf`, `efgfmt`,
 `localtim` and `timeutil` units.
@@ -64,12 +64,12 @@ Other coverage uses selected public functions, which can vary by release.
 
 | Release | Matched span bytes | Primary CODE object | Matched instructions |
 | --- | ---: | ---: | ---: |
-| PowerSlave US retail | 78,367 | 445,051 | 77,429 |
-| Exhumed EU retail | 84,354 | 449,309 | 83,416 |
-| September 24 modified | 75,815 | 439,915 | 74,877 |
+| PowerSlave US retail | 79,153 | 445,051 | 78,201 |
+| Exhumed EU retail | 85,140 | 449,309 | 84,188 |
+| September 24 modified | 76,601 | 439,915 | 75,649 |
 
 The verifier counts the union of the matched spans. In each release
-684 bytes are tables or alignment and 254 are inline assembly. The README
+698 bytes are tables or alignment and 254 are inline assembly. The README
 excludes both from C credit and includes instructions outside the primary
 CODE object in its denominator. Recompute
 the intersections when registrations change. Keep compiler hashes and per-unit
@@ -238,6 +238,24 @@ Three diagnostics each have two distinct addresses. Only seven bytes of
 [independently identified compiler residue](COMPILER-BUFFER-MODEL.md)
 can differ between literals. They receive no credit and remain exact in
 the independent builds.
+
+## MACT file library
+
+The [file library](../src/c/file_lib.c) matches all 19 entry points in
+each release. Watcom emits 1,536 instruction bytes, 22 bytes of internal
+alignment and 27 code relocation sites. The next module starts after
+another ten bytes of linker alignment. The compiler leaves two return
+paths for `SafeClose` after `SafeOpenAppend` and places its entry point
+immediately after `CloseSoftwareError`. The complete unit checks both paths.
+
+The [file API](../src/c/file_lib.h) is shared with the script and WAD
+readers. The storage check covers the 432-byte string block, 20 tracked
+filename pointers and two software error variables. The DOS code tests
+the terminator of the environment path for a backslash, so an existing
+trailing backslash still gets another one.
+
+Path routines and handle tracking adapt [Deer-RE's MACT implementation](https://github.com/fgsfds/Deer-RE/blob/bc5238d55dff9374ae7b3cde803384af22549041/src/mact/file_lib.c).
+The source retains the Apogee notice and [GPL terms](../GPL-2.0.TXT).
 
 ## Build geometry
 

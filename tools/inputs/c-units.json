@@ -1252,19 +1252,8 @@
         "exhumed-eu-retail": "file_lib_eu.s",
         "powerslave-1996-09-24-modified": "file_lib_early.s"
       },
-      "functions": [
-        "SafeFileExists_",
-        "SafeFileLength_",
-        "LoadFile_",
-        "SaveFile_",
-        "SoftwareError_",
-        "SafeOpenWrite_",
-        "SafeOpenRead_",
-        "OpenSoftwareError_",
-        "SafeRead_",
-        "SafeWrite_",
-        "SafeOpen_"
-      ]
+      "verify_storage": true,
+      "verify_aligned_strings": true
     },
     {
       "name": "zone",

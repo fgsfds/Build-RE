@@ -1,3 +1,4 @@
+#include "file_lib.h"
 #include <string.h>
 #pragma intrinsic(strlen, strcpy, strcat)
 
@@ -13,8 +14,6 @@ extern unsigned short CalculateCRC(unsigned char *buf, int size);
 extern int WAD_CheckNumForName(const char *name);
 extern void Error(const char *fmt, ...);
 extern long _lseek(int handle, long offset, int origin);
-extern void SafeRead(int handle, void *buffer, long count);
-extern void SafeWrite(int handle, void *buffer, long count);
 
 extern long numlumps;
 extern lumpinfo_t *lumpinfo;
