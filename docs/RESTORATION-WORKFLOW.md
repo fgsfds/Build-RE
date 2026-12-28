@@ -579,14 +579,29 @@ marker objects. This mode produces diagnostic candidates only.
 
 After refreshing CODE inventories, run `python tools/sync_historical_crt_owners.py` to check historical ownership. Review changes from `--write` before updating the pinned selected-byte test. The tool only trims existing historical selections.
 
+## Read-only triage
+
+Run the project checks first. Use deterministic comparisons on the complete
+reports. Check each release and search separately. Exclude its unchanged
+controls from new matches. Count compiler rejects and unvisited inputs
+separately from mismatches. A short list of examples cannot rule out
+unshown matches. In matching-decomp 2.5.251 the compact OMF review counts
+all equal inputs including controls and shows how many groups are displayed.
+
+For unresolved failures, when delegation is authorized, use the personal
+Codex agent `ci_reader` (`gpt-6-luna`, low effort) in a fresh context.
+Group related errors in one short redacted handoff. Include the command,
+exit status, observed counts, missing evidence, first error and one question.
+For CI include the full SHA, run link, latest attempt and required jobs.
+Ask for a likely cause and evidence location. Check the answer against the
+full report. If unavailable, inspect locally. Keep the helper read-only
+and optional. It inherits the parent's permissions.
+
 ## Publication
 
-For delegated triage, give one helper a fresh context and only the full
-SHA, repo, branch and expected checks or a redacted failure log. Ask for
-the run link, attempt, first failing step and missing evidence. Use routine
-polling for waits. Keep edits, reruns, credentials and final decisions
-with the integrator. If no workflow is configured, record that separately
-from a passing run. Verify the evidence below before reporting success.
+Poll with a watcher or API. Keep missing workflows, skipped jobs and
+failures distinct. The integrator verifies the current push and decides
+whether to rerun. Never delegate credentials or publishing.
 
 Sign only reviewed inputs. After an authorized push run
 `python tools/watch_push.py <full-pushed-sha>` alongside independent work.
