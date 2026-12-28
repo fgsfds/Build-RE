@@ -274,3 +274,21 @@ cdeu.exe: cdeu.obj cdtest.obj cdeu.lnk clib3r.lib
 cdsept.exe: cdsept.obj cdtest_s.obj cdsept.lnk clib3r.lib
 cdus.exe cdeu.exe cdsept.exe:
     wlink @$*.lnk
+
+maphdr = build95.h player.h makefile
+
+map.obj: map.c buildaux.h $(maphdr)
+mtest.obj: mtest.c $(maphdr)
+map.obj mtest.obj:
+    $(cc) $*.c $(gameflags) /fo=$@
+
+map_s.obj: map.c buildaux.h $(maphdr)
+    $(cc) map.c $(septflags) /fo=$@
+
+mtest_s.obj: mtest.c $(maphdr)
+    $(cc) mtest.c $(septflags) /fo=$@
+
+automap.exe: map.obj mtest.obj automap.lnk clib3r.lib
+mapsept.exe: map_s.obj mtest_s.obj mapsept.lnk clib3r.lib
+automap.exe mapsept.exe:
+    wlink @$*.lnk

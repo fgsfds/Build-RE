@@ -12,7 +12,7 @@ the instruction bytes in that executable. The columns cover the US retail
 | Restored C | 93,877 | 100,097 | 91,858 |
 | ASM to reconstruct | 337,892 | 335,924 | 334,752 |
 | ASM to keep | 15,114 | 15,116 | 15,114 |
-| WMAKE / WLINK | 60,414 | 60,529 | 58,614 |
+| WMAKE / WLINK | 62,547 | 62,662 | 60,786 |
 | Precompiled code | 0 | 0 | 0 |
 
 Across all 1,339,744 instruction bytes, **78.665% remains in assembly**
@@ -21,17 +21,17 @@ each PowerSlave release and 820 in Exhumed.
 The [independent build](INDEPENDENT-BUILD.md) uses assembly throughout
 and consumes no precompiled code.
 
-WMAKE / WLINK measures the overlapping share verified by the [nineteen
+WMAKE / WLINK measures the overlapping share verified by the [twenty-one
 native targets](../experiments/conventional/README.md).
-The native relocation counts are 2,284 for US retail, 2,285 for Exhumed
-and 2,174 for September. [CD audio](#cd-audio) has a separate program
-for each release. The event and stream programs each cover two profiles.
+The native relocation counts are 2,355 for US retail, 2,356 for Exhumed
+and 2,245 for September. [CD audio](#cd-audio) has a separate program
+for each release. The event, map and stream programs each cover two profiles.
 Shared modules count once per release, including the five MACT modules in
 the [settings tests](../experiments/conventional/README.md#dos-settings).
-Of the 179,557 bytes across the releases, 177,407 also count toward C.
-The 2,150 remaining bytes comprise 639 bytes of HMI interrupt helpers,
-1,503 inline Build bytes, six bytes from Watcom stack allocations and
-the two-byte Exhumed video interrupt.
+Of the 185,995 bytes across the releases, 183,479 also count toward C.
+The 2,516 remaining bytes comprise 639 bytes of HMI interrupt helpers,
+1,503 inline engine bytes, 366 inline map bytes, six bytes from Watcom
+stack allocations and the two-byte Exhumed video interrupt.
 The test drivers and precompiled runtime receive no credit. The complete
 builds still use the assembly versions.
 
@@ -746,7 +746,8 @@ retail release has 2,133 bytes and 71 LE relocations. September has 2,172
 bytes and 72 relocations. The storage check covers both zoom variables
 and the retail-only tower flag. The [inline audit](#inline-assembly)
 excludes 122 bytes per release, leaving 2,011 C bytes in each retail
-file and 2,050 in September.
+file and 2,050 in September. The two [WLINK programs](../experiments/conventional/README.md#overhead-map)
+check the drawing calls with a synthetic map.
 
 The [source comparison](HISTORICAL-PORT-REVIEW.md#build-version-comparison)
 identified the wall passes. The DOS code shifts each product separately
