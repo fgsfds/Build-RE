@@ -104,9 +104,9 @@ def mixed_routine(selector, index=None):
         # the bundled build has only fragments. Exclude switch tables and
         # use the correct public for objects with multiple entry points.
         from build_watcom100a import MODULES
-        from build_watcom95 import MODULES as STRINGS
+        from build_watcom95 import MODULES as RUNTIME95
         bounds = [(module.raw + module.prefix - 0x25600 + lo, hi - lo)
-                  for module in (*MODULES, *STRINGS) for lo, hi, public in module.regions
+                  for module in (*MODULES, *RUNTIME95) for lo, hi, public in module.regions
                   if name == public.rstrip('_')]
         if len(bounds) != 1:
             return None
@@ -213,8 +213,8 @@ def interleaved_objects(retained, compiled, units):
 
 def routine_context(selector, index=None):
     from restoration_batch import historical_choices
-    from build_watcom95 import MODULES as STRINGS
-    for module in STRINGS:
+    from build_watcom95 import MODULES as RUNTIME95
+    for module in RUNTIME95:
         if selector in (module.name, module.unit.name, 'src/' + module.unit.source + '.c'):
             selector = module.symbol
             break
@@ -345,7 +345,7 @@ def routine_context(selector, index=None):
                              for m in historical],
         optional_watcom95=[dict(symbol=m.symbol, source='src/'+m.unit.source+'.c', object=m.name,
                                 instruction_bytes=m.instructions, fixture=m.fixture)
-                           for m in STRINGS if any(n + '.obj' in m.replaces for n in names)],
+                           for m in RUNTIME95 if any(n + '.obj' in m.replaces for n in names)],
         fixtures=[fixture.script for fixture in index.checks if fixture.objects.intersection(names)],
         behavior_fixtures=[BEHAVIOR_FIXTURES[name] for name in sorted(names)
                            if name in BEHAVIOR_FIXTURES],
@@ -654,7 +654,7 @@ def main():
                           help='Opt into DOSBox game smoke (requires --full)')
     for command in (batch_check, validate):
         command.add_argument('--watcom95', type=Path,
-                             help='Also build the 9.5b string profile on whole-image validation')
+                             help='Also build the 9.5b runtime profile on whole-image validation')
     for command in (probe, validate):
         command.add_argument('--fixtures', action='store_true',
                              help='Run affected behavioral fixtures with probe/--changed')
@@ -727,7 +727,7 @@ def main():
         if args.command == 'validate' and args.changed and (args.watcom100a or args.watcom95):
             raise ValueError('--watcom100a and --watcom95 require whole-image validation')
         if args.command == 'batch' and args.watcom95 and not args.finish:
-            raise ValueError('Supply --watcom95 with batch --finish to check the complete string profile')
+            raise ValueError('Supply --watcom95 with batch --finish to check the complete runtime profile')
         if args.command == 'validate' and not args.changed:
             if args.fixtures:
                 raise ValueError('--fixtures requires probe or validate --changed; use --full for all fixtures')

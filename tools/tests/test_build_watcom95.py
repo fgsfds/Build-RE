@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-import build_watcom95 as strings
+import build_watcom95 as runtime
 from component_inventory import inventory, replace_owners
 from restore import ContextIndex, routine_context
 from test_match_objects import record
@@ -19,9 +19,9 @@ def example(name=b'strcat_', length=55):
     return blob + record(0x91, b'\0\1' + bytes([len(name)]) + name + bytes(5))
 
 
-class RuntimeStrings(unittest.TestCase):
+class RuntimeObjects(unittest.TestCase):
     def test_closed_ranges_and_replacement_owners(self):
-        cat, find = strings.MODULES
+        cat, find = runtime.MODULES[:2]
         self.assertEqual((cat.raw, cat.end, cat.replaces), (0x85823, 0x8585a, ('catseg.obj', 'strcat.bin')))
         self.assertEqual((find.raw, find.end, find.replaces), (0x8851b, 0x885dd, ('strfind.obj',)))
         rows = []
@@ -32,14 +32,14 @@ class RuntimeStrings(unittest.TestCase):
                 key = 'object' if owner.endswith('.obj') else 'binary'
                 rows.append(dict(raw_offset=start, bytes=end-start, region='CODE', **{key: owner}))
         self.assertEqual(sum(r['bytes'] for r in rows if 'binary' in r), 8)
-        result = replace_owners(rows, strings.MODULES, 'Watcom 9.5b')
+        result = replace_owners(rows, (cat, find), 'Watcom 9.5b')
         self.assertEqual([(r['object'], r['bytes']) for r in result], [('cat95.obj', 55), ('strs95.obj', 194)])
         self.assertTrue(all(r['compiler'] == 'Watcom 9.5b' and r['implementation'] == 'compiler instructions'
                             for r in result))
         for bad in (rows[1:], rows[:-1], [*rows, rows[-1]],
                     [dict(r, binary='wrong.bin') if 'binary' in r else r for r in rows]):
             with self.assertRaises(ValueError):
-                replace_owners(bad, strings.MODULES, 'Watcom 9.5b')
+                replace_owners(bad, (cat, find), 'Watcom 9.5b')
 
     def test_context_excludes_superseded_assembly_slices(self):
         index = ContextIndex()
@@ -53,49 +53,76 @@ class RuntimeStrings(unittest.TestCase):
             self.assertEqual([m['object'] for m in row['optional_watcom95']], ['strs95.obj'])
 
     def test_require_complete_code_one_public_no_externals_and_identical_markers(self):
-        cat = strings.MODULES[0]
+        cat = runtime.MODULES[0]
         body = example()
         with self.assertRaisesRegex(ValueError, 'inline instructions'):
-            strings.bind_pair(cat, body, body + b'\0')
+            runtime.bind_pair(cat, body, body + b'\0')
         with self.assertRaisesRegex(ValueError, 'library member'):
-            strings.bind_pair(cat, body, body)
+            runtime.bind_pair(cat, body, body)
         for invalid in (example(b'other_'), example(length=51), body + record(0x8c, b'\x03ext\x00')):
             with self.assertRaises(ValueError):
-                strings.bind_pair(cat, invalid, invalid)
-        with patch.dict(strings.OBJECTS, {cat.name: sha256(body).hexdigest()}):
-            self.assertEqual(strings.bind_pair(cat, body, body), (bytes(55), {}, {}, {}))
+                runtime.bind_pair(cat, invalid, invalid)
+        with patch.dict(runtime.OBJECTS, {cat.name: sha256(body).hexdigest()}):
+            self.assertEqual(runtime.bind_pair(cat, body, body), (bytes(55), {}, {}, {}))
+
+    def test_writer_preserves_helpers_and_compiles_the_buffer_store(self):
+        from check_dos_write import WRITE, WRITE95
+        from verify_c_leaf import FUNCTION_ADDRESSES
+        writer = runtime.MODULES[2]
+        self.assertEqual((writer.raw, writer.instructions, writer.replaces), (WRITE.raw, 465, ('rtwrite.obj',)))
+        self.assertEqual([(site, FUNCTION_ADDRESSES[name]) for site, name in WRITE.calls],
+                         [(site, FUNCTION_ADDRESSES[name]) for site, name in WRITE95.calls])
+        self.assertEqual(tuple(dict.fromkeys(name for _, name in WRITE95.calls)), writer.calls)
+        self.assertTrue(writer.target_frame)
+        spans = [dict(region='CODE', raw_offset=writer.raw, bytes=writer.instructions, object=writer.name)]
+        rows = replace_owners(spans, [writer], 'Watcom 9.5b')
+        inline = [(r['raw_offset'] - writer.raw, r['bytes']) for r in rows
+                  if r['implementation'] == 'inline assembly']
+        self.assertEqual(inline, [(75, 8), (129, 6), (217, 2), (275, 6), (365, 6), (415, 6)])
+        self.assertEqual(sum(r['bytes'] for r in rows if r['implementation'] == 'compiler instructions'), 431)
+        for selector in ('rtwrite', 'write_', 'src/runtime/write_descriptor.c'):
+            row = routine_context(selector)
+            self.assertEqual([m['object'] for m in row['optional_watcom95']], ['rtwrite.obj'])
+
+    def test_wrong_marker_site_fails_even_with_unchanged_total(self):
+        writer = runtime.MODULES[2]
+        moved = [(76, 84), *writer.inline_ranges[1:]]
+        for result in ((465, 34, moved, [], 6), (465, 34, writer.inline_ranges, [], 7)):
+            with patch('compare_watcom_markers.compare', return_value=result):
+                with self.assertRaisesRegex(ValueError, 'inline instructions'):
+                    runtime.bind_pair(writer, b'ordinary', b'marker')
 
     def test_kit_verified_before_dosbox_launch(self):
-        with TemporaryDirectory() as tmp, patch.object(strings, 'run_compiler_batch') as run:
+        with TemporaryDirectory() as tmp, patch.object(runtime, 'run_compiler_batch') as run:
             root = Path(tmp)
             (root / 'binw').mkdir()
-            for name in strings.PINS:
+            for name in runtime.PINS:
                 (root / name).write_bytes(b'wrong')
             with self.assertRaisesRegex(ValueError, '9.5b dependency'):
-                strings.compile_pair(root, root, False)
+                runtime.compile_pair(root, root, False)
             run.assert_not_called()
 
     def test_no_credit_for_unverified_or_modified_output(self):
-        with TemporaryDirectory() as tmp, patch.object(strings, 'inspect_objects') as inspect:
+        with TemporaryDirectory() as tmp, patch.object(runtime, 'inspect_objects') as inspect:
             root = Path(tmp)
-            files = strings.artifacts()
-            self.assertEqual(len(set(files)), 6)
+            files = runtime.artifacts()
+            self.assertEqual(len(set(files)), 8)
             for path in files:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes(b'placeholder')
-            hashes = {path: strings.digest(root / path) for path in files}
+            hashes = {path: runtime.digest(root / path) for path in files}
             receipt = dict(status='passed', mode='full', whole_image_verified=True,
-                           executable_sha256=strings.TARGET_SHA256, artifact_hashes=hashes)
+                           executable_sha256=runtime.TARGET_SHA256, artifact_hashes=hashes)
             for bad in (dict(mode='exact'), dict(status='pending'), dict(whole_image_verified=False),
                         dict(artifact_hashes={k: v for k, v in hashes.items() if '/mark/' not in k}),
                         dict(validation_inputs={'old': 'source'})):
                 (root / 'validation.json').write_text(json.dumps(dict(receipt, **bad)))
                 with self.assertRaisesRegex(ValueError, 'full --watcom95'):
-                    strings.inventory_modules(root)
+                    runtime.inventory_modules(root)
             (root / 'validation.json').write_text(json.dumps(receipt))
             (root / 'wat95/mark/cat95.obj').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'full --watcom95'):
-                strings.inventory_modules(root)
+                runtime.inventory_modules(root)
             inspect.assert_not_called()
 
     def test_separate_inventories_require_their_marker_evidence(self):

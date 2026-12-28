@@ -36,8 +36,8 @@ $archiveOnly = $unit -or $Target -eq 'gamecore'
 if (($Target -eq 'render') -ne $PSBoundParameters.ContainsKey('Tasm')) {
     throw 'Supply -Tasm with the path to Turbo Assembler 3.1 for the render target only.'
 }
-if ($Watcom95 -and $Target -ne 'strings') {
-    throw 'Only the strings trial accepts -Watcom95.'
+if ($Watcom95 -and $Target -notin 'strings', 'streams') {
+    throw 'Only strings and streams accept -Watcom95.'
 }
 if ($SosLibrary -and $Target -ne 'pcm') {
     throw 'Only the PCM comparison accepts -SosLibrary.'
@@ -635,13 +635,6 @@ if ($Target -eq 'strings') {
     if ($Watcom95) {
         $orderedUnits = @('cat95') + $orderedUnits
         $sources['src/runtime/strcat95.c'] = 'cat95.c'
-        $pins = Get-Content -LiteralPath (Join-Path $root 'tools/data/watcom95-compiler.json') -Raw |
-            ConvertFrom-Json
-        New-Item -ItemType Directory -Path (Join-Path $stage 'bin95') | Out-Null
-        foreach ($path in 'binw/wcc386.exe', 'binw/dos4gw.exe') {
-            $dest = 'bin95/' + [IO.Path]::GetFileName($path)
-            Copy-PinnedInput (Join-Path $Watcom95 $path) $dest $pins.$path
-        }
     }
 }
 if ($Target -eq 'streams') {
@@ -716,6 +709,17 @@ if ($Target -eq 'streams') {
         'experiments/conventional/dosframe.asm' = 'dosframe.asm'
         'experiments/conventional/iohost.c' = 'iohost.c'
         'experiments/conventional/streams.rsp' = 'streams.rsp'
+    }
+    $bindings = if ($Watcom95) { 'write95.rsp' } else { 'write105.rsp' }
+    $sources["experiments/conventional/$bindings"] = 'write.rsp'
+}
+if ($Watcom95) {
+    $pins = Get-Content -LiteralPath (Join-Path $root 'tools/data/watcom95-compiler.json') -Raw |
+        ConvertFrom-Json
+    New-Item -ItemType Directory -Path (Join-Path $stage 'bin95') | Out-Null
+    foreach ($path in 'binw/wcc386.exe', 'binw/dos4gw.exe') {
+        $dest = 'bin95/' + [IO.Path]::GetFileName($path)
+        Copy-PinnedInput (Join-Path $Watcom95 $path) $dest $pins.$path
     }
 }
 if ($Target -in 'strings', 'streams') {

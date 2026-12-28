@@ -8,7 +8,7 @@ from compare_exe import TARGET_SHA256
 from component_inventory import CODE, CODE_END, inventory
 from restoration_build import digest, write_json
 from restoration_coverage import (AUDIT, ROOT, historical_assembly, initialized_bytes,
-                                  restored_c_bytes, strings95_assembly)
+                                  restored_c_bytes, runtime95_assembly)
 from restoration_diagram import scope_bytes, linked_sites, DEMO_CODE_SITES
 from validation_workflow import validation_inputs
 
@@ -25,11 +25,11 @@ def breakdown(counts, precompiled=0):
     return {name: dict(bytes=n, percent=round(n * 100 / total, 3)) for name, n in parts.items()}
 
 
-def check_profile(profile, historical, strings95=False):
+def check_profile(profile, historical, runtime95=False):
     """Check reported C, assembly and library shares against actual byte ownership."""
     standalone, inline = AUDIT['standalone_assembly'], AUDIT['inline_assembly']
-    if strings95:
-        expected = strings95_assembly(standalone, inline)
+    if runtime95:
+        expected = runtime95_assembly(standalone, inline)
     elif historical:
         expected = historical_assembly(standalone, inline)
     else:
@@ -38,7 +38,7 @@ def check_profile(profile, historical, strings95=False):
     expected['compiler'] = restored_c_bytes(AUDIT['code_bytes'], expected, AUDIT['unattributed'])
     expected['tables'] = AUDIT['compiler_tables_and_alignment']
     if any(profile[key]['bytes'] != count for key, count in expected.items()):
-        label = 'strings95' if strings95 else 'historical' if historical else 'bundled'
+        label = 'runtime95' if runtime95 else 'historical' if historical else 'bundled'
         raise ValueError(f'Check {label} C, assembly and library counts in the attribution audit')
 
 
@@ -67,16 +67,16 @@ def checkpoint(build, markers):
                    smoke=receipt['game_smoke'], wmake_bytes=compiled, wlink_bytes=linked,
                    linked_sites=linked_sites(), code_sites=DEMO_CODE_SITES, profiles={})
     for name, path in [('bundled', 'FATE.EXE'), ('historical', 'wat100a/FATE.EXE'),
-                       ('strings95', 'wat95/FATE.EXE')]:
+                       ('runtime95', 'wat95/FATE.EXE')]:
         if path not in artifacts:
             continue
-        old, strings95 = name == 'historical', name == 'strings95'
-        data = inventory(build, markers, watcom100a=old, watcom95=strings95)
+        old, runtime95 = name == 'historical', name == 'runtime95'
+        data = inventory(build, markers, watcom100a=old, watcom95=runtime95)
         summary['profiles'][name] = breakdown(data['implementation']['CODE'],
                                               sum(data['selected_library_code'].values()))
         plan = assembly_plan(data['spans'])
         profile = summary['profiles'][name]
-        check_profile(profile, old, strings95)
+        check_profile(profile, old, runtime95)
         if (sum(plan.values()) != profile['combined']['bytes']
                 or not old and plan['keep'] != AUDIT['preserved_assembly']):
             raise ValueError('Assembly plan differs from the measured ownership inventory')

@@ -1,0 +1,3 @@
+alias __IOMode_=get_io_mode_
+alias __set_errno_=set_errno_
+alias __set_errno_dos_=set_dos_errno_

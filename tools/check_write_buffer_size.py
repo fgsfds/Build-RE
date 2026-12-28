@@ -13,8 +13,8 @@ REGS = tuple(getattr(r, 'UC_X86_REG_' + name)
 BUFFER, STACK = 0x120000, 0x13f000
 
 
-def check(image, obj):
-    compiled = WRITE.bind(image, obj)
+def check(image, obj, writer=WRITE):
+    compiled = writer.bind(image, obj)
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0x60000, 0x10000)
     cpu.mem_map(0x100000, 0x40000)

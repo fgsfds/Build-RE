@@ -21,13 +21,28 @@ extern unsigned stackavail(void);
 extern void report_stack_overflow(void);
 #pragma aux report_stack_overflow modify exact [eax];
 
-/* Watcom's dynamic stack buffer stays live until the EBP epilogue.
- * Its address is saved directly to frame.buffer at EBP-8. Splitting
- * that store into a C assignment introduces an extra register move. */
+/* The allocation lasts until the EBP epilogue. With 9.5b the compiler
+ * stores ESP directly in frame.buffer. 10.5 uses a temporary register
+ * for that assignment, so its direct store remains explicit. */
 extern void stack_buffer(unsigned);
 #pragma aux stack_buffer = "sub esp,eax" parm nomemory [eax] modify exact nomemory [esp];
+#ifdef FATE_WATCOM95
+#pragma aux get_io_mode "__IOMode_";
+#pragma aux set_errno "__set_errno_";
+#pragma aux set_dos_errno "__set_errno_dos_";
+#pragma aux report_stack_overflow "__STKOVERFLOW_";
+extern unsigned char *buffer_sp(void);
+#pragma aux buffer_sp = value [esp] modify exact nomemory [];
+extern const unsigned char *source_in_eax(const unsigned char *);
+#pragma aux source_in_eax = parm [eax] value [eax] modify exact [];
+#define save_mode(bits) (bits)
+#define accepted_count(n) in_esi(n)
+#else
 extern void save_stack_top(void);
 #pragma aux save_stack_top = "mov [ebp-8],esp" modify exact [];
+#define save_mode(bits) in_edx(bits)
+#define accepted_count(n) (n)
+#endif
 
 /* Fold DOS carry into the sign bit. The seek also returns the low
  * word in AX. Complete the signed result in EDX before testing it. */
@@ -60,11 +75,6 @@ extern unsigned char origin_in_al(unsigned char);
 extern unsigned char in_ah(unsigned char);
 #pragma aux in_ah = parm [ah] value [ah] modify exact [];
 
-/* Only read ESI after preserve_count. The errno setter preserves it. */
-extern unsigned current_esi(void);
-#pragma aux current_esi = value [esi] modify exact [];
-extern void preserve_count(unsigned);
-#pragma aux preserve_count = parm [esi] modify exact [esi];
 extern unsigned char *buffer_in_eax(unsigned char *);
 #pragma aux buffer_in_eax = parm [eax] value [eax] modify exact [];
 extern const unsigned char *cursor_in_edx(const unsigned char *);
@@ -84,13 +94,17 @@ int write(int fd, const unsigned char *source, unsigned length)
         unsigned flushed;
         WriteStatus status;
         const unsigned char *cursor;
+#ifdef FATE_WATCOM95
+        unsigned char *buffer;
+#else
         unsigned char * volatile buffer;
+#endif
         unsigned consumed;
     } frame;
     unsigned mode, prior;
 
     mode = get_io_mode(fd);
-    prior = in_edx(mode);
+    prior = save_mode(mode);
     frame.mode.value = mode;
     if (!mode) {
         set_errno(4);
@@ -122,20 +136,18 @@ dos_error:
         int handle = in_ebx(fd);
         const void *data = source_in_edx(source);
         int result = dos_write_descriptor(handle, data, length, DOS_WRITE);
-        unsigned actual = in_edx(result);
         frame.status.value = result;
         if (result < 0)
             goto dos_error;
         if (result != length) {
             set_errno(12);
-            length = actual;
+            length = result;
         }
     } else {
         unsigned available, capacity, size, used;
         unsigned char *buffer;
         unsigned zero, consumed;
         int result;
-        unsigned actual;
 
         /* Leave 48 bytes free beyond the 128- or 512-byte buffer. */
         available = stackavail();
@@ -151,7 +163,12 @@ dos_error:
         stack_buffer(size);
         frame.consumed = zero;
         frame.flushed = zero;
+#ifdef FATE_WATCOM95
+        source = source_in_eax(source);
+        frame.buffer = buffer_sp();
+#else
         save_stack_top();
+#endif
         frame.cursor = source;
 
         while (frame.consumed < length) {
@@ -164,20 +181,18 @@ dos_error:
                     int handle = in_ebx(fd);
                     const void *data = source_in_edx(buffer);
                     result = dos_write_descriptor(handle, data, in_ecx(capacity), DOS_WRITE);
-                    preserve_count(result);
+                    used = accepted_count(result);
                     frame.status.value = result;
                     if (result < 0)
                         goto dos_error;
-                    if (result != capacity) {
+                    if (used != capacity) {
 partial:
                         set_errno(12);
-                        return frame.flushed + current_esi();
+                        return frame.flushed + used;
                     }
-                    /* Only the prefix was inserted. The LF is still
-                     * pending. On a full write the count equals capacity,
-                     * so their XOR resets the output cursor. */
+                    /* Only the CR was inserted. The LF is still pending. */
                     consumed = in_eax(frame.consumed);
-                    used = in_esi(current_esi() ^ capacity);
+                    used = in_esi(0);
                     frame.flushed = consumed;
                 }
             }
@@ -201,14 +216,14 @@ partial:
                 int handle = in_ebx(fd);
                 const void *data = source_in_edx(buffer);
                 result = dos_write_descriptor(handle, data, in_ecx(capacity), DOS_WRITE);
-                preserve_count(result);
+                used = accepted_count(result);
                 frame.status.value = result;
                 if (result < 0)
                     goto dos_error;
-                if (result != capacity)
+                if (used != capacity)
                     goto partial;
                 consumed = in_eax(frame.consumed);
-                used = in_esi(current_esi() ^ capacity);
+                used = in_esi(0);
                 frame.flushed = consumed;
             }
         }
@@ -216,13 +231,12 @@ partial:
             int handle = in_ebx(fd);
             const void *data = source_in_edx(frame.buffer);
             result = dos_write_descriptor(handle, data, in_ecx(used), DOS_WRITE);
-            actual = in_edx(result);
             frame.status.value = result;
             if (result < 0)
                 goto dos_error;
             if (result != used) {
                 set_errno(12);
-                return frame.flushed + actual;
+                return frame.flushed + result;
             }
         }
     }

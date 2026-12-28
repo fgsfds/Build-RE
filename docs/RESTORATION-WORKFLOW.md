@@ -195,9 +195,9 @@ built with the included compiler.
 `historical` is **Mixed (10.5 + 10.0a)**. It switches the
 [registered units](../tools/build_watcom100a.py) to 10.0a, reuses 10.5
 objects elsewhere and retains the source assembly.
-`strings95` is **Strings (10.5 + 9.5b)**. It uses the
-[Lot7P compiler kit](EXACT-BUILD.md#optional-watcom-95b-strings) for
-`strcat` and `strstr`. Use `context cat95 strs95` to see their
+`runtime95` is **Runtime (10.5 + 9.5b)**. It uses the
+[Lot7P compiler kit](EXACT-BUILD.md#optional-watcom-95b-runtime) for
+`strcat`, `strstr` and `write`. Use `context cat95 strs95 rtwrite` to see their
 bundled and optional owners. All three profiles use zero precompiled
 CODE. Keep [library comparisons](EXACT-BUILD.md#watcom-105-without-precompiled-code)
 outside the validated output directories.
@@ -211,7 +211,7 @@ only for an accepted second image. Without it, the queue describes the bundled
 build and can include routines already restored under the historical compiler.
 For two profiles use [matching-decomp](#matching-decomp) 2.5.201 or later.
 The checkpoint emits an inventory for each validated profile after a fresh
-marker audit. Use `strings95-ownership.json` for the optional string image
+marker audit. Use `runtime95-ownership.json` for the optional runtime image
 or pass `--watcom95` with `--markers` to `component_inventory.py`.
 Compare two inventories at a time.
 Swap the inventory arguments to find opportunities in the other direction.
@@ -510,7 +510,7 @@ fixtures once per command. With the kit, selecting a replaced bundled object
 also checks its historical replacement. Use a historical object name such
 as `inp100` to check that module directly. For a bundled-only run, omit
 `--watcom100a` and historical-only names throughout. To include the
-independent string profile, append `--watcom95 C:\WATCOM95` to
+independent 9.5b runtime profile, append `--watcom95 C:\WATCOM95` to
 `batch --finish` only. Use `--reference` for checkpoint acceptance.
 
 ```powershell

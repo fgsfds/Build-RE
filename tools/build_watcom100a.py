@@ -36,6 +36,7 @@ class Module:
     following: tuple = ()
     dense_counts: tuple = ()
     headers: tuple = ()
+    target_frame: bool = False
 
     @property
     def switch_tables(self):
@@ -124,7 +125,8 @@ class Module:
         counts = {0: tuple(n // 4 for _, _, n in self.switch_tables)} if self.dense_counts else None
         result = bind_switch_groups(
             blob, base=self.raw - 0x25600 if base is None else base, loaded=loaded,
-            tables=tables, dense_counts=counts, data_targets={n: DATA_OFFSETS[n] for n in self.data},
+            tables=tables, dense_counts=counts, target_frame=self.target_frame,
+            data_targets={n: DATA_OFFSETS[n] for n in self.data},
             call_targets={n: FUNCTION_ADDRESSES[n] for n in self.calls})
         if len(result[0]) != self.instructions + self.prefix:
             raise ValueError(f'Wrong complete CODE size for {self.name}')
@@ -486,6 +488,7 @@ def measure_inline(module, stage):
 # Only declaration-only headers belong here. A header with an inline
 # helper would need its own instrumented copy for the marker compilation.
 DECLARATIONS = {
+    'dosmode.h': '22137f6251ef6648543dfcd5f3a739b4e3377f0457e405f445015f72dd31f19d',
     'syncin.h': '9c2c1420f12e37d70e0964e7c57472d00159d73e5c27fd7493ca5e3b903e27cb',
     'vgaport.h': 'b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd',
     'bgeom.h': '10fdb196571ccf555e66c0a790a79658ee31c4719e78ec2e1f56ae9977667c44',

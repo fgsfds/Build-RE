@@ -1074,7 +1074,7 @@ The stream trial also links `memset`, `toupper`, `_fmemmove` and the two
 fill functions. The [scope check](check_scope.py) removes these 299
 shared bytes, leaving 1,255 distinct bytes and all ten new sites.
 
-With the optional [9.5b kit](../../docs/EXACT-BUILD.md#optional-watcom-95b-strings),
+With the optional [9.5b kit](../../docs/EXACT-BUILD.md#optional-watcom-95b-runtime),
 WMAKE also compiles `cat95.obj` and uses 9.5b for `strfind.obj`.
 Both objects must be byte-identical to 10.0a CLIB3R members 108 and 128
 when comparing against that archive. Set `$kit95` to its compiler root
@@ -1133,8 +1133,8 @@ routines in the exact build. Only complete source objects count here.
 The [link harness](iohost.c) supplies an empty main and temporary
 runtime state. Of 129 calls and tail jumps, 124 resolve inside the
 restored objects. The five external calls allocate or release a block,
-grow DGROUP, request more memory or report stack overflow. Both linkers
-select the same 26 CLIB3R members. The error accessors now provide the
+grow DGROUP, request more memory or report stack overflow. With the
+10.5 writer, both linkers select the same 26 CLIB3R members. The error accessors now provide the
 two BSS slots directly, removing the extra `errno` member and its two LE
 sites. The process ID comes from the real `__psp` global.
 
@@ -1203,7 +1203,7 @@ python experiments/conventional/check_streams.py $a $rekit --repeat $b --referen
 ```
 
 Add `-Watcom100a $kit` to both builds to compare historical links.
-Both trials keep WCC386 and WASM 10.5 fixed. Fresh stages reproduced
+These two trials keep WCC386 and WASM 10.5 fixed. Fresh stages reproduced
 all 54 objects and each executable. WLINK 10.5 emits 182 LE records
 and WLINK 10.0 emits 183. No field crosses a page boundary in either
 link. The [post-link checks](check_streams.py) verify 7,331 CODE bytes,
@@ -1213,6 +1213,27 @@ outside that count. The five-byte `close` transfer has multiple literal
 matches. Its destination identifies
 the jump to the restored descriptor close routine. The trial excludes
 all host and vendor code from the source totals.
+
+The [9.5b profile](../../docs/EXACT-BUILD.md#optional-watcom-95b-runtime)
+uses the original external names in the 832-byte `rtwrite.obj`.
+[Three aliases](write95.rsp) bind the mode query and error setters to
+our C routines. The overflow call directly names `__STKOVERFLOW_`
+from `stk386`. This drops the extra `seterrno` member. The
+[10.5 profile](write105.rsp) aliases only the overflow call here.
+Read `write.rsp` before `streams.rsp` to preserve library order.
+
+Use the same `$kit95` and `$exact` as for the optional string trial.
+Run this pair with and without `-Watcom100a $kit` to test both linkers.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target streams -Watcom95 $kit95
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target streams -Watcom95 $kit95
+python experiments/conventional/check_streams.py $a $rekit --watcom95 --repeat $b --reference work/reference.exe --controls $exact
+```
+
+Each link has 182 LE records. The checks cover the same 7,331 CODE
+bytes, 129 calls and 54 absolute references. The 10.0a comparison
+also requires an exact match with archive member 337 after linking.
 
 ## Linked board paths
 

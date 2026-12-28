@@ -61,13 +61,13 @@ and 15,087 inline (3.639%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.
 
-**[Strings (10.5 + 9.5b)](docs/EXACT-BUILD.md#optional-watcom-95b-strings)**
-uses 9.5b for complete `strcat` and `strstr` objects and 10.5 for the other C units.
-It produces 378,406 C instruction bytes (91.262%) and
-**30,854 assembly bytes (7.441%)**,
+**[Runtime (10.5 + 9.5b)](docs/EXACT-BUILD.md#optional-watcom-95b-runtime)**
+uses 9.5b for `strcat`, `strstr` and `write` and 10.5 for the other C units.
+It produces 378,409 C instruction bytes (91.262%) and
+**30,851 assembly bytes (7.440%)**,
 including 17,153 standalone (4.137%)
-and 13,701 inline (3.304%).
-Of these, 75 bytes remain to reconstruct.
+and 13,698 inline (3.304%).
+Of these, 72 bytes remain to reconstruct.
 Precompiled libraries supply 0 CODE bytes (0%).
 
 </details>

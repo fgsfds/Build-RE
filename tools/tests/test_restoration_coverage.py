@@ -479,7 +479,7 @@ class CoverageRendering(unittest.TestCase):
              patch.object(checkpoint_report, 'default_library_counts', return_value=([('Library', 7)], 7)):
             for historical, strings, counts in [(False, False, (93, 45, 138, 7)),
                                                  (True, False, (100, 43, 143, 0)),
-                                                 (False, True, (92, 23, 115, 0))]:
+                                                 (False, True, (92, 20, 112, 0))]:
                 keys = ('standalone', 'inline', 'combined', 'precompiled', 'tables', 'compiler')
                 tables = restoration_coverage.COMPILER_TABLE_BYTES
                 compiler = 414639 - counts[2] - counts[3] - tables
@@ -487,7 +487,7 @@ class CoverageRendering(unittest.TestCase):
                 checkpoint_report.check_profile(profile, historical, strings)
                 for key in keys:
                     with self.subTest(historical=historical, category=key), self.assertRaisesRegex(
-                            ValueError, 'strings95' if strings else 'historical' if historical else 'bundled'):
+                            ValueError, 'runtime95' if strings else 'historical' if historical else 'bundled'):
                         checkpoint_report.check_profile(dict(profile, **{key: dict(bytes=99)}), historical, strings)
 
     def test_initialized_counts_reject_nonpositive_or_fractional_spans(self):

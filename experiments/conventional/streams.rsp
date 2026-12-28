@@ -10,7 +10,6 @@ file pspsel.obj,rtflush.obj,cldesc.obj,remove.obj,rtfputc.obj,isatty.obj,doserrn
 file dosframe.obj,erraddr.obj,rttell.obj,conread.obj,dwrite.obj,dosunlnk.obj,dosio.obj,dossstat.obj
 file iohost.obj,errvals.obj,dosdesc.obj,heapvars.obj
 alias dispatch_interrupt_registers_=__int386x_
-alias report_stack_overflow_=__STKOVERFLOW_
 alias unlink_=remove_file_dos_
 alias _file_creation_mask=___umaskval
 alias _default_file_mode=__fmode

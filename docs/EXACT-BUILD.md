@@ -136,7 +136,8 @@ used a temporary register. Controlled builds of that candidate yielded
 467 bytes under 10.5 and 484 under 10.0a. The older compiler retained
 the temporary and widened the mode and newline tests. Both controls
 used the same local mode union, omitting unrelated packed declarations
-that 10.0a rejects. These results describe that candidate alone.
+that 10.0a rejects. The [9.5b profile](#optional-watcom-95b-runtime)
+uses the C assignment and reproduces the complete archive member.
 
 ## Raw descriptors and file creation
 
@@ -278,9 +279,9 @@ archive also requests a comparison. Use `--no-precompiled-code` to reject
 these overrides. The default and comparison must pass identical size and
 SHA-256 checks.
 
-## Optional Watcom 9.5b strings
+## Optional Watcom 9.5b runtime
 
-The [string profile](../tools/build_watcom95.py) uses the same DOS
+The [runtime profile](../tools/build_watcom95.py) uses the same DOS
 [compiler and extender](../tools/data/watcom95-compiler.json) as
 [Lot7P-RE](https://github.com/fgsfds/Lot7P-RE/blob/a74c165e4ec3c5dac5438518f23fe3c4d1e92713/tools/build_c.py).
 Supply a local kit with `binw/wcc386.exe` and `binw/dos4gw.exe`. The
@@ -294,21 +295,30 @@ python tools/restore.py doctor --build work/restoration-build
 `wat95/FATE.EXE` replaces the entire 55-byte
 [concatenation](../src/runtime/strcat95.c) and 194-byte
 [substring search](../src/runtime/strstr.c). Both use 9.5b intrinsics.
-The other C units use 10.5. A separate compilation with inline markers
+A separate compilation with inline markers
 must reproduce the same two complete objects. Each has one public, no
 external references and no relocation fields. The link omits every
 previous slice of both routines, including two assembly branches.
 
-The raw OMF files match members 108 and 128 of the DOS Watcom 10.0a
-`CLIB3R.LIB`. The [WMAKE comparison](../experiments/conventional/README.md#linked-strings-and-memory)
-can check that archive after linking. No archive code enters this build.
+The [descriptor writer](../src/runtime/write_descriptor.c) also uses 9.5b.
+Its six marked calls cover 34 bytes, including the stack reservation.
+The assignment to `frame.buffer` generates the three-byte store at
+offset 228. The compiler emits 431 of the 465 bytes. The verifier
+binds eight target-framed calls to five CRT entries and checks the
+external names, field order and the full loaded function. Other C
+units use 10.5.
+
+The three raw OMF files match members 108, 128 and 337 of the DOS
+Watcom 10.0a `CLIB3R.LIB`. The [string](../experiments/conventional/README.md#linked-strings-and-memory)
+and [stream](../experiments/conventional/README.md#linked-stream-and-dos-file-services)
+trials check that archive after linking. No archive code enters this build.
 The matching output establishes a working compiler recipe. It leaves
 the choice of compiler for the original game open.
 
 Supply `--watcom95` and `--watcom100a` together to verify three
 independent images. Each optional image starts from the bundled objects.
-The [checkpoint](../tools/checkpoint_report.py) reports `strings95`
-separately after full validation, including the runtime and search fixtures.
+The [checkpoint](../tools/checkpoint_report.py) reports `runtime95`
+separately after full validation, including the string, write and buffer fixtures.
 
 ## Optional Watcom 10.0a modules
 

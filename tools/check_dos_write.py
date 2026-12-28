@@ -1,6 +1,6 @@
 """Run full DOS descriptor writes against scripted DOS and stack services."""
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from struct import pack, unpack
 
@@ -17,6 +17,12 @@ WRITE = StreamObject('write_', 0x62a97, 465, (
     (0x0d, 'get_io_mode_'), (0x20, 'set_errno_'), (0x67, 'set_dos_errno_'),
     (0x9f, 'set_errno_'), (0xac, 'stackavail_'), (0xba, 'report_stack_overflow_'),
     (0x130, 'set_errno_'), (0x1bc, 'set_errno_'),
+))
+# The independent 9.5b object retains the CRT names for the same eight calls.
+WRITE95 = replace(WRITE, calls=(
+    (0x0d, '__IOMode_'), (0x20, '__set_errno_'), (0x67, '__set_errno_dos_'),
+    (0x9f, '__set_errno_'), (0xac, 'stackavail_'), (0xba, '__STKOVERFLOW_'),
+    (0x130, '__set_errno_'), (0x1bc, '__set_errno_'),
 ))
 STACK, SOURCE, STOP = 0x3ff000, 0x320010, 0x2000
 FRAME = STACK - 52
@@ -177,10 +183,10 @@ def exercise(code, case):
         assert cpu.reg_read(UC_X86_REG_EAX) == case.result & 0xffffffff, case
 
 
-def check(image, obj):
-    compiled = WRITE.bind(image, obj)
-    WRITE.check_frame(image, obj)
-    original = image[WRITE.raw:WRITE.raw + WRITE.size]
+def check(image, obj, writer=WRITE):
+    compiled = writer.bind(image, obj)
+    writer.check_frame(image, obj)
+    original = image[writer.raw:writer.raw + writer.size]
     tests = list(cases())
     for case in tests:
         for code in (original, compiled):
@@ -196,7 +202,7 @@ def check(image, obj):
         assert error.args == ((line, [b'a\n\nb']),), str(error)
     else:
         raise AssertionError('Changed CRLF conversion escaped the oracle')
-    print(f'PASS: {len(tests)} original and C writes, wrong frame and CRLF conversion rejected')
+    return len(tests)
 
 
 if __name__ == '__main__':
@@ -204,4 +210,5 @@ if __name__ == '__main__':
     parser.add_argument('executable', type=Path)
     parser.add_argument('object', type=Path)
     args = parser.parse_args()
-    check(args.executable.read_bytes(), args.object.read_bytes())
+    n = check(args.executable.read_bytes(), args.object.read_bytes())
+    print(f'PASS: {n} original and C writes, wrong frame and CRLF conversion rejected')

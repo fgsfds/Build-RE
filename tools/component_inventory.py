@@ -704,7 +704,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument('--watcom100a', action='store_true', help='Credit the validated 10.0a modules')
-    profile.add_argument('--watcom95', action='store_true', help='Credit the validated 9.5b strings')
+    profile.add_argument('--watcom95', action='store_true', help='Credit the validated 9.5b runtime objects')
     args = parser.parse_args()
     result = inventory(args.build, args.markers, watcom100a=args.watcom100a, watcom95=args.watcom95)
     args.output.write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf-8')

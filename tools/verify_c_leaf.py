@@ -21467,6 +21467,8 @@ DATA_OFFSETS.update({
 FUNCTION_ADDRESSES.update({
     '__CHK': FUNCTION_ADDRESSES['check_stack_'],
     '__set_errno_': FUNCTION_ADDRESSES['set_errno_'],
+    '__IOMode_': FUNCTION_ADDRESSES['get_io_mode_'],
+    '__set_errno_dos_': FUNCTION_ADDRESSES['set_dos_errno_'],
     '__set_doserrno_': FUNCTION_ADDRESSES['set_runtime_error_'],
     '__dospawn': FUNCTION_ADDRESSES['dos_exec_'],
     '_dos_findfirst_': FUNCTION_ADDRESSES['dos_find_first_'],
@@ -21924,7 +21926,7 @@ LEAF_CONTEXT_FIXUPS['check_stack_space_'] = {
     0xf: ('_stack_bottom', False), 0x1b: ('_initial_stack_selector', False),
     0x21: ('report_stack_overflow_', True),
 }
-FUNCTION_ADDRESSES['report_stack_overflow_'] = 0x67049
+FUNCTION_ADDRESSES['__STKOVERFLOW_'] = FUNCTION_ADDRESSES['report_stack_overflow_'] = 0x67049
 for _symbol, _raw, _lo, _hi in (
     ('stack_check_bounds_', 0x8c631, 0xb, 0x13),
     ('stack_check_selector_', 0x8c63f, 0x18, 0x1f),

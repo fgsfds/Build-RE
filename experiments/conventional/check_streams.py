@@ -47,6 +47,18 @@ IMAGES = {
     LEGACY: (10832, 183, 183, 0, 'fb7ff487738e04a668c97889922d21c75913271fa1100d6048988fc8a7d33558'),
 }
 
+# Direct references to __STKOVERFLOW_ move stk386 in library order.
+# All __set_errno_ calls now use our C object, retiring seterrno here.
+CRT95 = tuple('''
+    umaskval iob heapmod grownear nmemneed memalloc stk386 crwd386 cstrt386
+    stinit minreal heapen sbrk386 amblksiz xmsg cmain386 inirt386 seg386
+    initfile ioexit enterdb cinit ___argc exit allocfp
+'''.split())
+IMAGES95 = {
+    CLIB105: (11392, 182, 182, 0, '25de13fec46e525504aadc92c99300d9906a5d1b9960175e586db5b4ce715d04'),
+    LEGACY: (10832, 182, 182, 0, 'c5cbb79017a84de208dacc2fb346f816baa236afbf1261bf2cbdbdee3c0508b7'),
+}
+
 # Post-link controls only. Select complete members by physical ordinal.
 # Four providers come from the linked CRT. Compare the other members to source.
 PROVIDERS = {LEGACY: (3, 165, 293, 305), CLIB105: (142, 431, 438, 448)}
@@ -101,7 +113,7 @@ def check_interrupt_members(stage, rekit, image, inputs, library):
     require(len(fields) == 3 and fields == compiled['bindings'], 'Wrong interrupt calls')
 
 
-def check_runtime_io(stage, rekit, image, inputs, data, library):
+def check_runtime_io(stage, rekit, image, inputs, data, library, watcom95):
     clib = stage / 'lib386/dos/clib3r.lib'
     # Use the resolved address as a search window. A four-byte zero mask
     # has too many candidates without the consumer and map evidence.
@@ -130,6 +142,9 @@ def check_runtime_io(stage, rekit, image, inputs, data, library):
     for member in probe['matches']:
         unit = members[member['member']['ordinal']]
         source, = inputs[unit]['matches']
+        raw_write = unit == 'rtwrite' and watcom95
+        if raw_write:
+            require(member['sha256'] == source['sha256'], 'Different complete write object')
         public = [dict(p, name=CRT_NAMES.get(p['name'], p['name'])) for p in member['publics']]
         if unit in ('nearmal', 'dosfree'):
             names = ['_nmalloc_', 'malloc_'] if unit == 'nearmal' else ['_nfree_', 'free_']
@@ -153,7 +168,7 @@ def check_runtime_io(stage, rekit, image, inputs, data, library):
         bindings = []
         for item in pos['bindings']:
             target = item['target']
-            if 'external' in target:
+            if 'external' in target and not raw_write:
                 name = target['external']
                 target = dict(target, external=CRT_NAMES.get(name, name))
             if unit in ('dosframe', 'dossstat', 'dosacc'):
@@ -172,7 +187,7 @@ def check_runtime_io(stage, rekit, image, inputs, data, library):
             'Changed runtime comparison scope')
 
 
-def check_aliases(stage, rekit, image, options, library, link, thunks):
+def check_aliases(stage, rekit, image, options, library, link, thunks, watcom95):
     # Some ALIAS consumers live in the library, not our C translation units.
     proof = report(rekit, 'omf-candidates', image, stage / 'lib386/dos/clib3r.lib',
                    '--all-code', '--min-literal-bytes', '1', '--require-all-members',
@@ -182,18 +197,21 @@ def check_aliases(stage, rekit, image, options, library, link, thunks):
             not archive['unsupported_inputs'] and not archive['diagnostics'], 'Missing heap providers')
     modules = {row['alias']: row['target']['module'].split('(')[-1].rstrip(')')
                for row in link['aliases'] if '.lib(' in row['target']['module'].lower()}
-    require(modules == {'report_stack_overflow_': 'stk386',
-                        '_file_creation_mask': 'umaskval', '_default_file_mode': 'iob',
-                        '_near_heap_clean': 'heapmod', 'expand_dgroup_': 'grownear',
-                        'request_more_heap_': 'nmemneed'},
-            'Wrong archive alias providers')
+    providers = {'_file_creation_mask': 'umaskval', '_default_file_mode': 'iob',
+                 '_near_heap_clean': 'heapmod', 'expand_dgroup_': 'grownear', 'request_more_heap_': 'nmemneed'}
+    if not watcom95:
+        providers['report_stack_overflow_'] = 'stk386'
+    require(modules == providers, 'Wrong archive alias providers')
     required = {row['alias'] for row in link['aliases']}
     verified = {row['alias'] for view in (link, thunks, archive) for row in view['aliases'] if row['verified']}
     require(verified == required, 'Unverified WLINK aliases')
     aliases = {row['alias']: (row['target']['symbol'], row['target']['object'])
                for row in link['aliases']}
+    writer = ({'__IOMode_': ('get_io_mode_', 1), '__set_errno_': ('set_errno_', 1),
+               '__set_errno_dos_': ('set_dos_errno_', 1)} if watcom95
+              else {'report_stack_overflow_': ('__STKOVERFLOW_', 1)})
     require(aliases == {
-        'report_stack_overflow_': ('__STKOVERFLOW_', 1), 'unlink_': ('remove_file_dos_', 1),
+        **writer, 'unlink_': ('remove_file_dos_', 1),
         'dispatch_interrupt_registers_': ('__int386x_', 1),
         '_file_creation_mask': ('___umaskval', 2), '_default_file_mode': ('__fmode', 2),
         'malloc_': ('near_allocate_', 1), '_nmalloc_': ('near_allocate_', 1), '_nfree_': ('free_', 1),
@@ -220,14 +238,15 @@ def layout(unit):
     return start - 0x25600, size, entries
 
 
-def candidates(stage, rekit, image, demo, library):
+def candidates(stage, rekit, image, demo, library, watcom95):
     # Both one-jump wrappers match unrelated call sites. Keep their
     # candidates out of the independent witnesses for zeroed heap DATA.
     units = [u for u in CODE if u not in ('clthunk', 'remove')]
     options = []
     if not demo:
         units.append('iohost')
-        options = ['--wlink-map', stage / 'streams.map', '--wlink-aliases', stage / 'streams.rsp',
+        options = ['--wlink-map', stage / 'streams.map', '--wlink-aliases', stage / 'write.rsp',
+                   '--wlink-aliases', stage / 'streams.rsp',
                    '--require-clean-map']
     proof = report(rekit, 'omf-candidates', image, *(stage / (u + '.obj') for u in units),
                    '--peer-data', '--min-literal-bytes', '1', *options,
@@ -247,12 +266,12 @@ def candidates(stage, rekit, image, demo, library):
         link = proof['wlink_map']
         require(not link['unsupported_inputs'] and not link['diagnostics'] and
                 (link['supported_placements'], link['public_names'], link['referenced_names']) ==
-                (52, 81, 72), 'Incomplete stream map')
+                (52, 81, 75 if watcom95 else 72), 'Incomplete stream map')
         thunks = group['wlink_map']
         require(not thunks['unsupported_inputs'] and not thunks['diagnostics'] and
                 (thunks['supported_placements'], thunks['public_names'], thunks['referenced_names']) == (2, 2, 2),
                 'Incorrect close or remove thunk')
-        check_aliases(stage, rekit, image, options, library, link, thunks)
+        check_aliases(stage, rekit, image, options, library, link, thunks, watcom95)
     return inputs
 
 
@@ -273,8 +292,8 @@ def placement(obj, unit, size, entries, demo, address):
     return pos
 
 
-def check_image(stage, rekit, image, *, library=None, demo=False):
-    inputs = candidates(stage, rekit, image, demo, library)
+def check_image(stage, rekit, image, *, library=None, demo=False, watcom95=False):
+    inputs = candidates(stage, rekit, image, demo, library, watcom95)
     entries, data, positions = {}, {}, []
     cursor = 0x10010
     previous_end = code = 0
@@ -330,6 +349,8 @@ def check_image(stage, rekit, image, *, library=None, demo=False):
         for field in pos['bindings']:
             name = field['target']['external']
             if field['relative']:
+                if watcom95 and pos['address'] == entries['write_']:
+                    name = CRT_NAMES.get(name, name)
                 address = 0x10000 + field['offset']
                 require(field['object'] == 1 and not field['addend'] and
                         address == destinations.get(name, address) and
@@ -352,7 +373,7 @@ def check_image(stage, rekit, image, *, library=None, demo=False):
     require(uses['sopen_'] == 2 and fields['_file_creation_mask'] == [0] and
             fields['_default_file_mode'] == [0, 0, 0], 'Wrong shared open path')
     if not demo:
-        check_runtime_io(stage, rekit, image, inputs, data, library)
+        check_runtime_io(stage, rekit, image, inputs, data, library, watcom95)
     result = dict(code=code, publics=len(entries), calls=sum(uses.values()),
                   absolute=sum(map(len, fields.values())) + code_sites, code_sites=code_sites)
     require(result == dict(code=7331, publics=77, calls=129, absolute=54, code_sites=2),
@@ -360,21 +381,25 @@ def check_image(stage, rekit, image, *, library=None, demo=False):
     return result
 
 
-def verify(stage, rekit, reference=None, controls=None):
+def verify(stage, rekit, reference=None, controls=None, *, watcom95=False):
+    from build_watcom95 import OBJECTS
+    writer = sha256((stage / 'rtwrite.obj').read_bytes()).hexdigest()
+    require((writer == OBJECTS['rtwrite.obj']) == watcom95, 'Choose the matching --watcom95 profile')
     data_scopes(stage, rekit, controls, STORAGE, DATA_SIGNATURE)
     if controls:
         for unit in CODE:
             if unit in WASM or unit == 'rtfill':
                 continue  # The flat build uses the same includes with mixed C ownership.
             name = unit + '.obj'
+            control = controls / 'wat95' / name if watcom95 and unit == 'rtwrite' else controls / name
             require(parsed_leaf_object((stage / name).read_bytes()) ==
-                    parsed_leaf_object((controls / name).read_bytes()), f'{name} differs from exact build')
+                    parsed_leaf_object(control.read_bytes()), f'{name} differs from exact build')
     library = sha256((stage / 'lib386/dos/clib3r.lib').read_bytes()).hexdigest()
     require(library in IMAGES, 'Unknown stream runtime')
-    header, records, unique, split, digest = IMAGES[library]
+    header, records, unique, split, digest = (IMAGES95 if watcom95 else IMAGES)[library]
     members = re.findall(r'^Module: .*?clib3r\.lib\(([^)]+)\)',
                          (stage / 'streams.map').read_text('ascii'), re.I | re.M)
-    require(tuple(members) == CRT, 'Unexpected stream runtime members')
+    require(tuple(members) == (CRT95 if watcom95 else CRT), 'Unexpected stream runtime members')
     image = stage / 'streams.exe'
     le = report(rekit, 'le-summary', image)
     require(le['sha256'] == digest and not le['issues'] and
@@ -382,10 +407,10 @@ def verify(stage, rekit, reference=None, controls=None):
              le['cross_page_sites']) == (header, 2, 4, records, unique, split),
             'Changed stream image')
     result = dict(sha256=digest, records=records, unique_sites=unique, cross_page_sites=split,
-                  trial=check_image(stage, rekit, image, library=library))
+                  trial=check_image(stage, rekit, image, library=library, watcom95=watcom95))
     if reference:
         require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown reference')
-        result['demo'] = check_image(stage, rekit, reference, demo=True)
+        result['demo'] = check_image(stage, rekit, reference, demo=True, watcom95=watcom95)
         require(result['demo'] == result['trial'], 'Changed stream contributions')
     return result
 
@@ -397,11 +422,12 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--controls', type=Path)
     parser.add_argument('--repeat', type=Path)
+    parser.add_argument('--watcom95', action='store_true', help='Verify the complete DOS 9.5b writer')
     args = parser.parse_args()
-    result = verify(args.stage, args.rekit, args.reference, args.controls)
+    result = verify(args.stage, args.rekit, args.reference, args.controls, watcom95=args.watcom95)
     if args.repeat:
         require(args.stage.resolve() != args.repeat.resolve(), 'Use a second stage')
-        other = verify(args.repeat, args.rekit, controls=args.controls)
+        other = verify(args.repeat, args.rekit, controls=args.controls, watcom95=args.watcom95)
         require(other == {k: v for k, v in result.items() if k != 'demo'}, 'Changed stream trial')
         for unit in (*CODE, *STORAGE, 'iohost'):
             name = unit + '.obj'

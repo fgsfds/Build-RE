@@ -1,7 +1,7 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "046b98a416e5d1c46360e7fe3fa1eeed60a097d1fd978ed380f30d9dff61dd94",
-  "report_sha256": "68a95abed6aee13ff53c79fbef6840cfb6706857c11c0f54702bfcfeb1fda1a1",
+  "build_inventory_sha256": "303b902df48203d3d997030b1da1235a8c7e5b4d7c5ff7331b255f68bb9ae698",
+  "report_sha256": "8b4ac19a86ea3d4a3dcddfbdcca8cfb74b09cea393c29a1d2e160639f96a7305",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
   "compiler_instructions": 378376,
@@ -1075,6 +1075,11 @@
       "source": "src/fate/network_initialize.c",
       "evidence": "tools/data/watcom-serial-setup-transfer.json",
       "sha256": "a3b575eee7be94ba50b1752e26059884962025f11aeffd64ec460c66b715ee20"
+    },
+    {
+      "source": "src/runtime/close_descriptor.c",
+      "evidence": "tools/data/watcom-dosmode-cldesc-inputs.json",
+      "sha256": "48aa4ab6ae88c7cf832448064264c4398ab5c7f4c707cb8cc86e183a9c59175d"
     }
   ],
   "standalone_transfers": [
@@ -1713,17 +1718,35 @@
     {
       "source": "src/runtime/read_descriptor.c",
       "evidence": "tools/data/watcom-read-descriptor-transfer.json",
-      "sha256": "9f31061f63dd42c34151b0c7b49635e01f34702310606103178b39cb65dbb763"
+      "sha256": "9f31061f63dd42c34151b0c7b49635e01f34702310606103178b39cb65dbb763",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtread-inputs.json",
+          "sha256": "225b6f058157638f089b56eeebba859184c4ec570c7bb6f692e689ac70ea0701"
+        }
+      ]
     },
     {
       "source": "src/runtime/write_descriptor.c",
       "evidence": "tools/data/watcom-write-descriptor-transfer.json",
-      "sha256": "cb2a32ace2e3b70fb039a7cdb69a5ce37a9c3d26fb40840219d296331f306d94"
+      "sha256": "cb2a32ace2e3b70fb039a7cdb69a5ce37a9c3d26fb40840219d296331f306d94",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtwrite-inputs.json",
+          "sha256": "16f2e54c6ae3def6a96088e53f4b5ea1913ac50fdd88d4c2fce661fe9ab81bc0"
+        }
+      ]
     },
     {
       "source": "src/runtime/open_file.c",
       "evidence": "tools/data/watcom-open-descriptor-transfer.json",
-      "sha256": "653e65661237e17f86c2e2b73ecaad4888cc5cbe89e930a207669c15c52cae00"
+      "sha256": "653e65661237e17f86c2e2b73ecaad4888cc5cbe89e930a207669c15c52cae00",
+      "input_revisions": [
+        {
+          "evidence": "tools/data/watcom-dosmode-rtopen-inputs.json",
+          "sha256": "45f61e883645feeb9c1796346acc7fd5a72685f6f470e7762e13edaaa7b55e05"
+        }
+      ]
     },
     {
       "source": "src/runtime/graphics_adapter.c",

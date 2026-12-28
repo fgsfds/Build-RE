@@ -288,7 +288,11 @@ rtread.obj : rtread.c dosmode.h
     $(CC) rtread.c $(STREAMFLAGS) /fo=$@
 clthunk.obj : clthunk.c
 rtwrite.obj : rtwrite.c dosmode.h
+!ifdef CC95
+    $(CC95) rtwrite.c $(STRINGFLAGS) /or /nm=write /dFATE_WATCOM95 /fo=$@
+!else
     $(CC) rtwrite.c $(STREAMFLAGS) /fo=$@
+!endif
 rtstack.obj : rtstack.c
     $(CC) rtstack.c $(RT3FLAGS) /nm=stack386 /fo=$@
 asciiup.obj : asciiup.c
@@ -343,8 +347,8 @@ streams.exe : openflag.obj rtdoopen.obj rtclose.obj rtfread.obj rtfclose.obj rtt
               asciilow.obj errno.obj alstream.obj rtrecycl.obj rtfseek.obj strmbuf.obj rawread.obj rtfgetc.obj &
               pspsel.obj rtflush.obj cldesc.obj remove.obj rtfputc.obj isatty.obj doserrno.obj iomode.obj rtstack.obj &
               dosframe.obj erraddr.obj rttell.obj conread.obj dwrite.obj dosunlnk.obj dosio.obj dossstat.obj &
-              iohost.obj errvals.obj dosdesc.obj heapvars.obj streams.rsp
-    $(LD) @streams.rsp
+              iohost.obj errvals.obj dosdesc.obj heapvars.obj streams.rsp write.rsp
+    $(LD) @write.rsp @streams.rsp
 
 !endif
 
