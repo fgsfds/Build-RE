@@ -1,5 +1,6 @@
 """Focused probes, default exact builds, and opt-in regression validation."""
 import argparse
+from functools import cached_property
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -40,7 +41,39 @@ def registrations():
     return result
 
 
-def mixed_routine(selector):
+class ContextIndex:
+    """Read common manifests once, for this command only."""
+    @cached_property
+    def registered(self):
+        return registrations()
+
+    @cached_property
+    def units(self):
+        return load_units()
+
+    @cached_property
+    def staged(self):
+        return staged_sources(self.units)
+
+    @cached_property
+    def checks(self):
+        return fixtures()
+
+    @cached_property
+    def assembly(self):
+        return json.loads((TOOLS / 'data/matching-assembly.json').read_bytes())['spans']
+
+    @cached_property
+    def spans(self):
+        rows = json.loads((TOOLS / 'data/matching-routines.json').read_bytes())['spans']
+        return sorted(rows, key=lambda row: int(row['raw_offset'], 16))
+
+    @cached_property
+    def attempts(self):
+        return (ROOT / 'docs/C-RESTORATION-ATTEMPTS.md').read_text(encoding='utf-8').splitlines()
+
+
+def mixed_routine(selector, index=None):
     """Report the final physical partition, including later C placements."""
     name = selector.rstrip('_')
     if Path(name).stem in ('start_sequence', 'startseq'):
@@ -83,7 +116,7 @@ def mixed_routine(selector):
     # so context and batch work before regenerating the checked-in reports.
     from verify_assembly_suite import ROUTINES
     compiled = [(row['raw_offset'] - 0x25600, row['bytes'], row['object'])
-                for row in registrations().values()
+                for row in (index or ContextIndex()).registered.values()
                 if entry <= row['raw_offset'] - 0x25600 < entry + size]
     retained = [(addr, length, symbol) for symbol, _, _, addr, length, _ in ROUTINES
                 if entry <= addr < entry + size]
@@ -101,21 +134,22 @@ def mixed_routine(selector):
                 assembly_symbols={symbol for _, _, symbol in retained})
 
 
-def resolve_units(selector):
-    registered = registrations()
+def resolve_units(selector, index=None):
+    index = index or ContextIndex()
+    registered = index.registered
     symbol = selector if selector in registered else selector.rstrip('_') + '_'
     if symbol in registered:
-        return select_units(load_units(), [registered[symbol]['object']])
-    mixed = mixed_routine(selector)
+        return select_units(index.units, [registered[symbol]['object']])
+    mixed = mixed_routine(selector, index)
     if mixed:
-        return select_units(load_units(), sorted(mixed['objects']))
+        return select_units(index.units, sorted(mixed['objects']))
     normalized = selector.removeprefix('src/').removesuffix('.c')
-    units = [unit for unit in load_units()
+    units = [unit for unit in index.units
              if unit.source == normalized or unit.name == Path(selector).stem]
     if not units and '/' not in normalized and '\\' not in normalized:
         # Assembly-only production paths may already have an unlinked C draft.
         # Resolve its source stem before asking for another compiler unit.
-        units = [unit for unit in load_units()
+        units = [unit for unit in index.units
                  if Path(unit.source).name == normalized.rstrip('_')]
         if len({unit.source for unit in units}) > 1:
             raise ValueError(f'Ambiguous build source for {selector}; use its source path')
@@ -123,8 +157,8 @@ def resolve_units(selector):
         # A former standalone source can now be an include of a larger unit.
         included = INCLUDES.get(normalized, normalized)
         if included in INCLUDES.values():
-            all_units = load_units()
-            staged = staged_sources(all_units)
+            all_units = index.units
+            staged = index.staged
             wanted = 'src/' + included + '.c'
             units = [unit for unit in all_units
                      if wanted in dependencies(ROOT / 'src' / (unit.source + '.c'), staged)]
@@ -172,21 +206,21 @@ def interleaved_objects(retained, compiled, units):
                 objects=top[:8], omitted_objects=max(0, len(top) - 8))
 
 
-def routine_context(selector):
+def routine_context(selector, index=None):
     from restoration_batch import historical_choices
     from verify_assembly_suite import ROUTINES, NON_ROUTINE_UNITS
+    index = index or ContextIndex()
     selector_stem = Path(selector).stem.rstrip('_')
     by_assembly = selector.lower().endswith('.asm')
-    mixed = mixed_routine(selector_stem if by_assembly else selector)
+    mixed = mixed_routine(selector_stem if by_assembly else selector, index)
     assembly_scope = None
     split_bounds = None
-    registered = registrations()
+    registered = index.registered
     if by_assembly:
         # A planner source can own scattered remnants, including several different
         # routines. Use the final physical inventory after C overlaps are removed.
         source = 'src/' + Path(selector).as_posix().removeprefix('src/')
-        inventory = json.loads((TOOLS / 'data/matching-assembly.json').read_bytes())
-        retained = sorted((r for r in inventory['spans'] if r['source'] == source),
+        retained = sorted((r for r in index.assembly if r['source'] == source),
                           key=lambda row: int(row['raw_offset'], 16))
         if not retained:
             raise ValueError('No registered assembly spans for ' + source)
@@ -199,9 +233,9 @@ def routine_context(selector):
         if mixed and not retained_symbols.intersection(mixed['assembly_symbols']):
             mixed = None
         if mixed:
-            units = select_units(load_units(), sorted(mixed['objects']))
+            units = select_units(index.units, sorted(mixed['objects']))
         else:
-            units = [u for u in load_units() if 'src/' + u.source + '.asm' == source]
+            units = [u for u in index.units if 'src/' + u.source + '.asm' == source]
     else:
         assembly = [row for row in ROUTINES + NON_ROUTINE_UNITS
                     if row[0].rstrip('_') == selector.rstrip('_')
@@ -217,11 +251,10 @@ def routine_context(selector):
             if assembly:
                 split_bounds = (min(row[3] for row in assembly) + 0x25600,
                                 max(row[3] + row[4] for row in assembly) + 0x25600)
-                inventory = json.loads((TOOLS / 'data/matching-assembly.json').read_bytes())
-                retained = {row['symbol'] for row in inventory['spans']}
+                retained = {row['symbol'] for row in index.assembly}
                 assembly = [row for row in assembly if row[0] in retained]
         try:
-            units = resolve_units(selector)
+            units = resolve_units(selector, index)
         except ValueError:
             if not assembly:
                 raise
@@ -233,7 +266,7 @@ def routine_context(selector):
                        if split_bounds[0] <= row['raw_offset']
                        and row['raw_offset'] + row['bytes'] <= split_bounds[1]}
             if related:
-                units = select_units(load_units(), sorted(related | {unit.name for unit in units}))
+                units = select_units(index.units, sorted(related | {unit.name for unit in units}))
     names = {unit.name for unit in units}
     historical = historical_choices(selector, names)
     if mixed:
@@ -248,7 +281,7 @@ def routine_context(selector):
     wanted = selector_stem + '_'
     entries.sort(key=lambda item: (item[0] != wanted, item[1]['raw_offset']))
     attempts_path = ROOT / 'docs/C-RESTORATION-ATTEMPTS.md'
-    attempts = attempts_path.read_text(encoding='utf-8').splitlines()
+    attempts = index.attempts
     def normalize(text):
         return text.lower().replace('_', ' ').replace('-', ' ').replace('`', '')
     terms = normalize(selector_stem).split()
@@ -263,7 +296,7 @@ def routine_context(selector):
     source_hints = []
     paths = []
     if units:
-        staged = staged_sources(load_units())
+        staged = index.staged
         for unit in units[:2]:
             path = ROOT / 'src' / (unit.source + '.c')
             paths.append(path)
@@ -276,10 +309,9 @@ def routine_context(selector):
             i for i, line in enumerate(lines) if '#pragma aux' in line]))[:8]
         source_hints.append(dict(path=path.relative_to(ROOT).as_posix(),
                                  lines=[dict(line=i+1, text=lines[i][:180]) for i in matching]))
-    inventory = json.loads((TOOLS / 'data/matching-routines.json').read_text())
-    spans = sorted(inventory['spans'], key=lambda row: int(row['raw_offset'], 16))
+    spans = index.spans
     if assembly_scope:
-        assembly_scope['interleaved'] = interleaved_objects(retained, spans, load_units())
+        assembly_scope['interleaved'] = interleaved_objects(retained, spans, index.units)
     address = (int(assembly_scope['first_raw_offset'], 16) if assembly_scope else
                entries[0][1]['raw_offset'] if entries else
                assembly[0][3] + 0x25600 if assembly else 0)
@@ -301,7 +333,7 @@ def routine_context(selector):
                                   instruction_bytes=m.instructions, table_bytes=m.prefix, fixture=m.fixture,
                                   functions=[s for _, _, s in m.regions])
                              for m in historical],
-        fixtures=[fixture.script for fixture in fixtures(names)],
+        fixtures=[fixture.script for fixture in index.checks if fixture.objects.intersection(names)],
         behavior_fixtures=[BEHAVIOR_FIXTURES[name] for name in sorted(names)
                            if name in BEHAVIOR_FIXTURES],
         attempts=dict(path=attempts_path.relative_to(ROOT).as_posix(),
@@ -564,7 +596,8 @@ def main():
     doctor = commands.add_parser('doctor', help='Check the interpreter and pinned tool inputs')
     doctor.add_argument('--build', type=Path, help='Also check freshness of a completed exact/full build')
     context = commands.add_parser('context', help='Print bounded routine-specific context')
-    context.add_argument('routine')
+    context.add_argument('routines', nargs='+')
+    context.add_argument('--rekit', type=Path, help='Use trusted matching-decomp rekit.py for a brief view and full local JSON')
     context.add_argument('--reference', type=Path,
                          help='Include target disassembly and LE relocations from pinned FATE.EXE')
     context.add_argument('--ghidra-dir', type=Path,
@@ -585,7 +618,7 @@ def main():
     behavioral.add_argument('--random-cases', type=int, default=48)
     behavioral.add_argument('--case-file', type=Path)
     import watcom_sweep
-    sweep = commands.add_parser('sweep', help='Group private whole-unit Watcom candidates and stop on repeats')
+    sweep = commands.add_parser('sweep', help='Sample or compare whole-unit Watcom candidates in scratch')
     watcom_sweep.configure(sweep)
     batch_check = commands.add_parser('batch', help='Accumulate focused checks, then run one full validation')
     batch_check.add_argument('routines', nargs='*', help='One or more routine or object selectors')
@@ -659,13 +692,12 @@ def main():
                 raise ValueError('--ghidra-dir requires --reference')
             if args.dependencies:
                 sys.path.insert(0, str(args.dependencies.resolve()))
-            context = routine_context(args.routine)
-            if args.reference:
-                from restoration_context import add_reference_context
-                add_reference_context(context, args.routine,
-                                      verified_reference(args.reference), args.ghidra_dir,
-                                      rea_span=args.rea_span)
-            print(json.dumps(context, indent=2))
+            if args.ghidra_dir and len(args.routines) != 1:
+                raise ValueError('--ghidra-dir exports one routine per directory')
+            from restoration_context import display_context
+            blob = verified_reference(args.reference) if args.reference else None
+            index = ContextIndex()
+            display_context(args, lambda key: routine_context(key, index), blob)
             return
         args.build = args.build.resolve()
         if args.build.parent != ROOT / 'work' or not re.fullmatch(r'[A-Za-z0-9_-]+', args.build.name):
@@ -687,7 +719,8 @@ def main():
             from restoration_batch import batch
             from verify_ci_build import reference_bytes
             reference_bytes(args.reference, args.build / 'FATE.EXE')
-            raise SystemExit(batch(args, resolve_units, targeted, whole_build))
+            index = ContextIndex()
+            raise SystemExit(batch(args, lambda key: resolve_units(key, index), targeted, whole_build))
         if args.command == 'behavior':
             behavior(args)
             return

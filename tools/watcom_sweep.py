@@ -36,12 +36,17 @@ def configure(command):
     command.add_argument('--chunk', type=int, default=16, help='1 to 125 units per windowless DOSBox run')
     command.add_argument('--keep-going', action='store_true',
                          help='Report rejected sources separately in research batches and still exit 1')
-    command.add_argument('--patience', type=int, default=32, help='Consecutive repeated outputs before stopping, 0 disables')
+    limit = command.add_mutually_exclusive_group()
+    limit.add_argument('--pilot', type=int, metavar='N', help='Sample N distinct inputs per profile, control first')
+    limit.add_argument('--patience', type=int, default=0, help='Optional repeat cutoff per profile, disabled by default')
     command.add_argument('--control', type=Path, help='Compare complete OMF CODE against this control object')
+    command.add_argument('--review', action='store_true', help='Rank CODE+BSS and align three x86 outputs against --control')
     command.add_argument('--all-code', action='store_true',
                          help='Group all CODE segments for per-function output such as /zm')
-    command.add_argument('--include-bss', action='store_true',
-                         help='Group by CODE and uninitialized storage layout, including for --control')
+    scope = command.add_mutually_exclusive_group()
+    scope.add_argument('--include-bss', action='store_true', default=True,
+                       help='Include BSS and public layout when grouping CODE (default)')
+    scope.add_argument('--code-only', action='store_false', dest='include_bss', help='Ignore BSS for a CODE-only question')
     command.add_argument('--symbol', help='Whole function public for a pinned executable comparison')
     command.add_argument('--raw-offset', type=lambda value: int(value, 0))
     command.add_argument('--size', type=lambda value: int(value, 0))
@@ -60,7 +65,7 @@ def candidates(paths):
         files = [item]
         if item.is_dir():
             files = sorted((f for f in item.iterdir() if f.suffix.lower() == '.c' and f.is_file()),
-                           key=lambda p: [int(x) if x.isdigit() else x for x in re.split('([0-9]+)', p.name)])
+                           key=lambda p: ([int(x) if x.isdigit() else x for x in re.split('([0-9]+)', p.name)], p.name))
         if not files:
             raise ValueError(f'No C files in {item}')
         for path in files:
@@ -216,7 +221,7 @@ def comparison(args, signature):
     return dict(reference_sha256=TARGET_SHA256, symbol=args.symbol, raw_offset=args.raw_offset, size=args.size), check
 
 
-def profile(args, sources, kit, signature, group_type, check):
+def profile(args, sources, kit, signature, group_type, check, *, selection=None):
     name = '100a' if kit else '105'
     identity = dict(tools=compiler_pins(kit), profile=name, flags=args.flags,
                     timezone=list(time.tzname), driver=rb.digest(rb.__file__), sweep=rb.digest(__file__))
@@ -228,7 +233,7 @@ def profile(args, sources, kit, signature, group_type, check):
     seen, rows, runs = group_type(), {}, 0
     rejected = []
     hits = 0
-    keys = list(sources)
+    keys = list(sources) if selection is None else selection
     stop = None
     for start in range(0, len(keys), args.chunk):
         batch = []
@@ -272,14 +277,40 @@ def profile(args, sources, kit, signature, group_type, check):
                  or result.get('bytes_equal') and result.get('le_equal'))
         return not match, result.get('le_equal') is not True, result.get('differing_bytes', float('inf'))
 
+    visited = set(keys[:seen.total+len(rejected)])
+    unvisited = [key for key in sources if key not in visited]
+    if selection is not None and unvisited:
+        stop = 'pilot'
     return dict(profile=name, **seen.summary(), cache_hits=hits, compiled=seen.total-hits,
-                launches=runs, stop=stop, rejected=rejected, unvisited=keys[seen.total+len(rejected):],
+                launches=runs, stop=stop, rejected=rejected, unvisited=unvisited,
                 outputs=sorted(rows.values(), key=priority))
+
+
+def review_outputs(args, result, target):
+    """Review exactly the successful records in this profile, excluding stale cache entries."""
+    from attempt_reports import compact, review_lines
+    from omf_review import review
+    items = {str(args.build / item['folder'] / 'code.obj'): item
+             for group in result['outputs'] for item in group['inputs']}
+    if not items:
+        return
+    report = review(args.control, map(Path, items), arch='x86')
+    if (report['control_sha256'] != target['control_sha256']
+            or report['records'].keys() != items.keys()
+            or any(row['sha256'] != items[key]['object_sha256'] for key, row in report['records'].items())):
+        raise ValueError('Objects changed during sweep review')
+    result['review'] = compact('omf-review', report, True, args.build / 'reports')
+    labels = {key: Path(item['paths'][0]).name for key, item in items.items()}
+    if len(set(labels.values())) != len(labels):
+        labels = {key: item['paths'][0] for key, item in items.items()}
+    print(*review_lines(result['review'], labels), sep='\n')
 
 
 def run(args):
     if not 1 <= args.chunk <= 125 or args.patience < 0:
         raise ValueError('Choose a chunk size of 1 to 125 and nonnegative patience')
+    if getattr(args, 'pilot', None) is not None and (not 1 <= args.pilot <= 125 or args.patience):
+        raise ValueError('Choose a pilot of 1 to 125 inputs without a repeat cutoff')
     flags = args.flags.split()
     if not flags or not all(re.fullmatch(r'/[A-Za-z0-9_]+(?:=[A-Za-z0-9_]+)?', f) for f in flags):
         raise ValueError('Unsafe Watcom flags')
@@ -287,10 +318,19 @@ def run(args):
     if len(args.flags) > 85:
         raise ValueError('Watcom flags exceed the guest command budget')
     root = args.rekit.resolve()
-    if root.name != 'rekit.py' or not root.is_file() or not (root.parent / 'probe_groups.py').is_file():
-        raise ValueError('Use matching-decomp 2.5.45 or newer with omf-groups')
+    if root.name != 'rekit.py' or not root.is_file() or not (root.parent / 'attempt_reports.py').is_file():
+        raise ValueError('Use trusted matching-decomp 2.5.248 or newer scripts/rekit.py')
     sys.path.insert(0, str(root.parent))
-    from probe_groups import omf_signature, OutputGroups
+    from probe_groups import omf_signature, OutputGroups, sample_indices
+    from attempt_reports import save_report
+    if args.review:
+        if not args.control or args.all_code or not args.include_bss:
+            raise ValueError('--review requires --control and one CODE segment with BSS grouping')
+        try:
+            import capstone
+            capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        except ImportError as error:
+            raise ValueError('--review needs the pinned Capstone on PYTHONPATH') from error
     signature = group_signature(omf_signature, args.include_bss, args.all_code)
     scope = ('all CODE' if args.all_code else 'CODE') + ('+BSS' if args.include_bss else '')
     if args.keep_going:
@@ -302,6 +342,10 @@ def run(args):
     if rb.digest(DOSBOX) != rb.DOSBOX_HASH:
         raise ValueError('Unpinned DOSBox')
     sources = candidates(args.sources)
+    selection = None
+    if args.pilot is not None:
+        keys = list(sources)
+        selection = [keys[i] for i in sample_indices(len(keys), args.pilot)]
     target, check = comparison(args, signature)
     report = args.build / 'sweep.json'
     if args.build.exists() and (not report.is_file() or json.loads(report.read_bytes()).get('kind') != 'watcom-sweep'):
@@ -310,22 +354,26 @@ def run(args):
     state = dict(kind='watcom-sweep', status='pending', production_qualified=False, target=target,
                  sources=sum(map(len, sources.values())), distinct_inputs=len(sources), source_paths=sources,
                  flags=args.flags, include_bss=args.include_bss, all_code=args.all_code,
-                 chunk=args.chunk, patience=args.patience, keep_going=args.keep_going, profiles=[])
+                 chunk=args.chunk, patience=args.patience, pilot=selection, keep_going=args.keep_going, profiles=[])
     rb.write_json(report, state)
     for kit in compiler_kits(args):
-        result = profile(args, sources, kit, signature, OutputGroups, check)
+        result = profile(args, sources, kit, signature, OutputGroups, check, selection=selection)
         state['profiles'].append(result)
         rb.write_json(report, state)
         print(f"{result['profile']}: {result['compiled']} compiled, {result['cache_hits']} cached, "
               f"{result['new_outputs']} unique {scope} outputs, {result['repeats']} repeats, "
               f"{len(result['rejected'])} rejected, {len(result['unvisited'])} unvisited")
-        if check and result['outputs']:
+        if check and result['outputs'] and not args.review:
             best = result['outputs'][0]
             print(f'Best {scope} representative:', best['representative'], best['comparison'])
+        if args.review:
+            review_outputs(args, result, target)
     if any(rb.digest(path) != key for key, paths in sources.items() for path in paths):
         raise ValueError('Sweep inputs changed while compiling')
     state['status'] = ('stopped' if any(p['unvisited'] for p in state['profiles']) else
                        'rejected' if any(p['rejected'] for p in state['profiles']) else 'complete')
     rb.write_json(report, state)
+    if selection is not None:
+        print('Pilot evidence:', save_report(args.build / 'reports', 'pilot', state))
     print(f"Research only. {state['status']}: {report}")
     return 0 if state['status'] == 'complete' else 1

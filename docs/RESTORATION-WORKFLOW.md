@@ -110,6 +110,39 @@ python -B $rekit --help
 For a reusable issue, follow the plugin's `references/maintenance.md`.
 If the plugin is unavailable, use local checks and flag missing evidence.
 
+## Project checks
+
+Compare the bundled 10.5 build and the mixed 10.5/10.0a build when
+available. Check [Deer-RE](https://github.com/fgsfds/Deer-RE) for reusable
+Build work each batch. Check [ownership](BINARY-DEPENDENCIES.md) and
+[inline evidence](RECONSTRUCTION.md#inline-assembly-audit). Keep the exact
+demo build through [native link acceptance](HISTORICAL-LINKING.md#default-build-acceptance).
+Use [focused batches](#check-several-changes-together) with `--reuse-checks`
+and a fresh `batch --finish`.
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context bkgcolor gfxclip --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits.
+
+Use `--reference work/reference.exe` with unambiguous symbols for decoded
+instructions and LE evidence. Export one Ghidra routine per directory.
+For standalone variants use the [resumable sweep](#bound-compiler-searches).
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
+
 ## Plan a batch
 
 `bundled` is **Default (10.5)**,
@@ -203,7 +236,8 @@ use the trusted local plugin for research. Normal builds have no plugin dependen
 ```powershell
 python tools/restore.py sweep src/fate/collect_input.c --build work/input-search --rekit $rekit --watcom100a work/historical-kit --reference work/reference.exe --symbol collect_input_ --raw-offset 0x52b1a --size 3097
 python tools/restore.py sweep src/engine/wall_projection.c --build work/clip-search --rekit $rekit --watcom100a work/historical-kit --control work/restoration-build/wallclip.obj
-python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --chunk 16 --patience 32
+python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --pilot 16
+python tools/restore.py sweep work/variants --build work/variant-search --rekit $rekit --chunk 96
 python $rekit omf-groups work/previous-objects --segment CODE --summary
 ```
 
@@ -216,21 +250,25 @@ python $rekit omf-groups work/previous-objects --segment CODE --summary
 - The driver deduplicates source contents before compiling. It pins each
   compiler, runner, flags, driver, source and staged name and checks cached
   source, object and log hashes. Each windowless batch exits before the next.
-- Only one representative per CODE byte sequence, public layout and ordered
-  fixup set is scored per profile. The executable check expects one complete
-  public at offset zero and verifies LE sites, classes and targets when the
-  length matches. By default the OMF control compares CODE only. Neither
-  comparison qualifies production or proves source quality.
+- The pilot keeps the first control and spreads up to 16 distinct inputs
+  across the ordered family in each profile. Partial runs exit 1 with
+  `stop=pilot` and unvisited hashes. A separate pilot report survives
+  replacing `sweep.json`. Omit `--pilot` to reuse checked objects and visit
+  the rest. Use `--chunk 96` only on a qualified runner.
+- Group by CODE bytes, ordered typed fixups, public layout and BSS by
+  default. The executable comparison requires a complete public at offset
+  zero. For equal lengths it checks LE sites, classes and targets.
+  Neither comparison qualifies production or proves source quality.
 - With matching-decomp 2.5.197 or later, use `--all-code` for Watcom
   `/zm` sweeps. The group key keeps each nonempty CODE segment, its
   publics and its ordered fixups. Use `--control` for another whole
   object. Verify LE placements separately with the WLINK map.
-- With matching-decomp 2.5.161 or later, add `--include-bss` when testing
-  uninitialized storage. This separates objects with identical CODE but
-  different BSS segments or public offsets. With `--control` the report
-  uses `same_code_and_bss`. Omit the flag to regroup cached objects by CODE
-  alone. The executable check still requires a single CODE public. Use the
-  historical link and reference checks to establish actual DATA placement.
+- For a single CODE segment use `--control FILE --review` with the pinned
+  Capstone on `PYTHONPATH`. This checks each successful object and aligns
+  three distinct representatives. Open the report for alternative sources
+  and complete comparisons. Mixed DATA needs separate verification.
+  `--include-bss` is the default. Only use `--code-only` for an intentionally
+  narrower comparison. Check actual DATA placement with the historical link.
 - For independent probes with matching-decomp 2.5.156 or later, add
   `--keep-going` to finish the group when Watcom rejects one source.
   Each profile lists rejected paths, digests and compiler diagnostics.
@@ -239,12 +277,10 @@ python $rekit omf-groups work/previous-objects --segment CODE --summary
   every input was visited. A missing result, unexpected banner or
   unexplained failure stops the sweep. Production batches always stop
   on the first compiler failure.
-- Check `sweep.json` for representatives, source paths, cache hits and
-  unvisited input hashes. After a chunk ends with at least the requested
-  number of consecutive repeated outputs, that compiler stops and the next
-  profile still runs. A stopped sweep exits 1. Check the report and change
-  the hypothesis or rerun with `--patience 0` for exhaustive coverage.
-  Keep search directories separate from validation directories.
+- Automatic repeat stopping is off. Explicit `--patience N` ends a
+  profile after a chunk with at least N consecutive repeats. Later inputs
+  may differ. Review `sweep.json` and resume without the cutoff.
+  Keep research and validation directories separate.
 
 Equal counts of distinct results can hide different output for every
 variant. Compare the typed results and disable early stopping before

@@ -167,6 +167,26 @@ class Batches(unittest.TestCase):
         self.assertEqual([m.name for m in modules], ['inp100.obj'])
 
 
+class Contexts(unittest.TestCase):
+    def test_shared_index_is_equivalent_and_lives_for_one_command(self):
+        from restoration_context import brief_context
+        names = ['bkgcolor', 'gfxclip', 'collect_input', 'src/engine/grouscan.asm']
+        expected = [restore.routine_context(name) for name in names]
+        with patch.object(restore, 'registrations', wraps=restore.registrations) as registered, \
+                patch.object(restore, 'load_units', wraps=restore.load_units) as units, \
+                patch.object(restore, 'fixtures', wraps=restore.fixtures) as checks:
+            index = restore.ContextIndex()
+            rows = [restore.routine_context(name, index) for name in names]
+            self.assertEqual(rows, expected)
+            for loader in (registered, units, checks):
+                loader.assert_called_once_with()
+            restore.routine_context(names[0])
+            self.assertEqual(units.call_count, 2)
+        self.assertIn('bkgcolor.obj', brief_context(rows[0]))
+        self.assertIn('10.0a', brief_context(rows[2]))
+        self.assertIn('assembly_source', brief_context(rows[3]))
+
+
 class InterleavedObjects(unittest.TestCase):
     def test_only_complete_gaps_between_fragments_of_one_binary(self):
         def asm(i, name='first'):
@@ -216,7 +236,12 @@ class Sweeps(unittest.TestCase):
         kit = Path('pinned')
         self.assertFalse(parser.parse_args(base).all_code)
         self.assertTrue(parser.parse_args(base + ['--all-code']).all_code)
-        self.assertFalse(parser.parse_args(base).include_bss)
+        self.assertTrue(parser.parse_args(base).include_bss)
+        self.assertFalse(parser.parse_args(base + ['--code-only']).include_bss)
+        self.assertEqual(parser.parse_args(base).patience, 0)
+        self.assertEqual(parser.parse_args(base + ['--pilot', '16']).pilot, 16)
+        with self.assertRaises(argparse.ArgumentError):
+            parser.parse_args(base + ['--pilot', '16', '--patience', '32'])
         self.assertTrue(parser.parse_args(base + ['--include-bss']).include_bss)
         for flags, expected in (([], (None,)), (['--watcom100a', str(kit)], (kit, None)),
                                 (['--watcom100a-only', str(kit)], (kit,))):
@@ -279,7 +304,8 @@ class Sweeps(unittest.TestCase):
                 sweep.candidates([self.root])
 
     def test_user_arguments_are_validated_before_launch(self):
-        for key, value in (('chunk', 0), ('chunk', 126), ('patience', -1), ('flags', '/s & echo x')):
+        for key, value in (('chunk', 0), ('chunk', 126), ('patience', -1), ('pilot', 0), ('pilot', 126),
+                           ('flags', '/s & echo x')):
             args = SimpleNamespace(**{**vars(self.args), key: value})
             with patch.object(sweep.rb, 'run_compiler_batch') as launch, self.assertRaises(ValueError):
                 sweep.run(args)
@@ -371,10 +397,11 @@ class Sweeps(unittest.TestCase):
         self.populate([b'a1', b'a2', b'a3', b'a4', b'b1', b'c1'])
         check = Mock(return_value={'bytes_equal': False})
 
-        def attempt(kit=None):
+        def attempt(kit=None, selection=None):
             with patch.object(sweep, 'compile_chunk', side_effect=self.fake_compiler), \
                     patch.object(sweep, 'compiler_pins', return_value={'compiler': 'pinned'}):
-                return sweep.profile(self.args, self.sources, kit, lambda b: b.hex(), Seen, check)
+                return sweep.profile(self.args, self.sources, kit, lambda b: b.hex(), Seen, check,
+                                     selection=selection)
 
         result = attempt()
         self.assertEqual(len(result['unvisited']), 2)
@@ -390,3 +417,11 @@ class Sweeps(unittest.TestCase):
         self.assertEqual(attempt(self.root / 'kit')['compiled'], 6)
         self.args.flags = '/4r /s'
         self.assertEqual(attempt()['compiled'], 6)
+        self.args.flags = '/4r /s /or'
+        keys = list(self.sources)
+        sampled = attempt(selection=[keys[0], keys[3], keys[5]])
+        self.assertEqual(sampled['unvisited'], [keys[1], keys[2], keys[4]])
+        self.assertEqual(sampled['stop'], 'pilot')
+        self.assertEqual((sampled['compiled'], len(sampled['outputs'])), (3, 2))
+        resumed = attempt()
+        self.assertEqual((resumed['cache_hits'], resumed['compiled'], resumed['unvisited']), (3, 3, []))

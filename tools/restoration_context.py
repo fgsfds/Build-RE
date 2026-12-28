@@ -1,5 +1,6 @@
-"""Build bounded, reference-backed context for a single Fate CODE span."""
+"""Build bounded routine contexts and export individual verified CODE spans."""
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 
@@ -27,7 +28,7 @@ def reference_span(context, selector):
     return int(row['loaded_address'], 16), row['bytes']
 
 
-def add_reference_context(context, selector, blob, export_dir=None, *, rea_span=False):
+def add_reference_context(context, selector, blob, export_dir=None, *, rea_span=False, fields=None):
     try:
         from capstone import Cs, CS_ARCH_X86, CS_MODE_32
     except ImportError as error:
@@ -38,7 +39,9 @@ def add_reference_context(context, selector, blob, export_dir=None, *, rea_span=
     end = address + size
     if address < IMAGE_BASE or size <= 0 or start + size > len(blob):
         raise ValueError('Routine span is outside the reference image')
-    pointers = read_le_fixups(blob)['pointers'].between(address, end)
+    if fields is None:
+        fields = read_le_fixups(blob)['pointers']
+    pointers = fields.between(address, end)
     body = blob[start:start + min(size, 1024)]
     decoded = list(Cs(CS_ARCH_X86, CS_MODE_32).disasm_lite(body, address, count=64))
     context['reference'] = dict(
@@ -75,3 +78,54 @@ def add_reference_context(context, selector, blob, export_dir=None, *, rea_span=
                               format='raw-binary', architecture='x86',
                               entry_point=hex(address), bytes=len(span))
     write_json(directory / 'context.json', context)
+
+
+def brief_context(row):
+    def some(values, limit=4):
+        return ' '.join(values[:limit]) + (f' +{len(values)-limit} more' if len(values) > limit else '')
+
+    parts = [f"{u['source']} -> {u['object']} {u['flags']}" for u in row['units']]
+    if row['routines']:
+        parts.append('raw offset/bytes ' + some([
+            f"{r['symbol']}@{r['raw_offset']:#x}/{r['bytes']}" for r in row['routines']]))
+    for r in row['assembly']:
+        parts.append(f"ASM {r['symbol']} {r['source']} loaded={r['loaded_address']} "
+                     f"bytes={r['bytes']} refs={r['relocation_count']}")
+    for name in ('assembly_source', 'enclosing_routine'):
+        if row[name]:
+            parts.append(f"{name} {row[name]['bytes']} bytes")
+    if 'reference' in row:
+        ref = row['reference']
+        parts.append(f"LE {ref['address']} refs={ref['relocation_count']} decoded={ref['decoded_bytes']}")
+    for unit in row['optional_watcom100a']:
+        parts.append(f"10.0a {unit['source']} -> {unit['object']} {unit.get('fixture') or ''}".strip())
+    for key in ('fixtures', 'behavior_fixtures'):
+        if row[key]:
+            parts.append(key + ' ' + some(row[key]))
+    for hint in [*row['source_hints'], row['attempts']]:
+        if hint['lines']:
+            parts.append(hint['path'] + ':' + ','.join(str(r['line']) for r in hint['lines']))
+    for key in ('omitted_units', 'omitted_routines', 'omitted_assembly'):
+        if row[key]:
+            parts.append(f'{key}={row[key]}')
+    return ' | '.join(parts)
+
+
+def display_context(args, resolve, blob):
+    fields = read_le_fixups(blob)['pointers'] if blob is not None else None
+
+    def lookup(key):
+        row = resolve(key)
+        if blob is not None:
+            add_reference_context(row, key, blob, args.ghidra_dir, rea_span=args.rea_span, fields=fields)
+        return row
+
+    if args.rekit:
+        from runpy import run_path
+        api = args.rekit.resolve(strict=True).with_name('attempt_reports.py')
+        if args.rekit.name != 'rekit.py' or not api.is_file():
+            raise ValueError('Use trusted matching-decomp 2.5.248 or newer scripts/rekit.py')
+        report = run_path(str(api))['print_context']
+        raise SystemExit(report(args.routines, lookup, brief_context, ROOT / 'work/contexts'))
+    rows = {key: lookup(key) for key in dict.fromkeys(args.routines)}
+    print(json.dumps(rows[args.routines[0]] if len(args.routines) == 1 else rows, indent=2))
