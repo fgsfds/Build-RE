@@ -13,7 +13,6 @@ from check_start_hook import DS, image
 from le_fixups import read_le_fixups
 from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES, bind_leaf_details, verify_leaf_relocations
 
-SYMBOLS = ('access_', 'access_translate_')
 STACK, STOP = 0x3ff000, 0x3fff00
 CASES = [(mode, attrs, error) for mode in (0, 2, 4, 6, 0x100, 0x102)
          for attrs in (0, 1, 0x26, 0x27) for error in (0, 5)]
@@ -79,23 +78,22 @@ def main():
     memory = image(exe)
     pointers = read_le_fixups(exe)['pointers']
     loaded = {name: DS + offset for name, offset in DATA_OFFSETS.items()}
-    body = bytearray()
-    sites = 0
-    entry = LEAVES[SYMBOLS[0]][0] - 0x25600
-    for symbol in SYMBOLS:
-        raw, size = LEAVES[symbol]
-        address = raw - 0x25600
-        assert address == entry + len(body)
-        code, refs = bind_leaf_details(obj, symbol, DATA_OFFSETS, address=address, functions=FUNCTION_ADDRESSES)
-        assert len(code) == size and code == exe[raw:raw + size], symbol
-        verify_leaf_relocations(code, refs, pointers, address)
-        patched, _ = bind_leaf_details(obj, symbol, loaded, address=address, functions=FUNCTION_ADDRESSES)
-        body.extend(patched)
-        sites += len(refs)
-    assert len(body) == 59
+    raw, size = LEAVES['access_']
+    entry = raw - 0x25600
+    code, refs = bind_leaf_details(obj, 'access_', DATA_OFFSETS, address=entry,
+                                   functions=FUNCTION_ADDRESSES)
+    assert size == len(code) == 59 and code == exe[raw:raw + size]
+    verify_leaf_relocations(code, refs, pointers, entry)
+    # Carry, a read-only request and a writable file all join the same
+    # translation block. It has no independent relocated entry.
+    for offset, branch in ((12, 0x72), (17, 0x74), (22, 0x74)):
+        assert code[offset] == branch and offset + 2 + code[offset + 1] == 29
+    assert entry + 29 not in pointers.values()
+    body, _ = bind_leaf_details(obj, 'access_', loaded, address=entry,
+                                functions=FUNCTION_ADDRESSES)
     for code in (memory[entry:entry + len(body)], bytes(body)):
         exercise(memory, entry, code)
-    print(f'PASS: {len(body)} exact bytes, {sites} LE relocations, {len(CASES)} original and {len(CASES)} restored access cases')
+    print(f'PASS: {len(body)} exact bytes, {len(refs)} LE relocations, {len(CASES)} original and {len(CASES)} restored access cases')
 
 
 if __name__ == '__main__':

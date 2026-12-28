@@ -1,0 +1,42 @@
+{
+  "bytes": 34,
+  "previous_inline": 2,
+  "transferred_ranges": [
+    [
+      3,
+      4
+    ],
+    [
+      29,
+      30
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "103b35d8e3da30e460151cba0e96e01c1cd2514820ba1142b9cd6a6a1935b789",
+  "source_sha256": "e5ca5a3250848ab8c8195fed517f8706b5c8f04f54dc01099b9e12ecb0276a44",
+  "baseline_ordinary_sha256": "d42cb13126a13aec21d14ce211b65c552343dc116d5627f513d7250cb47e6e3e",
+  "ordinary_object_sha256": "3733474e07c79a718fb70b36a8a23f19e9aaa62f5e43ce0aa4623f01439c9097",
+  "marker_object_sha256": "c5a6fab50961133a3bccc3e2d7bc441bee94eecdca8970f612e14a75197403ac",
+  "baseline_marker_sha256": "585db4c63c314c99569b7294c36234a8def36a42c7defa689fd8c90effdc3ea0",
+  "method": "An EAX-only result contract makes Watcom preserve ES around the small-model copy of all eleven configuration words.",
+  "object": "gfxconf.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "baseline_report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "updated_report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
+  "publics": [
+    {
+      "symbol": "get_video_configuration_",
+      "offset": 0,
+      "raw_offset": 610776,
+      "bytes": 34,
+      "previous_inline": 2,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "symbol": "get_video_configuration_",
+  "raw_offset": 610776
+}

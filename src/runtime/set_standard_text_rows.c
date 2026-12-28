@@ -267,10 +267,16 @@ extern unsigned char mode_byte(unsigned char value, unsigned port);
 
 /* Save the BIOS selector in FS at the column write. The last-row
  * store uses that copy while ES remains available for the cursor. */
-extern unsigned char __far *hercules_columns(unsigned char __far *address);
-#pragma aux hercules_columns = "push es" "pop fs" parm [es edx] value [es edx] modify exact [fs];
+extern unsigned char __far *bios_byte_in_es(unsigned long);
+#pragma aux bios_byte_in_es = parm [edx] value [es edx] modify exact [es];
+extern void save_bios_selector(unsigned char __far *address);
+#pragma aux save_bios_selector = parm [fs edx] modify exact [fs];
 extern unsigned char __far *hercules_last_row(unsigned char __far *address);
 #pragma aux hercules_last_row = "" parm [es edx] value [fs edx] modify exact [];
+extern unsigned short __far *bios_cursor(unsigned long);
+#pragma aux bios_cursor = parm [eax] value [es eax] modify exact [];
+extern unsigned char __far *bios_mode_address(unsigned char __far *);
+#pragma aux bios_mode_address = parm [es edx] value [es edx] modify exact [];
 
 void program_hercules_graphics(void)
 {
@@ -304,8 +310,10 @@ void program_hercules_graphics(void)
     /* BIOS mode, columns, last row and cursor position. */
     address = bios_in_eax(bios_data_offset);
     bios_segment = (__segment)bios_data_selector;
-    *((unsigned char __far *)(bios_segment :> (unsigned char *)(address + 0x49))) = 0x0b;
-    *hercules_columns((unsigned char __far *)(bios_segment :> (unsigned char *)(address + 0x4a))) = 90;
-    *hercules_last_row((unsigned char __far *)(bios_segment :> (unsigned char *)(address + 0x84))) = 24;
-    *((unsigned short __far *)(bios_segment :> (unsigned short *)bios_in_eax(address + 0x50))) = 0;
+    *bios_mode_address((unsigned char __far *)(bios_segment :>
+                      (unsigned char *)(address + 0x49))) = 0x0b;
+    save_bios_selector(bios_byte_in_es(address + 0x4a));
+    *bios_byte_in_es(address + 0x4a) = 90;
+    *hercules_last_row(bios_byte_in_es(address + 0x84)) = 24;
+    *bios_cursor(address + 0x50) = 0;
 }

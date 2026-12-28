@@ -40,9 +40,9 @@ extern int call_graphics_real_mode_interrupt(int interrupt_number, short ax, sho
 /* Bind the two halves of the far pointer and start the index at zero. */
 extern unsigned long upload_buffer_offset(unsigned char __far *buffer, unsigned first);
 #pragma aux upload_buffer_offset = "" parm [fs eax] [edi] value [eax] modify exact [fs edi];
-/* Copy the selector to ES for the three stores. */
-extern unsigned char __far *color_destination(unsigned long offset);
-#pragma aux color_destination = "push fs" "pop es" parm [eax] value [es eax] modify exact [es];
+/* The palette buffer remains in FS. Watcom uses ES for the three stores. */
+extern unsigned char __far *color_address(unsigned long offset);
+#pragma aux color_address = parm [eax] value [fs eax] modify exact [fs];
 
 extern short palette_upload_index_in_di(short index);
 #pragma aux palette_upload_index_in_di = "" parm [di] value [di] modify exact [];
@@ -77,7 +77,7 @@ int upload_bios_palette(const unsigned long *colors, int count)
          * while the blue and green bytes pass through the frame slot. */
         color = rgb_in_edx(*palette_source());
         palette_frame.component = (color & 0xff0000UL) >> 16;
-        destination = color_destination(i * 3) + palette_frame.base;
+        destination = color_address(i * 3) + palette_frame.base;
         destination[2] = blue_in_bl(palette_frame.component);
         green = in_ebx((unsigned short)(in_ebx(color) & 0xff00UL) >> 8);
         set_palette_source(palette_source() + 1);
@@ -106,10 +106,16 @@ struct dos_interrupt_registers {
 
 extern void clear_interrupt_frame(int value, unsigned bytes, void *buffer);
 #pragma aux clear_interrupt_frame "memset_" parm [edx] [ebx] [eax] modify exact [eax edx ebx];
-extern void point_es_at_data(void);
-#pragma aux point_es_at_data = "push ds" "pop es" modify exact [es];
-extern void point_fs_at_data(void);
-#pragma aux point_fs_at_data = "push ds" "pop fs" modify exact [fs];
+/* The frame lives in the flat data segment. Carry the sign-extended
+ * register value as the offset of a DS:EAX pair. Passing that pair in
+ * ES:EAX (DPMI) or FS:EAX (DOS/4G) selects the frame segment and leaves
+ * the value in EAX for the next store. The offset is never dereferenced. */
+extern int point_es_at_data(void __far *);
+#pragma aux point_es_at_data = parm [es eax] value [eax] modify exact [es];
+extern void __far *data_register_pair(int);
+#pragma aux data_register_pair = parm [eax] value [ds eax] modify exact [];
+extern int point_fs_at_data(void __far *);
+#pragma aux point_fs_at_data = parm [fs eax] value [eax] modify exact [fs];
 extern void simulate_dpmi_interrupt(unsigned request, struct dpmi_registers *registers);
 #pragma aux simulate_dpmi_interrupt = "int 31h" parm [eax] [edi] modify exact [eax ebx ecx edx];
 /* DOS/4G uses the frame in FS. Change DS only for the call, keeping
@@ -137,6 +143,15 @@ extern unsigned short dpmi_segment_in_ax(void);
 #pragma aux dpmi_segment_in_ax = value [ax] modify exact [];
 extern int retain_dpmi_base(int base);
 #pragma aux retain_dpmi_base = "" parm [eax] value [eax] modify exact [];
+/* clear_interrupt_frame preserves CX. The DOS/4G path sign-extends
+ * that word in ECX before loading the frame pointer into EDX. */
+extern short frame_count(void);
+#pragma aux frame_count = value [cx] modify exact [];
+extern int count_in_ecx(int);
+#pragma aux count_in_ecx = parm [ecx] value [ecx] modify exact [];
+extern struct dos_interrupt_registers *frame_in_edx(struct dos_interrupt_registers *);
+#pragma aux frame_in_edx = parm [edx] value [edx] modify exact [];
+
 int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
                                       short cx, short dx, int es, short di)
 {
@@ -145,7 +160,8 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
     struct dpmi_registers *frame;
     union { unsigned value; unsigned short ax; } request;
     int destination, data_register, base_register;
-    int result;
+    int result, count;
+    struct dos_interrupt_registers *dos_address;
 
     if (dos_extender_type == 1) {
         clear_interrupt_frame(0, sizeof(dpmi), &dpmi);
@@ -154,8 +170,7 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
         base_register = retain_dpmi_base(bx);
         load_dpmi_vector(interrupt_number);
         dpmi.ebx = base_register;
-        point_es_at_data();
-        dpmi.ecx = cx;
+        dpmi.ecx = point_es_at_data(data_register_pair(cx));
         data_register = prepare_dpmi_flags(dx, 0);
         dpmi.edx = data_register;
         frame = dpmi_frame_and_segment(&dpmi, es);
@@ -169,12 +184,13 @@ int call_graphics_real_mode_interrupt(int interrupt_number, short ax, short bx,
         return interrupt_result_in_eax(dpmi.eax);
     }
     clear_interrupt_frame(0, sizeof(dos), &dos);
+    count = count_in_ecx(frame_count());
     dos.interrupt_number = interrupt_number;
-    point_fs_at_data();
-    dos.eax = ax;
+    dos_address = frame_in_edx(&dos);
+    dos.eax = point_fs_at_data(data_register_pair(ax));
     dos.edx = dx;
     dos.es = es;
-    select_dos_frame(&dos, bx, cx, di);
+    select_dos_frame(dos_address, bx, count, di);
     /* Service selection writes only the low word of the accumulator. */
     request.value = incoming_eax();
     request.ax = 0x2511;

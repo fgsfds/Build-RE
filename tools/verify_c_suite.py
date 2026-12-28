@@ -533,7 +533,7 @@ NEAR_HEAP_ALLOCATE = (
     'heap_release_restore_', 'round_allocation_size_', 'prepare_heap_split_', 'mark_allocated_heap_block_', 'scan_heap_free_block_', 'split_heap_block_', 'unlink_allocated_heap_block_', 'select_heap_free_cursor_', 'update_free_heap_counters_', 'insert_free_heap_block_', 'merge_previous_free_block_', 'estimate_heap_scan_load_', 'estimate_heap_scan_divide_', 'select_free_list_cursor_', 'scan_free_list_cursor_', 'merge_next_free_block_', 'inspect_released_block_', 'scan_physical_free_blocks_', 'find_free_insert_position_',
 )
 OBJECT_NAMES.update(dict.fromkeys(NEAR_HEAP_ALLOCATE, 'heapall'))
-DOS_ACCESS = ('access_', 'access_translate_')
+DOS_ACCESS = ('access_',)
 OBJECT_NAMES.update(dict.fromkeys(DOS_ACCESS, 'dosacc'))
 TIMER_IRQ_MASK = ('mask_timer_irq_', 'unmask_timer_irq_', 'program_pit_')
 AUDIO_COMMAND_WRAPPERS = ('driver_command_5_', 'driver_command_0_', 'read_driver_parameters_', 'driver_command_3_', 'driver_secondary_command_1_', 'driver_configure_secondary_', 'driver_secondary_command_4_', 'driver_secondary_command_2_', 'driver_secondary_command_3_', 'allocate_dos_buffer_')

@@ -30,10 +30,13 @@ def main():
     machine.mem_map(0, 0x400000)
     # Segment loads in the original require flat 32-bit protected-mode
     # descriptors, including a 32-bit stack segment.
-    machine.mem_write(0x2000, struct.pack('<QQQ', 0, 0x00cf9b000000ffff, 0x00cf93000000ffff))
-    machine.reg_write(r.UC_X86_REG_GDTR, (0, 0x2000, 23, 0))
+    # Start ES a megabyte above DS. A missing load would copy elsewhere,
+    # and losing the original selector would break the caller's next access.
+    machine.mem_write(0x2000, struct.pack('<QQQQ', 0, 0x00cf9b000000ffff,
+                                          0x00cf93000000ffff, 0x00cf93100000ffff))
+    machine.reg_write(r.UC_X86_REG_GDTR, (0, 0x2000, 31, 0))
     machine.reg_write(r.UC_X86_REG_CS, 8)
-    for segment in (r.UC_X86_REG_DS, r.UC_X86_REG_ES, r.UC_X86_REG_SS):
+    for segment in (r.UC_X86_REG_DS, r.UC_X86_REG_SS):
         machine.reg_write(segment, 16)
     machine.mem_write(0x100000, code)
     machine.mem_write(0x110000, original)
@@ -59,6 +62,7 @@ def main():
                 initial[7] = 0x3f0000
 
                 def run(entry):
+                    machine.reg_write(r.UC_X86_REG_ES, 24)
                     machine.mem_write(base, memory)
                     machine.mem_write(0x3f0000, struct.pack('<I', 0x120000))
                     for reg, value in zip(registers, initial):
@@ -66,6 +70,8 @@ def main():
                     machine.reg_write(r.UC_X86_REG_EFLAGS, 0x202)
                     machine.emu_start(entry, 0x120000, count=4000)
                     flags = machine.reg_read(r.UC_X86_REG_EFLAGS)
+                    if machine.reg_read(r.UC_X86_REG_ES) != 24 or machine.reg_read(r.UC_X86_REG_DS) != 16:
+                        raise ValueError('memmove lost a segment selector')
                     if flags & 0x400:
                         raise ValueError('Direction flag left set')
                     actual = bytes(machine.mem_read(base, size))

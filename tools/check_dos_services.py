@@ -7,7 +7,7 @@ import struct
 from unicorn import UC_HOOK_CODE, UC_HOOK_INTR
 from unicorn import x86_const as r
 
-from check_bios_display import GDT, STACK, STOP, display_machine
+from check_bios_display import GDT, MONO_BASE, STACK, STOP, display_machine
 from compare_exe import TARGET_SHA256
 from le_fixups import read_le_fixups
 from verify_c_leaf import CODE_OFFSETS, DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES, verify_leaf_relocations
@@ -20,7 +20,9 @@ OBJECTS = {
     'rtlseek': ('lseek_',),
     'd_getvec': ('_dos_getvect_',),
     'd_setvec': ('_dos_setvect_',),
-    'gfxdos': ('allocate_graphics_dos_buffer_', 'free_graphics_dos_buffer_'),
+    'gfxdos': ('allocate_graphics_dos_buffer_', 'free_graphics_dos_buffer_',
+               'initialize_graphics_memory_windows_'),
+    'gfxconf': ('get_video_configuration_',),
     'hook387': ('__hook387', '__unhook387'),
 }
 A, B, C, D = r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX
@@ -172,6 +174,62 @@ def buffers(code, extender, failure):
     assert calls == ([0x100, 0x101] if dpmi else [0x25c0, 0x25c1])
 
 
+def graphics_windows(code):
+    windows = {'bios_data': 0x400, 'mono_text': 0xb0000, 'color_text': 0xb8000,
+               'graphics': 0xa0000, 'video_rom': 0xc0000}
+    for extender in (1, 2, 8, 9):
+        for flags in (0, 1):
+            cpu = display_machine(code)
+            cpu.mem_write(DATA_OFFSETS['_dos_extender_type'], bytes([extender]))
+            cpu.mem_write(DATA_OFFSETS['_extender_flags'], bytes([flags]))
+            cpu.mem_write(DATA_OFFSETS['_low_memory_selector'], struct.pack('<H', 32))
+            cpu.mem_write(DATA_OFFSETS['_saved_data_selector'], b'\xff\xff')
+            for name in windows:
+                cpu.mem_write(DATA_OFFSETS[f'_{name}_offset'], b'\xcc' * 4)
+                cpu.mem_write(DATA_OFFSETS[f'_{name}_selector'], b'\xdd' * 2)
+            invoke(cpu, code, 'initialize_graphics_memory_windows_', 0x12345678)
+            assert cpu.mem_read(DATA_OFFSETS['_saved_data_selector'], 2) == struct.pack('<H', 8)
+            # Extenders 1 and 9 use DS even when the low memory flag is set.
+            selector = 8 if extender in (1, 9) else 32 if flags else None
+            for name, offset in windows.items():
+                base = cpu.mem_read(DATA_OFFSETS[f'_{name}_offset'], 4)
+                segment = cpu.mem_read(DATA_OFFSETS[f'_{name}_selector'], 2)
+                if selector is None:
+                    assert base == b'\xcc' * 4 and segment == b'\xdd' * 2
+                else:
+                    assert base == struct.pack('<I', offset) and segment == struct.pack('<H', selector)
+
+
+def video_configuration(code):
+    cpu = display_machine(code)
+    initialize = FUNCTION_ADDRESSES['initialize_graphics_once_']
+    fields = struct.pack('<11H', 640, 480, 80, 30, 16, 4, 2, 0x12, 5, 7, 256)
+    calls = []
+
+    def initialize_graphics(uc, *_):
+        calls.append(uc.reg_read(ES))
+        uc.mem_write(DATA_OFFSETS['_pixel_width'], fields)
+        uc.reg_write(A, 0xdeadbeef)
+
+    cpu.mem_write(initialize, b'\xc3')
+    cpu.hook_add(UC_HOOK_CODE, initialize_graphics, begin=initialize, end=initialize)
+    guard = b'\xcc' * (len(fields) + 2)
+    cpu.mem_write(ADDRESS - 1, guard)
+    cpu.mem_write(MONO_BASE + ADDRESS - 1, guard)
+    cpu.reg_write(ES, 24)
+    saved = {D: 0x10203040, r.UC_X86_REG_ESI: 0x2468, r.UC_X86_REG_EDI: 0x1357}
+    for reg, value in saved.items():
+        cpu.reg_write(reg, value)
+    cpu.reg_write(A, ADDRESS)
+    cpu.emu_start(code['get_video_configuration_'][0], STOP, count=80)
+    assert calls == [24] and cpu.reg_read(A) == ADDRESS
+    assert cpu.reg_read(r.UC_X86_REG_EIP) == STOP and cpu.reg_read(r.UC_X86_REG_ESP) == STACK + 4
+    assert cpu.reg_read(ES) == 24 and cpu.reg_read(DS) == 8
+    assert all(cpu.reg_read(reg) == value for reg, value in saved.items())
+    assert cpu.mem_read(ADDRESS - 1, len(guard)) == b'\xcc' + fields + b'\xcc'
+    assert cpu.mem_read(MONO_BASE + ADDRESS - 1, len(guard)) == guard
+
+
 def emulator(code, windows, unavailable=False):
     calls = []
     state = DATA_OFFSETS['_FPArea']
@@ -244,6 +302,8 @@ def check(exe, build):
     buffers(code, 9, False)
     for extender in (1, 2, 8, 9):
         vectors(code, extender)
+    graphics_windows(code)
+    video_configuration(code)
     emulator(code, windows=True)
     emulator(code, windows=False)
     emulator(code, windows=False, unavailable=True)
@@ -255,4 +315,4 @@ if __name__ == '__main__':
     parser.add_argument('build', type=Path)
     args = parser.parse_args()
     check(args.executable.read_bytes(), args.build)
-    print('PASS: descriptor, vector, graphics buffer and x87 interrupt contracts')
+    print('PASS: descriptor, vector, graphics buffer, selector, video configuration and x87 interrupt contracts')

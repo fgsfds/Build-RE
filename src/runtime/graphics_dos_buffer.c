@@ -121,9 +121,10 @@ extern unsigned short low_memory_selector, saved_data_selector;
 extern unsigned short bios_data_selector, mono_text_selector, color_text_selector, graphics_selector, video_rom_selector;
 extern unsigned long bios_data_offset, mono_text_offset, color_text_offset, graphics_offset, video_rom_offset;
 
-/* Watcom's inline assembler does not accept MOV EDX,DS. */
-extern unsigned long read_data_selector(const volatile void *address_context);
-#pragma aux read_data_selector = 0x8c 0xda parm [eax] value [edx] modify exact [edx];
+/* The flat model supplies DS when widening a near address to DX:EAX.
+ * Only the selector word is published to the graphics windows. */
+extern unsigned long read_data_selector(const volatile void __far *);
+#pragma aux read_data_selector = parm [dx eax] value [edx] modify exact [edx];
 extern unsigned long low_selector_in_ax(unsigned short selector);
 #pragma aux low_selector_in_ax = "" parm [ax] value [eax] modify exact [];
 

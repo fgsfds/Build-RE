@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,326 instruction bytes (91.242% of CODE).
+- **Restored C** accounts for 378,356 instruction bytes (91.249% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,495 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,773 inline bytes
+  These mixed C/inline-assembly objects include 13,743 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -450,13 +450,18 @@ For example, [seek](../src/runtime/seek_dos_descriptor.c) writes 42h to AH
 and keeps the origin in AL. The [vector setter](../src/runtime/set_interrupt_vector.c)
 passes the vector in CL for DOS/4G and in AL for DOS. It restores DS
 on both exits. The [getter](../src/runtime/dos_interrupt_vectors.c)
-returns the offset through EBX so Watcom generates the move to EAX.
+receives ES:EBX. Watcom captures the selector in DX before restoring ES
+and returns the offset in EAX.
 
-The [service check](../tools/check_dos_services.py) binds ten compiled
+The [service check](../tools/check_dos_services.py) binds twelve compiled
 routines and verifies their bytes and LE targets before emulation. It
 checks descriptor errors, the extender boundaries at 2 and 8, selector
-restoration and graphics buffer contents on success and failure. The
-DOS/4G x87 case calls the compiled vector setter for interrupt 7. The
+restoration and graphics buffer contents on success and failure. It
+checks all five [memory windows](../src/runtime/graphics_dos_buffer.c)
+with the low-memory flag clear and set. The [configuration copy](../src/runtime/get_video_configuration.c)
+test starts ES at a different base from DS and checks all eleven words,
+the destination pointer, both guard bytes and the saved registers.
+The DOS/4G x87 case calls the compiled vector setter for interrupt 7. The
 Windows case checks the debugger service sequence and the state address.
 The [palette check](../tools/check_palette_upload.py) covers the DPMI
 and DOS/4G real-mode register frames separately.

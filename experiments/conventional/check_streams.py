@@ -138,12 +138,10 @@ def check_runtime_io(stage, rekit, image, inputs, data, library):
             public = [dict(public[0], name='near_allocate_' if unit == 'nearmal' else 'free_')]
         source_publics = source['publics']
         if unit == 'dosacc':
-            # The archive offers an alias. Our second public exposes the translation step.
+            # The archive has two aliases at offset zero. The source has one entry.
             require(public == [dict(segment=1, name=n, offset=0, local=False)
                                for n in ('access_', '_access_')], 'Changed access aliases')
-            require(source_publics[1:] == [dict(segment=1, name='access_translate_', offset=29, local=False)],
-                    'Changed access translation entry')
-            public, source_publics = public[:1], source_publics[:1]
+            public = public[:1]
         segment = source['segment']
         if unit == 'dossstat':
             require(segment['attributes'] == 0x29, 'Unexpected DOS error source alignment')
@@ -249,7 +247,7 @@ def candidates(stage, rekit, image, demo, library):
         link = proof['wlink_map']
         require(not link['unsupported_inputs'] and not link['diagnostics'] and
                 (link['supported_placements'], link['public_names'], link['referenced_names']) ==
-                (52, 82, 72), 'Incomplete stream map')
+                (52, 81, 72), 'Incomplete stream map')
         thunks = group['wlink_map']
         require(not thunks['unsupported_inputs'] and not thunks['diagnostics'] and
                 (thunks['supported_placements'], thunks['public_names'], thunks['referenced_names']) == (2, 2, 2),
@@ -357,7 +355,7 @@ def check_image(stage, rekit, image, *, library=None, demo=False):
         check_runtime_io(stage, rekit, image, inputs, data, library)
     result = dict(code=code, publics=len(entries), calls=sum(uses.values()),
                   absolute=sum(map(len, fields.values())) + code_sites, code_sites=code_sites)
-    require(result == dict(code=7331, publics=78, calls=129, absolute=54, code_sites=2),
+    require(result == dict(code=7331, publics=77, calls=129, absolute=54, code_sites=2),
             'Changed stream coverage')
     return result
 

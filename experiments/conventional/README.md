@@ -1165,8 +1165,8 @@ The verifier compares the linked source against 19 complete 10.0a members
 (4,245 bytes, 69 fixups) and eight 10.5 members (1,442 bytes, six fixups).
 The 10.0a archive splits the 52-byte C interrupt object into two entries
 of 25 and 27 bytes. The check compares their individual publics and all
-three calls. It also distinguishes the two archive names at offset zero
-of `access` from the source translation helper at offset 29.
+three calls. The two archive names for `access` share offset zero. The source
+has a single entry, with error translation at offset 29 in the same frame.
 
 The [descriptor defaults](../../src/runtime/dos_descriptor_defaults.c)
 begin with a count and 20 mode words. WLINK resolves the final pointer
@@ -1189,7 +1189,7 @@ Both trials keep WCC386 and WASM 10.5 fixed. Fresh stages reproduced
 all 54 objects and each executable. WLINK 10.5 emits 182 LE records
 and WLINK 10.0 emits 183. No field crosses a page boundary in either
 link. The [post-link checks](check_streams.py) verify 7,331 CODE bytes,
-78 public entries, 54 absolute references in CODE and one pointer in
+77 public entries, 54 absolute references in CODE and one pointer in
 120 bytes of initialized DATA. The linkers add 19 alignment bytes
 outside that count. The five-byte `close` transfer has multiple literal
 matches. Its destination identifies

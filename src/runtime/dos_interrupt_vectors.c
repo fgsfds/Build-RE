@@ -9,18 +9,24 @@ extern unsigned service_number(unsigned);
 extern unsigned char extender_type(unsigned char);
 #pragma aux extender_type = parm nomemory [ah] value [ah] modify exact [ecx edx];
 
-/* ES:EBX is the far address. The selector move is MOV EDX,ES (8C C2).
- * The Watcom assembler adds a 66h prefix for MOV DX,ES.
- * Declare the offset in EBX so Watcom moves it to EAX on return. */
+/* Both DOS services return ES:EBX. Binding that far address to DX:EBX
+ * captures ES before the pop. Watcom then returns the offset in EAX.
+ * The interrupt pair handles ES locally, including on the extender path. */
 extern InterruptHandler read_vector(unsigned, unsigned char);
-#pragma aux read_vector = "push es" "int 21h" 0x8c 0xc2 "pop es" \
-    parm [eax] [cl] value [dx ebx] modify exact [eax ebx ecx edx];
+#pragma aux read_vector = "push es" "int 21h" \
+    parm [eax] [cl] value [es ebx] modify exact [eax ebx ecx edx es];
+
+extern InterruptHandler restore_vector_es(InterruptHandler);
+#pragma aux restore_vector_es = "pop es" parm [dx ebx] value [dx ebx] modify exact [es];
+
+InterruptHandler _dos_getvect(unsigned vector);
+#pragma aux _dos_getvect modify exact [eax edx es];
 
 InterruptHandler _dos_getvect(unsigned vector)
 {
     unsigned char extender = extender_type(_Extender);
 
     if (extender >= 2 && extender <= 8)
-        return read_vector(service_number(0x2502), vector);
-    return read_vector((vector & 255) | 0x3500, 0);
+        return restore_vector_es(read_vector(service_number(0x2502), vector));
+    return restore_vector_es(read_vector((vector & 255) | 0x3500, 0));
 }

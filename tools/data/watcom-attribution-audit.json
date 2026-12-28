@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
-  "report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
+  "build_inventory_sha256": "c902f40b833c6afd04da0161d732c9d3c1fec0f242768f30236a810ca7c085dc",
+  "report_sha256": "c5983677b9d7fe9cfe2a020ea0e59f3326a367cbea2e6b527f02a78795990ede",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378326,
+  "compiler_instructions": 378356,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13773,
+  "inline_assembly": 13743,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
   "unattributed": 0,
-  "measured_routines": 7496,
+  "measured_routines": 7495,
   "unresolved_routines": 0,
   "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
   "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
@@ -1025,6 +1025,36 @@
       "source": "src/fate/run_recorded_session.c",
       "evidence": "tools/data/watcom-playback-clock-transfer.json",
       "sha256": "67e4a485f92dbe3e4f1310dfeb1a4ee241a5aded41cc13f39ef31c4c053aff20"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-return-transfer.json",
+      "sha256": "478bf234ec4418312d1a2c0169e2b9db3d1aa45ad502bb8aa6f60ce5a8da8463"
+    },
+    {
+      "source": "src/runtime/dos_interrupt_vectors.c",
+      "evidence": "tools/data/watcom-vector-selector-transfer.json",
+      "sha256": "311613aef8176d02006eb845f21cbe663892ea24a11bd897b952401acd071736"
+    },
+    {
+      "source": "src/runtime/move_memory.c",
+      "evidence": "tools/data/watcom-memmove-selectors-transfer.json",
+      "sha256": "f09bca694e30391d18097808d232a05c27664e1f8be46084b84f137ff0b8397f"
+    },
+    {
+      "source": "src/runtime/get_video_configuration.c",
+      "evidence": "tools/data/watcom-configuration-selector-transfer.json",
+      "sha256": "11f1de1d1105db00903f311bd5228c9e37094fe28010ae13cd0e67fa158ed054"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-window-selectors-transfer.json",
+      "sha256": "14cf93ea7a404bd45e82b1fb5922acda3202020633b13dde8f500b1378406f25"
+    },
+    {
+      "source": "src/runtime/upload_bios_palette.c",
+      "evidence": "tools/data/watcom-palette-selectors-transfer.json",
+      "sha256": "98d7867c758c604628b08c8fc7333009136433c3f02d27e777f98bc5dfc169b1"
     }
   ],
   "standalone_transfers": [
@@ -1801,6 +1831,11 @@
       "source": "src/runtime/set_standard_text_rows.c",
       "evidence": "tools/data/watcom-stdrows-far-fill-transfer.json",
       "sha256": "9afa977a2b44efda85b7282155e018cfde35f026d5c1f726717ccfe8856db9ee"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-hercules-selector-transfer.json",
+      "sha256": "dbf7dbfc8fbb3c85c24f747934bcc25a199eebf67c5485d585af4828836f89e5"
     }
   ]
 }
