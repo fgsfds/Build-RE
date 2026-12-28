@@ -1,0 +1,54 @@
+{
+  "bytes": 213,
+  "previous_inline": 3,
+  "transferred_ranges": [
+    [
+      98,
+      99
+    ]
+  ],
+  "inline_bytes": 2,
+  "inline_offsets": [
+    [
+      122,
+      124
+    ]
+  ],
+  "before_source_sha256": "b57bcdda38bf437556af009059a774d5a394c482ed92fa966ac70313210d7abd",
+  "source_sha256": "e008d72de9f23dd985e03b5ccf2bbe68f9471ff184d5050b852f4b1f5742116b",
+  "baseline_ordinary_sha256": "be6951f9ffbe065efaa96a311ccff90bd1819b5e1305f3fe76d27413ad6715bd",
+  "ordinary_object_sha256": "4c291a04377b77ea653c1dca1a5ef2bb78127f90d23c3e5520fc226a1360fdca",
+  "marker_object_sha256": "7bb5227074fd63cbabc44f58eb5d87ed8b3d5d7ecaaa2d36404e4b6e691dceef",
+  "baseline_marker_sha256": "fee91aca16142fa3b9b9a0f443cb40f92027af5e87ccfd9f79fcd98c1187693d",
+  "method": "Watcom outp selects read plane zero after DX is set. This standalone control duplicates the linked video placement and contributes no additional CODE bytes.",
+  "object": "scrncap.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "baseline_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "updated_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "publics": [
+    {
+      "symbol": "readpixel16_",
+      "offset": 0,
+      "raw_offset": 465043,
+      "bytes": 213,
+      "previous_inline": 3,
+      "inline_bytes": 2,
+      "inline_offsets": [
+        [
+          122,
+          124
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "readpixel16_",
+  "raw_offset": 465043
+}

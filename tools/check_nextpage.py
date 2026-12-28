@@ -166,6 +166,8 @@ def run(code, start, seen, *, mode=200, backend=0, width=16, chain=0, chainplace
             expected += [('present_regions', page), ('select_vesa_draw_page', fields['page'])]
         elif backend == 2:
             assert cpu.mem_read(VGA, 64000) == PIXELS[:64000]
+            assert cpu.mem_read(VGA + 64000, 65536 - 64000) == b'\x5a' * (65536 - 64000)
+            assert cpu.mem_read(BUFFER, len(PIXELS)) == PIXELS
         elif backend in (3, 4, 5):
             fields['page'] = new = (page + 1) & 3
             writes.append((0x3d4, 2, 12 + (page << 14)))

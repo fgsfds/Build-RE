@@ -865,9 +865,10 @@ references expose the shared returns at `0x4abbf` and `0x50347`.
 The reader follows `ENGINE.C` lines 4396–4415 of the tree used for the
 [map writer](#build-map-writer). Watcom now generates three of the
 [four aperture reads](../tools/data/watcom-capture-plane-reads-transfer.json)
-as volatile C loads. The remaining `capture_out` write and second plane
-read use three inline bytes. Test the split before
-adding the page offset. The bit mask always uses the original coordinate.
+as volatile C loads. The [plane-zero selection](../tools/data/watcom-capture-data-port-transfer.json)
+binds DX before clearing EAX. Watcom emits all five port writes.
+The second plane read still uses two inline bytes. The [video unit](../tools/data/watcom-video-read-port-transfer.json)
+owns the linked copy. Test the split before adding the page offset. The bit mask always uses the original coordinate.
 The [capture test](../tools/check_screencapture.py) moves both publics
 together and probes all 16 colors on both sides of the split with every
 adjacent bit inverted.

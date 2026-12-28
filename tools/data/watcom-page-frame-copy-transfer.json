@@ -1,0 +1,44 @@
+{
+  "bytes": 197,
+  "previous_inline": 2,
+  "transferred_ranges": [
+    [
+      79,
+      81
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "30960294d2b9b44de7d694476a22fc6e0dd721d896c2ec51cd95b73680673046",
+  "source_sha256": "3a1c1d66d2298d44b718c435679e9b131b72f88420d7539f65285c558818a7fc",
+  "baseline_ordinary_sha256": "02df20ab621140870f4bc2302f06cf4dc02bb8572ecd9a4298f61ef051df01ae",
+  "ordinary_object_sha256": "858d0c8dbffb6e1b57bd2f2f078bc7be24f363362c806bc6f22bf7ba8e5f8b76",
+  "marker_object_sha256": "2964075a84ae6d5f42fa6b145b773d3332522b81cbf6f9f60f718f8c076aa67d",
+  "baseline_marker_sha256": "1749ae60555229f7728ccf3b3cc410f089b643d260e08f112aca3434a08533b8",
+  "method": "Compare the complete nextpage public with the verified six-slot switch table. Within its 197-byte placement at offset 0x40a, the volatile frame assignment emits the two bytes of REP MOVSD. The other three compiler passes keep identical ordinary records.",
+  "object": "pgshow.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "baseline_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "updated_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "publics": [
+    {
+      "symbol": "page_display_40a_",
+      "offset": 0,
+      "raw_offset": 462496,
+      "bytes": 197,
+      "previous_inline": 2,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "page_display_40a_",
+  "raw_offset": 462496
+}

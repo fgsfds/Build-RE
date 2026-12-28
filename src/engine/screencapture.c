@@ -9,6 +9,9 @@ extern long qsetmode, ydim16, pageoffset, pow2long[];
 
 extern void capture_out(unsigned, int);
 #pragma aux capture_out = "out dx, al" parm [edx] [eax] modify exact [];
+/* Set up DX before clearing the full accumulator for plane zero. */
+extern unsigned capture_plane_port(unsigned);
+#pragma aux capture_plane_port = "" parm [edx] value [edx] modify exact [];
 extern long readpixel(long);
 #pragma aux readpixel = "mov al, byte ptr [edi]" parm nomemory [edi] value [eax] modify exact [eax];
 #ifndef FATE_ENGINE_UNIT
@@ -29,6 +32,7 @@ long readpixel16(long p)
 {
     long mask = pow2long[(p & 7) ^ 7];
     long color;
+    unsigned port;
 
     /* The lower split screen starts back at the aperture base. */
     if (qsetmode == 480 && ydim16 <= 336 && p >= 640 * 336)
@@ -38,7 +42,8 @@ long readpixel16(long p)
     p >>= 3;
 
     outp(0x3ce, vga_index(4));
-    capture_out(0x3cf, 0);
+    port = capture_plane_port(0x3cf);
+    outp(port, vga_index(0));
     color = (plane_data(*plane_address(p + 0xa0000)) & mask) > 0;
     outp(0x3cf, vga_index(1));
     /* Keep the second load tied to the port write. A separate C load

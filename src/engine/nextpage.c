@@ -47,7 +47,11 @@ extern void agecache(void);
 extern void limitrate(void);
 extern void chainblit(Byte *, Byte *, long);
 extern void redblueblit(Byte *, Byte *, long);
-extern void copybuf(Byte *, Byte *, long);
+/* The 320 by 200 VGA aperture receives one whole frame. Keep its
+ * address and dword count in EDI and ECX before loading frameplace. */
+typedef struct { Byte pixels[320 * 200]; } VgaFrame;
+extern volatile VgaFrame *frame_target(Byte *, unsigned);
+#pragma aux frame_target = "" parm [edi] [ecx] value [edi] modify exact [];
 
 /* Preserve the full EDX port and EAX index used for the planar writes.
  * Both register constraints emit no instructions. Watcom supplies OUT. */
@@ -110,11 +114,6 @@ extern unsigned plane_port(unsigned port);
     parm [ebx][edx][esi] \
     modify exact [eax ecx];
 
-#pragma aux copybuf = \
-    "rep movsd" \
-    parm [esi][edi][ecx] \
-    modify exact [ecx esi edi];
-
 #define DRAW(i) draw_rotated_sprite( \
     permfifo[i].sx, permfifo[i].sy, permfifo[i].z, permfifo[i].angle, \
     permfifo[i].tile, permfifo[i].shade, permfifo[i].palette, permfifo[i].flags, \
@@ -174,12 +173,15 @@ extern Byte in_al(Byte);
 void nextpage(void)
 {
     long i, remaining;
-    /* Preserve the two local stack slots in each 10.5 dispatch pass. */
-#ifdef PAGE_INDEX
+    /* Keep the source and destination slots in order for 10.0a and
+     * for each 10.5 dispatch pass. */
+#if !defined(PAGE_DISPLAY) && !defined(PAGE_INDEX)
     Byte *src, *dst;
-    Byte backend;
 #else
     Byte *dst, *src;
+#endif
+#ifdef PAGE_INDEX
+    Byte backend;
 #endif
 #if defined(PAGE_DISPLAY) || defined(PAGE_INDEX)
     long crtc;
@@ -262,7 +264,8 @@ void nextpage(void)
             select_vesa_draw_page(page);
             break;
         case 2:
-            copybuf((Byte *)frameplace, VGA, 64000 >> 2);
+            *frame_target(VGA, sizeof(VgaFrame) / sizeof(long)) =
+                *(const VgaFrame *)frameplace;
             break;
 #ifndef PAGE_GUARD
         case 3:

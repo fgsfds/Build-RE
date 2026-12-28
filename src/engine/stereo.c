@@ -12,12 +12,25 @@ extern void setverts(long,long,long,long,long,long);
 	parm nomemory [edx]\
 	modify exact [eax]\
 
-#pragma aux copybuf =\
-	"rep movsd",\
-	parm [esi][edi][ecx]\
-	modify exact [ecx esi edi]\
-
 #endif
+
+/* S3 stereo uses one 320x200 picture, or two portions split at the
+ * end of the first 64 KiB bank. Only the destination is volatile. */
+typedef struct { unsigned char pixels[320 * 200]; } StereoFrame;
+typedef struct { unsigned char pixels[0x10000 - 0x4000]; } StereoFirst;
+typedef struct { unsigned char pixels[sizeof(StereoFrame) - sizeof(StereoFirst)]; } StereoLast;
+
+/* Keep the dword counts and aperture addresses in the Build copy ABI.
+ * Watcom emits the transfers and shares the last one with the full frame. */
+extern void stereo_count(unsigned);
+#pragma aux stereo_count = "" parm [ecx] modify exact [];
+extern void *stereo_window(void *);
+#pragma aux stereo_window = "" parm [edi] value [edi] modify exact [];
+extern const void *stereo_source(const void *);
+#pragma aux stereo_source = "" parm [esi] value [esi] modify exact [];
+/* Release the two port registers between the first copy and the bank switch. */
+extern void stereo_bank_boundary(void);
+#pragma aux stereo_bank_boundary = "" modify exact [eax edx];
 
 void stereoinit(void)
 {
@@ -40,19 +53,30 @@ void stereoblit(long dastereopage, unsigned char *stereobuf)
 stereoblit(long dastereopage, char *stereobuf)
 #endif
 {
-	if (stereopixelwidth >= 0)
-	{
-		if (dastereopage == 0)
-		{
-			outp(0x3d4,vga_index(0x35)); outp(0x3d5,page+0); copybuf(stereobuf+stereopixelwidth,(unsigned char *)0xa0000,64000>>2);
-		}
-		else
-		{
-			outp(0x3d4,vga_index(0x35)); outp(0x3d5,page+1); copybuf(stereobuf,(unsigned char *)0xa4000,49152>>2);
-			outp(0x3d4,vga_index(0x35)); outp(0x3d5,page+2); copybuf(stereobuf+49152,(unsigned char *)0xa0000,14848>>2);
-		}
-	}
-	else
-	{
-	}
+    if (stereopixelwidth >= 0)
+    {
+        if (dastereopage == 0)
+        {
+            outp(0x3d4, vga_index(0x35));
+            outp(0x3d5, page);
+            stereo_count(sizeof(StereoFrame) / sizeof(long));
+            *(volatile StereoFrame *)stereo_window((void *)0xa0000) =
+                *(const StereoFrame *)(stereobuf + stereopixelwidth);
+        }
+        else
+        {
+            outp(0x3d4, vga_index(0x35));
+            outp(0x3d5, page + 1);
+            stereo_count(sizeof(StereoFirst) / sizeof(long));
+            *(volatile StereoFirst *)stereo_window((void *)0xa4000) =
+                *(const StereoFirst *)stereobuf;
+            stereo_bank_boundary();
+
+            outp(0x3d4, vga_index(0x35));
+            outp(0x3d5, page + 2);
+            stereo_count(sizeof(StereoLast) / sizeof(long));
+            *(volatile StereoLast *)0xa0000 =
+                *(const StereoLast *)stereo_source(stereobuf + sizeof(StereoFirst));
+        }
+    }
 }

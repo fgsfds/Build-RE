@@ -1,0 +1,48 @@
+{
+  "bytes": 150,
+  "previous_inline": 4,
+  "transferred_ranges": [
+    [
+      100,
+      102
+    ],
+    [
+      143,
+      145
+    ]
+  ],
+  "inline_bytes": 0,
+  "inline_offsets": [],
+  "before_source_sha256": "4d39c42e1eccd566b20106191b2489c6b51678d49ce284542b859d9997f341e1",
+  "source_sha256": "13a82a1486a38eb1618fc7e10d2b11f1979363a27f471d953e9b25f2fc11c5e6",
+  "baseline_ordinary_sha256": "60e59980c4b8fdec9478a726c74d1299155be1015d8a2551f396cefe9fd79b48",
+  "ordinary_object_sha256": "36fc70bfeedd0313abd30c265a909037970491eadbded0696e7d7687bf0bc7fb",
+  "marker_object_sha256": "6f8270af6dce58e78f37a2b74f279bb1adca8b3890d69b735470ee45d3c5f63f",
+  "baseline_marker_sha256": "71d4d1f31c39d8b8a4486ecb952ea579f2add91d01daba5b6051ef18db9a5568",
+  "method": "Volatile frame and bank assignments emit two REP MOVSD instructions. The full frame shares the final transfer with the second bank. Count that instruction once.",
+  "object": "stereo.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "inventory_sha256": "d4efbd04ba6f698567a7bbd7c83d4f90e1985e204f609a05e6f6ad7f0d4a008c",
+  "baseline_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "updated_report_sha256": "64914220f4170285f2326660c130e6ce3d70f601848e7f2da41bdf124d3beeaa",
+  "publics": [
+    {
+      "symbol": "stereoblit_",
+      "offset": 0,
+      "raw_offset": 520536,
+      "bytes": 150,
+      "previous_inline": 4,
+      "inline_bytes": 0,
+      "inline_offsets": []
+    }
+  ],
+  "source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "before_source_headers": {
+    "src/engine/vgaport.h": "b22c3545c10bf4fbf0c18e7488108a9e651c6d85bd507135dd568dca274a21fd"
+  },
+  "symbol": "stereoblit_",
+  "raw_offset": 520536
+}

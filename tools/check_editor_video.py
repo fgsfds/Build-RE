@@ -40,6 +40,7 @@ def check(executable, build):
         for entry, code in replacements.items():
             cpu.mem_write(entry, code)
         events = []
+        banks = []
         cases = 0
 
         def set_value(name, value):
@@ -52,6 +53,11 @@ def check(executable, build):
             events.append(('bios', number, machine.reg_read(REGS[0])))
 
         def write(machine, port, width, data, _):
+            if port == 0x3d5 and events and events[-1] == (0x3d4, 1, 0x35):
+                # Snapshot the outgoing bank before mapping the next one.
+                # A single flat buffer would hide a copy on the wrong bank.
+                banks.append(machine.mem_read(SCREEN, len(BLANK)))
+                machine.mem_write(SCREEN, BLANK)
             events.append((port, width, data))
 
         def read(machine, port, width, _):
@@ -81,6 +87,7 @@ def check(executable, build):
             cpu.reg_write(r.UC_X86_REG_EDX, SOURCE)
             cpu.mem_write(SCREEN, BLANK)
             events.clear()
+            banks.clear()
             cpu.emu_start(entries[name], STOP, count=25000)
             if cpu.reg_read(r.UC_X86_REG_EIP) != STOP or cpu.reg_read(r.UC_X86_REG_ESP) != STACK + 4:
                 raise ValueError(f'Bad return from {name}')
@@ -123,21 +130,24 @@ def check(executable, build):
 
         for page in (0, 7, 255):
             set_value('page', page)
-            for width in (-1, 0, 1, 320):
+            for width in (-1, 0, 1, 320, len(PIXELS) - 64000):
                 set_value('stereopixelwidth', width)
                 for second in (0, 1):
-                    expected, trace = bytearray(BLANK), []
+                    expected, trace, outgoing = bytearray(BLANK), [], []
                     if width >= 0:
+                        outgoing.append(BLANK)
                         if second:
                             trace = crtc(0x35, page + 1) + crtc(0x35, page + 2)
-                            expected[16384:] = PIXELS[:49152]
+                            outgoing.append(BLANK[:16384] + PIXELS[:49152])
                             expected[:14848] = PIXELS[49152:64000]
                         else:
                             trace = crtc(0x35, page)
                             expected[:64000] = PIXELS[width:width + 64000]
                     run('stereoblit_', trace, second)
-                    if cpu.mem_read(SCREEN, 65536) != expected:
+                    if banks != outgoing or cpu.mem_read(SCREEN, len(BLANK)) != expected:
                         raise ValueError(f'Unexpected stereo copy for {page}, {width}, {second}')
+                    if cpu.mem_read(SOURCE, len(PIXELS)) != PIXELS:
+                        raise ValueError('Stereo copy modified its input')
     return cases
 
 
