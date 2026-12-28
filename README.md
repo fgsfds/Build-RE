@@ -15,36 +15,36 @@ The source figures use the **Default (10.5)** build.
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| Restored C | **91.252%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.027%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| Restored C | **91.254%** | `█████████████████████▉░░` |
+| ASM to reconstruct | **0.025%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.423%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **86.876%** | `████████████████████▉░░░` |
+| WMAKE / WLINK | **86.889%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
-<summary>Default and mixed builds, assembly and precompiled libraries</summary>
+<summary>Compiler profiles, assembly and precompiled libraries</summary>
 
 **Default (10.5)** uses the Watcom compiler included in this repository.
 Of 414,639 CODE bytes, 17,161 standalone assembly bytes
-(4.139%, including tables and alignment) and 13,731 inline bytes
-(3.312%) make up the remaining assembly.
-Together they account for **7.450%** (30,892 bytes).
+(4.139%, including tables and alignment) and 13,723 inline bytes
+(3.310%) make up the remaining assembly.
+Together they account for **7.448%** (30,884 bytes).
 
 **ASM to keep** covers 30,779 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 113 bytes,
+**ASM to reconstruct** covers the remaining 105 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
-**Restored C** counts 378,368 instruction bytes (91.252%).
+**Restored C** counts 378,376 instruction bytes (91.254%).
 It excludes precompiled libraries, inline and standalone assembly, tables and alignment.
 Compiler tables and alignment account for 5,379 more bytes.
 All CODE bytes are now accounted for.
 
 Precompiled libraries supply **0 CODE bytes** (0.000%).
 The [complete library members](docs/BINARY-DEPENDENCIES.md#complete-library-matches) match 18,844 CODE bytes.
-Both profiles build every matched byte from source.
+All three profiles build every matched byte from source.
 The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.
 
 **Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)
@@ -55,19 +55,28 @@ supply 91,506 and 4,019 bytes respectively. GRAPH.LIB supplies
 recompiles 31 functions in 25 complete units with Watcom 10.0a.
 The other C units still use 10.5. Both builds match the same demo byte for byte.
 
-It uses **32,256 assembly bytes (7.779%)**,
+It uses **32,248 assembly bytes (7.777%)**,
 including 17,161 standalone (4.139%)
-and 15,095 inline (3.641%).
+and 15,087 inline (3.639%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.
+
+**[Strings (10.5 + 9.5b)](docs/EXACT-BUILD.md#optional-watcom-95b-strings)**
+uses 9.5b for complete `strcat` and `strstr` objects and 10.5 for the other C units.
+It produces 378,406 C instruction bytes (91.262%) and
+**30,854 assembly bytes (7.441%)**,
+including 17,153 standalone (4.137%)
+and 13,701 inline (3.304%).
+Of these, 75 bytes remain to reconstruct.
+Precompiled libraries supply 0 CODE bytes (0%).
 
 </details>
 
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 360,220 distinct CODE bytes (86.876%).
-WLINK placed 360,220 of those bytes (86.876% of demo CODE)
+WMAKE built 360,275 distinct CODE bytes (86.889%).
+WLINK placed 360,275 of those bytes (86.889% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
@@ -102,7 +111,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |
 | Level scripts, gameplay and patrols | WLINK | 19,745 | 1,292 |
 | Stream and DOS file services | WLINK | 7,331 | 54 |
-| String and memory functions | WLINK | 1,255 | 10 |
+| String and memory functions | WLINK | 1,310 | 10 |
 | x87 emulator, startup and hooks | WLINK | 13,771 | 443 |
 | DOS vectors and stream formatting | WLINK | 297 | 4 |
 | Arguments, environment and x87 detection | WLINK | 766 | 32 |

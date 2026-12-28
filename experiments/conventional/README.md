@@ -1074,6 +1074,24 @@ The stream trial also links `memset`, `toupper`, `_fmemmove` and the two
 fill functions. The [scope check](check_scope.py) removes these 299
 shared bytes, leaving 1,255 distinct bytes and all ten new sites.
 
+With the optional [9.5b kit](../../docs/EXACT-BUILD.md#optional-watcom-95b-strings),
+WMAKE also compiles `cat95.obj` and uses 9.5b for `strfind.obj`.
+Both objects must be byte-identical to 10.0a CLIB3R members 108 and 128
+when comparing against that archive. Set `$kit95` to its compiler root
+and `$exact` to a build validated with `--watcom95`.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target strings -Watcom95 $kit95
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target strings -Watcom95 $kit95
+python experiments/conventional/check_strings.py $a $rekit --watcom95 --repeat $b --reference work/reference.exe --controls $exact --compare-clib tools/inputs/watcom/lib386/dos/clib3r.lib --compare-clib "$kit/lib386/dos/clib3r.lib"
+```
+
+Repeat with `-Watcom100a $kit` on each build for WLINK 10.0.
+Both linkers place 1,609 bytes, 25 entries, five calls and ten LE sites
+from this set. The additional 55 bytes belong to `strcat`. The 194 bytes
+of `strstr` were already linked. The scope check counts 1,310 distinct
+CODE bytes after removing the overlap with streams.
+
 ## Signed division and software conversions
 
 The [numeric target](numeric.rsp) places seven complete C objects in demo

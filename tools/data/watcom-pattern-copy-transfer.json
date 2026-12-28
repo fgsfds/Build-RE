@@ -1,0 +1,49 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "vidmode.obj",
+  "before_source_sha256": "cf3472590bfbf7c94e80740ce15534d0faebe28daca4cfc24f5b4b714aa5a7f4",
+  "source_sha256": "0f4df10ddab92e9f912ee9c224939f2c0abae2a2b1326a7ba8ce28185b173f66",
+  "before_ordinary_object_sha256": "e66208a3ecb5661421d5d9cbbf6979969c3f991b41dc2db870d940c8f67637c9",
+  "ordinary_object_sha256": "920405ee28d1f21980242f46605d4119fe9a120b1e7c3695d7d2cb3dfff859b7",
+  "before_marker_object_sha256": "955f87f9454887bb1008a46f7ee362235218e6bf41c9f386cba16fa0b919420e",
+  "marker_object_sha256": "06cdff87b96386f648ce08aa4128e97fdde0040f88d8f97fc96cfb80368af302",
+  "baseline_report_sha256": "09fef09af362817aefbc37340064c4917544283c3ce4d44f7d1aee86990ed155",
+  "updated_report_sha256": "68a95abed6aee13ff53c79fbef6840cfb6706857c11c0f54702bfcfeb1fda1a1",
+  "method": "Compile the retained source and its markers again with /ms. Compare all eight entries, 95 DATA and 32 near-call fields before and after the model change. Check the C transfer against both /ms controls with review_watcom_transfer.transfer_ranges.",
+  "memory_model": {
+    "before": "flat",
+    "after": "small",
+    "before_frame": "FLAT group 2",
+    "after_frame": "target",
+    "ordinary_bytes": 1927,
+    "data_references": 95,
+    "relative_references": 32,
+    "baseline_ordinary_content_sha256": "6377b5a8f5877e23613879d0e952446680e9f92fc5ad01bae7eb4fa5698ce47a",
+    "baseline_marker_content_sha256": "92967ac2aded7a096e005308f32a2393d60f69c2348289dab6d5b73fc43e3910",
+    "control_ordinary_content_sha256": "c7eff41429439178f4f347c526eb7e28e204a110384a5b95e4734c59ca2fdea6",
+    "control_marker_content_sha256": "fa6b0abd271a07bf7c4365ffe023bbe33da2d12ef4aa65ec8d32ab7b196257e2",
+    "ordinary_content_sha256": "c7eff41429439178f4f347c526eb7e28e204a110384a5b95e4734c59ca2fdea6",
+    "marker_content_sha256": "58daca268585c6b9b347bdd6c36a9625d15b99220752eace3169c68d41a53fb6"
+  },
+  "recovered_bytes": 8,
+  "publics": [
+    {
+      "symbol": "reset_video_state_",
+      "raw_offset": "0x94509",
+      "bytes": 434,
+      "previous_inline_offsets": [
+        [
+          273,
+          281
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          273,
+          281
+        ]
+      ],
+      "inline_offsets": []
+    }
+  ]
+}

@@ -20,6 +20,11 @@ CODE = tuple('''
     rtstrupr strfind rttok rtfmove rtmemcpy rtfmemcp rtncpy rtncmp delimmap
     rtltoa rtnicmp rtstrchr
 '''.split())
+CODE95 = ('cat95', *CODE)
+IMAGES95 = {
+    11392: '82761bc1104275a04ae6b2c3e174221cb667a219704085266e6a8c7fe8386f71',
+    10832: '1e4395f79fd98b6440e5035efb44813f4200f3d408dc8aaf9765f08c94ea8e46',
+}
 IMAGES = {
     11392: '52b883a041bc3167973ece4bd0f3471ca646557fae3d6248019cd6f394c297b0',
     10832: '29777e18e710280efc094f1069be06d722471c1796da670b1777c3c0b4559e1b',
@@ -31,7 +36,7 @@ MEMBERS = {
     CLIB105: (87, 92, 247, 513, 515, 245, 91, 541, 19, 106, 104, 105, 238, 243,
               236, 96, 95, 57, 516, 97, 56, 537),
 }
-OLDER_ONLY = {'rtatoi', 'rtmemmv', 'rtstric', 'rtstrupr', 'strfind',
+OLDER_ONLY = {'cat95', 'rtatoi', 'rtmemmv', 'rtstric', 'rtstrupr', 'strfind',
               'rtmemcpy', 'rtfmemcp', 'rtltoa', 'rtnicmp', 'rtstrchr'}
 ALIASES = {'rtstric': ('_stricmp_', 'strcmpi_'), 'rtstrupr': ('_strupr_',),
            'rtitoa': ('_itoa_',), 'rtltoa': ('_ltoa_',), 'asciiup': ('_toupper_',)}
@@ -40,6 +45,8 @@ EXACT_MEMBERS = {'rtstrcpy', 'rtstrlen', 'rttok', 'rtfmove', 'rtncpy', 'rtncmp',
 
 def layout(unit):
     """Derive whole demo ranges, including the two private CODE alphabets."""
+    if unit == 'cat95':
+        return FUNCTION_ADDRESSES['strcat_'], 55, {'strcat_': 0}
     if unit == 'rtfill':
         base = FUNCTION_ADDRESSES['__STOSB']
         second = FUNCTION_ADDRESSES['fill_dword_pattern_'] - base
@@ -63,13 +70,14 @@ def checked_match(source):
     return match
 
 
-def check_image(stage, rekit, image, *, demo=False, reference=None):
+def check_image(stage, rekit, image, units, *, demo=False, reference=None):
+    extra = int('cat95' in units)
     args = ['--companions', '--with-data-segment', '2', 'CONST2', stage / 'rtctype.obj']
     if not demo:
         args += ['--wlink-map', stage / 'strings.map', '--require-clean-map']
         if reference:
             args += ['--compare-providers', reference]
-    proof = report(rekit, 'omf-candidates', image, *(stage / (n + '.obj') for n in CODE), *args)
+    proof = report(rekit, 'omf-candidates', image, *(stage / (n + '.obj') for n in units), *args)
     if reference:
         graph = proof['provider_comparison']
         require(graph['equal'] and graph['providers'] == graph['external_names'] == 7,
@@ -77,9 +85,9 @@ def check_image(stage, rekit, image, *, demo=False, reference=None):
     if not demo:
         link = proof['wlink_map']
         require(not link['unsupported_inputs'] and not link['diagnostics'] and
-                (link['supported_placements'], link['public_names'], link['referenced_names']) == (22, 26, 7),
+                (link['supported_placements'], link['public_names'], link['referenced_names']) == (22+extra, 26+extra, 7),
                 'Incomplete string link map')
-    matches = dict(zip((*CODE, 'rtctype'), map(checked_match, proof['inputs']), strict=True))
+    matches = dict(zip((*units, 'rtctype'), map(checked_match, proof['inputs']), strict=True))
     data = {n: DATA_OFFSETS[n] if demo else offset for n, offset in
             (('__IsTable', 0), ('__Bits', 260), ('_nexttok', 268))}
     table = matches['rtctype']
@@ -88,7 +96,7 @@ def check_image(stage, rekit, image, *, demo=False, reference=None):
             'Incorrect CRT character table')
     code = previous = cursor = 0
     targets, calls, fields = {}, Counter(), Counter()
-    for unit in CODE:
+    for unit in units:
         start, size, names = layout(unit)
         require(start >= previous, f'Out-of-order demo object {unit}')
         previous = start + size
@@ -119,7 +127,7 @@ def check_image(stage, rekit, image, *, demo=False, reference=None):
             targets[name] = pos['offset'] + offset
         cursor += size
         code += size
-    for unit in CODE:
+    for unit in units:
         pos, = matches[unit]['placements']
         for binding in pos['bindings']:
             name = binding['target']['external']
@@ -135,7 +143,7 @@ def check_image(stage, rekit, image, *, demo=False, reference=None):
     require(calls == Counter(['__STOSB', 'utoa_', '__setbits_', 'memset_', 'ultoa_']) and
             fields == {'_Alphabet': 2, '__IsTable': 2, '__Bits': 3, '_nexttok': 3},
             'Changed string call or relocation set')
-    require(code == 1554 and len(targets) == 24, 'Changed string scope')
+    require(code == 1554 + 55*extra and len(targets) == 24 + extra, 'Changed string scope')
     return matches, dict(code=code, publics=len(targets), calls=sum(calls.values()), sites=sum(fields.values()))
 
 
@@ -144,7 +152,11 @@ def check_archive(archive, image, rekit, matches):
     key = sha256(archive.read_bytes()).hexdigest()
     require(key in MEMBERS, 'Unrecognized Watcom string library')
     *code, table = MEMBERS[key]
-    by_ordinal = dict(zip(code, CODE, strict=True))
+    units = CODE
+    if 'cat95' in matches:
+        units = CODE95
+        code.insert(0, 108 if key == LEGACY else 85)
+    by_ordinal = dict(zip(code, units, strict=True))
     result = report(rekit, 'omf-candidates', image, archive, '--companions', '--members',
                     ','.join(map(str, sorted(code))))
     probe, = result['inputs']
@@ -173,31 +185,42 @@ def check_archive(archive, image, rekit, matches):
         if member['sha256'] == source['sha256']:
             identical.add(unit)
     expected = set(matches) - (OLDER_ONLY if key == CLIB105 else set())
-    require(found == expected and identical == (EXACT_MEMBERS if key == CLIB105 else set()),
-            'Unexpected complete members or OMF identities')
+    # DOS 9.5b recreates both complete 10.0a archive records, including THEADR.
+    exact = EXACT_MEMBERS if key == CLIB105 else ({'cat95', 'strfind'} if 'cat95' in matches else set())
+    require(found == expected and identical == exact,
+            f'Unexpected complete members for {archive.name}: extra={sorted(found-expected)}, '
+            f'missing={sorted(expected-found)}, exact={sorted(identical)}')
     return dict(code_modules=len(found) - 1, character_table=True, identical_objects=sorted(identical))
 
 
-def verify(stage, rekit, reference=None, controls=None, libraries=()):
+def verify(stage, rekit, reference=None, controls=None, libraries=(), *, watcom95=False):
+    units, expected = (CODE95, IMAGES95) if watcom95 else (CODE, IMAGES)
+    require((stage / 'cat95.obj').is_file() == watcom95, 'Choose the matching --watcom95 profile')
     image = stage / 'strings.exe'
     le = report(rekit, 'le-summary', image)
-    require(not le['issues'] and le['sha256'] == IMAGES.get(le['header_offset']) and
+    require(not le['issues'] and le['sha256'] == expected.get(le['header_offset']) and
             (le['objects'], le['pages'], le['records'], le['unique_sites'], le['cross_page_sites']) ==
             (3, 2, 10, 10, 0), 'Changed string image')
     require(not list(stage.rglob('*.lib')) and not re.search(r'\.lib\(', (stage / 'strings.map').read_text('ascii'), re.I),
             'Unexpected library in the source-only trial')
     if controls:
-        for unit in (*CODE, 'rtctype'):
-            if unit != 'rtfill':
-                obj = unit + '.obj'
-                require(parsed_leaf_object((stage / obj).read_bytes()) ==
-                        parsed_leaf_object((controls / obj).read_bytes()), 'Changed exact-build object ' + obj)
+        from omf_identity import content_digest
+        special = {'strfind': 'wat95/strs95.obj', 'cat95': 'wat95/cat95.obj'} if watcom95 else {}
+        for unit in (*units, 'rtctype'):
+            if unit == 'rtfill':
+                continue
+            obj = unit + '.obj'
+            actual = (stage / obj).read_bytes()
+            control = (controls / special.get(unit, obj)).read_bytes()
+            require(parsed_leaf_object(actual) == parsed_leaf_object(control), 'Changed exact-build object ' + obj)
+            if unit in special:
+                require(content_digest(actual) == content_digest(control), 'Changed 9.5b OMF content ' + obj)
     if reference:
         require(sha256(reference.read_bytes()).hexdigest() == DEMO, 'Unknown reference')
-    matches, trial = check_image(stage, rekit, image, reference=reference)
+    matches, trial = check_image(stage, rekit, image, units, reference=reference)
     result = dict(sha256=le['sha256'], trial=trial)
     if reference:
-        _, demo = check_image(stage, rekit, reference, demo=True)
+        _, demo = check_image(stage, rekit, reference, units, demo=True)
         require(demo == trial, 'Different contributions in the demo')
         result['demo'] = demo
     for path in libraries:
@@ -213,14 +236,15 @@ if __name__ == '__main__':
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--controls', type=Path)
     parser.add_argument('--compare-clib', type=Path, action='append', default=[])
+    parser.add_argument('--watcom95', action='store_true', help='Verify the two 9.5b string objects')
     parser.add_argument('--repeat', type=Path)
     args = parser.parse_args()
-    result = verify(args.stage, args.rekit, args.reference, args.controls, args.compare_clib)
+    result = verify(args.stage, args.rekit, args.reference, args.controls, args.compare_clib, watcom95=args.watcom95)
     if args.repeat:
         require(args.stage.resolve() != args.repeat.resolve(), 'Use a second stage')
-        other = verify(args.repeat, args.rekit, controls=args.controls)
+        other = verify(args.repeat, args.rekit, controls=args.controls, watcom95=args.watcom95)
         require(all(result[k] == v for k, v in other.items()), 'Changed repeated link')
-        for unit in (*CODE, 'rtctype', 'strstart'):
+        for unit in (*(CODE95 if args.watcom95 else CODE), 'rtctype', 'strstart'):
             obj = unit + '.obj'
             require((args.stage / obj).read_bytes() == (args.repeat / obj).read_bytes(), 'Changed object ' + obj)
     print(json.dumps(result, indent=2))

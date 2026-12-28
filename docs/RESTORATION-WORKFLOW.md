@@ -194,10 +194,14 @@ integration. Keep the project's pinned compiler runner and release checks.
 built with the included compiler.
 `historical` is **Mixed (10.5 + 10.0a)**. It switches the
 [registered units](../tools/build_watcom100a.py) to 10.0a, reuses 10.5
-objects elsewhere and retains the source assembly. Neither profile selects
-precompiled CODE. Keep [library comparisons](EXACT-BUILD.md#watcom-105-without-precompiled-code)
+objects elsewhere and retains the source assembly.
+`strings95` is **Strings (10.5 + 9.5b)**. It uses the
+[Lot7P compiler kit](EXACT-BUILD.md#optional-watcom-95b-strings) for
+`strcat` and `strstr`. Use `context cat95 strs95` to see their
+bundled and optional owners. All three profiles use zero precompiled
+CODE. Keep [library comparisons](EXACT-BUILD.md#watcom-105-without-precompiled-code)
 outside the validated output directories.
-Both must reproduce the same demo. Report their percentages separately.
+Every image must reproduce the same demo. Report their percentages separately.
 The [separate CRT experiment](BINARY-DEPENDENCIES.md#optional-historical-crt-build)
 can select other library members and has its own report.
 
@@ -206,7 +210,10 @@ Use the latest verified build and its paired marker report. Include `--watcom100
 only for an accepted second image. Without it, the queue describes the bundled
 build and can include routines already restored under the historical compiler.
 For two profiles use [matching-decomp](#matching-decomp) 2.5.201 or later.
-Generate both inventories once after full validation and a fresh marker audit.
+The checkpoint emits an inventory for each validated profile after a fresh
+marker audit. Use `strings95-ownership.json` for the optional string image
+or pass `--watcom95` with `--markers` to `component_inventory.py`.
+Compare two inventories at a time.
 Swap the inventory arguments to find opportunities in the other direction.
 The comparison prioritizes assembly ranges with compiler evidence in the
 other profile. Verify the source and ABI before claiming any recovery.
@@ -502,7 +509,9 @@ command rechecks the union of selected units and runs their registered
 fixtures once per command. With the kit, selecting a replaced bundled object
 also checks its historical replacement. Use a historical object name such
 as `inp100` to check that module directly. For a bundled-only run, omit
-`--watcom100a` and historical-only names throughout.
+`--watcom100a` and historical-only names throughout. To include the
+independent string profile, append `--watcom95 C:\WATCOM95` to
+`batch --finish` only. Use `--reference` for checkpoint acceptance.
 
 ```powershell
 $common = @('--build', 'work/restoration-build', '--reference', 'work/reference.exe', '--jobs', '4', '--watcom100a', 'work/historical-kit')

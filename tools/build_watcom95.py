@@ -1,0 +1,152 @@
+"""Use the optional DOS Watcom 9.5b kit for two complete runtime strings."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+
+from build_watcom100a import Module, link, needs_review, verify
+from compare_exe import TARGET_SHA256
+from mark_watcom_aux import instrument
+from restoration_build import ROOT, TOOLS, Unit, digest, run_compiler_batch, write_json
+
+# Same compiler and extender as Lot7P-RE's legacy C build. No library inputs.
+PINS = json.loads((TOOLS / 'data/watcom95-compiler.json').read_bytes())
+FLAGS = '/4r /ms /r /s /or /fpc /zl /zld /bt=dos'
+# Raw members 108 and 128 in Watcom 10.0a DOS CLIB3R.LIB. The archive is
+# used only for independent comparisons in the conventional link experiment.
+OBJECTS = {
+    'cat95.obj': '23423d2cb2e7d60965d8eaa88eb80b36a37c3607a9dcd9b4b294d2dcf6566dbc',
+    'strs95.obj': 'e4c63e02990db2b478357f138c3977031c3bd13bfd69eff35806b296622e03f7',
+}
+MODULES = (
+    Module(Unit('runtime/strcat95', 'cat95', FLAGS + ' /nm=strcat'),
+           'strcat_', 55, 0, (), 'check_runtime_strings'),
+    Module(Unit('runtime/strstr', 'strs95', FLAGS + ' /nm=strstr /dFATE_WATCOM95'),
+           'strstr_', 194, 0, (), 'check_string_search'),
+)
+
+
+def artifacts():
+    return ['wat95/FATE.EXE', 'wat95/report.json',
+            *('wat95/' + prefix + m.name for m in MODULES for prefix in ('', 'mark/'))]
+
+
+def source(module):
+    return ROOT / 'src' / (module.unit.source + '.c')
+
+
+def compile_pair(kit, stage, marked):
+    for name, expected in PINS.items():
+        dest = stage / Path(name).name
+        shutil.copyfile(kit / name, dest)
+        if digest(dest) != expected:
+            raise ValueError('Wrong DOS Watcom 9.5b dependency: ' + name)
+    for m in MODULES:
+        text = source(m).read_text(encoding='ascii')
+        if needs_review(text):
+            raise ValueError('Review string dependencies or assembly: ' + m.name)
+        if marked:
+            text, _ = instrument(text)
+        (stage / m.unit.filename).write_text(text, encoding='ascii')
+    run_compiler_batch(stage, [m.unit for m in MODULES], TOOLS / 'inputs/dosbox/DOSBox.exe')
+    for m in MODULES:
+        log = (stage / (m.unit.name + '.log')).read_text(encoding='ascii')
+        if 'Version 9.5b' not in log or ', 0 warnings, 0 errors' not in log or 'Error!' in log:
+            raise ValueError(f'Compiler diagnostics for {m.name}: {log[-512:]}')
+
+
+def bind_pair(module, ordinary, marker):
+    """The 10.x scan pragmas must be inactive. Check whole objects including references."""
+    from verify_c_leaf import parsed_leaf_object
+    if ordinary != marker:
+        raise ValueError('Unexpected inline instructions in ' + module.name)
+    segments, publics, externals, flat, fields = parsed_leaf_object(ordinary)
+    if (publics != ((1, 0, module.symbol),) or externals != (None,) or flat or fields
+            or segments[1]['name'] != '_TEXT' or any(s['data'] for s in segments[2:])):
+        raise ValueError('Expected one self-contained string public in ' + module.name)
+    result = module.bind(ordinary)
+    if sha256(ordinary).hexdigest() != OBJECTS[module.name]:
+        raise ValueError('Different 10.0a library member content in ' + module.name)
+    return result
+
+
+def inspect_objects(out):
+    alternatives, rows = {}, {}
+    for m in MODULES:
+        obj, marker = out / m.name, out / 'mark' / m.name
+        alternatives[m] = bind_pair(m, obj.read_bytes(), marker.read_bytes())
+        rows[m.name] = dict(source=source(m).relative_to(ROOT).as_posix(), source_sha256=digest(source(m)),
+                            command=m.unit.command, object_sha256=digest(obj), marker_sha256=digest(marker))
+    return alternatives, rows
+
+
+def run_fixtures(image):
+    import check_runtime_strings
+    import check_string_search
+    from check_start_hook import image as load_image
+    memory = load_image(image)
+    calls = check_runtime_strings.verify(memory)
+    for case in check_string_search.CASES:
+        check_string_search.check(memory, *case)
+    return dict(runtime_calls=calls, search_cases=len(check_string_search.CASES))
+
+
+def rebuild(build, kit, fixtures):
+    from verify_ci_build import verify_inputs
+    verify_inputs()
+    out = build / 'wat95'
+    (out / 'mark').mkdir(exist_ok=True, parents=True)
+    write_json(out / 'report.json', dict(status='pending'))
+    for marked in (False, True):
+        # Identical DOS filenames also keep THEADR comparable.
+        with TemporaryDirectory(prefix='w95-', dir=ROOT / 'work') as tmp:
+            stage = Path(tmp)
+            compile_pair(kit, stage, marked)
+            for m in MODULES:
+                shutil.copyfile(stage / m.name, (out / 'mark' if marked else out) / m.name)
+    alternatives, rows = inspect_objects(out)
+    image = link(build, alternatives)
+    verify(image, alternatives, rows)
+    checks = run_fixtures(image) if fixtures else {}
+    (out / 'FATE.EXE').write_bytes(image)
+    write_json(out / 'report.json', dict(status='passed', executable_sha256=TARGET_SHA256,
+                                         compiler=PINS, modules=rows, fixtures=checks))
+    print(f'PASS: {len(MODULES)} complete 9.5b modules, {len(image)} exact bytes, SHA-256 {TARGET_SHA256}')
+
+
+def inventory_modules(build):
+    """Recheck both OMF pairs and reject unsealed or stale optional outputs."""
+    from validation_workflow import validation_inputs
+    receipt = json.loads((build / 'validation.json').read_bytes())
+    hashes = receipt.get('artifact_hashes', {})
+    if (receipt.get('status') != 'passed' or receipt.get('mode') != 'full'
+            or not receipt.get('whole_image_verified') or receipt.get('executable_sha256') != TARGET_SHA256
+            or any(name not in hashes or not (build / name).is_file()
+                   or digest(build / name) != hashes[name] for name in artifacts())
+            or receipt.get('validation_inputs') != validation_inputs()):
+        raise ValueError('Run full --watcom95 validation before reporting coverage')
+    out = build / 'wat95'
+    report = json.loads((out / 'report.json').read_bytes())
+    alternatives, rows = inspect_objects(out)
+    image = (out / 'FATE.EXE').read_bytes()
+    verify(image, alternatives, rows)
+    if (report.get('status') != 'passed' or report.get('compiler') != PINS
+            or report.get('executable_sha256') != TARGET_SHA256
+            or report.get('modules') != rows or report.get('fixtures') != run_fixtures(image)):
+        raise ValueError('Stale 9.5b string report')
+    return MODULES
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('build', type=Path)
+    parser.add_argument('kit', type=Path)
+    parser.add_argument('--fixtures', action='store_true')
+    args = parser.parse_args()
+    build = args.build.resolve()
+    if sys.flags.optimize or build.parent != ROOT / 'work' or not build.is_dir():
+        parser.error('Use a named work/ build and enable Python assertions')
+    rebuild(build, args.kit.resolve(), args.fixtures)

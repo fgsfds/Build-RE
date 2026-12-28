@@ -97,8 +97,9 @@ def brief_context(row):
     if 'reference' in row:
         ref = row['reference']
         parts.append(f"LE {ref['address']} refs={ref['relocation_count']} decoded={ref['decoded_bytes']}")
-    for unit in row['optional_watcom100a']:
-        parts.append(f"10.0a {unit['source']} -> {unit['object']} {unit.get('fixture') or ''}".strip())
+    for key, version in (('optional_watcom100a', '10.0a'), ('optional_watcom95', '9.5b')):
+        for unit in row.get(key, ()):
+            parts.append(f"{version} {unit['source']} -> {unit['object']} {unit.get('fixture') or ''}".strip())
     for key in ('fixtures', 'behavior_fixtures'):
         if row[key]:
             parts.append(key + ' ' + some(row[key]))

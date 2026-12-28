@@ -65,7 +65,8 @@ def batch(args, resolve, targeted, full_build):
                 or not report.get('reference_compared') or not report.get('whole_image_verified')
                 or report.get('executable_sha256') != TARGET_SHA256
                 or report.get('validation_inputs') != validation_inputs()
-                or args.watcom100a and 'wat100a/FATE.EXE' not in report.get('artifact_hashes', {})):
+                or args.watcom100a and 'wat100a/FATE.EXE' not in report.get('artifact_hashes', {})
+                or args.watcom95 and 'wat95/FATE.EXE' not in report.get('artifact_hashes', {})):
             raise ValueError('Missing or stale full validation for the selected profiles')
         write_json(path, dict(state, status='closed', whole_image_verified=True,
                               validation_sha256=digest(receipt)))

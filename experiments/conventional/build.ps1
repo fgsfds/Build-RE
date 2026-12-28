@@ -4,6 +4,7 @@ param(
     [ValidateSet('all', 'game', 'engine', 'direct', 'archive', 'replay', 'native', 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'gamecore', 'startup', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'paths', 'geometry', 'collide', 'render')]
     [string]$Target = 'all',
     [ValidateNotNullOrEmpty()][string]$Watcom100a,
+    [ValidateNotNullOrEmpty()][string]$Watcom95,
     [ValidateNotNullOrEmpty()][string]$Tasm,
     [ValidateNotNullOrEmpty()][string]$SosLibrary
 )
@@ -34,6 +35,9 @@ $unit = switch ($Target) {
 $archiveOnly = $unit -or $Target -eq 'gamecore'
 if (($Target -eq 'render') -ne $PSBoundParameters.ContainsKey('Tasm')) {
     throw 'Supply -Tasm with the path to Turbo Assembler 3.1 for the render target only.'
+}
+if ($Watcom95 -and $Target -ne 'strings') {
+    throw 'Only the strings trial accepts -Watcom95.'
 }
 if ($SosLibrary -and $Target -ne 'pcm') {
     throw 'Only the PCM comparison accepts -SosLibrary.'
@@ -627,6 +631,17 @@ if ($Target -eq 'strings') {
         'src/runtime/rtdigits.h' = 'rtdigits.h'
         'experiments/conventional/strstart.asm' = 'strstart.asm'
         'experiments/conventional/strings.rsp' = 'strings.rsp'
+    }
+    if ($Watcom95) {
+        $orderedUnits = @('cat95') + $orderedUnits
+        $sources['src/runtime/strcat95.c'] = 'cat95.c'
+        $pins = Get-Content -LiteralPath (Join-Path $root 'tools/data/watcom95-compiler.json') -Raw |
+            ConvertFrom-Json
+        New-Item -ItemType Directory -Path (Join-Path $stage 'bin95') | Out-Null
+        foreach ($path in 'binw/wcc386.exe', 'binw/dos4gw.exe') {
+            $dest = 'bin95/' + [IO.Path]::GetFileName($path)
+            Copy-PinnedInput (Join-Path $Watcom95 $path) $dest $pins.$path
+        }
     }
 }
 if ($Target -eq 'streams') {
@@ -1369,6 +1384,10 @@ if ($Target -eq 'menus') {
 }
 $dosPath = if ($legacyLink) { 'C:\BINW;C:\BINB;Z:\' } else { 'C:\BINW;Z:\' }
 $makeTarget = if ($SosLibrary) { 'pcmpair' } else { $Target }
+if ($Watcom95) {
+    $dosPath += ';C:\BIN95'
+    $makeTarget += ' CC95=bin95\wcc386'
+}
 if ($Target -eq 'startup') { $makeTarget += ' RTPROC=1' }
 if ($legacyLink -and $Target -eq 'menus') { $makeTarget += ' CRT100=1' }
 if ($legacyLink -and $Target -eq 'frontend') { $makeTarget += ' GRAPH100=1' }

@@ -134,6 +134,28 @@ class ValidationModes(unittest.TestCase):
             self.run_main('--resume', '--watcom100a', 'local-kit')
         self.assertEqual(self.report()['status'], 'pending')
 
+    def test_extra_string_image_is_sealed_separately_and_must_match(self):
+        import build_watcom95 as strings
+
+        def alternate(name, *args):
+            self.stage(name, *args)
+            if name in ('watcom95', 'watcom100a'):
+                folder = self.build / ('wat95' if name == 'watcom95' else 'wat100a')
+                folder.mkdir(exist_ok=True)
+                self.assertIn('--fixtures', args)
+                (folder / 'FATE.EXE').write_bytes(payload if name == 'watcom95' else b'fresh linked executable')
+
+        self.runner.python.side_effect = alternate
+        payload = b'fresh linked executable'
+        self.run_main('--full', '--watcom95', 'kit95', '--watcom100a', 'kit100')
+        hashes = self.report()['artifact_hashes']
+        self.assertIn('wat100a/FATE.EXE', hashes)
+        self.assertEqual({p for p in hashes if p.startswith('wat95/')}, set(strings.artifacts()))
+        payload = b'wrong alternative'
+        with self.assertRaisesRegex(ValueError, '9.5b image differs'):
+            self.run_main('--resume', '--full', '--watcom95', 'kit95')
+        self.assertEqual(self.report()['status'], 'pending')
+
     def test_default_exact_skips_regression_suites_and_smoke(self):
         self.run_main()
         self.assertEqual(self.stages(), ['compile', 'assemble', 'link'])

@@ -96,7 +96,7 @@ def trials():
     yield check_scripts.RANGES + [row[:3] for row in check_scripts.ENGINE.values()] + [
         check_scripts.SUPPORT[name][:3] for name in ('getangle', 'intabs')]
     yield [(start, size, None) for start, size, _ in map(check_streams.layout, check_streams.CODE)]
-    yield [(start, size, None) for start, size, _ in map(check_strings.layout, check_strings.CODE)]
+    yield [(start, size, None) for start, size, _ in map(check_strings.layout, check_strings.CODE95)]
     yield check_emulator.RANGES
     yield check_runtime_io.RANGES
     yield check_runtime_startup.RANGES

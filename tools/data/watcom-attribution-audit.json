@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "3d8723e71c7385631c7e1a3ca30799ff4f0d65f7aebda0df4ad536a34691c408",
-  "report_sha256": "09fef09af362817aefbc37340064c4917544283c3ce4d44f7d1aee86990ed155",
+  "build_inventory_sha256": "046b98a416e5d1c46360e7fe3fa1eeed60a097d1fd978ed380f30d9dff61dd94",
+  "report_sha256": "68a95abed6aee13ff53c79fbef6840cfb6706857c11c0f54702bfcfeb1fda1a1",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378368,
+  "compiler_instructions": 378376,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13731,
+  "inline_assembly": 13723,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30779,
@@ -1856,6 +1856,11 @@
       "source": "src/runtime/set_standard_text_rows.c",
       "evidence": "tools/data/watcom-hercules-selector-transfer.json",
       "sha256": "dbf7dbfc8fbb3c85c24f747934bcc25a199eebf67c5485d585af4828836f89e5"
+    },
+    {
+      "source": "src/runtime/set_video_mode.c",
+      "evidence": "tools/data/watcom-pattern-copy-transfer.json",
+      "sha256": "ff912c8bf30dde6679ff4d7f2cda6fdcb1abbcb89ec759ee4fa6b2ebdf1b6373"
     }
   ]
 }

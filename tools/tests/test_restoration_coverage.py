@@ -447,7 +447,7 @@ class CoverageRendering(unittest.TestCase):
         with patch.dict(restoration_coverage.AUDIT, preserved_assembly=17000):
             text = restoration_coverage.readme_attribution_text(20000, [], 123, 18000, (1, 2))
         self.assertIn('| Precompiled libraries | **0.000%** |', text)
-        self.assertIn('Both profiles build every matched byte from source.', text)
+        self.assertIn('All three profiles build every matched byte from source.', text)
         self.assertIn('match 18,000 CODE bytes', text)
         self.assertNotIn('0 library bytes', text)
         self.assertNotIn('selected members come from', text)
@@ -477,16 +477,18 @@ class CoverageRendering(unittest.TestCase):
         with patch.dict(restoration_coverage.AUDIT, standalone_assembly=100,
                         inline_assembly=45, watcom100a_inline_delta=-2), \
              patch.object(checkpoint_report, 'default_library_counts', return_value=([('Library', 7)], 7)):
-            for historical, counts in [(False, (93, 45, 138, 7)), (True, (100, 43, 143, 0))]:
+            for historical, strings, counts in [(False, False, (93, 45, 138, 7)),
+                                                 (True, False, (100, 43, 143, 0)),
+                                                 (False, True, (92, 23, 115, 0))]:
                 keys = ('standalone', 'inline', 'combined', 'precompiled', 'tables', 'compiler')
                 tables = restoration_coverage.COMPILER_TABLE_BYTES
                 compiler = 414639 - counts[2] - counts[3] - tables
                 profile = {key: dict(bytes=n) for key, n in zip(keys, (*counts, tables, compiler))}
-                checkpoint_report.check_profile(profile, historical)
+                checkpoint_report.check_profile(profile, historical, strings)
                 for key in keys:
                     with self.subTest(historical=historical, category=key), self.assertRaisesRegex(
-                            ValueError, 'historical' if historical else 'bundled'):
-                        checkpoint_report.check_profile(dict(profile, **{key: dict(bytes=99)}), historical)
+                            ValueError, 'strings95' if strings else 'historical' if historical else 'bundled'):
+                        checkpoint_report.check_profile(dict(profile, **{key: dict(bytes=99)}), historical, strings)
 
     def test_initialized_counts_reject_nonpositive_or_fractional_spans(self):
         for size in (0, -1, 0.5, True):
@@ -689,7 +691,7 @@ class CoverageRendering(unittest.TestCase):
         streams = (0x60b2b - 0x6040b) + (0x61768 - 0x6126d) + 5 + 465 + 14 + 52 + 29 + 61
         streams += (0x64cfb - 0x6467b) + (0x657ed - 0x656f3) + 9 + 12 + 17 + 29 + 124 + 31
         streams += (0x6316b - 0x63072) + 990 + 49 + 19 + (0x62e83 - 0x62de0)
-        strings = 31 + 25 + (0x62dce - 0x62c68) + (0x63072 - 0x62efc)
+        strings = (0x6025a - 0x60223) + 31 + 25 + (0x62dce - 0x62c68) + (0x63072 - 0x62efc)
         strings += 37 + (0x632e8 - 0x63272) + 62 + (0x67571 - 0x67491) + 26
         emulator = (0x6ad8d - 0x67a44) + (0x6032c - 0x60322)
         emulator += (0x60321 - 0x60304) + (0x645f7 - 0x6439c)
@@ -717,8 +719,8 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('86.876%).\nWLINK placed', details)
-        self.assertIn('86.876% of demo CODE', details)
+        self.assertIn('86.889%).\nWLINK placed', details)
+        self.assertIn('86.889% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 11,540 | 444 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
@@ -732,7 +734,7 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Playback, spawn, teleport, ripples and RNG | WLINK | 2,968 | 137 |', details)
         self.assertIn('| Level scripts, gameplay and patrols | WLINK | 19,745 | 1,292 |', details)
         self.assertIn('| Stream and DOS file services | WLINK | 7,331 | 54 |', details)
-        self.assertIn('| String and memory functions | WLINK | 1,255 | 10 |', details)
+        self.assertIn('| String and memory functions | WLINK | 1,310 | 10 |', details)
         self.assertIn('| x87 emulator, startup and hooks | WLINK | 13,771 | 443 |', details)
         self.assertIn('| DOS vectors and stream formatting | WLINK | 297 | 4 |', details)
         self.assertIn('| Arguments, environment and x87 detection | WLINK | 766 | 32 |', details)

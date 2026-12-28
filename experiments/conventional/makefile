@@ -206,8 +206,17 @@ rtfill.obj : rtfill.asm rtfill.inc
 strstart.obj : strstart.asm
 rtstrupr.obj : rtstrupr.c
     $(CC) rtstrupr.c $(STRINGFLAGS) /or /nm=strupr /fo=$@
+!ifdef CC95
+CATOBJ = cat95.obj
+CATLINK = file cat95.obj
+cat95.obj : cat95.c
+    $(CC95) cat95.c $(STRINGFLAGS) /or /nm=strcat /fo=$@
+strfind.obj : strfind.c
+    $(CC95) strfind.c $(STRINGFLAGS) /or /nm=strstr /dFATE_WATCOM95 /fo=$@
+!else
 strfind.obj : strfind.c
     $(CC) strfind.c $(STRINGFLAGS) /or /nm=strstr /fo=$@
+!endif
 rttok.obj : rttok.c
     $(CC) rttok.c $(STRINGFLAGS) /or /ol /nm=strtok /fo=$@
 # /ot keeps the instructions but changes both alignments to paragraph.
@@ -230,11 +239,11 @@ rtnicmp.obj : rtnicmp.c
     $(CC) rtnicmp.c $(STRINGFLAGS) /or /nm=strnicmp /fo=$@
 rtstrchr.obj : rtstrchr.c
     $(CC) rtstrchr.c $(STRINGFLAGS) /or /nm=strchr /fo=$@
-strings.exe : rtstrcpy.obj rtstrlen.obj rtmemst.obj rtatoi.obj rtitoa.obj rtmemmv.obj &
+strings.exe : $(CATOBJ) rtstrcpy.obj rtstrlen.obj rtmemst.obj rtatoi.obj rtitoa.obj rtmemmv.obj &
               rtstric.obj asciiup.obj rtfill.obj rtstrupr.obj strfind.obj rttok.obj &
               rtfmove.obj rtmemcpy.obj rtfmemcp.obj rtncpy.obj rtncmp.obj rtctype.obj &
               delimmap.obj rtltoa.obj rtnicmp.obj rtstrchr.obj strstart.obj strings.rsp
-    $(LD) @strings.rsp
+    $(LD) $(CATLINK) @strings.rsp
 
 # The signed conversion has a short branch into the unsigned entry.
 # Keep both objects adjacent in numeric.rsp and check that transfer after linking.

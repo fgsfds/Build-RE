@@ -223,7 +223,7 @@ runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos
 runtime/graphics_clipping gclrect /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1clipr
 runtime/graphics_clip_helpers gfxclip /4r /s /or /os /bt=dos
 runtime/get_video_configuration gfxconf /4r /s /or /os /ms /bt=dos
-runtime/set_video_mode vidmode /4r /s /or /os /bt=dos
+runtime/set_video_mode vidmode /4r /s /or /os /bt=dos /ms
 runtime/set_standard_text_rows stdrows /4r /s /or /os /ms /r /bt=dos
 runtime/copy_world_bounds wrldbn /4r /s /or /os /ms /bt=dos
 runtime/coordinate_transforms coordmap /4r /s /or /os /fpc /bt=dos

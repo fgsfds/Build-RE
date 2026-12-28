@@ -950,6 +950,11 @@ def historical_assembly(standalone, inline):
     return assembly_bytes(standalone, inline + AUDIT['watcom100a_inline_delta'], 0)
 
 
+def strings95_assembly(standalone, inline):
+    """Two strcat branches and the one-character strstr path now come from WCC386."""
+    return assembly_bytes(standalone - 8, inline - 22, 0)
+
+
 def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initialized):
     c_data, asm_data = initialized
     total = AUDIT['code_bytes']
@@ -958,6 +963,8 @@ def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initializ
     compiler = restored_c_bytes(total, counts, UNATTRIBUTED_BYTES)
     standalone, known = counts['standalone'], counts['combined']
     historical = historical_assembly(asm_bytes, INLINE_BYTES)
+    strings = strings95_assembly(asm_bytes, INLINE_BYTES)
+    string_c = restored_c_bytes(total, strings, UNATTRIBUTED_BYTES)
     delta = historical["inline"] - INLINE_BYTES
     direction = 'more' if delta >= 0 else 'fewer'
     functions = sum(len(module.regions) for module in WATCOM100A_MODULES)
@@ -971,7 +978,7 @@ def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initializ
                             unattributed=UNATTRIBUTED_BYTES), libraries),
         '',
         '<details>',
-        '<summary>Default and mixed builds, assembly and precompiled libraries</summary>',
+        '<summary>Compiler profiles, assembly and precompiled libraries</summary>',
         '',
         '**Default (10.5)** uses the Watcom compiler included in this repository.',
         f'Of {total:,} CODE bytes, {standalone:,} standalone assembly bytes',
@@ -996,7 +1003,7 @@ def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initializ
         *([f'The selected members come from {members}.'] if reused else []),
         f'The [complete library members](docs/BINARY-DEPENDENCIES.md#complete-library-matches) match {matched:,} CODE bytes.',
         (f'Our source supplies the other {matched-reused:,} bytes of those members.' if reused else
-         'Both profiles build every matched byte from source.'),
+         'All three profiles build every matched byte from source.'),
         'The [optional comparison](docs/EXACT-BUILD.md#watcom-105-without-precompiled-code) selects library CODE only in place of standalone assembly.',
         '',
         f'**Initialized DATA** is tracked separately. [C objects and assembly](docs/RECONSTRUCTION.md)',
@@ -1013,6 +1020,15 @@ def readme_attribution_text(asm_bytes, libraries, font_bytes, matched, initializ
         'Precompiled libraries supply 0 CODE bytes (0%).',
         *([f'Assembly replaces {reused:,} library bytes from the default build.'] if reused else []),
         f'The 10.0a units use {abs(delta):,} {direction} inline assembly bytes.',
+        '',
+        '**[Strings (10.5 + 9.5b)](docs/EXACT-BUILD.md#optional-watcom-95b-strings)**',
+        'uses 9.5b for complete `strcat` and `strstr` objects and 10.5 for the other C units.',
+        f'It produces {string_c:,} C instruction bytes ({100*string_c/total:.3f}%) and',
+        f'**{strings["combined"]:,} assembly bytes ({100*strings["combined"]/total:.3f}%)**,',
+        f'including {strings["standalone"]:,} standalone ({100*strings["standalone"]/total:.3f}%)',
+        f'and {strings["inline"]:,} inline ({100*strings["inline"]/total:.3f}%).',
+        f'Of these, {strings["combined"] - AUDIT["preserved_assembly"]:,} bytes remain to reconstruct.',
+        'Precompiled libraries supply 0 CODE bytes (0%).',
         '',
         '</details>',
         '',

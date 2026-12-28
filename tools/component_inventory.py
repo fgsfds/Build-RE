@@ -537,7 +537,7 @@ def next_step(row):
 
 
 def historical_ranges(module):
-    """Partition a verified 10.0a module using offsets relative to its public."""
+    """Partition a verified Watcom module using offsets relative to its public."""
     if module.prefix:
         yield module.raw, module.prefix, 'compiler table or alignment'
     start = module.raw + module.prefix
@@ -553,13 +553,13 @@ def historical_ranges(module):
         yield start + cursor, module.instructions - cursor, 'compiler instructions'
 
 
-def replace_owners(rows, modules):
+def replace_owners(rows, modules, compiler='Watcom 10.0a'):
     """Swap each complete owner set once, before computing provenance or totals."""
     for m in modules:
         removed = [r for r in rows if r['region'] == 'CODE'
                    and m.raw <= r['raw_offset'] < m.end]
         require({r.get('object', r.get('binary')) for r in removed} == set(m.replaces),
-                'Missing or reused 10.0a replacement owner')
+                f'Missing or reused {compiler} replacement owner')
         check_cover(removed, m.raw, m.end)
         rows = [r for r in rows if not m.raw <= r['raw_offset'] < m.end]
         source = 'src/' + m.unit.source + '.c'
@@ -567,12 +567,15 @@ def replace_owners(rows, modules):
             if size:
                 rows.append(dict(raw_offset=offset, bytes=size, region='CODE', implementation=kind,
                                  object=m.name, flags=m.unit.flags, source=source, component=infer_role(source, kind),
-                                 evidence='source role only', compiler='Watcom 10.0a'))
+                                 evidence='source role only', compiler=compiler))
         rows.sort(key=lambda r: r['raw_offset'])
     return rows
 
 
-def inventory(build, marker_path=None, *, watcom100a=False):
+def inventory(build, marker_path=None, *, watcom100a=False, watcom95=False):
+    require(not (watcom100a and watcom95), 'Select one validated image per inventory')
+    if watcom95:
+        require(marker_path is not None, '9.5b inventory requires bundled marker measurements')
     image = (build / 'FATE.EXE').read_bytes()
     require(len(image) == END and digest(image) == TARGET_SHA256, 'Expected exact demo build')
     code_blob = (build / 'c.json').read_bytes()
@@ -611,7 +614,7 @@ def inventory(build, marker_path=None, *, watcom100a=False):
                     source = 'src/' + unit.source + '.c'
                     origin.update(object=entry['object'], flags=unit.flags)
                 else:
-                    if watcom100a and is_code:
+                    if (watcom100a or watcom95) and is_code:
                         origin['binary'] = entry['binary']
                     source = assembled[entry['binary']]
                     require(entry.get('source', source) == source, 'Assembly owner differs')
@@ -634,6 +637,10 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     if watcom100a:
         from build_watcom100a import inventory_modules
         rows = replace_owners(rows, inventory_modules(build))
+        check_cover(rows, 0, END)
+    if watcom95:
+        from build_watcom95 import inventory_modules
+        rows = replace_owners(rows, inventory_modules(build), 'Watcom 9.5b')
         check_cover(rows, 0, END)
     helper_data = helpers.LEDGER.read_bytes()
     helper_ledger = json.loads(helper_data)
@@ -695,8 +702,10 @@ if __name__ == '__main__':
     parser.add_argument('build', type=Path)
     parser.add_argument('--markers', type=Path, help='Optional complete paired marker report')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--watcom100a', action='store_true', help='Credit the validated second image')
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument('--watcom100a', action='store_true', help='Credit the validated 10.0a modules')
+    profile.add_argument('--watcom95', action='store_true', help='Credit the validated 9.5b strings')
     args = parser.parse_args()
-    result = inventory(args.build, args.markers, watcom100a=args.watcom100a)
+    result = inventory(args.build, args.markers, watcom100a=args.watcom100a, watcom95=args.watcom95)
     args.output.write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf-8')
     print(json.dumps({k: v for k, v in result.items() if k not in ('spans', 'bss_candidates')}, indent=2))

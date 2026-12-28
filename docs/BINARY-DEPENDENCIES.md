@@ -1073,6 +1073,11 @@ and its OMF records. The executable hash remains the acceptance gate.
 | `strcat` | 8 |
 | Total | 2,157 |
 
+The separate [9.5b source profile](EXACT-BUILD.md#optional-watcom-95b-strings)
+compiles all 55 bytes of `strcat`, including these eight branch bytes.
+It also compiles all 194 bytes of `strstr`. The older archive remains
+a post-link comparison for that profile.
+
 [Near-heap growth and break adjustment](RECONSTRUCTION.md#near-heap-growth)
 come entirely from source. Their last 29 and 113 standalone bytes have
 left the optional CRT selection. Both vendor members remain comparison

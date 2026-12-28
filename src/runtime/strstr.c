@@ -1,5 +1,11 @@
 extern const char *compare_left(const char *);
 #pragma aux compare_left = parm [esi] value [esi] modify exact [];
+
+#ifdef FATE_WATCOM95
+/* WCC386 9.5b emits the original near exit for a one-byte needle. */
+extern char *strchr(const char *, int);
+#pragma intrinsic(strchr)
+#else
 extern unsigned char pattern_in_dl(unsigned char);
 #pragma aux pattern_in_dl = "" parm [dl] value [dl] modify exact [];
 extern void search_cursor(const char *);
@@ -7,7 +13,7 @@ extern void search_cursor(const char *);
 extern char *current_haystack(void);
 #pragma aux current_haystack = value [esi] modify exact [];
 
-/* Both WCC386 releases shorten the first zero test in intrinsic strchr.
+/* WCC386 10.0a and 10.5 shorten the first zero test in intrinsic strchr.
  * Preserve the 10.0a library's two-byte scan and its near exit.
  */
 extern unsigned char scan_in_al(unsigned char);
@@ -20,6 +26,7 @@ extern void scan_second_test(void);
 extern void scan_end_test(void);
 #pragma aux scan_end_test = "cmp al,0" "db 75h,0e6h" /* marker-rel8 -3,-2 */ \
     0x2b 0xf6 modify exact [esi];
+#endif
 
 extern unsigned strlen(const char *);
 extern void *memchr(const void *, int, unsigned);
@@ -35,6 +42,9 @@ char *strstr(const char *text, const char *pattern)
     if (!*pattern)
         return (char *)text;
     if (!pattern[1]) {
+#ifdef FATE_WATCOM95
+        return strchr(text, *pattern);
+#else
         pattern_in_dl(*pattern);
         scan_in_al(*(const volatile unsigned char *)text);
         scan_first_test();
@@ -44,6 +54,7 @@ char *strstr(const char *text, const char *pattern)
         search_cursor(current_haystack() + 1);
         scan_end_test();
         return current_haystack();
+#endif
     }
 
     /* Scan once for the terminator, then compare each candidate. */

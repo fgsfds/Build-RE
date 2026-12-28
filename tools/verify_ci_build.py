@@ -128,6 +128,7 @@ def main():
     parser.add_argument('--build', type=Path, default=ROOT / 'work/ci-build')
     parser.add_argument('--dependencies', type=Path)
     parser.add_argument('--watcom100a', type=Path, help='Also build with a pinned local DOS Watcom 10.0a kit')
+    parser.add_argument('--watcom95', type=Path, help='Also build the strings with pinned DOS Watcom 9.5b')
     parser.add_argument('--resume', action='store_true',
                         help='Reuse only content-verified compiler/NASM outputs; rerun selected checks')
     parser.add_argument('--jobs', type=int, choices=range(1, 9), default=1)
@@ -233,6 +234,13 @@ def main():
         alternate = build / 'wat100a/FATE.EXE'
         if alternate.read_bytes() != executable.read_bytes():
             raise ValueError('Watcom 10.0a image differs from the exact build')
+        extra_artifacts.extend(artifacts())
+    if args.watcom95:
+        from build_watcom95 import artifacts
+        runner.python('watcom95', TOOLS / 'build_watcom95.py', build, args.watcom95.resolve(),
+                      *(['--fixtures'] if args.full else []))
+        if (build / 'wat95/FATE.EXE').read_bytes() != executable.read_bytes():
+            raise ValueError('Watcom 9.5b image differs from the exact build')
         extra_artifacts.extend(artifacts())
     if args.smoke:
         runner.python('smoke', __file__, '--build', build, '--smoke-only')

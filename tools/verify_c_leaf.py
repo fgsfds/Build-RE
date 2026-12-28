@@ -3415,6 +3415,10 @@ RUNTIME_MEMBERS = (
      'ed1fec9a39d9d75c80d3e75999d747cf8f1704a6bd21490e76712e1d592dcf6f'),
     (('_no_support_loaded_',),
      '90d3d444a144e213533d97195267340a2d507ef3fe4df1f152275ef23d067035'),
+    # Size-optimized small-model memcpy. Pin all 95 data and 32 branch fields.
+    (('set_video_mode_', 'resolve_video_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
+      'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_'),
+     'c7eff41429439178f4f347c526eb7e28e204a110384a5b95e4734c59ca2fdea6'),
 )
 RUNTIME_OBJECTS = {name: digest for names, digest in RUNTIME_MEMBERS for name in names}
 

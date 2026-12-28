@@ -636,14 +636,14 @@ def verify(image, alternatives, rows):
     from verify_c_leaf import verify_leaf_relocations
 
     if len(image) != TARGET_SIZE or sha256(image).hexdigest() != TARGET_SHA256:
-        raise ValueError('Watcom 10.0a build differs from the pinned executable')
+        raise ValueError('Alternate Watcom build differs from the pinned executable')
     pointers = read_le_fixups(image)['pointers']
     for module, (body, data, code, calls) in alternatives.items():
         if image[module.raw:module.raw + len(body)] != body:
             raise ValueError(f'Wrong placement for {module.name}')
         verify_leaf_relocations(body, {**data, **code}, pointers, module.raw - 0x25600, code_bindings=code)
         rows[module.name].update(
-            raw_offset=hex(module.raw), symbol=module.symbol, replaces=module.replaces,
+            raw_offset=hex(module.raw), symbol=module.symbol, replaces=list(module.replaces),
             functions=[dict(symbol=name, offset=lo, bytes=hi-lo) for lo, hi, name in module.regions],
             instruction_bytes=module.instructions, table_bytes=module.prefix,
             inline_bytes=rows[module.name]['inline_bytes'] if module.marker else 0,

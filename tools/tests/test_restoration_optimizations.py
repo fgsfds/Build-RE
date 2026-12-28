@@ -41,7 +41,7 @@ class Batches(unittest.TestCase):
         stack = ExitStack()
         self.addCleanup(stack.close)
         root = Path(stack.enter_context(TemporaryDirectory())).resolve()
-        self.args = SimpleNamespace(build=root, reference=root / 'reference.exe', watcom100a=None,
+        self.args = SimpleNamespace(build=root, reference=root / 'reference.exe', watcom100a=None, watcom95=None,
                                     finish=False, routines=['first'])
         self.receipt = root / 'batch-validation.json'
         self.resolve = lambda selector: [Unit('fate/' + selector, selector[:1])]
@@ -73,6 +73,19 @@ class Batches(unittest.TestCase):
         self.assertEqual(json.loads(self.receipt.read_bytes())['status'], 'closed')
         with self.assertRaisesRegex(ValueError, 'No open batch'):
             self.execute()
+
+    def test_requested_string_build_cannot_be_omitted_at_close(self):
+        self.execute()
+        self.args.routines, self.args.finish = [], True
+        self.args.watcom95 = self.args.build / 'kit95'
+        report = dict(status='passed', mode='full', whole_image_verified=True, reference_compared=True,
+                      executable_sha256=TARGET_SHA256, validation_inputs={'file': 'pinned'})
+        write_json(self.args.build / 'validation.json', report)
+        with self.assertRaisesRegex(ValueError, 'selected profiles'):
+            self.execute()
+        report['artifact_hashes'] = {'wat95/FATE.EXE': TARGET_SHA256}
+        write_json(self.args.build / 'validation.json', report)
+        self.assertEqual(self.execute(), 0)
 
     def test_unavailable_or_stale_full_gate_cannot_close(self):
         self.execute()

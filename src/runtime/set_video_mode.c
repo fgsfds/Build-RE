@@ -270,7 +270,7 @@ extern short text_window_bottom, text_window_top, text_window_left, text_window_
 extern void reset_graphics_aspect_settings(void);
 #pragma aux reset_graphics_aspect_settings modify exact [eax];
 
-extern unsigned char fill_pattern[], default_fill_pattern[];
+extern unsigned char fill_pattern[8], default_fill_pattern[8];
 extern unsigned char fill_pattern_enabled, text_attribute;
 extern short pattern_origin_x, pattern_origin_y, text_page_offset, active_text_page;
 extern short line_pattern, line_pattern_phase, drawing_action, drawing_color;
@@ -278,9 +278,13 @@ extern short pattern_transparent, text_wrap_enabled;
 extern unsigned long background_color, screen_offset, mode_buffer_offset;
 extern short screen_stride, mode_buffer_stride;
 
-/* Copy the eight-byte default pattern into the active fill pattern. */
-extern void restore_default_pattern(int count, const unsigned char *source, unsigned char *destination);
-#pragma aux restore_default_pattern = "push es" "push edi" "push ds" "pop es" "repne movsb" "pop edi" "pop es" parm [ecx] [esi] [edi] modify exact [esi ecx];
+/* Both pattern arrays have eight bytes. In the small memory model
+ * Watcom's size-optimized memcpy saves ES and uses DS for the copy.
+ * Bind EDI and ESI before loading the count. This emits no code. */
+extern void prepare_pattern_copy(const unsigned char *source, unsigned char *destination);
+#pragma aux prepare_pattern_copy = "" parm [esi] [edi] modify exact [];
+extern void *memcpy(void *, const void *, unsigned);
+#pragma intrinsic(memcpy)
 extern void reset_text_display(void);
 #pragma aux reset_text_display modify exact [eax];
 
@@ -317,7 +321,8 @@ void reset_video_state(void)
     if (graphics_active)
         reset_graphics_aspect_settings();
 
-    restore_default_pattern(8, default_fill_pattern, fill_pattern);
+    prepare_pattern_copy(default_fill_pattern, fill_pattern);
+    memcpy(fill_pattern, default_fill_pattern, sizeof(fill_pattern));
     fill_pattern_enabled = 0;
     pattern_origin_x = 0;
     pattern_origin_y = 0;
