@@ -38,10 +38,10 @@ bindings and regressions independently.
 
 ## Coordination
 
-When delegation is authorized, prefer a low-effort `gpt-6-luna` helper
-if available for read-only CI triage, lists, links or logs.
-Verify findings. The integrator owns edits, compilers, acceptance,
-metrics and publication.
+Use scripts for CI status, links, counts, hashes, matches and fixups.
+For ambiguous failures, use the [global ci_reader](docs/RESTORATION-WORKFLOW.md#read-only-triage)
+when delegation is authorized. Verify its findings. The integrator owns
+edits, compilers, acceptance, metrics and publication.
 
 Sign authorized commits as `fgsfds <4870330+fgsfds@users.noreply.github.com>`
 with `141D19E46490A9B1`. Verify signatures. After authorized pushes check
