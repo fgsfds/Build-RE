@@ -1,0 +1,103 @@
+{
+  "bytes": 446,
+  "previous_inline": 9,
+  "transferred_ranges": [
+    [
+      236,
+      237
+    ],
+    [
+      294,
+      295
+    ]
+  ],
+  "inline_bytes": 7,
+  "inline_offsets": [
+    [
+      26,
+      27
+    ],
+    [
+      104,
+      105
+    ],
+    [
+      139,
+      140
+    ],
+    [
+      194,
+      195
+    ],
+    [
+      347,
+      348
+    ],
+    [
+      409,
+      410
+    ],
+    [
+      437,
+      438
+    ]
+  ],
+  "before_source_sha256": "c8d3bea39a627f182505fe42b501fdb2a374d5fe095943d8c80f2350f2ebfba7",
+  "source_sha256": "b8e44b4264ff02d1b809c1e683c0e3c7f4a643f75a4cdbd85cd6cf3273eacd44",
+  "baseline_ordinary_sha256": "60e2ed6b0678f136dd721b01eb0a0c0db606c3cbbc9926af1d76256b8270a490",
+  "ordinary_object_sha256": "a519656bcfa33c833dcb9df4cfaf2c2d19b86d0af7e16de2f5e52beb5b3e17d1",
+  "marker_object_sha256": "fc55ee5e32a9231d3fa8065fe770f4fe68bcf1a0f1ba1128db9059d128859462",
+  "baseline_marker_sha256": "e65e6b24320561505d7718572eeacb652b3a80e14ff673945f270cdc78b3cb28",
+  "method": "The IRQ path writes the receive counter and outgoing ring data with the Watcom output intrinsic. Retain full-width argument promotion before byte output.",
+  "object": "comhandl.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
+  "baseline_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "updated_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "publics": [
+    {
+      "symbol": "comhandler_",
+      "offset": 0,
+      "raw_offset": 423771,
+      "bytes": 446,
+      "previous_inline": 9,
+      "inline_bytes": 7,
+      "inline_offsets": [
+        [
+          26,
+          27
+        ],
+        [
+          104,
+          105
+        ],
+        [
+          139,
+          140
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          347,
+          348
+        ],
+        [
+          409,
+          410
+        ],
+        [
+          437,
+          438
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/network/serport.h": "136fc70b2ffc92d10af75fdb2efeafd5153a0aefd550e6e3ba76b9926085195e"
+  },
+  "symbol": "comhandler_",
+  "raw_offset": 423771
+}

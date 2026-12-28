@@ -3,6 +3,8 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release.
 /* Room rendering. See docs/BUILD-SOURCE-REFERENCES.md. */
+#include "buildmsg.h"
+
 extern long beforedrawrooms, totalarea, windowx1, windowx2, windowy1, windowy2;
 extern long globalposx, globalposy, globalposz, globalhoriz, xdimenscale, xdimscale;
 extern long globaluclip, globaldclip, xdimen, ydimen, parallaxvisibility, visibility;
@@ -15,7 +17,8 @@ extern short numsectors, globalang, globalcursectnum, sintable[], startumost[], 
 extern short umost[], dmost[], numhits, numscans, numbunches, maskwallcnt, smostcnt;
 extern short bunchfirst[], bunchlast[], thewall[], p2[];
 extern long smostwallcnt, spritesortcnt;
-extern char gotsector[], kensmessage[], engine_signature_failure[];
+extern struct EngineMessage kensmessage;
+extern char gotsector[], engine_signature_failure[];
 extern char tempbuf[], automapping, show2dwall[], pow2char[];
 
 extern void updatesector(long, long, short *);
@@ -105,7 +108,7 @@ void drawrooms(long x, long y, long z, short angle, long horizon, short sector)
     dmost[0] = lower[0] - windowy1;
 
     if (smostwallcnt < 0) {
-        if (getkensmessagecrc((long)kensmessage) != 0x56c764d4) {
+        if (getkensmessagecrc((long)kensmessage.text) != 0x56c764d4) {
             setvmode(3);
             printf(engine_signature_failure);
             exit(0);

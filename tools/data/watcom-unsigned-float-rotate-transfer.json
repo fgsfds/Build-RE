@@ -1,0 +1,60 @@
+{
+  "bytes": 43,
+  "previous_inline": 13,
+  "transferred_ranges": [
+    [
+      8,
+      10
+    ],
+    [
+      18,
+      20
+    ]
+  ],
+  "inline_bytes": 9,
+  "inline_offsets": [
+    [
+      0,
+      8
+    ],
+    [
+      41,
+      42
+    ]
+  ],
+  "before_source_sha256": "cabecda56170d7fce57a353df5a5ded66a9d75bf5e9abff0daf34ee80a15e359",
+  "source_sha256": "c4cda53330c1ad7dc394eb02b281c9c29df5912c7fa08c1c9515b5ba45eb4be5",
+  "baseline_ordinary_sha256": "98be5666c5c65b83ed84b294b302e41cf64356702b37378b7aafbf7ca780754d",
+  "ordinary_object_sha256": "e825fbef4f744bd57f1bd284f5833618cb4e419b39cd5b515e4b4b69c88934a6",
+  "marker_object_sha256": "a59306029ed7561c31b7fd0f6e712c86a1344c81875dc7581ac0f0d968773775",
+  "baseline_marker_sha256": "23d285dde881c05e993d321ca6155404c2dbe834363068d8fd3d968bc0bb3007",
+  "method": "The C code saves the high bit index in CH and uses the Watcom long rotate intrinsic. The count comes from the low five bits of ECX without clearing the saved index.",
+  "object": "u32float.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
+  "baseline_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "updated_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "publics": [
+    {
+      "symbol": "u32_to_float_",
+      "offset": 0,
+      "raw_offset": 628040,
+      "bytes": 43,
+      "previous_inline": 13,
+      "inline_bytes": 9,
+      "inline_offsets": [
+        [
+          0,
+          8
+        ],
+        [
+          41,
+          42
+        ]
+      ]
+    }
+  ],
+  "symbol": "u32_to_float_",
+  "raw_offset": 628040
+}

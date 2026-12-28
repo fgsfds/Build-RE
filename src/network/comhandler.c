@@ -2,6 +2,8 @@
 // Ken Silverman's official web site: "http://www.advsys.net/ken"
 // See the included license file "../engine/BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
+#include "serport.h"
+
 #define COMBUFSIZ 16384
 #define ESC1 0x83
 #define ESC2 0x8f
@@ -33,13 +35,13 @@ void interrupt far comhandler(void)
 				if (*comerror != 0)
 				{
 					if ((long)*comerror == 2) koutp(*comport,ESC1);
-					if ((long)*comerror == 1) koutp(*comport,*incnt);
+					if ((long)*comerror == 1) WRITE_SERIAL(*comport, *incnt);
 					*comerror = (*comerror) - 1;
 					continue;
 				}
 				if (*outbufplc != *outbufend)
 				{
-					koutp(*comport,(long)outbuf[*outbufplc]);
+					WRITE_SERIAL(*comport, (long)outbuf[*outbufplc]);
 					*outbufplc = (((*outbufplc)+1)&(COMBUFSIZ-1));
 					continue;
 				}

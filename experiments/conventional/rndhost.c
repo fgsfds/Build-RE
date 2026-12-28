@@ -3,6 +3,7 @@
 #include "bgeom.h"
 #include "bsprite.h"
 #include "vesa.h"
+#include "buildmsg.h"
 
 sectortype sector[1024];
 walltype wall[8192];
@@ -74,7 +75,8 @@ unsigned video_dos_buffer_size, video_dos_allocation, video_dos_segment;
 typedef void (*ExitCallback)(void);
 ExitCallback exit_callbacks[32], atexit_hook;
 int exit_callback_count;
-char chainstat, kensmessage[128];
+char chainstat;
+struct EngineMessage kensmessage;
 char textfont[2048], smalltextfont[2048], tempbuf[16384];
 unsigned char pcx_header[128], capture_palette16[48];
 short capture_sequence;

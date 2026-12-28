@@ -10,7 +10,7 @@ from unicorn.x86_const import (
 )
 
 from check_start_hook import image
-from verify_c_leaf import FUNCTION_ADDRESSES, LEAVES
+from verify_c_leaf import FUNCTION_ADDRESSES, LEAVES, bind_leaf_details
 
 
 CALLER_ECX = 0x12345678
@@ -46,12 +46,19 @@ def check(memory, name, mode, value, expected):
 
 
 
-def check_to_float(memory, name, values):
+def check_to_float(memory, name, values, candidate=None):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, len(memory))
     cpu.mem_write(0, memory)
     signed = name == 'signed'
     target = FUNCTION_ADDRESSES['__I4FS'] if signed else LEAVES['u32_to_float_'][0] - 0x25600
+    if candidate is not None:
+        assert not signed
+        target = 0x280000
+        body, refs = bind_leaf_details(candidate, 'u32_to_float_', {}, address=target)
+        raw, size = LEAVES['u32_to_float_']
+        assert not refs and body == memory[raw - 0x25600:raw - 0x25600 + size]
+        cpu.mem_write(target, body)
     for value in values:
         magnitude = abs(value)
         expected = 0
@@ -112,7 +119,9 @@ def check_widening(memory):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
-    memory = image(parser.parse_args().executable.read_bytes())
+    parser.add_argument('--unsigned-object', type=Path)
+    args = parser.parse_args()
+    memory = image(args.executable.read_bytes())
     for name, mode in MODES.items():
         check(memory, name, mode, 3.75, 3)
         check(memory, name, mode, 0.0, 0)
@@ -124,7 +133,13 @@ if __name__ == '__main__':
         check(memory, 'i32', MODES['i32'], value, expected)
     check(memory, 'u32', MODES['u32'], 2.0**31, 2**31)
     check(memory, 'u32', MODES['u32'], float('inf'), 0xffffffff)
-    check_to_float(memory, 'unsigned', (0, 1, 3, 0xffffff, 0x1000001,
-                                        0x7fffffff, 0x80000000, 0xffffffff))
+    # Exercise all 32 rotate counts, especially the change from shifting
+    # left to discarding low bits at the mantissa boundary.
+    unsigned = sorted({(1 << bit) + delta for bit in range(32) for delta in (-1, 0, 1)}
+                      | {0xffffffff})
+    check_to_float(memory, 'unsigned', unsigned)
+    if args.unsigned_object:
+        check_to_float(memory, 'unsigned', unsigned, args.unsigned_object.read_bytes())
     check_to_float(memory, 'signed', (0, 1, -1, -0x1000001, -0x80000000))
-    print(f'PASS: 36 float/integer scenarios, six CL modes, and {check_widening(memory)} widening cases')
+    print(f'PASS: {len(unsigned)} unsigned inputs, 32 rotate counts, six CL modes, '
+          f'and {check_widening(memory)} widening cases')

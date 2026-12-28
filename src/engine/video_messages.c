@@ -1,6 +1,8 @@
 /* DPMI and VESA video error messages and Build renderer strings.
  * Maintain a separate allocation diagnostic for each case. The engine
  * uses a distinct address in each error path. */
+#include "buildmsg.h"
+
 #pragma data_seg("CONST", "DATA")
 char video_dos_allocation_error[] = "DPMI_allocRealSeg failed!\n";
 char map_video_allocate_error[] = "DPMI_allocSelector() failed!\n";
@@ -16,9 +18,10 @@ char vesa_mode_not_found_message[] = "VESA says that %ld*%ld is not currently su
 char engine_signature_failure[] = "Nice try.\n";
 char tables_filename[] = "tables.dat";
 char palette_filename[] = "palette.dat";
-char engine_signature[] =
+struct EngineMessage engine_signature = {
     "!!!! BUILD engine&tools programmed by Ken Silverman of E.G. RI.  "
-    "(c) Copyright 1995 Ken Silverman.  Summary:  BUILD = Ken. !!!!";
+    "(c) Copyright 1995 Ken Silverman.  Summary:  BUILD = Ken. !!!!"
+};
 char unsupported_chained_mode_message[] = "%ld * %ld chained mode not supported\n";
 char out_of_memory_message[] = "OUT OF MEMORY\n";
 #define SCREEN_ERROR "Not enough memory for screen allocation\n"

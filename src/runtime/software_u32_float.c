@@ -4,7 +4,7 @@ extern void save_scan_register(void);
 extern void restore_scan_register(void);
 #pragma aux restore_scan_register = "pop ecx" modify exact [];
 extern void scan_high_bit(void);
-#pragma aux scan_high_bit = "bsr ecx,eax" "mov ch,cl" modify exact [ecx];
+#pragma aux scan_high_bit = "bsr ecx,eax" modify exact [ecx];
 extern unsigned long eax_value(void);
 #pragma aux eax_value = value [eax] modify exact [];
 extern void in_eax(unsigned long);
@@ -19,10 +19,12 @@ extern unsigned char ch_value(void);
 #pragma aux ch_value = value [ch] modify exact [];
 extern void in_cl(unsigned char);
 #pragma aux in_cl = parm [cl] modify exact [];
-extern unsigned long rotate_left(unsigned long, unsigned char);
-#pragma aux rotate_left = "rol eax,cl" parm [eax] [cl] value [eax] modify exact [eax];
+extern void in_ch(unsigned char);
+#pragma aux in_ch = parm [ch] modify exact [];
+extern unsigned long _lrotl(unsigned long, unsigned);
+#pragma intrinsic(_lrotl)
 extern void skip_zero_float(void);
-#pragma aux skip_zero_float = "or eax,eax" "db 74h, 26h" /* marker-rel8 +4,+5 */ modify exact [];
+#pragma aux skip_zero_float = "or eax,eax" "db 74h, 26h" /* marker-rel8 +3,+4 */ modify exact [];
 
 unsigned long u32_to_float(unsigned long);
 #pragma aux u32_to_float modify exact [eax ecx];
@@ -32,11 +34,14 @@ unsigned long u32_to_float(unsigned long value)
     skip_zero_float();
     save_scan_register();
     scan_high_bit();
+    /* Preserve the bit index in CH while CL becomes the rotate count. */
+    in_ch(cl_value());
     /* Align the highest set bit with the implicit leading mantissa bit. */
     in_cl(-cl_value());
     in_cl(cl_value() + 23);
     in_cl(cl_value() & 31);
-    in_eax(rotate_left(eax_value(), cl_value()) & 0x7fffffUL);
+    /* Watcom rotates by the low five bits without clearing CH. */
+    in_eax(_lrotl(eax_value(), ecx_value()) & 0x7fffffUL);
     /* Recover the highest set bit and pack the biased exponent. */
     in_cl(ch_value());
     in_cl(cl_value() + 127);

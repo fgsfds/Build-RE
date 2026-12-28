@@ -740,11 +740,11 @@
     {
       "kind": "Build video strings and renderer diagnostics",
       "object": "vidmsgs.obj",
-      "object_sha256": "81fec0f978c21f7a929e51a3091ea1d0987834734709ff37700be5b8d0b41036",
+      "object_sha256": "de4a6ead6389f0a13044b866e2cbf071d166946e6f627df4a4c5651218548cf1",
       "bytes": 696,
       "raw_offset": "0x9cf44",
       "ds_offset": "0x1944",
-      "object_content_sha256": "da1f16f95c7d9b49cde8bba3e871bab8147485f88dfe48ddbe613dcb6d4e5471"
+      "object_content_sha256": "e0ba89dadb50ac4614bec8e6428bbfb53b4b4b8f508d19dfe8176e5422d9e5cc"
     },
     {
       "kind": "planar graphics operation and color maps",

@@ -139,7 +139,7 @@ check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
 check_mono_pixel_address {exe} {build}/vgapix.obj {build}/grcga.obj | vgapix grcga
 check_engine_pixels {exe} {build} | pixels portio
-check_float_integer_conversions {exe} | fltint u32float i32float flttrunc fltwiden
+check_float_integer_conversions {exe} --unsigned-object {build}/u32float.obj | fltint u32float i32float flttrunc fltwiden
 check_spawn_fpu_callbacks {exe} | chk8087 save8087
 check_mouse_binding {exe} | mouseui
 check_mouse_scale {exe} {build}/mouseui.obj | mouseui
@@ -209,6 +209,7 @@ check_receivepacket --exe {exe} --production-object {build}/netinitc.obj --outpu
 check_netctrl --exe {exe} --object {build}/netinitc.obj --output {build}/netctrl-behavior.json | netinitc
 check_network_init --exe {exe} --build {build} --output {build}/network-init-behavior.json | initnet
 check_serial_init --exe {exe} --build {build} --output {build}/serial-init-behavior.json | initnet
+check_serial_output {exe} {build} | startcom comhandl
 check_serial_shutdown {exe} {build}/serstop.obj | serstop
 check_game_receive_packets --exe {exe} --build {build} --output {build}/game-receive-behavior.json | recvpkt
 check_main_menu --exe {exe} --build {build} --output {build}/main-menu-behavior.json | menuunit

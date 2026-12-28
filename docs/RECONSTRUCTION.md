@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,245 instruction bytes (91.223% of CODE).
+- **Restored C** accounts for 378,257 instruction bytes (91.226% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,854 inline bytes
+  These mixed C/inline-assembly objects include 13,842 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -416,7 +416,19 @@ uses a non-flat mode-info buffer to check the three word reads and cleanup.
 The [banked mode](../tools/check_banked_mode.py) and [pixel](../tools/check_svga_pixels.py)
 checks run the original image and the relocated module at distinct bases.
 
-## Serial shutdown
+## Serial transmission and shutdown
+
+[Polling](../src/network/startcom.c) and the [interrupt handler](../src/network/comhandler.c)
+send resend requests before error reports, then consume the transmit ring.
+Both paths use [Watcom byte output](../src/network/serport.h) for the
+receive count and queued data. Polling also writes the second resend byte
+this way. The two ESC1 loads in the polling path use different registers
+for the port pointer.
+
+The [transmit check](../tools/check_serial_output.py) runs the original and
+both object placements with a busy UART, single-byte and FIFO transfers,
+ring wrap and competing requests. It verifies 46 LE fields, the final PIC
+acknowledgement and interrupt return with a foreign incoming DS.
 
 The [shutdown routine](../src/fate/serial_shutdown.c) drains the transmit
 queue before disabling interrupts. It sets the selected IRQ bit in the

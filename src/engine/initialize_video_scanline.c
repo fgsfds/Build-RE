@@ -4,6 +4,7 @@
 // This file has been modified from Ken Silverman's original release.
 /* Select the display hardware and prepare the renderer's page geometry. */
 #include "vgaport.h"
+#include "buildmsg.h"
 
 extern long qsetmode, stereomode_fate, room_eye, xdim, ydim;
 extern long bytesperline, page, display_page_count, numpages_fate, video_page_count;
@@ -11,11 +12,10 @@ extern long ylookup[], picking_x, picking_y, half_view_width, view_height;
 extern unsigned char video_backend, chainstat, palette[];
 extern long current_brightness;
 extern long chainplace;
-extern char kensmessage[128], engine_signature[128], engine_signature_failure[];
+extern struct EngineMessage kensmessage, engine_signature;
+extern char engine_signature_failure[];
 extern char unsupported_chained_mode_message[];
 
-extern void copybuf(const void *, void *, long);
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
 #ifndef FATE_RENDER_UNIT
 extern unsigned long getkensmessagecrc(long);
 #pragma aux getkensmessagecrc = \
@@ -25,9 +25,15 @@ extern unsigned long getkensmessagecrc(long);
 #endif
 extern void setvmode(long);
 #pragma aux setvmode = "int 0x10" parm [eax];
-extern void select_vga_register(long, long);
+/* The sequencer index is loaded into all of EAX and its port into
+ * EDX. Keep both full-width loads ahead of Watcom's byte output. */
+extern void prepare_vga_write(long, long);
+#pragma aux prepare_vga_write = "" parm [edx] [eax] modify exact [];
+extern unsigned selected_port(void);
+#pragma aux selected_port = "" value [edx] modify exact [];
+extern unsigned selected_index(void);
+#pragma aux selected_index = "" value [eax] modify exact [];
 extern long read_crtc(long);
-#pragma aux select_vga_register = "out dx,al" parm [edx] [eax] modify exact [];
 #pragma aux read_crtc = "in al,dx" parm nomemory [edx] value [eax] modify exact [eax];
 
 extern int printf(const char *, ...);
@@ -64,8 +70,8 @@ void initialize_video_mode(void)
 #else
         finish_restored_view();
 #endif
-    copybuf(engine_signature, kensmessage, 32);
-    if (getkensmessagecrc((long)kensmessage) != 0x56c764d4) {
+    kensmessage = engine_signature;
+    if (getkensmessagecrc((long)kensmessage.text) != 0x56c764d4) {
         setvmode(3);
         printf(engine_signature_failure);
         exit(0);
@@ -87,7 +93,8 @@ void initialize_video_mode(void)
                 exit(0);
             }
             chainplace = 0xa0000;
-            select_vga_register(0x3c4, 2);
+            prepare_vga_write(0x3c4, 2);
+            outp(selected_port(), selected_index());
             bytesperline = chainstat ? xdim >> 2 : xdim;
         }
         if ((long)video_backend == 1)

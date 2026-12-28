@@ -836,8 +836,8 @@ initnet.obj : initnet.c netstop.c ipxctx.c serialin.c
 serstop.obj : serstop.c
 netsend.obj : netsend.c
 comsend.obj : comsend.c
-startcom.obj : startcom.c
-comhandl.obj : comhandl.c
+startcom.obj : startcom.c serport.h
+comhandl.obj : comhandl.c serport.h
 
 netinitc.obj : netinitc.c netuninc.c sendpack.c getpkt.c initcrc.c getcrc.c &
                convallo.c simint.c instbico.c uninstbc.c netctrl.c netregs.h netpkt.h
@@ -949,7 +949,7 @@ geometry.exe : geohost.obj returns.obj mirret.obj cmpmir.obj &
 editor : editor.exe .SYMBOLIC
 
 editunit.obj : editunit.c codehelp.c edvideo.c lines.c line256.c line16.c modes16.c &
-               clear2d.c grid2d.c screen2d.c bgeom.h bsprite.h vgaport.h
+               clear2d.c grid2d.c screen2d.c bgeom.h bsprite.h vgaport.h pixstore.h
     $(CC) editunit.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
 
 edhost.obj : edhost.c bgeom.h bsprite.h
@@ -967,7 +967,7 @@ render : render.exe .SYMBOLIC
 render.obj : render.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h dpmiregs.h &
              vidscan.c mode100.c frmtime.c clbox.c inside.c getangle.c ksqrt.c krecip.c &
              animate.c neighz.c dragpt.c lastwall.c updsect.c setview.c setxmode.c &
-             viewfill.c pagefill.c pixels.c viewtile.c viewback.c tilerot.c viewfill.h &
+             viewfill.c pagefill.c pixels.c pixstore.h viewtile.c viewback.c tilerot.c viewfill.h &
              presregs.c vesares.c engheap.c rooms.c scanfull.c walfrnt.c sprfront.c bfront.c &
              wallbnch.c prepwall.c planes.c wcols.c transwal.c loadpal.c hline.c &
              loadmap.c savemap.c loadtabl.c transcol.c vidshut.c page100.c loadart.c &
@@ -976,9 +976,9 @@ render.obj : render.c dpmirm.c dpmifar.c vesabios.c vesainit.c vesapage.c vesa.h
              maskdraw.c spr100.c ceilspr.c pushmove.c rotpoint.c text16.c text256.c &
              palookmk.c palinit.c stereo.c vgavtime.c &
              setbrigh.c clpoly.c fillpoly.c cmpmir.c ceilscan.c ceilhl.c bgeom.h &
-             bsprite.h scale4.h bufbyte.h vgaport.h dmul14.h
+             bsprite.h scale4.h bufbyte.h vgaport.h dmul14.h buildmsg.h
 
-rndhost.obj : rndhost.c bgeom.h bsprite.h vesa.h dpmiregs.h
+rndhost.obj : rndhost.c bgeom.h bsprite.h vesa.h dpmiregs.h buildmsg.h
     $(CC) rndhost.c $(HOSTFLAGS) /fo=$@
 
 rot100.obj : rot100.c
@@ -992,7 +992,7 @@ getangle.obj : getangle.c
 raster.obj : raster.asm
     tasm /ml raster.asm
 
-vidmsgs.obj : vidmsgs.c
+vidmsgs.obj : vidmsgs.c buildmsg.h
 
 # WLIB prepends each addition. Match the callback and cache order in netlink.lib.
 render.lib : exitcb.obj exitreg.obj cacheunt.obj

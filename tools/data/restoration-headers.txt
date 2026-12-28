@@ -8,6 +8,7 @@ engine/slpsqrt.h
 engine/bufbyte.h
 engine/vgaport.h
 engine/pixstore.h
+engine/buildmsg.h
 engine/viewfill.h
 fate/actstate.h
 fate/acttempl.h
@@ -73,4 +74,5 @@ runtime/doskey.h
 runtime/grstate.h
 runtime/timdata.h
 network/netregs.h
+network/serport.h
 network/netpkt.h
