@@ -22,17 +22,51 @@ python -B $rekit --help
 For a reusable issue, follow the plugin's `references/maintenance.md`.
 If the plugin is unavailable, use local checks and flag missing evidence.
 
+## Project checks
+
+Preserve `assembly`, `restoration/assembly` and the assembly sources for
+the [independent constructor](INDEPENDENT-BUILD.md). Resolve each span,
+wrapper, shared tail, table and function selection for US, EU and September.
+Trace OMF symbols and addends to LE sites, classes, widths and targets,
+including page splits and selector-only records. Keep
+[attribution](C-RESTORATION-PROGRESS.md#measured-coverage) separate from
+whole-image identity and native linking. Check the sibling sources above
+and [historical ports](HISTORICAL-PORT-REVIEW.md) for transferable work.
+Use [acceptance](#acceptance) for a frozen checkpoint.
+
+## Focused attempts
+
+With matching-decomp 2.5.248 or newer, run one lookup per family.
+
+```powershell
+python -B tools/restore.py context timer input --rekit $rekit
+```
+
+Pass only a trusted installation. The command loads its reporting helper,
+prints short rows and saves full JSON in ignored `work/contexts/`. Failed
+selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
+Refresh after edits.
+
+Select a unique registered name, C path, span or public. Check whole-unit
+versus function selection and defines per release. The offset and span
+describe the enclosing module. For a focused check use the
+[probe command](#match-and-iterate).
+
+For an isolated fixed-profile family use the plugin's `references/probes.md`.
+Start with a control and up to 15 spread variants. Use `omf-review` on
+standalone CODE+BSS objects or `diff` for a single pair. Add
+`--brief work/reports` for short output. Inspect full typed fixups before
+integration. Keep the project's pinned compiler runner and release checks.
+
 ## Plan a batch
 
 1. Check the active request, branch and local changes. Keep a paused goal
-   paused. Use
-   [exact restoration](../.agents/skills/powerslave-exact-restoration/SKILL.md)
-   for the local acceptance contract.
+   paused. Review the [project checks](#project-checks).
 2. Compare [C registrations](../tools/inputs/c-units.json) with
    [source spans](../tools/inputs/source-spans.json) and
    [Watcom symbols](../tools/inputs/debug-metadata.json). Select related game,
    engine or library functions with shared evidence. Check the
-   [sibling projects](../AGENTS.md#source-references) for transferable code.
+   [sibling projects](#project-checks) for transferable code.
 3. Prefer a complete source unit. For differing releases resolve the selected
    entries and boundaries in each image. Reuse the measured flags for the
    module. Work in ignored `work/` with distinct inputs, cache and outputs.
@@ -84,12 +118,19 @@ and the [compiler buffer model](COMPILER-BUFFER-MODEL.md) when relevant.
 At the first meaningful mismatch inspect load width, promotions, live registers,
 branches and the OMF symbol and addend. Test a distinct prediction about the
 ABI, allocation, scheduling or encoding. Move on when the evidence stops
-changing. See [compiler research](../.agents/skills/powerslave-compiler-research/SKILL.md).
+changing. Load `compiler-forensics` for an unresolved ABI or compiler question.
 
-For a focused check use the verifier's `link_code_section` with the affected
-OMF object, span and debug symbols for each release. Register accepted C in
-`src/c/` and the manifest. Set
-`$watcom` and `$dosbox` to the absolute Watcom root and runner paths in PowerShell.
+Set `$watcom` and `$dosbox` to the absolute Watcom root and runner paths.
+For registered edits run a focused batch. It reuses unchanged objects,
+checks selected spans and symbolic fixups across all releases and leaves
+attribution and full acceptance to the complete verifier.
+
+```powershell
+python -B tools/restore.py probe timer input --build work/c-probes --watcom $watcom --dosbox $dosbox
+```
+
+Register verified C in `src/c/` and the manifest. Run the full verifier
+once on frozen inputs as part of [acceptance](#acceptance).
 
 ```powershell
 python -B tools/c_restoration.py --build work/c-build --watcom $watcom --dosbox $dosbox
@@ -239,7 +280,7 @@ inline instructions.
 For documentation-only work check the affected claims, commands and links.
 Leave compilation and new restoration work paused.
 
-## Publishing and CI
+## Publication
 
 Stage only intended files. Check the staged diff and whitespace, exclude
 private inputs and build outputs, and [sign authorized commits](../AGENTS.md).

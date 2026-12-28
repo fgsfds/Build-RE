@@ -743,6 +743,24 @@ def release_coverage_row(units, span_bytes, instructions, inline_c, total_code_b
     }
 
 
+def linked_units(units, obj_map, release, spans, nasm, scratch, jobs):
+    """Check the same release bindings in focused probes and the complete C verifier."""
+    target_info = {
+        **loader_context(release),
+        "references": assemble_references(units, release, spans, nasm, scratch, jobs),
+    }
+    debug = restored_debug(release)
+    for unit in units:
+        obj_path = obj_map.get((unit["name"], release)) or obj_map[(unit["name"], None)]
+        blob = obj_path.read_bytes()
+        ranges = []
+        link_code_section(
+            blob, unit, release, target_info, spans, debug,
+            scratch=scratch, nasm=nasm, matched_ranges=ranges,
+        )
+        yield unit, obj_path, blob, ranges
+
+
 def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT_WATCOM,
                          dosbox_path=DEFAULT_DOSBOX, *, clean=False, jobs=min(8, os.cpu_count() or 1)):
     if jobs < 1:
@@ -765,21 +783,10 @@ def verify_c_restoration(build_dir=ROOT / "work" / "c-build", watcom_dir=DEFAULT
     with tempfile.TemporaryDirectory() as tmp_dir:
         scratch = Path(tmp_dir)
         for release, *_ in TARGETS:
-            target_info = {
-                **loader_context(release),
-                "references": assemble_references(units, release, spans[release], nasm, scratch, jobs),
-            }
-            debug = restored_debug(release)
             matched_ranges = []
             inline = set()
-            for unit in units:
-                obj_path = obj_map.get((unit["name"], release)) or obj_map[(unit["name"], None)]
-                blob = obj_path.read_bytes()
-                ranges = []
-                link_code_section(
-                    blob, unit, release, target_info, spans[release], debug,
-                    scratch=scratch, nasm=nasm, matched_ranges=ranges,
-                )
+            for unit, obj_path, blob, ranges in linked_units(
+                    units, obj_map, release, spans[release], nasm, scratch, jobs):
                 if obj_path.stem in mixed:
                     inline.update(c_inline.measured_sites(
                         mixed[obj_path.stem], blob, proofs[obj_path.stem],
