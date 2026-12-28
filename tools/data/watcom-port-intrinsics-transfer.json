@@ -1,0 +1,97 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "portio.obj",
+  "before_source_sha256": "b252833141cc6f47558cf1de36c5fa7736e5894d2597c89c46e01b6b67b6fbb7",
+  "source_sha256": "effea1577b56ac74f0f25382f554ec863904a81f14f347674ab2205b60751e09",
+  "before_ordinary_object_sha256": "b090fb5356c51e8c9a0f64d9b6bda6200f2bc54c0244e2116deaab52681f9f70",
+  "ordinary_object_sha256": "0b87de8f248047336bbbe9690e0a98d79f1fb69d01d0fc80166f2155d815bdab",
+  "before_marker_object_sha256": "fb6c6ad8e87f9fd3baac072ac123d0450f98ca48b8da7b9b90a5694977c86923",
+  "marker_object_sha256": "ac224ff8a153f1ed6c0334283df364d857ddc9821f9a3609627ba5eca2de843d",
+  "baseline_report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "updated_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "method": "Complete ordinary OMF content compared with omf_identity. Whole instructions and both marker sets checked with review_watcom_transfer.transfer_ranges.",
+  "recovered_bytes": 6,
+  "publics": [
+    {
+      "symbol": "inp_",
+      "raw_offset": "0x8886a",
+      "bytes": 8,
+      "previous_inline_offsets": [
+        [
+          3,
+          6
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          3,
+          6
+        ]
+      ],
+      "inline_offsets": [],
+      "offset": 0,
+      "previous_inline": 3,
+      "inline_bytes": 0
+    },
+    {
+      "symbol": "outpw_",
+      "raw_offset": "0x88920",
+      "bytes": 11,
+      "previous_inline_offsets": [
+        [
+          7,
+          9
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          7,
+          9
+        ]
+      ],
+      "inline_offsets": [],
+      "offset": 8,
+      "previous_inline": 2,
+      "inline_bytes": 0
+    },
+    {
+      "symbol": "outp_",
+      "raw_offset": "0x8599a",
+      "bytes": 14,
+      "previous_inline_offsets": [
+        [
+          10,
+          11
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          10,
+          11
+        ]
+      ],
+      "inline_offsets": [],
+      "offset": 19,
+      "previous_inline": 1,
+      "inline_bytes": 0
+    }
+  ],
+  "bytes": 33,
+  "previous_inline": 6,
+  "inline_bytes": 0,
+  "transferred_ranges": [
+    [
+      3,
+      6
+    ],
+    [
+      15,
+      17
+    ],
+    [
+      29,
+      30
+    ]
+  ],
+  "inline_offsets": []
+}

@@ -80,6 +80,8 @@ extern int index_in_ecx(int n);
 #pragma aux index_in_ecx = parm [ecx] value [ecx] modify exact [];
 extern unsigned short word_in_bx(unsigned short value);
 #pragma aux word_in_bx = parm [bx] value [bx] modify exact [];
+extern short ega_in_dx(short color);
+#pragma aux ega_in_dx = "" parm [dx] value [dx] modify exact [];
 extern unsigned short palette_channels(unsigned short red, unsigned short green, unsigned int blue,
                                        unsigned short adapter, long original, int index);
 #pragma aux palette_channels = parm [dx] [si] [edi] [bx] [eax] [ecx] value [bx] modify exact [eax ebx ecx edx esi edi];
@@ -113,18 +115,17 @@ extern void write_bios_palette(void);
 
 /* EGA uses the high nibble of each component. The original shifts only
  * the low words before the C expressions widen the indices. */
-extern void shift_blue_nibble(void);
-#pragma aux shift_blue_nibble = "shr di,4" modify exact [edi];
-extern void shift_red_nibble(void);
-#pragma aux shift_red_nibble = "shr dx,4" modify exact [edx];
-extern unsigned short green_nibble(void);
-#pragma aux green_nibble = "shr si,4" value [si] modify exact [esi];
+typedef union { unsigned full; unsigned short word[2]; } PaletteBits;
+extern unsigned short green_nibble(unsigned short);
+#pragma aux green_nibble = "" parm [si] value [si] modify exact [];
+extern unsigned short intensity_in_ax(unsigned short value);
+#pragma aux intensity_in_ax = "" parm [ax] value [ax] modify exact [];
 extern unsigned component_index(unsigned i);
 #pragma aux component_index = parm [eax] value [eax] modify exact [];
-extern unsigned short blue_nibble(void);
-#pragma aux blue_nibble = value [di] modify exact [];
-extern unsigned short red_nibble(void);
-#pragma aux red_nibble = value [dx] modify exact [];
+extern unsigned short blue_nibble(unsigned short);
+#pragma aux blue_nibble = parm [di] value [di] modify exact [];
+extern unsigned short red_nibble(unsigned short);
+#pragma aux red_nibble = parm [dx] value [dx] modify exact [];
 
 static void PutPalette(int index, long rgb)
 {
@@ -154,20 +155,29 @@ dac:
 ega:
     mode = word_in_bx(_ConfigBuffer.mode);
     if (mode == 0xd || mode == 0xe) {
-        color = _CnvColour(packed_palette_rgb());
+        color = ega_in_dx(_CnvColour(packed_palette_rgb()));
         if (color > 7)
             color |= 0x10;
+        color = ega_color_word(color);
     } else {
         unsigned short green, blue, red, color_pair;
-        green = EGA_Intensity[component_index(green_nibble())];
+        PaletteBits bits;
+
+        bits.full = dac_green();
+        bits.word[0] >>= 4;
+        green = intensity_in_ax(
+            EGA_Intensity[component_index(green_nibble(bits.word[0]))]);
         color_pair = word_in_bx(green);
-        shift_blue_nibble();
+        bits.full = dac_pair();
+        bits.word[0] >>= 4;
         color_pair += green;
-        blue = EGA_Intensity[component_index(blue_nibble())];
-        shift_red_nibble();
+        blue = intensity_in_ax(
+            EGA_Intensity[component_index(blue_nibble(bits.word[0]))]);
+        bits.full = dac_red();
+        bits.word[0] >>= 4;
         color_pair += blue;
-        red = EGA_Intensity[component_index(red_nibble())];
-        color = (red << 2) + color_pair;
+        red = EGA_Intensity[component_index(red_nibble(bits.word[0]))];
+        color = ega_color_word((red << 2) + color_pair);
     }
     /* INT 10h/1000h takes the EGA color in BH and the palette index in BL. */
     prepare_ega_color(0x1000UL,

@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,050 instruction bytes (91.176% of CODE).
+- **Restored C** accounts for 378,104 instruction bytes (91.189% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,505 routines
   and tables totaling 397,468 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 14,039 inline bytes
+  These mixed C/inline-assembly objects include 13,985 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,171 bytes (4.141% of CODE)

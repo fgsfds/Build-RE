@@ -1,0 +1,43 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "vidmode.obj",
+  "before_source_sha256": "d0f773eab866f37a07042a88d06c911c653a3141279b77a5679f8786d2fba40d",
+  "source_sha256": "9d9f4471a5fba585935942d64097f5ed97eeea3c22f3d5128dea049095f2a3ad",
+  "before_ordinary_object_sha256": "d235e86a0293739ae290dfca6af8966aecd4bb829172ecd63b25692c65f86fd5",
+  "ordinary_object_sha256": "606d7289287b6a28d49613e25ed5ba73eb82293e8bf3e260f47ccf4301d35587",
+  "before_marker_object_sha256": "cff2ba0ddf0690ad8eb88df5e71c2ff0e40cfacf3a4c73a8209add9e0560b383",
+  "marker_object_sha256": "31562f2252708bfddc4bee11652ec3104679078ccc4783a5518d5468336bb625",
+  "baseline_report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "updated_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "method": "Complete ordinary OMF content compared with omf_identity. Whole instructions and both marker sets checked with review_watcom_transfer.transfer_ranges.",
+  "recovered_bytes": 2,
+  "publics": [
+    {
+      "symbol": "set_planar_graphics_mode_",
+      "raw_offset": "0x9597c",
+      "bytes": 346,
+      "previous_inline_offsets": [
+        [
+          234,
+          240
+        ],
+        [
+          327,
+          329
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          327,
+          329
+        ]
+      ],
+      "inline_offsets": [
+        [
+          234,
+          240
+        ]
+      ]
+    }
+  ]
+}

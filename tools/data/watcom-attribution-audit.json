@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "52a37714bc9f357043b2ae4bb434aace311c8f68ae0978976d63dbfbb6c944a7",
-  "report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "build_inventory_sha256": "068f3b8278611acc5bf0b091d3194cf9ac66346cee087ac433838a80799faa9e",
+  "report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378050,
+  "compiler_instructions": 378104,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 14039,
+  "inline_assembly": 13985,
   "standalone_assembly": 17171,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30001,
@@ -825,6 +825,16 @@
       "source": "src/runtime/graphics_pattern_whole.c",
       "evidence": "tools/data/watcom-patwhole-offset-transfer.json",
       "sha256": "2034886415038974596bd876f44108dfbd959b93a43b633e8f2fb863f58cfc60"
+    },
+    {
+      "source": "src/runtime/graphics_mono_detection.c",
+      "evidence": "tools/data/watcom-mono-input-transfer.json",
+      "sha256": "862dcd209317151d459b37143dce495b714cd51c87d4e30d4b63bf36fbb0c50f"
+    },
+    {
+      "source": "src/runtime/port_word_io.c",
+      "evidence": "tools/data/watcom-port-intrinsics-transfer.json",
+      "sha256": "f3f71f2507eb417e113177e92b9889dc03cb3c83104ea5b323e0913560c6fd78"
     }
   ],
   "standalone_transfers": [
@@ -1557,6 +1567,26 @@
       "source": "src/runtime/set_video_mode.c",
       "evidence": "tools/data/watcom-vidmode-inline-transfer.json",
       "sha256": "97f842885c8a2af6156c8314e8abe9a754c89e8e40aa97d61fb21fb2a53cfc1a"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-equipment-ports-transfer.json",
+      "sha256": "f4bce05e28bb1c14ecba67ea5e6c2f7b59937b46d8d5df5643d758a628dab4d8"
+    },
+    {
+      "source": "src/runtime/graphics_clip_helpers.c",
+      "evidence": "tools/data/watcom-cursor-edges-transfer.json",
+      "sha256": "37ce639450989ed8e069a3c54ed9ef408cf789342142b1878f5ac01996a3b4f6"
+    },
+    {
+      "source": "src/runtime/set_video_mode.c",
+      "evidence": "tools/data/watcom-plane-mask-port-transfer.json",
+      "sha256": "ae4a5f48c118cd4f99b1b70c58c5627fb9b8dd95096710de2c98d810c394a62f"
+    },
+    {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "evidence": "tools/data/watcom-palette-nibbles-transfer.json",
+      "sha256": "2b2316b36f92eb3bd7ad3358fd8ccddb311a2744b099820cfd5146f9ee403755"
     }
   ]
 }

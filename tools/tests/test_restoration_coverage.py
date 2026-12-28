@@ -184,6 +184,32 @@ class CoverageRendering(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify()
 
+    def test_inline_transfer_after_merge_uses_output_sites_and_content(self):
+        check = restoration_coverage.check_merged_output
+        merged = dict(source='merged.c', source_sha256='first',
+                      ordinary_content_sha256='code', marker_content_sha256='marked')
+        original = dict(symbol='write_', raw_offset=15, bytes=20, inline_offsets=[[2, 10]])
+        site = dict(symbol='write_', raw_offset='0xf', bytes=20, previous_inline_offsets=[[2, 10]],
+                    transferred_ranges=[[2, 5]], inline_offsets=[[5, 10]])
+        first = dict(target_sha256=TARGET_SHA256, object='merged.obj',
+                     before_source_sha256='first', source_sha256='second',
+                     before_ordinary_content_sha256='code', ordinary_content_sha256='code',
+                     before_marker_content_sha256='marked', marker_content_sha256='partial',
+                     recovered_bytes=3, publics=[site])
+        final = dict(first, before_source_sha256='second', source_sha256=sha256(b'final').hexdigest(),
+                     before_marker_content_sha256='partial', marker_content_sha256='code',
+                     recovered_bytes=5, publics=[dict(site, previous_inline_offsets=[[5, 10]],
+                                                       transferred_ranges=[[5, 10]], inline_offsets=[])])
+        with TemporaryDirectory() as directory, patch.object(restoration_coverage, 'ROOT', Path(directory)):
+            (Path(directory) / 'merged.c').write_bytes(b'final')
+            check('merged.obj', merged, [original], [first, final])
+            for change in (dict(before_marker_content_sha256='marked'), dict(ordinary_content_sha256='different'),
+                           dict(source_sha256='stale'), dict(publics=[dict(site, raw_offset='0x10')]),
+                           dict(publics=[dict(site, previous_inline_offsets=[[3, 8]],
+                                              transferred_ranges=[[3, 8]], inline_offsets=[])])):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    check('merged.obj', merged, [original], [first, dict(final, **change)])
+
     def test_merged_unit_preserves_partial_object_measurements(self):
         public = dict(symbol='read_', raw_offset=14, bytes=4, inline_offsets=[[1, 3]])
         prior = dict(object='palette.obj', ordinary_object_sha256='old', marker_object_sha256='marked',

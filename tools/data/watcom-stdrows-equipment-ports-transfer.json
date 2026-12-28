@@ -1,0 +1,126 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "stdrows.obj",
+  "before_source_sha256": "bf83b95d88cd984125e8c49c536661af24e587680c1f7ecdcc14fcaaae35f566",
+  "source_sha256": "12153563ae949d3120ae7fd153a958c096a15b9ae78e2c701e2bc72ba7026ef0",
+  "before_ordinary_object_sha256": "9d317a2be989aa00c8ab562c2bd9c6959487bfeb80b612e446f21bb4db73b423",
+  "ordinary_object_sha256": "d6de9841f9b69acd8d47aba9126dbdc033a185eed9c6e190fa8470ec47025b0d",
+  "before_marker_object_sha256": "874a2d2411ab43ab0ae60374b8542c5f632a5c7ee5182024e27826da055a64f8",
+  "marker_object_sha256": "535f31515deb702c104e2d1fb5f300acbb69bb49cc810c6a9659e60c6564ab58",
+  "baseline_report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "updated_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "method": "Complete ordinary OMF content compared with omf_identity. Whole instructions and both marker sets checked with review_watcom_transfer.transfer_ranges.",
+  "recovered_bytes": 22,
+  "publics": [
+    {
+      "symbol": "program_hercules_graphics_",
+      "raw_offset": "0x957e9",
+      "bytes": 170,
+      "previous_inline_offsets": [
+        [
+          31,
+          32
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          63,
+          65
+        ],
+        [
+          91,
+          108
+        ],
+        [
+          115,
+          116
+        ],
+        [
+          137,
+          140
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          31,
+          32
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          63,
+          65
+        ],
+        [
+          115,
+          116
+        ]
+      ],
+      "inline_offsets": [
+        [
+          91,
+          108
+        ],
+        [
+          137,
+          140
+        ]
+      ]
+    },
+    {
+      "symbol": "set_and_query_bios_mode_",
+      "raw_offset": "0x97780",
+      "bytes": 119,
+      "previous_inline_offsets": [
+        [
+          33,
+          42
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          60,
+          64
+        ],
+        [
+          85,
+          91
+        ],
+        [
+          102,
+          108
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          33,
+          42
+        ],
+        [
+          54,
+          58
+        ],
+        [
+          60,
+          64
+        ]
+      ],
+      "inline_offsets": [
+        [
+          85,
+          91
+        ],
+        [
+          102,
+          108
+        ]
+      ]
+    }
+  ]
+}

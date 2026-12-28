@@ -32,13 +32,11 @@ MONO_SCREEN, COLOR_SCREEN = MONO_BASE + MONO_OFFSET, COLOR_BASE + COLOR_OFFSET
 REGS = (r.UC_X86_REG_EAX, r.UC_X86_REG_EBX, r.UC_X86_REG_ECX, r.UC_X86_REG_EDX)
 
 
-def routines(exe, obj, clear, video):
+def bind_display_routines(exe, sources):
     if sha256(exe).hexdigest() != TARGET_SHA256:
         raise ValueError('Wrong reference executable')
     bind = production_binder(DATA_OFFSETS, FUNCTION_ADDRESSES, CODE_OFFSETS)
     result, cache = {}, {}
-    sources = {SET: obj, DETECT: obj, LEGACY: obj, CLEAR: clear, HERCULES: obj,
-               SUPPORT: video, SET_HERCULES: video, RESET: video}
     for name, source in sources.items():
         raw, size = LEAVES[name]
         address = raw - 0x25600
@@ -216,7 +214,10 @@ def check_modes(code):
 
 
 def check(exe, obj, clear, video):
-    code = routines(exe, obj, clear, video)
+    code = bind_display_routines(exe, {
+        SET: obj, DETECT: obj, LEGACY: obj, CLEAR: clear, HERCULES: obj,
+        SUPPORT: video, SET_HERCULES: video, RESET: video,
+    })
     count = check_text_cells(code) + check_hercules(code) + check_modes(code)
 
     def query(mode):

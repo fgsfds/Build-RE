@@ -347,14 +347,14 @@ def retained_source_pin(prior, update):
     return update['source_sha256']
 
 
-def check_retained_inline(prior, retained, update, placements):
-    """Check instruction transfers in an object left behind by an earlier split."""
+def check_retained_inline(prior, retained, update, placements, *, pin='object'):
+    """Verify instruction transfers after a split or merge, using the original pin type."""
     obj = prior['object']
     if (update['target_sha256'] != TARGET_SHA256 or update['object'] != obj
             or update['before_source_sha256'] != prior['source_sha256']
             or not update['source_sha256'] or update['source_sha256'] == prior['source_sha256']):
         raise ValueError('Retained inline source or object differs')
-    for field in ('ordinary_object_sha256', 'marker_object_sha256'):
+    for field in (f'ordinary_{pin}_sha256', f'marker_{pin}_sha256'):
         if update['before_' + field] != prior[field] or not update[field]:
             raise ValueError('Retained inline object baseline differs')
     seen = set()
@@ -417,7 +417,25 @@ def check_measured_input(obj, item, prior):
             raise ValueError('Merged input differs from measured public')
 
 
-def check_merged_unit(transfer, history, inventory):
+def check_merged_output(obj, item, rows, updates):
+    """Follow later C changes from the measured output, not the pre-merge inputs."""
+    prior = dict(item, object=obj)
+    ranges = {row['symbol']: row['inline_offsets'] for row in rows}
+    placements = {(obj, row['symbol'], hex(row['raw_offset']), row['bytes']) for row in rows}
+    for update in updates:
+        check_retained_inline(prior, ranges, update, placements, pin='content')
+        if update['ordinary_content_sha256'] != prior['ordinary_content_sha256']:
+            raise ValueError('Merged ordinary content changed')
+        for row in update['publics']:
+            if row['previous_inline_offsets'] != ranges[row['symbol']]:
+                raise ValueError('Merged inline baseline differs')
+            ranges[row['symbol']] = row['inline_offsets']
+        prior = update
+    if not text_sha_matches((ROOT / item['source']).read_bytes(), prior['source_sha256']):
+        raise ValueError('Invalid merged C source')
+
+
+def check_merged_unit(transfer, history, inventory, inline_updates=None):
     """Track each executable span through a merge or a split into whole members."""
     outputs = transfer.get('outputs')
     if outputs is None:
@@ -426,14 +444,13 @@ def check_merged_unit(transfer, history, inventory):
     if (transfer.get('target_sha256') != TARGET_SHA256 or len(transfer['inputs']) < 2
             or not paths or len(paths) != len(outputs)
             or any(not text_sha_matches((ROOT / path).read_bytes(), pin)
-                   for path, pin in transfer.get('source_headers', {}).items())
-            or any(not text_sha_matches((ROOT / item['source']).read_bytes(), item['source_sha256'])
-                   for item in outputs.values())):
+                   for path, pin in transfer.get('source_headers', {}).items())):
         raise ValueError('Invalid merged C source')
 
     spans = [(row['object'], row['symbol'], int(row['raw_offset'], 16), row['bytes'])
              for row in inventory['spans'] if row['object'] in outputs]
     measured = []
+    output_rows = {obj: [] for obj in outputs}
     sources = set()
     total = before = after = 0
     for obj, item in transfer['inputs'].items():
@@ -481,7 +498,10 @@ def check_merged_unit(transfer, history, inventory):
             after += len(new)
             total += size
             measured.append((unit, row['symbol'], start, size))
-    for unit in outputs:
+            output_rows[unit].append(row)
+    for unit, item in outputs.items():
+        updates = inline_updates.pop(item['source'], ()) if inline_updates else ()
+        check_merged_output(unit, item, output_rows[unit], updates)
         ranges = sorted((start, start + size) for obj, _, start, size in measured if obj == unit)
         if not ranges or any(end != following for (_, end), (following, _) in zip(ranges, ranges[1:])):
             raise ValueError('Merged CODE is not contiguous')
@@ -569,26 +589,26 @@ def read_attribution_audit():
         source_transfers.setdefault(entry['source'], []).append(transfer)
         source_heads[entry['source']] = transfer['source_sha256']
         header_heads[entry['source']] = transfer.get('source_headers', {})
+    inline_updates = {}
+    for entry in audit.get('retained_inline_transfers', []):
+        evidence = (ROOT / entry['evidence']).read_bytes()
+        if not text_sha_matches(evidence, entry['sha256']):
+            raise ValueError('Retained inline evidence digest differs')
+        inline_updates.setdefault(entry['source'], []).append(json.loads(evidence))
     merged = set()
     for entry in audit.get('merged_units', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Merged unit evidence digest differs')
         transfer = json.loads(evidence)
-        inputs = check_merged_unit(transfer, source_transfers, inventory)
+        inputs = check_merged_unit(transfer, source_transfers, inventory, inline_updates)
         for source, revision in transfer.get('retained_sources', {}).items():
             retained.setdefault(source, []).append(revision)
         if inputs & (merged | consolidated.keys() | retained.keys()):
             raise ValueError('Conflicting merged source history')
         merged.update(inputs)
-    inline_updates = {}
     placements = {(row['object'], row['symbol'], row['raw_offset'], row['bytes'])
                   for row in inventory['spans']}
-    for entry in audit.get('retained_inline_transfers', []):
-        evidence = (ROOT / entry['evidence']).read_bytes()
-        if not text_sha_matches(evidence, entry['sha256']):
-            raise ValueError('Retained inline evidence digest differs')
-        inline_updates.setdefault(entry['source'], []).append(json.loads(evidence))
     for source, transfer in replacements:
         if (ROOT / source).is_file():
             check_standalone_revision(transfer, (ROOT / source).read_bytes(), source_transfers.get(source))
@@ -612,8 +632,9 @@ def read_attribution_audit():
                 if matches != {update['object']}:
                     raise ValueError('Retained public object differs')
                 prior = dict(prior, object=update['object'])
-            retained_publics[source] = revisions
         digest = retained_source_chain(prior, revisions, inline_updates.pop(source, ()), placements)
+        if revisions:
+            retained_publics[source] = (revisions, digest)
         if source in consolidated:
             check_consolidated_public(source_transfers[source], consolidated[source])
         elif source not in merged and not text_sha_matches((ROOT / source).read_bytes(), digest):
@@ -746,9 +767,9 @@ def read_attribution_audit():
                 continue
             # Source files are stored with LF endings in Git.
             source = (ROOT / public['source']).read_bytes().replace(b'\r\n', b'\n')
-            revisions = retained_publics.get(public['source'], [])
+            revisions, current_pin = retained_publics.get(public['source'], ((), None))
             if any(public['source_sha256'] == rev['before_source_sha256'] for rev in revisions):
-                if not text_sha_matches(source, revisions[-1]['source_sha256']):
+                if not text_sha_matches(source, current_pin):
                     raise ValueError('Retained rendering public differs')
                 if symbol not in revisions[-1]['retained']:
                     check_moved_render_public(symbol, public, revisions, replacements, spans)

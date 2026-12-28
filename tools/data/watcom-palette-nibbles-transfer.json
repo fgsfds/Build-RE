@@ -1,0 +1,63 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "object": "palrepl.obj",
+  "before_source_sha256": "92b7cd3567b5435b471be650a6ad46cbd6ece2d80db985dc43488fade136d21b",
+  "source_sha256": "f002d6e59f9c51c30557990ac755d1309f551187b14b50056f2825e7b052fb1e",
+  "before_ordinary_object_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+  "ordinary_object_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+  "before_marker_object_sha256": "d685ce1b11d2fa92411e96f6e13663148204959a156e966547cabf2a400a6c1c",
+  "marker_object_sha256": "2ddd5888ff9c10c1bf96f26eb13ee2704352201c27fc459b9e3eccaa5a044cb2",
+  "baseline_report_sha256": "ccafdba6ab3814b451f372fbda68ab0f3a3b6f2d1cdb1e0efa43c3054d16b0ed",
+  "updated_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "method": "Complete ordinary OMF content compared with omf_identity. Whole instructions and both marker sets checked with review_watcom_transfer.transfer_ranges.",
+  "recovered_bytes": 12,
+  "publics": [
+    {
+      "symbol": "PutPalette_",
+      "raw_offset": "0x96dd7",
+      "bytes": 213,
+      "previous_inline_offsets": [
+        [
+          130,
+          134
+        ],
+        [
+          147,
+          151
+        ],
+        [
+          164,
+          168
+        ],
+        [
+          202,
+          208
+        ]
+      ],
+      "transferred_ranges": [
+        [
+          130,
+          134
+        ],
+        [
+          147,
+          151
+        ],
+        [
+          164,
+          168
+        ]
+      ],
+      "inline_offsets": [
+        [
+          202,
+          208
+        ]
+      ]
+    }
+  ],
+  "before_ordinary_content_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+  "ordinary_content_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+  "before_marker_content_sha256": "d685ce1b11d2fa92411e96f6e13663148204959a156e966547cabf2a400a6c1c",
+  "marker_content_sha256": "2ddd5888ff9c10c1bf96f26eb13ee2704352201c27fc459b9e3eccaa5a044cb2"
+}

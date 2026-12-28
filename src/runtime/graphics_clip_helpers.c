@@ -20,8 +20,12 @@ extern short set_drawing_action(short action);
 extern int cursor_row_in_ebx(int row);
 #pragma aux cursor_row_in_ebx = "" parm [ebx] value [ebx] modify exact [];
 /* Carry the text-cell span in the original draw registers. */
-extern int left_cursor_edge(int column, int width);
-#pragma aux left_cursor_edge = "lea edx,[eax+ebx]" parm [eax] [ebx] value [eax] modify exact [eax edx];
+extern int bind_cursor_edges(int left, int right);
+#pragma aux bind_cursor_edges = "" parm [eax] [edx] value [eax] modify exact [];
+extern int left_in_eax(int);
+#pragma aux left_in_eax = "" parm [eax] value [eax] modify exact [];
+extern int cell_width_in_ebx(int);
+#pragma aux cell_width_in_ebx = "" parm [ebx] value [ebx] modify exact [];
 extern int cursor_right_edge(void);
 #pragma aux cursor_right_edge = value [edx] modify exact [];
 extern int cursor_height_in_ecx(int height);
@@ -61,8 +65,12 @@ void toggle_graphics_cursor_line(void)
     }
     width = cell_width_in_cx(pixel_width / text_columns);
     height = cell_height_in_di(pixel_height / text_rows);
-    x1 = left_cursor_edge((int)text_cursor_column * width, width);
-    x2 = cursor_right_edge();
+    {
+        int cell_width = cell_width_in_ebx(width);
+        x1 = left_in_eax((int)text_cursor_column * cell_width);
+        x1 = bind_cursor_edges(x1, x1 + cell_width);
+        x2 = cursor_right_edge();
+    }
     y = cursor_row_in_ebx((cursor_row_in_ebx(text_cursor_row) + 1) * cursor_height_in_ecx(height));
     --x2;
     --y;

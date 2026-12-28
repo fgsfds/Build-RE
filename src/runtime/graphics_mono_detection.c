@@ -1,8 +1,9 @@
 extern short probe_crtc_cursor_register(short port);
 #pragma aux probe_crtc_cursor_register modify exact [eax];
 
-extern int read_mono_status(int port);
-#pragma aux read_mono_status = "sub eax,eax" "in al,dx" parm [edx] value [eax] modify exact [eax];
+extern unsigned inp(unsigned);
+#pragma intrinsic(inp)
+
 /* Preserve the status bit in CX while polling the hardware. */
 extern short initial_mono_status(int status);
 #pragma aux initial_mono_status = "and cl,80h" "xor ch,ah" parm [ecx] value [cx] modify exact [];
@@ -23,14 +24,14 @@ short detect_mono_adapter(void)
     if (!probe_crtc_cursor_register(0x3b4))
         goto absent;
 
-    initial = initial_mono_status(read_mono_status(0x3ba));
+    initial = initial_mono_status(inp(0x3ba));
     for (sample = sample_in_bx(0); sample < 0x8000; ++sample) {
-        status = read_mono_status(0x3ba);
+        status = inp(0x3ba);
         if ((status & 0x80) == initial)
             continue;
         {
             union { unsigned short word; unsigned char byte[2]; } status_word;
-            status_word.word = read_mono_status(0x3ba);
+            status_word.word = inp(0x3ba);
             status_word.byte[0] &= 0x70;
             status_word.byte[1] = 0;
             features = classify_hercules_status(status_word.word);

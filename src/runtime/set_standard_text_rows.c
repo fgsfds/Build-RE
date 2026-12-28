@@ -220,29 +220,22 @@ extern unsigned short preserve_display;
 
 extern short bios_mode_supported(int mode);
 #pragma aux bios_mode_supported modify exact [eax];
-/* The monochrome path addresses the same BIOS byte through FS. */
-extern unsigned long setup_bios_equipment(unsigned char __far *address);
-#pragma aux setup_bios_equipment = "push es" "pop fs" "mov edx,eax" "and byte ptr es:[eax],0cfh" parm [es eax] value [eax] modify exact [edx es fs];
-extern void enable_bios_monochrome(void);
-#pragma aux enable_bios_monochrome = "or byte ptr fs:[edx],30h" modify exact [];
-extern void enable_bios_color(unsigned long equipment);
-#pragma aux enable_bios_color = "or byte ptr es:[eax],20h" parm [eax] modify exact [];
 
 /* Check the signed low word and keep the complete request for INT 10h. */
 extern int mode_in_ebx(int mode);
 #pragma aux mode_in_ebx = parm [ebx] value [ebx] modify exact [];
 short set_and_query_bios_mode(int mode)
 {
-    unsigned long equipment;
-    unsigned char __far *bios_equipment;
+    volatile unsigned char __far *bios_equipment;
 
     if (bios_mode_supported((short)mode)) {
         bios_equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x10));
-        equipment = setup_bios_equipment(bios_equipment);
+        /* Select the display type in bits 4 and 5 of the BIOS equipment byte. */
+        *bios_equipment &= 0xcf;
         if ((short)mode == 7 || (short)mode == 0xf)
-            enable_bios_monochrome();
+            *bios_equipment |= 0x30;
         else
-            enable_bios_color(equipment);
+            *bios_equipment |= 0x20;
         if (preserve_display)
             mode |= 0x80;
         text_rows_bios(mode_in_ebx(mode), 0, 0, 0);
@@ -379,13 +372,17 @@ extern unsigned short mono_video_selector;
 
 extern int hercules_crtc_port(int port);
 #pragma aux hercules_crtc_port = "" parm [edx] value [edx] modify exact [];
-extern short write_hercules_crtc(int index_value, short index, int port);
-#pragma aux write_hercules_crtc = "out dx,ax" parm [eax] [di] [edx] value [di] modify exact [];
 extern void clear_hercules_buffer(unsigned char fill, unsigned short selector, unsigned long address, int count);
 #pragma aux clear_hercules_buffer = "push es" "push edi" "mov es,dx" "mov ah,al" "shr ecx,1" "repne stosw" "adc ecx,ecx" "repne stosb" "pop edi" "pop es" parm [al] [dx] [edi] [ecx] modify exact [eax ecx edi];
 
-extern void hercules_out(unsigned char value, unsigned int port);
-#pragma aux hercules_out = "out dx,al" parm [al] [edx] modify exact [];
+extern unsigned outp(unsigned, unsigned);
+extern unsigned outpw(unsigned, unsigned);
+#pragma intrinsic(outp, outpw)
+
+extern short crtc_index_in_di(short index);
+#pragma aux crtc_index_in_di = parm [di] value [di] modify exact [];
+extern unsigned char mode_byte(unsigned char value, unsigned port);
+#pragma aux mode_byte = parm [al] [edx] value [al] modify exact [];
 
 /* Save the BIOS selector in FS at the column write. The last-row
  * store uses that copy while ES remains available for the cursor. */
@@ -405,20 +402,21 @@ void program_hercules_graphics(void)
     equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x10));
     /* Select the monochrome aperture and blank the display during setup. */
     *equipment |= 0x30;
-    hercules_out(1, 0x3bf);
+    outp(0x3bf, 1);
     index = 0;
-    hercules_out(2, 0x3b8);
+    outp(0x3b8, mode_byte(2, 0x3b8));
 
     do {
         int command = index + ((int)hercules_crtc_registers[index] << 8);
         int port = hercules_crtc_port(0x3b4);
-        index = write_hercules_crtc(command, index + 1, port);
+        index = crtc_index_in_di(index + 1);
+        outpw(port, command);
     } while (index < 12);
 
     address = mono_video_offset;
     selector = mono_video_selector;
     clear_hercules_buffer(0, selector, address, 0x8000);
-    hercules_out(10, 0x3b8);
+    outp(hercules_crtc_port(0x3b8), 10);
 
     /* BIOS mode, columns, last row and cursor position. */
     address = bios_data_offset;

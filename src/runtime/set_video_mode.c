@@ -241,8 +241,10 @@ short set_hercules_mode(void)
 extern short text_page_count, palette_size;
 extern const unsigned char two_plane_device[];
 
-extern void write_plane_mask(int mask, int port);
-#pragma aux write_plane_mask = "out dx,ax" parm [eax] [edx] modify exact [];
+extern unsigned outpw(unsigned, unsigned);
+#pragma intrinsic(outpw)
+extern unsigned sequencer_in_edx(unsigned v);
+#pragma aux sequencer_in_edx = parm [edx] value [edx] modify exact [];
 extern short query_ega_memory_configuration(int feature, int service, int unused_dx, int unused_cx);
 #pragma aux query_ega_memory_configuration = "push bp" "int 10h" "pop bp" parm [ebx] [eax] [edx] [ecx] value [bx] modify exact [eax ebx ecx edx];
 
@@ -270,7 +272,7 @@ short set_planar_graphics_mode(short mode)
                 bitmap_bits_per_pixel = 2;
             }
         }
-        write_plane_mask(0xf02, 0x3c4);
+        outpw(sequencer_in_edx(0x3c4), 0xf02);
         return 1;
     }
     return 0;

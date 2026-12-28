@@ -724,15 +724,17 @@ use C to split RGB channels, pack DAC requests and build the EGA color
 and index. Watcom generates another 81 instruction bytes. The
 [48 palette checks](../tools/check_palette_bios.py) cover register
 preservation, DAC replies, legacy color searches and unsupported adapters.
-BIOS calls, three 16-bit shifts and the original byte-register operations
-remain inline.
+Watcom also generates the three [16-bit component shifts](../tools/data/watcom-palette-nibbles-transfer.json)
+from the low word of each channel. The BIOS calls and two byte-register
+operations remain inline.
 
 [Hercules setup and text clearing](../src/runtime/set_standard_text_rows.c)
 now use C for the controller arguments, BIOS fields, text page address
 and blank character. Watcom generates another 68 and 41 bytes respectively.
 The [display checks](../tools/check_bios_display.py) verify both text
 buffers, empty rectangles, all 15 Hercules port writes and the bounds
-of the 32 KiB clear. The hardware I/O and repeated stores remain inline.
+of the 32 KiB clear. Watcom now emits the port writes from C intrinsics.
+The repeated stores and selector handoff remain inline.
 
 The [BIOS display routines](../src/runtime/set_standard_text_rows.c)
 extract the active and alternate display codes in C. They sign-extend
@@ -749,6 +751,16 @@ including high-bit adapter codes, both fallback paths, the EGA probe that
 clears only CL, Hercules mode arguments and palette-size boundaries.
 It checks the equipment byte through a separate selector and tests BP
 preservation across BIOS calls.
+
+The [equipment byte and Hercules ports](../tools/data/watcom-stdrows-equipment-ports-transfer.json)
+account for 22 more compiler bytes. The [plane mask](../tools/data/watcom-plane-mask-port-transfer.json)
+adds two, the [monochrome status reads](../tools/data/watcom-mono-input-transfer.json)
+add nine and the [CRT port wrappers](../tools/data/watcom-port-intrinsics-transfer.json)
+add six. The [cursor span](../tools/data/watcom-cursor-edges-transfer.json)
+adds three. Together with the 12 palette bytes, these restore 54 bytes
+across nine routines. The [I/O fixture](../tools/check_display_io.py)
+checks return registers and port widths, all three Hercules feature classes,
+the polling timeout and signed cursor coordinates in 18 cases.
 
 The PCM input and output modules now each start with a 256-slot C table.
 Their 160 function pointers use the symbols of the routines that follow.
@@ -1995,15 +2007,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,050 | 91.176% |
+| Compiler-generated instructions | 378,104 | 91.189% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,039 | 3.386% |
+| Inline assembly in C objects | 13,985 | 3.373% |
 | Standalone assembly, tables and alignment | 17,171 | 4.141% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,210 bytes (7.527% of CODE).**
+**Remaining assembly is 31,156 bytes (7.514% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
