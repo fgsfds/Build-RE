@@ -56,10 +56,23 @@ typedef struct {
     };
     short next, prev;
 } RunRec;
+/* Both 1995 Capstone BUILD.H copies agree on the packed layout.
+ * Total sizes alone cannot detect swapped links or list indices. */
+#define BUILD_OFFSET(type, field) ((unsigned)&((type *)0)->field)
 typedef char BuildRecordSizes[
     sizeof(sectortype) == 37 && sizeof(walltype) == 32 &&
-    sizeof(spritetype) == 43 && sizeof(RunRec) == 8 ? 1 : -1
+    sizeof(spritetype) == 43 && sizeof(RunRec) == 8 &&
+    BUILD_OFFSET(sectortype, ceilingz) == 12 &&
+    BUILD_OFFSET(sectortype, visibility) == 30 &&
+    BUILD_OFFSET(walltype, nextsector) == 10 &&
+    BUILD_OFFSET(walltype, nextwall) == 12 &&
+    BUILD_OFFSET(walltype, picnum) == 14 &&
+    BUILD_OFFSET(walltype, cstat) == 20 &&
+    BUILD_OFFSET(spritetype, picnum) == 21 &&
+    BUILD_OFFSET(spritetype, sectnum) == 33 &&
+    BUILD_OFFSET(spritetype, statnum) == 35 ? 1 : -1
 ];
+#undef BUILD_OFFSET
 
 #pragma pack()
 

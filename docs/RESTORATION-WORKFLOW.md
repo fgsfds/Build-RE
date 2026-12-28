@@ -34,6 +34,24 @@ whole-image identity and native linking. Check the sibling sources above
 and [historical ports](HISTORICAL-PORT-REVIEW.md) for transferable work.
 Use [acceptance](#acceptance) for a frozen checkpoint.
 
+Use the [TekWar and Witchaven comparisons](HISTORICAL-PORT-REVIEW.md#tekwar-and-witchaven)
+for matching Build routines. Check the caller, data layout and ordered
+bindings before adapting code. Preserve the original notices. These
+optional references add no build inputs or source credit.
+
+To reproduce the comparison, point `$tekwar` and `$whaven` at the pinned
+trees with original file bytes, and `$binaries` at the DOS archive's
+`binaries` directory. The [standalone checker](https://github.com/fgsfds/Fate-RE/blob/bd8d66ba2df291ff7b4780438cc1d3ecf661f80c/tools/compare_capstone_build.py) uses
+matching-decomp's `omf-candidates`. It records each public, its
+address and its resolved operands in ignored reports. The second command
+assembles the three local modules per release and checks the reports
+against their code, debug symbols and ordered loader records.
+
+```powershell
+python -B ../Fate-RE/tools/compare_capstone_build.py tools/capstone_build.json $binaries $tekwar $whaven --rekit $rekit --reports work/capstone-build
+python -B tools/check_capstone_build.py work/capstone-build
+```
+
 ## Focused attempts
 
 With matching-decomp 2.5.248 or newer, run one lookup per family.

@@ -100,6 +100,47 @@ The DOS versions use separate [mulscale](https://github.com/gamesrc-ver-recreati
 products, ascending sectors and different sprite lists. See
 [BUILDLIC.TXT](../BUILDLIC.TXT) and [GPL-2.0.TXT](../GPL-2.0.TXT).
 
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+The [three-release comparison](../tools/capstone_build.json) finds 73
+ranges covering 18,220 bytes and 701 ordered fields in each image.
+The shared `ENGINE.OBJ` contributes 46 ranges (14,579 bytes), `CACHE1D.OBJ`
+four (280 bytes) and `A.OBJ` 23 (3,361 bytes). This is a closer reference
+for the DOS renderer than the 1996 editor objects above. Compare
+[wall ordering and clipping](../src/c/engine.c) and the writable
+[rasterizer](../src/a.s) first.
+
+Use the packed 37-byte sector, 32-byte wall and 43-byte sprite in
+[build95.h](../src/c/build95.h). In the shared header `nextsector` comes
+before `nextwall`. The two 80-byte sprite list changes each have two
+possible placements. The `_sprite` addends +33 and +35 select the sector
+and status fields. Require the same sprite base as `setsprite_` and
+the corresponding deletion and insertion callees from the wrappers.
+For the US image this selects 0x4da93 for sector and 0x4dae3 for status.
+The EU and September bindings are checked independently.
+
+The [source comparison](../tools/check_capstone_build.py) resolves all
+73 entries against Watcom symbols for each release. It checks 471 named
+operands, including 125 module-local references. The private `_cachesize`
+in `cache1d.c` has a different address from its namesake in `engine.c`.
+The other 230 operands refer to segments. The 593 absolute operands
+require 594 loader records because one crosses a page. The 108 relative
+operands need no LE records.
+
+The shared `A.OBJ` matches the first 3,361 bytes of [a.s](../src/a.s)
+after accounting for every operand. The assembler keeps displacements
+in FIXUPP records where WCC uses LEDATA. The later module adds
+`setupslopevlin_` and `slopevlin_` in the remaining 96 bytes. The
+earlier comparison stops at that boundary.
+
 ## Findings at the remaining gaps
 
 | Candidate | Evidence checked | Result |
