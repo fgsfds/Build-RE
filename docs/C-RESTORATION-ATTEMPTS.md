@@ -232,14 +232,6 @@ in `reset_text_display_`. The original shift remains inline.
 Moving the blue component mask and shift into C changed the palette upload
 stack layout from EBP-16 to EBP-8. The original inline extraction remains.
 
-## VGA pixel address helpers
-
-An unsigned-byte cast in the three `bit_in_cx` callers failed the
-`vgapix.obj` check at `0x956e0`. Compare the first differing instruction
-and its register lifetime before trying more casts. In
-[`set_hercules_mode`](../src/runtime/set_video_mode.c), keeping the pair
-in DX until after sign extension let Watcom generate the high-byte clear.
-
 ## Graphics line clipping branch order
 
 A Watcom 10.5 scratch matrix tested changes to the outcode comparison order,

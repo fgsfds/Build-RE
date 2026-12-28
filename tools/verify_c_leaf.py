@@ -1156,11 +1156,12 @@ LEAVES.update({
     '_setfillmask_': (0x96fcb, 116),
     'get_video_configuration_': (0x951d8, 34),
     'set_video_mode_': (0x9428a, 234),
-    'set_cga_graphics_mode_': (0x95664, 124),
+    '_CGAInit_': (0x95664, 124),
     'set_vga_graphics_mode_': (0x95bf7, 171),
     'address_vga_byte_pixel_': (0x95d08, 60),
     'address_vga_mono_pixel_': (0x95ca2, 102),
-    'address_cga_mono_pixel_': (0x956e0, 126),
+    '_Setup6_': (0x956e0, 126),
+    '_Setup4_': (0x9575e, 109),
     'address_hercules_pixel_': (0x958fc, 128),
     'address_planar_pixel_320_': (0x95b39, 85),
     'address_planar_pixel_640_': (0x95b8e, 12),
@@ -1431,7 +1432,7 @@ LEAVES.update({
     'strtok_': (0x885dd, 149),
     'strchr_': (0x93ef8, 26),
     'spawnvpe_': (0x93da1, 305),
-    'set_text_video_mode_': (0x957cb, 30),
+    '_TextInit_': (0x957cb, 30),
     'begin_planar_drawing_': (0x95ad6, 37),
     'end_planar_drawing_': (0x95b08, 36),
     'begin_interleaved_planar_drawing_': (0x95afb, 13),
@@ -1538,7 +1539,6 @@ EMPTY_LEVEL_SCRIPTS = {
     for board, raw, count in ((1, 0x430e8, 2), (6, 0x43bd0, 1), (8, 0x43d3a, 18))
     for index in range(count)
 }
-LEAVES['address_cga_two_bit_prefix_'] = (0x9575e, 22)
 LEAVES.update(EMPTY_LEVEL_SCRIPTS)
 LEAVES.update({'empty_menu_hook_': (0x5ff20, 1), 'disabled_menu_hook_': (0x5ff21, 3),
                'new_game_disabled_': (0x5fce5, 3)})
@@ -3310,6 +3310,8 @@ PROCESS_MEMBERS = {
 }
 
 RUNTIME_MEMBERS = (
+    (('_CGAInit_', '_Setup6_', '_Setup4_', '_TextInit_'),
+     'b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece'),
     (('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_'),
      'ad3cf6989e0a3641e52b9e76366ff59b0ddbff351a56d62eb8ab212a6d3a1688'),
     *PROCESS_MEMBERS.values(),
@@ -21109,8 +21111,6 @@ for _unit, (_name, _, _) in _pages.PUBLICS.items():
         _pages.TABLE_OFFSETS.get(_unit, 0), (), _return)
 LEAF_SWITCH_PREFIXES.update({name: (_panning.BASE, _panning.SIZE, digest)
                              for name, digest in _panning.PREFIXES.items()})
-LEAF_CODE_SLICES['address_cga_two_bit_prefix_'] = (
-    'address_cga_mono_pixel_', 0, 22, 126)
 LEAVES['input_action_keys_2_load_store_'] = (0x534de, 12)
 LEAF_CODE_SLICES['input_action_keys_2_load_store_'] = (
     'collect_input_actions_context_', 0xa2b, 0xa37, 3195)
@@ -21494,29 +21494,12 @@ LEAVES['_fmemmove_'] = (0x886ce, 98)
 LEAF_CONTEXT_SHA256['_fmemmove_'] = 'f5af0e33c047bb9951605965125ccebb581c07e0efb3dab71aa368fc16ce98f3'
 LEAF_CONTEXT_RECORD_SHA256['_fmemmove_'] = 'd2388097d5c4c45ad16bdc36ac42722cf6f596e4f7ed1ef035782d90667c3f2f'
 
-# CGA two-bit addressing, including the inline byte rotation.
-LEAF_CONTEXT_SHA256['address_cga_two_bit_pixel_'] = '3c26a45e98ad783ef14a693ce3cc12e8d3d441894b72098499e5ee85ce68c8dc'
-SMALL_MODEL_DATA_REFERENCES['address_cga_two_bit_pixel_'] = {
-    0x2f: ('_current_buffer_selector', bytes.fromhex('668b15')),
-    0x39: ('_pixel_bit_offset', bytes.fromhex('66890d')),
-    0x3f: ('_current_buffer_offset', bytes.fromhex('0305')),
-    0x46: ('_pixel_selector', bytes.fromhex('668915')),
-    0x4c: ('_pixel_bit_offset', bytes.fromhex('8a15')),
-    0x53: ('_pixel_address', bytes.fromhex('a3')),
-    0x6d: ('_pixel_mask', bytes.fromhex('66a3')),
-    0x7c: ('_pixel_color', bytes.fromhex('66a3')),
-}
-for _name, _target, _start, _size in (
-        ('cga_two_bit_row_shift_', 0x16, 0x15, 14),
-        ('cga_two_bit_selector_', 0x27, 0x2a, 9),
-        ('cga_two_bit_offset_store_', 0x35, 0x36, 7),
-        ('cga_two_bit_selector_store_', 0x3c, 0x43, 13),
-        ('cga_two_bit_base_add_', 0x49, 0x3d, 6),
-        ('cga_two_bit_mask_setup_', 0x4f, 0x50, 13),
-        ('cga_two_bit_mask_rotate_', 0x5c, 0x5d, 7),
-        ('cga_two_bit_mask_pack_', 0x63, 0x64, 5)):
-    LEAVES[_name] = (0x9575e + _target, _size)
-    LEAF_CODE_SLICES[_name] = ('address_cga_two_bit_pixel_', _start, _start + _size, 132)
+# GRAPH driver calls use the names in the original small-model archive.
+FUNCTION_ADDRESSES.update({
+    '_SetMode_': FUNCTION_ADDRESSES['set_and_query_bios_mode_'],
+    '_GrInit_': FUNCTION_ADDRESSES['apply_graphics_mode_state_'],
+    '_GetState_': FUNCTION_ADDRESSES['read_graphics_mode_state_'],
+})
 
 # GRAPH span dispatch uses the same pixel structure as the line kernel.
 DATA_OFFSETS.update({
@@ -22289,7 +22272,6 @@ RENDER_NATIVE_SLICES = (
     ('native_register_8dd3a_', 0x8dd3a, '_getfillmask_', 12, 17, 42, 'gfxfill'),
     ('native_register_8dd0f_', 0x8dd0f, '_getfillmask_', 12, 17, 42, 'gfxfill'),
     ('native_register_8f3b0_', 0x8f3b0, 'scale_graphics_byte_eax_', 0, 3, 4, 'spanoffs'),
-    ('graphics_register_95790_', 0x95790, 'zero_extend_word_eax_', 0, 3, 4, "gfxregs"),
     ('graphics_byte_op_98099_', 0x98099, 'dec_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980b2_', 0x980b2, 'inc_al_', 0, 2, 3, "gfxbytes"),
     ('graphics_byte_op_980ca_', 0x980ca, 'dec_al_', 0, 2, 3, "gfxbytes"),

@@ -91,19 +91,24 @@ def bind_devices(blob):
     segments, code, externals, fixups = _parts(blob)
     payload = bytearray(segments[4]['data'])
     symbols = EXTERNAL | {name: BASE + offset for _, offset, name in code}
+    return bind_callbacks(payload, externals, fixups, symbols, 132, DATA_SIZE)
+
+
+def bind_callbacks(payload, externals, fixups, symbols, start, end):
+    """Bind a complete range of GRAPH function pointers using the object's fixups."""
     targets = {}
     for fix in fixups:
         if fix.segment == 1:
             continue
         off = fix.offset
-        if (fix.width != 4 or fix.location != 9 or fix.relative or fix.frame != (5, None)
+        if (fix.segment != 4 or fix.width != 4 or fix.location != 9 or fix.relative or fix.frame != (5, None)
                 or fix.target[0] != 2 or not 0 < fix.target[1] < len(externals)
-                or fix.displacement or off in targets or off % 4 or not 132 <= off <= DATA_SIZE - 4
+                or fix.displacement or off in targets or off % 4 or not start <= off <= end - 4
                 or payload[off:off + 4] != bytes(4) or externals[fix.target[1]] not in symbols):
-            raise ValueError('Invalid Super VGA callback')
+            raise ValueError('Invalid GRAPH callback')
         target = symbols[externals[fix.target[1]]]
         payload[off:off + 4] = (target - 0x10000).to_bytes(4, 'little')
         targets[off] = target
-    if len(targets) != (DATA_SIZE - 132) // 4:
-        raise ValueError('Incomplete Super VGA callback set')
+    if len(targets) != (end - start) // 4:
+        raise ValueError('Incomplete GRAPH callback set')
     return bytes(payload), targets

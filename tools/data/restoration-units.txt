@@ -183,7 +183,6 @@ runtime/set_driver_callback sdc
 runtime/release_dos_selector rds
 runtime/heap_failure nmemneed /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=nmemneed
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
-runtime/set_text_video_mode txtvmode
 runtime/graphics_monitor_type sysmtype /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=sysmtyper
 runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
 runtime/graphics_vga_address vgapix /4r /s /or /os /bt=dos
@@ -950,7 +949,7 @@ runtime/graphics_line_kernel gkernel /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /z
 runtime/txtscrl txtscrl /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=scrollwr
 runtime/near_malloc nearmal /4r /s /or /ms /r /bt=dos
 runtime/near_heap_defaults heapvars
-runtime/graphics_cga_two_bit cgatwo /4r /s /or /os /bt=dos
+runtime/graphics_cga grcga /4r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grcgar
 runtime/graphics_span gspan /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1fillr
 runtime/graphics_lines gclipwr /3r /s /orls /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1liner
 runtime/bitmap_select bmsel /4r /s /or /os /bt=dos
@@ -969,7 +968,6 @@ runtime/graphics_mode_masks gfxmask
 runtime/graphics_adapter_classes gfxclass
 runtime/graphics_fill_defaults gfxflt
 runtime/graphics_coordinate_defaults gfxcoord
-runtime/graphics_cga_device_tables gfxcgat
 runtime/graphics_planar_device_tables gfxplnr
 runtime/graphics_io_ports gfxports
 runtime/graphics_hercules_device_table gfxherc

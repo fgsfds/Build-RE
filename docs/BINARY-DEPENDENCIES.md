@@ -1116,8 +1116,9 @@ remove the final 46-byte selection from `l1fillr`. The complete
 [clipping module](RECONSTRUCTION.md#line-and-block-clipping) replaces
 the last 43 bytes of `l1clipr`. The character and scrolling members now
 build entirely from source. The [line buffer](../src/runtime/graphics_line_kernel.c)
-also retires all 285 assembly bytes selected from `l0drwlinr`. Only three
-ranges of `grcgar` remain in the optional graphics comparison.
+also retires all 285 assembly bytes selected from `l0drwlinr`. The [CGA driver](RECONSTRUCTION.md#cga-driver-and-pixel-addressing)
+replaces the last three ranges of `grcgar` (10 bytes). No GRAPH 10.0a
+CODE remains selected. Its library member serves as a comparison input.
 
 In the earlier optional CRT and vendor experiment, 15,347 bytes had
 historical library owners, including the then-default graphics and emulator

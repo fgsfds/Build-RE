@@ -193,7 +193,12 @@ class CompilerGroups(unittest.TestCase):
         self.assertNotIn('gettxtw', GROUPS)
         self.assertNotIn('monodet', GROUPS)
         self.assertEqual(GROUPS['stdrows'][0], 1092)
-        self.assertEqual(GROUPS['vidmode'][0], 2051)
+        self.assertEqual(GROUPS['vidmode'][0], 1927)
+        self.assertNotIn('txtvmode', GROUPS)
+        self.assertNotIn('cgatwo', GROUPS)
+        self.assertEqual(GROUPS['grcga'], (389, ('_CGAInit_', '_Setup6_', '_Setup4_', '_TextInit_')))
+        self.assertEqual(GROUPS['vgapix'], (290, ('address_vga_byte_pixel_', 'address_vga_mono_pixel_',
+                                                 'address_hercules_pixel_')))
         for unit, origin, size, names in (
                 ('sysmtype', 0x9699e, 654, ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_',
                                           'CheckCGA_', 'ChkCursorReg_')),

@@ -140,23 +140,8 @@ mode_0e:
 extern void apply_legacy_graphics_mode(short width, short bits, short colors, short height,
             int pages, int selector, unsigned long offset, int stride, int flags);
 #pragma aux apply_legacy_graphics_mode "apply_graphics_mode_state_" parm routine [eax] [ecx] [ebx] [edx] modify exact [eax edx ebx ecx];
-extern unsigned long color_text_offset;
-extern short color_text_selector;
 extern short set_and_query_bios_mode(short mode);
 #pragma aux set_and_query_bios_mode modify exact [eax];
-
-short set_cga_graphics_mode(short mode)
-{
-    if (set_and_query_bios_mode(mode) == mode) {
-        if (mode == 6)
-            apply_legacy_graphics_mode(640, 1, 2, 200, 1, color_text_selector, color_text_offset, 0, 0);
-        else
-            apply_legacy_graphics_mode(320, 2, 4, 200, 1, color_text_selector, color_text_offset, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
 
 extern unsigned long graphics_offset, mono_text_offset;
 extern short graphics_selector, mono_text_selector;

@@ -136,7 +136,7 @@ check_query_driver_info {exe} {build}/qwin.obj | qwin
 check_set_driver_callback {exe} {build}/sdc.obj | sdc
 check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
-check_mono_pixel_address {exe} {build}/vgapix.obj | vgapix
+check_mono_pixel_address {exe} {build}/vgapix.obj {build}/grcga.obj | vgapix grcga
 check_float_integer_conversions {exe} | fltint u32float i32float flttrunc fltwiden
 check_spawn_fpu_callbacks {exe} | chk8087 save8087
 check_mouse_binding {exe} | mouseui
@@ -600,7 +600,7 @@ check_board_loader {exe} {build} | destload destavg destaxis destcopy desttags
 check_actor_patrol {exe} {build} | ptrl13 ptrl14 ptrl15 ptrl16 ptrl23 ptrl24 ptrl25
 check_near_malloc {exe} {build}/nearmal.obj | nearmal
 check_dos_free {exe} {build}/dosfree.obj | dosfree
-check_cga_two_bit {exe} {build}/cgatwo.obj | cgatwo
+check_cga_two_bit {exe} {build}/grcga.obj | grcga
 check_graphics_span {exe} {build}/gspan.obj | gspan
 check_graphics_character {exe} {build}/txtchr.obj | txtchr
 check_draw_text_character {exe} {build}/txtchr.obj | txtchr

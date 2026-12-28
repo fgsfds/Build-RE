@@ -1,17 +1,17 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "1b72b328cf02a966b643459cf9d103aa006e060423732dd264b40bbcefa1ffa9",
-  "report_sha256": "bc83c6ade86bc4fe6caa70fdc7ada2876ae9e4210814aeccf77893684d1367d3",
+  "build_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378109,
+  "compiler_instructions": 378150,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13980,
-  "standalone_assembly": 17171,
+  "inline_assembly": 13949,
+  "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
   "unattributed": 0,
-  "measured_routines": 7505,
+  "measured_routines": 7496,
   "unresolved_routines": 0,
   "reviewed_transfer_sha256": "009f4005843cd57a51d538b9336722f29ee78d51d112015884e561da07aa78c9",
   "presentation_extent_evidence_sha256": "d1f8f788c9c37eca1f37e21962d4a194315c1cc8d61a00e55d89da91b5115d32",
@@ -1539,6 +1539,11 @@
       "source": "src/runtime/graphics_line_kernel.c",
       "evidence": "tools/data/watcom-graphics-line-kernel-transfer.json",
       "sha256": "991beafa44851affb81269404e621b64128e993f3e7d61dc1a406fbcfa6e765e"
+    },
+    {
+      "source": "src/runtime/graphics_cga.c",
+      "evidence": "tools/data/watcom-graphics-cga-transfer.json",
+      "sha256": "e8aef1176fc6dacb352648d9c48e4513dd1f7f123e4027b526203287b24a7a1b"
     }
   ],
   "text_start_transfer_sha256": "3dc510d969ab9b6e9e4303a270862301002fa7dd39d5b6267b7cce1f2876978f",
@@ -1591,6 +1596,11 @@
       "source": "src/runtime/replace_graphics_palette.c",
       "evidence": "tools/data/watcom-palette-nibbles-transfer.json",
       "sha256": "2b2316b36f92eb3bd7ad3358fd8ccddb311a2744b099820cfd5146f9ee403755"
+    },
+    {
+      "source": "src/runtime/graphics_vga_address.c",
+      "evidence": "tools/data/watcom-pixel-width-transfer.json",
+      "sha256": "7dc65cf0c84ee825c971dfde9d1a9d6e12f2e82ec98f4de69146aa001a2ff0ae"
     }
   ]
 }

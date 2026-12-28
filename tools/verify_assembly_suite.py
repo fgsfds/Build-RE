@@ -520,8 +520,6 @@ ROUTINES = [
      {30: 0x309249, 38: 0x3091e8}),
     ('scan_banked_pixels_right', 'runtime/graphics_banked_spans.asm', 'graphics_banked_spans.bin', 0x72c87, 54,
      {38: 0x309249, 46: 0x3091e8}),
-    ('address_cga_two_bit_pixel', 'runtime/graphics_cga_pixels.asm', 'graphics_cga_pixels.bin', 0x7015e, 109,
-     {44: 0x309226, 56: 0x3091f6, 63: 0x3091f0, 69: 0x3091f6, 75: 0x309228, 82: 0x3091ec}),
     ('double_to_float', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73cca, 76, {}),
     ('float_subtract', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d16, 10, {}),
     ('float_add', 'runtime/software_float_arithmetic.asm', 'software_float_arithmetic.bin', 0x73d20, 173, {}),
@@ -1108,7 +1106,6 @@ DATA_POINTER_SITES = {
 
 
     'load_video_settings': (18, 44, 83, 95, 125, 143, 148, 153, 158, 163, 168, 174,),
-    'address_cga_two_bit_pixel': (44, 56, 63, 69, 75, 82),
     'draw_banked_span': (31, 39),
     'draw_patterned_banked_span': (36, 44),
     'blit_banked_pixels': (36, 44),
@@ -1637,18 +1634,10 @@ def _split_assembly_c_slices(symbol, c_slices, label, c_relocations=None):
 
 
 # Reuse compiler-generated fragments while retaining their original flat bins.
-_split_assembly_c_slices('address_cga_two_bit_pixel', ((0, 22),), 'cga')
-
 _split_assembly_c_slices('strcat_', ((0, 7), (7, 10), (10, 25), (31, 45), (47, 48), (48, 49), (49, 55)), 'intrinsic')
 _split_assembly_c_slices('strcpy_', ((0, 28),), 'copy')
 _split_assembly_c_slices('__MemFree', ((0xa, 0x23), (0x23, 0x42), (0x42, 0x68), (0x6a, 0x71), (0x71, 0x78), (0x85, 0x9d), (0x9d, 0xa7), (0xa7, 0xbe), (0xbe, 0xdd), (0xdd, 0xee), (0xee, 0x106)), 'update')
 _split_assembly_c_slices('__MemAllocator', ((10, 31), (0x1f, 0x33), (0x33, 0x4f), (0x53, 0x63), (0x63, 0x81), (0x81, 0x96), (0x96, 0x9e)), 'c')
-
-# Transfer the exact banked mode setup and publication instructions.
-_split_assembly_c_slices('address_cga_two_bit_pixel_cga_retained_suffix',
-    ((0, 14), (17, 26), (31, 38), (38, 51), (51, 57),
-     (57, 70), (70, 77), (77, 82)), 'cga_address',
-    {22: 0x309226, 34: 0x3091f6, 41: 0x3091f0, 47: 0x3091f6, 53: 0x309228, 60: 0x3091ec})
 
 # Keep the original SS prefixes around the compiled selector stores.
 _split_assembly_c_slices('select_bitmap_replace', ((1, 11), (12, 22), (22, 23)), 'bmsel', {3: 629164, 7: 473952, 14: 629168, 18: 473967})

@@ -636,13 +636,13 @@
       "kind": "graphics mode device map",
       "object": "gfxmode.obj",
       "bytes": 140,
-      "object_sha256": "3ab80dbc34501f151577465a93a66340ed63f3719e9407cca506b329ab3a1581",
+      "object_sha256": "2e1c781987aa93bb2a1656957670d555151e5f9e9a8ad8ca431bfcb54fe3a3c4",
       "payload_sha256": "d4d672f86983b9fdc1098e7db7903afa6ec9bf71bf25860b26756f745aa818ce",
       "raw_offset": "0xaf7c4",
       "ds_offset": "0x141c4",
       "le_targets": 22,
       "object_segment": "_DATA",
-      "object_content_sha256": "f5a904cd2a64ef2d8cad4d08d437db0fc76e5e2c91bb0bf16f89438658f49fdd"
+      "object_content_sha256": "1e2d04d7d7e16fd234f209c4ba7403dc8920165649c258b85cb1173a28c867ad"
     },
     {
       "kind": "runtime DPMI vendor name",
@@ -1033,8 +1033,8 @@
     },
     {
       "kind": "graphics cga device tables",
-      "object": "gfxcgat.obj",
-      "object_sha256": "6dfb61531cea234b626c1a939f9a4ff85630fb5bbf9db3ae5f6093fff2711f09",
+      "object": "grcga.obj",
+      "object_sha256": "b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece",
       "bytes": 240,
       "payload_sha256": "1ecf744dad1ab6c62f56b981ed972a3c74d6848cb86649f766b099b92d7b7fd8",
       "raw_offset": "0xb2374",

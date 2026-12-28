@@ -1,0 +1,244 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "source_sha256": "0aeeab5f3fe565cf425a2932541839e03f93029c1e8894776cd02a35a13ef5f5",
+  "source_headers": {
+    "src/runtime/pixregs.h": "a1812e43b2d3a77c7698661318c3dea080ed6dcd594eb9e8a3b0f646a9ab3282"
+  },
+  "objects": {
+    "grcga.obj": {
+      "object_sha256": "b805253e7b4e24d536ea3c97e46674f9d4b99029eb813e674869de4c64481ece",
+      "marker_object_sha256": "27e436275ad414ebb456e0618603fca1a5610c00f5779373b1275cd1184ee00e"
+    }
+  },
+  "baseline_inventory_sha256": "1b72b328cf02a966b643459cf9d103aa006e060423732dd264b40bbcefa1ffa9",
+  "inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "baseline_report_sha256": "bc83c6ade86bc4fe6caa70fdc7ada2876ae9e4210814aeccf77893684d1367d3",
+  "updated_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "previous_standalone_bytes": 10,
+  "previous_inline_transferred": 12,
+  "net_compiler_bytes": 22,
+  "member_sha256": "0abdb1ca96929a6da2d0fa5f2edc3e087d1a7fe5d5f1ac7938f995fed5bb9ff2",
+  "member_code_bytes": 389,
+  "member_code_sha256": "4ae4dc99a98193226c747b437c40359268dea222dd18136e5ee53cb67a303b03",
+  "member_fixups": 22,
+  "member_data_bytes": 240,
+  "member_data_sha256": "2dfba633817046c7f559ed4b93076048435f7e1a90f14eb8035c04b9ebae2537",
+  "member_data_fixups": 44,
+  "retained_sources": {
+    "src/runtime/set_video_mode.c": {
+      "object": "vidmode.obj",
+      "before_source_sha256": "06565fc9693a692f8711ccbacd9a3d267cc6d3f105424ddc411e9cfcdcc80526",
+      "source_sha256": "cf3472590bfbf7c94e80740ce15534d0faebe28daca4cfc24f5b4b714aa5a7f4",
+      "retained": [
+        "set_video_mode_",
+        "resolve_video_mode_",
+        "set_vga_graphics_mode_",
+        "set_hercules_mode_",
+        "set_planar_graphics_mode_",
+        "bios_mode_supported_",
+        "reset_video_state_",
+        "reset_text_display_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "6a7c9d242d86982b0fe8e9696bb71acb8ad0d830903d6d255f0bf69d8c97a07c",
+        "object_sha256": "e66208a3ecb5661421d5d9cbbf6979969c3f991b41dc2db870d940c8f67637c9",
+        "baseline_content_sha256": "2334cfbea515fdb3b92853beaebd30f723b06513bd455ccde90354adaf7d1438",
+        "content_sha256": "2334cfbea515fdb3b92853beaebd30f723b06513bd455ccde90354adaf7d1438",
+        "code_bytes": 1927,
+        "fixups": 127,
+        "prior_object_sha256": "6a7c9d242d86982b0fe8e9696bb71acb8ad0d830903d6d255f0bf69d8c97a07c"
+      },
+      "marker": {
+        "baseline_sha256": "9b51ddeabe192442fd8a3eb04b54f6c30d7563dbf366d29d32df65b4112a109a",
+        "object_sha256": "955f87f9454887bb1008a46f7ee362235218e6bf41c9f386cba16fa0b919420e",
+        "baseline_content_sha256": "04c4b2ba1ef4ff25662c76d33f8dc92ff29754a8f7c4ee225837bccdcf2bc32e",
+        "content_sha256": "04c4b2ba1ef4ff25662c76d33f8dc92ff29754a8f7c4ee225837bccdcf2bc32e",
+        "code_bytes": 1941,
+        "fixups": 127,
+        "prior_object_sha256": "9b51ddeabe192442fd8a3eb04b54f6c30d7563dbf366d29d32df65b4112a109a"
+      }
+    },
+    "src/runtime/graphics_vga_address.c": {
+      "object": "vgapix.obj",
+      "before_source_sha256": "cb55a50196809878427af4e78e71c6290a0757786bc432a634218c44688b8ec6",
+      "source_sha256": "c63631b5cd0422fd19f5408096f699943157d7fa740249c7fb053f8a9cf7758c",
+      "retained": [
+        "address_vga_byte_pixel_",
+        "address_vga_mono_pixel_",
+        "address_hercules_pixel_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "2eb4c8085b2aa349f26ffa66b58d675fdb9f3324c6101d4f6cbf167ee362dc76",
+        "object_sha256": "a9b4978878a018ef61afd510ba4c416e8f044898298afe2509d447e36e158b5c",
+        "baseline_content_sha256": "e782d9f7d041012850dc7f0b6f5b4d87565edce454d549c6f6779e487c5297e2",
+        "content_sha256": "e782d9f7d041012850dc7f0b6f5b4d87565edce454d549c6f6779e487c5297e2",
+        "code_bytes": 290,
+        "fixups": 22,
+        "prior_object_sha256": "2eb4c8085b2aa349f26ffa66b58d675fdb9f3324c6101d4f6cbf167ee362dc76"
+      },
+      "marker": {
+        "baseline_sha256": "0c1fc50d928f2f6cf28874e491ccbdcef9aa38f95fe62ee344938bf331880fff",
+        "object_sha256": "1364d994c33308593bab40a727bb1faad8dc356ed3b132ae2dbf2a78da85eacb",
+        "baseline_content_sha256": "5d4b5b48b8bc696d5a29b11b8efb16487df92a8e9988dfa58109fe8534d179c6",
+        "content_sha256": "5d4b5b48b8bc696d5a29b11b8efb16487df92a8e9988dfa58109fe8534d179c6",
+        "code_bytes": 300,
+        "fixups": 22,
+        "prior_object_sha256": "0c1fc50d928f2f6cf28874e491ccbdcef9aa38f95fe62ee344938bf331880fff"
+      }
+    }
+  },
+  "transfers": [
+    {
+      "symbol": "_CGAInit_",
+      "object": "grcga.obj",
+      "raw_offset": 611940,
+      "bytes": 124,
+      "compiler_bytes": 124,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_CGAInit_",
+      "compiler_public_bytes": 124,
+      "compiler_slice": [
+        0,
+        124
+      ],
+      "prior_slices": [
+        "set_cga_graphics_mode_"
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    },
+    {
+      "symbol": "_Setup6_",
+      "object": "grcga.obj",
+      "raw_offset": 612064,
+      "bytes": 126,
+      "compiler_bytes": 120,
+      "inline_bytes": 6,
+      "inline_offsets": [
+        [
+          88,
+          91
+        ],
+        [
+          110,
+          113
+        ]
+      ],
+      "compiler_public": "_Setup6_",
+      "compiler_public_bytes": 126,
+      "compiler_slice": [
+        0,
+        126
+      ],
+      "prior_slices": [
+        "address_cga_mono_pixel_"
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [
+        [
+          88,
+          95
+        ],
+        [
+          110,
+          117
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          91,
+          95
+        ],
+        [
+          113,
+          117
+        ]
+      ]
+    },
+    {
+      "symbol": "_Setup4_",
+      "object": "grcga.obj",
+      "raw_offset": 612190,
+      "bytes": 109,
+      "compiler_bytes": 106,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          92,
+          95
+        ]
+      ],
+      "compiler_public": "_Setup4_",
+      "compiler_public_bytes": 109,
+      "compiler_slice": [
+        0,
+        109
+      ],
+      "prior_slices": [
+        "address_cga_two_bit_prefix_",
+        "cga_two_bit_row_shift_",
+        "cga_two_bit_selector_",
+        "graphics_register_95790_",
+        "cga_two_bit_offset_store_",
+        "cga_two_bit_selector_store_",
+        "cga_two_bit_base_add_",
+        "cga_two_bit_mask_setup_",
+        "cga_two_bit_mask_rotate_",
+        "cga_two_bit_mask_pack_"
+      ],
+      "previous_standalone_ranges": [
+        [
+          36,
+          39
+        ],
+        [
+          48,
+          50
+        ],
+        [
+          104,
+          109
+        ]
+      ],
+      "previous_inline_ranges": [
+        [
+          92,
+          99
+        ]
+      ],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": [
+        [
+          95,
+          99
+        ]
+      ]
+    },
+    {
+      "symbol": "_TextInit_",
+      "object": "grcga.obj",
+      "raw_offset": 612299,
+      "bytes": 30,
+      "compiler_bytes": 30,
+      "inline_bytes": 0,
+      "inline_offsets": [],
+      "compiler_public": "_TextInit_",
+      "compiler_public_bytes": 30,
+      "compiler_slice": [
+        0,
+        30
+      ],
+      "prior_slices": [
+        "set_text_video_mode_"
+      ],
+      "previous_standalone_ranges": [],
+      "previous_inline_ranges": [],
+      "standalone_to_inline_ranges": [],
+      "transferred_ranges": []
+    }
+  ]
+}

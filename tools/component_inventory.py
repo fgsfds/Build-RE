@@ -152,7 +152,6 @@ def instructions(row, markers):
             'allocate_video_dos_copy_far_call_': (),
             'input_selection_forward_upper_clamp_': (),
             'input_selection_strafe_left_guard_': (),
-            'cga_two_bit_mask_rotate_': ((0, 7),),
             'graphics_reuse_95dad_': (),
             'graphics_reuse_960ff_': (),
             'graphics_reuse_985f8_': (),

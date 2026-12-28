@@ -642,6 +642,11 @@ def read_attribution_audit():
         if inputs & (merged | consolidated.keys() | retained.keys()):
             raise ValueError('Conflicting merged source history')
         merged.update(inputs)
+    # A standalone replacement can split an object again after a merge.
+    # Each split must strictly shrink the set of retained entries. Restore
+    # that order across ledgers before checking the full hash chain.
+    for history in retained.values():
+        history.sort(key=lambda revision: len(revision['retained']), reverse=True)
     placements = {(row['object'], row['symbol'], row['raw_offset'], row['bytes'])
                   for row in inventory['spans']}
     for source, transfer in replacements:

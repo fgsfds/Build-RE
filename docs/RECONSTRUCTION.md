@@ -40,14 +40,14 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,109 instruction bytes (91.190% of CODE).
+- **Restored C** accounts for 378,150 instruction bytes (91.200% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
-- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,505 routines
-  and tables totaling 397,468 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,980 inline bytes
+- The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
+  and tables totaling 397,478 bytes (95.86% of CODE).
+  These mixed C/inline-assembly objects include 13,949 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
-  The default build uses 17,171 bytes (4.141% of CODE)
+  The default build uses 17,161 bytes (4.139% of CODE)
   from standalone assembly, including its tables and alignment.
 - [Precompiled libraries](BINARY-DEPENDENCIES.md#complete-library-matches) supply
   0 bytes (0.000% of CODE) in the default build.
@@ -270,6 +270,31 @@ call and measures the seven banked switch offsets relative to the table.
 The [segmented test](../tools/check_other_font.py) compares 53 cases at
 both placements, including the mode change wrapper, invalid requests,
 EGA row correction, MCGA font memory, ports and the window reset.
+
+## CGA driver and pixel addressing
+
+The [CGA driver](../src/runtime/graphics_cga.c) compiles as one `grcgar`
+module with WCC386 10.5 and
+`/4r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=grcgar`.
+The [object comparison](../tools/data/watcom-graphics-cga-transfer.json)
+against GRAPH 10.0a found identical 389-byte CODE and 240-byte DATA
+segments, symbol visibility and 66 ordered fixups. CODE has four relative
+references and 18 LE sites. The three device tables supply 44 LE callbacks.
+The OMF containers differ in metadata.
+
+The private `_NoOp_` at offset 123 shares the return from `_CGAInit_`.
+The mono and two-bit routines start at 124 and 250. Both spill a 16-bit
+scanline and test its low byte for the odd bank. At offset 354 Watcom
+jumps back to 224 to share the final 26 bytes of stores and return.
+`_TextInit_` begins at 359. The [device check](../tools/check_cga_two_bit.py)
+compares 264 two-bit pixel cases and seven mode and callback cases at
+two load addresses, including calls through the shared return.
+
+The [pixel helpers](../src/runtime/pixregs.h) leave the prefixed byte
+rotations inline and let C widen the results. This leaves nine inline
+bytes and 380 compiler bytes in the CGA driver. The same width change
+and a high-byte clear in the [VGA and Hercules routines](../src/runtime/graphics_vga_address.c)
+remove a further 19 inline bytes.
 
 ## Monitor detection and display services
 

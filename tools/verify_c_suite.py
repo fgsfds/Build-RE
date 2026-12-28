@@ -10,6 +10,7 @@ from restoration_registry import switch_groups
 from compare_exe import TARGET_SHA256
 from le_fixups import read_le_fixups
 from match_objects import read_object
+from graphics_device_data import CGA_CODE, CGA_PRIVATE, bind_cga_devices
 from verify_c_leaf import (LEAVES, CONTROL_LEAVES, EMPTY_LEVEL_SCRIPTS, DATA_OFFSETS, PROCESS_MEMBERS,
                            GROUSCAN_SHADE_SHARED_LEAVES,
                            CLIPPOLY_OPPOSITE_SHARED_LEAVES,
@@ -364,7 +365,7 @@ MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkC
 OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
 VIDEO_MODES = (
     'set_video_mode_', 'resolve_video_mode_',
-    'set_cga_graphics_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
+    'set_vga_graphics_mode_', 'set_hercules_mode_',
     'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VIDEO_MODES, 'vidmode'))
@@ -666,8 +667,7 @@ FLOAT_INTEGER_CONVERSIONS = (
 )
 OBJECT_NAMES.update(dict.fromkeys(FLOAT_INTEGER_CONVERSIONS, 'fltint'))
 OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', '__setbits_': 'delimmap',
-                     'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind',
-                     'set_text_video_mode_': 'txtvmode'})
+                     'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind'})
 PLANAR_DRAWING = (
     'begin_planar_drawing_', 'begin_interleaved_planar_drawing_',
     'end_planar_drawing_', 'end_interleaved_planar_drawing_',
@@ -675,10 +675,10 @@ PLANAR_DRAWING = (
 OBJECT_NAMES.update(dict.fromkeys(PLANAR_DRAWING, 'plndraw'))
 VGA_PIXEL_ADDRESS = (
     'address_vga_byte_pixel_', 'address_vga_mono_pixel_',
-    'address_cga_mono_pixel_', 'address_hercules_pixel_',
+    'address_hercules_pixel_',
 )
 OBJECT_NAMES.update(dict.fromkeys(VGA_PIXEL_ADDRESS, 'vgapix'))
-OBJECT_NAMES['address_cga_two_bit_prefix_'] = 'vgapix'
+OBJECT_NAMES.update(dict.fromkeys(CGA_CODE, 'grcga'))
 OBJECT_NAMES['input_action_keys_2_load_store_'] = 'inpacts'
 OBJECT_NAMES['input_cursor_turn_delta_prefix_'] = 'inpcurs'
 OBJECT_NAMES.update({name: 'inpcurs' for name in (
@@ -3772,10 +3772,10 @@ GROUPS = {
     'strfind': (194, ('strstr_',)),
     'rttok': (149, ('strtok_',)),
     'rtstrchr': (26, ('strchr_',)),
-    'txtvmode': (30, ('set_text_video_mode_',)),
+    'grcga': (389, CGA_CODE),
     'sysmtype': (654, MONITOR_TYPES),
     'plndraw': (99, PLANAR_DRAWING),
-    'vgapix': (416, VGA_PIXEL_ADDRESS),
+    'vgapix': (290, VGA_PIXEL_ADDRESS),
     'plan320': (190, PLANAR_PIXEL_ADDRESSES),
     'gfxdos': (340, GRAPHICS_DOS_BUFFER),
     'upal': (344, BIOS_PALETTE_UPLOAD),
@@ -3898,7 +3898,7 @@ GROUPS = {
     'crtfinal': (79, ('__FiniRtns',)),
     'outtext': (686, TEXT_OUTPUT),
     'gfxconf': (34, ('get_video_configuration_',)),
-    'vidmode': (2051, VIDEO_MODES),
+    'vidmode': (1927, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
     'stdrows': (1092, STANDARD_TEXT_ROWS),
     'setrows': (1383, TEXT_MODES),
@@ -4145,7 +4145,7 @@ def verify_compiler_groups(exe, directory, names=None):
             # Intact units must match all public positions relative to their first symbol.
             contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
             contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
-                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows',
+                'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows', 'grcga',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
                 'rtrecycl', 'errno', 'rtdoopen', 'rtclose', 'rttmp', 'strmbuf', 'rtflush')
@@ -4158,6 +4158,11 @@ def verify_compiler_groups(exe, directory, names=None):
             continue
         if offset != size:
             raise ValueError(f'Unexpected span sizes for {name}')
+        if name == 'grcga':
+            if layout != [(symbol, CGA_PRIVATE[symbol]) for symbol in CGA_CODE]:
+                raise ValueError('CGA driver function order differs')
+            bind_cga_devices((directory / 'grcga.obj').read_bytes())
+            continue
         if name in WITH_CODE:
             code_constants(name, (directory / (name + '.obj')).read_bytes(), layout)
             continue
@@ -5001,12 +5006,6 @@ OBJECT_NAMES['_fmemmove_'] = 'rtfmove'
 GROUPS['nearmal'] = (227, ('near_allocate_',))
 OBJECT_NAMES['near_allocate_'] = 'nearmal'
 COMPILER_GROUP_PUBLIC_LAYOUTS['nearmal'] = (('near_allocate_', 0),)
-GROUPS['cgatwo'] = (132, ('cga_two_bit_row_shift_', 'cga_two_bit_selector_',
-                        'cga_two_bit_offset_store_', 'cga_two_bit_selector_store_',
-                        'cga_two_bit_base_add_', 'cga_two_bit_mask_setup_',
-                        'cga_two_bit_mask_rotate_', 'cga_two_bit_mask_pack_'))
-OBJECT_NAMES.update(dict.fromkeys(GROUPS['cgatwo'][1], 'cgatwo'))
-COMPILER_GROUP_PUBLIC_LAYOUTS['cgatwo'] = (('address_cga_two_bit_pixel_', 0),)
 COMPILER_GROUP_PUBLIC_LAYOUTS['fmtsp'] = (('sprintf_putc_', 0), ('sprintf_', 19))
 COMPILER_GROUP_PUBLIC_LAYOUTS['printfmt'] = (('vsprintf_putc_', 0), ('vsprintf_', 19))
 

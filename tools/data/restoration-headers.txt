@@ -49,6 +49,7 @@ fate/vesa.h
 fate/vgapal.h
 fate/viddefs.h
 runtime/gfxmode.h
+runtime/pixregs.h
 runtime/rtdigits.h
 runtime/rtctype.h
 runtime/rtdiff.h

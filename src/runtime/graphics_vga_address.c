@@ -1,11 +1,7 @@
+#include "pixregs.h"
+
 extern unsigned short pixel_bit_offset, pixel_color, pixel_selector, current_buffer_selector;
 extern unsigned long pixel_address, current_buffer_offset;
-
-/* Keep the scanline product in EDX while adding the X coordinate. */
-extern int coordinate_in_eax(int y);
-#pragma aux coordinate_in_eax = "" parm [eax] value [eax] modify exact [];
-extern int byte_offset_in_edx(int offset);
-#pragma aux byte_offset_in_edx = "" parm [edx] value [edx] modify exact [];
 
 void address_vga_byte_pixel(short x, short y, short color)
 {
@@ -28,28 +24,6 @@ extern unsigned short pixel_mask;
 
 extern short planar_x_in_si(short x);
 #pragma aux planar_x_in_si = "" parm [si] value [si] modify exact [];
-extern short load_selector_in_dx(short selector);
-#pragma aux load_selector_in_dx = "" parm [dx] value [dx] modify exact [];
-extern short x_in_ecx(short);
-#pragma aux x_in_ecx = parm [cx] value [cx] modify exact [];
-extern unsigned long bank_address_in_eax(unsigned long);
-#pragma aux bank_address_in_eax = parm [eax] value [eax] modify exact [];
-extern int count_in_ecx(int);
-#pragma aux count_in_ecx = parm [ecx] value [ecx] modify exact [];
-/* Retain the operand-size prefix used by the original byte rotations. */
-extern unsigned short rotate_vga_byte(unsigned char value, unsigned char count);
-#pragma aux rotate_vga_byte = 0x66 "ror al,cl" "movzx ax,al" parm [al] [cl] value [ax] modify exact [];
-extern unsigned char count_in_dl(unsigned char count);
-#pragma aux count_in_dl = "" parm [dl] value [dl] modify exact [];
-extern unsigned char color_count_in_cl(unsigned char count);
-#pragma aux color_count_in_cl = parm [cl] value [cl] modify exact [];
-/* The mask calculation retains only the low word after shifting.
- * Treat ECX as unavailable after this operation: the color rotation
- * prepares its own count from the byte still held in DL. */
-extern unsigned rotate_vga_mask_byte(unsigned char value, unsigned char count);
-#pragma aux rotate_vga_mask_byte = 0x66 "ror al,cl" "movzx ax,al" parm [al] [cl] value [eax] modify exact [ecx];
-extern int shift_vga_column(int column);
-#pragma aux shift_vga_column = "sar eax,3" parm [eax] value [eax] modify exact [];
 
 void address_vga_mono_pixel(short x, short y, short color)
 {
@@ -65,7 +39,7 @@ void address_vga_mono_pixel(short x, short y, short color)
     row = byte_offset_in_edx(coordinate_in_eax(y) * 80);
     column = coordinate_in_eax(saved_x);
     {
-        union { unsigned short word; unsigned char byte[2]; } coordinate;
+        PixelWord coordinate;
         coordinate.word = saved_x;
         coordinate.byte[0] &= 7;
         coordinate.byte[1] = 0;
@@ -80,56 +54,8 @@ void address_vga_mono_pixel(short x, short y, short color)
     count = count_in_dl(*(volatile unsigned char *)&pixel_bit_offset);
     pixel_address = address;
     count = count_in_dl(count + 1);
-    mask = rotate_vga_mask_byte(0xfe, count);
+    mask = mask_in_ax(rotate_vga_mask_byte(0xfe, count));
     mask = bank_address_in_eax((mask << 8) + 1);
-    color_count = color_count_in_cl(count);
-    pixel_mask = mask;
-    pixel_color = rotate_vga_byte(color, color_count);
-}
-
-extern unsigned short cga_odd_row(unsigned short offset);
-#pragma aux cga_odd_row = "" parm [dx] value [dx] modify exact [];
-extern unsigned long offset_to_eax(unsigned short offset);
-#pragma aux offset_to_eax = "" parm [eax] value [eax] modify exact [];
-/* The scanline calculation retains X in CX until the pixel bit is selected. */
-extern short saved_x_from_cx(void);
-#pragma aux saved_x_from_cx = value [cx] modify exact [];
-
-void address_cga_mono_pixel(short x, short y, short color)
-{
-    int row, column;
-    short saved_x;
-    short scanline;
-    unsigned short bit, selector, offset;
-    unsigned long address;
-    unsigned char count, color_count;
-    unsigned mask;
-
-    saved_x = x_in_ecx(x);
-    scanline = y;
-    row = byte_offset_in_edx((coordinate_in_eax(y) >> 1) * 80);
-    column = coordinate_in_eax(saved_x) >> 3;
-    offset = row + column;
-    /* Odd CGA rows start in the second 8 KiB bank. */
-    if (scanline & 1)
-        offset = cga_odd_row(offset + 0x2000);
-    address = offset_to_eax(offset);
-    {
-        union { unsigned short word; unsigned char byte[2]; } coordinate;
-        coordinate.word = saved_x_from_cx();
-        coordinate.byte[0] &= 7;
-        coordinate.byte[1] = 0;
-        bit = (unsigned short)x_in_ecx(coordinate.word);
-    }
-    selector = load_selector_in_dx(current_buffer_selector);
-    pixel_bit_offset = bit;
-    address = bank_address_in_eax(address + current_buffer_offset);
-    pixel_selector = selector;
-    count = count_in_dl(*(volatile unsigned char *)&pixel_bit_offset);
-    pixel_address = address;
-    count = count_in_dl(count + 1);
-    mask = rotate_vga_mask_byte(0xfe, count);
-    mask = bank_address_in_eax((mask << 8) | 1);
     color_count = color_count_in_cl(count);
     pixel_mask = mask;
     pixel_color = rotate_vga_byte(color, color_count);
@@ -138,10 +64,10 @@ void address_cga_mono_pixel(short x, short y, short color)
 extern int save_hercules_row(int row);
 #pragma aux save_hercules_row = "" parm [ecx] value [ecx] modify exact [];
 /* The low two row bits choose one of four interleaved 8 KiB banks. */
-extern unsigned char low_row_byte(void);
-#pragma aux low_row_byte = value [al] modify exact [];
-extern int masked_hercules_row(unsigned char);
-#pragma aux masked_hercules_row = "xor ah,ah" "ror ax,cl" "cwde" parm [al] value [eax] modify exact [eax];
+extern unsigned short low_row_word(void);
+#pragma aux low_row_word = value [ax] modify exact [];
+extern short masked_hercules_row(unsigned short);
+#pragma aux masked_hercules_row = "ror ax,cl" parm [ax] value [ax] modify exact [eax];
 
 void address_hercules_pixel(short x, int y, short color)
 {
@@ -158,7 +84,13 @@ void address_hercules_pixel(short x, int y, short color)
     /* Load the 16-bit bank-rotation count through the original ECX write. */
     coordinate_in_eax(saved_y);
     count_in_ecx(3);
-    bank = masked_hercules_row(low_row_byte() & 3U);
+    {
+        PixelWord bank_bits;
+        bank_bits.word = low_row_word();
+        bank_bits.byte[0] &= 3;
+        bank_bits.byte[1] = 0;
+        bank = masked_hercules_row(bank_bits.word);
+    }
     row = byte_offset_in_edx(row + bank);
     column = coordinate_in_eax(saved_x);
     bit = saved_x & 7;
@@ -173,7 +105,7 @@ void address_hercules_pixel(short x, int y, short color)
     /* Publish the address before incrementing the rotation count. */
     *(volatile unsigned long *)&pixel_address = address;
     count = count_in_dl(count + 1);
-    mask = rotate_vga_mask_byte(0xfe, count);
+    mask = mask_in_ax(rotate_vga_mask_byte(0xfe, count));
     mask = bank_address_in_eax((mask << 8) | 1);
     color_count = color_count_in_cl(count);
     pixel_mask = mask;
