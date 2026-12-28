@@ -1,3 +1,5 @@
+#include "ipxsock.h"
+
 typedef struct {
     char padding[10];
     unsigned char socket_low, socket_high;
@@ -9,10 +11,6 @@ extern short socket;
 extern char mycompaddr[12];
 extern char compaddr[16][12];
 extern IpxEventPrefix *ipx_send_event;
-
-/* Invoke the resident DOS IPX driver through interrupt 7Ah. */
-extern int socket_service(int status, int function, int port, int flags);
-#pragma aux socket_service = "int 7ah" parm [eax] [ebx] [edx] [ecx] value [eax] modify exact [eax ebx ecx edx];
 
 extern int keep_transport(int);
 #pragma aux keep_transport = parm [eax] value [eax] modify exact [];
@@ -27,10 +25,10 @@ int set_network_socket(int port)
         return 0;
     }
 
-    socket_service(0, 1, socket, 0);
+    ipx_socket(0, 1, 0, socket);
     socket = port;
-    socket_service(0, 1, (short)port, 0);
-    if (socket_service(255, 0, socket, 0) & 0xff)
+    ipx_socket(0, 1, 0, (short)port);
+    if (ipx_socket(255, 0, 0, socket) & 0xff)
         return -2;
 
     /* Update the event block and every stored peer address. */

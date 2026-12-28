@@ -15,8 +15,7 @@ extern Position board_player_positions[];
 extern unsigned char board_sprite_visibility[], board_player_palette[];
 
 /* Build copies the three position coordinates with its copybuf helper. */
-extern void copybuf(const void *, void *, long);
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
+#include "copybuf.h"
 extern int insert_board_sprite(int, int);
 #pragma aux insert_board_sprite "insertsprite_" parm [eax] [edx] modify exact [eax edx];
 extern void make_board_player_palookup(int, unsigned char *, int, int, int, int);

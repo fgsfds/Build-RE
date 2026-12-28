@@ -10,7 +10,9 @@ typedef char CheckSpritePositionSize[sizeof(SpritePosition) == 12 ? 1 : -1];
 extern SpritePosition sprite_old_positions[];
 extern unsigned char sprite_visibility[];
 extern int insertsprite(short sector, short status);
+#define COPYBUF_DEFAULT_CLOBBERS
 #include "copybuf.h"
+#undef COPYBUF_DEFAULT_CLOBBERS
 
 short spawn_sprite_at_position(short type, const SpritePosition *position, short sector)
 {

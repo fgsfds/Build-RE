@@ -1273,6 +1273,13 @@ clobber. The discovery result in ES:DI is unused here. The original
 consumes AL and leaves EDI volatile. The guest tests model the status
 and EDI, without simulating the real-mode driver or changing ES.
 
+The [socket helper](../src/network/ipxsock.h) follows the argument order
+in [Lot7P's IPX initialization](https://github.com/fgsfds/Lot7P-RE/blob/a74c165e4ec3c5dac5438518f23fe3c4d1e92713/src/c/ipx_init.c#L34-L35).
+Initialization, shutdown and socket changes all pass the port in DX.
+All six calls match the Witchaven network object. Lot7P is a separate
+reconstruction, so the shared signature alone does not establish original
+source ownership.
+
 Compiling the [group](../src/fate/network_initialize.c) with
 `/4r /s /or /bt=dos` in Watcom 10.0a and 10.5 produces the five publics at
 offsets 24, 293, 337, 362 and 1,324. Placing the socket close directly

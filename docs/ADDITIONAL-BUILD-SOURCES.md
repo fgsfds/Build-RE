@@ -60,6 +60,30 @@ reproduces all five [network objects](RECONSTRUCTION.md#serial-transmission-and-
 The audit checks the full Witchaven network module, including the local
 interrupt handler, before identifying its 16 inline port reads.
 
+The [position copy](../src/fate/copybuf.h) shares one declaration across
+the projectile, board and sprite updates. The two games leave the register
+changes implicit. Build's [PRAGMAS.H](BUILD-SOURCE-REFERENCES.md#original-inline-helpers)
+names ECX, ESI and EDI. The spawn and board-depth builds need the implicit
+form. This also explains the earlier EAX constraint. REP MOVSD leaves EAX
+unchanged. Fate copies only x, y and z, a total of three doublewords.
+
+The [caller check](../tools/capstone_callers.py) substitutes the published
+pragmas in 31 complete Watcom objects. It compares the OMF content including
+labels, DATA and ordered fields. A second compilation replaces only the
+instruction bodies with same-length markers and checks every changed
+byte against the linked placements. For the two BIOS mode callers and
+Print Screen, using Watcom's default convention on both sides avoids
+the extra GS save and restore. The copy at offset 3,133 in the board setup
+object is checked separately because the board-depth object supplies that
+part of the image.
+
+The 114 linked sites account for 173 inline bytes. Four 10.0a replacement
+objects independently reproduce nine of those sites. The cache calculation
+uses the full `divscale4` expression from `CACHE1D.C`. C already generates
+the first eight bytes, leaving just the final IDIV in assembly. The
+encounter's signed product uses the earlier EBX version of `mulscale7`.
+These checks identify historical helpers without changing C coverage.
+
 ## Concrete findings
 
 - None of the six inspected engine C files contains Fate's 2,048-entry

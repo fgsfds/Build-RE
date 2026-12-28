@@ -148,6 +148,15 @@ python -B tools/capstone_helpers.py $build $tekwar $whaven $multi $wasm --rekit 
 python -B tools/check_vga_palette.py "$build/FATE.EXE" "$build/vgapal.obj"
 ```
 
+To verify the [short helper callers](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven),
+use the pinned Build `PRAGMAS.H` and the adjacent `CACHE1D.C`. The checker
+compiles ordinary and marked objects in isolated directories. The optional
+`--watcom100a` check requires a completed mixed build.
+
+```powershell
+python -B tools/capstone_callers.py $build $tekwar $whaven "$buildSource/PRAGMAS.H" --watcom100a $kit
+```
+
 ## Focused attempts
 
 With matching-decomp 2.5.248 or newer, run one lookup per family.

@@ -352,7 +352,7 @@ lvlstub.obj : lvlstub.c
 boards.obj : boards.c board5.c board7.c bsprite.h bgeom.h boardids.h boardini.h
     $(CC) boards.c $(CFLAGS) /zm /dFATE_DOS_SHORT_NAMES /fo=$@
 brdsp.obj : brdsp.c boardids.h boardini.h
-boardact.obj : boardact.c gamerr.c boardids.h boardini.h bgeom.h bsprite.h acttempl.h
+boardact.obj : boardact.c gamerr.c boardids.h boardini.h bgeom.h bsprite.h acttempl.h copybuf.h
     $(CC) boardact.c /4r /s /bt=dos /dFATE_DOS_SHORT_NAMES /fo=$@
 numboard.obj : numboard.c boardids.h boardini.h bgeom.h bsprite.h
 adjpstat.obj : adjpstat.c bsprite.h
@@ -415,7 +415,7 @@ gamekeys.obj : gamekeys.c netlead.c syncin.h kbdinst.c kbdrest.c kbdvect.h &
 krand.obj : krand.c
 animdefs.obj : animdefs.c
 framedat.obj : framedat.c animrow.h
-boardent.obj : boardent.c
+boardent.obj : boardent.c copybuf.h
 playrec.obj : playrec.c syncin.h
     $(CC) playrec.c /3r /s /or /bt=dos /fo=$@
 boardvp.obj : boardvp.c
@@ -847,7 +847,7 @@ cacheunt.obj : cacheunt.c cacheprf.c initcach.c allocach.c agecache.c report.c &
                msgconst.c cachemsg.c cacheglo.c cache.h
     $(CC) cacheunt.c $(CFLAGS) /dFATE_DOS_SHORT_NAMES /fo=$@
 
-initnet.obj : initnet.c netstop.c ipxctx.c serialin.c
+initnet.obj : initnet.c netstop.c ipxctx.c serialin.c ipxsock.h
 serstop.obj : serstop.c
 netsend.obj : netsend.c
 comsend.obj : comsend.c
@@ -861,7 +861,7 @@ netinitc.obj : netinitc.c netuninc.c sendpack.c getpkt.c initcrc.c getcrc.c &
 joinnet.obj : joinnet.c
 netready.obj : netready.c
 outqueue.obj : outqueue.c
-ipxsock.obj : ipxsock.c
+ipxsock.obj : ipxsock.c ipxsock.h
 dpmirm.obj : dpmirm.c dpmiregs.h
 dpmifar.obj : dpmifar.c dpmiregs.h
 engheap.obj : engheap.c
@@ -885,7 +885,7 @@ syncplay : syncplay.exe .SYMBOLIC
 add.obj : add.c
 movelist.obj : movelist.c movement.h bsprite.h
 inpsnap.obj : inpsnap.c syncin.h
-procfram.obj : procfram.c syncin.h bsprite.h
+procfram.obj : procfram.c syncin.h bsprite.h copybuf.h
 inp100.obj : inp100.c syncin.h
 faketick.obj : faketick.c syncin.h
 recvpkt.obj : recvpkt.c syncin.h

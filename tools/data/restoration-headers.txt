@@ -74,4 +74,5 @@ runtime/grstate.h
 runtime/timdata.h
 network/netregs.h
 network/serport.h
+network/ipxsock.h
 network/netpkt.h

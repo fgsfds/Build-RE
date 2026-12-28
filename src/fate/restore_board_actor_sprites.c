@@ -58,8 +58,7 @@ extern void finish_invalid_actor_message(long);
 
 /* Build Engine & Tools, PRAGMAS.H, copyright (c) 1993-1997 Ken Silverman.
  * See ../engine/BUILDLIC.TXT. Copy the three 32-bit coordinates. */
-extern void copybuf(const void *, void *, int);
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
+#include "copybuf.h"
 
 /* Zero-byte bindings preserve the original Watcom register assignments. */
 extern long in_eax(long);

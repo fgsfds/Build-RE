@@ -16,9 +16,7 @@ extern long frame_old_x[], frame_old_y[], frame_old_z[], frame_old_horizon[], fr
 extern short player_angle[], frame_old_angle[], player_sector[], frame_previous_sector[];
 extern signed char frame_status_mask[];
 extern long sprite_old_positions[][3];
-/* Copy exactly three position dwords; the only handwritten instructions here. */
-extern void frame_copy_position(const void *,void *,unsigned);
-#pragma aux frame_copy_position = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
+#include "copybuf.h"
 extern int checksum_gameplay_state(void);
 #pragma aux checksum_gameplay_state modify exact [eax];
 extern int updateinterpolations(void);
@@ -75,7 +73,7 @@ void process_gameplay_frame(void)
             mask=frame_mask_esi(frame_status_mask[status_index]);
             frame=frame_counter_eax(processed_frame_count);
             if(((frame-(unsigned long)sprite_index)&(unsigned long)mask)==0)
-                frame_copy_position(&sprite[sprite_index],sprite_old_positions[sprite_index],3);
+                copybuf(&sprite[sprite_index],sprite_old_positions[sprite_index],3);
         }
     }
     for(current=connecthead;(short)current>=0;current=connectpoint2[(short)current])

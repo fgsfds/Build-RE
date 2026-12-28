@@ -146,12 +146,11 @@ extern void exit(int);
 #pragma aux exit parm [eax] modify exact [eax];
 extern void set_video_mode(int);
 #pragma aux set_video_mode = "int 10h" parm [eax] modify exact [eax];
-extern void copybuf(const void *, void *, int);
 #if defined(SETUP_DEPTH) || defined(SETUP_MODE)
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [eax ecx esi edi];
-#else
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
+#define COPYBUF_DEFAULT_CLOBBERS
 #endif
+#include "copybuf.h"
+#undef COPYBUF_DEFAULT_CLOBBERS
 
 /* These identity constraints select registers and emit no instructions. */
 extern long use_eax(long);

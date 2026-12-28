@@ -549,7 +549,8 @@ inline assembly, including their tables and alignment, into two groups.
 
 - **ASM to keep** has positive historical evidence. Examples include
   Build's rasterizer object, matching inline helpers from `PRAGMAS.H`
-  and HMI assembler modules. Twenty-three [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
+  and HMI assembler modules. The [short Build helpers](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven)
+  also reproduce the complete calling objects. Twenty-three [Watcom assembly members](BINARY-DEPENDENCIES.md#watcom-assembly-evidence)
   have corroborating source declarations. WASM reproduces eight whole
   objects, including four numeric conversions and both DOS search and
   error handling. The [inline helper check](#watcom-inline-helpers)

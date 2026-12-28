@@ -42,8 +42,7 @@ extern int sprintf(char *, const char *, ...);
 #pragma aux sprintf parm caller [] value [eax] modify exact [eax edx];
 extern void report_game_error(char *);
 #pragma aux report_game_error parm [eax] modify exact [eax];
-extern void copybuf(const void *, void *, int);
-#pragma aux copybuf = "rep movsd" parm [esi] [edi] [ecx] modify exact [ecx esi edi];
+#include "copybuf.h"
 
 /* These constraints emit no instructions. */
 extern long use_eax(long);
