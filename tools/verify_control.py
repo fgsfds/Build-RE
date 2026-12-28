@@ -24,17 +24,6 @@ DEFAULT_C_COMPILER = INPUTS / "watcom/binw/wcc386.exe"
 DEFAULT_C_RUNNER = INPUTS / "watcom/binw/w32run.exe"
 DEFAULT_DOSBOX = INPUTS / "dosbox/DOSBox.exe"
 
-ACTION_NAMES = (
-    "Move_Forward", "Move_Backward", "Turn_Left", "Turn_Right", "Strafe", "Fire",
-    "Open", "Run", "AutoRun", "Jump", "Crouch", "Look_Up", "Look_Down",
-    "Look_Left", "Look_Right", "Strafe_Left", "Strafe_Right", "Aim_Up", "Aim_Down",
-    *(f"Weapon_{n}" for n in range(1, 11)),
-    "Inventory", "Inventory_Left", "Inventory_Right", "Beer", "CowPie", "Yeehaa",
-    "Whiskey", "TurnAround", "SendMessage", "Map", "Shrink_Screen", "Enlarge_Screen",
-    "Center_View", "Holster_Weapon", "Show_Opponents_Weapon", "Map_Follow_Mode",
-    "See_Coop_View", "Mouse_Aiming", "Toggle_Crosshair", "Moonshine", "LockView",
-    "Next_Weapon", "Previous_Weapon",
-)
 STEREONEXTPAGE_FIXUPS = {
     0x50669: (7, 16, 3, 0x216F88), 0x50672: (7, 16, 3, 0x215C64),
     0x5067D: (7, 0, 3, 0xA07C), 0x50685: (7, 16, 3, 0x215C78),
@@ -336,11 +325,13 @@ CODE_LAYOUT = (
 
     ("code_start", 0x10010, 16, {}),
     ("action_lookup", 0x10328, 60, {0x10339: (7, 0, 3, 0x93D0)}),
-    ("action_name", 0x10364, 28, {0x1036F: (7, 0, 3, 0x93D0)}),
-    ("analog_lookup", 0x10380, 104, {
+    ("action_name", 0x10364, 25, {0x1036F: (7, 0, 3, 0x93D0)}),
+    watcom_align("action_name_padding", 0x1037D),
+    ("analog_lookup", 0x10380, 102, {
         0x10388: (7, 0, 3, 0x3E8), 0x10396: (7, 0, 3, 0x3F8),
         0x103AD: (7, 0, 3, 0x408), 0x103C4: (7, 0, 3, 0x418),
     }),
+    watcom_align("analog_lookup_padding", 0x103E6),
     ("config_defaults", 0x103E8, 145, {site: (7, 16, 3, target) for site, target in (
         (0x10405, 0xC0058), (0x1040B, 0xC0054), (0x10413, 0xC005C), (0x10419, 0xC0060),
         (0x1041F, 0xC00A0), (0x10424, 0xC00A4), (0x1042A, 0xBFB4F), (0x10430, 0xBFB2B),
@@ -16195,19 +16186,12 @@ C_SYMBOL_BINDINGS = {
         "_sounds": (3, 0xBD9C8),
     },
     "sound_startup": {
-        "_fx_device": (3, 0xC00B8),
-        "_blaster_config": (3, 0xC0084),
+        "_setup": (3, 0xC0050),
+        "_numplayers": (3, 0xCF65C),
         "fx_setup_blaster_": (1, 0x4EE20),
         "_serial_game": (3, 0x952C),
-        "_player_count": (3, 0xCF65C),
-        "_voices": (3, 0xC00A8),
-        "_mix_rate": (3, 0xC0068),
-        "_bits": (3, 0xC00B0),
-        "_channels": (3, 0xC00AC),
         "fx_init_": (1, 0x4EEF0),
-        "_fx_volume": (3, 0xC00A0),
         "fx_set_volume_": (1, 0x4F0E8),
-        "_reverse_stereo": (3, 0xC007C),
         "fx_get_reverse_": (1, 0x4F1AC),
         "fx_set_reverse_": (1, 0x4F1A4),
         "fx_error_string_": (1, 0x4EB14),
@@ -16222,15 +16206,11 @@ C_SYMBOL_BINDINGS = {
         "_setup_error": (1, 0x4A77C),
     },
     "music_startup": {
-        "_music_device": (3, 0xC00B4),
+        "_setup": (3, 0xC0050),
+        "_numplayers": (3, 0xCF65C),
         "_serial_game": (3, 0x952C),
-        "_player_count": (3, 0xCF65C),
-        "_midi_port": (3, 0xC0074),
-        "_fx_device": (3, 0xC00B8),
-        "_blaster_config": (3, 0xC0084),
         "fx_setup_blaster_": (1, 0x4EE20),
         "music_init_": (1, 0x50BA5),
-        "_music_volume": (3, 0xC00A4),
         "music_set_volume_": (1, 0x50D1C),
         "_music_error": (3, 0xB224),
         "music_error_string_": (1, 0x50B03),
@@ -16252,6 +16232,8 @@ C_SYMBOL_BINDINGS = {
         "safe_free_": (1, 0x4AB14),
     },
     "read_setup": {
+        "_setup": (3, 0xC0050),
+        "_players": (3, 0x8BE10),
         "_ud": (3, 0xBF570),
         "_cfg_player_name": (3, 0x624),
         "_cfg_rts_name": (3, 0x658),
@@ -16260,71 +16242,38 @@ C_SYMBOL_BINDINGS = {
         "_cfg_detail": (3, 0x684),
         "_cfg_tilt": (3, 0x68C),
         "_cfg_messages": (3, 0x694),
-        "_data_c0080": (3, 0xC0080),
         "_cfg_screen_width": (3, 0x6A0),
-        "_data_c0064": (3, 0xC0064),
         "_cfg_screen_height": (3, 0x6AC),
-        "_data_c0070": (3, 0xC0070),
         "_cfg_screen_mode": (3, 0x6BC),
         "_cfg_screen_gamma": (3, 0x6C8),
         "_cfg_screen_size": (3, 0x6D4),
         "_cfg_out": (3, 0x6E0),
         "_cfg_executions": (3, 0x6E4),
         "_cfg_crosshairs": (3, 0x700),
-        "_data_c00b8": (3, 0xC00B8),
         "_cfg_fx_device": (3, 0x71C),
-        "_data_c00b4": (3, 0xC00B4),
         "_cfg_music_device": (3, 0x734),
-        "_data_c00a0": (3, 0xC00A0),
         "_cfg_fx_volume": (3, 0x740),
-        "_data_c00a4": (3, 0xC00A4),
         "_cfg_music_volume": (3, 0x74C),
-        "_data_c0058": (3, 0xC0058),
         "_cfg_sound_toggle": (3, 0x758),
-        "_data_c0054": (3, 0xC0054),
         "_cfg_music_toggle": (3, 0x764),
-        "_data_c005c": (3, 0xC005C),
         "_cfg_voice_toggle": (3, 0x770),
-        "_data_c0060": (3, 0xC0060),
         "_cfg_ambience_toggle": (3, 0x77C),
-        "_data_c00a8": (3, 0xC00A8),
         "_cfg_voices": (3, 0x78C),
-        "_data_c00ac": (3, 0xC00AC),
         "_cfg_channels": (3, 0x798),
-        "_data_c00b0": (3, 0xC00B0),
         "_cfg_bits": (3, 0x7A4),
-        "_data_c0068": (3, 0xC0068),
         "_cfg_mix_rate": (3, 0x7AC),
-        "_data_c0074": (3, 0xC0074),
         "_cfg_midi_port": (3, 0x7B4),
         "_cfg_mouse_flip": (3, 0x838),
-        "_data_c006c": (3, 0xC006C),
         "_cfg_mouse_aiming": (3, 0x844),
-        "_data_8c36a": (3, 0x8C36A),
         "_cfg_game_mouse_aiming": (3, 0x850),
         "_cfg_blaster_address": (3, 0x7C0),
-        "_data_c0084": (3, 0xC0084),
         "_cfg_blaster_type": (3, 0x7D0),
-        "_data_c0088": (3, 0xC0088),
         "_cfg_blaster_interrupt": (3, 0x7DC),
-        "_data_c008c": (3, 0xC008C),
         "_cfg_blaster_dma8": (3, 0x7F0),
-        "_data_c0090": (3, 0xC0090),
         "_cfg_blaster_dma16": (3, 0x7FC),
-        "_data_c0094": (3, 0xC0094),
         "_cfg_blaster_emu": (3, 0x80C),
-        "_data_c009c": (3, 0xC009C),
         "_cfg_reverse_stereo": (3, 0x818),
-        "_data_c007c": (3, 0xC007C),
         "_cfg_controller_type": (3, 0x828),
-        "_sound": (3, 0xC0058),
-        "_music": (3, 0xC0054),
-        "_voice": (3, 0xC005C),
-        "_ambience": (3, 0xC0060),
-        "_effects_volume": (3, 0xC00A0),
-        "_music_volume": (3, 0xC00A4),
-        "_reverse_stereo": (3, 0xC007C),
-        "_initial_aim": (3, 0x8C36A),
         "file_exists_": (1, 0x4DEFC),
         "load_script_": (1, 0x4B1EC),
         "get_string_": (1, 0x4BA40),
@@ -16339,14 +16288,12 @@ C_SYMBOL_BINDINGS = {
         "setup_joystick_": (1, 0xA58),
         "setup_gamepad_": (1, 0x84C),
         "_setup_path": (3, 0x94A0),
-        "_script_handle": (3, 0xC0050),
         "_cfg_source": (3, 0x278),
         "_cfg_controls": (3, 0x450),
         "_cfg_comm_setup": (3, 0x618),
         "_cfg_screen_setup": (3, 0x668),
         "_cfg_sound_setup": (3, 0x728),
         "_cfg_misc": (3, 0x6F0),
-        "_controller_type": (3, 0xC0078),
         "_setup_read": (3, 0x9520),
         "_cfg_missing_file": (3, 0x5D8),
         "_map_path": (3, 0x95B8),
@@ -16367,12 +16314,11 @@ C_SYMBOL_BINDINGS = {
         "_reader_dispatch_table": (1, 0xDF0),
     },
     "write_setup": {
+        "_setup": (3, 0xC0050),
+        "_myconnectindex": (3, 0xCF65E),
+        "_players": (3, 0x8BE10),
         "_ud": (3, 0xBF570),
         "_setup_read": (3, 0x9520),
-        "_script_handle": (3, 0xc0050),
-        "_controller_type": (3, 0xc0078),
-        "_current_player": (3, 0xcf65e),
-        "_players": (3, 0x8c36a),
         "_cfg_screen_setup": (3, 0x668),
         "_cfg_sound_setup": (3, 0x728),
         "_cfg_misc": (3, 0x6f0),
@@ -16397,19 +16343,12 @@ C_SYMBOL_BINDINGS = {
         "_cfg_messages": (3, 0x694),
         "_cfg_out": (3, 0x6e0),
         "_cfg_fx_volume": (3, 0x740),
-        "_data_c00a0": (3, 0xc00a0),
         "_cfg_music_volume": (3, 0x74c),
-        "_data_c00a4": (3, 0xc00a4),
         "_cfg_sound_toggle": (3, 0x758),
-        "_data_c0058": (3, 0xc0058),
         "_cfg_voice_toggle": (3, 0x770),
-        "_data_c005c": (3, 0xc005c),
         "_cfg_ambience_toggle": (3, 0x77c),
-        "_data_c0060": (3, 0xc0060),
         "_cfg_music_toggle": (3, 0x764),
-        "_data_c0054": (3, 0xc0054),
         "_cfg_reverse_stereo": (3, 0x818),
-        "_data_c007c": (3, 0xc007c),
         "_cfg_screen_size": (3, 0x6d4),
         "_cfg_screen_gamma": (3, 0x6c8),
         "_cfg_executions": (3, 0x6e4),
@@ -16451,7 +16390,7 @@ C_SYMBOL_BINDINGS = {
         "action_lookup_": (1, 0x328),
         "map_button_": (1, 0x4cab0),
         "map_digital_axis_": (1, 0x4cb5c),
-        "analog_name_to_index_": (1, 0x380),
+        "analog_lookup_": (1, 0x380),
         "map_analog_axis_": (1, 0x4caf4),
         "set_axis_scale_": (1, 0x4cb34),
         "set_sensitivity_": (1, 0x4c00c),
@@ -16477,7 +16416,7 @@ C_SYMBOL_BINDINGS = {
         "action_lookup_": (1, 0x328),
         "map_button_": (1, 0x4cab0),
         "map_digital_axis_": (1, 0x4cb5c),
-        "analog_name_to_index_": (1, 0x380),
+        "analog_lookup_": (1, 0x380),
         "map_analog_axis_": (1, 0x4caf4),
         "set_axis_scale_": (1, 0x4cb34),
         "_rudder_state": (3, 0xb09c),
@@ -16504,7 +16443,7 @@ C_SYMBOL_BINDINGS = {
         "map_digital_axis_": (1, 0x4CB5C),
     },
     "read_keys": {
-        "_script_handle": (3, 0xC0050),
+        "_setup": (3, 0xC0050),
         "_cfg_key_definitions": (3, 0x430),
         "_cfg_source": (3, 0x278),
         "number_entries_": (1, 0x4B918),
@@ -16516,15 +16455,9 @@ C_SYMBOL_BINDINGS = {
         "map_key_": (1, 0x4C9CC),
     },
     "config_defaults": {
+        "_setup": (3, 0xC0050),
+        "_players": (3, 0x8BE10),
         "_ud": (3, 0xBF570),
-        "_sound": (3, 0xC0058),
-        "_music": (3, 0xC0054),
-        "_voice": (3, 0xC005C),
-        "_ambience": (3, 0xC0060),
-        "_effects_volume": (3, 0xC00A0),
-        "_music_volume": (3, 0xC00A4),
-        "_reverse_stereo": (3, 0xC007C),
-        "_initial_aim": (3, 0x8C36A),
     },
     "do_interpolations": {
         "_interpolation_count": (3, 0x93B0),
@@ -16626,7 +16559,7 @@ C_SYMBOL_BINDINGS = {
     "mc_exceptions": memcheck_layout.C_IMPORTS,
     "action_lookup": {
         "_action_names": (3, 0x93D0),
-        "call_name_compare_": (1, 0x4AC26),
+        "stricmp_": (1, 0x4AC26),
     },
     "code_73490": {"_callback_active": (3, 0xD2A4)},
     "code_7349e": {
@@ -16712,7 +16645,7 @@ C_SYMBOL_BINDINGS = {
     },
     "store_slot": {"_debug": (3, 0x218060)},
     "analog_lookup": {
-        "call_5ac26_": (1, 0x4AC26),
+        "stricmp_": (1, 0x4AC26),
         "_cfg_turning": (3, 0x3E8),
         "_cfg_strafing": (3, 0x3F8),
         "_cfg_moving": (3, 0x408),
@@ -16794,8 +16727,6 @@ C_SYMBOL_BINDINGS = {
     },
 }
 C_PADDING_SYMBOLS = {
-    "analog_lookup": {"_analog_lookup_padding": 2},
-    "action_name": {"_action_name_tail": 3},
     "stack386_padding": {"_stack386_padding": 1},
     "mc_checked_append": {"_mc_checked_append_padding": 8},
     "mc_checked_fill": {"_mc_checked_fill_padding": 9},
@@ -16960,7 +16891,7 @@ C_COMPILE_OPTIONS = {
     "packet_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "hunt_defaults": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_tree_first": ("/os", "/zp1"),
-    "action_name": ("/of+",),
+    "action_name": ("/of+", "/5r", "/otexan", "/zp1"),
     'preparemirror': (),
 
     'raytrace': (),
@@ -17892,16 +17823,18 @@ C_COMPILE_OPTIONS = {
     "is_alt_token": ("/of+", "/5r", "/otexan", "/zp1"),
     "is_special": ("/of+", "/5r", "/otexan", "/zp1"),
     "script_keywords": ("/of+", "/5r", "/otexan", "/zp1"),
+    "action_names": ("/of+", "/5r", "/otexan", "/zp1"),
+    "config_text": ("/of+", "/5r", "/otexan", "/zp1"),
     "get_inc_angle": ("/of+", "/5r", "/otexan", "/zp1"),
     "code_75f93": ("/of+", "/os"),
     "mc_exceptions": ("/of", "/os"),
-    "action_lookup": ("/of+",),
+    "action_lookup": ("/of+", "/5r", "/otexan", "/zp1"),
     "code_734d7": ("/of+", "/os"),
     "code_7349e": ("/of+", "/os"),
     "code_73490": ("/os",),
     "code_75ff0": ("/of+", "/os"),
     "code_5ab32": ("/of+", "/os"),
-    "analog_lookup": ("/of+", "/os"),
+    "analog_lookup": ("/of+", "/5r", "/otexan", "/zp1"),
     "code_64231": ("/of+",),
     "code_8b303": ("/of+",),
     "code_61223": ("/of+",),
@@ -17983,6 +17916,8 @@ SPAWN_HEADER = (("spawn.h", "SPAWN.H"),)
 PACKET_HEADER = (("packet.h", "PACKET.H"),)
 PREDICT_HEADER = (("predict.h", "PREDICT.H"),)
 USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
+ACTIONS_HEADER = (("actions.h", "ACTIONS.H"),)
+SETUP_HEADER = (("cfgvars.h", "CFGVARS.H"),)
 MENU_HEADER = (("menu.h", "MENU.H"),)
 DEBUG_TEXT_HEADER = (("dbgtext.h", "DBGTEXT.H"),)
 DEBUG_VARS_HEADER = (("dbgvar.h", "DBGVAR.H"),)
@@ -18039,6 +17974,9 @@ C_COMPILE_INCLUDE_FILES = {
     )},
     "cache_display": DEBUG_TEXT_HEADER + CACHE_HEADER,
     "store_slot": DEBUG_VARS_HEADER,
+    "config_defaults": USER_HEADER + PLAYER_HEADERS + SETUP_HEADER,
+    "music_startup": SETUP_HEADER,
+    "sound_startup": SETUP_HEADER,
     "draw_player_debug": DEBUG_TEXT_HEADER + DEBUG_VARS_HEADER + PLAYER_HEADERS,
     "draw_background": USER_HEADER,
     "tics": DEBUG_TEXT_HEADER,
@@ -18063,7 +18001,7 @@ C_COMPILE_INCLUDE_FILES = {
     "draw_menu_options": MENU_HEADER,
     "new_game": PLAYER_HEADERS + USER_HEADER,
     **{name: USER_HEADER for name in (
-        "config_defaults", "show_front_screens", "resize_view", "furthest_can_see_point",
+        "show_front_screens", "resize_view", "furthest_can_see_point",
     )},
     "mc_get_last_operation": (("mcrun.h", "MCRUN.H"),),
     "mc_trace_error": (("mcrun.h", "MCRUN.H"),),
@@ -18128,7 +18066,7 @@ C_COMPILE_INCLUDE_FILES = {
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": (INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS
-                 + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS + DEBUG_VARS_HEADER),
+                 + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS + DEBUG_VARS_HEADER + SETUP_HEADER),
     **{name: PACKET_HEADER for name in ("do_move_things", "playback")},
     "predict_movement": WEAPON_HEADERS + PACKET_HEADER + USER_HEADER + PREDICT_HEADER,
     "correct_predicted_movement": WEAPON_HEADERS + PREDICT_HEADER,
@@ -18176,9 +18114,14 @@ C_COMPILE_INCLUDE_FILES = {
     **{name: WEAPON_HEADERS
        for name in (*WEAPON_UNITS, "ceiling_space", "floor_space", "spawn_hunt_arrow",
                     "initialize_scope_sprites", "draw_scope_reticle")},
+    **{name: ACTIONS_HEADER for name in ("action_names", "action_name", "action_lookup", "setup_game_buttons")},
     **{name: (("cfgtext.h", "cfgtext.h"),)
              + (USER_HEADER if name in ("read_setup", "write_setup", "read_save_names") else ())
-       for name in CONFIG_TEXT_UNITS},
+             + (PLAYER_HEADERS if name in ("read_setup", "write_setup") else ())
+             + (SETUP_HEADER if name in ("read_setup", "write_setup", "read_keys") else ())
+             + (ACTIONS_HEADER if name in ("analog_lookup", "read_keys", "setup_mouse",
+                                           "setup_gamepad", "setup_joystick") else ())
+       for name in (*CONFIG_TEXT_UNITS, "config_text")},
     **{name: (("handles.h", "HANDLES.H"),) for name in HANDLE_STORE_UNITS},
     "allocate_handle_node": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
     "allocate_handle_node_block": (("configure_handle_nodes.c", "HNODES.C"), ("handles.h", "HANDLES.H")),
@@ -20103,61 +20046,57 @@ C_CODE_PATCHES = {
 }
 
 
-def action_data():
-    strings = bytearray()
-    pointers = bytearray()
-    fixups = {}
-    for name in ACTION_NAMES:
-        offset = 4 + len(strings)
-        fixups[0xA93D0 + len(pointers)] = (7, 0, 3, offset)
-        pointers.extend(struct.pack("<I", offset))
-        strings.extend(name.encode("ascii") + b"\0")
-        strings.extend(bytes(-len(strings) % 4))
-    return strings, pointers, fixups
-
-
+ACTION_NAME_LAYOUT = (
+    ("action_strings", 0xA0004, 628),
+    ("action_pointers", 0xA93D0, 52 * 4),
+)
 SCRIPT_KEYWORD_LAYOUT = (
     ("script_keyword_strings", 0xA1788, 1656),
     ("script_keyword_pointers", 0xA9730, 150 * 4),
 )
+STRING_TABLES = {
+    "action_names": ("_action_names", ACTION_NAME_LAYOUT),
+    "script_keywords": ("_con_keywords", SCRIPT_KEYWORD_LAYOUT),
+}
 
 
-def script_keyword_spans(compiled):
-    """Relocate the scanner's string literals and pointer array as separate spans."""
-    (text_name, text_address, text_size), (array_name, array_address, array_size) = SCRIPT_KEYWORD_LAYOUT
+def string_table_spans(unit, compiled):
+    """Relocate each Watcom CONST pool and its array of pointers in _DATA."""
+    symbol, layout = STRING_TABLES[unit]
+    (text_name, text_address, text_size), (array_name, array_address, array_size) = layout
     code, fields, externals, sections, labels = compiled
-    if (code or externals != [None] or labels != [(4, 0, "_con_keywords")]
+    if (code or externals != [None] or labels != [(4, 0, symbol)]
             or len(sections) != 5 or [s["name"] for s in sections[1:]] != ["_TEXT", "CONST", "CONST2", "_DATA"]
             or sections[3]["data"]):
-        raise ValueError("Unexpected script keyword sections or symbols")
+        raise ValueError(f"Unexpected {unit} sections or symbols")
     for section, length in ((sections[2], text_size), (sections[4], array_size)):
         if (section["cls"] != "DATA" or len(section["data"]) != length
                 or len(section["initialized"]) != length or not all(section["initialized"])):
-            raise ValueError("Unexpected script keyword storage")
+            raise ValueError(f"Unexpected {unit} storage")
     strings = bytes(sections[2]["data"])
     pointers = bytearray(sections[4]["data"])
     sites = range(0, array_size, 4)
-    if sorted(f.offset for f in fields) != list(sites) or any(
+    if [f.offset for f in fields] != list(sites) or any(
             f.segment != 4 or f.width != 4 or f.location != 9 or f.relative
             or f.frame != (1, 2) or f.target != (0, 2) or f.displacement for f in fields):
-        raise ValueError("Unexpected script keyword relocation")
+        raise ValueError(f"Unexpected {unit} relocation")
 
-    # Every entry points at the next aligned literal, including the three filenames.
+    # Each pointer must refer to the next four-byte-aligned literal.
     cursor = 0
     fixups = {}
     for offset in sites:
         if struct.unpack_from("<I", pointers, offset)[0] != cursor:
-            raise ValueError("Unexpected script keyword pointer")
+            raise ValueError(f"Unexpected {unit} pointer")
         end = strings.find(b"\0", cursor)
         aligned = (end + 4) & ~3
         if end <= cursor or any(strings[end:aligned]):
-            raise ValueError("Invalid script keyword literal")
+            raise ValueError(f"Invalid {unit} literal")
         target = text_address - OBJECTS[2].base + cursor
         struct.pack_into("<I", pointers, offset, target)
         fixups[array_address + offset] = (7, 0, 3, target)
         cursor = aligned
     if cursor != text_size:
-        raise ValueError("Unexpected trailing script keyword data")
+        raise ValueError(f"Unexpected trailing {unit} data")
     return ((text_name, text_address, strings, {}),
             (array_name, array_address, bytes(pointers), fixups))
 
@@ -20778,6 +20717,7 @@ GAME_BSS = {
     "_myonground": (0xC0041, 1),
     "_earthquaketime": (0xC0042, 1),
     "_ready2send": (0xC0049, 1),
+    "_setup": (0xC0050, 0x6C),
     "_tempwallptr": (0xC30A0, 4),
     "_line_number": (0xC3358, 2),
     "_g_t": (0xC3360, 4),
@@ -20805,7 +20745,7 @@ GAME_BSS = {
     "_cd_dos_selector": (0x21EA98, 2),
     "_cd_dos_segment": (0x21EA9A, 2),
 }
-C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss", "script_keywords")
+C_DATA_UNITS = (*GAME_STATE_LAYOUTS, "game_bss", "config_text", *STRING_TABLES)
 
 
 def game_bss_size(compiled):
@@ -21052,20 +20992,22 @@ def remaining_data():
 
 
 def config_text_span(compiled):
-    _, _, _, sections, publics = compiled
-    loaded = [(i, row) for i, row in enumerate(sections)
-              if row and row["cls"] == "DATA" and row["data"]]
-    if (len(loaded) != 1 or loaded[0][1]["name"] != "_DATA"
-            or len(loaded[0][1]["data"]) != CONFIG_TEXT_SIZE):
+    code, fields, externals, sections, publics = compiled
+    if (code or fields or externals != [None] or len(sections) != 5
+            or [s["name"] for s in sections[1:]] != ["_TEXT", "CONST", "CONST2", "_DATA"]
+            or sections[2]["data"] or sections[3]["data"]):
+        raise ValueError("Unexpected CONFIG sections or references")
+    segment = sections[4]
+    if (segment["cls"] != "DATA" or len(segment["data"]) != CONFIG_TEXT_SIZE
+            or len(segment["initialized"]) != CONFIG_TEXT_SIZE or not all(segment["initialized"])):
         raise ValueError("Unexpected CONFIG string storage")
-    index, segment = loaded[0]
-    labels = [(offset, symbol) for i, offset, symbol in publics if i == index]
+    labels = [(offset, symbol) for i, offset, symbol in publics if i == 4]
     first = CONFIG_TEXT_ADDRESS - OBJECTS[2].base
     expected = {(offset - first, symbol)
                 for unit in CONFIG_TEXT_UNITS
                 for symbol, (obj, offset) in C_SYMBOL_BINDINGS[unit].items()
                 if obj == 3 and first <= offset < first + CONFIG_TEXT_SIZE}
-    if (len(labels) != 89 or len(set(off for off, _ in labels)) != len(labels)
+    if (len(publics) != 89 or len(labels) != 89 or len(set(off for off, _ in labels)) != len(labels)
             or len({sym for _, sym in labels}) != len(labels) or set(labels) != expected):
         raise ValueError("CONFIG symbols or references disagree")
     data = bytes(segment["data"])
@@ -21080,13 +21022,12 @@ def config_text_span(compiled):
 def data_spans(c_payloads):
     """Require the compiled data providers in every build profile."""
     game_bss_size(c_payloads["game_bss"])
-    return (*static_data_spans(), config_text_span(c_payloads["config_select"]),
-            *script_keyword_spans(c_payloads["script_keywords"]),
+    return (*static_data_spans(), config_text_span(c_payloads["config_text"]),
+            *(span for name in STRING_TABLES for span in string_table_spans(name, c_payloads[name])),
             *(game_state_span(name, c_payloads[name]) for name in GAME_STATE_LAYOUTS))
 
 
 def static_data_spans():
-    strings, pointers, fixups = action_data()
     default_strings, default_pointers, default_fixups = default_binding_data()
     lexer_messages = b"".join(message + bytes(4 - len(message) % 4) for message in (
         b"gamedef1.c",
@@ -21442,8 +21383,6 @@ def static_data_spans():
             ("memcheck_startup_flags", 0xAABB4, struct.pack("<I", 256), {}),
             *initialized_defaults(), *messages, memcheck_report_data(), memcheck_tree_state(messages),
             ("device_dispatch_table", 0x10DF0, struct.pack("<6I", *dispatch), dispatch_fixups),
-            ("action_strings", 0xA0004, strings, {}),
-            ("action_pointers", 0xA93D0, pointers, fixups),
             ("packet_strings", 0xA0860, packet_strings, {}),
             ("cache_display_format", 0xA08D0, b"Locked- %ld: Leng:%ld, Lock:%ld\0", {}),
             ("sync_strings", 0xA08F0, sync_strings, {}),
@@ -21629,8 +21568,8 @@ def parse_c_object(name, blob):
         raise ValueError(f"Expected one CODE section in {name}")
     segment, section = code_sections[0]
     fixups = read_fixups(blob)
-    # The keyword table is the one game C unit with relocations in _DATA.
-    target_section = 4 if name == "script_keywords" else segment
+    # The two literal tables carry their pointer relocations in _DATA.
+    target_section = 4 if name in STRING_TABLES else segment
     if any(fix.segment != target_section for fix in fixups):
         raise ValueError(f"Unexpected relocation section in {name}")
     return bytes(section["data"]), fixups, read_externals(blob), sections, publics

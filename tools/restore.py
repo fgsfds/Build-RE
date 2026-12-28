@@ -278,15 +278,24 @@ def focused(args):
     state = args.build / "units.json"
     previous = read(state) if state.exists() else []
     names = list(dict.fromkeys(registered(n) for n in [*previous, *args.units]))
-    if set(names).intersection(control.CONFIG_TEXT_UNITS) and "config_select" not in names:
-        names.append("config_select")
-    raw = compile_units(names, args, runner)
+    # Compile shared data with its consumers. Only CODE belongs in the saved unit list.
+    shared = []
+    if set(names).intersection(control.CONFIG_TEXT_UNITS):
+        shared.append("config_text")
+    if set(names).intersection(("action_lookup", "action_name", "setup_game_buttons")):
+        shared.append("action_names")
+    raw = compile_units(names + shared, args, runner)
+    for unit in shared:
+        compiled = control.parse_c_object(unit, raw[unit])
+        if unit == "config_text":
+            engine.verify_span(image, *control.config_text_span(compiled))
+        else:
+            for span in control.string_table_spans(unit, compiled):
+                engine.verify_span(image, *span)
     totals = []
     for name in names:
         address, size, fields = REGISTERED[name]
         compiled = control.parse_c_object(name, raw[name])
-        if name == "config_select":
-            engine.verify_span(image, *control.config_text_span(compiled))
         code = control.linked_c_payload(name, address, fields, compiled)
         if len(code) != size:
             raise ValueError(f"Wrong compiled length for {name}: {len(code)}, expected {size}")

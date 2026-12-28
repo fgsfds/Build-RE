@@ -12,11 +12,11 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/SOUNDS.C
  */
-struct blaster_config { int address, type, irq, dma8, dma16, midi, reserved; };
-extern struct blaster_config blaster_config;
-extern int music_device, fx_device, midi_port, music_volume, music_error;
+#include "CFGVARS.H"
+
+extern int music_error;
 extern unsigned char serial_game;
-extern short player_count;
+extern short numplayers;
 int fx_setup_blaster(struct blaster_config, int *, int *, int *);
 #pragma aux fx_setup_blaster modify exact [eax ebx ecx edx]
 int music_init(int, int);
@@ -31,13 +31,13 @@ void __cdecl setup_error(char *, ...);
 void music_startup(void)
 {
     int status;
-    if (music_device == 13 || (serial_game && player_count > 1)) return;
-    blaster_config.midi = midi_port;
-    if (fx_device == 0 || fx_device == 6) {
+    if (setup.music_device == 13 || (serial_game && numplayers > 1)) return;
+    setup.blaster.midi = setup.midi_port;
+    if (setup.fx_device == 0 || setup.fx_device == 6) {
         int max_voices, max_bits, max_channels;
-        fx_setup_blaster(blaster_config, &max_voices, &max_bits, &max_channels);
+        fx_setup_blaster(setup.blaster, &max_voices, &max_bits, &max_channels);
     }
-    status = music_init(music_device, midi_port);
-    if (status == 0) music_set_volume(music_volume);
+    status = music_init(setup.music_device, setup.midi_port);
+    if (status == 0) music_set_volume(setup.music_volume);
     else setup_error(music_error_string(music_error));
 }

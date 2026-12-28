@@ -13,19 +13,19 @@
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
 #include "USERDEFS.H"
+#include "PLAYER.H"
+#include "CFGVARS.H"
 
-extern int sound, music, voice, ambience, effects_volume, music_volume, reverse_stereo;
-extern unsigned char initial_aim;
 void config_defaults(void)
 {
-    sound = 1;
-    music = 1;
-    voice = 1;
-    ambience = 1;
-    effects_volume = 192;
-    music_volume = 128;
-    reverse_stereo = 0;
-    initial_aim = 0;
+    setup.sound = 1;
+    setup.music = 1;
+    setup.voice = 1;
+    setup.ambience = 1;
+    setup.effects_volume = 192;
+    setup.music_volume = 128;
+    setup.reverse_stereo = 0;
+    players[0].aim_mode = 0;
     ud.screen_size = 8;
     ud.screen_tilting = 1;
     ud.shadows = 1;

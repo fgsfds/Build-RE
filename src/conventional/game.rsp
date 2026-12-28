@@ -68,6 +68,12 @@ file game\initial.obj
 file game\view.obj
 file game\camera.obj
 file game\resize.obj
+file game\actlook.obj
+file game\actname.obj
+file game\analog.obj
+file game\cfgdefs.obj
+file game\actnames.obj
+file game\cfgtext.obj
 file game\buttons.obj
 file game\menuset.obj
 file game\textin.obj

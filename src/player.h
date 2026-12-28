@@ -129,8 +129,15 @@ struct player_record {
     char heat_on;
     char holster_weapon;
     char falling_counter;
-    char aim_mode;
-    char gotweapon[17];
+    /* SCRIPT_GetNumber writes a dword at the aim byte. The other three
+     * bytes overlap the first three weapon flags in the retail layout. */
+    union {
+        struct {
+            char aim_mode;
+            char gotweapon[17];
+        };
+        long setup_aim;
+    };
     char refresh_inventory;
     char *palette;
     char toggle_key_flag;
@@ -204,6 +211,9 @@ typedef char player_records_check[PLAYER_OFFSET(weaprecs) == 0x314 ? 1 : -1];
 typedef char player_pals_check[PLAYER_OFFSET(pals) == 0x578 ? 1 : -1];
 typedef char player_exit_check[PLAYER_OFFSET(level_exit_ticks) == 0x609 ? 1 : -1];
 typedef char player_range_check[PLAYER_OFFSET(range_weapon) == 0x61f ? 1 : -1];
+typedef char player_aim_check[PLAYER_OFFSET(aim_mode) == 0x55a ? 1 : -1];
+typedef char player_setup_aim_check[PLAYER_OFFSET(setup_aim) == 0x55a ? 1 : -1];
+typedef char player_weapon_flags_check[PLAYER_OFFSET(gotweapon) == 0x55b ? 1 : -1];
 #undef PLAYER_OFFSET
 
 extern struct player_record players[16];

@@ -390,7 +390,7 @@ class RestorationTests(unittest.TestCase):
 
     def test_config_data_checks_each_public_and_terminator(self):
         first = control.CONFIG_TEXT_ADDRESS - control.OBJECTS[2].base
-        labels = sorted({(1, off - first, symbol)
+        labels = sorted({(4, off - first, symbol)
                          for name in control.CONFIG_TEXT_UNITS
                          for symbol, (obj, off) in control.C_SYMBOL_BINDINGS[name].items()
                          if obj == 3 and first <= off < first + control.CONFIG_TEXT_SIZE})
@@ -398,14 +398,22 @@ class RestorationTests(unittest.TestCase):
         payload = bytearray(b"x" * control.CONFIG_TEXT_SIZE)
         for end in [off for _, off, _ in labels[1:]] + [len(payload)]:
             payload[end - 1] = 0
-        section = {"name": "_DATA", "cls": "DATA", "data": payload}
+        section = {"name": "_DATA", "cls": "DATA", "data": payload, "initialized": b"\1" * len(payload)}
+        parts = [None, dict(name="_TEXT"), dict(name="CONST", data=b""),
+                 dict(name="CONST2", data=b""), section]
 
-        def span():
-            return control.config_text_span((b"", (), (), [None, section], labels))
+        def span(code=b"", fields=(), symbols=labels):
+            return control.config_text_span((code, fields, [None], parts, symbols))
 
         self.assertEqual(span(), ("config_text", 0xa0278, bytes(payload), {}))
+        for change in (dict(code=b"X"), dict(fields=(1,)), dict(symbols=labels + [(1, 0, "extra")])):
+            with self.assertRaisesRegex(ValueError, "CONFIG"):
+                span(**change)
+        with patch.dict(section, {"initialized": bytes(len(payload))}):
+            with self.assertRaisesRegex(ValueError, "storage"):
+                span()
         original = labels[1]
-        labels[1] = (1, original[1] + 4, original[2])
+        labels[1] = (4, original[1] + 4, original[2])
         with self.assertRaisesRegex(ValueError, "CONFIG symbols"):
             span()
         labels[1] = original
@@ -578,6 +586,17 @@ class RestorationTests(unittest.TestCase):
                 split()
             raw[site] ^= 1
 
+    def test_aux_ends_before_the_next_header_and_keeps_continued_instructions(self):
+        from code_attribution import attribution_source, aux_pragmas
+
+        declaration = "#pragma aux analog_lookup parm [eax] value [eax] modify exact [eax]"
+        config = '#pragma data_seg("_DATA", "DATA")\n#define TEXT(s) char name[] = s;\n'
+        self.assertEqual(aux_pragmas(declaration + "\n" + config), [declaration])
+        body = '#pragma aux tick = \\\n    "inc eax" \\\n    modify exact [eax]'
+        self.assertEqual(aux_pragmas(body + "\n" + config), [body.replace("\\\n", " ")])
+        for unit in ("analog_lookup", "read_keys", "setup_mouse", "setup_gamepad", "setup_joystick"):
+            self.assertFalse(any("=" in p and '"' in p for p in aux_pragmas(attribution_source(unit))))
+
     def test_attribution_follows_nested_dos_includes_once(self):
         from code_attribution import attribution_source
         # A literal n in a filename must not be interpreted as a newline.
@@ -737,7 +756,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (305984, 391, 326554, 398, 14203, 24141))
+        self.assertEqual(coverage.conventional_counts(), (306316, 395, 326886, 402, 14226, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

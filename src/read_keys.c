@@ -12,15 +12,14 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#include "ACTIONS.H"
 #include "cfgtext.h"
+#include "CFGVARS.H"
 
-extern int script_handle;
 int number_entries(int handle, const char *section);
 #pragma aux number_entries parm [eax] [edx] value [eax] modify [eax ebx ecx edx]
 char *script_entry(int handle, const char *section, int index);
 #pragma aux script_entry parm [eax] [edx] [ebx] value [eax] modify [eax ebx edx]
-int action_lookup(unsigned int name);
-#pragma aux action_lookup parm [eax] value [eax] modify [eax]
 void clear_buffer(void *destination, int value, int length,
                   const char *file, int line, int checked_length);
 #pragma aux clear_buffer parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx edx]
@@ -31,20 +30,22 @@ unsigned char key_scan_code(char *name);
 #pragma aux key_scan_code parm [eax] value [al] modify [eax]
 void map_key(int action, int first, int second);
 #pragma aux map_key parm [eax] [edx] [ebx] modify [eax ebx ecx edx]
+
 void read_keys(void)
 {
     int i, count, action;
     char first[80], second[80];
-    unsigned char key1, key2;
-    count = number_entries(script_handle, cfg_key_definitions);
+    /* This order keeps both scan codes in the original byte registers. */
+    unsigned char key2, key1;
+
+    count = number_entries(setup.script_handle, cfg_key_definitions);
     for (i = 0; i < count; ++i) {
-        action = action_lookup((unsigned int)
-            script_entry(script_handle, cfg_key_definitions, i));
+        action = action_lookup(script_entry(setup.script_handle, cfg_key_definitions, i));
         if (action != -1) {
             clear_buffer(first, 0, 80, cfg_source, 298, 80);
             clear_buffer(second, 0, 80, cfg_source, 299, 80);
-            get_double_string(script_handle, cfg_key_definitions,
-                script_entry(script_handle, cfg_key_definitions, i), first, second);
+            get_double_string(setup.script_handle, cfg_key_definitions,
+                script_entry(setup.script_handle, cfg_key_definitions, i), first, second);
             key1 = 0;
             key2 = 0;
             if (first[0])

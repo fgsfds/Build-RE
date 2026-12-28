@@ -12,6 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#include "ACTIONS.H"
 #include "cfgtext.h"
 
 typedef unsigned int uint32;
@@ -30,15 +31,11 @@ void get_string(int handle, const char *section, char *key, char *value);
 #pragma aux get_string parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void get_number(int handle, const char *section, const char *key, int *value);
 #pragma aux get_number parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
-int action_lookup(uint32 name);
-#pragma aux action_lookup parm [eax] value [eax] modify exact [eax]
 void map_button(int function, int button, int clicked);
 #pragma aux map_button parm [eax] [edx] [ebx] modify exact [eax ebx ecx edx]
 void map_digital_axis(int axis, int function, int direction);
 #pragma aux map_digital_axis parm [eax] [edx] [ebx] modify exact [eax ebx ecx edx]
 extern int rudder_state;
-int analog_name_to_index(uint32 name);
-#pragma aux analog_name_to_index parm [eax] value [eax] modify exact [eax ecx]
 void map_analog_axis(int axis, int function);
 #pragma aux map_analog_axis parm [eax] [edx] modify exact [eax ebx ecx edx]
 void set_axis_scale(int axis, int scale);
@@ -55,14 +52,14 @@ void setup_joystick(int handle)
         format_key((uint32)key, (uint32)cfg_joystick_button, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 455, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_button(function, i, 0);
         debug_line((uint32)cfg_source, 460);
         format_key((uint32)key, (uint32)cfg_joystick_clicked, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 461, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_button(function, i, 1);
     }
@@ -71,21 +68,21 @@ void setup_joystick(int handle)
         format_key((uint32)key, (uint32)cfg_joystick_analog, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 471, 80);
         get_string(handle, cfg_controls, key, value);
-        function = analog_name_to_index((uint32)value);
+        function = analog_lookup(value);
         if (function != -1)
             map_analog_axis(i, function);
         debug_line((uint32)cfg_source, 478);
         format_key((uint32)key, (uint32)cfg_joystick_negative, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 479, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_digital_axis(i, function, 0);
         debug_line((uint32)cfg_source, 484);
         format_key((uint32)key, (uint32)cfg_joystick_positive, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 485, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_digital_axis(i, function, 1);
         debug_line((uint32)cfg_source, 490);

@@ -79,16 +79,29 @@ runner to terminate, including killing and waiting on timeout. Serialize runs
 and confirm that this checkout's runner has exited before another launch.
 The default CI command continues to use the bundled runner.
 
-## Configuration strings
+## Configuration strings and settings
 
 The CONFIG routines share [cfgtext.h](../src/cfgtext.h). Following the
 [fixed-size string placement in Fate-RE](https://github.com/fgsfds/Fate-RE/blob/2d790fadfdca386db7f680633b732f376bce247f/src/fate/save_game_strings.c),
-`config_select.c` defines the writable strings once in Watcom's `_DATA`
+[config_text.c](../src/config_text.c) defines the writable strings once in Watcom's `_DATA`
 segment. The other units use external declarations. The verifier compares
 all 89 public offsets with the nine consumers' bindings, checks termination
 and four-byte alignment, and verifies all 1,512 bytes at `0xa0278..0xa085f`.
 These bytes count as initialized data and make no contribution to the code
 percentages.
+
+[actions.h](../src/actions.h) gives the game buttons and the name table
+the same order. [action_names.c](../src/action_names.c) contributes 628
+bytes of aligned literals at `0xa0004` and 52 relocated pointers at
+`0xa93d0`. The same checks cover the script keywords. Each pointer must
+refer to the start of its own string.
+
+[Setup](../src/cfgvars.h) occupies 27 dwords at object three offset
+`0xc0050`. The defaults clear a single aim byte at `0x8c36a`. Reading
+the setup file passes that address to `SCRIPT_GetNumber`, which writes
+a long across the aim byte and the first three weapon flags.
+[The player record](../src/player.h) names both views at offset `0x55a`.
+Saving uses the selected player's byte.
 
 ## Hunting state
 
@@ -123,7 +136,7 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 465,706 bytes in 117 public variables.
+[game_bss.c](../src/game_bss.c) reserves 465,814 bytes in 118 public variables.
 The WMAKE object adds two bytes after the short globals to align the settings
 record on a dword boundary. Check that alignment separately from the original
 addresses.

@@ -35,7 +35,7 @@ class GameLinkTests(TestCase):
             expected = {"DOINTER": interpolation_flags, "CDINT": interrupt_flags}.get(tag, flags)
             self.assertEqual(expected, control.compiler_flags(stem))
             for name, alias in control.C_COMPILE_INCLUDE_FILES.get(stem, ()):
-                self.assertEqual(src["GAME/" + alias], (control.ROOT / "src" / name).read_text())
+                self.assertEqual(src["GAME/" + alias.upper()], (control.ROOT / "src" / name).read_text())
             obj = str(PureWindowsPath(conventional.object_path(tag))).lower()
             self.assertEqual(lines.count("file " + obj), 1)
             self.assertLess(lines.index("file " + obj), lines.index("file mact\\control.obj"))
@@ -111,7 +111,10 @@ class GameLinkTests(TestCase):
         self.assertEqual(game.ALIASES["_character_class"], "__IsTable")
         self.assertEqual(game.ALIASES["compare_text_"], "strcmp_")
         game.check_scanner_imports()
-        for stem, label in (("keyword", "_con_keywords"), ("keyword", "compare_text_"),
+        for stem, label in (("action_name", "_action_names"), ("action_lookup", "_action_names"),
+                            ("action_lookup", "stricmp_"), ("analog_lookup", "stricmp_"),
+                            ("setup_mouse", "analog_lookup_"), ("read_keys", "action_lookup_"),
+                            ("keyword", "_con_keywords"), ("keyword", "compare_text_"),
                             ("is_alt_token", "_character_class"), ("script_parser", "translate_word_"),
                             ("script_parser", "translate_number_"), ("script_parser", "get_label_")):
             bindings = control.C_SYMBOL_BINDINGS[stem]
@@ -119,6 +122,75 @@ class GameLinkTests(TestCase):
             with patch.dict(bindings, {label: (obj, offset + 1)}):
                 with self.assertRaisesRegex(ValueError, "scanner target"):
                     game.check_scanner_imports()
+
+    def test_action_bindings_and_exact_code_boundaries(self):
+        for tag, address, size in (("ACTLOOK", 0x10328, 60), ("ACTNAME", 0x10364, 25),
+                                   ("ANALOG", 0x10380, 102)):
+            self.assertEqual(game.placements()[tag], (address, size))
+            self.assertNotIn(game.UNITS[tag], control.C_PADDING_SYMBOLS)
+        for unit, address, filler in (("action_name", 0x1037D, b"\x8d\x40\x00"),
+                                      ("analog_lookup", 0x103E6, b"\x8b\xc0")):
+            row = control.ALIGNMENTS[unit + "_padding"]
+            self.assertEqual((row.address, row.payload), (address, filler))
+        for unit in ("action_names", "action_lookup", "action_name", "analog_lookup", "setup_game_buttons",
+                     "read_keys", "setup_mouse", "setup_gamepad", "setup_joystick"):
+            self.assertIn(("actions.h", "ACTIONS.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+        self.assertEqual(game.STATE_UNITS["ACTNAMES"], "action_names")
+        self.assertEqual(game.STATE_UNITS["CFGTEXT"], "config_text")
+        self.assertEqual(game.PROVIDERS[r"crt\stricmp.obj"], ("stricmp_",))
+        self.assertEqual(game.PROVIDERS[r"game\actnames.obj"], ("_action_names",))
+
+    def test_config_globals_use_the_same_setup_and_player_records(self):
+        self.assertEqual(game.placements()["CFGDEFS"], (0x103E8, 145))
+        self.assertEqual(control.GAME_BSS["_setup"], (0xC0050, 27 * 4))
+        setup_fields = set()
+        sites = {name: refs for name, _, _, refs in control.CODE}
+        for unit in ("config_defaults", "read_setup", "write_setup", "read_keys",
+                     "music_startup", "sound_startup"):
+            bindings = control.C_SYMBOL_BINDINGS[unit]
+            self.assertEqual(bindings["_setup"], (3, 0xC0050))
+            self.assertIn(("cfgvars.h", "CFGVARS.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+            setup_fields.update(off for _, _, obj, off in sites[unit].values()
+                                if obj == 3 and 0xC0050 <= off < 0xC00BC)
+            if unit in ("config_defaults", "read_setup", "write_setup"):
+                self.assertEqual(bindings["_players"], (3, 0x8BE10))
+                self.assertIn((7, 16, 3, 0x8BE10 + 0x55A), sites[unit].values())
+        self.assertEqual(setup_fields, set(range(0xC0050, 0xC00BC, 4)))
+
+    def test_action_table_checks_52_distinct_relocated_pointers(self):
+        strings, pointers, fields = bytearray(), bytearray(), []
+        for i in range(52):
+            fields.append(Fixup(4, i * 4, 4, 9, False, (1, 2), (0, 2), 0))
+            pointers.extend(struct.pack("<I", len(strings)))
+            name = ("First_Action" if not i else f"Action_{i:02d}").encode("ascii")
+            strings.extend(name + bytes(4 - len(name) % 4))
+
+        def section(name, data):
+            return dict(name=name, cls="DATA", data=data, initialized=b"\1" * len(data))
+
+        parts = [None, dict(name="_TEXT"), section("CONST", strings), section("CONST2", b""),
+                 section("_DATA", pointers)]
+
+        def spans(public="_action_names", fixes=fields):
+            return control.string_table_spans("action_names", (b"", fixes, [None], parts, [(4, 0, public)]))
+
+        pool, table = spans()
+        self.assertEqual(pool, ("action_strings", 0xA0004, bytes(strings), {}))
+        self.assertEqual(table[:2], ("action_pointers", 0xA93D0))
+        expected = [4] + list(range(20, 632, 12))
+        self.assertEqual(table[2], struct.pack("<52I", *expected))
+        self.assertEqual(table[3], {0xA93D0 + i * 4: (7, 0, 3, off) for i, off in enumerate(expected)})
+        with self.assertRaisesRegex(ValueError, "symbols"):
+            spans("_con_keywords")
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            spans(fixes=fields[:-1] + fields[:1])
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            spans(fixes=fields[::-1])
+        with self.assertRaisesRegex(ValueError, "relocation"):
+            spans(fixes=fields[:-1] + [replace(fields[-1], target=(0, 3))])
+        pointers[-4:] = pointers[-8:-4]
+        with self.assertRaisesRegex(ValueError, "pointer"):
+            spans()
 
     def test_keyword_relocations_cover_each_aligned_literal_once(self):
         # Use synthetic literals of two widths to exercise both section boundaries.
@@ -138,7 +210,8 @@ class GameLinkTests(TestCase):
                  section("_DATA", pointers)]
 
         def spans(fixes=fields):
-            return control.script_keyword_spans((b"", fixes, [None], parts, [(4, 0, "_con_keywords")]))
+            return control.string_table_spans(
+                "script_keywords", (b"", fixes, [None], parts, [(4, 0, "_con_keywords")]))
 
         literals, table = spans()
         self.assertEqual((literals[1], len(literals[2]), table[1], len(table[2])),
@@ -165,47 +238,48 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 465708
+        size = 465816
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
             (5, 0, "_mirror_sectors"), (5, 136, "_mirror_palette"), (5, 392, "_lastsendtime"),
-            (5, 456, "_myminlag"), (5, 520, "_syncvalhead"), (5, 584, "_spriteq"), (5, 2632, "_msy"),
-            (5, 10824, "_msx"), (5, 19016, "_actor_type"), (5, 28232, "_crctable"),
-            (5, 29256, "_quote_text"), (5, 41544, "_frags"), (5, 42056, "_myangbak"),
-            (5, 42568, "_myhorizbak"), (5, 43592, "_myzbak"), (5, 44616, "_myxbak"), (5, 45640, "_myybak"),
+            (5, 456, "_myminlag"), (5, 520, "_syncvalhead"), (5, 584, "_spriteq"), (5, 2632, "_crctable"),
+            (5, 3656, "_msy"), (5, 11848, "_msx"), (5, 20040, "_frags"), (5, 20552, "_actor_type"),
+            (5, 29768, "_quote_text"), (5, 42056, "_myzbak"), (5, 43080, "_myangbak"),
+            (5, 43592, "_myhorizbak"), (5, 44616, "_myxbak"), (5, 45640, "_myybak"),
             (5, 46664, "_move_fifo_end"), (5, 46728, "_token_buffer"), (5, 48776, "_animatesect"),
             (5, 48904, "_owners"), (5, 60904, "_interpolation_saved"), (5, 69096, "_animateptr"),
             (5, 69352, "_animatevel"), (5, 69608, "_animategoal"), (5, 69864, "_interpolation_previous"),
-            (5, 78056, "_input_fifo"), (5, 119016, "_interpolation_targets"), (5, 127208, "_hittype"),
-            (5, 418024, "_sync"), (5, 418184, "_connectpoint2"), (5, 418216, "_players"),
-            (5, 443352, "_water_sprites"), (5, 455640, "_other_min_lag"), (5, 455644, "_feedback_flags"),
-            (5, 455648, "_syncvaltail"), (5, 455652, "_mymaxlag"), (5, 455656, "_ototalclock"),
-            (5, 455660, "_feedback_mode"), (5, 455664, "_syncvaltottail"), (5, 455668, "_lockclock"),
-            (5, 455672, "_avgbits"), (5, 455676, "_max_armour_amount"), (5, 455680, "_avgsvel"),
-            (5, 455684, "_avgfvel"), (5, 455688, "_avgavel"), (5, 455692, "_avghorz"),
-            (5, 455696, "_tempwallptr"), (5, 455700, "_gravity"), (5, 455704, "_mouse_yaw"),
-            (5, 455708, "_debug"), (5, 455760, "_g_t"), (5, 455764, "_g_sp"), (5, 455768, "_user_quote"),
-            (5, 455772, "_myzvel"), (5, 455776, "_myyvel"), (5, 455780, "_myxvel"), (5, 455784, "_myz"),
-            (5, 455788, "_myy"), (5, 455792, "_myx"), (5, 455796, "_omyz"), (5, 455800, "_omyx"),
-            (5, 455804, "_omyy"), (5, 455808, "_labels"), (5, 455812, "_move_fifo_send_plc"),
-            (5, 455816, "_label_count"), (5, 455820, "_text_cursor"), (5, 455824, "_fake_move_fifo_plc"),
-            (5, 455828, "_move_fifo_plc"), (5, 455832, "_sound_flags"), (5, 456332, "_sounds"),
-            (5, 462832, "_svel"), (5, 462836, "_vel"), (5, 462840, "_horiz"), (5, 462844, "_animatecnt"),
-            (5, 462848, "_angvel"), (5, 462852, "_cd_request"), (5, 462902, "_cd_drives"),
-            (5, 462928, "_loc"), (5, 462938, "_mirror_count"), (5, 462940, "_camsprite"),
-            (5, 462942, "_g_p"), (5, 462944, "_buttonstat"), (5, 462946, "_ufospawn"),
-            (5, 462948, "_ufocnt"), (5, 462950, "_numcyclers"), (5, 462952, "_numanimwalls"),
-            (5, 462954, "_view_player"), (5, 462956, "_hulkspawn"), (5, 462958, "_spriteqloc"),
-            (5, 462960, "_g_i"), (5, 462962, "_user_quote_time"), (5, 462964, "_cd_dos_offset"),
-            (5, 462966, "_cd_dos_segment"), (5, 462968, "_cd_dos_selector"), (5, 462970, "_myhoriz"),
-            (5, 462972, "_omyhoriz"), (5, 462974, "_myhorizoff"), (5, 462976, "_mycursectnum"),
-            (5, 462978, "_myjumpingcounter"), (5, 462980, "_myang"), (5, 462982, "_omyang"),
-            (5, 462984, "_omyhorizoff"), (5, 462986, "_line_number"), (5, 462988, "_connecthead"),
-            (5, 462990, "_numplayers"), (5, 462992, "_myconnectindex"), (5, 462996, "_ud"),
-            (5, 465699, "_syncstat"), (5, 465700, "_ready2send"), (5, 465701, "_redraw_page"),
-            (5, 465702, "_redraw_status"), (5, 465703, "_earthquaketime"), (5, 465704, "_myreturntocenter"),
-            (5, 465705, "_myhardlanding"), (5, 465706, "_myjumpingtoggle"), (5, 465707, "_myonground"),
+            (5, 78056, "_input_fifo"), (5, 119016, "_interpolation_targets"), (5, 127208, "_sync"),
+            (5, 127368, "_hittype"), (5, 418184, "_connectpoint2"), (5, 418216, "_players"),
+            (5, 443352, "_water_sprites"), (5, 455640, "_avgbits"), (5, 455644, "_other_min_lag"),
+            (5, 455648, "_feedback_flags"), (5, 455652, "_syncvaltail"), (5, 455656, "_mymaxlag"),
+            (5, 455660, "_ototalclock"), (5, 455664, "_avgsvel"), (5, 455668, "_avgfvel"),
+            (5, 455672, "_avgavel"), (5, 455676, "_feedback_mode"), (5, 455680, "_avghorz"),
+            (5, 455684, "_syncvaltottail"), (5, 455688, "_lockclock"), (5, 455692, "_g_t"),
+            (5, 455696, "_g_sp"), (5, 455700, "_max_armour_amount"), (5, 455704, "_tempwallptr"),
+            (5, 455708, "_gravity"), (5, 455712, "_mouse_yaw"), (5, 455716, "_debug"),
+            (5, 455768, "_user_quote"), (5, 455772, "_setup"), (5, 455880, "_myzvel"),
+            (5, 455884, "_myyvel"), (5, 455888, "_myxvel"), (5, 455892, "_myz"), (5, 455896, "_myy"),
+            (5, 455900, "_myx"), (5, 455904, "_move_fifo_send_plc"), (5, 455908, "_omyz"),
+            (5, 455912, "_omyx"), (5, 455916, "_omyy"), (5, 455920, "_labels"), (5, 455924, "_label_count"),
+            (5, 455928, "_text_cursor"), (5, 455932, "_fake_move_fifo_plc"), (5, 455936, "_move_fifo_plc"),
+            (5, 455940, "_sound_flags"), (5, 456440, "_sounds"), (5, 462940, "_svel"), (5, 462944, "_vel"),
+            (5, 462948, "_horiz"), (5, 462952, "_animatecnt"), (5, 462956, "_angvel"),
+            (5, 462960, "_cd_request"), (5, 463010, "_cd_drives"), (5, 463036, "_loc"),
+            (5, 463046, "_mirror_count"), (5, 463048, "_camsprite"), (5, 463050, "_g_i"),
+            (5, 463052, "_g_p"), (5, 463054, "_buttonstat"), (5, 463056, "_ufospawn"),
+            (5, 463058, "_ufocnt"), (5, 463060, "_numcyclers"), (5, 463062, "_numanimwalls"),
+            (5, 463064, "_view_player"), (5, 463066, "_hulkspawn"), (5, 463068, "_spriteqloc"),
+            (5, 463070, "_user_quote_time"), (5, 463072, "_cd_dos_offset"), (5, 463074, "_cd_dos_segment"),
+            (5, 463076, "_cd_dos_selector"), (5, 463078, "_myhoriz"), (5, 463080, "_omyhoriz"),
+            (5, 463082, "_myhorizoff"), (5, 463084, "_mycursectnum"), (5, 463086, "_myjumpingcounter"),
+            (5, 463088, "_myang"), (5, 463090, "_omyang"), (5, 463092, "_omyhorizoff"),
+            (5, 463094, "_line_number"), (5, 463096, "_connecthead"), (5, 463098, "_numplayers"),
+            (5, 463100, "_myconnectindex"), (5, 463104, "_ud"), (5, 465807, "_syncstat"),
+            (5, 465808, "_ready2send"), (5, 465809, "_redraw_page"), (5, 465810, "_redraw_status"),
+            (5, 465811, "_earthquaketime"), (5, 465812, "_myreturntocenter"), (5, 465813, "_myhardlanding"),
+            (5, 465814, "_myjumpingtoggle"), (5, 465815, "_myonground"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -215,7 +289,7 @@ class GameLinkTests(TestCase):
         self.assertEqual(extent(), size)
         self.assertEqual(extent(list(reversed(labels))), size)
         # Two bytes of padding align the settings after the final short.
-        for wrong in (462994, 462998):
+        for wrong in (463102, 463106):
             with self.assertRaisesRegex(ValueError, "game_bss offset for _ud"):
                 extent([(s, wrong if name == "_ud" else pos, name) for s, pos, name in labels])
         for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),

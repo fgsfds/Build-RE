@@ -12,6 +12,7 @@
  *
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
+#include "ACTIONS.H"
 #include "cfgtext.h"
 
 typedef unsigned int uint32;
@@ -30,8 +31,6 @@ void get_string(int handle, const char *section, char *key, char *value);
 #pragma aux get_string parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void get_number(int handle, const char *section, const char *key, int *value);
 #pragma aux get_number parm [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
-int action_lookup(uint32 name);
-#pragma aux action_lookup parm [eax] value [eax] modify exact [eax]
 void map_button(int function, int button, int clicked);
 #pragma aux map_button parm [eax] [edx] [ebx] modify exact [eax ebx ecx edx]
 void map_digital_axis(int axis, int function, int direction);
@@ -48,14 +47,14 @@ void setup_gamepad(int handle)
         format_key((uint32)key, (uint32)cfg_joystick_button, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 405, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_button(function, i, 0);
         debug_line((uint32)cfg_source, 410);
         format_key((uint32)key, (uint32)cfg_joystick_clicked, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 411, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_button(function, i, 1);
     }
@@ -64,14 +63,14 @@ void setup_gamepad(int handle)
         format_key((uint32)key, (uint32)cfg_gamepad_negative, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 421, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_digital_axis(i, function, 0);
         debug_line((uint32)cfg_source, 426);
         format_key((uint32)key, (uint32)cfg_gamepad_positive, i);
         clear_value(value, fill_byte(0), 80, cfg_source, 427, 80);
         get_string(handle, cfg_controls, key, value);
-        function = action_lookup((uint32)value);
+        function = action_lookup(value);
         if (function != -1)
             map_digital_axis(i, function, 1);
     }

@@ -593,9 +593,11 @@ def verify(work, original, objects, rekit=None):
             if unit == "game_bss":
                 extents = [("_BSS", verify_control.game_bss_size(compiled), 0)]
             else:
-                if unit == "script_keywords":
-                    literals, pointers = verify_control.script_keyword_spans(compiled)
+                if unit in verify_control.STRING_TABLES:
+                    literals, pointers = verify_control.string_table_spans(unit, compiled)
                     spans = [("CONST", literals), ("_DATA", pointers)]
+                elif unit == "config_text":
+                    spans = [("_DATA", verify_control.config_text_span(compiled))]
                 else:
                     spans = [("_DATA", verify_control.game_state_span(unit, compiled))]
                 extents = []

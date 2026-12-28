@@ -234,6 +234,12 @@ end. The two units share [the player record](../src/player.h) and the
 slope queries, the sector update and the three collision queries to Build.
 The three alignment bytes before `PREDICT.OBJ` belong to the retail layout.
 
+The [action lookup](../src/action_lookup.c) and [name lookup](../src/action_name.c)
+use the 52 pointers in `ACTNAMES.OBJ`. Both the action search and
+[analog search](../src/analog_lookup.c) call the runtime's `stricmp_`.
+The analog names come from `CFGTEXT.OBJ`. [Configuration defaults](../src/config_defaults.c)
+use the settings, setup and player records in `GAMEVARS.OBJ`.
+
 The [chase camera](../src/view.c) calls the game's sector lookup in
 `SECTORZ.OBJ` and Build's `hitscan_` and `getangle_`. Its distance and
 clock are initialized in `CFGSTATE.OBJ`. The original empty game entries

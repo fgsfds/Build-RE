@@ -140,6 +140,30 @@
       "sites": 0,
       "wmake": true
     },
+    "ACTLOOK": {
+      "start": "0x10328",
+      "bytes": 60,
+      "sites": 1,
+      "wmake": true
+    },
+    "ACTNAME": {
+      "start": "0x10364",
+      "bytes": 25,
+      "sites": 1,
+      "wmake": true
+    },
+    "ANALOG": {
+      "start": "0x10380",
+      "bytes": 102,
+      "sites": 4,
+      "wmake": true
+    },
+    "CFGDEFS": {
+      "start": "0x103e8",
+      "bytes": 145,
+      "sites": 17,
+      "wmake": true
+    },
     "MENUSET": {
       "start": "0x26108",
       "bytes": 561,
@@ -2402,6 +2426,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "14e3a5e68b0d78ae9df6a0588e7d359103d3ec7faf5e53e06f10453c036177b8",
-  "trial_sha256": "df49f5cb366b6c33e0875ef6764082f973ed1d4e87682635203b23785cb78bd0"
+  "sources_sha256": "0121845c6d35e4bc4d4212c4b3373b617d9c6411c71fe7d79652e2cf99115eb5",
+  "trial_sha256": "f8e4e8015b5a58bd7bf804d75a9fe3f2d811ca85cd92bb3c1e8b709c93b3bb1e"
 }

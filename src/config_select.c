@@ -9,7 +9,6 @@
  * Reference revision: 4109fb04260eaaddf9ccfcd5ef42bcd355b5f353.
  * Reference: https://github.com/NBlood/Redneck-Rampage-RE/blob/main/CONFIG.C
  */
-#define CONFIG_TEXT_OWNER
 #include "cfgtext.h"
 
 typedef unsigned char uint8;

@@ -14,6 +14,8 @@
  */
 #include "cfgtext.h"
 #include "USERDEFS.H"
+#include "PLAYER.H"
+#include "CFGVARS.H"
 
 typedef unsigned int uint32;
 char *strchr(const char *, int);
@@ -22,7 +24,7 @@ extern char setup_path[];
 extern char map_path[], text_buffer[];
 extern char player_name[13];
 extern char **argument_vector;
-extern int script_handle, controller_type, setup_read;
+extern int setup_read;
 int file_exists(char *);
 #pragma aux file_exists parm [eax] modify exact [eax]
 void __cdecl setup_error(char *, ...);
@@ -63,47 +65,20 @@ void setup_joystick(int handle);
 #pragma aux setup_joystick parm [eax] modify exact [eax]
 void setup_gamepad(int handle);
 #pragma aux setup_gamepad parm [eax] modify exact [eax]
-extern int sound, music, voice, ambience, effects_volume, music_volume, reverse_stereo;
-extern unsigned char initial_aim;
 
-extern char data_c0080[];
-extern char data_c0064[];
-extern char data_c0070[];
-extern char data_c00b8[];
-extern char data_c00b4[];
-extern char data_c00a0[];
-extern char data_c00a4[];
-extern char data_c0058[];
-extern char data_c0054[];
-extern char data_c005c[];
-extern char data_c0060[];
-extern char data_c00a8[];
-extern char data_c00ac[];
-extern char data_c00b0[];
-extern char data_c0068[];
-extern char data_c0074[];
-extern char data_c006c[];
-extern char data_8c36a[];
-extern char data_c0084[];
-extern char data_c0088[];
-extern char data_c008c[];
-extern char data_c0090[];
-extern char data_c0094[];
-extern char data_c009c[];
-extern char data_c007c[];
 void read_setup(void)
 {
     int dummy;
     char macro_name[] = "RedneckMacro# ";
     if (!file_exists(setup_path)) setup_error(cfg_missing_file, setup_path);
-    sound = 1;
-    music = 1;
-    voice = 1;
-    ambience = 1;
-    effects_volume = 192;
-    music_volume = 128;
-    reverse_stereo = 0;
-    initial_aim = 0;
+    setup.sound = 1;
+    setup.music = 1;
+    setup.voice = 1;
+    setup.ambience = 1;
+    setup.effects_volume = 192;
+    setup.music_volume = 128;
+    setup.reverse_stereo = 0;
+    players[0].aim_mode = 0;
     ud.screen_size = 8;
     ud.screen_tilting = 1;
     ud.shadows = 1;
@@ -113,12 +88,12 @@ void read_setup(void)
     ud.crosshair = 0;
     ud.m_marker = 1;
     ud.m_ffire = 1;
-    script_handle = load_script(setup_path);
+    setup.script_handle = load_script(setup_path);
     for (dummy = 0; dummy < 10; dummy++) {
         macro_name[13] = dummy + '0';
-        get_string(script_handle, cfg_comm_setup, macro_name, ud.ridecule[dummy]);
+        get_string(setup.script_handle, cfg_comm_setup, macro_name, ud.ridecule[dummy]);
     }
-    get_string(script_handle, cfg_comm_setup, cfg_player_name, player_name);
+    get_string(setup.script_handle, cfg_comm_setup, cfg_player_name, player_name);
     dummy = find_option(cfg_name_option);
     if (dummy)
         copy_option(player_name, argument_vector[name_index(dummy) + 1], 13, cfg_source, 0x22b);
@@ -129,22 +104,22 @@ void read_setup(void)
         set_format_context(cfg_source, 0x233);
         print_message(cfg_map_message, map_path);
     } else map_path[0] = 0;
-    get_string(script_handle, cfg_comm_setup, cfg_rts_name, ud.rtsname);
-    get_number(script_handle, cfg_screen_setup, cfg_shadows, &ud.shadows);
-    get_string(script_handle, cfg_screen_setup, cfg_password, ud.pwlockout);
-    get_number(script_handle, cfg_screen_setup, cfg_detail, &ud.detail);
-    get_number(script_handle, cfg_screen_setup, cfg_tilt, &ud.screen_tilting);
-    get_number(script_handle, cfg_screen_setup, cfg_messages, &ud.fta_on);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_width, &data_c0080);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_height, &data_c0064);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_mode, &data_c0070);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_gamma, &ud.brightness);
-    get_number(script_handle, cfg_screen_setup, cfg_screen_size, &ud.screen_size);
-    get_number(script_handle, cfg_screen_setup, cfg_out, &ud.lockout);
-    get_number(script_handle, cfg_misc, cfg_executions, &ud.executions);
+    get_string(setup.script_handle, cfg_comm_setup, cfg_rts_name, ud.rtsname);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_shadows, &ud.shadows);
+    get_string(setup.script_handle, cfg_screen_setup, cfg_password, ud.pwlockout);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_detail, &ud.detail);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_tilt, &ud.screen_tilting);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_messages, &ud.fta_on);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_screen_width, &setup.screen_width);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_screen_height, &setup.screen_height);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_screen_mode, &setup.screen_mode);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_screen_gamma, &ud.brightness);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_screen_size, &ud.screen_size);
+    get_number(setup.script_handle, cfg_screen_setup, cfg_out, &ud.lockout);
+    get_number(setup.script_handle, cfg_misc, cfg_executions, &ud.executions);
     ud.executions++;
-    get_number(script_handle, cfg_misc, cfg_run_mode, &ud.auto_run);
-    get_number(script_handle, cfg_misc, cfg_crosshairs, &ud.crosshair);
+    get_number(setup.script_handle, cfg_misc, cfg_run_mode, &ud.auto_run);
+    get_number(setup.script_handle, cfg_misc, cfg_crosshairs, &ud.crosshair);
 
     if (!ud.wchoice[0][0] && !ud.wchoice[0][1]) {
         ud.wchoice[0][0]=3; ud.wchoice[0][1]=4; ud.wchoice[0][2]=5; ud.wchoice[0][3]=7;
@@ -153,55 +128,55 @@ void read_setup(void)
         for (dummy=0; dummy<10; dummy++) {
             set_index_context(cfg_source, 0x25d);
             format_key((uint32)text_buffer, (uint32)cfg_weapon_choice, dummy);
-            get_number(script_handle, cfg_misc, text_buffer, &ud.wchoice[0][dummy]);
+            get_number(setup.script_handle, cfg_misc, text_buffer, &ud.wchoice[0][dummy]);
         }
     }
-    get_number(script_handle, cfg_sound_setup, cfg_fx_device, &data_c00b8);
-    get_number(script_handle, cfg_sound_setup, cfg_music_device, &data_c00b4);
-    get_number(script_handle, cfg_sound_setup, cfg_fx_volume, &data_c00a0);
-    get_number(script_handle, cfg_sound_setup, cfg_music_volume, &data_c00a4);
-    get_number(script_handle, cfg_sound_setup, cfg_sound_toggle, &data_c0058);
-    get_number(script_handle, cfg_sound_setup, cfg_music_toggle, &data_c0054);
-    get_number(script_handle, cfg_sound_setup, cfg_voice_toggle, &data_c005c);
-    get_number(script_handle, cfg_sound_setup, cfg_ambience_toggle, &data_c0060);
-    get_number(script_handle, cfg_sound_setup, cfg_voices, &data_c00a8);
-    get_number(script_handle, cfg_sound_setup, cfg_channels, &data_c00ac);
-    get_number(script_handle, cfg_sound_setup, cfg_bits, &data_c00b0);
-    get_number(script_handle, cfg_sound_setup, cfg_mix_rate, &data_c0068);
-    get_number(script_handle, cfg_sound_setup, cfg_midi_port, &data_c0074);
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_address, &dummy);
-    *(int *)&data_c0084 = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_type, &dummy);
-    *(int *)&data_c0088 = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_interrupt, &dummy);
-    *(int *)&data_c008c = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_dma8, &dummy);
-    *(int *)&data_c0090 = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_dma16, &dummy);
-    *(int *)&data_c0094 = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_blaster_emu, &dummy);
-    *(int *)&data_c009c = dummy;
-    get_number(script_handle, cfg_sound_setup, cfg_reverse_stereo, &dummy);
-    *(int *)&data_c007c = dummy;
-    get_number(script_handle, cfg_controls, cfg_controller_type, &controller_type);
-    get_number(script_handle, cfg_controls, cfg_mouse_flip, &ud.mouseflip);
-    get_number(script_handle, cfg_controls, cfg_mouse_aiming, &data_c006c);
-    get_number(script_handle, cfg_controls, cfg_game_mouse_aiming, &data_8c36a);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_fx_device, &setup.fx_device);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_music_device, &setup.music_device);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_fx_volume, &setup.effects_volume);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_music_volume, &setup.music_volume);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_sound_toggle, &setup.sound);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_music_toggle, &setup.music);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_voice_toggle, &setup.voice);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_ambience_toggle, &setup.ambience);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_voices, &setup.voices);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_channels, &setup.channels);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_bits, &setup.bits);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_mix_rate, &setup.mix_rate);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_midi_port, &setup.midi_port);
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_address, &dummy);
+    setup.blaster.address = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_type, &dummy);
+    setup.blaster.type = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_interrupt, &dummy);
+    setup.blaster.irq = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_dma8, &dummy);
+    setup.blaster.dma8 = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_dma16, &dummy);
+    setup.blaster.dma16 = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_blaster_emu, &dummy);
+    setup.blaster.emu = dummy;
+    get_number(setup.script_handle, cfg_sound_setup, cfg_reverse_stereo, &dummy);
+    setup.reverse_stereo = dummy;
+    get_number(setup.script_handle, cfg_controls, cfg_controller_type, &setup.controller_type);
+    get_number(setup.script_handle, cfg_controls, cfg_mouse_flip, &ud.mouseflip);
+    get_number(setup.script_handle, cfg_controls, cfg_mouse_aiming, &setup.mouse_aiming);
+    get_number(setup.script_handle, cfg_controls, cfg_game_mouse_aiming, &players[0].setup_aim);
     clear_mappings();
     read_keys();
-    switch (controller_type) {
+    switch (setup.controller_type) {
     case 1:
-        setup_mouse(script_handle);
+        setup_mouse(setup.script_handle);
         break;
     default:
-        setup_mouse(script_handle);
+        setup_mouse(setup.script_handle);
     case 2:
     case 5:
     case 6:
-        setup_joystick(script_handle);
+        setup_joystick(setup.script_handle);
         break;
     case 4:
-        setup_gamepad(script_handle);
+        setup_gamepad(setup.script_handle);
         break;
     }
     setup_read = 1;

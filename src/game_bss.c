@@ -7,6 +7,7 @@
 #include "PREDICT.H"
 #include "CDROM.H"
 #include "DBGVAR.H"
+#include "CFGVARS.H"
 
 struct player_record players[16];
 char quote_text[192][64];
@@ -88,3 +89,4 @@ struct real_request cd_request;
 unsigned short cd_dos_offset, cd_dos_selector, cd_dos_segment;
 
 union debug_storage debug;
+struct setup_state setup;

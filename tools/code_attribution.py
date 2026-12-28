@@ -475,6 +475,12 @@ def cache_report_inline_bytes(text, payload, patches):
     return 2
 
 
+def aux_pragmas(text):
+    """A Watcom pragma ends at the first uncontinued newline, even without a semicolon."""
+    logical = text.replace("\\\n", " ")
+    return re.findall(r"^[ \t]*(#[ \t]*pragma[ \t]+aux[ \t]+[^\n]*)", logical, re.M)
+
+
 def attribution_source(name):
     """Follow the same registered DOS include names as the compiler, once each."""
     files = C_COMPILE_INCLUDE_FILES.get(name, ())
@@ -877,7 +883,7 @@ def report(executable):
         replacement_bytes -= sum(GAME_GUARD_OVERLAPS.get(name, ()))
         # Remaining replacements include conservative encoding-only changes.
         replacement_bytes = min(code_size, replacement_bytes)
-        pragmas = re.findall(r"#pragma\s+aux\s+[^;]*;", text)
+        pragmas = aux_pragmas(text)
         if name in ("get_packets", "game_input_timer"):
             # The receiver names its transport's external symbol in quotes.
             symbol = '#pragma aux get_packet_result "get_packet_" modify exact [eax edx];'

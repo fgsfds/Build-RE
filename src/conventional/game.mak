@@ -6,6 +6,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       tree.obj marktile.obj cachespr.obj cachelvl.obj &
       skipdump.obj initial.obj view.obj camera.obj resize.obj &
       menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
+      actlook.obj actname.obj analog.obj cfgdefs.obj actnames.obj cfgtext.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
       screen.obj decimal.obj menubg.obj drawback.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &

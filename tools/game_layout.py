@@ -29,6 +29,10 @@ UNITS = {
     "CAMERA": "view",
     "RESIZE": "resize_view",
     "BUTTONS": "setup_game_buttons",
+    "ACTLOOK": "action_lookup",
+    "ACTNAME": "action_name",
+    "ANALOG": "analog_lookup",
+    "CFGDEFS": "config_defaults",
     "MENUSET": "bar",
     "TEXTIN": "read_text_entry",
     "TICTOG": "toggle_tics",
@@ -187,6 +191,7 @@ STATE_UNITS = {
     "CDTEXT": "cd_text", "CDDEF": "cd_defaults",
     "HUNTDATA": "hunt_state", "SCORDATA": "score_state", "SCOPDATA": "scope_state",
     "CFGSTATE": "game_configuration_defaults", "CONWORDS": "script_keywords",
+    "ACTNAMES": "action_names", "CFGTEXT": "config_text",
     "INPUTDEF": "input_defaults", "PKTDEF": "packet_defaults",
     "GAMEVARS": "game_bss", "GAMEDEF": "game_defaults", "HUNTDEF": "hunt_defaults",
 }
@@ -273,6 +278,9 @@ PROVIDERS = {
     r"crt\cmp386.obj": ("strcmp_",),
     r"game\alttoken.obj": ("is_alt_token_",),
     r"game\conwords.obj": ("_con_keywords",),
+    r"game\actnames.obj": ("_action_names",),
+    r"game\cfgtext.obj": ("_cfg_turning", "_cfg_strafing", "_cfg_moving", "_cfg_looking"),
+    r"crt\stricmp.obj": ("stricmp_",),
     r"game\pktdef.obj": ("_timeoutcount", "_resendagaincount"),
     "engine.obj": (
         "_gotpic", "_headspritesect", "_headspritestat", "_nextspritesect", "_nextspritestat",
@@ -422,21 +430,24 @@ def check_bss_imports(stem, symbols):
 
 
 def check_scanner_imports():
-    """Check the parser and scanner against each other, CLIB and the keyword table."""
+    """Check script and configuration names against the two tables and CLIB."""
     clib = json.loads((ROOT / "tools/data/library-layout.json").read_bytes())["watcom"]
     classify = next(r for r in clib["data"] if r["member"] == "istable")
     compare = next(r for r in clib["sections"] if r["member"] == "cmp386")
+    compare_case = next(r for r in clib["sections"] if r["member"] == "stricmp")
     targets = {
         "__IsTable": (3, int(classify["offset"], 16)),
         "strcmp_": (1, int(compare["address"], 16) - OBJECTS[0].base),
-        "_con_keywords": (3, control.SCRIPT_KEYWORD_LAYOUT[1][1] - OBJECTS[2].base),
+        "stricmp_": (1, int(compare_case["address"], 16) - OBJECTS[0].base),
+        **{symbol: (3, layout[1][1] - OBJECTS[2].base)
+           for symbol, layout in control.STRING_TABLES.values()},
     }
     scanner = {"keyword", "is_alt_token", "is_special", "get_label",
-               "translate_word", "translate_number"}
+               "translate_word", "translate_number", "action_lookup", "action_name", "analog_lookup"}
     for name, address, _, _ in control.CODE:
         if name in scanner:
             targets[name + "_"] = (1, address - OBJECTS[0].base)
-    for stem in scanner | {"script_parser"}:
+    for stem in scanner | {"script_parser", "read_keys", "setup_mouse", "setup_gamepad", "setup_joystick"}:
         check_bss_imports(stem, control.C_SYMBOL_BINDINGS[stem])
         for name, target in control.C_SYMBOL_BINDINGS[stem].items():
             provider = ALIASES.get(name, name)

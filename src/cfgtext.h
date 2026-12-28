@@ -1,5 +1,5 @@
 /* Shared CONFIG.C strings, in original initialized data order.
- * Instantiate the writable DOS arrays once in config_select.c. The slot
+ * Instantiate the writable DOS arrays once in config_text.c. The slot
  * reader changes the underscore in game_.sav to the current slot digit.
  * Round each array including its terminator up to a four-byte boundary.
  * This follows Fate-RE's fixed-size save strings and Watcom DATA placement.
