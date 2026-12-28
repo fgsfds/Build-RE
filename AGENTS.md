@@ -27,7 +27,8 @@ bindings and regressions independently.
   work read-only and preserve licenses and attribution.
 - [Batch context lookups and probes](docs/RESTORATION-WORKFLOW.md#focused-attempts).
   Use short diagnostics first. Keep full evidence in ignored `work/`.
-  Sample before expanding. Repeats cannot rule out unvisited candidates.
+  Run small families together. Sample large ones only when an early
+  match can end the search. Keep unvisited candidates explicit.
 - Use Python 3.12 and pinned tools. Serialize windowless DOSBox runs per
   checkout. Confirm exit before relaunch, including on timeout or pause.
   Leave unrelated processes alone. Skip gameplay smoke.
@@ -37,7 +38,8 @@ bindings and regressions independently.
 
 ## Coordination
 
-Optional low-cost helpers may check lists, links or logs read-only.
+When delegation is authorized, prefer a low-effort `gpt-6-luna` helper
+if available for read-only CI triage, lists, links or logs.
 Verify findings. The integrator owns edits, compilers, acceptance,
 metrics and publication.
 
