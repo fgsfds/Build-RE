@@ -11329,7 +11329,7 @@ C_SYMBOL_BINDINGS = {
     'render_hunt_mirrors': {
         '_frameplace': (3, 2186316),
         '_gotpic': (3, 1481192),
-        '_lockclock': (3, 2191204),
+        '_numframes': (3, 0x216F64),
         '_mirror_count': (3, 2222616),
         '_mirror_sectors': (3, 2222480),
         '_palookup': (3, 1642344),
@@ -19897,15 +19897,6 @@ C_CODE_PATCHES = {
          bytes.fromhex("89d08b048500000000e800000000ebe3"), {3: 5, 8: 10}, {}, {}),
     ),
 
-    # The room renderer schedules frame addresses and the two clock reads separately.
-    'render_hunt_mirrors': (
-        (bytes.fromhex("0f868b020000"), bytes.fromhex("0f868f020000")),
-        (bytes.fromhex("0f8d56010000"), bytes.fromhex("0f8d5a010000")),
-        (bytes.fromhex("8b35000000008b55dca1080000008b8a000000008945ec01ce8b0d000000008b45e48b9f00000000"), bytes.fromhex("8b55dc8b3500000000a1080000008b9f000000008945ec8b8a000000008b45e401ce8b0d00000000"), {2: 5, 10: 10, 16: 16, 27: 36, 36: 25}),
-        (bytes.fromhex("01c38b45e8895df00305000000008b55e82b1500000000"), bytes.fromhex("8b150000000001c38b45e8895df08b1d0000000001d08b55e829da"), {10: 16, 19: 2}),
-        (bytes.fromhex("0f8ccbfeffff"), bytes.fromhex("0f8cc7feffff")),
-    ),
-
     # Remaining actor jump, velocity and trace registers and branch distances.
     "move_actor": (
         (bytes.fromhex("7538"), bytes.fromhex("753a")),
@@ -21727,9 +21718,7 @@ COPYBUFBYTE = bytes.fromhex(
 # Guard writes can intersect each other and verified inline math. Reproduce
 # the two counts on the compiled object before crediting any additional C.
 # The first column is overwritten coverage, the second is covered inline.
-GAME_GUARD_OVERLAPS = {
-    "render_hunt_mirrors": (0, 0),
-}
+GAME_GUARD_OVERLAPS = {}
 
 GAME_INLINE_KERNELS = {
     "draw_overhead_map": (

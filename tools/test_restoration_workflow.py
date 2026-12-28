@@ -53,20 +53,22 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(control.C_SYMBOL_BINDINGS[name]["get_angle_"],
                          control.C_SYMBOL_BINDINGS["animate_sprites"]["get_angle_"])
 
-    def test_mirror_frame_is_native_and_keeps_separate_clock_reads(self):
+    def test_mirror_uses_native_page_and_frame_counter_reads(self):
         name = "render_hunt_mirrors"
         self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
-        self.assertEqual(control.GAME_GUARD_OVERLAPS[name], (0, 0))
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        self.assertNotIn(name, control.GAME_GUARD_OVERLAPS)
         address, size, fields = restore.REGISTERED[name]
         self.assertEqual((address, size, len(fields)), (0x59CC0, 700, 30))
-        for offset in (509, 523):
-            self.assertEqual(fields[address + offset], (7, 16, 3, 0x216F64))
-        self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_palookup"],
-                         control.C_SYMBOL_BINDINGS["set_fog"]["_palookup"])
-        guards = control.C_CODE_PATCHES[name]
-        self.assertEqual(sum(len(item[1]) for item in guards), 85)
-        self.assertEqual(guards[2][2], {2: 5, 10: 10, 16: 16, 27: 36, 36: 25})
-        self.assertEqual(guards[3][2], {10: 16, 19: 2})
+        bindings = control.C_SYMBOL_BINDINGS[name]
+        self.assertNotIn("_lockclock", bindings)
+        self.assertEqual(bindings["_palookup"], control.C_SYMBOL_BINDINGS["set_fog"]["_palookup"])
+        for symbol, target, sites in (("_frameplace", 0x215C4C, [376, 407]),
+                                      ("_ylookup", 0x215CA0, [387, 396]),
+                                      ("_numframes", 0x216F64, [509, 523])):
+            self.assertEqual(bindings[symbol], (3, target))
+            self.assertEqual([at - address for at, ref in fields.items()
+                              if ref == (7, 16, 3, target)], sites)
 
     def test_frame_slot_swaps_are_simultaneous_and_counted(self):
         name = "sample"

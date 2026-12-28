@@ -4,9 +4,9 @@
 
 extern unsigned char gotpic[1152];
 extern unsigned char *palookup[256];
-extern volatile long frameplace;
-extern long ylookup[2048], windowx1, windowx2, windowy1, windowy2;
-extern volatile unsigned lockclock;
+extern long frameplace;
+extern long ylookup[], windowx1, windowx2, windowy1, windowy2;
+extern long numframes;
 
 void draw_rooms(long, long, long, short, long, short);
 #pragma aux draw_rooms parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
@@ -54,9 +54,12 @@ void render_hunt_mirrors(long x, long y, long z, short horizon, short angle, lon
     top = windowy1;
     bottom = windowy2;
     for (; top < bottom; top++, bottom--) {
-        upper = (unsigned char *)(frameplace + ylookup[top]);
+        /* Each row uses its own read of the Build page address. */
+        const volatile long *page = &frameplace;
+
+        upper = (unsigned char *)(*page + ylookup[top]);
+        lower = (unsigned char *)(*page + ylookup[bottom]);
         upper_palette = palookup[2];
-        lower = (unsigned char *)(frameplace + ylookup[bottom]);
         upper_shade =
             (mirror_abs(top - center) >> 2) < 31 ? (mirror_abs(top - center) >> 2) : 31;
         upper_palette += (upper_shade << 8);
@@ -64,9 +67,11 @@ void render_hunt_mirrors(long x, long y, long z, short horizon, short angle, lon
         lower_shade =
             (mirror_abs(bottom - center) >> 2) < 31 ? (mirror_abs(bottom - center) >> 2) : 31;
         lower_palette += (lower_shade << 8);
-        /* The two phases sample the clock separately and wrap at 2048. */
+        /* Build increments numframes in nextpage(). Read it once per phase. */
         {
-            unsigned forward_phase = bottom + lockclock, reverse_phase = bottom - lockclock;
+            const volatile long *frame_count = &numframes;
+            unsigned forward_phase = (unsigned)bottom + *frame_count;
+            unsigned reverse_phase = (unsigned)bottom - *frame_count;
             warp = (sintable[(reverse_phase << 8) & 2047] +
                     sintable[(forward_phase << 7) & 2047]) >>
                    14;

@@ -375,6 +375,13 @@ class GameLinkTests(TestCase):
                              control.USER_HEADER + control.PLAYER_HEADERS)
         self.assertEqual(bindings["draw_quotes"]["draw_text_"], (1, 0x18F0))
 
+    def test_game_bss_names_are_consistent_outside_the_native_link(self):
+        for stem, symbols in control.C_SYMBOL_BINDINGS.items():
+            if stem not in game.UNITS.values():
+                game.check_bss_imports(stem, symbols)
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("render_hunt_mirrors", {"_lockclock": (3, 0x216F64)})
+
     def test_game_bss_references_target_the_original_reservations(self):
         used = set()
         for stem in game.UNITS.values():

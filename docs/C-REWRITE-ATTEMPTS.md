@@ -101,9 +101,10 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
 - **Gravis patch loading**. The [three surrounding procedures](../src/audio/gf1patch.c)
   match Watcom 10.5 with `/5r /s /of+ /otxan /zl /d1`. The closest
   `gf1_load_patch` probe matches the instruction sequence and 1,172-byte
-  length. Twenty frame displacements differ. The waveform pointer belongs
-  at `[ebp-0x3c]`, the DRAM address at `[ebp-0x10]` and the layer end
-  pointer at `[ebp-0x34]`. The probe rotates the three slots. Preserve
+  length. Clearing each waveform address with `(wave++)->address = 0`
+  puts the DRAM address at `[ebp-0x10]`. The remaining 15 displacements
+  exchange the waveform pointer at `[ebp-0x3c]` with the layer end
+  pointer at `[ebp-0x34]`. All 41 object references match in order. Preserve
   the two-byte loop comparison and the packed 47-byte layer and 96-byte
   sample headers when checking allocation. The loader and its 23 fixups
   stay in the original member until the entire object matches.
@@ -468,11 +469,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   the single original spill on the Y velocity.
   Deer mirrors floor tile 7059. Keep the visibility test as
   `(gotpic[7059 >> 3] & 8) <= 0`. Testing equality changes the load and
-  the frame. Use `palookup[2]` twice, fetch the upper row before the
-  lower row and sample the clock separately for the two unsigned phases.
-  Declare `bottom` before the distance locals. This reproduces all 18
-  camera and shade-distance stack references. Row setup and clock sampling
-  still differ. Keep both clock reads and the matching palette swap loop.
+  the frame. Declare `bottom` before the distance locals. In the
+  [mirror renderer](../src/render_hunt_mirrors.c), local pointers to
+  volatile longs preserve both reads of `frameplace` and both samples
+  of Build's `numframes`. [nextpage](../src/build/engine.c) increments
+  that counter at object three offset `0x216f64`. The game clock
+  `lockclock` is a separate variable at `0xbd764`.
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
   `work/hunt-bait-probe/`.
