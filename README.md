@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.242%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.190%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.270%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **86.792%** | `████████████████████▉░░░` |
+| WMAKE / WLINK | **86.876%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -66,8 +66,8 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 359,872 distinct CODE bytes (86.792%).
-WLINK placed 359,872 of those bytes (86.792% of demo CODE)
+WMAKE built 360,220 distinct CODE bytes (86.876%).
+WLINK placed 360,220 of those bytes (86.876% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
@@ -114,6 +114,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
 | GRAPH drawing, text, state, palette and video | WLINK | 11,540 | 444 |
 | Runtime state and initialization | WLINK | 38 | 3 |
+| Signed division and software conversions | WLINK | 348 | 0 |
 
 Each demo byte counts once. The three interpolation link orders use the same
 objects. The slope, collision and geometry trials reuse the 823-byte
@@ -154,6 +155,8 @@ pointer and both references to the interrupt vector table. The total
 excludes the test harness, CLIB3R support code and linker padding.
 The string trial links 21 CODE modules without a runtime library. It
 shares 299 bytes with the stream trial, including both assembly fills.
+The arithmetic trial resolves six conversion aliases and the call from
+signed to unsigned conversion. Its seven relative calls need no LE sites.
 The menu trial also links the x87 emulator and its two startup callbacks
 from a source-built library. The exact build keeps its existing C for
 these ranges. This link adds no restored C credit.

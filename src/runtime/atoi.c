@@ -1,46 +1,35 @@
 #include "rtctype.h"
-/* Match the CRT character-table index and its eight-bit wraparound. */
-extern unsigned char byte_in_dl(unsigned char);
-#pragma aux byte_in_dl = parm [dl] value [dl] modify exact [];
+
+/* Decimal loop adapted from Deer-RE b37dde6. The table reserves slot
+ * zero for EOF. Incrementing DL wraps 0xff to that slot. */
 extern unsigned byte_register(unsigned char);
 #pragma aux byte_register = parm [dl] value [edx] modify exact [];
-extern unsigned char sign_in_cl(unsigned char);
-#pragma aux sign_in_cl = parm [cl] value [cl] modify exact [];
-extern unsigned value_in_edx(unsigned);
-#pragma aux value_in_edx = parm [edx] value [edx] modify exact [];
-extern unsigned sum_in_ebx(unsigned);
-#pragma aux sum_in_ebx = parm [ebx] value [ebx] modify exact [];
+
 int atoi(const char *);
 #pragma aux atoi modify exact [eax];
 int atoi(const char *text)
 {
-    unsigned index;
     unsigned sum;
     unsigned char sign;
     union { unsigned whole; unsigned char byte[4]; } digit;
-    for (;;) {
-        index = byte_register(byte_in_dl((unsigned char)*text) + 1) & 0xff;
-        if (!(_IsTable[index] & RT_SPACE))
-            break;
+
+    while (_IsTable[byte_register(*text + 1) & 0xff] & RT_SPACE)
         ++text;
-    }
     sign = *text;
     if (sign == '+' || sign == '-')
         ++text;
-    sign = sign_in_cl(sign);
-    sum = sum_in_ebx(0);
-    for (;;) {
-        index = byte_register(byte_in_dl((unsigned char)*text) + 1) & 0xff;
-        if (!(_IsTable[index] & RT_DIGIT))
-            break;
-        sum = sum_in_ebx(sum * 10);
-        digit.whole = value_in_edx(0);
+
+    sum = 0;
+    while (_IsTable[byte_register(*text + 1) & 0xff] & RT_DIGIT) {
+        sum *= 10;
+        /* Watcom clears the full register before loading the digit. */
+        digit.whole = 0;
         digit.byte[0] = *text;
-        sum += value_in_edx(digit.whole);
+        sum += digit.whole;
         ++text;
-        sum = sum_in_ebx(sum - '0');
+        sum -= '0';
     }
-    if (sign_in_cl(sign) == '-')
-        sum = sum_in_ebx(-sum);
+    if (sign == '-')
+        sum = -sum;
     return sum;
 }

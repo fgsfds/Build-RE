@@ -54,7 +54,6 @@ runtime/gfxmode.h
 runtime/pixregs.h
 runtime/rtdigits.h
 runtime/rtctype.h
-runtime/rtdiff.h
 runtime/rtinit.h
 runtime/emuframe.h
 runtime/emupush.h

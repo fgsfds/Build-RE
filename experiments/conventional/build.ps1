@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Watcom,
-    [ValidateSet('all', 'game', 'engine', 'direct', 'archive', 'replay', 'native', 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'gamecore', 'startup', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'paths', 'geometry', 'collide', 'render')]
+    [ValidateSet('all', 'game', 'engine', 'direct', 'archive', 'replay', 'native', 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'gamecore', 'startup', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'paths', 'geometry', 'collide', 'render')]
     [string]$Target = 'all',
     [ValidateNotNullOrEmpty()][string]$Watcom100a,
     [ValidateNotNullOrEmpty()][string]$Tasm,
@@ -41,7 +41,7 @@ if ($SosLibrary -and $Target -ne 'pcm') {
 if ($Target -in 'walls', 'collide', 'render', 'syncplay' -and [string]::IsNullOrWhiteSpace($Watcom100a)) {
     throw "The $Target target needs -Watcom100a with the DOS compiler kit."
 }
-if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
+if ($Target -notin 'walls', 'movement', 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'gamecore', 'startup', 'collide', 'render', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'paths' -and $PSBoundParameters.ContainsKey('Watcom100a')) {
     throw "The $Target target does not accept -Watcom100a."
 }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
@@ -70,12 +70,12 @@ $external = @{
     'binw/wlink.lnk' = '41698b441c9d5fed7f985077d95a919751b5a6fd640981335b3a6cbd22d46286'
     'binw/wlsystem.lnk' = '98c3b63e490e53a3518da65fd5611d96ed731edec2ee27854f6bf20cd756b0e2'
 }
-$legacyLink = $Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'collide', 'render', 'startup', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'paths' -and $Watcom100a
+$legacyLink = $Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'geometry', 'collide', 'render', 'startup', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'paths' -and $Watcom100a
 foreach ($path in $external.Keys) {
     if ($Target -eq 'menus' -and $path -eq 'lib386/math387r.lib') { continue }
-    if ($Target -eq 'strings' -and $path -like '*.lib') { continue }
+    if ($Target -in 'strings', 'numeric' -and $path -like '*.lib') { continue }
     if (($archiveOnly -or $legacyLink) -and $path -notin 'binw/wmake.exe', 'binw/wlib.exe' -and
-        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'menus', 'startup' -and $path -eq 'binw/wasm.exe')) { continue }
+        !($Target -in 'slopes', 'geometry', 'collide', 'render', 'updates', 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup' -and $path -eq 'binw/wasm.exe')) { continue }
     Copy-PinnedInput (Join-Path $Watcom $path) $path $external[$path]
 }
 
@@ -91,7 +91,7 @@ foreach ($line in Get-Content -LiteralPath (Join-Path $root 'tools/inputs.sha256
 # The routes, six HMI modules and projectile hit test match with WCC386
 # 10.5. Keep compilation fixed to isolate the linker and runtime. The
 # 10.0a control widens the hit tag and moves the second public by 11 bytes.
-$fixedCompiler = $Target -in 'paths', 'hmi', 'scripts', 'streams', 'strings'
+$fixedCompiler = $Target -in 'paths', 'hmi', 'scripts', 'streams', 'strings', 'numeric'
 if ($Watcom100a -and !$fixedCompiler) {
     $pins = Get-Content -LiteralPath (Join-Path $root 'tools/data/watcom100a-compiler.json') -Raw |
         ConvertFrom-Json
@@ -123,12 +123,12 @@ if ($legacyLink) {
         'lib386/math387r.lib' = '0317ecaae6a4f993f991885466a15277c966c0b7e2be64ff9b0fc9812617a889'
     }
     foreach ($path in $legacy.Keys) {
-        if ($Target -eq 'strings' -and $path -like '*.lib') { continue }
+        if ($Target -in 'strings', 'numeric' -and $path -like '*.lib') { continue }
         if ($Target -eq 'menus' -and $path -in 'lib386/dos/emu387.lib', 'lib386/math387r.lib') { continue }
         $dest = $path -replace '^bin/', 'binw/'
         Copy-PinnedInput (Join-Path $Watcom100a $path) $dest $legacy[$path]
     }
-} elseif (!$archiveOnly -and $Target -ne 'strings') {
+} elseif (!$archiveOnly -and $Target -notin 'strings', 'numeric') {
     foreach ($path in 'lib386/dos/clib3r.lib', 'lib386/dos/emu387.lib') {
         if ($Target -eq 'menus' -and $path -eq 'lib386/dos/emu387.lib') { continue }
         Copy-PinnedInput (Join-Path $inputs "watcom/$path") $path $bundled["watcom/$path"]
@@ -580,6 +580,20 @@ if ($Target -in 'slopes', 'geometry') {
         $sources['experiments/conventional/slopes.rsp'] = 'slopes.rsp'
     }
 }
+if ($Target -eq 'numeric') {
+    $orderedUnits = 'rtdiv', 'fltint', 'flttrunc', 'u32float', 'i32float', 'fltwiden', 'fltedge', 'strstart'
+    $sources = @{
+        'src/runtime/signed_division.c' = 'rtdiv.c'
+        'src/runtime/float_integer_conversions.c' = 'fltint.c'
+        'src/runtime/software_float_truncate.c' = 'flttrunc.c'
+        'src/runtime/software_u32_float.c' = 'u32float.c'
+        'src/runtime/software_i32_float.c' = 'i32float.c'
+        'src/runtime/software_float_widen.c' = 'fltwiden.c'
+        'src/runtime/float_edge_cases.c' = 'fltedge.c'
+        'experiments/conventional/strstart.asm' = 'strstart.asm'
+        'experiments/conventional/numeric.rsp' = 'numeric.rsp'
+    }
+}
 if ($Target -eq 'strings') {
     $orderedUnits = 'rtstrcpy', 'rtstrlen', 'rtmemst', 'rtatoi', 'rtitoa', 'rtmemmv',
                     'rtstric', 'asciiup', 'rtfill', 'rtstrupr', 'strfind', 'rttok',
@@ -609,7 +623,6 @@ if ($Target -eq 'strings') {
         'src/runtime/find_character.c' = 'rtstrchr.c'
         'src/runtime/rtctype.h' = 'rtctype.h'
         'src/runtime/rtdigits.h' = 'rtdigits.h'
-        'src/runtime/rtdiff.h' = 'rtdiff.h'
         'experiments/conventional/strstart.asm' = 'strstart.asm'
         'experiments/conventional/strings.rsp' = 'strings.rsp'
     }
@@ -1117,7 +1130,7 @@ if (@($sources.Values | Sort-Object -Unique).Count -ne $sources.Count) {
 foreach ($source in $sources.Keys) {
     Copy-Item -LiteralPath (Join-Path $root $source) -Destination (Join-Path $stage $sources[$source])
 }
-$isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'paths', 'geometry', 'collide', 'render', 'startup'
+$isolated = $archiveOnly -or $Target -in 'editor', 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'slopes', 'pcm', 'defaults', 'updates', 'scripts', 'streams', 'strings', 'numeric', 'paths', 'geometry', 'collide', 'render', 'startup'
 foreach ($item in 'makefile', 'common.rsp', 'direct.rsp', 'archive.rsp', 'replay.rsp', 'engine.lst',
                   'host.c', 'state.c', 'returns.asm') {
     if ($isolated -and $item -ne 'makefile') { continue }
@@ -1135,13 +1148,13 @@ if ($Target -eq 'render') {
 # The DOS build selects short include names. The alternate long forms in
 # those same sources must map to the very same staged files.
 $aliases = @{}
-if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'gamecore', 'startup', 'editor', 'render', 'scripts', 'streams', 'strings') {
+if ($Target -in 'palette', 'frontend', 'menus', 'hmi', 'netlink', 'syncplay', 'gamecore', 'startup', 'editor', 'render', 'scripts', 'streams', 'strings', 'numeric') {
     foreach ($path in $sources.Keys) {
         $aliases.Add([IO.Path]::GetFileName($path), $sources[$path])
     }
 }
 $includes = @{}
-if ($Target -in 'hmi', 'streams', 'strings', 'menus', 'startup') {
+if ($Target -in 'hmi', 'streams', 'strings', 'numeric', 'menus', 'startup') {
     $assemblyFiles = Get-ChildItem -LiteralPath $stage -File | Where-Object { $_.Extension -in '.asm', '.inc' }
     foreach ($file in $assemblyFiles) {
         $file.LastWriteTime = $sourceTime
@@ -1195,7 +1208,7 @@ if ($isolated) {
         foreach ($object in 'palfade', 'vgapal', 'presinp', 'mouse', 'palhost') {
             Assert-UnitInputs $object (Get-UnitInputs "$object.c")
         }
-    } elseif ($Target -in 'scripts', 'streams', 'strings') {
+    } elseif ($Target -in 'scripts', 'streams', 'strings', 'numeric') {
         foreach ($object in $orderedUnits) {
             $source = if ($object -match '^ptrl[12][3-6]$') { 'patrol.c' }
                       elseif ($includes.ContainsKey("$object.asm")) { "$object.asm" }
@@ -1453,7 +1466,7 @@ $required = switch ($Target) {
     'editor'  { 'editor.exe', 'editor.map', 'editor.lib', 'edhost.obj', 'editunit.obj' }
     'native'  { 'native.lib', 'engunit.obj' }
     'walls'   { 'walls.lib', 'wallunit.obj' }
-    { $_ -in 'scripts', 'streams', 'strings' } {
+    { $_ -in 'scripts', 'streams', 'strings', 'numeric' } {
         "$Target.exe", "$Target.map"
         foreach ($unit in $orderedUnits) { "$unit.obj" }
     }

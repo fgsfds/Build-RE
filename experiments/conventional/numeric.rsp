@@ -1,0 +1,13 @@
+system dos4g
+name numeric.exe
+option verbose
+option map=numeric.map
+option nodefaultlibs
+alias truncate_for_i32_=truncate_float_
+alias truncate_for_u32_=truncate_float_
+alias truncate_for_i16_=truncate_float_
+alias truncate_for_u16_=truncate_float_
+alias truncate_for_i8_=truncate_float_
+alias truncate_for_u8_=truncate_float_
+file rtdiv.obj,fltint.obj,flttrunc.obj,u32float.obj,i32float.obj
+file fltwiden.obj,fltedge.obj,strstart.obj

@@ -50,6 +50,7 @@ LINKED = (
      920 + 1779 + 1383 + 686 + 417 + 251 + 713 + 559 + 986 + 202 + 134 + 177 + 602 + 18 + 448 + 1611 + 654,
      17 + 73 + 39 + 35 + 9 + 16 + 17 + 25 + 44 + 17 + 9 + 12 + 32 + 2 + 1 + 92 + 4),
     ('Runtime state and initialization', 38, 3),
+    ('Signed division and software conversions', 56 + 60 + 72 + 43 + 17 + 86 + 14, 0),
 )
 ARCHIVED = ()
 
@@ -154,6 +155,8 @@ def trial_details(total):
         'excludes the test harness, CLIB3R support code and linker padding.',
         'The string trial links 21 CODE modules without a runtime library. It',
         'shares 299 bytes with the stream trial, including both assembly fills.',
+        'The arithmetic trial resolves six conversion aliases and the call from',
+        'signed to unsigned conversion. Its seven relative calls need no LE sites.',
         'The menu trial also links the x87 emulator and its two startup callbacks',
         'from a source-built library. The exact build keeps its existing C for',
         'these ranges. This link adds no restored C credit.',

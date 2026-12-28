@@ -1074,6 +1074,33 @@ The stream trial also links `memset`, `toupper`, `_fmemmove` and the two
 fill functions. The [scope check](check_scope.py) removes these 299
 shared bytes, leaving 1,255 distinct bytes and all ten new sites.
 
+## Signed division and software conversions
+
+The [numeric target](numeric.rsp) places seven complete C objects in demo
+order. The six float-to-integer wrappers select different limits in CL.
+WLINK resolves all six names to the same truncation entry. The signed
+integer conversion calls the unsigned conversion for negative inputs.
+Its nonnegative path uses a short branch without an OMF fixup, so the
+two objects must remain adjacent.
+
+Use the compiler and linker roots from the string trial. Run the pair
+again with `-Watcom100a $kit` on both builds to exercise WLINK 10.0.
+WCC386 and WASM stay at 10.5. No library is staged. The string trial's
+six-byte DOS exit and its stack are outside the measured ranges.
+
+```powershell
+$a = .\experiments\conventional\build.ps1 -Watcom $watcom -Target numeric
+$b = .\experiments\conventional\build.ps1 -Watcom $watcom -Target numeric
+python experiments/conventional/check_numeric.py $a $rekit --repeat $b --reference work/reference.exe --controls work/exact
+```
+
+The [checker](check_numeric.py) compares all 348 bytes with the demo,
+including the seven relative calls and the signed branch. It verifies
+17 public entries, the WLINK map, the six aliases, both providers and
+repeatable objects and images. No absolute LE sites are needed.
+The [division fixture](../../tools/check_signed_division.py) checks the
+hidden result pointer, quotient and remainder at two placements.
+
 ## Linked stream and DOS file services
 
 `streams` links 50 restored CODE objects in [demo order](streams.rsp).

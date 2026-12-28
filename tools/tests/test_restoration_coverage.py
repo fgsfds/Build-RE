@@ -708,6 +708,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x6f22c - 0x6f1b9) + (0x70064 - 0x6ffe6) + (0x71b86 - 0x7162c)
         runtime += 0x7162c - 0x7139e  # GRAPH sysmtyper
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
+        runtime += 56 + (0x73fe8 - 0x73ec4)  # div and the contiguous conversion block
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
                          collision - 823 +
                          13259 + 1886 + geometry + renderer +
@@ -716,8 +717,8 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('86.792%).\nWLINK placed', details)
-        self.assertIn('86.792% of demo CODE', details)
+        self.assertIn('86.876%).\nWLINK placed', details)
+        self.assertIn('86.876% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
         self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 11,540 | 444 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
@@ -739,6 +740,7 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Stack checks and x87 setup | WLINK | 111 | 4 |', details)
         self.assertIn('| String writers and printf engine | WLINK | 2,661 | 3 |', details)
         self.assertIn('| Process, environment and DOS paths | WLINK | 2,329 | 25 |', details)
+        self.assertIn('| Signed division and software conversions | WLINK | 348 | 0 |', details)
         self.assertIn('| Runtime state and initialization | WLINK | 38 | 3 |', details)
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)

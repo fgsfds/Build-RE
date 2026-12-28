@@ -22,6 +22,7 @@ import check_front
 import check_hmi
 import check_menus
 import check_netlink
+import check_numeric
 import check_gamecore
 from check_geometry import BLOCK, GEOMETRY
 from check_palette import PALETTE
@@ -109,6 +110,7 @@ def trials():
     yield check_runtime_graphics.RANGES
     # The stream, update and menu trials already own 436 of these 474 bytes.
     yield check_runtime_state.RANGES
+    yield check_numeric.RANGES
 
 
 def verify(image):

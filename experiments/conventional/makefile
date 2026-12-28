@@ -200,7 +200,7 @@ rtitoa.obj : rtitoa.c rtdigits.h
     $(CC) rtitoa.c $(STRINGFLAGS) /or /nm=itoa /fo=$@
 rtmemmv.obj : rtmemmv.c
     $(CC) rtmemmv.c $(STRINGFLAGS) /or /nm=memmove /fo=$@
-rtstric.obj : rtstric.c rtdiff.h
+rtstric.obj : rtstric.c
     $(CC) rtstric.c $(STRINGFLAGS) /or /nm=stricmp /fo=$@
 rtfill.obj : rtfill.asm rtfill.inc
 strstart.obj : strstart.asm
@@ -226,7 +226,7 @@ delimmap.obj : delimmap.c
     $(CC) delimmap.c $(STRINGFLAGS) /or /nm=bits /fo=$@
 rtltoa.obj : rtltoa.c rtdigits.h
     $(CC) rtltoa.c $(STRINGFLAGS) /or /nm=ltoa /fo=$@
-rtnicmp.obj : rtnicmp.c rtdiff.h
+rtnicmp.obj : rtnicmp.c
     $(CC) rtnicmp.c $(STRINGFLAGS) /or /nm=strnicmp /fo=$@
 rtstrchr.obj : rtstrchr.c
     $(CC) rtstrchr.c $(STRINGFLAGS) /or /nm=strchr /fo=$@
@@ -235,6 +235,21 @@ strings.exe : rtstrcpy.obj rtstrlen.obj rtmemst.obj rtatoi.obj rtitoa.obj rtmemm
               rtfmove.obj rtmemcpy.obj rtfmemcp.obj rtncpy.obj rtncmp.obj rtctype.obj &
               delimmap.obj rtltoa.obj rtnicmp.obj rtstrchr.obj strstart.obj strings.rsp
     $(LD) @strings.rsp
+
+# The signed conversion has a short branch into the unsigned entry.
+# Keep both objects adjacent in numeric.rsp and check that transfer after linking.
+numeric : numeric.exe .SYMBOLIC
+rtdiv.obj : rtdiv.c
+    $(CC) rtdiv.c $(STREAMFLAGS) /fo=$@
+fltint.obj : fltint.c
+    $(CC) fltint.c /4r /s /bt=dos /fo=$@
+flttrunc.obj : flttrunc.c
+u32float.obj : u32float.c
+i32float.obj : i32float.c
+fltwiden.obj : fltwiden.c
+fltedge.obj : fltedge.c
+numeric.exe : rtdiv.obj fltint.obj flttrunc.obj u32float.obj i32float.obj fltwiden.obj fltedge.obj strstart.obj numeric.rsp
+    $(LD) @numeric.rsp
 
 # Stream services stay in demo order, including adjacent helper entries.
 streams : streams.exe .SYMBOLIC

@@ -69,12 +69,15 @@ def verify(memory, fill_object=None):
 
     for raw, result in ((b'', 0), (b' \t\r\n\v\f-21x', -21), (b'+039', 39), (b'--2', 0),
                         (b' - 9', 0), (b'12\x003', 12), (b'\xff5', 0), (b'\x805', 0),
-                        (b'2147483648', 0x80000000), (b'4294967298', 2)):
+                        (b'2147483648', 0x80000000), (b'4294967298', 2),
+                        (b'-2147483648', 0x80000000), (b' -4294967298', -2),
+                        (b'12\xff3', 12), (b'+', 0), (b'\t-', 0)):
         cpu.mem_write(HAYSTACK, raw + b'\0')
         assert call('atoi', HAYSTACK) == result & 0xffffffff, raw
 
     for left, right in ((b'', b''), (b'', b'A'), (b'z', b''), (b'AbCd', b'aBCd'),
-                        (b'abZ', b'ab['), (b'@', b'\x60'), (b'\xff', b'\x80'), (b'x\0Z', b'x\0Y')):
+                        (b'abZ', b'ab['), (b'@', b'\x60'), (b'\xff', b'\x80'), (b'x\0Z', b'x\0Y'),
+                        (b'A\x80', b'a\xff'), (b'Z\xff', b'z\x80'), (b'[\x80', b'{\x80')):
         cpu.mem_write(HAYSTACK, left + b'\0')
         cpu.mem_write(NEEDLE, right + b'\0')
         a, b = left.lower(), right.lower()
@@ -91,6 +94,10 @@ def verify(memory, fill_object=None):
         for ch in (0, 97, 98, 255, 128):
             pos = (text + b'\0').find(bytes([ch]))
             assert call('strchr', NEEDLE, ch) == (0 if pos < 0 else NEEDLE + pos)
+        # This CRT does not truncate the int to a byte. The low bytes
+        # below can match the terminator, an ASCII letter or a high byte.
+        for ch in (0x100, 0x161, 0xffffff80, 0xffffffff):
+            assert call('strchr', NEEDLE, ch) == 0, (text, ch)
         for n in (0, 1, len(text), len(text) + 1, len(text) + 4):
             cpu.mem_write(HAYSTACK - 1, guard * (n + 2))
             assert call('strncpy', HAYSTACK, NEEDLE, n) == HAYSTACK

@@ -140,6 +140,7 @@ check_release_dos_selector {exe} {build}/rds.obj | rds
 check_configure_fpu {exe} {asm}/ini87386.bin | chk8087
 check_mono_pixel_address {exe} {build}/vgapix.obj {build}/grcga.obj | vgapix grcga
 check_engine_pixels {exe} {build} | pixels portio editor16
+check_signed_division {exe} {build}/rtdiv.obj | rtdiv
 check_float_integer_conversions {exe} --unsigned-object {build}/u32float.obj --truncate-object {build}/flttrunc.obj | fltint u32float i32float flttrunc fltwiden
 check_spawn_fpu_callbacks {exe} | chk8087 save8087
 check_mouse_binding {exe} | mouseui
