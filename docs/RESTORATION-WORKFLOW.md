@@ -44,7 +44,15 @@ python -B tools/restore.py context available_stack_bytes src/game/buffer_emit_by
 Pass only a trusted installation. The command loads its reporting helper,
 prints short rows and saves full JSON in ignored `work/contexts/`. Failed
 selectors remain visible and return nonzero. Omit `--rekit` for native JSON.
-Refresh after edits.
+Refresh after edits. With matching-decomp 2.5.250, identical display text
+can refer to an earlier summary. Check the saved records independently.
+
+Run small or exhaustive families in one pass. For a single flag profile
+where one match is enough, the plugin's `probe --pilot auto` runs all
+inputs below 64 and samples 16 otherwise. Put the control first. Resume
+without the pilot for full coverage. Count startup and resume time together.
+Keep the full gate on frozen inputs. Check cheap independent pins first
+and never reuse a focused result as acceptance evidence.
 
 Each row lists every version, program, file position and source range.
 Open the snapshot for defines and fixups. Use the exact assembly path
@@ -355,6 +363,13 @@ For aliased spans, keep one verified canonical production placement. Update the
 manifest recorder so regeneration does not restore a redundant ASM writer.
 
 ## Publication
+
+For delegated triage, give one helper a fresh context and only the full
+SHA, repo, branch and expected checks or a redacted failure log. Ask for
+the run link, attempt, first failing step and missing evidence. Use routine
+polling for waits. Keep edits, reruns, credentials and final decisions
+with the integrator. If no workflow is configured, record that separately
+from a passing run. Verify the evidence below before reporting success.
 
 There is no tracked Actions workflow. Report empty check lists as no checks.
 For authorized pushes query the exact SHA with the GitHub API. Follow
