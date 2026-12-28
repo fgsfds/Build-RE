@@ -1004,14 +1004,11 @@ keep the source-built formatter in both kits.
 ## Source-built graphics
 
 The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
-uses 15 C objects in place of GRAPH 10.0a members 50, 54, 104, 116,
-124, 71, 130, 111, 107, 95, 96, 94, 153, 147 and 73 in WLIB order. WLINK
-10.0 selects text output, position, color, window bounds, screen clearing,
-cursor state, scrolling, character rendering, the Super VGA driver, text
-rows, line drawing, adapter detection, spans, clipping and the line buffer. Both fresh
-links reproduce the previous front-end executable, including all 2,189
-LE records. The map and demo agree on 128 referenced symbols at 127
-destinations. The Cirrus and Paradise page
+builds 30 [GRAPH members](../experiments/conventional/rtgraph.lst) from C.
+WLINK 10.0 selects all 30 ahead of the vendor library. The remaining
+29 come from GRAPH 10.0a. Both fresh links reproduce the previous
+front-end executable, including all 2,189 LE records. The map and demo
+agree on 144 referenced names at 143 destinations. The Cirrus and Paradise page
 callbacks share one entry. Both line wrappers call the private dispatcher
 at member offset 236. The clipped span calls its own fill entry. The
 clipper calls the outcode function six times and uses both private
@@ -1020,11 +1017,13 @@ intersection helpers. The compiler shares the final return directly.
 The [scroll module](../src/runtime/txtscrl.c) keeps `GrShift_` and
 `TxtShift_` private. Their calls resolve within the member. WLINK also
 resolves both clear helpers in the source-built [screen module](../src/runtime/clear_screen.c).
-The row length and stack bound still come from the vendor archive.
+[Viewport sizing](../src/runtime/viewport_bitmap_size.c) now supplies
+the row length. The stack bound still comes from the vendor archive.
 The [line buffer](../src/runtime/graphics_line_kernel.c) calls the stack
 bound at member offset 79 and stores the error status at offset 101.
-The selected CODE totals 9,275 bytes with 348 absolute and 105 relative
-fields. The 607 initialized bytes include 112 callback pointers. Each
+The selected CODE totals 10,886 bytes with 440 absolute and 126 relative
+fields. The 675 initialized bytes include 112 callback pointers, the
+64-byte VGA lookup and the four private EGA intensities. Each
 object agrees with the historical member on all initialized segments and
 ordered fixups. The raw object streams differ in declaration record
 boundaries. This evidence identifies the linked code and leaves the
@@ -1034,7 +1033,7 @@ In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
-uses source for all 15 modules in both profiles.
+uses source for all 30 modules in both profiles.
 
 ## x87 library and fixup order
 

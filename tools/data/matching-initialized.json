@@ -561,6 +561,30 @@
       "object_content_sha256": "c973a0ad975f0492333caac4c86a701a0aa7a6ff2ada7ebb70cd0bbe9b6c621a"
     },
     {
+      "kind": "graphics legacy VGA colors",
+      "object": "oldpal.obj",
+      "bytes": 64,
+      "object_sha256": "8b7d61ed6a49ec10a17ee381955963f939acecde9c2c21dad4ce5cd05bd1ac29",
+      "payload_sha256": "cda47a4d73deda71aa8511e0872d1163086b1bf8b3934430a142d11c736be925",
+      "raw_offset": "0xb2990",
+      "ds_offset": "0x17390",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "8b7d61ed6a49ec10a17ee381955963f939acecde9c2c21dad4ce5cd05bd1ac29"
+    },
+    {
+      "kind": "graphics EGA component bits",
+      "object": "palrepl.obj",
+      "bytes": 4,
+      "object_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+      "payload_sha256": "c33e5fa1ecd4682988e51fd30e90292ed902d6fe6ca75ee49001264897d18c5a",
+      "raw_offset": "0xb298c",
+      "ds_offset": "0x1738c",
+      "le_targets": 0,
+      "object_segment": "_DATA",
+      "object_content_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3"
+    },
+    {
       "kind": "runtime static streams, file mode and list pointer",
       "object": "strmdefs.obj",
       "bytes": 529,
@@ -811,15 +835,6 @@
       "raw_offset": "0xb231c",
       "ds_offset": "0x16d1c",
       "object_content_sha256": "628e31e1ad50dcfcaba9b281a86b59cec99668bbf0562de6395cf9bee575f8a4"
-    },
-    {
-      "kind": "graphics EGA palette tables",
-      "object": "gfxpal.obj",
-      "object_sha256": "b8d74f4f082d4ad31eeb70a74b1f9bad0db3ea86a71a2b80572d05dbcdadc84f",
-      "bytes": 68,
-      "raw_offset": "0xb298c",
-      "ds_offset": "0x1738c",
-      "object_content_sha256": "06a930cba511977ba01b683099ac80677b2d977d741bdd8e4ae94e4a82b59eb4"
     },
     {
       "kind": "graphics fill pattern defaults",

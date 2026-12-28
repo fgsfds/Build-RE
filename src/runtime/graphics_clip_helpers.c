@@ -1,34 +1,3 @@
-extern short clip_left, clip_right, clip_top, clip_bottom;
-extern void begin_graphics_device(void);
-#pragma aux begin_graphics_device modify exact [eax];
-extern void end_graphics_device(void);
-#pragma aux end_graphics_device modify exact [eax];
-/* Keep y in EDX when calling the existing span routine from the row loop. */
-#pragma aux draw_span_y_first "_L1Fill_" parm [edx] [eax] [ebx] modify exact [eax edx ebx];
-extern void draw_span_y_first(short y, short x, short width);
-
-void fill_graphics_rectangle(short x1, short y1, short x2, short y2)
-{
-    short width;
-    short tmp;
-    if (x1 > x2) {
-        tmp = x1;
-        x1 = x2;
-        x2 = tmp;
-    }
-    if (y1 > y2) {
-        tmp = y1;
-        y1 = y2;
-        y2 = tmp;
-    }
-    width = x2 - x1 + 1;
-    begin_graphics_device();
-    for (; y1 <= y2; ++y1)
-        draw_span_y_first(y1, x1, width);
-    end_graphics_device();
-}
-
-extern short drawing_color;
 extern short cursor_visible;
 extern unsigned char graphics_active;
 extern void set_bios_cursor_visible(short visible);
@@ -47,62 +16,7 @@ void show_graphics_cursor(void)
     cursor_visible = 1;
 }
 
-extern short drawing_action;
-extern short get_drawing_action(void);
-#pragma aux get_drawing_action modify exact [eax];
-
-short set_drawing_action(short action)
-{
-    short previous = get_drawing_action();
-    switch (action) {
-    case 4:
-        drawing_action = 1;
-        break;
-    case 1:
-        drawing_action = 2;
-        break;
-    case 0:
-        drawing_action = 3;
-        break;
-    case 2:
-    case 3:
-    default:
-        drawing_action = 0;
-        break;
-    }
-    return previous;
-}
-
-extern unsigned char clipping_enabled;
-extern short saved_clip_left, saved_clip_right, saved_clip_top, saved_clip_bottom;
-extern short screen_width, screen_height;
-extern void recalculate_coordinate_scales(void);
-#pragma aux recalculate_coordinate_scales modify exact [eax];
-
-short set_graphics_clipping(unsigned char enabled)
-{
-    short previous = clipping_enabled;
-    short bottom;
-
-    clipping_enabled = enabled;
-    if (enabled) {
-        clip_left = saved_clip_left;
-        clip_right = saved_clip_right;
-        clip_top = saved_clip_top;
-        bottom = saved_clip_bottom;
-    } else {
-        clip_right = screen_width - 1;
-        bottom = screen_height;
-        /* Preserve Watcom's ordering of the edge stores around the decrement. */
-        *(volatile short *)&clip_left = 0;
-        --bottom;
-        *(volatile short *)&clip_top = 0;
-    }
-    clip_bottom = bottom;
-    recalculate_coordinate_scales();
-    return previous;
-}
-
+extern short set_drawing_action(short action);
 extern int cursor_row_in_ebx(int row);
 #pragma aux cursor_row_in_ebx = "" parm [ebx] value [ebx] modify exact [];
 /* Carry the text-cell span in the original draw registers. */

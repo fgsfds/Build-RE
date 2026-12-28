@@ -366,6 +366,22 @@ def retained_source_chain(prior, revisions):
     return digest
 
 
+def check_measured_input(obj, item, prior):
+    """Follow older measurements that cover only a subset of a C object."""
+    # Historical records include timestamps. Keep those pins separate from
+    # the objects rebuilt for this comparison, then match each recorded span.
+    if (prior.get('object', obj) != obj
+            or any(item.get('prior_' + kind + '_sha256') != prior[kind + '_object_sha256']
+                   for kind in ('ordinary', 'marker'))):
+        raise ValueError('Merged input differs from historical object')
+    for public in prior.get('publics', [prior]):
+        rows = [row for row in item['publics'] if row['previous_symbol'] == public['symbol']]
+        if (len(rows) != 1 or rows[0]['bytes'] != public['bytes']
+                or rows[0]['raw_offset'] != public.get('raw_offset', rows[0]['raw_offset'])
+                or rows[0]['previous_inline_offsets'] != public['inline_offsets']):
+            raise ValueError('Merged input differs from measured public')
+
+
 def check_merged_unit(transfer, history, inventory):
     """Track each executable span through a merge or a split into whole members."""
     outputs = transfer.get('outputs')
@@ -374,6 +390,8 @@ def check_merged_unit(transfer, history, inventory):
     paths = {item['source'] for item in outputs.values()}
     if (transfer.get('target_sha256') != TARGET_SHA256 or len(transfer['inputs']) < 2
             or not paths or len(paths) != len(outputs)
+            or any(not text_sha_matches((ROOT / path).read_bytes(), pin)
+                   for path, pin in transfer.get('source_headers', {}).items())
             or any(not text_sha_matches((ROOT / item['source']).read_bytes(), item['source_sha256'])
                    for item in outputs.values())):
         raise ValueError('Invalid merged C source')
@@ -400,12 +418,18 @@ def check_merged_unit(transfer, history, inventory):
                         or last.get('measured_bytes') != sum(row['bytes'] for row in rows)
                         or any(item[key] != last[key] for key in ('ordinary_content_sha256', 'marker_content_sha256'))):
                     raise ValueError('Merged object differs from its revision')
+            elif 'ordinary_object_sha256' in last and 'marker_object_sha256' in last:
+                check_measured_input(obj, item, last)
             elif (last.get('object') != obj or len(rows) != 1 or rows[0]['bytes'] != last['bytes']
                   or int(last['raw_offset'], 16) != rows[0]['raw_offset']
                   or last['after_sha256'] != item['ordinary_object_sha256']
                   or last['after_marker_sha256'] != item['marker_object_sha256']):
                 raise ValueError('Merged object differs from its single-public measurement')
-            recorded = {change['symbol']: change['inline_offsets'] for change in changes if 'symbol' in change}
+            recorded = {}
+            for change in changes:
+                if 'symbol' in change:
+                    recorded[change['symbol']] = change['inline_offsets']
+                recorded.update((entry['symbol'], entry['inline_offsets']) for entry in change.get('publics', ()))
             if any(not any(row['previous_symbol'] == name and row['previous_inline_offsets'] == ranges
                            for row in rows) for name, ranges in recorded.items()):
                 raise ValueError('Merged public differs from previous inline measurement')
@@ -515,7 +539,10 @@ def read_attribution_audit():
         evidence = (ROOT / entry['evidence']).read_bytes()
         if not text_sha_matches(evidence, entry['sha256']):
             raise ValueError('Merged unit evidence digest differs')
-        inputs = check_merged_unit(json.loads(evidence), source_transfers, inventory)
+        transfer = json.loads(evidence)
+        inputs = check_merged_unit(transfer, source_transfers, inventory)
+        for source, revision in transfer.get('retained_sources', {}).items():
+            retained.setdefault(source, []).append(revision)
         if inputs & (merged | consolidated.keys() | retained.keys()):
             raise ValueError('Conflicting merged source history')
         merged.update(inputs)

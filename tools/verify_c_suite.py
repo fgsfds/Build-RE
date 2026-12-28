@@ -109,19 +109,6 @@ RUNTIME_HELPERS = ('graphics_stack_limit_', 'min_')
 RANDOM_NUMBER = ('initrandnext_', 'rand_', 'srand_')
 ERROR_SETTERS = ('set_permission_denied_', 'set_errno_', 'set_bad_address_',
                  'bad_file_descriptor_', 'set_runtime_error_', 'call_stream_hook_')
-GRAPHICS_DEVICE = ('initialize_graphics_device_', 'shutdown_graphics_device_',
-                   'begin_graphics_device_', 'end_graphics_device_')
-GRAPHICS_STATE = (
-    'set_absolute_graphics_pair_',
-    'set_nonzero_graphics_pair_',
-    'set_graphics_word_a5_',
-    'set_graphics_word_ab_',
-    'set_graphics_pair_ad_',
-    'get_drawing_color_',
-    'set_drawing_color_',
-    'replace_drawing_color_',
-    'get_background_color_',
-)
 DEMO_MENU = ('initialize_demo_menu_', 'new_game_disabled_')
 MOUSE_MENU = ('empty_menu_hook_', 'disabled_menu_hook_', 'initialize_mouse_menus_', 'scale_mouse_',
               'apply_mouse_button_binding_', 'run_mouse_sensitivity_menu_', 'run_mouse_button_menu_',
@@ -296,8 +283,6 @@ OBJECT_NAMES.update({symbol: 'rtleaf' for symbol in RUNTIME_HELPERS})
 OBJECT_NAMES['tell_'] = 'rttell'
 OBJECT_NAMES.update({symbol: 'randcrt' for symbol in RANDOM_NUMBER})
 OBJECT_NAMES.update({symbol: 'errno' for symbol in ERROR_SETTERS})
-OBJECT_NAMES.update({symbol: 'gfxstate' for symbol in GRAPHICS_STATE})
-OBJECT_NAMES.update({symbol: 'gfxdev' for symbol in GRAPHICS_DEVICE})
 OBJECT_NAMES.update({'print_runtime_message_': 'rtprint', 'flatten_sprite_': 'flatsp',
                      'crush_sprite_': 'flatsp'})
 OBJECT_NAMES.update({'setsprite_': 'sprpos',
@@ -361,14 +346,10 @@ OBJECT_NAMES.update({symbol: 'engheap' for symbol in ENGINE_HEAP})
 OBJECT_NAMES.update({symbol: 'crushvw' for symbol in CRUSH_VIEW})
 OBJECT_NAMES['request_menu_redraw_'] = 'menuunit'
 
-GRAPHICS_AVAILABILITY = ('graphics_available_', 'check_graphics_and_hide_cursor_')
-OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_AVAILABILITY, 'gfxavail'))
-OBJECT_NAMES['viewport_bitmap_size_'] = 'vpbits'
 
 OBJECT_NAMES.update({'__get_errno_ptr_': 'erraddr', '__get_doserrno_ptr_': 'erraddr'})
 
 
-OBJECT_NAMES.update(dict.fromkeys(('bitmap_row_bytes_', 'bitmap_rectangle_size_'), 'bitrow'))
 TEXT_OUTPUT = (
     'OutputString_', '_outtext_', '_outmem_', '_scrolltextwindow_', '_gettextcursor_', '_settextcursor_',
 )
@@ -378,8 +359,6 @@ TEXT_MODES = (
     'Load_VGA_', 'Load_EGA_', 'Load_MCGA_', '_setvideomoderows_',
 )
 OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
-GRAPHICS_FILL_PATTERN = ('get_fill_pattern_', 'set_fill_pattern_')
-OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_FILL_PATTERN, 'gfxfill'))
 OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
 VIDEO_MODES = (
     'set_video_mode_', 'resolve_video_mode_', 'detect_color_adapter_', 'probe_crtc_cursor_register_',
@@ -397,11 +376,6 @@ STANDARD_TEXT_ROWS = (
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
 OBJECT_NAMES['unmap_coordinate_pair_'] = 'coordun'
-PALETTE_REPLACEMENT = (
-    'replace_palette_entry_', 'replace_palette_', 'set_background_color_', 'upload_palette_entries_',
-    'read_palette_entry_', 'write_palette_entry_',
-)
-OBJECT_NAMES.update(dict.fromkeys(PALETTE_REPLACEMENT, 'palrepl'))
 
 OBJECT_NAMES['show_intro_'] = 'menuunit'
 OBJECT_NAMES['draw_intro_screen_'] = 'menuunit'
@@ -486,9 +460,7 @@ OBJECT_NAMES['round_single_store_'] = 'rndsst'
 OBJECT_NAMES['round_double_overflow_mask_'] = 'rndsst'
 
 GRAPHICS_CLIP_HELPERS = (
-    'fill_graphics_rectangle_', 'show_graphics_cursor_',
-    'set_drawing_action_', 'set_graphics_clipping_',
-    'toggle_graphics_cursor_line_',
+    'show_graphics_cursor_', 'toggle_graphics_cursor_line_',
 )
 OBJECT_NAMES.update(dict.fromkeys(GRAPHICS_CLIP_HELPERS, 'gfxclip'))
 OBJECT_NAMES['setupslopevlin_'] = 'slpcfg'
@@ -692,8 +664,7 @@ FLOAT_INTEGER_CONVERSIONS = (
     'float_to_u16_', 'float_to_i8_', 'float_to_u8_',
 )
 OBJECT_NAMES.update(dict.fromkeys(FLOAT_INTEGER_CONVERSIONS, 'fltint'))
-OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', 'restore_cursor_if_enabled_': 'restcur',
-                     'find_legacy_palette_index_': 'oldpal', '__setbits_': 'delimmap',
+OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', '__setbits_': 'delimmap',
                      'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind',
                      'set_text_video_mode_': 'txtvmode', 'detect_mono_adapter_': 'monodet'})
 PLANAR_DRAWING = (
@@ -3796,8 +3767,6 @@ GROUPS = {
     'doserrno': (114, ('dosret0_', 'translate_exec_result_', 'set_dos_errno_')),
     'fltint': (60, FLOAT_INTEGER_CONVERSIONS),
     'initargv': (422, ('__Init_Argv_', '_SplitParms_')),
-    'restcur': (15, ('restore_cursor_if_enabled_',)),
-    'oldpal': (37, ('find_legacy_palette_index_',)),
     'delimmap': (62, ('__setbits_',)),
     'strfind': (194, ('strstr_',)),
     'rttok': (149, ('strtok_',)),
@@ -3903,7 +3872,7 @@ GROUPS = {
                         'restore_keyboard_interrupt_', 'keyboard_interrupt_', 'sectors_share_portal_')),
     'loadslot': (5432, ('read_game_data_',)),
     'saveslot': (5409, ('write_game_data_',)),
-    'gfxclip': (470, GRAPHICS_CLIP_HELPERS),
+    'gfxclip': (201, GRAPHICS_CLIP_HELPERS),
     'slpcfg': (140, ('setupslopevlin_', 'setupslopevlin2_')),
     'gfxasp': (96, ('reset_graphics_aspect_settings_',)),
     'coordpr': (126, COORDINATE_PAIRS),
@@ -3926,19 +3895,14 @@ GROUPS = {
     'rtcmain': (79, ('__CMain',)),
     'crtinit': (75, ('__InitRtns',)),
     'crtfinal': (79, ('__FiniRtns',)),
-    'bitrow': (123, ('bitmap_row_bytes_', 'bitmap_rectangle_size_')),
     'outtext': (686, TEXT_OUTPUT),
-    'gfxfill': (158, GRAPHICS_FILL_PATTERN),
     'gfxconf': (34, ('get_video_configuration_',)),
     'vidmode': (2135, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
     'stdrows': (1533, STANDARD_TEXT_ROWS),
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
-    'palrepl': (608, PALETTE_REPLACEMENT),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
-    'gfxavail': (72, GRAPHICS_AVAILABILITY),
-    'vpbits': (64, ('viewport_bitmap_size_',)),
     'palfade': (1605, PALETTE_FADE),
     'asciilow': (14, ('tolower_',)),
     'fltedge': (14, ('float_positive_zero_', 'float_largest_finite_')),
@@ -4039,8 +4003,6 @@ GROUPS = {
     'rttell': (17, ('tell_',)),
     'randcrt': (58, RANDOM_NUMBER),
     'errno': (59, ERROR_SETTERS),
-    'gfxstate': (166, GRAPHICS_STATE),
-    'gfxdev': (39, GRAPHICS_DEVICE),
     'flatsp': (387, ('flatten_sprite_', 'crush_sprite_')),
     'rtprint': (34, ('print_runtime_message_',)),
     'exitcb': (55, ('run_exit_callbacks_',)),
@@ -4180,7 +4142,8 @@ def verify_compiler_groups(exe, directory, names=None):
             if name == 'presgrp' and LEAVES[symbol][0] != presentation_raw() + offset:
                 raise ValueError('Presentation group must stay contiguous')
             # Intact units must match all public positions relative to their first symbol.
-            contiguous = name in PROCESS_MEMBERS or name in HMI_GROUPS or name in DESCRIPTOR_UNITS or name in (
+            contiguous = name in GRAPH_STATE_UNITS or name in PROCESS_MEMBERS or name in HMI_GROUPS
+            contiguous = contiguous or name in DESCRIPTOR_UNITS or name in (
                 'hook387', 'xmsg', 'fprtf', 'initargv', 'chk8087', 'outtext', 'setrows',
                 'cfgunit', 'sprlists', 'sprmake', 'keyunit', 'itemsel', 'cdaudio', 'gameinit', 'frameprf',
                 'demomenu', 'mouseui', 'ctlmenu', 'rtfgetc', 'rtfseek', 'stdwrap', 'rtfclose',
@@ -5081,6 +5044,29 @@ for _unit, (_size, _publics) in {
     GROUPS[_unit] = (_size, tuple(name for name, _ in _publics))
     OBJECT_NAMES.update(dict.fromkeys(GROUPS[_unit][1], _unit))
     COMPILER_GROUP_PUBLIC_LAYOUTS[_unit] = _publics
+
+# These are complete members, including the two private palette routines.
+GRAPH_STATE_UNITS = {
+    'chsize': (31, ('_setcharsize_',)),
+    'txorient': (34, ('_settextorient_',)),
+    'txpath': (7, ('_settextpath_',)),
+    'chspace': (7, ('_setcharspacing_',)),
+    'txalign': (14, ('_settextalign_',)),
+    'gfxcolor': (67, ('_getcolor_', '_setcolor_', '_L2setcolor_')),
+    'bkgcolor': (115, ('_getbkcolor_', '_setbkcolor_')),
+    'gfxfill': (158, ('_getfillmask_', '_setfillmask_')),
+    'oldpal': (37, ('_CnvColour_',)),
+    'gfxblock': (73, ('_L1Block_',)),
+    'gsetclip': (115, ('_setclip_',)),
+    'gfxdev': (126, ('_GraphMode_', '_GrProlog_', '_GrEpilog_', '_InitDevice_', '_FiniDevice_',
+                    '_StartDevice_', '_ResetDevice_')),
+    'vpbits': (187, ('_imagesize_', '_L2imagesize_', '_RowLen_')),
+    'palrepl': (499, ('_remappalette_', '_RemapNum_', '_remapallpalette_', 'PutPalette_',
+                     'GetPalette_')),
+}
+GROUPS.update(GRAPH_STATE_UNITS)
+for _unit, (_, _symbols) in GRAPH_STATE_UNITS.items():
+    OBJECT_NAMES.update(dict.fromkeys(_symbols, _unit))
 
 GROUPS['txtscrl'] = (986, ('_ScrollWindow_', 'GrShift_', 'TxtShift_'))
 OBJECT_NAMES.update(dict.fromkeys(GROUPS['txtscrl'][1], 'txtscrl'))

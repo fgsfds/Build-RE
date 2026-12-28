@@ -68,6 +68,7 @@ runtime/dosmode.h
 runtime/heapreg.h
 runtime/rtbreak.h
 runtime/doskey.h
+runtime/grstate.h
 runtime/timdata.h
 network/netregs.h
 network/netpkt.h

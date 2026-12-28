@@ -67,9 +67,9 @@
       "public_sha256": "6a3572cff99afaad39af7da9cf234d5812438505ade16a9d9f8767de8639c9ed",
       "inline_ranges": []
     },
-    "get_fill_pattern_": {
+    "_getfillmask_": {
       "source": "src/runtime/graphics_fill_pattern.c",
-      "source_sha256": "c9024aeb79a10a157737ecc2a13bfeb899d719bc64546041728ea9af8a8fe183",
+      "source_sha256": "1f6f0714fd99107af06a434cd3845c2b6fcc9e49a7420983c4ba09d4d3ed8bc5",
       "public_sha256": "3097f64c924df10898031156085919964712aab545f4e8887f76f6e82b542bc7",
       "inline_ranges": []
     },
@@ -653,7 +653,7 @@
     {
       "symbol": "mono_pattern_count_",
       "raw_offset": "0x97547",
-      "public": "get_fill_pattern_",
+      "public": "_getfillmask_",
       "start": 12,
       "end": 17,
       "bytes": 5
@@ -661,7 +661,7 @@
     {
       "symbol": "two_bit_pattern_count_",
       "raw_offset": "0x97584",
-      "public": "get_fill_pattern_",
+      "public": "_getfillmask_",
       "start": 12,
       "end": 17,
       "bytes": 5
@@ -669,7 +669,7 @@
     {
       "symbol": "two_bit_scan_count_",
       "raw_offset": "0x9763f",
-      "public": "get_fill_pattern_",
+      "public": "_getfillmask_",
       "start": 12,
       "end": 17,
       "bytes": 5
@@ -2029,7 +2029,7 @@
     {
       "symbol": "native_register_8dd3a_",
       "raw_offset": "0x8dd3a",
-      "public": "get_fill_pattern_",
+      "public": "_getfillmask_",
       "start": 12,
       "end": 17,
       "bytes": 5
@@ -2037,7 +2037,7 @@
     {
       "symbol": "native_register_8dd0f_",
       "raw_offset": "0x8dd0f",
-      "public": "get_fill_pattern_",
+      "public": "_getfillmask_",
       "start": 12,
       "end": 17,
       "bytes": 5

@@ -1496,9 +1496,9 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from 15 complete C objects compiled by the bundled WCC386. WLINK
+from 30 complete C objects compiled by the bundled WCC386. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
-44 members. The bundled front end keeps all 59 providers from 10.5.
+29 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1519,13 +1519,29 @@ That version calls `_SetRows_`, an extra entry absent from the matching
 | [clearscrr](../../src/runtime/clear_screen.c) | 153 | 602 | 32 | 18 | 0 |
 | [dispcursr](../../src/runtime/display_cursor.c) | 147 | 18 | 2 | 0 | 0 |
 | [l0drwlinr](../../src/runtime/graphics_line_kernel.c) | 73 | 448 | 1 | 1 | 0 |
+| [setchsizr](../../src/runtime/set_character_size.c) | 106 | 31 | 2 | 0 | 0 |
+| [settxtorr](../../src/runtime/set_text_orientation.c) | 101 | 34 | 3 | 0 | 0 |
+| [settxpthr](../../src/runtime/set_text_path.c) | 103 | 7 | 1 | 0 | 0 |
+| [setchspcr](../../src/runtime/set_character_spacing.c) | 105 | 7 | 1 | 0 | 0 |
+| [settxtalr](../../src/runtime/set_text_alignment.c) | 102 | 14 | 2 | 0 | 0 |
+| [colorr](../../src/runtime/graphics_color.c) | 150 | 67 | 4 | 2 | 0 |
+| [bkcolorr](../../src/runtime/background_color.c) | 154 | 115 | 8 | 3 | 0 |
+| [fillmaskr](../../src/runtime/graphics_fill_pattern.c) | 145 | 158 | 9 | 0 | 0 |
+| [cnvcolorr](../../src/runtime/find_legacy_palette_index.c) | 64 | 37 | 1 | 0 | 64 |
+| [plotactnr](../../src/runtime/get_drawing_action.c) | 113 | 141 | 10 | 1 | 0 |
+| [l1blockr](../../src/runtime/graphics_block.c) | 131 | 73 | 0 | 3 | 0 |
+| [clipr](../../src/runtime/set_graphics_clipping.c) | 152 | 115 | 15 | 1 | 0 |
+| [devutilsr](../../src/runtime/graphics_device.c) | 148 | 126 | 12 | 2 | 0 |
+| [imagesizr](../../src/runtime/viewport_bitmap_size.c) | 132 | 187 | 7 | 3 | 0 |
+| [remappalr](../../src/runtime/replace_graphics_palette.c) | 108 | 499 | 17 | 6 | 4 |
 
 [The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
-It verifies both archives, the 27-byte constant pool and all 112 function
-pointers in the Super VGA device records. Only the second member has
-initialized `_DATA`. The verifier scans every member for CODE and pairs
+Use matching-decomp 2.5.246 or newer. The check verifies both archives,
+the 27-byte constant pool, all 112 Super VGA function pointers and both
+palette tables. Members 2, 24 and 30 contribute initialized `_DATA`.
+The verifier scans every member for CODE and pairs
 that segment with its own private CODE by physical member number. It
-requires both directions to agree and checks all 34 exported symbols
+requires both directions to agree and checks the exported symbols
 against the map. Both private line calls must land at the local entry
 inside the same member. The clipping call in `l1fillr` must reach the
 first byte of its own span routine. In `l1clipr`, six calls reach
@@ -1539,8 +1555,16 @@ graphics or text helper in the same member. Both `dispcursr` fields must
 resolve to `__CursState`. Other state switches share the same opcodes.
 For the line buffer, the relative call must reach the stack bound and the
 word store must select the graphics error field in both images.
-The 112 device callback fields are in DATA, leaving 348 absolute CODE
+The 112 device callback fields are in DATA, leaving 440 absolute CODE
 fields in the relocation count.
+
+Three short text setters each have two possible placements. With
+`--peer-fields`, character size and orientation independently locate
+`__TextSettings` through four fields at offsets 0, 2, 6 and 8. Path,
+spacing and alignment must agree with that base in each executable.
+The same check follows both palette tables and all three calls to the
+private palette helpers. It also checks the four drawing actions and
+the two references to their tables in CODE.
 
 To reproduce the control for `--compare-graph PATH/FRONT.EXE`, omit only
 `GRAPH100=1` from a separate 10.0a stage's WMAKE command. Keep `CC105`,

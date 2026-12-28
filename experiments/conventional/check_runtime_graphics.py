@@ -28,9 +28,39 @@ MODULE_NAMES = {'gclipwr': 'l1liner', 'gspan': 'l1fillr', 'gclrect': 'l1clipr',
                 'txtchr': 'putcharr', 'txtscrl': 'scrollwr', 'txtpos': 'textposr',
                 'txtcolor': 'textcolr', 'txtwind': 'textwindr',
                 'txtclear': 'clearscrr', 'txtcurs': 'dispcursr', 'gkernel': 'l0drwlinr'}
-PROVIDERS = ('outtextr', 'textposr', 'textcolr', 'textwindr', 'clearscrr',
-             'dispcursr', 'scrollwr', 'putcharr', 'grsvgar', 'setrowsr',
-             'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
+# Staged name, historical name and ordinal, demo position, CODE bytes,
+# OMF fixups and absolute LE operands. Keep WLIB order separate from load order.
+STATE = (
+    ('chsize', 'setchsizr', 106, 0x7162c, 31, 2, 2),
+    ('txorient', 'settxtorr', 101, 0x7164b, 34, 3, 3),
+    ('txpath', 'settxpthr', 103, 0x7166d, 7, 1, 1),
+    ('chspace', 'setchspcr', 105, 0x71674, 7, 1, 1),
+    ('txalign', 'settxtalr', 102, 0x7167b, 14, 2, 2),
+    ('gfxcolor', 'colorr', 150, 0x71a3f, 67, 6, 4),
+    ('bkgcolor', 'bkcolorr', 154, 0x6f1b9, 115, 11, 8),
+    ('gfxfill', 'fillmaskr', 145, 0x719a1, 158, 9, 9),
+    ('oldpal', 'cnvcolorr', 64, 0x718ef, 37, 1, 1),
+    ('drawact', 'plotactnr', 113, 0x71914, 141, 11, 10),
+    ('gfxblock', 'l1blockr', 131, 0x71a82, 73, 3, 0),
+    ('gsetclip', 'clipr', 152, 0x71689, 115, 16, 15),
+    ('gfxdev', 'devutilsr', 148, 0x6ffe6, 126, 14, 12),
+    ('vpbits', 'imagesizr', 132, 0x71acb, 187, 10, 7),
+    ('palrepl', 'remappalr', 108, 0x716fc, 499, 23, 17),
+)
+PALETTE = {'oldpal': (64, 0x17390), 'palrepl': (4, 0x1738c)}
+for name, module, _, address, size, fixups, sites in STATE:
+    sections = (('graph_text', size, fixups),)
+    if name in PALETTE:
+        sections += (('_DATA', PALETTE[name][0], 0),)
+    MEMBERS += ((name, sections),)
+    RANGES += ((address, size, sites),)
+    MODULE_NAMES[name] = module
+
+PROVIDERS = ('outtextr', 'textposr', 'bkcolorr', 'textcolr', 'textwindr', 'clearscrr',
+             'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grsvgar', 'setrowsr',
+             'setchsizr', 'settxtorr', 'settxpthr', 'setchspcr', 'settxtalr', 'clipr',
+             'remappalr', 'cnvcolorr', 'plotactnr', 'fillmaskr', 'colorr', 'l1blockr',
+             'imagesizr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
 
 
 def check_device(code, data, demo):
@@ -66,7 +96,8 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     check_sections(stage, rekit, archive, MEMBERS)
     # The pinned 10.0a library is already present for the remaining providers.
     check_sections(stage, rekit, stage / 'lib386/dos/graph.lib', MEMBERS,
-                   (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73))
+                   (50, 54, 104, 116, 124, 71, 130, 111, 107, 95, 96, 94, 153, 147, 73)
+                   + tuple(row[2] for row in STATE))
     if controls:
         for name, _ in MEMBERS:
             obj = name + '.obj'
@@ -78,13 +109,14 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
     def placements(file, demo):
         opts = (['--compare-providers', image] if demo else
                 ['--wlink-map', link, '--require-clean-map', '--require-all-members'])
-        proof = report(rekit, 'omf-candidates', file, archive, '--with-data-members', '2', '_DATA', '2',
-                       archive, '--peer-companions', *opts)
+        proof = report(rekit, 'omf-candidates', file, archive, '--with-data-members', '2', '_DATA', '2,24,30',
+                       archive, '--peer-companions', '--peer-fields', '--min-literal-bytes', '3', *opts)
         code, data = proof['inputs']
         require(proof['image_sha256'] == (DEMO if demo else digest) and not proof['correlations']['conflicts']
-                and code['sha256'] == data['sha256'] and data['selected_members'] == [2],
+                and code['sha256'] == data['sha256'] and data['selected_members'] == [2, 24, 30]
+                and proof['peer_fields']['narrowed'] == 3 and not proof['correlations']['competing_starts'],
                 'Changed graphics inputs or conflicting claims')
-        for source, n in ((code, len(MEMBERS)), (data, 1)):
+        for source, n in ((code, len(MEMBERS)), (data, 3)):
             counts = source['counts']
             require(not source['skipped'] and counts['archive_members'] == len(MEMBERS) and
                     counts['modules'] == counts['compared'] == counts['placements'] == n,
@@ -109,11 +141,45 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 require((pool['status'], pool['object'], pool['segment']['name'], pool['segment']['size']) ==
                         ('bytes_equal', 2, 'CONST', 27), 'Changed adapter constants')
             elif name == 'grsvga':
-                device, = data['matches']
-                check_device(match, device, demo)
+                check_device(match, data['matches'][0], demo)
+            elif name in PALETTE:
+                length, expected = PALETTE[name]
+                companion, = pos['companions']
+                payload, = [m for m in data['matches'] if m['member']['ordinal'] == index]
+                placement, = payload['placements']
+                require(payload['sha256'] == match['sha256'] and payload['literal_bytes'] == length
+                        and not placement['bindings'] and (not demo or placement['offset'] == expected)
+                        and (companion['status'], companion['object'], companion['offset'])
+                        == ('bytes_equal', 2, placement['offset']), 'Wrong palette companion')
+                symbol = '__VGA_Colours' if name == 'oldpal' else '_EGA_Intensity'
+                fields = [b for b in pos['bindings'] if b['target'].get('external') == symbol]
+                require([b['site'] for b in fields] == ([12] if name == 'oldpal' else [360, 379, 396])
+                        and all(b['target']['local'] == (name == 'palrepl') and b['object'] == 2
+                                and b['offset'] == placement['offset'] for b in fields),
+                        'Wrong local EGA or shared VGA color lookup')
             else:
                 require(not pos['companions'], f'Unexpected companion for {name}')
-            if module == 'l1liner':
+            if name in ('txpath', 'chspace', 'txalign'):
+                # Identical instruction bytes need independent field evidence.
+                proof_fields = match['peer_fields']
+                base = 0x16ca1 if demo else 0x8b9
+                require(len(proof_fields['rejected']) == 1 and
+                        [(r['member'], r['addend']) for r in proof_fields['evidence']] ==
+                        [(16, 6), (16, 8), (17, 0), (17, 2)] and
+                        all(b['target'].get('external') == '__TextSettings' and b['object'] == 2
+                            and not b['relative'] and b['inferred_base'] == base
+                            for b in proof_fields['evidence'] + pos['bindings']),
+                        'Short text setter lost its independent data anchors')
+            elif module == 'plotactnr':
+                refs = [(b['site'], b['offset'] - pos['offset']) for b in pos['bindings'] if b['object'] == 1]
+                require(refs == [(0, 39), (4, 45), (8, 51), (12, 57), (35, 0), (64, 16)],
+                        'Plot switch or call to the previous action changed')
+            elif module == 'remappalr':
+                private = [(b['site'], b['target']['external'], b['offset'] - pos['offset'])
+                           for b in pos['bindings'] if b['relative'] and b['target'].get('local')]
+                require(private == [(62, 'GetPalette_', 432), (73, 'PutPalette_', 219), (123, 'PutPalette_', 219)],
+                        'Incorrect private palette dispatch')
+            elif module == 'l1liner':
                 private = [(p['name'], p['offset']) for p in match['publics'] if p['local']]
                 calls = [(b['site'], b['target']['external'], b['relative'], b['object'], b['offset'] - pos['offset'])
                          for b in pos['bindings'] if b['target'].get('local')]
@@ -175,17 +241,17 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         if demo:
             info = proof['provider_comparison']
             require(info['equal'] and info['control_sha256'] == digest and
-                    (info['external_names'], info['providers']) == (128, 127) and
+                    (info['external_names'], info['providers']) == (144, 143) and
                     [s['references'] for s in info['shared']] == [['_PageCirrus_', '_PageParadise_']],
                     'Changed graphics providers or shared page callbacks')
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (34, 128, 16),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (65, 144, 33),
                     'Incomplete graphics map')
         return addresses
 
     return dict(linked=placements(image, False), demo=placements(reference, True),
                 code=sum(n for _, n, _ in RANGES), absolute=sum(n for _, _, n in RANGES),
                 relative=sum(s[0][2] for _, s in MEMBERS) - sum(n for _, _, n in RANGES),
-                initialized=607, callbacks=112)
+                initialized=675, callbacks=112)

@@ -18,7 +18,7 @@ The source figures use the **Default (10.5)** build.
 | Restored C | **91.165%** | `█████████████████████▉░░` |
 | ASM to reconstruct | **0.302%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
 | ASM to keep | **7.236%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **86.245%** | `████████████████████▊░░░` |
+| WMAKE / WLINK | **86.634%** | `████████████████████▊░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 357,607 distinct CODE bytes (86.245%).
-WLINK placed 357,607 of those bytes (86.245% of demo CODE)
+WMAKE built 359,218 distinct CODE bytes (86.634%).
+WLINK placed 359,218 of those bytes (86.634% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,578 of 22,549 unique LE relocation
-sites in demo CODE (86.824%)**. This measures the
+The linked ranges contain **19,670 of 22,549 unique LE relocation
+sites in demo CODE (87.232%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -112,7 +112,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | String writers and printf engine | WLINK | 2,661 | 3 |
 | Process, environment and DOS paths | WLINK | 2,329 | 25 |
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
-| GRAPH drawing, text, windows, scrolling, rows and Super VGA | WLINK | 9,275 | 348 |
+| GRAPH drawing, text, state, palette and video | WLINK | 10,886 | 440 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 
 Each demo byte counts once. The three interpolation link orders use the same
@@ -163,8 +163,8 @@ that determine startup fixup order in WLINK 10.0.
 The front end links both near-heap members from a source-built archive.
 Both calls to the break handler resolve to the same entry. WLINK
 emits all 45 heap sites without using the exact builder.
-The 10.0a front end also links 15 source-built GRAPH members with
-348 CODE sites. Their 112 device callbacks reside in DATA and are
+The 10.0a front end also links 30 source-built GRAPH members with
+440 CODE sites. Their 112 device callbacks reside in DATA and are
 excluded from the CODE totals.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer

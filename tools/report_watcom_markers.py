@@ -540,7 +540,7 @@ def report(build, marker_dir, retry_dir=None, *, incremental=False):
             handoff = {}
             # GRAPH's small-model switch objects use the relocation target
             # as the frame for every local table slot and dispatch.
-            if filename == 'grsvga.obj':
+            if filename in ('grsvga.obj', 'drawact.obj'):
                 handoff['target_frame'] = True
             if public == symbol and offset + length in assembly_entries:
                 handoff['linked_end'] = length

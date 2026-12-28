@@ -137,7 +137,7 @@ startup.exe : .SYMBOLIC
     wmake startup.exe RTPROC=1 CC105=$(CC105)
 
 # DOS WMAKE has limited space for rules. The historical GRAPH stage
-# builds the front end only and needs no board or navigation targets.
+# needs no board, navigation, string or stream subsystem targets.
 !ifndef GRAPH100
 paths : paths.exe routes.exe .SYMBOLIC
 
@@ -186,8 +186,6 @@ defaults.lib : actinit.obj initseq.obj crushers.obj flatsp.obj crushvw.obj &
 
 defaults.exe : defaults.lib interp.obj statadj.obj inithost.obj defaults.rsp
     $(LD) @defaults.rsp
-
-!endif
 
 # Self-contained string and memory routines. Keep the CODE order in strings.rsp.
 strings : strings.exe .SYMBOLIC
@@ -310,10 +308,6 @@ dosdesc.obj : dosdesc.c dosmode.h
 
 segread.obj : segread.c dpmiregs.h
 dosint.obj : dosint.c dpmiregs.h
-# Small model keeps the caller's selectors. Loop optimization uses the
-# ascending word-copy path and backward byte loop in the same function.
-rtfmove.obj : rtfmove.c
-    $(CC) rtfmove.c /4r /s /or /ol /ms /r /fpc /zl /zld /nm=fmemmove /bt=dos /fo=$@
 dosacc.obj : dosacc.c
 dosframe.obj : dosframe.asm dosframe.inc
 dosio.obj : dosio.asm dosio.inc
@@ -327,6 +321,13 @@ streams.exe : openflag.obj rtdoopen.obj rtclose.obj rtfread.obj rtfclose.obj rtt
               dosframe.obj erraddr.obj rttell.obj conread.obj dwrite.obj dosunlnk.obj dosio.obj dossstat.obj &
               iohost.obj errvals.obj dosdesc.obj heapvars.obj streams.rsp
     $(LD) @streams.rsp
+
+!endif
+
+# Small model keeps the caller's selectors. Loop optimization uses the
+# ascending word-copy path and backward byte loop in the same function.
+rtfmove.obj : rtfmove.c
+    $(CC) rtfmove.c /4r /s /or /ol /ms /r /fpc /zl /zld /nm=fmemmove /bt=dos /fo=$@
 
 # Level hooks have distinct entry points even when they share a body.
 scripts : scripts.exe .SYMBOLIC
@@ -541,8 +542,55 @@ txtcurs.obj : txtcurs.c
 gkernel.obj : gkernel.c
     $(CC105) gkernel.c $(GRAPHFLAGS) /ors /nm=l0drwlinr /fo=$@
 
+chsize.obj : chsize.c grstate.h
+    $(CC105) chsize.c $(GRAPHFLAGS) /ors /nm=setchsizr /fo=$@
+
+txorient.obj : txorient.c grstate.h
+    $(CC105) txorient.c $(GRAPHFLAGS) /ors /nm=settxtorr /fo=$@
+
+txpath.obj : txpath.c grstate.h
+    $(CC105) txpath.c $(GRAPHFLAGS) /ors /nm=settxpthr /fo=$@
+
+chspace.obj : chspace.c grstate.h
+    $(CC105) chspace.c $(GRAPHFLAGS) /ors /nm=setchspcr /fo=$@
+
+txalign.obj : txalign.c grstate.h
+    $(CC105) txalign.c $(GRAPHFLAGS) /ors /nm=settxtalr /fo=$@
+
+gfxcolor.obj : gfxcolor.c grstate.h
+    $(CC105) gfxcolor.c $(GRAPHFLAGS) /ors /nm=colorr /fo=$@
+
+bkgcolor.obj : bkgcolor.c grstate.h
+    $(CC105) bkgcolor.c $(GRAPHFLAGS) /ors /nm=bkcolorr /fo=$@
+
+gfxfill.obj : gfxfill.c
+    $(CC105) gfxfill.c $(GRAPHFLAGS) /ors /nm=fillmaskr /fo=$@
+
+oldpal.obj : oldpal.c
+    $(CC105) oldpal.c $(GRAPHFLAGS) /ors /nm=cnvcolorr /fo=$@
+
+drawact.obj : drawact.c
+    $(CC105) drawact.c $(GRAPHFLAGS) /ors /nm=plotactnr /fo=$@
+
+gfxblock.obj : gfxblock.c
+    $(CC105) gfxblock.c $(GRAPHFLAGS) /ors /nm=l1blockr /fo=$@
+
+gsetclip.obj : gsetclip.c grstate.h
+    $(CC105) gsetclip.c $(GRAPHFLAGS) /ors /nm=clipr /fo=$@
+
+gfxdev.obj : gfxdev.c grstate.h
+    $(CC105) gfxdev.c $(GRAPHFLAGS) /ors /nm=devutilsr /fo=$@
+
+vpbits.obj : vpbits.c grstate.h
+    $(CC105) vpbits.c $(GRAPHFLAGS) /ors /nm=imagesizr /fo=$@
+
+palrepl.obj : palrepl.c grstate.h
+    $(CC105) palrepl.c $(GRAPHFLAGS) /ors /nm=remappalr /fo=$@
+
 rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj &
-    txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj rtgraph.lst
+    txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj &
+    chsize.obj txorient.obj txpath.obj chspace.obj txalign.obj gfxcolor.obj bkgcolor.obj &
+    gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 !else
 GRAPHDEP =

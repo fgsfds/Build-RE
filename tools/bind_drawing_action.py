@@ -1,12 +1,12 @@
-"""Bind the drawing-action getter and its compiler-generated switch table."""
-from bind_melee_group import bind_switch_group
+"""Verify the complete plot action member, including its compiler switch."""
+from bind_melee_group import bind_switch_groups
 from verify_c_leaf import DATA_OFFSETS
 
-BASE, SIZE, PREFIX = 0x71914, 60, 16
+BASE, SIZE = 0x71914, 141
 
 
 def bind(blob):
-    return bind_switch_group(blob, base=BASE, loaded=False, symbol='get_drawing_action_',
-                             prefix_size=PREFIX,
-                             data_targets={'_drawing_action': DATA_OFFSETS['_drawing_action']},
-                             call_targets={})
+    return bind_switch_groups(blob, base=BASE, loaded=False,
+                              tables=((0, 16, 60, '_getplotaction_'), (60, 0, SIZE, '_setplotaction_')),
+                              data_targets={'__PlotAct': DATA_OFFSETS['__PlotAct']}, call_targets={},
+                              target_frame=True)

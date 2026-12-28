@@ -81,6 +81,7 @@ def read_code_object(blob):
         b'grsvgar': svga_locals,
         b'outtextr': ('OutputString_',),
         b'scrollwr': ('GrShift_', 'TxtShift_'),
+        b'remappalr': ('PutPalette_', 'GetPalette_'),
         b'l1liner': ('_L0Line_',),
         b'l1clipr': ('line_inter_', 'block_inter_'),
         b'setrowsr': ('TextModeRows_', 'GrModeRows_', 'Load_25_',

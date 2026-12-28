@@ -42,8 +42,6 @@ UNITS = {
          (('_adapter_mode_masks', 0),)),
         ('graphics adapter classes and memory sizes', 'gfxclass', 0xb231c, 0x16d1c, 88,
          (('_adapter_class_table', 0), ('_monitor_class_table', 36), ('_video_memory_table', 72))),
-        ('graphics EGA palette tables', 'gfxpal', 0xb298c, 0x1738c, 68,
-         (('_ega_component_bits', 0), ('_legacy_rgb_palette', 4))),
         ('graphics fill pattern defaults', 'gfxflt', 0xb2284, 0x16c84, 19,
          (('_graphics_fill_defaults', 0),)),
         ('graphics coordinate defaults', 'gfxcoord', 0xb22d5, 0x16cd5, 34,

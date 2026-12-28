@@ -180,8 +180,8 @@ class CompilerGroups(unittest.TestCase):
         names = ('_L1OutCode_', 'line_inter_', '_L0LineClip_', 'block_inter_', '_L0BlockClip_')
         self.assertEqual(GROUPS['gclrect'], (713, names))
         self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gclrect'], tuple(zip(names, (0, 68, 172, 521, 583))))
-        self.assertEqual(GROUPS['gfxclip'][0], 470)
-        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 315))
+        self.assertEqual(GROUPS['gfxclip'][0], 201)
+        self.assertEqual(COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'][-1], ('toggle_graphics_cursor_line_', 46))
 
     def test_line_buffer_replaces_all_opcode_slices(self):
         self.assertNotIn('lnemit', GROUPS)

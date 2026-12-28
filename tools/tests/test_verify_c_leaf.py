@@ -507,25 +507,25 @@ class CompiledLeaf(unittest.TestCase):
                 bind_leaf(blob, 'leaf', {}, address=0x10000, functions={'global': 0x12000})
 
     def test_small_model_absolute_data_binding(self):
-        code = bytes(7) + b'\xbe' + bytes(4)
-        blob = fixture(bytes.fromhex('e4 08 56 01'), code,
-                       name=b'get_fill_pattern_', external=b'_fill_pattern')
-        bound, sites = bind_leaf_details(blob, 'get_fill_pattern_', {'_fill_pattern': 0x16c84})
-        self.assertEqual(bound, code[:8] + (0x16c84).to_bytes(4, 'little'))
-        self.assertEqual(sites, {8: 0x16c84})
-        verify_leaf_relocations(bound, sites, {0x719a9: 0x96c84}, 0x719a1)
+        code = bytes(13) + b'\xbe' + bytes(4)
+        blob = fixture(bytes.fromhex('e4 0e 56 01'), code,
+                       name=b'copy_world_bounds_', external=b'_world_bounds')
+        bound, sites = bind_leaf_details(blob, 'copy_world_bounds_', {'_world_bounds': 0x16cd5})
+        self.assertEqual(bound, code[:14] + (0x16cd5).to_bytes(4, 'little'))
+        self.assertEqual(sites, {14: 0x16cd5})
+        verify_leaf_relocations(bound, sites, {0x73507: 0x96cd5}, 0x734f9)
 
     def test_reject_other_small_model_absolute_data_operands(self):
         for name, external, opcode, value in (
-                (b'leaf', b'_fill_pattern', 0xbe, 0),
-                (b'get_fill_pattern_', b'global', 0xbe, 0),
-                (b'get_fill_pattern_', b'_fill_pattern', 0xbf, 0),
-                (b'get_fill_pattern_', b'_fill_pattern', 0xbe, 1)):
+                (b'leaf', b'_world_bounds', 0xbe, 0),
+                (b'copy_world_bounds_', b'global', 0xbe, 0),
+                (b'copy_world_bounds_', b'_world_bounds', 0xbf, 0),
+                (b'copy_world_bounds_', b'_world_bounds', 0xbe, 1)):
             with self.subTest(name=name, external=external, opcode=opcode, value=value):
-                code = bytes(7) + bytes((opcode,)) + value.to_bytes(4, 'little')
-                blob = fixture(bytes.fromhex('e4 08 56 01'), code, name=name, external=external)
+                code = bytes(13) + bytes((opcode,)) + value.to_bytes(4, 'little')
+                blob = fixture(bytes.fromhex('e4 0e 56 01'), code, name=name, external=external)
                 with self.assertRaisesRegex(ValueError, 'frame'):
-                    bind_leaf(blob, name.decode(), {external.decode(): 0x16c84})
+                    bind_leaf(blob, name.decode(), {external.decode(): 0x16cd5})
 
     def test_relative_requires_address(self):
         with self.assertRaisesRegex(ValueError, 'requires loaded'):

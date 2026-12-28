@@ -3,6 +3,21 @@
 The [current CODE breakdown](#code-attribution) counts inline assembly
 separately and identifies precompiled library contributions.
 
+### Graphics settings and palette
+
+Fifteen complete C objects now supply another 1,611 bytes of the
+[conventional link](../experiments/conventional/README.md#source-built-graphics).
+They group the text and color settings, fill mask, clipping, drawing
+operations, device transitions, image sizing and palette calls by GRAPH
+member. The [palette module](../src/runtime/replace_graphics_palette.c)
+owns its two private helpers and EGA intensity table. The shared VGA
+table lives with [color conversion](../src/runtime/find_legacy_palette_index.c).
+
+These bytes were already restored. The [marker comparison](../tools/data/watcom-graphics-state-transfer.json)
+preserves the earlier inline ranges through the splits and merges. The
+[text fixture](../tools/check_graphics_text_settings.py) checks the five
+setters on 28 inputs, including zero and signed limits.
+
 ### Device line buffer
 
 The [line renderer](../src/runtime/graphics_line_kernel.c) replaces 26
@@ -2886,7 +2901,7 @@ The ordinary object and marker build confirm the exact 254-byte routine.
 
 ## Bitmap rectangle increment
 
-The [bitmap rectangle](../src/runtime/bitmap_row_bytes.c) now increments the
+The [bitmap rectangle](../src/runtime/viewport_bitmap_size.c) now increments the
 last column in C. Marker comparison confirms one byte moved to compiler output
 and both complete routines still match.
 

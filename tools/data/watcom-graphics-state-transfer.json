@@ -1,0 +1,494 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "bkgcolor.obj": {
+      "source": "src/runtime/background_color.c",
+      "source_sha256": "2f7d580235270c402a48673adbed94942fb0a53073ed1755a1865d4e65c7dd91",
+      "ordinary_content_sha256": "daca45a996c9a1be4b077ad6f0838359ff74f386a0e25bbacbd1c4066349b349",
+      "marker_content_sha256": "c4d66829c64caa3c8b8bbc00fb4f8dc20ade622e180dc09f9e165dea016b6436"
+    },
+    "chsize.obj": {
+      "source": "src/runtime/set_character_size.c",
+      "source_sha256": "b6d062ff7893a6c3a959086e8334f5a823fc75da025cc76e67dcfd7fe484ccb4",
+      "ordinary_content_sha256": "3a4470aa16f974d7405551da7003b3351ef526c3c955dcb46feabb338e67c8b0",
+      "marker_content_sha256": "3a4470aa16f974d7405551da7003b3351ef526c3c955dcb46feabb338e67c8b0"
+    },
+    "txorient.obj": {
+      "source": "src/runtime/set_text_orientation.c",
+      "source_sha256": "bcc08add254e7ee2da47bd48df4c2f8547f40e5a5cceead8abc94616a79b6baf",
+      "ordinary_content_sha256": "0808187a59afe35d82655883691b6f4006ac94b40f3d47491c1ef5aec070c292",
+      "marker_content_sha256": "0808187a59afe35d82655883691b6f4006ac94b40f3d47491c1ef5aec070c292"
+    },
+    "txpath.obj": {
+      "source": "src/runtime/set_text_path.c",
+      "source_sha256": "e9a491fb10a0d6f5b50ce9e6fbe84f2409415fbba7a4fcc7b44a88dda6afe84f",
+      "ordinary_content_sha256": "ccd72dc98462ca1b2b10fd665608ddfdcfba6661991912c8da4c45fc2328dbbe",
+      "marker_content_sha256": "ccd72dc98462ca1b2b10fd665608ddfdcfba6661991912c8da4c45fc2328dbbe"
+    },
+    "chspace.obj": {
+      "source": "src/runtime/set_character_spacing.c",
+      "source_sha256": "63d55a5335a4edf5d12eb669bb649853d5e21a0344a1839510859099741cd741",
+      "ordinary_content_sha256": "862f9641c0190d1814b363c4f5b5ec26a4e1b4d3e299a6f293bba97e216562f1",
+      "marker_content_sha256": "862f9641c0190d1814b363c4f5b5ec26a4e1b4d3e299a6f293bba97e216562f1"
+    },
+    "txalign.obj": {
+      "source": "src/runtime/set_text_alignment.c",
+      "source_sha256": "6ef5d213a8962ce063d07a097d1fc40f0b5edeb78ab77c88b2fc05287494cbc1",
+      "ordinary_content_sha256": "b7315c32f359a27e8f1a76089fdd680b5a56b48b09fe77510b1f69e6748650f3",
+      "marker_content_sha256": "b7315c32f359a27e8f1a76089fdd680b5a56b48b09fe77510b1f69e6748650f3"
+    },
+    "gfxcolor.obj": {
+      "source": "src/runtime/graphics_color.c",
+      "source_sha256": "dc61dbb85ffc117badc96f0153009378000f920f889fcb8afe239367452fa3d0",
+      "ordinary_content_sha256": "3750bcae2ee6f4f62653ac40076a259ae611ef3a6b1bd697cf82fdcd335efc74",
+      "marker_content_sha256": "3750bcae2ee6f4f62653ac40076a259ae611ef3a6b1bd697cf82fdcd335efc74"
+    },
+    "palrepl.obj": {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "source_sha256": "92b7cd3567b5435b471be650a6ad46cbd6ece2d80db985dc43488fade136d21b",
+      "ordinary_content_sha256": "ce9997ef53934be3bed2c337c3f411ac49671d31abf5aec5dd0bdbec72cc8fe3",
+      "marker_content_sha256": "d685ce1b11d2fa92411e96f6e13663148204959a156e966547cabf2a400a6c1c"
+    },
+    "vpbits.obj": {
+      "source": "src/runtime/viewport_bitmap_size.c",
+      "source_sha256": "09f48977296e2021379fc47603b9218adfa10a91791f7855d3ec374b7e557218",
+      "ordinary_content_sha256": "268e82a9cc4795501bde507ace2c29203370eb1df9905fed5a2a1393f1c9a356",
+      "marker_content_sha256": "268e82a9cc4795501bde507ace2c29203370eb1df9905fed5a2a1393f1c9a356"
+    },
+    "gfxdev.obj": {
+      "source": "src/runtime/graphics_device.c",
+      "source_sha256": "bab84fe318465220c61923568a5445cd37f513cd2e7fd0a51a3c5feb5b193fab",
+      "ordinary_content_sha256": "5871054557e73444b9c129f0bab0bd73c43de846830048de41457078863d22fe",
+      "marker_content_sha256": "5871054557e73444b9c129f0bab0bd73c43de846830048de41457078863d22fe"
+    }
+  },
+  "source_headers": {
+    "src/runtime/grstate.h": "cafc1f678300e3405560f573454b7a3c16ce126b3e19f855ddc4ff7fc5ae95e6"
+  },
+  "method": "Compare ordinary and marked objects by executable span. Preserve each prior inline range. For retained cursor routines compare unbound bytes and complete fixups relative to each public, ignoring the containing segment size.",
+  "baseline_inventory_sha256": "6d93b2c79f9dbf06da391a2417a50d7a8e023eb621d62bab8ff650c6a64651d6",
+  "inventory_sha256": "5a664484f2ed46021a0fbb01079cd482e9669627e803ce86d9652984d8718af4",
+  "baseline_report_sha256": "914320ed720cf91da93d989b32f958721a32c3bb1308f6398ea0eee3b62e45a4",
+  "updated_report_sha256": "d1c48a66e244539cfb581a6ddeab77a155dec871da69425452a4e5dabda40210",
+  "bytes": 1087,
+  "previous_inline": 32,
+  "inline_bytes": 32,
+  "recovered_bytes": 0,
+  "inputs": {
+    "gfxstate.obj": {
+      "source": "src/runtime/graphics_state.c",
+      "source_sha256": "b958d31739bbf4ea0685576d5537451384d569c5eddd3036c6dbea35b3ba7f5a",
+      "ordinary_content_sha256": "0e0cfe9aaedf49972ab9b5ee4c9c16fbf871c51ffd8ba38d97c26a05eaaac31f",
+      "marker_content_sha256": "0e0cfe9aaedf49972ab9b5ee4c9c16fbf871c51ffd8ba38d97c26a05eaaac31f",
+      "ordinary_object_sha256": "8deff49f6261edae72effae81f59e8c6c686d651974cc04f8b3c19c0780dfb2e",
+      "marker_object_sha256": "d302d61bea5afbf146f45418e7aa5b833a287f3220b950adada7e25ecf9de695",
+      "publics": [
+        {
+          "previous_symbol": "get_background_color_",
+          "symbol": "_getbkcolor_",
+          "unit": "bkgcolor.obj",
+          "raw_offset": 608185,
+          "bytes": 6,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_absolute_graphics_pair_",
+          "symbol": "_setcharsize_",
+          "unit": "chsize.obj",
+          "raw_offset": 617516,
+          "bytes": 31,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_nonzero_graphics_pair_",
+          "symbol": "_settextorient_",
+          "unit": "txorient.obj",
+          "raw_offset": 617547,
+          "bytes": 34,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_graphics_word_a5_",
+          "symbol": "_settextpath_",
+          "unit": "txpath.obj",
+          "raw_offset": 617581,
+          "bytes": 7,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_graphics_word_ab_",
+          "symbol": "_setcharspacing_",
+          "unit": "chspace.obj",
+          "raw_offset": 617588,
+          "bytes": 7,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_graphics_pair_ad_",
+          "symbol": "_settextalign_",
+          "unit": "txalign.obj",
+          "raw_offset": 617595,
+          "bytes": 14,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "get_drawing_color_",
+          "symbol": "_getcolor_",
+          "unit": "gfxcolor.obj",
+          "raw_offset": 618559,
+          "bytes": 7,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "set_drawing_color_",
+          "symbol": "_setcolor_",
+          "unit": "gfxcolor.obj",
+          "raw_offset": 618566,
+          "bytes": 30,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "replace_drawing_color_",
+          "symbol": "_L2setcolor_",
+          "unit": "gfxcolor.obj",
+          "raw_offset": 618596,
+          "bytes": 30,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "palrepl.obj": {
+      "source": "src/runtime/replace_graphics_palette.c",
+      "source_sha256": "ecc314fa6645db40c2d81e27a73d782695bdbb86e6931107c435a79d41d9f0bb",
+      "ordinary_content_sha256": "53ffb6acb0628ee99351b23bd4c30c47cf09d891b9f929e5cceeb01367f34e59",
+      "marker_content_sha256": "1462f66496a09773d22e1bd0d20e399d7e31da50f88e75099a61ea654d658787",
+      "ordinary_object_sha256": "407faa76950689c85ce338d7986aa141c017b2f21225fcc383c38b6a642d6e99",
+      "marker_object_sha256": "20bcc48f6dd4056db12cf29e23917d42cb9b351ccf30b79e95e6e3c478d79ad0",
+      "prior_ordinary_sha256": "cc88380a2277b062fc587bd7a4528560a4b2d73556fd7d5e25d9e13e18042365",
+      "prior_marker_sha256": "7c77c283a56a7920543228ccf79c0f3dd5d507612d8fedd9806446c117776ce6",
+      "publics": [
+        {
+          "previous_symbol": "set_background_color_",
+          "symbol": "_setbkcolor_",
+          "unit": "bkgcolor.obj",
+          "raw_offset": 608191,
+          "bytes": 109,
+          "previous_inline_offsets": [
+            [
+              62,
+              68
+            ]
+          ],
+          "inline_offsets": [
+            [
+              62,
+              68
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "replace_palette_entry_",
+          "symbol": "_remappalette_",
+          "unit": "palrepl.obj",
+          "raw_offset": 617724,
+          "bytes": 82,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "upload_palette_entries_",
+          "symbol": "_RemapNum_",
+          "unit": "palrepl.obj",
+          "raw_offset": 617806,
+          "bytes": 55,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "replace_palette_",
+          "symbol": "_remapallpalette_",
+          "unit": "palrepl.obj",
+          "raw_offset": 617861,
+          "bytes": 82,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "write_palette_entry_",
+          "symbol": "PutPalette_",
+          "unit": "palrepl.obj",
+          "raw_offset": 617943,
+          "bytes": 213,
+          "previous_inline_offsets": [
+            [
+              130,
+              134
+            ],
+            [
+              147,
+              151
+            ],
+            [
+              164,
+              168
+            ],
+            [
+              202,
+              208
+            ]
+          ],
+          "inline_offsets": [
+            [
+              130,
+              134
+            ],
+            [
+              147,
+              151
+            ],
+            [
+              164,
+              168
+            ],
+            [
+              202,
+              208
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "read_palette_entry_",
+          "symbol": "GetPalette_",
+          "unit": "palrepl.obj",
+          "raw_offset": 618156,
+          "bytes": 67,
+          "previous_inline_offsets": [
+            [
+              41,
+              47
+            ],
+            [
+              53,
+              55
+            ]
+          ],
+          "inline_offsets": [
+            [
+              41,
+              47
+            ],
+            [
+              53,
+              55
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "bitrow.obj": {
+      "source": "src/runtime/bitmap_row_bytes.c",
+      "source_sha256": "eb42ed42b341f172ad69a6ebb42abc600a57cc0389381ecb666a6aaf6ea7f6a0",
+      "ordinary_content_sha256": "86567961b9da9df71e799b133e8cce96261048e12a915dfbf38070be772feb5e",
+      "marker_content_sha256": "86567961b9da9df71e799b133e8cce96261048e12a915dfbf38070be772feb5e",
+      "ordinary_object_sha256": "e76feb4895e7de505e3ad33270e6f6c80001c98b725f173b0e357ce55f1ecba7",
+      "marker_object_sha256": "4ab216be1e8d0791c0fcddaff17a2fbc129e97783e84c12811d5405e00e8abf2",
+      "prior_ordinary_sha256": "76ace5ea7ed71f02f7c69e3d396c485e0fd0e77a2c99ffad1d1a477b364c815c",
+      "prior_marker_sha256": "1a8b719106edf474cf1881d1fcb640aa46a3cd014e1b4e3709cc8af4b316cb2e",
+      "publics": [
+        {
+          "previous_symbol": "bitmap_rectangle_size_",
+          "symbol": "_L2imagesize_",
+          "unit": "vpbits.obj",
+          "raw_offset": 618763,
+          "bytes": 63,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "bitmap_row_bytes_",
+          "symbol": "_RowLen_",
+          "unit": "vpbits.obj",
+          "raw_offset": 618826,
+          "bytes": 60,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "vpbits.obj": {
+      "source": "src/runtime/viewport_bitmap_size.c",
+      "source_sha256": "25dd2516ffbd4774340e396ca859ba65ead30374de1d482c5c11181c93b6c2c1",
+      "ordinary_content_sha256": "6e5342b7dbe1e0f7a03da13e1c0e2c1bc9804a816342e4c4951929fda5f8733c",
+      "marker_content_sha256": "6e5342b7dbe1e0f7a03da13e1c0e2c1bc9804a816342e4c4951929fda5f8733c",
+      "ordinary_object_sha256": "d077503835ac79b014d455f0b61f3a2672db1df79adff515ed0e509af1789657",
+      "marker_object_sha256": "172830eb3eaf279e66eb8f3dd06311987343164264dc152187585a0b646a7b45",
+      "publics": [
+        {
+          "previous_symbol": "viewport_bitmap_size_",
+          "symbol": "_imagesize_",
+          "unit": "vpbits.obj",
+          "raw_offset": 618699,
+          "bytes": 64,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "gfxdev.obj": {
+      "source": "src/runtime/graphics_device.c",
+      "source_sha256": "fade2cb7d1b3b131c623a78896a8381258df54fc99df196ee5fda923bcd26848",
+      "ordinary_content_sha256": "b1f1ca6f41de04e538df9297e1f911a0627beb683bad3df7407b59434ee25103",
+      "marker_content_sha256": "b1f1ca6f41de04e538df9297e1f911a0627beb683bad3df7407b59434ee25103",
+      "ordinary_object_sha256": "c9d702a8ce8f01ca34b5e12942b7599c09b77eb216e33c164cd178beb399cf2c",
+      "marker_object_sha256": "ff41a3f216b24e07ab294c99d666ef70f5ec2a511c8fd8ffa1f64d0c796e940f",
+      "publics": [
+        {
+          "previous_symbol": "initialize_graphics_device_",
+          "symbol": "_InitDevice_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611901,
+          "bytes": 12,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "shutdown_graphics_device_",
+          "symbol": "_FiniDevice_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611913,
+          "bytes": 9,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "begin_graphics_device_",
+          "symbol": "_StartDevice_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611922,
+          "bytes": 9,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "end_graphics_device_",
+          "symbol": "_ResetDevice_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611931,
+          "bytes": 9,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "restcur.obj": {
+      "source": "src/runtime/restore_graphics_cursor.c",
+      "source_sha256": "ad870ef134e55d1c2b79de032cac9496455f927e983edf9a83ecfd7e0eef0ae2",
+      "ordinary_content_sha256": "1514316c9729d0d4971767f8e07bf07da5fa4eb41e30ccd5915111b702d958da",
+      "marker_content_sha256": "1514316c9729d0d4971767f8e07bf07da5fa4eb41e30ccd5915111b702d958da",
+      "ordinary_object_sha256": "b02694263e7677b1a02c990da95ae6c59847a9e69e41aa1d8ce62c8189077ddd",
+      "marker_object_sha256": "5636422b41cac1a49b51ac7ca3ce6b439f6128c3104e81618efac408bc717d58",
+      "publics": [
+        {
+          "previous_symbol": "restore_cursor_if_enabled_",
+          "symbol": "_GrEpilog_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611886,
+          "bytes": 15,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "gfxavail.obj": {
+      "source": "src/runtime/graphics_available.c",
+      "source_sha256": "29fec25b6f4f27f254bdb9039d449c8eafe178ebe595e9f11b1cf8b5bfd5463e",
+      "ordinary_content_sha256": "0ab45f8566d30483ce1f8a74075afce971ea9fd22c2ccda1edd8cf98d34c0cc0",
+      "marker_content_sha256": "0ab45f8566d30483ce1f8a74075afce971ea9fd22c2ccda1edd8cf98d34c0cc0",
+      "ordinary_object_sha256": "046079008c709dcb3db8e4e2b318ce3d46a6048f2a77637ffc56e3f61c534570",
+      "marker_object_sha256": "723a9b253936a2401da48ac11d28b3cd8c9b26e05d770a3ad8e548eae9548198",
+      "publics": [
+        {
+          "previous_symbol": "graphics_available_",
+          "symbol": "_GraphMode_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611814,
+          "bytes": 36,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "check_graphics_and_hide_cursor_",
+          "symbol": "_GrProlog_",
+          "unit": "gfxdev.obj",
+          "raw_offset": 611850,
+          "bytes": 36,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        }
+      ]
+    }
+  },
+  "retained_sources": {
+    "src/runtime/graphics_clip_helpers.c": {
+      "object": "gfxclip.obj",
+      "before_source_sha256": "91045e7848f9f4e13439dbdb50061aab7769196c51afd7651e7692ea5262cdde",
+      "source_sha256": "3da1632855e465156ceac89c39c69d9efe82a02840617e6dcc2301423d4bfd39",
+      "retained": [
+        "show_graphics_cursor_",
+        "toggle_graphics_cursor_line_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "a33e6c0ddb30e00396e29ea685704bb42ca18d6e89bb80952e9b7c7eed3bf955",
+        "object_sha256": "0d0b205f0dd4dbf8cf48b9547008a4e3750e92418bf7efebc50b0420024e7fc5",
+        "baseline_content_sha256": "715628331cdfeeecd4261c9a9287c1cc80568779ac574fb5193b9cd3adae8097",
+        "content_sha256": "715628331cdfeeecd4261c9a9287c1cc80568779ac574fb5193b9cd3adae8097",
+        "code_bytes": 201,
+        "fixups": 18,
+        "prior_object_sha256": "a33e6c0ddb30e00396e29ea685704bb42ca18d6e89bb80952e9b7c7eed3bf955"
+      },
+      "marker": {
+        "baseline_sha256": "411fdc4503dadb551513d105014722e18965ef9f0b62e59efa559ffdfdadc309",
+        "object_sha256": "b651d660f3535b723461de7d3c9508cfc6cf4dbdb44c5c690fd0066031edd11b",
+        "baseline_content_sha256": "4fe6b2e0b220075f2a757f99a0cf54790e05e15cc9e0fb0b6671a7fe6e218963",
+        "content_sha256": "4fe6b2e0b220075f2a757f99a0cf54790e05e15cc9e0fb0b6671a7fe6e218963",
+        "code_bytes": 203,
+        "fixups": 18,
+        "prior_object_sha256": "411fdc4503dadb551513d105014722e18965ef9f0b62e59efa559ffdfdadc309"
+      }
+    }
+  }
+}

@@ -124,8 +124,6 @@ runtime/software_float_truncate flttrunc
 runtime/software_float_widen fltwiden /4r /s /or /bt=dos
 runtime/dos_errno doserrno
 runtime/float_integer_conversions fltint /4r /s /bt=dos
-runtime/restore_graphics_cursor restcur
-runtime/find_legacy_palette_index oldpal
 runtime/delimiter_map delimmap /4r /ms /r /s /or /fpc /zl /zld /nm=bits /bt=dos
 runtime/tokenize rttok /4r /ms /r /s /or /ol /fpc /zl /zld /nm=strtok /bt=dos
 runtime/find_character rtstrchr /4r /ms /r /s /or /fpc /zl /zld /nm=strchr /bt=dos
@@ -200,11 +198,21 @@ runtime/dos_interrupt_vectors d_getvec /4r /ms /r /s /or /bt=dos /fpc /zl /zld /
 runtime/set_interrupt_vector d_setvec /4r /ms /r /s /or /bt=dos /fpc /zl /zld /zp1 /nm=d_setvec
 runtime/errno errno
 runtime/error_addresses erraddr /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=errno
-runtime/graphics_state gfxstate
-runtime/graphics_device gfxdev
-runtime/viewport_bitmap_size vpbits /4r /s /or /os /bt=dos
-runtime/graphics_available gfxavail /4r /s /or /os /bt=dos
-runtime/bitmap_row_bytes bitrow /4r /s /or /os /bt=dos
+runtime/set_character_size chsize /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setchsizr
+runtime/set_text_orientation txorient /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=settxtorr
+runtime/set_text_path txpath /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=settxpthr
+runtime/set_character_spacing chspace /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=setchspcr
+runtime/set_text_alignment txalign /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=settxtalr
+runtime/graphics_color gfxcolor /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=colorr
+runtime/background_color bkgcolor /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=bkcolorr
+runtime/graphics_fill_pattern gfxfill /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=fillmaskr
+runtime/find_legacy_palette_index oldpal /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=cnvcolorr
+runtime/get_drawing_action drawact /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=plotactnr
+runtime/graphics_block gfxblock /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1blockr
+runtime/set_graphics_clipping gsetclip /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=clipr
+runtime/graphics_device gfxdev /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=devutilsr
+runtime/viewport_bitmap_size vpbits /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=imagesizr
+runtime/replace_graphics_palette palrepl /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=remappalr
 runtime/text_position txtpos /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textposr
 runtime/text_color txtcolor /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textcolr
 runtime/get_text_window txtwind /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=textwindr
@@ -215,13 +223,10 @@ runtime/graphics_text_output outtext /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /z
 runtime/graphics_aspect gfxasp /4r /s /or /os /bt=dos
 runtime/graphics_clipping gclrect /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=l1clipr
 runtime/graphics_clip_helpers gfxclip /4r /s /or /os /bt=dos
-runtime/get_drawing_action drawact /4r /s /or /os /bt=dos
-runtime/graphics_fill_pattern gfxfill /4r /s /or /os /ms /bt=dos
 runtime/get_video_configuration gfxconf /4r /s /or /os /ms /bt=dos
 runtime/set_video_mode vidmode /4r /s /or /os /bt=dos
 runtime/set_standard_text_rows stdrows /4r /s /or /os /ms /r /bt=dos
 runtime/copy_world_bounds wrldbn /4r /s /or /os /ms /bt=dos
-runtime/replace_graphics_palette palrepl /4r /s /or /os /bt=dos
 runtime/coordinate_transforms coordmap /4r /s /or /os /fpc /bt=dos
 runtime/coordinate_pairs coordpr /4r /s /or /os /fpc /bt=dos
 runtime/unmap_coordinate_pair coordun /4r /s /or /os /ms /fpc /bt=dos
@@ -962,7 +967,6 @@ runtime/graphics_blit_wrappers blitwrap /4r /s /or /bt=dos
 
 runtime/graphics_mode_masks gfxmask
 runtime/graphics_adapter_classes gfxclass
-runtime/graphics_ega_palette gfxpal
 runtime/graphics_fill_defaults gfxflt
 runtime/graphics_coordinate_defaults gfxcoord
 runtime/graphics_cga_device_tables gfxcgat

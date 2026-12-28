@@ -1,27 +1,61 @@
-typedef struct {
-    short (*initialize)(short);
-    void (*shutdown)(void);
-    void (*begin)(void);
-    void (*end)(void);
-} GraphicsDevice;
-extern const GraphicsDevice *graphics_device;
+#include "grstate.h"
 
-short initialize_graphics_device(short mode)
+extern volatile unsigned char _GrMode;
+extern short _ErrorStatus;
+
+short _GraphMode(void)
 {
-    return graphics_device->initialize(mode);
+    _ErrorStatus = 0;
+    if (!_GrMode)
+        _ErrorStatus = -3;
+    return _GrMode;
 }
 
-void shutdown_graphics_device(void)
+extern void _CursorOff(void);
+#pragma aux _CursorOff modify exact [eax];
+
+short _GrProlog(void)
 {
-    graphics_device->shutdown();
+    _ErrorStatus = 0;
+    if (!_GrMode)
+        _ErrorStatus = -3;
+    else
+        _CursorOff();
+    return _GrMode;
 }
 
-void begin_graphics_device(void)
+extern short _CursState;
+/* Transfer directly to the cursor routine when restoration is enabled. */
+extern void _CursorOn(void);
+#pragma aux _CursorOn aborts modify exact [eax];
+/* Keep the disabled cursor's local return separate from _GraphMode.
+ * This compiler barrier emits no code. */
+extern void cursor_disabled_return(void);
+#pragma aux cursor_disabled_return = modify exact [];
+
+void _GrEpilog(void)
 {
-    graphics_device->begin();
+    if (_CursState == 1)
+        _CursorOn();
+    cursor_disabled_return();
 }
 
-void end_graphics_device(void)
+short _InitDevice(short mode)
 {
-    graphics_device->end();
+    return _ConfigBuffer.device->initialize(mode);
+}
+
+void _FiniDevice(void)
+{
+    _ConfigBuffer.device->shutdown();
+}
+
+void _StartDevice(void)
+{
+    _ConfigBuffer.device->begin();
+}
+
+void _ResetDevice(void)
+{
+    _ConfigBuffer.device->end();
 }

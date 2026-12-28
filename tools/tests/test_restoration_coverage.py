@@ -153,6 +153,23 @@ class CoverageRendering(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify()
 
+    def test_merged_unit_preserves_partial_object_measurements(self):
+        public = dict(symbol='read_', raw_offset=14, bytes=4, inline_offsets=[[1, 3]])
+        prior = dict(object='palette.obj', ordinary_object_sha256='old', marker_object_sha256='marked',
+                     publics=[public])
+        row = dict(previous_symbol='read_', raw_offset=14, bytes=4, previous_inline_offsets=[[1, 3]])
+        item = dict(prior_ordinary_sha256='old', prior_marker_sha256='marked', publics=[row])
+
+        def verify():
+            restoration_coverage.check_measured_input('palette.obj', item, prior)
+
+        verify()
+        for record, changes in ((prior, dict(object='other.obj')), (item, dict(prior_marker_sha256='other')),
+                                (item, dict(publics=[row, row])), (row, dict(raw_offset=15)),
+                                (row, dict(previous_inline_offsets=[])), (row, dict(bytes=5))):
+            with self.subTest(changes=changes), patch.dict(record, changes), self.assertRaises(ValueError):
+                verify()
+
     def test_process_transfer_requires_complete_evidence_for_each_output(self):
         def span(unit, symbol, start):
             return dict(unit=unit, symbol=symbol, previous_symbol=symbol, raw_offset=start, bytes=4,
@@ -605,6 +622,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x7326a - 0x72ed2) + (0x70e37 - 0x70744)
         runtime += (0x7139e - 0x70e37) + (0x6ebc0 - 0x6e912) + (0x71dc4 - 0x71c23) + (0x73b48 - 0x735c4)
         runtime += (0x6ec8a - 0x6ebc0) + (0x6fbd8 - 0x6f22c)
+        runtime += (0x6f22c - 0x6f1b9) + (0x70064 - 0x6ffe6) + (0x71b86 - 0x7162c)
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
                          collision - 823 +
@@ -614,10 +632,10 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('86.245%).\nWLINK placed', details)
-        self.assertIn('86.245% of demo CODE', details)
+        self.assertIn('86.634%).\nWLINK placed', details)
+        self.assertIn('86.634% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
-        self.assertIn('| GRAPH drawing, text, windows, scrolling, rows and Super VGA | WLINK | 9,275 | 348 |', details)
+        self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 10,886 | 440 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -641,8 +659,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,578 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (86.824%)', details)
+        self.assertIn('19,670 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (87.232%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

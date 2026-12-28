@@ -11,8 +11,8 @@ from compare_exe import TARGET_SHA256
 from verify_c_leaf import CODE_OFFSETS, DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES
 from verify_c_suite import production_binder
 
-READ = 'read_palette_entry_'
-WRITE = 'write_palette_entry_'
+READ = 'GetPalette_'
+WRITE = 'PutPalette_'
 LEGACY = FUNCTION_ADDRESSES['find_legacy_palette_index_']
 STACK, STOP = 0x180000, 0x190000
 BITS = bytes([0, 8, 1, 9])

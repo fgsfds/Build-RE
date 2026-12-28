@@ -1,8 +1,10 @@
-extern short drawing_action;
+extern short _PlotAct;
+extern short _getplotaction(void);
+#pragma aux _getplotaction modify exact [eax];
 
-short get_drawing_action(void)
+short _getplotaction(void)
 {
-    switch (drawing_action) {
+    switch (_PlotAct) {
     case 0:
     default:
         return 3;
@@ -13,4 +15,26 @@ short get_drawing_action(void)
     case 3:
         return 0;
     }
+}
+
+short _setplotaction(short action)
+{
+    short previous = _getplotaction();
+    switch (action) {
+    case 4:
+        _PlotAct = 1;
+        break;
+    case 1:
+        _PlotAct = 2;
+        break;
+    case 0:
+        _PlotAct = 3;
+        break;
+    case 2:
+    case 3:
+    default:
+        _PlotAct = 0;
+        break;
+    }
+    return previous;
 }
