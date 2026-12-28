@@ -14,6 +14,37 @@ from test_c_note_field import module
 
 
 class EngineModules(unittest.TestCase):
+
+    def test_tekwar_and_witchaven_publics(self):
+        """Check the three unbound ENGINE.OBJ bodies and our renamed operands."""
+        from hashlib import sha256
+        from verify import TARGETS
+        cases = {
+            "insertsprite_": ("sprite_lists", "lot7p_link_sprite_", 21, "df7cbd15e13c0f1e6419ce1ae35705c341de787843bf8c77e544a5a7cf8c0fd3",
+                              [(7, "rel32", "lot7p_insert_status_", 0), (15, "rel32", "lot7p_insert_sector_", 0)]),
+            "deletesprite_": ("sprite_lists", "lot7p_unlink_sprite_", 20, "0b5baeaad49a5e8296c3940013a5f2898c2d20b6160c7eb9d37c408d3853e63e",
+                              [(7, "rel32", "lot7p_remove_status_", 0), (14, "rel32", "lot7p_remove_sector_", 0)]),
+            "krand_": ("screen_text_and_projection", "lot7p_next_random_", 32, "3c21758d2f2e85372c241ef59653a422a79e936e513432bcba6dbc1aee5541b8",
+                       [(3, "abs32", "_lot7p_engine_seed", 0), (26, "abs32", "_lot7p_engine_seed", 0)]),
+        }
+        plan = json.loads((Path(omf.__file__).parent / "capstone_build.json").read_bytes())
+        self.assertEqual(plan["publics"]["shared/ENGINE.OBJ"], list(cases))
+        self.assertEqual({item["sha256"] for item in plan["images"].values()},
+                         {digest for (_, name), digest in TARGETS.items() if name.endswith(".DAT")})
+        for name, (stem, local, size, digest, expected) in cases.items():
+            with self.subTest(public=name):
+                first, = [public for public, source in omf.ENGINE_PUBLICS.items() if source == stem]
+                entry = build_c.REPLACEMENTS[f"src/game/{stem}.asm"]
+                fragment = build_c.extract_compiled(module(omf.engine_record_shape(first)), entry)
+                exports = omf.ENGINE_EXPORTS[stem]
+                start = exports[local]
+                end = min((n for n in exports.values() if n > start), default=len(fragment))
+                self.assertEqual(end - start, size)
+                self.assertEqual(sha256(fragment.data[start:end]).hexdigest(), digest)
+                fields = [(f.offset-start, f.kind, f.symbol, f.symbol_addend)
+                          for f in fragment.bindings if start-3 <= f.offset < end]
+                self.assertEqual(fields, expected)
+
     def test_exact_omf_order_and_external_names(self):
         self.assertEqual(set(omf.ENGINE_MODULES), set(qc.ENGINE_SPANS))
         for public, stem in omf.ENGINE_PUBLICS.items():

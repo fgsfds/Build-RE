@@ -48,6 +48,8 @@ void lot7p_reset_sprites(void)
 
 /* The two chains are maintained in lockstep. Preserve the order and
    return only the sector insertion result. */
+/* Both wrappers below share the call order in TekWar and Witchaven.
+ * The list operations themselves use this version's 40-byte sprite. */
 int lot7p_link_sprite(short sector, short status)
 {
     lot7p_insert_status(status);

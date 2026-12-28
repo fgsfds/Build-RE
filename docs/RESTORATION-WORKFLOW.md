@@ -33,6 +33,21 @@ Check [Deer-RE](https://github.com/fgsfds/Deer-RE) and
 [Fate-RE](https://github.com/fgsfds/Fate-RE) at checkpoints. See
 [guidance origins](AGENT-GUIDANCE-ORIGIN.md).
 
+Use the [TekWar and Witchaven comparisons](RECONSTRUCTION.md#tekwar-and-witchaven)
+for matching Build routines. Check the caller, data layout and ordered
+bindings before adapting code. Preserve the original notices. These
+optional references add no build inputs or source credit.
+
+To reproduce the comparison, point `$tekwar` and `$whaven` at the pinned
+trees with original file bytes, and `$binaries` at the DOS archive's
+`binaries` directory. The [standalone checker](https://github.com/fgsfds/Fate-RE/blob/bd8d66ba2df291ff7b4780438cc1d3ecf661f80c/tools/compare_capstone_build.py) uses
+matching-decomp's `omf-candidates`. It records each public, its
+address and its resolved operands in ignored reports.
+
+```powershell
+python -B ../Fate-RE/tools/compare_capstone_build.py tools/capstone_build.json $binaries $tekwar $whaven --rekit $rekit --reports work/capstone-build
+```
+
 ## Focused attempts
 
 With matching-decomp 2.5.248 or newer, run one lookup per family.

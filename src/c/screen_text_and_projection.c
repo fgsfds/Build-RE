@@ -98,6 +98,8 @@ void lot7p_draw_screen_text(long x, long y, short fg, short bg, const char *msg,
     lot7p_return_screen_text();
 }
 
+/* Build's krand_. Both operands in the 1995 ENGINE.OBJ name the
+ * same engine seed, independent of the runtime random generator. */
 extern unsigned long lot7p_engine_seed;
 
 unsigned long lot7p_next_random(void)

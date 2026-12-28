@@ -134,6 +134,32 @@ Per-routine layouts and executable guards live in `tools/omf_leaf.py`,
 `tools/qualify_c.py` and their `tests/test_c_*.py` fixtures. Unresolved allocation,
 padding and selector problems are summarized in [attempts](C-RESTORATION-ATTEMPTS.md).
 
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+In [all four game images](../tools/capstone_build.json), the shared
+`ENGINE.OBJ` corroborates three routines covering 73 bytes and six
+ordered operands per image. The [sprite wrappers](../src/c/sprite_lists.c)
+correspond to `insertsprite_` and `deletesprite_`. They call the status
+operation before the sector operation and return the sector result.
+Keep the 40-byte stride in [sprlist.h](../src/c/sprlist.h). Neither wrapper
+indexes the 43-byte packed sprite from the later header.
+
+The [engine generator](../src/c/screen_text_and_projection.c) corresponds
+to `krand_`. Its two `_randomseed` operands at +3 and +26 must resolve to
+the same storage. The update is `(21 * seed + 1) & 65535`. Keep it
+separate from [the C runtime generator](../src/c/random_next.c).
+The [object test](../tests/test_c_engine.py) checks the three complete
+unbound bodies and the six corresponding operands in the two Lot7P
+units. The common MZ launcher has no Build engine to compare.
+
 ## Historical sources
 
 Use these to identify structure and semantics, then verify against Lot7P bytes.
