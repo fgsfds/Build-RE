@@ -13,8 +13,8 @@ results.
 | Build engine, cache and multiplayer | Prefer the closest verified historical sources. Preserve attribution and [Build terms](../BUILDLIC.TXT). Use precompiled snapshots to test versions and ABI. |
 | Original hand assembly | Preserve the symbolic routines and data. Emit relocatable objects, including the original instruction encodings, ABI, alignment and patchable operands. |
 | Assembly standing in for compiled code | Continue restoring readable C for owned code. Keep inline instructions visible in the accounting. |
-| Compiler runtime, standard, graphics, audio and other SDK libraries | Aim for zero precompiled CODE. Prefer verified builds from authorized source. A matching, unmodified vendor library may remain when source is unavailable or fails verification and use of the library is authorized. |
-| DOS extender and loader | Prefer the authentic stub processed by the vendor linker and the matching runtime. Distinguish an external runner from bytes inside the executable. |
+| Compiler runtime, standard, graphics, audio and other SDK libraries | Rebuild every selected code member from authorized source. Use historical binaries for comparison or interim controls only. |
+| DOS extender and loader | Match the historical stub and startup from source. Account for embedded instructions separately from the external runner. |
 | Unknown material | Record the range and unresolved evidence. Investigate before assigning a vendor, an original language or source credit. |
 
 A game object lifted from an executable, wrapped in OMF, manufactured for a
@@ -29,7 +29,10 @@ The fifth README row counts only precompiled library CODE used by the
 default build. It excludes font DATA, the DOS stub, build tools and
 unselected comparison members. Replacing a library with an existing
 assembly fallback changes the provider and increases source assembly.
-Only newly verified compiler output counts as additional C.
+Only newly verified compiler output counts as additional C. Zero library
+CODE in this table does not clear the recovered executable stub. A final
+source build must also account for instructions outside the LE CODE segment.
+Build tools and font data remain separate inputs.
 
 ## Admission and accounting
 
@@ -313,15 +316,10 @@ These instructions are outside CODE.
 Run with an authorized local copy of the four files and
 [the pinned DOS toolchain](HISTORICAL-LINKING.md#dos4g-controls-with-watcom-100a).
 
-These controls were verified with matching-decomp 2.5.25. Set `$rekit`
-once for all examples below. Use the active release of the local plugin.
+These controls were verified with matching-decomp 2.5.25.
+Resolve [the installed plugin](RESTORATION-WORKFLOW.md#matching-decomp) for `$rekit`.
 
 ```powershell
-$cache = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
-$release = Get-ChildItem -LiteralPath $cache -Directory |
-    Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
-    Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$rekit = Join-Path $release.FullName 'scripts/rekit.py'
 python experiments/probe_build.py C:\WATCOM100A C:\WH2\SRC $rekit --reference work/reference.exe
 ```
 

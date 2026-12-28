@@ -201,9 +201,9 @@ One field crosses a page. No relocation editing was needed.
   units become linkable.
 - Build authorized library sources with WLIB where archive extraction
   reproduces the required selection and layout. Link objects explicitly
-  where placement or visibility requires it. Record verified vendor
-  libraries, selected members and provenance separately from source credit.
-  Keep extracted game objects out of the new build.
+  where placement or visibility requires it. Keep historical libraries in
+  comparison stages. Record selected members and their provenance. Replace
+  every selected code provider with a verified source build before promotion.
 - Test compiler and linker versions, optimization switches, module order,
   alignment, CRT startup and DOS/4G settings independently. Record the
   command, map and first difference for each controlled trial. Give WLINK
@@ -229,11 +229,13 @@ Keep the [current exact build](EXACT-BUILD.md) as the default until **all**
 of these checks pass together.
 
 1. Repeat the documented WMAKE build from clean checkouts with empty output
-   directories and only the declared tools, source and approved dependencies.
+   directories. Require a source producer for every instruction, including
+   implicit library members, startup and the [embedded stub](BINARY-DEPENDENCIES.md#what-can-ship-in-a-final-build).
    Compare the resulting files byte for byte.
-2. Compile and link with no Python, reference executable, extracted game
-   objects, placement or relocation inventories, cached fragments, or post-link
-   patches. Check included makefiles, generated inputs and implicit searches.
+2. Stage, compile and link without Python, precompiled code, reference files,
+   extracted objects, placement or relocation inventories, cached fragments
+   or post-link patches. Inspect included makefiles, generated inputs and
+   implicit searches.
 3. Confirm WLINK resolves the symbols, places the segments and emits the LE
    relocation stream natively. Inspect maps, selected members and the output
    file before running any verifier.
@@ -284,12 +286,9 @@ Use the repository Python 3.12 environment on Windows and matching-decomp
 The linker is external. Do not use the BINNT version. The tested Windows
 10.5 candidate exited with access violation 0xC0000005 before producing a map.
 
+Resolve [the installed plugin](RESTORATION-WORKFLOW.md#matching-decomp) for `$rekit`.
+
 ```powershell
-$cache = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
-$release = Get-ChildItem -LiteralPath $cache -Directory |
-    Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
-    Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$rekit = Join-Path $release.FullName 'scripts/rekit.py'
 python experiments/probe_wlink.py C:\WATCOM\BINW\WLINK.EXE $rekit
 ```
 
@@ -385,12 +384,9 @@ WLIB and PTCH787.A. The script checks each actual input, including the
 linker initialization and system files. The compiler identifies as
 10.0a and the DOS linker as 10.0. Keep all external inputs out of Git.
 
+Resolve [the installed plugin](RESTORATION-WORKFLOW.md#matching-decomp) for `$rekit`.
+
 ```powershell
-$cache = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
-$release = Get-ChildItem -LiteralPath $cache -Directory |
-    Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
-    Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$rekit = Join-Path $release.FullName 'scripts/rekit.py'
 python experiments/probe_legacy.py C:\WATCOM100A $rekit --reference work/reference.exe
 ```
 

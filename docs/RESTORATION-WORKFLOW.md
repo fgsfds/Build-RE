@@ -95,9 +95,24 @@ loop. It checks changed compiler units, not all assembler/tool changes. Both
 focused modes run fixtures only with `--fixtures`. Inspect the first failure and
 keep full logs in scratch.
 
+## Matching-decomp
+
+Load the relevant installed skill and its specific guide. Keep the plugin
+out of construction. Local pins and checks determine acceptance.
+For these PowerShell examples, set `$skill` to the loaded `SKILL.md` path.
+
+```powershell
+$scripts = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $skill) '../../scripts')).Path
+$rekit = Join-Path $scripts 'rekit.py'
+python -B $rekit --help
+```
+
+For a reusable issue, follow the plugin's `references/maintenance.md`.
+If the plugin is unavailable, use local checks and flag missing evidence.
+
 ## Plan a batch
 
-The checkpoint uses two profile names. `bundled` is **Default (10.5)**,
+`bundled` is **Default (10.5)**,
 built with the included compiler.
 `historical` is **Mixed (10.5 + 10.0a)**. It switches the
 [registered units](../tools/build_watcom100a.py) to 10.0a, reuses 10.5
@@ -112,7 +127,7 @@ Select work from a [measured component inventory](BINARY-DEPENDENCIES.md#compone
 Use the latest verified build and its paired marker report. Include `--watcom100a`
 only for an accepted second image. Without it, the queue describes the bundled
 build and can include routines already restored under the historical compiler.
-For two profiles, use the active matching-decomp release (2.5.201 or later).
+For two profiles use [matching-decomp](#matching-decomp) 2.5.201 or later.
 Generate both inventories once after full validation and a fresh marker audit.
 Swap the inventory arguments to find opportunities in the other direction.
 The comparison prioritizes assembly ranges with compiler evidence in the
@@ -120,7 +135,6 @@ other profile. Verify the source and ABI before claiming any recovery.
 For one profile, omit `--compare-profile` and its path.
 
 ```powershell
-$rekit = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp/2.5.206/scripts/rekit.py"
 $b = "work/restoration-build"
 python tools/checkpoint_report.py $b "$b/markers.json"
 python $rekit plan work/reference.exe "$b/bundled-ownership.json" --compare-profile "$b/historical-ownership.json" --step "review for C restoration" --lane Fate --lane Build --minutes 26 --gap-seconds 10 --limit 8
@@ -132,11 +146,11 @@ Keep Fate as the first choice. Review a [large Build unit](BUILD-SOURCE-REFERENC
 alongside it when further variants stop improving the game code. The queue
 alternates components, counts only eligible assembly instructions and assumes
 a whole-unit trial unless an estimate specifies a partial trial. The
-26-minute budget uses 12 gains in measured compiler instructions over
-311 elapsed minutes from `9c8a99d4` to `c522962f`. Ten seconds per extra
-range is an adjustable review allowance. These are planning assumptions. The
-default rates are ceilings. The first eligible offset can be inside a function.
-Confirm full bounds from public symbols or a verified enclosing routine.
+26 minutes and ten seconds per extra range are adjustable estimates
+from earlier work. Recalculate from actual completion times, including
+integration and tests and excluding recorded pauses. Report the range
+and uncertainty. A first eligible offset may be inside a function.
+Confirm bounds from symbols or a verified enclosing routine.
 Use the queued source path with `context` to see retained spans, existing C
 with the same path stem, registered mixed routines and previous trials.
 `assembly_source.interleaved` lists the largest C objects filling complete
@@ -153,12 +167,11 @@ spans of at least six bytes. Verify each new pattern against its historical
 source and object before changing the queue. The command itself leaves
 ownership and ranking unchanged.
 
-The `retain verified dependency` step includes the default link's three
-verified Watcom libraries. Keep those ranges out of the provider search.
-For the optional link, the same providers are alternatives. Check the
-member and role in the ownership report before attempting to replace a
-range. For a read-only table change, `batch bmpmasks packcols gfplanes
-fpufrac fpuctbl --reuse-checks` checks all five complete table objects.
+Read the member and role in the active ownership report. Exclude retained
+providers from searches for unidentified code. Comparison-only members
+stay out of production totals. For read-only table changes use
+`batch bmpmasks packcols gfplanes fpufrac fpuctbl --reuse-checks` to
+check all five complete objects.
 
 For measured estimates, add `--estimates work/costs.json` to the plan command.
 For example, a source with 651 eligible bytes and 501 promising probe
@@ -170,13 +183,15 @@ scratch estimates as evidence changes. Recheck ownership after acceptance.
 
 ### Find reusable compiler spans
 
-Search fresh C objects for straight-line instruction sequences in retained assembly.
-The results are research leads and require review of register meaning and exact placement.
-The search excludes relocation fields and control-flow instructions.
+Search fresh C objects for straight-line runs in retained assembly.
+The search excludes relocation fields and control transfers. Review flags,
+register meaning, placement and the full build before changing ownership.
 
 ```powershell
 python tools/find_reusable_code.py work/reference.exe work/restoration-build --source "runtime/graphics*" --target "src/runtime/graphics_*"
 ```
+
+See [marker filters](#reusing-compiler-fragments) before crediting a match.
 
 ### Bound compiler searches
 
@@ -231,12 +246,9 @@ python $rekit omf-groups work/previous-objects --segment CODE --summary
   the hypothesis or rerun with `--patience 0` for exhaustive coverage.
   Keep search directories separate from validation directories.
 
-In a 123-source Watcom 10.5 trial, `--chunk 8 --patience 12` stopped after
-24 inputs with six distinct CODE results. An exhaustive resume reused all
-24 objects and found another 12 distinct outputs. Repeating the complete
-trial needed zero launches. The 10.0a control also had 18 groups, yet all
-123 typed CODE results differed between compilers. Compare actual outputs
-within each profile. Disable early stopping when ruling out a hypothesis.
+Equal counts of distinct results can hide different output for every
+variant. Compare the typed results and disable early stopping before
+ruling out a compiler hypothesis.
 
 ## Ghidra tools
 
@@ -378,7 +390,7 @@ Refresh updates the generated coverage block in `RECONSTRUCTION.md`. Run separat
 [marker attribution](RECONSTRUCTION.md#inline-assembly-audit) for native C,
 inline assembly and unresolved bytes. The saved marker inventory includes
 standalone fallbacks. Use the checkpoint for the providers selected at link
-time. Observe exact-SHA CI after authorized pushes.
+time.
 
 After a default exact build, generate fresh marker inputs from the verified
 reference and current objects. Keep these reports in the build directory.
@@ -388,10 +400,6 @@ python tools/verify_c_suite.py <verified.exe> work/<batch> --output work/<batch>
 python tools/verify_assembly_suite.py <verified.exe> work/<batch>/asm work/<batch>/c.json --output work/<batch>/assembly.json
 ```
 
-After an authorized push, run `python tools/watch_push.py <full-pushed-sha>`
-in a separate terminal while doing independent work. Confirm success for
-that commit before the next push. A timeout or network error leaves CI
-unconfirmed. Inspect the run or restart the watcher for the same SHA.
 Use `checkpoint.json` for fixture counts, link coverage and each verified
 profile's CODE percentages. Report `combined` as remaining assembly, with
 `standalone` and `inline` as its two parts. Report `precompiled` separately.
@@ -419,22 +427,12 @@ python tools/restore.py batch numboard wallproj --reuse-checks @common
 python tools/restore.py batch heldspr heldproj helddx inp100 --reuse-checks @common
 ```
 
-Choose `--jobs` using the complete fixture set. On the six-core development
-PC, eight workers took 153 seconds and six took 174 seconds for all 569
-fixtures after reducing repeated setup. The previous four-worker baseline
-took 269 seconds. These are wall times for fixtures alone. All 226 output
-reports and all fixture logs agreed after normalizing build paths. Start
-with four workers on smaller runners. Keep exclusive checks serial and
-wait for each windowless DOSBox to terminate before the next launch.
-
-With two or more jobs, full validation runs the Python tooling tests in
-one worker while the foreground build checks compiler output and inventories.
-The tests use isolated directories and mock compiler launches. Only the
-foreground build runs DOSBox. Both tasks must finish successfully before
-any fixture starts. A failed build still waits for the worker. Use one job
-for strict serial order. On this PC, the same eleven stages with warm
-caches took 46.45 seconds in serial order and 24.80 seconds with overlap.
-These timings exclude fixtures and the separate historical compiler pass.
+Choose `--jobs` from full fixture timings. Four workers are a starting
+point on smaller hosts. With two or more, tooling tests can overlap the
+foreground compiler and inventory checks. Only the foreground launches
+DOSBox. Exclusive fixtures stay serial. Both tasks must finish before
+fixtures start, including waiting for the worker on build failure.
+Use one job for serial diagnosis.
 
 Allow Python to cache imports between fixture processes. If bytecode
 writes are disabled during checks, precompile the large verifier once
@@ -480,9 +478,8 @@ python tools/restore.py doctor --build work/restoration-build
 Only a successful full validation closes the batch. Inspect the receipt
 and rerun the failed step if interrupted. The next selection after closure
 starts a new batch. A focused result never establishes whole-image coverage.
-Group reusable plugin fixes into one tested release per checkpoint. Record
-the installed version with the research results. Keep the game build and CI
-independent of the plugin.
+Record the plugin version with research results. The game build and CI
+must work without the plugin.
 
 ### Mode X diagnostic builds
 
@@ -515,13 +512,12 @@ Follow the [project instructions](../AGENTS.md) when saving findings.
 
 ## Reusing compiler fragments
 
-`tools/find_reusable_code.py` searches fresh Watcom objects against retained
-assembly. Use `--attribution <marker-report> --attribution-sha256 <sha256>`
+For the [fragment search](#find-reusable-compiler-spans), use
+`--attribution <marker-report> --attribution-sha256 <sha256>`
 with a report generated for the current `build/c.json` to exclude inline and
 unresolved bytes. Without a supplied hash the repository audit pin is used.
 `--skip-unsupported` warns about and skips LIDATA objects. The default remains
-strict. Search results still require register, flag, relocation and exact-build
-review before changing ownership.
+strict.
 
 For a small source selection, use `--marker-directory <dir>` instead of
 `--attribution`. Put separately compiled, instrumented objects in that directory
@@ -533,3 +529,11 @@ marker objects. This mode produces diagnostic candidates only.
 ### Historical runtime ownership
 
 After refreshing CODE inventories, run `python tools/sync_historical_crt_owners.py` to check historical ownership. Review changes from `--write` before updating the pinned selected-byte test. The tool only trims existing historical selections.
+
+## Publication
+
+Sign only reviewed inputs. After an authorized push run
+`python tools/watch_push.py <full-pushed-sha>` alongside independent work.
+Check that exact revision before publishing again. A timeout or network
+error leaves CI unconfirmed. Inspect the run or restart observation of
+the same SHA. A watch never authorizes retrying or cancelling a job.

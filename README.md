@@ -181,14 +181,12 @@ The `assembly` branch preserves the earlier assembly reconstruction.
 
 ## Project goals
 
-Continue matching C restoration while preserving original hand assembly.
-Keep **0% precompiled CODE** in both exact builds. Prefer verified
-[source-built libraries](docs/BINARY-DEPENDENCIES.md) wherever possible.
-Develop a [conventional WMAKE and WLINK build](docs/HISTORICAL-LINKING.md#conventional-build-migration)
-alongside the exact build. The current image still depends on a custom packer.
-Switch defaults only after a clean source build generates native LE relocations
-and passes every byte and regression check. The original executable belongs
-only in independent verification.
+Recover as much readable C as the original ABI and bytes allow. Keep
+justified assembly. Both exact builds use **0% precompiled library CODE**.
+The custom packer and recovered DOS stub still need replacement. The
+[final WMAKE/WLINK build](docs/HISTORICAL-LINKING.md#default-build-acceptance)
+must build all code from source without Python, emit LE relocations natively
+and pass independent byte and regression checks.
 
 ## Build and documentation
 
