@@ -26,7 +26,10 @@ preserves the original assembly baseline.
 Each column uses the instruction bytes in that executable. The September 24
 column covers the modified 1996 build. Restored C matches Watcom output.
 The exact builds still use assembly for those ranges. WMAKE / WLINK measures
-native linking separately and overlaps the source categories.
+native linking separately and overlaps the source categories. The
+[final historical build](docs/RESTORATION-WORKFLOW.md#historical-linking)
+must use as much readable C as possible, keep justified assembly and
+reproduce all three files without Python or precompiled code.
 
 See [instruction counts by release](docs/C-RESTORATION-PROGRESS.md#measured-coverage)
 and the [restoration workflow](docs/RESTORATION-WORKFLOW.md).

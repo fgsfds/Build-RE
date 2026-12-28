@@ -7,11 +7,25 @@ practices of [Fate-RE](https://github.com/fgsfds/Fate-RE),
 [Lot7P-RE](https://github.com/fgsfds/Lot7P-RE). Use PowerSlave's own commands,
 compiler profiles and release metadata.
 
+## Matching-decomp
+
+Load the relevant installed skill and its specific guide. Keep the plugin
+out of construction. Local pins and checks determine acceptance.
+For these PowerShell examples, set `$skill` to the loaded `SKILL.md` path.
+
+```powershell
+$scripts = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $skill) '../../scripts')).Path
+$rekit = Join-Path $scripts 'rekit.py'
+python -B $rekit --help
+```
+
+For a reusable issue, follow the plugin's `references/maintenance.md`.
+If the plugin is unavailable, use local checks and flag missing evidence.
+
 ## Plan a batch
 
 1. Check the active request, branch and local changes. Keep a paused goal
-   paused. For restoration, load the installed matching-decomp skills
-   `match-binary` and `verify-reconstruction` as needed. Use
+   paused. Use
    [exact restoration](../.agents/skills/powerslave-exact-restoration/SKILL.md)
    for the local acceptance contract.
 2. Compare [C registrations](../tools/inputs/c-units.json) with
@@ -24,15 +38,13 @@ compiler profiles and release metadata.
    module. Work in ignored `work/` with distinct inputs, cache and outputs.
    Keep the plugin and private references outside the production build.
 
-For an LE summary or a source audit, resolve the installed plugin dynamically
-in PowerShell. Point `$image` at a hash-checked input or a verified build.
+Group gains into a coherent module or linker milestone, about 500–1,000 new
+compiler bytes or 60–90 productive minutes. Stop earlier for risk, user
+direction or a quota limit. Point `$image` at a pinned input or verified build.
 
 ```powershell
-$plugins = "$HOME/.codex/plugins/cache/decomp-tools/matching-decomp"
-$kit = Get-ChildItem $plugins -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-$scripts = Join-Path $kit.FullName 'scripts'
 $image = 'out/source-only/powerslave-us-retail/PS.EXE'
-python -B "$scripts/rekit.py" le-summary $image
+python -B $rekit le-summary $image
 $files = (Get-ChildItem src/c -File | Where-Object { $_.Extension -in '.c', '.h' }).FullName
 python -B "$scripts/audit_inline_assembly.py" $files
 ```
@@ -98,7 +110,7 @@ the specified build directory.
 After changing a unit with Watcom inline helpers or its local headers,
 regenerate the [inline measurements](C-RESTORATION-PROGRESS.md#inline-assembly).
 Use matching-decomp 2.5.245 or later and a Python environment with Capstone 5.
-Resolve `$scripts` as in [batch planning](#plan-a-batch).
+Resolve `$scripts` as in [Matching-decomp](#matching-decomp).
 
 ```powershell
 python -B tools/c_inline.py --scripts $scripts --watcom $watcom --dosbox $dosbox --write
@@ -139,6 +151,15 @@ or placement inventories to the linker. Compare the resulting map, bytes,
 relocations and entry points afterward. Count each independently placed
 instruction once. The Python OMF checks and optional library comparison
 remain separate from this measurement.
+
+A verified C span still produced by assembly in the exact image needs
+integration. Promote only when repeatable clean WMAKE/WLINK builds produce
+all three executables from source with zero precompiled code. Trace map
+providers through implicit archives, startup and embedded stubs. Require
+native LE records without Python staging, compilation or linking, manual
+placement or relocation lists, custom packing or post-link patches.
+Check complete bytes, typed relocation order and regression results after
+construction. Keep Python available for verification.
 
 ## Acceptance
 

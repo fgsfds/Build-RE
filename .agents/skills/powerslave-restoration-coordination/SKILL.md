@@ -3,21 +3,16 @@ name: powerslave-restoration-coordination
 description: Manage PowerSlave batches, serialized windowless compiler runs, signed checkpoints and exact-commit CI observation.
 ---
 
-# Restoration checkpoints
+# PowerSlave checkpoints
 
-Follow [AGENTS.md](../../../AGENTS.md) on `main`. Work as the primary
-assistant without subagents. Preserve the assembly branch and respect
-explicit pauses, including during setup and documentation changes.
+Use [the helper](../../../.codex/agents/powerslave-helper.toml) for optional,
+low-cost checks of existing logs, lists or links. Supply one question,
+a fixed revision, paths and a stop condition. Recheck the findings locally.
+The primary agent runs compilers, integrates changes, performs
+[acceptance](../../../docs/RESTORATION-WORKFLOW.md#acceptance) and handles
+[authorized publication and CI](../../../docs/RESTORATION-WORKFLOW.md#publishing-and-ci).
 
-- [Plan a batch](../../../docs/RESTORATION-WORKFLOW.md#plan-a-batch).
-  Group related matches, reuse valid checks and keep experiments in ignored
-  `work/`.
-- Follow the [runner requirements](../../../docs/RESTORATION-WORKFLOW.md#compiler-environment).
-  Serialize this checkout's DOSBox Staging launches and verify termination.
-- Freeze inputs and run [acceptance](../../../docs/RESTORATION-WORKFLOW.md#acceptance)
-  once. Review the staged files, attribution and licenses. Keep private
-  inputs, tool outputs and logs out of the commit.
-- Sign authorized commits, verify the remote SHA after a push and follow
-  [all checks for that SHA](../../../docs/RESTORATION-WORKFLOW.md#publishing-and-ci).
-  Preserve live run handles across waits. Never dispatch or retry without
-  authorization.
+Keep inputs frozen and serialize windowless launches in this checkout.
+On pause, stop new launches and track the active process until exit.
+Preserve live handles through waits. A timeout does not authorize a retry.
+Documentation and setup leave restoration paused.
