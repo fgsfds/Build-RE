@@ -9,14 +9,11 @@
 #define ESC2 0x8f
 extern volatile short *comport, *outbufplc, *outbufend;
 extern volatile unsigned char *comresend, *comerror, *incnt, *outbuf;
-#pragma aux koutp = "out dx, al", parm [edx][eax]
 #pragma aux kinp = "in al, dx", parm [edx]
 
-/* The two ESC1 paths load the volatile port via different base registers. */
-extern volatile short *port_from_eax(volatile short *);
-#pragma aux port_from_eax = "" parm [eax] value [eax] modify exact [];
-extern volatile short *port_from_edx(volatile short *);
-#pragma aux port_from_edx = "" parm [edx] value [edx] modify exact [];
+/* The queued byte is fetched before reading the port address. */
+extern unsigned char queued_byte(unsigned char);
+#pragma aux queued_byte = "" parm [dl] value [dl] modify exact [];
 
 startcom()
 {
@@ -24,19 +21,19 @@ startcom()
 
 	if (*comresend != 0)
 	{
-		if ((long)*comresend == 2) koutp(*port_from_eax(comport),ESC1);
+		if ((long)*comresend == 2) WRITE_SERIAL(*serial_address_eax(comport), ESC1);
 		if ((long)*comresend == 1) WRITE_SERIAL(*comport, ESC2);
 		*comresend = (*comresend) - 1;
 	}
 	else if (*comerror != 0)
 	{
-		if ((long)*comerror == 2) koutp(*port_from_edx(comport),ESC1);
-		if ((long)*comerror == 1) WRITE_SERIAL(*comport, *incnt);
+		if ((long)*comerror == 2) WRITE_SERIAL(*serial_address_edx(comport), ESC1);
+		if ((long)*comerror == 1) WRITE_SERIAL(*serial_address_edx(comport), *incnt);
 		*comerror = (*comerror) - 1;
 	}
 	else if (*outbufplc != *outbufend)
 	{
-		WRITE_SERIAL(*comport, (long)outbuf[*outbufplc]);
+		WRITE_SERIAL(*serial_address_eax(comport), (long)queued_byte(outbuf[*outbufplc]));
 		*outbufplc = (((*outbufplc)+1)&(COMBUFSIZ-1));
 	}
 }

@@ -12,6 +12,54 @@ and never override Fate's exact machine code or LE relocations.
 | [commercial-game-sources/duke_nukem_3d](https://github.com/commercial-game-sources/duke_nukem_3d) | `e75bb067c0d3eba8f716b7781a5c5b6ec93cc2d4` | `BuildEngine.zip` contains `SRC.ZIP`, which contains `ENGINE.C` and headers. Engine C is byte-identical to the pinned vanilla reference. |
 | [NBlood/Blood-RE](https://github.com/NBlood/Blood-RE) | `4d4869a695a8799c2c564b53f8ef429dc3816599` | `3dfx/ENGINE.C` and headers; software engine is supplied as `build/ENGINE.LIB`, not corresponding software engine C in this tree. |
 
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+The [comparison](../tools/data/capstone-build.json) finds 51 distinct ranges
+covering 13,366 bytes and 712 ordered OMF fields. The common engine yields
+18 ranges. Use the clock and frame counter operands in `showengineinfo`
+and the private timer lock in `animateoffs` to select `resettiming` at
+0x4c0b0. The other placement at 0x366c6 binds different variables.
+
+Witchaven's `MULTI.OBJ` matches all 16,495 bytes of the
+[October 1995 member](BINARY-DEPENDENCIES.md). Its 25 public intervals
+cover 8,904 bytes following the 24-byte switch table. TekWar's shorter
+network object agrees on `comoff` and `convalloc32`. Count those 188 bytes
+once. TekWar's `TEKGAME.OBJ` also locates the animation lookup and two
+keyboard entries. Compare the three-coordinate sprite copy in
+[TEKGAME.C](https://github.com/willtate/tekwar/blob/6fc2e2b6832dba70a2688254aa7608336182915f/SRC/TEKGAME.C#L1601)
+and the [Witchaven spawn macro](https://github.com/willtate/whaven/blob/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC/GAME.C#L379-L397)
+against Fate's own 44-byte sprite. The packed 1995 sprite is 43 bytes.
+
+The older `SPRITEVLINE_` starts at Fate's [masked column](../src/engine/msprcol.asm)
+entry `mspritevline_` at 0x749a0. Both short branches reach code before
+the 28-byte interval. Inspect the transparent-pixel skip there before
+adapting the loop.
+
+The [Witchaven retrace and DAC routines](https://github.com/willtate/whaven/blob/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC/WHASM.ASM#L45-L98)
+match both Fate entries. [TekWar](https://github.com/willtate/tekwar/blob/6fc2e2b6832dba70a2688254aa7608336182915f/SRC/TEKASM.ASM#L42-L97)
+loads ECX for the DAC loop. Witchaven and Fate load CX and depend on
+the preceding retrace wait to clear the high word.
+
+Reassembling WHASM.ASM with Watcom 10.5 at the recorded DOS source
+path reproduces the full 212-byte object. Both functions occupy 50 bytes
+at 0x40b82 with no LE fields. The [audit](../tools/capstone_helpers.py)
+credits just 13 retrace bytes and nine DAC bytes as original inline
+assembly. Watcom already emits the other 28 bytes from C. The preceding
+alignment byte is outside the object.
+
+The identical `kinp` in the two games and in Build's `MULTI.C` also
+reproduces all five [network objects](RECONSTRUCTION.md#serial-transmission-and-shutdown).
+The audit checks the full Witchaven network module, including the local
+interrupt handler, before identifying its 16 inline port reads.
+
 ## Concrete findings
 
 - None of the six inspected engine C files contains Fate's 2,048-entry

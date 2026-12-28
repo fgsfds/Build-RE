@@ -1346,10 +1346,16 @@ a byte of alignment. The resulting object replaces twelve IPX slices and
 119 standalone assembly bytes. Watcom generates the register saves, socket
 arguments and all four shared exits. Inline assembly falls by 20 bytes
 overall. The four hardware interrupts and 19 port instructions initially
-remained. Watcom now emits eight of the serial writes via the `outp`
-intrinsic. Reading the port first lets the compiler load the full command
-into EAX, and the high divisor byte needs the base in EDX. Three writes,
-eight reads and the four interrupts still use explicit assembly.
+remained. Watcom emits all eleven serial writes via the `outp` intrinsic.
+Reading the port first lets the compiler load the full command into EAX.
+The high divisor byte needs the base in EDX. Eight reads and the four
+interrupts still use explicit assembly.
+
+The marker audit transfers the last [three setup writes](../tools/data/watcom-serial-setup-transfer.json),
+[two polling writes](../tools/data/watcom-serial-transmit-transfer.json) and
+[four interrupt writes](../tools/data/watcom-serial-interrupt-transfer.json)
+to compiler output. The [Capstone comparisons](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven)
+independently identify 16 port reads and 22 VGA bytes as historical inline assembly. They remain part of the assembly total.
 
 The [network tests](../tools/check_network_init.py) exercise 23 cases
 with simulated interrupts and a bounded low-memory buffer. The [UART
@@ -2073,15 +2079,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,359 | 91.250% |
+| Compiler-generated instructions | 378,368 | 91.252% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 13,740 | 3.314% |
+| Inline assembly in C objects | 13,731 | 3.312% |
 | Standalone assembly, tables and alignment | 17,161 | 4.139% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 30,901 bytes (7.453% of CODE).**
+**Remaining assembly is 30,892 bytes (7.450% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

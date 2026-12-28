@@ -1,0 +1,74 @@
+"""Exercise the VGA boundary, historical object pins and port-read ownership."""
+from hashlib import sha256
+import unittest
+from unittest.mock import patch
+
+import capstone_helpers as helpers
+
+
+def digest(blob):
+    return sha256(blob).hexdigest()
+
+
+def row(address, count, obj='vgapal.obj', kind='inline assembly'):
+    return dict(raw_offset=hex(address + helpers.RAW_BIAS), region='CODE', bytes=count,
+                implementation=kind, object=obj)
+
+
+class OriginalAssembly(unittest.TestCase):
+    def setUp(self):
+        self.video, self.network = helpers.VIDEO, helpers.MULTI
+        self.read = self.network + 1324 + 369
+        image = bytearray(helpers.RAW_BIAS + self.network + helpers.SIZE)
+        image[self.read + helpers.RAW_BIAS] = 0xec
+        self.image = bytes(image)
+        member = dict(package='multi', member='multi.obj', member_sha256=helpers.donors.WHAVEN['MULTI.OBJ'],
+                      address=hex(self.network), size=helpers.SIZE, references=623)
+        self.history = dict(members=[member])
+        self.pointers = {self.network: 0x10000}
+        self.enterContext(patch.multiple(helpers, VIDEO_SHA=digest(bytes(50)),
+                                        MULTI_SHA=digest(self.image[-helpers.SIZE:]),
+                                        POINTERS=helpers.signature([[3, 0x10000]])))
+
+    def test_only_existing_inline_instructions(self):
+        before = row(self.video-1, 1, kind='assembly table or alignment')
+        first = row(self.video, 9, kind='compiler instructions')
+        read = dict(row(self.read, 1, 'initnet.obj'), alternatives=['multi/multi.obj'])
+        rows = [before.copy(), first.copy(), row(self.video+9, 13), row(self.video+40, 9), read.copy()]
+        helpers.tag(rows, self.image, self.pointers, self.history)
+        self.assertEqual(rows[:2], [before, first])
+        self.assertEqual([r['historical_helper'] for r in rows[2:]], ['asmwaitvrt', 'asmsetpalette', 'kinp'])
+        self.assertTrue(all(r['historical_assembly'] for r in rows[2:]))
+        for bad in (row(self.video+22, 2), row(self.video+49, 2), row(self.video, 1, 'other.obj'),
+                    dict(read, bytes=2), dict(read, object='other.obj'), dict(read, alternatives=[])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                helpers.tag([bad], self.image, self.pointers, self.history)
+
+    def test_linked_bytes_and_intersecting_pointers(self):
+        for addr in (self.video-3, self.video+49, self.network-3, self.network+helpers.SIZE-1):
+            with self.subTest(site=addr), self.assertRaises(ValueError):
+                helpers.linked_ranges(self.image, {**self.pointers, addr: 0x10000}, self.history)
+        for addr in (self.video, self.network+1):
+            modified = bytearray(self.image)
+            modified[addr+helpers.RAW_BIAS] ^= 1
+            with self.assertRaises(ValueError):
+                helpers.linked_ranges(modified, self.pointers, self.history)
+        self.history['members'][0]['member_sha256'] = helpers.donors.TEKWAR['MULTI.OBJ']
+        with self.assertRaisesRegex(ValueError, 'MULTI'):
+            helpers.linked_ranges(self.image, self.pointers, self.history)
+
+    def test_tekwar_is_an_independent_width_control(self):
+        labels = ((1, 0, 'asmwaitvrt_'), (1, 23, 'asmsetpalette_'))
+        left = bytes(36) + bytes.fromhex('66 b9 00 01') + bytes(10)
+        right = bytes(36) + bytes.fromhex('b9 00 01 00 00') + bytes(10)
+
+        def parsed(data):
+            names = labels if data is left else labels + ((1, 51, 'asmoverscan_'),)
+            return [None, dict(data=data)], names, (), (), ()
+
+        with patch('verify_c_leaf.parsed_leaf_object', side_effect=parsed), patch.object(
+                helpers, 'VIDEO_SHA', digest(left)):
+            helpers.verify_video(left, right)
+            for control in (left, right[:-1]+b'!', right[:36]+bytes(5)+right[41:]):
+                with self.assertRaisesRegex(ValueError, 'ECX'):
+                    helpers.verify_video(left, control)

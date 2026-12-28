@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,359 instruction bytes (91.250% of CODE).
+- **Restored C** accounts for 378,368 instruction bytes (91.252% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,495 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,740 inline bytes
+  These mixed C/inline-assembly objects include 13,731 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -420,10 +420,17 @@ checks run the original image and the relocated module at distinct bases.
 
 [Polling](../src/network/startcom.c) and the [interrupt handler](../src/network/comhandler.c)
 send resend requests before error reports, then consume the transmit ring.
-Both paths use [Watcom byte output](../src/network/serport.h) for the
-receive count and queued data. Polling also writes the second resend byte
-this way. The two ESC1 loads in the polling path use different registers
-for the port pointer.
+Both paths use [Watcom byte output](../src/network/serport.h) for every
+transmission. The two ESC1 loads in the polling path use different
+registers for the port pointer. Empty register bindings preserve the
+order of the volatile reads. The interrupt handler loads the receive
+count through AL and acknowledges the PIC with both registers set to 0x20.
+
+[Witchaven and TekWar](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven)
+share the Build `kinp` pragma. Substituting that definition leaves all five
+network objects unchanged, including their fixups. The 16 reads match
+complete IN instructions in the original MULTI member. Setup also calls
+the external `inp` routine once. That call is outside the 16 inline sites.
 
 The [transmit check](../tools/check_serial_output.py) runs the original and
 both object placements with a busy UART, single-byte and FIFO transfers,

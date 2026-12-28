@@ -651,7 +651,9 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     check_cover(final, 0, END)
     from le_fixups import read_le_fixups
     from watcom_assembly import crt_evidence, math_evidence
+    from capstone_helpers import tag as tag_capstone_helpers
     pointers = read_le_fixups(image)['pointers']
+    tag_capstone_helpers(final, image, pointers, evidence)
     matches = match_library_members(final, image, pointers, members)
     math = match_library_members(final, image, pointers, math_evidence(image))
     crt = match_library_members(final, image, pointers, crt_evidence(image))

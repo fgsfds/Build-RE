@@ -1,0 +1,82 @@
+{
+  "bytes": 446,
+  "previous_inline": 7,
+  "transferred_ranges": [
+    [
+      104,
+      105
+    ],
+    [
+      139,
+      140
+    ],
+    [
+      194,
+      195
+    ],
+    [
+      437,
+      438
+    ]
+  ],
+  "inline_bytes": 3,
+  "inline_offsets": [
+    [
+      26,
+      27
+    ],
+    [
+      347,
+      348
+    ],
+    [
+      409,
+      410
+    ]
+  ],
+  "before_source_sha256": "b8e44b4264ff02d1b809c1e683c0e3c7f4a643f75a4cdbd85cd6cf3273eacd44",
+  "source_sha256": "950890e0249e568121a40ea43170998c348460c5d845bfdeebf2e2abf3eb34e4",
+  "baseline_ordinary_sha256": "a519656bcfa33c833dcb9df4cfaf2c2d19b86d0af7e16de2f5e52beb5b3e17d1",
+  "ordinary_object_sha256": "866ceb90b432c49c4090ae0a65fa045df62e9a1a0f03a47f34454591dce9755f",
+  "marker_object_sha256": "17f6c6ceee4f943b4663705bc3b5fb8450c7b3abf65ea81d36ad1b4b3e3ae16e",
+  "baseline_marker_sha256": "fc55ee5e32a9231d3fa8065fe770f4fe68bcf1a0f1ba1128db9059d128859462",
+  "method": "The Watcom output intrinsic sends all three escape bytes and the PIC acknowledgement. Binding the input index pointer to EAX preserves the receive sequence.",
+  "object": "comhandl.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
+  "inventory_sha256": "07bde0d2ad139fdde2ed194603ef621f48b4c2565dfb9a6a54ecb4171fd5f16f",
+  "baseline_report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
+  "updated_report_sha256": "e9a2620f611904d42bd017d9c29228a63dd1c7ff1b180371baec8354c114b293",
+  "publics": [
+    {
+      "symbol": "comhandler_",
+      "offset": 0,
+      "raw_offset": 423771,
+      "bytes": 446,
+      "previous_inline": 7,
+      "inline_bytes": 3,
+      "inline_offsets": [
+        [
+          26,
+          27
+        ],
+        [
+          347,
+          348
+        ],
+        [
+          409,
+          410
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/network/serport.h": "16d390f57c3c77a4d218c5130efb760842b8b5bd22bfffc6bacfbe73c9007e11"
+  },
+  "before_source_headers": {
+    "src/network/serport.h": "136fc70b2ffc92d10af75fdb2efeafd5153a0aefd550e6e3ba76b9926085195e"
+  },
+  "symbol": "comhandler_",
+  "raw_offset": 423771
+}

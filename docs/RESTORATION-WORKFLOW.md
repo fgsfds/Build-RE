@@ -123,6 +123,31 @@ and transfer pins before starting tests and compilers. A stale digest
 requires a reviewed source transfer. The final input check also covers
 all three coverage documents.
 
+Use the [TekWar and Witchaven comparisons](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven)
+for matching Build routines. Check the caller, data layout and ordered
+bindings before adapting code. Preserve the original notices. These
+optional references add no build inputs or source credit.
+
+To reproduce the comparison, point `$tekwar` and `$whaven` at the pinned
+trees with original file bytes, and `$binaries` at the DOS archive's
+`binaries` directory. The [standalone checker](../tools/compare_capstone_build.py) uses
+matching-decomp's `omf-candidates`. It records each public, its
+address and its resolved operands in ignored reports.
+
+```powershell
+python -B tools/compare_capstone_build.py tools/data/capstone-build.json $binaries $tekwar $whaven --rekit $rekit --reports work/capstone-build
+```
+
+To verify the VGA and serial evidence, set `$multi` to the pinned Build
+`MULTI.C` and `$wasm` to Watcom 10.5's `binw/wasm.exe`. Use a current
+bundled build and the pinned Capstone wheel. The check runs hidden
+DOSBox twice in separate temporary directories and leaves the build intact.
+
+```powershell
+python -B tools/capstone_helpers.py $build $tekwar $whaven $multi $wasm --rekit $rekit
+python -B tools/check_vga_palette.py "$build/FATE.EXE" "$build/vgapal.obj"
+```
+
 ## Focused attempts
 
 With matching-decomp 2.5.248 or newer, run one lookup per family.

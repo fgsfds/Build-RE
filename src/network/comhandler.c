@@ -9,12 +9,18 @@
 #define ESC2 0x8f
 extern volatile short *comport, *outbufplc, *outbufend;
 extern volatile unsigned char *comresend, *comerror, *incnt, *outbuf;
-#pragma aux koutp = "out dx, al", parm [edx][eax]
 #pragma aux kinp = "in al, dx", parm [edx]
 
 extern long comtemp, comi;
 extern volatile unsigned char *comtype, *inbuf;
 extern volatile short *inbufend;
+
+/* AL holds the receive count. The final PIC acknowledgement uses the
+ * full accumulator for both its port and its command. */
+extern unsigned char receive_count(unsigned char);
+#pragma aux receive_count = "" parm [al] value [al] modify exact [];
+extern unsigned pic_command(unsigned);
+#pragma aux pic_command = "" parm [eax] value [eax] modify exact [];
 
 void interrupt far comhandler(void)
 {
@@ -27,15 +33,15 @@ void interrupt far comhandler(void)
 			{
 				if (*comresend != 0)
 				{
-					if ((long)*comresend == 2) koutp(*comport,ESC1);
-					if ((long)*comresend == 1) koutp(*comport,ESC2);
+					if ((long)*comresend == 2) WRITE_SERIAL(*serial_address_eax(comport), ESC1);
+					if ((long)*comresend == 1) WRITE_SERIAL(*serial_address_edx(comport), ESC2);
 					*comresend = (*comresend) - 1;
 					continue;
 				}
 				if (*comerror != 0)
 				{
-					if ((long)*comerror == 2) koutp(*comport,ESC1);
-					if ((long)*comerror == 1) WRITE_SERIAL(*comport, *incnt);
+					if ((long)*comerror == 2) WRITE_SERIAL(*serial_address_eax(comport), ESC1);
+					if ((long)*comerror == 1) WRITE_SERIAL(*serial_address_edx(comport), receive_count(*incnt));
 					*comerror = (*comerror) - 1;
 					continue;
 				}
@@ -52,23 +58,11 @@ void interrupt far comhandler(void)
 		{
 			do
 			{
-				//comtemp = (rand()&255);
-				//if (comtemp == 17)
-				//   inbuf[*inbufend] = 17;
-				//else
-					inbuf[*inbufend] = (char)kinp(*comport);
-
-				//if (comtemp != 11) *inbufend = (((*inbufend)+1)&(COMBUFSIZ-1));
-				//if (comtemp == 24)
-				//{
-				//   inbuf[*inbufend] = 17;
-					*inbufend = (((*inbufend)+1)&(COMBUFSIZ-1));
-				//}
-				//comtemp = 4;
-
+				inbuf[*serial_address_eax(inbufend)] = (char)kinp(*comport);
+				*inbufend = (*inbufend + 1) & (COMBUFSIZ - 1);
 			} while (((long)*comtype == 16) && ((kinp((*comport)+5)&1) > 0));
 		}
 	}
 	while ((comtemp&1) == 0);
-	koutp(0x20,0x20);
+	outp(0x20, pic_command(0x20));
 }

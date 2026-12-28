@@ -19,10 +19,20 @@ extern unsigned uart_port(unsigned);
     outp(port + (reg), hold_int(value)); \
 } while (0)
 
-/* Keep the three writes with distinct register scheduling and the reads
- * that leave the high bytes of EAX intact. */
-extern int koutp(), kinp();
-#pragma aux koutp = "out dx, al" parm [edx] [eax];
+/* Set the divisor through the data register, then configure 8N1.
+ * Clearing the FIFO and the interrupt mask computes the entire port
+ * address before clearing EAX. Keep the PIC mask in ECX across IN. */
+extern volatile short *divisor_address(volatile short *);
+#pragma aux divisor_address = "" parm [edx] value [edx] modify exact [];
+extern int pic_mask(int);
+#pragma aux pic_mask = "" parm [ecx] value [ecx] modify exact [];
+#define CLEAR_UART(reg) do { \
+    unsigned port = uart_port(*comport + (reg)); \
+    outp(port, hold_int(0)); \
+} while (0)
+
+/* The original IN leaves the high bytes of EAX intact. */
+extern int kinp();
 #pragma aux kinp = "in al, dx" parm [edx];
 int initialize_serial_network(void)
 {
@@ -57,9 +67,12 @@ int initialize_serial_network(void)
 	_disable();
 	WRITE_UART(3, 0x80);                       //enable latch registers
 	divisor = 115200 / comspeed;
-	outp(*comport, divisor & 255);
+	outp(*divisor_address(comport), divisor & 255);
 	outp(uart_port(*comport) + 1, divisor >> 8);
-	koutp((*comport)+3,0x03);                  //0x03 = n,8,1
+	{
+		int port = *comport + 3;
+		outp(uart_port(port), hold_int(0x03));  // 8 data bits, no parity, 1 stop bit
+	}
 
 	WRITE_UART(2, 0x87);        //check for a 16550   0=1,64=4,128=8,192=14
 	if ((kinp((*comport)+2)&0xf8) == 0xc0)
@@ -69,15 +82,15 @@ int initialize_serial_network(void)
 	else
 	{
 		*comtype = 1;
-		koutp((*comport)+2,0);
+		CLEAR_UART(2);
 	}
 	cnt = *comtype;                        //Clear any junk already in FIFO
 	while (((kinp((*comport)+5)&0x1) > 0) && (cnt > 0))
 		{ kinp(*comport); cnt--; }
 
 	WRITE_UART(4, 0x0b);                  //setup for interrupts (modem control)
-	koutp((*comport)+1,0);                //com interrupt disable
-	outp(0x21, kinp(0x21) & (255 - (1 << (comvect & 7)))); //Unmask vector
+	CLEAR_UART(1);                //com interrupt disable
+	outp(0x21, kinp(0x21) & (pic_mask(255) - (1 << (comvect & 7)))); //Unmask vector
 	kinp((*comport)+6);
 	kinp((*comport)+5);
 	kinp((*comport)+0);
@@ -94,4 +107,5 @@ int initialize_serial_network(void)
 	return(0);
 }
 
+#undef CLEAR_UART
 #undef WRITE_UART

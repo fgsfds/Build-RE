@@ -1,0 +1,58 @@
+{
+  "bytes": 268,
+  "previous_inline": 3,
+  "transferred_ranges": [
+    [
+      60,
+      61
+    ],
+    [
+      149,
+      150
+    ]
+  ],
+  "inline_bytes": 1,
+  "inline_offsets": [
+    [
+      13,
+      14
+    ]
+  ],
+  "before_source_sha256": "328444ce9c8c8809b28978c2987fc4fd6cfb89fa517185be04a6f66fdaf05da8",
+  "source_sha256": "178f58e9eef5268b35b47448a97bd0c8e843aa69a78606cd6981cf5827378c67",
+  "baseline_ordinary_sha256": "011bd242a3a2499bcfd65c4cfd322730b1715c1e0622c04e0bab0d648d82a5e0",
+  "ordinary_object_sha256": "337e4f3a9f402841fa6d059b5f761d42271ee57e88fd56e86b6d929e3066044f",
+  "marker_object_sha256": "e87f7ef4e1fa1de2fe0b80546ce8f88f3deea37bda3edd2fc84b69fedfde971c",
+  "baseline_marker_sha256": "3473a4513090f46b0ac1e494edfcc3533e4fe0bb450801325cbbe3365c6a574e",
+  "method": "Bind the volatile UART address and queued byte separately. The output intrinsic emits both ESC1 writes and preserves the original resend, count and data paths.",
+  "object": "startcom.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
+  "inventory_sha256": "07bde0d2ad139fdde2ed194603ef621f48b4c2565dfb9a6a54ecb4171fd5f16f",
+  "baseline_report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
+  "updated_report_sha256": "e9a2620f611904d42bd017d9c29228a63dd1c7ff1b180371baec8354c114b293",
+  "publics": [
+    {
+      "symbol": "startcom_",
+      "offset": 0,
+      "raw_offset": 423503,
+      "bytes": 268,
+      "previous_inline": 3,
+      "inline_bytes": 1,
+      "inline_offsets": [
+        [
+          13,
+          14
+        ]
+      ]
+    }
+  ],
+  "source_headers": {
+    "src/network/serport.h": "16d390f57c3c77a4d218c5130efb760842b8b5bd22bfffc6bacfbe73c9007e11"
+  },
+  "before_source_headers": {
+    "src/network/serport.h": "136fc70b2ffc92d10af75fdb2efeafd5153a0aefd550e6e3ba76b9926085195e"
+  },
+  "symbol": "startcom_",
+  "raw_offset": 423503
+}

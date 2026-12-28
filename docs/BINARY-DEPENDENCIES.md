@@ -339,6 +339,11 @@ and references. MULTI's 384-byte serial and IPX buffers contain 185 and
 78 instruction bytes respectively. The remainder is state and padding.
 These instructions are outside CODE.
 
+[Witchaven](ADDITIONAL-BUILD-SOURCES.md#tekwar-and-witchaven) supplies
+a second exact copy of MULTI.OBJ. The complete member comparison includes
+the initial 24-byte switch table and all 560 absolute and 63 relative
+operands. The earlier TekWar module overlaps two public intervals.
+
 Run with an authorized local copy of the four files and
 [the pinned DOS toolchain](HISTORICAL-LINKING.md#dos4g-controls-with-watcom-100a).
 

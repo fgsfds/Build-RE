@@ -1,15 +1,15 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "085ec124a39ce119ab57ec0426dd9ee79d39043c2aeb2ab40afd7048389a8073",
-  "report_sha256": "d7958da793fa304891801c4ec791bd3a61207a209ef86aa0a122fe2e8cc95d08",
+  "build_inventory_sha256": "07bde0d2ad139fdde2ed194603ef621f48b4c2565dfb9a6a54ecb4171fd5f16f",
+  "report_sha256": "e9a2620f611904d42bd017d9c29228a63dd1c7ff1b180371baec8354c114b293",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378359,
+  "compiler_instructions": 378368,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13740,
+  "inline_assembly": 13731,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
-  "preserved_assembly": 30568,
+  "preserved_assembly": 30606,
   "unattributed": 0,
   "measured_routines": 7495,
   "unresolved_routines": 0,
@@ -1060,6 +1060,21 @@
       "source": "src/engine/set_vga_vertical_timing.c",
       "evidence": "tools/data/watcom-crtc-setup-transfer.json",
       "sha256": "eb9ae2fd877721c24bd24fbab61eef3e9b1baeb29ae470a86717e584590c9e87"
+    },
+    {
+      "source": "src/network/startcom.c",
+      "evidence": "tools/data/watcom-serial-transmit-transfer.json",
+      "sha256": "3cebb0b8fe999367f6479df5e5ac564e20c8fac42d31562ab5703055ec02d205"
+    },
+    {
+      "source": "src/network/comhandler.c",
+      "evidence": "tools/data/watcom-serial-interrupt-transfer.json",
+      "sha256": "62c9a67c1d4737c7a02b9468b0f920db19bfb49d86c92c3683f2eb4cdfad0a35"
+    },
+    {
+      "source": "src/fate/network_initialize.c",
+      "evidence": "tools/data/watcom-serial-setup-transfer.json",
+      "sha256": "a3b575eee7be94ba50b1752e26059884962025f11aeffd64ec460c66b715ee20"
     }
   ],
   "standalone_transfers": [
