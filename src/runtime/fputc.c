@@ -21,17 +21,13 @@ extern unsigned char *next_in_esi(unsigned char *);
 extern unsigned char *next_in_eax(unsigned char *);
 #pragma aux next_in_eax = parm [eax] value [eax] modify exact [];
 
-/* The original keeps the character in EBX and the CR-path capacity in EBP.
- * Save EBP explicitly because this Watcom release rejects an EBP clobber
- * in an inline pragma. Both write paths reach the matching restore.
- */
-extern void enter_character_write(int);
-#pragma aux enter_character_write = "push ebp" "mov ebx, eax" parm [eax] modify exact [ebx];
-extern void restore_capacity_register(void);
-#pragma aux restore_capacity_register = "pop ebp" modify exact [];
-/* EDX still holds the stream. */
-extern unsigned get_cr_capacity(void);
-#pragma aux get_cr_capacity = "mov ebp, dword ptr [edx+14h]" parm [] value [ebp] modify exact [];
+extern void character_in_ebx(int);
+#pragma aux character_in_ebx = parm [ebx] modify exact [];
+
+/* Keep the CR slot, pending character and updated pointer live until the
+ * count is ready to store. Watcom uses EBP for the capacity comparison. */
+extern long cr_count(long, unsigned char *, int, unsigned char *);
+#pragma aux cr_count = parm [edi] [eax] [ebx] [esi] value [edi] modify exact [];
 
 int fputc(int, RuntimeStream *);
 #pragma aux fputc modify exact [eax edx];
@@ -41,7 +37,7 @@ int fputc(int character, RuntimeStream *stream)
     long count;
     int result;
 
-    enter_character_write(character);
+    character_in_ebx(character);
     if (!(stream->flags.bytes[0] & 2)) {
         set_errno(4);
         stream->flags.bytes[0] |= 0x20;
@@ -59,15 +55,18 @@ write_error:
         flush_mask = 0x600;
         if (!(flags & 0x40)) {
             unsigned char *next;
+            unsigned char *slot;
             unsigned capacity;
             *(volatile unsigned char *)&stream->flags.bytes[1] |= 0x10;
-            *stream->next = 13;
+            slot = stream->next;
+            *slot = 13;
             next = next_in_esi(*(unsigned char *volatile *)&stream->next);
             next = next_in_esi(next + 1);
             count = (long)value_in_edi(stream->buffered);
             *(unsigned char *volatile *)&stream->next = next;
             count = (long)value_in_edi(count + 1);
-            capacity = get_cr_capacity();
+            capacity = stream->capacity;
+            count = cr_count(count, slot, pending_character(), next);
             stream->buffered = count;
             if (count == capacity && flush_stream(stream) != 0)
                 goto write_error;
@@ -92,6 +91,5 @@ write_error:
     }
     result = (unsigned char)pending_character();
 done:
-    restore_capacity_register();
     return result;
 }

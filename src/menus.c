@@ -306,7 +306,7 @@ void menus(void)
                     clear_keys();
                     players[myconnectindex].game_mode &= 0xfe;
                     last_fifty = 0;
-                    if (ud.multimode < 2 && ud.recstat != 2) {
+                    if (value_di(ud.multimode) < 2 && ud.recstat != 2) {
                         ready2send = 1;
                         totalclock = oldtotalclock;
                         lastclock = totalclock;
@@ -335,27 +335,29 @@ void menus(void)
             {
                 short angle;
                 int tile, banner;
+                /* Only the two angle-16 choices need fixed banner
+                 * and angle registers across the common draw calls. */
                 switch (probey) {
                     default:
                     case 0:
-                        tile = value_ax(7098);
+                        tile = 7098;
                         banner = value_si(7041);
                         angle = value_dx(16);
                         break;
                     case 1:
-                        tile = value_ax(7099);
-                        banner = value_si(7042);
-                        angle = value_dx(2032);
+                        tile = 7099;
+                        banner = 7042;
+                        angle = 2032;
                         break;
                     case 2:
-                        tile = value_ax(7100);
+                        tile = 7100;
                         banner = value_si(7043);
                         angle = value_dx(16);
                         break;
                     case 3:
-                        tile = value_ax(7101);
-                        banner = value_si(7044);
-                        angle = value_dx(2032);
+                        tile = 7101;
+                        banner = 7044;
+                        angle = 2032;
                         break;
                 }
                 rotate_sprite(240 << 16, 56 << 16, 24576, angle, tile, 2, 0, 74, 0, 0,

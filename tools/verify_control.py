@@ -20116,17 +20116,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("a1000000008d5804891d000000008b5dc801da8a008d4b01888278050000894dc883f903"), bytes.fromhex("8b5dc8a10000000001d38a108893780500008b55c883c00442a3000000008955c883fa03"), {1: 4, 10: 26, 26: 14}),
     ),
 
-    # Multiplayer count in EDI, compared before the clock reset.
-    "menus": (
-        (bytes.fromhex("8b0d730a0000"), bytes.fromhex("8b3d730a0000"), {2: 2}),
-        (bytes.fromhex("83f902"), bytes.fromhex("83ff02")),
-    ),
-
-    # The independent scale and vertical position constants load in opposite order.
-    "draw_menu_options": (
-        (bytes.fromhex("baf00000006a00bb00800000"), bytes.fromhex("bb008000006a00baf0000000")),
-    ),
-
     # Tile memory total. Reload the width before shifting the signed height.
     "initialize_hunt_sprites": (
         (bytes.fromhex("c1fe108b7de0"), bytes.fromhex("8b7de0c1fe10")),

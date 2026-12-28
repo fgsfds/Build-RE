@@ -275,9 +275,9 @@ The [status page](C-RESTORATION-PROGRESS.md#native-build) reports WMAKE separate
 - **ASM to reconstruct** includes guarded instructions, standalone ranges
   still under review and any unclassified mixed code.
   Inline workarounds for register or frame allocation stay here until
-  reviewed. This includes the EBP handling in `fputc` and the ES saves in
-  `mc_tree_insert`. Count only emitted instructions. A new helper needs
-  evidence before moving to the keep group.
+  reviewed. This includes the ES saves in `mc_tree_insert`. Count only
+  emitted instructions. A new helper needs evidence before moving to
+  the keep group.
 - **Precompiled code** includes only the remaining pinned code providers.
   Source availability alone does not change this share. A replacement
   must build and match before its bytes leave this group.

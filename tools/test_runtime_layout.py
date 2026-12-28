@@ -609,6 +609,20 @@ class RuntimeTests(unittest.TestCase):
         calls = link_libraries.read_section(self.objects["sscanf"], 1)[1]
         self.assertIn((74, True, "__scnf_", 0), calls)
 
+    def test_fputc_capacity_path_uses_compiler_generated_instructions(self):
+        row, = (r for r in self.rows if r["member"] == "fputc")
+        code, fields, entries, _ = link_libraries.read_section(self.objects["fputc"], row["section"])
+        self.assertEqual((row["address"], len(code), entries), ("0x64339", 164, [(0, "fputc_")]))
+        self.assertEqual(fields, [(19, True, "__set_errno_", 0), (46, True, "__ioalloc_", 0),
+                                  (103, True, "__flush_", 0), (146, True, "__flush_", 0)])
+        self.assertEqual((code[4:7], code[90:93], code[158:159]),
+                         (b"\x55\x89\xc3", b"\x8b\x6a\x14", b"\x5d"))
+        source = (runtime.SOURCE / "fputc.c").read_text(encoding="ascii")
+        self.assertEqual(runtime.inline_bytes("fputc", source, code), 0)
+        changed = source.replace("cr_count = parm", 'cr_count = "nop" parm')
+        with self.assertRaisesRegex(ValueError, "Unreviewed runtime inline"):
+            runtime.inline_bytes("fputc", changed, code)
+
     def test_stream_entries_and_private_buffer_adjustment(self):
         _, _, publics, _ = link_libraries.read_section(self.objects["fgetc"], 1)
         self.assertEqual(publics, [(0, "fgetc_"), (137, "__filbuf_"), (184, "__fill_buffer_")])
@@ -969,7 +983,7 @@ class RuntimeTests(unittest.TestCase):
                 changed[offset] ^= 1
                 with self.subTest(member=n, offset=offset), self.assertRaisesRegex(ValueError, "differ"):
                     runtime.inline_bytes(n, source, changed)
-        self.assertEqual(sum(counts.values()), 693)
+        self.assertEqual(sum(counts.values()), 686)
         self.assertEqual(counts["strcpy"], 28)  # Per member, repeated in the linked image.
         self.assertEqual((counts["grownear"], counts["sbrk386"], counts["enterdb"]), (145, 83, 8))
         self.assertEqual(counts["chk8087"], 18)

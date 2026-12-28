@@ -373,9 +373,6 @@ INLINE = {
                 '"je short copy_done" "mov cl,[edx+1]" "add edx,2" "mov [eax+1],cl" '
                 '"add eax,2" "cmp cl,0" "jne short copy_next" "copy_done:" "pop eax"',
                 1, "508a0a880880f90074118a4a0183c20288480183c00280f90075e658"),),
-    "fputc": (('"push ebp" "mov ebx, eax"', 4, "5589c3"),
-              ('"pop ebp"', 158, "5d"),
-              ('"mov ebp, dword ptr [edx+14h]"', 90, "8b6a14")),
     "getch": (('"int 21h"', 20, "cd21"),),
     "gtche": (('"int 21h"', 20, "cd21"),),
     "inp": (('"sub eax,eax" "in al,dx"', 3, "29c0ec"),),

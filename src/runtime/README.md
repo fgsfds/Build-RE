@@ -24,6 +24,11 @@ Twelve more supply initialized data or callbacks. Three reserve BSS
 and one publishes the absolute DOS selector marker. The archive remains
 the comparison input.
 
+[fputc.c](fputc.c) also uses the [Fate stream writer at 213bacc4](https://github.com/fgsfds/Fate-RE/blob/213bacc4ab3c1229a8da2c7e9de0750d1151b949/src/runtime/stdio_write_character.c).
+Keeping the carriage return slot, character and next pointer live through
+the count update lets Watcom save EBP and load the capacity itself.
+Deer binds its own allocation, error and flush helpers.
+
 | Fate source | Deer members or declarations |
 | --- | --- |
 | `c_runtime_main.c`, `random.c`, `signed_division.c` | `cmain386`, `rand`, `div` |

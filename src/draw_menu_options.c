@@ -14,8 +14,10 @@ int hold_bx(int);
 #pragma aux hold_bx = parm nomemory [ebx] value [ebx] modify exact [ebx];
 int next_di(int);
 #pragma aux next_di = parm nomemory [edi] value [edi] modify exact [edi];
-int delta_ax(int);
-#pragma aux delta_ax = parm nomemory [eax] value [eax] modify exact [];
+/* Keep the base scale and angle live while loading the scale adjustment.
+ * This constraint emits no instructions. */
+int draw_delta(int delta, int scale, int angle);
+#pragma aux draw_delta = parm nomemory [eax] [ebx] [ecx] value [eax] modify exact [];
 int zero_si(int);
 #pragma aux zero_si = parm nomemory [esi] value [esi] modify exact [esi];
 int one_di(int);
@@ -23,9 +25,10 @@ int one_di(int);
 int offset_cx(int);
 #pragma aux offset_cx = parm nomemory [ecx] value [ecx] modify exact [ecx];
 
+enum { MENU_SCALE = 32768 };
+
 /* Four-state menu sprite animation reacts to the ambient-call result.
- * Empty ABI identities preserve the original integer/register lifetimes.
- * The remaining guard orders the two independent draw constants. */
+ * Empty ABI identities preserve the original register lifetimes. */
 void draw_menu_options(void)
 {
     if (random_ambient_call() && !menu_actor.trigger_clock)
@@ -62,9 +65,10 @@ void draw_menu_options(void)
         }
             {
                 int angle = menu_actor.angle;
-                int y = 240 - menu_actor.offset;
-                rotate_sprite(menu_actor.x << 16, y << 16,
-                              32768 - delta_ax(menu_actor.scale_delta), angle, menu_actor.tile,
+                int offset = menu_actor.offset;
+                rotate_sprite(menu_actor.x << 16, (240 - offset) << 16,
+                              MENU_SCALE - draw_delta(menu_actor.scale_delta, MENU_SCALE, angle),
+                              angle, menu_actor.tile,
                               0, 0, 10, 0, 0, screen_width - 1, screen_height - 1);
             }
             break;
@@ -82,7 +86,7 @@ void draw_menu_options(void)
             if (menu_actor.tile > 911)
                 menu_actor.tile = 896;
             rotate_sprite(menu_actor.x << 16, (240 - menu_actor.offset) << 16,
-                          32768 - menu_actor.scale_delta, menu_actor.angle, menu_actor.tile, 0,
+                          MENU_SCALE - menu_actor.scale_delta, menu_actor.angle, menu_actor.tile, 0,
                           0, 10, 0, 0, screen_width - 1, screen_height - 1);
             if (value_dx(totalclock) - menu_actor.active_clock > 960)
                 menu_actor.state = 3;
@@ -94,7 +98,7 @@ void draw_menu_options(void)
                     menu_actor.offset = offset_cx(menu_actor.offset - 2);
                 }
                 rotate_sprite(menu_actor.x << 16, (240 - menu_actor.offset) << 16,
-                              32768 - menu_actor.scale_delta, menu_actor.angle, menu_actor.tile,
+                              MENU_SCALE - menu_actor.scale_delta, menu_actor.angle, menu_actor.tile,
                               0, 0, 10, 0, 0, screen_width - 1, screen_height - 1);
             } else {
                 menu_actor.dormant_clock = totalclock;

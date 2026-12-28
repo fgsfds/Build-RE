@@ -250,6 +250,15 @@ class RestorationTests(unittest.TestCase):
         bindings = control.C_SYMBOL_BINDINGS
         menu = bindings["menus"]
         self.assertNotIn("probe", control.C_CODE_PATCHES)
+        self.assertNotIn("menus", control.C_CODE_PATCHES)
+        self.assertNotIn("draw_menu_options", control.C_CODE_PATCHES)
+        address, size, fields = restore.REGISTERED["menus"]
+        self.assertEqual((address, size, len(fields)), (0x267bc, 4541, 259))
+        self.assertEqual(fields[address + 1506], (7, 16, 3, menu["_ud"][1] + 0xa73))
+        address, size, fields = restore.REGISTERED["draw_menu_options"]
+        self.assertEqual((address, size, len(fields)), (0x263cc, 928, 79))
+        for site, offset in ((405, 14), (413, 8), (418, 16), (434, 12), (443, 4)):
+            self.assertEqual(fields[address + site], (7, 0, 3, menu["_menu_actor"][1] + offset))
         for alias in ("_level", "_brightness_level", "_selection", "_actor", "_controller"):
             self.assertNotIn(alias, menu)
         self.assertFalse(any(name.startswith("_setting_") for name in menu))
@@ -654,7 +663,7 @@ class RestorationTests(unittest.TestCase):
             mact_modules={"JOYSTICK": {"inline": 0, "assembly": 1},
                           "C": {"inline": 2, "assembly": 0}},
             runtime_sections={"a": {"member": "open", "inline": 3},
-                              "b": {"member": "fputc", "inline": 7}},
+                              "b": {"member": "unclassified_runtime", "inline": 7}},
             c_spans=[{"span": "pan_3d_sound", "verified_inline_bytes": 5},
                      {"span": "unclassified", "verified_inline_bytes": 5}])
         return data

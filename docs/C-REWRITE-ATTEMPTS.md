@@ -257,14 +257,16 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   stage choice local to menu 115. Preserve the order of the two stage
   resets (stage then clear, on then stage). Promoting the brightness
   argument and sharing the player and user records recover the original
-  loads and all four switch tables. Watcom still chooses ECX where the
-  multiplayer check before the clock reset uses EDI (nine bytes).
+  loads and all four switch tables. Bind the multiplayer count to EDI
+  before the clock reset. In menu 110 only the two choices with angle 16
+  need the banner and angle constraints. Watcom then preserves both menu
+  centers and the volume slot across the full dispatcher.
 - **Cursor and menu animation**. Compute both clip bounds for the first
   full-size marker together. Reload them after drawing it. This recovers
   the complete cursor routine. Keep the shared 40-byte actor, volatile
-  clock and separate angle and vertical position locals. The animation
-  still loads the scale and vertical position constants in reverse order
-  around a push (12 bytes). `work/dec25/gtest717/`.
+  clock and separate angle and offset locals. Keep the starting scale and
+  angle live in EBX and ECX while loading the scale adjustment in EAX.
+  This places both constants and all five actor fields in the original order.
 - **Script loading/parser**: preserve warning/error polling's opposite polarity,
   diagnostic source lines, RRRA copy tests, no-op opcode 122 and 147-keyword/
   34-startup-setting selection. The translator returns a full int even though
