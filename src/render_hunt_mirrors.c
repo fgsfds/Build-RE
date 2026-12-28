@@ -21,7 +21,11 @@ long mirror_scale(long, long, long);
 
 void render_hunt_mirrors(long x, long y, long z, short horizon, short angle, long smoothratio)
 {
-    long i, selected, distance, d, center, top, bottom, upper_shade, lower_shade, warp, pixel;
+    /* Keeping bottom before the distance locals reproduces the camera
+     * and row-distance slots in Watcom's frame. */
+    long i, selected, bottom;
+    long distance, d, center, top;
+    long upper_shade, lower_shade, warp, pixel;
     unsigned char *upper, *lower, *upper_palette, *lower_palette, old_upper;
 
     if ((gotpic[7059 >> 3] & 8) <= 0)

@@ -8,7 +8,7 @@ import verify_control as control
 class HuntKlabsTests(unittest.TestCase):
     def test_callers(self):
         layouts = {
-            "get_inc_angle": (84, (21,)),
+            "get_inc_angle": (83, (21,)),
             "play_sound": (600, (167,)),
             "player_step_sound": (953, (768, 787, 891, 910)),
             "footstep_sound": (1324, (50, 69)),

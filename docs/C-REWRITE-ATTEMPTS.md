@@ -470,9 +470,9 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   `(gotpic[7059 >> 3] & 8) <= 0`. Testing equality changes the load and
   the frame. Use `palookup[2]` twice, fetch the upper row before the
   lower row and sample the clock separately for the two unsigned phases.
-  The camera and shade-distance slots remain interchanged. Focus on
-  scheduling the row offsets and the two clock loads. The palette swap
-  loop already matches. See `work/dec25/gtest476/`.
+  Declare `bottom` before the distance locals. This reproduces all 18
+  camera and shade-distance stack references. Row setup and clock sampling
+  still differ. Keep both clock reads and the matching palette swap loop.
   Use ordinary globals for mirror_count and numsectors in initialization
   and clear the count before both tile dimensions. `work/hunt-status-probe/`,
   `work/hunt-bait-probe/`.

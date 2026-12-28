@@ -6,6 +6,7 @@
 #include "LEXER.H"
 #include "PREDICT.H"
 #include "CDROM.H"
+#include "DBGVAR.H"
 
 struct player_record players[16];
 char quote_text[192][64];
@@ -14,7 +15,10 @@ short user_quote_time;
 char actor_type[9216];
 short frags[16][16];
 long crctable[256];
+/* Actor and player selected by the script interpreter. */
 int *g_t;
+struct sprite_record *g_sp;
+short g_i, g_p;
 struct user_defs ud;
 int gravity;
 struct water_record water_sprites[4096];
@@ -82,3 +86,5 @@ int feedback_mode;
 unsigned char cd_drives[26];
 struct real_request cd_request;
 unsigned short cd_dos_offset, cd_dos_selector, cd_dos_segment;
+
+union debug_storage debug;

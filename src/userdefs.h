@@ -58,7 +58,7 @@ typedef char user_lock_check[USER_OFFSET(pwlockout) == 0x484 ? 1 : -1];
 typedef char user_pause_check[USER_OFFSET(pause_on) == 0x587 ? 1 : -1];
 typedef char user_quotes_check[USER_OFFSET(fta_on) == 0x5c3 ? 1 : -1];
 typedef char user_run_check[USER_OFFSET(auto_run) == 0x5cb ? 1 : -1];
-typedef char user_coop_check[USER_OFFSET(coop) == 0x5db ? 1 : -1];
+typedef char user_recstat_check[USER_OFFSET(recstat) == 0xa3b ? 1 : -1];
 typedef char user_screen_check[USER_OFFSET(screen_size) == 0x5df ? 1 : -1];
 typedef char user_choices_check[USER_OFFSET(wchoice) == 0x5eb ? 1 : -1];
 typedef char user_marker_check[USER_OFFSET(m_marker) == 0xa83 ? 1 : -1];

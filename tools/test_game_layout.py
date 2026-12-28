@@ -165,14 +165,14 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 465648
+        size = 465708
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
             (5, 0, "_mirror_sectors"), (5, 136, "_mirror_palette"), (5, 392, "_lastsendtime"),
-            (5, 456, "_spriteq"), (5, 2504, "_myminlag"), (5, 2568, "_syncvalhead"),
-            (5, 2632, "_actor_type"), (5, 11848, "_crctable"), (5, 12872, "_quote_text"),
-            (5, 25160, "_msy"), (5, 33352, "_msx"), (5, 41544, "_frags"), (5, 42056, "_myangbak"),
+            (5, 456, "_myminlag"), (5, 520, "_syncvalhead"), (5, 584, "_spriteq"), (5, 2632, "_msy"),
+            (5, 10824, "_msx"), (5, 19016, "_actor_type"), (5, 28232, "_crctable"),
+            (5, 29256, "_quote_text"), (5, 41544, "_frags"), (5, 42056, "_myangbak"),
             (5, 42568, "_myhorizbak"), (5, 43592, "_myzbak"), (5, 44616, "_myxbak"), (5, 45640, "_myybak"),
             (5, 46664, "_move_fifo_end"), (5, 46728, "_token_buffer"), (5, 48776, "_animatesect"),
             (5, 48904, "_owners"), (5, 60904, "_interpolation_saved"), (5, 69096, "_animateptr"),
@@ -180,31 +180,32 @@ class GameLinkTests(TestCase):
             (5, 78056, "_input_fifo"), (5, 119016, "_interpolation_targets"), (5, 127208, "_hittype"),
             (5, 418024, "_sync"), (5, 418184, "_connectpoint2"), (5, 418216, "_players"),
             (5, 443352, "_water_sprites"), (5, 455640, "_other_min_lag"), (5, 455644, "_feedback_flags"),
-            (5, 455648, "_ototalclock"), (5, 455652, "_feedback_mode"), (5, 455656, "_lockclock"),
-            (5, 455660, "_avgbits"), (5, 455664, "_syncvaltail"), (5, 455668, "_mymaxlag"),
-            (5, 455672, "_max_armour_amount"), (5, 455676, "_avgsvel"), (5, 455680, "_avgfvel"),
-            (5, 455684, "_avgavel"), (5, 455688, "_avghorz"), (5, 455692, "_tempwallptr"),
-            (5, 455696, "_mouse_yaw"), (5, 455700, "_syncvaltottail"), (5, 455704, "_g_t"),
-            (5, 455708, "_user_quote"), (5, 455712, "_gravity"), (5, 455716, "_myzvel"),
-            (5, 455720, "_myyvel"), (5, 455724, "_myxvel"), (5, 455728, "_myz"), (5, 455732, "_myy"),
-            (5, 455736, "_myx"), (5, 455740, "_omyz"), (5, 455744, "_omyx"), (5, 455748, "_omyy"),
-            (5, 455752, "_labels"), (5, 455756, "_move_fifo_send_plc"), (5, 455760, "_label_count"),
-            (5, 455764, "_text_cursor"), (5, 455768, "_fake_move_fifo_plc"), (5, 455772, "_move_fifo_plc"),
-            (5, 455776, "_sound_flags"), (5, 456276, "_sounds"), (5, 462776, "_svel"), (5, 462780, "_vel"),
-            (5, 462784, "_horiz"), (5, 462788, "_animatecnt"), (5, 462792, "_angvel"),
-            (5, 462796, "_cd_request"), (5, 462846, "_cd_drives"), (5, 462872, "_loc"),
-            (5, 462882, "_mirror_count"), (5, 462884, "_camsprite"), (5, 462886, "_buttonstat"),
-            (5, 462888, "_ufospawn"), (5, 462890, "_ufocnt"), (5, 462892, "_numcyclers"),
-            (5, 462894, "_numanimwalls"), (5, 462896, "_hulkspawn"), (5, 462898, "_spriteqloc"),
-            (5, 462900, "_user_quote_time"), (5, 462902, "_view_player"), (5, 462904, "_cd_dos_offset"),
-            (5, 462906, "_cd_dos_segment"), (5, 462908, "_cd_dos_selector"), (5, 462910, "_myhoriz"),
-            (5, 462912, "_omyhoriz"), (5, 462914, "_myhorizoff"), (5, 462916, "_mycursectnum"),
-            (5, 462918, "_myjumpingcounter"), (5, 462920, "_myang"), (5, 462922, "_omyang"),
-            (5, 462924, "_omyhorizoff"), (5, 462926, "_line_number"), (5, 462928, "_connecthead"),
-            (5, 462930, "_numplayers"), (5, 462932, "_myconnectindex"), (5, 462936, "_ud"),
-            (5, 465639, "_syncstat"), (5, 465640, "_ready2send"), (5, 465641, "_redraw_page"),
-            (5, 465642, "_redraw_status"), (5, 465643, "_earthquaketime"), (5, 465644, "_myreturntocenter"),
-            (5, 465645, "_myhardlanding"), (5, 465646, "_myjumpingtoggle"), (5, 465647, "_myonground"),
+            (5, 455648, "_syncvaltail"), (5, 455652, "_mymaxlag"), (5, 455656, "_ototalclock"),
+            (5, 455660, "_feedback_mode"), (5, 455664, "_syncvaltottail"), (5, 455668, "_lockclock"),
+            (5, 455672, "_avgbits"), (5, 455676, "_max_armour_amount"), (5, 455680, "_avgsvel"),
+            (5, 455684, "_avgfvel"), (5, 455688, "_avgavel"), (5, 455692, "_avghorz"),
+            (5, 455696, "_tempwallptr"), (5, 455700, "_gravity"), (5, 455704, "_mouse_yaw"),
+            (5, 455708, "_debug"), (5, 455760, "_g_t"), (5, 455764, "_g_sp"), (5, 455768, "_user_quote"),
+            (5, 455772, "_myzvel"), (5, 455776, "_myyvel"), (5, 455780, "_myxvel"), (5, 455784, "_myz"),
+            (5, 455788, "_myy"), (5, 455792, "_myx"), (5, 455796, "_omyz"), (5, 455800, "_omyx"),
+            (5, 455804, "_omyy"), (5, 455808, "_labels"), (5, 455812, "_move_fifo_send_plc"),
+            (5, 455816, "_label_count"), (5, 455820, "_text_cursor"), (5, 455824, "_fake_move_fifo_plc"),
+            (5, 455828, "_move_fifo_plc"), (5, 455832, "_sound_flags"), (5, 456332, "_sounds"),
+            (5, 462832, "_svel"), (5, 462836, "_vel"), (5, 462840, "_horiz"), (5, 462844, "_animatecnt"),
+            (5, 462848, "_angvel"), (5, 462852, "_cd_request"), (5, 462902, "_cd_drives"),
+            (5, 462928, "_loc"), (5, 462938, "_mirror_count"), (5, 462940, "_camsprite"),
+            (5, 462942, "_g_p"), (5, 462944, "_buttonstat"), (5, 462946, "_ufospawn"),
+            (5, 462948, "_ufocnt"), (5, 462950, "_numcyclers"), (5, 462952, "_numanimwalls"),
+            (5, 462954, "_view_player"), (5, 462956, "_hulkspawn"), (5, 462958, "_spriteqloc"),
+            (5, 462960, "_g_i"), (5, 462962, "_user_quote_time"), (5, 462964, "_cd_dos_offset"),
+            (5, 462966, "_cd_dos_segment"), (5, 462968, "_cd_dos_selector"), (5, 462970, "_myhoriz"),
+            (5, 462972, "_omyhoriz"), (5, 462974, "_myhorizoff"), (5, 462976, "_mycursectnum"),
+            (5, 462978, "_myjumpingcounter"), (5, 462980, "_myang"), (5, 462982, "_omyang"),
+            (5, 462984, "_omyhorizoff"), (5, 462986, "_line_number"), (5, 462988, "_connecthead"),
+            (5, 462990, "_numplayers"), (5, 462992, "_myconnectindex"), (5, 462996, "_ud"),
+            (5, 465699, "_syncstat"), (5, 465700, "_ready2send"), (5, 465701, "_redraw_page"),
+            (5, 465702, "_redraw_status"), (5, 465703, "_earthquaketime"), (5, 465704, "_myreturntocenter"),
+            (5, 465705, "_myhardlanding"), (5, 465706, "_myjumpingtoggle"), (5, 465707, "_myonground"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -214,7 +215,7 @@ class GameLinkTests(TestCase):
         self.assertEqual(extent(), size)
         self.assertEqual(extent(list(reversed(labels))), size)
         # Two bytes of padding align the settings after the final short.
-        for wrong in (462934, 462938):
+        for wrong in (462994, 462998):
             with self.assertRaisesRegex(ValueError, "game_bss offset for _ud"):
                 extent([(s, wrong if name == "_ud" else pos, name) for s, pos, name in labels])
         for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),
@@ -233,6 +234,33 @@ class GameLinkTests(TestCase):
             with patch.dict(control.GAME_BSS, {"_players": (offset, 16 * 1571)}):
                 with self.assertRaisesRegex(ValueError, "reservation"):
                     extent()
+
+    def test_actor_view_and_debug_storage(self):
+        for tag, address, size, sites in (
+                ("DRAWBACK", 0x15774, 133, 9), ("INCANG", 0x19FF0, 83, 0),
+                ("ALTERANG", 0x1D1E4, 600, 25), ("STORSLOT", 0x51028, 19, 1)):
+            unit = game.UNITS[tag]
+            self.assertEqual(game.placements()[tag], (address, size))
+            fields, = (f for n, _, _, f in control.CODE if n == unit)
+            self.assertEqual(len(fields), sites)
+            self.assertNotIn(unit, control.C_PADDING_SYMBOLS)
+            if size in (19, 83):
+                gap = control.ALIGNMENTS[unit + "_padding"]
+                self.assertEqual((gap.address, gap.payload), (address + size, b"\x90"))
+
+        for unit, key, offset, size in (
+                ("alter_angle", "_g_t", 0xC3360, 4), ("alter_angle", "_g_sp", 0xC3364, 4),
+                ("alter_angle", "_g_i", 0xC3374, 2), ("alter_angle", "_g_p", 0xC3376, 2),
+                ("draw_background", "_ud", 0xBF570, 0xA8F),
+                ("draw_background", "_ready2send", 0xC0049, 1),
+                ("store_slot", "_debug", 0x218060, 52),
+                ("draw_player_debug", "_debug", 0x218060, 52)):
+            self.assertEqual(control.GAME_BSS[key], (offset, size))
+            self.assertEqual(control.C_SYMBOL_BINDINGS[unit][key], (3, offset))
+        for unit in ("game_bss", "store_slot", "draw_player_debug"):
+            self.assertIn(("dbgvar.h", "DBGVAR.H"), control.C_COMPILE_INCLUDE_FILES[unit])
+        self.assertIn(("userdefs.h", "USERDEFS.H"), control.C_COMPILE_INCLUDE_FILES["draw_background"])
+        self.assertEqual(control.C_SYMBOL_BINDINGS["alter_angle"]["_WindDir"], (3, 0x93BC))
 
     def test_hunt_initializers_use_mirror_storage_and_speech_clocks(self):
         self.assertEqual(game.placements()["MIRRINIT"], (0x59C20, 159))
@@ -521,6 +549,9 @@ class GameLinkTests(TestCase):
         placements = game.placements()
         game.check_code_imports(placements)
         for consumer, symbol, wrong in (
+                ("alter_angle", "get_inc_angle_", "furthest_angle_"),
+                ("alter_angle", "scan_player_view_", "get_angle_"),
+                ("draw_background", "draw_menu_background_", "flushperms_"),
                 ("make_it_fall", "floor_space_", "ceiling_space_"),
                 ("make_it_fall", "ceiling_space_", "floor_space_"),
                 ("move_dummy_players", "deletesprite_", "setsprite_")):

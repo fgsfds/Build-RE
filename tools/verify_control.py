@@ -2242,7 +2242,8 @@ CODE_LAYOUT = (
         0x19fd2: (7, 0, 3, 5976),
     }),
     link_align("center_rudder_padding", 0x19fe6, 16),
-    ("get_inc_angle", 0x19FF0, 84, {}),
+    ("get_inc_angle", 0x19FF0, 83, {}),
+    watcom_align("get_inc_angle_padding", 0x1A043),
     ("is_special", 0x1A044, 51, {0x1A04F: (7, 16, 3, 0xC3358), 0x1A059: (7, 16, 3, 0xC3358)}),
     watcom_align("lexer_special_padding", 0x1a077),
     ("is_alt_token", 0x1A078, 61, {0x1A086: (7, 0, 3, 0x9150)}),
@@ -8408,9 +8409,10 @@ CODE_LAYOUT = (
         0x50FE6: (7, 0, 3, 0xA258), 0x50FF0: (7, 16, 3, 0xCF65C),
         0x51008: (7, 0, 3, 0xA258), 0x5100F: (7, 16, 3, 0xCF65C),
     }),
-    ("store_slot", 0x51028, 20, {
+    ("store_slot", 0x51028, 19, {
         0x51033: (7, 16, 3, 0x218060),
     }),
+    watcom_align("store_slot_padding", 0x5103B),
     ('mark_handle_store', 0x8613f, 14, {
     }),
     ('open_handle_store', 0x8614d, 63, {
@@ -14238,10 +14240,9 @@ C_SYMBOL_BINDINGS = {
         '_myconnectindex': (3, 849502),
         '_source_name': (3, 15796),
         '_players': (3, 572944),
-        '_debug_vars': (3, 2195552),
+        '_debug': (3, 0x218060),
         'DEBUG_LOCATION': (1, 317513),
         '_debug_format0': (3, 15804),
-        '_debug_buffer': (3, 2195572),
         '_sprintf': (1, 317644),
         '_debug_y': (3, 2186376),
         '_debug_x': (3, 2186384),
@@ -14364,7 +14365,7 @@ C_SYMBOL_BINDINGS = {
     "alter_angle": {
         '_g_t': (3, 799584),
         '_g_sp': (3, 799588),
-        '_wind_direction': (3, 37820),
+        '_WindDir': (3, 37820),
         '_g_p': (3, 799606),
         '_players': (3, 572944),
         '_sprites': (3, 1643368),
@@ -14373,7 +14374,7 @@ C_SYMBOL_BINDINGS = {
         'get_angle_': (1, 177404),
         'get_inc_angle_': (1, 40944),
         'krand_': (1, 225184),
-        'hits_': (1, 103912),
+        'scan_player_view_': (1, 103912),
         'furthest_angle_': (1, 53012),
     },
 
@@ -15106,14 +15107,11 @@ C_SYMBOL_BINDINGS = {
         "_camera_clock": (3, 0x9528),
     },
     "draw_background": {
-        "flush_perms_": (1, 0x37f72),
-        "_ready_to_send": (3, 0xc0049),
-        "_record_state": (3, 0xbffab),
-        "_coop": (3, 0xbfb4b),
-        "_multimode": (3, 0xbffe3),
-        "_screen_height": (3, 0x216f84),
-        "_screen_size": (3, 0xbfb4f),
-        "draw_background_content_": (1, 0x1676c),
+        "flushperms_": (1, 0x37F72),
+        "_ready2send": (3, 0xC0049),
+        "_ud": (3, 0xBF570),
+        "_screen_height": (3, 0x216F84),
+        "draw_menu_background_": (1, 0x1676C),
     },
     "sector_effect_150_draw": {
         "_sector_effect_150_draw_notice": (3, 0xdcc),
@@ -16562,6 +16560,7 @@ C_SYMBOL_BINDINGS = {
     },
     "check_available_inventory": {"_inventory_notice": (3, 0x2914), "print_notice_": (1, 0x4130C)},
     "is_alt_token": {"_character_class": (3, 0x9150)},
+    "get_inc_angle": {},
     "is_special": {"_line_number": (3, 0xC3358)},
     "mc_set_source": {
         "_mc_heap_pending": (3, 0xBE64),
@@ -16711,7 +16710,7 @@ C_SYMBOL_BINDINGS = {
         "mc_raw_append_": (1, 0x660DF),
         "mc_leave_": (1, 0x521C6),
     },
-    "store_slot": {"_slot_table": (3, 0x218060)},
+    "store_slot": {"_debug": (3, 0x218060)},
     "analog_lookup": {
         "call_5ac26_": (1, 0x4AC26),
         "_cfg_turning": (3, 0x3E8),
@@ -16795,8 +16794,6 @@ C_SYMBOL_BINDINGS = {
     },
 }
 C_PADDING_SYMBOLS = {
-    "get_inc_angle": {"_get_inc_angle_padding": 1},
-    "store_slot": {"_store_slot_tail": 1},
     "analog_lookup": {"_analog_lookup_padding": 2},
     "action_name": {"_action_name_tail": 3},
     "stack386_padding": {"_stack386_padding": 1},
@@ -16932,7 +16929,7 @@ C_NO_REORDER = frozenset({
     "update_handle_record",
 })
 C_COMPILE_OPTIONS = {
-    "store_slot": ("/of+",),
+    "store_slot": ("/of+", "/5r", "/otexan", "/zp1"),
     "mc_get_last_operation": ("/os", "/zp1", "/zgp"),
     "mc_print_line": ("/of+", "/os", "/zp1", "/zgp"),
     "mc_error_callback": ("/of+", "/os", "/zp1", "/zgp"),
@@ -17895,7 +17892,7 @@ C_COMPILE_OPTIONS = {
     "is_alt_token": ("/of+", "/5r", "/otexan", "/zp1"),
     "is_special": ("/of+", "/5r", "/otexan", "/zp1"),
     "script_keywords": ("/of+", "/5r", "/otexan", "/zp1"),
-    "get_inc_angle": ("/of+",),
+    "get_inc_angle": ("/of+", "/5r", "/otexan", "/zp1"),
     "code_75f93": ("/of+", "/os"),
     "mc_exceptions": ("/of", "/os"),
     "action_lookup": ("/of+",),
@@ -17988,6 +17985,7 @@ PREDICT_HEADER = (("predict.h", "PREDICT.H"),)
 USER_HEADER = (("userdefs.h", "USERDEFS.H"),)
 MENU_HEADER = (("menu.h", "MENU.H"),)
 DEBUG_TEXT_HEADER = (("dbgtext.h", "DBGTEXT.H"),)
+DEBUG_VARS_HEADER = (("dbgvar.h", "DBGVAR.H"),)
 CACHE_HEADER = (("cache.h", "CACHE.H"),)
 INPUT_HEADERS = (("input.h", "INPUT.H"),) + PACKET_HEADER + MOTION_HEADERS + USER_HEADER
 WALL_HEADERS = (("wall.h", "WALL.H"),)
@@ -18040,7 +18038,9 @@ C_COMPILE_INCLUDE_FILES = {
         "agecache", "allocache", "initcache", "reportandexit", "suckcache",
     )},
     "cache_display": DEBUG_TEXT_HEADER + CACHE_HEADER,
-    "draw_player_debug": DEBUG_TEXT_HEADER + PLAYER_HEADERS,
+    "store_slot": DEBUG_VARS_HEADER,
+    "draw_player_debug": DEBUG_TEXT_HEADER + DEBUG_VARS_HEADER + PLAYER_HEADERS,
+    "draw_background": USER_HEADER,
     "tics": DEBUG_TEXT_HEADER,
     "wait_for_everybody": PREMAP_INCLUDES,
     "is_special": LEXER_HEADER,
@@ -18128,7 +18128,7 @@ C_COMPILE_INCLUDE_FILES = {
     "initialize_hunt_sprites": HUNT_HEADERS + WALL_HEADERS,
     "render_hunt_mirrors": HUNT_HEADERS + WALL_HEADERS,
     "game_bss": (INPUT_HEADERS + INTERPOL_HEADERS + SOUND_HEADER + ANIMATION_HEADERS
-                 + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS),
+                 + LEXER_HEADER + PREDICT_HEADER + CD_HEADERS + DEBUG_VARS_HEADER),
     **{name: PACKET_HEADER for name in ("do_move_things", "playback")},
     "predict_movement": WEAPON_HEADERS + PACKET_HEADER + USER_HEADER + PREDICT_HEADER,
     "correct_predicted_movement": WEAPON_HEADERS + PREDICT_HEADER,
@@ -18290,21 +18290,6 @@ C_FRAME_SLOT_PATCHES = {
         (bytes.fromhex("8b45bc"), bytes.fromhex("8b45b8"), 1),
         (bytes.fromhex("8945c0"), bytes.fromhex("8945c4"), 1),
         (bytes.fromhex("8b45c0"), bytes.fromhex("8b45c4"), 1),
-    ),
-    # Mirror camera X/Y and the two distances from the reflection axis.
-    "render_hunt_mirrors": (
-        (bytes.fromhex("8945d4"), bytes.fromhex("8945d8"), 1),
-        (bytes.fromhex("8955d8"), bytes.fromhex("8955d4"), 1),
-        (bytes.fromhex("8b7dd4"), bytes.fromhex("8b7dd8"), 1),
-        (bytes.fromhex("8b7dd8"), bytes.fromhex("8b7dd4"), 1),
-        (bytes.fromhex("8b55d8"), bytes.fromhex("8b55d4"), 2),
-        (bytes.fromhex("8b45d4"), bytes.fromhex("8b45d8"), 2),
-        (bytes.fromhex("8945cc"), bytes.fromhex("8945e4"), 2),
-        (bytes.fromhex("8955e4"), bytes.fromhex("8955cc"), 1),
-        (bytes.fromhex("8b45cc"), bytes.fromhex("8b45e4"), 3),
-        (bytes.fromhex("8b45e4"), bytes.fromhex("8b45cc"), 2),
-        (bytes.fromhex("8b4de4"), bytes.fromhex("8b4dcc"), 1),
-        (bytes.fromhex("894de4"), bytes.fromhex("894dcc"), 1),
     ),
 }
 
@@ -20796,6 +20781,9 @@ GAME_BSS = {
     "_tempwallptr": (0xC30A0, 4),
     "_line_number": (0xC3358, 2),
     "_g_t": (0xC3360, 4),
+    "_g_sp": (0xC3364, 4),
+    "_g_i": (0xC3374, 2),
+    "_g_p": (0xC3376, 2),
     "_mouse_yaw": (0xC348C, 4),
     "_buttonstat": (0xC45C0, 2),
     "_crctable": (0xCEEB0, 256 * 4),
@@ -20804,6 +20792,7 @@ GAME_BSS = {
     "_connecthead": (0xCF658, 2),
     "_numplayers": (0xCF65C, 2),
     "_myconnectindex": (0xCF65E, 2),
+    "_debug": (0x218060, 52),
     "_water_sprites": (0x218280, 4096 * 3),
     "_mirror_palette": (0x21E350, 256),
     "_mirror_sectors": (0x21E990, 68 * 2),
@@ -21800,7 +21789,7 @@ COPYBUFBYTE = bytes.fromhex(
 # the two counts on the compiled object before crediting any additional C.
 # The first column is overwritten coverage, the second is covered inline.
 GAME_GUARD_OVERLAPS = {
-    "render_hunt_mirrors": (3, 0),
+    "render_hunt_mirrors": (0, 0),
 }
 
 GAME_INLINE_KERNELS = {

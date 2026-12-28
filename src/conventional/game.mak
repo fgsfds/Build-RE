@@ -7,7 +7,7 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       skipdump.obj initial.obj view.obj camera.obj resize.obj &
       menuset.obj textin.obj tictog.obj getanim.obj setanim.obj &
       buttons.obj dist2d.obj dist3d.obj sectorz.obj validsec.obj &
-      screen.obj decimal.obj menubg.obj range.obj reticle.obj &
+      screen.obj decimal.obj menubg.obj drawback.obj range.obj reticle.obj &
       smalltxt.obj smallflg.obj digits.obj textpair.obj glyph.obj &
       quotes.obj setquote.obj &
       menutext.obj myospal.obj myospals.obj counter.obj rd2pal.obj &
@@ -20,9 +20,10 @@ all : actor.obj clrspr.obj findmark.obj forceang.obj hitwall.obj &
       fragclr.obj weapinit.obj inventry.obj prestats.obj sprqueue.obj palfade.obj &
       noise.obj wakeup.obj myos.obj &
       badguy.obj badpic.obj hitdst.obj farangle.obj farpoint.obj &
+      incang.obj alterang.obj &
       icrc.obj gcrc.obj scpspr.obj waterini.obj killinfo.obj &
       huntmap.obj mirrinit.obj feedinit.obj &
-      overmap.obj random.obj tgtspeed.obj targinit.obj &
+      overmap.obj random.obj storslot.obj tgtspeed.obj targinit.obj &
       randspot.obj randpct.obj &
       trphyok.obj rndscore.obj reqhunt.obj getpause.obj togpause.obj &
       movespr.obj movevel.obj globalz.obj fall.obj dummy.obj &

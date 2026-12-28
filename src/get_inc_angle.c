@@ -28,5 +28,3 @@ short get_inc_angle(short a, short na)
     a -= 2048;
     return na - a;
 }
-
-const unsigned char get_inc_angle_padding = 0x90;

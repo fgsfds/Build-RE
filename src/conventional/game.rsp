@@ -81,6 +81,7 @@ file game\validsec.obj
 file game\screen.obj
 file game\decimal.obj
 file game\menubg.obj
+file game\drawback.obj
 file game\range.obj
 file game\reticle.obj
 file game\smalltxt.obj
@@ -135,6 +136,8 @@ file game\badpic.obj
 file game\hitdst.obj
 file game\farangle.obj
 file game\farpoint.obj
+file game\incang.obj
+file game\alterang.obj
 file game\icrc.obj
 file game\gcrc.obj
 file game\scpspr.obj
@@ -145,6 +148,7 @@ file game\mirrinit.obj
 file game\feedinit.obj
 file game\overmap.obj
 file game\random.obj
+file game\storslot.obj
 file game\tgtspeed.obj
 file game\targinit.obj
 file game\randspot.obj

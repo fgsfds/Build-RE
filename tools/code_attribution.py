@@ -541,7 +541,7 @@ def game_clear_bytes(name, text, payload):
 # Two independent marker builds per caller isolate the six bytes at each offset.
 # Offsets are relative to the registered function, including the prologue.
 HUNT_KLABS = {
-    "get_inc_angle": (84, (21,)),
+    "get_inc_angle": (83, (21,)),
     "play_sound": (600, (167,)),
     "player_step_sound": (953, (768, 787, 891, 910)),
     "footstep_sound": (1324, (50, 69)),

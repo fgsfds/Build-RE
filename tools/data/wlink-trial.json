@@ -212,6 +212,12 @@
       "sites": 2,
       "wmake": true
     },
+    "DRAWBACK": {
+      "start": "0x15774",
+      "bytes": 133,
+      "sites": 9,
+      "wmake": true
+    },
     "RANGE": {
       "start": "0x58a5c",
       "bytes": 420,
@@ -536,6 +542,18 @@
       "sites": 6,
       "wmake": true
     },
+    "INCANG": {
+      "start": "0x19ff0",
+      "bytes": 83,
+      "sites": 0,
+      "wmake": true
+    },
+    "ALTERANG": {
+      "start": "0x1d1e4",
+      "bytes": 600,
+      "sites": 25,
+      "wmake": true
+    },
     "ICRC": {
       "start": "0x2ff34",
       "bytes": 103,
@@ -594,6 +612,12 @@
       "start": "0x50fe0",
       "bytes": 72,
       "sites": 4,
+      "wmake": true
+    },
+    "STORSLOT": {
+      "start": "0x51028",
+      "bytes": 19,
+      "sites": 1,
       "wmake": true
     },
     "TGTSPEED": {
@@ -2378,6 +2402,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "e3d29205fc162f6851f83f77b66a98fbbcb3dd42764feb05d24da4131d556112",
-  "trial_sha256": "d80b619f22281583d169e09d42fbe303251dc848bbdcf125abe8d6d9787b1532"
+  "sources_sha256": "14e3a5e68b0d78ae9df6a0588e7d359103d3ec7faf5e53e06f10453c036177b8",
+  "trial_sha256": "df49f5cb366b6c33e0875ef6764082f973ed1d4e87682635203b23785cb78bd0"
 }

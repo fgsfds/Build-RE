@@ -123,10 +123,19 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 465,646 bytes in 113 public variables.
+[game_bss.c](../src/game_bss.c) reserves 465,706 bytes in 117 public variables.
 The WMAKE object adds two bytes after the short globals to align the settings
 record on a dword boundary. Check that alignment separately from the original
 addresses.
+
+The active actor's script data pointer at object three offset `0xc3360`
+is followed by the sprite pointer at `0xc3364`. Actor and player indices
+are separate shorts at `0xc3374` and `0xc3376`.
+
+The [debug storage](../src/dbgvar.h) at `0x218060` spans 52 bytes. The
+writer permits ten dword slots. The display reads the first five and uses
+a 32-byte text buffer at `0x218074`, overlapping slots 5 through 9. The
+hunt status display stores the frame count in slot 3.
 
 The 256-byte mirror palette starts at object three offset `0x21e350`.
 The 68 short sector indices at `0x21e990` end at the mirror count.
@@ -227,6 +236,9 @@ for the next DWORD, or zero fill up to the specified linker boundary.
 The [coverage check](../tools/standalone_alignment.py) requires a preceding
 return or unconditional jump, the exact bytes, and no LE site or target in
 the gap. These are layout bytes and contribute to neither C nor assembly.
+The single-byte NOPs at `0x1a043` and `0x5103b` follow the returns
+from `get_inc_angle` and `store_slot`. Keep both outside their code spans.
+
 The 14 zero bytes at `0x88852` align the [heap switch](../src/runtime/heapen.c)
 after the GF1 timer returns. Only the following 16 bytes count as C.
 The four-byte delimiter string at `0x2fdf0` follows one byte of alignment.

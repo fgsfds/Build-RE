@@ -1,14 +1,7 @@
-typedef unsigned int uint32;
+#include "DBGVAR.H"
 
-extern uint32 slot_table[];
-
-void store_slot(uint32 index, uint32 value);
-#pragma aux store_slot parm [eax] [edx] modify [eax ecx edx]
-
-void store_slot(uint32 index, uint32 value)
+void store_slot(unsigned index, unsigned value)
 {
     if (index <= 9)
-        slot_table[index] = value;
+        debug.slots[index] = value;
 }
-
-const unsigned char store_slot_tail[1] = { 0x90 };

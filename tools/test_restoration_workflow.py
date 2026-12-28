@@ -53,17 +53,28 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(control.C_SYMBOL_BINDINGS[name]["get_angle_"],
                          control.C_SYMBOL_BINDINGS["animate_sprites"]["get_angle_"])
 
-    def test_mirror_camera_and_shade_slots_swap_together(self):
+    def test_mirror_frame_is_native_and_keeps_separate_clock_reads(self):
         name = "render_hunt_mirrors"
-        before = bytes.fromhex("8945d4 8955d8 8b7dd4 8b7dd8 8b55d8 8b45d4 8b55d8 8b45d4 "
-                               "8945cc 8955e4 8b45cc 8b45cc 8b45e4 8b45e4 8b45cc 8b4de4 8945cc 894de4")
-        after = bytes.fromhex("8945d8 8955d4 8b7dd8 8b7dd4 8b55d4 8b45d8 8b55d4 8b45d8 "
-                              "8945e4 8955cc 8b45e4 8b45e4 8b45cc 8b45cc 8b45e4 8b4dcc 8945e4 894dcc")
-        self.assertEqual(control.apply_c_frame_slots(name, before, ()), after)
-        with self.assertRaisesRegex(ValueError, "count"):
-            control.apply_c_frame_slots(name, before + before[:3], ())
+        self.assertNotIn(name, control.C_FRAME_SLOT_PATCHES)
+        self.assertEqual(control.GAME_GUARD_OVERLAPS[name], (0, 0))
+        address, size, fields = restore.REGISTERED[name]
+        self.assertEqual((address, size, len(fields)), (0x59CC0, 700, 30))
+        for offset in (509, 523):
+            self.assertEqual(fields[address + offset], (7, 16, 3, 0x216F64))
         self.assertEqual(control.C_SYMBOL_BINDINGS[name]["_palookup"],
                          control.C_SYMBOL_BINDINGS["set_fog"]["_palookup"])
+        guards = control.C_CODE_PATCHES[name]
+        self.assertEqual(sum(len(item[1]) for item in guards), 85)
+        self.assertEqual(guards[2][2], {2: 5, 10: 10, 16: 16, 27: 36, 36: 25})
+        self.assertEqual(guards[3][2], {10: 16, 19: 2})
+
+    def test_frame_slot_swaps_are_simultaneous_and_counted(self):
+        name = "sample"
+        x, y = bytes.fromhex("8b7dd4"), bytes.fromhex("8b7dd8")
+        with patch.dict(control.C_FRAME_SLOT_PATCHES, {name: ((x, y, 1), (y, x, 2))}):
+            self.assertEqual(control.apply_c_frame_slots(name, x + y + y, ()), y + x + x)
+            with self.assertRaisesRegex(ValueError, "count"):
+                control.apply_c_frame_slots(name, x + y + y + x, ())
 
     def test_guard_coverage_tracks_frame_reuse_and_partial_inline_math(self):
         name = "sample"
@@ -726,7 +737,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (305149, 387, 325719, 394, 14168, 24141))
+        self.assertEqual(coverage.conventional_counts(), (305984, 391, 326554, 398, 14203, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

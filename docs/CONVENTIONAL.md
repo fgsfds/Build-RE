@@ -300,6 +300,14 @@ sector sprite chains and calls [sprite tile selection](../src/cache_sprite_tiles
 Both routines read Build's resident tile addresses (`_waloff`) and set
 the same bitset (`_gotpic`) as `mark_tile`.
 
+[Actor steering](../src/alter_angle.c) calls `get_inc_angle_` in `INCANG.OBJ`,
+`scan_player_view_` in `VIEW.OBJ` and `furthest_angle_` in `FARANGLE.OBJ`.
+Its wind direction comes from `GAMEDEF.OBJ`. [Background drawing](../src/draw_background.c)
+uses the same packed settings as the menus and the send flag in `GAMEVARS.OBJ`.
+It calls Build's `flushperms_` before `draw_menu_background_`. The debug
+[slot writer](../src/store_slot.c) uses the same storage as the five
+[player readouts](../src/draw_player_debug.c).
+
 [Quote display](../src/draw_quotes.c) and [quote selection](../src/set_player_quote.c)
 share the player layout, user settings and both redraw flags with other game
 code. The timer and quote index are at offsets 740 and 742 in each player.

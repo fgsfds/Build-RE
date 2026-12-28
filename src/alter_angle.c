@@ -15,9 +15,9 @@
 #include "MOTION.H"
 
 extern struct sprite_record *g_sp;
-extern long *g_t;
+extern int *g_t;
 extern short g_i, g_p;
-extern long wind_direction;
+extern int WindDir;
 
 int krand(void);
 #pragma aux krand modify exact [eax]
@@ -25,8 +25,8 @@ short get_angle(int, int);
 #pragma aux get_angle modify exact [eax edx]
 short get_inc_angle(short, short);
 #pragma aux get_inc_angle modify exact [eax edx]
-int hits(short);
-#pragma aux hits modify exact [eax]
+long scan_player_view(short);
+#pragma aux scan_player_view modify exact [eax]
 short furthest_angle(short, short);
 #pragma aux furthest_angle modify exact [eax edx]
 
@@ -63,7 +63,7 @@ void alter_angle(short a)
         g_sp->zvel += ((moveptr[1] << 4) - g_sp->zvel) / 5;
 
     if (a & 0x4000)
-        wind_actor(g_sp)->ang = wind_direction;
+        wind_actor(g_sp)->ang = WindDir;
     else if (a & 512) {
         g_sp->owner = players[g_p].i;
         if (sprites[g_sp->owner].picnum == 3845) {
@@ -80,7 +80,7 @@ void alter_angle(short a)
                 if (actor_abs(angdif) < 256) {
                     j = 128 - (krand() & 256);
                     g_sp->ang += j;
-                    if (hits(g_i) < 844)
+                    if (scan_player_view(g_i) < 844)
                         g_sp->ang -= j;
                 }
             } else if (ticselapsed > 18 && ticselapsed < 26) {
