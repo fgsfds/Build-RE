@@ -588,10 +588,12 @@ before repeating a matrix.
 - **Display-page/palette-clear alignment:** C tests BL/AL after copying EDI;
   palette zero preservation also disturbs EDX. Need full-width EDI tests retaining
   fill/count. `work/palette-clear-control/rawvalue.c`.
-- **Ripple/`plotpixel`:** ripple adds EDI for ESI-scaled index; barriers/memcpy
-  grow it. Pixel consumed-EAX forms spill or change prologue; memset calls a
-  helper. Keep actual index/color through the store. `work/ripple-next/RESULTS.md`,
-  `work/dsh-r1-pixels/RESULTS.md`.
+- **Ripple** adds EDI for an ESI-scaled index. Barriers and memcpy grow the
+  routine. See `work/ripple-next/RESULTS.md`.
+- **Shallow lines** in [drawline256](../src/engine/drawline256.c) still use
+  two inline pixel stores. The register constraints that match the steep
+  loops change the argument spills near entry for the shallow loops.
+  Compare the stack slots for the clipped endpoints before tuning the store.
 - **Mirror/wall projection/clip edges:** C stages indexed ceiling in EBX,
   materializes ESP at 0x477c0, swaps ESI/EDI moves or emits MOVSX EAX,BX instead
   of CWDE. Target direct operands and inherited pointer/word lifetimes.

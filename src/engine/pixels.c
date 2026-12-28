@@ -3,14 +3,14 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
 #include "vgaport.h"
+#include "pixstore.h"
 
 extern char *pixel_address(long address);
 #pragma aux pixel_address = "" parm nomemory [edi] value [edi] modify exact [eax];
 
-#pragma aux drawpixel =\
-	"mov byte ptr [edi], al",\
-	parm [edi][eax]\
-	modify exact \
+/* The planar path keeps x in ESI through the write-mask call. */
+extern long pixel_column(long x);
+#pragma aux pixel_column = "" parm [esi] value [esi] modify exact [];
 
 extern char chainstat;
 extern long chainplace, frameplace, ylookup[];
@@ -24,10 +24,11 @@ void plotpixel(long x, long y, char col)
 	if (chainstat != 0)
 	{
 		set_write_plane(0x3c4,2+(0x100<<(x&3)));
-		drawpixel(ylookup[y]+(x>>2)+chainplace,(long)col);
+		bind_pixel(ylookup[y]+(pixel_column(x)>>2)+chainplace,(long)col);
 	}
 	else
-		drawpixel(ylookup[y]+x+frameplace,(long)col);
+		bind_pixel(ylookup[y]+x+frameplace,(long)col);
+	*pixel_destination() = pixel_byte();
 }
 
 char getpixel(long x, long y)

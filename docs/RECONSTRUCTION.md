@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,226 instruction bytes (91.218% of CODE).
+- **Restored C** accounts for 378,245 instruction bytes (91.223% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,873 inline bytes
+  These mixed C/inline-assembly objects include 13,854 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -153,6 +153,20 @@ adjusted branches. The [fixture](../tools/check_play_sound.py) checks all
 57 loader targets, the stack and data effects of 60 cases, the archive guard
 and deliberate changes to the object. It models file and sound driver calls.
 The complete executable still uses the exact build described above.
+
+## Pixel addressing
+
+The [pixel writer](../src/engine/pixels.c) uses a single volatile byte
+store. The linear path adds x to the row start. The planar path selects
+the plane with the low two bits of x and adds the signed column shifted
+right by two. Keeping the column in ESI until after the port call
+preserves the order of the row lookup and color load.
+
+The [pixel check](../tools/check_engine_pixels.py) runs the compiled
+writer, reader and word output routine in 63 cases. It records the VGA
+register writes and aperture accesses in order, including the absence of
+port writes for linear pixels. A padded row allows a negative column to
+distinguish signed shifts from division. Neighboring bytes must survive.
 
 ## Line clipping and dash phase
 

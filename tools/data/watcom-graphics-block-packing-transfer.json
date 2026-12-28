@@ -1,0 +1,56 @@
+{
+  "bytes": 145,
+  "previous_inline": 23,
+  "transferred_ranges": [
+    [
+      41,
+      47
+    ]
+  ],
+  "inline_bytes": 17,
+  "inline_offsets": [
+    [
+      31,
+      41
+    ],
+    [
+      102,
+      109
+    ]
+  ],
+  "before_source_sha256": "2c39f468651cf68ae018401d1064a1b98eea4000615d84a7fa91e5b9ec0deb18",
+  "source_sha256": "9f718011e86e7d471bf0724eeec535273fcfb06c55f8ef102e0bc9f2013a52d9",
+  "baseline_ordinary_sha256": "8b96c0ef5b3f15549b119ea9a127bef28a04d44f560998087df98df59ce52282",
+  "ordinary_object_sha256": "321e5d5864913466e7db62539263c477bf695b650bf4e4b935bf62f9f602801f",
+  "marker_object_sha256": "2b09279fb877567164cf4b687838b9d329189db20a34ed800d33e27d985cd3b3",
+  "baseline_marker_sha256": "c83b37af79a808c62efabecd375a4dfb6eac8c40b6a760622f3aa5f1fc17f4e3",
+  "method": "Shift the returned segment into the high word and copy the DPMI selector into AX. The interrupt and carry handling remain inline.",
+  "object": "gfxdos.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
+  "inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "baseline_report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "updated_report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
+  "publics": [
+    {
+      "symbol": "allocate_graphics_dos_buffer_",
+      "offset": 0,
+      "raw_offset": 623459,
+      "bytes": 145,
+      "previous_inline": 23,
+      "inline_bytes": 17,
+      "inline_offsets": [
+        [
+          31,
+          41
+        ],
+        [
+          102,
+          109
+        ]
+      ]
+    }
+  ],
+  "symbol": "allocate_graphics_dos_buffer_",
+  "raw_offset": 623459
+}

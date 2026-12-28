@@ -50,7 +50,16 @@ extern int paragraphs_in_ebx(int);
 #pragma aux paragraphs_in_ebx = "" parm [ebx] value [ebx] modify exact [];
 
 extern unsigned long dpmi_allocate_paragraphs(unsigned long request, int paragraphs);
-#pragma aux dpmi_allocate_paragraphs = "int 31h" "jnc dpmi_packed" "sub ax,ax" "sub dx,dx" "dpmi_packed:" "shl eax,16" "mov ax,dx" parm [eax] [ebx] value [eax] modify exact [eax ebx edx];
+#pragma aux dpmi_allocate_paragraphs = "int 31h" "jnc dpmi_result" "sub ax,ax" "sub dx,dx" "dpmi_result:" parm [eax] [ebx] value [eax] modify exact [eax ebx edx];
+
+/* Keep the shifted segment in the upper half of EAX. Copying the
+ * returned DX selector to AX completes the packed value. */
+extern void high_segment_in_eax(unsigned long);
+#pragma aux high_segment_in_eax = "" parm [eax] modify exact [];
+extern unsigned short allocation_selector(void);
+#pragma aux allocation_selector = "" value [dx] modify exact [];
+extern unsigned long packed_allocation(unsigned short);
+#pragma aux packed_allocation = "" parm [ax] value [eax] modify exact [];
 
 extern unsigned short dos_allocate_paragraphs(unsigned long request, int paragraphs);
 #pragma aux dos_allocate_paragraphs = "int 21h" "jnc dos_segment" "sub ax,ax" "dos_segment:" parm [eax] [ebx] value [ax] modify exact [eax ebx];
@@ -76,7 +85,8 @@ short allocate_graphics_dos_buffer(int bytes, struct graphics_dos_buffer *buffer
         count = paragraphs_in_ebx(paragraphs);
         request.value = paragraphs;
         request.ax = 0x100;
-        block = dpmi_allocate_paragraphs(request.value, count);
+        high_segment_in_eax(dpmi_allocate_paragraphs(request.value, count) << 16);
+        block = packed_allocation(allocation_selector());
         if (!block)
             goto failed;
         buffer->offset = 0;

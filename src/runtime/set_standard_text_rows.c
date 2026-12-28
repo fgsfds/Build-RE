@@ -249,8 +249,14 @@ extern unsigned short mono_video_selector;
 
 extern int hercules_crtc_port(int port);
 #pragma aux hercules_crtc_port = "" parm [edx] value [edx] modify exact [];
-extern void clear_hercules_buffer(unsigned char fill, unsigned short selector, unsigned long address, int count);
-#pragma aux clear_hercules_buffer = "push es" "push edi" "mov es,dx" "mov ah,al" "shr ecx,1" "repne stosw" "adc ecx,ecx" "repne stosb" "pop edi" "pop es" parm [al] [dx] [edi] [ecx] modify exact [eax ecx edi];
+/* Leave the fill byte in AL after switching ES. Watcom duplicates it
+ * in AH for the word stores. The final byte uses the carry from SHR. */
+extern void select_hercules_buffer(unsigned char fill, unsigned short selector, unsigned long address, int count);
+#pragma aux select_hercules_buffer = "push es" "push edi" "mov es,dx" parm [al] [dx] [edi] [ecx] modify exact [];
+extern unsigned char selected_fill(void);
+#pragma aux selected_fill = "" value [al] modify exact [];
+extern void fill_hercules_buffer(unsigned char, unsigned char);
+#pragma aux fill_hercules_buffer = "shr ecx,1" "repne stosw" "adc ecx,ecx" "repne stosb" "pop edi" "pop es" parm [ah] [al] modify exact [eax ecx edi edx];
 
 extern unsigned outp(unsigned, unsigned);
 extern unsigned outpw(unsigned, unsigned);
@@ -292,7 +298,8 @@ void program_hercules_graphics(void)
 
     address = mono_video_offset;
     selector = mono_video_selector;
-    clear_hercules_buffer(0, selector, address, 0x8000);
+    select_hercules_buffer(0, selector, address, 0x8000);
+    fill_hercules_buffer(selected_fill(), selected_fill());
     outp(hercules_crtc_port(0x3b8), 10);
 
     /* BIOS mode, columns, last row and cursor position. */

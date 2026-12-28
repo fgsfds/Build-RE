@@ -2,6 +2,8 @@
 // Ken Silverman's official web site: "http://www.advsys.net/ken"
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release
+#include "pixstore.h"
+
 extern char chainstat, pow2char[];
 extern char *palookup[];
 extern long wx1, wx2, wy1, wy2, chainplace, frameplace, ylookup[];
@@ -135,7 +137,8 @@ drawline256 (long x1, long y1, long x2, long y2, char col)
 				if ((i >= startumost[j]) && (i < startdmost[j]))
 				{
 					koutp(0x3c5,pow2char[j&3]);
-					drawpixel((j>>2)+p,col);
+					bind_pixel((j>>2)+p,col);
+					*pixel_destination() = pixel_byte();
 				}
 				plc += inc; p += ylookup[1];
 			}
@@ -147,7 +150,10 @@ drawline256 (long x1, long y1, long x2, long y2, char col)
 		{
 			j = (plc>>12);
 			if ((i >= startumost[j]) && (i < startdmost[j]))
-				drawpixel(j+p,col);
+			{
+				bind_pixel(j+p,col);
+				*pixel_destination() = pixel_byte();
+			}
 			plc += inc; p += ylookup[1];
 		}
 		}

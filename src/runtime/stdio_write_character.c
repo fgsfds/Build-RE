@@ -25,8 +25,10 @@ extern unsigned char *next_in_eax(unsigned char *);
  * Save EBP explicitly because this Watcom release rejects an EBP clobber
  * in an inline pragma. Both write paths reach the matching restore.
  */
-extern void enter_character_write(int);
-#pragma aux enter_character_write = "push ebp" "mov ebx, eax" parm [eax] modify exact [ebx];
+extern void save_capacity_register(void);
+#pragma aux save_capacity_register = "push ebp" modify exact [ebx];
+extern void character_in_ebx(int);
+#pragma aux character_in_ebx = "" parm [ebx] modify exact [];
 extern void restore_capacity_register(void);
 #pragma aux restore_capacity_register = "pop ebp" modify exact [];
 /* EDX still holds the stream. */
@@ -41,7 +43,8 @@ int fputc(int character, RuntimeStream *stream)
     long count;
     int result;
 
-    enter_character_write(character);
+    save_capacity_register();
+    character_in_ebx(character);
     if (!(stream->flags.bytes[0] & 2)) {
         set_errno(4);
         stream->flags.bytes[0] |= 0x20;

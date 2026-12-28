@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "98283ab23d7825af5e7388cd4d55f49bce33495802e7e4d0c4d8945b344e6192",
-  "report_sha256": "9737e2c396cc1010584179ffa3bda405525f4d819536f71374b2c813bb1ae69f",
+  "build_inventory_sha256": "aaafb3b635c833c841780f02ae8c45fa14c08f2edbf51416de1e33196fe758be",
+  "report_sha256": "a0c5a52ed3152f5fcabd346903677ad0de0c4c0e8de2ddb8590f6d0b1ff3ab09",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378226,
+  "compiler_instructions": 378245,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13873,
+  "inline_assembly": 13854,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -905,6 +905,36 @@
       "source": "src/runtime/upload_bios_palette.c",
       "evidence": "tools/data/watcom-graphics-interrupt-services-transfer.json",
       "sha256": "afd67e089cd3213a93cc367deb0c2ac111a48880c6a51e5bf1b35632ec3ad470"
+    },
+    {
+      "source": "src/runtime/stdio_write_character.c",
+      "evidence": "tools/data/watcom-stream-character-transfer.json",
+      "sha256": "7992e6a5dc6713bf55fdd28bc5446d7cf489febd710b4dc5e805027f8ff49e63"
+    },
+    {
+      "source": "src/runtime/graphics_dos_buffer.c",
+      "evidence": "tools/data/watcom-graphics-block-packing-transfer.json",
+      "sha256": "038bf9243a7cfd2195c5d66b0fddf035468824fc652e909627f0589ee9daa3a0"
+    },
+    {
+      "source": "src/engine/pixels.c",
+      "evidence": "tools/data/watcom-pixel-write-transfer.json",
+      "sha256": "aa6e7bf33d41e2d303f070c9ca63e34e53c40d1cb5839a76b8dd1fc72ef153f9"
+    },
+    {
+      "source": "src/engine/editor16.c",
+      "evidence": "tools/data/watcom-editor-pixel-write-transfer.json",
+      "sha256": "c9559cc0f3ecbbfcae37ba0a9ca4c682de7ab3828efeb6b6f1c4cc0a6a8d4284"
+    },
+    {
+      "source": "src/fate/keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-data-ports-transfer.json",
+      "sha256": "66e6622756adb02f784de54450668c4d79ba6ea1ce5027e2457aaa152b858156"
+    },
+    {
+      "source": "src/fate/install_keyboard_interrupt.c",
+      "evidence": "tools/data/watcom-keyboard-vector-input-revision.json",
+      "sha256": "59f2ef477018720beea5d246859806d56b5257f42d8d24ff406f16fc572854d6"
     }
   ],
   "standalone_transfers": [
@@ -1671,6 +1701,11 @@
       "source": "src/runtime/graphics_vga_address.c",
       "evidence": "tools/data/watcom-pixel-width-transfer.json",
       "sha256": "7dc65cf0c84ee825c971dfde9d1a9d6e12f2e82ec98f4de69146aa001a2ff0ae"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-fill-byte-transfer.json",
+      "sha256": "ccf427661cbefd55f5238cb37a0f0cca3b2be2a4c368152dbe5cb12d8246ccfb"
     }
   ]
 }
