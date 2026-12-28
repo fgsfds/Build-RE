@@ -15,17 +15,15 @@ from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES, bind_leaf_de
 
 SYMBOLS = ('access_', 'access_translate_')
 STACK, STOP = 0x3ff000, 0x3fff00
-CASES = ('ok', 'error', 'deny')
+CASES = [(mode, attrs, error) for mode in (0, 2, 4, 6, 0x100, 0x102)
+         for attrs in (0, 1, 0x26, 0x27) for error in (0, 5)]
 
 
-def exercise(memory, entry, body, case):
+def exercise(memory, entry, body):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, len(memory))
     cpu.mem_write(0, memory)
     cpu.mem_write(entry, body)
-
-    def put(addr, *words):
-        cpu.mem_write(addr, pack('<' + 'I' * len(words), *words))
 
     dosret0_args = []
 
@@ -38,30 +36,38 @@ def exercise(memory, entry, body, case):
     cpu.mem_write(FUNCTION_ADDRESSES['dosret0_'], b'\xc3')
 
     def dos_43h(uc, interrupt, _):
-        assert interrupt == 0x21
+        assert interrupt == 0x21 and uc.reg_read(UC_X86_REG_EAX) == 0x4300
+        assert uc.reg_read(UC_X86_REG_EDX) == 0x1234 and uc.reg_read(UC_X86_REG_EBX) == mode
         flags = uc.reg_read(UC_X86_REG_EFLAGS)
-        if case == 'error':
-            uc.reg_write(UC_X86_REG_EAX, 5)
-            uc.reg_write(UC_X86_REG_EFLAGS, flags | 1)
-        else:
-            uc.reg_write(UC_X86_REG_ECX, 1 if case == 'deny' else 0)
-            uc.reg_write(UC_X86_REG_EFLAGS, flags & ~1)
+        uc.reg_write(UC_X86_REG_EAX, 0xfeed0000 | (error or 0x4321))
+        uc.reg_write(UC_X86_REG_ECX, 0xbeef0000 | attrs)
+        uc.reg_write(UC_X86_REG_EFLAGS, flags | 1 if error else flags & ~1)
 
     cpu.hook_add(UC_HOOK_INTR, dos_43h)
-    put(STACK, STOP)
-    cpu.reg_write(UC_X86_REG_ESP, STACK)
-    cpu.reg_write(UC_X86_REG_EAX, 0x1234)          # filename
-    cpu.reg_write(UC_X86_REG_EDX, 2 if case == 'deny' else 0)  # mode
-    cpu.emu_start(entry, STOP, count=2000)
-    assert cpu.reg_read(UC_X86_REG_EIP) == STOP
-    assert cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
-    assert cpu.reg_read(UC_X86_REG_EAX) == 0xffffffff
-    assert len(dosret0_args) == 1
-    _, flag = dosret0_args[0]
-    if case == 'ok':
-        assert flag == 0
-    else:
-        assert flag == 0xffff
+    for mode, attrs, error in CASES:
+        dosret0_args.clear()
+        cpu.mem_write(STACK, pack('<I', STOP))
+        cpu.reg_write(UC_X86_REG_ESP, STACK)
+        cpu.reg_write(UC_X86_REG_EAX, 0x1234)
+        cpu.reg_write(UC_X86_REG_EDX, mode)
+        cpu.reg_write(UC_X86_REG_EBX, 0xabcd4567)
+        cpu.reg_write(UC_X86_REG_ECX, 0x56781234)
+        cpu.emu_start(entry, STOP, count=80)
+        assert cpu.reg_read(UC_X86_REG_EIP) == STOP
+        assert cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
+        assert cpu.reg_read(UC_X86_REG_EAX) == 0xffffffff
+        assert cpu.reg_read(UC_X86_REG_EBX) == 0xabcd4567
+        assert cpu.reg_read(UC_X86_REG_ECX) == 0x56781234
+        # The denial path clears AL and writes 6 to AH. A DOS error
+        # bypasses both mode tests and keeps the original error word.
+        denied = (mode & 2) and (attrs & 1)
+        if error:
+            expected = error, 0xffff
+        elif denied:
+            expected = 0x600, 0xffff
+        else:
+            expected = 0x4321, 0
+        assert dosret0_args == [expected], (mode, attrs, error, dosret0_args)
 
 
 def main():
@@ -88,8 +94,7 @@ def main():
         sites += len(refs)
     assert len(body) == 59
     for code in (memory[entry:entry + len(body)], bytes(body)):
-        for case in CASES:
-            exercise(memory, entry, code, case)
+        exercise(memory, entry, code)
     print(f'PASS: {len(body)} exact bytes, {sites} LE relocations, {len(CASES)} original and {len(CASES)} restored access cases')
 
 

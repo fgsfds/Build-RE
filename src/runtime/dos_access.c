@@ -14,13 +14,7 @@ extern void save_access_registers(void);
 
 /* DOS 43h returns the attribute word in CX and sets carry on error. */
 extern void dos_get_attributes(void);
-#pragma aux dos_get_attributes = "int 21h" "db 72h, 0fh" /* marker-rel8 +4,+5 */ modify exact [eax ecx];
-
-extern void check_write_mode(void);
-#pragma aux check_write_mode = "test bl,2" "db 74h, 0ah" /* marker-rel8 +3,+4 */ modify exact [];
-
-extern void check_readonly(void);
-#pragma aux check_readonly = "test cl,1" "db 74h, 05h" /* marker-rel8 +2,+3 */ modify exact [];
+#pragma aux dos_get_attributes = "int 21h" "db 72h, 0fh" /* marker-rel8 +2,+3 */ modify exact [eax ecx];
 
 extern unsigned char access_ah(unsigned char);
 #pragma aux access_ah = "" parm [ah] value [ah] modify exact [];
@@ -63,11 +57,13 @@ void access(void)
     in_ax(0);
     access_ah(0x43);
     dos_get_attributes();
-    check_write_mode();
-    check_readonly();
-    deny_access();
-    access_ah(6);
-    access_carry();
+    /* A DOS error skips both tests with carry set. On success the tests
+     * clear carry unless a write was requested on a read-only file. */
+    if ((from_bx() & 2) && (from_cx() & 1)) {
+        deny_access();
+        access_ah(6);
+        access_carry();
+    }
 }
 
 /* Conservative clobbers keep the compiler from coalescing the result copies. */

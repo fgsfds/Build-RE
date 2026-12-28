@@ -1,0 +1,88 @@
+{
+  "bytes": 37,
+  "previous_inline": 26,
+  "transferred_ranges": [
+    [
+      13,
+      15
+    ]
+  ],
+  "inline_bytes": 24,
+  "inline_offsets": [
+    [
+      0,
+      4
+    ],
+    [
+      6,
+      13
+    ],
+    [
+      15,
+      18
+    ],
+    [
+      21,
+      25
+    ],
+    [
+      28,
+      32
+    ],
+    [
+      34,
+      36
+    ]
+  ],
+  "before_source_sha256": "d6aea47de3e641d01af215ca51a429a48b287f279d7edb6283ee7e9e2d6f2f23",
+  "source_sha256": "9debfd9478de53adf045a60c75025cf63d1ad82503562248dde34dfeea6e566f",
+  "baseline_ordinary_sha256": "f012f940e049cf31b624a479f3332a5b7a759d1475c0b6ca7bb3e55ad8337bd0",
+  "ordinary_object_sha256": "775f08ad0a9afb065e0eb44b5b995362aaeb95e3077c7555187adcd3a8955597",
+  "marker_object_sha256": "460e344d492b2d4428a907d6bc140411628695ddb091da9da8694bd280c198b5",
+  "baseline_marker_sha256": "7097bf3477ffddb9a1a390ad9d160fb3b2b2c7f09f6def2548e43f21b21ece73",
+  "method": "C copies the exposed exponent from AL to CH before the hidden significand bit is inserted. The raw offset and ranges refer to the magnitude entry.",
+  "object": "flttrunc.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
+  "inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "baseline_report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "updated_report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
+  "publics": [
+    {
+      "symbol": "truncate_magnitude_",
+      "offset": 0,
+      "raw_offset": 627980,
+      "bytes": 37,
+      "previous_inline": 26,
+      "inline_bytes": 24,
+      "inline_offsets": [
+        [
+          0,
+          4
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          15,
+          18
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          28,
+          32
+        ],
+        [
+          34,
+          36
+        ]
+      ]
+    }
+  ],
+  "symbol": "truncate_magnitude_",
+  "raw_offset": 627980
+}

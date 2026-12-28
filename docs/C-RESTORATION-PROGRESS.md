@@ -1831,7 +1831,10 @@ The [radix formatter](../src/runtime/ltoa.c) now binds its output and radix in C
 
 [The float widening helper](../src/runtime/software_float_widen.c) now clears its subnormal counter in C, removing two inline bytes. The complete public still matches.
 
-[The software float truncation helper](../src/runtime/software_float_truncate.c) now uses C subtraction for its two-byte register clear. The marker comparison verifies the complete helper.
+[Float truncation](../src/runtime/software_float_truncate.c) uses C to save
+the exponent in CH and clear the zero result. The [conversion check](../tools/check_float_integer_conversions.py)
+moves the five adjacent stages together and tests both signs, all 256 exponents
+and two mantissas in each of the six integer modes.
 
 [Stream allocation](../src/runtime/allocate_stream.c) now computes the recycled-stream flag in C. The complete 168-byte public and its fixups remain unchanged.
 
@@ -2040,15 +2043,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,257 | 91.226% |
+| Compiler-generated instructions | 378,284 | 91.232% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 13,842 | 3.338% |
+| Inline assembly in C objects | 13,815 | 3.332% |
 | Standalone assembly, tables and alignment | 17,161 | 4.139% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,003 bytes (7.477% of CODE).**
+**Remaining assembly is 30,976 bytes (7.471% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.
@@ -2922,9 +2925,14 @@ The [keyboard interrupt](../src/fate/keyboard_interrupt.c) has 334 compiler
 bytes and two inline port reads. Watcom generates the PIC acknowledgement
 and both keyboard strobes. The [transfer](../tools/data/watcom-keyboard-data-ports-transfer.json)
 counts only these three writes. The character argument in
-[fputc](../src/runtime/stdio_write_character.c), the [DPMI result](../src/runtime/graphics_dos_buffer.c)
-and the [Hercules fill byte](../src/runtime/set_standard_text_rows.c)
-account for another ten compiler bytes.
+[fputc](../src/runtime/stdio_write_character.c) and the [DPMI result](../src/runtime/graphics_dos_buffer.c)
+account for another eight compiler bytes.
+
+The [Hercules setup](../src/runtime/set_standard_text_rows.c) clears 32 KiB
+with Watcom’s `_fmemset`. The explicit far pointer preserves the monochrome
+selector. The [display tests](../tools/check_bios_display.py) check both
+edges of the cleared buffer, the port writes and the BIOS data fields.
+Only the three-byte BIOS selector save remains inline in this routine.
 
 The [DOS service checks](RECONSTRUCTION.md#dos-service-requests) cover
 the file, vector, graphics and x87 routines. Watcom now emits another
@@ -2937,15 +2945,13 @@ The [environment allocation](../src/runtime/environment_copy.c) now computes the
 
 The [environment copy](../src/runtime/environment_copy.c) now clears the vector offset in C, removing two inline bytes. CODE and fixups remain identical.
 
-The [DOS access translation](../src/runtime/dos_access.c) now copies the error word in C, removing three inline bytes. CODE and fixups remain identical.
-
-The [DOS access helper](../src/runtime/dos_access.c) now initializes the service register in C, removing four inline bytes. CODE and fixups remain identical.
-
-The [DOS access helper](../src/runtime/dos_access.c) now sets the error-code high byte in C, removing two inline bytes. CODE and fixups remain identical.
+[DOS access](../src/runtime/dos_access.c) now sets up the service, tests the
+write request and read-only attribute, and copies the result registers in C.
+A DOS error skips both tests with carry set. The [access check](../tools/check_dos_access.py)
+verifies all 48 combinations of mode, attributes and service status on both
+the reference and rebuilt code, including the original denial word `0x0600`.
 
 The [command-line parser](../src/runtime/initialize_arguments.c) now initializes its counter and stores argument pointers in C, removing 10 inline bytes. The exact build and 499 fixtures pass.
-
-The [DOS access error path](../src/runtime/dos_access.c) now copies its result registers in C, removing six inline bytes. The exact build and 499 fixtures pass.
 
 The [format engine](../src/runtime/format_engine.c) now clears its flag byte in C, removing two inline bytes. The exact build and 499 fixtures pass.
 

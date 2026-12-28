@@ -79,6 +79,49 @@ def check_to_float(memory, name, values, candidate=None):
         assert cpu.reg_read(UC_X86_REG_EIP) == STOP
 
 
+def check_truncation(memory, obj):
+    # The five adjacent stages share short branches and a local call.
+    # Move the entire group together and enter it with the caller's CL.
+    names = ('truncate_float_', 'truncate_magnitude_', 'truncate_shift_left_',
+             'truncate_limit_', 'truncate_float_zero_')
+    start = LEAVES[names[0]][0]
+    entry, moved = start - 0x25600, 0x270000
+    body = bytearray()
+    for name in names:
+        raw, size = LEAVES[name]
+        assert raw == start + len(body)
+        code, refs = bind_leaf_details(obj, name, {}, address=moved + len(body))
+        assert not refs and len(code) == size
+        body.extend(code)
+    assert len(body) == 72 and body == memory[entry:entry + 72]
+    cpu = Uc(UC_ARCH_X86, UC_MODE_32)
+    cpu.mem_map(0, len(memory))
+    cpu.mem_write(entry, bytes(memory[entry:entry + 72]))
+    cpu.mem_write(moved, bytes(body))
+    cpu.mem_write(STACK, pack('<I', STOP))
+    count = 0
+    for mode in MODES.values():
+        limit = (1 << (mode - 127)) - 1
+        for exponent in range(256):
+            for fraction in (0, 0x7fffff):
+                bits = (exponent << 23) | fraction
+                # This routine saturates all exponents above the selected
+                # range, including infinities and NaNs. Subnormals truncate to zero.
+                magnitude = min(limit, ((0x800000 | fraction) << exponent) >> 150)
+                for sign in (0, 0x80000000):
+                    result = -magnitude & 0xffffffff if sign else magnitude
+                    for position in (entry, moved):
+                        cpu.reg_write(UC_X86_REG_EAX, bits | sign)
+                        cpu.reg_write(UC_X86_REG_ECX, (CALLER_ECX & ~255) | mode)
+                        cpu.reg_write(UC_X86_REG_ESP, STACK)
+                        cpu.emu_start(position, STOP, count=50)
+                        assert cpu.reg_read(UC_X86_REG_EIP) == STOP
+                        assert cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
+                        assert cpu.reg_read(UC_X86_REG_EAX) == result, (mode, bits, sign)
+                    count += 1
+    return count
+
+
 def check_widening(memory):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
     cpu.mem_map(0, len(memory))
@@ -120,8 +163,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
     parser.add_argument('--unsigned-object', type=Path)
+    parser.add_argument('--truncate-object', type=Path)
     args = parser.parse_args()
     memory = image(args.executable.read_bytes())
+    if args.truncate_object:
+        count = check_truncation(memory, args.truncate_object.read_bytes())
+        print(f'PASS: {count} truncation cases at original and relocated addresses')
     for name, mode in MODES.items():
         check(memory, name, mode, 3.75, 3)
         check(memory, name, mode, 0.0, 0)

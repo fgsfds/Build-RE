@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "63b8a86ae231537ff22dfa450cc2c4b1a89d5f50a220f216a866e70b9ba6b916",
-  "report_sha256": "b5ca9afa4bd4269b815400fa4ced7a78d702f28d43456e3d81000cd76b7bf652",
+  "build_inventory_sha256": "456c3cd76e7dac9d116cb76175fcb080d4cd219f721773d71a76bde12b449bff",
+  "report_sha256": "e88eea9740ce09297c1fa3095bf8fec0d106463fbb99c66b1223e58b40fc59c4",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378257,
+  "compiler_instructions": 378284,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13842,
+  "inline_assembly": 13815,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -955,6 +955,16 @@
       "source": "src/runtime/software_u32_float.c",
       "evidence": "tools/data/watcom-unsigned-float-rotate-transfer.json",
       "sha256": "1980aeae9f0e06af9c1bfd7c752c7d720338861d60d5d9742e8a061e3fd14f9f"
+    },
+    {
+      "source": "src/runtime/dos_access.c",
+      "evidence": "tools/data/watcom-access-mode-check-transfer.json",
+      "sha256": "35e15ae1660aa9fb1d688a73bc0170cf02fe04154309f109fcce85706f2ead95"
+    },
+    {
+      "source": "src/runtime/software_float_truncate.c",
+      "evidence": "tools/data/watcom-truncate-exponent-transfer.json",
+      "sha256": "1a7c94aaded1d4e8307cb6fefb06e08f45906d48b94e147395c6509370d4ad5f"
     }
   ],
   "standalone_transfers": [
@@ -1726,6 +1736,11 @@
       "source": "src/runtime/set_standard_text_rows.c",
       "evidence": "tools/data/watcom-stdrows-fill-byte-transfer.json",
       "sha256": "ccf427661cbefd55f5238cb37a0f0cca3b2be2a4c368152dbe5cb12d8246ccfb"
+    },
+    {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "evidence": "tools/data/watcom-stdrows-far-fill-transfer.json",
+      "sha256": "9afa977a2b44efda85b7282155e018cfde35f026d5c1f726717ccfe8856db9ee"
     }
   ]
 }

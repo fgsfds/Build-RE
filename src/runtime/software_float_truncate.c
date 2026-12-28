@@ -35,8 +35,10 @@ extern unsigned long shift_saturation_mask(void);
 extern void skip_empty_float(void);
 #pragma aux skip_empty_float = "or eax,eax" "db 74h, 35h" modify exact [];
 /* Recover the exponent and restore the implicit significand bit. */
-extern void expose_exponent(void);
-#pragma aux expose_exponent = "rol eax,8" "cmp al,7fh" "db 72h, 2ch" "mov ch,al" "stc" "rcr eax,1" modify exact [eax ecx];
+extern unsigned char expose_exponent(void);
+#pragma aux expose_exponent = "rol eax,8" "cmp al,7fh" "db 72h, 2ch" value [al] modify exact [eax];
+extern void insert_hidden_bit(void);
+#pragma aux insert_hidden_bit = "stc" "rcr eax,1" modify exact [eax];
 extern void branch_overflow(void);
 #pragma aux branch_overflow = "cmp ch,cl" "db 73h, 13h" modify exact [];
 extern void branch_left_shift(void);
@@ -50,7 +52,8 @@ unsigned long truncate_magnitude(unsigned long bits)
     (void)bits;
     skip_empty_float();
     in_eax(eax_value() + eax_value());
-    expose_exponent();
+    in_ch(expose_exponent());
+    insert_hidden_bit();
     in_eax(eax_value() >> 8);
     branch_overflow();
     in_ch(ch_value() - 150);
