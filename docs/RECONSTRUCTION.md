@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,150 instruction bytes (91.200% of CODE).
+- **Restored C** accounts for 378,164 instruction bytes (91.203% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,496 routines
   and tables totaling 397,478 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,949 inline bytes
+  These mixed C/inline-assembly objects include 13,935 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,161 bytes (4.139% of CODE)
@@ -401,6 +401,21 @@ all 102 inline bytes and the [fixture](../tools/check_graphics_extended_mode.py)
 uses a non-flat mode-info buffer to check the three word reads and cleanup.
 The [banked mode](../tools/check_banked_mode.py) and [pixel](../tools/check_svga_pixels.py)
 checks run the original image and the relocated module at distinct bases.
+
+## Serial shutdown
+
+The [shutdown routine](../src/fate/serial_shutdown.c) drains the transmit
+queue before disabling interrupts. It sets the selected IRQ bit in the
+primary PIC mask. If a UART is active, Watcom generates the two zero
+writes to its interrupt-enable and modem-control registers using `outp`.
+Only the one-byte PIC read remains inline.
+
+The [shutdown check](../tools/check_serial_shutdown.py) runs the original
+and relocated C object against an independent trace for 32 cases each.
+It checks all eight IRQ bits, preservation of the other mask bits, zero
+and nonzero queue depths, the UART flag, disabled interrupts during I/O
+and re-enabling before the handler is removed. The queue stub advances
+one entry per call. The long timeout path is covered by byte comparison.
 
 ## DOS process dispatch
 

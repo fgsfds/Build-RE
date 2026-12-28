@@ -3,6 +3,8 @@
 // See the included license file "BUILDLIC.TXT" for license info.
 // This file has been modified from Ken Silverman's original release.
 
+#include "vgaport.h"
+
 extern short globalpicnum, globalshiftval;
 extern short tilesizx[], tilesizy[], startumost[], startdmost[];
 #ifndef FATE_ENGINE_UNIT
@@ -62,8 +64,6 @@ extern short tile_number(short);
 #pragma aux tile_number = "" parm [ax] value [ax] modify exact [eax ebx ecx edx];
 extern void trans_out(long, long);
 #pragma aux trans_out = "out dx, al" parm [edx] [eax] modify exact [];
-extern void koutpw(long, long);
-#pragma aux koutpw = "out dx, ax" parm [edx] [eax] modify exact [];
 extern unsigned char view_low(unsigned char);
 #pragma aux view_low = "" parm [dl] value [dl] modify exact [edx];
 
@@ -99,7 +99,7 @@ void transmaskwallscan(long left, long right)
         start = left;
         do {
             trans_out(0x3c5, pow2char[plane]);
-            koutpw(0x3ce, 4 + (((short)plane & 3) << 8));
+            outpw(0x3ce, 4 + (((short)plane & 3) << 8));
             x = start;
             while (startumost[x + windowx1] > startdmost[x + windowx1] && x <= right)
                 x += 4;

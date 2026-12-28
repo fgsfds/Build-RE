@@ -9,6 +9,12 @@ extern char *palookup[];
 extern unsigned char brightness_table[16][64];
 
 #ifndef FATE_ENGINE_UNIT
+#include "vgaport.h"
+
+/* Hold the port in EDX while looking up an RGB component. */
+extern unsigned dac_port(unsigned port);
+#pragma aux dac_port = "" parm [edx] value [edx] modify exact [];
+
 /* The original koutp contract uses both full registers. */
 extern void koutp(unsigned port, int value);
 #pragma aux koutp = "out dx,al" parm [edx] [eax] modify exact [];
@@ -76,7 +82,7 @@ void setbrightness(long level, const unsigned char *rgb)
 #ifdef FATE_ENGINE_UNIT
         koutp(0x3c9, *((unsigned char *)&brightness_table + rgb[i] + (current_brightness << 6)));
 #else
-        koutp(0x3c9, brightness_table[current_brightness][rgb[i]]);
+        outp(dac_port(0x3c9), brightness_table[current_brightness][rgb[i]]);
 #endif
 #ifndef FATE_ENGINE_UNIT
     finish_rgb_brightness();

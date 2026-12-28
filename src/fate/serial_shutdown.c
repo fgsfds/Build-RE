@@ -7,11 +7,14 @@ extern void disable_interrupts(void), enable_interrupts(void);
 #pragma aux disable_interrupts modify exact [eax ebx];
 #pragma aux enable_interrupts modify exact [eax];
 #pragma aux uninstallbicomhandlers modify exact [eax];
-/* The port helpers use the low byte of EAX. The read invalidates the port register. */
+/* The PIC read invalidates the port register. */
 extern unsigned int port_in(unsigned int);
 #pragma aux port_in = "in al, dx" parm [edx] value [eax] modify exact [eax edx];
-extern void port_out(unsigned int, unsigned int);
-#pragma aux port_out = "out dx, al" parm [edx] [eax] modify exact [];
+/* The UART address is calculated before EAX is cleared for OUT. */
+extern unsigned uart_port(unsigned);
+#pragma aux uart_port = "" parm [edx] value [edx] modify exact [];
+extern unsigned uart_value(unsigned);
+#pragma aux uart_value = "" parm [eax] value [eax] modify exact [];
 
 /* Register bindings for the original transmit drain and PIC mask sequence. */
 extern long drain_budget(long);
@@ -39,8 +42,10 @@ void shutdown_serial_network(void)
         outp(0x21, current | (mask << irq));
     }
     if (serial_uses_uart) {
-        port_out(*comport + 1, 0);
-        port_out(*comport + 4, 0);
+        unsigned port = uart_port(*comport + 1);
+        outp(port, uart_value(0));  /* Disable UART interrupts. */
+        port = uart_port(*comport + 4);
+        outp(port, uart_value(0));  /* Drop the modem control lines. */
     }
     enable_interrupts();
     uninstallbicomhandlers();

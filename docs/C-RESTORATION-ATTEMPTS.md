@@ -398,7 +398,7 @@ before repeating a matrix.
   a concrete register/flag idiom for those operations. `work/pack-single-probe*.log`.
 - **`allocate_dos_buffer` direct C pointer parameters:** Watcom addresses caller parameters from ESP, producing 56 bytes instead of the exact 54-byte EBP-based span; the first mismatch is at +0x1e. Keep the verified EBP-based pointer-load helpers unless a frame-compatible C ABI can preserve those bytes. `work/alloc-dos-probe-cargs/comparison.json`.
 
-- **Register-zero ordering:** C argument binding in `setbrightness_` moves EBX/ECX clears before `OUT dx,al`; replacing its returned EBX zero also shortens a branch. In `shutdown_video_engine_`, replacing a single free-argument move caused a hoist across the null check. Compiling the whole cleanup loop with typed pointers, `outp` and a full-width EAX binding now matches both Watcom versions.
+- **Palette index writes.** Holding the DAC port in EDX works for the RGB component loop. Clearing the palette index with a full-width EAX constraint still moves the EBX or ECX loop initialization across `OUT`. A bare zero instead clears AL and changes the instruction.
 
 - **`fst_sti`/`fstp_sti` register copies** (loaded `0x69106`/`0x69156`, raw
   `0x8e706`/`0x8e756`): 26-byte copy spans have no fixups; the parent handlers'

@@ -1201,14 +1201,24 @@ check wall order, strict comparisons and signed limits. The
 [palette tests](../tools/check_plain_palookup.py) compare each color
 query against a fixed-point calculation, including darkening channels.
 
-Three complete functions now generate 442 more bytes from C in both
-builds. Both Watcom compilers match the same source with `/4r /s /or /bt=dos`.
+The initial three-function comparison recovered 442 bytes in both builds
+with `/4r /s /or /bt=dos`. The table records those standalone measurements.
 
 | Function | Bytes | Generated instructions | Remaining inline | Recovered from inline |
 | --- | ---: | ---: | ---: | ---: |
 | [Crusher update](../src/fate/crushers.c) | 487 | 481 | 6 | 41 |
 | [Horizontal spans](../src/engine/hline.c) | 565 | 498 | 67 | 199 |
 | [Translucent walls](../src/engine/transmaskwallscan.c) | 440 | 427 | 13 | 202 |
+
+The [linked video unit](../tools/data/watcom-video-ports-transfer.json)
+now uses Watcom `outpw` for the translucent wall plane selection. The
+440-byte routine retains eight inline bytes. The separate test object
+also has a three-byte stack adjustment. The linked reader adds another
+six compiler bytes from three volatile aperture loads. These changes
+and the [timing](../tools/data/watcom-crtc-blanking-transfer.json),
+[palette](../tools/data/watcom-rgb-dac-transfer.json) and
+[serial](../tools/data/watcom-uart-shutdown-transfer.json) writes replace
+14 inline bytes in total.
 
 The crusher update uses typed bank, sector and entry records in two loops.
 A signed comparison preserves the shade limit. The first loop checks
@@ -2017,15 +2027,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,150 | 91.200% |
+| Compiler-generated instructions | 378,164 | 91.203% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 13,949 | 3.364% |
+| Inline assembly in C objects | 13,935 | 3.361% |
 | Standalone assembly, tables and alignment | 17,161 | 4.139% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,110 bytes (7.503% of CODE).**
+**Remaining assembly is 31,096 bytes (7.500% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

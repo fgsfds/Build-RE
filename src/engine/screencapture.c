@@ -16,6 +16,13 @@ extern long finish_planar_pixel(long);
 #pragma aux finish_planar_pixel aborts parm [eax] modify exact [];
 #endif
 
+/* A volatile read loads AL. The mask only selects bits 0 through 7,
+ * so the remaining bytes of EAX do not need clearing. */
+extern const volatile unsigned char *plane_address(long);
+#pragma aux plane_address = "" parm [edi] value [edi] modify exact [];
+extern long plane_data(unsigned char);
+#pragma aux plane_data = "" parm [al] value [eax] modify exact [eax];
+
 /* Read all four planes at the same aperture address. Each read
  * replaces AL. The one-bit mask ignores all higher bytes. */
 long readpixel16(long p)
@@ -32,13 +39,15 @@ long readpixel16(long p)
 
     outp(0x3ce, vga_index(4));
     capture_out(0x3cf, 0);
-    color = (readpixel(p + 0xa0000) & mask) > 0;
+    color = (plane_data(*plane_address(p + 0xa0000)) & mask) > 0;
     outp(0x3cf, vga_index(1));
+    /* Keep the second load tied to the port write. A separate C load
+     * moves the color mask and the aperture calculation ahead of OUT. */
     color += ((readpixel(p + 0xa0000) & mask) > 0) << 1;
     outp(0x3cf, vga_index(2));
-    color += ((readpixel(p + 0xa0000) & mask) > 0) << 2;
+    color += ((plane_data(*plane_address(p + 0xa0000)) & mask) > 0) << 2;
     outp(0x3cf, vga_index(3));
-    color += ((readpixel(p + 0xa0000) & mask) > 0) << 3;
+    color += ((plane_data(*plane_address(p + 0xa0000)) & mask) > 0) << 3;
 #ifdef FATE_ENGINE_UNIT
     return color;
 #else

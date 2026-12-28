@@ -582,10 +582,10 @@ unit.
 directly. The later `ENGINE.C` routine beginning at line 9666 calls
 `VBE_setPalette` and cannot supply this implementation. The 318-byte
 historical body and the port trace establish the mode 7 shade table and
-the order of the red and blue ramps. Both compilers match this body and
-its 12 data fixups. Only six `OUT DX,AL` instructions remain inline.
-The register contract follows `koutp`. These one-byte instructions do
-not meet the six-byte minimum of the historical helper audit.
+the order of the red and blue ramps. In the restored object, holding
+the port in EDX lets Watcom generate the [RGB component write](../tools/data/watcom-rgb-dac-transfer.json)
+through `outp`. Five `koutp` writes remain inline. The 318 bytes and all
+12 data fixups still match.
 
 | Historical public | CODE offset | Bytes | Data fixups | Unbound SHA-256 |
 | --- | ---: | ---: | ---: | --- |
@@ -853,8 +853,8 @@ output pointers.
 ### Planar pixel reader and PCX capture
 
 The [capture unit](../src/engine/screencapture.c) keeps `readpixel16_`
-immediately before `screencapture_`. Both WCC386 versions reproduce all
-1,532 bytes under `/4r /s /or /bt=dos`. In the historical `ENGINE.OBJ`
+immediately before `screencapture_`. WCC386 10.5 reproduces all 1,532
+bytes under `/4r /s /or /bt=dos`. In the historical `ENGINE.OBJ`
 identified below, the reader starts at CODE `0x8a89` and occupies 213
 bytes (unbound SHA-256
 `ef48a34f543b507f0b284a2699c1a6d4d0f58e82530fd1232323f12071a550f9`).
@@ -863,9 +863,10 @@ their 73 absolute operands and 12 relative calls. Two additional OMF
 references expose the shared returns at `0x4abbf` and `0x50347`.
 
 The reader follows `ENGINE.C` lines 4396–4415 of the tree used for the
-[map writer](#build-map-writer). Only the original `koutp` and `readpixel`
-operations remain inline. Watcom generates the register saves, split
-test, address arithmetic and four color bits. Test the split before
+[map writer](#build-map-writer). Watcom now generates three of the
+[four aperture reads](../tools/data/watcom-capture-plane-reads-transfer.json)
+as volatile C loads. The remaining `capture_out` write and second plane
+read use three inline bytes. Test the split before
 adding the page offset. The bit mask always uses the original coordinate.
 The [capture test](../tools/check_screencapture.py) moves both publics
 together and probes all 16 colors on both sides of the split with every
@@ -1204,9 +1205,10 @@ index pass keeps the original stack slots in all three passes. The
 [vertical timing routine](../src/engine/set_vga_vertical_timing.c) also
 uses `outp` for [two more CRTC indices](../tools/data/watcom-crtc-indices-transfer.json).
 The first write to index 9 and the write to index 16 preserve the
-surrounding register allocation. The final index 9 still uses `koutp`.
-All ten instructions retain the same bytes in the complete 70,984-byte
-renderer and in the separate game objects.
+surrounding register allocation. Keeping bit 9 of the total in EAX
+lets the separate timing object use [three more native writes](../tools/data/watcom-crtc-blanking-transfer.json)
+for indices 21, 22 and the final 9. The first two of those set the
+vertical blanking interval.
 
 [Watcom 10.0a now compiles the complete function](../src/engine/nextpage.c)
 and the six-entry table at `0x4b47e`. Watcom 10.5 emits the same table from

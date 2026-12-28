@@ -12,9 +12,8 @@ extern long kinp(long port);
 #define CRTC 0x3d4
 #define DATA (CRTC + 1)
 
-/* Provisional register constraint for the first data write. Without
- * it Watcom swaps the saved total and blank start in ESI and EDI.
- * This binding emits no instructions. */
+/* Keep the total in EAX for the first data write and for bit 9.
+ * This preserves the saved total and blank start in ESI and EDI. */
 extern long total_for_crtc(long);
 #pragma aux total_for_crtc = "" parm [eax] value [eax] modify exact []
 
@@ -38,7 +37,7 @@ void set_vga_vertical_timing(long total, long blank_start, long blank_end,
     overflow += (display_end & 0x100) >> 7;
     overflow += (retrace_start & 0x100) >> 6;
     overflow += (blank_start & 0x100) >> 5;
-    overflow = overflow + ((total & 0x200) >> 4);
+    overflow = overflow + (total_for_crtc(total & 0x200) >> 4);
     overflow += (display_end & 0x200) >> 3;
     overflow += (retrace_start & 0x200) >> 2;
     koutp(CRTC, 7);
@@ -53,11 +52,11 @@ void set_vga_vertical_timing(long total, long blank_start, long blank_end,
     outp(DATA, (retrace_end & 15) + (kinp(DATA) & 0xf0));
     koutp(CRTC, 0x12);
     outp(DATA, display_end & 255);
-    koutp(CRTC, 0x15);
+    outp(CRTC, vga_index(0x15));
     outp(DATA, blank_start & 255);
-    koutp(CRTC, 0x16);
+    outp(CRTC, vga_index(0x16));
     outp(DATA, blank_end & 255);
-    koutp(CRTC, 9);
+    outp(CRTC, vga_index(9));
     outp(DATA, kinp(DATA) & 0xfe);
 #ifndef FATE_ENGINE_UNIT
     finish_vertical_timing();

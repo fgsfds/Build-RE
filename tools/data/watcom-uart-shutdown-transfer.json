@@ -1,0 +1,52 @@
+{
+  "bytes": 123,
+  "previous_inline": 3,
+  "transferred_ranges": [
+    [
+      94,
+      95
+    ],
+    [
+      108,
+      109
+    ]
+  ],
+  "inline_bytes": 1,
+  "inline_offsets": [
+    [
+      63,
+      64
+    ]
+  ],
+  "before_source_sha256": "b8056a56c9e8f36ace15c2e8810739dea4f24ede75d41bbd66a881e0a8e2926d",
+  "source_sha256": "37c6be6887d1ad14cc3d103e2ff227a4e0705f90d48639ec30fabfe620d253a7",
+  "baseline_ordinary_sha256": "7627dea10fcfe25900dfc42475b4408fd7d08d8a98b408bf15852c26dd94277d",
+  "ordinary_object_sha256": "943975c8e4d91f46f53b984e3a869cae892c9ad0e8746a43ab30f94249389772",
+  "marker_object_sha256": "4db21269e0595a490eb82cea5f02acb354f46d561c36c2a84ef10236e53b0a18",
+  "baseline_marker_sha256": "7a23bec6faa608a87bd6adaf5763c033f50758999b50a8777c1e2a6350366712",
+  "method": "Watcom outp writes the UART interrupt-enable and modem-control registers. The port and value constraints have empty bodies.",
+  "object": "serstop.obj",
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "baseline_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
+  "inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "baseline_report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "updated_report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
+  "publics": [
+    {
+      "symbol": "shutdown_serial_network_",
+      "offset": 0,
+      "raw_offset": 422622,
+      "bytes": 123,
+      "previous_inline": 3,
+      "inline_bytes": 1,
+      "inline_offsets": [
+        [
+          63,
+          64
+        ]
+      ]
+    }
+  ],
+  "symbol": "shutdown_serial_network_",
+  "raw_offset": 422622
+}

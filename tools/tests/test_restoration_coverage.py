@@ -563,6 +563,14 @@ class CoverageRendering(unittest.TestCase):
                               'b.obj': dict(marker_object_sha256='other')},
                      transfers=[dict(previous, object='a.obj')])
         check(split, b'revised', [dict(first, object='a.obj')])
+        wrapper = dict(split, source_headers={'body.c': 'old'})
+        included = dict(first, object='a.obj', before_source_headers={'body.c': 'old'},
+                        source_headers={'body.c': 'new'})
+        check(wrapper, b'original', [included])
+        for bad in (dict(before_source_headers={}), dict(source_headers={}),
+                    dict(baseline_marker_sha256='wrong'), dict(transferred_ranges=[[17, 19]])):
+            with self.subTest(included=bad), self.assertRaises(ValueError):
+                check(wrapper, b'original', [dict(included, **bad)])
         for name, marker in (('b.obj', 'probe'), ('b.obj', 'other'), ('unknown.obj', 'probe')):
             with self.subTest(name=name, marker=marker), self.assertRaises(ValueError):
                 check(split, b'revised', [dict(first, object=name, baseline_marker_sha256=marker)])
@@ -578,7 +586,8 @@ class CoverageRendering(unittest.TestCase):
     def test_standalone_transfer_checks_shared_header(self):
         original = Path.read_bytes
         for name in ('src/fate/boardini.h', 'src/runtime/emuframe.h', 'src/runtime/emutbl.h',
-                     'src/engine/vgaport.h', 'src/engine/wallfront.c'):
+                     'src/engine/vgaport.h', 'src/engine/wallfront.c',
+                     'src/engine/transmaskwallscan.c'):
             header = restoration_coverage.ROOT / name
 
             def modified(path):

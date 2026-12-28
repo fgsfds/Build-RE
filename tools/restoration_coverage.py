@@ -23,7 +23,10 @@ def text_sha_matches(data, expected):
 
 def check_standalone_revision(transfer, source, changes):
     """Join an earlier assembly replacement to its first inline reduction."""
-    if text_sha_matches(source, transfer['source_sha256']):
+    headers = transfer.get('source_headers', {})
+    # A wrapper may stay identical when a function in an included file
+    # moves from inline assembly to C. Verify that transition as well.
+    if text_sha_matches(source, transfer['source_sha256']) and not (headers and changes):
         return
     if not changes:
         raise ValueError('Invalid standalone transfer evidence')
@@ -34,6 +37,8 @@ def check_standalone_revision(transfer, source, changes):
     if 'objects' in transfer:
         baseline = transfer['objects'].get(first.get('object'), {})
     if (first.get('before_source_sha256') != transfer['source_sha256']
+            or first.get('before_source_headers', {}) != headers
+            or not headers.keys() <= first.get('source_headers', {}).keys()
             or first.get('target_sha256') != transfer['target_sha256']
             or not baseline.get('marker_object_sha256')
             or first.get('baseline_marker_sha256') != baseline['marker_object_sha256']):
@@ -550,6 +555,7 @@ def read_attribution_audit():
     spans = {(row['symbol'], int(row['raw_offset'], 16), row['bytes'])
              for row in inventory['spans']}
     replacements = []
+    header_heads = {}
     previous, owners, consolidated, retained = {}, {}, {}, {}
     for entry in audit.get('standalone_transfers', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
@@ -561,10 +567,12 @@ def read_attribution_audit():
             if not text_sha_matches(revision, change['sha256']):
                 raise ValueError('Standalone input revision digest differs')
             transfer = revised_inputs(entry['source'], transfer, json.loads(revision))
-        if (transfer['target_sha256'] != TARGET_SHA256
-                or any(not text_sha_matches((ROOT / path).read_bytes(), pin)
-                       for path, pin in transfer.get('source_headers', {}).items())):
+        if transfer['target_sha256'] != TARGET_SHA256:
             raise ValueError('Invalid standalone transfer evidence')
+        if transfer.get('source_headers'):
+            if entry['source'] in header_heads:
+                raise ValueError('Ambiguous standalone input history')
+            header_heads[entry['source']] = transfer['source_headers']
         for source, revision in transfer.get('retained_sources', {}).items():
             retained.setdefault(source, []).append(revision)
         replacements.append((entry['source'], transfer))
@@ -592,7 +600,6 @@ def read_attribution_audit():
                 owners[name] = row
     check_absorbed_slices(previous, owners)
     source_heads = {}
-    header_heads = {}
     source_transfers = {}
     for entry in audit.get('additional_transfers', []):
         evidence = (ROOT / entry['evidence']).read_bytes()
@@ -650,6 +657,10 @@ def read_attribution_audit():
     placements = {(row['object'], row['symbol'], row['raw_offset'], row['bytes'])
                   for row in inventory['spans']}
     for source, transfer in replacements:
+        # Only the end of the checked chain must match the live inputs.
+        if any(not text_sha_matches((ROOT / path).read_bytes(), pin)
+               for path, pin in header_heads.get(source, {}).items()):
+            raise ValueError('Invalid standalone transfer evidence')
         if (ROOT / source).is_file():
             check_standalone_revision(transfer, (ROOT / source).read_bytes(), source_transfers.get(source))
         else:

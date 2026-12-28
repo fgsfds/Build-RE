@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "bea131a4918ac3900889daf35359937aeaaa005195e4cf5e5e8ddd927727e660",
-  "report_sha256": "c59d2a635e78cf7921054c36e26e6265d09c2263b771faf117c1b79ff6f4456a",
+  "build_inventory_sha256": "4bfd706705d265996203b4e3157c53da73b7bce92c974b280e9294b5679edc02",
+  "report_sha256": "3579b01f6468ed70aa9b2e007ee80ea0896eacb712893dba705512d97924e902",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378150,
+  "compiler_instructions": 378164,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13949,
+  "inline_assembly": 13935,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -835,6 +835,31 @@
       "source": "src/runtime/port_word_io.c",
       "evidence": "tools/data/watcom-port-intrinsics-transfer.json",
       "sha256": "f3f71f2507eb417e113177e92b9889dc03cb3c83104ea5b323e0913560c6fd78"
+    },
+    {
+      "source": "src/fate/serial_shutdown.c",
+      "evidence": "tools/data/watcom-uart-shutdown-transfer.json",
+      "sha256": "b35bccc774959a7e67a6da2e7f40d4f3fd90dba1572cb9c88a5b226c3077eb73"
+    },
+    {
+      "source": "src/engine/set_vga_vertical_timing.c",
+      "evidence": "tools/data/watcom-crtc-blanking-transfer.json",
+      "sha256": "0a5e3e7b35cd45800e142e0c75bc3b0cb8095e830461679a2e1fcccc0a75a943"
+    },
+    {
+      "source": "src/engine/setbrightness.c",
+      "evidence": "tools/data/watcom-rgb-dac-transfer.json",
+      "sha256": "56c5af793e9fa8477a1c3773f197ebda86b85d10bbc5f3896a22d594b7d73669"
+    },
+    {
+      "source": "src/engine/screencapture.c",
+      "evidence": "tools/data/watcom-capture-plane-reads-transfer.json",
+      "sha256": "2d52896dbd60d68739b32a931707e55c1ca1bfc0d74b3c8db6b792c4519c65d2"
+    },
+    {
+      "source": "src/engine/video_unit.c",
+      "evidence": "tools/data/watcom-video-ports-transfer.json",
+      "sha256": "3e008205fac355ac5da939d4c866fa655ecce927558affe93025e4c37035e4b1"
     }
   ],
   "standalone_transfers": [
