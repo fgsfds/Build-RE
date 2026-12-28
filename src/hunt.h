@@ -97,7 +97,7 @@ int is_upwind_of_sprite(short, short);
 
 extern short tile_width[9216], tile_height[9216], mirror_sectors[68], mirror_count;
 extern unsigned char mirror_palette[256];
-void make_palette_lookup(long, unsigned char *, long, long, long, long);
+void make_palette_lookup(long, char *, signed char, signed char, signed char, char);
 #pragma aux make_palette_lookup modify exact [eax ebx ecx edx]
 
 #endif

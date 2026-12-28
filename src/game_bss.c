@@ -72,6 +72,12 @@ char *text_cursor, *labels, token_buffer[2048];
 int label_count;
 short line_number;
 
+/* Hunt mirror lookup, floor sector list and speech state. */
+unsigned char mirror_palette[256];
+short mirror_sectors[68], mirror_count;
+unsigned feedback_flags;
+int feedback_mode;
+
 /* MSCDEX drive list and the DPMI real-mode call frame. */
 unsigned char cd_drives[26];
 struct real_request cd_request;

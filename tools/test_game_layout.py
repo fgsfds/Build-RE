@@ -165,44 +165,46 @@ class GameLinkTests(TestCase):
             spans()
 
     def test_game_bss_has_the_exact_uninitialized_extent(self):
-        size = 465244
+        size = 465648
         part = dict(name="_BSS", cls="BSS", data=bytes(size), initialized=bytes(size))
         # Watcom collects the reservations in a different order from Deer.
         labels = [
-            (5, 0, "_lastsendtime"), (5, 64, "_myminlag"), (5, 128, "_syncvalhead"), (5, 192, "_spriteq"),
-            (5, 2240, "_actor_type"), (5, 11456, "_crctable"), (5, 12480, "_quote_text"), (5, 24768, "_msy"),
-            (5, 32960, "_msx"), (5, 41152, "_frags"), (5, 41664, "_myzbak"), (5, 42688, "_myxbak"),
-            (5, 43712, "_myybak"), (5, 44736, "_myangbak"), (5, 45248, "_myhorizbak"),
-            (5, 46272, "_move_fifo_end"), (5, 46336, "_token_buffer"), (5, 48384, "_animatesect"),
-            (5, 48512, "_owners"), (5, 60512, "_interpolation_saved"), (5, 68704, "_animateptr"),
-            (5, 68960, "_animatevel"), (5, 69216, "_animategoal"), (5, 69472, "_interpolation_previous"),
-            (5, 77664, "_interpolation_targets"), (5, 85856, "_hittype"), (5, 376672, "_input_fifo"),
-            (5, 417632, "_sync"), (5, 417792, "_connectpoint2"), (5, 417824, "_players"),
-            (5, 442960, "_water_sprites"), (5, 455248, "_avgbits"), (5, 455252, "_other_min_lag"),
-            (5, 455256, "_syncvaltail"), (5, 455260, "_mymaxlag"), (5, 455264, "_max_armour_amount"),
-            (5, 455268, "_ototalclock"), (5, 455272, "_avgsvel"), (5, 455276, "_avgfvel"),
-            (5, 455280, "_avgavel"), (5, 455284, "_avghorz"), (5, 455288, "_tempwallptr"),
-            (5, 455292, "_syncvaltottail"), (5, 455296, "_lockclock"), (5, 455300, "_g_t"),
-            (5, 455304, "_user_quote"), (5, 455308, "_gravity"), (5, 455312, "_mouse_yaw"),
-            (5, 455316, "_myzvel"), (5, 455320, "_myyvel"), (5, 455324, "_myxvel"), (5, 455328, "_myz"),
-            (5, 455332, "_myy"), (5, 455336, "_omyz"), (5, 455340, "_omyy"), (5, 455344, "_labels"),
-            (5, 455348, "_myx"), (5, 455352, "_move_fifo_send_plc"), (5, 455356, "_label_count"),
-            (5, 455360, "_text_cursor"), (5, 455364, "_fake_move_fifo_plc"), (5, 455368, "_omyx"),
-            (5, 455372, "_move_fifo_plc"), (5, 455376, "_sound_flags"), (5, 455876, "_sounds"),
-            (5, 462376, "_horiz"), (5, 462380, "_animatecnt"), (5, 462384, "_angvel"), (5, 462388, "_svel"),
-            (5, 462392, "_vel"), (5, 462396, "_cd_request"), (5, 462446, "_cd_drives"), (5, 462472, "_loc"),
-            (5, 462482, "_camsprite"), (5, 462484, "_ufospawn"), (5, 462486, "_ufocnt"),
-            (5, 462488, "_numcyclers"), (5, 462490, "_numanimwalls"), (5, 462492, "_hulkspawn"),
-            (5, 462494, "_spriteqloc"), (5, 462496, "_buttonstat"), (5, 462498, "_user_quote_time"),
-            (5, 462500, "_view_player"), (5, 462502, "_cd_dos_offset"), (5, 462504, "_cd_dos_segment"),
-            (5, 462506, "_cd_dos_selector"), (5, 462508, "_myhoriz"), (5, 462510, "_omyhoriz"),
-            (5, 462512, "_myhorizoff"), (5, 462514, "_mycursectnum"), (5, 462516, "_myjumpingcounter"),
-            (5, 462518, "_myang"), (5, 462520, "_omyang"), (5, 462522, "_omyhorizoff"),
-            (5, 462524, "_line_number"), (5, 462526, "_connecthead"), (5, 462528, "_numplayers"),
-            (5, 462530, "_myconnectindex"), (5, 462532, "_ud"), (5, 465235, "_syncstat"),
-            (5, 465236, "_ready2send"), (5, 465237, "_redraw_page"), (5, 465238, "_redraw_status"),
-            (5, 465239, "_earthquaketime"), (5, 465240, "_myreturntocenter"), (5, 465241, "_myhardlanding"),
-            (5, 465242, "_myjumpingtoggle"), (5, 465243, "_myonground"),
+            (5, 0, "_mirror_sectors"), (5, 136, "_mirror_palette"), (5, 392, "_lastsendtime"),
+            (5, 456, "_spriteq"), (5, 2504, "_myminlag"), (5, 2568, "_syncvalhead"),
+            (5, 2632, "_actor_type"), (5, 11848, "_crctable"), (5, 12872, "_quote_text"),
+            (5, 25160, "_msy"), (5, 33352, "_msx"), (5, 41544, "_frags"), (5, 42056, "_myangbak"),
+            (5, 42568, "_myhorizbak"), (5, 43592, "_myzbak"), (5, 44616, "_myxbak"), (5, 45640, "_myybak"),
+            (5, 46664, "_move_fifo_end"), (5, 46728, "_token_buffer"), (5, 48776, "_animatesect"),
+            (5, 48904, "_owners"), (5, 60904, "_interpolation_saved"), (5, 69096, "_animateptr"),
+            (5, 69352, "_animatevel"), (5, 69608, "_animategoal"), (5, 69864, "_interpolation_previous"),
+            (5, 78056, "_input_fifo"), (5, 119016, "_interpolation_targets"), (5, 127208, "_hittype"),
+            (5, 418024, "_sync"), (5, 418184, "_connectpoint2"), (5, 418216, "_players"),
+            (5, 443352, "_water_sprites"), (5, 455640, "_other_min_lag"), (5, 455644, "_feedback_flags"),
+            (5, 455648, "_ototalclock"), (5, 455652, "_feedback_mode"), (5, 455656, "_lockclock"),
+            (5, 455660, "_avgbits"), (5, 455664, "_syncvaltail"), (5, 455668, "_mymaxlag"),
+            (5, 455672, "_max_armour_amount"), (5, 455676, "_avgsvel"), (5, 455680, "_avgfvel"),
+            (5, 455684, "_avgavel"), (5, 455688, "_avghorz"), (5, 455692, "_tempwallptr"),
+            (5, 455696, "_mouse_yaw"), (5, 455700, "_syncvaltottail"), (5, 455704, "_g_t"),
+            (5, 455708, "_user_quote"), (5, 455712, "_gravity"), (5, 455716, "_myzvel"),
+            (5, 455720, "_myyvel"), (5, 455724, "_myxvel"), (5, 455728, "_myz"), (5, 455732, "_myy"),
+            (5, 455736, "_myx"), (5, 455740, "_omyz"), (5, 455744, "_omyx"), (5, 455748, "_omyy"),
+            (5, 455752, "_labels"), (5, 455756, "_move_fifo_send_plc"), (5, 455760, "_label_count"),
+            (5, 455764, "_text_cursor"), (5, 455768, "_fake_move_fifo_plc"), (5, 455772, "_move_fifo_plc"),
+            (5, 455776, "_sound_flags"), (5, 456276, "_sounds"), (5, 462776, "_svel"), (5, 462780, "_vel"),
+            (5, 462784, "_horiz"), (5, 462788, "_animatecnt"), (5, 462792, "_angvel"),
+            (5, 462796, "_cd_request"), (5, 462846, "_cd_drives"), (5, 462872, "_loc"),
+            (5, 462882, "_mirror_count"), (5, 462884, "_camsprite"), (5, 462886, "_buttonstat"),
+            (5, 462888, "_ufospawn"), (5, 462890, "_ufocnt"), (5, 462892, "_numcyclers"),
+            (5, 462894, "_numanimwalls"), (5, 462896, "_hulkspawn"), (5, 462898, "_spriteqloc"),
+            (5, 462900, "_user_quote_time"), (5, 462902, "_view_player"), (5, 462904, "_cd_dos_offset"),
+            (5, 462906, "_cd_dos_segment"), (5, 462908, "_cd_dos_selector"), (5, 462910, "_myhoriz"),
+            (5, 462912, "_omyhoriz"), (5, 462914, "_myhorizoff"), (5, 462916, "_mycursectnum"),
+            (5, 462918, "_myjumpingcounter"), (5, 462920, "_myang"), (5, 462922, "_omyang"),
+            (5, 462924, "_omyhorizoff"), (5, 462926, "_line_number"), (5, 462928, "_connecthead"),
+            (5, 462930, "_numplayers"), (5, 462932, "_myconnectindex"), (5, 462936, "_ud"),
+            (5, 465639, "_syncstat"), (5, 465640, "_ready2send"), (5, 465641, "_redraw_page"),
+            (5, 465642, "_redraw_status"), (5, 465643, "_earthquaketime"), (5, 465644, "_myreturntocenter"),
+            (5, 465645, "_myhardlanding"), (5, 465646, "_myjumpingtoggle"), (5, 465647, "_myonground"),
         ]
 
         def extent(publics=labels, storage=part, code=b"", fixes=()):
@@ -211,8 +213,8 @@ class GameLinkTests(TestCase):
 
         self.assertEqual(extent(), size)
         self.assertEqual(extent(list(reversed(labels))), size)
-        # With the timer included the short globals end on a dword boundary.
-        for wrong in (462530, 462534):
+        # Two bytes of padding align the settings after the final short.
+        for wrong in (462934, 462938):
             with self.assertRaisesRegex(ValueError, "game_bss offset for _ud"):
                 extent([(s, wrong if name == "_ud" else pos, name) for s, pos, name in labels])
         for change in (dict(cls="DATA"), dict(name="_DATA"), dict(data=bytes(size - 1)),
@@ -220,7 +222,7 @@ class GameLinkTests(TestCase):
             with self.subTest(change=list(change)), self.assertRaisesRegex(ValueError, "storage"):
                 extent(storage={**part, **change})
         for bad in (labels[:-1], labels + labels[:1], [(5, 0, "_unknown")] + labels[1:],
-                    [(4, 0, "_lastsendtime")] + labels[1:], labels[:-1] + [(5, size - 2, "_myonground")]):
+                    [(4, *labels[0][1:])] + labels[1:], labels[:-1] + [(5, size - 2, "_myonground")]):
             with self.assertRaisesRegex(ValueError, "game_bss"):
                 extent(bad)
         for args in (dict(code=b"X"), dict(fixes=[0])):
@@ -231,6 +233,27 @@ class GameLinkTests(TestCase):
             with patch.dict(control.GAME_BSS, {"_players": (offset, 16 * 1571)}):
                 with self.assertRaisesRegex(ValueError, "reservation"):
                     extent()
+
+    def test_hunt_initializers_use_mirror_storage_and_speech_clocks(self):
+        self.assertEqual(game.placements()["MIRRINIT"], (0x59C20, 159))
+        self.assertEqual(game.placements()["FEEDINIT"], (0x59F80, 57))
+        self.assertEqual(game.ALIASES["make_palette_lookup_"], "makepalookup_")
+        self.assertIn("makepalookup_", game.PROVIDERS["engine.obj"])
+        for unit, symbol, offset, size in (
+                ("initialize_hunt_mirrors", "_mirror_palette", 0x21E350, 256),
+                ("initialize_hunt_mirrors", "_mirror_sectors", 0x21E990, 68 * 2),
+                ("initialize_hunt_mirrors", "_mirror_count", 0x21EA18, 2),
+                ("initialize_hunt_feedback", "_feedback_flags", 0x21EA20, 4),
+                ("initialize_hunt_feedback", "_feedback_mode", 0x21EA24, 4)):
+            self.assertEqual(control.GAME_BSS[symbol], (offset, size))
+            self.assertEqual(control.C_SYMBOL_BINDINGS[unit][symbol], (3, offset))
+        clocks = ("_idle_speech_clock", "_event_speech_clock", "_last_speech_clock")
+        for i, symbol in enumerate(clocks):
+            self.assertIn(symbol, game.PROVIDERS[r"game\huntdata.obj"])
+            self.assertEqual(control.C_SYMBOL_BINDINGS["initialize_hunt_feedback"][symbol],
+                             (3, 0xABA8 + 4 * i))
+        with self.assertRaisesRegex(ValueError, "BSS target"):
+            game.check_bss_imports("initialize_hunt_mirrors", {"_mirror_sectors": (3, 0x21EA18)})
 
     def test_player_quotes_use_shared_records_and_distinct_storage(self):
         self.assertEqual(game.placements()["QUOTES"], (0x14D48, 287))
@@ -677,6 +700,7 @@ Module: C:\\lib386\dos\clib3r.lib(ltoa)
         for path in ("GAME/MENUTEXT.C", "GAME/HUNTDATA.C", "GAME/SCORDATA.C", "GAME/SCOPDATA.C",
                      "GAME/GAMEVARS.C", "GAME/PLAYER.H", "GAME/BUFCLEAR.H",
                      "GAME/SOUNDTBL.H", "GAME/SOUNDCB.C", "GAME/SNDLOCK.C",
-                     "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H"):
+                     "GAME/HUNT.H", "GAME/WEAPONS.H", "GAME/TROPHY.H", "GAME/SCOPE.H",
+                     "GAME/FEEDBACK.H", "GAME/MIRRINIT.C", "GAME/FEEDINIT.C"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Stale WLINK"):
                 conventional.read_trial(src={**src, path: src[path] + "\n"})

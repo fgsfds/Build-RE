@@ -305,6 +305,20 @@ class RestorationTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "case|dispatch"):
                         check(unit, damaged, fields, entry)
 
+    def test_hunt_initializer_reads_the_original_tile_arrays_without_corrections(self):
+        name = "initialize_hunt_sprites"
+        self.assertNotIn(name, control.C_CODE_PATCHES)
+        start, size, fields = restore.REGISTERED[name]
+        self.assertEqual((start, size, len(fields)), (0x52BA8, 1450, 87))
+        bindings = control.C_SYMBOL_BINDINGS[name]
+        # Each signed dimension is the high word of a dword load.
+        for symbol, offset, address, addend in (
+                ("_tile_memory", 0x50C, 0x169E68, 0),
+                ("_tile_width", 0x515, 0x17CEE8, -2),
+                ("_tile_height", 0x521, 0x1816E8, -2)):
+            self.assertEqual(bindings[symbol], (3, address))
+            self.assertEqual(fields[start + offset], (7, 16, 3, address + addend))
+
     def test_range_target_tables_share_one_entry(self):
         from dataclasses import replace
         import struct
@@ -712,7 +726,7 @@ class RestorationTests(unittest.TestCase):
         self.assertEqual(coverage.counts(data)[0], 300)
 
     def test_conventional_coverage_recounts_unique_sites_and_host_assembly(self):
-        self.assertEqual(coverage.conventional_counts(), (304933, 385, 325503, 392, 14150, 24141))
+        self.assertEqual(coverage.conventional_counts(), (305149, 387, 325719, 394, 14168, 24141))
         trial = coverage.json.loads((coverage.ROOT / "tools/data/wlink-trial.json").read_bytes())
         trial["modules"]["RASTER"]["sites"] += 1
         with self.assertRaisesRegex(ValueError, "site mismatch"):

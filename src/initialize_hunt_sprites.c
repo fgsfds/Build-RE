@@ -82,12 +82,8 @@ int sum_dx(int);
 #pragma aux sum_dx = parm nomemory [edx] value [edx] modify exact [];
 int loaded_cx(int);
 #pragma aux loaded_cx = parm nomemory [ecx] value [ecx] modify exact [];
-int width_si(int);
-#pragma aux width_si = parm nomemory [esi] value [esi] modify exact [];
-int height_si(int);
-#pragma aux height_si = parm nomemory [esi] value [esi] modify exact [];
-int width_di(int);
-#pragma aux width_di = parm nomemory [edi] value [edi] modify exact [];
+int area_si(int);
+#pragma aux area_si = parm nomemory [esi] value [esi] modify exact [];
 int tile_pic_ax(int);
 #pragma aux tile_pic_ax = parm nomemory [eax] value [eax] modify exact [];
 unsigned char repeat_dl(unsigned char);
@@ -98,7 +94,7 @@ void initialize_hunt_sprites(void)
     int i, count = 0, nonanimal, prop, total, loaded;
     short sect, sprite_index, pic;
     volatile unsigned char repeat;
-    volatile int width;
+    int width;
 
     print_notice(section_label);
     print_notice_pair(level_label, level_number);
@@ -207,11 +203,13 @@ void initialize_hunt_sprites(void)
                 sprites[i].clipdist = tile_scale7(repeat, pixels);
             }
         }
+        /* For both 8-pixel sizes, keep the first range in EAX and the
+         * second percentage in EDX across the xrepeat store. */
         if (sprites[i].picnum == 4260) {
             sprites[i].cstat = cstat_dx(257);
             change_sprite_stat((short)i, 1);
-            sprites[i].xrepeat = 8 + random_percent_byte(4, 100);
-            sprites[i].yrepeat = 8 + random_percent_byte(4, 100);
+            sprites[i].xrepeat = 8 + random_percent_byte(in_eax(4), 100);
+            sprites[i].yrepeat = 8 + random_percent_byte(4, in_edx(100));
             sprites[i].clipdist = tile_scale7(
                 repeat_al(sprites[i].xrepeat),
                 in_edx(width_dx(tile_width[tile_pic_ax(sprites[i].picnum)])));
@@ -219,8 +217,8 @@ void initialize_hunt_sprites(void)
         if (sprites[i].picnum == 6658) {
             sprites[i].cstat = cstat_dx(257);
             change_sprite_stat((short)i, 1);
-            sprites[i].xrepeat = 8 + random_percent_byte(4, 100);
-            sprites[i].yrepeat = 8 + random_percent_byte(4, 100);
+            sprites[i].xrepeat = 8 + random_percent_byte(in_eax(4), 100);
+            sprites[i].yrepeat = 8 + random_percent_byte(4, in_edx(100));
             {
                 int tile = tile_pic_ax(sprites[i].picnum);
                 unsigned char saved = repeat_dl(sprites[i].xrepeat);
@@ -244,12 +242,14 @@ void initialize_hunt_sprites(void)
             *((unsigned char *)&walls[i].cstat) &= 0xbf;
     }
 
+    /* Watcom keeps the area in ESI, reloading the saved width into EDI
+     * between the height load and its sign extension. */
     total = 0;
     loaded = 0;
     for (i = 0; i < 9216; i++) {
         if (tile_memory[i]) {
-            width = width_si(tile_width[i]);
-            total = sum_dx(total) + height_si(height_si(tile_height[i]) * width_di(width));
+            width = tile_width[i];
+            total = sum_dx(total) + area_si(tile_height[i] * width);
             loaded = loaded_cx(loaded) + 1;
         }
     }

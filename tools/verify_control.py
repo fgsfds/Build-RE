@@ -20115,13 +20115,6 @@ C_CODE_PATCHES = {
         (bytes.fromhex("8b15000000008b5216c1fa108d04950000000001d066813cc524000000d007"), bytes.fromhex("a1000000008b5016c1fa108d04950000000001d066813cc524000000d007"), {2: 1, 25: 24}),
         (bytes.fromhex("a1000000008d5804891d000000008b5dc801da8a008d4b01888278050000894dc883f903"), bytes.fromhex("8b5dc8a10000000001d38a108893780500008b55c883c00442a3000000008955c883fa03"), {1: 4, 10: 26, 26: 14}),
     ),
-
-    # Tile memory total. Reload the width before shifting the signed height.
-    "initialize_hunt_sprites": (
-        (bytes.fromhex("c1fe108b7de0"), bytes.fromhex("8b7de0c1fe10")),
-    ),
-
-    # Six EBX operands at entry and four slope temporaries.
 }
 
 
@@ -20812,6 +20805,11 @@ GAME_BSS = {
     "_numplayers": (0xCF65C, 2),
     "_myconnectindex": (0xCF65E, 2),
     "_water_sprites": (0x218280, 4096 * 3),
+    "_mirror_palette": (0x21E350, 256),
+    "_mirror_sectors": (0x21E990, 68 * 2),
+    "_mirror_count": (0x21EA18, 2),
+    "_feedback_flags": (0x21EA20, 4),
+    "_feedback_mode": (0x21EA24, 4),
     "_cd_drives": (0x21EA48, 26),
     "_cd_request": (0x21EA64, 50),
     "_cd_dos_offset": (0x21EA96, 2),

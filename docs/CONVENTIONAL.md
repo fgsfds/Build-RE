@@ -306,6 +306,12 @@ code. The timer and quote index are at offsets 740 and 742 in each player.
 Watcom reads the index by shifting a dword loaded at offset 740. The two
 text calls resolve to the same `draw_text_` entry in `TEXTPAIR.OBJ`.
 
+[Mirror initialization](../src/initialize_hunt_mirrors.c) clears the dimensions
+of tile 7059, records sectors with that floor tile and supplies a 256-byte
+identity map to Build's `makepalookup_`. [Feedback initialization](../src/initialize_hunt_feedback.c)
+reads `_totalclock` from `ENGINE.OBJ`. The three speech clocks live in
+`HUNTDATA.OBJ` and the feedback flags and mode in `GAMEVARS.OBJ`.
+
 The [hunting map](../src/draw_hunt_map.c) uses Build's `drawline256_`
 and the same viewed player as `myos`. Check the original address even
 when the import uses the alternate name `_screenpeek`. The

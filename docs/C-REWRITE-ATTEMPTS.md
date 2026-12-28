@@ -222,9 +222,12 @@ and ETA in [restoration status](C-RESTORATION-PROGRESS.md).
   full-width constraints add extensions. Static footstep classifiers stay
   out of line; volatile saved-next index and separate aliases improve lifetime.
   Sound loader needs count-before-list and list_si(list)+1. Hidden key action
-  is not population randomization. Initializer keeps deletion zero across
-  calls and volatile width/repeat stack homes; forcing status invariants grows
-  output. `work/hunt-audio-probe/`.
+  is not population randomization. Sprite initialization keeps the deletion
+  zero across calls and saves the repeat in a volatile byte. For tiles 4260
+  and 6658 keep the first range in EAX and the second percentage in EDX.
+  This leaves EDI available for the width reload while ESI holds tile area.
+  An ordinary signed width gives the exact 1,450 bytes and 87 LE fields.
+  `work/hunt-audio-probe/`.
 - **Exit/text/overlay**: shutdown needs volatile final text read, not ESI-only
   hints. Text entry needs volatile keys and keypad Enter index 104. Overlay
   consumes display_weapon(short view_player), not a pointer. Invented clobbers

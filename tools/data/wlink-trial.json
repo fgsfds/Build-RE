@@ -572,6 +572,18 @@
       "sites": 30,
       "wmake": true
     },
+    "MIRRINIT": {
+      "start": "0x59c20",
+      "bytes": 159,
+      "sites": 11,
+      "wmake": true
+    },
+    "FEEDINIT": {
+      "start": "0x59f80",
+      "bytes": 57,
+      "sites": 7,
+      "wmake": true
+    },
     "OVERMAP": {
       "start": "0x27a60",
       "bytes": 4191,
@@ -2366,6 +2378,6 @@
     }
   },
   "target": "6b72d5979d5fb308079f79707ffb3c3a59f43615fd875f6ed8b3bc4b8e462298",
-  "sources_sha256": "cae1924db5f9e5620de3bebadaf7bf2d7d9234d20978d373930a85ce731650e4",
-  "trial_sha256": "8beef8c47e3c914c1f62d169fe62b059be13447045eb1bb54c45fd90ff26c779"
+  "sources_sha256": "e3d29205fc162f6851f83f77b66a98fbbcb3dd42764feb05d24da4131d556112",
+  "trial_sha256": "d80b619f22281583d169e09d42fbe303251dc848bbdcf125abe8d6d9787b1532"
 }

@@ -123,10 +123,14 @@ separate relocated pointer to the score text buffer.
 
 ## Uninitialized game storage
 
-[game_bss.c](../src/game_bss.c) reserves 465,244 bytes in 108 public variables.
-The WMAKE object places the settings record on a dword boundary immediately
-after the short globals. Check that alignment separately from the original
+[game_bss.c](../src/game_bss.c) reserves 465,646 bytes in 113 public variables.
+The WMAKE object adds two bytes after the short globals to align the settings
+record on a dword boundary. Check that alignment separately from the original
 addresses.
+
+The 256-byte mirror palette starts at object three offset `0x21e350`.
+The 68 short sector indices at `0x21e990` end at the mirror count.
+Hunt feedback flags and mode occupy the dwords at `0x21ea20` and `0x21ea24`.
 
 The [CD drive list](../src/cdrom.h) starts at object three offset
 `0x21ea48` and has one byte per drive letter. The 50-byte [real-mode

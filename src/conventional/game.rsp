@@ -35,6 +35,7 @@ alias upper_character_=toupper_
 alias to_upper_=toupper_
 alias _tile_width=_tilesizx
 alias _tile_height=_tilesizy
+alias make_palette_lookup_=makepalookup_
 alias _tile_data=_waloff
 alias _tile_offsets=_waloff
 alias _headsprite_sector=_headspritesect
@@ -140,6 +141,8 @@ file game\scpspr.obj
 file game\waterini.obj
 file game\killinfo.obj
 file game\huntmap.obj
+file game\mirrinit.obj
+file game\feedinit.obj
 file game\overmap.obj
 file game\random.obj
 file game\tgtspeed.obj
