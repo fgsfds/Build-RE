@@ -1,12 +1,12 @@
 {
   "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
-  "build_inventory_sha256": "9b366d87e8043897cd51b57b8138c0f20daf96c03cbfc00f629b90a287a3c288",
-  "report_sha256": "4004d67638d50b10f51fa5f9f0ad1d3b6a440ca9f4ea276c492d5c994a664c3e",
+  "build_inventory_sha256": "0f54b4d1aa72bbff8831845da1fb3e77c0caf038e39464f154b4096c009182df",
+  "report_sha256": "2ddd03105e7f19df947fff86b009dfae1bcb58447e242287b55989c2027c9b95",
   "method": "Fresh Watcom 10.5 marker comparison with distinct-end retry, checked segment overrides and packed banked switch. Counts use verified placements only. Older transfer records document individual changes.",
   "code_bytes": 414639,
-  "compiler_instructions": 378309,
+  "compiler_instructions": 378326,
   "compiler_tables_and_alignment": 5379,
-  "inline_assembly": 13790,
+  "inline_assembly": 13773,
   "standalone_assembly": 17161,
   "watcom100a_inline_delta": 1364,
   "preserved_assembly": 30145,
@@ -1010,6 +1010,21 @@
       "source": "src/runtime/software_u32_float.c",
       "evidence": "tools/data/watcom-unsigned-float-save-transfer.json",
       "sha256": "142cc35016fb9a4e1c88c31966a16da0dfc23bafc1192643d46ce8ba1b923417"
+    },
+    {
+      "source": "src/runtime/dos_free.c",
+      "evidence": "tools/data/watcom-heap-release-capacity-transfer.json",
+      "sha256": "df2aa56fedafb7ade314de0b1f90ebbcbb090a3acf68e32d26b7981accd77e93"
+    },
+    {
+      "source": "src/runtime/stdio_write_character.c",
+      "evidence": "tools/data/watcom-stream-cr-capacity-transfer.json",
+      "sha256": "013d25cf6ae6b82d39c3a9e039b3ce4e1958d5f249710a5ab24083f2550333a4"
+    },
+    {
+      "source": "src/fate/run_recorded_session.c",
+      "evidence": "tools/data/watcom-playback-clock-transfer.json",
+      "sha256": "67e4a485f92dbe3e4f1310dfeb1a4ee241a5aded41cc13f39ef31c4c053aff20"
     }
   ],
   "standalone_transfers": [

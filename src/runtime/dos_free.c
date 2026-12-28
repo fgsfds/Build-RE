@@ -4,23 +4,23 @@
 extern unsigned block_in_ebx(unsigned);
 #pragma aux block_in_ebx = parm [ebx] value [ebx] modify exact [];
 
-/* WCC386 rejects EBP as a parameter. Preserve it around the cache
-   read and reserve EBX until the save has completed. */
-extern unsigned load_largest_in_ebp(void);
-#pragma aux load_largest_in_ebp = "mov ebp, dword ptr [largest_prior_free_block]" value [ebp] modify exact [];
-extern void save_ebp(void);
-extern void restore_ebp(void);
-#pragma aux save_ebp = "push ebp" modify exact [ebx];
-#pragma aux restore_ebp = "pop ebp" modify exact [];
-
 extern unsigned selector_edx(unsigned);
 #pragma aux selector_edx = parm [edx] value [edx] modify exact [eax];
 extern unsigned value_in_eax(unsigned);
 #pragma aux value_in_eax = parm [eax] value [eax] modify exact [];
 extern HeapRegion *next_in_edx(HeapRegion *);
 #pragma aux next_in_edx = parm [edx] value [edx] modify exact [];
-extern unsigned size_in_edx(unsigned);
-#pragma aux size_in_edx = parm [edx] value [edx] modify exact [];
+/* Keep the release registers and the caller's index registers live
+ * through the size read. Watcom then holds the cached maximum in EBP
+ * and preserves EBP at the function boundary. */
+extern unsigned release_eax(void), release_ebx(void);
+extern unsigned caller_esi(void), caller_edi(void);
+#pragma aux release_eax = "" value [eax] modify exact [];
+#pragma aux release_ebx = "" value [ebx] modify exact [];
+#pragma aux caller_esi = "" value [esi] modify exact [];
+#pragma aux caller_edi = "" value [edi] modify exact [];
+extern unsigned size_in_edx(unsigned, unsigned, unsigned, unsigned, unsigned);
+#pragma aux size_in_edx = "" parm [edx] [eax] [ebx] [esi] [edi] value [edx] modify exact [];
 extern HeapRegion *heap_in_ecx(HeapRegion *);
 #pragma aux heap_in_ecx = parm [ecx] value [ecx] modify exact [];
 extern unsigned char high_byte_in_ax(unsigned char);
@@ -41,7 +41,6 @@ void free(void *allocation)
     unsigned segment;
     unsigned heap_largest;
 
-    save_ebp();
     block = block_in_ebx((unsigned)allocation);
     heap = heap_in_ecx(near_heap_head);
     /* Even a null block is passed to __MemFree in this runtime. The
@@ -57,11 +56,11 @@ void free(void *allocation)
     block = value_in_eax(block);
     release_heap_block(block, heap, segment);
     if (heap != near_heap_rover) {
-        unsigned largest = load_largest_in_ebp();
-        heap_largest = size_in_edx(heap->largest_free);
+        unsigned largest = largest_prior_free_block;
+        heap_largest = size_in_edx(heap->largest_free, release_eax(), release_ebx(),
+                                   caller_esi(), caller_edi());
         if (heap_largest > largest)
             largest_prior_free_block = heap_largest;
     }
     near_heap_clean = high_byte_in_ax(0);
-    restore_ebp();
 }

@@ -33,16 +33,10 @@ extern void shutdown_step_e(void), shutdown_engine(void), uninitgroupfile(void);
 extern void playback_exit(int);
 #pragma aux playback_exit "exit_" parm [eax] modify exact [eax];
 
-/* Watcom saves EBX through EDI. The clock reset below also needs
- * EBP, which is outside the compiler's declared clobber set. */
-extern void begin_playback(void);
-#pragma aux begin_playback = "push ebp" modify exact [ebx ecx edx esi edi];
-extern void end_playback(void);
-#pragma aux end_playback = "pop ebp" modify exact [];
 extern void playback_text_mode(int);
 #pragma aux playback_text_mode = "int 10h" parm [eax] modify exact [eax];
-extern long zero_playback_clocks(void);
-#pragma aux zero_playback_clocks = "xor ebp,ebp" value [ebp] modify exact [];
+extern long clock_register(void);
+#pragma aux clock_register = "" value [ebp] modify exact [];
 
 /* Keep the original Watcom register assignments without emitting instructions. */
 extern long in_eax(long);
@@ -94,8 +88,6 @@ extern short dx_value(void);
 #pragma aux uninitgroupfile modify exact [eax ebx ecx edx];
 extern void keep_incoming_edx(long);
 #pragma aux keep_incoming_edx = parm [edx] modify exact [];
-extern void keep_incoming_ebx(long);
-#pragma aux keep_incoming_ebx = parm [ebx] modify exact [];
 
 void run_recorded_session(void);
 #pragma aux run_recorded_session modify exact [eax];
@@ -106,7 +98,6 @@ void run_recorded_session(void)
     short next;
     unsigned char timer, field;
 
-    begin_playback();
     in_ebx(playback_frame_count);
     timer = in_ah(0);
     keep_incoming_edx(edx_value());
@@ -133,10 +124,11 @@ check_player:
     if (ebx_value() >= 0)
         goto initialize_player;
     reset_playback_timer();
-    clock = zero_playback_clocks();
-    keep_incoming_ebx(ebx_value());
-    in_ebx(0);
+    /* Both clocks use one zero in EBP, independent of the EBX frame index. */
+    clock = clock_register();
+    clock ^= clock;
     last_tick = clock;
+    in_ebx(0);
     input_clock = clock;
 start_inputs:
     in_esi(playback_first_player);
@@ -217,5 +209,4 @@ shutdown:
     uninitgroupfile();
     playback_text_mode(3);
     playback_exit(0);
-    end_playback();
 }
