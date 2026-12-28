@@ -56,6 +56,35 @@ also accepts `--compare $original` for a full byte comparison.
   [BSD license](../tools/inputs/nasm/LICENSE).
 
 
+## TekWar and Witchaven
+
+[willtate/tekwar](https://github.com/willtate/tekwar/tree/6fc2e2b6832dba70a2688254aa7608336182915f/SRC)
+and [willtate/whaven](https://github.com/willtate/whaven/tree/a2f1c658733d8f0e650bd7f2feed52a06cb5afa5/SRC)
+mirror [Les Bird's Capstone releases](https://lesbird.github.io/capstone/index.html).
+Use `TEKGAME.C` and `GAME.C` for the 14 common Watcom pragmas and their
+callers. Both releases carry identical `BUILD.H`, `ENGINE.OBJ`,
+`CACHE1D.OBJ` and `A.OBJ` files. They supply compiled engine routines
+alongside game source. Check the two `MULTI.OBJ` revisions separately.
+
+The [Deer comparison](../tools/data/capstone-build.json) finds four
+complete public ranges from the shared `ENGINE.OBJ`, covering 131 bytes
+and six ordered operands in RDH 1.06.
+
+| Deer entry | Address | Check before reuse |
+| --- | ---: | --- |
+| [insertsprite](../src/insertsprite.c) | 0x40d50 | Insert by status first, then return the sector insertion result. |
+| [deletesprite](../src/deletesprite.c) | 0x40ecd | Remove from the status list before the sector list. |
+| [initmouse](../src/initmouse.c) | 0x4517a | Store the low byte of the reset result. |
+| [getmousevalues](../src/getmousevalues.c) | 0x45190 | Check the same mouse state at object 3 offset 0xa09e before reading motion or buttons. |
+
+The two list wrappers never index a sprite. Their agreement carries no
+evidence for the 43-byte packed sprite layout in the earlier `BUILD.H`.
+Keep Deer's 44-byte stride in the list owners. The wrappers only need
+the two calls. The [object test](../tools/test_engine_helpers.py) compares
+the raw code and every ordered operand against the earlier object before
+applying the RDH addresses. The
+[11.0 profile](BUILD110.md) remains the whole-module comparison.
+
 ## Optional compilers
 
 The [complete Build source build](BUILD110.md) uses Watcom C32 11.0 for
