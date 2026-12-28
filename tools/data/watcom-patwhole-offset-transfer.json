@@ -1,0 +1,48 @@
+{
+  "symbol": "draw_pattern_whole_",
+  "bytes": 69,
+  "previous_inline": 38,
+  "inline_bytes": 36,
+  "inline_offsets": [
+    [
+      0,
+      4
+    ],
+    [
+      14,
+      26
+    ],
+    [
+      30,
+      33
+    ],
+    [
+      37,
+      44
+    ],
+    [
+      50,
+      53
+    ],
+    [
+      55,
+      62
+    ]
+  ],
+  "transferred_ranges": [
+    [
+      45,
+      46
+    ],
+    [
+      63,
+      64
+    ]
+  ],
+  "before_source_sha256": "da7200a46e09a5061cac6d623f1dacd247f5ae69f8ff029da16211c18e5e1b94",
+  "source_sha256": "bee4d845c64cb11f17b83b9ef37a7ed9501bb0633454ba07c2f91aa9b0648289",
+  "ordinary_object_sha256": "d4ca1f681b72b40e311620973ec20e50eb7b5b98f6a93ab866992ff721a1a825",
+  "marker_object_sha256": "ad591208871eb891267013194ab452c5fe9541e361d56e394cabf5175b8cef99",
+  "baseline_marker_sha256": "3acc9355d6500211e827a2187b0c60b41b38939a72d20e344710e1536aae5baa",
+  "method": "Whole CODE, publics, externals and ordered fixups checked with transfer_ranges. Both INC EDI instructions are compiler-generated in the new marker comparison."
+}

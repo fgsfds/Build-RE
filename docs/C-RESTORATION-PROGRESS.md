@@ -1584,6 +1584,16 @@ These earlier PCX fragments are retained as compiler controls only.
 
 The [planar capture](../src/runtime/graphics_capture_plane.c) now uses C for source reads, pointer increments and count adjustment. Nine inline bytes moved to compiler-generated C. The [patterned tail](../src/runtime/graphics_pattern_tail.c) adds two more native bytes. Marker comparisons confirm both transfers.
 
+The [whole-byte pattern loops](../src/runtime/graphics_pattern_whole.c)
+advance the video offset in C in both passes. Binding the remaining count
+and offset together preserves the decrement before the increment. The
+[marker comparison](../tools/data/watcom-patwhole-offset-transfer.json)
+confirms two more compiler bytes at object offsets 45 and 63. Both were
+previously counted as retained assembly. The six selected slices and the
+complete 69-byte compiler context still match. The [pattern fixture](../tools/check_pattern_whole.py)
+checks VGA port writes, byte order and final offsets for 216 cases using
+the whole object in synthetic memory.
+
 The [text font setup](../src/runtime/graphics_text_modes.c) previously supplied two matching register constants in graphics mode setup and adapter probing. Ten bytes moved from standalone assembly to C.
 
 The [span drawing code](../src/runtime/graphics_span.c) now supplies three signed local loads in the adapter probe and character renderer. Twelve bytes moved from standalone assembly to C.
@@ -1985,15 +1995,15 @@ The [heap field accessors](../src/runtime/heap_region_fields.c) establish native
 <!-- code-attribution:start -->
 | CODE attribution (bundled Watcom 10.5) | Bytes | Percent |
 | --- | ---: | ---: |
-| Compiler-generated instructions | 378,048 | 91.175% |
+| Compiler-generated instructions | 378,050 | 91.176% |
 | Compiler tables and alignment | 5,379 | 1.297% |
-| Inline assembly in C objects | 14,041 | 3.386% |
+| Inline assembly in C objects | 14,039 | 3.386% |
 | Standalone assembly, tables and alignment | 17,171 | 4.141% |
 | Precompiled libraries | 0 | 0.000% |
 | Unattributed code | 0 | 0.000% |
 | **Total CODE** | **414,639** | **100.000%** |
 
-**Remaining assembly is 31,212 bytes (7.528% of CODE).**
+**Remaining assembly is 31,210 bytes (7.527% of CODE).**
 This combines standalone and inline assembly from source. Precompiled libraries count separately.
 
 The audit accounts for every CODE byte, including tables and alignment.

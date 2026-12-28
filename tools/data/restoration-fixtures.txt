@@ -643,5 +643,6 @@ check_graphics_vga_register_probe {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_adapter_override {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_legacy_bios {exe} {build}/svgainfo.obj | svgainfo
 check_graphics_planar_drawing {exe} {build}/plndraw.obj | plndraw
+check_pattern_whole {build}/patwhole.obj | patwhole
 check_planar_selectors {build}/gfxplane.obj | gfxplane
 check_planar_step {exe} {build}/gfxplane.obj | gfxplane

@@ -6,8 +6,12 @@ extern unsigned byte_count(void);
 #pragma aux byte_count = "" value [ecx] modify exact [];
 extern unsigned count_reg(unsigned);
 #pragma aux count_reg = "" parm [ecx] value [ecx] modify exact [];
-extern void advance_dest(void);
-#pragma aux advance_dest = "inc edi" modify exact [edi];
+/* ECX tracks the bytes left and EDI is the offset in the video segment.
+   Keep the pair live across the separate clear and color passes. */
+extern unsigned video_offset(void);
+#pragma aux video_offset = "" value [edi] modify exact [];
+extern unsigned bind_span(unsigned remaining, unsigned offset);
+#pragma aux bind_span = "" parm [ecx] [edi] value [ecx] modify exact [edi];
 extern unsigned short pattern_transparent;
 extern unsigned char transparent(void);
 #pragma aux transparent = "cmp word ptr ss:[pattern_transparent],0" "setne al" value [al] modify exact [al];
@@ -47,8 +51,7 @@ void draw_pattern_whole(void)
             clear_mask();
             do {
                 clear_byte();
-                advance_dest();
-                count = count_reg(count - 1);
+                count = bind_span(count_reg(count - 1), video_offset() + 1);
             } while (count);
             restore_work();
         }
@@ -56,8 +59,7 @@ void draw_pattern_whole(void)
         set_mask();
         do {
             write_byte();
-            advance_dest();
-            count = count_reg(count - 1);
+            count = bind_span(count_reg(count - 1), video_offset() + 1);
         } while (count);
     }
 }
