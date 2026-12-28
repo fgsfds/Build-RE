@@ -1,16 +1,17 @@
 # Restoration agents
 
-The integrator owns triage, ready probes, deterministic checks, shared edits,
-acceptance, attribution, commits, pushes and CI observation. Delegate an
-independent hypothesis or meaningful review, not mechanical work.
+The integrator owns triage, compiler scheduling, shared edits, final checks,
+attribution, publication and CI observation. Use a helper for independent
+read-only work when the saved effort warrants it.
 
 | Profile | Model / effort | Scope |
 | --- | --- | --- |
+| [Helper](../.codex/agents/lot7p-helper.toml) | GPT-6 Luna / low | Bounded link, manifest or log checks, read-only |
 | [Research](../.codex/agents/lot7p-research.toml) | GPT-6.2 Sol / high | One unresolved compiler, ABI or allocation hypothesis; owned scratch only |
 | [Review](../.codex/agents/lot7p-review.toml) | GPT-6.2 Sol / medium | Frozen C/ABI or verifier question; read-only APIs |
 
-Use high review effort only for a named hard ambiguity. Read the selected
-profile and [coordination skill](../.agents/skills/lot7p-restoration-coordination/SKILL.md).
+Use high review effort only for a named hard ambiguity. Read only the
+selected profile. For multiple assignments see [coordination](../.agents/skills/lot7p-restoration-coordination/SKILL.md).
 Default to zero to two useful children within host limits; report unavailable routes.
 
 ## Handoff

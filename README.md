@@ -25,7 +25,9 @@ reconstruction is on [`assembly`](https://github.com/fgsfds/Lot7P-RE/tree/assemb
 Each column measures instruction bytes in that edition’s campaign, prologue
 and shared `75.EXE` launcher. [ASM to keep](docs/RESTORATION-WORKFLOW.md#measured-coverage)
 includes inline assembly. [WMAKE / WLINK](docs/RESTORATION-WORKFLOW.md#historical-linking)
-measures the share also built with the independent linker.
+measures the share also built with the independent linker. The goal is
+maximum readable C with justified assembly and a historical build of all
+five files without Python or precompiled code.
 See the [November 1994 patch comparison](docs/PATCH-1994-11-04.md) for the
 changes between releases.
 
