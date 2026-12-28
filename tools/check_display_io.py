@@ -6,7 +6,7 @@ import struct
 from unicorn import UC_HOOK_CODE, UC_HOOK_INSN
 from unicorn import x86_const as r
 
-from check_bios_display import MONO, bind_display_routines, display_machine, run_display
+from check_bios_display import COLOR, MONO, bind_display_routines, display_machine, run_display
 from verify_c_leaf import DATA_OFFSETS, FUNCTION_ADDRESSES
 
 CURSOR = 'toggle_graphics_cursor_line_'
@@ -61,31 +61,40 @@ def check_ports(code):
     return count
 
 
-def check_mono(code):
-    # Absent controller, no transition, then the three feature classes.
-    cases = (((), 0), ((0x80,) * 0x8001, 1), ((0, 1, 0x80, 0x8f), 13),
-             ((0xff, 0x80, 0, 0x20), 14), ((0x7f, 0x80, 0x50), 15))
-    for samples, expected in cases:
+def check_adapters(code):
+    # Exercise the real shared cursor probe on both controllers. The old
+    # register value must be restored even if the test byte did not stick.
+    cases = ((COLOR, False, (), 0), (COLOR, True, (), 2), (MONO, False, (), 0),
+             (MONO, True, (0x80,) * 0x8001, 1), (MONO, True, (0, 1, 0x80, 0x8f), 13),
+             (MONO, True, (0xff, 0x80, 0, 0x20), 14), (MONO, True, (0x7f, 0x80, 0x50), 15))
+    for name, present, samples, expected in cases:
         cpu = display_machine(code)
-        probes = []
+        base = 0x3d4 if name == COLOR else 0x3b4
+        old = 0x8f if present else 0xff
+        events = []
         index = 0
 
-        def probe(uc, address, size, _):
-            probes.append(uc.reg_read(AX))
-            uc.reg_write(AX, int(bool(samples)))
+        def write(uc, port, size, value, _):
+            events.append((port, size, value))
 
         def read(uc, port, size, _):
             nonlocal index
-            if (port, size) != (0x3ba, 1) or index >= len(samples):
+            if port == base + 1:
+                events.append((port, size, None))
+                return 0x5a if present and len(events) == 4 else old
+            if (port, size) != (0x3ba, 1) or len(events) != 5 or index >= len(samples):
                 raise ValueError('Unexpected monochrome status read')
             index += 1
             return samples[index - 1]
 
-        stub(cpu, 'probe_crtc_cursor_register_', probe)
+        cpu.hook_add(UC_HOOK_INSN, write, None, 1, 0, r.UC_X86_INS_OUT)
         cpu.hook_add(UC_HOOK_INSN, read, None, 1, 0, r.UC_X86_INS_IN)
-        run(cpu, code[MONO][0], SAVED + (DX,), 500000)
-        if probes != [0x3b4] or index != len(samples) or cpu.reg_read(AX) != expected:
-            raise ValueError(f'Unexpected Hercules probe result for adapter {expected}')
+        run(cpu, code[name][0], SAVED + (DX,), 500000)
+        if events != [(base, 1, 15), (base + 1, 1, None), (base + 1, 1, 0x5a),
+                      (base + 1, 1, None), (base + 1, 1, old)]:
+            raise ValueError(f'{name} cursor register sequence differs')
+        if index != len(samples) or cpu.reg_read(AX) != expected:
+            raise ValueError(f'Unexpected {name} probe result for adapter {expected}')
     return len(cases)
 
 
@@ -124,11 +133,12 @@ def check_cursor(code):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ('executable', 'ports', 'mono', 'cursor'):
+    for key in ('executable', 'ports', 'monitor', 'cursor'):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
     sources = dict.fromkeys(PORTS, args.ports.read_bytes())
-    sources.update({MONO: args.mono.read_bytes(), CURSOR: args.cursor.read_bytes()})
+    sources.update(dict.fromkeys((MONO, COLOR, 'ChkCursorReg_'), args.monitor.read_bytes()))
+    sources[CURSOR] = args.cursor.read_bytes()
     routines = bind_display_routines(args.executable.read_bytes(), sources)
-    print(f'PASS: {check_ports(routines)} CRT port, {check_mono(routines)} monochrome and '
+    print(f'PASS: {check_ports(routines)} CRT port, {check_adapters(routines)} adapter and '
           f'{check_cursor(routines)} cursor cases')

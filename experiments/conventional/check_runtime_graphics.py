@@ -46,6 +46,7 @@ STATE = (
     ('gfxdev', 'devutilsr', 148, 0x6ffe6, 126, 14, 12),
     ('vpbits', 'imagesizr', 132, 0x71acb, 187, 10, 7),
     ('palrepl', 'remappalr', 108, 0x716fc, 499, 23, 17),
+    ('sysmtype', 'sysmtyper', 49, 0x7139e, 654, 12, 4),
 )
 PALETTE = {'oldpal': (64, 0x17390), 'palrepl': (4, 0x1738c)}
 for name, module, _, address, size, fixups, sites in STATE:
@@ -57,7 +58,7 @@ for name, module, _, address, size, fixups, sites in STATE:
     MODULE_NAMES[name] = module
 
 PROVIDERS = ('outtextr', 'textposr', 'bkcolorr', 'textcolr', 'textwindr', 'clearscrr',
-             'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grsvgar', 'setrowsr',
+             'dispcursr', 'scrollwr', 'putcharr', 'devutilsr', 'grsvgar', 'setrowsr', 'sysmtyper',
              'setchsizr', 'settxtorr', 'settxpthr', 'setchspcr', 'settxtalr', 'clipr',
              'remappalr', 'cnvcolorr', 'plotactnr', 'fillmaskr', 'colorr', 'l1blockr',
              'imagesizr', 'l1liner', 'svgainfor', 'l1fillr', 'l1clipr', 'l0drwlinr')
@@ -174,6 +175,24 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
                 refs = [(b['site'], b['offset'] - pos['offset']) for b in pos['bindings'] if b['object'] == 1]
                 require(refs == [(0, 39), (4, 45), (8, 51), (12, 57), (35, 0), (64, 16)],
                         'Plot switch or call to the previous action changed')
+            elif module == 'sysmtyper':
+                private = [(p['name'], p['offset']) for p in match['publics'] if p['local']]
+                calls = [(b['site'], b['target']['external'], b['target']['local'],
+                          b['offset'] - pos['offset']) for b in pos['bindings'] if b['relative']]
+                svga = addresses['svgainfo'] - pos['address']
+                require(private == [('DCCEmulate_', 211), ('CheckMONO_', 441), ('CheckCGA_', 570),
+                                    ('ChkCursorReg_', 591)] and
+                        calls == [(75, 'CheckMONO_', True, 441), (87, 'CheckMONO_', True, 441),
+                                  (147, '_SuperVGAType_', False, svga), (172, '_SuperVGAType_', False, svga),
+                                  (202, 'DCCEmulate_', True, 211), (370, 'CheckMONO_', True, 441),
+                                  (450, 'ChkCursorReg_', True, 591), (576, 'ChkCursorReg_', True, 591)],
+                        'Monitor dispatch must use the local probes and the shared SVGA entry')
+                fields = [(b['site'], b['target']['external'], b['object'], b['offset'])
+                          for b in pos['bindings'] if not b['relative']]
+                seg, off = (0x16cf7, 0x16d01) if demo else (0x90f, 0x919)
+                require(fields == [(104, '__BiosOff', 2, off), (110, '__BiosSeg', 2, seg),
+                                   (307, '__BiosOff', 2, off), (313, '__BiosSeg', 2, seg)],
+                        'Monitor paths must read the same BIOS data window')
             elif module == 'remappalr':
                 private = [(b['site'], b['target']['external'], b['offset'] - pos['offset'])
                            for b in pos['bindings'] if b['relative'] and b['target'].get('local')]
@@ -247,7 +266,7 @@ def verify(stage, rekit, reference, controls, digest, *, control=None):
         else:
             info = proof['wlink_map']
             require(not info['diagnostics'] and
-                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (65, 144, 33),
+                    (info['public_names'], info['referenced_names'], info['supported_placements']) == (66, 144, 34),
                     'Incomplete graphics map')
         return addresses
 

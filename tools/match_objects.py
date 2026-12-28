@@ -79,6 +79,7 @@ def read_code_object(blob):
     return read_object(blob, code_locals={
         b'grownear': grownear_locals,
         b'grsvgar': svga_locals,
+        b'sysmtyper': ('DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_'),
         b'outtextr': ('OutputString_',),
         b'scrollwr': ('GrShift_', 'TxtShift_'),
         b'remappalr': ('PutPalette_', 'GetPalette_'),

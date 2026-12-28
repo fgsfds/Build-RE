@@ -184,7 +184,7 @@ runtime/release_dos_selector rds
 runtime/heap_failure nmemneed /3r /ms /r /s /fpc /zl /zld /bt=dos /zp1 /nm=nmemneed
 runtime/heap_request_rounding heaprnd /4r /s /or /os /bt=dos
 runtime/set_text_video_mode txtvmode
-runtime/graphics_mono_detection monodet /4r /s /or /os /bt=dos
+runtime/graphics_monitor_type sysmtype /3r /s /ors /ms /r /bt=dos /fpc /zp1 /zl /zld /nt=graph_text /nm=sysmtyper
 runtime/graphics_planar_drawing plndraw /4r /s /or /os /bt=dos
 runtime/graphics_vga_address vgapix /4r /s /or /os /bt=dos
 runtime/graphics_planar_320 plan320 /4r /s /or /os /bt=dos

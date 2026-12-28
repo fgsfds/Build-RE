@@ -472,6 +472,7 @@ if ($Target -eq 'frontend') {
         'src/runtime/rtbreak.h' = 'rtbreak.h'
         'src/runtime/graphics_extended_mode.c' = 'grsvga.c'
         'src/runtime/graphics_adapter.c' = 'svgainfo.c'
+        'src/runtime/graphics_monitor_type.c' = 'sysmtype.c'
         'src/runtime/graphics_text_modes.c' = 'setrows.c'
         'src/runtime/graphics_text_output.c' = 'outtext.c'
         'src/runtime/graphics_lines.c' = 'gclipwr.c'

@@ -97,7 +97,7 @@ class CompiledLeaf(unittest.TestCase):
         from verify_c_leaf import RUNTIME_OBJECTS, check_runtime_member
         from verify_c_suite import GROUPS, OBJECT_NAMES
         modules = ['labs', 'randcrt', 'rtstack', 'rtcommon', 'erraddr', 'nmemneed',
-                   'dosstate', 'pspsel', 'remove']
+                   'dosstate', 'pspsel', 'remove', 'sysmtype']
         seen = set()
         for unit in modules:
             size, symbols = GROUPS[unit]

@@ -377,28 +377,49 @@ def check_retained_inline(prior, retained, update, placements, *, pin='object'):
 
 
 def retained_source_chain(prior, revisions, updates=(), placements=()):
-    """Verify splits first, then any inline changes to the retained object."""
-    digest = prior['source_sha256']
+    """Walk splits and inline edits in source order, including members split again."""
     previous = None
+    changes = iter(updates)
+    update = next(changes, None)
+    measured = {}
     for revision in revisions:
+        moved = revision.get('moved_publics', ())
+        if moved:
+            names = {row['previous_symbol'] for row in moved}
+            if (not previous or len(names) != len(moved)
+                    or names != set(previous['retained']) - set(revision['retained'])):
+                raise ValueError('Split does not account for each moved public')
+            # The destination spans have already been checked against the current inventory.
+            # Recover the old names only at those same addresses for prior marker checks.
+            old = {(prior['object'], row['previous_symbol'], hex(row['raw_offset']), row['bytes'])
+                   for row in moved}
+            while update and prior['source_sha256'] != revision['before_source_sha256']:
+                check_retained_inline(prior, previous['retained'], update, set(placements) | old)
+                measured.update((row['symbol'], row['inline_offsets']) for row in update['publics'])
+                prior = update
+                update = next(changes, None)
+            for row in moved:
+                name = row['previous_symbol']
+                if name in measured and measured[name] != row['previous_inline_offsets']:
+                    raise ValueError('Moved public differs from its last inline measurement')
         digest = retained_source_pin(prior, revision)
         if previous:
             if not set(revision['retained']) < set(previous['retained']):
                 raise ValueError('Retained public set must shrink')
             for kind in ('ordinary', 'marker'):
-                if revision[kind]['baseline_sha256'] != previous[kind]['object_sha256']:
+                if revision[kind]['baseline_sha256'] != prior[kind + '_object_sha256']:
                     raise ValueError('Retained object baseline differs')
         prior = dict(source_sha256=digest, object=revision['object'],
                      ordinary_object_sha256=revision['ordinary']['object_sha256'],
                      marker_object_sha256=revision['marker']['object_sha256'])
         previous = revision
-    for update in updates:
+    while update:
         if not previous:
             raise ValueError('Missing retained object for inline transfer')
         check_retained_inline(prior, previous['retained'], update, placements)
-        digest = update['source_sha256']
         prior = update
-    return digest
+        update = next(changes, None)
+    return prior['source_sha256']
 
 
 def check_measured_input(obj, item, prior):
@@ -452,15 +473,26 @@ def check_merged_unit(transfer, history, inventory, inline_updates=None):
     measured = []
     output_rows = {obj: [] for obj in outputs}
     sources = set()
+    split_inputs = transfer.get('retained_sources', {})
     total = before = after = 0
     for obj, item in transfer['inputs'].items():
         source = item['source']
         rows = item['publics']
-        if not rows or source in sources or (source not in paths and (ROOT / source).exists()):
+        if (not rows or source in sources or
+                (source not in paths and source not in split_inputs and (ROOT / source).exists())):
             raise ValueError('Ambiguous merged C input')
         sources.add(source)
         changes = history.get(source, ())
-        if changes:
+        if source in split_inputs:
+            # A partial input still has a live source and its own revision chain.
+            # Join that chain at the exact objects used for this merge.
+            split = split_inputs[source]
+            if (split['object'] != obj or source in paths or
+                    item['source_sha256'] != split['before_source_sha256'] or
+                    any(item[k + '_object_sha256'] != split[k]['baseline_sha256']
+                        for k in ('ordinary', 'marker'))):
+                raise ValueError('Merged input differs from retained split')
+        elif changes:
             # Source-only revisions keep all measurements from the prior records.
             last = changes[-1]
             if last.get('source_sha256') != item['source_sha256']:
@@ -509,7 +541,7 @@ def check_merged_unit(transfer, history, inventory, inline_updates=None):
             or before != transfer['previous_inline'] or after != transfer['inline_bytes']
             or before - after != transfer['recovered_bytes']):
         raise ValueError('Merged C measurement differs from inventory or totals')
-    return sources
+    return sources - split_inputs.keys()
 
 
 def read_attribution_audit():
@@ -603,6 +635,9 @@ def read_attribution_audit():
         transfer = json.loads(evidence)
         inputs = check_merged_unit(transfer, source_transfers, inventory, inline_updates)
         for source, revision in transfer.get('retained_sources', {}).items():
+            part = transfer['inputs'].get(revision['object'])
+            if part and part['source'] == source:
+                revision = dict(revision, moved_publics=part['publics'])
             retained.setdefault(source, []).append(revision)
         if inputs & (merged | consolidated.keys() | retained.keys()):
             raise ValueError('Conflicting merged source history')

@@ -639,8 +639,9 @@ def inventory(build, marker_path=None, *, watcom100a=False):
     helper_data = helpers.LEDGER.read_bytes()
     helper_ledger = json.loads(helper_data)
     sites = helpers.ranges(image, evidence, helper_ledger)
-    from graph_text_modes import tag_helpers
-    graphics = tag_line_rotation(tag_helpers(split_regions(rows, claims), image), image)
+    from graph_text_modes import display_sites, tag_helpers
+    tagged = tag_helpers(split_regions(rows, claims), image, sites=display_sites(evidence))
+    graphics = tag_line_rotation(tagged, image)
     final = list(helpers.partition(tag_process_inline(graphics, image), sites))
     helpers.overlay_evidence(final, image, helper_ledger)
     helpers.motion_evidence(final, image, helper_ledger)

@@ -36,6 +36,8 @@ class ObjectMatching(unittest.TestCase):
                              (b'grsvgar', b'_Setup100_'), (b'grsvgar', b'_Setup128_'),
                              (b'grsvgar', b'_Setup640_'), (b'grsvgar', b'_Setup800_'),
                              (b'grsvgar', b'_Setup1024_'), (b'rand', b'initrandnext_'),
+                             (b'sysmtyper', b'DCCEmulate_'), (b'sysmtyper', b'CheckMONO_'),
+                             (b'sysmtyper', b'CheckCGA_'), (b'sysmtyper', b'ChkCursorReg_'),
                              (b'setrowsr', b'TextModeRows_'), (b'setrowsr', b'GrModeRows_'),
                              (b'setrowsr', b'Load_25_'), (b'setrowsr', b'Load_VGA_'),
                              (b'setrowsr', b'Load_EGA_'), (b'setrowsr', b'Load_MCGA_'),

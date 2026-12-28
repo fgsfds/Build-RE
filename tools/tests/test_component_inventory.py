@@ -102,6 +102,35 @@ class ComponentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(tag_helpers([entry], data))
 
+    def test_display_helpers_require_unique_ownership_and_complete_markers(self):
+        from graph_text_modes import IDLE, VIDEO_INT, display_members, display_sites, tag_helpers
+        history = audit.read(audit.HISTORY)
+        sites = display_sites(history)
+        self.assertEqual(len(sites), 24)
+        self.assertEqual(sum(body == IDLE for *_, body in sites.values()), 1)
+        self.assertNotIn(0x987d6, sites)  # commented Cirrus probe
+        image = bytearray(audit.CODE_END)
+        for raw, (obj, owner, helper, body) in sites.items():
+            image[raw:raw + 6] = IDLE if helper == 'Idle' else VIDEO_INT
+            row = dict(region='CODE', implementation='inline assembly', alternatives=[owner],
+                       object=obj, raw_offset=hex(raw), bytes=6)
+            self.assertEqual(list(tag_helpers([row], image, sites=sites)),
+                             [dict(row, historical_assembly=True, historical_helper=helper)])
+            for change in (dict(object='other.obj'), dict(alternatives=[owner, 'graphics/54']),
+                           dict(region='DATA'), dict(implementation='compiler instructions'),
+                           dict(raw_offset=hex(raw + 1))):
+                altered = dict(row, **change)
+                self.assertEqual(list(tag_helpers([altered], image, sites=sites)), [altered])
+            with self.assertRaisesRegex(ValueError, 'Changed GRAPH'):
+                list(tag_helpers([dict(row, bytes=5)], image, sites=sites))
+            image[raw + 5] ^= 1
+            with self.assertRaisesRegex(ValueError, 'Changed GRAPH'):
+                list(tag_helpers([row], image, sites=sites))
+        members = display_members(history)
+        for change in (dict(member_sha256='changed'), dict(address='0x12345'), dict(status='absent')):
+            with self.assertRaisesRegex(ValueError, 'member evidence'):
+                display_sites(dict(members=[dict(members[0], **change), *members[1:]]))
+
     def test_text_mode_helpers_must_match_their_member_and_exact_bytes(self):
         from graph_text_modes import FONT, VIDEO_INT, tag_helpers
         # Include the contiguous interrupt and loop reported as one marker interval.

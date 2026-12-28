@@ -12,16 +12,16 @@ from verify_c_leaf import CODE_OFFSETS, DATA_OFFSETS, FUNCTION_ADDRESSES, LEAVES
 from verify_c_suite import production_binder
 
 SET = 'set_and_query_bios_mode_'
-DETECT = 'detect_display_adapters_'
-LEGACY = 'detect_legacy_display_adapters_'
+DETECT = '_SysMonType_'
+LEGACY = 'DCCEmulate_'
 CLEAR = '_TxtClear_'
 HERCULES = 'program_hercules_graphics_'
 SUPPORT = 'bios_mode_supported_'
 SET_HERCULES = 'set_hercules_mode_'
 APPLY = 'apply_graphics_mode_state_'
 RESET = 'reset_video_state_'
-MONO = 'detect_mono_adapter_'
-COLOR = 'detect_color_adapter_'
+MONO = 'CheckMONO_'
+COLOR = 'CheckCGA_'
 PROBE = 'probe_video_adapter_'
 GDT, STACK, STOP = 0x8000, 0x1e0000, 0x1f0000
 BIOS_BASE, BIOS_OFFSET = 0x100000, 0x4000
@@ -213,9 +213,9 @@ def check_modes(code):
     return count
 
 
-def check(exe, obj, clear, video):
+def check(exe, obj, clear, video, monitor):
     code = bind_display_routines(exe, {
-        SET: obj, DETECT: obj, LEGACY: obj, CLEAR: clear, HERCULES: obj,
+        SET: obj, DETECT: monitor, LEGACY: monitor, CLEAR: clear, HERCULES: obj,
         SUPPORT: video, SET_HERCULES: video, RESET: video,
     })
     count = check_text_cells(code) + check_hercules(code) + check_modes(code)
@@ -272,7 +272,8 @@ if __name__ == '__main__':
     parser.add_argument('object', type=Path)
     parser.add_argument('clear', type=Path)
     parser.add_argument('video', type=Path)
+    parser.add_argument('monitor', type=Path)
     args = parser.parse_args()
     count = check(args.executable.read_bytes(), args.object.read_bytes(),
-                  args.clear.read_bytes(), args.video.read_bytes())
+                  args.clear.read_bytes(), args.video.read_bytes(), args.monitor.read_bytes())
     print(f'PASS: {count} display cases')

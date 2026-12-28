@@ -40,11 +40,11 @@ from reconstructed operands.
 ## Build inventories and evidence
 
 <!-- restoration-coverage:start -->
-- **Restored C** accounts for 378,104 instruction bytes (91.189% of CODE).
+- **Restored C** accounts for 378,109 instruction bytes (91.190% of CODE).
   It excludes precompiled libraries, assembly, tables and alignment.
 - The [Watcom object inventory](../tools/data/matching-routines.json) covers 7,505 routines
   and tables totaling 397,468 bytes (95.86% of CODE).
-  These mixed C/inline-assembly objects include 13,985 inline bytes
+  These mixed C/inline-assembly objects include 13,980 inline bytes
   and 5,379 bytes of compiler tables and alignment.
 - [Assembly CODE inventory](../tools/data/matching-assembly.json) lists the assembled source.
   The default build uses 17,171 bytes (4.141% of CODE)
@@ -270,6 +270,32 @@ call and measures the seven banked switch offsets relative to the table.
 The [segmented test](../tools/check_other_font.py) compares 53 cases at
 both placements, including the mode change wrapper, invalid requests,
 EGA row correction, MCGA font memory, ports and the window reset.
+
+## Monitor detection and display services
+
+[graphics_monitor_type.c](../src/runtime/graphics_monitor_type.c) builds
+GRAPH member 49 as a single object with WCC386 10.5 and `/ors`. Only
+`_SysMonType_` is exported. The four private entries, 654 unbound CODE
+bytes, external symbols and twelve ordered fixups agree with 10.0a
+`sysmtyper`. The [transfer](../tools/data/watcom-monitor-type-transfer.json)
+also checks the 17 routines left in the two other modules. The object
+comparison identifies the layout and leaves the original compiler open.
+
+The [display service inventory](../tools/graph_text_modes.py) covers
+23 BP-preserving BIOS interrupts and one delay of three short jumps.
+Each sequence occupies six bytes in the original GRAPH member and in
+the linked demo. The independent marker build must identify that whole
+sequence as inline assembly under one owner. The later Open Watcom
+[BIOS declarations](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/h/gbios.h#L75-L92)
+and [cursor delay](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/sysmtype.c#L62-L65)
+corroborate those instructions. Two palette paths share one interrupt.
+The [commented Cirrus probe](https://github.com/open-watcom/open-watcom-v2/blob/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib/c/svgainfo.c#L219)
+leaves the similar bytes at file offset `0x987d6` open.
+
+[Rechecking the evidence](RESTORATION-WORKFLOW.md#historical-runtime-ownership)
+compares 6,269 CODE bytes, 370 OMF operands and 288 LE targets in eleven
+members. Their 144 helper bytes remain assembly. The archive and upstream
+source serve only as comparison inputs for this check.
 
 ## Text window output
 

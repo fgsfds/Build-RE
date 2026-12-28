@@ -426,7 +426,7 @@ For a private candidate, compile with the production unit's manifest flags.
 Use a fresh directory under `work/`, then compare its object before integration.
 
 ```powershell
-python tools/probe_unit.py monodet work/candidate.c work/probe-monodet-01
+python tools/probe_unit.py sysmtype work/candidate.c work/probe-sysmtype-01
 ```
 
 The probe records flags and tool hashes in `probe.json`. Its output remains
@@ -578,6 +578,16 @@ marker objects. This mode produces diagnostic candidates only.
 ### Historical runtime ownership
 
 After refreshing CODE inventories, run `python tools/sync_historical_crt_owners.py` to check historical ownership. Review changes from `--write` before updating the pinned selected-byte test. The tool only trims existing historical selections.
+
+To repeat the optional [GRAPH display review](RECONSTRUCTION.md#monitor-detection-and-display-services),
+use the 10.0a DOS library and an [Open Watcom checkout](https://github.com/open-watcom/open-watcom-v2/tree/6b9cb4438959d845a2b4dd4bf19f7908ecd608e9/bld/graphlib)
+at `work/openwatcom`. Only `bld/graphlib` is needed. Set `$rekit` as in
+[matching-decomp](#matching-decomp). Neither build requires this checkout.
+
+```powershell
+python -B $rekit omf-candidates work/reference.exe work/historical-kit/lib386/dos/graph.lib --members 49,50,51,56,95,100,108,116,142,149,154 --code-links --companions -o work/graph-display.json
+python -B tools/verify_graph_services.py work/reference.exe work/historical-kit/lib386/dos/graph.lib work/graph-display.json work/openwatcom
+```
 
 ## Read-only triage
 

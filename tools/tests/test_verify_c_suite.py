@@ -191,8 +191,12 @@ class CompilerGroups(unittest.TestCase):
 
     def test_text_state_and_both_clear_paths_are_complete_graph_objects(self):
         self.assertNotIn('gettxtw', GROUPS)
-        self.assertEqual(GROUPS['stdrows'][0], 1533)
+        self.assertNotIn('monodet', GROUPS)
+        self.assertEqual(GROUPS['stdrows'][0], 1092)
+        self.assertEqual(GROUPS['vidmode'][0], 2051)
         for unit, origin, size, names in (
+                ('sysmtype', 0x9699e, 654, ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_',
+                                          'CheckCGA_', 'ChkCursorReg_')),
                 ('txtpos', 0x941c0, 202, ('_gettextposition_', '_settextposition_')),
                 ('txtcolor', 0x9482c, 134, ('_gettextcolor_', '_settextcolor_')),
                 ('txtwind', 0x948b2, 177, ('_gettextwindow_', '_settextwindow_')),

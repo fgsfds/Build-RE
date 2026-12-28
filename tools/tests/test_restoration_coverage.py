@@ -134,6 +134,23 @@ class CoverageRendering(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 chain(prior, [split], [dict(update, **change)], placements)
 
+        # A second split moves the edited function into a complete module.
+        split = dict(split, retained=['line_', 'stay_'])
+        moved = dict(previous_symbol='line_', raw_offset=0x400, bytes=12,
+                     previous_inline_offsets=[[2, 4]])
+        revision = dict(object='clip.obj', before_source_sha256='updated', source_sha256='rest',
+                        retained=['stay_'], moved_publics=[moved],
+                        ordinary=dict(kept, prior_object_sha256='c', baseline_sha256='c', object_sha256='d'),
+                        marker=dict(kept, prior_object_sha256='o', baseline_sha256='o', object_sha256='p'))
+        self.assertEqual(chain(prior, [split, revision], [update]), 'rest')
+        for change in (dict(moved_publics=[moved, moved]), dict(moved_publics=[]),
+                       dict(moved_publics=[dict(moved, previous_symbol='stay_')]),
+                       dict(moved_publics=[dict(moved, raw_offset=0x401)]),
+                       dict(moved_publics=[dict(moved, previous_inline_offsets=[[2, 7]])]),
+                       dict(marker=dict(revision['marker'], baseline_sha256='n'))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                chain(prior, [split, dict(revision, **change)], [update])
+
     def test_new_inline_sites_only_replace_standalone_code(self):
         check = restoration_coverage.check_standalone_inline
         transfer = dict(previous_standalone_bytes=6, net_compiler_bytes=4)
@@ -680,6 +697,7 @@ class CoverageRendering(unittest.TestCase):
         runtime += (0x7139e - 0x70e37) + (0x6ebc0 - 0x6e912) + (0x71dc4 - 0x71c23) + (0x73b48 - 0x735c4)
         runtime += (0x6ec8a - 0x6ebc0) + (0x6fbd8 - 0x6f22c)
         runtime += (0x6f22c - 0x6f1b9) + (0x70064 - 0x6ffe6) + (0x71b86 - 0x7162c)
+        runtime += 0x7162c - 0x7139e  # GRAPH sysmtyper
         runtime += 7 + 1 + 11 + 3 + 16  # labs, FPE return, common init and heap callbacks
         self.assertEqual(linked, runtime + emulator + strings + streams + scripts + playback + other_links +
                          collision - 823 +
@@ -689,10 +707,10 @@ class CoverageRendering(unittest.TestCase):
         details = trial_details(414639)
         self.assertIn(f'{linked:,} of those bytes', details)
         self.assertIn(f'{compiled:,} distinct CODE bytes', details)
-        self.assertIn('86.634%).\nWLINK placed', details)
-        self.assertIn('86.634% of demo CODE', details)
+        self.assertIn('86.792%).\nWLINK placed', details)
+        self.assertIn('86.792% of demo CODE', details)
         self.assertIn('| Map editor | WLINK | 6,596 | 124 |', details)
-        self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 10,886 | 440 |', details)
+        self.assertIn('| GRAPH drawing, text, state, palette and video | WLINK | 11,540 | 444 |', details)
         self.assertIn('| Board actors, sequences and crushers | WLINK | 54,755 | 4,719 |', details)
         self.assertIn('| Movement and collision queries | WLINK | 18,543 | 324 |', details)
         self.assertIn('| Menus, configuration and game loop | WLINK | 12,069 | 734 |', details)
@@ -716,8 +734,8 @@ class CoverageRendering(unittest.TestCase):
         self.assertIn('| Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |', details)
         self.assertIn('| Near-heap growth and program break | WLINK | 1,824 | 45 |', details)
         self.assertIn('| Multiplayer gameplay and input | WLINK | 14,211 | 836 |', details)
-        self.assertIn('19,670 of 22,549 unique LE relocation', details)
-        self.assertIn('sites in demo CODE (87.232%)', details)
+        self.assertIn('19,674 of 22,549 unique LE relocation', details)
+        self.assertIn('sites in demo CODE (87.250%)', details)
         self.assertIn('| Cache, networking and DPMI | WLINK | 11,891 | 709 |', details)
         self.assertIn('| Presentation, sound and settings | WLINK | 12,888 | 576 |', details)
         self.assertIn('| Startup and gameplay | WLINK | 4,497 | 274 |', details)

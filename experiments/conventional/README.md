@@ -1496,9 +1496,9 @@ The source-built runtime libraries have their own coverage rows.
 ## Source-built graphics
 
 The historical front end sets `GRAPH100=1`. WLIB builds `rtgraph.lib`
-from 30 complete C objects compiled by the bundled WCC386. WLINK
+from 31 complete C objects compiled by the bundled WCC386. WLINK
 searches it before the original `GRAPH.LIB`, which supplies the other
-29 members. The bundled front end keeps all 59 providers from 10.5.
+28 members. The bundled front end keeps all 59 providers from 10.5.
 That version calls `_SetRows_`, an extra entry absent from the matching
 10.0a text-row object. Keep the 10.5 image as a separate control.
 
@@ -1534,6 +1534,7 @@ That version calls `_SetRows_`, an extra entry absent from the matching
 | [devutilsr](../../src/runtime/graphics_device.c) | 148 | 126 | 12 | 2 | 0 |
 | [imagesizr](../../src/runtime/viewport_bitmap_size.c) | 132 | 187 | 7 | 3 | 0 |
 | [remappalr](../../src/runtime/replace_graphics_palette.c) | 108 | 499 | 17 | 6 | 4 |
+| [sysmtyper](../../src/runtime/graphics_monitor_type.c) | 49 | 654 | 4 | 8 | 0 |
 
 [The graphics check](check_runtime_graphics.py) runs under `check_front.py`.
 Use matching-decomp 2.5.246 or newer. The check verifies both archives,
@@ -1555,7 +1556,11 @@ graphics or text helper in the same member. Both `dispcursr` fields must
 resolve to `__CursState`. Other state switches share the same opcodes.
 For the line buffer, the relative call must reach the stack bound and the
 word store must select the graphics error field in both images.
-The 112 device callback fields are in DATA, leaving 440 absolute CODE
+For `sysmtyper`, the four private entries must occur at offsets 211, 441,
+570 and 591. The check follows eight relative fixups and verifies the two
+pairs of BIOS offset and selector references. Three additional calls to
+`CheckCGA_` are fixed within the object and covered by the byte comparison.
+The 112 device callback fields are in DATA, leaving 444 absolute CODE
 fields in the relocation count.
 
 Three short text setters each have two possible placements. With

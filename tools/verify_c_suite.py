@@ -360,8 +360,10 @@ TEXT_MODES = (
 )
 OBJECT_NAMES.update(dict.fromkeys(TEXT_MODES, 'setrows'))
 OBJECT_NAMES['get_video_configuration_'] = 'gfxconf'
+MONITOR_TYPES = ('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_')
+OBJECT_NAMES.update(dict.fromkeys(MONITOR_TYPES, 'sysmtype'))
 VIDEO_MODES = (
-    'set_video_mode_', 'resolve_video_mode_', 'detect_color_adapter_', 'probe_crtc_cursor_register_',
+    'set_video_mode_', 'resolve_video_mode_',
     'set_cga_graphics_mode_', 'set_vga_graphics_mode_', 'set_hercules_mode_',
     'set_planar_graphics_mode_', 'bios_mode_supported_', 'reset_video_state_', 'reset_text_display_',
 )
@@ -370,8 +372,7 @@ OBJECT_NAMES['copy_world_bounds_'] = 'wrldbn'
 STANDARD_TEXT_ROWS = (
     'initialize_text_pages_',
     'read_graphics_mode_state_', 'initialize_graphics_once_', 'set_bios_cursor_visible_', 'hide_graphics_cursor_',
-    'apply_graphics_mode_state_', 'set_and_query_bios_mode_', 'detect_display_adapters_',
-    'detect_legacy_display_adapters_', 'program_hercules_graphics_',
+    'apply_graphics_mode_state_', 'set_and_query_bios_mode_', 'program_hercules_graphics_',
 )
 OBJECT_NAMES.update(dict.fromkeys(STANDARD_TEXT_ROWS, 'stdrows'))
 OBJECT_NAMES['sbrk_dpmi_allocation_slice_'] = 'heapall'
@@ -666,7 +667,7 @@ FLOAT_INTEGER_CONVERSIONS = (
 OBJECT_NAMES.update(dict.fromkeys(FLOAT_INTEGER_CONVERSIONS, 'fltint'))
 OBJECT_NAMES.update({'set_dos_errno_': 'doserrno', '__setbits_': 'delimmap',
                      'strtok_': 'rttok', 'strchr_': 'rtstrchr', 'strstr_': 'strfind',
-                     'set_text_video_mode_': 'txtvmode', 'detect_mono_adapter_': 'monodet'})
+                     'set_text_video_mode_': 'txtvmode'})
 PLANAR_DRAWING = (
     'begin_planar_drawing_', 'begin_interleaved_planar_drawing_',
     'end_planar_drawing_', 'end_interleaved_planar_drawing_',
@@ -3772,7 +3773,7 @@ GROUPS = {
     'rttok': (149, ('strtok_',)),
     'rtstrchr': (26, ('strchr_',)),
     'txtvmode': (30, ('set_text_video_mode_',)),
-    'monodet': (129, ('detect_mono_adapter_',)),
+    'sysmtype': (654, MONITOR_TYPES),
     'plndraw': (99, PLANAR_DRAWING),
     'vgapix': (416, VGA_PIXEL_ADDRESS),
     'plan320': (190, PLANAR_PIXEL_ADDRESSES),
@@ -3897,9 +3898,9 @@ GROUPS = {
     'crtfinal': (79, ('__FiniRtns',)),
     'outtext': (686, TEXT_OUTPUT),
     'gfxconf': (34, ('get_video_configuration_',)),
-    'vidmode': (2135, VIDEO_MODES),
+    'vidmode': (2051, VIDEO_MODES),
     'wrldbn': (35, ('copy_world_bounds_',)),
-    'stdrows': (1533, STANDARD_TEXT_ROWS),
+    'stdrows': (1092, STANDARD_TEXT_ROWS),
     'setrows': (1383, TEXT_MODES),
     'coordun': (327, ('unmap_coordinate_pair_',)),
     'erraddr': (12, ('__get_errno_ptr_', '__get_doserrno_ptr_')),
@@ -4981,12 +4982,13 @@ COMPILER_GROUP_PUBLIC_LAYOUTS['heapall'] = tuple(
 ) + (('estimate_heap_scan_', 427), ('select_free_list_cursor_', 443), ('scan_free_list_cursor_', 453), ('merge_next_free_block_', 476), ('inspect_released_block_', 507), ('scan_physical_free_blocks_', 532), ('find_free_insert_position_', 556),)
 
 
+COMPILER_GROUP_PUBLIC_LAYOUTS['sysmtype'] = tuple(zip(MONITOR_TYPES, (0, 211, 441, 570, 591), strict=True))
+
 COMPILER_GROUP_PUBLIC_LAYOUTS['stdrows'] = (
     ('initialize_text_pages_', 0), ('read_graphics_mode_state_', 115),
     ('initialize_graphics_once_', 411), ('set_bios_cursor_visible_', 548),
     ('hide_graphics_cursor_', 585), ('apply_graphics_mode_state_', 690),
-    ('set_and_query_bios_mode_', 803), ('detect_display_adapters_', 922),
-    ('detect_legacy_display_adapters_', 1133), ('program_hercules_graphics_', 1363),
+    ('set_and_query_bios_mode_', 803), ('program_hercules_graphics_', 922),
 )
 
 COMPILER_GROUP_PUBLIC_LAYOUTS['gfxclip'] = tuple(

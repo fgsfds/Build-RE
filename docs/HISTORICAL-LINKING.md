@@ -1000,9 +1000,9 @@ keep the source-built formatter in both kits.
 ## Source-built graphics
 
 The [front-end trial](../experiments/conventional/README.md#source-built-graphics)
-builds 30 [GRAPH members](../experiments/conventional/rtgraph.lst) from C.
-WLINK 10.0 selects all 30 ahead of the vendor library. The remaining
-29 come from GRAPH 10.0a. Both fresh links reproduce the previous
+builds 31 [GRAPH members](../experiments/conventional/rtgraph.lst) from C.
+WLINK 10.0 selects all 31 ahead of the vendor library. The remaining
+28 come from GRAPH 10.0a. Both fresh links reproduce the previous
 front-end executable, including all 2,189 LE records. The map and demo
 agree on 144 referenced names at 143 destinations. The Cirrus and Paradise page
 callbacks share one entry. Both line wrappers call the private dispatcher
@@ -1017,7 +1017,12 @@ resolves both clear helpers in the source-built [screen module](../src/runtime/c
 the row length. The stack bound still comes from the vendor archive.
 The [line buffer](../src/runtime/graphics_line_kernel.c) calls the stack
 bound at member offset 79 and stores the error status at offset 101.
-The selected CODE totals 10,886 bytes with 440 absolute and 126 relative
+The [monitor module](../src/runtime/graphics_monitor_type.c) supplies one
+export and four private entries. WLINK resolves eight relative calls,
+including both calls to the shared cursor probe. Three more calls at
+member offsets 291, 347 and 361 already target the private color probe
+at offset 570 in the unlinked object. Both linked images retain them.
+The selected CODE totals 11,540 bytes with 444 absolute and 134 relative
 fields. The 675 initialized bytes include 112 callback pointers, the
 64-byte VGA lookup and the four private EGA intensities. Each
 object agrees with the historical member on all initialized segments and
@@ -1029,7 +1034,7 @@ In the earlier 10.5 trial the four-member archive supplied three. The
 10.5 library requested its additional `_SetRows_` entry and supplied
 its own text-row member. That mixed image changed, so the bundled
 control retains the original graphics library. The exact build still
-uses source for all 30 modules in both profiles.
+uses source for all 31 modules in both profiles.
 
 ## x87 library and fixup order
 

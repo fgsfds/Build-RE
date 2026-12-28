@@ -55,8 +55,8 @@ extern short pixel_width, pixel_height, bitmap_bits_per_pixel, bitmap_layout_fla
 extern short palette_size, video_mode;
 extern short adapter_class, monitor_class, cursor_shape;
 extern short adapter_class_table[], monitor_class_table[], video_memory_table[];
-extern short detect_display_adapters(void);
-#pragma aux detect_display_adapters modify exact [eax];
+extern short _SysMonType(void);
+#pragma aux _SysMonType modify exact [eax];
 extern short query_ega_memory(int address, int screen, int control, int service);
 #pragma aux query_ega_memory = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
 
@@ -84,7 +84,7 @@ void read_graphics_mode_state(void)
     palette_size = 0x20;
     video_mode = current_bios_mode();
 
-    adapter = detect_display_adapters() & 0xff;
+    adapter = _SysMonType() & 0xff;
     display_class = adapter_in_dx(adapter_class_table[adapter]);
     monitor_class = monitor_class_table[adapter];
     video_memory_kib = video_memory_table[display_class];
@@ -241,129 +241,6 @@ short set_and_query_bios_mode(int mode)
         text_rows_bios(mode_in_ebx(mode), 0, 0, 0);
     }
     return current_bios_mode();
-}
-
-/* INT 10h function 1Ah returns a signature in AL. The second call
- * provides the active and alternate adapter codes in BL and BH. */
-extern short bios_display_service(int dx, int cx, int bx, int service);
-#pragma aux bios_display_service = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [ax] modify exact [eax ebx ecx edx];
-extern short bios_display_combination(int dx, int cx, int bx, int service);
-#pragma aux bios_display_combination = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
-
-extern unsigned char detect_mono_display(void);
-#pragma aux detect_mono_display "detect_mono_adapter_" modify exact [eax];
-extern short detect_legacy_display_adapters(void);
-#pragma aux detect_legacy_display_adapters modify exact [eax];
-extern short probe_video_adapter(void);
-#pragma aux probe_video_adapter modify exact [eax];
-
-short detect_display_adapters(void)
-{
-    unsigned char flags;
-    unsigned char __far *equipment;
-    short codes, alternate;
-    unsigned char primary, secondary;
-
-    if ((bios_display_service(0, 0, 0, 0x1a00) & 0xff) != 0x1a)
-        goto fallback;
-
-    codes = bios_display_combination(0, 0, 0, 0x1a00);
-    alternate = display_in_ax((short)(codes >> 8));
-    primary = (unsigned char)codes;
-    secondary = (unsigned char)alternate;
-
-    if (primary > 0xc)
-        goto fallback;
-    if (primary == 1)
-        primary = detect_mono_display();
-    if (secondary == 1)
-        secondary = detect_mono_display();
-    if (primary == 4 || secondary == 4) {
-        equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x88));
-        flags = *equipment & 15;
-        if (flags == 3)
-            secondary = flags;
-        if (flags == 9)
-            primary = 3;
-    }
-    if (primary == 7 || primary == 8) {
-        if (probe_video_adapter())
-            primary = primary + 9;
-    } else if (secondary == 7 || secondary == 8) {
-        if (probe_video_adapter())
-            secondary = 9;
-    }
-    return (short)(primary + ((unsigned short)secondary << 8));
-
-fallback:
-    return detect_legacy_display_adapters();
-}
-
-/* Keep the separate BIOS and legacy fallback probe paths. */
-extern void preserve_ega_probe_order(void);
-#pragma aux preserve_ega_probe_order = "" modify exact [];
-extern unsigned char detect_legacy_color_display(void);
-#pragma aux detect_legacy_color_display "detect_color_adapter_" modify exact [eax];
-
-/* Function 12h with BL = 10h queries EGA state. The configuration
- * call clears only CL, retaining the incoming high bits of ECX. */
-extern short bios_ega_switches(int dx, int cx, int bx, int service);
-#pragma aux bios_ega_switches = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [cx] modify exact [eax ebx ecx edx];
-extern short bios_ega_configuration(int dx, unsigned char cl, int bx, int service);
-#pragma aux bios_ega_configuration = "push bp" "int 10h" "pop bp" parm [edx] [cl] [ebx] [eax] value [bx] modify exact [eax ebx ecx edx];
-extern unsigned char bios_legacy_active_mode(int dx, int cx, int bx, int service);
-#pragma aux bios_legacy_active_mode = "push bp" "int 10h" "pop bp" parm [edx] [ecx] [ebx] [eax] value [al] modify exact [eax ebx ecx edx];
-
-short detect_legacy_display_adapters(void)
-{
-    volatile unsigned char mono, color;
-    short ega, config, memory;
-    unsigned char flags, mode;
-    unsigned char __far *equipment;
-    unsigned short secondary, primary;
-
-    if ((bios_ega_switches(0, 0, 0x10, 0x1200) & 0xff) >= 0xc)
-        goto fallback_color;
-
-    /* The original test sign-extends BH and treats BL as a memory code. */
-    config = bios_ega_configuration(0, 0, 0x10, 0x1200);
-    ega = display_in_ax((short)(config >> 8));
-    memory = memory_in_bx(config & 0xff);
-    if (ega > 1 || memory > 3) {
-        color = detect_legacy_color_display();
-        goto probe_mono;
-    }
-    if (ega == 0) {
-        equipment = (unsigned char __far *)((__segment)bios_data_selector :> (unsigned char *)(bios_data_offset + 0x88));
-        flags = (*equipment & 15);
-        if (flags == 3 || flags == 9)
-            color = 3;
-        else
-            color = 4;
-        goto probe_mono;
-    }
-
-    flags = detect_legacy_color_display();
-    mono = 5;
-    color = flags;
-    goto query_current_mode;
-
-fallback_color:
-    color = detect_legacy_color_display();
-    preserve_ega_probe_order();
-probe_mono:
-    mono = detect_mono_display();
-
-query_current_mode:
-    mode = bios_legacy_active_mode(0, 0, 0, 0xf00) & 0x7f;
-    if (mode == 7 || mode == 0xb || mode == 0xf) {
-        secondary = color;
-        primary = mono;
-    } else {
-        secondary = mono;
-        primary = color;
-    }
-    return (short)((secondary << 8) + primary);
 }
 
 extern const unsigned char hercules_crtc_registers[];

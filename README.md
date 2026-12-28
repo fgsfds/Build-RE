@@ -15,10 +15,10 @@ The source figures use the **Default (10.5)** build.
 
 | Measure | Share of CODE | Progress |
 | --- | ---: | --- |
-| Restored C | **91.189%** | `█████████████████████▉░░` |
-| ASM to reconstruct | **0.279%** | `▏░░░░░░░░░░░░░░░░░░░░░░░` |
-| ASM to keep | **7.235%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
-| WMAKE / WLINK | **86.634%** | `████████████████████▊░░░` |
+| Restored C | **91.190%** | `█████████████████████▉░░` |
+| ASM to reconstruct | **0.243%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
+| ASM to keep | **7.270%** | `█▊░░░░░░░░░░░░░░░░░░░░░░` |
+| WMAKE / WLINK | **86.792%** | `████████████████████▉░░░` |
 | Precompiled libraries | **0.000%** | `░░░░░░░░░░░░░░░░░░░░░░░░` |
 
 <details>
@@ -26,18 +26,18 @@ The source figures use the **Default (10.5)** build.
 
 **Default (10.5)** uses the Watcom compiler included in this repository.
 Of 414,639 CODE bytes, 17,171 standalone assembly bytes
-(4.141%, including tables and alignment) and 13,985 inline bytes
-(3.373%) make up the remaining assembly.
-Together they account for **7.514%** (31,156 bytes).
+(4.141%, including tables and alignment) and 13,980 inline bytes
+(3.372%) make up the remaining assembly.
+Together they account for **7.513%** (31,151 bytes).
 
-**ASM to keep** covers 30,001 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
+**ASM to keep** covers 30,145 bytes supported by [historical assembly](docs/RECONSTRUCTION.md#when-to-keep-assembly)
 or matching inline helpers, including their tables and alignment.
-**ASM to reconstruct** covers the remaining 1,155 bytes,
+**ASM to reconstruct** covers the remaining 1,006 bytes,
 including runtime code still under review for a verified library match.
 WMAKE / WLINK measures the share compiled and linked in subsystem trials.
 It overlaps the source rows.
 
-**Restored C** counts 378,104 instruction bytes (91.189%).
+**Restored C** counts 378,109 instruction bytes (91.190%).
 It excludes precompiled libraries, inline and standalone assembly, tables and alignment.
 Compiler tables and alignment account for 5,379 more bytes.
 All CODE bytes are now accounted for.
@@ -55,9 +55,9 @@ supply 91,506 and 4,019 bytes respectively. GRAPH.LIB supplies
 recompiles 31 functions in 25 complete units with Watcom 10.0a.
 The other C units still use 10.5. Both builds match the same demo byte for byte.
 
-It uses **32,520 assembly bytes (7.843%)**,
+It uses **32,515 assembly bytes (7.842%)**,
 including 17,171 standalone (4.141%)
-and 15,349 inline (3.702%).
+and 15,344 inline (3.701%).
 Precompiled libraries supply 0 CODE bytes (0%).
 The 10.0a units use 1,364 more inline assembly bytes.
 
@@ -66,13 +66,13 @@ The 10.0a units use 1,364 more inline assembly bytes.
 <details>
 <summary>How the WMAKE and WLINK trials were counted</summary>
 
-WMAKE built 359,218 distinct CODE bytes (86.634%).
-WLINK placed 359,218 of those bytes (86.634% of demo CODE)
+WMAKE built 359,872 distinct CODE bytes (86.792%).
+WLINK placed 359,872 of those bytes (86.792% of demo CODE)
 in isolated DOS/4G executables with native LE relocations.
 The table counts each demo byte once, even when several trials use it.
 
-The linked ranges contain **19,670 of 22,549 unique LE relocation
-sites in demo CODE (87.232%)**. This measures the
+The linked ranges contain **19,674 of 22,549 unique LE relocation
+sites in demo CODE (87.250%)**. This measures the
 subsystems tested with WLINK. The full executable still uses Python to
 place the objects and emit all 23,359 LE records. Cross-page records
 count once per site. The 801 sites outside CODE are excluded.
@@ -112,7 +112,7 @@ count once per site. The 801 sites outside CODE are excluded.
 | String writers and printf engine | WLINK | 2,661 | 3 |
 | Process, environment and DOS paths | WLINK | 2,329 | 25 |
 | Startup callbacks, DOS searches and heap blocks | WLINK | 719 | 6 |
-| GRAPH drawing, text, state, palette and video | WLINK | 10,886 | 440 |
+| GRAPH drawing, text, state, palette and video | WLINK | 11,540 | 444 |
 | Runtime state and initialization | WLINK | 38 | 3 |
 
 Each demo byte counts once. The three interpolation link orders use the same
@@ -163,8 +163,8 @@ that determine startup fixup order in WLINK 10.0.
 The front end links both near-heap members from a source-built archive.
 Both calls to the break handler resolve to the same entry. WLINK
 emits all 45 heap sites without using the exact builder.
-The 10.0a front end also links 30 source-built GRAPH members with
-440 CODE sites. Their 112 device callbacks reside in DATA and are
+The 10.0a front end also links 31 source-built GRAPH members with
+444 CODE sites. Their 112 device callbacks reside in DATA and are
 excluded from the CODE totals.
 The network trial includes
 the two engine heap wrappers and all 15 packet exits. The multiplayer

@@ -63,8 +63,8 @@ short set_video_mode(short request)
 }
 
 extern short initial_video_mode;
-extern short detect_display_adapters(void);
-#pragma aux detect_display_adapters modify exact [eax];
+extern short _SysMonType(void);
+#pragma aux _SysMonType modify exact [eax];
 /* The BIOS reports the EGA memory configuration in BX. */
 extern short query_ega_memory(int query, int service, int reserved_d, int reserved_c);
 #pragma aux query_ega_memory = "push bp" "int 10h" "pop bp" parm [ebx] [eax] [edx] [ecx] value [bx] modify exact [eax ebx ecx edx];
@@ -73,7 +73,7 @@ short resolve_video_mode(short request)
 {
     unsigned short adapter;
     if (request == -3) {
-        adapter = detect_display_adapters() & 0xff;
+        adapter = _SysMonType() & 0xff;
         switch (adapter) {
         case 2:
             return 6;
@@ -103,7 +103,7 @@ mode_0e:
         }
     }
     if (request == -2) {
-        adapter = detect_display_adapters() & 0xff;
+        adapter = _SysMonType() & 0xff;
         switch (adapter) {
         case 2:
             return 4;
@@ -134,39 +134,6 @@ mode_0e:
     if (request == -1)
         return initial_video_mode;
     return request;
-}
-
-extern short probe_color_crtc(short index_port);
-#pragma aux probe_color_crtc "probe_crtc_cursor_register_" modify exact [eax];
-
-short detect_color_adapter(void)
-{
-    short adapter = probe_color_crtc(0x3d4);
-    if (adapter)
-        return 2;
-    return 0;
-}
-
-extern int inp(unsigned port);
-#pragma intrinsic(inp);
-extern int outp(unsigned port, int value);
-#pragma intrinsic(outp);
-/* Preserve the hardware settling delay between the write and readback. */
-extern void wait_crtc(void);
-#pragma aux wait_crtc = "jmp short delay_one" "delay_one:" "jmp short delay_two" "delay_two:" "jmp short delay_end" "delay_end:" modify exact [];
-
-short probe_crtc_cursor_register(short port)
-{
-    volatile short old_value;
-    short updated;
-    short data_port = port + 1;
-    outp(port, 0xf);
-    old_value = inp(data_port);
-    outp(data_port, 0x5a);
-    wait_crtc();
-    updated = inp(data_port);
-    outp(data_port, (unsigned char)old_value);
-    return updated == 0x5a;
 }
 
 /* Set the graphics mode arguments in the original Watcom register order. */
@@ -225,7 +192,7 @@ short set_hercules_mode(void)
 {
     short adapters, primary, secondary;
 
-    adapters = detect_display_adapters();
+    adapters = _SysMonType();
     primary = primary_in_dx(adapters);
     secondary = adapters >> 8;
     primary &= 0xff;
@@ -293,7 +260,7 @@ short bios_mode_supported(short mode)
 
     /* Only AL carries the mode. Bit 7 requests that video memory be kept. */
     mode &= 0xff;
-    pair = detect_display_adapters();
+    pair = _SysMonType();
     codes = adapters_in_eax(pair);
     primary = adapter_pair_in_cx(pair);
     mode &= ~0x80;

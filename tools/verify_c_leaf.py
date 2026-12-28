@@ -1170,12 +1170,12 @@ LEAVES.update({
     'bios_mode_supported_': (0x97736, 74),
     'set_and_query_bios_mode_': (0x97780, 119),
     'resolve_video_mode_': (0x94374, 309),
-    'detect_color_adapter_': (0x96bd8, 21),
-    'detect_display_adapters_': (0x9699e, 211),
-    'detect_legacy_display_adapters_': (0x96a71, 230),
+    'CheckCGA_': (0x96bd8, 21),
+    '_SysMonType_': (0x9699e, 211),
+    'DCCEmulate_': (0x96a71, 230),
     'program_hercules_graphics_': (0x957e9, 170),
-    'detect_mono_adapter_': (0x96b57, 129),
-    'probe_crtc_cursor_register_': (0x96bed, 63),
+    'CheckMONO_': (0x96b57, 129),
+    'ChkCursorReg_': (0x96bed, 63),
     '_settextrows_': (0x96437, 230),
     'TextModeRows_': (0x9651d, 324),
     'GrModeRows_': (0x96661, 238),
@@ -2349,12 +2349,12 @@ FUNCTION_ADDRESSES.update({
     'get_text_position_': 0x6ebc0,
     'set_video_mode_': 0x6ec8a,
     'resolve_video_mode_': 0x6ed74,
-    'detect_display_adapters_': 0x7139e,
-    'detect_legacy_display_adapters_': 0x71471,
-    'detect_mono_adapter_': 0x71557,
-    'detect_color_adapter_': 0x715d8,
+    '_SysMonType_': 0x7139e,
+    'DCCEmulate_': 0x71471,
+    'CheckMONO_': 0x71557,
+    'CheckCGA_': 0x715d8,
     'probe_video_adapter_': 0x72ed2,
-    'probe_crtc_cursor_register_': 0x715ed,
+    'ChkCursorReg_': 0x715ed,
     'initialize_graphics_device_': 0x7003d,
     'shutdown_graphics_device_': 0x70049,
     'initialize_text_pages_': 0x6fbfa,
@@ -2900,13 +2900,13 @@ SMALL_MODEL_DATA_REFERENCES = {
         117: ('_bios_data_offset', b'\xa1'),
         123: ('_bios_data_selector', b'\x8e\x05'),
     },
-    'detect_legacy_display_adapters_': {
-        96: ('_bios_data_offset', b'\xa1'),
-        102: ('_bios_data_selector', b'\x8e\x05'),
+    'DCCEmulate_': {
+        96: ('__BiosOff', b'\xa1'),
+        102: ('__BiosSeg', b'\x8e\x05'),
     },
-    'detect_display_adapters_': {
-        104: ('_bios_data_offset', b'\xa1'),
-        110: ('_bios_data_selector', b'\x8e\x05'),
+    '_SysMonType_': {
+        104: ('__BiosOff', b'\xa1'),
+        110: ('__BiosSeg', b'\x8e\x05'),
     },
     'set_and_query_bios_mode_': {
         20: ('_bios_data_offset', b'\xa1'),
@@ -3310,6 +3310,8 @@ PROCESS_MEMBERS = {
 }
 
 RUNTIME_MEMBERS = (
+    (('_SysMonType_', 'DCCEmulate_', 'CheckMONO_', 'CheckCGA_', 'ChkCursorReg_'),
+     'ad3cf6989e0a3641e52b9e76366ff59b0ddbff351a56d62eb8ab212a6d3a1688'),
     *PROCESS_MEMBERS.values(),
     # Source-built small-model CRT members shared with rtstate.lib.
     (('labs_',),

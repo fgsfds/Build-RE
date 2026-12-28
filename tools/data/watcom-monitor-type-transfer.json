@@ -1,0 +1,236 @@
+{
+  "target_sha256": "61df230ffb83629764f8c2656f068c6fbcfa17d5180eafb660504b6069a0906f",
+  "outputs": {
+    "sysmtype.obj": {
+      "source": "src/runtime/graphics_monitor_type.c",
+      "source_sha256": "c84de28ff7aff21433c7732600c1aaf3e19891fda99d877384656ee6daa6a813",
+      "ordinary_content_sha256": "ad3cf6989e0a3641e52b9e76366ff59b0ddbff351a56d62eb8ab212a6d3a1688",
+      "marker_content_sha256": "7a88104373c229e69b5f796ad252e26819f15c41b8f7efd3480da4105c714c15"
+    }
+  },
+  "method": "Compare all five placed routines and both sets of markers. Retained ordinary and marked objects use public-relative CODE and ordered symbolic fixups, resolving the monitor entry under its new name. The GRAPH member supplies comparison data only.",
+  "baseline_inventory_sha256": "068f3b8278611acc5bf0b091d3194cf9ac66346cee087ac433838a80799faa9e",
+  "inventory_sha256": "1b72b328cf02a966b643459cf9d103aa006e060423732dd264b40bbcefa1ffa9",
+  "baseline_report_sha256": "f79bd1d795abefc30b2ab15dbbb3cb579a61c348ee2042b2f01da1c4ff5b0804",
+  "updated_report_sha256": "bc83c6ade86bc4fe6caa70fdc7ada2876ae9e4210814aeccf77893684d1367d3",
+  "bytes": 654,
+  "previous_inline": 41,
+  "inline_bytes": 36,
+  "recovered_bytes": 5,
+  "inputs": {
+    "stdrows.obj": {
+      "source": "src/runtime/set_standard_text_rows.c",
+      "source_sha256": "12153563ae949d3120ae7fd153a958c096a15b9ae78e2c701e2bc72ba7026ef0",
+      "ordinary_content_sha256": "fb2751c8ef7a6c5d53d73503a6dc43ff8fe6aa5fccc11dbca8197597eaba4f54",
+      "marker_content_sha256": "8d3add7605e5983d016da8711f3c3539ae1ef27f15a037c453beeeb2e23349d3",
+      "ordinary_object_sha256": "d6de9841f9b69acd8d47aba9126dbdc033a185eed9c6e190fa8470ec47025b0d",
+      "marker_object_sha256": "535f31515deb702c104e2d1fb5f300acbb69bb49cc810c6a9659e60c6564ab58",
+      "prior_ordinary_sha256": "d6de9841f9b69acd8d47aba9126dbdc033a185eed9c6e190fa8470ec47025b0d",
+      "prior_marker_sha256": "535f31515deb702c104e2d1fb5f300acbb69bb49cc810c6a9659e60c6564ab58",
+      "publics": [
+        {
+          "previous_symbol": "detect_display_adapters_",
+          "symbol": "_SysMonType_",
+          "unit": "sysmtype.obj",
+          "raw_offset": 616862,
+          "bytes": 211,
+          "previous_inline_offsets": [
+            [
+              15,
+              21
+            ],
+            [
+              44,
+              50
+            ]
+          ],
+          "inline_offsets": [
+            [
+              15,
+              21
+            ],
+            [
+              44,
+              50
+            ]
+          ],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "detect_legacy_display_adapters_",
+          "symbol": "DCCEmulate_",
+          "unit": "sysmtype.obj",
+          "raw_offset": 617073,
+          "bytes": 230,
+          "previous_inline_offsets": [
+            [
+              22,
+              28
+            ],
+            [
+              54,
+              60
+            ],
+            [
+              177,
+              183
+            ]
+          ],
+          "inline_offsets": [
+            [
+              22,
+              28
+            ],
+            [
+              54,
+              60
+            ],
+            [
+              177,
+              183
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "vidmode.obj": {
+      "source": "src/runtime/set_video_mode.c",
+      "source_sha256": "9d9f4471a5fba585935942d64097f5ed97eeea3c22f3d5128dea049095f2a3ad",
+      "ordinary_content_sha256": "1c99fd3d5a07dc0a95469a2284dac68a77d6482bbcab7807c316b39eea17b7e0",
+      "marker_content_sha256": "35413d5d96e6afe3a39d30eb007227d26ecd42ddb6f81da2c697f2018f6242be",
+      "ordinary_object_sha256": "606d7289287b6a28d49613e25ed5ba73eb82293e8bf3e260f47ccf4301d35587",
+      "marker_object_sha256": "31562f2252708bfddc4bee11652ec3104679078ccc4783a5518d5468336bb625",
+      "prior_ordinary_sha256": "606d7289287b6a28d49613e25ed5ba73eb82293e8bf3e260f47ccf4301d35587",
+      "prior_marker_sha256": "31562f2252708bfddc4bee11652ec3104679078ccc4783a5518d5468336bb625",
+      "publics": [
+        {
+          "previous_symbol": "detect_color_adapter_",
+          "symbol": "CheckCGA_",
+          "unit": "sysmtype.obj",
+          "raw_offset": 617432,
+          "bytes": 21,
+          "previous_inline_offsets": [],
+          "inline_offsets": [],
+          "recovered_bytes": 0
+        },
+        {
+          "previous_symbol": "probe_crtc_cursor_register_",
+          "symbol": "ChkCursorReg_",
+          "unit": "sysmtype.obj",
+          "raw_offset": 617453,
+          "bytes": 63,
+          "previous_inline_offsets": [
+            [
+              31,
+              37
+            ]
+          ],
+          "inline_offsets": [
+            [
+              31,
+              37
+            ]
+          ],
+          "recovered_bytes": 0
+        }
+      ]
+    },
+    "monodet.obj": {
+      "source": "src/runtime/graphics_mono_detection.c",
+      "source_sha256": "429461845d18eebb8af58102537943b3c68707294e0152235e82f63d770d0b01",
+      "ordinary_content_sha256": "4b7c8a44fb1a1ecbdc17b09afc48ad95c5a7dafd3f68bbe360edef87b8e3ce70",
+      "marker_content_sha256": "1a78f3797a29c94e33966479cd2b0690123603c86a8828149bb30c53a3618294",
+      "ordinary_object_sha256": "00bf87e950f4c3e7fd934fd4c6829733f9cfd8add12a7a434b101bdae9a0aaac",
+      "marker_object_sha256": "61a6660fb82ebfb76b71e43034b1c4d94b529e50ab55df28f8afd50152a83bb9",
+      "prior_ordinary_sha256": "00bf87e950f4c3e7fd934fd4c6829733f9cfd8add12a7a434b101bdae9a0aaac",
+      "prior_marker_sha256": "61a6660fb82ebfb76b71e43034b1c4d94b529e50ab55df28f8afd50152a83bb9",
+      "publics": [
+        {
+          "previous_symbol": "detect_mono_adapter_",
+          "symbol": "CheckMONO_",
+          "unit": "sysmtype.obj",
+          "raw_offset": 617303,
+          "bytes": 129,
+          "previous_inline_offsets": [
+            [
+              34,
+              39
+            ]
+          ],
+          "inline_offsets": [],
+          "recovered_bytes": 5
+        }
+      ]
+    }
+  },
+  "retained_sources": {
+    "src/runtime/set_standard_text_rows.c": {
+      "object": "stdrows.obj",
+      "before_source_sha256": "12153563ae949d3120ae7fd153a958c096a15b9ae78e2c701e2bc72ba7026ef0",
+      "source_sha256": "6a2ae3bc02f5ea7307eae0dcbc6fbbcb2d907656a6f390469bd0337f18e63619",
+      "retained": [
+        "initialize_text_pages_",
+        "read_graphics_mode_state_",
+        "initialize_graphics_once_",
+        "set_bios_cursor_visible_",
+        "hide_graphics_cursor_",
+        "apply_graphics_mode_state_",
+        "set_and_query_bios_mode_",
+        "program_hercules_graphics_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "d6de9841f9b69acd8d47aba9126dbdc033a185eed9c6e190fa8470ec47025b0d",
+        "object_sha256": "b3d230244806f6a88d399b4790e906700f236101e2c0c282e5d87697e354b61e",
+        "baseline_content_sha256": "c80e9109ae818acd65c4138b58c07e16b140f29f528b865e211dd4f4d721fb4b",
+        "content_sha256": "c80e9109ae818acd65c4138b58c07e16b140f29f528b865e211dd4f4d721fb4b",
+        "code_bytes": 1092,
+        "fixups": 85,
+        "prior_object_sha256": "d6de9841f9b69acd8d47aba9126dbdc033a185eed9c6e190fa8470ec47025b0d"
+      },
+      "marker": {
+        "baseline_sha256": "535f31515deb702c104e2d1fb5f300acbb69bb49cc810c6a9659e60c6564ab58",
+        "object_sha256": "f20739d80bd41d564bf629f5d121adabf2cdc850013c82fa4a9375288edba72b",
+        "baseline_content_sha256": "fde720f2cdd64e0fd774a8f9aeb4eec436c3e76427f701f0ebbe87dd2564b1f3",
+        "content_sha256": "fde720f2cdd64e0fd774a8f9aeb4eec436c3e76427f701f0ebbe87dd2564b1f3",
+        "code_bytes": 1106,
+        "fixups": 85,
+        "prior_object_sha256": "535f31515deb702c104e2d1fb5f300acbb69bb49cc810c6a9659e60c6564ab58"
+      }
+    },
+    "src/runtime/set_video_mode.c": {
+      "object": "vidmode.obj",
+      "before_source_sha256": "9d9f4471a5fba585935942d64097f5ed97eeea3c22f3d5128dea049095f2a3ad",
+      "source_sha256": "06565fc9693a692f8711ccbacd9a3d267cc6d3f105424ddc411e9cfcdcc80526",
+      "retained": [
+        "set_video_mode_",
+        "resolve_video_mode_",
+        "set_cga_graphics_mode_",
+        "set_vga_graphics_mode_",
+        "set_hercules_mode_",
+        "set_planar_graphics_mode_",
+        "bios_mode_supported_",
+        "reset_video_state_",
+        "reset_text_display_"
+      ],
+      "ordinary": {
+        "baseline_sha256": "606d7289287b6a28d49613e25ed5ba73eb82293e8bf3e260f47ccf4301d35587",
+        "object_sha256": "6a7c9d242d86982b0fe8e9696bb71acb8ad0d830903d6d255f0bf69d8c97a07c",
+        "baseline_content_sha256": "fee80c416954136ced2ceb3c9ebac4ee213487e41f2f80391ae5635c82378853",
+        "content_sha256": "fee80c416954136ced2ceb3c9ebac4ee213487e41f2f80391ae5635c82378853",
+        "code_bytes": 2051,
+        "fixups": 133,
+        "prior_object_sha256": "606d7289287b6a28d49613e25ed5ba73eb82293e8bf3e260f47ccf4301d35587"
+      },
+      "marker": {
+        "baseline_sha256": "31562f2252708bfddc4bee11652ec3104679078ccc4783a5518d5468336bb625",
+        "object_sha256": "9b51ddeabe192442fd8a3eb04b54f6c30d7563dbf366d29d32df65b4112a109a",
+        "baseline_content_sha256": "fef503371d081dd6502d74e38a1480160535cf94bcaa8aa4c7cb02f4e0261609",
+        "content_sha256": "fef503371d081dd6502d74e38a1480160535cf94bcaa8aa4c7cb02f4e0261609",
+        "code_bytes": 2065,
+        "fixups": 133,
+        "prior_object_sha256": "31562f2252708bfddc4bee11652ec3104679078ccc4783a5518d5468336bb625"
+      }
+    }
+  }
+}

@@ -587,10 +587,13 @@ vpbits.obj : vpbits.c grstate.h
 palrepl.obj : palrepl.c grstate.h
     $(CC105) palrepl.c $(GRAPHFLAGS) /ors /nm=remappalr /fo=$@
 
+sysmtype.obj : sysmtype.c
+    $(CC105) sysmtype.c $(GRAPHFLAGS) /ors /nm=sysmtyper /fo=$@
+
 rtgraph.lib : svgainfo.obj grsvga.obj setrows.obj outtext.obj gclipwr.obj gspan.obj gclrect.obj txtchr.obj txtscrl.obj &
     txtpos.obj txtcolor.obj txtwind.obj txtclear.obj txtcurs.obj gkernel.obj &
     chsize.obj txorient.obj txpath.obj chspace.obj txalign.obj gfxcolor.obj bkgcolor.obj &
-    gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj rtgraph.lst
+    gfxfill.obj oldpal.obj drawact.obj gfxblock.obj gsetclip.obj gfxdev.obj vpbits.obj palrepl.obj sysmtype.obj rtgraph.lst
     $(AR) $@ /n /b @rtgraph.lst
 !else
 GRAPHDEP =
