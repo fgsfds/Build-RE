@@ -103,6 +103,19 @@ to the [Stream prefix](../src/runtime/crtstrm.h). The two linked `fgets`
 call sites in SoundScape and GUS MIDI pass 81 and 80 respectively.
 The historical routine requires a size of at least two.
 
+The same donor supplies the formatted-input scanner, near heap, DOS error
+mapping and case-insensitive comparison. Put the forwarding functions
+before their implementations to let Watcom fold the public aliases at
+offset zero. Preserve the order in `nexpand.c`. Its first 56 bytes jump
+past the manager to a shared continuation.
+
+The [scanner](../src/runtime/scnf.c) uses the [reader state](../src/runtime/scanctx.h)
+with width at offset 12 and flags at 16. Its string and float paths share
+the tail at `0x419`. The 80-byte floating token buffer requires input
+that fits with the terminator. At early EOF or zero width the native
+integer reader checks a residual stack word. Neither sign changes the
+zero accumulator or writes a result. Check both paths when changing it.
+
 ## Gravis UltraSound
 
 The GF1 modules in [src/audio](../src/audio) adapt

@@ -17703,5 +17703,767 @@
         ]
       }
     }
+  },
+  {
+    "source": "runtime/nexpand",
+    "name": "nexpand",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /ol",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "f92aef0d5a1f98ace8af1f4230aa59dd2c607062d407ff94b3cd1c845a0f5dbf",
+          "section": 1
+        },
+        "address": 688133,
+        "section": 1,
+        "bindings": {
+          "___nheapbeg": [
+            3,
+            82020
+          ],
+          "__HeapManager_expand_": [
+            1,
+            622653
+          ],
+          "___fheap_clean": [
+            3,
+            2894601
+          ],
+          "_nfree_": [
+            1,
+            604631
+          ],
+          "__Extender": [
+            3,
+            82962
+          ],
+          "__ExtenderSubtype": [
+            3,
+            82963
+          ],
+          "__ExpandDGROUP_": [
+            1,
+            620960
+          ],
+          "_nexpand_": [
+            1,
+            622597
+          ],
+          "_expand_": [
+            1,
+            622597
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            560
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "f92aef0d5a1f98ace8af1f4230aa59dd2c607062d407ff94b3cd1c845a0f5dbf",
+          "section": 1
+        },
+        "address": 677061,
+        "section": 1,
+        "bindings": {
+          "___nheapbeg": [
+            3,
+            82180
+          ],
+          "__HeapManager_expand_": [
+            1,
+            611581
+          ],
+          "___fheap_clean": [
+            3,
+            3490329
+          ],
+          "_nfree_": [
+            1,
+            593572
+          ],
+          "__Extender": [
+            3,
+            83122
+          ],
+          "__ExtenderSubtype": [
+            3,
+            83123
+          ],
+          "__ExpandDGROUP_": [
+            1,
+            609888
+          ],
+          "_nexpand_": [
+            1,
+            611525
+          ],
+          "_expand_": [
+            1,
+            611525
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            560
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/nfree",
+    "name": "nfree",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "5a157da60c052ccbabc7fd8f877389794914485a76da15258ad396f30b580a30",
+          "section": 1
+        },
+        "address": 670167,
+        "section": 1,
+        "bindings": {
+          "___MiniHeapFreeRover": [
+            3,
+            2894448
+          ],
+          "___nheapbeg": [
+            3,
+            82020
+          ],
+          "__MemFree": [
+            1,
+            619684
+          ],
+          "___MiniHeapRover": [
+            3,
+            82024
+          ],
+          "___LargestSizeB4MiniHeapRover": [
+            3,
+            82028
+          ],
+          "___nheap_clean": [
+            3,
+            2894600
+          ],
+          "_nfree_": [
+            1,
+            604631
+          ],
+          "free_": [
+            1,
+            604631
+          ],
+          "@segment:_BSS": [
+            3,
+            2894448
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            130
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "5a157da60c052ccbabc7fd8f877389794914485a76da15258ad396f30b580a30",
+          "section": 1
+        },
+        "address": 659108,
+        "section": 1,
+        "bindings": {
+          "___MiniHeapFreeRover": [
+            3,
+            3490176
+          ],
+          "___nheapbeg": [
+            3,
+            82180
+          ],
+          "__MemFree": [
+            1,
+            608612
+          ],
+          "___MiniHeapRover": [
+            3,
+            82184
+          ],
+          "___LargestSizeB4MiniHeapRover": [
+            3,
+            82188
+          ],
+          "___nheap_clean": [
+            3,
+            3490328
+          ],
+          "_nfree_": [
+            1,
+            593572
+          ],
+          "free_": [
+            1,
+            593572
+          ],
+          "@segment:_BSS": [
+            3,
+            3490176
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            130
+          ]
+        ],
+        "bss_sections": [
+          {
+            "section": 5,
+            "omf_section": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/nmalloc",
+    "name": "nmalloc",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "3f8f44f4ec2b46596598b395db7a188733f8da950f3b4a67bdffba27965bcd1c",
+          "section": 1
+        },
+        "address": 669940,
+        "section": 1,
+        "bindings": {
+          "___nheapbeg": [
+            3,
+            82020
+          ],
+          "___LargestSizeB4MiniHeapRover": [
+            3,
+            82028
+          ],
+          "___MiniHeapRover": [
+            3,
+            82024
+          ],
+          "__MemAllocator": [
+            1,
+            619516
+          ],
+          "__ExpandDGROUP_": [
+            1,
+            620960
+          ],
+          "__nmemneed_": [
+            1,
+            621417
+          ],
+          "___nheap_clean": [
+            3,
+            2894600
+          ],
+          "_nmalloc_": [
+            1,
+            604404
+          ],
+          "malloc_": [
+            1,
+            604404
+          ],
+          "@segment:_DATA": [
+            3,
+            82020
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            227
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "3f8f44f4ec2b46596598b395db7a188733f8da950f3b4a67bdffba27965bcd1c",
+          "section": 1
+        },
+        "address": 658881,
+        "section": 1,
+        "bindings": {
+          "___nheapbeg": [
+            3,
+            82180
+          ],
+          "___LargestSizeB4MiniHeapRover": [
+            3,
+            82188
+          ],
+          "___MiniHeapRover": [
+            3,
+            82184
+          ],
+          "__MemAllocator": [
+            1,
+            608444
+          ],
+          "__ExpandDGROUP_": [
+            1,
+            609888
+          ],
+          "__nmemneed_": [
+            1,
+            610345
+          ],
+          "___nheap_clean": [
+            3,
+            3490328
+          ],
+          "_nmalloc_": [
+            1,
+            593345
+          ],
+          "malloc_": [
+            1,
+            593345
+          ],
+          "@segment:_DATA": [
+            3,
+            82180
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            227
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/dosret",
+    "name": "dosret",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "511135dc29ec8d69e904e406206bea569aa72eba25d85d0d650340d54089a873",
+          "section": 1
+        },
+        "address": 678826,
+        "section": 1,
+        "bindings": {
+          "__set_doserrno_": [
+            1,
+            613741
+          ],
+          "__osmajor": [
+            3,
+            82971
+          ],
+          "_xlat": [
+            3,
+            82800
+          ],
+          "__set_errno_": [
+            1,
+            613706
+          ],
+          "_dosret0_": [
+            1,
+            613290
+          ],
+          "_dosretax_": [
+            1,
+            613297
+          ],
+          "__set_errno_dos_": [
+            1,
+            613301
+          ],
+          "@segment:_DATA": [
+            3,
+            82800
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            124
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "511135dc29ec8d69e904e406206bea569aa72eba25d85d0d650340d54089a873",
+          "section": 1
+        },
+        "address": 667754,
+        "section": 1,
+        "bindings": {
+          "__set_doserrno_": [
+            1,
+            602669
+          ],
+          "__osmajor": [
+            3,
+            83131
+          ],
+          "_xlat": [
+            3,
+            82960
+          ],
+          "__set_errno_": [
+            1,
+            602634
+          ],
+          "_dosret0_": [
+            1,
+            602218
+          ],
+          "_dosretax_": [
+            1,
+            602225
+          ],
+          "__set_errno_dos_": [
+            1,
+            602229
+          ],
+          "@segment:_DATA": [
+            3,
+            82960
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            124
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 4,
+            "omf_section": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/stricmp",
+    "name": "stricmp",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "23ff1050b3582451f94614004b7f1a0b580e402d986fe6f5f189e59d59ae9b93",
+          "section": 1
+        },
+        "address": 670488,
+        "section": 1,
+        "bindings": {
+          "stricmp_": [
+            1,
+            604952
+          ],
+          "_stricmp_": [
+            1,
+            604952
+          ],
+          "strcmpi_": [
+            1,
+            604952
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            71
+          ]
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "23ff1050b3582451f94614004b7f1a0b580e402d986fe6f5f189e59d59ae9b93",
+          "section": 1
+        },
+        "address": 659416,
+        "section": 1,
+        "bindings": {
+          "stricmp_": [
+            1,
+            593880
+          ],
+          "_stricmp_": [
+            1,
+            593880
+          ],
+          "strcmpi_": [
+            1,
+            593880
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            71
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "source": "runtime/scnf",
+    "name": "scnf",
+    "flags": "/4r /s /or /ms /r /zp1 /5r /bt=dos /fpc /ol /zl",
+    "targets": {
+      "retail-1.0": {
+        "omf": {
+          "sha256": "50c6de1bf622e28bf1b04b672e7871baffdb5674427b52e14c380a3bcf1166de",
+          "section": 1
+        },
+        "address": 680959,
+        "section": 1,
+        "bindings": {
+          "__IsTable": [
+            3,
+            31292
+          ],
+          "scan_white_": [
+            1,
+            616266
+          ],
+          "cget_": [
+            1,
+            615423
+          ],
+          "uncget_": [
+            1,
+            615430
+          ],
+          "get_opt_": [
+            1,
+            616021
+          ],
+          "scan_int_": [
+            1,
+            617971
+          ],
+          "scan_float_": [
+            1,
+            617180
+          ],
+          "scan_string_": [
+            1,
+            616478
+          ],
+          "scan_arb_": [
+            1,
+            616930
+          ],
+          "scan_char_": [
+            1,
+            616329
+          ],
+          "report_scan_": [
+            1,
+            616769
+          ],
+          "cgetw_": [
+            1,
+            618506
+          ],
+          "memset_": [
+            1,
+            604928
+          ],
+          "_lst_mask": [
+            3,
+            31552
+          ],
+          "makelist_": [
+            1,
+            616863
+          ],
+          "___EFG_scanf": [
+            3,
+            83088
+          ],
+          "__FDFS": [
+            1,
+            626294
+          ],
+          "tolower_": [
+            1,
+            600629
+          ],
+          "__scnf_": [
+            1,
+            615438
+          ],
+          "radix_value_": [
+            1,
+            618467
+          ],
+          "@segment:CONST2": [
+            3,
+            31552
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            3121
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 3,
+            "omf_section": 3
+          }
+        ]
+      },
+      "update": {
+        "omf": {
+          "sha256": "50c6de1bf622e28bf1b04b672e7871baffdb5674427b52e14c380a3bcf1166de",
+          "section": 1
+        },
+        "address": 669887,
+        "section": 1,
+        "bindings": {
+          "__IsTable": [
+            3,
+            31328
+          ],
+          "scan_white_": [
+            1,
+            605194
+          ],
+          "cget_": [
+            1,
+            604351
+          ],
+          "uncget_": [
+            1,
+            604358
+          ],
+          "get_opt_": [
+            1,
+            604949
+          ],
+          "scan_int_": [
+            1,
+            606899
+          ],
+          "scan_float_": [
+            1,
+            606108
+          ],
+          "scan_string_": [
+            1,
+            605406
+          ],
+          "scan_arb_": [
+            1,
+            605858
+          ],
+          "scan_char_": [
+            1,
+            605257
+          ],
+          "report_scan_": [
+            1,
+            605697
+          ],
+          "cgetw_": [
+            1,
+            607434
+          ],
+          "memset_": [
+            1,
+            593856
+          ],
+          "_lst_mask": [
+            3,
+            31588
+          ],
+          "makelist_": [
+            1,
+            605791
+          ],
+          "___EFG_scanf": [
+            3,
+            83248
+          ],
+          "__FDFS": [
+            1,
+            615222
+          ],
+          "tolower_": [
+            1,
+            589721
+          ],
+          "__scnf_": [
+            1,
+            604366
+          ],
+          "radix_value_": [
+            1,
+            607395
+          ],
+          "@segment:CONST2": [
+            3,
+            31588
+          ]
+        },
+        "instruction_ranges": [
+          [
+            0,
+            3121
+          ]
+        ],
+        "data_sections": [
+          {
+            "section": 3,
+            "omf_section": 3
+          }
+        ]
+      }
+    }
   }
 ]
